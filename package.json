@@ -884,6 +884,14 @@
               "type": "string",
               "minLength": 1,
               "description": "Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams."
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "down",
+                "right"
+              ],
+              "description": "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom) or right (left to right). Omit to keep the current direction."
             }
           },
           "required": [
