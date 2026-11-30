@@ -4,6 +4,7 @@ import type { Element, ModelIndex } from "../model/index.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
 import { ADD_KINDS, confirmationText, deleteImpact, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
 import { allowedChildKinds, kindProblem } from "./kinds.js";
+import { convertTargets } from "../edit/index.js";
 import { type AddSpec, type ModelService, type Origin, type OpResult, type Target } from "./service.js";
 import type { Placement } from "./diagram-changes.js";
 import { showInfo, showWarning } from "../ui-messages.js";
@@ -88,6 +89,54 @@ export class ModelActions {
     if (name === undefined || name === el.name) return undefined;
     const r = await this.service.rename(target, name, opts.origin);
     return this.report(r, `Renamed ${el.name ?? el.kind} to ${name}`);
+  }
+
+  /** Convert Kind…: choose the new keyword, then apply (refusals are shown by `report`). */
+  async convert(target: Target): Promise<OpResult | undefined> {
+    const el = target.element;
+    const refusal = this.service.refuseIfInherited(target, "converted");
+    if (refusal) return this.report(refusal, "");
+    const kinds = convertTargets(el);
+    if (!kinds.length) {
+      void showWarning(`A ${el.kind} cannot be converted to another kind.`);
+      return undefined;
+    }
+    const pick = await this.ui().pick(kinds.map((k) => ({ label: el.isDefinition ? `${k} def` : k, newKind: el.isDefinition ? `${k} def` : k })), { title: `Convert ${el.name ?? el.kind}`, placeHolder: "Choose the new kind" });
+    if (!pick) return undefined;
+    return this.report(await this.service.convert(el, pick.newKind), `Converted ${el.name ?? el.kind} to ${pick.newKind}`);
+  }
+
+  /** Replace Reference…: choose which referenced element to swap (when several), then its replacement among elements of the same kind. */
+  async replaceReference(target: Target): Promise<OpResult | undefined> {
+    const holder = target.element;
+    const refusal = this.service.refuseIfInherited(target, "changed");
+    if (refusal) return this.report(refusal, "");
+    const refs = new Map<Element, string>();
+    for (const t of [...holder.typeNames, ...holder.specializes, ...holder.subsets, ...holder.redefines, ...holder.references, ...holder.ends]) {
+      const r = this.index.resolve(t, holder) ?? (holder.owner ? this.index.resolve(t, holder.owner) : undefined);
+      if (r && !refs.has(r)) refs.set(r, t);
+    }
+    if (!refs.size) {
+      void showWarning(`${holder.name ?? holder.kind} has no reference that can be replaced.`);
+      return undefined;
+    }
+    const from = refs.size === 1 ? [...refs.keys()][0]! : (await this.ui().pick([...refs].map(([e, t]) => ({ label: t, description: e.kind, element: e })), { title: "Replace Reference", placeHolder: "Which reference?" }))?.element;
+    if (!from) return undefined;
+    const items: { label: string; description: string; detail: string; element: Element }[] = [];
+    const walk = (e: Element) => {
+      if (e.kind === from.kind && e !== from && e.qualifiedName !== undefined) items.push({ label: e.name ?? "", description: e.kind, detail: e.qualifiedName, element: e });
+      e.members.forEach(walk);
+    };
+    for (const uri of this.index.uris()) if (!this.index.isReadOnly(uri)) this.index.getDocument(uri)?.model.roots.forEach(walk);
+    const to = (await this.ui().pick(items, { title: `Replace ${from.name ?? from.kind}`, placeHolder: `Choose the ${from.kind} to refer to instead`, matchOnDescription: true }))?.element;
+    if (!to) return undefined;
+    return this.report(await this.service.replaceReference(holder, from, to), `Replaced ${from.name ?? from.kind} with ${to.name ?? to.kind}`);
+  }
+
+  async reverse(target: Target): Promise<OpResult | undefined> {
+    const refusal = this.service.refuseIfInherited(target, "reversed");
+    if (refusal) return this.report(refusal, "");
+    return this.report(await this.service.reverse(target.element), "Reversed the relationship");
   }
 
   async delete(target: Target, opts: { origin?: Origin; alwaysConfirm?: boolean } = {}): Promise<OpResult | undefined> {

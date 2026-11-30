@@ -28,6 +28,21 @@ export function registerModelCommands(deps: { model: WorkspaceModel; actions: Mo
       if (!el) return noElement();
       await deps.actions.rename({ element: el });
     }),
+    registerCommand("sysml.tree.convert", async (node?: ModelNode) => {
+      const el = await elementOf(node);
+      if (!el) return noElement();
+      await deps.actions.convert({ element: el });
+    }),
+    registerCommand("sysml.tree.replaceReference", async (node?: ModelNode) => {
+      const el = await elementOf(node);
+      if (!el) return noElement();
+      await deps.actions.replaceReference({ element: el });
+    }),
+    registerCommand("sysml.tree.reverse", async (node?: ModelNode) => {
+      const el = await elementOf(node);
+      if (!el) return noElement();
+      await deps.actions.reverse({ element: el });
+    }),
     registerCommand("sysml.tree.delete", async (node?: ModelNode) => {
       const el = await elementOf(node);
       if (!el) return noElement();

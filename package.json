@@ -115,6 +115,21 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.tree.convert",
+        "title": "Convert Kind…",
+        "category": "SysML"
+      },
+      {
+        "command": "sysml.tree.replaceReference",
+        "title": "Replace Reference…",
+        "category": "SysML"
+      },
+      {
+        "command": "sysml.tree.reverse",
+        "title": "Reverse Relationship",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.tree.delete",
         "title": "Delete…",
         "category": "SysML"
@@ -335,6 +350,21 @@
           "group": "edit@2"
         },
         {
+          "command": "sysml.tree.convert",
+          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "group": "edit@2.1"
+        },
+        {
+          "command": "sysml.tree.replaceReference",
+          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "group": "edit@2.2"
+        },
+        {
+          "command": "sysml.tree.reverse",
+          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "group": "edit@2.3"
+        },
+        {
           "command": "sysml.tree.delete",
           "when": "view == sysmlModel && viewItem == sysmlElement",
           "group": "edit@3"
@@ -399,6 +429,18 @@
         },
         {
           "command": "sysml.tree.rename",
+          "when": "false"
+        },
+        {
+          "command": "sysml.tree.convert",
+          "when": "false"
+        },
+        {
+          "command": "sysml.tree.replaceReference",
+          "when": "false"
+        },
+        {
+          "command": "sysml.tree.reverse",
           "when": "false"
         },
         {
