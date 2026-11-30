@@ -271,6 +271,7 @@ interface MutableElement {
   isDefinition: boolean;
   isUsage: boolean;
   name?: string;
+  nameImplicit?: boolean;
   shortName?: string;
   qualifiedName?: string;
   owner?: MutableElement;
@@ -389,7 +390,7 @@ class Builder {
     if (el.name === undefined && el.isUsage && el.redefines.length > 0 && el.kind !== "import" && el.kind !== "expose") {
       const parts = el.redefines[0]!.split("::").map((s) => s.trim().replace(/^'(.*)'$/, "$1"));
       const last = parts[parts.length - 1];
-      if (last && /^[\p{L}_][\p{L}\p{N}_]*$/u.test(last)) el.name = last;
+      if (last && /^[\p{L}_][\p{L}\p{N}_]*$/u.test(last)) { el.name = last; el.nameImplicit = true; }
     }
     // Qualified name: undefined when any ancestor is unnamed.
     if (el.name !== undefined && (!owner || owner.qualifiedName !== undefined)) {
