@@ -30,6 +30,7 @@ import { DiagramState, decideSave, followRename, forceChange, hashViewModel, not
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem } from "./format.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
+import { runGestureReportingDrops } from "./gesture-drop.js";
 
 export const VIEW_TYPE = "sysml.diagram";
 const REFRESH_DEBOUNCE_MS = 50;
@@ -1643,11 +1644,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       // A gesture made on a stale render is dropped by the generation check: let the webview catch up first.
       const d = this.docs.get(uri.toString());
       if (d) await this.waitUntil(() => [...(this.panels.get(d.key) ?? [])].every((p) => !p.ready || p.lastHash?.startsWith(`${d.state.generation}:`)), 10_000, "the diagram to be drawn at its latest generation", d.key);
-      const dropsBefore = d?.droppedModelEdits ?? 0;
-      const r = await this.request<"gestureResult">(uri, (requestId) => ({ type: "testGesture", requestId, gesture }));
-      if (r.error) throw new Error(`gesture ${gesture.kind} failed in the webview: ${r.error}`);
-      // The webview posts the model edit before it answers, so a drop is already counted here. Never report success for it.
-      if (d && d.droppedModelEdits > dropsBefore) throw new Error(`gesture ${gesture.kind} was not applied: the diagram was reloaded after the webview drew it. Try it again.`);
+      await runGestureReportingDrops(gesture.kind, () => d?.droppedModelEdits ?? 0, () => this.request<"gestureResult">(uri, (requestId) => ({ type: "testGesture", requestId, gesture })));
     },
     setUi: (ui) => { this.ui = ui ? { ...defaultUi, ...ui } : defaultUi; },
     selectionKey: () => this.selectionKey,
