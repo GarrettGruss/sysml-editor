@@ -151,6 +151,18 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.search.next",
+        "title": "Next Search Result",
+        "category": "SysML",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "sysml.search.previous",
+        "title": "Previous Search Result",
+        "category": "SysML",
+        "icon": "$(arrow-up)"
+      },
+      {
         "command": "sysml.tree.clearSearch",
         "title": "Clear Search",
         "category": "SysML",
@@ -522,6 +534,16 @@
           "command": "sysml.tree.changeView",
           "when": "view == sysmlModel",
           "group": "navigation@101"
+        },
+        {
+          "command": "sysml.search.previous",
+          "when": "view == sysmlModel && sysml.searchActive",
+          "group": "navigation@103"
+        },
+        {
+          "command": "sysml.search.next",
+          "when": "view == sysmlModel && sysml.searchActive",
+          "group": "navigation@104"
         },
         {
           "command": "sysml.tree.clearSearch",
