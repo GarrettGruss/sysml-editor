@@ -39,6 +39,13 @@ async function acquireLock(): Promise<() => void> {
   }
 }
 
+/**
+ * The VS Code the integration tests run in, pinned so a new VS Code release cannot break CI without
+ * a code change. It must be at least engines.vscode in package.json. Override locally with VSCODE_VERSION.
+ * See "Bumping the pinned VS Code" in CONTRIBUTING.md.
+ */
+const PINNED_VSCODE_VERSION = "1.106.0";
+
 async function main(): Promise<void> {
   const release = await acquireLock();
   try {
@@ -50,7 +57,7 @@ async function main(): Promise<void> {
 
 async function run(): Promise<void> {
   const root = path.resolve(__dirname, "../../..");
-  const version = process.env.VSCODE_VERSION || undefined;
+  const version = process.env.VSCODE_VERSION || PINNED_VSCODE_VERSION;
   const workspace = path.join(root, "test/fixtures/workspace-basic");
   const artifacts = process.env.SYSML_TEST_ARTIFACTS ? path.resolve(process.env.SYSML_TEST_ARTIFACTS) : path.join(root, "out/test-artifacts");
   // Scratch files (tmp-*) a crashed run left behind would leak into the next run's model.
