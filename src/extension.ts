@@ -132,7 +132,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     vscode.languages.registerWorkspaceSymbolProvider({
       provideWorkspaceSymbols: (query) =>
         workspaceSymbols(model.index, query).map(
-          (s) => new vscode.SymbolInformation(s.name, vscode.SymbolKind.Class, s.container, new vscode.Location(vscode.Uri.parse(s.uri), new vscode.Position(s.line, s.column))),
+          (s) => new vscode.SymbolInformation(s.name, vscode.SymbolKind[s.symbolKind as keyof typeof vscode.SymbolKind] ?? vscode.SymbolKind.Object, s.container, new vscode.Location(vscode.Uri.parse(s.uri), new vscode.Position(s.line, s.column))),
         ),
     }),
     registerCommand("sysml.tree.clearSearch", () => {

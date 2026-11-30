@@ -609,7 +609,8 @@ function inScope(q: ParsedQuery, uri: string, e?: Element): boolean {
     const qn = e.qualifiedName.toLowerCase();
     if (qn === s || qn.startsWith(s + "::")) return true;
   }
-  return !s.includes("::") && decodeURIComponent(uri).toLowerCase().endsWith(s);
+  const u = decodeURIComponent(uri).toLowerCase();
+  return !s.includes("::") && (u === s || u.endsWith("/" + s));
 }
 
 /** Whether an element matches a parsed query. */

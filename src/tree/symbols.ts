@@ -7,9 +7,21 @@ export interface SymbolEntry {
   kind: string;
   /** Qualified name of the owner, "" at the top level. */
   container: string;
+  /** Name of the matching `vscode.SymbolKind` member. */
+  symbolKind: string;
   uri: string;
   line: number;
   column: number;
+}
+
+/** The `vscode.SymbolKind` member name for an element kind. */
+export function symbolKindOf(kind: string): string {
+  if (kind === "package") return "Package";
+  if (kind.endsWith(" def")) return kind.startsWith("attribute") || kind.startsWith("enum") ? "Struct" : "Class";
+  if (kind === "port" || kind === "attribute" || kind === "item" || kind === "part") return kind === "port" ? "Interface" : "Field";
+  if (kind.startsWith("action") || kind.startsWith("calc") || kind.startsWith("state")) return "Function";
+  if (kind.startsWith("requirement") || kind.startsWith("constraint")) return "Constant";
+  return "Object";
 }
 
 /** Named elements whose name, short name or qualified name contains `query` (case-insensitive; empty matches all), up to `limit`. */
@@ -22,7 +34,7 @@ export function workspaceSymbols(index: ModelIndex, query: string, limit = 200):
       const hay = `${e.name} ${e.shortName ?? ""} ${e.qualifiedName ?? ""}`.toLowerCase();
       if (!q || hay.includes(q)) {
         const r = e.nameRange ?? e.range;
-        out.push({ name: e.name, kind: e.kind, container: e.owner?.qualifiedName ?? "", uri: e.uri, line: r.start.line, column: r.start.column });
+        out.push({ name: e.name, kind: e.kind, symbolKind: symbolKindOf(e.kind), container: e.owner?.qualifiedName ?? "", uri: e.uri, line: r.start.line, column: r.start.column });
       }
     }
     for (const m of e.members) visit(m);

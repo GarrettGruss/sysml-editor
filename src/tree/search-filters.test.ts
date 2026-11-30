@@ -25,8 +25,10 @@ describe("filtered search", () => {
     const ix = setup();
     expect(buildElementFilter(ix, "engine in:P").matches).toBe(2);
     expect(buildElementFilter(ix, "engine in:b.sysml").matches).toBe(1);
-    expect([...buildElementFilter(ix, "engine kind:part_def").files].sort()).toEqual([A, B]);
-    expect(buildElementFilter(ix, "engine kind:part_def").matches).toBe(2);
+    ix.setDocument("file:///w/data.sysml", "package D { part def Engine; }");
+    expect(buildElementFilter(ix, "engine in:a.sysml").matches).toBe(2);
+    expect([...buildElementFilter(ix, "engine kind:part_def").files].sort()).toEqual([A, B, "file:///w/data.sysml"]);
+    expect(buildElementFilter(ix, "engine kind:part_def").matches).toBe(3);
     expect(buildElementFilter(ix, "kind:part in:P").matches).toBe(1);
   });
 
@@ -52,7 +54,7 @@ describe("workspaceSymbols", () => {
     const ix = setup();
     const s = workspaceSymbols(ix, "gear");
     expect(s).toHaveLength(1);
-    expect(s[0]).toMatchObject({ name: "Gear", container: "P::Inner", uri: A, line: 3 });
+    expect(s[0]).toMatchObject({ symbolKind: "Class", name: "Gear", container: "P::Inner", uri: A, line: 3 });
     expect(workspaceSymbols(ix, "").length).toBeGreaterThan(5);
     expect(workspaceSymbols(ix, "", 2)).toHaveLength(2);
   });
