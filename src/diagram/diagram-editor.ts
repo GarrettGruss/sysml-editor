@@ -30,6 +30,7 @@ import { DiagramState, decideSave, followRename, forceChange, hashViewModel, not
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem } from "./format.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
+import { runGestureReportingDrops } from "./gesture-drop.js";
 
 export const VIEW_TYPE = "sysml.diagram";
 const REFRESH_DEBOUNCE_MS = 50;
@@ -91,6 +92,8 @@ export class SysmlDiagramDocument implements vscode.CustomDocument {
   layoutWaiters: Array<() => void> = [];
   /** Whether the root has been checked against the kind since the document was opened. */
   rootChecked = false;
+  /** Count of webview model edits dropped for a stale generation; a driven gesture compares it to report the drop. */
+  droppedModelEdits = 0;
   /** A new diagram that has no file yet (D37): its URI is the intended path, it is written when saved. */
   pending = false;
   /** The generated text of a pending diagram, for Revert. */
@@ -506,6 +509,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "model":
         if (m.generation !== undefined && m.generation !== doc.state.generation) {
           // Never silent: the diagram was reloaded after the webview's last render, so the gesture is not applied; say so and redraw.
+          doc.droppedModelEdits++;
           this.log(`diagram: dropped a model edit from generation ${String(m.generation)}`);
           this.notice(doc, "The diagram was reloaded while you were editing, so that action was not applied. Try it again.");
           p.lastHash = undefined;
@@ -1640,8 +1644,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       // A gesture made on a stale render is dropped by the generation check: let the webview catch up first.
       const d = this.docs.get(uri.toString());
       if (d) await this.waitUntil(() => [...(this.panels.get(d.key) ?? [])].every((p) => !p.ready || p.lastHash?.startsWith(`${d.state.generation}:`)), 10_000, "the diagram to be drawn at its latest generation", d.key);
-      const r = await this.request<"gestureResult">(uri, (requestId) => ({ type: "testGesture", requestId, gesture }));
-      if (r.error) throw new Error(`gesture ${gesture.kind} failed in the webview: ${r.error}`);
+      await runGestureReportingDrops(gesture.kind, () => d?.droppedModelEdits ?? 0, () => this.request<"gestureResult">(uri, (requestId) => ({ type: "testGesture", requestId, gesture })));
     },
     setUi: (ui) => { this.ui = ui ? { ...defaultUi, ...ui } : defaultUi; },
     selectionKey: () => this.selectionKey,
