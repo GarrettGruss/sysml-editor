@@ -92,7 +92,7 @@ export class Resolver {
     const out: Element[] = [];
     for (const m of members) {
       if (m.kind === "import" || m.kind === "expose") continue;
-      if (m.name !== seg && m.shortName !== seg) continue;
+      if (m.nameImplicit || m.name !== seg && m.shortName !== seg) continue;
       if (m.kind === "alias") {
         const t = this.aliasTarget(m, guard);
         if (t) pushUnique(out, t);
@@ -118,7 +118,7 @@ export class Resolver {
     const members = this.equivalents(ns).flatMap((s) => s.members);
     for (const m of members) {
       if (m.kind === "import" || m.kind === "expose" || (!all && m.visibility === "private")) continue;
-      if (m.name !== seg && m.shortName !== seg) continue;
+      if (m.nameImplicit || m.name !== seg && m.shortName !== seg) continue;
       if (m.kind === "alias") {
         const t = this.aliasTarget(m, guard);
         if (t) pushUnique(out, t);
@@ -218,7 +218,7 @@ export class Resolver {
         seen.add(s);
         for (const m of s.members) {
           if (m.kind === "import" || m.visibility === "private") continue;
-          if ((m.name === seg || m.shortName === seg) && m.kind !== "alias") pushUnique(out, m);
+          if (!m.nameImplicit && (m.name === seg || m.shortName === seg) && m.kind !== "alias") pushUnique(out, m);
           walk(m);
         }
       }

@@ -271,6 +271,7 @@ interface MutableElement {
   isDefinition: boolean;
   isUsage: boolean;
   name?: string;
+  nameImplicit?: boolean;
   shortName?: string;
   qualifiedName?: string;
   owner?: MutableElement;
@@ -384,6 +385,12 @@ class Builder {
         (c): c is TerminalNode => c instanceof TerminalNode && c.symbol.type === SysMLv2Parser.REGULAR_COMMENT,
       );
       if (t?.symbol.text) el.documentation = processDocComment(t.symbol.text);
+    }
+    // An unnamed usage that redefines a feature (`part :>> engines;`) takes the redefined feature's name.
+    if (el.name === undefined && el.isUsage && el.redefines.length > 0 && el.kind !== "import" && el.kind !== "expose") {
+      const parts = el.redefines[0]!.split("::").map((s) => s.trim().replace(/^'(.*)'$/, "$1"));
+      const last = parts[parts.length - 1];
+      if (last && /^[\p{L}_][\p{L}\p{N}_]*$/u.test(last)) { el.name = last; el.nameImplicit = true; }
     }
     // Qualified name: undefined when any ancestor is unnamed.
     if (el.name !== undefined && (!owner || owner.qualifiedName !== undefined)) {

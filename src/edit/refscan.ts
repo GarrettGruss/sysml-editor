@@ -83,7 +83,7 @@ export class Inherit {
 
   member(el: Element, seg: string): Element | undefined {
     for (const t of this.closure(el)) {
-      const m = t.members.find((x) => x.kind !== "import" && x.kind !== "alias" && (x.name === seg || x.shortName === seg));
+      const m = t.members.find((x) => x.kind !== "import" && x.kind !== "alias" && !x.nameImplicit && (x.name === seg || x.shortName === seg));
       if (m) return m;
     }
     return undefined;

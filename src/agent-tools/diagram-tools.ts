@@ -67,7 +67,7 @@ function wrote(ctx: ToolContext, r: DiagramWriteResult, extra: Record<string, un
       ? "Applied to the open diagram editor as an unsaved change; the user can undo it (Ctrl+Z) or save it."
       : r.applied === "file"
         ? "Written to the diagram file (it is not open in an editor)."
-        : "Nothing changed.";
+        : "Nothing changed: the diagram already matched the request (for a layout of a diagram that is not open, it stores no positions to clear; they are computed when it is opened).";
   return json({ path: r.path, applied: r.applied, note, ...extra, diagram: describeDiagram(r.doc, ctx.index, { sourceOf: r.sourceOf }) });
 }
 

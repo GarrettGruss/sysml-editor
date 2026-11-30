@@ -60,6 +60,8 @@ export interface Element {
   readonly specializes: readonly string[];
   /** `:>` / `subsets` on a usage; as written. */
   readonly subsets: readonly string[];
+  /** True when `name` was derived from the redefined feature (`part :>> engines;`), not written in the text. */
+  readonly nameImplicit?: boolean;
   /** `:>>` / `redefines`; as written. */
   readonly redefines: readonly string[];
   /** `::>` / `references`; as written. */
