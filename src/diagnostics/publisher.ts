@@ -3,16 +3,23 @@ import { isLibraryUri, type ModelIndex } from "../model/index.js";
 import { computeFileProblems } from "./problems.js";
 
 const DELAY_MS = 200;
+const IDLE_MS = 2000;
 
 /** Publishes each workspace file's problems to the Problems panel and keeps them current. */
 export function registerDiagnostics(index: ModelIndex): vscode.Disposable {
   const collection = vscode.languages.createDiagnosticCollection("sysml");
-  let timer: NodeJS.Timeout | undefined;
+  let fast: NodeJS.Timeout | undefined;
+  let slow: NodeJS.Timeout | undefined;
 
-  const publish = (uri: string) => {
+  const publish = (uri: string): boolean => {
     const target = vscode.Uri.parse(uri);
-    if (!index.getDocument(uri)) return collection.delete(target);
-    const { problems } = computeFileProblems(index, uri);
+    if (!index.getDocument(uri)) {
+      collection.delete(target);
+      return true;
+    }
+    const { problems, detailsPending } = computeFileProblems(index, uri);
+    // Provisional syntax errors are not shown; the file is published again once details arrive.
+    if (detailsPending) return false;
     collection.set(
       target,
       problems.map((p) => {
@@ -25,22 +32,36 @@ export function registerDiagnostics(index: ModelIndex): vscode.Disposable {
         return d;
       }),
     );
+    return true;
   };
-  const flush = () => {
-    timer = undefined;
-    // A change can alter other files' unresolved names, so every workspace file is refreshed.
-    collection.clear();
-    for (const u of index.uris()) if (!isLibraryUri(u)) publish(u);
+  const changed = new Set<string>();
+  const flushChanged = () => {
+    fast = undefined;
+    for (const u of changed) if (!isLibraryUri(u) && !publish(u)) changed.add(u);
+    const retry = [...changed].some((u) => index.getDocument(u)?.detailsPending);
+    changed.clear();
+    if (retry) fast = setTimeout(() => ((fast = undefined), flushAll()), DELAY_MS * 5);
   };
-  const schedule = () => {
-    timer ??= setTimeout(flush, DELAY_MS);
+  // Other files' unresolved names can change with any edit; refresh them once edits go idle.
+  const flushAll = () => {
+    slow = undefined;
+    for (const u of index.uris()) {
+      if (isLibraryUri(u)) continue;
+      publish(u);
+    }
   };
-  const sub = index.onDidChange(schedule);
-  schedule();
+  const sub = index.onDidChange((e) => {
+    for (const u of e.uris) changed.add(u);
+    fast ??= setTimeout(flushChanged, DELAY_MS);
+    if (slow) clearTimeout(slow);
+    slow = setTimeout(flushAll, IDLE_MS);
+  });
+  slow = setTimeout(flushAll, DELAY_MS);
   return {
     dispose: () => {
       sub.dispose();
-      if (timer) clearTimeout(timer);
+      if (fast) clearTimeout(fast);
+      if (slow) clearTimeout(slow);
       collection.dispose();
     },
   };
