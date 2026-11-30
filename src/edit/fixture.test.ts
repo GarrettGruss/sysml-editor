@@ -148,7 +148,7 @@ describe.skipIf(!present)("edit plans on the Annex A fixture (1,581 lines)", { t
   });
 
   it("round trip: insert then delete restores the text byte for byte (owners with a body)", () => {
-    const owners = spread(els.filter((e) => e.bodyRange && e.members.length > 0 && !e.kind.startsWith("enum") && e.kind !== "doc" && e.kind !== "comment" && e.qualifiedName !== undefined && !e.nameImplicit), 12);
+    const owners = spread(els.filter((e) => e.bodyRange && e.members.length > 0 && !e.kind.startsWith("enum") && e.kind !== "doc" && e.kind !== "comment" && e.qualifiedName !== undefined), 12);
     for (const o of owners) {
       for (const pos of ["end", "start"] as const) {
         const ins = planInsertMember(ix, o, { kind: "part", name: "zzInserted" }, pos);

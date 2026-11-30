@@ -46,10 +46,15 @@ export function deleteEdit(index: ModelIndex, el: Element): { ok: true; edit: Te
   }
   // Inline: other declarations share the line.
   const next = toks.find((t) => t.start >= de && t.start < lineEnd && (isCode(t) || isBlockComment(t)));
-  if (next) return { ok: true, edit: { uri, range: { start: ds, end: next.start }, newText: "" } };
   let prev = -1;
   for (let i = 0; i < toks.length && toks[i]!.end <= ds; i++) if (!isWs(toks[i]!)) prev = i;
   const p = prev >= 0 ? toks[prev]! : undefined;
+  if (next) {
+    // The last declaration before a closing `}` on the same line: cut the space before it, not the one after (`{@A; part x;}` back to `{@A;}`).
+    if (next.end - next.start === 1 && text[next.start] === "}" && p && text[p.start] !== "{" && !isLineComment(p) && !text.slice(p.end, ds).includes("\n"))
+      return { ok: true, edit: { uri, range: { start: p.end, end: de }, newText: "" } };
+    return { ok: true, edit: { uri, range: { start: ds, end: next.start }, newText: "" } };
+  }
   if (p && !text.slice(p.end, ds).includes("\n")) {
     // Skip a line comment that is not on this line (cannot be: same line) and cut from the previous token.
     if (isLineComment(p)) return fail("The declaration follows a comment on the same line and cannot be removed safely.");
