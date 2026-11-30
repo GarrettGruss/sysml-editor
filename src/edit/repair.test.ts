@@ -78,6 +78,29 @@ describe("planReplaceReference", () => {
   });
 });
 
+describe("review fixes", () => {
+  const T = "package P { part def X { part a { port p; port q; } part b { port r; } connect a.p to b.r; } part u; part v :> u; action def Act { action a1; action a2; first a1 then a2; } part def F { part s { out port o; } part t { in port i; } flow from s.o to t.i; } }\n";
+  test("replace keeps the feature-chain prefix", () => {
+    const { ix, q } = setup(T);
+    const conn = q("P::X").members.find((m) => m.kind === "connect")!;
+    expect(after(planReplaceReference(ix, conn, q("P::X::a::p"), q("P::X::a::q")), T)).toContain("connect a.q to b.r;");
+    expect(reason(planReplaceReference(ix, conn, q("P::X::a::p"), q("P::X::b::r")))).toMatch(/same element/);
+  });
+  test("convert refuses a usage that is subsetted", () => {
+    const { ix, q } = setup(T);
+    expect(reason(planConvert(ix, q("P::u"), "item"))).toMatch(/subsets or redefines/);
+  });
+  test("action to state with successions is rejected", () => {
+    const { ix, q } = setup(T);
+    expect(planConvert(ix, q("P::Act"), "state def").ok).toBe(false);
+  });
+  test("flow is not reversible", () => {
+    const { ix, q } = setup(T);
+    const flow = q("P::F").members.find((m) => m.kind === "flow")!;
+    expect(reason(planReverse(ix, flow))).toMatch(/only/);
+  });
+});
+
 describe("planReverse", () => {
   test("swaps the ends of a connection and a dependency", () => {
     const { ix, q } = setup(BASE);

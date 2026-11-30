@@ -1,4 +1,4 @@
-import type { Element, ModelIndex } from "../model/index.js";
+import { quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { declarationTokens, findRuns } from "./decl.js";
 import { checkElement, describeElement } from "./guard.js";
 import { importEdits, referenceText } from "./refs.js";
@@ -47,6 +47,18 @@ export function planConvert(index: ModelIndex, el: Element, newKind: string): Pl
       return fail(`${describeElement(el)} ${el.isDefinition ? "specializes" : "is typed by"} ${describeElement(t)}, a ${t.kind}; the kinds would not match.`);
     }
   }
+  if (base === "action" || base === "state") {
+    const own = el.members.find((m) => ["succession", "transition", "entry", "exit", "do"].includes(m.kind) || m.kind.startsWith("entry") || m.kind.startsWith("exit"));
+    if (own) return fail(`${describeElement(el)} owns a ${own.kind}, which has no equivalent in a ${want}; remove it before converting.`);
+  }
+  if (el.isUsage) {
+    let dependent: Element | undefined;
+    everyElement(index, (e) => {
+      if (dependent || e === el) return;
+      if ([...e.subsets, ...e.redefines].some((r) => index.resolve(r, e) === el)) dependent = e;
+    });
+    if (dependent) return fail(`${describeElement(dependent)} subsets or redefines ${describeElement(el)}; converting it to ${want} could make the kinds disagree. Convert or change that element first.`);
+  }
   if (el.isDefinition) {
     let clash: Element | undefined;
     everyElement(index, (e) => {
@@ -91,7 +103,14 @@ export function planReplaceReference(index: ModelIndex, holder: Element, from: E
   const toks = declarationTokens(c.state.text, holder);
   const edits: TextEdit[] = [];
   for (const t of new Set(texts)) {
-    for (const run of findRuns(toks, t)) edits.push({ uri: holder.uri, range: { start: run.toks[0]!.start, end: run.toks[run.toks.length - 1]!.end }, newText: r.text });
+    for (const run of findRuns(toks, t)) {
+      if (run.toks.some((k) => k.text === ".")) {
+        // A feature chain (`a.p`): keep the prefix, change only the last name; the new feature must sit in the same owner.
+        if (to.owner !== from.owner || to.name === undefined) return fail(`${describeElement(to)} is not a member of the same element as ${describeElement(from)}, so it cannot replace the end of the chain '${t}'.`);
+        const last = run.toks[run.toks.length - 1]!;
+        edits.push({ uri: holder.uri, range: { start: last.start, end: last.end }, newText: quoteName(to.name) });
+      } else edits.push({ uri: holder.uri, range: { start: run.toks[0]!.start, end: run.toks[run.toks.length - 1]!.end }, newText: r.text });
+    }
   }
   if (!edits.length) return fail(`Could not find the reference to ${describeElement(from)} in the declaration of ${describeElement(holder)}.`);
   const imp = importEdits(index, r.need ? [r.need] : []);
@@ -99,7 +118,7 @@ export function planReplaceReference(index: ModelIndex, holder: Element, from: E
   return validatePlan(index, { ok: true, edits: [...imp.edits, ...edits], description: `Replace ${describeElement(from)} with ${describeElement(to)} in ${describeElement(holder)}` });
 }
 
-const REVERSIBLE = new Set(["connect", "bind", "flow", "dependency", "succession"]);
+const REVERSIBLE = new Set(["connect", "bind", "dependency", "succession"]);
 
 /** Swap the two ends of a connection, binding, flow, dependency or succession statement. */
 export function planReverse(index: ModelIndex, rel: Element): PlanResult {
