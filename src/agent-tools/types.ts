@@ -97,7 +97,7 @@ export interface DiagramService {
   /** The active diagram editor with the id under the pointer and the selected ids (diagram node and edge ids), and the paths of the other open diagrams. */
   editorState(): EditorState;
   /** Open diagram: the Auto-layout command (undoable, unsaved). Closed: stored positions are cleared in the file. */
-  layout(path: string): Promise<DiagramWriteResult>;
+  layout(path: string, direction?: "down" | "right"): Promise<DiagramWriteResult>;
 }
 
 /** `text` is JSON. `image` is set by `sysml_read_diagram` when an image was asked for and could be rendered. */

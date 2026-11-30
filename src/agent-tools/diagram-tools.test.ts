@@ -192,6 +192,12 @@ describe("sysml_add_to_diagram, sysml_remove_from_diagram and sysml_layout_diagr
     expect(await ok(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld" })).toMatchObject({ applied: "file" });
     expect(diagrams.laidOut).toEqual(["ports-general.sysmld"]);
   });
+  it("layout passes a direction on and rejects an invalid one", async () => {
+    const { ctx, diagrams } = setup();
+    await ok(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld", direction: "down" });
+    expect(diagrams.layoutDirections).toEqual(["down"]);
+    await fails(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld", direction: "up" });
+  });
   it("all four write tools refuse in an untrusted workspace, and the read tools still work", async () => {
     const { ctx, diagrams } = setup();
     diagrams.trusted = false;
