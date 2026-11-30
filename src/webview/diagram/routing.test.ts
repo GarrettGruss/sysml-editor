@@ -180,3 +180,13 @@ describe("edges do not run on top of each other", () => {
       expect(collinearOverlap(typing[i - 1]!, typing[i]!, compositionRoute[j - 1]!, compositionRoute[j]!)).toBeLessThanOrEqual(4);
   });
 });
+
+describe("stored routes and other nodes (#114)", () => {
+  it("a stored route through another node is replaced by one around it", () => {
+    const a = { x: 0, y: 0, w: 60, h: 40 }, b = { x: 300, y: 0, w: 60, h: 40 }, mid = { x: 130, y: 0, w: 100, h: 40 };
+    const stored = [{ x: 60, y: 20 }, { x: 300, y: 20 }];
+    const r = edgeRoute({ box: a }, { box: b }, stored, [mid]);
+    expect(routeThroughBox(r, mid)).toBe(false);
+    expect(edgeRoute({ box: a }, { box: b }, stored, [])).toEqual(stored);
+  });
+});
