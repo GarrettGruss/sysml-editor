@@ -270,6 +270,62 @@ const setProperties: ToolDefinition = {
   },
 };
 
+// ------------------------------------------------------------------ sysml_repair_element
+
+const repairElement: ToolDefinition = {
+  name: "sysml_repair_element",
+  description:
+    "Repair an element or relationship in place, as one text edit. `op: \"convert\"` changes the kind keyword of `element` to `kind` (part def to item def, part to item, action to state; other conversions are refused with the reason, as are ones that would make a type or supertype disagree). " +
+    "`op: \"replace\"` makes the declaration of `element` (a usage, a definition or a statement) refer to `with` instead of `from` (both qualified names; the same kind); an import is added when needed. " +
+    "`op: \"reverse\"` swaps the two ends of a connection, binding, flow, dependency or succession (`element`, or `statement`, the locator that sysml_read_diagram lists). " +
+    "Applied directly, saved, one undo step. Refused for files with syntax errors, inherited features and in an untrusted workspace.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      op: { type: "string", enum: ["convert", "replace", "reverse"] },
+      element: { type: "string", minLength: 1, description: "Qualified name of the element or relationship." },
+      statement: {
+        type: "object",
+        description: "An unnamed statement: its locator.",
+        properties: { owner: { type: "string", minLength: 1 }, kind: { type: "string", minLength: 1 }, ends: { type: "array", items: { type: "string" } }, index: { type: "integer", minimum: 0 }, fingerprint: { type: "string" } },
+        required: ["owner", "kind", "ends"],
+        additionalProperties: false,
+      },
+      kind: { type: "string", description: "convert: the new kind, such as item def or item." },
+      from: { type: "string", description: "replace: qualified name of the element now referenced." },
+      with: { type: "string", description: "replace: qualified name of the element to reference instead." },
+    },
+    required: ["op"],
+    additionalProperties: false,
+  },
+  readOnly: false,
+  async handler(input, ctx) {
+    const ed = editing(ctx);
+    let t: Target;
+    if (input.statement !== undefined && typeof input.statement === "object") {
+      const { fingerprint, ...loc } = input.statement as { owner: string; kind: string; ends: string[]; index?: number; fingerprint?: string };
+      const el = resolveReference({ locator: loc }, { sources: [] }, ctx.index);
+      if (!el) throw new ToolError(`No ${loc.kind} with ends [${(loc.ends ?? []).join(", ")}] in "${loc.owner}". Use the locator from sysml_read_diagram exactly as listed.`);
+      staleCheck(ctx, el, loc.index, fingerprint);
+      if (isLibraryUri(el.uri)) throw new ToolError("That statement is standard library content, which is read-only.");
+      t = { element: el };
+    } else if (typeof input.element === "string" && input.element !== "") t = locate(ctx, ed, input.element, "element");
+    else throw new ToolError("Give `element` (a qualified name) or `statement` (a locator).");
+    const refusal = t.context ? ed.service.refuseIfInherited(t, "changed") : undefined;
+    if (refusal) throw refused(refusal);
+    const need = (k: string) => {
+      if (typeof input[k] !== "string" || input[k] === "") throw new ToolError(`The ${String(input.op)} operation needs \`${k}\`.`);
+      return input[k] as string;
+    };
+    let r: OpOk;
+    if (input.op === "convert") r = ok(await ed.service.convert(t.element, need("kind")));
+    else if (input.op === "replace") r = ok(await ed.service.replaceReference(t.element, locate(ctx, ed, need("from"), "from element").element, locate(ctx, ed, need("with"), "with element").element));
+    else if (input.op === "reverse") r = ok(await ed.service.reverse(t.element));
+    else throw new ToolError("`op` must be convert, replace or reverse.");
+    return summary(ctx, r, { op: input.op, description: r.description });
+  },
+};
+
 // ------------------------------------------------------------------ sysml_create_relationship
 
 function relationshipEnd(ctx: ToolContext, ed: EditContext, qn: string, what: string): Target {
@@ -444,6 +500,6 @@ const setTransition: ToolDefinition = {
   },
 };
 
-export const editToolDefinitions: readonly ToolDefinition[] = [createElement, deleteElement, renameElement, setProperties, createRelationship, setTransition];
+export const editToolDefinitions: readonly ToolDefinition[] = [createElement, deleteElement, renameElement, setProperties, createRelationship, setTransition, repairElement];
 
 export type { Element };

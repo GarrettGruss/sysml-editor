@@ -5,7 +5,7 @@
  * saves the touched files, and forces the resulting changes onto diagram files (design D6, D11, D18).
  */
 import {
-  buildDeclaration, planConnect, planDependency, planSpecialize, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
+  buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
   planSetMultiplicity, planSetShortName, planSetType, validatePlan,
   isPlanCurrent, sourceMatches, sourceOf,
   detectIndentUnit, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
@@ -950,6 +950,21 @@ export class ModelService {
   /** `:> target` on the definition `source`: a model edit, saved at once. The source must be declared here, not inherited. */
   specialize(source: Element, target: Element, origin?: Origin): Promise<OpResult> {
     return this.plain([source, target], ([s, t]) => planSpecialize(this.index, s!, t!), () => [source.uri], origin);
+  }
+
+  /** Change the kind keyword (`part def` to `item def`): a model edit, saved at once. */
+  convert(element: Element, newKind: string, origin?: Origin): Promise<OpResult> {
+    return this.plain([element], ([e]) => planConvert(this.index, e!, newKind), () => [element.uri], origin);
+  }
+
+  /** In the declaration of `holder`, refer to `to` instead of `from`. */
+  replaceReference(holder: Element, from: Element, to: Element, origin?: Origin): Promise<OpResult> {
+    return this.plain([holder, from, to], ([h, f, t]) => planReplaceReference(this.index, h!, f!, t!), () => [holder.uri], origin);
+  }
+
+  /** Swap the two ends of a connection, binding, flow, dependency or succession. */
+  reverse(relationship: Element, origin?: Origin): Promise<OpResult> {
+    return this.plain([relationship], ([r]) => planReverse(this.index, r!), () => [relationship.uri], origin);
   }
 
   /** `dependency from client to supplier;` in `owner` (default: the package of the client), placed on the origin diagram. */
