@@ -254,7 +254,8 @@ export function attachToHeader(route: Pt[], end: EdgeEnd, atStart: boolean): Pt[
 /** The route to draw: the stored (or ELK) one while it fits, otherwise a computed orthogonal one. */
 export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = []): Pt[] {
   const header = (r: Pt[]) => attachToHeader(attachToHeader(r, src, true), tgt, false);
-  if (routeFits(stored as Pt[] | undefined, src.box, tgt.box)) return header(clean(stored!.map((p) => ({ x: p.x, y: p.y }))));
+  // A stored or ELK route is kept only while it stays clear of other nodes (and so of their labels).
+  if (routeFits(stored as Pt[] | undefined, src.box, tgt.box) && !obstacles.some((o) => routeThroughBox(stored as Pt[], o))) return header(clean(stored!.map((p) => ({ x: p.x, y: p.y }))));
   const sa = src.owner ? outwardSide(src.box, src.owner) : undefined;
   const sb = tgt.owner ? outwardSide(tgt.box, tgt.owner) : undefined;
   return header(routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others));

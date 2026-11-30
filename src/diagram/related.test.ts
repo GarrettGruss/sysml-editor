@@ -46,6 +46,15 @@ describe("show and hide parts and ports", () => {
     expect(vm.nodes.find((n) => n.id === port.id)).toMatchObject({ shape: "port", attachedTo: "n1" });
   });
 
+  it("ticking a part on a general view nests it in its owner node (#112)", () => {
+    const d = draw(empty(), "Fleet::Frigate");
+    const r = setMembers(d, ix, "n1", new Set([referenceKey({ ref: "Fleet::Frigate::engine" })]));
+    const part = r.doc.nodes.find((n) => n.ref === "Fleet::Frigate::engine")!;
+    expect(part.parent).toBe("n1");
+    const vm = buildViewModel(r.doc, resolveDiagram(r.doc, ix), ix);
+    expect(vm.nodes.find((n) => n.id === part.id)?.parent).toBe("n1");
+  });
+
   it("unticking a part removes only its node and lines", () => {
     let d = draw(empty(), "Fleet::Frigate", "Fleet::Frigate::engine", "Fleet::Engine");
     const r = setMembers(d, ix, "n1", new Set());
