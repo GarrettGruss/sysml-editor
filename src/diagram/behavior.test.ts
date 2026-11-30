@@ -230,7 +230,7 @@ describe("notation", () => {
     const op = r.vm.nodes.find((n) => n.label === "operating")!;
     expect(op.compartments?.[0]?.lines).toEqual(["entry / coolDown", "do / glow", "exit / dim"]);
     expect(r.vm.nodes.find((n) => n.label === "low")!.parent).toBe(op.id);
-    expect(r.vm.edges.map((e) => e.label).filter(Boolean)).toEqual(expect.arrayContaining(["TurnOn [powerAvailable] / action logEvent", "TurnOff", "Overheat"]));
+    expect(r.vm.edges.map((e) => e.label).filter(Boolean)).toEqual(expect.arrayContaining(["off_to_on: TurnOn [powerAvailable] / action logEvent", "on_to_off: TurnOff", "low_to_high: Overheat"]));
   });
   it("use cases: ovals, actor and subject connected to the use case, include edges", async () => {
     const index = load(WS + "usecases.sysml");
