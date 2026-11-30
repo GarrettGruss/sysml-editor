@@ -175,6 +175,7 @@ describe("sysml_add_to_diagram, sysml_remove_from_diagram and sysml_layout_diagr
     diagrams.open.add("ports-general.sysmld");
     r = await ok(ctx, "sysml_add_to_diagram", { path: "ports-general.sysmld", elements: ["Ports::Power"] });
     expect(r.applied).toBe("none"); // already shown
+    expect(String(r.note)).toContain("already matched");
     expect(r.added).toBe(0);
     await fails(ctx, "sysml_add_to_diagram", { path: "ports-general.sysmld", elements: ["Nothing::Here"] });
   });
