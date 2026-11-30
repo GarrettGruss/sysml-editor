@@ -200,11 +200,11 @@ export function behaviorTests(c: Ctx): Test[] {
       assert.ok(operating.text?.includes("entry / coolDown") && operating.text.includes("do / glow") && operating.text.includes("exit / dim"), `compartments: ${operating.text}`);
       for (const n of ["low", "high"]) assert.strictEqual(state(n).parent, operating.id, `${n} is inside operating`);
       assert.strictEqual(state("operating").parent, state("lamp").id);
-      const edge = m.edges.find((e) => e.label?.startsWith("TurnOn"))!;
-      assert.strictEqual(edge.label, "TurnOn [powerAvailable] / action logEvent", "trigger [guard] / effect");
+      const edge = m.edges.find((e) => e.label?.includes("TurnOn"))!;
+      assert.strictEqual(edge.label, "off_to_on: TurnOn [powerAvailable] / action logEvent", "trigger [guard] / effect");
       assert.strictEqual(edge.source, state("off").id);
       assert.strictEqual(edge.target, operating.id);
-      assert.ok(m.edges.some((e) => e.label === "TurnOff"), "a transition with only a trigger shows only the trigger");
+      assert.ok(m.edges.some((e) => e.label === "on_to_off: TurnOff"), "a transition with only a trigger shows only the trigger");
       const startNode = m.nodes.find((n) => n.shape === "start")!;
       assert.strictEqual(m.edges.find((e) => e.source === startNode.id)!.target, state("off").id, "the initial pseudostate leads to the first state");
       assert.ok(state("off").y < operating.y, "top to bottom");
@@ -404,7 +404,7 @@ export function behaviorTests(c: Ctx): Test[] {
       await gesture(diagram, { kind: "property", field: "effect", value: "action logEvent2" });
       await waitFor(() => onDisk(model).includes("if powerAvailable and ready do action logEvent2 then operating;"), 15000, "the new guard and effect are written");
       assert.match(onDisk(model), /transition off_to_on first off accept TurnOn if powerAvailable and ready do action logEvent2 then operating;/, "the whole statement, name kept");
-      await c.eventually(async () => assert.ok((await metrics(diagram)).edges.some((e) => e.label === "TurnOn [powerAvailable and ready] / action logEvent2")), "the label follows");
+      await c.eventually(async () => assert.ok((await metrics(diagram)).edges.some((e) => e.label === "off_to_on: TurnOn [powerAvailable and ready] / action logEvent2")), "the label follows");
     })],
 
     ["Move a state: only the .sysmld changes (and only on save); the .sysml is byte-identical", scenario("BhMove", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, id, original }) => {
@@ -449,9 +449,9 @@ export function behaviorTests(c: Ctx): Test[] {
     })],
 
     ["Artifact: the editor with the State Transition palette and the properties of a selected transition (dark theme)", withFixtureDiagram("lamp-state-transition.sysmld", async (f) => {
-      await c.eventually(async () => assert.ok((await metrics(f)).edges.some((e) => e.label?.startsWith("TurnOn"))), "rendered");
+      await c.eventually(async () => assert.ok((await metrics(f)).edges.some((e) => e.label?.includes("TurnOn"))), "rendered");
       const m = await metrics(f);
-      const edge = m.edges.find((e) => e.label?.startsWith("TurnOn"))!;
+      const edge = m.edges.find((e) => e.label?.includes("TurnOn"))!;
       await gesture(f, { kind: "selectEdge", id: edge.id });
       await c.eventually(async () => {
         const p = (await metrics(f)).properties;

@@ -226,6 +226,13 @@ function edgeStyleOf(kind: string): EdgeStyle {
   return EDGE_STYLES[kind] ?? (kind.includes("connection") ? "connection" : "generic");
 }
 
+/** Standard SysML transition label: `name: trigger [guard] / effect`, each part only when present. */
+export function transitionLabel(name: string | undefined, t: { trigger?: string; guard?: string; effect?: string }): string {
+  const body = [t.trigger, t.guard !== undefined ? `[${t.guard}]` : undefined, t.effect !== undefined ? `/ ${t.effect}` : undefined].filter((x) => x !== undefined && x !== "").join(" ");
+  const n = name?.trim() ?? "";
+  return (n ? (body ? `${n}: ${body}` : n) : body).replace(/\s+/g, " ");
+}
+
 /** Label and details of a succession, flow, transition or message edge, read from the statement's source text. */
 function behaviorEdge(index: ModelIndex, el: Element): Partial<VmEdge> {
   const owner = el.owner;
@@ -244,8 +251,8 @@ function behaviorEdge(index: ModelIndex, el: Element): Partial<VmEdge> {
   if (el.kind === "transition") {
     const t = analyze(index, owner).transitions.find((x) => x.statement === el);
     if (!t) return {};
-    const text = [t.trigger, t.guard !== undefined ? `[${t.guard}]` : undefined, t.effect !== undefined ? `/ ${t.effect}` : undefined].filter((x) => x !== undefined && x !== "").join(" ");
-    return { ...(text ? { label: text.replace(/\s+/g, " ") } : {}), transition: { trigger: t.trigger ?? "", guard: t.guard ?? "", effect: t.effect ?? "" } };
+    const text = transitionLabel(el.name, t);
+    return { ...(text ? { label: text } : {}), transition: { trigger: t.trigger ?? "", guard: t.guard ?? "", effect: t.effect ?? "" } };
   }
   if (el.kind === "message") {
     const m = interactionOf(index, owner).messages.find((x) => x.statement === el);
