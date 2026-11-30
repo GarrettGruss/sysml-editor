@@ -1081,6 +1081,92 @@ package CameoUI_DGM {
         then action dropOnDiagramPane;
         then action associationDrawn;
     }
+
+    // ---- Deepened: index and overview pages ----
+    requirement <'CAM-DGM-132'> displayCommands {
+        doc /* Display commands only show elements that already exist in the model. Available commands: Display Related Elements, Paths, Internal Structure, Inner Elements (all diagrams); Parts/Ports, Hide All Ports, Provided/Required Interfaces (structure diagrams); Pins, Parameter Nodes, Expansion Nodes (activity); Points (state machine); Lifelines (sequence, communication); Messages (communication). Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149772/Displaying+elements */
+    }
+    requirement <'CAM-DGM-133'> overviewShapeSizing {
+        doc /* Two overview shapes get equal size by turning off Fit Content to the Shape Area and Autosize on both, setting preferred size, then dragging corners to equal height or width; a desired content size is set by enabling fit, dragging, then disabling it; Autosize or preferred size resets the 1:1 zoom. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149821/Overviewing+other+diagrams */
+    }
+    requirement <'CAM-DGM-134'> overviewContentKinds {
+        doc /* A diagram overview shape can show diagrams of many kinds, including dependency matrices, tables and relation maps. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149821/Overviewing+other+diagrams */
+    }
+    requirement <'CAM-DGM-135'> legendDefinition {
+        doc /* A legend is a model element defining styles for diagram symbols and table rows, grouping elements by criteria; several legend items can apply to one element, and legends are reusable across diagrams, tables and models. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149840/Legends */
+    }
+    requirement <'CAM-DGM-136'> legendCreateInDiagram {
+        doc /* A legend is created in a symbol diagram from the Common palette group (click Legend, then empty canvas) or the toolbar Create Legend entry; the legend shape's manipulator then creates its items. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149848/Creating+Legends */
+    }
+    requirement <'CAM-DGM-137'> legendCreateInTable {
+        doc /* A legend is created in a table from the table toolbar, shown as a bar above the table, and its specification window opens to create items. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149848/Creating+Legends */
+    }
+    requirement <'CAM-DGM-138'> compartmentKinds {
+        doc /* Compartments are boxes inside a shape (attributes, operations), labels beside the name (stereotypes above, constraints below, tagged values below or boxed), or areas next to a shape or path label; hidden compartments are suppressed or expanded, and compartment names have a visibility setting in symbol or project properties. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149988/Compartments */
+    }
+    requirement <'CAM-DGM-139'> smartManipulationScope {
+        doc /* Smart manipulation buttons on a symbol's border display or suppress compartments, create elements, set auto-size, reset a path label and draw common relationships. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149982/Smart+manipulation */
+    }
+    requirement <'CAM-DGM-140'> pathVersusRelationship {
+        doc /* A relationship links model elements; a path is only its representation on a diagram. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149960/Working+with+paths+and+relationships */
+    }
+    requirement <'CAM-DGM-141'> layoutTools {
+        doc /* Layout tools: orthogonal, hierarchic, organic, tree, circular, oblique and rectilinear path routers, plus class, composite structure, activity, state machine and business process layouts; any diagram except sequence can use the general tools. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150017/Layout */
+    }
+    requirement <'CAM-DGM-142'> quickLayoutEntry {
+        doc /* Quick Diagram Layout runs from Ctrl+Q, the toolbar button or Layout menu; a toolbar arrow, the Layout menu or a selection shortcut menu pick a specific tool; Layout Options opens a dialog. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150017/Layout */
+    }
+    requirement <'CAM-DGM-143'> layoutAutomatic {
+        doc /* Symbols are laid out automatically when displaying related elements, using wizards or creating related diagrams. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150017/Layout */
+    }
+    requirement <'CAM-DGM-144'> imageFormats {
+        doc /* Images are saved as EMF, EPS, JPEG, PNG, SVG, TIFF or WMF, for the active diagram, selected symbols or selected diagrams, from File > Save as Image. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150025/Saving+as+image */
+    }
+    requirement <'CAM-DGM-145'> layoutTemplateConcept {
+        doc /* A layout template defines a class's appearance and port layout once and reuses it for parts typed by that class; one class shape with its ports is allowed per template diagram, and templates are reusable in other projects by exporting packages. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150040/Layout+templates */
+    }
+    requirement <'CAM-DGM-146'> layoutTemplateFromStructure {
+        doc /* A template is derived from a composite structure diagram by right-clicking a part property and choosing Display > Layout Template > Create Template. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150055/Creating+layout+template */
+    }
+    requirement <'CAM-DGM-147'> layoutTemplateMode {
+        doc /* Project option Layout Template Creation Mode: Definition creates templates as class diagrams (default), Usage as composite structure diagrams. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150057/Layout+template+creation+mode */
+    }
+    requirement <'CAM-DGM-148'> layoutTemplateRemove {
+        doc /* An applied template is removed from a shape by Undo, or by deleting the shape and redisplaying it with Use Layout Template cleared. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150064/Removing+applied+layout+template+from+shape */
+    }
+    requirement <'CAM-DGM-149'> layoutTemplateAspect {
+        doc /* A layout template diagram may carry a diagram aspect, which restricts it to diagrams with the same aspect. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150073/Using+layout+templates+with+diagram+aspects */
+    }
+    requirement <'CAM-DGM-150'> predefinedAspects {
+        doc /* Predefined aspects ship with the SysML plugin under the auxiliary resources of the containment tree (MD Customization for SysML, additional stereotypes, aspects). Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150100/Finding+predefined+diagram+aspects */
+    }
+    requirement <'CAM-DGM-151'> aspectDiagramPreconditions {
+        doc /* An aspect diagram needs custom or predefined aspects and the Use Aspects option enabled; aspect composite structure diagrams are collected in an Aspect Diagram group. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150098/Creating+an+aspect+diagram */
+    }
+    requirement <'CAM-DGM-152'> printTargets {
+        doc /* Print covers the active diagram, chosen diagrams, all open diagrams or selected symbols, through Print, Print Options and Print Preview dialogs; image export limits also affect printing. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150123/Printing */
+    }
+    action def CreateLegendInDiagram {
+        doc /* Page: Creating legends. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149848/Creating+Legends */
+        action openDiagram;
+        then action chooseLegendFromPaletteOrToolbar;
+        then action clickEmptyCanvas;
+    }
+    action def QuickLayout {
+        doc /* Page: Layout. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150017/Layout */
+        action pressCtrlQ;
+    }
+    action def CreateLayoutTemplateFromPart {
+        doc /* Page: Creating layout template. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150055/Creating+layout+template */
+        action openStructureDiagram;
+        then action rightClickPartProperty;
+        then action chooseCreateTemplate;
+    }
+    action def PrintSelectedSymbols {
+        doc /* Page: Printing. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150123/Printing */
+        action selectSymbols;
+        then action choosePrintSelected;
+    }
     part def StyleEngineDialog :> Dialog;
     part def DgmXrefs { ref projectOptions : ProjectOptionsDialog; }
 }
