@@ -413,7 +413,11 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     if (deleted) {
       this.rescans.cancel(path);
       const prefix = path + "/";
-      for (const id of [...this.expandedIds]) if (id === path || id.startsWith(prefix)) this.expandedIds.delete(id);
+      // A late delete event may belong to a folder created again since: only a folder still gone forgets its expansion.
+      const gone0 = uri as vscode.Uri | undefined;
+      void (gone0 ? this.isGone(gone0) : Promise.resolve(true)).then((g) => {
+        if (g) for (const id of [...this.expandedIds]) if (id === path || id.startsWith(prefix)) this.expandedIds.delete(id);
+      });
     }
     if (this.filterValue !== "elements") {
       if (deleted) {
