@@ -609,7 +609,7 @@ export function interactionTests(c: Ctx): Test[] {
 
     ["a line drag stays drawn after release, routes around the end node and never leaves a bad route (D22, D23)", withCopy("lamp-state-transition.sysmld", "tmp-opt.sysmld", async () => {
       const f = "tmp-opt.sysmld";
-      const edge = async () => (await metrics(f)).edges.find((e) => e.label?.startsWith("TurnOn"))!;
+      const edge = async () => (await metrics(f)).edges.find((e) => e.label?.includes("TurnOn"))!;
       const e0 = await edge();
       const src = nodeOf(await metrics(f), e0.source);
       const horiz = Math.abs(e0.points[0]!.y - e0.points[1]!.y) < 0.5;
@@ -633,7 +633,7 @@ export function interactionTests(c: Ctx): Test[] {
 
     ["a click on a label selects its line at once and the label resizes in one go; a selected line has a highlight (screenshots)", withCopy("lamp-state-transition.sysmld", "tmp-lsel.sysmld", async () => {
       const f = "tmp-lsel.sysmld";
-      const edge = async () => (await metrics(f)).edges.find((e) => e.label?.startsWith("TurnOn"))!;
+      const edge = async () => (await metrics(f)).edges.find((e) => e.label?.includes("TurnOn"))!;
       const e0 = await edge();
       assert.deepStrictEqual((await metrics(f)).selected, []);
       assert.strictEqual((await metrics(f)).highlights, 0);
@@ -850,7 +850,7 @@ export function interactionTests(c: Ctx): Test[] {
     // ---- hand-edited line routes and labels -----------------------------------------------------
     ["dragging a segment of a line moves it orthogonally, stores the route as layout (dirty until save, .sysml untouched) and survives save and reopen", withCopy("lamp-state-transition.sysmld", "tmp-route.sysmld", async () => {
       const f = "tmp-route.sysmld";
-      const edge = async () => (await metrics(f)).edges.find((e) => e.label?.startsWith("TurnOn"))!;
+      const edge = async () => (await metrics(f)).edges.find((e) => e.label?.includes("TurnOn"))!;
       const stored = (id: string) => doc(f).edges.find((e) => e.id === id)!;
       const diskPoints = (id: string) => JSON.stringify((JSON.parse(readFileSync(uriOf(f).fsPath, "utf8")) as DiagramDoc).edges.find((e) => e.id === id)?.points);
       const e0 = await edge();
@@ -888,7 +888,7 @@ export function interactionTests(c: Ctx): Test[] {
 
     ["dragging an end segment past its node routes around the node; double-click adds a bend; both are layout only", withCopy("lamp-state-transition.sysmld", "tmp-route2.sysmld", async () => {
       const f = "tmp-route2.sysmld";
-      const edge = async () => (await metrics(f)).edges.find((e) => e.label?.startsWith("TurnOn"))!;
+      const edge = async () => (await metrics(f)).edges.find((e) => e.label?.includes("TurnOn"))!;
       const stored = (id: string) => doc(f).edges.find((e) => e.id === id)!;
       const e0 = await edge();
       const before = e0.points;
@@ -916,7 +916,7 @@ export function interactionTests(c: Ctx): Test[] {
 
     ["moving an end node keeps the user's route: interior bends stay, the route stays orthogonal and attached, nothing passes through the end nodes", withCopy("lamp-state-transition.sysmld", "tmp-route3.sysmld", async () => {
       const f = "tmp-route3.sysmld";
-      const edge = async () => (await metrics(f)).edges.find((e) => e.label?.startsWith("TurnOn"))!;
+      const edge = async () => (await metrics(f)).edges.find((e) => e.label?.includes("TurnOn"))!;
       const e0 = await edge();
       if (e0.points.length < 4) {
         await gesture(f, { kind: "dblclickEdge", id: e0.id });
@@ -951,7 +951,7 @@ export function interactionTests(c: Ctx): Test[] {
         assert.strictEqual((await metrics(f)).inlineEditor, false, "the editor closed again without committing");
       }
       assert.strictEqual(dirty(f), false, "renaming does not touch the diagram");
-      const e0 = m0.edges.find((e) => e.label?.startsWith("TurnOn"))!;
+      const e0 = m0.edges.find((e) => e.label?.includes("TurnOn"))!;
       const n = e0.points.length;
       await gesture(f, { kind: "dblclickEdge", id: e0.id });
       await c.eventually(async () => assert.ok((await metrics(f)).edges.find((e) => e.id === e0.id)!.points.length > n, "a bend was added on the line"), "bend added");
@@ -959,7 +959,7 @@ export function interactionTests(c: Ctx): Test[] {
 
     ["a line label moves and resizes by its handles, wraps by default, follows its line and persists; the menu resets it and toggles wrapping; the .sysml never changes", withCopy("lamp-state-transition.sysmld", "tmp-label.sysmld", async () => {
       const f = "tmp-label.sysmld";
-      const edge = async () => (await metrics(f)).edges.find((e) => e.label?.startsWith("TurnOn"))!;
+      const edge = async () => (await metrics(f)).edges.find((e) => e.label?.includes("TurnOn"))!;
       const stored = (id: string) => doc(f).edges.find((e) => e.id === id)!;
       const e0 = await edge();
       const box0 = e0.labelBox!;
@@ -1016,7 +1016,7 @@ export function interactionTests(c: Ctx): Test[] {
       await c.eventually(async () => {
         const e = await edge();
         assert.ok(!e.labelLaidOut, "automatic placement again");
-        assert.deepStrictEqual(e.labelLines, [e0.label]);
+        assert.strictEqual(e.labelLines!.join(" "), e0.label);
       }, "label reset");
     })],
 

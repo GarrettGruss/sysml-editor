@@ -89,8 +89,8 @@ export function setMembers(doc: DiagramDocument, index: ModelIndex, nodeId: stri
   for (const c of choices) {
     const node = cur.nodes.find((n) => referenceKey(n) === c.key);
     if (wanted.has(c.key) && !node) {
-      // On an Interconnection View parts sit inside the node and ports on its border; elsewhere they are nodes of their own.
-      const parent = cur.kind === "interconnection" ? nodeId : undefined;
+      // Shown members are nested in their owner's node (parts inside it, ports on its border), so layout keeps them grouped (#112).
+      const parent = cur.kind === "sequence" ? undefined : nodeId;
       const r = addElement(cur, index, c.element, parent, opts);
       cur = r.doc;
       if (r.added) { added++; if (r.id) justAdded.push(r.id); }

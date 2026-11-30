@@ -5,6 +5,7 @@ import { validateDiagramPath } from "../agent-tools/diagram-tools.js";
 import { ToolError, type DiagramContent, type EditorState, type DiagramFileInfo, type DiagramImage, type DiagramService, type DiagramWriteResult } from "../agent-tools/types.js";
 import { diagramTargetFolder, type DiagramFiles } from "./commands.js";
 import type { DiagramEditorProvider } from "./diagram-editor.js";
+import { applyDiagramStyle } from "./edits.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "./format.js";
 import { defaultDiagramFileName, uniqueFileName } from "./new-diagram.js";
 import { makeIndexFilter } from "../workspace/exclude.js";
@@ -186,7 +187,7 @@ export class VsCodeDiagramService implements DiagramService {
     return true;
   }
 
-  layout(path: string): Promise<DiagramWriteResult> {
+  layout(path: string, direction?: "down" | "right"): Promise<DiagramWriteResult> {
     return this.serial(async () => {
       const uri = await this.toUri(path);
       const sourceOf = sourceMapperFor(uri);
@@ -196,6 +197,10 @@ export class VsCodeDiagramService implements DiagramService {
           const before = open.state.doc;
           if (!before) throw new ToolError(`"${path}" is open but is not a valid diagram file, so it cannot be laid out.`);
           const was = JSON.stringify(before);
+          if (direction) {
+            const styled = applyDiagramStyle(before, { layoutDirection: direction });
+            if (styled) this.provider.edit(open, styled, "Layout Direction (agent)");
+          }
           try {
             await this.provider.autoLayout(open);
           } catch (e) {
@@ -205,8 +210,9 @@ export class VsCodeDiagramService implements DiagramService {
           return { applied: JSON.stringify(now) === was ? "none" : "editor", doc: now, sourceOf, path };
         }
         const { text, doc: cur } = await this.loadText(uri, path);
+        const dirDoc = (direction ? applyDiagramStyle(cur, { layoutDirection: direction }) : undefined) ?? cur;
         const cleared: DiagramDocument = {
-          ...cur,
+          ...dirDoc,
           nodes: cur.nodes.map(({ x: _x, y: _y, w: _w, h: _h, ...n }) => n),
           edges: cur.edges.map(({ points: _p, ...e }) => e),
         };

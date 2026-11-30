@@ -52,6 +52,7 @@ const ctx: ToolContext = {
   ui: uiDriver,
   diagrams,
   edits: { service: new ModelService(host), isTrusted: () => true, diagramUri: async (p) => ROOT + p },
+  dodaf: { isTrusted: () => true, exists: async () => false, writeText: async () => {}, writeBytes: async () => {}, readBytes: async () => new Uint8Array() },
   index,
   uriToPath: (u) => (u.startsWith(ROOT) ? u.slice(ROOT.length) : undefined),
   pathToUri: (p) => (index.getDocument(ROOT + p) ? ROOT + p : undefined),
@@ -79,6 +80,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_read_requirements_document: { package: "P" },
   sysml_read_verification_matrix: { package: "P" },
   sysml_set_transition: { element: "P::S::t1", trigger: "Go", guard: "ready" },
+  sysml_dodaf_generate: { root: "P", plan: true },
   sysml_create_requirement: { owner: "P", name: "massLimit", id: "R1", documentation: "The mass shall be low." },
   sysml_ui_command: { command: "undo" },
   sysml_ui_answer: { cancel: true },
@@ -256,7 +258,7 @@ describe("MCP server over HTTP", () => {
 
 describe("stdio bridge", () => {
   const bridge = path.resolve(import.meta.dirname, "../mcp-bridge.ts");
-  const env = () => ({ ...process.env, HOME: home, USERPROFILE: home }) as Record<string, string>;
+  const env = (h: string = home) => ({ ...process.env, HOME: h, USERPROFILE: h }) as Record<string, string>;
   const args = (ws: string) => ["--import", "tsx", bridge, "--workspace", ws];
 
   it("lists and calls tools through stdio", async () => {
@@ -270,7 +272,7 @@ describe("stdio bridge", () => {
   }, 30_000);
 
   it("reports that VS Code must be open when there is no server", async () => {
-    const child = spawn(process.execPath, args(path.join(home, "no-such-workspace")), { env: env() });
+    const child = spawn(process.execPath, args(path.join(home, "no-such-workspace")), { env: env(path.join(home, "empty-home")) });
     let err = "";
     child.stderr.on("data", (d: Buffer) => (err += d.toString()));
     const code = await new Promise<number | null>((r) => child.on("close", r));
@@ -295,7 +297,7 @@ describe("stdio bridge", () => {
     const ws = path.join(home, "stopped");
     const s = await startMcpServer({ context: () => ctx, workspaces: [ws], home });
     await s.stop();
-    const child = spawn(process.execPath, args(ws), { env: env() });
+    const child = spawn(process.execPath, args(ws), { env: env(path.join(home, "empty-home")) });
     const code = await new Promise<number | null>((r) => child.on("close", r));
     expect(code).toBe(1);
   }, 30_000);

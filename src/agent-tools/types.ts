@@ -17,6 +17,18 @@ export interface ToolContext {
   edits?: EditContext;
   /** The UI-control driver; implemented by the VS Code layer. Absent when UI control is not available. */
   ui?: UiDriver;
+  /** The workspace files the DoDAF generator writes; implemented by the VS Code layer. Absent when not available. */
+  dodaf?: DodafFiles;
+}
+
+/** Workspace file access for the DoDAF generator. Paths are workspace-relative with forward slashes; implementations refuse any path that resolves outside the workspace. */
+export interface DodafFiles {
+  /** False in an untrusted workspace: the generator refuses. */
+  isTrusted(): boolean;
+  exists(path: string): Promise<boolean>;
+  writeText(path: string, text: string): Promise<void>;
+  writeBytes(path: string, bytes: Uint8Array): Promise<void>;
+  readBytes(path: string): Promise<Uint8Array>;
 }
 
 /** What the edit tools need: the shared `ModelService`, the trust state and the mapping of diagram paths. */
@@ -85,7 +97,7 @@ export interface DiagramService {
   /** The active diagram editor with the id under the pointer and the selected ids (diagram node and edge ids), and the paths of the other open diagrams. */
   editorState(): EditorState;
   /** Open diagram: the Auto-layout command (undoable, unsaved). Closed: stored positions are cleared in the file. */
-  layout(path: string): Promise<DiagramWriteResult>;
+  layout(path: string, direction?: "down" | "right"): Promise<DiagramWriteResult>;
 }
 
 /** `text` is JSON. `image` is set by `sysml_read_diagram` when an image was asked for and could be rendered. */

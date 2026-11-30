@@ -275,15 +275,24 @@ export function vanishedKeys(
   index: ModelIndex,
   renamedIds: ReadonlySet<string> = new Set(),
 ): string[] {
-  if (!state.created.size) return [];
   const cleanFor = (key: string): boolean => {
     const uri = state.createdIn.get(key);
     // The declaring document is unknown: every document must be clean before anything is dropped.
     return uri !== undefined ? parsesCleanly(index, uri) : index.uris().every((u) => parsesCleanly(index, u));
   };
-  return [...doc.nodes, ...doc.edges]
+  const created = [...doc.nodes, ...doc.edges]
     .filter((i) => !resolution.get(i.id) && !renamedIds.has(i.id) && state.created.has(referenceKey(i)) && cleanFor(referenceKey(i)))
     .map((i) => referenceKey(i));
+  // A stale edge: the relationship it drew is gone (an end was changed) while both of its end nodes still resolve.
+  // Dropped only from a clean parse of every document, like the entries above.
+  const stale: string[] = [];
+  if (doc.edges.some((e) => !resolution.get(e.id)) && index.uris().every((u) => parsesCleanly(index, u))) {
+    for (const e of doc.edges) {
+      if (resolution.get(e.id) || renamedIds.has(e.id)) continue;
+      if (resolution.get(e.source) && resolution.get(e.target)) stale.push(referenceKey(e));
+    }
+  }
+  return [...new Set([...created, ...stale])];
 }
 
 /** Dropped changes whose removed entries all resolve again (the element came back, e.g. by Redo in the text editor). */

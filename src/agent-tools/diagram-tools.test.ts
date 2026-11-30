@@ -31,7 +31,7 @@ const fails = async (ctx: ToolContext, name: string, input: unknown = {}) => {
 describe("diagram tool definitions", () => {
   it("the write tools are marked not read-only, the others read-only", () => {
     const writes = toolDefinitions.filter((t) => !t.readOnly).map((t) => t.name).sort();
-    expect(writes).toEqual(["sysml_add_to_diagram", "sysml_apply_diagram_aspect", "sysml_create_diagram", "sysml_create_element", "sysml_create_relationship", "sysml_create_requirement", "sysml_delete_element", "sysml_layout_diagram", "sysml_remove_from_diagram", "sysml_rename_element", "sysml_set_element_properties", "sysml_set_transition", "sysml_show_hide_diagram_members", "sysml_ui_answer", "sysml_ui_command", "sysml_ui_diagram", "sysml_ui_requirements", "sysml_ui_tree"]);
+    expect(writes).toEqual(["sysml_add_to_diagram", "sysml_apply_diagram_aspect", "sysml_create_diagram", "sysml_create_element", "sysml_create_relationship", "sysml_create_requirement", "sysml_delete_element", "sysml_dodaf_generate", "sysml_layout_diagram", "sysml_remove_from_diagram", "sysml_rename_element", "sysml_set_element_properties", "sysml_set_transition", "sysml_show_hide_diagram_members", "sysml_ui_answer", "sysml_ui_command", "sysml_ui_diagram", "sysml_ui_requirements", "sysml_ui_tree"]);
     expect(toolDefinitions.filter((t) => t.readOnly).map((t) => t.name)).toEqual(["sysml_list_files", "sysml_get_element_tree", "sysml_get_element", "sysml_validate", "sysml_list_diagrams", "sysml_read_diagram", "sysml_get_editor_context", "sysml_read_requirements_document", "sysml_read_verification_matrix", "sysml_ui_state", "sysml_ui_screenshot", "sysml_ui_highlight", "sysml_ui_wait_for_user"]);
     for (const t of toolDefinitions) expect(t.description.length).toBeGreaterThan(80);
   });
@@ -175,6 +175,7 @@ describe("sysml_add_to_diagram, sysml_remove_from_diagram and sysml_layout_diagr
     diagrams.open.add("ports-general.sysmld");
     r = await ok(ctx, "sysml_add_to_diagram", { path: "ports-general.sysmld", elements: ["Ports::Power"] });
     expect(r.applied).toBe("none"); // already shown
+    expect(String(r.note)).toContain("already matched");
     expect(r.added).toBe(0);
     await fails(ctx, "sysml_add_to_diagram", { path: "ports-general.sysmld", elements: ["Nothing::Here"] });
   });
@@ -191,6 +192,12 @@ describe("sysml_add_to_diagram, sysml_remove_from_diagram and sysml_layout_diagr
     const { ctx, diagrams } = setup();
     expect(await ok(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld" })).toMatchObject({ applied: "file" });
     expect(diagrams.laidOut).toEqual(["ports-general.sysmld"]);
+  });
+  it("layout passes a direction on and rejects an invalid one", async () => {
+    const { ctx, diagrams } = setup();
+    await ok(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld", direction: "down" });
+    expect(diagrams.layoutDirections).toEqual(["down"]);
+    await fails(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld", direction: "up" });
   });
   it("all four write tools refuse in an untrusted workspace, and the read tools still work", async () => {
     const { ctx, diagrams } = setup();

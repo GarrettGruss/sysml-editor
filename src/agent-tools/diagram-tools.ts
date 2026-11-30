@@ -67,7 +67,7 @@ function wrote(ctx: ToolContext, r: DiagramWriteResult, extra: Record<string, un
       ? "Applied to the open diagram editor as an unsaved change; the user can undo it (Ctrl+Z) or save it."
       : r.applied === "file"
         ? "Written to the diagram file (it is not open in an editor)."
-        : "Nothing changed.";
+        : "Nothing changed: the diagram already matched the request (for a layout of a diagram that is not open, it stores no positions to clear; they are computed when it is opened).";
   return json({ path: r.path, applied: r.applied, note, ...extra, diagram: describeDiagram(r.doc, ctx.index, { sourceOf: r.sourceOf }) });
 }
 
@@ -264,11 +264,18 @@ const layoutDiagram: ToolDefinition = {
     "Arrange all nodes and edges of a diagram again (automatic layout), discarding manual positions. If the diagram is open in an editor this runs the editor's Auto-layout command: " +
     "the new layout is shown at once as an undoable, unsaved edit. If it is not open, the stored positions and routes are cleared in the file so that the layout is computed the next time the diagram is opened or rendered " +
     "(the returned description then has no positions). Only the diagram changes. Returns JSON with `applied` (editor, file or none) and the diagram as it is now. Not available in an untrusted workspace.",
-  inputSchema: { type: "object", properties: { path: pathProp }, required: ["path"], additionalProperties: false },
+  inputSchema: {
+    type: "object",
+    properties: { path: pathProp, direction: { type: "string", enum: ["down", "right"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom) or right (left to right). Omit to keep the current direction." } },
+    required: ["path"],
+    additionalProperties: false,
+  },
   readOnly: false,
   async handler(input, ctx) {
     const svc = writable(ctx);
-    return wrote(ctx, await svc.layout(checkedPath(input)));
+    const d = (input as { direction?: unknown }).direction;
+    if (d !== undefined && d !== "down" && d !== "right") throw new ToolError('direction must be "down" or "right".');
+    return wrote(ctx, await svc.layout(checkedPath(input), d));
   },
 };
 

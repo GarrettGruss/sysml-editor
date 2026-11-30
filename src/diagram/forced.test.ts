@@ -147,3 +147,23 @@ describe("forced changes and hand-edited lines", () => {
     expect(s.dirty).toBe(true);
   });
 });
+
+describe("stale edges", () => {
+  const URI = "file:///w/a.sysml";
+  const model = (t: string) => {
+    const i = new ModelIndex();
+    i.setDocument(URI, t);
+    return i;
+  };
+  const withEdge = () => {
+    const d = doc([{ id: "n1", ref: "P::A" }, { id: "n2", ref: "P::B" }, { id: "n3", ref: "P::gone" }]);
+    return new DiagramState(text({ ...d, edges: [{ id: "e1", ref: "P::oldRel", source: "n1", target: "n2" }, { id: "e2", ref: "P::oldRel2", source: "n1", target: "n3" }] }));
+  };
+  test("an unresolved edge whose end nodes resolve is dropped; one with an unresolved end stays", () => {
+    const r = refresh(withEdge(), model("package P { part def A; part def B; }"))!;
+    expect(r.vanished).toEqual(["ref:P::oldRel"]);
+  });
+  test("nothing is dropped while a document has a syntax error", () => {
+    expect(refresh(withEdge(), model("package P { part def A; part "))!.vanished).toBeUndefined();
+  });
+});
