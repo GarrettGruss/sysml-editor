@@ -12,11 +12,11 @@
 - [ ] B.2 Deterministic checks over a workspace and generated document (D91); test links, images, 17 views
 - [ ] B.3 Score and aggregation functions (D91); test threshold, hard failure, tiebreak band
 
-## C. Skill. Files: `src/skills/sysml-acceptance/SKILL.md` and the `.claude/skills` copy as for other skills
+## C. Skill. Files: `.claude/skills/sysml-acceptance/SKILL.md` only; it is a maintainer skill like the `openspec-*` skills, not one of the skills shipped in `src/skills/`
 
 - [ ] C.1 Lead workflow: read issue, serialised builders, grader, publish (D87 to D92)
 - [ ] C.2 Builder and grader prompt templates; builder withholds must-contain (D88, D91)
-- [ ] C.3 Skill installed like the others; mention in `docs/agents.md`
+- [ ] C.3 Mention the maintainer skill in `docs/acceptance.md` (not `docs/agents.md`, which covers shipped skills)
 
 ## D. Dry run
 

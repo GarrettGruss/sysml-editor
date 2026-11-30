@@ -18,6 +18,6 @@ The editor claims agents can design a DoDAF 2.02 model from a vague start and ge
 
 ## Impact
 
-- Adds `.github/ISSUE_TEMPLATE/acceptance.yml`, `src/skills/sysml-acceptance/` (and its `.claude/skills` copy as for other skills), `test/acceptance/cases/`, `docs/acceptance.md`, and a small pure module `src/acceptance/` (no `vscode` import) for the deterministic layer and score aggregation.
+- Adds `.github/ISSUE_TEMPLATE/acceptance.yml`, `.claude/skills/sysml-acceptance/` (a maintainer skill, not shipped with the extension), `test/acceptance/cases/`, `docs/acceptance.md`, and a small pure module `src/acceptance/` (no `vscode` import) for the deterministic layer and score aggregation.
 - Depends on `add-dodaf-generation` (`sysml_dodaf_generate`, `sysml-dodaf` skill) and the MCP tools. Everything runs with VS Code open; there is no standalone mode.
 - `fixtures/` is not touched; cases live outside it because it is read-only.
