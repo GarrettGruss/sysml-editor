@@ -970,6 +970,117 @@ package CameoUI_DGM {
     requirement <'CAM-DGM-114'> toolbarLabelTools {
         doc /* The toolbar can reset label position, rotate a label, remove break points and set rectilinear. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/271516078/Understanding+Diagram+Toolbar */
     }
+    // ---- Deepened from page bodies: legend filtering, image export, dragging ----
+    requirement <'CAM-DGM-115'> filterPreference {
+        doc /* Legend filtering has a Show or Hide preference: Show keeps only symbols matching the chosen items, Hide removes them and keeps the rest. One preference applies to every legend on the diagram. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+    }
+    requirement <'CAM-DGM-116'> filterPreferenceDefault {
+        doc /* The default filtering preference is Show; a project option under Legends changes it for all diagrams that have no applied filter. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+    }
+    requirement <'CAM-DGM-117'> filterPreferenceSaved {
+        doc /* A preference chosen for one diagram survives closing and reopening only if the applied filter is saved; otherwise it resets to the default. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+    }
+    requirement <'CAM-DGM-118'> filterFromLegendShape {
+        doc /* With the legend shape visible, a diagram is filtered by one item or by all items through the smart manipulator toolbar, or by the selected items through the Filtered entry of their shortcut menu; repeating the action adds items. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+    }
+    requirement <'CAM-DGM-119'> filterFromToolbar {
+        doc /* With no legend shape on the diagram, the diagram toolbar offers Filter by Legend Items, a dialog to pick the preference and one or more items. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+    }
+    requirement <'CAM-DGM-120'> filterNotification {
+        doc /* A filtered diagram shows a notification with Clear and Save; clearing can also be done from the manipulator toolbar, the item shortcut menu or the filter dialog. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+    }
+    requirement <'CAM-DGM-121'> filterReadOnly {
+        doc /* A diagram filtered by legend items is read-only until the filter is removed. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+    }
+    requirement <'CAM-DGM-122'> imageTimeLimit {
+        doc /* Image export has a build time limit in seconds (default 60, 0 for none) that applies to tables and matrices only; exceeding it skips the export. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+    }
+    requirement <'CAM-DGM-123'> imageSizeLimits {
+        doc /* Image height and width limits default to 10000 pixels each, with 0 meaning unlimited; the preference on exceeding them is Export Cropped Diagram or Do Not Export. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+    }
+    requirement <'CAM-DGM-124'> imageEnvironmentOptions {
+        doc /* Environment options set the background in images, JPEG quality, SVG text output and letter spacing, EMF icon rendering, resolution (default 72 DPI), export scale in percent, and TIFF colour space and compression; they apply to all projects. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+    }
+    requirement <'CAM-DGM-125'> imageExportStatistics {
+        doc /* Multi-diagram, archive export and publish operations show a notification whose Details link opens statistics with total, cropped and failed counts; the last two appear only when non-zero. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+    }
+    requirement <'CAM-DGM-126'> svgCaching {
+        doc /* SVG images are cached by default; caching is disabled by a launcher JVM argument followed by a restart. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+    }
+    requirement <'CAM-DGM-127'> dragFilesAndImages {
+        doc /* Dragging a file from the file system onto an element or symbol links it; a dragged image becomes the element's image, or a stereotype's icon; dragging a project onto the diagram pane opens it. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149770/Dragging+objects */
+    }
+    requirement <'CAM-DGM-128'> dragElementsBetweenViews {
+        doc /* Elements can be dragged onto properties in a specification window; dragged from a specification window they create a symbol on empty canvas, an attribute on a shape, or an element in the browser. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149770/Dragging+objects */
+    }
+    requirement <'CAM-DGM-129'> dragPropertyAssociation {
+        doc /* Dragging a property from a compartment or the browser onto the canvas draws an association from its owner to its type, adding the owner symbol if missing; incompatible elements are refused. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149770/Dragging+objects */
+    }
+    requirement <'CAM-DGM-130'> dragRelationshipsAndLinks {
+        doc /* Dropping a relationship draws its path and any missing end shapes; dropping an element on a note or text box adds a hyperlink to it. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149770/Dragging+objects */
+    }
+    requirement <'CAM-DGM-131'> dragBehaviorTargets {
+        doc /* Drop targets assign meaning on behavior diagrams: an operation on a message makes it a call message, an event on a transition creates a trigger, and a signal on an action sets its signal. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149770/Dragging+objects */
+    }
+    action def SetLegendFilterPreference {
+        doc /* Page: Filtering by legend items: selecting the preference for one diagram. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+        action openFilterDialog;
+        then action chooseShowOrHide;
+        then action clickOk;
+    }
+    action def SetDefaultFilterPreference {
+        doc /* Page: Filtering by legend items: default preference. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+        action openProjectOptions;
+        then action selectLegendsGroup;
+        then action setFilteringPreference;
+        then action clickOk;
+    }
+    action def FilterByAllLegendItems {
+        doc /* Page: Filtering by legend items: all items at once from the legend shape. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+        action selectLegendShape;
+        then action clickFilterManipulator;
+    }
+    action def FilterByItemShortcut {
+        doc /* Page: Filtering by legend items: shortcut menu. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+        action selectLegendItems;
+        then action openShortcutMenu;
+        then action chooseFiltered;
+    }
+    action def ClearLegendFilter {
+        doc /* Page: Filtering by legend items: removing the filter. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+        action clickClearOrSave;
+    }
+    action def SetProjectImageLimits {
+        doc /* Page: Diagram image export: project options. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+        action openProjectOptionsDiagrams;
+        then action editImageExportGroup;
+        then action setTimeAndSizeLimits;
+        then action chooseLimitPreference;
+    }
+    action def SetEnvironmentImageOptions {
+        doc /* Page: Diagram image export: environment options. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+        action openEnvironmentOptions;
+        then action selectImageExportGroup;
+        then action editQualityAndScale;
+    }
+    action def DisableSvgCaching {
+        doc /* Page: Diagram image export: disabling SVG caching. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+        action openLauncherPropertiesFile;
+        then action addNoCachingArgument;
+        then action saveAndRestart;
+    }
+    action def DropFileOnElement {
+        doc /* Page: Dragging objects: file onto element. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149770/Dragging+objects */
+        action dragFileFromDisk;
+        then action dropOnElementOrSymbol;
+        then action linkOrImageAssigned;
+    }
+    action def DropPropertyForAssociation {
+        doc /* Page: Dragging objects: property to association. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149770/Dragging+objects */
+        action dragProperty;
+        then action dropOnDiagramPane;
+        then action associationDrawn;
+    }
     part def StyleEngineDialog :> Dialog;
     part def DgmXrefs { ref projectOptions : ProjectOptionsDialog; }
 }
