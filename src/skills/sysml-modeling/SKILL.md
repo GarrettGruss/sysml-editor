@@ -38,7 +38,7 @@ Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_eleme
 - A feature a usage only inherits from its definition cannot be changed from the usage. The error names the declaring definition; use that definition's qualified name instead.
 - Tag and annotate with tools, not file edits: `metadata` on `sysml_create_element` and `addMetadata`/`removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `sysml_create_relationship` kinds `allocate` and `flow` (with `itemType`, `name`, `documentation`) write allocations and item flows (both, and `connect`, take `metadata` such as `[{ name: "OperationalExchange", hash: true }]`); `value` on `sysml_create_element` / `sysml_set_element_properties` sets an attribute value (`attribute id = "x";`); `ref: true` on `sysml_create_element` adds a ref usage citing an element.
 - Pass `diagram` to a create tool to place the new node on a diagram in the same operation.
-- Unnamed statements (succession, transition, message) are addressed by the `statement` locator and `fingerprint` from `sysml_read_diagram`.
+- Unnamed statements (succession, transition, message, dependency, satisfy, derivation, connection; also for `sysml_delete_element`) are addressed by the `statement` locator and `fingerprint` from `sysml_read_diagram`.
 - `sysml_delete_element` deletes from the model. `sysml_remove_from_diagram` only removes a node from a diagram.
 
 ## Diagrams

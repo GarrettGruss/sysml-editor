@@ -1,4 +1,4 @@
-import { type Element, type ModelIndex } from "../model/index.js";
+import { unquoteName, type Element, type ModelIndex } from "../model/index.js";
 import { deleteEdit } from "./delete.js";
 import { declarationTokens } from "./decl.js";
 import { checkElement, describeElement } from "./guard.js";
@@ -6,7 +6,7 @@ import { insertWithImports } from "./insert.js";
 import { importEdits, referenceText, type ImportNeed } from "./refs.js";
 import { detectIndentUnit, isName, isCode, tokenize } from "./text.js";
 import { fail, type PlanFailure, type PlanResult, type TextEdit } from "./types.js";
-import { validatePlan } from "./validate.js";
+import { checkResolutionPreserved, validatePlan } from "./validate.js";
 
 /** An attribute value: a string (written quoted), a number, a boolean, or `{ raw }` source text (an enum literal, a reference, an expression). */
 export type MetadataValue = string | number | boolean | { raw: string };
@@ -33,12 +33,38 @@ export function valueText(v: MetadataValue): string | undefined {
   return raw === "" || /[;\n]/.test(raw) ? undefined : raw;
 }
 
+/** Every metadata definition (workspace and library) with this simple name. */
+function metadataDefsNamed(index: ModelIndex, name: string): Element[] {
+  const out: Element[] = [];
+  const walk = (e: Element): void => {
+    if (e.kind === "metadata def" && (e.name === name || e.shortName === name)) out.push(e);
+    for (const m of e.members) walk(m);
+  };
+  for (const uri of index.uris()) for (const r of index.getDocument(uri)?.model.roots ?? []) walk(r);
+  return out;
+}
+
 function metadataDef(index: ModelIndex, owner: Element, name: string): Element | PlanFailure {
   const t = name.trim();
   const def = (t.includes("::") ? index.findByQualifiedName(t)[0] : undefined) ?? index.resolve(t, owner) ?? index.findByQualifiedName(t)[0];
+  if (!def && !t.includes("::")) {
+    const named = metadataDefsNamed(index, unquoteName(t));
+    if (named.length === 1) return named[0]!;
+    if (named.length > 1) return fail(`'${t}' is ambiguous: ${named.map((d) => d.qualifiedName ?? d.name).join(", ")}. Give the qualified name.`);
+  }
   if (!def) return fail(`No metadata definition '${t}' is visible from ${describeElement(owner)}. Use a name or qualified name of a metadata def (import its package first when it is in a library).`);
   if (def.kind !== "metadata def") return fail(`'${t}' is a ${def.kind}, not a metadata definition.`);
   return def;
+}
+
+/** One `private import Pkg::*;` for the package of the definition instead of an import per definition, when that keeps every name resolving. */
+function packageImport(index: ModelIndex, def: Element, need: ImportNeed): ImportNeed {
+  const pkgName = def.owner?.qualifiedName;
+  if (pkgName === undefined || !def.owner || !(def.owner.kind === "package" || def.owner.kind === "library package")) return need;
+  const wide: ImportNeed = { pkg: need.pkg, text: `private import ${pkgName}::*;` };
+  const e = importEdits(index, [wide]);
+  if (!e.ok) return need;
+  return checkResolutionPreserved(index, { ok: true, edits: e.edits, description: "import" }, { within: need.pkg }).ok ? wide : need;
 }
 
 export interface MetadataParts {
@@ -61,7 +87,7 @@ export function metadataParts(index: ModelIndex, owner: Element, specs: readonly
     seen.add(def);
     const r = referenceText(index, def, owner);
     if (!r.ok) return r;
-    if (r.need) out.needs.push(r.need);
+    if (r.need) out.needs.push(packageImport(index, def, r.need));
     const values = Object.entries(s.values ?? {});
     if (s.hash) {
       if (values.length) return fail(`#${s.name} cannot carry attribute values; use an @${s.name} annotation (hash: false).`);
@@ -136,9 +162,10 @@ export function planAddMetadata(index: ModelIndex, element: Element, specs: read
     if (dup) return fail(`${describeElement(element)} already has ${dup.kind === "hash" ? "#" : "@"}${dup.text}; remove it first to change its values.`);
   }
   const edits: TextEdit[] = [];
+  let prefixEdit: TextEdit | undefined;
   if (parts.prefix !== "") {
     if (!ex.keyword) return fail(`The declaration of ${describeElement(element)} has no keyword to put a #Tag in front of; use an @annotation (hash: false).`);
-    edits.push({ uri: element.uri, range: { start: ex.keyword.start, end: ex.keyword.start }, newText: parts.prefix });
+    prefixEdit = { uri: element.uri, range: { start: ex.keyword.start, end: ex.keyword.start }, newText: parts.prefix };
   }
   if (parts.body.length || leading.length) {
     const r = insertWithImports(index, element, [...leading, ...parts.body], parts.needs, "start");
@@ -149,6 +176,8 @@ export function planAddMetadata(index: ModelIndex, element: Element, specs: read
     if (!imp.ok) return imp;
     edits.push(...imp.edits);
   }
+  // After any import inserted at the same offset, so the import does not land between `#Tag` and the keyword.
+  if (prefixEdit) edits.push(prefixEdit);
   return validatePlan(index, { ok: true, edits, description: `Add ${specs.map((s) => (s.hash ? "#" : "@") + s.name).join(", ")} to ${describeElement(element)}` });
 }
 
