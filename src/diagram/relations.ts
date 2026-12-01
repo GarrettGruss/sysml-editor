@@ -4,7 +4,7 @@
  * runs from the satisfying element to the requirement, a derivation edge from the derived
  * requirement to the original one.
  */
-import { behaviorEnds, interactionOf, type Element, type ModelIndex } from "../model/index.js";
+import { behaviorEnds, interactionOf, isActionLike, type Element, type ModelIndex } from "../model/index.js";
 
 /** One end of a relationship: a name as written (resolved from `scope`), or the nearest shown owner of `scope`. */
 export interface RelationEnd {
@@ -44,6 +44,9 @@ export function relationOf(e: Element, index: ModelIndex): Relation | undefined 
   const scope = e.owner ?? e;
   if (e.kind === "succession" || e.kind === "transition" || e.kind === "flow") {
     const b = behaviorEnds(index, e);
+    // A flow a part or system owns names features of its parts (`from a.f to b.g`): draw it between the deepest shown features, not the parts the names start with.
+    const chain = e.kind === "flow" && e.ends.length >= 2 && !(e.owner && isActionLike(e.owner)) && e.ends.some((x) => x.includes("."));
+    if (chain) return { kind: "flow", source: { scope, text: e.ends[0]! }, target: { scope, text: e.ends[e.ends.length - 1]! } };
     if (b) return { kind: e.kind, source: { scope, element: b.source }, target: { scope, element: b.target } };
     if (e.kind !== "flow") return undefined;
   }
