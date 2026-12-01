@@ -1,6 +1,6 @@
 # Agent acceptance testing
 
-An acceptance run checks that agents can design a DoDAF 2.02 model from a starting point (a one-line prompt, a writeup or a CONOPS) using the editor's MCP tools, then generate the document with `sysml_dodaf_generate`. Scores are information only. The pass or fail gate is human review of the built models.
+An acceptance run checks that agents can design a DoDAF 2.02 model from a starting point (a one-line prompt, a writeup or a CONOPS) using the editor's MCP tools, then generate the document with `sysml_dodaf_generate`. Scores are information only. Human review of the built models is required only before the deploy branch is merged into `main`.
 
 Everything runs with VS Code open on each run's workspace. There is no standalone mode.
 
@@ -15,7 +15,7 @@ In your own interactive Claude Code session, in this repository, ask the lead to
     Use the sysml-acceptance skill on issue #<n>
     Use the sysml-acceptance skill on test/acceptance/cases/one-liner
 
-The lead sets up one workspace folder per run (with `INPUT.md` and a seed `model.sysml` holding `package Model;`, because the extension activates only on a folder with a `.sysml` file), starts one VS Code per run with `npx tsx test/acceptance/launch-host.ts <runFolder>` (after `npm run build`; it holds the machine-wide VS Code lock, so only one runs at a time, which matters on a 7 GB WSL machine) and stops it with `npx tsx test/acceptance/launch-host.ts --stop <pid>`, dispatches a builder subagent that never sees the must-contain list, then a grader subagent, and publishes. It then asks you to review. You record the verdict; only then are the issue closed or bug issues filed.
+The lead sets up one workspace folder per run (with `INPUT.md` and a seed `model.sysml` holding `package Model;`, because the extension activates only on a folder with a `.sysml` file), starts one VS Code per run with `npx tsx test/acceptance/launch-host.ts <runFolder>` (after `npm run build`; it holds the machine-wide VS Code lock, so only one runs at a time, which matters on a 7 GB WSL machine) and stops it with `npx tsx test/acceptance/launch-host.ts --stop <pid>`, dispatches a builder subagent that never sees the must-contain list, then a grader subagent, and publishes. It then files each deficiency as a bug issue, fixes it on the deploy branch and runs the case again, until the builder and grader report none. You review the final run before merging the deploy branch into `main`; the acceptance issue closes on your verdict.
 
 The skill is not run by a GitHub Action: subscription terms forbid automated, non-human access except through an API key. A label-restricted CI variant using an API key or Vertex/Bedrock workload identity federation is possible later and is out of scope.
 
