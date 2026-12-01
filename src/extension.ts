@@ -6,7 +6,7 @@ import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
 import { workspaceSymbols } from "./tree/symbols.js";
 import { SEARCH_VIEW_ID, SearchViewProvider } from "./tree/search-view.js";
-import { isFolderNode, nodeForElement, type ModelNode } from "./tree/tree-model.js";
+import { createDoubleClickDetector, isFolderNode, nodeForElement, type ModelNode } from "./tree/tree-model.js";
 import { DiagramFiles, registerDiagramCommands } from "./diagram/commands.js";
 import { VsCodeDiagramService } from "./diagram/agent-service.js";
 import { AgentIntegration } from "./agent-integration.js";
@@ -48,6 +48,13 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const provider = new ModelTreeProvider(model.index, undefined, context.workspaceState, model.onDidChangeFolders);
   const dnd = new ModelTreeDragAndDrop(model.index);
   const view = vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
+
+  // A single click only selects; a double click on an element opens it (also: right-click, Go to Definition).
+  const isDoubleClick = createDoubleClickDetector();
+  context.subscriptions.push(view.onDidChangeSelection((e) => {
+    const n = e.selection.length === 1 ? e.selection[0] : undefined;
+    if (isDoubleClick(n?.id) && n && !n.kind) void vscode.commands.executeCommand("sysml.goToDefinition", n);
+  }));
 
   const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m));
   const files = new DiagramFiles();

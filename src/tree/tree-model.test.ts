@@ -3,7 +3,7 @@ import { makeExcludeFilter } from "../workspace/exclude.js";
 import { ModelIndex, LIBRARY_URI_SCHEME } from "../model/index.js";
 import {
   affectedDiagramNodes, affectedFolderNodes, diagramRoots, diagramChildren, diagramFolderInfo, diagramKindLabel, diagramNode, folderChain, isExcludedPath, visibleDiagrams, hasDiagramBelow, childNodes, fileChildren, folderChildren, folderInfo, folderParent, folderRoots, hasSysmlBelow, fileNode, folderNode, type FolderEnv, elementNames, nodeForElement, firstErrorPosition, firstErrorText, isErrorNode, iconKeyOf, nodeAtOffset, nodeInfo, resolveNode, rootNodes,
-  allChildren, allFolderInfo, buildAllFilter, buildDiagramFilter, buildElementFilter, keepElementNodes, keepFolderNodes, matchesQuery,
+  createDoubleClickDetector, allChildren, allFolderInfo, buildAllFilter, buildDiagramFilter, buildElementFilter, keepElementNodes, keepFolderNodes, matchesQuery,
   type ModelNode,
 } from "./tree-model.js";
 
@@ -430,5 +430,21 @@ describe("All view", () => {
     expect(byFile.folders.has("file:///w/Alpha")).toBe(true);
     expect(byFile.matches).toBe(1);
     expect([...buildAllFilter(ix, diagrams, "m.sysml").files]).toEqual(["file:///w/m.sysml"]);
+  });
+});
+
+describe("createDoubleClickDetector", () => {
+  it("fires only on the same id twice within the window", () => {
+    let t = 0;
+    const d = createDoubleClickDetector(500, () => t);
+    expect(d("a")).toBe(false);
+    t = 200;
+    expect(d("a")).toBe(true);
+    t = 300;
+    expect(d("a")).toBe(false);
+    t = 400;
+    expect(d("b")).toBe(false);
+    t = 1000;
+    expect(d("b")).toBe(false);
   });
 });
