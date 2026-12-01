@@ -6,11 +6,11 @@
 - [ ] A.2 Seed cases `one-liner` and `one-page-writeup` (D93)
 - [ ] A.3 Document the protocol and the subscription constraint (D87, D94)
 
-## B. Pure code. Files: `src/acceptance/*.ts`, tests (no `vscode` import)
+## B. Pure code. Files: `test/acceptance/grade.ts`, `test/acceptance/grade-cli.ts`, tests (no `vscode` import)
 
 - [ ] B.1 Case parser for issue body and `case.md`; test missing fields
 - [ ] B.2 Deterministic checks over a workspace and generated document (D91); test links, images, 17 views
-- [ ] B.3 Score and aggregation functions (D91); test threshold, hard failure, tiebreak band
+- [ ] B.3 Summary statistics (D91); test median, min, max
 
 ## C. Skill. Files: `.claude/skills/sysml-acceptance/SKILL.md` only; it is a maintainer skill like the `openspec-*` skills, not one of the skills shipped in `src/skills/`
 
@@ -20,5 +20,5 @@
 
 ## D. Dry run
 
-- [ ] D.1 Run the one-liner seed with N=1, one VS Code at a time; record the result in the issue
+- [ ] D.1 Run the one-liner seed with N=1, one VS Code at a time; record the result in the issue and ask for human review (D92)
 - [ ] D.2 `openspec validate add-agent-acceptance --strict`

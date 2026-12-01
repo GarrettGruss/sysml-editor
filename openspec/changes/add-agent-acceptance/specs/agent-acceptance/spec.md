@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Acceptance case issue
-The repository SHALL provide an issue template labelled `acceptance` capturing the starting input, the must-contain list, N, builder model and effort, grader model and pass threshold.
+The repository SHALL provide an issue template labelled `acceptance` capturing the starting input, the must-contain list, N, builder model and effort, and grader model.
 
 #### Scenario: Malformed case
 - **WHEN** the lead reads an issue with no must-contain list
@@ -14,26 +14,26 @@ The `sysml-acceptance` skill SHALL run N builder subagents one at a time, each i
 - **WHEN** N is 2
 - **THEN** the second run starts only after the first VS Code window is closed, in a different folder
 
-### Requirement: Three-layer grading
-A grader agent distinct from the builder SHALL score each run by deterministic checks, must-contain coverage queried through MCP tools, and a rubric judge. A hard deterministic failure SHALL fail the run. The judge SHALL decide only runs within 0.05 of the threshold.
+### Requirement: Three-layer scoring
+A grader agent distinct from the builder SHALL score each run by deterministic checks, must-contain coverage queried through MCP tools, and a rubric judge. Scores SHALL be reported as information only; no automatic threshold, weight or tiebreak SHALL decide the result.
 
 #### Scenario: Unresolved reference
 - **WHEN** a run's model has an unresolved reference
-- **THEN** the run is failed regardless of coverage
+- **THEN** the report shows the failed check and the run is still presented for human review
 
-### Requirement: Aggregation
-The system SHALL compute pass rate, median, minimum and maximum run scores as a pure function and compare them with the case threshold.
+### Requirement: Summary statistics
+The system SHALL compute per-run summaries and the median, minimum and maximum across runs as a pure function.
 
-#### Scenario: Threshold
-- **WHEN** 2 of 3 runs pass and the median is at least the threshold
-- **THEN** the case is met
+#### Scenario: Three runs
+- **WHEN** three run scores are given
+- **THEN** the median, minimum and maximum are returned
 
-### Requirement: Publication
-The lead SHALL post a score-table comment, commit artifacts to `acceptance/<issue>-<date>`, record the extension commit and skill versions, file linked bug issues for deficiencies, and close the issue only if the threshold is met.
+### Requirement: Publication and human review
+The lead SHALL post a score-table comment, commit artifacts to `acceptance/<issue>-<date>`, record the extension commit and skill versions, and ask the maintainer to review the models. Only after the maintainer records a verdict SHALL the issue be closed or bug issues filed.
 
-#### Scenario: Below threshold
-- **WHEN** the threshold is not met
-- **THEN** the issue stays open and the comment lists the failures
+#### Scenario: Awaiting review
+- **WHEN** the comment is posted
+- **THEN** the issue stays open until the maintainer records a verdict
 
 ### Requirement: Runs require VS Code
 Acceptance runs SHALL require VS Code with the extension; there is no standalone mode and no automated CI trigger.
