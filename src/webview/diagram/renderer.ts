@@ -5,7 +5,7 @@
  */
 import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel } from "../../diagram/view-model.js";
-import { absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, type Box, type Measure, type Pt } from "./geometry.js";
+import { absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, fitView, type Box, type Measure, type Pt } from "./geometry.js";
 import { planAlign, planDistribute, type AlignMode, type DistributeMode } from "./align.js";
 import { legendEntries } from "./legend.js";
 import { InlineInput } from "./inline-input.js";
@@ -477,8 +477,7 @@ export class SvgRenderer implements DiagramRenderer {
     const { w, h } = this.canvasSize();
     if (!abs.length) return;
     const b = boundsOf(abs);
-    const k = Math.min(1, (w - 40) / b.w, (h - 40) / b.h);
-    this.setView({ k, x: (w - b.w * k) / 2 - b.x * k, y: (h - b.h * k) / 2 - b.y * k });
+    this.setView(fitView(b, w, h));
     this.cb.onView(this.getView());
   }
 

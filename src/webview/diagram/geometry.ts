@@ -204,6 +204,17 @@ export function countOverlaps(vm: ViewModel, abs: ReadonlyMap<string, Box>): num
   return count;
 }
 
+/** Smallest zoom that Fit chooses on its own: below it text is unreadable, so a large diagram is cropped and the user pans instead. */
+export const MIN_FIT_ZOOM = 0.5;
+
+/** The view that fits `b` into a canvas of `w` by `h`; never below MIN_FIT_ZOOM, and then it starts at the top left of the content. */
+export function fitView(b: Box, w: number, h: number): { k: number; x: number; y: number } {
+  const k = Math.max(MIN_FIT_ZOOM, Math.min(1, (w - 40) / b.w, (h - 40) / b.h));
+  const place = (size: number, origin: number, canvas: number): number =>
+    size * k <= canvas ? (canvas - size * k) / 2 - origin * k : 20 - origin * k;
+  return { k, x: place(b.w, b.x, w), y: place(b.h, b.y, h) };
+}
+
 export function boundsOf(boxes: Iterable<Box>, margin = 0): Box {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const b of boxes) {
