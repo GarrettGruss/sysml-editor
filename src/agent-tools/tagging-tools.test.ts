@@ -48,3 +48,16 @@ describe("agent tools for tagging, allocation, flows and ref usages", () => {
     expect((await call("sysml_set_element_properties", { element: "P::Q", removeMetadata: ["Vision"] })).isError).toBe(true);
   });
 });
+
+describe("allocate owner", () => {
+  it("refuses an inherited feature as owner and accepts a normal one", async () => {
+    const { host, ctx } = setup("package M { part def Q; part def R; part def Vehicle { part engine { part cyl; } } part vehicle1 : Vehicle; }");
+    const bad = await invokeTool("sysml_create_relationship", { kind: "allocate", source: "M::Q", target: "M::R", owner: "M::vehicle1::engine" }, ctx);
+    expect(bad.isError).toBe(true);
+    expect(bad.text).toMatch(/inherited/);
+    expect(host.disk.get(URI)).not.toContain("allocate");
+    const good = await invokeTool("sysml_create_relationship", { kind: "allocate", source: "M::Q", target: "M::R", owner: "M" }, ctx);
+    expect(good.isError, good.text).toBeUndefined();
+    expect(host.disk.get(URI)).toContain("allocate Q to R;");
+  });
+});
