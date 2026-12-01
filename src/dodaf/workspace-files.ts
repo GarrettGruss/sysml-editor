@@ -58,6 +58,11 @@ export function workspaceFiles(folders: () => FolderInfo[], trusted: () => boole
     exists: (p) => fs.lstat(resolve(p).abs).then(() => true, () => false),
     writeText: (p, t) => write(p, t),
     writeBytes: (p, b) => write(p, b),
+    remove: async (p) => {
+      const { abs } = resolve(p);
+      const st = await fs.lstat(abs).catch(() => undefined);
+      if (st?.isFile()) await fs.unlink(abs);
+    },
     readBytes: async (p) => new Uint8Array(await fs.readFile(resolve(p).abs)),
   };
 }

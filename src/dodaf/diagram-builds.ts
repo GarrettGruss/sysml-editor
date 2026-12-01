@@ -18,9 +18,6 @@ export interface DiagramBuild {
 
 const FLOW_KINDS = ["message", "flow", "succession flow", "flow def"];
 
-function count(e: Element): number {
-  return e.members.reduce((n, m) => n + 1 + count(m), 0);
-}
 
 const isUnder = (anc: Element, e: Element): boolean => {
   for (let o = e.owner; o; o = o.owner) if (o === anc) return true;
@@ -32,12 +29,13 @@ const outermost = (selected: Element[]): Element[] => selected.filter((e) => !se
 
 /** Structures under `root` that are, or contain, an element of `tagged`; the richest first. */
 function structuresHolding(root: Element, tagged: Element[]): Element[] {
+  const score = (s: Element) => tagged.filter((t) => t === s || isUnder(s, t)).length;
   const set = new Set<Element>();
   for (const t of tagged) {
     if (t !== root && isStructure(t) && t.members.length > 0 && t.qualifiedName) set.add(t);
     for (let o = t.owner; o && o !== root; o = o.owner) if (isStructure(o) && o.qualifiedName) set.add(o);
   }
-  return [...set].sort((a, b) => count(b) - count(a));
+  return [...set].sort((a, b) => score(b) - score(a));
 }
 
 /** The diagrams to try for view `id`, best first. `p.root` is the architecture root; the last candidate is the plain root. */
@@ -55,10 +53,11 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
   switch (id) {
     case "OV-6c": return withMessages(["OperationalPerformer"]);
     case "SV-10c": return withMessages(["System"]);
-    case "OV-2": return [...structuresHolding(root, tagged(["OperationalPerformer", "OperationalExchange"])).map((r) => ({ root: r, kind, extra: [] })), ...plain];
-    case "OV-1": return [...structuresHolding(root, tagged(["OperationalPerformer"])).map((r) => ({ root: r, kind, extra: [] })), ...plain];
+    // OV-2 shows needlines and resource flows between performers (messages belong to OV-6c); OV-1 is the high-level concept: performers and their connections, no flows.
+    case "OV-2": return [...structuresHolding(root, tagged(["OperationalPerformer", "OperationalExchange"])).map((r) => ({ root: r, kind, extra: [], dropEdges: ["message"] })), ...plain];
+    case "OV-1": return [...structuresHolding(root, tagged(["OperationalPerformer"])).map((r) => ({ root: r, kind, extra: [], dropEdges: FLOW_KINDS })), ...plain];
     case "SV-1": case "SV-2": {
-      const systems = structuresHolding(root, tagged(["System"])).filter((s) => s.members.some((m) => m.kind === "connect" || m.kind === "message" || m.kind.includes("flow")));
+      const systems = structuresHolding(root, tagged(["System"])).filter((s) => s.members.some((m) => m.kind === "connect" || m.kind === "message" || m.kind.includes("interface") || m.kind.includes("flow")));
       const dropEdges = id === "SV-1" ? FLOW_KINDS : ["connect", "connection", "bind", "interface"];
       return [...systems.map((r) => ({ root: r, kind, extra: [], dropEdges })), ...plain];
     }

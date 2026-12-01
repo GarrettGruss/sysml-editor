@@ -106,6 +106,7 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
   for (const c of candidates.slice(0, 20)) {
     try {
       const r = await svc.create({ path, root: c.root, make: (sourceOf) => makeDiagram(req.index, c, sourceOf) });
+      if (p.id === "SV-4" && c.extra.length > 0 && r.doc.edges.length === 0) gaps.push({ view: "SV-4", message: "SV-4 shows the system functions without flows between them: add `succession` or `flow` statements between the @SystemFunction actions" });
       return { path: r.path, created: true };
     } catch (e) {
       if (last === "") last = e instanceof Error ? e.message : String(e);
@@ -121,6 +122,25 @@ interface PendingImage {
   /** Workspace-relative source of an author-supplied graphic. */
   from?: string;
   section: DocumentSection;
+}
+
+/** Removes the per-sub-action OV-5b diagrams and images an earlier run of this generator made (named in its own document) that the plan no longer has. Never touches other files. */
+async function removeStaleOv5b(req: GenerateRequest, docPath: string, plans: ViewPlan[], baseName: string): Promise<void> {
+  if (!req.files.remove || !req.diagrams) return;
+  const old = new TextDecoder().decode(await req.files.readBytes(docPath).catch(() => new Uint8Array()));
+  const keep = new Set(plans.filter((p) => p.id === "OV-5b").map((p) => p.fileName));
+  const rootEl = req.index.findByQualifiedName(plans[0]?.root ?? "")[0];
+  const src = rootEl ? req.uriToPath(rootEl.uri) : undefined;
+  if (src === undefined) return;
+  for (const m of old.matchAll(/!\[OV-5b\]\(images\/OV-5b-([^)/]+)\.(png|svg)\)/g)) {
+    let stem: string;
+    try { stem = decodeURIComponent(m[1]!); } catch { continue; }
+    const file = `${baseName}-OV-5b-${stem}.sysmld`;
+    if (keep.has(file)) continue;
+    await req.files.remove(join(req.folder, `images/OV-5b-${stem}.${m[2]}`)).catch(() => undefined);
+    const dia = join(dirname(src), file);
+    if (/^[\w.-]+$/.test(stem) && (await req.files.exists(dia))) await req.files.remove(dia).catch(() => undefined);
+  }
 }
 
 /** Runs the plan. Existing `.sysmld` files are never rewritten; Markdown and images may be overwritten. */
@@ -208,6 +228,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
   }
 
   if (!req.plan) {
+    if (ours) await removeStaleOv5b(req, docPath, plans, baseName);
     for (const im of pending) {
       if (im.from) {
         const bytes = await req.files.readBytes(im.from).catch(() => undefined);
