@@ -786,7 +786,6 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     item.description = info.description;
     item.iconPath = new vscode.ThemeIcon(ICONS[info.icon] ?? ICONS.element!);
     item.contextValue = this.editBlocker?.(node.uri) ? "sysmlElementReadOnly" : "sysmlElement";
-    item.command = { command: "sysml.goToDefinition", title: "Go to Definition", arguments: [node] };
     if (isErrorNode(node)) {
       item.contextValue = "sysmlSyntaxError";
       item.iconPath = new vscode.ThemeIcon("error", new vscode.ThemeColor("problemsErrorIcon.foreground"));

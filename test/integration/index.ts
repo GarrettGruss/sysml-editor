@@ -448,7 +448,7 @@ export async function run(): Promise<void> {
     ["sysml.goToDefinition selects the name range", async () => {
       const car = api.provider.getChildren(await rootOf("Vehicle")).find((n) => labelOf(n) === "Car")!;
       const item = api.provider.getTreeItem(car);
-      assert.strictEqual(item.command?.command, "sysml.goToDefinition");
+      assert.strictEqual(item.command, undefined, "a click only selects");
       await vscode.commands.executeCommand("sysml.goToDefinition", car);
       const ed = vscode.window.activeTextEditor!;
       assert.strictEqual(ed.document.uri.toString(), vehicleUri.toString());
