@@ -1,0 +1,40 @@
+name: Agent acceptance case
+description: A test case where agents design a DoDAF 2.02 model from a starting point and the result is reviewed.
+title: "test(acceptance): <case name>"
+labels: ["acceptance", "test"]
+body:
+  - type: textarea
+    id: input
+    attributes:
+      label: Starting input
+      description: A one-line prompt, a pasted writeup or CONOPS, or a path under test/acceptance/cases/.
+    validations:
+      required: true
+  - type: textarea
+    id: must-contain
+    attributes:
+      label: Must contain
+      description: "One item per line with a kind prefix, for example `capability: Dispatch resources`, `performer: Dispatcher`, `exchange: incident report from caller to dispatcher`, `requirement: respond within 8 minutes`."
+    validations:
+      required: true
+  - type: input
+    id: runs
+    attributes:
+      label: Runs (N)
+      value: "3"
+    validations:
+      required: true
+  - type: input
+    id: builder
+    attributes:
+      label: Builder model and effort
+      description: For example `sonnet, low`.
+    validations:
+      required: true
+  - type: input
+    id: grader
+    attributes:
+      label: Grader model and effort
+      description: Use a different model or prompt than the builder.
+    validations:
+      required: true
