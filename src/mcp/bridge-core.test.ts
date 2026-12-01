@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { Bridge, type Msg, type Upstream } from "./bridge-core.js";
 import type { ResolveResult } from "./discovery.js";
 
@@ -9,12 +9,15 @@ class FakeUp implements Upstream {
   sent: Msg[] = [];
   dead = false;
   closed = false;
+  static tools: unknown[] = [{ name: "a" }];
   constructor(readonly port: number) {}
   async start() {}
   async send(m: Msg) {
     if (this.dead) throw new Error("fetch failed");
     this.sent.push(m);
     if (m.method === "initialize") queueMicrotask(() => this.onmessage?.({ jsonrpc: "2.0", id: m.id!, result: { port: this.port } }));
+    else if (m.method === "tools/list") queueMicrotask(() => this.onmessage?.({ jsonrpc: "2.0", id: m.id!, result: { tools: FakeUp.tools } }));
+    else if (m.method === "prompts/list") queueMicrotask(() => this.onmessage?.({ jsonrpc: "2.0", id: m.id!, result: { prompts: [] } }));
     else if (m.id !== undefined) queueMicrotask(() => this.onmessage?.({ jsonrpc: "2.0", id: m.id!, result: { echo: m.method, port: this.port } }));
   }
   async close() {
@@ -40,6 +43,7 @@ function setup(initial: ResolveResult) {
   return { bridge, ups, replies, setResolved: (r: ResolveResult) => (resolved = r) };
 }
 
+afterEach(() => (FakeUp.tools = [{ name: "a" }]));
 const server = (port: number): ResolveResult => ({ server: { port, token: "t", pid: 1, workspace: "/w" } });
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
@@ -61,10 +65,38 @@ describe("Bridge reconnect", () => {
     expect(t.ups).toHaveLength(2);
     expect(t.ups[0]!.closed).toBe(true);
     const sent = t.ups[1]!.sent;
-    expect(sent.map((m) => m.method)).toEqual(["initialize", "notifications/initialized", "tools/list"]);
+    expect(sent.map((m) => m.method)).toEqual(["initialize", "notifications/initialized", "tools/list", "tools/list"]);
     expect(String(sent[0]!.id)).toMatch(/^bridge-init-/);
     expect(t.replies.map((r) => r.id)).toEqual([1, 2, 3]); // the replayed initialize response is not forwarded
-    expect((t.replies[2]!.result as { port: number }).port).toBe(2000);
+    expect((t.replies[2]!.result as { tools: unknown[] }).tools).toEqual([{ name: "a" }]);
+  });
+
+  async function reconnectNotifications(changed: boolean, initialized: boolean) {
+    const t = setup(server(1000));
+    await t.bridge.open();
+    await t.bridge.fromClient({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} });
+    if (initialized) await t.bridge.fromClient({ jsonrpc: "2.0", method: "notifications/initialized" });
+    await t.bridge.fromClient({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+    await t.bridge.fromClient({ jsonrpc: "2.0", id: 3, method: "prompts/list" });
+    await tick();
+    t.ups[0]!.dead = true;
+    t.setResolved(server(2000));
+    if (changed) FakeUp.tools = [{ name: "a" }, { name: "b" }];
+    await t.bridge.fromClient({ jsonrpc: "2.0", id: 4, method: "ping" });
+    await tick();
+    return t.replies.filter((r) => r.method).map((r) => r.method);
+  }
+
+  it("emits tools/list_changed after a reconnect when the tool list differs", async () => {
+    expect(await reconnectNotifications(true, true)).toEqual(["notifications/tools/list_changed"]);
+  });
+
+  it("emits nothing after a reconnect when lists are unchanged", async () => {
+    expect(await reconnectNotifications(false, true)).toEqual([]);
+  });
+
+  it("emits nothing when the client never initialized", async () => {
+    expect(await reconnectNotifications(true, false)).toEqual([]);
   });
 
   it("answers a request with an error, and stays usable, while no server is live", async () => {

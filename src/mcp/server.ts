@@ -49,7 +49,7 @@ export function tokenMatches(header: string | undefined, token: string): boolean
 function createProtocolServer(opts: McpServerOptions): Server {
   const server = new Server(
     { name: "sysml-editor", version: opts.serverVersion ?? "0.0.1" },
-    { capabilities: { tools: {}, prompts: {} }, instructions: SERVER_INSTRUCTIONS },
+    { capabilities: { tools: { listChanged: true }, prompts: { listChanged: true } }, instructions: SERVER_INSTRUCTIONS },
   );
   server.setRequestHandler(ListToolsRequestSchema, () => ({
     tools: toolDefinitions.map((t) => ({
