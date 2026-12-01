@@ -37,5 +37,6 @@ The generator never guesses. It picks elements only by metadata annotations from
 ## Rules
 
 - The tool is refused in an untrusted workspace (`plan: true` still works). Tell the user to trust the workspace; do not look for a way around it.
+- Keep each view's diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) named consistently, e.g. `SV-4-<Function>`; sequence diagrams show only lifelines that send or receive a message. After creating diagrams, run `sysml_validate` and act on diagram-size warnings.
 - Folder paths are workspace-relative. Do not point `folder` at a directory holding files you want to keep: files the tool wrote are replaced and others are refused without `overwrite: true`.
 - Report editor deficiencies you hit (a view that cannot be drawn, a wrong table) as issues, as described above.
