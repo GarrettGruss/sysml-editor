@@ -1,6 +1,7 @@
 /** Which element and content each DoDAF diagram view is drawn from when the architecture root is a package (#137, #138). No `vscode` import. */
 import { createDiagram, addElement, addElements, isStructure, rootProblem } from "../diagram/create.js";
 import type { DiagramDocument, DiagramKind } from "../diagram/format.js";
+import { nodesWithMessages } from "../diagram/lint.js";
 import { relationOf } from "../diagram/relations.js";
 import { ownedCandidates, resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
 import { isActionLike, ownsMessages, type Element, type ModelIndex } from "../model/index.js";
@@ -130,6 +131,7 @@ export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: Source
   // Edges drawn while only the root's direct members were shown end on those members: draw them again once the nested ends are shown.
   if (b.deep) doc = { ...doc, edges: [] };
   if (b.deep || b.scan) doc = addNested(doc, index, b, sourceOf);
+  if (doc.kind === "sequence") doc = dropIdleLifelines(doc, b.root);
   if (b.dropEdges) {
     const res = resolveDiagram(doc, index, { sourceOf });
     const drop = new Set(doc.edges.filter((e) => b.dropEdges!.includes(res.get(e.id)?.kind ?? "")).map((e) => e.id));
@@ -161,4 +163,11 @@ function addNested(doc0: DiagramDocument, index: ModelIndex, b: DiagramBuild, so
     }
   }
   return doc;
+}
+
+/** Removes the lifelines no message touches (#175); the root frame stays. */
+function dropIdleLifelines(doc: DiagramDocument, root: Element): DiagramDocument {
+  const touched = nodesWithMessages(doc);
+  const idle = new Set(doc.nodes.filter((n) => n.ref !== root.qualifiedName && !touched.has(n.id)).map((n) => n.id));
+  return idle.size ? { ...doc, nodes: doc.nodes.filter((n) => !idle.has(n.id)) } : doc;
 }

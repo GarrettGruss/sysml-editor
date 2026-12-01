@@ -17,6 +17,8 @@ export interface ToolContext {
   edits?: EditContext;
   /** The UI-control driver; implemented by the VS Code layer. Absent when UI control is not available. */
   ui?: UiDriver;
+  /** Value of `sysml.diagram.maxElements`; absent: the linter default. */
+  diagramMaxElements?(): number;
   /** The workspace files the DoDAF generator writes; implemented by the VS Code layer. Absent when not available. */
   dodaf?: DodafFiles;
 }

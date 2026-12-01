@@ -40,7 +40,7 @@ describe("DoDAF generator on a package root (emergency dispatch)", () => {
       "SV-1": "Model::Systems::EmergencyDispatchSystem n=10 e=11",
       "SV-2": "Model::Systems::EmergencyDispatchSystem n=10 e=0",
       "SV-4": "Model::Systems::AnswerAndRouteCall n=11 e=0",
-      "SV-10c": "Model::Systems::EmergencyDispatchSystem n=10 e=6",
+      "SV-10c": "Model::Systems::EmergencyDispatchSystem n=8 e=6",
     });
     expect(report.views.filter((v) => v.status === "skipped")).toEqual([]);
   });
