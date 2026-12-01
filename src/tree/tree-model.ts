@@ -722,17 +722,3 @@ export function buildAllFilter(index: ModelIndex, diagrams: Iterable<string>, qu
   }
   return { ...ef, files, matches, folders: ancestorsOf(files) };
 }
-
-/** Detects a double click on a tree item: the same single selection twice within `windowMs`. */
-export function createDoubleClickDetector(windowMs = 500, now: () => number = Date.now): (id: string | undefined) => boolean {
-  let lastId: string | undefined;
-  let lastAt = 0;
-  return (id) => {
-    if (id === undefined) { lastId = undefined; return false; }
-    const t = now();
-    const hit = id === lastId && t - lastAt <= windowMs;
-    lastId = hit ? undefined : id;
-    lastAt = t;
-    return hit;
-  };
-}

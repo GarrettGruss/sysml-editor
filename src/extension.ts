@@ -6,7 +6,7 @@ import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
 import { workspaceSymbols } from "./tree/symbols.js";
 import { SEARCH_VIEW_ID, SearchViewProvider } from "./tree/search-view.js";
-import { createDoubleClickDetector, isFolderNode, nodeForElement, type ModelNode } from "./tree/tree-model.js";
+import { isFolderNode, nodeForElement, type ModelNode } from "./tree/tree-model.js";
 import { DiagramFiles, registerDiagramCommands } from "./diagram/commands.js";
 import { VsCodeDiagramService } from "./diagram/agent-service.js";
 import { AgentIntegration } from "./agent-integration.js";
@@ -48,9 +48,6 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const provider = new ModelTreeProvider(model.index, undefined, context.workspaceState, model.onDidChangeFolders);
   const dnd = new ModelTreeDragAndDrop(model.index);
   const view = vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
-
-  // A single click only selects; a double click on an element opens it (also: right-click, Go to Definition).
-  const isDoubleClick = createDoubleClickDetector();
 
   const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m));
   const files = new DiagramFiles();
@@ -109,10 +106,6 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     registerCursorSync(model.index, view, provider, (m) => log.warn(m)),
     diagrams,
     requirements,
-    // Internal (not contributed, so not in the palette): fired by every click on an element item.
-    vscode.commands.registerCommand("sysml.tree.elementClick", (node: ModelNode) => {
-      if (isDoubleClick(node.id)) void vscode.commands.executeCommand("sysml.goToDefinition", node);
-    }),
     files,
     ...registerDiagramCommands({ model, diagrams, files }),
     ...registerModelCommands({ model, actions, diagrams, selection: () => view.selection }),
