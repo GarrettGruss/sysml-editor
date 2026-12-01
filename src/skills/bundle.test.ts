@@ -8,7 +8,7 @@ import { SERVER_INSTRUCTIONS } from "./instructions.js";
 describe("skill bundle", () => {
   it("matches src/skills/*/SKILL.md (run `npm run generate:skills`)", () => {
     for (const s of SKILLS) {
-      const text = readFileSync(join(__dirname, s.name, "SKILL.md"), "utf8");
+      const text = readFileSync(join(__dirname, s.name, "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
       expect(text.endsWith(s.body)).toBe(true);
       expect(s.body.startsWith("---")).toBe(false);
       expect(text).toContain(`description: ${s.description}`);
