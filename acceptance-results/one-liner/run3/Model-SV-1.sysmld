@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Systems::dispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::dispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::dispatchSystems::callHandling",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::dispatchSystems::cad",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::dispatchSystems::gis",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::dispatchSystems::radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::dispatchSystems::vehicleTerminal",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::dispatchSystems::records",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Systems::dispatchSystems",
+        "kind": "connect",
+        "ends": [
+          "callHandling",
+          "cad"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Systems::dispatchSystems",
+        "kind": "connect",
+        "ends": [
+          "callHandling",
+          "gis"
+        ]
+      },
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Systems::dispatchSystems",
+        "kind": "connect",
+        "ends": [
+          "cad",
+          "gis"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Systems::dispatchSystems",
+        "kind": "connect",
+        "ends": [
+          "cad",
+          "radio"
+        ]
+      },
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::Systems::dispatchSystems",
+        "kind": "connect",
+        "ends": [
+          "radio",
+          "vehicleTerminal"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "Model::Systems::dispatchSystems",
+        "kind": "connect",
+        "ends": [
+          "cad",
+          "records"
+        ]
+      },
+      "source": "n3",
+      "target": "n7"
+    }
+  ]
+}

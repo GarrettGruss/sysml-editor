@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Systems::dispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::dispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::dispatchSystems::callHandling"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::dispatchSystems::cad"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::dispatchSystems::gis"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::dispatchSystems::radio"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::dispatchSystems::vehicleTerminal"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::dispatchSystems::records"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::dispatchSystems::geocodeRequest",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::dispatchSystems::locationResult",
+      "source": "n4",
+      "target": "n2"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Systems::dispatchSystems::newIncident",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Systems::dispatchSystems::recommendation",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Systems::dispatchSystems::sendOrder",
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Systems::dispatchSystems::deliverOrder",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Systems::dispatchSystems::sendStatus",
+      "source": "n6",
+      "target": "n5"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::Systems::dispatchSystems::relayStatus",
+      "source": "n5",
+      "target": "n3"
+    },
+    {
+      "id": "e9",
+      "ref": "Model::Systems::dispatchSystems::archiveRequest",
+      "source": "n3",
+      "target": "n7"
+    }
+  ]
+}

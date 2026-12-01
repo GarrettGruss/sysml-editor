@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Operational::dispatchEnterprise",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::dispatchEnterprise"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::dispatchEnterprise::publicSafetyAnsweringPoint"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::dispatchEnterprise::policeDepartment"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::dispatchEnterprise::fireDepartment"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::dispatchEnterprise::emergencyMedicalServices"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Operational::dispatchEnterprise::telecomProvider"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Operational::dispatchEnterprise::caller"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Operational::dispatchEnterprise::dial911",
+      "source": "n7",
+      "target": "n6"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Operational::dispatchEnterprise::routeCall",
+      "source": "n6",
+      "target": "n2"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Operational::dispatchEnterprise::orderPolice",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Operational::dispatchEnterprise::orderFire",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Operational::dispatchEnterprise::orderEms",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Operational::dispatchEnterprise::reportOnScene",
+      "source": "n5",
+      "target": "n2"
+    }
+  ]
+}

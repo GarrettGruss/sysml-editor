@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Capabilities",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Capabilities"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Capabilities::EmergencyResponseCoordination",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Capabilities::EmergencyResponseCoordination::CallIntake"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Capabilities::EmergencyResponseCoordination::IncidentManagement"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Capabilities::EmergencyResponseCoordination::ResourceDispatch"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Capabilities::EmergencyResponseCoordination::ResponderSituationalAwareness"
+    }
+  ],
+  "edges": []
+}

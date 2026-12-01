@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Systems::CallHandlingSystem::acceptEmergencyCall",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::CallHandlingSystem::acceptEmergencyCall"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Systems::GeographicInformationService::validateAddress"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Systems::GeographicInformationService::estimateDriveTime"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Systems::RadioNetwork::carryDispatchTraffic"
+    },
+    {
+      "id": "n13",
+      "ref": "Model::Systems::VehicleTerminal::reportUnitStatus"
+    },
+    {
+      "id": "n14",
+      "ref": "Model::Systems::RecordsManagementSystem::archiveIncident"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallHandlingSystem::retrieveCallerLocation"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::CallHandlingSystem::captureCallDetails"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::ComputerAidedDispatch::registerIncident"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::ComputerAidedDispatch::recommendUnits"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::ComputerAidedDispatch::issueDispatchOrder"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::ComputerAidedDispatch::trackUnits"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::ComputerAidedDispatch::closeIncidentRecord"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Systems::ComputerAidedDispatch::coordinateResponse"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Systems::ComputerAidedDispatch",
+        "kind": "succession",
+        "ends": [
+          "registerIncident",
+          "recommendUnits"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Systems::ComputerAidedDispatch",
+        "kind": "succession",
+        "ends": [
+          "recommendUnits",
+          "issueDispatchOrder"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Systems::ComputerAidedDispatch",
+        "kind": "succession",
+        "ends": [
+          "issueDispatchOrder",
+          "trackUnits"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Systems::ComputerAidedDispatch",
+        "kind": "succession",
+        "ends": [
+          "trackUnits",
+          "closeIncidentRecord"
+        ]
+      },
+      "source": "n7",
+      "target": "n8"
+    }
+  ]
+}

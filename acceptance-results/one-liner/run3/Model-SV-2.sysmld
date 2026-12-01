@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Systems::dispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::dispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::dispatchSystems::callHandling",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::dispatchSystems::cad",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::dispatchSystems::gis",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::dispatchSystems::radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::dispatchSystems::vehicleTerminal",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::dispatchSystems::records",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "ref": "Model::Systems::dispatchSystems::recommendation",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e11",
+      "ref": "Model::Systems::dispatchSystems::sendOrder",
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e12",
+      "ref": "Model::Systems::dispatchSystems::deliverOrder",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e13",
+      "ref": "Model::Systems::dispatchSystems::sendStatus",
+      "source": "n6",
+      "target": "n5"
+    },
+    {
+      "id": "e14",
+      "ref": "Model::Systems::dispatchSystems::relayStatus",
+      "source": "n5",
+      "target": "n3"
+    },
+    {
+      "id": "e15",
+      "ref": "Model::Systems::dispatchSystems::archiveRequest",
+      "source": "n3",
+      "target": "n7"
+    },
+    {
+      "id": "e16",
+      "ref": "Model::Systems::dispatchSystems::addressToValidate",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e17",
+      "ref": "Model::Systems::dispatchSystems::validatedLocation",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e18",
+      "ref": "Model::Systems::dispatchSystems::callDetails",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e19",
+      "ref": "Model::Systems::dispatchSystems::incidentToRank",
+      "source": "n3",
+      "target": "n3"
+    },
+    {
+      "id": "e20",
+      "ref": "Model::Systems::dispatchSystems::driveTimes",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e21",
+      "ref": "Model::Systems::dispatchSystems::selectedUnits",
+      "source": "n3",
+      "target": "n3"
+    },
+    {
+      "id": "e22",
+      "ref": "Model::Systems::dispatchSystems::orderToTransmit",
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e23",
+      "ref": "Model::Systems::dispatchSystems::statusToTrack",
+      "source": "n6",
+      "target": "n3"
+    },
+    {
+      "id": "e24",
+      "ref": "Model::Systems::dispatchSystems::incidentToClose",
+      "source": "n3",
+      "target": "n3"
+    },
+    {
+      "id": "e25",
+      "ref": "Model::Systems::dispatchSystems::summaryToArchive",
+      "source": "n3",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Systems::dispatchSystems::geocodeRequest",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::Systems::dispatchSystems::locationResult",
+      "source": "n4",
+      "target": "n2"
+    },
+    {
+      "id": "e9",
+      "ref": "Model::Systems::dispatchSystems::newIncident",
+      "source": "n2",
+      "target": "n3"
+    }
+  ]
+}

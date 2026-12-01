@@ -56,3 +56,17 @@ Layer 3: traceability 4, decomposition 3, cross-view consistency 2.
 
 Additional deficiencies: generator's auto-created diagrams near-empty or duplicated (OV-2, SV-4, CV-1/OV-1, SV-1/SV-2, OV-5b per sub-action); a partial views run overwrites the whole document; plan doesn't predict skipped views; connection ends need fully qualified names while messages accept short names; scalar types need ScalarValues:: qualification; OV-5a lists capabilities as activities; DIV-2 includes standards; StdV-1 has no identifier column values; large diagram JSON in tool replies; addLibrary returns completed:false although it succeeded.
 Verdict: pending maintainer review.
+
+---
+
+# Run 2 verdict: "closer to my expectation" (maintainer); deficiencies filed as #137-#145, fixed and merged.
+
+# Run 3 (builder Sonnet high; extension 95579b8 = deploy/v0.6.0 after #136-#150)
+
+Layer 1: all grade-cli checks pass; sysml_validate clean; plan gaps none (missing OV1Graphic only).
+Per-view: 16 of 17 real. SV-4 partly (14 nodes, 4 edges; root a leaf function). OV-1 generated, 7 nodes 0 edges. OV-2 14 nodes 17 edges; OV-5b 13/12; OV-6c 7/6; SV-1 7/6; SV-2 7/19; SV-10c 7/9.
+Layer 2: 6 found, 3 partly (Responder split by agency; incident report via network operator and call-taker; dispatch-time need only in a @Vision note, no requirement element), 0 missing.
+Layer 3: traceability 4, decomposition 4, cross-view consistency 4.
+Hand edits: 1 (attribute values for standard ids). Tool calls: about 230.
+New deficiencies filed: #151 (flow metadata, attribute values), #152 (doc + metadata conflict), #153 (nested lifelines), #154 (nested/cross-owner diagram content), #155 (skill: requirements).
+Verdict: pending maintainer review.

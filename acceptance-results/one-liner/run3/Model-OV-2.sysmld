@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Operational::dispatchEnterprise",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::dispatchEnterprise"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Operational::dispatchEnterprise::publicSafetyAnsweringPoint::shiftSupervisor",
+      "parent": "n2"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Operational::dispatchEnterprise::policeDepartment::patrolOfficer",
+      "parent": "n3"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Operational::dispatchEnterprise::fireDepartment::fireCompany",
+      "parent": "n4"
+    },
+    {
+      "id": "n13",
+      "ref": "Model::Operational::dispatchEnterprise::emergencyMedicalServices::ambulanceCrew",
+      "parent": "n5"
+    },
+    {
+      "id": "n14",
+      "ref": "Model::Operational::dispatchEnterprise::telecomProvider::networkOperator",
+      "parent": "n6"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::dispatchEnterprise::publicSafetyAnsweringPoint",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::dispatchEnterprise::policeDepartment",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::dispatchEnterprise::fireDepartment",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::dispatchEnterprise::emergencyMedicalServices",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Operational::dispatchEnterprise::telecomProvider",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Operational::dispatchEnterprise::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Operational::dispatchEnterprise::publicSafetyAnsweringPoint::callTaker",
+      "parent": "n2"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Operational::dispatchEnterprise::publicSafetyAnsweringPoint::dispatcher",
+      "parent": "n2"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Operational::dispatchEnterprise::placeCall",
+      "source": "n7",
+      "target": "n6"
+    },
+    {
+      "id": "e10",
+      "ref": "Model::Operational::dispatchEnterprise::emsStatus",
+      "source": "n5",
+      "target": "n2"
+    },
+    {
+      "id": "e11",
+      "ref": "Model::Operational::dispatchEnterprise::reportClosure",
+      "source": "n2",
+      "target": "n2"
+    },
+    {
+      "id": "e12",
+      "ref": "Model::Operational::dispatchEnterprise::dial911",
+      "source": "n7",
+      "target": "n6"
+    },
+    {
+      "id": "e13",
+      "ref": "Model::Operational::dispatchEnterprise::routeCall",
+      "source": "n6",
+      "target": "n2"
+    },
+    {
+      "id": "e14",
+      "ref": "Model::Operational::dispatchEnterprise::orderPolice",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e15",
+      "ref": "Model::Operational::dispatchEnterprise::orderFire",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e16",
+      "ref": "Model::Operational::dispatchEnterprise::orderEms",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e17",
+      "ref": "Model::Operational::dispatchEnterprise::reportOnScene",
+      "source": "n5",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Operational::dispatchEnterprise::deliverCall",
+      "source": "n6",
+      "target": "n2"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Operational::dispatchEnterprise::supplyLocation",
+      "source": "n6",
+      "target": "n2"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Operational::dispatchEnterprise::handOffIncident",
+      "source": "n2",
+      "target": "n2"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Operational::dispatchEnterprise::dispatchPolice",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Operational::dispatchEnterprise::dispatchFire",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Operational::dispatchEnterprise::dispatchEms",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::Operational::dispatchEnterprise::policeStatus",
+      "source": "n3",
+      "target": "n2"
+    },
+    {
+      "id": "e9",
+      "ref": "Model::Operational::dispatchEnterprise::fireStatus",
+      "source": "n4",
+      "target": "n2"
+    }
+  ]
+}
