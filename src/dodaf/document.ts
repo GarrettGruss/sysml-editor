@@ -39,3 +39,27 @@ export function writeDocument(title: string, sections: readonly DocumentSection[
   }
   return parts.join("\n\n") + "\n";
 }
+
+const SECTION_START = /^(?=## (?:[A-Za-z]+-\d+[a-z]?) )/m;
+
+/** The `## ID Title` sections of a document written by `writeDocument`, by view id. */
+function sectionsOf(md: string): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const chunk of md.split(SECTION_START).slice(1)) {
+    const id = /^## (\S+) /.exec(chunk)?.[1];
+    if (id) out.set(id, chunk.trimEnd());
+  }
+  return out;
+}
+
+/** `writeDocument(title, sections)`, but views the new run did not produce keep their section from `previous` (a partial run). */
+export function mergeDocument(previous: string, title: string, sections: readonly DocumentSection[]): string {
+  const old = sectionsOf(previous);
+  const fresh = sectionsOf(writeDocument(title, sections));
+  const parts = [`# ${escapeMd(title)}`];
+  for (const id of VIEW_IDS) {
+    const text = fresh.get(id) ?? old.get(id);
+    if (text) parts.push(text);
+  }
+  return parts.join("\n\n") + "\n";
+}

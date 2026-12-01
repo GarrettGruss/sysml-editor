@@ -7,14 +7,14 @@ import { FakeDiagrams } from "../agent-tools/test-support.js";
 
 const dir = join(__dirname, "../../test/fixtures/dodaf-dispatch");
 
-async function run(plan = false, strip = false, seed: Record<string, string> = {}) {
+async function run(plan = false, strip = false, seed: Record<string, string> = {}, views?: string[]) {
   const index = new ModelIndex();
   index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
   index.setDocument("file:///w/Model.sysml", readFileSync(join(dir, "Model.sysml"), "utf8").replace(strip ? /^.*\bmessage\b.*$/gm : /$^/g, ""));
   const out = new Map<string, string | Uint8Array>(Object.entries(seed));
   const diagrams = new FakeDiagrams();
   const report = await generateDocument({
-    index, root: index.findByQualifiedName("Model")[0]!, folder: "docs/dodaf", imageFormat: "svg", plan,
+    index, root: index.findByQualifiedName("Model")[0]!, folder: "docs/dodaf", imageFormat: "svg", plan, ...(views ? { views } : {}),
     uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined),
     files: { isTrusted: () => true, exists: async (p) => out.has(p), writeText: async (p, t) => void out.set(p, t), writeBytes: async (p, b) => void out.set(p, b), readBytes: async (p) => { const v = out.get(p); if (v === undefined) throw new Error("none"); return typeof v === "string" ? new TextEncoder().encode(v) : v; }, remove: async (p) => void out.delete(p) },
     diagrams,
@@ -68,5 +68,36 @@ describe("DoDAF generator on a package root (emergency dispatch)", () => {
     expect(out.has("Model-OV-5b-ReceiveCall.sysmld")).toBe(false);
     expect(out.has("Model-Other.sysmld")).toBe(true);
     expect(out.get("docs/dodaf/Model.md") as string).not.toContain("OV-5b-ReceiveCall");
+  });
+  for (const strip of [false, true]) {
+    it(`plan:true predicts the skipped views and gaps of a real run${strip ? " (no messages)" : ""}`, async () => {
+      const planned = (await run(true, strip)).report;
+      const real = (await run(false, strip)).report;
+      const skipped = (r: typeof real) => r.views.filter((v) => v.status === "skipped").map((v) => `${v.id}: ${v.note}`);
+      expect(skipped(planned)).toEqual(skipped(real));
+      const g = (r: typeof real) => r.gaps.map((x) => `${x.view}|${x.element ?? ""}|${x.message}`).sort();
+      expect(g(planned)).toEqual(g(real));
+      expect(planned.views.map((v) => v.id)).toEqual(real.views.map((v) => v.id));
+    });
+  }
+  it("a partial views run updates only its sections and keeps the rest", async () => {
+    const full = (await run()).out;
+    const md = full.get("docs/dodaf/Model.md") as string;
+    const heads = [...md.matchAll(/^## (\S+) /gm)].map((m) => m[1]);
+    const tampered = md.replace(/(## AV-1 [^\n]*\n\n)[\s\S]*?(?=\n## )/, "$1KEPT\n").replace(/(## CV-1 [^\n]*\n\n)[\s\S]*?(?=\n## )/, "$1OLD\n");
+    const seed = { ...Object.fromEntries([...full].filter(([, v]) => typeof v === "string") as [string, string][]), "docs/dodaf/Model.md": tampered };
+    const part = (await run(false, false, seed, ["CV-1"])).out.get("docs/dodaf/Model.md") as string;
+    expect(part).toContain("KEPT");
+    expect(part).not.toContain("OLD");
+    expect([...part.matchAll(/^## (\S+) /gm)].map((m) => m[1])).toEqual(heads);
+  });
+  it("a partial run replaces a now-skipped view's old section with the skip notice", async () => {
+    const full = (await run()).out;
+    const seed = Object.fromEntries([...full].filter(([, v]) => typeof v === "string") as [string, string][]);
+    expect(seed["docs/dodaf/Model.md"]).toMatch(/## OV-6c [^\n]*\n\n!\[/);
+    const md = (await run(false, true, seed, ["OV-6c"])).out.get("docs/dodaf/Model.md") as string;
+    const sec = /## OV-6c [^\n]*\n\n([\s\S]*?)(?=\n## |$)/.exec(md)![1]!;
+    expect(sec).toContain("_Skipped:");
+    expect(sec).not.toContain("![");
   });
 });
