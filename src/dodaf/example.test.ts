@@ -32,7 +32,7 @@ describe("DoDAF acceptance example", () => {
     const { report } = await run();
     expect(report.views.map((v) => v.id)).toEqual(expect.arrayContaining([...VIEW_IDS]));
     expect(report.views.filter((v) => v.status === "empty" || v.status === "skipped").map((v) => `${v.id}: ${v.note ?? ""}`)).toEqual([]);
-    expect(report.gaps).toEqual([]);
+    expect(report.gaps.map((g) => g.view)).toEqual(["SV-4"]); // only the hint that the example functions have no flows between them
     expect(report.missing).toEqual({ "OV-1": ["OV1Graphic"] }); // the optional author graphic; OV-1 is drawn instead
   });
   it("matches the expected Markdown byte for byte", async () => {

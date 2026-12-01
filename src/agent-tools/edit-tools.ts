@@ -7,8 +7,9 @@ import { isLibraryUri, unquoteName, virtualNode, type Element } from "../model/i
 import { isCode, tokenize } from "../edit/text.js";
 import { resolveReference, statementFingerprint } from "../diagram/resolve.js";
 import type { OpFailure, OpOk, OpResult, Properties, Target } from "../model-service/service.js";
-import { CREATABLE_KINDS } from "../model-service/kinds.js";
-import { ToolError, type EditContext, type ToolContext, type ToolDefinition } from "./types.js";
+import type { MetadataSpec } from "../edit/index.js";
+import { CREATABLE_KINDS, USAGE_KINDS } from "../model-service/kinds.js";
+import { ToolError, type EditContext, type JsonSchema, type ToolContext, type ToolDefinition } from "./types.js";
 
 function staleCheck(ctx: ToolContext, el: Element, index: number | undefined, fingerprint: string | undefined): void {
   if (fingerprint !== undefined && fingerprint !== statementFingerprint(ctx.index, el, index ?? 0))
@@ -30,7 +31,7 @@ export function dottedPath(text: string): string[] {
 const json = (v: unknown) => ({ text: JSON.stringify(v, null, 2) });
 
 /** The kinds `sysml_create_relationship` accepts (also the palette kinds that are not creatable elements). */
-export const RELATIONSHIP_KINDS = ["connection", "specialization", "dependency", "satisfy", "verify", "derivation", "succession", "transition", "message"] as readonly string[];
+export const RELATIONSHIP_KINDS = ["connection", "specialization", "dependency", "satisfy", "verify", "derivation", "succession", "transition", "message", "allocate", "flow"] as readonly string[];
 
 export function editing(ctx: ToolContext): EditContext {
   if (!ctx.edits) throw new ToolError("Model editing is not available in this session.");
@@ -93,6 +94,32 @@ const KINDS = [...CREATABLE_KINDS];
 
 const diagramProp = { type: "string" as const, description: "Optional workspace-relative path of a .sysmld diagram to place the new element on (as a node, or an edge for a relationship). The diagram file is updated on top of its last saved state; pending layout in an open diagram stays unsaved." };
 
+/** The `metadata` input: usages of metadata definitions written as `#Tag` or `@Annotation { attr = value; }`. */
+const metadataProp: JsonSchema = {
+  type: "array",
+  description: "Metadata usages to add: each { name: metadata definition (qualified name or name), hash?: true for a #Tag prefix (no values) instead of an @Annotation body member, values?: { attribute: value } }. A value is a string (written quoted), number, boolean, or { raw: \"source text\" } for an enum literal, reference or expression.",
+  items: {
+    type: "object",
+    properties: {
+      name: { type: "string", minLength: 1 },
+      hash: { type: "boolean" },
+      values: { type: "object", additionalProperties: true },
+    },
+    required: ["name"],
+    additionalProperties: false,
+  },
+};
+
+function metadataInput(v: unknown): MetadataSpec[] | undefined {
+  if (v === undefined) return undefined;
+  if (!Array.isArray(v)) throw new ToolError("`metadata` must be a list of { name, hash?, values? }.");
+  return v.map((m) => {
+    const o = m as { name?: unknown; hash?: unknown; values?: unknown };
+    if (typeof o?.name !== "string" || o.name === "") throw new ToolError("Each metadata entry needs a `name`.");
+    return { name: o.name, ...(o.hash === true ? { hash: true } : {}), ...(o.values && typeof o.values === "object" ? { values: o.values as NonNullable<MetadataSpec["values"]> } : {}) };
+  });
+}
+
 // ------------------------------------------------------------------ sysml_create_element
 
 const createElement: ToolDefinition = {
@@ -102,6 +129,7 @@ const createElement: ToolDefinition = {
     "`owner` is the qualified name of the package, definition or usage to add it to (a feature a usage only inherits cannot be the owner; add to the usage itself). `kind` is one of: " + KINDS.join(", ") + ". " +
     "`state` and `state def` add states (inside a state or state definition they are nested states); `fork`, `join`, `decide` and `merge` add control nodes and are only allowed inside an action or action definition: give them a name, because successions refer to nodes by name. " +
     "Optional `type` (qualified name or name of a definition of the matching kind; an import is added when needed), `multiplicity` (e.g. 0..1 or *), `shortName` and `documentation`. " +
+    "`ref: true` adds a reference usage (`ref item standard : Standards::IetfSip;`) that cites an element instead of owning one: give `type` as the cited element's definition. `metadata` adds metadata usages in the same edit (`#Capability` prefixes and `@Vision { text = \"...\"; }` annotations). " +
     "With `diagram`, a node for the new element is also placed on that diagram. The edit is applied directly, the file is saved, and the user can undo it in one step. " +
     "Returns JSON with the new element's qualifiedName, the files changed and (with `diagram`) the placement. Refused for files with syntax errors, in an untrusted workspace and for names that already exist in the owner. Not for deleting (sysml_delete_element) or changing (sysml_set_element_properties).",
   inputSchema: {
@@ -114,6 +142,8 @@ const createElement: ToolDefinition = {
       multiplicity: { type: "string", description: "Multiplicity of a usage, e.g. 4, 0..1 or *." },
       shortName: { type: "string", description: "Short name, written as <shortName>." },
       documentation: { type: "string", description: "Documentation text, written as a doc comment." },
+      ref: { type: "boolean", description: "Add a ref usage (`ref part x : T;`); usage kinds only." },
+      metadata: metadataProp,
       diagram: diagramProp,
     },
     required: ["owner", "kind", "name"],
@@ -133,7 +163,10 @@ const createElement: ToolDefinition = {
       ...(typeof input.multiplicity === "string" && input.multiplicity !== "" ? { multiplicity: input.multiplicity } : {}),
       ...(typeof input.shortName === "string" && input.shortName !== "" ? { shortName: input.shortName } : {}),
       ...(typeof input.documentation === "string" && input.documentation !== "" ? { documentation: input.documentation } : {}),
+      ...(input.ref === true ? { ref: true } : {}),
+      ...(metadataInput(input.metadata)?.length ? { metadata: metadataInput(input.metadata)! } : {}),
     };
+    if (spec.ref && !USAGE_KINDS.includes(spec.kind)) throw new ToolError("`ref` applies to usage kinds only (part, port, attribute, item, ...).");
     const r = ok(await ed.service.addElement(owner.element, spec, { ...(owner.context ? { context: owner.context } : {}), ...(target ? { diagram: target.uri, placement: { diagram: target.uri } } : {}) }));
     return summary(ctx, r, { created: { qualifiedName: r.element?.qualifiedName, kind: spec.kind, name: spec.name }, ...placementNote(ctx, r, target) });
   },
@@ -238,7 +271,7 @@ const renameElement: ToolDefinition = {
 const setProperties: ToolDefinition = {
   name: "sysml_set_element_properties",
   description:
-    "Change properties of an element in its .sysml source: `name`, `shortName`, `type` (of a usage: qualified name or name of a definition; an import is added when needed), `multiplicity` and `documentation`. " +
+    "Change properties of an element in its .sysml source: `name`, `shortName`, `type` (of a usage: qualified name or name of a definition; an import is added when needed), `multiplicity` and `documentation`, and add (`addMetadata`) or remove (`removeMetadata`) metadata usages: `#Tag` prefixes and `@Annotation { attribute = value; }` members, for example `addMetadata: [{ name: \"Vision\", values: { text: \"...\" } }, { name: \"Capability\", hash: true }]`, `removeMetadata: [\"Vision\"]`. " +
     "Give only the properties to change; an empty string removes shortName, type, multiplicity or documentation. All changes are one edit. " +
     "A feature that a usage only inherits cannot be changed from the usage (the error names the declaring definition). Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed and the qualifiedName after the edit.",
   inputSchema: {
@@ -250,6 +283,8 @@ const setProperties: ToolDefinition = {
       type: { type: "string", description: "Type of a usage; empty removes it." },
       multiplicity: { type: "string", description: "Multiplicity, e.g. 4, 0..1 or *; empty removes it." },
       documentation: { type: "string", description: "Documentation text; empty removes it." },
+      addMetadata: metadataProp,
+      removeMetadata: { type: "array", items: { type: "string", minLength: 1 }, description: "Names of metadata usages to remove (#Tag or @Annotation, written with or without the symbol)." },
     },
     required: ["element"],
     additionalProperties: false,
@@ -261,7 +296,10 @@ const setProperties: ToolDefinition = {
     const props: Properties = {};
     if (typeof input.name === "string") props.name = input.name;
     for (const k of ["shortName", "type", "multiplicity", "documentation"] as const) if (typeof input[k] === "string") props[k] = input[k] === "" ? null : (input[k] as string);
-    if (Object.keys(props).length === 0) throw new ToolError("Give at least one property to change: name, shortName, type, multiplicity or documentation.");
+    const add = metadataInput(input.addMetadata);
+    if (add?.length) props.addMetadata = add;
+    if (Array.isArray(input.removeMetadata) && input.removeMetadata.length) props.removeMetadata = input.removeMetadata.map(String);
+    if (Object.keys(props).length === 0) throw new ToolError("Give at least one property to change: name, shortName, type, multiplicity, documentation, addMetadata or removeMetadata.");
     const r = ok(await ed.service.setProperties(t, props));
     return summary(ctx, r, {
       qualifiedName: r.element?.qualifiedName,
@@ -350,11 +388,13 @@ const createRelationship: ToolDefinition = {
     "`kind: \"succession\"` adds `first <source> then <target>;` (with `guard`: `first <source> if <guard> then <target>;`) to `owner`, an action or action definition, after the two nodes; `source` and `target` are member names or qualified names of its actions or control nodes, or `start` and `done`; a succession that already exists is refused. " +
     "`kind: \"transition\"` adds `transition first <source> [accept <trigger>] [if <guard>] [do <effect>] then <target>;` to `owner`, a state or state definition; `source` and `target` are its states (`trigger`, `guard` and `effect` are source text, parsed before anything is changed and refused with the syntax error when invalid). " +
     "`kind: \"message\"` adds `message [name] [of <itemType>] from <from> to <to>;` to `owner`, an occurrence, part or interaction, written as `then message ...;` right after its last message so it comes last in time order; `from` and `to` are names of the parts taking part. " +
+    "`kind: \"allocate\"` adds `allocate <source> to <target>;` to `owner` (default: the package that holds `source`); `source` and `target` are qualified names of the allocated and the allocated-to elements. " +
+    "`kind: \"flow\"` adds `flow [name] [of <itemType>] from <from> to <to> [{ doc }];` to `owner`, a part, action or package-level usage; `from` and `to` are feature paths relative to owner (`dispatcher.orders`), `itemType` the item definition carried, `name` and `documentation` optional. " +
     "With `diagram`, the new edge is also placed on that diagram when both ends are shown; a specialization is a derived edge, drawn automatically when both definitions are on the diagram (the result reports `placed: true, derivedEdge: true`). Applied directly, saved, one undo step. Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed.",
   inputSchema: {
     type: "object",
     properties: {
-      kind: { type: "string", enum: [...RELATIONSHIP_KINDS], description: "connection, specialization, dependency, satisfy, verify, derivation, succession, transition or message." },
+      kind: { type: "string", enum: [...RELATIONSHIP_KINDS], description: "connection, specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate or flow." },
       owner: { type: "string", description: "Qualified name of the element that receives the statement. Required for a connection." },
       source: { type: "string", description: "connection or dependency: qualified name of the first end; specialization: the specializing definition." },
       target: { type: "string", description: "connection or dependency: qualified name of the second end; specialization: the definition specialized." },
@@ -367,10 +407,11 @@ const createRelationship: ToolDefinition = {
       guard: { type: "string", description: "succession or transition: the guard as source text, e.g. level > 3." },
       trigger: { type: "string", description: "transition: the trigger as source text, e.g. TurnOn (written after accept)." },
       effect: { type: "string", description: "transition: the effect as source text, e.g. action logEvent (written after do)." },
-      from: { type: "string", description: "message: name of the sending part." },
-      to: { type: "string", description: "message: name of the receiving part." },
-      name: { type: "string", description: "message: optional name of the message." },
-      itemType: { type: "string", description: "message: optional item type (qualified name or name of a definition)." },
+      from: { type: "string", description: "message or flow: name (flow: feature path) of the sending end." },
+      to: { type: "string", description: "message or flow: name (flow: feature path) of the receiving end." },
+      name: { type: "string", description: "message or flow: optional name." },
+      itemType: { type: "string", description: "message or flow: optional item type (qualified name or name of a definition)." },
+      documentation: { type: "string", description: "flow: optional doc text of the flow." },
       diagram: diagramProp,
     },
     required: ["kind"],
@@ -412,6 +453,27 @@ const createRelationship: ToolDefinition = {
       const spec = { ...(typeof input.name === "string" && input.name !== "" ? { name: input.name } : {}), ...(typeof input.itemType === "string" && input.itemType !== "" ? { itemType: input.itemType } : {}) };
       const r = ok(await ed.service.addMessage(owner.element, need("from"), need("to"), spec, origin));
       return summary(ctx, r, { created: { kind: "message", owner: input.owner, from: input.from, to: input.to, ...spec }, ...placementNote(ctx, r, target) });
+    }
+    if (input.kind === "flow") {
+      const owner = locate(ctx, ed, need("owner"), "owner element");
+      const refusal = owner.context ? ed.service.refuseIfInherited(owner, "extended") : undefined;
+      if (refusal) throw refused(refusal);
+      const spec = {
+        ...(typeof input.name === "string" && input.name !== "" ? { name: input.name } : {}),
+        ...(typeof input.itemType === "string" && input.itemType !== "" ? { itemType: input.itemType } : {}),
+        ...(typeof input.documentation === "string" && input.documentation !== "" ? { documentation: input.documentation } : {}),
+      };
+      const r = ok(await ed.service.addFlow(owner.element, need("from"), need("to"), { ...spec, ...origin }));
+      return summary(ctx, r, { created: { kind: "flow", owner: input.owner, from: input.from, to: input.to, ...spec }, ...placementNote(ctx, r, target) });
+    }
+    if (input.kind === "allocate") {
+      const a = relationshipEnd(ctx, ed, need("source"), "source");
+      const b = relationshipEnd(ctx, ed, need("target"), "target");
+      const ownerT = typeof input.owner === "string" && input.owner !== "" ? locate(ctx, ed, input.owner, "owner element") : undefined;
+      const refusal = ownerT?.context ? ed.service.refuseIfInherited(ownerT, "extended") : undefined;
+      if (refusal) throw refused(refusal);
+      const r = ok(await ed.service.allocate(a.element, b.element, ownerT?.element, origin));
+      return summary(ctx, r, { created: { kind: "allocate", source: input.source, target: input.target }, ...placementNote(ctx, r, target) });
     }
     if (input.kind === "specialization" || input.kind === "dependency") {
       const a = relationshipEnd(ctx, ed, need("source"), "source");

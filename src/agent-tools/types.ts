@@ -31,6 +31,8 @@ export interface DodafFiles {
   readBytes(path: string): Promise<Uint8Array>;
   /** The text of the shipped DoDAF.sysml library; absent when not available. */
   libraryText?(): Promise<string>;
+  /** Deletes a file this generator wrote earlier. */
+  remove?(path: string): Promise<void>;
 }
 
 /** What the edit tools need: the shared `ModelService`, the trust state and the mapping of diagram paths. */

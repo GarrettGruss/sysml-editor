@@ -59,6 +59,11 @@ export function workspaceFiles(folders: () => FolderInfo[], trusted: () => boole
     writeText: (p, t) => write(p, t),
     writeBytes: (p, b) => write(p, b),
     libraryText: () => fs.readFile(path.join(__dirname, "resources", "dodaf", "DoDAF.sysml"), "utf8"),
+    remove: async (p) => {
+      const { abs } = resolve(p);
+      const st = await fs.lstat(abs).catch(() => undefined);
+      if (st?.isFile()) await fs.unlink(abs);
+    },
     readBytes: async (p) => new Uint8Array(await fs.readFile(resolve(p).abs)),
   };
 }

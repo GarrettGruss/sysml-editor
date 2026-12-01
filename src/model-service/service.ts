@@ -6,7 +6,7 @@
  */
 import {
   buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
-  planSetMultiplicity, planSetShortName, planSetType, validatePlan,
+  planSetMultiplicity, planSetShortName, planSetType, validatePlan, planAddMetadata, planRemoveMetadata, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
   isPlanCurrent, sourceMatches, sourceOf,
   detectIndentUnit, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
@@ -134,6 +134,10 @@ export interface AddSpec {
   type?: string;
   multiplicity?: string;
   documentation?: string;
+  /** Add a `ref` usage (`ref part x : T;`) instead of an owned one. */
+  ref?: boolean;
+  /** Metadata usages written with the declaration. */
+  metadata?: MetadataSpec[];
 }
 
 export interface Properties {
@@ -143,6 +147,10 @@ export interface Properties {
   type?: string | null;
   multiplicity?: string | null;
   documentation?: string | null;
+  /** Metadata usages (`#Tag` or `@Annotation { attr = value; }`) to add. */
+  addMetadata?: MetadataSpec[];
+  /** Names of metadata usages to remove. */
+  removeMetadata?: string[];
 }
 
 export interface Target {
@@ -437,7 +445,7 @@ export class ModelService {
             if ("ok" in t) return t;
             type = t;
           }
-          const memberSpec = { kind: spec.kind, ...(spec.name !== undefined ? { name: spec.name } : {}), ...(spec.shortName ? { shortName: spec.shortName } : {}), ...(type !== undefined ? { type } : {}), ...(spec.multiplicity ? { multiplicity: spec.multiplicity } : {}) };
+          const memberSpec = { kind: spec.ref ? `ref ${spec.kind}` : spec.kind, ...(spec.name !== undefined ? { name: spec.name } : {}), ...(spec.shortName ? { shortName: spec.shortName } : {}), ...(type !== undefined ? { type } : {}), ...(spec.multiplicity ? { multiplicity: spec.multiplicity } : {}) };
           let at: import("../edit/body.js").InsertPosition = "end";
           if (opts.before) {
             const bef = this.fresh(opts.before);
@@ -445,13 +453,23 @@ export class ModelService {
             if (pos === undefined || pos === "same") return fail("The member the new element should go above is no longer in that owner; nothing was changed.");
             at = pos;
           }
-          if (!spec.documentation) return planInsertMember(this.index, ownerNow, memberSpec, at);
+          if (spec.ref && !ownerNow.isDefinition && !ownerNow.isUsage) return fail("A ref usage can only be added to a definition or a usage.");
+          if (!spec.documentation && !spec.metadata?.length) return planInsertMember(this.index, ownerNow, memberSpec, at);
           const b = buildDeclaration(this.index, ownerNow, memberSpec);
           if (!b.ok) return b;
-          const docText = newCommentDecl("doc", escapeTerminator(spec.documentation.replace(/\r\n/g, "\n").trim()), "\n", "");
+          const clash = nameClash(this.index, ownerNow, [spec.name, spec.shortName]);
+          if (clash) return fail(clash);
+          const md = spec.metadata?.length ? metadataParts(this.index, ownerNow, spec.metadata) : undefined;
+          if (md && !md.ok) return md;
           const unit = detectIndentUnit(this.index.getDocument(ownerNow.uri)?.text ?? "");
-          const decl = b.text.replace(/;$/, ` {\n${unit}${docText.split("\n").join("\n" + unit)}\n}`);
-          return planInsertMember(this.index, ownerNow, decl, at);
+          const inner = [...(md?.body ?? [])];
+          if (spec.documentation) inner.push(newCommentDecl("doc", escapeTerminator(spec.documentation.replace(/\r\n/g, "\n").trim()), "\n", ""));
+          let decl = b.text;
+          if (md?.prefix) decl = decl.replace(/^((?:public|private|protected)\s+)?(?:ref\s+)?/, (m) => m + md.prefix);
+          if (inner.length) decl = decl.replace(/;$/, ` {\n${inner.map((x) => unit + x.split("\n").join("\n" + unit)).join("\n")}\n}`);
+          const ins = insertWithImports(this.index, ownerNow, [decl], [...b.needs, ...(md?.needs ?? [])], at);
+          if (!ins.ok) return ins;
+          return validatePlan(this.index, { ok: true, edits: ins.edits, description: `Add ${spec.kind} ${spec.name ?? ""} to ${ownerNow.name ?? ownerNow.kind}`.replace(/\s+/g, " ") });
         },
         () => ({
           element: () => {
@@ -566,6 +584,8 @@ export class ModelService {
             const d = props.documentation === null || props.documentation === "" ? undefined : props.documentation;
             if ((d ?? "") !== (el.documentation ?? "")) plans.push(planSetDocumentation(this.index, el, d));
           }
+          if (props.removeMetadata?.length) plans.push(planRemoveMetadata(this.index, el, props.removeMetadata));
+          if (props.addMetadata?.length) plans.push(planAddMetadata(this.index, el, props.addMetadata));
           if (!plans.length) return fail("Nothing to change: the element already has these values.");
           return this.merge(plans);
         },
@@ -697,8 +717,28 @@ export class ModelService {
   }
 
   /** `flow from a.x to b.y;` in `owner`: the ends are dotted paths to features (pins), written as given. */
-  addFlow(owner: Element, from: string, to: string, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
-    return this.statementIn(owner, "flow", (o2) => planFlow(this.index, o2, from, to), opts, "Add flow");
+  addFlow(owner: Element, from: string, to: string, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string }; name?: string; itemType?: string; documentation?: string } = {}): Promise<OpResult> {
+    return this.statementIn(owner, "flow", (o2) => {
+      const spec: FlowSpec = { ...(opts.name ? { name: opts.name } : {}), ...(opts.documentation ? { documentation: opts.documentation } : {}) };
+      const it = opts.itemType?.trim();
+      if (it) spec.itemType = this.index.findByQualifiedName(it)[0] ?? this.index.resolve(it, o2) ?? it;
+      return planFlow(this.index, o2, from, to, spec);
+    }, opts, "Add flow");
+  }
+
+  /** `allocate source to target;` in `owner` (default: the package of the source), placed on the origin diagram. */
+  allocate(source: Element, target: Element, owner?: Element, origin?: Origin): Promise<OpResult> {
+    return this.statementOp(
+      ["allocation"],
+      () => {
+        const f = [source, target, ...(owner ? [owner] : [])].map((e) => this.fresh(e));
+        if (f.some((e) => !e)) return fail(gone("An element"));
+        return planAllocate(this.index, f[0]!, f[1]!, owner ? f[2]! : undefined);
+      },
+      () => [source.uri, ...(owner ? [owner.uri] : [])],
+      origin,
+      "Allocation",
+    );
   }
 
   /** `transition first a [accept T] [if g] [do e] then b;` in the nearest common owner of the two states (see `addSuccession`). */

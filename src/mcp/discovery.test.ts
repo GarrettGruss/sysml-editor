@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, utimesSy
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { discoveryFilePath, normaliseWorkspacePath, listLiveServers, readLiveServer, removeDiscoveryFile, resolveServer, writeDiscoveryFile } from "./discovery.js";
+import { clearAcceptanceTarget, writeAcceptanceTarget, discoveryFilePath, normaliseWorkspacePath, listLiveServers, readLiveServer, removeDiscoveryFile, resolveServer, writeDiscoveryFile } from "./discovery.js";
 
 const homes: string[] = [];
 const home = () => {
@@ -122,6 +122,26 @@ describe("resolveServer", () => {
   const add = (h: string, ws: string, token: string, pid = process.pid) => writeDiscoveryFile({ port: 1, token, pid, workspace: ws }, h);
   const tok = (r: ReturnType<typeof resolveServer>) => ("server" in r ? r.server.token : r.error);
 
+  it("prefers the acceptance target when several servers are live and no --workspace is given", () => {
+    const h = mkdtempSync(path.join(tmpdir(), "disc-"));
+    writeDiscoveryFile({ port: 1, token: "review", pid: process.pid, workspace: "/w/review" }, h);
+    writeDiscoveryFile({ port: 1, token: "host", pid: process.pid, workspace: "/tmp/run1" }, h);
+    expect("error" in resolveServer({ cwd: "/nowhere/else", home: h })).toBe(true); // ambiguous without a target
+    writeAcceptanceTarget("/tmp/run1", h);
+    const r = resolveServer({ cwd: "/nowhere/else", home: h });
+    expect("server" in r && r.server.token).toBe("host");
+    const explicit = resolveServer({ workspace: "/w/review", cwd: "/nowhere/else", home: h });
+    expect("server" in explicit && explicit.server.token).toBe("review");
+    clearAcceptanceTarget(h);
+    expect("error" in resolveServer({ cwd: "/nowhere/else", home: h })).toBe(true);
+  });
+  it("ignores an acceptance target whose server is gone", () => {
+    const h = mkdtempSync(path.join(tmpdir(), "disc-"));
+    writeDiscoveryFile({ port: 1, token: "a", pid: process.pid, workspace: "/w/a" }, h);
+    writeDiscoveryFile({ port: 1, token: "b", pid: process.pid, workspace: "/w/b" }, h);
+    writeAcceptanceTarget("/tmp/gone", h);
+    expect("error" in resolveServer({ cwd: "/nowhere/else", home: h })).toBe(true);
+  });
   it("exact --workspace match wins", () => {
     const h = home();
     add(h, "/w/a", "a");
