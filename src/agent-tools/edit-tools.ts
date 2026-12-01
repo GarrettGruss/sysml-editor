@@ -191,7 +191,7 @@ const deleteElement: ToolDefinition = {
   description:
     "Delete an element from the MODEL: its whole declaration (with its body, owned members and attached documentation) is removed from the .sysml source and saved, and nodes for it are removed from every diagram file. " +
     "This is different from sysml_remove_from_diagram, which only removes a node from a diagram and leaves the model untouched. References to the deleted element elsewhere are not rewritten and will no longer resolve (check with sysml_validate); the result reports how many remain (`remainingReferences`) and where. " +
-    "`element` is the qualified name; an unnamed succession, transition or message (they have no qualified name) is given as `statement`, the `locator` that sysml_read_diagram lists for it ({ owner, kind, ends, index? }). " +
+    "`element` is the qualified name; an unnamed relationship (succession, transition, message, dependency, satisfy, derivation or connection; it has no qualified name) is given as `statement`, the `locator` that sysml_read_diagram or sysml_read_requirements_document lists for it ({ owner, kind, ends, index? }). " +
     "Deleting an action, state, control node or message also deletes the successions, transitions and flows that connect it, in the same edit (listed in `alsoDeleted`). A succession written as `then x;` inside a node declaration cannot be deleted on its own. " +
     "A feature that a usage only inherits from its definition (for example Model::vehicle1::engine, declared in Vehicle) cannot be deleted from the usage: the error names the declaring definition. " +
     "Applied directly; the user can undo it in one step. Refused for files with syntax errors and in an untrusted workspace.",
@@ -201,7 +201,7 @@ const deleteElement: ToolDefinition = {
       element: { type: "string", minLength: 1, description: "Qualified name of the element to delete." },
       statement: {
         type: "object",
-        description: "An unnamed succession, transition or message: its locator.",
+        description: "An unnamed relationship (succession, transition, message, dependency, satisfy, derivation, connection): its locator.",
         properties: { owner: { type: "string", minLength: 1 }, kind: { type: "string", minLength: 1 }, ends: { type: "array", items: { type: "string" } }, index: { type: "integer", minimum: 0 }, fingerprint: { type: "string", description: "The `fingerprint` that sysml_read_diagram lists with the locator; the call is refused when the statement is no longer the one that was read." } },
         required: ["owner", "kind", "ends"],
         additionalProperties: false,
@@ -226,7 +226,7 @@ const deleteElement: ToolDefinition = {
     } else if (typeof input.element === "string" && input.element !== "") {
       t = locate(ctx, ed, input.element, "element");
       label = input.element;
-    } else throw new ToolError("Give `element` (a qualified name) or `statement` (the locator of an unnamed succession, transition or message).");
+    } else throw new ToolError("Give `element` (a qualified name) or `statement` (the locator of an unnamed relationship).");
     const r = ok(await ed.service.deleteElement(t));
     return summary(ctx, r, {
       deleted: label,
@@ -283,7 +283,7 @@ const renameElement: ToolDefinition = {
 const setProperties: ToolDefinition = {
   name: "sysml_set_element_properties",
   description:
-    "Change properties of an element in its .sysml source: `name`, `shortName`, `type` (of a usage: qualified name or name of a definition; an import is added when needed), `multiplicity`, `documentation`, the `value` of an attribute (`attribute id = \"x\";`), and add (`addMetadata`) or remove (`removeMetadata`) metadata usages: `#Tag` prefixes and `@Annotation { attribute = value; }` members, for example `addMetadata: [{ name: \"Vision\", values: { text: \"...\" } }, { name: \"Capability\", hash: true }]`, `removeMetadata: [\"Vision\"]`. " +
+    "Change properties of an element in its .sysml source: `name`, `shortName`, `type` (of a usage: qualified name or name of a definition; an import is added when needed), `multiplicity`, `documentation`, the `value` of an attribute (`attribute id = \"x\";`), and add (`addMetadata`) or remove (`removeMetadata`) metadata usages: `#Tag` prefixes (the metadata name may be unqualified when exactly one metadata def has it; an ambiguous name lists the candidates; one `private import Pkg::*;` is added per package, and the short name is written) and `@Annotation { attribute = value; }` members, for example `addMetadata: [{ name: \"Vision\", values: { text: \"...\" } }, { name: \"Capability\", hash: true }]`, `removeMetadata: [\"Vision\"]`. " +
     "Give only the properties to change; an empty string removes shortName, type, multiplicity or documentation. All changes are one edit. " +
     "A feature that a usage only inherits cannot be changed from the usage (the error names the declaring definition). Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed and the qualifiedName after the edit.",
   inputSchema: {

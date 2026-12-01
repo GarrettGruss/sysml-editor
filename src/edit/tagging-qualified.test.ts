@@ -28,7 +28,7 @@ describe("metadata with the same simple name", () => {
     i = mk(out(i, planAddMetadata(i, i.findByQualifiedName("P::T")[0]!, [{ name: "P::X::Tag", hash: true }])));
     i = mk(out(i, planAddMetadata(i, i.findByQualifiedName("P::T")[0]!, [{ name: "P::Y::Tag", hash: true }])));
     const t = i.getDocument(A)!.text;
-    expect(t).toContain("P::X::Tag");
+    expect(t).toContain("import P::X::*;");
     expect(t).toContain("P::Y::Tag");
     const r = out(i, planRemoveMetadata(i, i.findByQualifiedName("P::T")[0]!, ["P::X::Tag", "#P::X::Tag"]));
     expect(r).not.toContain("#Tag part def T");
