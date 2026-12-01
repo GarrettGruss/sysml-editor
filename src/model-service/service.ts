@@ -595,7 +595,7 @@ export class ModelService {
             const d = props.documentation === null || props.documentation === "" ? undefined : props.documentation;
             const hasDoc = el.members.some((m) => m.kind === "doc" && m.range.start.offset >= (el.bodyRange?.start.offset ?? Infinity));
             // A new doc and new metadata go into the body together: two separate insertions would overlap.
-            if (d !== undefined && !hasDoc && props.addMetadata?.length) leadingDoc = [newCommentDecl("doc", escapeTerminator(d.replace(/\r\n/g, "\n").trim()), "\n", "")];
+            if (d !== undefined && d.trim() === "" && !hasDoc) { /* nothing to write */ } else if (d !== undefined && !hasDoc && props.addMetadata?.length) leadingDoc = [newCommentDecl("doc", escapeTerminator(d.replace(/\r\n/g, "\n").trim()), "\n", "")];
             else if ((d ?? "") !== (el.documentation ?? "")) plans.push(planSetDocumentation(this.index, el, d));
           }
           if (props.removeMetadata?.length) plans.push(planRemoveMetadata(this.index, el, props.removeMetadata));

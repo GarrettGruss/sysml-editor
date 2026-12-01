@@ -295,7 +295,7 @@ const setProperties: ToolDefinition = {
       type: { type: "string", description: "Type of a usage; empty removes it." },
       multiplicity: { type: "string", description: "Multiplicity, e.g. 4, 0..1 or *; empty removes it." },
       documentation: { type: "string", description: "Documentation text; empty removes it." },
-      value: { ...valueProp, description: "Value of an attribute usage; an empty string removes it. " + valueProp.description },
+      value: { ...valueProp, description: "Value of an attribute usage (string, number, boolean or { raw: \"source text\" }); an empty string removes it." },
       addMetadata: metadataProp,
       removeMetadata: { type: "array", items: { type: "string", minLength: 1 }, description: "Names of metadata usages to remove (#Tag or @Annotation, written with or without the symbol)." },
     },

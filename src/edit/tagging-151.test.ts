@@ -11,9 +11,12 @@ const SRC = `package P {
     part w { part p1 : Q; part p2 : Q; }
     attribute id;
     attribute ver = 1;
+    attribute dflt default = 5;
     part def R { attribute n = 2 { doc /* d */ } }
 }
 package Model;
+package Lib { metadata def LCap; part def LA; part def LB; }
+package Top { }
 `;
 const ix = () => {
   const i = new ModelIndex();
@@ -63,5 +66,19 @@ describe("documentation and metadata together", () => {
     const doc = newCommentDecl("doc", "hello", "\n", "");
     const t = out(i, planAddMetadata(i, el(i, "Model"), [{ name: "P::Cap" }], [doc]));
     expect(t).toMatch(/package Model \{[\s\S]*doc \/\* hello \*\/\s*@[\w:]*Cap;/);
+  });
+});
+
+describe("review fixes", () => {
+  it("removes default with its value", () => {
+    const i = ix();
+    expect(out(i, planSetValue(i, el(i, "P::dflt"), undefined))).toContain("attribute dflt;");
+  });
+  it("import and statement at the same offset are one edit", () => {
+    const i = ix();
+    const top = el(i, "Top");
+    const p = planWithMetadata(i, top, planAllocate(i, el(i, "Lib::LA"), el(i, "Lib::LB"), top), "allocate", [{ name: "Lib::LCap", hash: true }]);
+    const t = out(i, p);
+    expect(t).toMatch(/package Top \{[\s\S]*#[\w:]*LCap allocate/);
   });
 });

@@ -1338,7 +1338,7 @@
               "description": "Documentation text; empty removes it."
             },
             "value": {
-              "description": "Value of an attribute usage; an empty string removes it. Value of an attribute usage (`attribute id = \"x\";`): a string (written quoted), number, boolean, or { raw: \"source text\" } for an enum literal, reference or expression."
+              "description": "Value of an attribute usage (string, number, boolean or { raw: \"source text\" }); an empty string removes it."
             },
             "addMetadata": {
               "type": "array",

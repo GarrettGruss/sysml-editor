@@ -178,6 +178,18 @@ export function planRemoveMetadata(index: ModelIndex, element: Element, names: r
   return validatePlan(index, { ok: true, edits, description: `Remove ${names.join(", ")} from ${describeElement(element)}` });
 }
 
+/** Offset of the first `{` outside a string in `line`. */
+function braceAt(line: string): number {
+  let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i]!;
+    if (c === "\\" && q) i++;
+    else if (c === '"') q = !q;
+    else if (c === "{" && !q) return i;
+  }
+  return line.indexOf("{");
+}
+
 /**
  * Write metadata usages on a statement a plan creates (`flow`, `allocate`, `connect`): `#Tag` before the keyword
  * and `@Tag { ... }` members in a body, in the same edit as the statement.
@@ -203,7 +215,7 @@ export function planWithMetadata(index: ModelIndex, owner: Element, base: PlanRe
       const first = t.slice(kwAt, lineEnd);
       const lines = parts.body.map((b) => indent + unit + b.split("\n").join("\n" + indent + unit));
       if (/\{\s*$/.test(first)) t = t.slice(0, lineEnd) + "\n" + lines.join("\n") + t.slice(lineEnd);
-      else if (/\{.*\}\s*$/.test(first) && !first.includes("\n")) t = t.slice(0, kwAt) + first.replace("{", `{ ${parts.body.join(" ")}`) + t.slice(lineEnd);
+      else if (braceAt(first) >= 0 && /\}\s*$/.test(first)) t = t.slice(0, kwAt) + first.slice(0, braceAt(first)) + `{ ${parts.body.join(" ")}` + first.slice(braceAt(first) + 1) + t.slice(lineEnd);
       else if (/;\s*$/.test(first)) t = t.slice(0, kwAt) + first.replace(/;(\s*)$/, ` {\n${lines.join("\n")}\n${indent}}$1`) + t.slice(lineEnd);
       else return { ...e, newText: "\u0000" };
     }
@@ -211,7 +223,15 @@ export function planWithMetadata(index: ModelIndex, owner: Element, base: PlanRe
     return { ...e, newText: t };
   });
   if (!done || edits.some((e) => e.newText === "\u0000")) return fail(`Could not place the metadata on the new ${keyword} statement; nothing was changed.`);
-  return validatePlan(index, { ...base, edits: [...edits, ...imp.edits], description: `${base.description} with ${specs.map((s) => (s.hash ? "#" : "@") + s.name).join(", ")}` });
+  // An import at the same offset as the statement goes into the same edit, first.
+  const merged = [...edits];
+  const rest: TextEdit[] = [];
+  for (const ie of imp.edits) {
+    const host = merged.find((e) => e.uri === ie.uri && e.range.start === ie.range.start && e.range.end === ie.range.end);
+    if (host) host.newText = ie.newText + (ie.newText.endsWith("\n") && host.newText.startsWith("\n") ? host.newText.slice(1) : host.newText);
+    else rest.push(ie);
+  }
+  return validatePlan(index, { ...base, edits: [...merged, ...rest], description: `${base.description} with ${specs.map((s) => (s.hash ? "#" : "@") + s.name).join(", ")}` });
 }
 
 /** Set (or, with undefined, remove) the value of a feature: `attribute id = "x";`. */
@@ -222,14 +242,16 @@ export function planSetValue(index: ModelIndex, element: Element, value: Metadat
   const text = valueText(value as MetadataValue);
   if (value !== undefined && text === undefined) return fail("The value is not valid (give a string, number, boolean or { raw: \"source text\" } without a semicolon).");
   const toks = declarationTokens(c.state.text, element);
-  const eq = toks.findIndex((t) => t.text === "=" || t.text === ":=");
+  const eq = toks.findIndex((t) => t.text === "=" || t.text === ":=" || t.text === "default");
   const endTok = toks.length && toks[toks.length - 1]!.text === ";" ? toks[toks.length - 1]! : undefined;
   const label = describeElement(element);
   let edit: TextEdit;
   if (eq >= 0) {
     const last = toks[endTok ? toks.length - 2 : toks.length - 1]!;
+    // `default = 5` and `default 5`: the keyword goes with the value.
+    const vi = toks[eq]!.text === "default" && (toks[eq + 1]?.text === "=" || toks[eq + 1]?.text === ":=") ? eq + 1 : eq;
     if (value === undefined) edit = { uri: element.uri, range: { start: toks[eq - 1]?.end ?? toks[eq]!.start, end: last.end }, newText: "" };
-    else edit = { uri: element.uri, range: { start: toks[eq + 1]?.start ?? toks[eq]!.end, end: last.end }, newText: text! };
+    else edit = { uri: element.uri, range: { start: toks[vi + 1]?.start ?? toks[vi]!.end, end: last.end }, newText: text! };
   } else {
     if (value === undefined) return fail(`${label} has no value to remove.`);
     const last = toks[endTok ? toks.length - 2 : toks.length - 1];
