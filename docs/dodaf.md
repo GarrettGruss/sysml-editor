@@ -1,6 +1,6 @@
 # DoDAF 2.02 in SysML v2
 
-The DoDAF generator selects elements only by annotation with the metadata definitions of `DoDAF.sysml` (command `SysML: Add DoDAF Library` copies it into the workspace root; an existing file is never overwritten). Example: `#OperationalPerformer part soldier : Soldier;`. Untagged or missing elements are reported as gaps, never guessed.
+The DoDAF generator selects elements only by annotation with the metadata definitions of `DoDAF.sysml` (command `SysML: Add DoDAF Library` copies it into the workspace root; an existing file is never overwritten). Example: `#OperationalPerformer part soldier : Soldier;`. Untagged or missing elements are reported as gaps, never guessed. Agents tag with the tools, not by editing text: `metadata` on `sysml_create_element`, `addMetadata` / `removeMetadata` on `sysml_set_element_properties`, `ref: true` for a cited standard, and `sysml_create_relationship` kinds `allocate` and `flow`.
 
 View titles were checked against the DoDAF 2.02 view definitions (`fixtures/dodaf/DoDAF_v2-02_web.pdf`).
 

@@ -463,8 +463,10 @@ const createRelationship: ToolDefinition = {
     if (input.kind === "allocate") {
       const a = relationshipEnd(ctx, ed, need("source"), "source");
       const b = relationshipEnd(ctx, ed, need("target"), "target");
-      const ownerEl = typeof input.owner === "string" && input.owner !== "" ? locate(ctx, ed, input.owner, "owner element").element : undefined;
-      const r = ok(await ed.service.allocate(a.element, b.element, ownerEl, origin));
+      const ownerT = typeof input.owner === "string" && input.owner !== "" ? locate(ctx, ed, input.owner, "owner element") : undefined;
+      const refusal = ownerT?.context ? ed.service.refuseIfInherited(ownerT, "extended") : undefined;
+      if (refusal) throw refused(refusal);
+      const r = ok(await ed.service.allocate(a.element, b.element, ownerT?.element, origin));
       return summary(ctx, r, { created: { kind: "allocate", source: input.source, target: input.target }, ...placementNote(ctx, r, target) });
     }
     if (input.kind === "specialization" || input.kind === "dependency") {

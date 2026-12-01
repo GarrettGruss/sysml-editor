@@ -23,7 +23,10 @@ export interface MetadataSpec {
 const IDENT = /^[A-Za-z_]\w*$/;
 
 function valueText(v: MetadataValue): string | undefined {
-  if (typeof v === "string") return `"${v.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, "\\n")}"`;
+  if (typeof v === "string") {
+    const esc: Record<string, string> = { "\\": "\\\\", '"': '\\"', "\n": "\\n", "\r": "\\r", "\t": "\\t", "\b": "\\b", "\f": "\\f" };
+    return `"${v.replace(/[\\"\u0000-\u001f]/g, (c) => esc[c] ?? " ")}"`;
+  }
   if (typeof v === "number") return Number.isFinite(v) ? String(v) : undefined;
   if (typeof v === "boolean") return String(v);
   const raw = typeof v?.raw === "string" ? v.raw.trim() : "";
@@ -90,6 +93,7 @@ interface Existing {
 function existingMetadata(index: ModelIndex, el: Element): { keyword?: { start: number }; list: Existing[] } {
   const text = index.getDocument(el.uri)?.text ?? "";
   const toks = declarationTokens(text, el);
+  const allToks = tokenize(text);
   const list: Existing[] = [];
   const word = el.kind.split(" ")[0]!;
   const ki = toks.findIndex((t) => t.text === word);
@@ -103,7 +107,7 @@ function existingMetadata(index: ModelIndex, el: Element): { keyword?: { start: 
   const bodyStart = el.bodyRange?.start.offset ?? Infinity;
   for (const m of el.members) {
     if (m.kind !== "metadata" || m.range.start.offset < bodyStart) continue;
-    const mt = tokenize(text).filter((t) => isCode(t) && t.start >= m.range.start.offset && t.end <= m.range.end.offset);
+    const mt = allToks.filter((t) => isCode(t) && t.start >= m.range.start.offset && t.end <= m.range.end.offset);
     let j = mt.findIndex((t) => t.text === ":");
     if (j < 0) j = mt.findIndex((t) => t.text === "@" || t.text === "metadata");
     let s = "";
@@ -114,7 +118,8 @@ function existingMetadata(index: ModelIndex, el: Element): { keyword?: { start: 
 }
 
 function sameDef(index: ModelIndex, el: Element, written: string, wanted: Element): boolean {
-  return index.resolve(written, el) === wanted || written === wanted.qualifiedName || written.split("::").pop() === wanted.name;
+  const r = index.resolve(written, el);
+  return r !== undefined ? r === wanted : written === wanted.qualifiedName;
 }
 
 /** Add metadata usages (`#Tag` prefixes and `@Annotation { attr = value; }` members) to an element, as one plan. */
@@ -154,12 +159,14 @@ export function planRemoveMetadata(index: ModelIndex, element: Element, names: r
   if (names.length === 0) return fail("Give at least one metadata name to remove.");
   const ex = existingMetadata(index, element);
   const edits: TextEdit[] = [];
-  for (const raw of names) {
+  const done = new Set<Existing>();
+  for (const raw of [...new Map(names.map((x) => [x.trim().replace(/^[#@]/, ""), x] as const)).values()]) {
     const n = raw.trim().replace(/^[#@]/, "");
     const def = n === "" ? undefined : index.resolve(n, element) ?? index.findByQualifiedName(n)[0];
-    const hits = ex.list.filter((e) => e.text === n || (def !== undefined && sameDef(index, element, e.text, def)) || e.text.split("::").pop() === n.split("::").pop());
+    const hits = ex.list.filter((e) => (def !== undefined ? sameDef(index, element, e.text, def) : e.text === n) && !done.has(e));
     if (!hits.length) return fail(`${describeElement(element)} has no metadata '${raw}'${ex.list.length ? ` (it has ${ex.list.map((e) => (e.kind === "hash" ? "#" : "@") + e.text).join(", ")})` : ""}.`);
     for (const h of hits) {
+      done.add(h);
       if (h.range) edits.push({ uri: element.uri, range: h.range, newText: "" });
       else {
         const d = deleteEdit(index, h.member!);
