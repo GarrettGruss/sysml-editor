@@ -47,7 +47,11 @@ export function selectByMetadata(index: ModelIndex, def: string | Element): Elem
   const defs = new Set(out.filter((e) => e.isDefinition));
   if (defs.size === 0) return out;
   const chosen = new Set(out);
-  return all.filter((e) => chosen.has(e) || (e.isUsage && e.typeNames.some((t) => { const d = index.resolve(t, e); return d !== undefined && defs.has(d); })));
+  const typedBy = (e: Element): Element | undefined => e.isUsage ? e.typeNames.map((t) => index.resolve(t, e)).find((d) => d !== undefined && defs.has(d)) : undefined;
+  const typed = all.filter((e) => typedBy(e));
+  // A definition with typed usages is replaced by them: the usages carry the allocations and flows.
+  const replaced = new Set(typed.map(typedBy));
+  return all.filter((e) => (chosen.has(e) && !replaced.has(e)) || typed.includes(e));
 }
 
 /** The file operations `addLibrary` needs; the extension supplies `vscode.workspace.fs`, tests a fake. */

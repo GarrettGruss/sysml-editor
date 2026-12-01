@@ -159,8 +159,6 @@ describe("StdV-1 and DIV-2", () => {
       #OperationalActivity action def OpAct { }
       #SystemFunction action def Fn { }
       action proc { #OperationalActivity action a : OpAct; #SystemFunction action f : Fn; }
-      action opBox { #OperationalActivity action inner; }
-      action fnBox { #SystemFunction action innerFn; }
       allocate proc.f to proc.a;
     }`);
     const t = buildSv5a(m.ix, m.root);
@@ -175,6 +173,8 @@ describe("StdV-1 and DIV-2", () => {
       #SystemFunction action fn;
       allocate fn to top.kid; }`);
     expect(buildSv5a(c.ix, c.root).gaps.map((g) => g.element)).toEqual([]);
-    expect(msgs).toBeDefined();
+    expect(msgs).toEqual([]);
+    expect(t.columns).not.toContain("Fn");
+    expect(t.rows.map((r) => r[0])).not.toContain("OpAct");
   });
 });

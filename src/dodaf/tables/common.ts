@@ -54,8 +54,10 @@ export function annotated(index: ModelIndex, root: Element, name: string): Eleme
   const own = els.filter((e) => dodafNames(index, e).includes(name));
   // A usage typed by a tagged definition counts as tagged (#193).
   const defs = new Set(own.filter((e) => e.isDefinition));
-  const typed = els.filter((e) => e.isUsage && !own.includes(e) && e.typeNames.some((t) => { const d = index.resolve(t, e); return d !== undefined && defs.has(d); }));
-  return sortByName([...own, ...typed]);
+  const typed = els.filter((e) => e.isUsage && e.typeNames.some((t) => { const d = index.resolve(t, e); return d !== undefined && defs.has(d); }));
+  // A definition with typed usages is replaced by them: the usages carry the allocations and flows.
+  const replaced = new Set(typed.flatMap((e) => e.typeNames.map((t) => index.resolve(t, e))));
+  return sortByName([...new Set([...own.filter((e) => !replaced.has(e)), ...typed])]);
 }
 
 /** The DoDAF 2.02 term for the first DoDAF annotation of `el`, or empty. */
