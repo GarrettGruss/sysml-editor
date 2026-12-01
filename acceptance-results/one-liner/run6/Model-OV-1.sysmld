@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Ops::OpsContext",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Ops::OpsContext"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Ops::OpsContext::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Ops::OpsContext::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Ops::OpsContext::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Ops::OpsContext::fieldResponder",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Ops::OpsContext::shiftSupervisor",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Ops::OpsContext::hospital",
+      "parent": "n1"
+    }
+  ],
+  "edges": []
+}

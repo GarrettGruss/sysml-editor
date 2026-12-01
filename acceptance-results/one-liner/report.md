@@ -97,6 +97,17 @@ Hand edits: 1 (attribute values for standard ids; the parameter exists since #15
 New deficiencies filed: #166 (StdV-1 contract), #167 (SV-4 root and gap; CV-2 specialisation edges), #168 (succession owner; remove+add metadata), #169 (stale MCP schemas).
 Verdict: pending maintainer review.
 
+# Run 6 (builder Sonnet high; extension 2195f25 = deploy/v0.6.0 after #171-#184)
+
+Layer 1: all grade-cli checks pass; sysml_validate clean (no diagram lint warnings); plan gaps none (missing OV1Graphic only).
+Diagrams: 22, all 20 elements or fewer (new lint + skill guidance). The builder removed one idle lifeline after a lint warning. Weak: 8 OV-5b diagrams with one node each (one per activity instead of one flow); SV-4 rooted at CadServer::recommendUnits; some hand-made diagrams repeat generated views.
+Layer 2: 7 found, 2 partly (incident report via call taker; call handling split over two systems), 0 missing. The dispatch-time requirement is now present (REQ-004, 60 s from call answer).
+Layer 3: traceability 4, decomposition 4, cross-view consistency 4.
+Model: 4 capabilities, 6 performers, 4 organizations, 7 exchanges, 8 activities, 10 systems, 10 functions with allocations, 4 standards, 10 requirements with satisfy links. Tool calls about 218, hand edits 0.
+Note: this session's MCP bridge predates #180/#183/#184, so sysml_guide, server instructions, the list_changed refresh and #156's relationship metadata were not visible to the builder (7 extra tagging calls). The builder read the updated skills from the build.
+Builder-reported deficiencies (not filed; pending verdict): OV-5b one diagram per leaf activity; SV-4 root (#167); undocumented placement rules for flows/messages the generator counts; requirements diagram needs satisfiers on it to draw satisfy edges, which conflicts with the 20-element limit; sysml_get_element does not list metadata tags.
+Verdict: pending maintainer review.
+
 # Summary across runs (one-liner case)
 | Run | Builder | Extension | Real views | Found/partly/missing | Rubric | Hand edits |
 |---|---|---|---|---|---|---|
@@ -105,3 +116,4 @@ Verdict: pending maintainer review.
 | 3 | Sonnet high | 95579b8 | 16 | 6/3/0 | 4/4/4 | 1 |
 | 4 | Sonnet high | 357ccf1 | 15 | 6/3/0 | 4/4/4 | 0 |
 | 5 | Sonnet high | 549f349 | 14 | 6/2/1 | 4/4/4 | 1 |
+| 6 | Sonnet high | 2195f25 | 17 (OV-5b split into 8 single-node diagrams) | 7/2/0 | 4/4/4 | 0 |

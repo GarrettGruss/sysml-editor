@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Sys::DispatchSystemOfSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Sys::DispatchSystemOfSystems"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Sys::DispatchSystemOfSystems::map",
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Sys::DispatchSystemOfSystems::radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Sys::DispatchSystemOfSystems::terminal",
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "Model::Sys::DispatchSystemOfSystems::notifier",
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "Model::Sys::DispatchSystemOfSystems::archive",
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Sys::DispatchSystemOfSystems::callDeliveryStd",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Sys::DispatchSystemOfSystems::commsCenterStd",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Sys::DispatchSystemOfSystems::radioStd",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Sys::DispatchSystemOfSystems::alertStd",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Sys::DispatchSystemOfSystems::gateway",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Sys::DispatchSystemOfSystems::console",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Sys::DispatchSystemOfSystems::location",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Sys::DispatchSystemOfSystems::cad",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Sys::DispatchSystemOfSystems",
+        "kind": "connect",
+        "ends": [
+          "gateway",
+          "console"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "Model::Sys::DispatchSystemOfSystems",
+        "kind": "connect",
+        "ends": [
+          "cad",
+          "archive"
+        ]
+      },
+      "source": "n9",
+      "target": "n14"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Sys::DispatchSystemOfSystems",
+        "kind": "connect",
+        "ends": [
+          "gateway",
+          "location"
+        ]
+      },
+      "source": "n6",
+      "target": "n8"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Sys::DispatchSystemOfSystems",
+        "kind": "connect",
+        "ends": [
+          "console",
+          "cad"
+        ]
+      },
+      "source": "n7",
+      "target": "n9"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Sys::DispatchSystemOfSystems",
+        "kind": "connect",
+        "ends": [
+          "location",
+          "cad"
+        ]
+      },
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::Sys::DispatchSystemOfSystems",
+        "kind": "connect",
+        "ends": [
+          "cad",
+          "map"
+        ]
+      },
+      "source": "n9",
+      "target": "n10"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "Model::Sys::DispatchSystemOfSystems",
+        "kind": "connect",
+        "ends": [
+          "cad",
+          "radio"
+        ]
+      },
+      "source": "n9",
+      "target": "n11"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "Model::Sys::DispatchSystemOfSystems",
+        "kind": "connect",
+        "ends": [
+          "cad",
+          "terminal"
+        ]
+      },
+      "source": "n9",
+      "target": "n12"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "Model::Sys::DispatchSystemOfSystems",
+        "kind": "connect",
+        "ends": [
+          "radio",
+          "terminal"
+        ]
+      },
+      "source": "n11",
+      "target": "n12"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "Model::Sys::DispatchSystemOfSystems",
+        "kind": "connect",
+        "ends": [
+          "cad",
+          "notifier"
+        ]
+      },
+      "source": "n9",
+      "target": "n13"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Sys::DispatchSystemOfSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Sys::DispatchSystemOfSystems"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Sys::DispatchSystemOfSystems::terminal"
+    },
+    {
+      "id": "n13",
+      "ref": "Model::Sys::DispatchSystemOfSystems::notifier"
+    },
+    {
+      "id": "n14",
+      "ref": "Model::Sys::DispatchSystemOfSystems::archive"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Sys::DispatchSystemOfSystems::gateway"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Sys::DispatchSystemOfSystems::console"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Sys::DispatchSystemOfSystems::location"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Sys::DispatchSystemOfSystems::cad"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Sys::DispatchSystemOfSystems::s1DeliverCall",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Sys::DispatchSystemOfSystems::s2LocationFix",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Sys::DispatchSystemOfSystems::s3SubmitIncident",
+      "source": "n7",
+      "target": "n9"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Sys::DispatchSystemOfSystems::s4SendOrder",
+      "source": "n9",
+      "target": "n12"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Sys::DispatchSystemOfSystems::s5StatusUpdate",
+      "source": "n12",
+      "target": "n9"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Sys::DispatchSystemOfSystems::s6HandoffNotice",
+      "source": "n9",
+      "target": "n13"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Sys::DispatchSystemOfSystems::s7ArchiveIncident",
+      "source": "n9",
+      "target": "n14"
+    }
+  ]
+}

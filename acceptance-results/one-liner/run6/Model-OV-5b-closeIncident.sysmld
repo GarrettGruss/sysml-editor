@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Ops::HandleEmergencyCall::closeIncident",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Ops::HandleEmergencyCall::closeIncident"
+    }
+  ],
+  "edges": []
+}

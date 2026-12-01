@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Ops",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Ops"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Ops::PublicSafetyAnsweringPoint",
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Ops::FireDepartment",
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Ops::EmsAgency",
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "Model::Ops::PoliceDepartment",
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "Model::Ops::CallHandlingCapability",
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "ref": "Model::Ops::UnitDispatchCapability",
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "ref": "Model::Ops::ResponseCoordinationCapability",
+      "parent": "n1"
+    },
+    {
+      "id": "n17",
+      "ref": "Model::Ops::ContinuityCapability",
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Ops::CallerRole",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Ops::CallTakerRole",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Ops::DispatcherRole",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Ops::FieldResponderRole",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Ops::ShiftSupervisorRole",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Ops::HospitalRole",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Ops::OpsContext",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Ops::HandleEmergencyCall",
+      "parent": "n1"
+    }
+  ],
+  "edges": []
+}

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "Model::Reqs",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Reqs"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Reqs::SurgeCapacity",
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Reqs::MajorIncidentEscalation",
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Reqs::AnswerTime",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Reqs::LocationAccuracy",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Reqs::UnitRecommendationTime",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Reqs::DispatchLatency",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Reqs::PositionUpdateRate",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Reqs::HospitalNoticeTime",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Reqs::ArchiveRetention",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Reqs::Availability",
+      "parent": "n1"
+    }
+  ],
+  "edges": []
+}

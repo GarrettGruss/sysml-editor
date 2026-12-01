@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Sys::CadServer::recommendUnits",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Sys::CadServer::recommendUnits"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Sys::IncidentArchive::archiveIncident"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Sys::TelephonyGateway::answerCall"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Sys::CallTakerConsole::recordIncident"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Sys::LocationService::captureLocation"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Sys::CadServer::issueDispatchOrder"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Sys::MapService::plotPositions"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Sys::RadioNetwork::relayVoice"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Sys::MobileDataTerminal::reportUnitPosition"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Sys::HospitalNotifier::sendHandoffNotice"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Sys::DispatchSystemOfSystems::sfRecommendToOrder",
+      "source": "n1",
+      "target": "n5"
+    }
+  ]
+}

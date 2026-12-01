@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Sys::DispatchSystemOfSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Sys::DispatchSystemOfSystems"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Sys::DispatchSystemOfSystems::map",
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Sys::DispatchSystemOfSystems::radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Sys::DispatchSystemOfSystems::terminal",
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "Model::Sys::DispatchSystemOfSystems::notifier",
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "Model::Sys::DispatchSystemOfSystems::archive",
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Sys::DispatchSystemOfSystems::callDeliveryStd",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Sys::DispatchSystemOfSystems::commsCenterStd",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Sys::DispatchSystemOfSystems::radioStd",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Sys::DispatchSystemOfSystems::alertStd",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Sys::DispatchSystemOfSystems::gateway",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Sys::DispatchSystemOfSystems::console",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Sys::DispatchSystemOfSystems::location",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Sys::DispatchSystemOfSystems::cad",
+      "parent": "n1"
+    }
+  ],
+  "edges": []
+}

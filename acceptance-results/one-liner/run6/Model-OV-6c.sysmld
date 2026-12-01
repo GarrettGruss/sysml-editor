@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Ops::OpsContext",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Ops::OpsContext"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Ops::OpsContext::caller"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Ops::OpsContext::callTaker"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Ops::OpsContext::dispatcher"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Ops::OpsContext::fieldResponder"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Ops::OpsContext::hospital"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Ops::OpsContext::m1ReportEmergency",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Ops::OpsContext::m2PassIncident",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Ops::OpsContext::m3AssignUnit",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Ops::OpsContext::m4UnitStatus",
+      "source": "n5",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Ops::OpsContext::m5NotifyHospital",
+      "source": "n5",
+      "target": "n7"
+    }
+  ]
+}
