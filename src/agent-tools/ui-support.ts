@@ -334,7 +334,7 @@ export function validSelector(sel: unknown): sel is string {
 }
 
 /** Tree commands in the view title (`view/title` of package.json). */
-export const TREE_TITLE_COMMANDS: readonly string[] = ["sysml.tree.newFile", "sysml.tree.newFolder", "sysml.tree.refresh", "sysml.tree.changeView", "sysml.tree.clearSearch"];
+export const TREE_TITLE_COMMANDS: readonly string[] = ["sysml.tree.newFile", "sysml.tree.newFolder", "sysml.tree.refresh", "sysml.tree.changeView", "sysml.tree.clearSearch", "sysml.search.previous", "sysml.search.next"];
 
 /** Tree commands a node offers by its context value (`view/item/context` of package.json); a unit test compares this with the manifest. */
 export const TREE_NODE_COMMANDS: readonly { command: string; contextValue: RegExp }[] = [
@@ -345,6 +345,9 @@ export const TREE_NODE_COMMANDS: readonly { command: string; contextValue: RegEx
   { command: "sysml.addToActiveDiagram", contextValue: /^sysmlElement/ },
   { command: "sysml.tree.addChild", contextValue: /^sysmlElement$/ },
   { command: "sysml.tree.rename", contextValue: /^sysmlElement$/ },
+  { command: "sysml.tree.convert", contextValue: /^sysmlElement$/ },
+  { command: "sysml.tree.replaceReference", contextValue: /^sysmlElement$/ },
+  { command: "sysml.tree.reverse", contextValue: /^sysmlElement$/ },
   { command: "sysml.tree.delete", contextValue: /^sysmlElement$/ },
   { command: "sysml.tree.deleteFile", contextValue: /^sysmlFile$/ },
   { command: "sysml.openRequirementsEditor", contextValue: /^sysmlElement/ },

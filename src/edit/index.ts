@@ -15,3 +15,4 @@ export { writeReference, referenceText, enclosingPackage, type WrittenReference 
 export { checkDocument, checkElement } from "./guard.js";
 export * from "./behavior.js";
 export { planNest, nestProblem, nestFamily } from "./nest.js";
+export { planConvert, planReplaceReference, planReverse, convertTargets } from "./repair.js";

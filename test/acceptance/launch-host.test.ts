@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LiveServer } from "../../src/mcp/discovery.js";
-import { buildArgs, cleanEnv, matchServer, withDisplay } from "./launch-host.js";
+import { buildArgs, cleanEnv, hasModelFile, killGroup, matchServer, withDisplay } from "./launch-host.js";
 
 const srv = (workspace: string, pid = 1): LiveServer => ({ port: 5, token: "t", pid, workspace, mtime: 0 });
 
@@ -26,5 +26,32 @@ describe("launch-host", () => {
     const list = [srv("/run/other", 2), srv("/run/1/", 3)];
     expect(matchServer(list, "/run/1", norm)?.pid).toBe(3);
     expect(matchServer(list, "/run/none", norm)).toBeUndefined();
+  });
+
+  it("kills the whole process group, then SIGKILLs survivors", async () => {
+    const calls: [number, string | number][] = [];
+    await killGroup(42, (p, s) => void calls.push([p, s]), 1);
+    expect(calls).toEqual([[-42, "SIGTERM"], [-42, 0], [-42, "SIGKILL"]]);
+  });
+  it("does not SIGKILL when the group is gone after SIGTERM", async () => {
+    const calls: [number, string | number][] = [];
+    await killGroup(42, (p, s) => {
+      calls.push([p, s]);
+      if (s === 0) throw new Error("ESRCH");
+    }, 1);
+    expect(calls).toEqual([[-42, "SIGTERM"], [-42, 0]]);
+  });
+  it("falls back to the single pid when there is no group", async () => {
+    const calls: [number, string | number][] = [];
+    await killGroup(42, (p, s) => {
+      calls.push([p, s]);
+      if (p < 0) throw new Error("ESRCH");
+    }, 1);
+    expect(calls[0]).toEqual([-42, "SIGTERM"]);
+    expect(calls[1]).toEqual([42, "SIGTERM"]);
+  });
+  it("requires a model file in the run folder", () => {
+    expect(hasModelFile(["INPUT.md"])).toBe(false);
+    expect(hasModelFile(["INPUT.md", "model.sysml"])).toBe(true);
   });
 });

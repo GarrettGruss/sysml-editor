@@ -23,12 +23,12 @@ Rules:
 
 ## 2. For each run i of N, one at a time
 
-1. Create a fresh folder outside the repo, for example `/tmp/acceptance-<case>-run<i>/`, and put only the starting input in it as `INPUT.md`. Never copy the must-contain list there. Pass the folder's absolute path as `<runFolder>` below.
+1. Create a fresh folder outside the repo, for example `/tmp/acceptance-<case>-run<i>/`, and put in it the starting input as `INPUT.md` and a seed `model.sysml` containing `package Model;` (the extension activates only when the folder has a `.sysml` file; the launcher refuses otherwise). Never copy the must-contain list there. Pass the folder's absolute path as `<runFolder>` below.
 2. Launch exactly one dev host, autonomously.
    - Refuse to proceed if another VS Code run is live: `cat /tmp/sysml-editor-vscode-tests.lock` names a live pid, or `pgrep -f extensionDevelopmentPath` prints anything. Do not ask the maintainer to close windows and do not kill other hosts.
    - Once per case: `npm run build`; record `git rev-parse HEAD` as the built extension commit.
    - Launch: `npx tsx test/acceptance/launch-host.ts <runFolder>`. It takes the machine-wide VS Code lock, starts VS Code with the extension from this working tree (`--extensionDevelopmentPath`, fresh user-data and extensions dirs, workspace trust off, `xvfb-run -a` when there is no display), and prints `{"pid","serverPid","workspace","port"}` once the extension's MCP server for `<runFolder>` is live (up to 120 s; it exits non-zero otherwise). Keep `pid` for the stop command.
-   - Use the existing `sysml` MCP server (`mcp__sysml__*`). The bridge falls back to the single live server (issue #110), so no MCP configuration changes are needed; this is why exactly one host may run.
+   - Use the existing `sysml` MCP server (`mcp__sysml__*`). The bridge falls back to the single live server (issue #110), so no MCP configuration changes are needed; this is why exactly one host may run. The bridge also reconnects by itself to a newly launched host after the previous one was stopped.
    - Verify before dispatching: `sysml_get_editor_context` must report `<runFolder>` as the workspace. If it does not, stop the host and do not dispatch.
 3. Dispatch one builder subagent with the builder model and effort. Brief: read `INPUT.md`; use the `sysml-modeling` and `sysml-dodaf` skills; build the model with the `sysml_*` tools; tag it for DoDAF; run `sysml_dodaf_generate` with `plan: true` and fix gaps; then generate the document; keep a step and time budget; end with a summary of tool calls, errors and editor deficiencies it hit. Give it the starting input only, never the must-contain list or the rubric.
 4. Collect the summary. Stop the host before the next run: `npx tsx test/acceptance/launch-host.ts --stop <pid>`.

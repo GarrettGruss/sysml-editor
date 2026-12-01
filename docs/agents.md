@@ -26,6 +26,7 @@ VS Code is open on that workspace.
 | `sysml_set_element_properties` | Change name, short name, type, multiplicity or documentation of an element. |
 | `sysml_create_relationship` | Add a `connect` (connection), `satisfy`, `verify` or `derivation` (a `#derivation connection`) statement, a `succession` (`first a then b;`, optional guard), a `transition` (`transition first a accept T if g do e then b;`) or a `message` (`message [name] [of T] from a to b;`, ordered after the last message). |
 | `sysml_set_transition` | Change the trigger, guard and effect of an existing transition; the text is parsed before anything changes. |
+| `sysml_repair_element` | Convert an element kind (part def to item def), replace a referenced element, or reverse a relationship; one text edit, refused with a reason when not allowed. |
 | `sysml_create_requirement` | Create a requirement (or `requirement def`) with an optional id (`<'R1'>`) and documentation. |
 | `sysml_read_requirements_document` | Read a package as a specification document in Markdown: generated section numbers, table of contents, paragraphs, requirement items and appendices, each heading and requirement followed by a `<!-- qn: ... -->` marker with its qualified name. Read-only; output is cut at 60000 characters with a note. |
 

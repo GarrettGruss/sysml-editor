@@ -115,6 +115,21 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.tree.convert",
+        "title": "Convert Kind…",
+        "category": "SysML"
+      },
+      {
+        "command": "sysml.tree.replaceReference",
+        "title": "Replace Reference…",
+        "category": "SysML"
+      },
+      {
+        "command": "sysml.tree.reverse",
+        "title": "Reverse Relationship",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.tree.delete",
         "title": "Delete…",
         "category": "SysML"
@@ -149,6 +164,18 @@
         "command": "sysml.copyDocumentAnnotations",
         "title": "Copy Document Annotations Library to Workspace",
         "category": "SysML"
+      },
+      {
+        "command": "sysml.search.next",
+        "title": "Next Search Result",
+        "category": "SysML",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "sysml.search.previous",
+        "title": "Previous Search Result",
+        "category": "SysML",
+        "icon": "$(arrow-up)"
       },
       {
         "command": "sysml.tree.clearSearch",
@@ -335,6 +362,21 @@
           "group": "edit@2"
         },
         {
+          "command": "sysml.tree.convert",
+          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "group": "edit@2.1"
+        },
+        {
+          "command": "sysml.tree.replaceReference",
+          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "group": "edit@2.2"
+        },
+        {
+          "command": "sysml.tree.reverse",
+          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "group": "edit@2.3"
+        },
+        {
           "command": "sysml.tree.delete",
           "when": "view == sysmlModel && viewItem == sysmlElement",
           "group": "edit@3"
@@ -399,6 +441,18 @@
         },
         {
           "command": "sysml.tree.rename",
+          "when": "false"
+        },
+        {
+          "command": "sysml.tree.convert",
+          "when": "false"
+        },
+        {
+          "command": "sysml.tree.replaceReference",
+          "when": "false"
+        },
+        {
+          "command": "sysml.tree.reverse",
           "when": "false"
         },
         {
@@ -522,6 +576,16 @@
           "command": "sysml.tree.changeView",
           "when": "view == sysmlModel",
           "group": "navigation@101"
+        },
+        {
+          "command": "sysml.search.previous",
+          "when": "view == sysmlModel && sysml.searchActive",
+          "group": "navigation@103"
+        },
+        {
+          "command": "sysml.search.next",
+          "when": "view == sysmlModel && sysml.searchActive",
+          "group": "navigation@104"
         },
         {
           "command": "sysml.tree.clearSearch",
@@ -1406,6 +1470,85 @@
         }
       },
       {
+        "name": "sysml_repair_element",
+        "displayName": "SysML: Repair Element",
+        "modelDescription": "Repair an element or relationship in place, as one text edit. `op: \"convert\"` changes the kind keyword of `element` to `kind` (part def to item def, part to item, action to state; other conversions are refused with the reason, as are ones that would make a type or supertype disagree). `op: \"replace\"` makes the declaration of `element` (a usage, a definition or a statement) refer to `with` instead of `from` (both qualified names; the same kind); an import is added when needed. `op: \"reverse\"` swaps the two ends of a connection, binding, flow, dependency or succession (`element`, or `statement`, the locator that sysml_read_diagram lists). Applied directly, saved, one undo step. Refused for files with syntax errors, inherited features and in an untrusted workspace.",
+        "toolReferenceName": "sysmlRepairElement",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "convert",
+                "replace",
+                "reverse"
+              ]
+            },
+            "element": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the element or relationship."
+            },
+            "statement": {
+              "type": "object",
+              "description": "An unnamed statement: its locator.",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ends": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "fingerprint": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "owner",
+                "kind",
+                "ends"
+              ],
+              "additionalProperties": false
+            },
+            "kind": {
+              "type": "string",
+              "description": "convert: the new kind, such as item def or item."
+            },
+            "from": {
+              "type": "string",
+              "description": "replace: qualified name of the element now referenced."
+            },
+            "with": {
+              "type": "string",
+              "description": "replace: qualified name of the element to reference instead."
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
         "name": "sysml_read_requirements_document",
         "displayName": "SysML: Read Requirements Document",
         "modelDescription": "Read a package as a specification document, the same projection the requirements editor's Document view shows, as Markdown: the title (from a @DocumentRoot annotation, else the package name), a table of contents, numbered sections (1, 1.1, ...; nested packages), their paragraphs (doc and comment text), requirement items (id, name, text, satisfied by / verified by / derived from) and appendices (packages annotated @Appendix, lettered A, B, ...). Section numbers are generated from the nesting and source order and are not stored in the model. Each heading and each requirement is followed by a marker such as `<!-- qn: VehicleSpec::Performance::accel -->` with the qualified name to pass to the edit tools (sysml_set_element_properties, sysml_create_requirement, sysml_create_relationship, ...). `package` is the qualified name of the root package (a nested package reads just that part). Output is limited to 60000 characters; the end then says it was truncated. Read-only.",
@@ -1863,7 +2006,7 @@
       {
         "name": "sysml_ui_tree",
         "displayName": "SysML: Ui Tree",
-        "modelDescription": "Use the SysML Model tree. `op`: list {parent?, depth? (1 to 4, default 1), limit?} lists the visible nodes with id, label, context value, depth and selection; select {nodes: [one id]} selects and reveals one node (ids from list; the tree API cannot select several, so more than one is refused); command {command, node?} runs a command the tree offers: the view title commands (sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.tree.clearSearch; no node) or a node's context commands (sysml.tree.rename, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.addChild, sysml.newDiagram, sysml.showInDiagram, sysml.openRequirementsEditor, sysml.goToDefinition, sysml.addToActiveDiagram, sysml.tree.newFile and newFolder on folders). A command not offered for that node is refused. The result lists the prompts the command opened, which sysml_ui_answer answers. collapseAll collapses the tree. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+        "modelDescription": "Use the SysML Model tree. `op`: list {parent?, depth? (1 to 4, default 1), limit?} lists the visible nodes with id, label, context value, depth and selection; select {nodes: [one id]} selects and reveals one node (ids from list; the tree API cannot select several, so more than one is refused); command {command, node?} runs a command the tree offers: the view title commands (sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.tree.clearSearch, sysml.search.previous, sysml.search.next; no node) or a node's context commands (sysml.tree.rename, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.addChild, sysml.newDiagram, sysml.showInDiagram, sysml.openRequirementsEditor, sysml.goToDefinition, sysml.addToActiveDiagram, sysml.tree.newFile and newFolder on folders). A command not offered for that node is refused. The result lists the prompts the command opened, which sysml_ui_answer answers. collapseAll collapses the tree. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
         "toolReferenceName": "sysmlUiTree",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",

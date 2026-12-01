@@ -84,9 +84,17 @@ export class WorkspaceModel implements vscode.Disposable {
     if (deleted) {
       const prefix = key + "/";
       if (this.hasUriWithPrefix(prefix)) {
-        // Only unsaved edits are protected: a clean editor of a deleted file stays open in VS Code but its model must go.
-        const open = new Set(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.isDirty).map((d) => uriKey(d.uri)));
-        for (const u of this.index.uris()) if (u.startsWith(prefix) && !open.has(u)) this.index.removeDocument(u);
+        // A late delete event may belong to a folder created again since (its files re-indexed): drop only what is still gone.
+        void (async () => {
+          try {
+            await vscode.workspace.fs.stat(uri);
+            return; // the folder exists again; the create event re-reads it
+          } catch { /* still gone */ }
+          if (this.disposed) return;
+          // Only unsaved edits are protected: a clean editor of a deleted file stays open in VS Code but its model must go.
+          const open = new Set(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.isDirty).map((d) => uriKey(d.uri)));
+          for (const u of this.index.uris()) if (u.startsWith(prefix) && !open.has(u)) this.index.removeDocument(u);
+        })();
       }
     } else {
       void this.loadCreatedFolder(uri);

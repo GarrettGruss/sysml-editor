@@ -5,7 +5,7 @@ import { editToolDefinitions } from "./edit-tools.js";
 import { requirementsToolDefinitions } from "./requirements-tools.js";
 import { dodafToolDefinitions } from "./dodaf-tools.js";
 import { uiToolDefinitions } from "./ui-tools.js";
-import { findUnresolvedNames } from "./unresolved.js";
+import { computeFileProblems } from "../diagnostics/problems.js";
 import { ToolError, type ToolContext, type ToolDefinition } from "./types.js";
 
 export const DEFAULT_DEPTH = 2;
@@ -273,9 +273,8 @@ const validate: ToolDefinition = {
       const doc = ctx.index.getDocument(uri);
       if (!doc) continue;
       if (doc.detailsPending) detailsPending.push(file);
-      for (const e of doc.errors) problems.push({ file, line: e.line + 1, column: e.column + 1, severity: "error", message: e.message });
-      for (const u of findUnresolvedNames(ctx.index, uri))
-        problems.push({ file, line: u.line + 1, column: u.column + 1, severity: "warning", message: u.message });
+      for (const p of computeFileProblems(ctx.index, uri).problems)
+        problems.push({ file, line: p.line + 1, column: p.column + 1, severity: p.severity, message: p.message });
     }
     const pending = detailsPending.length
       ? { detailsPending, pendingNote: "Syntax error details for these files are still being computed; the problems shown for them are provisional. Call sysml_validate again in a moment." }

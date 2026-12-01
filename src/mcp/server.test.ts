@@ -77,6 +77,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_rename_element: { element: "P::Engine", newName: "Motor" },
   sysml_set_element_properties: { element: "P::Car::engine", multiplicity: "2" },
   sysml_create_relationship: { kind: "connection", owner: "P::Car", source: "P::Car::engine", target: "P::Car::gearbox" },
+  sysml_repair_element: { op: "convert", element: "P::Car::gearbox", kind: "item" },
   sysml_read_requirements_document: { package: "P" },
   sysml_read_verification_matrix: { package: "P" },
   sysml_set_transition: { element: "P::S::t1", trigger: "Go", guard: "ready" },
@@ -280,16 +281,20 @@ describe("stdio bridge", () => {
     expect(err.trim()).toBe("VS Code must be open on this workspace");
   }, 30_000);
 
-  it("reports a stale entry when the recorded server is not reachable", async () => {
+  it("answers with an error and keeps running when the recorded server is not reachable", async () => {
     const ws = path.join(home, "stale");
     writeDiscoveryFile({ port: 1, token: "x", pid: process.pid, workspace: ws }, home);
-    const child = spawn(process.execPath, args(ws), { env: env(), stdio: ["pipe", "ignore", "pipe"] });
+    const child = spawn(process.execPath, args(ws), { env: env(), stdio: ["pipe", "pipe", "pipe"] });
+    let out = "";
     let err = "";
+    child.stdout.on("data", (d: Buffer) => (out += d.toString()));
     child.stderr.on("data", (d: Buffer) => (err += d.toString()));
     child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) + "\n");
-    const code = await new Promise<number | null>((r) => child.on("close", r));
-    expect(code).toBe(1);
-    expect(err).toContain("Stale server entry for this workspace; reopen it in VS Code");
+    for (let i = 0; i < 100 && !out.includes("\n"); i++) await new Promise((r) => setTimeout(r, 100));
+    expect(child.exitCode).toBeNull(); // still running: it will reconnect on the next message
+    expect(JSON.parse(out.split("\n")[0]!).error.message).toContain("Stale server entry for this workspace; reopen it in VS Code");
+    expect(err).toContain("Stale server entry");
+    child.kill();
     removeDiscoveryFile(ws, home);
   }, 30_000);
 

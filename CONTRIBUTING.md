@@ -91,3 +91,7 @@ Planned work lives in `openspec/changes/`. An OpenSpec change usually has one is
 ### Local integration runs
 
 `npm run test:integration` takes a machine-wide lock (a file in the temp directory), so a second run waits until the first finishes instead of starting another VS Code. Several at once exhausted memory on a 7 GB WSL machine. Set `SYSML_TEST_NO_LOCK=1` to skip the lock.
+
+### Bumping the pinned VS Code
+
+Integration tests run in the VS Code version pinned by `PINNED_VSCODE_VERSION` in `test/integration/lock.ts` (shared with `test/acceptance/launch-host.ts`) (CI uses it too), so a VS Code release cannot break CI on its own. To bump it, edit that constant (keep it at or above `engines.vscode` in `package.json`), run `npm run test:integration`, and open a PR. Raise `engines.vscode` and the `@types/vscode` version in the same PR if the extension starts to need the newer API. Set `VSCODE_VERSION=<version>` to try another version locally without editing.

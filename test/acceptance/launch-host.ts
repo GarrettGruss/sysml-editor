@@ -7,7 +7,7 @@
  * Needs a prior `npm run build`. No `vscode` import.
  */
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { downloadAndUnzipVSCode } from "@vscode/test-electron";
@@ -45,8 +45,27 @@ export function matchServer(servers: readonly LiveServer[], runFolder: string, n
   return servers.find((s) => normalise(s.workspace) === want);
 }
 
-function killTree(pid: number): void {
-  try { process.kill(-pid, "SIGTERM"); } catch { try { process.kill(pid, "SIGTERM"); } catch { /* gone */ } }
+type KillFn = (pid: number, signal: NodeJS.Signals | 0) => void;
+
+/**
+ * Kills the whole process group of a detached host (negative pid): SIGTERM, then SIGKILL after
+ * `graceMs` if any member is still alive. Falls back to the single pid if there is no such group.
+ */
+export async function killGroup(pid: number, kill: KillFn = (p, sig) => void process.kill(p, sig), graceMs = 3000): Promise<void> {
+  const send = (sig: NodeJS.Signals): boolean => {
+    try { kill(-pid, sig); return true; } catch { /* no such group */ }
+    try { kill(pid, sig); return true; } catch { return false; }
+  };
+  if (!send("SIGTERM")) return;
+  await new Promise((r) => setTimeout(r, graceMs));
+  let alive = true;
+  try { kill(-pid, 0); } catch { alive = false; }
+  if (alive) send("SIGKILL");
+}
+
+/** Run folders need a .sysml or .kerml file, or the extension never activates (workspaceContains). */
+export function hasModelFile(files: readonly string[]): boolean {
+  return files.some((f) => /\.(sysml|kerml)$/i.test(f));
 }
 
 async function launch(runFolder: string): Promise<void> {
@@ -54,6 +73,9 @@ async function launch(runFolder: string): Promise<void> {
   if (!existsSync(path.join(repo, "dist/extension.js"))) throw new Error("dist/extension.js is missing: run npm run build first");
   const folder = path.resolve(runFolder);
   if (!existsSync(folder)) throw new Error(`run folder does not exist: ${folder}`);
+  if (!hasModelFile(readdirSync(folder))) {
+    throw new Error(`${folder} has no .sysml or .kerml file, so the extension would not activate; seed it with model.sysml containing "package Model;"`);
+  }
   await acquireLock({ wait: false, releaseOnExit: false });
   let started: number | undefined;
   try {
@@ -78,21 +100,21 @@ async function launch(runFolder: string): Promise<void> {
       await new Promise((r) => setTimeout(r, 1000));
     }
   } catch (e) {
-    if (started) killTree(started);
+    if (started) await killGroup(started);
     releaseLock(started ?? process.pid);
     throw e;
   }
 }
 
-function stop(pid: number): void {
-  killTree(pid);
+async function stop(pid: number): Promise<void> {
+  await killGroup(pid);
   releaseLock(pid);
   console.log(JSON.stringify({ stopped: pid }));
 }
 
 async function main(): Promise<void> {
   const [a, b] = process.argv.slice(2);
-  if (a === "--stop" && b && Number.isInteger(Number(b))) return stop(Number(b));
+  if (a === "--stop" && b && Number.isInteger(Number(b))) return await stop(Number(b));
   if (!a || a.startsWith("--")) throw new Error("usage: launch-host.ts <runFolder> | --stop <pid>");
   await launch(a);
 }

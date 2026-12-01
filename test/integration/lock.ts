@@ -2,8 +2,14 @@ import { closeSync, openSync, readFileSync, rmSync, writeFileSync } from "node:f
 import * as os from "node:os";
 import * as path from "node:path";
 
-/** VS Code version for local runs: `VSCODE_VERSION`, else the latest stable (undefined). Shared by the integration tests and the acceptance host launcher. */
-export const vscodeVersion = (): string | undefined => process.env.VSCODE_VERSION || undefined;
+/**
+ * The VS Code the integration tests run in, pinned so a new VS Code release cannot break CI without
+ * a code change. It must be at least engines.vscode in package.json. Override locally with VSCODE_VERSION.
+ * See "Bumping the pinned VS Code" in CONTRIBUTING.md. Shared with the acceptance host launcher.
+ */
+export const PINNED_VSCODE_VERSION = "1.106.0";
+
+export const vscodeVersion = (): string => process.env.VSCODE_VERSION || PINNED_VSCODE_VERSION;
 
 /**
  * One local VS Code run at a time on a machine: several at once can exhaust memory (a 7 GB WSL
