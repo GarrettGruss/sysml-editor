@@ -32,20 +32,22 @@ function definitionOf(index: ModelIndex, def: string | Element): Element | undef
 export function selectByMetadata(index: ModelIndex, def: string | Element): Element[] {
   const target = definitionOf(index, def);
   if (!target) return [];
+  const tags = (el: Element): boolean => annotationNames(index, el).some((name) => index.resolve(name, el) === target);
   const out: Element[] = [];
+  const all: Element[] = [];
   const visit = (el: Element): void => {
     if (el.kind !== "metadata" && el.kind !== "doc" && el.kind !== "import" && (el.isUsage || el.isDefinition || el.kind === "package")) {
-      for (const name of annotationNames(index, el)) {
-        if (index.resolve(name, el) === target) {
-          out.push(el);
-          break;
-        }
-      }
+      all.push(el);
+      if (tags(el)) out.push(el);
     }
     for (const m of el.members) visit(m);
   };
   for (const uri of index.uris()) for (const r of index.getDocument(uri)?.model.roots ?? []) visit(r);
-  return out;
+  // A usage typed by a tagged definition counts as tagged (#193).
+  const defs = new Set(out.filter((e) => e.isDefinition));
+  if (defs.size === 0) return out;
+  const chosen = new Set(out);
+  return all.filter((e) => chosen.has(e) || (e.isUsage && e.typeNames.some((t) => { const d = index.resolve(t, e); return d !== undefined && defs.has(d); })));
 }
 
 /** The file operations `addLibrary` needs; the extension supplies `vscode.workspace.fs`, tests a fake. */

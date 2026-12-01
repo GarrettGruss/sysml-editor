@@ -18,23 +18,23 @@
 | Name | Kind | Definition |
 | --- | --- | --- |
 | Rescue | Architectural Description (AV-1) | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |
-| HandleIncident | Operational Activity | Receive, dispatch and resolve an incident. |
-| RecordCall | System Function (SV-4) | Store the call details. |
-| RescueCapability | Capability | Recover people in distress quickly. |
-| DispatchCapability | Capability | Assign the nearest team. |
-| LocateCapability | Capability | Find the position of the caller. |
-| RescueService | Organization | The regional rescue service. |
-| DispatchCenter | Organization | Takes calls and assigns teams. |
-| FieldDivision | Organization | Teams that go out. |
-| Team1 | Organization | First response team. |
-| ShowPosition | System Function (SV-4) | Display the caller position. |
-| callSystem | System (resource performer) | Records calls. |
-| caller | Performer | Person who reports the incident. |
-| dispatcher | Performer | Person who assigns the team. |
-| incidentReport | Resource Flow (OV-2) | The report that moves between performers. |
-| iso22320 | Standard | Emergency management standard. |
-| mapSystem | System (resource performer) | Shows positions. |
-| responder | Performer | Person who reaches the incident. |
+| Rescue::HandleIncident | Operational Activity | Receive, dispatch and resolve an incident. |
+| Rescue::RecordCall | System Function (SV-4) | Store the call details. |
+| Rescue::RescueCapability | Capability | Recover people in distress quickly. |
+| Rescue::RescueCapability::DispatchCapability | Capability | Assign the nearest team. |
+| Rescue::RescueCapability::LocateCapability | Capability | Find the position of the caller. |
+| Rescue::RescueService | Organization | The regional rescue service. |
+| Rescue::RescueService::DispatchCenter | Organization | Takes calls and assigns teams. |
+| Rescue::RescueService::FieldDivision | Organization | Teams that go out. |
+| Rescue::RescueService::FieldDivision::Team1 | Organization | First response team. |
+| Rescue::ShowPosition | System Function (SV-4) | Display the caller position. |
+| Rescue::callSystem | System (resource performer) | Records calls. |
+| Rescue::caller | Performer | Person who reports the incident. |
+| Rescue::dispatcher | Performer | Person who assigns the team. |
+| Rescue::incidentReport | Resource Flow (OV-2) | The report that moves between performers. |
+| Rescue::iso22320 | Standard | Emergency management standard. |
+| Rescue::mapSystem | System (resource performer) | Shows positions. |
+| Rescue::responder | Performer | Person who reaches the incident. |
 
 ## CV-1 Vision
 

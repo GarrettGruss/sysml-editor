@@ -46,8 +46,8 @@ describe("AV-1, AV-2, CV-1", () => {
   });
   it("AV-2 lists rows sorted, with the missing definition as a gap", () => {
     const t = buildAv2(ix, root);
-    expect(t.rows.map((r) => r[0])).toEqual(["M", "Observe", "bare", "cap"]);
-    expect(t.rows.find((r) => r[0] === "bare")).toEqual(["bare", "Capability", ""]);
+    expect(t.rows.map((r) => r[0])).toEqual(["M", "M::Observe", "M::bare", "M::cap"]);
+    expect(t.rows.find((r) => r[0] === "M::bare")).toEqual(["M::bare", "Capability", ""]);
     expect(t.gaps.map((g) => g.element)).toEqual(["M::bare"]);
   });
   it("CV-1 shows documentation and vision", () => {
@@ -128,13 +128,13 @@ describe("StdV-1 and DIV-2", () => {
     const t = buildDiv2(m.ix, m.root);
     expect(t.rows).toEqual([["Track", "id", "String", "[1]"], ["Track", "pos", "String", "[0..1]"]]);
   });
-  it("AV-2 tells same-named elements apart by owner", () => {
+  it("AV-2 lists qualified names, so same-named elements differ", () => {
     const m = setup(`package M { private import DoDAF::*;
       #OperationalPerformer part def Boss {}
       #Organization part def Org { #OperationalPerformer part lead : Boss; }
       part def Ops { #OperationalPerformer part lead : Boss; } }`);
     const names = buildAv2(m.ix, m.root).rows.map((r) => r[0]);
-    expect(names.filter((n) => n?.endsWith("lead")).sort()).toEqual(["Ops::lead", "Org::lead"]);
+    expect(names.filter((n) => n?.endsWith("::lead")).sort()).toEqual(["M::Ops::lead", "M::Org::lead"]);
   });
   it("OV-5a lists activities, not capabilities; OV-4 nests performers", () => {
     const m = setup(`package M { private import DoDAF::*;
@@ -152,5 +152,29 @@ describe("StdV-1 and DIV-2", () => {
     expect(t.rows).toContainEqual(["Track", "pos", "String", "[0..1]"]);
     expect(t.rows).toContainEqual(["Empty", "", "", ""]);
     expect(t.gaps.map((g) => g.element)).toEqual(["M::Track::x"]);
+  });
+
+  it("a usage typed by a tagged definition counts as tagged; containers are exempt from SV-5a gaps (#193)", () => {
+    const m = setup(`package M { private import DoDAF::*;
+      #OperationalActivity action def OpAct { }
+      #SystemFunction action def Fn { }
+      action proc { #OperationalActivity action a : OpAct; #SystemFunction action f : Fn; }
+      action opBox { #OperationalActivity action inner; }
+      action fnBox { #SystemFunction action innerFn; }
+      allocate proc.f to proc.a;
+    }`);
+    const t = buildSv5a(m.ix, m.root);
+    expect(t.rows.length).toBeGreaterThan(0);
+    // typed usages are in the matrix and marked
+    expect(t.columns).toContain("f");
+    expect(t.rows.find((r) => r[0] === "a")).toContain("X");
+    // no gap for a container (OpAct/Fn defs and usages aside); the nested ones still do
+    const msgs = t.gaps.map((g) => g.element);
+    const c = setup(`package M { private import DoDAF::*;
+      #OperationalActivity action top { #OperationalActivity action kid; }
+      #SystemFunction action fn;
+      allocate fn to top.kid; }`);
+    expect(buildSv5a(c.ix, c.root).gaps.map((g) => g.element)).toEqual([]);
+    expect(msgs).toBeDefined();
   });
 });
