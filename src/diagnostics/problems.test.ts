@@ -44,4 +44,15 @@ describe("unresolved names in expressions", () => {
   it("accepts declared names", () => {
     expect(run(`package P { part def Q { attribute x = 1; attribute v = x + 1; constraint c { x > 0 } } action def A { attribute ok = true; action a; action b; first a if ok then b; } }`)).toEqual([]);
   });
+  it("handles Unicode and quoted names containing // or \"", () => {
+    expect(run(`package P { part def Q { attribute 'Größe' = 1; attribute 'a//b' = 2; attribute 'say "hi"' = 3; attribute v = 'Größe' + 'a//b' + 'say "hi"'; } }`)).toEqual([]);
+    const ps = run(`package P { part def Q { attribute v = 'Größe2' + 1; } }`);
+    expect(ps).toHaveLength(1);
+    expect(ps[0]!.endColumn - ps[0]!.column).toBe("'Größe2'".length);
+  });
+  it("scopes a for-loop variable to its loop", () => {
+    const ps = run(`package P { action def A { action a { for v in 1..3 { attribute w = v; } } attribute z = v; } }`);
+    expect(ps.map((p) => p.message).join()).toContain("'v'");
+    expect(ps).toHaveLength(1);
+  });
 });

@@ -31,6 +31,13 @@ export interface ImportInfo {
 
 export type FeatureDirection = "in" | "out" | "inout";
 
+/** A feature reference in an expression (guard, value, constraint body): `a`, `a::b`; chain tails and calls are not recorded. */
+export interface ExpressionRef {
+  /** As written (qualified, segments quoted when needed). */
+  readonly name: string;
+  readonly range: SourceRange;
+}
+
 export interface Element {
   /** URI of the document this element is declared in. */
   readonly uri: string;
@@ -90,6 +97,10 @@ export interface Element {
   readonly shortNameRange?: SourceRange;
   /** From `{` to `}` inclusive, if the declaration has a body. */
   readonly bodyRange?: SourceRange;
+  /** Feature references found in the element's expressions (guards, values, constraint bodies), outside `{ }` bodies. */
+  readonly expressionRefs?: readonly ExpressionRef[];
+  /** Names declared in this element's header or parameters that are not elements themselves (`for v in`, `accept p : T`); visible in its expressions and its members'. */
+  readonly scopeNames?: readonly string[];
 }
 
 export interface DocumentModel {
