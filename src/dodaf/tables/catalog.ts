@@ -33,7 +33,7 @@ export function buildDiv2(index: ModelIndex, root: Element): Table {
     if (attrs.length === 0) rows.push([ent.name ?? "", "", "", ""]);
     for (const a of attrs) {
       if (a.types.length === 0) gaps.push({ view: "DIV-2", element: label(a), message: "attribute has no type" });
-      rows.push([ent.name ?? "", a.name ?? "", a.types.join(", "), a.multiplicity || "1"]);
+      rows.push([ent.name ?? "", a.name ?? "", a.types.join(", "), a.multiplicity || "[1]"]);
     }
   }
   return { columns: ["Entity", "Attribute", "Type", "Multiplicity"], rows, gaps };

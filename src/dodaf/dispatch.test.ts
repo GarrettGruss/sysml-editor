@@ -91,4 +91,13 @@ describe("DoDAF generator on a package root (emergency dispatch)", () => {
     expect(part).not.toContain("OLD");
     expect([...part.matchAll(/^## (\S+) /gm)].map((m) => m[1])).toEqual(heads);
   });
+  it("a partial run replaces a now-skipped view's old section with the skip notice", async () => {
+    const full = (await run()).out;
+    const seed = Object.fromEntries([...full].filter(([, v]) => typeof v === "string") as [string, string][]);
+    expect(seed["docs/dodaf/Model.md"]).toMatch(/## OV-6c [^\n]*\n\n!\[/);
+    const md = (await run(false, true, seed, ["OV-6c"])).out.get("docs/dodaf/Model.md") as string;
+    const sec = /## OV-6c [^\n]*\n\n([\s\S]*?)(?=\n## |$)/.exec(md)![1]!;
+    expect(sec).toContain("_Skipped:");
+    expect(sec).not.toContain("![");
+  });
 });

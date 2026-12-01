@@ -116,6 +116,6 @@ A small search and rescue coordination architecture. Dispatch hears of an incide
 
 | Entity | Attribute | Type | Multiplicity |
 | --- | --- | --- | --- |
-| IncidentReport | id | String | 1 |
-| IncidentReport | location | String | 1 |
+| IncidentReport | id | String | \[1\] |
+| IncidentReport | location | String | \[1\] |
 | IncidentReport | notes | String | \[0..1\] |

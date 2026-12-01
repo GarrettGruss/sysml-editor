@@ -123,10 +123,10 @@ describe("StdV-1 and DIV-2", () => {
     expect(t.rows).toContainEqual(["iso", "ISO 1", "Units", "M::user"]);
     expect(t.gaps.map((g) => g.message)).toEqual(["standard is not cited by any element", expect.stringContaining("no identifier")]);
   });
-  it("DIV-2 leaves Standard item defs out and defaults multiplicity to 1", () => {
+  it("DIV-2 leaves Standard item defs out and defaults multiplicity to [1]", () => {
     const m = setup(`package M { private import DoDAF::*; #Standard item def Std {} item def Track { attribute id : String; attribute pos : String [0..1]; } }`);
     const t = buildDiv2(m.ix, m.root);
-    expect(t.rows).toEqual([["Track", "id", "String", "1"], ["Track", "pos", "String", "[0..1]"]]);
+    expect(t.rows).toEqual([["Track", "id", "String", "[1]"], ["Track", "pos", "String", "[0..1]"]]);
   });
   it("AV-2 tells same-named elements apart by owner", () => {
     const m = setup(`package M { private import DoDAF::*;
