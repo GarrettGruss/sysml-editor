@@ -2,6 +2,8 @@
 import type { Element, ModelIndex } from "../model/index.js";
 import type { DiagramKind } from "../diagram/format.js";
 import { DEFAULT_MAX_ELEMENTS } from "../diagram/lint.js";
+import { makeSourceMapper } from "../diagram/resolve.js";
+import { buildable, candidateBuilds, makeDiagram } from "./diagram-builds.js";
 import { selectByMetadata } from "./library.js";
 import { VIEWS, VIEW_IDS, type ViewForm, type ViewId, type ViewMapping } from "./mapping.js";
 
@@ -36,6 +38,14 @@ function allUnder(root: Element, pred: (e: Element) => boolean): Element[] {
   return out;
 }
 
+/** Nodes of the first buildable diagram for view `id` rooted at `from`: what the lint counts. 0 when none can be built. */
+function sizeOf(index: ModelIndex, id: ViewId, kind: DiagramKind, from: Element): number {
+  try {
+    const b = candidateBuilds(index, id, kind, from).find(buildable);
+    return b ? makeDiagram(index, b, makeSourceMapper()).nodes.length : 0;
+  } catch { return 0; }
+}
+
 const baseName = (root: Element): string => (root.name ?? root.qualifiedName ?? "Architecture").replace(/[^\w.-]+/g, "_");
 
 /** The plan for `views` (all 17 when omitted, in DoDAF order) under `root`. Unknown ids are ignored. */
@@ -63,7 +73,13 @@ export function planViews(index: ModelIndex, root: Element, views?: readonly str
       const top = tops.filter((a) => !tops.some((o) => o !== a && o.qualifiedName !== undefined && a.qualifiedName?.startsWith(`${o.qualifiedName}::`)));
       if (top.length === 0) out.push({ ...common, root: root.qualifiedName ?? "", fileName: `${base}-${id}.sysmld`, missing, empty: true });
       const used = new Set<string>();
-      for (const a of top) {
+      // A diagram over the lint limit is split per sub-activity that has actions of its own.
+      const parts = top.flatMap((a) => {
+        if (sizeOf(index, id, m.diagramKind!, a) <= DEFAULT_MAX_ELEMENTS) return [a];
+        const subs = a.members.filter((c) => c.kind.startsWith("action") && c.qualifiedName !== undefined && c.members.some((x) => x.kind.startsWith("action")));
+        return subs.length > 0 ? subs : [a];
+      });
+      for (const a of parts) {
         const stem = (a.name ?? "activity").replace(/[^\w.-]+/g, "_") || "activity";
         let name = stem;
         for (let n = 2; used.has(name); n++) name = `${stem}-${n}`;
@@ -76,7 +92,7 @@ export function planViews(index: ModelIndex, root: Element, views?: readonly str
       const fns = (found.get("SystemFunction") ?? []).filter((a) => a.kind.startsWith("action"));
       const owners = [...new Set(fns.map((f) => f.owner).filter((o): o is Element => o !== undefined && o.qualifiedName !== undefined))];
       // One diagram of the functions grouped by system; split per system when it would pass the 20-element lint limit.
-      if (fns.length > 0 && fns.length + owners.length > DEFAULT_MAX_ELEMENTS && owners.length > 1) {
+      if (fns.length > 0 && owners.length > 1 && sizeOf(index, id, m.diagramKind!, root) > DEFAULT_MAX_ELEMENTS) {
         const used = new Set<string>();
         for (const o of owners) {
           const stem = (o.name ?? "system").replace(/[^\w.-]+/g, "_") || "system";

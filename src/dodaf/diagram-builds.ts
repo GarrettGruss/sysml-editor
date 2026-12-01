@@ -102,7 +102,10 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
       // Systems functionality: the functions drawn inside the system (structure) that owns them, with the flows between them wherever those are owned. The root is the system owning the most functions (or the plan root when it is itself a system), never a leaf function.
       const owners = [...new Set(all.map((f) => f.owner).filter((o): o is Element => o !== undefined && isStructure(o) && o.qualifiedName !== undefined))];
       const count = (o: Element) => all.filter((f) => f.owner === o).length;
-      const top = isStructure(root) && all.some((f) => f.owner === root) ? root : [...owners].sort((a, b) => count(b) - count(a))[0];
+      // Prefer a structure that owns every system (a system of systems) as the frame; else the system owning the most functions.
+      let common: Element | undefined = owners[0]?.owner;
+      while (common && !(isStructure(common) && owners.every((o) => o === common || isUnder(common!, o)))) common = common.owner;
+      const top = isStructure(root) && all.some((f) => f.owner === root) ? root : common && common.qualifiedName !== undefined && common.qualifiedName.startsWith(`${root.qualifiedName}::`) ? common : [...owners].sort((a, b) => count(b) - count(a))[0];
       if (!top) {
         // The functions sit in an action (def) or a package: an action flow view needs an action root, so take the first and draw the others beside it.
         const first = all[0]!;
