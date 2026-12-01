@@ -421,8 +421,8 @@ export function foldersTests(c: Ctx): Test[] {
         const item = api.provider.getTreeItem(el);
         assert.deepStrictEqual(await kids(el), [], "the match's non-matching children are hidden");
         assert.strictEqual(item.collapsibleState, vscode.TreeItemCollapsibleState.None);
-        assert.strictEqual(item.command?.command, "sysml.goToDefinition");
-        await vscode.commands.executeCommand(item.command!.command, ...(item.command!.arguments ?? []));
+        assert.strictEqual(item.command, undefined, "a click only selects");
+        await vscode.commands.executeCommand("sysml.goToDefinition", el);
         const ed = vscode.window.activeTextEditor!;
         assert.ok(ed.document.uri.fsPath.endsWith(path.join("Nest", "deep", "m.sysml")));
         assert.strictEqual(ed.document.getText(ed.selection), "Deep");
