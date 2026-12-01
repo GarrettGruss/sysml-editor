@@ -1,3 +1,4 @@
+import { lintDiagram } from "../diagram/lint.js";
 import { isLibraryUri, splitQualified, type Element, type ModelIndex } from "../model/index.js";
 import { isVisible, visibleChildren, workspaceUris } from "../tree/tree-model.js";
 import { diagramToolDefinitions } from "./diagram-tools.js";
@@ -6,7 +7,7 @@ import { requirementsToolDefinitions } from "./requirements-tools.js";
 import { dodafToolDefinitions } from "./dodaf-tools.js";
 import { uiToolDefinitions } from "./ui-tools.js";
 import { computeFileProblems } from "../diagnostics/problems.js";
-import { ToolError, type ToolContext, type ToolDefinition } from "./types.js";
+import { ToolError, type ToolContext, type ToolResult, type ToolDefinition } from "./types.js";
 
 export const DEFAULT_DEPTH = 2;
 export const MAX_DEPTH = 10;
@@ -249,7 +250,7 @@ const validate: ToolDefinition = {
     "Check SysML v2 files for problems and return them as a list; an empty list means clean. Call it after writing or editing a .sysml file. " +
     "Reports (1) syntax errors and (2) unresolved names, limited to what can be judged reliably: the type after ':' of a usage, supertypes (:>) of definitions, " +
     "and import targets. It does NOT check redefinitions, subsetting, feature chains, expressions, or semantic rules. A file with syntax errors is not checked for unresolved names. " +
-    "`file` is a workspace-relative path; without it the whole workspace is checked. Reflects unsaved editor content. " +
+    "`file` is a workspace-relative path; without it the whole workspace is checked. Reflects unsaved editor content. Without `file` it also lints the .sysmld diagrams (warnings: too many elements, too large, sequence lifeline without messages). " +
     "Returns JSON: { problems: [{ file, line, column, severity, message }] } with 1-based line and column. " +
     "If `detailsPending` lists files, their syntax errors are still being computed: the problem shown for them is provisional (\"details pending\"); call again shortly for the precise errors.",
   inputSchema: {
@@ -276,16 +277,31 @@ const validate: ToolDefinition = {
       for (const p of computeFileProblems(ctx.index, uri).problems)
         problems.push({ file, line: p.line + 1, column: p.column + 1, severity: p.severity, message: p.message });
     }
-    const pending = detailsPending.length
-      ? { detailsPending, pendingNote: "Syntax error details for these files are still being computed; the problems shown for them are provisional. Call sysml_validate again in a moment." }
-      : {};
-    if (problems.length > PROBLEM_CAP)
-      return json({
-        problems: problems.slice(0, PROBLEM_CAP),
-        note: `Showing ${PROBLEM_CAP} of ${problems.length} problems. Call sysml_validate with \`file\` for one file at a time to see the rest.`,
-        ...pending,
-      });
-    return json({ problems, ...pending });
+    // Diagram warnings need the diagram files, which are read asynchronously; without diagrams the reply is synchronous.
+    const finish = (): ToolResult => {
+      const pending = detailsPending.length
+        ? { detailsPending, pendingNote: "Syntax error details for these files are still being computed; the problems shown for them are provisional. Call sysml_validate again in a moment." }
+        : {};
+      if (problems.length > PROBLEM_CAP)
+        return json({
+          problems: problems.slice(0, PROBLEM_CAP),
+          note: `Showing ${PROBLEM_CAP} of ${problems.length} problems. Call sysml_validate with \`file\` for one file at a time to see the rest.`,
+          ...pending,
+        });
+      return json({ problems, ...pending });
+    };
+    const diagrams = ctx.diagrams;
+    if (!diagrams || typeof input.file === "string") return finish();
+    return (async () => {
+      for (const d of await diagrams.list()) {
+        if (!d.doc) continue;
+        const sourceOf = (await diagrams.read(d.path)).sourceOf;
+        const maxElements = ctx.diagramMaxElements?.();
+        for (const w of lintDiagram(d.doc, ctx.index, sourceOf, maxElements === undefined ? {} : { maxElements }))
+          problems.push({ file: d.path, line: 1, column: 1, severity: "warning", message: `${w.message} [${w.code}]` });
+      }
+      return finish();
+    })();
   },
 };
 

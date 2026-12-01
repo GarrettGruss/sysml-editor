@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { ModelIndex } from "../model/index.js";
+import { createDiagram } from "./create.js";
+import type { DiagramDocument } from "./format.js";
+import { DEFAULT_MAX_ELEMENTS, MAX_DIAGRAM_EXTENT, lintDiagram } from "./lint.js";
+import { makeSourceMapper } from "./resolve.js";
+
+const sourceOf = makeSourceMapper("file:///w");
+const SRC = "package P { part def S { part a; part b; part idle; message m from a to b; } }";
+function setup() {
+  const index = new ModelIndex();
+  index.setDocument("file:///w/m.sysml", SRC);
+  return index;
+}
+const codes = (d: DiagramDocument, index: ModelIndex, maxElements?: number) => lintDiagram(d, index, sourceOf, maxElements === undefined ? {} : { maxElements }).map((w) => w.code);
+
+describe("lintDiagram", () => {
+  it("warns about a sequence lifeline without messages", () => {
+    const index = setup();
+    const doc = createDiagram(index, "P::S", "sequence");
+    const w = lintDiagram(doc, index, sourceOf);
+    expect(w.map((x) => x.code)).toEqual(["lifeline-without-messages"]);
+    expect(w[0]!.message).toContain("idle");
+  });
+  it("warns above the element threshold only", () => {
+    const index = setup();
+    const doc = createDiagram(index, "P::S", "general");
+    expect(codes(doc, index)).toEqual([]);
+    expect(codes(doc, index, doc.nodes.length - 1)).toEqual(["too-many-elements"]);
+    expect(codes(doc, index, doc.nodes.length)).toEqual([]);
+    expect(DEFAULT_MAX_ELEMENTS).toBe(20);
+  });
+  it("warns about stored bounds above the extent, and skips unpositioned diagrams", () => {
+    const index = setup();
+    const doc = createDiagram(index, "P::S", "general");
+    expect(codes(doc, index)).toEqual([]);
+    const wide = { ...doc, nodes: doc.nodes.map((n, i) => (i === 0 ? { ...n, x: 0, y: 0, w: 100, h: 50 } : i === 1 ? { ...n, x: MAX_DIAGRAM_EXTENT, y: 0, w: 100, h: 50 } : n)) };
+    expect(codes(wide, index)).toEqual(["too-large"]);
+    const ok = { ...wide, nodes: wide.nodes.map((n, i) => (i === 1 ? { ...n, x: 500 } : n)) };
+    expect(codes(ok, index)).toEqual([]);
+  });
+});

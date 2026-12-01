@@ -326,3 +326,15 @@ describe("sysml_apply_diagram_aspect and sysml_show_hide_diagram_members", () =>
     expect(diagrams.files.get("ports-general.sysmld")).toBeDefined();
   });
 });
+
+describe("sysml_validate diagram warnings (#175)", () => {
+  it("lints the diagrams of the workspace and honours the element threshold", async () => {
+    const { ctx } = setup();
+    const isDiagram = (p: { file: string }) => p.file.endsWith(".sysmld");
+    expect((await ok(ctx, "sysml_validate")).problems.filter(isDiagram)).toEqual([]);
+    const small = { ...ctx, diagramMaxElements: () => 1 };
+    const w = (await ok(small, "sysml_validate")).problems.filter(isDiagram);
+    expect(w[0]).toMatchObject({ file: "ports-general.sysmld", severity: "warning" });
+    expect(w[0].message).toContain("[too-many-elements]");
+  });
+});

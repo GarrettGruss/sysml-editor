@@ -20,6 +20,7 @@ import { registerModelCommands } from "./model-service/commands.js";
 import { RequirementsEditor, type RequirementsTestApi } from "./requirements/editor.js";
 import { registerRequirementsCommands } from "./requirements/commands.js";
 import { registerDiagnostics } from "./diagnostics/publisher.js";
+import { registerDiagramDiagnostics } from "./diagnostics/diagram-publisher.js";
 import { showError } from "./ui-messages.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
@@ -95,6 +96,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     log,
     model,
     registerDiagnostics(model.index),
+    registerDiagramDiagnostics(model.index),
     agent,
     uiDriver,
     provider,
