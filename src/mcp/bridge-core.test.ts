@@ -91,6 +91,43 @@ describe("Bridge reconnect", () => {
     expect(await reconnectNotifications(true, true)).toEqual(["notifications/tools/list_changed"]);
   });
 
+  it("opens one upstream when the client sends tools/list right after the notification", async () => {
+    const t = setup(server(1000));
+    await t.bridge.open();
+    await t.bridge.fromClient({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} });
+    await t.bridge.fromClient({ jsonrpc: "2.0", method: "notifications/initialized" });
+    await t.bridge.fromClient({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+    await tick();
+    t.ups[0]!.dead = true;
+    t.setResolved(server(2000));
+    FakeUp.tools = [{ name: "b" }];
+    const a = t.bridge.fromClient({ jsonrpc: "2.0", id: 3, method: "ping" });
+    const b = t.bridge.fromClient({ jsonrpc: "2.0", id: 4, method: "tools/list" });
+    await Promise.all([a, b]);
+    await tick();
+    expect(t.ups).toHaveLength(2);
+    expect(t.replies.map((r) => r.id).filter((i) => i === 3 || i === 4).sort()).toEqual([3, 4]);
+  });
+
+  it("does not leak an unhandled rejection when the refresh send fails", async () => {
+    const t = setup(server(1000));
+    await t.bridge.open();
+    await t.bridge.fromClient({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} });
+    await t.bridge.fromClient({ jsonrpc: "2.0", method: "notifications/initialized" });
+    await t.bridge.fromClient({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+    await tick();
+    t.ups[0]!.dead = true;
+    t.setResolved(server(2000));
+    const unhandled: unknown[] = [];
+    const h = (e: unknown) => void unhandled.push(e);
+    process.on("unhandledRejection", h);
+    await t.bridge.fromClient({ jsonrpc: "2.0", id: 3, method: "ping" });
+    t.ups[1]!.dead = true; // refresh sends now throw
+    await new Promise((r) => setTimeout(r, 700)); // past initTimeoutMs
+    process.off("unhandledRejection", h);
+    expect(unhandled).toEqual([]);
+  });
+
   it("emits nothing after a reconnect when lists are unchanged", async () => {
     expect(await reconnectNotifications(false, true)).toEqual([]);
   });

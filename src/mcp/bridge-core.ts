@@ -72,13 +72,19 @@ export class Bridge {
         }
       }
       try {
-        await this.up!.send(m);
+        const up = this.up!;
+        await up.send(m);
+        if (this.refreshAfterSend) {
+          this.refreshAfterSend = false;
+          void this.notifyListChanges(up);
+        }
         return;
       } catch (e) {
         lastError = `${STALE_SERVER_MESSAGE} (${e instanceof Error ? e.message : String(e)})`;
         await this.drop();
       }
     }
+    if (m.id !== undefined) this.listReqs.delete(m.id);
     this.o.log(lastError);
     if (m.id !== undefined && m.method !== undefined) {
       await this.o.reply({ jsonrpc: "2.0", id: m.id, error: { code: -32000, message: lastError } }).catch(() => undefined);
@@ -91,12 +97,25 @@ export class Bridge {
     await up?.close().catch(() => undefined);
   }
 
-  private async connect(replay: boolean): Promise<string | undefined> {
+  private connecting: Promise<string | undefined> | undefined;
+  /** Set when a reconnect replayed initialization; the list refresh runs after the triggering message is sent. */
+  private refreshAfterSend = false;
+
+  /** Concurrent callers share one in-flight connect, so a second message never opens a second upstream. */
+  private connect(replay: boolean): Promise<string | undefined> {
+    this.connecting ??= this.doConnect(replay).finally(() => (this.connecting = undefined));
+    return this.connecting;
+  }
+
+  private async doConnect(replay: boolean): Promise<string | undefined> {
     const r = this.o.resolve();
     if ("error" in r) return noServer(r);
     const up = this.o.connect(r.server);
     up.onmessage = (m) => {
-      if (this.up !== up && !this.pending(m)) return;
+      if (this.up !== up && !this.pending(m)) {
+        if (m.id !== undefined) this.listReqs.delete(m.id);
+        return;
+      }
       if (m.id !== undefined && m.method === undefined && this.waiters.has(m.id)) {
         this.waiters.get(m.id)!(m);
         return;
@@ -124,7 +143,7 @@ export class Bridge {
         await this.call(up, { ...this.initMsg, id: `bridge-init-${++this.seq}` });
         if (this.initializedMsg) {
           await up.send(this.initializedMsg);
-          await this.notifyListChanges(up);
+          this.refreshAfterSend = true;
         }
       }
     } catch (e) {
@@ -138,18 +157,26 @@ export class Bridge {
   /** Sends a request upstream and resolves with its response (matched by id, not forwarded to the client). */
   private async call(up: Upstream, m: Msg): Promise<Msg> {
     const id = m.id!;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const answered = new Promise<Msg>((resolve, reject) => {
-      const t = setTimeout(() => {
+      timer = setTimeout(() => {
         this.waiters.delete(id);
         reject(new Error(`no ${m.method} response from the new server`));
       }, this.o.initTimeoutMs ?? 10_000);
       this.waiters.set(id, (r) => {
-        clearTimeout(t);
+        clearTimeout(timer);
         this.waiters.delete(id);
         resolve(r);
       });
     });
-    await up.send(m);
+    answered.catch(() => undefined);
+    try {
+      await up.send(m);
+    } catch (e) {
+      this.waiters.delete(id);
+      clearTimeout(timer);
+      throw e;
+    }
     return answered;
   }
 
