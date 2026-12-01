@@ -8,7 +8,7 @@
  *   message     `message [name] [of T] from a to b;`, written as `then message ...;` directly after the last
  *               message in time order when there is one, which orders it after that message
  */
-import { analyze, inheritedMembers, interactionOf, isActionNode, isControlNode, isStateNode, isSynthetic, parseTransition, quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { analyze, inheritedMembers, interactionOf, participantChain, isActionNode, isControlNode, isStateNode, isSynthetic, parseTransition, quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { insertDecls } from "./body.js";
 import { deleteEdit, referencesAfterDelete } from "./delete.js";
 import { checkElement, describeElement } from "./guard.js";
@@ -313,6 +313,8 @@ export function transitionParts(index: ModelIndex, transition: Element): Transit
 
 // ------------------------------------------------------------------------------ messages
 
+const quoteChain = (s: string): string => s.split(".").map(quoteName).join(".");
+
 const QUALIFIED = /^(?:[A-Za-z_]\w*|'[^'\r\n]*')(?:(?:::|\.)(?:[A-Za-z_]\w*|'[^'\r\n]*'))*$/;
 
 export interface MessageSpec {
@@ -332,7 +334,7 @@ export function planAddMessage(index: ModelIndex, owner: Element, from: string, 
   const inter = interactionOf(index, owner);
   const known = new Set(inter.participants.map((p) => p.name));
   for (const [what, name] of [["sender", from], ["receiver", to]] as const) {
-    if (!known.has(name)) return fail(`'${name}' is not a participant of ${describeElement(owner)} (${[...known].join(", ") || "it has no parts"}); the ${what} of a message must be one of its parts.`);
+    if (!known.has(name) && !(name.includes(".") && participantChain(index, owner, name))) return fail(`'${name}' is not a participant of ${describeElement(owner)} (${[...known].join(", ") || "it has no parts"}); the ${what} of a message must be one of its parts or a feature chain through one (\`a.b\`).`);
   }
   if (spec.name !== undefined && (spec.name === "" || /[\u0000-\u001f\u007f]/.test(spec.name))) return fail("The name must be a single line of text.");
   if (spec.name !== undefined && owner.members.some((m) => m.name === spec.name)) return fail(`${describeElement(owner)} already has a member named '${spec.name}'.`);
@@ -349,7 +351,7 @@ export function planAddMessage(index: ModelIndex, owner: Element, from: string, 
     if (type === "" || partProblem("item type", type) || !QUALIFIED.test(type)) return fail("The item type is not a valid reference.");
   }
   const last = inter.messages[inter.messages.length - 1];
-  const decl = [last ? "then" : "", "message", ...(spec.name !== undefined ? [quoteName(spec.name)] : []), ...(type !== undefined ? ["of", type] : []), "from", quoteName(from), "to", quoteName(to) + ";"].filter(Boolean).join(" ");
+  const decl = [last ? "then" : "", "message", ...(spec.name !== undefined ? [quoteName(spec.name)] : []), ...(type !== undefined ? ["of", type] : []), "from", quoteChain(from), "to", quoteChain(to) + ";"].filter(Boolean).join(" ");
   // `then` binds to the member before it: put it right after the last message, and refuse when the next statement also starts with `then`.
   if (last) {
     const text = index.getDocument(owner.uri)!.text;

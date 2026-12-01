@@ -38,7 +38,7 @@ describe("DoDAF generator on a package root (emergency dispatch)", () => {
       "OV-5b-HandleEmergency": "Model::Operational::HandleEmergency n=14 e=13",
       "OV-6c": "Model::Operational::EmergencyResponseOperations n=9 e=9",
       "SV-1": "Model::Systems::EmergencyDispatchSystem n=10 e=11",
-      "SV-2": "Model::Systems::EmergencyDispatchSystem n=10 e=6",
+      "SV-2": "Model::Systems::EmergencyDispatchSystem n=10 e=0",
       "SV-4": "Model::Systems::AnswerAndRouteCall n=11 e=0",
       "SV-10c": "Model::Systems::EmergencyDispatchSystem n=10 e=6",
     });
@@ -49,7 +49,7 @@ describe("DoDAF generator on a package root (emergency dispatch)", () => {
     expect(stats.has("OV-6c") || stats.has("SV-10c")).toBe(false);
     expect(report.gaps.filter((g) => g.view === "OV-6c" || g.view === "SV-10c").map((g) => g.message)).toEqual([
       expect.stringContaining("add messages between @OperationalPerformer"),
-      expect.stringContaining("add messages between the parts of a @System"),
+      expect.stringContaining("add messages between its parts"),
     ]);
   });
   it("hints that SV-4 has no flows between its functions", async () => {

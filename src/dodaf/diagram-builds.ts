@@ -1,7 +1,8 @@
 /** Which element and content each DoDAF diagram view is drawn from when the architecture root is a package (#137, #138). No `vscode` import. */
-import { createDiagram, addElements, isStructure, rootProblem } from "../diagram/create.js";
+import { createDiagram, addElement, addElements, isStructure, rootProblem } from "../diagram/create.js";
 import type { DiagramDocument, DiagramKind } from "../diagram/format.js";
-import { resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
+import { relationOf } from "../diagram/relations.js";
+import { ownedCandidates, resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
 import { isActionLike, ownsMessages, type Element, type ModelIndex } from "../model/index.js";
 import { selectByMetadata } from "./library.js";
 import type { ViewId } from "./mapping.js";
@@ -14,6 +15,10 @@ export interface DiagramBuild {
   extra: Element[];
   /** Edges of these statement kinds are dropped (SV-1 shows interfaces, SV-2 resource flows). */
   dropEdges?: readonly string[];
+  /** Elements nested in the root (any depth) or owned elsewhere, each shown inside the node of its nearest shown owner. */
+  deep?: Element[];
+  /** Elements whose owned relationship statements (flows, successions, connections) are drawn when both ends are shown, wherever they are owned. */
+  scan?: Element[];
 }
 
 const FLOW_KINDS = ["message", "flow", "succession flow", "flow def"];
@@ -26,6 +31,31 @@ const isUnder = (anc: Element, e: Element): boolean => {
 
 /** The elements of `selected` that are not nested in another element of `selected`. */
 const outermost = (selected: Element[]): Element[] => selected.filter((e) => !selected.some((o) => o !== e && isUnder(o, e)));
+
+/** The part usages nested under `root` at any depth, parents before children. */
+function nestedParts(root: Element): Element[] {
+  const out: Element[] = [];
+  const walk = (e: Element): void => {
+    for (const m of e.members) {
+      if (m.qualifiedName === undefined || !/(^|\s)part$/.test(m.kind)) continue;
+      out.push(m);
+      walk(m);
+    }
+  };
+  walk(root);
+  return out.slice(0, 80);
+}
+
+/** Every element under `root`, itself included, that owns a flow or succession statement. */
+function statementOwners(index: ModelIndex, root: Element): Element[] {
+  const out: Element[] = [];
+  const walk = (e: Element): void => {
+    if (ownedCandidates(e, index).some((c) => (c.kind === "flow" || c.kind === "succession") && relationOf(c, index))) out.push(e);
+    for (const m of e.members) if (m.qualifiedName !== undefined) walk(m);
+  };
+  walk(root);
+  return out;
+}
 
 /** Structures under `root` that are, or contain, an element of `tagged`; the richest first. */
 function structuresHolding(root: Element, tagged: Element[]): Element[] {
@@ -54,24 +84,29 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
     case "OV-6c": return withMessages(["OperationalPerformer"]);
     case "SV-10c": return withMessages(["System"]);
     // OV-2 shows needlines and resource flows between performers (messages belong to OV-6c); OV-1 is the high-level concept: performers and their connections, no flows.
-    case "OV-2": return [...structuresHolding(root, tagged(["OperationalPerformer", "OperationalExchange"])).map((r) => ({ root: r, kind, extra: [], dropEdges: ["message"] })), ...plain];
-    case "OV-1": return [...structuresHolding(root, tagged(["OperationalPerformer"])).map((r) => ({ root: r, kind, extra: [], dropEdges: FLOW_KINDS })), ...plain];
+    case "OV-2": return [...structuresHolding(root, tagged(["OperationalPerformer", "OperationalExchange"])).map((r) => ({ root: r, kind, extra: [], dropEdges: ["message"], deep: nestedParts(r), scan: [r, ...nestedParts(r)] })), ...plain];
+    case "OV-1": return [...structuresHolding(root, tagged(["OperationalPerformer"])).map((r) => ({ root: r, kind, extra: [], dropEdges: FLOW_KINDS, deep: nestedParts(r), scan: [r, ...nestedParts(r)] })), ...plain];
     case "SV-1": case "SV-2": {
       const systems = structuresHolding(root, tagged(["System"])).filter((s) => s.members.some((m) => m.kind === "connect" || m.kind === "message" || m.kind.includes("interface") || m.kind.includes("flow")));
-      const dropEdges = id === "SV-1" ? FLOW_KINDS : ["connect", "connection", "bind", "interface"];
+      const dropEdges = id === "SV-1" ? FLOW_KINDS : ["connect", "connection", "bind", "interface", "message"];
       return [...systems.map((r) => ({ root: r, kind, extra: [], dropEdges })), ...plain];
     }
     case "SV-4": {
-      const fns = outermost(tagged(["SystemFunction"]).filter(isActionLike));
-      return fns.length ? [{ root: fns[0]!, kind, extra: fns.slice(1) }, ...plain] : plain;
+      const all = outermost(tagged(["SystemFunction"]).filter(isActionLike));
+      if (all.length === 0) return plain;
+      // An action flow view needs an action as its root: take a function of the system that owns the most tagged functions; the others sit beside it and the flows between them are drawn wherever they are owned.
+      const count = (o: Element | undefined) => all.filter((f) => f.owner === o).length;
+      const first = [...all].sort((a, b) => count(b.owner) - count(a.owner))[0]!;
+      return [{ root: first, kind, extra: all.filter((f) => f !== first), scan: statementOwners(index, root) }, ...plain];
     }
     case "CV-2": {
-      const caps = outermost(tagged(["Capability"]));
+      const all = tagged(["Capability"]);
+      const caps = outermost(all);
       if (caps.length === 0) return plain;
       let owner = caps[0]!.owner;
       while (owner && !caps.every((c) => c.owner === owner || isUnder(owner!, c))) owner = owner.owner;
       const top = owner && owner.qualifiedName ? owner : root;
-      return [{ root: top, kind, extra: caps.filter((c) => c.owner !== top) }, ...plain];
+      return [{ root: top, kind, extra: [], deep: all, scan: [top, ...all] }, ...plain];
     }
     default: return plain;
   }
@@ -79,8 +114,8 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
 
 /** Why no candidate can head this view, for the gap the plan reports. */
 export function missingRootAdvice(id: ViewId): string | undefined {
-  if (id === "OV-6c") return "no tagged operational context owns a `message`: add messages between @OperationalPerformer parts in a part (e.g. `message m of Item from a to b;`)";
-  if (id === "SV-10c") return "no @System owns a `message`: add messages between the parts of a @System part definition";
+  if (id === "OV-6c") return "no part that is, or contains, a tagged element owns a `message`: add messages between @OperationalPerformer parts, or feature chains such as `org.performer`, in that part (e.g. `message m of Item from a to b;`)";
+  if (id === "SV-10c") return "no part that is, or contains, a @System element owns a `message`: add messages between its parts, or feature chains such as `a.b`, in the tagged part or its part definition (e.g. `message m of Item from a to b;`)";
   return undefined;
 }
 
@@ -90,10 +125,31 @@ export const buildable = (b: DiagramBuild): boolean => rootProblem(b.kind, b.roo
 export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: SourceMapper): DiagramDocument {
   let doc = createDiagram(index, b.root.qualifiedName!, b.kind, { sourceOf });
   if (b.extra.length) doc = addElements(doc, index, b.extra, { sourceOf }).doc;
+  // Edges drawn while only the root's direct members were shown end on those members: draw them again once the nested ends are shown.
+  if (b.deep) doc = { ...doc, edges: [] };
+  if (b.deep || b.scan) doc = addNested(doc, index, b, sourceOf);
   if (b.dropEdges) {
     const res = resolveDiagram(doc, index, { sourceOf });
     const drop = new Set(doc.edges.filter((e) => b.dropEdges!.includes(res.get(e.id)?.kind ?? "")).map((e) => e.id));
     if (drop.size) doc = { ...doc, edges: doc.edges.filter((e) => !drop.has(e.id)) };
+  }
+  return doc;
+}
+
+/** Adds the nested elements, each inside its nearest shown owner, then the relationship statements the scanned owners hold. */
+function addNested(doc0: DiagramDocument, index: ModelIndex, b: DiagramBuild, sourceOf: SourceMapper): DiagramDocument {
+  let doc = doc0;
+  for (const el of b.deep ?? []) {
+    const res = resolveDiagram(doc, index, { sourceOf });
+    let parent: string | undefined;
+    for (let o = el.owner; o && parent === undefined; o = o.owner) parent = doc.nodes.find((n) => res.get(n.id) === o)?.id;
+    doc = addElement(doc, index, el, parent, { sourceOf }).doc;
+  }
+  const resolution = resolveDiagram(doc, index, { sourceOf });
+  for (const owner of b.scan ?? []) {
+    for (const cand of ownedCandidates(owner, index)) {
+      if (relationOf(cand, index)) doc = addElement(doc, index, cand, undefined, { sourceOf, resolution }).doc;
+    }
   }
   return doc;
 }

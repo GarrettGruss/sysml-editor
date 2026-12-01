@@ -144,6 +144,20 @@ describe("messages", () => {
   });
 });
 
+describe("messages between feature chains (#153)", () => {
+  test("a nested part is a lifeline, and an unknown nested feature is refused", () => {
+    const { index, q, text } = setup("package P { part def Org { part boss; } part def Pt { part org : Org; part a; } }");
+    const r = apply(planAddMessage(index, q("P::Pt"), "a", "org.boss"), text);
+    expect(r).toContain("message from a to org.boss;");
+    const i2 = reparse(r);
+    const inter = interactionOf(i2, i2.findByQualifiedName("P::Pt")[0]!);
+    expect(inter.messages[0]).toMatchObject({ fromParticipant: "a", toParticipant: "org.boss" });
+    expect(inter.participants.find((p) => p.name === "org.boss")?.element?.name).toBe("boss");
+    const bad = planAddMessage(index, q("P::Pt"), "a", "org.zzz");
+    expect(bad.ok).toBe(false);
+  });
+});
+
 describe("message item type", () => {
   test("only a qualified name is accepted as the item type", () => {
     const { index, q } = setup("package P { item def T; part def Pt { part a; part b; } }");
