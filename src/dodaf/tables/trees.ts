@@ -40,16 +40,18 @@ function topsOf(index: ModelIndex, root: Element, names: string[]): Element[] {
   return all.filter((e) => !nested(e));
 }
 
-/** OV-4: `@Organization` elements and the organizations they contain. */
+const typeOf = (index: ModelIndex, e: Element): Element[] => e.typeNames.map((t) => index.resolve(t, e)).filter((d): d is Element => !!d);
+
+/** OV-4: `@Organization` elements and what they contain: nested organizations and performers (tagged, or typed by a tagged definition). */
 export function buildOv4(index: ModelIndex, root: Element): Table {
   const gaps: Gap[] = [];
-  const rows = walk(index, topsOf(index, root, ["Organization"]), (e) => dodafNames(index, e).includes("Organization"), "OV-4", gaps);
+  const rows = walk(index, topsOf(index, root, ["Organization"]), (e) => [e, ...typeOf(index, e)].some((x) => dodafNames(index, x).some((n) => n === "Organization" || n === "OperationalPerformer")), "OV-4", gaps);
   return { columns: ["Level", "Organization", "Description"], rows, gaps };
 }
 
-/** OV-5a: `@OperationalActivity` (and `@Capability`) trees; nested actions are children. */
+/** OV-5a: `@OperationalActivity` trees; nested actions are children. Capabilities belong to CV-1, not here. */
 export function buildOv5a(index: ModelIndex, root: Element): Table {
   const gaps: Gap[] = [];
-  const rows = walk(index, topsOf(index, root, ["Capability", "OperationalActivity"]), (e) => e.kind.includes("action") || dodafNames(index, e).length > 0, "OV-5a", gaps);
+  const rows = walk(index, topsOf(index, root, ["OperationalActivity"]), (e) => !dodafNames(index, e).includes("Capability") && (e.kind.includes("action") || dodafNames(index, e).length > 0), "OV-5a", gaps);
   return { columns: ["Level", "Activity", "Description"], rows, gaps };
 }

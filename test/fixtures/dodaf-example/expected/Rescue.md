@@ -71,9 +71,6 @@ A small search and rescue coordination architecture. Dispatch hears of an incide
 
 | Level | Activity | Description |
 | --- | --- | --- |
-| 1 | RescueCapability | Recover people in distress quickly. |
-| 2 | &nbsp;&nbsp;DispatchCapability | Assign the nearest team. |
-| 2 | &nbsp;&nbsp;LocateCapability | Find the position of the caller. |
 | 1 | HandleIncident | Receive, dispatch and resolve an incident. |
 | 2 | &nbsp;&nbsp;receive | Take the call. |
 | 2 | &nbsp;&nbsp;dispatch | Send a team. |
@@ -119,6 +116,6 @@ A small search and rescue coordination architecture. Dispatch hears of an incide
 
 | Entity | Attribute | Type | Multiplicity |
 | --- | --- | --- | --- |
-| IncidentReport | id | String |  |
-| IncidentReport | location | String |  |
+| IncidentReport | id | String | 1 |
+| IncidentReport | location | String | 1 |
 | IncidentReport | notes | String | \[0..1\] |

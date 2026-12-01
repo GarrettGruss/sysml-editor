@@ -1,8 +1,9 @@
 /** The DoDAF generator: creates or reuses diagrams, requests images, writes tables and the document (D80, D82, D83). No `vscode` import. */
 import type { Element, ModelIndex } from "../model/index.js";
+import { makeSourceMapper } from "../diagram/resolve.js";
 import { buildable, candidateBuilds, makeDiagram, missingRootAdvice } from "./diagram-builds.js";
 import { ToolError, type DiagramService, type DodafFiles } from "../agent-tools/types.js";
-import { encodeLink, writeDocument, type DocumentSection } from "./document.js";
+import { encodeLink, mergeDocument, writeDocument, type DocumentSection } from "./document.js";
 import { selectByMetadata } from "./library.js";
 import { VIEWS } from "./mapping.js";
 import { planViews, type ViewPlan } from "./plan.js";
@@ -101,11 +102,11 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
     gaps.push({ view: p.id, message: `${p.id} not drawn: ${why}` });
     return { skip: `diagram not created: ${why}` };
   }
-  if (req.plan) return { path, created: true };
   let last = "";
   for (const c of candidates.slice(0, 20)) {
     try {
-      const r = await svc.create({ path, root: c.root, make: (sourceOf) => makeDiagram(req.index, c, sourceOf) });
+      // A plan builds the diagram in memory only, so it predicts the same skips and gaps as a real run.
+      const r = req.plan ? { path, doc: makeDiagram(req.index, c, makeSourceMapper()) } : await svc.create({ path, root: c.root, make: (sourceOf) => makeDiagram(req.index, c, sourceOf) });
       if (p.id === "SV-4" && c.extra.length > 0 && r.doc.edges.length === 0) gaps.push({ view: "SV-4", message: "SV-4 shows the system functions without flows between them: add `succession` or `flow` statements between the @SystemFunction actions" });
       return { path: r.path, created: true };
     } catch (e) {
@@ -228,7 +229,8 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
   }
 
   if (!req.plan) {
-    if (ours) await removeStaleOv5b(req, docPath, plans, baseName);
+    const partial = req.views !== undefined;
+    if (ours && (!partial || plans.some((p) => p.id === "OV-5b"))) await removeStaleOv5b(req, docPath, plans, baseName);
     for (const im of pending) {
       if (im.from) {
         const bytes = await req.files.readBytes(im.from).catch(() => undefined);
@@ -242,7 +244,10 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
       } else if (im.text !== undefined) await req.files.writeText(im.path, im.text);
       else await req.files.writeBytes(im.path, im.bytes!);
     }
-    await req.files.writeText(docPath, GENERATED_MARKER + "\n" + writeDocument(`${req.root.name ?? "Architecture"} DoDAF Architecture Description`, sections));
+    const title = `${req.root.name ?? "Architecture"} DoDAF Architecture Description`;
+    // A partial run updates only its own sections and keeps the rest of the generated document.
+    const previous = partial && ours ? new TextDecoder().decode(await req.files.readBytes(docPath).catch(() => new Uint8Array())) : "";
+    await req.files.writeText(docPath, GENERATED_MARKER + "\n" + (previous ? mergeDocument(previous, title, sections) : writeDocument(title, sections)));
   }
   return { document: docPath, planOnly: req.plan, views, gaps, missing };
 }

@@ -27,10 +27,14 @@ export function buildAv1(index: ModelIndex, root: Element): Table {
 export function buildAv2(index: ModelIndex, root: Element): Table {
   const els = sortByName(descendants(root).filter((e) => isElementLike(e) && dodafNames(index, e).length > 0));
   const gaps: Gap[] = [];
+  const counts = new Map<string, number>();
+  for (const e of els) counts.set(e.name ?? "", (counts.get(e.name ?? "") ?? 0) + 1);
   const rows = els.map((e) => {
     const d = doc(e);
     if (!d) gaps.push({ view: "AV-2", element: label(e), message: "annotated element has no documentation" });
-    return [e.name ?? "", dodafKind(index, e), d];
+    // Elements that share a name (a usage in two contexts) are told apart by their owner.
+    const name = (counts.get(e.name ?? "") ?? 0) > 1 && e.owner ? `${e.owner.name ?? e.owner.kind}::${e.name}` : (e.name ?? "");
+    return [name, dodafKind(index, e), d];
   });
   return { columns: ["Name", "Kind", "Definition"], rows, gaps };
 }
