@@ -14,9 +14,10 @@ export interface StructureDiagram {
 }
 
 const isDef = (e: Element) => e.isDefinition && e.qualifiedName !== undefined && !isLibraryUri(e.uri);
+const inside = (root: Element) => (e: Element) => e.qualifiedName !== undefined && e.qualifiedName.startsWith(`${root.qualifiedName}::`);
 
 /** `sys`, then what it specialises, then the definitions its owned parts and references are typed by, then those systems' own content (breadth first, up to `limit`). */
-function closure(index: ModelIndex, sys: Element, systems: Set<Element>, limit: number): Element[] {
+function closure(index: ModelIndex, sys: Element, systems: Set<Element>, limit: number, under: (e: Element) => boolean, truncated?: Element[]): Element[] {
   const out: Element[] = [];
   const queue = [sys];
   while (queue.length && out.length < limit) {
@@ -25,16 +26,17 @@ function closure(index: ModelIndex, sys: Element, systems: Set<Element>, limit: 
     out.push(el);
     for (const s of el.specializes) {
       const t = index.resolve(s, el);
-      if (t && isDef(t)) queue.push(t);
+      if (t && isDef(t) && under(t)) queue.push(t);
     }
     for (const m of el.members) {
       if (!m.isUsage || !/(^|\s)(part|item)$/.test(m.kind)) continue;
       for (const ty of m.typeNames) {
         const t = index.resolve(ty, m);
-        if (t && isDef(t) && (systems.has(t) || t.kind === "part def")) queue.push(t);
+        if (t && isDef(t) && under(t) && (systems.has(t) || t.kind === "part def")) queue.push(t);
       }
     }
   }
+  if (queue.some((q) => !out.includes(q))) truncated?.push(sys);
   return out;
 }
 
@@ -54,8 +56,8 @@ function commonPackage(els: Element[], fallback: Element): Element {
 }
 
 /** The structure diagrams of the #System definitions under `root`: one, or one per top-level system when the whole set exceeds the lint limit. Empty when the model has no tagged system definition. */
-export function structureDiagrams(index: ModelIndex, root: Element, baseName: string): StructureDiagram[] {
-  const under = (e: Element) => e.qualifiedName !== undefined && e.qualifiedName.startsWith(`${root.qualifiedName}::`);
+export function structureDiagrams(index: ModelIndex, root: Element, baseName: string, notes: string[] = []): StructureDiagram[] {
+  const under = inside(root);
   const tagged = selectByMetadata(index, "System").filter(under);
   // A tagged usage stands for the definition that types it.
   const defs = new Set<Element>();
@@ -70,7 +72,7 @@ export function structureDiagrams(index: ModelIndex, root: Element, baseName: st
     return rootProblem("general", pkg) === undefined ? { fileName, build } : undefined;
   };
   const whole: Element[] = [];
-  for (const d of defs) for (const e of closure(index, d, defs, STRUCTURE_LIMIT)) if (!whole.includes(e)) whole.push(e);
+  for (const d of defs) for (const e of closure(index, d, defs, STRUCTURE_LIMIT, under)) if (!whole.includes(e)) whole.push(e);
   const base = `${baseName}-SV-1-Structure`;
   if (whole.length <= STRUCTURE_LIMIT) {
     const d = make(whole, `${base}.sysmld`);
@@ -81,13 +83,17 @@ export function structureDiagrams(index: ModelIndex, root: Element, baseName: st
   for (const d of defs) for (const m of d.members) for (const ty of m.isUsage ? m.typeNames : []) { const t = index.resolve(ty, m); if (t && t !== d && defs.has(t)) used.add(t); }
   const top = [...defs].filter((d) => !used.has(d));
   const names = new Set<string>();
+  const cut: Element[] = [];
   const out: StructureDiagram[] = [];
   for (const d of top.length ? top : [...defs]) {
-    let stem = (d.name ?? "system").replace(/[^\w.-]+/g, "_") || "system";
-    for (let n = 2; names.has(stem); n++) stem = `${d.name}-${n}`;
+    const raw = (d.name ?? "system").replace(/[^\w.-]+/g, "_") || "system";
+    let stem = raw;
+    for (let n = 2; names.has(stem); n++) stem = `${raw}-${n}`;
     names.add(stem);
-    const x = make(closure(index, d, defs, STRUCTURE_LIMIT), `${base}-${stem}.sysmld`);
+    const x = make(closure(index, d, defs, STRUCTURE_LIMIT, under, cut), `${base}-${stem}.sysmld`);
     if (x) out.push(x);
+    else notes.push(`SV-1 structure diagram for '${d.name ?? "system"}' not created: it cannot head a general view`);
   }
+  if (cut.length) notes.push(`SV-1 structure diagram shows at most ${STRUCTURE_LIMIT} elements; more were left out for ${cut.map((c) => `'${c.name}'`).join(", ")}: hide or split by hand`);
   return out;
 }

@@ -74,9 +74,6 @@ describe("SV-1 structure diagram (#187)", () => {
     for (const [, doc] of found) {
       if (doc === "invalid") throw new Error("invalid");
       const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
-      const kinds: Record<string, number> = {};
-      for (const e of vm.edges) kinds[e.style] = (kinds[e.style] ?? 0) + 1;
-      console.log("STRUCT", JSON.stringify({ nodes: vm.nodes.length, kinds }));
       expect(doc.nodes.length).toBeLessThanOrEqual(20);
       expect(vm.edges.some((e) => e.style === "composition")).toBe(true);
     }

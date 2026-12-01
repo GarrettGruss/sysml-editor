@@ -124,7 +124,10 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
   const srcPath = rootEl ? req.uriToPath(rootEl.uri) : undefined;
   if (!svc || srcPath === undefined) return;
   const made: string[] = [];
-  for (const sd of structureDiagrams(req.index, req.root, baseName)) {
+  const notes: string[] = [];
+  const diagrams = structureDiagrams(req.index, req.root, baseName, notes);
+  for (const n of notes) gaps.push({ view: "SV-1", message: n });
+  for (const sd of diagrams) {
     const path = join(dirname(srcPath), sd.fileName);
     try {
       if (!existing.has(path)) {
