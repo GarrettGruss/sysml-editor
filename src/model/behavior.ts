@@ -446,6 +446,13 @@ export function interactionOf(index: ModelIndex, owner: Element): Interaction {
     if (!parts.has(name)) parts.set(name, { name, ...(element ? { element } : {}) });
   };
   for (const m of owner.members) if (OCCURRENCE_PART_KINDS.has(m.kind) && participantName(m) !== undefined && m.kind !== "event occurrence") addPart(participantName(m)!, m);
+  // `a.b` names the nested part b of a when it is one; any other chain (`a.sourceEvent`) stands for its first segment.
+  const participantKey = (end: string): string => {
+    const full = chainName(end);
+    if (!full.includes(".")) return full;
+    const el = resolve(full);
+    return el && OCCURRENCE_PART_KINDS.has(el.kind) && el.kind !== "event occurrence" ? full : full.split(".")[0]!;
+  };
   const resolve = (name: string): Element | undefined => {
     const [head, ...rest] = name.split(".");
     let el = parts.get(head!)?.element ?? index.resolve(head!, owner);
@@ -530,7 +537,7 @@ export function interactionOf(index: ModelIndex, owner: Element): Interaction {
       if (rest.length) itemType = text.slice(rest[0]!.start, rest[rest.length - 1]!.end).replace(/\s+/g, "");
     }
     const unorderedWith = msgs.map((_x, j) => j).filter((j) => j !== mi && !reach[mi]![j] && !reach[j]![mi]).map((j) => orderOf.get(j)!);
-    const fromSeg = chainName(m.ends[0]!), toSeg = chainName(m.ends[m.ends.length - 1]!);
+    const fromSeg = participantKey(m.ends[0]!), toSeg = participantKey(m.ends[m.ends.length - 1]!);
     const info: MessageInfo = {
       statement: m, from: m.ends[0]!, to: m.ends[m.ends.length - 1]!, fromParticipant: fromSeg, toParticipant: toSeg,
       order: orderOf.get(mi)!, unordered: unorderedWith.length > 0, unorderedWith,
