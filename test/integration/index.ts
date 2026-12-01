@@ -361,7 +361,7 @@ export async function run(): Promise<void> {
     }],
   ];
 
-  const TOOL_COUNT = 33; // every sysml_ tool in the manifest, including the seven UI-control tools, the two tutor tools and the DoDAF generator
+  const TOOL_COUNT = 34; // every sysml_ tool in the manifest, including the seven UI-control tools, the two tutor tools and the DoDAF generator and sysml_guide
 
   const tests: Test[] = [
     ["the tree starts in the Elements view", async () => {
