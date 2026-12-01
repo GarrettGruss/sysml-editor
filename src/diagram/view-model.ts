@@ -142,6 +142,13 @@ export interface SeqFragment {
 export const showsDescriptions = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.descriptions !== false;
 
 /** Human-readable form of a stored reference. */
+/** Whether a usage is declared with the `ref` keyword (a reference, not an owned part). */
+export function isReferenceUsage(index: ModelIndex, e: Element): boolean {
+  const doc = index.getDocument(e.uri);
+  const text = doc && "text" in doc && typeof doc.text === "string" ? doc.text.slice(e.range.start.offset, e.range.end.offset) : "";
+  return /^\s*(?:(?:#\s*\w+|private|protected|public|abstract|readonly|derived|end|in|out|inout)\s+)*ref\b/.test(text);
+}
+
 export function referenceText(r: ElementReference): string {
   if (r.ref !== undefined) return r.ref;
   const l = r.locator;
@@ -549,6 +556,17 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
         }
       }
       if (el.isDefinition) {
+        // Parts a definition owns that are drawn in its compartment, not as nodes: a line to the definition they are typed by (composition for a part, plain for a reference).
+        for (const m of el.members) {
+          if (!m.isUsage || nodeOfElement.has(m) || !/(^|\s)(part|item)$/.test(m.kind)) continue;
+          for (const ty of m.typeNames) {
+            const t = index.resolve(ty, m);
+            const tid = t ? nodeOfElement.get(t) : undefined;
+            if (tid === undefined) continue;
+            const label = m.name ? m.name + (m.multiplicity ? ` ${m.multiplicity}` : "") : undefined;
+            add(isReferenceUsage(index, m) ? "association" : "composition", id, tid, label);
+          }
+        }
         for (const s of el.specializes) {
           const t = index.resolve(s, el);
           const tid = t ? nodeOfElement.get(t) : undefined;

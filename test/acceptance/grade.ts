@@ -10,6 +10,9 @@ import { pathToFileURL } from "node:url";
 import { ModelIndex, loadLibrary } from "../../src/model/index.js";
 import { findUnresolvedNames } from "../../src/agent-tools/unresolved.js";
 import { VIEW_IDS } from "../../src/dodaf/mapping.js";
+import { parseDiagram } from "../../src/diagram/format.js";
+import { makeSourceMapper, resolveDiagram } from "../../src/diagram/resolve.js";
+import { buildViewModel } from "../../src/diagram/view-model.js";
 
 export interface Check {
   id: string;
@@ -143,7 +146,25 @@ export async function gradeWorkspace(workspace: string, docFolder = "docs/dodaf"
   } else {
     checks.push(...checkDocument(doc));
   }
+  checks.push(checkStructureDiagram(root, walk(root, []).filter((f) => f.endsWith(".sysmld")), index));
   return { workspace: root, files: sysml.length, library, checks };
+}
+
+/** The SV-1 structure check (#187): a `*SV-1-Structure*.sysmld` diagram exists and draws at least one composition edge. */
+export function checkStructureDiagram(root: string, files: readonly string[], index: ModelIndex): Check {
+  const diagrams = files.filter((f) => /SV-1-Structure[^/\\]*\.sysmld$/.test(f));
+  if (diagrams.length === 0) return check("sv1-structure", ["no *SV-1-Structure*.sysmld diagram"]);
+  const sourceOf = makeSourceMapper(pathToFileURL(root).href);
+  let composition = 0;
+  const problems: string[] = [];
+  for (const f of diagrams) {
+    const r = parseDiagram(readFileSync(f, "utf8"));
+    if (!r.ok) { problems.push(`${relative(root, f)}: not a valid diagram`); continue; }
+    const vm = buildViewModel(r.doc, resolveDiagram(r.doc, index, { sourceOf }), index);
+    composition += vm.edges.filter((e) => e.style === "composition").length;
+  }
+  if (composition === 0) problems.push("no composition edge in the SV-1 structure diagram");
+  return check("sv1-structure", problems);
 }
 
 export interface Summary {

@@ -88,6 +88,8 @@ A small search and rescue coordination architecture. Dispatch hears of an incide
 
 ![SV-1 Systems Interface Description](images/SV-1.svg)
 
+![SV-1-Structure](images/SV-1-Structure.svg)
+
 ## SV-2 Systems Resource Flow Description
 
 ![SV-2 Systems Resource Flow Description](images/SV-2.svg)
