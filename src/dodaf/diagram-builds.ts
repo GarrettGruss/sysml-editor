@@ -94,7 +94,7 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
     case "SV-4": {
       const all = outermost(tagged(["SystemFunction"]).filter(isActionLike));
       if (all.length === 0) return plain;
-      // An action flow view needs an action as its root: take a function of the system that owns the most tagged functions; the others sit beside it and the flows between them are drawn wherever they are owned.
+      // An action flow view needs an action as its root: take a function of the system that owns the most tagged functions (ties: the first in model order); the others sit beside it and the flows between them are drawn wherever they are owned.
       const count = (o: Element | undefined) => all.filter((f) => f.owner === o).length;
       const first = [...all].sort((a, b) => count(b.owner) - count(a.owner))[0]!;
       return [{ root: first, kind, extra: all.filter((f) => f !== first), scan: statementOwners(index, root) }, ...plain];
