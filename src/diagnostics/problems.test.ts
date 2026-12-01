@@ -23,3 +23,25 @@ describe("computeFileProblems", () => {
     expect(computeFileProblems(new ModelIndex(), U).problems).toEqual([]);
   });
 });
+
+describe("unresolved names in expressions", () => {
+  const run = (body: string) => {
+    const i = new ModelIndex();
+    i.setDocument(U, body);
+    return computeFileProblems(i, U).problems;
+  };
+  it("reports guards, values and constraint bodies", () => {
+    const ps = run(`package P {
+  action def A { action a; action b; first a if tooLow then b; }
+  part def Q { attribute v = missingVal + 1; constraint c { missingC > 2 } }
+}`);
+    const msgs = ps.map((p) => p.message).join("\n");
+    expect(msgs).toContain("'tooLow'");
+    expect(msgs).toContain("'missingVal'");
+    expect(msgs).toContain("'missingC'");
+    expect(ps.every((p) => p.severity === "warning")).toBe(true);
+  });
+  it("accepts declared names", () => {
+    expect(run(`package P { part def Q { attribute x = 1; attribute v = x + 1; constraint c { x > 0 } } action def A { attribute ok = true; action a; action b; first a if ok then b; } }`)).toEqual([]);
+  });
+});
