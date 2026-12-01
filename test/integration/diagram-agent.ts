@@ -197,7 +197,7 @@ export function agentTests(c: Ctx): Test[] {
       const before = sysmlBytes();
       const created: string[] = [];
       try {
-        const out = await viaLm("sysml_create_diagram", { root: "Vehicle", kind: "general" });
+        const out = await viaLm("sysml_create_diagram", { full: true, root: "Vehicle", kind: "general" });
         const d = JSON.parse(out.text) as { path: string; created: boolean; applied: string; diagram: Described };
         created.push(d.path);
         assert.strictEqual(d.path, "Vehicle.sysmld", "beside vehicle.sysml, named after the root");
@@ -214,7 +214,7 @@ export function agentTests(c: Ctx): Test[] {
         created.push(again.path);
         assert.strictEqual(again.path, "Vehicle 2.sysmld");
         // an explicit path in a sub folder, restricted members; an existing path is rejected
-        const sub = JSON.parse((await viaLm("sysml_create_diagram", { root: "Vehicle::Car", kind: "general", path: "tmp-agent-dir/car.sysmld", elements: ["Vehicle::Car::engine"] })).text) as { path: string; diagram: Described };
+        const sub = JSON.parse((await viaLm("sysml_create_diagram", { full: true, root: "Vehicle::Car", kind: "general", path: "tmp-agent-dir/car.sysmld", elements: ["Vehicle::Car::engine"] })).text) as { path: string; diagram: Described };
         created.push(sub.path);
         assert.deepStrictEqual(names(sub.diagram), ["Car", "engine"]);
         const refused = await viaMcp(api, "sysml_create_diagram", { root: "Vehicle::Car", kind: "general", path: "tmp-agent-dir/car.sysmld" });
@@ -239,7 +239,7 @@ export function agentTests(c: Ctx): Test[] {
     ["Remove from diagram by an agent changes only the .sysmld, as a file write when the diagram is not open", withTmp("ports-general.sysmld", "tmp-agent-remove.sysmld", async () => {
       const f = "tmp-agent-remove.sysmld";
       const original = onDisk(f);
-      const r = JSON.parse((await viaMcp(api, "sysml_remove_from_diagram", { path: f, ids: ["n3"] })).text) as { applied: string; removed: number; diagram: Described };
+      const r = JSON.parse((await viaMcp(api, "sysml_remove_from_diagram", { full: true, path: f, ids: ["n3"] })).text) as { applied: string; removed: number; diagram: Described };
       assert.strictEqual(r.applied, "file");
       assert.strictEqual(r.removed, 1);
       const now = onDisk(f);
@@ -258,7 +258,7 @@ export function agentTests(c: Ctx): Test[] {
       assert.strictEqual(added.applied, "file");
       assert.ok(added.added >= 1);
       assert.ok(onDisk(f).nodes.some((n) => n.ref === "Ports::Drivetrain::motor"), "the node is in the file");
-      const laid = JSON.parse((await viaMcp(api, "sysml_layout_diagram", { path: f })).text) as { applied: string; diagram: Described };
+      const laid = JSON.parse((await viaMcp(api, "sysml_layout_diagram", { full: true, path: f })).text) as { applied: string; diagram: Described };
       assert.strictEqual(laid.applied, "file");
       assert.ok(onDisk(f).nodes.every((n) => n.x === undefined && n.y === undefined && n.w === undefined), "stored positions are cleared so the next render lays out");
       assert.ok(laid.diagram.nodes.every((n) => n.x === undefined));
@@ -280,7 +280,7 @@ export function agentTests(c: Ctx): Test[] {
       await c.eventually(async () => assert.strictEqual((await api.diagram.metrics(uri)).nodes.length, 5), "rendered");
       const disk = bytes(f);
       assert.strictEqual(c.tabDirty(uri), false);
-      const r = JSON.parse((await viaLm("sysml_add_to_diagram", { path: f, elements: ["Ports::Drivetrain::motor"] })).text) as { applied: string; diagram: Described; note: string };
+      const r = JSON.parse((await viaLm("sysml_add_to_diagram", { full: true, path: f, elements: ["Ports::Drivetrain::motor"] })).text) as { applied: string; diagram: Described; note: string };
       assert.strictEqual(r.applied, "editor");
       assert.match(r.note, /unsaved/);
       assert.ok(r.diagram.nodes.some((n) => n.element?.qualifiedName === "Ports::Drivetrain::motor"));
@@ -331,7 +331,7 @@ export function agentTests(c: Ctx): Test[] {
       await c.eventually(async () => assert.strictEqual((await api.diagram.metrics(uri)).nodes.length, 5), "rendered");
       const disk = bytes(f);
       const before = JSON.stringify(inMemory(f).nodes.map((n) => [n.id, n.x, n.y, n.w, n.h]));
-      const r = JSON.parse((await viaLm("sysml_layout_diagram", { path: f })).text) as { applied: string; diagram: Described };
+      const r = JSON.parse((await viaLm("sysml_layout_diagram", { full: true, path: f })).text) as { applied: string; diagram: Described };
       assert.strictEqual(r.applied, "editor");
       assert.notStrictEqual(JSON.stringify(inMemory(f).nodes.map((n) => [n.id, n.x, n.y, n.w, n.h])), before, "the layout changed the stored positions");
       await waitFor(() => c.tabDirty(uri) === true, 5000, "the tab is dirty");

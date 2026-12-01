@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FakeHost } from "../model-service/fake-host.js";
+import { ModelIndex } from "../model/index.js";
 import { ModelService } from "../model-service/service.js";
 import { ToolError, invokeTool, type ToolContext } from "./index.js";
 
@@ -65,6 +66,12 @@ describe("edit tools", () => {
     const text = host.index.getDocument(URI)!.text;
     expect(text).toMatch(/label\s*:\s*(ScalarValues::)?String/);
     expect(text.includes("ScalarValues::String") || /import\s+ScalarValues::/.test(text)).toBe(true);
+    // the written type resolves without any other help: re-index the edited text with the library only
+    const ix = new ModelIndex();
+    ix.setDocument(ROOT + "sv.sysml", "standard library package ScalarValues { attribute def String; }");
+    ix.setDocument(URI, text);
+    const attr = ix.findByQualifiedName("VehicleModel::Car::label")[0]!;
+    expect(attr.typeNames.map((n) => ix.resolve(n, attr))).not.toContain(undefined);
   });
 
   it("Agent adds a part: the same text edit the palette produces", async () => {
