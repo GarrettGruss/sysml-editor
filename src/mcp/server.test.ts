@@ -1,3 +1,4 @@
+import { SKILLS } from "../skills/bundle.generated.js";
 import { spawn } from "node:child_process";
 import { request } from "node:http";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
@@ -63,6 +64,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_get_element_tree: { depth: 1 },
   sysml_get_element: { qualifiedName: "P::Car" },
   sysml_validate: {},
+  sysml_guide: { topic: "sysml-modeling" },
   sysml_list_diagrams: {},
   sysml_read_diagram: { path: "ports-general.sysmld" },
   sysml_create_diagram: { root: "P::Car", kind: "general", path: "car.sysmld" },
@@ -137,6 +139,21 @@ describe("tokenMatches", () => {
 });
 
 describe("MCP server over HTTP", () => {
+  it("sends instructions and serves the skills as prompts and through sysml_guide", async () => {
+    const c = await connect(server.token);
+    try {
+      expect(c.getInstructions()).toContain("sysml_guide");
+      expect(c.getInstructions()!.split("\n").length).toBeLessThanOrEqual(15);
+      const { prompts } = await c.listPrompts();
+      expect(prompts.map((p) => p.name)).toEqual(SKILLS.map((s) => s.name));
+      const got = await c.getPrompt({ name: "sysml-dodaf" });
+      expect((got.messages[0]!.content as { text: string }).text).toBe(SKILLS.find((s) => s.name === "sysml-dodaf")!.body);
+      const guide = await c.callTool({ name: "sysml_guide", arguments: { topic: "sysml-dodaf" } });
+      expect((guide.content as { text: string }[])[0]!.text).toBe(SKILLS.find((s) => s.name === "sysml-dodaf")!.body);
+    } finally {
+      await c.close();
+    }
+  });
   it("covers every tool definition in this test", () => {
     expect(Object.keys(INPUTS).sort()).toEqual(toolDefinitions.map((t) => t.name).sort());
   });

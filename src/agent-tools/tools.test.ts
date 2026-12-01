@@ -39,7 +39,7 @@ const VEHICLE = `package VehicleModel {
 describe("tool definitions", () => {
   it("are snake_case and described; the model tools are read-only", () => {
     expect(toolDefinitions.map((t) => t.name)).toEqual([
-      "sysml_list_files", "sysml_get_element_tree", "sysml_get_element", "sysml_validate",
+      "sysml_list_files", "sysml_get_element_tree", "sysml_get_element", "sysml_validate", "sysml_guide",
       "sysml_list_diagrams", "sysml_read_diagram", "sysml_create_diagram", "sysml_add_to_diagram", "sysml_remove_from_diagram", "sysml_layout_diagram", "sysml_apply_diagram_aspect", "sysml_show_hide_diagram_members", "sysml_get_editor_context",
       "sysml_create_element", "sysml_delete_element", "sysml_rename_element", "sysml_set_element_properties", "sysml_create_relationship", "sysml_set_transition", "sysml_repair_element",
       "sysml_read_requirements_document", "sysml_create_requirement", "sysml_read_verification_matrix", "sysml_dodaf_generate",

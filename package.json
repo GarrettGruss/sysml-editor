@@ -757,6 +757,34 @@
         }
       },
       {
+        "name": "sysml_guide",
+        "displayName": "SysML: Guide",
+        "modelDescription": "Return the usage guide (a skill) for a kind of SysML Editor work. Call it before DoDAF generation, diagram or requirements work, UI testing or teaching, and whenever unsure how to use the sysml_* tools. `topic` is one of: sysml-dodaf (Produce a DoDAF 2.02 architecture description (17 core views) from a SysML v2 model with the SysML Editor tool sysml_dodaf_generate. Use when the user asks for DoDAF views, an architecture description document, or to tag a model for DoDAF.); sysml-modeling (Read and edit a SysML v2 model and its diagrams through the SysML Editor MCP tools (sysml_*). Use when the user asks to inspect, create, change or verify SysML elements, relationships, requirements or .sysmld diagrams in a workspace open in VS Code.); sysml-tutor (Teach a user to use the SysML Editor by highlighting things in the editor and waiting for them to act (sysml_ui_highlight, sysml_ui_wait_for_user). Use when the user wants to be guided or taught step by step, or asks how to do something in the diagram or requirements editor or the Model view.); sysml-ui-testing (Drive and test the SysML Editor's real UI (commands, diagram gestures, requirements editor, model tree, prompts, screenshots) through the sysml_ui_* tools and record acceptance results. Use when the user asks to test, exercise or acceptance-check the editor as a user would.). Without `topic` it lists the topics with their descriptions. Returns the guide as Markdown text.",
+        "toolReferenceName": "sysmlGuide",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "read-only"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "topic": {
+              "type": "string",
+              "enum": [
+                "sysml-dodaf",
+                "sysml-modeling",
+                "sysml-tutor",
+                "sysml-ui-testing"
+              ],
+              "description": "The guide to return. Default: list the topics."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
         "name": "sysml_list_diagrams",
         "displayName": "SysML: List Diagrams",
         "modelDescription": "List the diagram files (.sysmld) of the workspace. A diagram is a view of the SysML model (general, interconnection, requirements, action flow, state transition or sequence view) that stores which elements are shown and where, never the model itself. Returns JSON: { diagrams: [{ path, kind, root, nodeCount, parses, open }] } with paths relative to the workspace root; `parses: false` marks a file that is not a valid diagram (it then has `problems` instead of kind, root and nodeCount). `open` is true when the diagram is open in an editor, in which case its in-memory content is listed. Use sysml_read_diagram to see one diagram's content.",
@@ -2429,7 +2457,7 @@
   },
   "scripts": {
     "typecheck": "npm run generate:parser && tsc --noEmit",
-    "build": "npm run generate:parser && node esbuild.mjs && node cli/build.mjs",
+    "build": "npm run generate:parser && npm run generate:skills && node esbuild.mjs && node cli/build.mjs",
     "test": "npm run generate:parser && vitest run",
     "test:integration": "npm run build && tsc -p tsconfig.integration.json && node out/test/integration/runTest.js",
     "generate:parser": "antlr-ng -Dlanguage=TypeScript -v -o src/parser/generated --lib vendor/sysml-v2-grammar vendor/sysml-v2-grammar/SysMLv2Lexer.g4 vendor/sysml-v2-grammar/SysMLv2Parser.g4",
@@ -2438,6 +2466,7 @@
     "check:dfa": "npm run generate:parser && tsx scripts/check-dfa-snapshot.ts",
     "gate:parser": "npm run generate:parser && tsx scripts/parser-gate.ts",
     "gate:parser:record": "npm run generate:parser && tsx scripts/parser-gate.ts --write",
+    "generate:skills": "tsx scripts/generate-skills.ts",
     "generate:manifest": "tsx scripts/generate-manifest.ts",
     "package": "npm run build && vsce package --no-dependencies",
     "check:vsix": "tsx scripts/check-vsix.ts",

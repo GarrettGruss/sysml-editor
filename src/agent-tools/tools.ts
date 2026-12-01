@@ -6,6 +6,7 @@ import { editToolDefinitions } from "./edit-tools.js";
 import { requirementsToolDefinitions } from "./requirements-tools.js";
 import { dodafToolDefinitions } from "./dodaf-tools.js";
 import { uiToolDefinitions } from "./ui-tools.js";
+import { guideTool } from "./guide-tool.js";
 import { computeFileProblems } from "../diagnostics/problems.js";
 import { ToolError, type ToolContext, type ToolResult, type ToolDefinition } from "./types.js";
 
@@ -305,4 +306,4 @@ const validate: ToolDefinition = {
   },
 };
 
-export const toolDefinitions: readonly ToolDefinition[] = [listFiles, getElementTree, getElement, validate, ...diagramToolDefinitions, ...editToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...uiToolDefinitions];
+export const toolDefinitions: readonly ToolDefinition[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...uiToolDefinitions];
