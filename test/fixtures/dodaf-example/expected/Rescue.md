@@ -78,7 +78,11 @@ A small search and rescue coordination architecture. Dispatch hears of an incide
 
 ## OV-5b Operational Activity Model
 
+Each diagram shows one operational activity: the activities it contains, the successions and item flows between them.
+
 ![OV-5b](images/OV-5b-HandleIncident.svg)
+
+_OV-5b: flow of the operational activity HandleIncident, its activities and the flows between them._
 
 ## OV-6c Event-Trace Description
 
@@ -96,7 +100,11 @@ A small search and rescue coordination architecture. Dispatch hears of an incide
 
 ## SV-4 Systems Functionality Description
 
-![SV-4 Systems Functionality Description](images/SV-4.svg)
+The functions the systems perform, drawn inside the system that performs each one, with the functional flows between them.
+
+![SV-4](images/SV-4.svg)
+
+_SV-4: the system functions, grouped by the system that performs them, and the functional flows between them._
 
 ## SV-5a Operational Activity to Systems Function Traceability Matrix
 

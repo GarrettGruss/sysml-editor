@@ -1,6 +1,7 @@
 /** Plans which DoDAF views to produce from a model (D80). Pure; no `vscode` import. */
 import type { Element, ModelIndex } from "../model/index.js";
 import type { DiagramKind } from "../diagram/format.js";
+import { DEFAULT_MAX_ELEMENTS } from "../diagram/lint.js";
 import { selectByMetadata } from "./library.js";
 import { VIEWS, VIEW_IDS, type ViewForm, type ViewId, type ViewMapping } from "./mapping.js";
 
@@ -52,8 +53,14 @@ export function planViews(index: ModelIndex, root: Element, views?: readonly str
     const common = { id, title: m.title, form: m.form, ...(m.diagramKind ? { diagramKind: m.diagramKind } : {}) };
     if (id === "OV-5b") {
       const acts = (found.get("OperationalActivity") ?? []).filter((a) => a.kind.startsWith("action"));
-      // One diagram per top-level activity: its sub-actions are drawn inside it.
-      const top = acts.filter((a) => !acts.some((o) => o !== a && o.qualifiedName !== undefined && a.qualifiedName?.startsWith(`${o.qualifiedName}::`)));
+      // One diagram per top-level activity: tagged actions are drawn inside the action (def) that owns them, so a tagged leaf action heads a diagram only when no action owns it.
+      const enclosing = (a: Element): Element => {
+        let t = a;
+        for (let o = a.owner; o && o !== root && within(root, o) && o.kind.startsWith("action"); o = o.owner) t = o;
+        return t;
+      };
+      const tops = [...new Set(acts.map(enclosing))];
+      const top = tops.filter((a) => !tops.some((o) => o !== a && o.qualifiedName !== undefined && a.qualifiedName?.startsWith(`${o.qualifiedName}::`)));
       if (top.length === 0) out.push({ ...common, root: root.qualifiedName ?? "", fileName: `${base}-${id}.sysmld`, missing, empty: true });
       const used = new Set<string>();
       for (const a of top) {
@@ -64,6 +71,22 @@ export function planViews(index: ModelIndex, root: Element, views?: readonly str
         out.push({ ...common, root: a.qualifiedName ?? "", fileName: `${base}-${id}-${name}.sysmld`, missing: [], empty: false });
       }
       continue;
+    }
+    if (id === "SV-4") {
+      const fns = (found.get("SystemFunction") ?? []).filter((a) => a.kind.startsWith("action"));
+      const owners = [...new Set(fns.map((f) => f.owner).filter((o): o is Element => o !== undefined && o.qualifiedName !== undefined))];
+      // One diagram of the functions grouped by system; split per system when it would pass the 20-element lint limit.
+      if (fns.length > 0 && fns.length + owners.length > DEFAULT_MAX_ELEMENTS && owners.length > 1) {
+        const used = new Set<string>();
+        for (const o of owners) {
+          const stem = (o.name ?? "system").replace(/[^\w.-]+/g, "_") || "system";
+          let name = stem;
+          for (let n = 2; used.has(name); n++) name = `${stem}-${n}`;
+          used.add(name);
+          out.push({ ...common, root: o.qualifiedName!, fileName: `${base}-${id}-${name}.sysmld`, missing: [], empty: false });
+        }
+        continue;
+      }
     }
     let empty = m.selects.length > 0 && missing.length === m.selects.length;
     if (id === "AV-2") empty = annotated.size === 0;

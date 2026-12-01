@@ -99,10 +99,17 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
     case "SV-4": {
       const all = outermost(tagged(["SystemFunction"]).filter(isActionLike));
       if (all.length === 0) return plain;
-      // An action flow view needs an action as its root: take a function of the system that owns the most tagged functions (ties: the first in model order); the others sit beside it and the flows between them are drawn wherever they are owned.
-      const count = (o: Element | undefined) => all.filter((f) => f.owner === o).length;
-      const first = [...all].sort((a, b) => count(b.owner) - count(a.owner))[0]!;
-      return [{ root: first, kind, extra: all.filter((f) => f !== first), scan: statementOwners(index, root) }, ...plain];
+      // Systems functionality: the functions drawn inside the system (structure) that owns them, with the flows between them wherever those are owned. The root is the system owning the most functions (or the plan root when it is itself a system), never a leaf function.
+      const owners = [...new Set(all.map((f) => f.owner).filter((o): o is Element => o !== undefined && isStructure(o) && o.qualifiedName !== undefined))];
+      const count = (o: Element) => all.filter((f) => f.owner === o).length;
+      const top = isStructure(root) && all.some((f) => f.owner === root) ? root : [...owners].sort((a, b) => count(b) - count(a))[0];
+      if (!top) {
+        // The functions sit in an action (def) or a package: an action flow view needs an action root, so take the first and draw the others beside it.
+        const first = all[0]!;
+        return [{ root: first, kind, extra: all.filter((f) => f !== first), scan: statementOwners(index, root) }, ...plain];
+      }
+      const others = owners.filter((o) => o !== top);
+      return [{ root: top, kind: "interconnection", extra: others, deep: all, scan: statementOwners(index, root) }, ...plain];
     }
     case "CV-2": {
       const all = tagged(["Capability"]);
