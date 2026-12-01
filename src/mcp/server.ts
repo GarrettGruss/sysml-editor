@@ -7,8 +7,10 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import { CallToolRequestSchema, GetPromptRequestSchema, ListPromptsRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { callTool, toolDefinitions, type ToolContext } from "../agent-tools/index.js";
+import { SKILLS } from "../skills/bundle.generated.js";
+import { SERVER_INSTRUCTIONS } from "../skills/instructions.js";
 import { removeDiscoveryFile, writeDiscoveryFile } from "./discovery.js";
 
 export const MCP_PATH = "/mcp";
@@ -47,7 +49,7 @@ export function tokenMatches(header: string | undefined, token: string): boolean
 function createProtocolServer(opts: McpServerOptions): Server {
   const server = new Server(
     { name: "sysml-editor", version: opts.serverVersion ?? "0.0.1" },
-    { capabilities: { tools: {} } },
+    { capabilities: { tools: {}, prompts: {} }, instructions: SERVER_INSTRUCTIONS },
   );
   server.setRequestHandler(ListToolsRequestSchema, () => ({
     tools: toolDefinitions.map((t) => ({
@@ -57,6 +59,14 @@ function createProtocolServer(opts: McpServerOptions): Server {
       annotations: t.readOnly ? { readOnlyHint: true } : { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     })),
   }));
+  server.setRequestHandler(ListPromptsRequestSchema, () => ({
+    prompts: SKILLS.map((s) => ({ name: s.name, description: s.description })),
+  }));
+  server.setRequestHandler(GetPromptRequestSchema, (req) => {
+    const skill = SKILLS.find((s) => s.name === req.params.name);
+    if (!skill) throw new Error(`Unknown prompt "${req.params.name}"`);
+    return { description: skill.description, messages: [{ role: "user" as const, content: { type: "text" as const, text: skill.body } }] };
+  });
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     let r;
     try {
