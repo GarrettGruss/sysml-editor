@@ -17,6 +17,8 @@ export interface ViewPlan {
   /** Diagram file name for `form: "diagram"` (D82), e.g. `Mission-OV-1.sysmld`. */
   fileName?: string;
   /** Metadata definitions that no element under the root uses (D79). */
+  /** SV-4 only: the overview of all systems, or the detail of one. */
+  variant?: "overview" | "detail";
   missing: string[];
   /** Nothing in the model feeds this view. */
   empty: boolean;
@@ -94,12 +96,14 @@ export function planViews(index: ModelIndex, root: Element, views?: readonly str
       // One diagram of the functions grouped by system; split per system when it would pass the 20-element lint limit.
       if (fns.length > 0 && owners.length > 1 && sizeOf(index, id, m.diagramKind!, root) > DEFAULT_MAX_ELEMENTS) {
         const used = new Set<string>();
-        for (const o of owners) {
+        // An overview of the systems with the flows between them, then a detail diagram of each system that has two or more functions.
+        out.push({ ...common, root: root.qualifiedName ?? "", fileName: `${base}-${id}-Overview.sysmld`, variant: "overview", missing: [], empty: false });
+        for (const o of owners.filter((o) => fns.filter((f) => f.owner === o).length >= 2)) {
           const stem = (o.name ?? "system").replace(/[^\w.-]+/g, "_") || "system";
           let name = stem;
           for (let n = 2; used.has(name); n++) name = `${stem}-${n}`;
           used.add(name);
-          out.push({ ...common, root: o.qualifiedName!, fileName: `${base}-${id}-${name}.sysmld`, missing: [], empty: false });
+          out.push({ ...common, root: o.qualifiedName!, fileName: `${base}-${id}-${name}.sysmld`, variant: "detail", missing: [], empty: false });
         }
         continue;
       }

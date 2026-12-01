@@ -24,10 +24,10 @@ describe("OV-5b and SV-4 on the run 6 model (#189, #167)", () => {
       const d = diagrams.files.get(v.diagram!);
       return d && d !== "invalid" ? `${v.id} ${d.root} n=${d.nodes.length} e=${d.edges.length}` : "invalid";
     });
-    expect(stats).toEqual(["OV-5b Model::Ops::HandleEmergencyCall n=11 e=9", "SV-4 Model::Sys::CadServer n=19 e=9"]);
+    expect(stats).toEqual(["OV-5b Model::Ops::HandleEmergencyCall n=11 e=9", "SV-4 Model::Sys n=20 e=9"]);
     for (const d of diagrams.files.values()) if (d !== "invalid") expect(d.nodes.length).toBeLessThanOrEqual(20);
-    const sv4 = [...diagrams.files.values()].find((d) => d !== "invalid" && d.root === "Model::Sys::CadServer");
-    expect(sv4 && sv4 !== "invalid" && sv4.nodes.filter((n) => n.ref?.startsWith("Model::Sys::") && n.ref.split("::").length === 3).length).toBe(9); // all nine systems
+    const sv4 = [...diagrams.files.values()].find((d) => d !== "invalid" && d.root === "Model::Sys");
+    expect(sv4 && sv4 !== "invalid" && sv4.nodes.filter((n) => n.ref?.startsWith("Model::Sys::") && n.ref.split("::").length === 3 && !n.ref.endsWith("DispatchSystemOfSystems")).length).toBe(9); // all nine systems, peers inside the Sys package frame
     const md = [...out.values()].find((t) => t.includes("## SV-4"))!;
     expect(md).toContain("_OV-5b: flow of the operational activity HandleEmergencyCall");
     expect(md).toContain("_SV-4: the system functions, grouped by the system");

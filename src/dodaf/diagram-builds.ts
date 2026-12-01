@@ -1,6 +1,6 @@
 /** Which element and content each DoDAF diagram view is drawn from when the architecture root is a package (#137, #138). No `vscode` import. */
 import { createDiagram, addElement, addElements, isStructure, rootProblem } from "../diagram/create.js";
-import type { DiagramDocument, DiagramKind } from "../diagram/format.js";
+import type { DiagramDocument, DiagramEdge, DiagramKind } from "../diagram/format.js";
 import { nodesWithMessages } from "../diagram/lint.js";
 import { relationOf } from "../diagram/relations.js";
 import { ownedCandidates, resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
@@ -24,6 +24,8 @@ export interface DiagramBuild {
   systemFlowsOnly?: boolean;
   /** Show only these members of the root besides the root itself (qualified names). */
   only?: string[];
+  /** Systems only: the functions are hidden and flows between functions are drawn between their systems. */
+  overview?: boolean;
 }
 
 const FLOW_KINDS = ["message", "flow", "succession flow", "flow def"];
@@ -74,7 +76,7 @@ function structuresHolding(root: Element, tagged: Element[]): Element[] {
 }
 
 /** The diagrams to try for view `id`, best first. `p.root` is the architecture root; the last candidate is the plain root. */
-export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind, root: Element): DiagramBuild[] {
+export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind, root: Element, variant?: "overview" | "detail"): DiagramBuild[] {
   const under = (e: Element) => e.qualifiedName !== undefined && e.qualifiedName.startsWith(`${root.qualifiedName}::`);
   const tagged = (defs: readonly string[]) => defs.flatMap((d) => selectByMetadata(index, d).filter(under));
   const selects = VIEWS.find((v) => v.id === id)?.selects ?? [];
@@ -99,20 +101,22 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
     case "SV-4": {
       const all = outermost(tagged(["SystemFunction"]).filter(isActionLike));
       if (all.length === 0) return plain;
-      // Systems functionality: the functions drawn inside the system (structure) that owns them, with the flows between them wherever those are owned. The root is the system owning the most functions (or the plan root when it is itself a system), never a leaf function.
+      // Systems functionality: the functions drawn inside the system (structure) that owns them, with the flows between them wherever those are owned. The frame is the plan root when it is itself a system, else the common owner of the systems (a system of systems, or a package: systems are then peers, not contained in one of them).
       const owners = [...new Set(all.map((f) => f.owner).filter((o): o is Element => o !== undefined && isStructure(o) && o.qualifiedName !== undefined))];
-      const count = (o: Element) => all.filter((f) => f.owner === o).length;
-      // Prefer a structure that owns every system (a system of systems) as the frame; else the system owning the most functions.
-      let common: Element | undefined = owners[0]?.owner;
-      while (common && !(isStructure(common) && owners.every((o) => o === common || isUnder(common!, o)))) common = common.owner;
-      const top = isStructure(root) && all.some((f) => f.owner === root) ? root : common && common.qualifiedName !== undefined && common.qualifiedName.startsWith(`${root.qualifiedName}::`) ? common : [...owners].sort((a, b) => count(b) - count(a))[0];
-      if (!top) {
+      const scan = statementOwners(index, root);
+      if (owners.length === 0 || all.some((f) => !f.owner || !owners.includes(f.owner))) {
         // The functions sit in an action (def) or a package: an action flow view needs an action root, so take the first and draw the others beside it.
         const first = all[0]!;
-        return [{ root: first, kind, extra: all.filter((f) => f !== first), scan: statementOwners(index, root) }, ...plain];
+        return [{ root: first, kind, extra: all.filter((f) => f !== first), scan }, ...plain];
       }
-      const others = owners.filter((o) => o !== top);
-      return [{ root: top, kind: "interconnection", extra: others, deep: all, scan: statementOwners(index, root) }, ...plain];
+      const overview = variant === "overview";
+      if (!overview && isStructure(root) && all.some((f) => f.owner === root)) return [{ root, kind: "interconnection", extra: [], deep: all, scan }, ...plain];
+      if (owners.length === 1 && !overview) return [{ root: owners[0]!, kind: "interconnection", extra: [], deep: all, scan }, ...plain];
+      let anc: Element | undefined = owners[0]!.owner;
+      while (anc && !owners.every((o) => isUnder(anc!, o))) anc = anc.owner;
+      if (!anc || anc.qualifiedName === undefined || !(anc === root || isUnder(root, anc))) anc = root;
+      const frame = isStructure(anc) ? anc : anc;
+      return [{ root: frame, kind: isStructure(frame) ? "interconnection" : "general", extra: [], only: owners.map((o) => o.qualifiedName!), deep: all, scan, ...(overview ? { overview: true } : {}) }, ...plain];
     }
     case "CV-2": {
       const all = tagged(["Capability"]);
@@ -143,6 +147,7 @@ export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: Source
   // Edges drawn while only the root's direct members were shown end on those members: draw them again once the nested ends are shown.
   if (b.deep) doc = { ...doc, edges: [] };
   if (b.deep || b.scan) doc = addNested(doc, index, b, sourceOf);
+  if (b.overview) doc = aggregateToSystems(doc);
   if (doc.kind === "sequence") doc = dropIdleLifelines(doc, b.root);
   if (b.dropEdges) {
     const res = resolveDiagram(doc, index, { sourceOf });
@@ -182,4 +187,28 @@ function dropIdleLifelines(doc: DiagramDocument, root: Element): DiagramDocument
   const touched = nodesWithMessages(doc);
   const idle = new Set(doc.nodes.filter((n) => n.ref !== root.qualifiedName && !touched.has(n.id)).map((n) => n.id));
   return idle.size ? { ...doc, nodes: doc.nodes.filter((n) => !idle.has(n.id)) } : doc;
+}
+
+/** Hides the nodes nested two levels below the frame (the functions) and draws their flows between the systems that hold them, one edge per pair of systems. */
+function aggregateToSystems(doc: DiagramDocument): DiagramDocument {
+  const byId = new Map(doc.nodes.map((n) => [n.id, n]));
+  const frame = doc.nodes[0]!.id;
+  const systemOf = (id: string): string | undefined => {
+    let cur = byId.get(id);
+    while (cur && cur.parent !== undefined && cur.parent !== frame) cur = byId.get(cur.parent);
+    return cur?.id;
+  };
+  const hidden = new Set(doc.nodes.filter((n) => n.parent !== undefined && n.parent !== frame).map((n) => n.id));
+  const seen = new Set<string>();
+  const edges: DiagramEdge[] = [];
+  for (const e of doc.edges) {
+    const s = systemOf(e.source);
+    const t = systemOf(e.target);
+    if (s === undefined || t === undefined || s === t || hidden.has(s) || hidden.has(t)) continue;
+    const key = `${s}>${t}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    edges.push({ ...e, source: s, target: t });
+  }
+  return { ...doc, nodes: doc.nodes.filter((n) => !hidden.has(n.id)), edges };
 }
