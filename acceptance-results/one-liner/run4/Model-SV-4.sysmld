@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Systems::ComputerAidedDispatch::classifyAndPrioritize",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::ComputerAidedDispatch::classifyAndPrioritize"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Systems::ComputerAidedDispatch::orchestrateIncidentWorkflow"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Systems::GeospatialService::validateLocation"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Systems::RadioNetwork::relayVoice"
+    },
+    {
+      "id": "n13",
+      "ref": "Model::Systems::MobileDataTerminal::deliverDispatchOrder"
+    },
+    {
+      "id": "n14",
+      "ref": "Model::Systems::MobileDataTerminal::sendStatusUpdate"
+    },
+    {
+      "id": "n15",
+      "ref": "Model::Systems::VehicleLocationService::reportUnitPosition"
+    },
+    {
+      "id": "n16",
+      "ref": "Model::Systems::RecordsManagementSystem::archiveIncident"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallHandlingSystem::receiveCall"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::CallHandlingSystem::presentCallerLocation"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::ComputerAidedDispatch::createIncidentRecord"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::ComputerAidedDispatch::recommendUnits"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::ComputerAidedDispatch::issueDispatchOrder"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::ComputerAidedDispatch::trackUnitStatus"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::ComputerAidedDispatch::sendAssistanceRequest"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Systems::ComputerAidedDispatch::closeIncidentRecord"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::EmergencyDispatchSystem::locationToValidation",
+      "source": "n3",
+      "target": "n11"
+    },
+    {
+      "id": "e10",
+      "ref": "Model::Systems::EmergencyDispatchSystem::closureToArchive",
+      "source": "n9",
+      "target": "n16"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::EmergencyDispatchSystem::callToClassification",
+      "source": "n2",
+      "target": "n1"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Systems::EmergencyDispatchSystem::classificationToRecord",
+      "source": "n1",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Systems::EmergencyDispatchSystem::recordToRecommendation",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Systems::EmergencyDispatchSystem::positionToRecommendation",
+      "source": "n15",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Systems::EmergencyDispatchSystem::recommendationToOrder",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Systems::EmergencyDispatchSystem::orderToTerminal",
+      "source": "n6",
+      "target": "n13"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::Systems::EmergencyDispatchSystem::statusToTracking",
+      "source": "n14",
+      "target": "n7"
+    },
+    {
+      "id": "e9",
+      "ref": "Model::Systems::EmergencyDispatchSystem::trackingToClosure",
+      "source": "n7",
+      "target": "n9"
+    }
+  ]
+}

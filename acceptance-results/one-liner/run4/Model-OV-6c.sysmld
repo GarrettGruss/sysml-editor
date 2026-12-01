@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Operational::DispatchEnterprise",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::DispatchEnterprise"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Operational::DispatchEnterprise::psap"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Operational::DispatchEnterprise::policeDepartment"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Operational::DispatchEnterprise::fireDepartment"
+    },
+    {
+      "id": "n13",
+      "ref": "Model::Operational::DispatchEnterprise::emsAgency"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::DispatchEnterprise::caller"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::DispatchEnterprise::callTaker"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::DispatchEnterprise::dispatcher"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::DispatchEnterprise::supervisor"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Operational::DispatchEnterprise::policeUnit"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Operational::DispatchEnterprise::fireUnit"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Operational::DispatchEnterprise::emsUnit"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Operational::DispatchEnterprise::mutualAidPartner"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Operational::DispatchEnterprise::reportEmergency",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Operational::DispatchEnterprise::passIncident",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Operational::DispatchEnterprise::sendPoliceUnit",
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Operational::DispatchEnterprise::sendAmbulance",
+      "source": "n4",
+      "target": "n8"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Operational::DispatchEnterprise::reportOnScene",
+      "source": "n6",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Operational::DispatchEnterprise::askForResources",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Operational::DispatchEnterprise::requestAid",
+      "source": "n5",
+      "target": "n9"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::Operational::DispatchEnterprise::submitSummary",
+      "source": "n4",
+      "target": "n5"
+    }
+  ]
+}

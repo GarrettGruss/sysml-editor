@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Systems::EmergencyDispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::EmergencyDispatchSystem"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::EmergencyDispatchSystem::nextGenCore"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::EmergencyDispatchSystem::callHandling"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::EmergencyDispatchSystem::cad"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::EmergencyDispatchSystem::gis"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::EmergencyDispatchSystem::avl"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::EmergencyDispatchSystem::radio"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::EmergencyDispatchSystem::mdt"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Systems::EmergencyDispatchSystem::rms"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::EmergencyDispatchSystem::deliverCall",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::EmergencyDispatchSystem::submitIncident",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Systems::EmergencyDispatchSystem::streamPosition",
+      "source": "n6",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Systems::EmergencyDispatchSystem::pushDispatch",
+      "source": "n4",
+      "target": "n8"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Systems::EmergencyDispatchSystem::returnStatus",
+      "source": "n8",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Systems::EmergencyDispatchSystem::archiveSummary",
+      "source": "n4",
+      "target": "n9"
+    }
+  ]
+}

@@ -70,3 +70,17 @@ Layer 3: traceability 4, decomposition 4, cross-view consistency 4.
 Hand edits: 1 (attribute values for standard ids). Tool calls: about 230.
 New deficiencies filed: #151 (flow metadata, attribute values), #152 (doc + metadata conflict), #153 (nested lifelines), #154 (nested/cross-owner diagram content), #155 (skill: requirements).
 Verdict: pending maintainer review.
+
+---
+
+# Run 4 (builder Sonnet high; extension 357ccf1 = deploy/v0.6.0 after #156, #157)
+
+Layer 1: all grade-cli checks pass; sysml_validate clean; plan gaps none (missing OV1Graphic only).
+Per-view: 15 of 17 real. OV-1 near-empty (13 nodes, 0 edges); CV-2 nesting only (7/0). SV-2 real but 4 self-loops on cad. OV-2 13/11, OV-5b 14/13, OV-6c 13/8, SV-1 9/8, SV-4 16/10, SV-10c 9/6.
+Layer 2: 6 found, 3 partly (Responder split by agency; incident report via CallTaker; dispatch time only as stage requirements EDS-003/004/005).
+Layer 3: traceability 4, decomposition 4, cross-view consistency 4.
+Model: 6 capabilities, 12 performer/org defs, 11 OV-2 flows, 8 messages, guarded activity, 8 systems, 17 functions, 19 allocations, 6 standards with ids, 10 requirements (EDS-001..010) with satisfy links and 2 verification cases.
+Hand edits: 0 (run 3: 1; runs 1-2: whole model). Tool calls: about 270.
+Note: subagents saw tool schemas from the last /mcp reconnect, so #156's new parameters (metadata on relationships, attribute value in the schema) were not visible; the builder used two calls per tagged flow.
+New deficiencies filed: #159 (metadata name resolution/imports), #160 (undeclared names in expressions not reported), #161 (SV-2 self-loops), #162 (delete unnamed relationship).
+Verdict: pending maintainer review.

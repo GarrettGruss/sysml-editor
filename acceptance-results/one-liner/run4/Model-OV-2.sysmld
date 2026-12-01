@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Operational::DispatchEnterprise",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::DispatchEnterprise"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Operational::DispatchEnterprise::psap",
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Operational::DispatchEnterprise::policeDepartment",
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Operational::DispatchEnterprise::fireDepartment",
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "Model::Operational::DispatchEnterprise::emsAgency",
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::DispatchEnterprise::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::DispatchEnterprise::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::DispatchEnterprise::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::DispatchEnterprise::supervisor",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Operational::DispatchEnterprise::policeUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Operational::DispatchEnterprise::fireUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Operational::DispatchEnterprise::emsUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Operational::DispatchEnterprise::mutualAidPartner",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Operational::DispatchEnterprise::emergencyReport",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e10",
+      "ref": "Model::Operational::DispatchEnterprise::mutualAidRequest",
+      "source": "n5",
+      "target": "n9"
+    },
+    {
+      "id": "e11",
+      "ref": "Model::Operational::DispatchEnterprise::incidentClosure",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Operational::DispatchEnterprise::incidentHandoff",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Operational::DispatchEnterprise::policeDispatch",
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Operational::DispatchEnterprise::fireDispatch",
+      "source": "n4",
+      "target": "n7"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Operational::DispatchEnterprise::emsDispatch",
+      "source": "n4",
+      "target": "n8"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Operational::DispatchEnterprise::policeStatus",
+      "source": "n6",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Operational::DispatchEnterprise::fireStatus",
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::Operational::DispatchEnterprise::emsStatus",
+      "source": "n8",
+      "target": "n4"
+    },
+    {
+      "id": "e9",
+      "ref": "Model::Operational::DispatchEnterprise::resourceEscalation",
+      "source": "n4",
+      "target": "n5"
+    }
+  ]
+}
