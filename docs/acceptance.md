@@ -1,0 +1,34 @@
+# Agent acceptance testing
+
+An acceptance run checks that agents can design a DoDAF 2.02 model from a starting point (a one-line prompt, a writeup or a CONOPS) using the editor's MCP tools, then generate the document with `sysml_dodaf_generate`. Scores are information only. The pass or fail gate is human review of the built models.
+
+Everything runs with VS Code open on each run's workspace. There is no standalone mode.
+
+## Cases
+
+A case is a GitHub issue made from the template `Agent acceptance case` (label `acceptance`), or a folder under `test/acceptance/cases/` with `case.md` (starting input, must-contain list, runs, models) and optional source files. `fixtures/` is read-only, so cases do not live there. Seeds: `one-liner`, `one-page-writeup`.
+
+## Running a case
+
+In your own interactive Claude Code session, in this repository, ask the lead to use the maintainer skill `.claude/skills/sysml-acceptance`, for example:
+
+    Use the sysml-acceptance skill on issue #<n>
+    Use the sysml-acceptance skill on test/acceptance/cases/one-liner
+
+The lead sets up one workspace folder per run (with `INPUT.md` and a seed `model.sysml` holding `package Model;`, because the extension activates only on a folder with a `.sysml` file), starts one VS Code per run with `npx tsx test/acceptance/launch-host.ts <runFolder>` (after `npm run build`; it holds the machine-wide VS Code lock, so only one runs at a time, which matters on a 7 GB WSL machine) and stops it with `npx tsx test/acceptance/launch-host.ts --stop <pid>`, dispatches a builder subagent that never sees the must-contain list, then a grader subagent, and publishes. It then asks you to review. You record the verdict; only then are the issue closed or bug issues filed.
+
+The skill is not run by a GitHub Action: subscription terms forbid automated, non-human access except through an API key. A label-restricted CI variant using an API key or Vertex/Bedrock workload identity federation is possible later and is out of scope.
+
+The host window is titled `ACCEPTANCE HOST` (do not close it by hand); `--headless` forces xvfb-run, and the launcher records the folder in `~/.sysml-editor/acceptance-target` so the bridge prefers it when several editors are live. Builders run at high or xhigh effort (seeds use `sonnet, high`); the grader uses `opus, low`.
+
+Acceptance hosts run with sysml.agent.uiControl on, by maintainer decision on 2026-11-30, so builders can run UI commands such as Add DoDAF Library; the profile is discarded after the run.
+
+## Scoring layers
+
+1. Deterministic, by `npx tsx test/acceptance/grade-cli.ts <workspace> [docFolder]` (set `SYSML_LIBRARY` to the built `dist/sysml.library` for name resolution): files parse, zero unresolved names, all 17 views with non-empty sections in the generated document (found by its first-line marker), every link and image resolves and is non-empty. The grader also calls `sysml_validate` and reads the gap count from `sysml_dodaf_generate` with `plan: true`.
+2. Coverage: the grader looks up each must-contain item with `sysml_get_element_tree`, `sysml_get_element` and `sysml_read_requirements_document`, and records found, partly found or missing with the element path.
+3. Rubric judge: traceability to the source, decomposition sanity, cross-view consistency, each 0 to 5 with a reason.
+
+## Publication
+
+The lead posts one issue comment with the score table, medians, gaps and deficiencies, the extension commit and the versions of the `sysml-*` skills, and commits artifacts to branch `acceptance/<issue>-<date>` (never merged).
