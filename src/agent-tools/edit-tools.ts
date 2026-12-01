@@ -328,7 +328,13 @@ const repairElement: ToolDefinition = {
 
 // ------------------------------------------------------------------ sysml_create_relationship
 
-function relationshipEnd(ctx: ToolContext, ed: EditContext, qn: string, what: string): Target {
+function relationshipEnd(ctx: ToolContext, ed: EditContext, qn: string, what: string, owner?: Element): Target {
+  // Names relative to the owner work like the ends of a message: try the owner's own scope first, then the name as given.
+  const ownerQn = owner?.qualifiedName;
+  if (ownerQn) {
+    const rel = ed.service.find(`${ownerQn}::${qn.replace(/\./g, "::")}`);
+    if (rel && !ctx.index.findByQualifiedName(qn)[0]) return rel;
+  }
   return locate(ctx, ed, qn, what);
 }
 
@@ -424,8 +430,8 @@ const createRelationship: ToolDefinition = {
     }
     if (input.kind === "connection") {
       const owner = locate(ctx, ed, need("owner"), "owner element");
-      const a = relationshipEnd(ctx, ed, need("source"), "source");
-      const b = relationshipEnd(ctx, ed, need("target"), "target");
+      const a = relationshipEnd(ctx, ed, need("source"), "source", owner.element);
+      const b = relationshipEnd(ctx, ed, need("target"), "target", owner.element);
       const r = ok(await ed.service.connect(owner.element, a, b, origin));
       return summary(ctx, r, { created: { kind: "connection", owner: input.owner, source: input.source, target: input.target }, ...placementNote(ctx, r, target) });
     }

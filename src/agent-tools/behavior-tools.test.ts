@@ -26,7 +26,7 @@ function setup(model: string) {
   return { host, service, ctx, diagrams };
 }
 const call = async (ctx: ToolContext, name: string, input: unknown) => {
-  const r = await invokeTool(name, input, ctx);
+  const r = await invokeTool(name, name === "sysml_create_diagram" ? { full: true, ...(input as object) } : input, ctx);
   return { ...r, json: r.isError ? undefined : JSON.parse(r.text) };
 };
 

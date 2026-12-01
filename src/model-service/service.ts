@@ -402,7 +402,7 @@ export class ModelService {
   }
 
   private resolveType(text: string, from: Element): Element | OpFailure {
-    const direct = this.index.findByQualifiedName(text)[0] ?? this.index.resolve(text, from);
+    const direct = this.index.findByQualifiedName(text)[0] ?? this.index.resolve(text, from) ?? (/^\w+$/.test(text) ? this.index.findByQualifiedName(`ScalarValues::${text}`)[0] : undefined);
     return direct ?? fail(`No element named '${text}' was found to use as a type.`);
   }
 

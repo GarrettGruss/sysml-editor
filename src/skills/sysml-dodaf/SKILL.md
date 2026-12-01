@@ -22,7 +22,7 @@ The generator never guesses. It picks elements only by metadata annotations from
 
 ## Steps
 
-1. **Library.** Ask the user to run `SysML: Add DoDAF Library` (copies `DoDAF.sysml` into the workspace; it never overwrites). Import it in your architecture package: `private import DoDAF::*;`.
+1. **Library.** Call `sysml_dodaf_generate` with `addLibrary: true` (or ask the user to run `SysML: Add DoDAF Library`, command id `sysml.dodaf.addLibrary`) (copies `DoDAF.sysml` into the workspace; it never overwrites). Import it in your architecture package: `private import DoDAF::*;`.
 2. **Tag.** Annotate elements, for example `#OperationalPerformer part dispatcher;`, `#OperationalActivity action HandleIncident { ... }`, `#System part callSystem : CallSystem;`. Put `@ArchitectureDescription { purpose = "..."; scope = "..."; }` in the root package and `@Vision { text = "..."; }` in each `#Capability`. Use `sysml_create_element`, `sysml_set_element_properties` (documentation) and `sysml_create_relationship` (`connect`, `message`, `succession`). Give every tagged element a `doc`.
    - AV-1 package doc plus `@ArchitectureDescription`; CV-1 and CV-2 `@Capability`; OV-1, OV-2, OV-6c `@OperationalPerformer` (OV-2 flows `@OperationalExchange`); OV-4 `@Organization`; OV-5a and OV-5b `@OperationalActivity`; SV-1, SV-2, SV-10c `@System`; SV-4 `@SystemFunction`; SV-5a `allocate <function> to <activity>;`; StdV-1 `@Standard` cited by a `ref`; DIV-2 `item def` with typed attributes.
    - Optional `@OV1Graphic { path = "art/ov1.png"; }` links your own OV-1 picture instead of a drawing.

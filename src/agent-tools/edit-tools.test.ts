@@ -51,6 +51,19 @@ const call = async (ctx: ToolContext, name: string, input: unknown) => {
 };
 
 describe("edit tools", () => {
+  it("connection ends resolve relative to the owner", async () => {
+    const { ctx } = setup();
+    const c = await call(ctx, "sysml_create_relationship", { kind: "connection", owner: "VehicleModel::Car", source: "gearbox", target: "engine" });
+    expect(c.isError).toBeUndefined();
+  });
+
+  it("an unqualified standard scalar type resolves to ScalarValues", async () => {
+    const { host, ctx } = setup();
+    host.addDocument(ROOT + "sv.sysml", "standard library package ScalarValues { attribute def String; }");
+    const r = await call(ctx, "sysml_create_element", { owner: "VehicleModel::Car", kind: "attribute", name: "label", type: "String" });
+    expect(r.isError).toBeUndefined();
+  });
+
   it("Agent adds a part: the same text edit the palette produces", async () => {
     const { host, ctx, service } = setup();
     const r = await call(ctx, "sysml_create_element", { owner: "VehicleModel::Car", kind: "part", name: "wheel", type: "Engine" });
