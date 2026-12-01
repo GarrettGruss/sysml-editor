@@ -970,6 +970,203 @@ package CameoUI_DGM {
     requirement <'CAM-DGM-114'> toolbarLabelTools {
         doc /* The toolbar can reset label position, rotate a label, remove break points and set rectilinear. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/271516078/Understanding+Diagram+Toolbar */
     }
+    // ---- Deepened from page bodies: legend filtering, image export, dragging ----
+    requirement <'CAM-DGM-115'> filterPreference {
+        doc /* Legend filtering has a Show or Hide preference: Show keeps only symbols matching the chosen items, Hide removes them and keeps the rest. One preference applies to every legend on the diagram. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+    }
+    requirement <'CAM-DGM-116'> filterPreferenceDefault {
+        doc /* The default filtering preference is Show; a project option under Legends changes it for all diagrams that have no applied filter. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+    }
+    requirement <'CAM-DGM-117'> filterPreferenceSaved {
+        doc /* A preference chosen for one diagram survives closing and reopening only if the applied filter is saved; otherwise it resets to the default. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+    }
+    requirement <'CAM-DGM-118'> filterFromLegendShape {
+        doc /* With the legend shape visible, a diagram is filtered by one item or by all items through the smart manipulator toolbar, or by the selected items through the Filtered entry of their shortcut menu; repeating the action adds items. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+    }
+    requirement <'CAM-DGM-119'> filterFromToolbar {
+        doc /* With no legend shape on the diagram, the diagram toolbar offers Filter by Legend Items, a dialog to pick the preference and one or more items. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+    }
+    requirement <'CAM-DGM-120'> filterNotification {
+        doc /* A filtered diagram shows a notification with Clear and Save; clearing can also be done from the manipulator toolbar, the item shortcut menu or the filter dialog. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+    }
+    requirement <'CAM-DGM-121'> filterReadOnly {
+        doc /* A diagram filtered by legend items is read-only until the filter is removed. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+    }
+    requirement <'CAM-DGM-122'> imageTimeLimit {
+        doc /* Image export has a build time limit in seconds (default 60, 0 for none) that applies to tables and matrices only; exceeding it skips the export. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+    }
+    requirement <'CAM-DGM-123'> imageSizeLimits {
+        doc /* Image height and width limits default to 10000 pixels each, with 0 meaning unlimited; the preference on exceeding them is Export Cropped Diagram or Do Not Export. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+    }
+    requirement <'CAM-DGM-124'> imageEnvironmentOptions {
+        doc /* Environment options set the background in images, JPEG quality, SVG text output and letter spacing, EMF icon rendering, resolution (default 72 DPI), export scale in percent, and TIFF colour space and compression; they apply to all projects. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+    }
+    requirement <'CAM-DGM-125'> imageExportStatistics {
+        doc /* Multi-diagram, archive export and publish operations show a notification whose Details link opens statistics with total, cropped and failed counts; the last two appear only when non-zero. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+    }
+    requirement <'CAM-DGM-126'> svgCaching {
+        doc /* SVG images are cached by default; caching is disabled by a launcher JVM argument followed by a restart. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+    }
+    requirement <'CAM-DGM-127'> dragFilesAndImages {
+        doc /* Dragging a file from the file system onto an element or symbol links it; a dragged image becomes the element's image, or a stereotype's icon; dragging a project onto the diagram pane opens it. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149770/Dragging+objects */
+    }
+    requirement <'CAM-DGM-128'> dragElementsBetweenViews {
+        doc /* Elements can be dragged onto properties in a specification window; dragged from a specification window they create a symbol on empty canvas, an attribute on a shape, or an element in the browser. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149770/Dragging+objects */
+    }
+    requirement <'CAM-DGM-129'> dragPropertyAssociation {
+        doc /* Dragging a property from a compartment or the browser onto the canvas draws an association from its owner to its type, adding the owner symbol if missing; incompatible elements are refused. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149770/Dragging+objects */
+    }
+    requirement <'CAM-DGM-130'> dragRelationshipsAndLinks {
+        doc /* Dropping a relationship draws its path and any missing end shapes; dropping an element on a note or text box adds a hyperlink to it. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149770/Dragging+objects */
+    }
+    requirement <'CAM-DGM-131'> dragBehaviorTargets {
+        doc /* Drop targets assign meaning on behavior diagrams: an operation on a message makes it a call message, an event on a transition creates a trigger, and a signal on an action sets its signal. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149770/Dragging+objects */
+    }
+    action def SetLegendFilterPreference {
+        doc /* Page: Filtering by legend items: selecting the preference for one diagram. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+        action openFilterDialog;
+        then action chooseShowOrHide;
+        then action clickOk;
+    }
+    action def SetDefaultFilterPreference {
+        doc /* Page: Filtering by legend items: default preference. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+        action openProjectOptions;
+        then action selectLegendsGroup;
+        then action setFilteringPreference;
+        then action clickOk;
+    }
+    action def FilterByAllLegendItems {
+        doc /* Page: Filtering by legend items: all items at once from the legend shape. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+        action selectLegendShape;
+        then action clickFilterManipulator;
+    }
+    action def FilterByItemShortcut {
+        doc /* Page: Filtering by legend items: shortcut menu. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+        action selectLegendItems;
+        then action openShortcutMenu;
+        then action chooseFiltered;
+    }
+    action def ClearLegendFilter {
+        doc /* Page: Filtering by legend items: removing the filter. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149919/Filtering+by+Legend+items */
+        action clickClearOrSave;
+    }
+    action def SetProjectImageLimits {
+        doc /* Page: Diagram image export: project options. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+        action openProjectOptionsDiagrams;
+        then action editImageExportGroup;
+        then action setTimeAndSizeLimits;
+        then action chooseLimitPreference;
+    }
+    action def SetEnvironmentImageOptions {
+        doc /* Page: Diagram image export: environment options. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+        action openEnvironmentOptions;
+        then action selectImageExportGroup;
+        then action editQualityAndScale;
+    }
+    action def DisableSvgCaching {
+        doc /* Page: Diagram image export: disabling SVG caching. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150126/Diagram+image+export */
+        action openLauncherPropertiesFile;
+        then action addNoCachingArgument;
+        then action saveAndRestart;
+    }
+    action def DropFileOnElement {
+        doc /* Page: Dragging objects: file onto element. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149770/Dragging+objects */
+        action dragFileFromDisk;
+        then action dropOnElementOrSymbol;
+        then action linkOrImageAssigned;
+    }
+    action def DropPropertyForAssociation {
+        doc /* Page: Dragging objects: property to association. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149770/Dragging+objects */
+        action dragProperty;
+        then action dropOnDiagramPane;
+        then action associationDrawn;
+    }
+
+    // ---- Deepened: index and overview pages ----
+    requirement <'CAM-DGM-132'> displayCommands {
+        doc /* Display commands only show elements that already exist in the model. Available commands: Display Related Elements, Paths, Internal Structure, Inner Elements (all diagrams); Parts/Ports, Hide All Ports, Provided/Required Interfaces (structure diagrams); Pins, Parameter Nodes, Expansion Nodes (activity); Points (state machine); Lifelines (sequence, communication); Messages (communication). Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149772/Displaying+elements */
+    }
+    requirement <'CAM-DGM-133'> overviewShapeSizing {
+        doc /* Two overview shapes get equal size by turning off Fit Content to the Shape Area and Autosize on both, setting preferred size, then dragging corners to equal height or width; a desired content size is set by enabling fit, dragging, then disabling it; Autosize or preferred size resets the 1:1 zoom. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149821/Overviewing+other+diagrams */
+    }
+    requirement <'CAM-DGM-134'> overviewContentKinds {
+        doc /* A diagram overview shape can show diagrams of many kinds, including dependency matrices, tables and relation maps. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149821/Overviewing+other+diagrams */
+    }
+    requirement <'CAM-DGM-135'> legendDefinition {
+        doc /* A legend is a model element defining styles for diagram symbols and table rows, grouping elements by criteria; several legend items can apply to one element, and legends are reusable across diagrams, tables and models. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149840/Legends */
+    }
+    requirement <'CAM-DGM-136'> legendCreateInDiagram {
+        doc /* A legend is created in a symbol diagram from the Common palette group (click Legend, then empty canvas) or the toolbar Create Legend entry; the legend shape's manipulator then creates its items. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149848/Creating+Legends */
+    }
+    requirement <'CAM-DGM-137'> legendCreateInTable {
+        doc /* A legend is created in a table from the table toolbar, shown as a bar above the table, and its specification window opens to create items. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149848/Creating+Legends */
+    }
+    requirement <'CAM-DGM-138'> compartmentKinds {
+        doc /* Compartments are boxes inside a shape (attributes, operations), labels beside the name (stereotypes above, constraints below, tagged values below or boxed), or areas next to a shape or path label; hidden compartments are suppressed or expanded, and compartment names have a visibility setting in symbol or project properties. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149988/Compartments */
+    }
+    requirement <'CAM-DGM-139'> smartManipulationScope {
+        doc /* Smart manipulation buttons on a symbol's border display or suppress compartments, create elements, set auto-size, reset a path label and draw common relationships. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149982/Smart+manipulation */
+    }
+    requirement <'CAM-DGM-140'> pathVersusRelationship {
+        doc /* A relationship links model elements; a path is only its representation on a diagram. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149960/Working+with+paths+and+relationships */
+    }
+    requirement <'CAM-DGM-141'> layoutTools {
+        doc /* Layout tools: orthogonal, hierarchic, organic, tree, circular, oblique and rectilinear path routers, plus class, composite structure, activity, state machine and business process layouts; any diagram except sequence can use the general tools. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150017/Layout */
+    }
+    requirement <'CAM-DGM-142'> quickLayoutEntry {
+        doc /* Quick Diagram Layout runs from Ctrl+Q, the toolbar button or Layout menu; a toolbar arrow, the Layout menu or a selection shortcut menu pick a specific tool; Layout Options opens a dialog. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150017/Layout */
+    }
+    requirement <'CAM-DGM-143'> layoutAutomatic {
+        doc /* Symbols are laid out automatically when displaying related elements, using wizards or creating related diagrams. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150017/Layout */
+    }
+    requirement <'CAM-DGM-144'> imageFormats {
+        doc /* Images are saved as EMF, EPS, JPEG, PNG, SVG, TIFF or WMF, for the active diagram, selected symbols or selected diagrams, from File > Save as Image. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150025/Saving+as+image */
+    }
+    requirement <'CAM-DGM-145'> layoutTemplateConcept {
+        doc /* A layout template defines a class's appearance and port layout once and reuses it for parts typed by that class; one class shape with its ports is allowed per template diagram, and templates are reusable in other projects by exporting packages. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150040/Layout+templates */
+    }
+    requirement <'CAM-DGM-146'> layoutTemplateFromStructure {
+        doc /* A template is derived from a composite structure diagram by right-clicking a part property and choosing Display > Layout Template > Create Template. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150055/Creating+layout+template */
+    }
+    requirement <'CAM-DGM-147'> layoutTemplateMode {
+        doc /* Project option Layout Template Creation Mode: Definition creates templates as class diagrams (default), Usage as composite structure diagrams. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150057/Layout+template+creation+mode */
+    }
+    requirement <'CAM-DGM-148'> layoutTemplateRemove {
+        doc /* An applied template is removed from a shape by Undo, or by deleting the shape and redisplaying it with Use Layout Template cleared. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150064/Removing+applied+layout+template+from+shape */
+    }
+    requirement <'CAM-DGM-149'> layoutTemplateAspect {
+        doc /* A layout template diagram may carry a diagram aspect, which restricts it to diagrams with the same aspect. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150073/Using+layout+templates+with+diagram+aspects */
+    }
+    requirement <'CAM-DGM-150'> predefinedAspects {
+        doc /* Predefined aspects ship with the SysML plugin under the auxiliary resources of the containment tree (MD Customization for SysML, additional stereotypes, aspects). Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150100/Finding+predefined+diagram+aspects */
+    }
+    requirement <'CAM-DGM-151'> aspectDiagramPreconditions {
+        doc /* An aspect diagram needs custom or predefined aspects and the Use Aspects option enabled; aspect composite structure diagrams are collected in an Aspect Diagram group. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150098/Creating+an+aspect+diagram */
+    }
+    requirement <'CAM-DGM-152'> printTargets {
+        doc /* Print covers the active diagram, chosen diagrams, all open diagrams or selected symbols, through Print, Print Options and Print Preview dialogs; image export limits also affect printing. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150123/Printing */
+    }
+    action def CreateLegendInDiagram {
+        doc /* Page: Creating legends. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227149848/Creating+Legends */
+        action openDiagram;
+        then action chooseLegendFromPaletteOrToolbar;
+        then action clickEmptyCanvas;
+    }
+    action def QuickLayout {
+        doc /* Page: Layout. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150017/Layout */
+        action pressCtrlQ;
+    }
+    action def CreateLayoutTemplateFromPart {
+        doc /* Page: Creating layout template. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150055/Creating+layout+template */
+        action openStructureDiagram;
+        then action rightClickPartProperty;
+        then action chooseCreateTemplate;
+    }
+    action def PrintSelectedSymbols {
+        doc /* Page: Printing. Source: https://docs.nomagic.com/spaces/MD2024xR3/pages/227150123/Printing */
+        action selectSymbols;
+        then action choosePrintSelected;
+    }
     part def StyleEngineDialog :> Dialog;
     part def DgmXrefs { ref projectOptions : ProjectOptionsDialog; }
 }
