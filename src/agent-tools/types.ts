@@ -111,11 +111,15 @@ export interface ToolResult {
   text: string;
   isError?: boolean;
   image?: { data: Uint8Array; mimeType: string };
+  /** The result as an object matching the tool's `outputSchema`: the parsed JSON text, or `{ text }` for a text result. Set by `invokeTool` on success only. */
+  structured?: Record<string, unknown>;
 }
+
+export type JsonSchemaType = "object" | "string" | "integer" | "number" | "boolean" | "array" | "null";
 
 /** The subset of JSON Schema the validator understands. */
 export interface JsonSchema {
-  type?: "object" | "string" | "integer" | "number" | "boolean" | "array";
+  type?: JsonSchemaType | JsonSchemaType[];
   description?: string;
   properties?: Record<string, JsonSchema>;
   required?: string[];
@@ -141,9 +145,14 @@ export interface ToolDefinition {
   /** Written for an AI agent: what it returns, when to use it, what the inputs mean. */
   description: string;
   inputSchema: JsonSchema & { type: "object" };
+  /** Shape of `ToolResult.structured` on success (MCP `outputSchema`). Attached to every tool in `toolDefinitions`. */
+  outputSchema?: JsonSchema & { type: "object" };
   readOnly: boolean;
   handler(input: Record<string, unknown>, ctx: ToolContext): ToolResult | Promise<ToolResult>;
 }
 
 /** Thrown by handlers for expected failures; turned into an `isError` result. */
 export class ToolError extends Error {}
+
+/** A tool as published: with its output schema. */
+export type PublishedTool = ToolDefinition & { outputSchema: JsonSchema & { type: "object" } };

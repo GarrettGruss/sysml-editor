@@ -9,7 +9,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { ModelIndex } from "../model/index.js";
-import { callTool, toolDefinitions, type ToolContext, type UiDriver } from "../agent-tools/index.js";
+import { callTool, toolDefinitions, validateSchema, type ToolContext, type UiDriver } from "../agent-tools/index.js";
 import { FakeDiagrams, fixtureDiagram, fixtureText } from "../agent-tools/test-support.js";
 import { FakeHost } from "../model-service/fake-host.js";
 import { ModelService } from "../model-service/service.js";
@@ -185,6 +185,7 @@ describe("MCP server over HTTP", () => {
       const d = toolDefinitions.find((x) => x.name === t.name)!;
       expect(t.description).toBe(d.description);
       expect(t.inputSchema).toMatchObject(d.inputSchema as object);
+      expect(t.outputSchema).toMatchObject(d.outputSchema as object);
     }
     await client.close();
   });
@@ -204,6 +205,8 @@ describe("MCP server over HTTP", () => {
       const expected = await callTool(name, input, ctx);
       expect((r.content as unknown[])[0]).toEqual({ type: "text", text: expected.text });
       expect((r.content as unknown[]).length).toBe(expected.image ? 2 : 1);
+      expect(r.structuredContent).toEqual(expected.structured);
+      expect(validateSchema(r.structuredContent, toolDefinitions.find((t) => t.name === name)!.outputSchema)).toEqual([]);
       expect(r.isError).toBeUndefined();
     }
     await client.close();

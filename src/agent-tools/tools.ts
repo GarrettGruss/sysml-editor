@@ -8,7 +8,8 @@ import { dodafToolDefinitions } from "./dodaf-tools.js";
 import { uiToolDefinitions } from "./ui-tools.js";
 import { guideTool } from "./guide-tool.js";
 import { computeFileProblems } from "../diagnostics/problems.js";
-import { ToolError, type ToolContext, type ToolResult, type ToolDefinition } from "./types.js";
+import { ToolError, type ToolContext, type ToolResult, type ToolDefinition, type PublishedTool } from "./types.js";
+import { OUTPUT_SCHEMAS } from "./output-schemas.js";
 
 export const DEFAULT_DEPTH = 2;
 export const MAX_DEPTH = 10;
@@ -306,4 +307,8 @@ const validate: ToolDefinition = {
   },
 };
 
-export const toolDefinitions: readonly ToolDefinition[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...uiToolDefinitions];
+export const toolDefinitions: readonly PublishedTool[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...uiToolDefinitions].map((t) => {
+  const outputSchema = OUTPUT_SCHEMAS[t.name];
+  if (!outputSchema) throw new Error(`Tool ${t.name} has no output schema (add it to output-schemas.ts)`);
+  return { ...t, outputSchema };
+});

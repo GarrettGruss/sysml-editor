@@ -1,11 +1,15 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { lmToolManifest } from "./manifest.js";
+import { lmToolManifest, mcpToolsSchema } from "./manifest.js";
 
 describe("languageModelTools manifest", () => {
   const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
   it("package.json is up to date (run `npm run generate:manifest`)", () => {
     expect(pkg.contributes.languageModelTools).toEqual(JSON.parse(JSON.stringify(lmToolManifest())));
+  });
+  it("schemas/mcp-tools.schema.json is up to date (run `npm run generate:manifest`)", () => {
+    const file = JSON.parse(readFileSync(new URL("../../schemas/mcp-tools.schema.json", import.meta.url), "utf8"));
+    expect(file).toEqual(JSON.parse(JSON.stringify(mcpToolsSchema())));
   });
   it("names satisfy VS Code's rule and are unique", () => {
     const names = lmToolManifest().map((t) => t.name);
