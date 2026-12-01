@@ -62,6 +62,9 @@ describe("edit tools", () => {
     host.addDocument(ROOT + "sv.sysml", "standard library package ScalarValues { attribute def String; }");
     const r = await call(ctx, "sysml_create_element", { owner: "VehicleModel::Car", kind: "attribute", name: "label", type: "String" });
     expect(r.isError).toBeUndefined();
+    const text = host.index.getDocument(URI)!.text;
+    expect(text).toMatch(/label\s*:\s*(ScalarValues::)?String/);
+    expect(text.includes("ScalarValues::String") || /import\s+ScalarValues::/.test(text)).toBe(true);
   });
 
   it("Agent adds a part: the same text edit the palette produces", async () => {

@@ -210,3 +210,13 @@ describe("sysml_dodaf_generate addLibrary", () => {
     expect(JSON.parse((await callTool("sysml_dodaf_generate", { addLibrary: true }, ctx)).text).library).toBe("exists");
   });
 });
+
+describe("bundled DoDAF library path", () => {
+  it("the build copies resources to dist/resources, where libraryText reads beside dist/extension.js", () => {
+    const build = readFileSync(join(__dirname, "../../esbuild.mjs"), "utf8");
+    expect(build).toContain('outfile: "dist/extension.js"');
+    expect(build).toContain('cpSync("resources", "dist/resources"');
+    expect(readFileSync(join(__dirname, "../dodaf/workspace-files.ts"), "utf8")).toContain('path.join(__dirname, "resources", "dodaf", "DoDAF.sysml")');
+    expect(readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8")).toContain("package DoDAF");
+  });
+});
