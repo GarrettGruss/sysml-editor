@@ -180,6 +180,24 @@ describe("ModelService operations", () => {
     expect(r.element?.qualifiedName).toBe("Model::Motor");
   });
 
+  test("set properties: documentation and addMetadata on a body-less declaration in one call, and attribute values", async () => {
+    const host = new FakeHost();
+    host.addDocument(URI, "package Lib { metadata def Cap; part def E; attribute id; }\npackage Model;\n");
+    const svc = new ModelService(host);
+    const q = (qn: string) => host.index.findByQualifiedName(qn)[0]!;
+    ok(await svc.setProperties({ element: q("Model") }, { documentation: "d", addMetadata: [{ name: "Lib::Cap" }] }));
+    expect(host.applied).toHaveLength(1);
+    expect(host.buffers.get(URI)).toMatch(/package Model \{[\s\S]*doc[\s\S]*@[\w:]*Cap;/);
+    const before = host.buffers.get(URI)!;
+    ok(await svc.setProperties({ element: q("Lib::E") }, { documentation: "  ", addMetadata: [{ name: "Cap" }] }));
+    expect(host.buffers.get(URI)!.length).toBeGreaterThan(before.length);
+    expect(host.buffers.get(URI)).not.toMatch(/doc \/\*\s*\*\//);
+    ok(await svc.setProperties({ element: q("Lib::id") }, { value: "NENA-i3" }));
+    expect(host.buffers.get(URI)).toContain('attribute id = "NENA-i3";');
+    ok(await svc.addElement(q("Lib"), { kind: "attribute", name: "v", value: 3 }));
+    expect(host.buffers.get(URI)).toContain("attribute v = 3;");
+  });
+
   test("set properties: type, multiplicity, short name and documentation in one edit", async () => {
     const { host, svc, q } = setup();
     ok(await svc.setProperties({ element: q("Model::vehicle1::battery") }, { type: "Engine", multiplicity: "2", shortName: "b1" }));

@@ -6,9 +6,9 @@
  */
 import {
   buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
-  planSetMultiplicity, planSetShortName, planSetType, validatePlan, planAddMetadata, planRemoveMetadata, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
+  planSetMultiplicity, planSetShortName, planSetType, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
   isPlanCurrent, sourceMatches, sourceOf,
-  detectIndentUnit, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
+  detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
   freeNodeName, planAddConnectedNode, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
@@ -138,6 +138,8 @@ export interface AddSpec {
   ref?: boolean;
   /** Metadata usages written with the declaration. */
   metadata?: MetadataSpec[];
+  /** Value of an attribute usage (`= value`): a string, number, boolean or `{ raw }`. */
+  value?: MetadataValue;
 }
 
 export interface Properties {
@@ -147,6 +149,8 @@ export interface Properties {
   type?: string | null;
   multiplicity?: string | null;
   documentation?: string | null;
+  /** Value of a usage; `null` removes it. */
+  value?: MetadataValue | null;
   /** Metadata usages (`#Tag` or `@Annotation { attr = value; }`) to add. */
   addMetadata?: MetadataSpec[];
   /** Names of metadata usages to remove. */
@@ -454,7 +458,7 @@ export class ModelService {
             at = pos;
           }
           if (spec.ref && !ownerNow.isDefinition && !ownerNow.isUsage) return fail("A ref usage can only be added to a definition or a usage.");
-          if (!spec.documentation && !spec.metadata?.length) return planInsertMember(this.index, ownerNow, memberSpec, at);
+          if (!spec.documentation && !spec.metadata?.length && spec.value === undefined) return planInsertMember(this.index, ownerNow, memberSpec, at);
           const b = buildDeclaration(this.index, ownerNow, memberSpec);
           if (!b.ok) return b;
           const clash = nameClash(this.index, ownerNow, [spec.name, spec.shortName]);
@@ -465,6 +469,11 @@ export class ModelService {
           const inner = [...(md?.body ?? [])];
           if (spec.documentation) inner.push(newCommentDecl("doc", escapeTerminator(spec.documentation.replace(/\r\n/g, "\n").trim()), "\n", ""));
           let decl = b.text;
+          if (spec.value !== undefined) {
+            const vt = valueText(spec.value);
+            if (vt === undefined) return fail("The value is not valid (give a string, number, boolean or { raw: \"source text\" } without a semicolon).");
+            decl = decl.replace(/;$/, ` = ${vt};`);
+          }
           if (md?.prefix) decl = decl.replace(/^((?:public|private|protected)\s+)?(?:ref\s+)?/, (m) => m + md.prefix);
           if (inner.length) decl = decl.replace(/;$/, ` {\n${inner.map((x) => unit + x.split("\n").join("\n" + unit)).join("\n")}\n}`);
           const ins = insertWithImports(this.index, ownerNow, [decl], [...b.needs, ...(md?.needs ?? [])], at);
@@ -580,12 +589,17 @@ export class ModelService {
             const s = props.shortName === null || props.shortName === "" ? undefined : props.shortName;
             if (s !== el.shortName) plans.push(planSetShortName(this.index, el, s));
           }
+          let leadingDoc: string[] = [];
+          if (props.value !== undefined) plans.push(planSetValue(this.index, el, props.value === null ? undefined : props.value));
           if (props.documentation !== undefined) {
             const d = props.documentation === null || props.documentation === "" ? undefined : props.documentation;
-            if ((d ?? "") !== (el.documentation ?? "")) plans.push(planSetDocumentation(this.index, el, d));
+            const hasDoc = el.members.some((m) => m.kind === "doc" && m.range.start.offset >= (el.bodyRange?.start.offset ?? Infinity));
+            // A new doc and new metadata go into the body together: two separate insertions would overlap.
+            if (d !== undefined && d.trim() === "" && !hasDoc) { /* nothing to write */ } else if (d !== undefined && !hasDoc && props.addMetadata?.length) leadingDoc = [newCommentDecl("doc", escapeTerminator(d.replace(/\r\n/g, "\n").trim()), "\n", "")];
+            else if ((d ?? "") !== (el.documentation ?? "")) plans.push(planSetDocumentation(this.index, el, d));
           }
           if (props.removeMetadata?.length) plans.push(planRemoveMetadata(this.index, el, props.removeMetadata));
-          if (props.addMetadata?.length) plans.push(planAddMetadata(this.index, el, props.addMetadata));
+          if (props.addMetadata?.length) plans.push(planAddMetadata(this.index, el, props.addMetadata, leadingDoc));
           if (!plans.length) return fail("Nothing to change: the element already has these values.");
           return this.merge(plans);
         },
@@ -622,7 +636,7 @@ export class ModelService {
     return validatePlan(this.index, merged);
   }
 
-  connect(owner: Element, source: Target | string, target: Target | string, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
+  connect(owner: Element, source: Target | string, target: Target | string, opts: Origin & { metadata?: MetadataSpec[]; placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
     return this.serial(async () => {
       let created: Element | undefined;
       const sig = (m: Element) => `${m.kind}\0${m.name ?? ""}\0${m.ends.join("|")}`;
@@ -639,7 +653,7 @@ export class ModelService {
           const b = typeof target === "string" ? target : this.freshEnd(target, o);
           if (typeof a !== "string" && !a) return fail(gone("The source of the connection", source));
           if (typeof b !== "string" && !b) return fail(gone("The target of the connection", target));
-          return planConnect(this.index, o, a as Element | string, b as Element | string);
+          return planWithMetadata(this.index, o, planConnect(this.index, o, a as Element | string, b as Element | string), "connect", opts.metadata ?? []);
         },
         () => ({
           element: () => {
@@ -717,23 +731,23 @@ export class ModelService {
   }
 
   /** `flow from a.x to b.y;` in `owner`: the ends are dotted paths to features (pins), written as given. */
-  addFlow(owner: Element, from: string, to: string, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string }; name?: string; itemType?: string; documentation?: string } = {}): Promise<OpResult> {
+  addFlow(owner: Element, from: string, to: string, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string }; name?: string; itemType?: string; documentation?: string; metadata?: MetadataSpec[] } = {}): Promise<OpResult> {
     return this.statementIn(owner, "flow", (o2) => {
       const spec: FlowSpec = { ...(opts.name ? { name: opts.name } : {}), ...(opts.documentation ? { documentation: opts.documentation } : {}) };
       const it = opts.itemType?.trim();
       if (it) spec.itemType = this.index.findByQualifiedName(it)[0] ?? this.index.resolve(it, o2) ?? it;
-      return planFlow(this.index, o2, from, to, spec);
+      return planWithMetadata(this.index, o2, planFlow(this.index, o2, from, to, spec), "flow", opts.metadata ?? []);
     }, opts, "Add flow");
   }
 
   /** `allocate source to target;` in `owner` (default: the package of the source), placed on the origin diagram. */
-  allocate(source: Element, target: Element, owner?: Element, origin?: Origin): Promise<OpResult> {
+  allocate(source: Element, target: Element, owner?: Element, origin?: Origin, metadata: MetadataSpec[] = []): Promise<OpResult> {
     return this.statementOp(
       ["allocation"],
       () => {
         const f = [source, target, ...(owner ? [owner] : [])].map((e) => this.fresh(e));
         if (f.some((e) => !e)) return fail(gone("An element"));
-        return planAllocate(this.index, f[0]!, f[1]!, owner ? f[2]! : undefined);
+        return planWithMetadata(this.index, (owner ? f[2]! : enclosingPackage(f[0]!.owner ?? f[0]!)) ?? f[0]!, planAllocate(this.index, f[0]!, f[1]!, owner ? f[2]! : undefined), "allocate", metadata);
       },
       () => [source.uri, ...(owner ? [owner.uri] : [])],
       origin,

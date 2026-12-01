@@ -43,3 +43,7 @@ SV-5a uses `allocate` only; `satisfy` stays for requirements. OV-1 is a general 
 | `SystemFunction` | System Function (SV-4) |
 | `Standard` | Standard |
 | `OV1Graphic` | OV-1 graphic |
+
+## Requirements
+
+The core views do not need requirements, but traceability does. Capture each measurable need stated in the source (for example "dispatch within N seconds of call answer") as a requirement definition or usage with a `satisfy` link to the performer, system or function that meets it. Keep `@Vision` for capability intent, not for quantified needs.

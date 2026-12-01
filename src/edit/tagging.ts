@@ -4,7 +4,7 @@ import { declarationTokens } from "./decl.js";
 import { checkElement, describeElement } from "./guard.js";
 import { insertWithImports } from "./insert.js";
 import { importEdits, referenceText, type ImportNeed } from "./refs.js";
-import { isName, isCode, tokenize } from "./text.js";
+import { detectIndentUnit, isName, isCode, tokenize } from "./text.js";
 import { fail, type PlanFailure, type PlanResult, type TextEdit } from "./types.js";
 import { validatePlan } from "./validate.js";
 
@@ -22,7 +22,7 @@ export interface MetadataSpec {
 
 const IDENT = /^[A-Za-z_]\w*$/;
 
-function valueText(v: MetadataValue): string | undefined {
+export function valueText(v: MetadataValue): string | undefined {
   if (typeof v === "string") {
     const esc: Record<string, string> = { "\\": "\\\\", '"': '\\"', "\n": "\\n", "\r": "\\r", "\t": "\\t", "\b": "\\b", "\f": "\\f" };
     return `"${v.replace(/[\\"\u0000-\u001f]/g, (c) => esc[c] ?? " ")}"`;
@@ -123,7 +123,7 @@ function sameDef(index: ModelIndex, el: Element, written: string, wanted: Elemen
 }
 
 /** Add metadata usages (`#Tag` prefixes and `@Annotation { attr = value; }` members) to an element, as one plan. */
-export function planAddMetadata(index: ModelIndex, element: Element, specs: readonly MetadataSpec[]): PlanResult {
+export function planAddMetadata(index: ModelIndex, element: Element, specs: readonly MetadataSpec[], leading: readonly string[] = []): PlanResult {
   const c = checkElement(index, element);
   if (!c.ok) return c;
   if (specs.length === 0) return fail("Give at least one metadata usage to add.");
@@ -140,8 +140,8 @@ export function planAddMetadata(index: ModelIndex, element: Element, specs: read
     if (!ex.keyword) return fail(`The declaration of ${describeElement(element)} has no keyword to put a #Tag in front of; use an @annotation (hash: false).`);
     edits.push({ uri: element.uri, range: { start: ex.keyword.start, end: ex.keyword.start }, newText: parts.prefix });
   }
-  if (parts.body.length) {
-    const r = insertWithImports(index, element, parts.body, parts.needs, "start");
+  if (parts.body.length || leading.length) {
+    const r = insertWithImports(index, element, [...leading, ...parts.body], parts.needs, "start");
     if (!r.ok) return r;
     edits.push(...r.edits);
   } else {
@@ -176,4 +176,88 @@ export function planRemoveMetadata(index: ModelIndex, element: Element, names: r
     }
   }
   return validatePlan(index, { ok: true, edits, description: `Remove ${names.join(", ")} from ${describeElement(element)}` });
+}
+
+/** Offset of the first `{` outside a string in `line`. */
+function braceAt(line: string): number {
+  let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i]!;
+    if (c === "\\" && q) i++;
+    else if (c === '"') q = !q;
+    else if (c === "{" && !q) return i;
+  }
+  return line.indexOf("{");
+}
+
+/**
+ * Write metadata usages on a statement a plan creates (`flow`, `allocate`, `connect`): `#Tag` before the keyword
+ * and `@Tag { ... }` members in a body, in the same edit as the statement.
+ */
+export function planWithMetadata(index: ModelIndex, owner: Element, base: PlanResult, keyword: string, specs: readonly MetadataSpec[]): PlanResult {
+  if (!base.ok || specs.length === 0) return base;
+  const parts = metadataParts(index, owner, specs);
+  if (!parts.ok) return parts;
+  const imp = importEdits(index, parts.needs);
+  if (!imp.ok) return imp;
+  const re = new RegExp(`(^|\\n)([ \\t]*)(${keyword})\\b`);
+  const unit = detectIndentUnit(index.getDocument(owner.uri)?.text ?? "");
+  let done = false;
+  const edits = base.edits.map((e) => {
+    const m = done ? null : re.exec(e.newText);
+    if (!m) return e;
+    done = true;
+    const kwAt = m.index + m[1]!.length + m[2]!.length;
+    const indent = m[2]!;
+    let t = e.newText;
+    if (parts.body.length) {
+      const lineEnd = t.indexOf("\n", kwAt) < 0 ? t.length : t.indexOf("\n", kwAt);
+      const first = t.slice(kwAt, lineEnd);
+      const lines = parts.body.map((b) => indent + unit + b.split("\n").join("\n" + indent + unit));
+      if (/\{\s*$/.test(first)) t = t.slice(0, lineEnd) + "\n" + lines.join("\n") + t.slice(lineEnd);
+      else if (braceAt(first) >= 0 && /\}\s*$/.test(first)) t = t.slice(0, kwAt) + first.slice(0, braceAt(first)) + `{ ${parts.body.join(" ")}` + first.slice(braceAt(first) + 1) + t.slice(lineEnd);
+      else if (/;\s*$/.test(first)) t = t.slice(0, kwAt) + first.replace(/;(\s*)$/, ` {\n${lines.join("\n")}\n${indent}}$1`) + t.slice(lineEnd);
+      else return { ...e, newText: "\u0000" };
+    }
+    t = t.slice(0, kwAt) + parts.prefix + t.slice(kwAt);
+    return { ...e, newText: t };
+  });
+  if (!done || edits.some((e) => e.newText === "\u0000")) return fail(`Could not place the metadata on the new ${keyword} statement; nothing was changed.`);
+  // An import at the same offset as the statement goes into the same edit, first.
+  const merged = [...edits];
+  const rest: TextEdit[] = [];
+  for (const ie of imp.edits) {
+    const host = merged.find((e) => e.uri === ie.uri && e.range.start === ie.range.start && e.range.end === ie.range.end);
+    if (host) host.newText = ie.newText + (ie.newText.endsWith("\n") && host.newText.startsWith("\n") ? host.newText.slice(1) : host.newText);
+    else rest.push(ie);
+  }
+  return validatePlan(index, { ...base, edits: [...merged, ...rest], description: `${base.description} with ${specs.map((s) => (s.hash ? "#" : "@") + s.name).join(", ")}` });
+}
+
+/** Set (or, with undefined, remove) the value of a feature: `attribute id = "x";`. */
+export function planSetValue(index: ModelIndex, element: Element, value: MetadataValue | undefined): PlanResult {
+  const c = checkElement(index, element);
+  if (!c.ok) return c;
+  if (!element.isUsage) return fail(`${describeElement(element)} is a ${element.kind}; only usages have a value.`);
+  const text = valueText(value as MetadataValue);
+  if (value !== undefined && text === undefined) return fail("The value is not valid (give a string, number, boolean or { raw: \"source text\" } without a semicolon).");
+  const toks = declarationTokens(c.state.text, element);
+  const eq = toks.findIndex((t) => t.text === "=" || t.text === ":=" || t.text === "default");
+  const endTok = toks.length && toks[toks.length - 1]!.text === ";" ? toks[toks.length - 1]! : undefined;
+  const label = describeElement(element);
+  let edit: TextEdit;
+  if (eq >= 0) {
+    const last = toks[endTok ? toks.length - 2 : toks.length - 1]!;
+    // `default = 5` and `default 5`: the keyword goes with the value.
+    const vi = toks[eq]!.text === "default" && (toks[eq + 1]?.text === "=" || toks[eq + 1]?.text === ":=") ? eq + 1 : eq;
+    if (value === undefined) edit = { uri: element.uri, range: { start: toks[eq - 1]?.end ?? toks[eq]!.start, end: last.end }, newText: "" };
+    else edit = { uri: element.uri, range: { start: toks[vi + 1]?.start ?? toks[vi]!.end, end: last.end }, newText: text! };
+  } else {
+    if (value === undefined) return fail(`${label} has no value to remove.`);
+    const last = toks[endTok ? toks.length - 2 : toks.length - 1];
+    const at = element.bodyRange ? (last?.end ?? element.range.start.offset) : last?.end;
+    if (at === undefined) return fail(`Could not locate the declaration of ${label}.`);
+    edit = { uri: element.uri, range: { start: at, end: at }, newText: ` = ${text}` };
+  }
+  return validatePlan(index, { ok: true, edits: [edit], description: `Set the value of ${label}` });
 }
