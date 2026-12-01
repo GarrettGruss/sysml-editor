@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Operations::DispatchEnterprise",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operations::DispatchEnterprise"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operations::DispatchEnterprise::caller"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Operations::DispatchEnterprise::psap::callTaker"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Operations::DispatchEnterprise::psap::dispatcher"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Operations::DispatchEnterprise::fire::engine"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Operations::DispatchEnterprise::call911",
+      "source": "n2",
+      "target": "n7"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Operations::DispatchEnterprise::passIncident",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Operations::DispatchEnterprise::sendOrder",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Operations::DispatchEnterprise::reportStatus",
+      "source": "n9",
+      "target": "n8"
+    }
+  ]
+}

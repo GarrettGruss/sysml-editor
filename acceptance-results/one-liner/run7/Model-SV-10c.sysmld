@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Systems::EmergencyDispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::EmergencyDispatchSystem"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::EmergencyDispatchSystem::telephony"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::EmergencyDispatchSystem::cad"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::EmergencyDispatchSystem::radio"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::EmergencyDispatchSystem::terminals"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::EmergencyDispatchSystem::forwardCall",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::EmergencyDispatchSystem::sendOrder",
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Systems::EmergencyDispatchSystem::deliverOrder",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Systems::EmergencyDispatchSystem::reportStatus",
+      "source": "n6",
+      "target": "n3"
+    }
+  ]
+}

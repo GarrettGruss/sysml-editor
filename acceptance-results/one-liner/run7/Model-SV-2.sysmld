@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Systems::EmergencyDispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::EmergencyDispatchSystem"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::EmergencyDispatchSystem::telephony",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::EmergencyDispatchSystem::cad",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::EmergencyDispatchSystem::gis",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::EmergencyDispatchSystem::radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::EmergencyDispatchSystem::terminals",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e5",
+      "ref": "Model::Systems::EmergencyDispatchSystem::callData",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Systems::EmergencyDispatchSystem::dispatchTraffic",
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Systems::EmergencyDispatchSystem::statusTraffic",
+      "source": "n6",
+      "target": "n5"
+    }
+  ]
+}

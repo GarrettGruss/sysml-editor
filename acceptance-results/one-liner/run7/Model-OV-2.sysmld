@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Operations::DispatchEnterprise",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operations::DispatchEnterprise"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Operations::DispatchEnterprise::ems::ambulance",
+      "parent": "n5"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Operations::DispatchEnterprise::police::patrolCar",
+      "parent": "n6"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operations::DispatchEnterprise::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operations::DispatchEnterprise::psap",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operations::DispatchEnterprise::fire",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operations::DispatchEnterprise::ems",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Operations::DispatchEnterprise::police",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Operations::DispatchEnterprise::psap::callTaker",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Operations::DispatchEnterprise::psap::dispatcher",
+      "parent": "n3"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Operations::DispatchEnterprise::fire::engine",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Operations::DispatchEnterprise::reportEmergency",
+      "source": "n2",
+      "target": "n7"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Operations::DispatchEnterprise::handOffIncident",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Operations::DispatchEnterprise::dispatchFire",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Operations::DispatchEnterprise::dispatchEms",
+      "source": "n8",
+      "target": "n10"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Operations::DispatchEnterprise::dispatchPolice",
+      "source": "n8",
+      "target": "n11"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Operations::DispatchEnterprise::reportFireStatus",
+      "source": "n9",
+      "target": "n8"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Operations::DispatchEnterprise::reportEmsStatus",
+      "source": "n10",
+      "target": "n8"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::Operations::DispatchEnterprise::reportPoliceStatus",
+      "source": "n11",
+      "target": "n8"
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Systems::DispatchFunctionalFlow::answer",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::DispatchFunctionalFlow::answer"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::DispatchFunctionalFlow::locate"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchFunctionalFlow::record"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::DispatchFunctionalFlow::recommend"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::DispatchFunctionalFlow::transmit"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::DispatchFunctionalFlow::track"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::DispatchFunctionalFlow::archive"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Systems::DispatchFunctionalFlow",
+        "kind": "succession",
+        "ends": [
+          "answer",
+          "locate"
+        ]
+      },
+      "source": "n1",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Systems::DispatchFunctionalFlow",
+        "kind": "succession",
+        "ends": [
+          "locate",
+          "record"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Systems::DispatchFunctionalFlow",
+        "kind": "succession",
+        "ends": [
+          "record",
+          "recommend"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Systems::DispatchFunctionalFlow",
+        "kind": "succession",
+        "ends": [
+          "recommend",
+          "transmit"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::Systems::DispatchFunctionalFlow",
+        "kind": "succession",
+        "ends": [
+          "transmit",
+          "track"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "Model::Systems::DispatchFunctionalFlow",
+        "kind": "succession",
+        "ends": [
+          "track",
+          "archive"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    }
+  ]
+}
