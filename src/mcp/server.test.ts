@@ -77,6 +77,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_rename_element: { element: "P::Engine", newName: "Motor" },
   sysml_set_element_properties: { element: "P::Car::engine", multiplicity: "2" },
   sysml_create_relationship: { kind: "connection", owner: "P::Car", source: "P::Car::engine", target: "P::Car::gearbox" },
+  sysml_repair_element: { op: "convert", element: "P::Car::gearbox", kind: "item" },
   sysml_read_requirements_document: { package: "P" },
   sysml_read_verification_matrix: { package: "P" },
   sysml_set_transition: { element: "P::S::t1", trigger: "Go", guard: "ready" },
