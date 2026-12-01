@@ -61,16 +61,20 @@ function workspaceElement(ctx: ToolContext, qn: string): Element {
 }
 
 /** What every write tool answers: how it was applied and the diagram as it is now. */
-function wrote(ctx: ToolContext, r: DiagramWriteResult, extra: Record<string, unknown> = {}) {
+function wrote(ctx: ToolContext, r: DiagramWriteResult, extra: Record<string, unknown> = {}, full = false) {
   const note =
     r.applied === "editor"
       ? "Applied to the open diagram editor as an unsaved change; the user can undo it (Ctrl+Z) or save it."
       : r.applied === "file"
         ? "Written to the diagram file (it is not open in an editor)."
         : "Nothing changed: the diagram already matched the request (for a layout of a diagram that is not open, it stores no positions to clear; they are computed when it is opened).";
-  return json({ path: r.path, applied: r.applied, note, ...extra, diagram: describeDiagram(r.doc, ctx.index, { sourceOf: r.sourceOf }) });
+  const d = describeDiagram(r.doc, ctx.index, { sourceOf: r.sourceOf });
+  // By default a summary, so an agent's context is not filled with every node and edge; `full: true` returns them (sysml_read_diagram always does).
+  const diagram = full ? d : { kind: d.kind, root: d.root, nodeCount: r.doc.nodes.length, edgeCount: r.doc.edges.length, ...(d.unresolved.length ? { unresolved: d.unresolved } : {}), ...(d.note ? { note: d.note } : {}), summary: "Pass `full: true` or call sysml_read_diagram for every node and edge." };
+  return json({ path: r.path, applied: r.applied, note, ...extra, diagram });
 }
 
+const fullProp = { type: "boolean" as const, description: "Return the full node and edge list in `diagram` instead of the default summary (counts)." };
 const pathProp = { type: "string" as const, minLength: 1, description: "Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams." };
 
 // ------------------------------------------------------------------ sysml_list_diagrams
@@ -149,6 +153,7 @@ const createDiagramTool: ToolDefinition = {
   inputSchema: {
     type: "object",
     properties: {
+      full: fullProp,
       root: { type: "string", minLength: 1, description: "Qualified name of the root element, e.g. Vehicle::Car." },
       kind: { type: "string", enum: KINDS, description: "general, interconnection, requirements, actionFlow, stateTransition or sequence." },
       elements: { type: "array", items: { type: "string", minLength: 1 }, description: `Qualified names of the members to show (at most ${DIAGRAM_ELEMENT_CAP}). Default: all visible direct members.` },
@@ -177,7 +182,7 @@ const createDiagramTool: ToolDefinition = {
         }
       },
     });
-    return wrote(ctx, r, { created: true, ...(notFound.length ? { notFound } : {}) });
+    return wrote(ctx, r, { created: true, ...(notFound.length ? { notFound } : {}) }, input.full === true);
   },
 };
 
@@ -193,6 +198,7 @@ const addToDiagram: ToolDefinition = {
   inputSchema: {
     type: "object",
     properties: {
+      full: fullProp,
       path: pathProp,
       elements: { type: "array", minItems: 1, items: { type: "string", minLength: 1 }, description: `Qualified names of the elements to add (at most ${DIAGRAM_ELEMENT_CAP}).` },
     },
@@ -214,7 +220,7 @@ const addToDiagram: ToolDefinition = {
       added = res.added.length;
       return res.added.length ? res.doc : undefined;
     });
-    return wrote(ctx, r, { added, ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}) });
+    return wrote(ctx, r, { added, ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}) }, input.full === true);
   },
 };
 
@@ -229,6 +235,7 @@ const removeFromDiagram: ToolDefinition = {
   inputSchema: {
     type: "object",
     properties: {
+      full: fullProp,
       path: pathProp,
       ids: { type: "array", minItems: 1, items: { type: "string", minLength: 1 }, description: `Node or edge ids to remove (at most ${DIAGRAM_ID_CAP}).` },
     },
@@ -252,7 +259,7 @@ const removeFromDiagram: ToolDefinition = {
       removed = doc.nodes.length - next.nodes.length + (doc.edges.length - next.edges.length);
       return next === doc ? undefined : next;
     });
-    return wrote(ctx, r, { removed, ...(unknown.length ? { unknownIds: unknown } : {}) });
+    return wrote(ctx, r, { removed, ...(unknown.length ? { unknownIds: unknown } : {}) }, input.full === true);
   },
 };
 
@@ -266,7 +273,7 @@ const layoutDiagram: ToolDefinition = {
     "(the returned description then has no positions). Only the diagram changes. Returns JSON with `applied` (editor, file or none) and the diagram as it is now. Not available in an untrusted workspace.",
   inputSchema: {
     type: "object",
-    properties: { path: pathProp, direction: { type: "string", enum: ["down", "right"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom) or right (left to right). Omit to keep the current direction." } },
+    properties: { full: fullProp, path: pathProp, direction: { type: "string", enum: ["down", "right"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom) or right (left to right). Omit to keep the current direction." } },
     required: ["path"],
     additionalProperties: false,
   },
@@ -275,7 +282,7 @@ const layoutDiagram: ToolDefinition = {
     const svc = writable(ctx);
     const d = (input as { direction?: unknown }).direction;
     if (d !== undefined && d !== "down" && d !== "right") throw new ToolError('direction must be "down" or "right".');
-    return wrote(ctx, await svc.layout(checkedPath(input), d));
+    return wrote(ctx, await svc.layout(checkedPath(input), d), {}, input.full === true);
   },
 };
 
@@ -292,6 +299,7 @@ const applyDiagramAspect: ToolDefinition = {
   inputSchema: {
     type: "object",
     properties: {
+      full: fullProp,
       path: pathProp,
       action: { type: "string", enum: ["apply", "clear"], description: "apply a named aspect, or clear the applied one." },
       name: { type: "string", minLength: 1, maxLength: 200, description: "apply: the name of the aspect." },
@@ -313,7 +321,7 @@ const applyDiagramAspect: ToolDefinition = {
       if (action === "apply" && !aspects.includes(name as string)) throw new ToolError(`No aspect named "${String(name)}" in ${path}.${aspects.length ? ` Aspects: ${aspects.slice(0, 20).join(", ")}.` : " The diagram has no aspects."}`);
       return applyAspect(doc, action === "apply" ? (name as string) : undefined);
     });
-    return wrote(ctx, r, { edit: "layout", layoutNote: LAYOUT_NOTE, aspects, activeAspect: activeAspect(r.doc) ?? null });
+    return wrote(ctx, r, { edit: "layout", layoutNote: LAYOUT_NOTE, aspects, activeAspect: activeAspect(r.doc) ?? null }, input.full === true);
   },
 };
 
@@ -329,6 +337,7 @@ const showHideMembers: ToolDefinition = {
   inputSchema: {
     type: "object",
     properties: {
+      full: fullProp,
       path: pathProp,
       node: { type: "string", minLength: 1, maxLength: 200, description: "Id of the node, from sysml_read_diagram." },
       show: { type: "array", items: { type: "string", minLength: 1, maxLength: 200 }, description: "Names of parts and ports to draw." },
@@ -366,7 +375,7 @@ const showHideMembers: ToolDefinition = {
       members = memberChoices(res.doc, ctx.index, node, opts).map((c) => ({ name: c.label, kind: c.kind, drawn: c.drawn, ...(c.inheritedFrom ? { inheritedFrom: c.inheritedFrom } : {}) }));
       return res.added || res.removed ? res.doc : undefined;
     });
-    return wrote(ctx, r, { edit: "layout", layoutNote: LAYOUT_NOTE, ...counts, members });
+    return wrote(ctx, r, { edit: "layout", layoutNote: LAYOUT_NOTE, ...counts, members }, input.full === true);
   },
 };
 

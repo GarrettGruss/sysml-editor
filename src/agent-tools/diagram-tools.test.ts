@@ -17,8 +17,9 @@ function setup() {
   const ctx: ToolContext = { index, uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams };
   return { ctx, diagrams };
 }
+const WRITE = ["sysml_create_diagram", "sysml_add_to_diagram", "sysml_remove_from_diagram", "sysml_layout_diagram", "sysml_apply_diagram_aspect", "sysml_show_hide_diagram_members"];
 const ok = async (ctx: ToolContext, name: string, input: unknown = {}) => {
-  const r = await callTool(name, input, ctx);
+  const r = await callTool(name, WRITE.includes(name) ? { full: true, ...(input as object) } : input, ctx);
   expect(r.isError, r.text).toBeUndefined();
   return JSON.parse(r.text);
 };
@@ -27,6 +28,17 @@ const fails = async (ctx: ToolContext, name: string, input: unknown = {}) => {
   expect(r.isError).toBe(true);
   return r.text;
 };
+
+describe("diagram write tool replies", () => {
+  it("summarise by default and return every node and edge with full: true", async () => {
+    const { ctx } = setup();
+    const r = await callTool("sysml_layout_diagram", { path: "ports-general.sysmld" }, ctx);
+    const d = JSON.parse(r.text).diagram;
+    expect(d.nodes).toBeUndefined();
+    expect(typeof d.nodeCount).toBe("number");
+    expect(JSON.parse((await callTool("sysml_layout_diagram", { path: "ports-general.sysmld", full: true }, ctx)).text).diagram.nodes).toBeDefined();
+  });
+});
 
 describe("diagram tool definitions", () => {
   it("the write tools are marked not read-only, the others read-only", () => {

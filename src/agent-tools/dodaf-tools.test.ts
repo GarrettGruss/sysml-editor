@@ -192,3 +192,31 @@ describe("Generate DoDAF Document command flow", () => {
     expect(ran).toBe(false);
   });
 });
+
+describe("sysml_dodaf_generate addLibrary", () => {
+  it("copies DoDAF.sysml once and never overwrites", async () => {
+    const out = new Map<string, string | Uint8Array>();
+    const files: DodafFiles = {
+      isTrusted: () => true,
+      exists: async (p) => out.has(p),
+      writeText: async (p, t) => void out.set(p, t),
+      writeBytes: async (p, b) => void out.set(p, b),
+      readBytes: async () => new Uint8Array(),
+      libraryText: async () => "LIB",
+    };
+    const ctx: ToolContext = { index: new ModelIndex(), uriToPath: () => undefined, pathToUri: () => undefined, dodaf: files };
+    expect(JSON.parse((await callTool("sysml_dodaf_generate", { addLibrary: true }, ctx)).text).library).toBe("copied");
+    expect(out.get("DoDAF.sysml")).toBe("LIB");
+    expect(JSON.parse((await callTool("sysml_dodaf_generate", { addLibrary: true }, ctx)).text).library).toBe("exists");
+  });
+});
+
+describe("bundled DoDAF library path", () => {
+  it("the build copies resources to dist/resources, where libraryText reads beside dist/extension.js", () => {
+    const build = readFileSync(join(__dirname, "../../esbuild.mjs"), "utf8");
+    expect(build).toContain('outfile: "dist/extension.js"');
+    expect(build).toContain('cpSync("resources", "dist/resources"');
+    expect(readFileSync(join(__dirname, "../dodaf/workspace-files.ts"), "utf8")).toContain('path.join(__dirname, "resources", "dodaf", "DoDAF.sysml")');
+    expect(readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8")).toContain("package DoDAF");
+  });
+});

@@ -29,6 +29,8 @@ export interface DodafFiles {
   writeText(path: string, text: string): Promise<void>;
   writeBytes(path: string, bytes: Uint8Array): Promise<void>;
   readBytes(path: string): Promise<Uint8Array>;
+  /** The text of the shipped DoDAF.sysml library; absent when not available. */
+  libraryText?(): Promise<string>;
   /** Deletes a file this generator wrote earlier. */
   remove?(path: string): Promise<void>;
 }

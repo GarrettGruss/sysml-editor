@@ -24,6 +24,15 @@ export function isAllowedCommand(id: string, own: readonly string[]): boolean {
   return own.includes(id) || CORE_COMMANDS.includes(id);
 }
 
+/** The refusal text for a command id that is not allowed: says when a `sysml.*` id does not exist and suggests close ids. */
+export function unknownCommandMessage(id: string, own: readonly string[]): string {
+  const allowed = "Allowed: sysml.* commands, undo, redo, workbench.action.files.save, workbench.action.files.saveAll, workbench.action.navigateBack, workbench.action.navigateForward.";
+  if (!id.startsWith("sysml.")) return `The command "${id.slice(0, 60)}" is not on the allowlist. ${allowed}`;
+  const words = id.split(/[.\W_]+|(?=[A-Z])/).map((w) => w.toLowerCase()).filter((w) => w.length > 2 && w !== "sysml");
+  const near = own.filter((c) => words.some((w) => c.toLowerCase().includes(w))).slice(0, 5);
+  return `The command "${id.slice(0, 60)}" does not exist in this extension.${near.length ? ` Did you mean: ${near.join(", ")}?` : ""} ${allowed}`;
+}
+
 /** True when a save-dialog answer may be used: no hidden segment (.git, .vscode), and the suggested extension when there is one. */
 export function saveAnswerAllowed(abs: string, suggested: string | undefined): boolean {
   if (abs.split(/[\\/]/).some((s) => s.startsWith(".") && s !== "." && s !== "..")) return false;

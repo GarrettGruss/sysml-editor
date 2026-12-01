@@ -5,7 +5,7 @@
  */
 import { ToolError, type ToolContext, type ToolDefinition, type ToolResult } from "./types.js";
 import type { DiagramGesture, RequirementsAction, RequirementsGesture, RequirementsScopeArg, ScreenshotTarget, UiAnswer, UiDriver } from "./ui-driver.js";
-import { CHROME_TARGETS, SETTING_OFF, UNTRUSTED, gateFor, truncateCallout, waitMs, type ToolClass, formatAuditLine, isAllowedCommand, resolveInWorkspace, treeCommandOffered, validSelector, validateCommandArgs } from "./ui-support.js";
+import { CHROME_TARGETS, SETTING_OFF, UNTRUSTED, gateFor, truncateCallout, waitMs, type ToolClass, formatAuditLine, isAllowedCommand, unknownCommandMessage, resolveInWorkspace, treeCommandOffered, validSelector, validateCommandArgs } from "./ui-support.js";
 
 const json = (v: unknown): ToolResult => ({ text: JSON.stringify(v, null, 2) });
 const refused = (reason: string): ToolResult => ({ isError: true, text: reason });
@@ -51,7 +51,7 @@ const sysmlUiCommand: ToolDefinition = {
     const id = input.command as string;
     const d = enter(ctx, "sysml_ui_command", id, input.args);
     if (!isDriver(d)) return d;
-    if (!isAllowedCommand(id, d.ownCommands())) return refused(`The command "${id}" is not on the allowlist. Allowed: sysml.* commands, undo, redo, workbench.action.files.save, workbench.action.files.saveAll, workbench.action.navigateBack, workbench.action.navigateForward.`);
+    if (!isAllowedCommand(id, d.ownCommands())) return refused(unknownCommandMessage(id, d.ownCommands()));
     const a = validateCommandArgs(input.args, d.workspaceRoots());
     if (!a.ok) return refused(`Refused: ${a.reason}.`);
     const r = await d.runCommand(id, a.args);
