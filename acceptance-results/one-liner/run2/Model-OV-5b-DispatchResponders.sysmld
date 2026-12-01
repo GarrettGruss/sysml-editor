@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Operational::HandleEmergency::DispatchResponders",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::HandleEmergency::DispatchResponders"
+    }
+  ],
+  "edges": []
+}

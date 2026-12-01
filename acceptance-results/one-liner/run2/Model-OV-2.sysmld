@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Operational::EmergencyResponseOperations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::EmergencyResponseOperations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::EmergencyResponseOperations::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::EmergencyResponseOperations::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::EmergencyResponseOperations::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::EmergencyResponseOperations::supervisor",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Operational::EmergencyResponseOperations::policeUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Operational::EmergencyResponseOperations::fireUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Operational::EmergencyResponseOperations::emsUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Operational::EmergencyResponseOperations::neighborCenter",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Operational::EmergencyResponseOperations::reportEmergency",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "Model::Operational::EmergencyResponseOperations",
+        "kind": "connect",
+        "ends": [
+          "caller",
+          "callTaker"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "Model::Operational::EmergencyResponseOperations",
+        "kind": "connect",
+        "ends": [
+          "callTaker",
+          "dispatcher"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "Model::Operational::EmergencyResponseOperations",
+        "kind": "connect",
+        "ends": [
+          "dispatcher",
+          "policeUnit"
+        ]
+      },
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "Model::Operational::EmergencyResponseOperations",
+        "kind": "connect",
+        "ends": [
+          "dispatcher",
+          "fireUnit"
+        ]
+      },
+      "source": "n4",
+      "target": "n7"
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "Model::Operational::EmergencyResponseOperations",
+        "kind": "connect",
+        "ends": [
+          "dispatcher",
+          "emsUnit"
+        ]
+      },
+      "source": "n4",
+      "target": "n8"
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "Model::Operational::EmergencyResponseOperations",
+        "kind": "connect",
+        "ends": [
+          "supervisor",
+          "dispatcher"
+        ]
+      },
+      "source": "n5",
+      "target": "n4"
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "Model::Operational::EmergencyResponseOperations",
+        "kind": "connect",
+        "ends": [
+          "supervisor",
+          "neighborCenter"
+        ]
+      },
+      "source": "n5",
+      "target": "n9"
+    },
+    {
+      "id": "e17",
+      "ref": "Model::Operational::EmergencyResponseOperations::dispatchOrderToPolice",
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e18",
+      "ref": "Model::Operational::EmergencyResponseOperations::dispatchOrderToFire",
+      "source": "n4",
+      "target": "n7"
+    },
+    {
+      "id": "e19",
+      "ref": "Model::Operational::EmergencyResponseOperations::dispatchOrderToEms",
+      "source": "n4",
+      "target": "n8"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Operational::EmergencyResponseOperations::forwardIncident",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e20",
+      "ref": "Model::Operational::EmergencyResponseOperations::emergencyCallFlow",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e21",
+      "ref": "Model::Operational::EmergencyResponseOperations::incidentHandoff",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e22",
+      "ref": "Model::Operational::EmergencyResponseOperations::policeStatusFlow",
+      "source": "n6",
+      "target": "n4"
+    },
+    {
+      "id": "e23",
+      "ref": "Model::Operational::EmergencyResponseOperations::fireStatusFlow",
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e24",
+      "ref": "Model::Operational::EmergencyResponseOperations::emsStatusFlow",
+      "source": "n8",
+      "target": "n4"
+    },
+    {
+      "id": "e25",
+      "ref": "Model::Operational::EmergencyResponseOperations::mutualAidFlow",
+      "source": "n5",
+      "target": "n9"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Operational::EmergencyResponseOperations::dispatchPolice",
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Operational::EmergencyResponseOperations::dispatchFire",
+      "source": "n4",
+      "target": "n7"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Operational::EmergencyResponseOperations::dispatchEms",
+      "source": "n4",
+      "target": "n8"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Operational::EmergencyResponseOperations::reportPoliceStatus",
+      "source": "n6",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Operational::EmergencyResponseOperations::reportFireStatus",
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::Operational::EmergencyResponseOperations::reportEmsStatus",
+      "source": "n8",
+      "target": "n4"
+    },
+    {
+      "id": "e9",
+      "ref": "Model::Operational::EmergencyResponseOperations::requestMutualAid",
+      "source": "n5",
+      "target": "n9"
+    }
+  ]
+}

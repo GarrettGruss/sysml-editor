@@ -1,0 +1,258 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Operational::HandleEmergency",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::HandleEmergency"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Operational::HandleEmergency::DispatchResponders",
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Operational::HandleEmergency::MonitorIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Operational::HandleEmergency::CloseIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "start",
+        "ends": []
+      },
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "done",
+        "ends": []
+      },
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::HandleEmergency::ReceiveCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::HandleEmergency::ElicitIncidentInfo",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::HandleEmergency::LocateIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::HandleEmergency::ClassifyAndPrioritize",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Operational::HandleEmergency::SelectResponders",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Operational::HandleEmergency::unitsAvailable",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Operational::HandleEmergency::RequestMutualAid",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Operational::HandleEmergency::unitsCommitted",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "ReceiveCall"
+        ]
+      },
+      "source": "n13",
+      "target": "n2"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "unitsCommitted",
+          "DispatchResponders"
+        ]
+      },
+      "source": "n9",
+      "target": "n10"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "DispatchResponders",
+          "MonitorIncident"
+        ]
+      },
+      "source": "n10",
+      "target": "n11"
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "CloseIncident",
+          "done"
+        ]
+      },
+      "source": "n12",
+      "target": "n14"
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "MonitorIncident",
+          "CloseIncident"
+        ]
+      },
+      "source": "n11",
+      "target": "n12"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "ReceiveCall",
+          "ElicitIncidentInfo"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "ElicitIncidentInfo",
+          "LocateIncident"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "LocateIncident",
+          "ClassifyAndPrioritize"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "ClassifyAndPrioritize",
+          "SelectResponders"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "SelectResponders",
+          "unitsAvailable"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "unitsAvailable",
+          "RequestMutualAid"
+        ]
+      },
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "RequestMutualAid",
+          "unitsCommitted"
+        ]
+      },
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "unitsAvailable",
+          "unitsCommitted"
+        ]
+      },
+      "source": "n7",
+      "target": "n9"
+    }
+  ]
+}

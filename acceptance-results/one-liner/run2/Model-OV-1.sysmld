@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Operational",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Operational::EmergencyDispatchCenter",
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Operational::PoliceDepartment",
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Operational::FireDepartment",
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "Model::Operational::EmergencyMedicalService",
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "Model::Operational::EmergencyResponseOperations",
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "ref": "Model::Operational::HandleEmergency",
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::Caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::CallTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::Dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::ShiftSupervisor",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Operational::PoliceUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Operational::FireUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Operational::EmsUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Operational::NeighboringDispatchCenter",
+      "parent": "n1"
+    }
+  ],
+  "edges": []
+}

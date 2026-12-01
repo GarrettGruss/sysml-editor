@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Systems::EmergencyDispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::EmergencyDispatchSystem"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Systems::EmergencyDispatchSystem::records"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::EmergencyDispatchSystem::gateway"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::EmergencyDispatchSystem::consoles"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::EmergencyDispatchSystem::cad"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::EmergencyDispatchSystem::location"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::EmergencyDispatchSystem::gis"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::EmergencyDispatchSystem::tracking"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::EmergencyDispatchSystem::radio"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Systems::EmergencyDispatchSystem::terminals"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::EmergencyDispatchSystem::deliverCall",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::EmergencyDispatchSystem::supplyLocation",
+      "source": "n5",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Systems::EmergencyDispatchSystem::submitIncident",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Systems::EmergencyDispatchSystem::sendDispatchOrder",
+      "source": "n4",
+      "target": "n9"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Systems::EmergencyDispatchSystem::reportUnitStatus",
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Systems::EmergencyDispatchSystem::archiveIncident",
+      "source": "n4",
+      "target": "n10"
+    }
+  ]
+}

@@ -40,3 +40,19 @@ Verdict: pending maintainer review. Scores are information only.
 4. Agents can't create message-owning interactions, so OV-6c and SV-10c can't be produced.
 5. sysml_dodaf_generate plan reports no gap for views it will skip (OV-6c, SV-10c).
 6. Grader: views-17 passes skipped views.
+
+---
+
+# Run 1 verdict: rejected by maintainer (fails expectations).
+
+# Run 2 (builder Sonnet, high effort; extension 1815717)
+
+Layer 1: parses, unresolved-zero, links-resolve pass; sysml_validate clean; plan gaps none (missing OV1Graphic).
+Per-view content: real in AV-1, AV-2, CV-1, OV-4, OV-5a, SV-4, SV-5a, SV-10c, StdV-1, DIV-2. Weak: CV-2 (no edges), OV-1 (no graphic), OV-2 (near empty, 1 edge), OV-5b (9 of 10 single-node), SV-1/SV-2 (likely identical). OV-6c skipped in Model.md (separate doc exists).
+
+Layer 2: 5 found, 3 partly (Responder split into Police/Fire/EMS with no supertype; incident report via CallTaker), 1 missing (no requirements).
+
+Layer 3: traceability 4, decomposition 3, cross-view consistency 2.
+
+Additional deficiencies: generator's auto-created diagrams near-empty or duplicated (OV-2, SV-4, CV-1/OV-1, SV-1/SV-2, OV-5b per sub-action); a partial views run overwrites the whole document; plan doesn't predict skipped views; connection ends need fully qualified names while messages accept short names; scalar types need ScalarValues:: qualification; OV-5a lists capabilities as activities; DIV-2 includes standards; StdV-1 has no identifier column values; large diagram JSON in tool replies; addLibrary returns completed:false although it succeeded.
+Verdict: pending maintainer review.
