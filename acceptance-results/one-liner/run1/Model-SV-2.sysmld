@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Systems::CallSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::CallSystem"
+    }
+  ],
+  "edges": []
+}

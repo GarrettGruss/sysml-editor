@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Systems::AnswerCall",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::AnswerCall"
+    }
+  ],
+  "edges": []
+}

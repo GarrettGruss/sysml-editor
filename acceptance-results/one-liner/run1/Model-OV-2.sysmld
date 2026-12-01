@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Operational::Caller",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::Caller"
+    }
+  ],
+  "edges": []
+}

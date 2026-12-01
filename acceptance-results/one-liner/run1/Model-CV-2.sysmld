@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model"
+    },
+    {
+      "id": "n2",
+      "locator": {
+        "owner": "Model",
+        "kind": "metadata",
+        "ends": []
+      },
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Capabilities",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Standards",
+      "parent": "n1"
+    }
+  ],
+  "edges": []
+}
