@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { LiveServer } from "../../src/mcp/discovery.js";
-import { buildArgs, cleanEnv, hasModelFile, killGroup, matchServer, withDisplay } from "./launch-host.js";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { buildArgs, writeProfileSettings, cleanEnv, hasModelFile, killGroup, matchServer, withDisplay } from "./launch-host.js";
 
 const srv = (workspace: string, pid = 1): LiveServer => ({ port: 5, token: "t", pid, workspace, mtime: 0 });
 
@@ -53,5 +56,16 @@ describe("launch-host", () => {
   it("requires a model file in the run folder", () => {
     expect(hasModelFile(["INPUT.md"])).toBe(false);
     expect(hasModelFile(["INPUT.md", "model.sysml"])).toBe(true);
+  });
+
+  it("writes exactly the uiControl setting into the throwaway profile", () => {
+    const d = mkdtempSync(join(tmpdir(), "prof-"));
+    try {
+      const f = writeProfileSettings(join(d, "user-data"));
+      expect(f).toBe(join(d, "user-data", "User", "settings.json"));
+      expect(JSON.parse(readFileSync(f, "utf8"))).toEqual({ "sysml.agent.uiControl": true });
+    } finally {
+      rmSync(d, { recursive: true, force: true });
+    }
   });
 });

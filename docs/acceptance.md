@@ -19,6 +19,8 @@ The lead sets up one workspace folder per run (with `INPUT.md` and a seed `model
 
 The skill is not run by a GitHub Action: subscription terms forbid automated, non-human access except through an API key. A label-restricted CI variant using an API key or Vertex/Bedrock workload identity federation is possible later and is out of scope.
 
+Acceptance hosts run with sysml.agent.uiControl on, by maintainer decision on 2026-11-30, so builders can run UI commands such as Add DoDAF Library; the profile is discarded after the run.
+
 ## Scoring layers
 
 1. Deterministic, by `npx tsx test/acceptance/grade-cli.ts <workspace> [docFolder]` (set `SYSML_LIBRARY` to the built `dist/sysml.library` for name resolution): files parse, zero unresolved names, all 17 views with non-empty sections in the generated document (found by its first-line marker), every link and image resolves and is non-empty. The grader also calls `sysml_validate` and reads the gap count from `sysml_dodaf_generate` with `plan: true`.

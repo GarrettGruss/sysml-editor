@@ -7,7 +7,7 @@
  * Needs a prior `npm run build`. No `vscode` import.
  */
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { downloadAndUnzipVSCode } from "@vscode/test-electron";
@@ -25,6 +25,18 @@ export function buildArgs(repo: string, runFolder: string, userData: string, ext
     "--disable-gpu",
     runFolder,
   ];
+}
+
+/** User settings of the throwaway profile. UI control is on by maintainer decision (2026-11-30) so builders can run UI commands. */
+export const PROFILE_SETTINGS = { "sysml.agent.uiControl": true } as const;
+
+/** Writes `<userData>/User/settings.json` in the isolated profile only. */
+export function writeProfileSettings(userData: string): string {
+  const dir = path.join(userData, "User");
+  mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, "settings.json");
+  writeFileSync(file, JSON.stringify(PROFILE_SETTINGS, null, 2) + "\n");
+  return file;
 }
 
 /** Environment for the child: no ELECTRON_RUN_AS_NODE, which would make Electron run as plain Node. */
@@ -81,7 +93,9 @@ async function launch(runFolder: string): Promise<void> {
   try {
     const exe = await downloadAndUnzipVSCode(vscodeVersion());
     const tmp = mkdtempSync(path.join(os.tmpdir(), "sysml-host-"));
-    const args = buildArgs(repo, folder, path.join(tmp, "user-data"), path.join(tmp, "extensions"));
+    const userData = path.join(tmp, "user-data");
+    writeProfileSettings(userData);
+    const args = buildArgs(repo, folder, userData, path.join(tmp, "extensions"));
     const env = cleanEnv(process.env);
     const [cmd, cmdArgs] = withDisplay(exe, args, env);
     const child = spawn(cmd, cmdArgs, { env, detached: true, stdio: "ignore" });
