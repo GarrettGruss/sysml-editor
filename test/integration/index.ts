@@ -226,7 +226,7 @@ export async function run(): Promise<void> {
 
   const diagramTests = (): Test[] => [
     ["a General View with stored positions renders in the custom editor and keeps its positions exactly", async () => {
-      const m = await renders("ports-general.sysmld", ["n1", "n2", "n3", "n4", "n5"], ["d:composition:n4:n5", "d:typing:n5:n2"]);
+      const m = await renders("ports-general.sysmld", ["n1", "n2", "n3", "n4", "n5"], ["d:composition:n4:n3", "d:composition:n4:n5", "d:typing:n5:n2"]);
       const n = byId(m);
       assert.deepStrictEqual([n.get("n1")!.x, n.get("n1")!.y], [520, 40]);
       assert.deepStrictEqual([n.get("n2")!.x, n.get("n2")!.y], [40, 260]);
@@ -246,7 +246,7 @@ export async function run(): Promise<void> {
       const file = "ports-general-auto.sysmld";
       const uri = diagramUri(file);
       const before = bytesOf(file);
-      const m = await renders(file, ["n1", "n2", "n3", "n4", "n5"], ["d:composition:n4:n5", "d:typing:n5:n2"]);
+      const m = await renders(file, ["n1", "n2", "n3", "n4", "n5"], ["d:composition:n4:n3", "d:composition:n4:n5", "d:typing:n5:n2"]);
       assert.strictEqual(m.overlaps, 0, "no sibling overlaps");
       await waitFor(() => api.diagram.state(uri).doc!.nodes.every((n) => n.x !== undefined && n.y !== undefined && n.w !== undefined), 5000, "positions held in memory");
       const st = api.diagram.state(uri);

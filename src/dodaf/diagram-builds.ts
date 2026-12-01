@@ -22,6 +22,8 @@ export interface DiagramBuild {
   scan?: Element[];
   /** Drop flows that start and end on the same node (functions of one system): SV-2 shows flows between systems only. */
   systemFlowsOnly?: boolean;
+  /** Show only these members of the root besides the root itself (qualified names). */
+  only?: string[];
 }
 
 const FLOW_KINDS = ["message", "flow", "succession flow", "flow def"];
@@ -126,7 +128,7 @@ export function missingRootAdvice(id: ViewId): string | undefined {
 export const buildable = (b: DiagramBuild): boolean => rootProblem(b.kind, b.root) === undefined;
 
 export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: SourceMapper): DiagramDocument {
-  let doc = createDiagram(index, b.root.qualifiedName!, b.kind, { sourceOf });
+  let doc = createDiagram(index, b.root.qualifiedName!, b.kind, { sourceOf, ...(b.only ? { elements: b.only } : {}) });
   if (b.extra.length) doc = addElements(doc, index, b.extra, { sourceOf }).doc;
   // Edges drawn while only the root's direct members were shown end on those members: draw them again once the nested ends are shown.
   if (b.deep) doc = { ...doc, edges: [] };

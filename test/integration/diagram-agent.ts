@@ -227,7 +227,7 @@ export function agentTests(c: Ctx): Test[] {
         // readable through the read tool, and it opens in the editor
         const read = json(await viaLm("sysml_read_diagram", { path: "Vehicle.sysmld" }));
         assert.deepStrictEqual(names(read), ["Car", "Engine", "Vehicle", "Wheel"]);
-        await c.renders("Vehicle.sysmld", ["n1", "n2", "n3", "n4"], []);
+        await c.renders("Vehicle.sysmld", ["n1", "n2", "n3", "n4"], ["d:composition:n3:n2", "d:composition:n3:n4"]);
         sameSysml(before);
       } finally {
         await close();

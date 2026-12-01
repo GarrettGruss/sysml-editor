@@ -231,10 +231,10 @@ export function routeFits(pts: readonly Pt[] | undefined, src: Box, tgt: Box, to
 export interface EdgeEnd { box: Box; /** For a port: its owner's box. */ owner?: Box; /** Height of the node's header; a line that meets a side of a node with compartments is moved up to it. */ headerH?: number }
 
 /** Move an end that meets the left or right side below the header (on a compartment row) up to the middle of the header, keeping the route orthogonal. */
-export function attachToHeader(route: Pt[], end: EdgeEnd, atStart: boolean): Pt[] {
+export function attachToHeader(route: Pt[], end: EdgeEnd, atStart: boolean, shift = 0): Pt[] {
   const { box, headerH } = end;
   if (headerH === undefined || end.owner || headerH >= box.h - 2 || route.length < 2) return route;
-  const hy = box.y + headerH / 2;
+  const hy = box.y + headerH / 2 + shift;
   const r = route.map((p) => ({ x: p.x, y: p.y }));
   const i = atStart ? 0 : r.length - 1, j = atStart ? 1 : r.length - 2;
   const p = r[i]!, q = r[j]!;
@@ -253,7 +253,19 @@ export function attachToHeader(route: Pt[], end: EdgeEnd, atStart: boolean): Pt[
 
 /** The route to draw: the stored (or ELK) one while it fits, otherwise a computed orthogonal one. */
 export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = []): Pt[] {
-  const header = (r: Pt[]) => attachToHeader(attachToHeader(r, src, true), tgt, false);
+  // The end that meets a side below the header moves up to it; where another line already ends, it takes a nearby height in the header instead.
+  const header = (r: Pt[]) => {
+    let best = attachToHeader(attachToHeader(r, src, true), tgt, false);
+    if (!others.length || overlapsWith(best, others) === 0) return best;
+    let cost = overlapsWith(best, others);
+    for (const d of [8, -8, 14, -14].filter((x) => Math.abs(x) < Math.min(src.headerH ?? 99, tgt.headerH ?? 99) / 2 - 3)) {
+      const c = attachToHeader(attachToHeader(r, src, true, d), tgt, false, d);
+      const n = overlapsWith(c, others);
+      if (n < cost) { best = c; cost = n; }
+      if (cost === 0) break;
+    }
+    return best;
+  };
   // A stored or ELK route is kept only while it stays clear of other nodes (and so of their labels).
   if (routeFits(stored as Pt[] | undefined, src.box, tgt.box) && !obstacles.some((o) => routeThroughBox(stored as Pt[], o))) return header(clean(stored!.map((p) => ({ x: p.x, y: p.y }))));
   const sa = src.owner ? outwardSide(src.box, src.owner) : undefined;

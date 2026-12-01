@@ -5,6 +5,7 @@ import { buildable, candidateBuilds, makeDiagram, missingRootAdvice } from "./di
 import { ToolError, type DiagramService, type DodafFiles } from "../agent-tools/types.js";
 import { encodeLink, mergeDocument, writeDocument, type DocumentSection } from "./document.js";
 import { selectByMetadata } from "./library.js";
+import { structureDiagrams } from "./structure.js";
 import { VIEWS } from "./mapping.js";
 import { planViews, type ViewPlan } from "./plan.js";
 import { escapeMd, renderMarkdown, type Gap, type Table } from "./render.js";
@@ -116,6 +117,43 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
   return { skip: `diagram not created: ${last}` };
 }
 
+/** The SV-1 structure diagram(s) (#187): general views of the #System definitions, linked below the SV-1 interconnection view. Skips are reported as gaps; the SV-1 section stays. */
+async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string, existing: Set<string>, section: DocumentSection, report: ViewReport, gaps: Gap[], pending: PendingImage[]): Promise<void> {
+  const svc = req.diagrams;
+  const rootEl = req.index.findByQualifiedName(p.root)[0];
+  const srcPath = rootEl ? req.uriToPath(rootEl.uri) : undefined;
+  if (!svc || srcPath === undefined) return;
+  const made: string[] = [];
+  const notes: string[] = [];
+  const diagrams = structureDiagrams(req.index, req.root, baseName, notes);
+  for (const n of notes) gaps.push({ view: "SV-1", message: n });
+  for (const sd of diagrams) {
+    const path = join(dirname(srcPath), sd.fileName);
+    try {
+      if (!existing.has(path)) {
+        if (req.plan) makeDiagram(req.index, sd.build, makeSourceMapper());
+        else await svc.create({ path, root: sd.build.root, make: (sourceOf) => makeDiagram(req.index, sd.build, sourceOf) });
+        existing.add(path);
+      }
+      made.push(path);
+      if (req.plan) continue;
+      const stem = sd.fileName.replace(/\.sysmld$/, "").replace(`${baseName}-`, "");
+      const img = await svc.renderImage(path, req.imageFormat);
+      if (!img.ok) {
+        gaps.push({ view: "SV-1", message: `SV-1 structure image not exported: ${img.reason}` });
+        continue;
+      }
+      const target = `images/${stem}.${req.imageFormat}`;
+      const out = join(req.folder, target);
+      pending.push(img.svg !== undefined ? { path: out, text: img.svg, section } : { path: out, bytes: img.png, section });
+      section.markdown = [section.markdown, `![${stem}](${encodeLink(target)})`].filter(Boolean).join("\n\n");
+    } catch (e) {
+      gaps.push({ view: "SV-1", message: `SV-1 structure diagram not created: ${e instanceof Error ? e.message : String(e)}` });
+    }
+  }
+  if (made.length) report.note = [report.note, `structure: ${made.join(", ")}`].filter(Boolean).join("; ");
+}
+
 interface PendingImage {
   path: string;
   text?: string;
@@ -211,6 +249,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         }
       }
     }
+    if (p.id === "SV-1" && report.status === "written" && p.fileName) await addStructure(req, p, baseName, existing, section, report, gaps, pending);
     if (req.plan && report.status === "written") report.status = "planned";
     views.push(report);
     if (!prior) sections.push(section);

@@ -18,6 +18,9 @@ afterEach(() => {
 const doc = (ids: readonly string[], extra = "") => GENERATED_MARKER + "\n# T\n\n" + ids.map((v) => `## ${v} Title\n\ntext\n`).join("\n") + extra;
 const byId = (id: string) => (c: { id: string }) => c.id === id;
 
+const STRUCT_MODEL = "package M { part def Car { part wheel : Wheel; } part def Wheel; }";
+const structureDiagram = (nodes = ["M::Car", "M::Wheel"]) => JSON.stringify({ version: 1, kind: "general", root: "M", sources: ["M.sysml"], nodes: nodes.map((ref, i) => ({ id: `n${i + 1}`, ref })), edges: [] });
+
 describe("summarize", () => {
   it("median, min, max", () => {
     expect(summarize([0.9, 0.5, 0.7])).toEqual({ n: 3, median: 0.7, min: 0.5, max: 0.9 });
@@ -36,7 +39,8 @@ describe("document helpers", () => {
 describe("gradeWorkspace", () => {
   it("passes a clean workspace with 17 views and live images", async () => {
     const d = ws();
-    writeFileSync(join(d, "M.sysml"), "package M { part def A; part a : A; }");
+    writeFileSync(join(d, "M.sysml"), STRUCT_MODEL);
+    writeFileSync(join(d, "M-SV-1-Structure.sysmld"), structureDiagram());
     mkdirSync(join(d, "docs/dodaf/images"), { recursive: true });
     writeFileSync(join(d, "docs/dodaf/images/x.svg"), "<svg/>");
     writeFileSync(join(d, "docs/dodaf/M.md"), doc(VIEW_IDS, "![x](images/x.svg)\n"));
@@ -56,6 +60,16 @@ describe("gradeWorkspace", () => {
     expect(g.checks.find(byId("unresolved-zero"))!.details.join()).toContain("Nope");
     expect(g.checks.find(byId("views-17"))!.count).toBe(16);
     expect(g.checks.find(byId("links-resolve"))!.details).toEqual(["images/missing.svg: missing", "images/empty.svg: empty"]);
+  });
+
+  it("checks the SV-1 structure diagram for a composition edge (#187)", async () => {
+    const d = ws();
+    writeFileSync(join(d, "M.sysml"), STRUCT_MODEL);
+    expect((await gradeWorkspace(d)).checks.find(byId("sv1-structure"))!.details).toEqual(["no *SV-1-Structure*.sysmld diagram"]);
+    writeFileSync(join(d, "M-SV-1-Structure.sysmld"), structureDiagram(["M::Wheel"]));
+    expect((await gradeWorkspace(d)).checks.find(byId("sv1-structure"))!.ok).toBe(false);
+    writeFileSync(join(d, "M-SV-1-Structure.sysmld"), structureDiagram());
+    expect((await gradeWorkspace(d)).checks.find(byId("sv1-structure"))!.ok).toBe(true);
   });
 
   it("flags a missing document", async () => {
