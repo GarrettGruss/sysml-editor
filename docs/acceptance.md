@@ -21,7 +21,7 @@ The skill is not run by a GitHub Action: subscription terms forbid automated, no
 
 ## Scoring layers
 
-1. Deterministic, by `npx tsx test/acceptance/grade-cli.ts <workspace> [docFolder]` (set `SYSML_LIBRARY` to the built `dist/sysml.library` for name resolution): files parse, zero unresolved names, all 17 views in the document, every link and image resolves and is non-empty. The grader also calls `sysml_validate` and reads the gap count from `sysml_dodaf_generate` with `plan: true`.
+1. Deterministic, by `npx tsx test/acceptance/grade-cli.ts <workspace> [docFolder]` (set `SYSML_LIBRARY` to the built `dist/sysml.library` for name resolution): files parse, zero unresolved names, all 17 views with non-empty sections in the generated document (found by its first-line marker), every link and image resolves and is non-empty. The grader also calls `sysml_validate` and reads the gap count from `sysml_dodaf_generate` with `plan: true`.
 2. Coverage: the grader looks up each must-contain item with `sysml_get_element_tree`, `sysml_get_element` and `sysml_read_requirements_document`, and records found, partly found or missing with the element path.
 3. Rubric judge: traceability to the source, decomposition sanity, cross-view consistency, each 0 to 5 with a reason.
 
