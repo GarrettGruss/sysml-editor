@@ -57,14 +57,11 @@ function metadataDef(index: ModelIndex, owner: Element, name: string): Element |
   return def;
 }
 
-/** One `private import Pkg::*;` for the package of the definition instead of an import per definition, when that keeps every name resolving. */
-function packageImport(index: ModelIndex, def: Element, need: ImportNeed): ImportNeed {
+/** The `private import Pkg::*;` for the package of `def` (undefined when it is not in a package). */
+function packageImport(def: Element, need: ImportNeed): ImportNeed | undefined {
   const pkgName = def.owner?.qualifiedName;
-  if (pkgName === undefined || !def.owner || !(def.owner.kind === "package" || def.owner.kind === "library package")) return need;
-  const wide: ImportNeed = { pkg: need.pkg, text: `private import ${pkgName}::*;` };
-  const e = importEdits(index, [wide]);
-  if (!e.ok) return need;
-  return checkResolutionPreserved(index, { ok: true, edits: e.edits, description: "import" }, { within: need.pkg }).ok ? wide : need;
+  if (pkgName === undefined || !def.owner || !(def.owner.kind === "package" || def.owner.kind === "library package")) return undefined;
+  return { pkg: need.pkg, text: `private import ${pkgName}::*;` };
 }
 
 export interface MetadataParts {
@@ -80,6 +77,8 @@ export interface MetadataParts {
 export function metadataParts(index: ModelIndex, owner: Element, specs: readonly MetadataSpec[]): MetadataParts | PlanFailure {
   const out: MetadataParts = { ok: true, prefix: "", body: [], needs: [] };
   const seen = new Set<Element>();
+  const wide: (ImportNeed | undefined)[] = [];
+  const defs: Element[] = [];
   for (const s of specs) {
     const def = metadataDef(index, owner, s.name);
     if (!("kind" in def)) return def;
@@ -87,7 +86,7 @@ export function metadataParts(index: ModelIndex, owner: Element, specs: readonly
     seen.add(def);
     const r = referenceText(index, def, owner);
     if (!r.ok) return r;
-    if (r.need) out.needs.push(packageImport(index, def, r.need));
+    if (r.need) { out.needs.push(r.need); wide.push(packageImport(def, r.need)); defs.push(def); }
     const values = Object.entries(s.values ?? {});
     if (s.hash) {
       if (values.length) return fail(`#${s.name} cannot carry attribute values; use an @${s.name} annotation (hash: false).`);
@@ -102,6 +101,14 @@ export function metadataParts(index: ModelIndex, owner: Element, specs: readonly
       parts.push(`${k} = ${t};`);
     }
     out.body.push(parts.length ? `@${r.text} { ${parts.join(" ")} }` : `@${r.text};`);
+  }
+  // One wildcard import per package, kept only when the whole set leaves every existing name resolving as before.
+  if (out.needs.length && wide.every((w) => w !== undefined)) {
+    const e = importEdits(index, wide as ImportNeed[]);
+    const pkgs = new Set(out.needs.map((n) => n.pkg));
+    // The short names written must stay unambiguous across the imported packages.
+    const clash = defs.some((d) => wide.some((w) => index.findByQualifiedName(w!.text.replace(/^private import |::\*;$/g, "")).some((p) => p.members.some((m) => m !== d && m.name !== undefined && m.name === d.name))));
+    if (!clash && e.ok && [...pkgs].every((pkg) => checkResolutionPreserved(index, { ok: true, edits: e.edits, description: "import" }, { within: pkg }).ok)) out.needs = wide as ImportNeed[];
   }
   return out;
 }

@@ -54,4 +54,26 @@ describe("metadata names (#159)", () => {
     expect(r.isError).toBe(true);
     expect(r.text).toMatch(/ambiguous.*A::T.*B::T/);
   });
+  it("keeps single-definition imports when the combined wildcards would make a name ambiguous", async () => {
+    const { host, ctx } = setup("package Model { part def Q; } package A { metadata def X; metadata def Y; } package B { metadata def Y; }");
+    const r = await invokeTool("sysml_set_element_properties", { element: "Model::Q", addMetadata: [{ name: "A::X", hash: true }, { name: "B::Y", hash: true }] }, ctx);
+    expect(r.isError, r.text).toBeUndefined();
+    const t = host.disk.get(URI)!;
+    expect(t).not.toContain("::*;");
+    expect(t).toContain("import A::X;");
+  });
+  it("keeps nested references resolving to the owner's own members when a wildcard is added", async () => {
+    const { host, ctx } = setup("package Model { part def Q; part def T; package Inner { part def U :> T; } } package A { metadata def Tag; part def T; }");
+    const r = await invokeTool("sysml_set_element_properties", { element: "Model::Q", addMetadata: [{ name: "Tag", hash: true }] }, ctx);
+    expect(r.isError, r.text).toBeUndefined();
+    const u = ctx.index.findByQualifiedName("Model::Inner::U")[0]!;
+    expect(ctx.index.resolve("T", u)?.qualifiedName).toBe("Model::T");
+    expect(host.disk.get(URI)).toContain("#Tag part def Q");
+  });
+  it("deletes one of two identical unnamed statements by index", async () => {
+    const { host, ctx } = setup("package P { part a; part b; dependency from a to b; dependency from a to b; }");
+    const r = await invokeTool("sysml_delete_element", { statement: { owner: "P", kind: "dependency", ends: ["a", "b"], index: 1 } }, ctx);
+    expect(r.isError, r.text).toBeUndefined();
+    expect(host.disk.get(URI)!.match(/dependency/g)).toHaveLength(1);
+  });
 });
