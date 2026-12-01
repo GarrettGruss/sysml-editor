@@ -19,6 +19,8 @@ export interface DiagramBuild {
   deep?: Element[];
   /** Elements whose owned relationship statements (flows, successions, connections) are drawn when both ends are shown, wherever they are owned. */
   scan?: Element[];
+  /** Drop flows that start and end on the same node (functions of one system): SV-2 shows flows between systems only. */
+  systemFlowsOnly?: boolean;
 }
 
 const FLOW_KINDS = ["message", "flow", "succession flow", "flow def"];
@@ -89,7 +91,7 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
     case "SV-1": case "SV-2": {
       const systems = structuresHolding(root, tagged(["System"])).filter((s) => s.members.some((m) => m.kind === "connect" || m.kind === "message" || m.kind.includes("interface") || m.kind.includes("flow")));
       const dropEdges = id === "SV-1" ? FLOW_KINDS : ["connect", "connection", "bind", "interface", "message"];
-      return [...systems.map((r) => ({ root: r, kind, extra: [], dropEdges })), ...plain];
+      return [...systems.map((r) => ({ root: r, kind, extra: [], dropEdges, systemFlowsOnly: id === "SV-2" })), ...plain];
     }
     case "SV-4": {
       const all = outermost(tagged(["SystemFunction"]).filter(isActionLike));
@@ -131,6 +133,13 @@ export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: Source
   if (b.dropEdges) {
     const res = resolveDiagram(doc, index, { sourceOf });
     const drop = new Set(doc.edges.filter((e) => b.dropEdges!.includes(res.get(e.id)?.kind ?? "")).map((e) => e.id));
+    if (b.systemFlowsOnly) {
+      for (const e of doc.edges) {
+        const el = res.get(e.id);
+        if (el?.kind !== "flow") continue;
+        if (e.source === e.target) drop.add(e.id);
+      }
+    }
     if (drop.size) doc = { ...doc, edges: doc.edges.filter((e) => !drop.has(e.id)) };
   }
   return doc;
