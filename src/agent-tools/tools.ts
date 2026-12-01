@@ -1,5 +1,6 @@
 import { lintDiagram } from "../diagram/lint.js";
 import { isLibraryUri, splitQualified, type Element, type ModelIndex } from "../model/index.js";
+import { annotationNames } from "../dodaf/library.js";
 import { isVisible, visibleChildren, workspaceUris } from "../tree/tree-model.js";
 import { diagramToolDefinitions } from "./diagram-tools.js";
 import { editToolDefinitions } from "./edit-tools.js";
@@ -209,6 +210,7 @@ function describeElement(e: Element, ctx: ToolContext) {
     ...(e.direction ? { direction: e.direction } : {}),
     visibility: e.visibility,
     owner: e.owner?.qualifiedName,
+    metadata: annotationNames(ctx.index, e),
     ownedMembers: owned.slice(0, MEMBER_CAP).map((m) => ({ name: m.name, kind: m.kind, ...(m.direction ? { direction: m.direction } : {}), type: typeOf(m) })),
     ...(owned.length > MEMBER_CAP ? { ownedMembersTotal: owned.length } : {}),
     relationships: rels.slice(0, MEMBER_CAP).map((m) => ({ kind: m.kind, name: m.name, ends: m.ends, ...lines(m) })),

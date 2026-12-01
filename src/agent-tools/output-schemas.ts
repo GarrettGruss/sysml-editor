@@ -53,7 +53,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
         obj(
           {
             kind: str, name: str, qualifiedName: str, owner: str, file: str, startLine: int, endLine: int, readOnly: bool, documentation: str, multiplicity: str,
-            types: strings, specializes: strings, subsets: strings, redefines: strings, ownedMembers: objs, ownedMembersTotal: int, relationships: objs, note: str,
+            types: strings, metadata: strings, specializes: strings, subsets: strings, redefines: strings, ownedMembers: objs, ownedMembersTotal: int, relationships: objs, note: str,
           },
           ["kind", "qualifiedName"],
         ),
