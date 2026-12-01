@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::EmergencyDispatch::Operational::handleEmergency",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyDispatch::Operational::handleEmergency"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::EmergencyDispatch::Operational::handleEmergency::referNonEmergency",
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::EmergencyDispatch::Operational::handleEmergency::monitorResponse",
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::EmergencyDispatch::Operational::handleEmergency::closeMerge",
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "Model::EmergencyDispatch::Operational::handleEmergency::closeIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "start",
+        "ends": []
+      },
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "done",
+        "ends": []
+      },
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::EmergencyDispatch::Operational::handleEmergency::answerCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::EmergencyDispatch::Operational::handleEmergency::locateCaller",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::EmergencyDispatch::Operational::handleEmergency::interviewCaller",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::EmergencyDispatch::Operational::handleEmergency::createIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::EmergencyDispatch::Operational::handleEmergency::classifyIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::EmergencyDispatch::Operational::handleEmergency::triage",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::EmergencyDispatch::Operational::handleEmergency::recommendUnits",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::EmergencyDispatch::Operational::handleEmergency::dispatchUnits",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "answerCall"
+        ]
+      },
+      "source": "n14",
+      "target": "n2"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "succession",
+        "ends": [
+          "dispatchUnits",
+          "monitorResponse"
+        ]
+      },
+      "source": "n9",
+      "target": "n11"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "succession",
+        "ends": [
+          "referNonEmergency",
+          "closeMerge"
+        ]
+      },
+      "source": "n10",
+      "target": "n12"
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "succession",
+        "ends": [
+          "monitorResponse",
+          "closeMerge"
+        ]
+      },
+      "source": "n11",
+      "target": "n12"
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "succession",
+        "ends": [
+          "closeIncident",
+          "done"
+        ]
+      },
+      "source": "n13",
+      "target": "n15"
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "succession",
+        "ends": [
+          "closeMerge",
+          "closeIncident"
+        ]
+      },
+      "source": "n12",
+      "target": "n13"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "succession",
+        "ends": [
+          "answerCall",
+          "locateCaller"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "succession",
+        "ends": [
+          "locateCaller",
+          "interviewCaller"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "succession",
+        "ends": [
+          "interviewCaller",
+          "createIncident"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "succession",
+        "ends": [
+          "createIncident",
+          "classifyIncident"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "succession",
+        "ends": [
+          "classifyIncident",
+          "triage"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "succession",
+        "ends": [
+          "triage",
+          "recommendUnits"
+        ]
+      },
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "succession",
+        "ends": [
+          "recommendUnits",
+          "dispatchUnits"
+        ]
+      },
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Operational::handleEmergency",
+        "kind": "succession",
+        "ends": [
+          "triage",
+          "referNonEmergency"
+        ]
+      },
+      "source": "n7",
+      "target": "n10"
+    }
+  ]
+}

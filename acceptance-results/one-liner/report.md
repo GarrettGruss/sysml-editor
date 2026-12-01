@@ -84,3 +84,24 @@ Hand edits: 0 (run 3: 1; runs 1-2: whole model). Tool calls: about 270.
 Note: subagents saw tool schemas from the last /mcp reconnect, so #156's new parameters (metadata on relationships, attribute value in the schema) were not visible; the builder used two calls per tagged flow.
 New deficiencies filed: #159 (metadata name resolution/imports), #160 (undeclared names in expressions not reported), #161 (SV-2 self-loops), #162 (delete unnamed relationship).
 Verdict: pending maintainer review.
+
+---
+
+# Run 5 (builder Sonnet high; extension 549f349 = deploy/v0.6.0 after #163-#165)
+
+Layer 1: all grade-cli checks pass; sysml_validate clean; plan gaps none (missing OV1Graphic only).
+Per-view: 14 of 17 real, no self-loops anywhere. Weak: OV-1 9/0, CV-2 7/0 (specialisation edges not drawn), SV-4 15/6 rooted at a leaf function.
+Layer 2: 6 found, 2 partly (Responder split; incident report via call taker), 1 missing (no answer-to-dispatch time requirement; 9 requirements are stage times).
+Layer 3: traceability 4, decomposition 4, cross-view consistency 4.
+Hand edits: 1 (attribute values for standard ids; the parameter exists since #156 but the session's tool schemas were stale, see #169).
+New deficiencies filed: #166 (StdV-1 contract), #167 (SV-4 root and gap; CV-2 specialisation edges), #168 (succession owner; remove+add metadata), #169 (stale MCP schemas).
+Verdict: pending maintainer review.
+
+# Summary across runs (one-liner case)
+| Run | Builder | Extension | Real views | Found/partly/missing | Rubric | Hand edits |
+|---|---|---|---|---|---|---|
+| 1 | Sonnet low | feat branch | 15 (2 skipped) | 7/1/1 | 3/4/3 | whole model |
+| 2 | Sonnet high | feat branch | 10 | 5/3/1 | 4/3/2 | whole model |
+| 3 | Sonnet high | 95579b8 | 16 | 6/3/0 | 4/4/4 | 1 |
+| 4 | Sonnet high | 357ccf1 | 15 | 6/3/0 | 4/4/4 | 0 |
+| 5 | Sonnet high | 549f349 | 14 | 6/2/1 | 4/4/4 | 1 |

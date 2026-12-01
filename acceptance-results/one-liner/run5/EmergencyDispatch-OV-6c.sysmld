@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::EmergencyDispatch::Operational::DispatchEnterprise",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::caller"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::callTaker"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::dispatcher"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::supervisor"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::policeUnit"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::fireUnit"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::emsUnit"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::hospital"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::mCall",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::mIncident",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::mDispatchFire",
+      "source": "n4",
+      "target": "n7"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::mDispatchEms",
+      "source": "n4",
+      "target": "n8"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::mFireStatus",
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::mEscalate",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::mHandoff",
+      "source": "n8",
+      "target": "n9"
+    }
+  ]
+}

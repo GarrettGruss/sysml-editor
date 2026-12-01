@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch::captureCallDetails",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch::captureCallDetails"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch::closeIncidentRecord"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch::manageEmergencyResponse"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::EmergencyDispatch::Systems::RadioSystem::relayVoice"
+    },
+    {
+      "id": "n13",
+      "ref": "Model::EmergencyDispatch::Systems::MobileDataTerminal::displayDispatchOrder"
+    },
+    {
+      "id": "n14",
+      "ref": "Model::EmergencyDispatch::Systems::VehicleLocationSystem::reportPosition"
+    },
+    {
+      "id": "n15",
+      "ref": "Model::EmergencyDispatch::Systems::IncidentRecordsSystem::archiveIncident"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::EmergencyDispatch::Systems::CallAnsweringSystem::receiveCall"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::EmergencyDispatch::Systems::CallAnsweringSystem::transferCall"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::EmergencyDispatch::Systems::LocationService::provideCallerLocation"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch::registerIncident"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch::assignPriority"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch::recommendResources"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch::issueDispatchOrder"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch::trackUnits"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch",
+        "kind": "succession",
+        "ends": [
+          "captureCallDetails",
+          "registerIncident"
+        ]
+      },
+      "source": "n1",
+      "target": "n5"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch",
+        "kind": "succession",
+        "ends": [
+          "registerIncident",
+          "assignPriority"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch",
+        "kind": "succession",
+        "ends": [
+          "assignPriority",
+          "recommendResources"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch",
+        "kind": "succession",
+        "ends": [
+          "recommendResources",
+          "issueDispatchOrder"
+        ]
+      },
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch",
+        "kind": "succession",
+        "ends": [
+          "issueDispatchOrder",
+          "trackUnits"
+        ]
+      },
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Systems::ComputerAidedDispatch",
+        "kind": "succession",
+        "ends": [
+          "trackUnits",
+          "closeIncidentRecord"
+        ]
+      },
+      "source": "n9",
+      "target": "n10"
+    }
+  ]
+}

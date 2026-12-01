@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::EmergencyDispatch::Systems::DispatchSystemSuite",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::p25Radio"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::oasisEdxl"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::callAnswering"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::locationService"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::cad"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::radio"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::mdt"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::avl"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::records"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::nenaI3"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::mCallData",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::mLocation",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::mOrder",
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::mStatus",
+      "source": "n6",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::mArchive",
+      "source": "n4",
+      "target": "n8"
+    }
+  ]
+}

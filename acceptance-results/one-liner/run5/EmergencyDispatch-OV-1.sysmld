@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::EmergencyDispatch::Operational::DispatchEnterprise",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::supervisor",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::policeUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::fireUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::emsUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::EmergencyDispatch::Operational::DispatchEnterprise::hospital",
+      "parent": "n1"
+    }
+  ],
+  "edges": []
+}

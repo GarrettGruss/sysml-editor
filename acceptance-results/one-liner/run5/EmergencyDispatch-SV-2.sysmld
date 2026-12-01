@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::EmergencyDispatch::Systems::DispatchSystemSuite",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::p25Radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::oasisEdxl",
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::callAnswering",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::locationService",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::cad",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::mdt",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::avl",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::records",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::nenaI3",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::orderToVehicle",
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e11",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::statusFromVehicle",
+      "source": "n6",
+      "target": "n4"
+    },
+    {
+      "id": "e12",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::positionReport",
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e13",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::incidentArchive",
+      "source": "n4",
+      "target": "n8"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::callData",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e9",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::callerLocation",
+      "source": "n3",
+      "target": "n4"
+    }
+  ]
+}

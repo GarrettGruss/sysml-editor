@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::EmergencyDispatch::Systems::DispatchSystemSuite",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::p25Radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::oasisEdxl",
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::callAnswering",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::locationService",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::cad",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::mdt",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::avl",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::records",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::EmergencyDispatch::Systems::DispatchSystemSuite::nenaI3",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Systems::DispatchSystemSuite",
+        "kind": "connect",
+        "ends": [
+          "callAnswering",
+          "cad"
+        ]
+      },
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Systems::DispatchSystemSuite",
+        "kind": "connect",
+        "ends": [
+          "locationService",
+          "cad"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Systems::DispatchSystemSuite",
+        "kind": "connect",
+        "ends": [
+          "callAnswering",
+          "locationService"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Systems::DispatchSystemSuite",
+        "kind": "connect",
+        "ends": [
+          "cad",
+          "radio"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Systems::DispatchSystemSuite",
+        "kind": "connect",
+        "ends": [
+          "cad",
+          "mdt"
+        ]
+      },
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Systems::DispatchSystemSuite",
+        "kind": "connect",
+        "ends": [
+          "avl",
+          "cad"
+        ]
+      },
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::Systems::DispatchSystemSuite",
+        "kind": "connect",
+        "ends": [
+          "cad",
+          "records"
+        ]
+      },
+      "source": "n4",
+      "target": "n8"
+    }
+  ]
+}
