@@ -19,6 +19,17 @@ export interface LintOptions {
   maxElements?: number;
 }
 
+/** Ids of the nodes that a message ends on, or that contain such a node (a message from `a.b` uses `a` too). */
+export function nodesWithMessages(doc: DiagramDocument): Set<string> {
+  const byId = new Map(doc.nodes.map((n) => [n.id, n]));
+  const used = new Set<string>();
+  for (const e of doc.edges) {
+    for (let id: string | undefined = e.source; id !== undefined && !used.has(id); id = byId.get(id)?.parent) used.add(id);
+    for (let id: string | undefined = e.target; id !== undefined && !used.has(id); id = byId.get(id)?.parent) used.add(id);
+  }
+  return used;
+}
+
 /**
  * Warnings for one diagram. Size uses only stored node positions and sizes (layout happens in
  * the webview): nodes without all of x, y, w, h are ignored, and with none the check is skipped.
@@ -40,8 +51,7 @@ export function lintDiagram(doc: DiagramDocument, index: ModelIndex, sourceOf: S
   }
 
   if (doc.kind === "sequence") {
-    const touched = new Set<string>();
-    for (const e of doc.edges) (touched.add(e.source), touched.add(e.target));
+    const touched = nodesWithMessages(doc);
     for (const n of shown) {
       const el = resolution.get(n.id);
       if (!el || !el.isUsage || el.kind === "message" || touched.has(n.id)) continue;

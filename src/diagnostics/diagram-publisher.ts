@@ -10,13 +10,16 @@ const DELAY_MS = 1000;
 export function registerDiagramDiagnostics(index: ModelIndex): vscode.Disposable {
   const collection = vscode.languages.createDiagnosticCollection("sysml-diagram");
   let timer: NodeJS.Timeout | undefined;
+  let disposed = false;
   const publish = async (uri: vscode.Uri): Promise<void> => {
+    if (disposed) return;
     try {
       const text = new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
       const parsed = parseDiagram(text);
       if (!parsed.ok) return void collection.delete(uri);
       const maxElements = vscode.workspace.getConfiguration("sysml.diagram").get<number>("maxElements", DEFAULT_MAX_ELEMENTS);
       const sourceOf = makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString());
+      if (disposed) return;
       collection.set(uri, lintDiagram(parsed.doc, index, sourceOf, { maxElements }).map((w) => {
         const d = new vscode.Diagnostic(new vscode.Range(0, 0, 0, 1), w.message, vscode.DiagnosticSeverity.Warning);
         d.source = "sysml";
@@ -24,12 +27,16 @@ export function registerDiagramDiagnostics(index: ModelIndex): vscode.Disposable
         return d;
       }));
     } catch {
-      collection.delete(uri);
+      if (!disposed) collection.delete(uri);
     }
   };
   const all = async () => {
     timer = undefined;
-    for (const u of await vscode.workspace.findFiles("**/*.sysmld", "**/node_modules/**")) await publish(u);
+    const files = await vscode.workspace.findFiles("**/*.sysmld", "**/node_modules/**");
+    if (disposed) return;
+    const live = new Set(files.map((f) => f.toString()));
+    collection.forEach((u) => live.has(u.toString()) || collection.delete(u));
+    for (const u of files) await publish(u);
   };
   const schedule = () => {
     if (timer) clearTimeout(timer);
@@ -47,6 +54,7 @@ export function registerDiagramDiagnostics(index: ModelIndex): vscode.Disposable
   schedule();
   return {
     dispose: () => {
+      disposed = true;
       if (timer) clearTimeout(timer);
       for (const s of subs) s.dispose();
       collection.dispose();

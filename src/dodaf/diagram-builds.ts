@@ -1,6 +1,7 @@
 /** Which element and content each DoDAF diagram view is drawn from when the architecture root is a package (#137, #138). No `vscode` import. */
 import { createDiagram, addElement, addElements, isStructure, rootProblem } from "../diagram/create.js";
 import type { DiagramDocument, DiagramKind } from "../diagram/format.js";
+import { nodesWithMessages } from "../diagram/lint.js";
 import { relationOf } from "../diagram/relations.js";
 import { ownedCandidates, resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
 import { isActionLike, ownsMessages, type Element, type ModelIndex } from "../model/index.js";
@@ -166,8 +167,7 @@ function addNested(doc0: DiagramDocument, index: ModelIndex, b: DiagramBuild, so
 
 /** Removes the lifelines no message touches (#175); the root frame stays. */
 function dropIdleLifelines(doc: DiagramDocument, root: Element): DiagramDocument {
-  const touched = new Set<string>();
-  for (const e of doc.edges) (touched.add(e.source), touched.add(e.target));
+  const touched = nodesWithMessages(doc);
   const idle = new Set(doc.nodes.filter((n) => n.ref !== root.qualifiedName && !touched.has(n.id)).map((n) => n.id));
   return idle.size ? { ...doc, nodes: doc.nodes.filter((n) => !idle.has(n.id)) } : doc;
 }

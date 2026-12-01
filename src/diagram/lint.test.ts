@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
 import { createDiagram } from "./create.js";
 import type { DiagramDocument } from "./format.js";
-import { DEFAULT_MAX_ELEMENTS, MAX_DIAGRAM_EXTENT, lintDiagram } from "./lint.js";
+import { DEFAULT_MAX_ELEMENTS, MAX_DIAGRAM_EXTENT, lintDiagram, nodesWithMessages } from "./lint.js";
 import { makeSourceMapper } from "./resolve.js";
 
 const sourceOf = makeSourceMapper("file:///w");
@@ -38,5 +38,18 @@ describe("lintDiagram", () => {
     expect(codes(wide, index)).toEqual(["too-large"]);
     const ok = { ...wide, nodes: wide.nodes.map((n, i) => (i === 1 ? { ...n, x: 500 } : n)) };
     expect(codes(ok, index)).toEqual([]);
+  });
+});
+
+describe("nested lifelines", () => {
+  it("count a parent of a message end as used", () => {
+    const index = setup();
+    const doc = createDiagram(index, "P::S", "sequence");
+    const idle = doc.nodes.find((n) => n.ref?.endsWith("::idle"))!;
+    const a = doc.nodes.find((n) => n.ref?.endsWith("::a"))!;
+    expect(nodesWithMessages(doc).has(idle.id)).toBe(false);
+    const nested = { ...doc, nodes: doc.nodes.map((n) => (n.id === a.id ? { ...n, parent: idle.id } : n)) };
+    expect(nodesWithMessages(nested).has(idle.id)).toBe(true);
+    expect(codes(nested, index)).toEqual([]);
   });
 });
