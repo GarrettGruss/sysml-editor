@@ -51,10 +51,6 @@ export function activate(context: vscode.ExtensionContext): TestApi {
 
   // A single click only selects; a double click on an element opens it (also: right-click, Go to Definition).
   const isDoubleClick = createDoubleClickDetector();
-  context.subscriptions.push(view.onDidChangeSelection((e) => {
-    const n = e.selection.length === 1 ? e.selection[0] : undefined;
-    if (isDoubleClick(n?.id) && n && !n.kind) void vscode.commands.executeCommand("sysml.goToDefinition", n);
-  }));
 
   const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m));
   const files = new DiagramFiles();
@@ -113,6 +109,10 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     registerCursorSync(model.index, view, provider, (m) => log.warn(m)),
     diagrams,
     requirements,
+    // Internal (not contributed, so not in the palette): fired by every click on an element item.
+    vscode.commands.registerCommand("sysml.tree.elementClick", (node: ModelNode) => {
+      if (isDoubleClick(node.id)) void vscode.commands.executeCommand("sysml.goToDefinition", node);
+    }),
     files,
     ...registerDiagramCommands({ model, diagrams, files }),
     ...registerModelCommands({ model, actions, diagrams, selection: () => view.selection }),
