@@ -7,7 +7,7 @@ import { isLibraryUri, unquoteName, virtualNode, type Element } from "../model/i
 import { isCode, tokenize } from "../edit/text.js";
 import { resolveReference, statementFingerprint } from "../diagram/resolve.js";
 import type { OpFailure, OpOk, OpResult, Properties, Target } from "../model-service/service.js";
-import type { MetadataSpec } from "../edit/index.js";
+import type { MetadataSpec, MetadataValue } from "../edit/index.js";
 import { CREATABLE_KINDS, USAGE_KINDS } from "../model-service/kinds.js";
 import { ToolError, type EditContext, type JsonSchema, type ToolContext, type ToolDefinition } from "./types.js";
 
@@ -120,6 +120,15 @@ function metadataInput(v: unknown): MetadataSpec[] | undefined {
   });
 }
 
+const valueProp: JsonSchema = { description: "Value of an attribute usage (`attribute id = \"x\";`): a string (written quoted), number, boolean, or { raw: \"source text\" } for an enum literal, reference or expression." };
+
+function valueInput(v: unknown): MetadataValue | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") return v;
+  if (typeof v === "object" && typeof (v as { raw?: unknown }).raw === "string") return { raw: (v as { raw: string }).raw };
+  throw new ToolError("`value` must be a string, number, boolean or { raw: \"source text\" }.");
+}
+
 // ------------------------------------------------------------------ sysml_create_element
 
 const createElement: ToolDefinition = {
@@ -128,7 +137,7 @@ const createElement: ToolDefinition = {
     "Create a new element in the model by inserting its declaration into the owner's .sysml source, exactly as the diagram palette and the tree's Add Child do (minimal text edit, indentation copied, a body created when the owner ends in `;`). " +
     "`owner` is the qualified name of the package, definition or usage to add it to (a feature a usage only inherits cannot be the owner; add to the usage itself). `kind` is one of: " + KINDS.join(", ") + ". " +
     "`state` and `state def` add states (inside a state or state definition they are nested states); `fork`, `join`, `decide` and `merge` add control nodes and are only allowed inside an action or action definition: give them a name, because successions refer to nodes by name. " +
-    "Optional `type` (qualified name or name of a definition of the matching kind; an import is added when needed), `multiplicity` (e.g. 0..1 or *), `shortName` and `documentation`. " +
+    "Optional `value` for an attribute (`attribute id = \"NENA-i3\";`), `type` (qualified name or name of a definition of the matching kind; an import is added when needed), `multiplicity` (e.g. 0..1 or *), `shortName` and `documentation`. " +
     "`ref: true` adds a reference usage (`ref item standard : Standards::IetfSip;`) that cites an element instead of owning one: give `type` as the cited element's definition. `metadata` adds metadata usages in the same edit (`#Capability` prefixes and `@Vision { text = \"...\"; }` annotations). " +
     "With `diagram`, a node for the new element is also placed on that diagram. The edit is applied directly, the file is saved, and the user can undo it in one step. " +
     "Returns JSON with the new element's qualifiedName, the files changed and (with `diagram`) the placement. Refused for files with syntax errors, in an untrusted workspace and for names that already exist in the owner. Not for deleting (sysml_delete_element) or changing (sysml_set_element_properties).",
@@ -144,6 +153,7 @@ const createElement: ToolDefinition = {
       documentation: { type: "string", description: "Documentation text, written as a doc comment." },
       ref: { type: "boolean", description: "Add a ref usage (`ref part x : T;`); usage kinds only." },
       metadata: metadataProp,
+      value: valueProp,
       diagram: diagramProp,
     },
     required: ["owner", "kind", "name"],
@@ -165,7 +175,9 @@ const createElement: ToolDefinition = {
       ...(typeof input.documentation === "string" && input.documentation !== "" ? { documentation: input.documentation } : {}),
       ...(input.ref === true ? { ref: true } : {}),
       ...(metadataInput(input.metadata)?.length ? { metadata: metadataInput(input.metadata)! } : {}),
+      ...(valueInput(input.value) !== undefined ? { value: valueInput(input.value)! } : {}),
     };
+    if (spec.value !== undefined && spec.kind !== "attribute") throw new ToolError("`value` applies to attribute usages (kind attribute).");
     if (spec.ref && !USAGE_KINDS.includes(spec.kind)) throw new ToolError("`ref` applies to usage kinds only (part, port, attribute, item, ...).");
     const r = ok(await ed.service.addElement(owner.element, spec, { ...(owner.context ? { context: owner.context } : {}), ...(target ? { diagram: target.uri, placement: { diagram: target.uri } } : {}) }));
     return summary(ctx, r, { created: { qualifiedName: r.element?.qualifiedName, kind: spec.kind, name: spec.name }, ...placementNote(ctx, r, target) });
@@ -271,7 +283,7 @@ const renameElement: ToolDefinition = {
 const setProperties: ToolDefinition = {
   name: "sysml_set_element_properties",
   description:
-    "Change properties of an element in its .sysml source: `name`, `shortName`, `type` (of a usage: qualified name or name of a definition; an import is added when needed), `multiplicity` and `documentation`, and add (`addMetadata`) or remove (`removeMetadata`) metadata usages: `#Tag` prefixes and `@Annotation { attribute = value; }` members, for example `addMetadata: [{ name: \"Vision\", values: { text: \"...\" } }, { name: \"Capability\", hash: true }]`, `removeMetadata: [\"Vision\"]`. " +
+    "Change properties of an element in its .sysml source: `name`, `shortName`, `type` (of a usage: qualified name or name of a definition; an import is added when needed), `multiplicity`, `documentation`, the `value` of an attribute (`attribute id = \"x\";`), and add (`addMetadata`) or remove (`removeMetadata`) metadata usages: `#Tag` prefixes and `@Annotation { attribute = value; }` members, for example `addMetadata: [{ name: \"Vision\", values: { text: \"...\" } }, { name: \"Capability\", hash: true }]`, `removeMetadata: [\"Vision\"]`. " +
     "Give only the properties to change; an empty string removes shortName, type, multiplicity or documentation. All changes are one edit. " +
     "A feature that a usage only inherits cannot be changed from the usage (the error names the declaring definition). Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed and the qualifiedName after the edit.",
   inputSchema: {
@@ -283,6 +295,7 @@ const setProperties: ToolDefinition = {
       type: { type: "string", description: "Type of a usage; empty removes it." },
       multiplicity: { type: "string", description: "Multiplicity, e.g. 4, 0..1 or *; empty removes it." },
       documentation: { type: "string", description: "Documentation text; empty removes it." },
+      value: { ...valueProp, description: "Value of an attribute usage; an empty string removes it. " + valueProp.description },
       addMetadata: metadataProp,
       removeMetadata: { type: "array", items: { type: "string", minLength: 1 }, description: "Names of metadata usages to remove (#Tag or @Annotation, written with or without the symbol)." },
     },
@@ -296,10 +309,11 @@ const setProperties: ToolDefinition = {
     const props: Properties = {};
     if (typeof input.name === "string") props.name = input.name;
     for (const k of ["shortName", "type", "multiplicity", "documentation"] as const) if (typeof input[k] === "string") props[k] = input[k] === "" ? null : (input[k] as string);
+    if (input.value !== undefined) props.value = input.value === "" ? null : valueInput(input.value)!;
     const add = metadataInput(input.addMetadata);
     if (add?.length) props.addMetadata = add;
     if (Array.isArray(input.removeMetadata) && input.removeMetadata.length) props.removeMetadata = input.removeMetadata.map(String);
-    if (Object.keys(props).length === 0) throw new ToolError("Give at least one property to change: name, shortName, type, multiplicity, documentation, addMetadata or removeMetadata.");
+    if (Object.keys(props).length === 0) throw new ToolError("Give at least one property to change: name, shortName, type, multiplicity, documentation, value, addMetadata or removeMetadata.");
     const r = ok(await ed.service.setProperties(t, props));
     return summary(ctx, r, {
       qualifiedName: r.element?.qualifiedName,
@@ -412,6 +426,7 @@ const createRelationship: ToolDefinition = {
       name: { type: "string", description: "message or flow: optional name." },
       itemType: { type: "string", description: "message or flow: optional item type (qualified name or name of a definition)." },
       documentation: { type: "string", description: "flow: optional doc text of the flow." },
+      metadata: { ...metadataProp, description: "flow, allocate or connection: metadata usages written on the new statement (same shape as sysml_create_element), e.g. [{ name: \"OperationalExchange\", hash: true }]." },
       diagram: diagramProp,
     },
     required: ["kind"],
@@ -426,6 +441,8 @@ const createRelationship: ToolDefinition = {
     };
     const target = await diagramTarget(ctx, ed, input);
     const origin = target ? { diagram: target.uri, placement: { diagram: target.uri } } : {};
+    const relMeta = metadataInput(input.metadata)?.length ? metadataInput(input.metadata) : undefined;
+    if (relMeta && input.kind !== "flow" && input.kind !== "allocate" && input.kind !== "connection") throw new ToolError("`metadata` on a relationship applies to flow, allocate and connection.");
     if (input.kind === "succession" || input.kind === "transition") {
       const owner = locate(ctx, ed, need("owner"), "owner element");
       const refusal = owner.context ? ed.service.refuseIfInherited(owner, "extended") : undefined;
@@ -463,7 +480,7 @@ const createRelationship: ToolDefinition = {
         ...(typeof input.itemType === "string" && input.itemType !== "" ? { itemType: input.itemType } : {}),
         ...(typeof input.documentation === "string" && input.documentation !== "" ? { documentation: input.documentation } : {}),
       };
-      const r = ok(await ed.service.addFlow(owner.element, need("from"), need("to"), { ...spec, ...origin }));
+      const r = ok(await ed.service.addFlow(owner.element, need("from"), need("to"), { ...spec, ...(relMeta ? { metadata: relMeta } : {}), ...origin }));
       return summary(ctx, r, { created: { kind: "flow", owner: input.owner, from: input.from, to: input.to, ...spec }, ...placementNote(ctx, r, target) });
     }
     if (input.kind === "allocate") {
@@ -472,7 +489,7 @@ const createRelationship: ToolDefinition = {
       const ownerT = typeof input.owner === "string" && input.owner !== "" ? locate(ctx, ed, input.owner, "owner element") : undefined;
       const refusal = ownerT?.context ? ed.service.refuseIfInherited(ownerT, "extended") : undefined;
       if (refusal) throw refused(refusal);
-      const r = ok(await ed.service.allocate(a.element, b.element, ownerT?.element, origin));
+      const r = ok(await ed.service.allocate(a.element, b.element, ownerT?.element, origin, relMeta));
       return summary(ctx, r, { created: { kind: "allocate", source: input.source, target: input.target }, ...placementNote(ctx, r, target) });
     }
     if (input.kind === "specialization" || input.kind === "dependency") {
@@ -494,7 +511,7 @@ const createRelationship: ToolDefinition = {
       const owner = locate(ctx, ed, need("owner"), "owner element");
       const a = relationshipEnd(ctx, ed, need("source"), "source", owner.element);
       const b = relationshipEnd(ctx, ed, need("target"), "target", owner.element);
-      const r = ok(await ed.service.connect(owner.element, a, b, origin));
+      const r = ok(await ed.service.connect(owner.element, a, b, { ...origin, ...(relMeta ? { metadata: relMeta } : {}) }));
       return summary(ctx, r, { created: { kind: "connection", owner: input.owner, source: input.source, target: input.target }, ...placementNote(ctx, r, target) });
     }
     if (input.kind === "verify") {
