@@ -1,6 +1,6 @@
 /** Which element and content each DoDAF diagram view is drawn from when the architecture root is a package (#137, #138). No `vscode` import. */
 import { createDiagram, addElement, addElements, isStructure, rootProblem } from "../diagram/create.js";
-import type { DiagramDocument, DiagramKind } from "../diagram/format.js";
+import type { DiagramDocument, DiagramEdge, DiagramKind } from "../diagram/format.js";
 import { nodesWithMessages } from "../diagram/lint.js";
 import { relationOf } from "../diagram/relations.js";
 import { ownedCandidates, resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
@@ -8,6 +8,8 @@ import { isActionLike, ownsMessages, type Element, type ModelIndex } from "../mo
 import { selectByMetadata } from "./library.js";
 import type { ViewId } from "./mapping.js";
 import { VIEWS } from "./mapping.js";
+
+export type PlanVariant = "overview" | "detail" | "group" | "collapsed";
 
 export interface DiagramBuild {
   root: Element;
@@ -24,6 +26,12 @@ export interface DiagramBuild {
   systemFlowsOnly?: boolean;
   /** Show only these members of the root besides the root itself (qualified names). */
   only?: string[];
+  /** Systems only: the functions are hidden and flows between functions are drawn between their systems. */
+  overview?: boolean;
+  /** Qualified names of the systems of an overview. */
+  systems?: string[];
+  /** Behaviour view: show only the root and its direct sub-actions; what is nested deeper is hidden. */
+  collapse?: boolean;
 }
 
 const FLOW_KINDS = ["message", "flow", "succession flow", "flow def"];
@@ -74,7 +82,8 @@ function structuresHolding(root: Element, tagged: Element[]): Element[] {
 }
 
 /** The diagrams to try for view `id`, best first. `p.root` is the architecture root; the last candidate is the plain root. */
-export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind, root: Element): DiagramBuild[] {
+export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind, root: Element, variant?: PlanVariant, systems?: readonly string[]): DiagramBuild[] {
+  if (id === "OV-5b" && variant === "collapsed") return [{ root, kind, extra: [], collapse: true }];
   const under = (e: Element) => e.qualifiedName !== undefined && e.qualifiedName.startsWith(`${root.qualifiedName}::`);
   const tagged = (defs: readonly string[]) => defs.flatMap((d) => selectByMetadata(index, d).filter(under));
   const selects = VIEWS.find((v) => v.id === id)?.selects ?? [];
@@ -99,10 +108,25 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
     case "SV-4": {
       const all = outermost(tagged(["SystemFunction"]).filter(isActionLike));
       if (all.length === 0) return plain;
-      // An action flow view needs an action as its root: take a function of the system that owns the most tagged functions (ties: the first in model order); the others sit beside it and the flows between them are drawn wherever they are owned.
-      const count = (o: Element | undefined) => all.filter((f) => f.owner === o).length;
-      const first = [...all].sort((a, b) => count(b.owner) - count(a.owner))[0]!;
-      return [{ root: first, kind, extra: all.filter((f) => f !== first), scan: statementOwners(index, root) }, ...plain];
+      // Systems functionality: the functions drawn inside the system (structure) that owns them, with the flows between them wherever those are owned. The frame is the plan root when it is itself a system, else the common owner of the systems (a system of systems, or a package: systems are then peers, not contained in one of them).
+      const owners = [...new Set(all.map((f) => f.owner).filter((o): o is Element => o !== undefined && isStructure(o) && o.qualifiedName !== undefined))];
+      const scan = statementOwners(index, root);
+      if (owners.length === 0 || all.some((f) => !f.owner || !owners.includes(f.owner))) {
+        // The functions sit in an action (def) or a package: an action flow view needs an action root, so take the first and draw the others beside it.
+        const first = all[0]!;
+        return [{ root: first, kind, extra: all.filter((f) => f !== first), scan }, ...plain];
+      }
+      const overview = variant === "overview";
+      const group = systems ? owners.filter((o) => systems.includes(o.qualifiedName!)) : owners;
+      const fns = systems ? all.filter((f) => group.includes(f.owner!)) : all;
+      if (group.length === 0) return plain;
+      if (!overview && !systems && isStructure(root) && all.some((f) => f.owner === root)) return [{ root, kind: "interconnection", extra: [], deep: all, scan }, ...plain];
+      if (group.length === 1 && !overview) return [{ root: group[0]!, kind: "interconnection", extra: [], deep: fns, scan }, ...plain];
+      let anc: Element | undefined = group[0]!.owner;
+      while (anc && !group.every((o) => isUnder(anc!, o))) anc = anc.owner;
+      if (!anc || anc.qualifiedName === undefined || !(anc === root || isUnder(root, anc))) anc = root;
+      // The systems are shown (nested in the frame when they are below it) so the functions are always grouped inside the system that performs them.
+      return [{ root: anc, kind: isStructure(anc) ? "interconnection" : "general", extra: [], only: [], deep: [...group, ...fns], scan, ...(overview ? { overview: true, systems: group.map((o) => o.qualifiedName!) } : {}) }, ...plain];
     }
     case "CV-2": {
       const all = tagged(["Capability"]);
@@ -133,6 +157,8 @@ export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: Source
   // Edges drawn while only the root's direct members were shown end on those members: draw them again once the nested ends are shown.
   if (b.deep) doc = { ...doc, edges: [] };
   if (b.deep || b.scan) doc = addNested(doc, index, b, sourceOf);
+  if (b.overview) doc = aggregateToSystems(doc, new Set(b.systems));
+  if (b.collapse) doc = collapseNested(doc);
   if (doc.kind === "sequence") doc = dropIdleLifelines(doc, b.root);
   if (b.dropEdges) {
     const res = resolveDiagram(doc, index, { sourceOf });
@@ -172,4 +198,37 @@ function dropIdleLifelines(doc: DiagramDocument, root: Element): DiagramDocument
   const touched = nodesWithMessages(doc);
   const idle = new Set(doc.nodes.filter((n) => n.ref !== root.qualifiedName && !touched.has(n.id)).map((n) => n.id));
   return idle.size ? { ...doc, nodes: doc.nodes.filter((n) => !idle.has(n.id)) } : doc;
+}
+
+/** Hides every node that is not the frame or a system and draws the flows between functions between the systems that hold them, one edge per pair of systems (the format has no edge label text, so the edge keeps one flow's reference). */
+function aggregateToSystems(doc: DiagramDocument, systems: Set<string>): DiagramDocument {
+  const byId = new Map(doc.nodes.map((n) => [n.id, n]));
+  const frame = doc.nodes[0]!.id;
+  const isSystem = (id: string) => { const r = byId.get(id)?.ref; return r !== undefined && systems.has(r); };
+  const systemOf = (id: string): string | undefined => {
+    for (let cur = byId.get(id); cur; cur = cur.parent !== undefined ? byId.get(cur.parent) : undefined) if (isSystem(cur.id)) return cur.id;
+    return undefined;
+  };
+  const keep = new Set(doc.nodes.filter((n) => n.id === frame || isSystem(n.id)).map((n) => n.id));
+  const seen = new Set<string>();
+  const edges: DiagramEdge[] = [];
+  for (const e of doc.edges) {
+    const s = systemOf(e.source);
+    const t = systemOf(e.target);
+    if (s === undefined || t === undefined || s === t) continue;
+    const key = `${s}>${t}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    edges.push({ ...e, source: s, target: t });
+  }
+  return { ...doc, nodes: doc.nodes.filter((n) => keep.has(n.id)).map((n) => (n.parent !== undefined && !keep.has(n.parent) ? (({ parent: _p, ...r }) => r)(n) : n)), edges };
+}
+
+/** Removes the nodes nested more than one level below the root, with the edges that touch them. */
+function collapseNested(doc: DiagramDocument): DiagramDocument {
+  const byId = new Map(doc.nodes.map((n) => [n.id, n]));
+  const root = doc.nodes[0]!.id;
+  const deep = (n: { parent?: string }): boolean => n.parent !== undefined && n.parent !== root && byId.has(n.parent);
+  const drop = new Set(doc.nodes.filter(deep).map((n) => n.id));
+  return { ...doc, nodes: doc.nodes.filter((n) => !drop.has(n.id)), edges: doc.edges.filter((e) => !drop.has(e.source) && !drop.has(e.target)) };
 }

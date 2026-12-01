@@ -38,3 +38,9 @@ describe("SV-2 on the run 4 model (#161)", () => {
     expect(d.edges.filter((e) => e.source === e.target)).toEqual([]);
   });
 });
+describe("diagram size on the dispatch3 model", () => {
+  it("passes no generated diagram over the 20-element lint limit", async () => {
+    const { diagrams } = await run();
+    for (const d of diagrams.files.values()) if (d !== "invalid") expect(d.nodes.length).toBeLessThanOrEqual(20);
+  });
+});

@@ -39,7 +39,11 @@ describe("DoDAF generator on the nested one-liner model (#153, #154)", () => {
       "OV-6c": "Model::Operational::dispatchEnterprise n=9 e=8",
       "SV-1": "Model::Systems::dispatchSystems n=7 e=6",
       "SV-2": "Model::Systems::dispatchSystems n=7 e=7",
-      "SV-4": "Model::Systems::ComputerAidedDispatch::registerIncident n=14 e=14",
+      "SV-4-Overview": "Model::Systems n=7 e=6",
+      "SV-4-CallHandlingSystem": "Model::Systems::CallHandlingSystem n=6 e=0",
+      "SV-4-ComputerAidedDispatch": "Model::Systems::ComputerAidedDispatch n=9 e=4",
+      "SV-4-GeographicInformationService": "Model::Systems::GeographicInformationService n=3 e=0",
+      "SV-4-OtherSystems": "Model::Systems n=7 e=0",
       "SV-10c": "Model::Systems::dispatchSystems n=7 e=9",
     });
     expect(report.views.filter((v) => v.status === "skipped")).toEqual([]);
@@ -50,7 +54,12 @@ describe("DoDAF generator on the nested one-liner model (#153, #154)", () => {
     expect(ov2.nodes.filter((n) => n.parent !== undefined && n.parent !== ov2.nodes[0]!.id).length).toBe(7);
     // OV-6c: the nested performer is a lifeline.
     expect(file("OV-6c").nodes.some((n) => "ref" in n && n.ref!.endsWith("telecomProvider::networkOperator"))).toBe(true);
-    // SV-4: flows between functions of different owners are drawn.
-    expect(file("SV-4").edges.filter((e) => "ref" in e && e.ref!.includes("dispatchSystems::")).length).toBe(10);
+    // SV-4 overview: the systems only, with flows between them.
+    const ov = [...diagrams.files].find(([k]) => k.endsWith("SV-4-Overview.sysmld"))![1];
+    if (ov === "invalid") throw new Error("overview");
+    expect(ov.edges.length).toBeGreaterThan(0);
+    expect(ov.nodes.every((n) => n.parent === undefined || n.parent === ov.nodes[0]!.id)).toBe(true);
+    // No generated diagram passes the lint limit (SV-4 is split per system).
+    for (const d of diagrams.files.values()) if (d !== "invalid") expect(d.nodes.length).toBeLessThanOrEqual(20);
   });
 });
