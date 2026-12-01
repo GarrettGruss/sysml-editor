@@ -7,6 +7,7 @@ import { resolveDiagram } from "../../diagram/resolve.js";
 import { buildViewModel } from "../../diagram/view-model.js";
 import { absoluteBoxes, clipToBox, countOutsideParent, countOverCompartments, countOverlaps, describeBox, headPoints, wrapText, type Measure } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
+import { checkEdges } from "./metrics.js";
 import { LIGHT_PALETTE, buildSvg, wrapStandalone } from "./svg.js";
 
 const measure: Measure = (t, s) => t.length * (s === "small" ? 5.5 : 6.5);
@@ -100,6 +101,17 @@ describe("layout", () => {
     expect(svg).toContain("«part»");
     expect(svg).not.toContain("class=");
     expect(svg).not.toContain(" style=");
+  });
+});
+
+describe("edges between positioned nodes", () => {
+  it("no edge runs on top of another in the stored-position General View (#187)", async () => {
+    const vm = vmOf("ports-general.sysmld");
+    const l = await layoutDiagram(vm, elk, measure);
+    const r = buildSvg(vm, l.boxes, measure, { palette: LIGHT_PALETTE });
+    const routes = Object.fromEntries([...r.routes].map(([k, v]) => [k, v.map((p) => `${p.x},${p.y}`).join(" ")]));
+    const checks = checkEdges(vm, absoluteBoxes(vm, l.boxes), r.routes, r.labels);
+    expect({ overlaps: checks.edgeOverlaps, routes }).toEqual({ overlaps: 0, routes });
   });
 });
 
