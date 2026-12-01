@@ -19,6 +19,8 @@ The lead sets up one workspace folder per run (with `INPUT.md` and a seed `model
 
 The skill is not run by a GitHub Action: subscription terms forbid automated, non-human access except through an API key. A label-restricted CI variant using an API key or Vertex/Bedrock workload identity federation is possible later and is out of scope.
 
+The host window is titled `ACCEPTANCE HOST` (do not close it by hand); `--headless` forces xvfb-run, and the launcher records the folder in `~/.sysml-editor/acceptance-target` so the bridge prefers it when several editors are live. Builders run at high or xhigh effort (seeds use `sonnet, high`); the grader uses `opus, low`.
+
 Acceptance hosts run with sysml.agent.uiControl on, by maintainer decision on 2026-11-30, so builders can run UI commands such as Add DoDAF Library; the profile is discarded after the run.
 
 ## Scoring layers

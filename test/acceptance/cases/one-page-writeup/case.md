@@ -27,4 +27,4 @@ See `source.md` in this folder.
 
 ## Models
 
-Builder: sonnet, low. Grader: opus, low.
+Builder: sonnet, high. Grader: opus, low.

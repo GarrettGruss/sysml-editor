@@ -4,7 +4,7 @@
  * mode 0600 in a 0700 directory. Free of `vscode` so the extension and the bridge share it.
  */
 import { createHash } from "node:crypto";
-import { chmodSync, closeSync, mkdirSync, openSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeSync } from "node:fs";
+import { chmodSync, closeSync, mkdirSync, openSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
 import { homedir } from "node:os";
 import * as path from "node:path";
 
@@ -162,6 +162,28 @@ function contains(parent: string, child: string): boolean {
   return child.startsWith(base);
 }
 
+/** File naming the folder the bridge should prefer when several servers are live (written by the acceptance launcher). */
+export function acceptanceTargetPath(home: string = homedir()): string {
+  return path.join(home, ".sysml-editor", "acceptance-target");
+}
+
+export function writeAcceptanceTarget(workspace: string, home: string = homedir()): void {
+  mkdirSync(path.dirname(acceptanceTargetPath(home)), { recursive: true });
+  writeFileSync(acceptanceTargetPath(home), workspace);
+}
+
+export function clearAcceptanceTarget(home: string = homedir()): void {
+  rmSync(acceptanceTargetPath(home), { force: true });
+}
+
+function readAcceptanceTarget(home: string): string | undefined {
+  try {
+    return readFileSync(acceptanceTargetPath(home), "utf8").trim() || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export type ResolveResult = { server: ServerInfo } | { error: "none" } | { error: "ambiguous"; workspaces: string[] };
 
 /**
@@ -176,6 +198,11 @@ export function resolveServer(opts: { workspace?: string; cwd: string; home?: st
   }
   const live = listLiveServers(home);
   if (live.length === 0) return { error: "none" };
+  if (!opts.workspace && live.length > 1) {
+    const target = readAcceptanceTarget(home);
+    const t = target ? readLiveServer(target, home) : undefined;
+    if (t) return { server: t };
+  }
   const target = normaliseWorkspacePath(opts.workspace || opts.cwd);
   let best: { s: LiveServer; len: number } | undefined;
   for (const s of live) {

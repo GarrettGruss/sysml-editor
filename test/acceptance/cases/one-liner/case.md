@@ -22,4 +22,4 @@ Design a DoDAF 2.02 architecture for an emergency dispatch system that takes 911
 
 ## Models
 
-Builder: sonnet, low. Grader: opus, low.
+Builder: sonnet, high. Grader: opus, low.

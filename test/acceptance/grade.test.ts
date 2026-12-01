@@ -84,6 +84,7 @@ describe("gradeWorkspace", () => {
 
   it("requires non-empty section content for a view", async () => {
     expect(viewsInDocument("## AV-1 A\n\n## AV-2 B\ntext\n")).toEqual(["AV-2"]);
+    expect(viewsInDocument("## OV-6c Trace\n_Skipped: A Sequence View needs a message trace._\n\n## AV-2 B\ntext\n")).toEqual(["AV-2"]);
     const d = ws();
     writeFileSync(join(d, "M.sysml"), "package M { }");
     mkdirSync(join(d, "docs/dodaf"), { recursive: true });

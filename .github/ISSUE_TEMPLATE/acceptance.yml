@@ -28,7 +28,7 @@ body:
     id: builder
     attributes:
       label: Builder model and effort
-      description: For example `sonnet, low`.
+      description: Builders run at high or xhigh effort, for example `sonnet, high`.
     validations:
       required: true
   - type: input

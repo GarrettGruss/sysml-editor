@@ -23,6 +23,7 @@ describe("launch-host", () => {
     expect(withDisplay("code", ["x"], {}, "linux")).toEqual(["xvfb-run", ["-a", "code", "x"]]);
     expect(withDisplay("code", ["x"], { DISPLAY: ":0" }, "linux")).toEqual(["code", ["x"]]);
     expect(withDisplay("code", ["x"], {}, "darwin")).toEqual(["code", ["x"]]);
+    expect(withDisplay("code", ["x"], { DISPLAY: ":0" }, "linux", true)).toEqual(["xvfb-run", ["-a", "code", "x"]]);
   });
   it("matches the server by normalised workspace", () => {
     const norm = (d: string) => d.replace(/\/+$/, "");
@@ -58,12 +59,12 @@ describe("launch-host", () => {
     expect(hasModelFile(["INPUT.md", "model.sysml"])).toBe(true);
   });
 
-  it("writes exactly the uiControl setting into the throwaway profile", () => {
+  it("writes exactly the uiControl and window title settings into the throwaway profile", () => {
     const d = mkdtempSync(join(tmpdir(), "prof-"));
     try {
       const f = writeProfileSettings(join(d, "user-data"));
       expect(f).toBe(join(d, "user-data", "User", "settings.json"));
-      expect(JSON.parse(readFileSync(f, "utf8"))).toEqual({ "sysml.agent.uiControl": true });
+      expect(JSON.parse(readFileSync(f, "utf8"))).toEqual({ "sysml.agent.uiControl": true, "window.title": "ACCEPTANCE HOST \u2014 ${rootName}" });
     } finally {
       rmSync(d, { recursive: true, force: true });
     }
