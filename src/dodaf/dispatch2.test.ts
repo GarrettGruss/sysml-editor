@@ -43,6 +43,7 @@ describe("DoDAF generator on the nested one-liner model (#153, #154)", () => {
       "SV-4-CallHandlingSystem": "Model::Systems::CallHandlingSystem n=6 e=0",
       "SV-4-ComputerAidedDispatch": "Model::Systems::ComputerAidedDispatch n=9 e=4",
       "SV-4-GeographicInformationService": "Model::Systems::GeographicInformationService n=3 e=0",
+      "SV-4-OtherSystems": "Model::Systems n=7 e=0",
       "SV-10c": "Model::Systems::dispatchSystems n=7 e=9",
     });
     expect(report.views.filter((v) => v.status === "skipped")).toEqual([]);
