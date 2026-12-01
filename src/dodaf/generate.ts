@@ -1,6 +1,6 @@
 /** The DoDAF generator: creates or reuses diagrams, requests images, writes tables and the document (D80, D82, D83). No `vscode` import. */
 import type { Element, ModelIndex } from "../model/index.js";
-import { createDiagram } from "../diagram/create.js";
+import { buildable, candidateBuilds, makeDiagram, missingRootAdvice } from "./diagram-builds.js";
 import { ToolError, type DiagramService, type DodafFiles } from "../agent-tools/types.js";
 import { encodeLink, writeDocument, type DocumentSection } from "./document.js";
 import { selectByMetadata } from "./library.js";
@@ -85,7 +85,7 @@ function ov1Graphic(index: ModelIndex, root: Element): { path?: string; problem?
   return {};
 }
 
-async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>): Promise<{ path: string; created: boolean } | { skip: string }> {
+async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, gaps: Gap[]): Promise<{ path: string; created: boolean } | { skip: string }> {
   const svc = req.diagrams;
   if (!svc) return { skip: "the diagram view is not available" };
   const rootEl = req.index.findByQualifiedName(p.root)[0];
@@ -93,16 +93,19 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
   if (!rootEl || srcPath === undefined || !p.fileName || !p.diagramKind) return { skip: "the root has no source file in the workspace" };
   const path = join(dirname(srcPath), p.fileName);
   if (existing.has(path)) return { path, created: false };
+  // A package root cannot head an interconnection, action or sequence view: pick the tagged element that can.
+  const candidates = candidateBuilds(req.index, p.id, p.diagramKind, rootEl).filter(buildable);
+  if (candidates.length === 0) {
+    const advice = missingRootAdvice(p.id);
+    const why = advice ?? `no element under '${p.root}' can head a ${p.diagramKind} view`;
+    gaps.push({ view: p.id, message: `${p.id} not drawn: ${why}` });
+    return { skip: `diagram not created: ${why}` };
+  }
   if (req.plan) return { path, created: true };
-  const kind = p.diagramKind;
-  // A package root cannot head an interconnection, action or sequence view: try the annotated elements under it.
-  const within = (e: Element) => e.qualifiedName !== undefined && e.qualifiedName.startsWith(`${p.root}::`);
-  const picks = (VIEWS.find((v) => v.id === p.id)?.selects ?? []).flatMap((d) => selectByMetadata(req.index, d).filter(within));
-  const candidates = [rootEl, ...picks].slice(0, 20);
   let last = "";
-  for (const c of candidates) {
+  for (const c of candidates.slice(0, 20)) {
     try {
-      const r = await svc.create({ path, root: c, make: (sourceOf) => createDiagram(req.index, c.qualifiedName!, kind, { sourceOf }) });
+      const r = await svc.create({ path, root: c.root, make: (sourceOf) => makeDiagram(req.index, c, sourceOf) });
       return { path: r.path, created: true };
     } catch (e) {
       if (last === "") last = e instanceof Error ? e.message : String(e);
@@ -161,7 +164,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         if (!req.plan) pending.push({ path: report.image, from: g.path, section });
         link(target);
       } else {
-        const d = await diagramFor(req, p, existing);
+        const d = await diagramFor(req, p, existing, gaps);
         if ("skip" in d) {
           section.skipped = d.skip;
           report.status = "skipped";

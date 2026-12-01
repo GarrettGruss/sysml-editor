@@ -52,9 +52,11 @@ export function planViews(index: ModelIndex, root: Element, views?: readonly str
     const common = { id, title: m.title, form: m.form, ...(m.diagramKind ? { diagramKind: m.diagramKind } : {}) };
     if (id === "OV-5b") {
       const acts = (found.get("OperationalActivity") ?? []).filter((a) => a.kind.startsWith("action"));
-      if (acts.length === 0) out.push({ ...common, root: root.qualifiedName ?? "", fileName: `${base}-${id}.sysmld`, missing, empty: true });
+      // One diagram per top-level activity: its sub-actions are drawn inside it.
+      const top = acts.filter((a) => !acts.some((o) => o !== a && o.qualifiedName !== undefined && a.qualifiedName?.startsWith(`${o.qualifiedName}::`)));
+      if (top.length === 0) out.push({ ...common, root: root.qualifiedName ?? "", fileName: `${base}-${id}.sysmld`, missing, empty: true });
       const used = new Set<string>();
-      for (const a of acts) {
+      for (const a of top) {
         const stem = (a.name ?? "activity").replace(/[^\w.-]+/g, "_") || "activity";
         let name = stem;
         for (let n = 2; used.has(name); n++) name = `${stem}-${n}`;
