@@ -55,3 +55,14 @@ Agent tools SHALL include a validate tool that reports syntax errors and unresol
 #### Scenario: Clean model
 - **WHEN** validate is called on a workspace with no problems
 - **THEN** it returns an empty list
+
+### Requirement: Published tool contract
+Every agent tool SHALL declare an `outputSchema` (JSON Schema, object type, per MCP 2025-06-18) next to its input schema, and a successful call SHALL return `structuredContent` matching it, together with the same result as text for clients that ignore structured content. A tool whose result is text (markdown or CSV) SHALL return it as `{ "text": ... }`. An error result SHALL carry no structured content. The input and output schema of every tool SHALL be published as [`schemas/mcp-tools.schema.json`](../../../../../schemas/mcp-tools.schema.json), generated from the tool definitions by `npm run generate:manifest`; a test SHALL fail when the file is out of date, and another SHALL validate each tool result in the tool tests against its output schema.
+
+#### Scenario: Structured result
+- **WHEN** an agent calls validate over MCP
+- **THEN** the result carries `structuredContent` with a `problems` list that validates against the validate tool's output schema in `schemas/mcp-tools.schema.json`, and the text content holds the same JSON
+
+#### Scenario: Contract file stale
+- **WHEN** a tool definition or output schema changes and `schemas/mcp-tools.schema.json` is not regenerated
+- **THEN** the unit tests fail until `npm run generate:manifest` is run

@@ -14,6 +14,18 @@ const err = (message: string): ToolResult => ({ isError: true, text: message });
 const failure = (name: string, e: unknown): ToolResult =>
   e instanceof ToolError ? err(e.message) : err(`Tool ${name} failed unexpectedly: ${e instanceof Error ? e.message : String(e)}`);
 
+/** Adds `structured` to a successful result: the JSON text parsed when it is an object, else `{ text }`. */
+export function withStructured(r: ToolResult): ToolResult {
+  if (r.isError) return r;
+  try {
+    const v: unknown = JSON.parse(r.text);
+    if (typeof v === "object" && v !== null && !Array.isArray(v)) return { ...r, structured: v as Record<string, unknown> };
+  } catch {
+    // not JSON: a markdown or CSV text result
+  }
+  return { ...r, structured: { text: r.text } };
+}
+
 /**
  * Validate `input` against the tool's schema and run its handler; the result is synchronous for tools
  * that do not need the editor. Never throws. Most callers want {@link callTool}.
@@ -26,7 +38,7 @@ export function invokeTool(name: string, input: unknown, ctx: ToolContext): Tool
   if (problems.length) return err(`Invalid input for ${name}: ${problems.join("; ")}.`);
   try {
     const r = tool.handler(args as Record<string, unknown>, ctx);
-    return r instanceof Promise ? r.catch((e: unknown) => failure(name, e)) : r;
+    return r instanceof Promise ? r.then(withStructured).catch((e: unknown) => failure(name, e)) : withStructured(r);
   } catch (e) {
     return failure(name, e);
   }

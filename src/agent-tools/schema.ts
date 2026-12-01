@@ -6,8 +6,13 @@ export function validateSchema(value: unknown, schema: JsonSchema, path = "input
     const target = schema.$ref.startsWith("#/definitions/") ? root.definitions?.[schema.$ref.slice(14)] : undefined;
     return target ? validateSchema(value, target, path, root) : [`${path}: unresolvable schema reference ${schema.$ref}`];
   }
+  if (Array.isArray(schema.type)) {
+    const ok = schema.type.some((alt) => validateSchema(value, { ...schema, type: alt }, path, root).length === 0);
+    return ok ? [] : [`${path} must be one of the types ${schema.type.join(", ")}`];
+  }
   const errs: string[] = [];
   const t = schema.type;
+  if (t === "null" && value !== null) return [`${path} must be null`];
   if (schema.oneOf) {
     const matching = schema.oneOf.filter((alt) => validateSchema(value, alt, path, root).length === 0).length;
     if (matching !== 1) errs.push(`${path} must match exactly one of ${schema.oneOf.length} alternatives (matched ${matching})`);

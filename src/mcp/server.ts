@@ -56,6 +56,7 @@ function createProtocolServer(opts: McpServerOptions): Server {
       name: t.name,
       description: t.description,
       inputSchema: t.inputSchema as { type: "object" },
+      outputSchema: t.outputSchema as { type: "object" },
       annotations: t.readOnly ? { readOnlyHint: true } : { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     })),
   }));
@@ -77,7 +78,7 @@ function createProtocolServer(opts: McpServerOptions): Server {
     }
     const content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }> = [{ type: "text", text: r.text }];
     if (r.image) content.push({ type: "image", data: Buffer.from(r.image.data).toString("base64"), mimeType: r.image.mimeType });
-    return { content, ...(r.isError ? { isError: true } : {}) };
+    return { content, ...(r.structured ? { structuredContent: r.structured } : {}), ...(r.isError ? { isError: true } : {}) };
   });
   return server;
 }
