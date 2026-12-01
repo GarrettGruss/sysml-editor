@@ -629,6 +629,21 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     this.fullRefresh();
   }
 
+  /** Select the next or previous matching element of the active search, wrapping around; returns whether one was shown. */
+  async stepMatch(view: vscode.TreeView<ModelNode>, dir: 1 | -1, log?: (m: string) => void): Promise<boolean> {
+    if (!this.queryValue || this.filterValue === "diagrams") return false;
+    const order = this.activeElementFilter().order;
+    if (order.length === 0) return false;
+    const cur = view.selection[0]?.id;
+    const at = cur === undefined ? -1 : order.indexOf(cur);
+    const next = at < 0 ? (dir === 1 ? 0 : order.length - 1) : (at + dir + order.length) % order.length;
+    const id = order[next]!;
+    const node: ModelNode = { id, uri: id.slice(0, id.lastIndexOf("|")) };
+    await this.revealNode(view, node, log);
+    await goToDefinition(this.index, node);
+    return true;
+  }
+
   /** How many nodes match the active query (0 without one). */
   private matchCount(): number {
     if (!this.queryValue) return 0;

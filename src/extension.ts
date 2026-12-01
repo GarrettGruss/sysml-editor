@@ -4,6 +4,7 @@ import { registerCommand } from "./command-events.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
+import { workspaceSymbols } from "./tree/symbols.js";
 import { SEARCH_VIEW_ID, SearchViewProvider } from "./tree/search-view.js";
 import { isFolderNode, nodeForElement, type ModelNode } from "./tree/tree-model.js";
 import { DiagramFiles, registerDiagramCommands } from "./diagram/commands.js";
@@ -127,6 +128,14 @@ export function activate(context: vscode.ExtensionContext): TestApi {
         filter = (await diagrams.ui.pick(items, { placeHolder: "Show in the SysML Model view", title: "Show in the SysML Model view" }))?.filter;
       }
       if (filter) await provider.setFilter(filter);
+    }),
+    registerCommand("sysml.search.next", () => provider.stepMatch(view, 1, (m) => log.warn(m))),
+    registerCommand("sysml.search.previous", () => provider.stepMatch(view, -1, (m) => log.warn(m))),
+    vscode.languages.registerWorkspaceSymbolProvider({
+      provideWorkspaceSymbols: (query) =>
+        workspaceSymbols(model.index, query).map(
+          (s) => new vscode.SymbolInformation(s.name, vscode.SymbolKind[s.symbolKind as keyof typeof vscode.SymbolKind] ?? vscode.SymbolKind.Object, s.container, new vscode.Location(vscode.Uri.parse(s.uri), new vscode.Position(s.line, s.column))),
+        ),
     }),
     registerCommand("sysml.tree.clearSearch", () => {
       provider.setQuery("");

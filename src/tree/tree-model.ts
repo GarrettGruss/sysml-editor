@@ -568,6 +568,60 @@ export function matchesQuery(text: string | undefined, query: string): boolean {
   return q.length > 0 && text !== undefined && text.toLowerCase().includes(q);
 }
 
+/**
+ * A search query: free text plus optional filters written as tokens.
+ * `kind:part` (or `kind:"part def"`, repeatable) limits to element kinds, `in:Pkg::Sub` or `in:file.sysml` limits to a package or file,
+ * and `doc:` also searches documentation text.
+ */
+export interface ParsedQuery {
+  text: string;
+  kinds: string[];
+  scope?: string;
+  docs: boolean;
+}
+
+export function parseSearchQuery(raw: string): ParsedQuery {
+  const kinds: string[] = [];
+  let scope: string | undefined;
+  let docs = false;
+  const rest = raw.replace(/(kind|in):(?:"([^"]*)"|(\S*))|\bdoc:/gi, (m, key: string | undefined, quoted: string | undefined, bare: string | undefined) => {
+    if (!key) docs = true;
+    else {
+      const v = (quoted ?? bare ?? "").trim();
+      if (key.toLowerCase() === "kind") {
+        if (v) kinds.push(v.toLowerCase().replace(/_/g, " "));
+      } else if (v) scope = v;
+    }
+    return " ";
+  });
+  return { text: rest.replace(/\s+/g, " ").trim(), kinds, scope, docs };
+}
+
+/** Whether the parsed query filters at all. */
+export function isActiveQuery(q: ParsedQuery): boolean {
+  return q.text.length > 0 || q.kinds.length > 0 || q.scope !== undefined;
+}
+
+function inScope(q: ParsedQuery, uri: string, e?: Element): boolean {
+  if (q.scope === undefined) return true;
+  const s = q.scope.toLowerCase();
+  if (e?.qualifiedName) {
+    const qn = e.qualifiedName.toLowerCase();
+    if (qn === s || qn.startsWith(s + "::")) return true;
+  }
+  const u = decodeURIComponent(uri).toLowerCase();
+  return !s.includes("::") && (u === s || u.endsWith("/" + s));
+}
+
+/** Whether an element matches a parsed query. */
+export function elementMatches(e: Element, q: ParsedQuery): boolean {
+  if (!isActiveQuery(q)) return false;
+  if (q.kinds.length > 0 && !q.kinds.includes(e.kind.toLowerCase())) return false;
+  if (!inScope(q, e.uri, e)) return false;
+  if (q.text.length === 0) return true;
+  return matchesQuery(e.name, q.text) || matchesQuery(e.shortName, q.text) || (q.docs && matchesQuery(e.documentation, q.text));
+}
+
 /** What stays visible in the Elements view while a query is active. */
 export interface ElementFilter {
   /** Element node ids that match or lead to a match. */
@@ -582,17 +636,21 @@ export interface ElementFilter {
   matches: number;
   /** Folders above those files. */
   folders: ReadonlySet<string>;
+  /** Ids of the matching elements in file and source order (for next and previous result). */
+  order: readonly string[];
 }
 
 /** Match the declared name or short name of every element of every indexed workspace file. */
 export function buildElementFilter(index: ModelIndex, query: string): ElementFilter {
+  const pq = parseSearchQuery(query);
+  const order: string[] = [];
   const elements = new Set<string>();
   const expanded = new Set<string>();
   const files = new Set<string>();
   const contentFiles = new Set<string>();
   let matches = 0;
   for (const uri of workspaceUris(index)) {
-    if (matchesQuery(fileName(uri), query)) {
+    if (pq.kinds.length === 0 && pq.text && inScope(pq, uri) && matchesQuery(fileName(uri), pq.text)) {
       files.add(uri);
       matches++;
     }
@@ -605,8 +663,11 @@ export function buildElementFilter(index: ModelIndex, query: string): ElementFil
       for (const e of siblings) {
         const id = parentId === undefined ? makeId(uri, [segs.get(e)!]) : parentId + "/" + segs.get(e)!;
         const below = visit(visibleChildren(e), id);
-        const self = matchesQuery(e.name, query) || matchesQuery(e.shortName, query);
-        if (self) matches++;
+        const self = elementMatches(e, pq);
+        if (self) {
+          matches++;
+          order.push(id);
+        }
         if (self || below) {
           elements.add(id);
           if (below) expanded.add(id);
@@ -620,7 +681,7 @@ export function buildElementFilter(index: ModelIndex, query: string): ElementFil
       contentFiles.add(uri);
     }
   }
-  return { elements, expanded, files, contentFiles, matches, folders: ancestorsOf(files) };
+  return { elements, expanded, files, contentFiles, matches, folders: ancestorsOf(files), order };
 }
 
 /** What stays visible in the Diagrams view while a query is active. */
@@ -632,7 +693,8 @@ export interface DiagramFilter {
 /** Match the file names of the diagram set. */
 export function buildDiagramFilter(diagrams: Iterable<string>, query: string): DiagramFilter {
   const files = new Set<string>();
-  for (const u of diagrams) if (matchesQuery(fileName(u), query)) files.add(u);
+  const pq = parseSearchQuery(query);
+  if (pq.kinds.length === 0) for (const u of diagrams) if (pq.text && inScope(pq, u) && matchesQuery(fileName(u), pq.text)) files.add(u);
   return { files, folders: ancestorsOf(files) };
 }
 
@@ -651,8 +713,9 @@ export function buildAllFilter(index: ModelIndex, diagrams: Iterable<string>, qu
   const ef = buildElementFilter(index, query);
   const files = new Set(ef.files);
   let matches = ef.matches;
-  for (const u of diagrams) {
-    if (matchesQuery(fileName(u), query)) {
+  const pq = parseSearchQuery(query);
+  for (const u of pq.kinds.length === 0 && pq.text ? diagrams : []) {
+    if (inScope(pq, u) && matchesQuery(fileName(u), pq.text)) {
       files.add(u);
       matches++;
     }

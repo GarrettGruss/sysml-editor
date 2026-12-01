@@ -38,3 +38,5 @@ The seven UI tools are off by default. The user must set `sysml.agent.uiControl`
 ## Record results
 
 Write a results file like `docs/reference/cameo-acceptance/diagramming-results-v0.3.0-agent.md`: method (VS Code version, settings, tools used), model used, a table of scenario, verdict (Pass, Fail, Not agent-testable) and evidence (the exact gesture or command and what was observed, screenshot name), counts, then numbered defects (D1, D2) with severity, repro steps and expected behaviour. Save screenshots in a `shots-...` folder beside it.
+
+Model search filters: the tree search box accepts `kind:part` (or `kind:"part def"`), `in:Pkg::Sub` or `in:file.sysml`, and `doc:` (also search documentation); `sysml.search.next` and `sysml.search.previous` step through matches.
