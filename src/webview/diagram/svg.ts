@@ -262,6 +262,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const selected = extras.selected ?? new Set<string>();
   let out = "";
   for (const n of order) if (n.shape !== "port") out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id));
+  const parentIds = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
+  const headerBand = (n: VmNode): Box => { const b = abs.get(n.id)!; return { x: b.x, y: b.y, w: b.w, h: Math.min(b.h, describeBox(n, measure).bodyTop) }; };
   const routes = new Map<string, Pt[]>();
   const labels = new Map<string, Box>();
   const labelLines = new Map<string, string[]>();
@@ -318,7 +320,9 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       return set;
     };
     const skip = new Set([...related(e.source), ...related(e.target)]);
-    const obstacles = [...vm.nodes.filter((n) => n.shape !== "port" && !skip.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...loopBoxes.filter((b) => b.node !== e.source && b.node !== e.target).map((b) => b.box)];
+    // The header and doc band of every container, the ends' ancestors included: a route enters a container through its sides or bottom (#222).
+    const bands = vm.nodes.filter((n) => parentIds.has(n.id) && n.id !== e.source && n.id !== e.target && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n));
+    const obstacles = [...bands, ...vm.nodes.filter((n) => n.shape !== "port" && !skip.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...loopBoxes.filter((b) => b.node !== e.source && b.node !== e.target).map((b) => b.box)];
     // A stored route that no longer fits (an end moved or was resized) keeps its interior bends where it can.
     const stored = extras.overrides?.get(e.id)?.points ?? extras.routes?.get(e.id) ?? e.points;
     const kept = stored && !routeFits(stored as Pt[], s, t) ? repairRoute(stored, s, t) : undefined;
@@ -345,7 +349,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   spreadEnds(drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo })));
   for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
-  const allNodes = order.map((n) => abs.get(n.id)!);
+  const allNodes = [...order.map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n))];
   const parents = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
   const containers = order.filter((n) => parents.has(n.id)).map((n) => abs.get(n.id)!);
   // Labels with a stored layout first, so the others keep off them.

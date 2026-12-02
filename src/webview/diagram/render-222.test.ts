@@ -72,6 +72,23 @@ describe("OV-5b container gap (#222)", () => {
   });
 });
 
+describe("container header bands (#222)", () => {
+  it.each(["Model-SV-4.sysmld", "Model-OV-2.sysmld", "Model-OV-5b.sysmld"])("no edge or label enters a container's header or doc band in %s", async (file) => {
+    const { vm, abs, svg } = await render(file);
+    const ids = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
+    for (const n of vm.nodes.filter((m) => ids.has(m.id) && abs.has(m.id))) {
+      const b = abs.get(n.id)!;
+      const band = { x: b.x, y: b.y, w: b.w, h: Math.min(b.h, describeBox(n, measure).bodyTop) };
+      for (const e of vm.edges) {
+        const pts = svg.routes.get(e.id);
+        if (pts && !e.fixed) expect(routeThroughBox(pts, band), `${e.id} through header of ${n.id}`).toBe(false);
+        const l = svg.labels.get(e.id);
+        if (l && !e.fixed) expect(l.x < band.x + band.w && band.x < l.x + l.w && l.y < band.y + band.h && band.y < l.y + l.h, `label ${e.id} in header of ${n.id}`).toBe(false);
+      }
+    }
+  });
+});
+
 describe("fanRoute (#222)", () => {
   const a = { x: 0, y: 0, w: 100, h: 60 }, b = { x: 200, y: 100, w: 100, h: 60 };
   const base = [{ x: 100, y: 30 }, { x: 150, y: 30 }, { x: 150, y: 130 }, { x: 200, y: 130 }];
