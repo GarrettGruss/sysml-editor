@@ -164,8 +164,8 @@ describe("StdV-1 and DIV-2", () => {
     const t = buildSv5a(m.ix, m.root);
     expect(t.rows.length).toBeGreaterThan(0);
     // typed usages are in the matrix and marked
-    expect(t.columns).toContain("f");
-    expect(t.rows.find((r) => r[0] === "a")).toContain("X");
+    expect(t.columns).toContain("Fn");
+    expect(t.rows.find((r) => r[0] === "OpAct")).toContain("X");
     // no gap for a container (OpAct/Fn defs and usages aside); the nested ones still do
     const msgs = t.gaps.map((g) => g.element);
     const c = setup(`package M { private import DoDAF::*;
@@ -174,7 +174,5 @@ describe("StdV-1 and DIV-2", () => {
       allocate fn to top.kid; }`);
     expect(buildSv5a(c.ix, c.root).gaps.map((g) => g.element)).toEqual([]);
     expect(msgs).toEqual([]);
-    expect(t.columns).not.toContain("Fn");
-    expect(t.rows.map((r) => r[0])).not.toContain("OpAct");
   });
 });

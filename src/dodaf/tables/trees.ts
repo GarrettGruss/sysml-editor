@@ -12,9 +12,12 @@ const INDENT = "  ";
 function walk(index: ModelIndex, tops: Element[], child: (e: Element) => boolean, view: string, gaps: Gap[]): string[][] {
   const rows: string[][] = [];
   const emit = (e: Element, depth: number, path: Set<Element>): void => {
-    const d = doc(e);
+    // A usage typed by a tagged definition is shown as that definition, its own name in parentheses (#228).
+    const def = view === "OV-5a" && e.isUsage ? e.typeNames.map((t) => index.resolve(t, e)).find((x) => x?.isDefinition && dodafNames(index, x).length > 0) : undefined;
+    const d = doc(e) || (def ? doc(def) : "");
     if (!d) gaps.push({ view, element: label(e), message: "element has no documentation" });
-    rows.push([String(depth + 1), INDENT.repeat(depth) + (e.name ?? e.kind), d]);
+    const name = def && def.name !== e.name ? `${def.name} (${e.name})` : (def?.name ?? e.name ?? e.kind);
+    rows.push([String(depth + 1), INDENT.repeat(depth) + name, d]);
     const next = new Set(path).add(e);
     const kids = [...e.members];
     for (const t of e.typeNames) {

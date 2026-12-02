@@ -3,7 +3,7 @@ import type { Element, ModelIndex } from "../../model/index.js";
 import type { Gap, Table } from "../render.js";
 import { functionHomes } from "../allocation.js";
 import { isActionLike } from "../../model/index.js";
-import { annotated, cmp, descendants, doc, label } from "./common.js";
+import { annotated, cmp, descendants, doc, dodafNames, label } from "./common.js";
 
 export const MARK = "X";
 
@@ -21,8 +21,10 @@ export function buildSv5a(index: ModelIndex, root: Element): Table {
   const allFns = annotated(index, root, "SystemFunction");
   // A container (it owns another tagged element of its kind) is left out: its children are listed and carry the allocation.
   const holdsOther = (list: Element[]) => (e: Element): boolean => list.some((k) => k !== e && nested(e, k));
-  const acts = allActs.filter((a) => !holdsOther(allActs)(a));
-  const fns = allFns.filter((f) => !holdsOther(allFns)(f));
+  // A usage typed by a tagged definition stands for that definition, which allocations name (#228).
+  const byDef = (list: Element[]): Element[] => [...new Set(list.filter((e) => !holdsOther(list)(e)).map((e) => (e.isUsage ? (e.typeNames.map((t) => index.resolve(t, e)).find((d) => d?.isDefinition && dodafNames(index, d).length > 0) ?? e) : e)))].sort((x, y) => cmp(x.name ?? "", y.name ?? ""));
+  const acts = byDef(allActs);
+  const fns = byDef(allFns);
   const marks = new Set<string>();
   for (const e of descendants(root)) {
     if (!["allocation", "allocate", "satisfy", "satisfaction"].includes(e.kind)) continue;

@@ -28,7 +28,10 @@ export function buildAv2(index: ModelIndex, root: Element): Table {
   const all = descendants(root);
   const listedDefs = new Set(all.filter((e) => e.isDefinition && e.name !== undefined).map((e) => e));
   const typedByListed = (e: Element) => e.typeNames.some((t) => { const r = index.resolve(t, e); return r !== undefined && listedDefs.has(r); });
-  const els = sortByName(all.filter((e) => isElementLike(e) && (dodafNames(index, e).length > 0 || (e.name !== undefined && (
+  // An untagged part def that only owns connects, flows and messages is scaffolding (#228), as are its untagged flows.
+  const wiring = (e: Element): boolean => e.kind === "part def" && dodafNames(index, e).length === 0 && e.members.some((m) => ["connect", "connection", "flow", "message", "interface"].includes(m.kind));
+  const scaffold = new Set(all.filter(wiring));
+  const els = sortByName(all.filter((e) => isElementLike(e) && !scaffold.has(e) && (dodafNames(index, e).length > 0 || (e.name !== undefined && !(e.kind === "flow" && e.owner && scaffold.has(e.owner)) && (
     e.kind === "requirement def" || e.kind === "item def" || e.kind === "part def" ||
     ((e.kind === "requirement" || e.kind === "flow") && !typedByListed(e)))))));
   const gaps: Gap[] = [];
