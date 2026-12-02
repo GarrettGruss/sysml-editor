@@ -14,6 +14,18 @@ index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(dir, "DoDAF.sysml")
 index.setDocument("file:///w/Model.sysml", readFileSync(join(dir, "Model.sysml"), "utf8"));
 const root = index.findByQualifiedName("Model")[0]!;
 
+describe("SV-5a requirement id", () => {
+  it("reads only the requirement's own id attribute, not a nested one", () => {
+    const ix = new ModelIndex();
+    ix.setDocument("file:///w/R.sysml", `package P { part def S; requirement outer { doc /* x */ requirement inner { attribute id = "IN-1"; } } requirement withId { attribute id = "R-2"; } satisfy outer by S; }`);
+    const t = buildRequirementTrace(ix, ix.findByQualifiedName("P")[0]!);
+    const byName = new Map(t.rows.map((r) => [r[1], r[0]]));
+    expect(byName.get("outer")).toBe("");
+    expect(byName.get("inner")).toBe("IN-1");
+    expect(byName.get("withId")).toBe("R-2");
+  });
+});
+
 describe("run 16 (#243)", () => {
   it("OV-5b of lone actions is a gap, not a diagram", async () => {
     const out = new Map<string, string | Uint8Array>();
