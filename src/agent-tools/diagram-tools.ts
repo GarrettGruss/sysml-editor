@@ -3,8 +3,8 @@ import { isLibraryUri, type Element } from "../model/index.js";
 import { addElements, createDiagram } from "../diagram/create.js";
 import { describeDiagram } from "../diagram/describe.js";
 import { removeItems } from "../diagram/edits.js";
-import { DIAGRAM_KINDS, type DiagramKind } from "../diagram/format.js";
-import { resolveDiagram } from "../diagram/resolve.js";
+import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../diagram/format.js";
+import { resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
 import { buildViewModel } from "../diagram/view-model.js";
 import { activeAspect, applyAspect, aspectsOf } from "../diagram/style.js";
 import { FREE_KINDS, memberChoices, setMembers } from "../diagram/related.js";
@@ -101,6 +101,16 @@ const listDiagrams: ToolDefinition = {
   },
 };
 
+/** Edges the renderer derives from the model (specialization, composition, typing, ...; not stored in the file), flagged `derived`. */
+function derivedEdges(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMapper, known: Set<string>): Record<string, unknown>[] {
+  try {
+    const vm = buildViewModel(doc, resolveDiagram(doc, ctx.index, { sourceOf }), ctx.index);
+    return vm.edges.filter((e) => e.derived && !known.has(e.id)).map((e) => ({ id: e.id, derived: true, ...(e.style !== undefined ? { relationship: e.style } : {}), source: e.source, target: e.target, resolved: true }));
+  } catch {
+    return [];
+  }
+}
+
 // ------------------------------------------------------------------ sysml_read_diagram
 
 const readDiagram: ToolDefinition = {
@@ -108,7 +118,7 @@ const readDiagram: ToolDefinition = {
   description:
     "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), " +
     "containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes and unresolved references (items whose element no longer exists). " +
-    "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved }. " +
+    "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved }. `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. " +
     "With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. " +
     "If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); " +
     "if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
@@ -127,7 +137,8 @@ const readDiagram: ToolDefinition = {
     const svc = service(ctx);
     const path = checkedPath(input);
     const c = await svc.read(path);
-    const out: Record<string, unknown> = { path: c.path, open: c.open, unsaved: c.unsaved, ...describeDiagram(c.doc, ctx.index, { sourceOf: c.sourceOf }) };
+    const described = describeDiagram(c.doc, ctx.index, { sourceOf: c.sourceOf });
+    const out: Record<string, unknown> = { path: c.path, open: c.open, unsaved: c.unsaved, ...described, edges: [...described.edges, ...derivedEdges(ctx, c.doc, c.sourceOf, new Set(described.edges.map((e) => e.id)))] };
     if (input.includeImage !== true) return json(out);
     const format = input.format === "svg" ? "svg" : "png";
     const img = await svc.renderImage(path, format);

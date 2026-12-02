@@ -34,6 +34,15 @@ function endsKey(ends: readonly string[]): string {
   return ends.map(normalizeEnd).join("\u0000");
 }
 
+/** Statement kinds an agent may write by their keyword; the model calls an `allocate` statement `allocation`. */
+const KIND_ALIASES: Readonly<Record<string, string>> = { allocate: "allocation" };
+export const canonicalStatementKind = (kind: string): string => KIND_ALIASES[kind] ?? kind;
+
+/** Allocation ends compare equal whether written `A::x` or `A.x`. */
+function looseKey(ends: readonly string[]): string {
+  return ends.map((e) => normalizeEnd(e).replace(/::/g, ".")).join("\u0000");
+}
+
 /** Named elements first-found in a preferred source file, declaration order otherwise. */
 function preferSources(cands: readonly Element[], sources: readonly string[], sourceOf: SourceMapper): Element[] {
   const inSources = (e: Element) => sources.includes(sourceOf(e.uri));
@@ -80,8 +89,10 @@ export function resolveReference(
   const loc = ref.locator;
   if (!loc) return undefined;
   const key = endsKey(loc.ends);
+  const kind = canonicalStatementKind(loc.kind);
+  const loose = kind === "allocation" ? looseKey(loc.ends) : undefined;
   for (const owner of preferSources(index.findByQualifiedName(loc.owner), doc.sources, sourceOf)) {
-    const matches = ownedCandidates(owner, index).filter((c) => c.qualifiedName === undefined && c.kind === loc.kind && (endsKey(c.ends) === key || (c.kind === "import" && loc.ends.length === 1 && (importEnd(c) === loc.ends[0] || c.importInfo?.target === loc.ends[0]))));
+    const matches = ownedCandidates(owner, index).filter((c) => c.qualifiedName === undefined && c.kind === kind && (endsKey(c.ends) === key || (loose !== undefined && looseKey(c.ends) === loose) || (c.kind === "import" && loc.ends.length === 1 && (importEnd(c) === loc.ends[0] || c.importInfo?.target === loc.ends[0]))));
     if (matches.length) {
       if (loc.index === undefined) return matches.length === 1 ? matches[0] : undefined; // ambiguous without an index
       return matches[loc.index];
