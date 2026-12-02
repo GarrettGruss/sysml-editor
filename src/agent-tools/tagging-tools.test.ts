@@ -60,4 +60,11 @@ describe("allocate owner", () => {
     expect(good.isError, good.text).toBeUndefined();
     expect(host.disk.get(URI)).toContain("allocate Q to R;");
   });
+
+  it("explains how to set a standard's id when value is given to a non-attribute", async () => {
+    const { ctx } = setup("package P { item def Std; }");
+    const r = await invokeTool("sysml_create_element", { owner: "P", kind: "item def", name: "S2", value: "X" }, ctx);
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain('kind "attribute", name "id", owner the standard\'s item def');
+  });
 });

@@ -186,7 +186,7 @@ const createElement: ToolDefinition = {
       ...(metadataInput(input.metadata)?.length ? { metadata: metadataInput(input.metadata)! } : {}),
       ...(valueInput(input.value) !== undefined ? { value: valueInput(input.value)! } : {}),
     };
-    if (spec.value !== undefined && spec.kind !== "attribute") throw new ToolError("`value` applies to attribute usages (kind attribute).");
+    if (spec.value !== undefined && spec.kind !== "attribute") throw new ToolError("`value` applies to attribute usages (kind attribute), not to " + spec.kind + ". To set a standard's id, create `attribute id = \"...\"` inside it: kind \"attribute\", name \"id\", owner the standard's item def (qualified name), value the text without quotes.");
     if (spec.ref && !USAGE_KINDS.includes(spec.kind)) throw new ToolError("`ref` applies to usage kinds only (part, port, attribute, item, ...).");
     const r = ok(await ed.service.addElement(owner.element, spec, { ...(owner.context ? { context: owner.context } : {}), ...(target ? { diagram: target.uri, placement: { diagram: target.uri } } : {}) }));
     return summary(ctx, r, { created: { qualifiedName: r.element?.qualifiedName, kind: spec.kind, name: spec.name }, ...placementNote(ctx, r, target) });
