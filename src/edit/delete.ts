@@ -85,13 +85,20 @@ function namedWithin(el: Element): Element[] {
  * longer resolve, so callers warn about them.
  */
 export function referencesAfterDelete(index: ModelIndex, el: Element): RemainingReferences {
+  return refsAndImports(index, el).remaining;
+}
+
+/** Import statements outside `el` that import it or something it owns; deleting `el` removes them too. */
+export function refsAndImports(index: ModelIndex, el: Element): { remaining: RemainingReferences; imports: Element[] } {
   const targets = namedWithin(el);
-  if (!targets.length) return { count: 0, locations: [], unjudged: 0 };
+  if (!targets.length) return { remaining: { count: 0, locations: [], unjudged: 0 }, imports: [] };
   const scan = scanReferences(index, targets, { includeShortNames: true });
+  const imports = [...new Set(scan.replacements.filter((r) => r.holder.kind === "import" && !within(r.holder, el)).map((r) => r.holder))];
+  const importSet = new Set(imports);
   // One reference per declaration part: `P::E::inner` mentions both E and inner but is one reference.
   const seen = new Set<number>();
   const outside = scan.replacements.filter((r) => {
-    if (within(r.holder, el) || seen.has(r.runStart)) return false;
+    if (within(r.holder, el) || importSet.has(r.holder) || seen.has(r.runStart)) return false;
     seen.add(r.runStart);
     return true;
   });
@@ -100,7 +107,7 @@ export function referencesAfterDelete(index: ModelIndex, el: Element): Remaining
   const before = (a: { line: number; column: number }, b: { line: number; column: number }) => a.line < b.line || (a.line === b.line && a.column < b.column);
   const inside = (l: SourceLocation) => l.uri === el.uri && !before(l, el.range.start) && before(l, el.range.end);
   const unjudged = scan.unjudged.filter((l) => !inside(l)).length;
-  return { count: outside.length, locations, unjudged };
+  return { remaining: { count: outside.length, locations, unjudged }, imports };
 }
 
 /**
@@ -113,8 +120,14 @@ export function planDeleteElement(index: ModelIndex, element: Element): PlanResu
   const r = deleteEdit(index, element);
   if (!r.ok) return r;
   if (!element.owner && element.range.start.offset === element.range.end.offset) return fail("Nothing to delete.");
-  const plan: PlanOk = { ok: true, edits: [r.edit], description: `Delete ${describeElement(element)}`, reads: index.uris().filter((u) => !index.isReadOnly(u)) };
-  const remaining = referencesAfterDelete(index, element);
+  const { remaining, imports } = refsAndImports(index, element);
+  const edits = [r.edit];
+  for (const imp of imports) {
+    if (index.isReadOnly(imp.uri)) continue;
+    const ie = deleteEdit(index, imp);
+    if (ie.ok) edits.push(ie.edit);
+  }
+  const plan: PlanOk = { ok: true, edits, description: `Delete ${describeElement(element)}${imports.length ? ` and ${imports.length} import${imports.length > 1 ? "s" : ""} of it` : ""}`, reads: index.uris().filter((u) => !index.isReadOnly(u)) };
   if (remaining.count > 0 || (remaining.unjudged ?? 0) > 0) plan.remainingReferences = remaining;
   return validatePlan(index, plan);
 }

@@ -84,6 +84,8 @@ export interface Element {
   readonly documentation?: string;
   /** Direction keyword of a feature (`in`, `out`, `inout`), when one was written. */
   readonly direction?: FeatureDirection;
+  /** True for a usage written with the `ref` keyword (a reference usage). */
+  readonly isReference?: boolean;
   /** Visibility keyword if one was written. */
   readonly visibility?: Visibility;
   /** For `import` and `expose` elements. */

@@ -712,7 +712,7 @@
       {
         "name": "sysml_get_element",
         "displayName": "SysML: Get Element",
-        "modelDescription": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), documentation, visibility, owner, owned members (name, kind, direction, type), relationship statements it owns (connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
+        "modelDescription": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, visibility, owner, owned members (name, kind, direction, type), relationship statements it owns (connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
         "toolReferenceName": "sysmlGetElement",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1227,7 +1227,7 @@
               }
             },
             "value": {
-              "description": "Value of an attribute usage (`attribute id = \"x\";`): a string (written quoted), number, boolean, or { raw: \"source text\" } for an enum literal, reference or expression."
+              "description": "Value of an attribute usage (`attribute id = \"x\";`): a string (quoted by the tool: do not add quotes), number, boolean, or { raw: \"source text\" } for an enum literal, reference or expression."
             },
             "diagram": {
               "type": "string",
@@ -1245,7 +1245,7 @@
       {
         "name": "sysml_delete_element",
         "displayName": "SysML: Delete Element",
-        "modelDescription": "Delete an element from the MODEL: its whole declaration (with its body, owned members and attached documentation) is removed from the .sysml source and saved, and nodes for it are removed from every diagram file. This is different from sysml_remove_from_diagram, which only removes a node from a diagram and leaves the model untouched. References to the deleted element elsewhere are not rewritten and will no longer resolve (check with sysml_validate); the result reports how many remain (`remainingReferences`) and where. `element` is the qualified name; an unnamed relationship (succession, transition, message, dependency, satisfy, derivation or connection; it has no qualified name) is given as `statement`, the `locator` that sysml_read_diagram or sysml_read_requirements_document lists for it ({ owner, kind, ends, index? }). Deleting an action, state, control node or message also deletes the successions, transitions and flows that connect it, in the same edit (listed in `alsoDeleted`). A succession written as `then x;` inside a node declaration cannot be deleted on its own. A feature that a usage only inherits from its definition (for example Model::vehicle1::engine, declared in Vehicle) cannot be deleted from the usage: the error names the declaring definition. Applied directly; the user can undo it in one step. Refused for files with syntax errors and in an untrusted workspace.",
+        "modelDescription": "Delete an element from the MODEL: its whole declaration (and the imports that point at it; with its body, owned members and attached documentation) is removed from the .sysml source and saved, and nodes for it are removed from every diagram file. This is different from sysml_remove_from_diagram, which only removes a node from a diagram and leaves the model untouched. References to the deleted element elsewhere are not rewritten and will no longer resolve (check with sysml_validate); the result reports how many remain (`remainingReferences`) and where. `element` is the qualified name; an unnamed relationship (succession, transition, message, dependency, satisfy, derivation or connection; it has no qualified name) is given as `statement` (an `import` statement too: ends [target], e.g. [\"Lib::*\"]), the `locator` that sysml_read_diagram or sysml_read_requirements_document lists for it ({ owner, kind, ends, index? }). Deleting an action, state, control node or message also deletes the successions, transitions and flows that connect it, in the same edit (listed in `alsoDeleted`). A succession written as `then x;` inside a node declaration cannot be deleted on its own. A feature that a usage only inherits from its definition (for example Model::vehicle1::engine, declared in Vehicle) cannot be deleted from the usage: the error names the declaring definition. Applied directly; the user can undo it in one step. Refused for files with syntax errors and in an untrusted workspace.",
         "toolReferenceName": "sysmlDeleteElement",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1334,7 +1334,7 @@
       {
         "name": "sysml_set_element_properties",
         "displayName": "SysML: Set Element Properties",
-        "modelDescription": "Change properties of an element in its .sysml source: `name`, `shortName`, `type` (of a usage: qualified name or name of a definition; an import is added when needed), `multiplicity`, `documentation`, the `value` of an attribute (`attribute id = \"x\";`), and add (`addMetadata`) or remove (`removeMetadata`) metadata usages: `#Tag` prefixes (the metadata name may be unqualified when exactly one metadata def has it; an ambiguous name lists the candidates; one `private import Pkg::*;` is added per package, and the short name is written) and `@Annotation { attribute = value; }` members, for example `addMetadata: [{ name: \"Vision\", values: { text: \"...\" } }, { name: \"Capability\", hash: true }]`, `removeMetadata: [\"Vision\"]`. Give only the properties to change; an empty string removes shortName, type, multiplicity or documentation. All changes are one edit. A feature that a usage only inherits cannot be changed from the usage (the error names the declaring definition). Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed and the qualifiedName after the edit.",
+        "modelDescription": "Change properties of an element in its .sysml source: `name`, `shortName`, `type` (of a usage: qualified name or name of a definition or a usage; an import is added when needed), `multiplicity`, `documentation`, the `value` of an attribute (`attribute id = \"x\";`; a string value is quoted by the tool, so do not add quotes), and add (`addMetadata`) or remove (`removeMetadata`) metadata usages: `#Tag` prefixes (the metadata name may be unqualified when exactly one metadata def has it; an ambiguous name lists the candidates; one `private import Pkg::*;` is added per package, and the short name is written) and `@Annotation { attribute = value; }` members, for example `addMetadata: [{ name: \"Vision\", values: { text: \"...\" } }, { name: \"Capability\", hash: true }]`, `removeMetadata: [\"Vision\"]`. Give only the properties to change; an empty string removes shortName, type, multiplicity or documentation. All changes are one edit. A feature that a usage only inherits cannot be changed from the usage (the error names the declaring definition). Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed and the qualifiedName after the edit.",
         "toolReferenceName": "sysmlSetElementProperties",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1372,7 +1372,7 @@
               "description": "Documentation text; empty removes it."
             },
             "value": {
-              "description": "Value of an attribute usage (string, number, boolean or { raw: \"source text\" }); an empty string removes it."
+              "description": "Value of an attribute usage (string, number, boolean or { raw: \"source text\" }); a string is quoted by the tool, do not add quotes; an empty string removes it."
             },
             "addMetadata": {
               "type": "array",
