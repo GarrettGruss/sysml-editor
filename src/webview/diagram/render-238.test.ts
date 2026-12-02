@@ -220,3 +220,16 @@ describe("run 15 SV-4 routes (#238)", () => {
     }
   });
 });
+
+describe("spreadEnds with two groups on one side (#238)", () => {
+  it("keeps the second group clear of the ends the first group placed", async () => {
+    const { spreadEnds } = await import("./routing.js");
+    const src = { x: 0, y: 0, w: 100, h: 300 }, tgt = { x: 300, y: 0, w: 100, h: 300 };
+    const line = (y: number, ty: number) => [{ x: 100, y }, { x: 200, y }, { x: 200, y: ty }, { x: 300, y: ty }];
+    // Two packed groups 40 px apart: spread with a larger gap each would run into the other.
+    const routes = [line(100, 20), line(100, 60), line(140, 200), line(140, 240)];
+    spreadEnds(routes.map((pts) => ({ pts, src, tgt })));
+    const ys = routes.map((r) => r[0]!.y).sort((a, b) => a - b);
+    for (let i = 1; i < ys.length; i++) expect(ys[i]! - ys[i - 1]!, JSON.stringify(ys)).toBeGreaterThanOrEqual(16);
+  });
+});

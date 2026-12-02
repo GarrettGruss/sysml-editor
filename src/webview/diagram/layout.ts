@@ -225,6 +225,7 @@ export async function layoutDiagram(vm: ViewModel, elk: ElkLike, measure: Measur
     const ids = new Set(loose.map((k) => k.id));
     const seen = new Map<string, NonNullable<ElkGraph["edges"]>[number]>();
     const edges: NonNullable<ElkGraph["edges"]> = [];
+    const net = new Map<NonNullable<ElkGraph["edges"]>[number], number>();
     for (const e of vm.edges) {
       const s = liftTo(e.source, pid);
       const t = liftTo(e.target, pid);
@@ -238,14 +239,18 @@ export async function layoutDiagram(vm: ViewModel, elk: ElkLike, measure: Measur
       const had = seen.get(key) ?? seen.get(`${t}\u0000${s}`);
       if (had) {
         if (label) had.labels = [...(had.labels ?? []), label];
-        // One ELK edge per pair, in the direction of the first line: lines both ways would form a cycle that ELK may
-        // break against the main flow and put the target left of its source (#238).
+        // One ELK edge per pair, in the direction most of its lines take (the first line breaks a tie): lines both ways
+        // would form a cycle that ELK may break against the main flow and put the target left of its source (#238).
+        net.set(had, net.get(had)! + (had.sources[0] === s ? 1 : -1));
         continue;
       }
-      const edge = { id: e.id, sources: [s], targets: [t], ...(label && !had ? { labels: [label] } : {}) };
+      const edge = { id: e.id, sources: [s], targets: [t], ...(label ? { labels: [label] } : {}) };
       seen.set(key, edge);
+      net.set(edge, 1);
       edges.push(edge);
     }
+    const flipped = new Set<string>();
+    for (const [edge, n] of net) if (n < 0) { [edge.sources, edge.targets] = [edge.targets, edge.sources]; flipped.add(edge.id); }
     // A node with self-loops is given room for them (and their labels) around it.
     const extents = new Map(loose.map((k) => [k.id, extentOf(k.id, sizes.get(k.id)!)] as const));
     const graph: ElkGraph = {
@@ -301,7 +306,8 @@ export async function layoutDiagram(vm: ViewModel, elk: ElkLike, measure: Measur
           const size = sizes.get(id)!;
           pts = clipEnd(pts, end === 0, { x: c.x ?? 0, y: c.y ?? 0, w: size.w + x.l + x.r, h: size.h + x.t + x.b }, { x: (c.x ?? 0) + x.l, y: (c.y ?? 0) + x.t, w: size.w, h: size.h });
         }
-        if (pts) routes.push({ id: e.id, pts });
+        // A flipped edge's route runs from the line's target: turn it back.
+        if (pts) routes.push({ id: e.id, pts: flipped.has(e.id) ? pts.reverse() : pts });
       }
     } catch {
       /* fall through to the grid */

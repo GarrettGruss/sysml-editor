@@ -406,11 +406,17 @@ export function spreadEnds(items: SpreadItem[], margin = 8): void {
     const b = e.box, h = horiz(e.side);
     const far = (g: End) => { const q = g.it.pts[g.atStart ? 1 : g.it.pts.length - 2]!; return h ? q.y : q.x; };
     // Where the group's ends go: MIN_END_GAP apart around where they were when the side has room, else spread evenly over it.
+    // The gap grows with the side up to 32 px, so a few ends use the side instead of packing at the minimum (issue 238).
+    const gapFor = (n: number) => Math.max(MIN_END_GAP, Math.min(32, (h ? b.h : b.w) / (n + 1)));
+    // Ends an earlier group already placed on this side bound the room: the plan keeps a gap from them.
+    const placed = ends.filter((x) => done.has(x) && x.box === b && x.side === e.side).map((x) => alongKey(x));
     const plan = (n: number, mean: number): number[] => {
       const m = (n - 1) * MIN_END_GAP > (h ? b.h : b.w) - 2 * margin ? Math.min(margin, CORNER_FLOOR) : margin;
-      const lo = (h ? b.y : b.x) + m, hi = (h ? b.y + b.h : b.x + b.w) - m;
-      // The gap grows with the side up to 32 px, so a few ends use the side instead of packing at the minimum (issue 238).
-      const gap = Math.max(MIN_END_GAP, Math.min(32, (h ? b.h : b.w) / (n + 1)));
+      const gap = gapFor(n);
+      let lo = (h ? b.y : b.x) + m, hi = (h ? b.y + b.h : b.x + b.w) - m;
+      const below = placed.filter((v) => v <= mean), above = placed.filter((v) => v > mean);
+      const lo2 = below.length ? Math.max(lo, Math.max(...below) + gap) : lo, hi2 = above.length ? Math.min(hi, Math.min(...above) - gap) : hi;
+      if (hi2 >= lo2) { lo = lo2; hi = hi2; }
       if ((n - 1) * gap <= hi - lo) {
         const f0 = Math.min(Math.max(mean - ((n - 1) * gap) / 2, lo), hi - (n - 1) * gap);
         return Array.from({ length: n }, (_, i) => f0 + i * gap);
@@ -422,8 +428,9 @@ export function spreadEnds(items: SpreadItem[], margin = 8): void {
     let pos = plan(to - from + 1, onSide.slice(from, to + 1).reduce((t, g) => t + alongKey(g), 0) / (to - from + 1));
     for (let guard = 0; guard < onSide.length; guard++) {
       const lowN = onSide[from - 1], highN = onSide[to + 1];
-      if (lowN && pos[0]! - alongKey(lowN) < MIN_END_GAP) from--;
-      else if (highN && alongKey(highN) - pos[pos.length - 1]! < MIN_END_GAP) to++;
+      const g = gapFor(to - from + 1) - 0.5;
+      if (lowN && pos[0]! - alongKey(lowN) < g) from--;
+      else if (highN && alongKey(highN) - pos[pos.length - 1]! < g) to++;
       else break;
       pos = plan(to - from + 1, onSide.slice(from, to + 1).reduce((t, g) => t + alongKey(g), 0) / (to - from + 1));
     }

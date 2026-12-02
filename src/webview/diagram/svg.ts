@@ -386,6 +386,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     labelLines.set(d.e.id, r.lines);
     laidOut.add(d.e.id);
   }
+  const lifeX = vm.nodes.filter((n) => n.shape === "lifeline" && abs.has(n.id)).map((n) => abs.get(n.id)!.x + abs.get(n.id)!.w / 2);
   for (const d of drawn) {
     if (!d.e.label || laidOut.has(d.e.id)) continue;
     if (d.e.fixed) {
@@ -393,7 +394,6 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       const p = d.pts, lw = measure((d.e.unordered ? "\u2248 " : "") + d.e.label, "small") + 4;
       const self = d.e.source === d.e.target;
       // A label centred over a span that passes other lifelines would be crossed by them: it then sits next to the sender (#238).
-      const lifeX = vm.nodes.filter((n) => n.shape === "lifeline" && abs.has(n.id)).map((n) => abs.get(n.id)!.x + abs.get(n.id)!.w / 2);
       const clear = (x: number) => !lifeX.some((lx) => lx > x - 1 && lx < x + lw + 1);
       const x0 = p[0]!.x, x1 = p[p.length - 1]!.x;
       const mid = (x0 + x1) / 2 - lw / 2, near = x1 >= x0 ? x0 + 6 : x0 - 6 - lw;
