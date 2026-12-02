@@ -38,6 +38,7 @@ describe("DoDAF generator on the nested one-liner model (#153, #154)", () => {
       "OV-5b-HandleEmergency": "Model::Operational::HandleEmergency n=13 e=12",
       "OV-6c": "Model::Operational::dispatchEnterprise n=9 e=8",
       "SV-1": "Model::Systems::dispatchSystems n=7 e=6",
+      "SV-1-Structure": "Model::Systems n=7 e=0",
       "SV-2": "Model::Systems::dispatchSystems n=7 e=7",
       "SV-4-Overview": "Model::Systems n=7 e=6",
       "SV-4-CallHandlingSystem": "Model::Systems::CallHandlingSystem n=6 e=0",

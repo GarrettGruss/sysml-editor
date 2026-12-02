@@ -38,6 +38,7 @@ describe("DoDAF generator on a package root (emergency dispatch)", () => {
       "OV-5b-HandleEmergency": "Model::Operational::HandleEmergency n=14 e=13",
       "OV-6c": "Model::Operational::EmergencyResponseOperations n=9 e=9",
       "SV-1": "Model::Systems::EmergencyDispatchSystem n=10 e=11",
+      "SV-1-Structure": "Model::Systems n=11 e=0",
       "SV-2": "Model::Systems::EmergencyDispatchSystem n=10 e=0",
       "SV-4": "Model::Systems::AnswerAndRouteCall n=11 e=0",
       "SV-10c": "Model::Systems::EmergencyDispatchSystem n=8 e=6",
