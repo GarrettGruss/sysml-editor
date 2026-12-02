@@ -99,7 +99,11 @@ _SV-1 shows no interfaces: add `connect` statements (or interfaces) between the 
 
 ![SV-1 Systems Interface Description](images/SV-1.svg)
 
+#### SV-1 structure
+
 ![SV-1-Structure](images/SV-1-Structure.svg)
+
+_SV-1 structure: the system definitions and how they specialise, compose and type one another._
 
 ## SV-2 Systems Resource Flow Description
 
