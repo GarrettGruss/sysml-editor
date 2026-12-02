@@ -61,7 +61,7 @@ export class SvgRenderer implements DiagramRenderer {
   private scene: Scene;
   private preview?: Map<string, Box>;
   private band?: Box;
-  private drawn = { routes: new Map<string, Pt[]>(), labels: new Map<string, Box>(), labelLines: new Map<string, string[]>(), laidOut: new Set<string>() };
+  private drawn = { routes: new Map<string, Pt[]>(), labels: new Map<string, Box>(), labelLines: new Map<string, string[]>(), laidOut: new Set<string>(), hitRoutes: new Map<string, Pt[]>() };
   /** A route or label gesture in progress, and what it draws instead of the stored layout. */
   private rg?: LineGesture;
   private overrides = new Map<string, { points?: Pt[]; label?: LabelLayout | null }>();
@@ -191,7 +191,7 @@ export class SvgRenderer implements DiagramRenderer {
     if (!this.vm) return;
     const rel = this.currentRel();
     const r = buildSvg(this.vm, rel, this.measure, {}, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides });
-    this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut };
+    this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes };
     for (const [id, pts] of this.pendingRoutes) {
       const now = r.routes.get(id);
       if (!now || now.length !== pts.length || now.some((q, i) => Math.abs(q.x - pts[i]!.x) > 0.5 || Math.abs(q.y - pts[i]!.y) > 0.5)) this.staleDraws++;
@@ -208,7 +208,7 @@ export class SvgRenderer implements DiagramRenderer {
   /** Distance from `p` to the nearest edge route within reach, if any. */
   private edgeAt(p: Pt, cycle = false): string | undefined {
     if (!this.vm) return undefined;
-    return pickEdge(this.drawn.routes, p, 5 / this.view.k + 1, cycle ? this.selectedEdge : undefined);
+    return pickEdge(this.drawn.hitRoutes, p, 5 / this.view.k + 1, cycle ? this.selectedEdge : undefined);
   }
 
   /** An edge under the point, unless a node that is not a container is there (nodes win at their borders). */

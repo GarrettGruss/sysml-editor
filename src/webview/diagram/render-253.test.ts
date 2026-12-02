@@ -63,7 +63,8 @@ function dividers(content: string): Map<string, number[]> {
  */
 const TOL: Record<string, number> = { "SV-4": 6 };
 describe("harness matches the real run 18 export (#253)", () => {
-  it.each(GRAPH_VIEWS.filter((v) => v !== "OV-5b-HandleEmergency"))("%s node boxes are those of docs/dodaf/images", async (view) => {
+  // Since issue 258 CV-2, OV-1, OV-2, SV-1 and SV-2 are laid out differently on purpose (see render-258.test.ts).
+  it.each(["SV-4"])("%s node boxes are those of docs/dodaf/images", async (view) => {
     const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");
     const { abs } = await render(view);
     let n = 0;
@@ -166,15 +167,16 @@ describe("run 18 SV-10c (#253)", () => {
 });
 
 describe("run 18 layouts after the fix (#253)", () => {
+  // Since issue 258 the second column runs upwards (a snake), so the step after a column's last sits beside it.
   it("OV-5b wraps its steps into columns", async () => {
     const { abs } = await render("OV-5b-HandleEmergency");
     expect(Object.fromEntries(["n1", "n2", "n3", "n4", "n5", "n6"].map((id) => [id, abs.get(id)]))).toEqual({
-      n1: { x: 20, y: 20, w: 687, h: 600 },
-      n2: { x: 52, y: 118, w: 249, h: 68 },
-      n3: { x: 66, y: 254, w: 221, h: 84 },
-      n4: { x: 50, y: 398, w: 253, h: 68 },
-      n5: { x: 65, y: 526, w: 223, h: 84 },
-      n6: { x: 443, y: 110, w: 234, h: 84 },
+      n1: { x: 20, y: 20, w: 688, h: 456 },
+      n2: { x: 52, y: 110, w: 249, h: 68 },
+      n3: { x: 66, y: 238, w: 221, h: 84 },
+      n4: { x: 50, y: 390, w: 253, h: 68 },
+      n5: { x: 449, y: 382, w: 223, h: 84 },
+      n6: { x: 444, y: 238, w: 234, h: 84 },
     });
   });
 

@@ -10,6 +10,10 @@ import { layoutDiagram, type ElkLike } from "./layout.js";
 import { collinearOverlap } from "./routing.js";
 import { buildSvg } from "./svg.js";
 
+/** Two specialisations into one parent: since issue 258 they share a trunk and its head (the generalization tree). */
+const inTree = (a: string, b: string, routes: ReadonlyMap<string, readonly { x: number; y: number }[]>) => /^d:specialization:/.test(a) && /^d:specialization:/.test(b) && a.split(":")[3] === b.split(":")[3] && sameEnd(routes.get(a), routes.get(b));
+const sameEnd = (p?: readonly { x: number; y: number }[], q?: readonly { x: number; y: number }[]) => !!p && !!q && Math.abs(p.at(-1)!.x - q.at(-1)!.x) < 0.5 && Math.abs(p.at(-1)!.y - q.at(-1)!.y) < 0.5;
+
 const measure: Measure = (t, s) => t.length * (s === "small" ? 5.5 : 6.5);
 const elk = new ELK() as unknown as ElkLike;
 const dir = new URL("../../../test/fixtures/run13/", import.meta.url);
@@ -57,7 +61,7 @@ describe.each(files)("run 13 %s (#227)", (file) => {
     }
     for (let i = 0; i < ends.length; i++) for (let j = i + 1; j < ends.length; j++) {
       const a = ends[i]!, b = ends[j]!;
-      if (a.node !== b.node || a.e === b.e || a.side !== b.side) continue;
+      if (a.node !== b.node || a.e === b.e || a.side !== b.side || inTree(a.e, b.e, svg.routes)) continue;
       expect(Math.hypot(a.pt.x - b.pt.x, a.pt.y - b.pt.y), `${a.e} vs ${b.e} on ${a.node} ${JSON.stringify(abs.get(a.node))} ${JSON.stringify([svg.routes.get(a.e), svg.routes.get(b.e)])}`).toBeGreaterThanOrEqual(16);
     }
   });
@@ -68,7 +72,7 @@ describe.each(files)("run 13 %s (#227)", (file) => {
     const pair = (e: { source: string; target: string }) => [e.source, e.target].sort().join("|");
     for (let i = 0; i < es.length; i++) for (let j = i + 1; j < es.length; j++) {
       const a = es[i]!, b = es[j]!;
-      if (pair(a) === pair(b)) continue;
+      if (pair(a) === pair(b) || inTree(a.id, b.id, svg.routes)) continue;
       const p = svg.routes.get(a.id)!, q = svg.routes.get(b.id)!;
       let o = 0;
       for (let x = 1; x < p.length; x++) for (let y = 1; y < q.length; y++) o += collinearOverlap(p[x - 1]!, p[x]!, q[y - 1]!, q[y]!);

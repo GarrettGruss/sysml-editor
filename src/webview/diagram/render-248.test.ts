@@ -18,6 +18,10 @@ import { pickEdge } from "./routing.js";
 import { buildSvg, mergeCandidates } from "./svg.js";
 import type { ViewModel, VmEdge } from "../../diagram/view-model.js";
 
+/** Two specialisations into one parent: since issue 258 they share a trunk and its head (the generalization tree). */
+const inTree = (a: string, b: string, routes: ReadonlyMap<string, readonly { x: number; y: number }[]>) => /^d:specialization:/.test(a) && /^d:specialization:/.test(b) && a.split(":")[3] === b.split(":")[3] && sameEnd(routes.get(a), routes.get(b));
+const sameEnd = (p?: readonly { x: number; y: number }[], q?: readonly { x: number; y: number }[]) => !!p && !!q && Math.abs(p.at(-1)!.x - q.at(-1)!.x) < 0.5 && Math.abs(p.at(-1)!.y - q.at(-1)!.y) < 0.5;
+
 const elk = new ELK() as unknown as ElkLike;
 const dir = new URL("../../../test/fixtures/run17/", import.meta.url);
 const VIEWS = ["CV-2", "OV-1", "OV-2", "OV-5b-HandleEmergency", "SV-1-Structure", "SV-1", "SV-2", "SV-4"];
@@ -50,7 +54,9 @@ const sameRoute = (a: readonly Pt[], b: readonly Pt[]) => a.length === b.length 
 
 describe("harness matches the real run 17 export (#248)", () => {
   // OV-5b is left out: since issue 253 its tall chain of steps is wrapped into columns.
-  it.each(VIEWS.filter((v) => v !== "OV-5b-HandleEmergency"))("%s node boxes are those of docs/dodaf/images", async (view) => {
+  // Since issue 258 CV-2 (a generalization tree, parent above), OV-1, OV-2, SV-1, SV-2 (wrapped by their lines) and SV-4
+  // (room for the labels between containers) are laid out differently on purpose.
+  it.each(["SV-1-Structure"])("%s node boxes are those of docs/dodaf/images", async (view) => {
     const { abs } = await render(view);
     const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");
     let n = 0;
@@ -148,7 +154,7 @@ describe.each(VIEWS)("run 17 %s (#248)", (view) => {
       else if (e.style !== "connection") ends.push({ node: e.target, pt: p[p.length - 1]!, e: e.id });
     }
     for (const a of ends) for (const b of ends) {
-      if (a === b || a.node !== b.node || sameRoute(svg.routes.get(a.e)!, svg.routes.get(b.e)!)) continue;
+      if (a === b || a.node !== b.node || sameRoute(svg.routes.get(a.e)!, svg.routes.get(b.e)!) || inTree(a.e, b.e, svg.routes)) continue;
       expect(Math.hypot(a.pt.x - b.pt.x, a.pt.y - b.pt.y), `${a.e} vs ${b.e} at ${a.node}`).toBeGreaterThanOrEqual(16);
     }
   });

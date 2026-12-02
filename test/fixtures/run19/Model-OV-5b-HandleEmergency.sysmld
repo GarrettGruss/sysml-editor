@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Operational::HandleEmergency",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::HandleEmergency"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::HandleEmergency::answerCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::HandleEmergency::classifyIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::HandleEmergency::selectUnits",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::HandleEmergency::dispatchUnits",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Operational::HandleEmergency::trackIncident",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "answerCall",
+          "classifyIncident"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "classifyIncident",
+          "selectUnits"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "selectUnits",
+          "dispatchUnits"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "dispatchUnits",
+          "trackIncident"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Operational::HandleEmergency::classifyInput",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Operational::HandleEmergency::selectInput",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Operational::HandleEmergency::dispatchInput",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::Operational::HandleEmergency::trackInput",
+      "source": "n5",
+      "target": "n6"
+    }
+  ],
+  "dodaf": true
+}

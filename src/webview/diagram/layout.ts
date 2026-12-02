@@ -274,12 +274,19 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     }
     const flipped = new Set<string>();
     for (const [edge, n] of net) if (n < 0) { [edge.sources, edge.targets] = [edge.targets, edge.sources]; flipped.add(edge.id); }
+    // A level of nothing but specialisations is a generalization tree: it runs down with each parent above its children (issue 258).
+    const tree = !flowsDown(vm) && edges.length > 0 && edges.every((ed) => vm.edges.find((v) => v.id === ed.id)?.style === "specialization");
+    if (tree) for (const edge of edges) { [edge.sources, edge.targets] = [edge.targets, edge.sources]; if (flipped.has(edge.id)) flipped.delete(edge.id); else flipped.add(edge.id); }
     // A node with self-loops is given room for them (and their labels) around it.
     const extents = new Map(loose.map((k) => [k.id, extentOf(k.id, sizes.get(k.id)!)] as const));
+    // The labels of lines lifted onto containers are not given to ELK (#238), but the gap between the containers must still
+    // hold them, wrapped as narrow as the renderer wraps them, so that none sits across a container's border (issue 258).
+    const lifted = vm.edges.filter((e) => { const s = liftTo(e.source, pid), t = liftTo(e.target, pid); return e.label && s !== undefined && t !== undefined && s !== t && ids.has(s) && ids.has(t) && (s !== e.source || t !== e.target); });
+    const between = String(Math.max(70, ...lifted.map((e) => labelSize(e.label!, measure, labelSize(e.label!, measure).w * 0.6).w + 12)));
     const graph: ElkGraph = {
       id: "root",
       layoutOptions: edges.length
-        ? { "elk.algorithm": "layered", "elk.direction": downAt(pid) ? "DOWN" : "RIGHT", "elk.edgeRouting": "ORTHOGONAL", ...(flowsDown(vm) ? { "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES", "elk.layered.cycleBreaking.strategy": hasCycle(ids, edges) ? "MODEL_ORDER" : "GREEDY" } : {}), "elk.spacing.nodeNode": "40", "elk.layered.spacing.nodeNodeBetweenLayers": "70", "elk.padding": "[top=0,left=0,bottom=0,right=0]" }
+        ? { "elk.algorithm": "layered", "elk.direction": downAt(pid) || tree ? "DOWN" : "RIGHT", "elk.edgeRouting": "ORTHOGONAL", ...(flowsDown(vm) ? { "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES", "elk.layered.cycleBreaking.strategy": hasCycle(ids, edges) ? "MODEL_ORDER" : "GREEDY" } : {}), "elk.spacing.nodeNode": "40", "elk.layered.spacing.nodeNodeBetweenLayers": between, "elk.padding": "[top=0,left=0,bottom=0,right=0]" }
         : { "elk.algorithm": "rectpacking", "elk.spacing.nodeNode": "40", "elk.aspectRatio": "1.6", "elk.padding": "[top=0,left=0,bottom=0,right=0]" },
       // The start node leads and the done node ends, then the model's own order; ELK keeps it where the edges allow.
       children: (flowsDown(vm) ? orderLoose(loose, edges) : loose).map((k) => { const x = extents.get(k.id)!; return { id: k.id, width: sizes.get(k.id)!.w + x.l + x.r, height: sizes.get(k.id)!.h + x.t + x.b }; }),
@@ -315,17 +322,17 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       // grid in flow order (issue 244). Plain nodes fill columns top to bottom, so every line still runs down or to the right;
       // containers fill rows left to right, so a line between nested nodes enters the next container
       // from its side, not across its header.
-      if (!downAt(pid) && edges.length && (pid !== undefined || loose.some((k) => children.has(k.id))) && loose.length >= 4 && loose.length < 7 && aspectOf(firstRes, sizes) > MAX_ASPECT) {
+      if (!downAt(pid) && !tree && edges.length && (pid !== undefined || loose.some((k) => children.has(k.id))) && loose.length >= 4 && loose.length < 7 && aspectOf(firstRes, sizes) > MAX_ASPECT) {
         const byRows = loose.some((k) => children.has(k.id));
         // The gap between columns holds the labels of every line between them, nested ends included.
         const between = vm.edges.filter((e) => { const s = liftTo(e.source, pid), t = liftTo(e.target, pid); return e.label && s !== undefined && t !== undefined && s !== t && ids.has(s) && ids.has(t); });
-        const g = gridOf(firstRes, byRows, Math.max(0, ...between.map((e) => labelSize(e.label!, measure).w + 8)));
+        const g = gridOf(firstRes, byRows, Math.max(0, ...between.map((e) => labelSize(e.label!, measure).w + 8)), false, edges);
         if (g && (byRows ? pid === undefined || aspectOf(g, sizes) <= MAX_ASPECT : aspectOf(g, sizes) < aspectOf(res, sizes))) { res = g; wrapped = true; if (pid === undefined && byRows) gridded = true; }
       }
       // A chain running down inside an activity that is far taller than wide is wrapped into columns in flow order (issue 253).
       if (!wrapped && vm.kind === "actionFlow" && pid !== undefined && downAt(pid) && edges.length && loose.length >= 4 && loose.length < 13 && !loose.some((k) => children.has(k.id)) && aspectOf(res, sizes) > MAX_DOWN_ASPECT) {
         const between = vm.edges.filter((e) => { const s = liftTo(e.source, pid), t = liftTo(e.target, pid); return e.label && s !== undefined && t !== undefined && s !== t && ids.has(s) && ids.has(t); });
-        const g = gridOf(res, false, Math.max(0, ...between.map((e) => labelSize(e.label!, measure).w + 8)), true);
+        const g = gridOf(res, false, Math.max(0, ...between.map((e) => labelSize(e.label!, measure).w + 8)), true, edges);
         if (g && aspectOf(g, sizes) < aspectOf(res, sizes)) { res = g; wrapped = true; }
       }
       // A wrapped layout may leave an empty band above its first row or left of its first column: close it (#222).
@@ -370,14 +377,24 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     return { pos: out, routes };
   };
 
-  /** ELK's children in flow order placed on a grid of 2 or more columns (rows when `byRows` is false), the most square one. */
-  const gridOf = (r: ElkGraph, byRows: boolean, labelW: number, down = false): ElkGraph | undefined => {
+  /**
+   * ELK's children in flow order placed on a grid of 2 or more columns (rows when `byRows` is false), the most square one.
+   * Columns of plain nodes are chosen by their lines first (issue 258): each line as short as it can be on the grid, none
+   * passing over a node of its own column, the columns balanced; a column may run upwards (a snake), so the step after the
+   * last one of a column sits beside it, not at the top of the next column.
+   */
+  const gridOf = (r: ElkGraph, byRows: boolean, labelW: number, down = false, links: NonNullable<ElkGraph["edges"]> = []): ElkGraph | undefined => {
     const kids = [...(r.children ?? [])].sort((a, b) => (down ? (a.y ?? 0) - (b.y ?? 0) || (a.x ?? 0) - (b.x ?? 0) : (a.x ?? 0) - (b.x ?? 0) || (a.y ?? 0) - (b.y ?? 0)));
     const n = kids.length, colGap = byRows ? Math.max(60, labelW + 16) : 60 + labelW, rowGap = 60;
-    let best: { g: ElkGraph; a: number } | undefined;
-    for (let k = 2; k < n; k++) {
+    let best: { g: ElkGraph; a: number; cost: number } | undefined;
+    const limit = down ? MAX_DOWN_ASPECT : MAX_ASPECT;
+    for (const snake of byRows ? [false] : [false, true]) for (let k = 2; k < n; k++) {
       const cols = byRows ? k : Math.ceil(n / k), rows = byRows ? Math.ceil(n / k) : k;
-      const cell = (i: number) => (byRows ? [i % cols, Math.floor(i / cols)] : [Math.floor(i / rows), i % rows]) as [number, number];
+      const cell = (i: number) => {
+        if (byRows) return [i % cols, Math.floor(i / cols)] as [number, number];
+        const c = Math.floor(i / rows), y = i % rows;
+        return [c, snake && c % 2 === 1 ? Math.min(rows, n - c * rows) - 1 - y + (rows - Math.min(rows, n - c * rows)) : y] as [number, number];
+      };
       const colW = Array<number>(cols).fill(0), rowH = Array<number>(rows).fill(0);
       kids.forEach((c, i) => { const [cx, cy] = cell(i); colW[cx] = Math.max(colW[cx]!, c.width); rowH[cy] = Math.max(rowH[cy]!, c.height); });
       const x0 = colW.map((_, i) => colW.slice(0, i).reduce((t, w) => t + w + colGap, 0)), y0 = rowH.map((_, i) => rowH.slice(0, i).reduce((t, h) => t + h + rowGap, 0));
@@ -393,7 +410,21 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       });
       const g = { ...r, children };
       const a = aspectOf(g, new Map());
-      if (!best || a < best.a) best = { g, a };
+      let cost = 0;
+      if (!byRows) {
+        const at = new Map(kids.map((c, i) => [c.id, cell(i)] as const));
+        for (const e of links) {
+          const p = at.get(e.sources[0]!), q = at.get(e.targets[0]!);
+          if (!p || !q) continue;
+          cost += Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]);
+          // A line along a column over another node of it must go around that node.
+          if (p[0] === q[0]) cost += 2 * [...at.values()].filter((c) => c[0] === p[0] && c[1] > Math.min(p[1], q[1]) && c[1] < Math.max(p[1], q[1])).length;
+        }
+        const sizes = Array.from({ length: cols }, (_, c) => Math.min(rows, n - c * rows)).filter((x) => x > 0);
+        cost += Math.max(...sizes) - Math.min(...sizes);
+        if (a > limit) cost += 100;
+      }
+      if (!best || cost < best.cost || (cost === best.cost && a < best.a)) best = { g, a, cost };
     }
     return best?.g;
   };
