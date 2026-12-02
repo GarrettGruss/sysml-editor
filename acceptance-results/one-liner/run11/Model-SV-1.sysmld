@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Systems::EmergencyDispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::EmergencyDispatchSystem"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Systems::EmergencyDispatchSystem::edxlStd",
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::EmergencyDispatchSystem::callSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::EmergencyDispatchSystem::cad",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::EmergencyDispatchSystem::gis",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::EmergencyDispatchSystem::radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::EmergencyDispatchSystem::terminal",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::EmergencyDispatchSystem::nenaI3Std",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::EmergencyDispatchSystem::sipStd",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Systems::EmergencyDispatchSystem::p25Std",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Systems::EmergencyDispatchSystem",
+        "kind": "connect",
+        "ends": [
+          "callSystem",
+          "cad"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Systems::EmergencyDispatchSystem",
+        "kind": "connect",
+        "ends": [
+          "callSystem",
+          "gis"
+        ]
+      },
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Systems::EmergencyDispatchSystem",
+        "kind": "connect",
+        "ends": [
+          "cad",
+          "gis"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Systems::EmergencyDispatchSystem",
+        "kind": "connect",
+        "ends": [
+          "cad",
+          "radio"
+        ]
+      },
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::Systems::EmergencyDispatchSystem",
+        "kind": "connect",
+        "ends": [
+          "radio",
+          "terminal"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    }
+  ]
+}

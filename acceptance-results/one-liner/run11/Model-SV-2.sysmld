@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Systems::EmergencyDispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::EmergencyDispatchSystem"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::EmergencyDispatchSystem::callSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::EmergencyDispatchSystem::cad",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::EmergencyDispatchSystem::radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::EmergencyDispatchSystem::terminal",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e11",
+      "ref": "Model::Systems::EmergencyDispatchSystem::callData",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e12",
+      "ref": "Model::Systems::EmergencyDispatchSystem::orderOut",
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e13",
+      "ref": "Model::Systems::EmergencyDispatchSystem::orderToUnit",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e14",
+      "ref": "Model::Systems::EmergencyDispatchSystem::statusUp",
+      "source": "n6",
+      "target": "n5"
+    }
+  ]
+}
