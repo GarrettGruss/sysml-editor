@@ -64,7 +64,7 @@ function dividers(content: string): Map<string, number[]> {
 const TOL: Record<string, number> = { "SV-4": 6 };
 describe("harness matches the real run 18 export (#253)", () => {
   // Since issue 258 CV-2, OV-1, OV-2, SV-1 and SV-2 are laid out differently on purpose (see render-258.test.ts).
-  it.each(["SV-1-Structure", "SV-4"])("%s node boxes are those of docs/dodaf/images", async (view) => {
+  it.each(["SV-4"])("%s node boxes are those of docs/dodaf/images", async (view) => {
     const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");
     const { abs } = await render(view);
     let n = 0;

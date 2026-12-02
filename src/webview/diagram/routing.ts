@@ -454,11 +454,12 @@ export interface TreeItem { pts: Pt[]; src: Box; ok?: (pts: Pt[]) => boolean }
  * The UML generalization tree (issue 258): the specialisations into one parent share a trunk, one segment from a bus
  * to the middle of the parent's side facing the children, so a single hollow head is drawn there. Each line leaves
  * its child on the side facing the parent and joins the bus. The parent's bottom is used when every child is below it,
- * then its top, left or right side. Routes are changed in place, all or none; false when no side works. `keepOff` are
+ * then its top, left or right side. Routes are changed in place, all or none; returns the shared end and the trunk's
+ * join with the bus, or undefined when no side works. `keepOff` are
  * the y of the parent's compartment dividers: the trunk meets a left or right side away from them, in the middle of a band.
  */
-export function generalizationTree(items: TreeItem[], parent: Box, keepOff: readonly number[] = [], minTrunk = 22): boolean {
-  if (items.length < 2) return false;
+export function generalizationTree(items: TreeItem[], parent: Box, keepOff: readonly number[] = [], minTrunk = 22): { end: Pt; join: Pt } | undefined {
+  if (items.length < 2) return undefined;
   // Each side as an axis: `a` runs from the parent towards the children, `b` along the side.
   const vert = { a: (p: Pt) => p.y, b: (p: Pt) => p.x, pt: (a: number, b: number) => ({ x: b, y: a }), lo: (x: Box) => x.y, hi: (x: Box) => x.y + x.h, blo: (x: Box) => x.x, bhi: (x: Box) => x.x + x.w };
   const hor = { a: (p: Pt) => p.x, b: (p: Pt) => p.y, pt: (a: number, b: number) => ({ x: a, y: b }), lo: (x: Box) => x.x, hi: (x: Box) => x.x + x.w, blo: (x: Box) => x.y, bhi: (x: Box) => x.y + x.h };
@@ -494,9 +495,9 @@ export function generalizationTree(items: TreeItem[], parent: Box, keepOff: read
     });
     if (!items.every((it, i) => !it.ok || it.ok(out[i]!))) continue;
     items.forEach((it, i) => it.pts.splice(0, it.pts.length, ...out[i]!));
-    return true;
+    return { end, join };
   }
-  return false;
+  return undefined;
 }
 
 export interface SpreadItem { pts: Pt[]; src: Box; tgt: Box; /** An end at a port keeps its place. */ locked?: boolean; /** The changed route must pass this check, else it is put back. */ ok?: (pts: Pt[]) => boolean }

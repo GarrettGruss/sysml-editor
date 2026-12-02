@@ -19,7 +19,8 @@ import { buildSvg, mergeCandidates } from "./svg.js";
 import type { ViewModel, VmEdge } from "../../diagram/view-model.js";
 
 /** Two specialisations into one parent: since issue 258 they share a trunk and its head (the generalization tree). */
-const inTree = (a: string, b: string) => /^d:specialization:/.test(a) && /^d:specialization:/.test(b) && a.split(":")[3] === b.split(":")[3];
+const inTree = (a: string, b: string, routes: ReadonlyMap<string, readonly { x: number; y: number }[]>) => /^d:specialization:/.test(a) && /^d:specialization:/.test(b) && a.split(":")[3] === b.split(":")[3] && sameEnd(routes.get(a), routes.get(b));
+const sameEnd = (p?: readonly { x: number; y: number }[], q?: readonly { x: number; y: number }[]) => !!p && !!q && Math.abs(p.at(-1)!.x - q.at(-1)!.x) < 0.5 && Math.abs(p.at(-1)!.y - q.at(-1)!.y) < 0.5;
 
 const elk = new ELK() as unknown as ElkLike;
 const dir = new URL("../../../test/fixtures/run17/", import.meta.url);
@@ -153,7 +154,7 @@ describe.each(VIEWS)("run 17 %s (#248)", (view) => {
       else if (e.style !== "connection") ends.push({ node: e.target, pt: p[p.length - 1]!, e: e.id });
     }
     for (const a of ends) for (const b of ends) {
-      if (a === b || a.node !== b.node || sameRoute(svg.routes.get(a.e)!, svg.routes.get(b.e)!) || inTree(a.e, b.e)) continue;
+      if (a === b || a.node !== b.node || sameRoute(svg.routes.get(a.e)!, svg.routes.get(b.e)!) || inTree(a.e, b.e, svg.routes)) continue;
       expect(Math.hypot(a.pt.x - b.pt.x, a.pt.y - b.pt.y), `${a.e} vs ${b.e} at ${a.node}`).toBeGreaterThanOrEqual(16);
     }
   });

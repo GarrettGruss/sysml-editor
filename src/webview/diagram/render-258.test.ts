@@ -14,12 +14,13 @@ import { arialMeasure as measure } from "./arial-measure.js";
 import { absoluteBoxes, type Box, type Pt } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { buildSvg, LIGHT_PALETTE } from "./svg.js";
+import { pickEdge } from "./routing.js";
 
 const elk = new ELK() as unknown as ElkLike;
 const dir = new URL("../../../test/fixtures/run19/", import.meta.url);
 const GRAPH_VIEWS = ["CV-2", "OV-1", "OV-2", "OV-5b-HandleEmergency", "SV-1-Structure", "SV-1", "SV-2", "SV-4"];
 
-async function render(name: string) {
+async function render(name: string, selected?: ReadonlySet<string>) {
   const ix = new ModelIndex();
   for (const f of ["model.sysml", "DoDAF.sysml"]) ix.setDocument(`file:///ws/${f}`, readFileSync(new URL(f, dir), "utf8"));
   const r = parseDiagram(readFileSync(new URL(`Model-${name}.sysmld`, dir), "utf8"));
@@ -28,7 +29,7 @@ async function render(name: string) {
   const doc = root ? dropPackageFrame(r.doc, root) : r.doc;
   const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
   const lay = await layoutDiagram(vm, elk, measure);
-  const svg = buildSvg(vm, lay.boxes, measure, { palette: LIGHT_PALETTE }, { routes: lay.routes });
+  const svg = buildSvg(vm, lay.boxes, measure, { palette: LIGHT_PALETTE }, { routes: lay.routes, ...(selected ? { selected } : {}) });
   return { vm, abs: absoluteBoxes(vm, lay.boxes), svg };
 }
 
@@ -56,41 +57,11 @@ function dividers(content: string): Map<string, number[]> {
 }
 
 /**
- * Before this fix every node box and every route of the eight views matched run 19's exported SVGs to 2 px. This fix
- * changes CV-2, OV-1, OV-2, OV-5b, SV-1, SV-2 and SV-4 on purpose, and the specialisation routes of SV-1-Structure (the
- * generalization tree); what it leaves alone is still checked against the export.
+ * Before this fix every node box and every route of the eight views matched run 19's exported SVGs to 2 px (checked
+ * with the Arial measure). This fix lays out CV-2, OV-1, OV-2, OV-5b, SV-1, SV-2 and SV-4 anew and draws the
+ * SV-1-Structure specialisations as a tree, and #260 then dropped the standard-reference nodes from SV-1-Structure, so no
+ * view still matches the export: their node boxes are pinned to the new layout below instead.
  */
-const UNCHANGED = ["SV-1-Structure"];
-const TOL: Record<string, number> = {};
-describe("harness matches the real run 19 export (#258)", () => {
-  it.each(UNCHANGED)("%s node boxes are those of docs/dodaf/images", async (view) => {
-    const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");
-    const { abs } = await render(view);
-    let n = 0;
-    for (const m of real.matchAll(/<g data-node="([^"]+)"[^>]*transform="translate\(([-\d.]+) ([-\d.]+)\)"><title>[^<]*<\/title><rect width="([\d.]+)" height="([\d.]+)"/g)) {
-      const b = abs.get(m[1]!)!, want = [m[2], m[3], m[4], m[5]].map(Number);
-      [b.x, b.y, b.w, b.h].forEach((v, i) => expect(Math.abs(v - want[i]!), `${m[1]} ${JSON.stringify(b)} vs ${want}`).toBeLessThanOrEqual(TOL[view] ?? 2));
-      n++;
-    }
-    expect(n).toBeGreaterThan(0);
-  });
-
-  it.each(UNCHANGED)("%s routes (but the generalization tree) are those of docs/dodaf/images", async (view) => {
-    const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");
-    const { svg } = await render(view);
-    let n = 0;
-    for (const m of real.matchAll(/<g data-edge="([^"]+)"[^>]*><polyline points="([^"]+)"/g)) {
-      if (m[1]!.startsWith("d:specialization:")) continue;
-      const want = m[2]!.trim().split(/\s+/).map((s) => s.split(",").map(Number));
-      const got = svg.routes.get(m[1]!)!;
-      const msg = `${m[1]} ${JSON.stringify(got)} vs ${m[2]}`;
-      expect(got.length, msg).toBe(want.length);
-      got.forEach((p, i) => expect(Math.max(Math.abs(p.x - want[i]![0]!), Math.abs(p.y - want[i]![1]!)), msg).toBeLessThanOrEqual(2));
-      n++;
-    }
-    expect(n).toBeGreaterThan(0);
-  });
-});
 
 /** Whether a route runs a long vertical segment in a container's side margin (outside every child's x range). */
 function inMargin(pts: readonly Pt[], frame: Box, kids: Box[]): boolean {
@@ -123,8 +94,11 @@ describe("run 19 generalization tree (#258)", () => {
       const b = r.at(-2)!, a = rs.find((x) => len(x) === trunk)!.at(-2)!;
       expect(Math.abs(b.x - end.x) < 0.5 ? Math.abs(a.x - end.x) < 0.5 : Math.abs(b.y - end.y) < 0.5 && Math.abs(a.y - end.y) < 0.5, JSON.stringify(rs)).toBe(true);
     }
+    // No line owns a head: the one shared head is a separate element that is not hit by the pointer.
     const heads = specs.filter((e) => (svg.content.match(new RegExp(`<g data-edge="${e.id}"[^]*?</g>`))?.[0] ?? "").includes("<polygon"));
-    expect(heads.length).toBe(1);
+    expect(heads.length).toBe(0);
+    expect(svg.content.match(new RegExp(`<polygon data-tree-head="${parent}" pointer-events="none"`, "g"))?.length).toBe(1);
+    expect(svg.content.match(/<polygon/g)?.length ?? 0, "polygons of the whole drawing").toBe((svg.content.match(/data-style="composition"/g)?.length ?? 0) + 1);
   });
 
   it("CV-2 places the parent capability above its children", async () => {
@@ -189,3 +163,54 @@ describe("run 19 SV-4 (#258)", () => {
   });
 });
 
+
+describe("run 19 generalization tree selection (#258)", () => {
+  it("picks and highlights a non-first specialisation by its own branch, never by the shared trunk", async () => {
+    const { vm, svg } = await render("SV-1-Structure");
+    const specs = vm.edges.filter((e) => e.style === "specialization" && e.target === "n2");
+    const e = specs.find((x, i) => i > 0 && svg.routes.get(x.id)!.length > 2)!;
+    const branch = svg.hitRoutes.get(e.id)!, full = svg.routes.get(e.id)!;
+    expect(branch).toEqual(full.slice(0, -1));
+    // On its branch (the middle of its first segment): this line.
+    const p = { x: (branch[0]!.x + branch[1]!.x) / 2, y: (branch[0]!.y + branch[1]!.y) / 2 };
+    expect(pickEdge(svg.hitRoutes, p, 3)).toBe(e.id);
+    // On the trunk: no line.
+    const end = full.at(-1)!, join = full.at(-2)!;
+    expect(pickEdge(svg.hitRoutes, { x: (end.x + join.x) / 2 + (end.x > join.x ? 4 : 0), y: (end.y + join.y) / 2 }, 2)).toBeUndefined();
+    // Selected, only the branch is highlighted.
+    const sel = await render("SV-1-Structure", new Set([e.id]));
+    const hl = sel.svg.content.match(new RegExp(`<g data-edge="${e.id}"[^>]*><polyline data-highlight="true" points="([^"]+)"`))![1]!;
+    expect(hl).toBe(branch.map((q) => `${q.x},${q.y}`).join(" "));
+  });
+});
+
+/** Node boxes of the views this fix lays out anew, pinned to the new layout so they keep coverage. */
+describe("run 19 layouts after the fix (#258)", () => {
+  it.each(["CV-2", "OV-1", "OV-2", "OV-5b-HandleEmergency", "SV-1-Structure", "SV-1", "SV-2", "SV-4"])("%s node boxes", async (view) => {
+    const { vm, abs } = await render(view);
+    expect(Object.fromEntries(vm.nodes.filter((n) => abs.has(n.id)).map((n) => [n.id, abs.get(n.id)]))).toMatchSnapshot();
+  });
+
+  it("OV-1 is a 2x2 grid in chain order whose lines are straight and do not overlap", async () => {
+    const { vm, abs, svg } = await render("OV-1");
+    const c = (id: string) => { const b = abs.get(id)!; return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; };
+    // caller above callTaker; dispatcher right of callTaker; responder above dispatcher.
+    expect(Math.abs(c("n2").x - c("n3").x)).toBeLessThan(2);
+    expect(c("n2").y).toBeLessThan(c("n3").y);
+    expect(Math.abs(c("n3").y - c("n4").y)).toBeLessThan(2);
+    expect(c("n3").x).toBeLessThan(c("n4").x);
+    expect(Math.abs(c("n4").x - c("n5").x)).toBeLessThan(2);
+    expect(c("n5").y).toBeLessThan(c("n4").y);
+    const es = vm.edges.filter((e) => svg.routes.has(e.id));
+    for (const e of es) expect(svg.routes.get(e.id)!.length, e.id).toBe(2);
+    for (const a of es) for (const b of es) {
+      if (a.id >= b.id) continue;
+      const [p, q] = svg.routes.get(a.id)!, [r, t] = svg.routes.get(b.id)!;
+      const vert = Math.abs(p!.x - q!.x) < 0.5 && Math.abs(r!.x - t!.x) < 0.5 && Math.abs(p!.x - r!.x) < 6;
+      const hor = Math.abs(p!.y - q!.y) < 0.5 && Math.abs(r!.y - t!.y) < 0.5 && Math.abs(p!.y - r!.y) < 6;
+      const over = vert ? Math.min(Math.max(p!.y, q!.y), Math.max(r!.y, t!.y)) - Math.max(Math.min(p!.y, q!.y), Math.min(r!.y, t!.y))
+        : hor ? Math.min(Math.max(p!.x, q!.x), Math.max(r!.x, t!.x)) - Math.max(Math.min(p!.x, q!.x), Math.min(r!.x, t!.x)) : 0;
+      expect(over, `${a.id} ${b.id}`).toBeLessThanOrEqual(1);
+    }
+  });
+});
