@@ -104,7 +104,7 @@ function ov1Graphic(index: ModelIndex, root: Element): { path?: string; problem?
   return {};
 }
 
-async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, gaps: Gap[]): Promise<{ path: string; created: boolean; grouped?: boolean } | { skip: string }> {
+async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, gaps: Gap[]): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string } | { skip: string }> {
   const svc = req.diagrams;
   if (!svc) return { skip: "the diagram view is not available" };
   const rootEl = req.index.findByQualifiedName(p.root)[0];
@@ -131,13 +131,13 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
         const loose = r.doc.nodes.filter((n) => n.ref !== undefined && fns.has(n.ref) && !ends.has(n.id)).map((n) => n.ref!.split("::").pop()!);
         if (loose.length > 0) gaps.push({ view: "SV-4", message: `SV-4 shows ${loose.length === 1 ? "a system function" : "system functions"} without flows to the others (${loose.slice(0, 12).join(", ")}${loose.length > 12 ? ", ..." : ""}): add \`succession\` or \`flow\` statements between the @SystemFunction actions` });
       }
-      if (p.id === "CV-2" && r.doc.edges.length === 0) gaps.push({ view: "CV-2", message: "CV-2 shows the capabilities without a taxonomy: no capability specialises another; relate them with `:>` (e.g. `part def Detailed :> Broad`)" });
+      const flat = p.id === "CV-2" && r.doc.edges.length === 0 && r.doc.nodes.length >= 3 ? "No capability specialises another, so the taxonomy is flat; relate capabilities with `:>` (e.g. `part def Detailed :> Broad`) to show a hierarchy." : undefined;
       let grouped: boolean | undefined;
       if (p.id === "SV-4") {
         const fnRefs = new Set([c.root, ...c.extra, ...(c.deep ?? [])].filter((f) => f.kind.startsWith("action")).map((f) => f.qualifiedName));
         grouped = p.variant === "overview" || p.variant === "detail" || p.variant === "group" || r.doc.nodes.some((n) => n.ref !== undefined && fnRefs.has(n.ref) && n.parent !== undefined);
       }
-      return { path: r.path, created: !req.plan, ...(grouped !== undefined ? { grouped } : {}) };
+      return { path: r.path, created: !req.plan, ...(flat ? { flat } : {}), ...(grouped !== undefined ? { grouped } : {}) };
     } catch (e) {
       if (last === "") last = e instanceof Error ? e.message : String(e);
     }
@@ -274,6 +274,10 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         } else {
           report.diagram = d.path;
           report.diagramCreated = d.created;
+          if (d.flat) {
+            report.note = [report.note, d.flat].filter(Boolean).join("; ");
+            section.narrative = [section.narrative, `_${escapeMd(d.flat)}_`].filter(Boolean).join("\n\n");
+          }
           if (p.id === "SV-4") {
             sv4Grouped = d.grouped;
             section.narrative = d.grouped === false ? SV4_UNGROUPED : VIEW_PURPOSE["SV-4"];

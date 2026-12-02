@@ -71,9 +71,11 @@ describe("DoDAF generation on the run 8 model (#199)", () => {
     expect(sv1 !== "invalid" && sv2 !== "invalid" && sv1 && sv2 && sv2.nodes.length < sv1.nodes.length).toBe(true);
   });
 
-  it("warns when CV-2 has no capability specialisation", async () => {
-    const { report } = await run(model);
-    expect(report.gaps.some((g) => g.view === "CV-2")).toBe(true);
+  it("notes, without a gap, that CV-2 has no capability specialisation", async () => {
+    const { report, md } = await run(model);
+    expect(report.gaps.filter((g) => g.view === "CV-2")).toEqual([]);
+    expect(report.views.find((v) => v.id === "CV-2")!.note).toContain("flat");
+    expect(md).toContain("taxonomy is flat");
   });
 
   it("plan mode does not claim a diagram was created", async () => {
