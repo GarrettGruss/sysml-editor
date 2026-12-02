@@ -5,7 +5,7 @@
  */
 import type { VmEdge, VmNode, ViewModel } from "../../diagram/view-model.js";
 import {
-  FONT_FAMILY, FONT_SIZE, SMALL_SIZE, absoluteBoxes, boundsOf, describeBox, diamondPoints, headPoints,
+  FONT_FAMILY, FONT_SIZE, SMALL_SIZE, TAB_PAD, absoluteBoxes, boundsOf, describeBox, diamondPoints, headPoints, tabWidth,
   type Box, type Measure, type Pt, type TextStyle,
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
@@ -109,12 +109,13 @@ function drawNode(n: VmNode, b: Box, o: SvgOptions, measure: Measure, selected: 
   const rx = n.shape === "usage" || n.shape === "action" ? ' rx="10"' : n.shape === "state" ? ' rx="16"' : n.shape === "requirement" ? ' rx="3"' : "";
   if (n.shape === "package") {
     g += `<rect y="16" width="${f(b.w)}" height="${f(b.h - 16)}"${paint(o, fill, stroke)}/>`;
-    g += `<rect width="${f(Math.min(b.w * 0.4, 70))}" height="16"${paint(o, fill, stroke)}/>`;
+    g += `<rect width="${f(tabWidth(measure(n.label, "bold"), b.w))}" height="16"${paint(o, fill, stroke)}/>`;
   } else g += `<rect width="${f(b.w)}" height="${f(b.h)}"${rx}${dash}${sw}${paint(o, fill, stroke)}/>`;
   for (const y of c.dividers) g += `<line x1="0" y1="${f(y)}" x2="${f(b.w)}" y2="${f(y)}"${paint(o, "none", stroke)}/>`;
   for (const r of c.rows) {
     const role: Role = r.kind === "keyword" || r.kind === "ctitle" || r.kind === "icline" ? "subtext" : r.kind === "warn" ? "warn" : "text";
-    if (r.kind === "cline" || r.kind === "icline" || r.kind === "ctitle" || r.kind === "doc") g += text(o, PAD_LEFT, r.y, r.text, r.style, role);
+    if (r.tab) g += text(o, TAB_PAD, r.y, r.text, r.style, role);
+    else if (r.kind === "cline" || r.kind === "icline" || r.kind === "ctitle" || r.kind === "doc") g += text(o, PAD_LEFT, r.y, r.text, r.style, role);
     else g += text(o, b.w / 2, r.y, r.text, r.style, role, "middle");
   }
   return g + "</g>";
@@ -307,7 +308,10 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       // The end itself, what it sits in and what sits in it: a route may cross those.
       const set = new Set<string>();
       for (let cur: string | undefined = id, i = 0; cur !== undefined && i < 100; i++) { set.add(cur); const n = byId.get(cur); cur = n ? (n.attachedTo ?? n.parent) : undefined; }
-      for (let grew = true; grew; ) { grew = false; for (const n of vm.nodes) { const up = n.attachedTo ?? n.parent; if (up !== undefined && set.has(up) && !set.has(n.id)) { set.add(n.id); grew = true; } } }
+      // What sits in the end itself (not in its ancestors: their other children are unrelated boxes a route must keep off).
+      const inside = new Set<string>([id]);
+      for (let grew = true; grew; ) { grew = false; for (const n of vm.nodes) { const up = n.attachedTo ?? n.parent; if (up !== undefined && inside.has(up) && !inside.has(n.id)) { inside.add(n.id); grew = true; } } }
+      for (const x of inside) set.add(x);
       return set;
     };
     const skip = new Set([...related(e.source), ...related(e.target)]);
@@ -318,7 +322,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     let pts = edgeRoute(endOf(e.source), endOf(e.target), kept ?? stored, obstacles, drawn.map((d) => d.pts));
     // Edges between the same two ends are fanned: the n-th is offset 12 px sideways (D74).
     const twin = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && ((d.e.source === e.source && d.e.target === e.target) || (d.e.source === e.target && d.e.target === e.source))).length;
-    if (twin > 0 && e.style === "connection" && !extras.overrides?.get(e.id)?.points && !e.points) {
+    if (twin > 0 && !extras.overrides?.get(e.id)?.points && !e.points) {
       const fanned = fanRoute(pts, twin, s, t);
       if (routeFits(fanned, s, t) && !obstacles.some((o) => routeThroughBox(fanned, o))) pts = fanned;
     }

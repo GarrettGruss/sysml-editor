@@ -16,9 +16,13 @@ export const MIN_NODE_W = 90;
 export const WRAP_W = 240;
 const ROW = 16;
 const TAB_H = 16;
+/** Horizontal padding of a package name inside its tab. */
+export const TAB_PAD = 6;
+/** Width of a package tab for a name of the given text width. */
+export const tabWidth = (textW: number, boxW: number): number => Math.min(boxW, Math.ceil(textW) + 2 * TAB_PAD);
 
 export type RowKind = "keyword" | "label" | "doc" | "ctitle" | "cline" | "icline" | "warn";
-export interface Row { kind: RowKind; text: string; /** Baseline y within the node. */ y: number; style: TextStyle }
+export interface Row { kind: RowKind; text: string; /** Baseline y within the node. */ y: number; style: TextStyle; /** Drawn left-aligned in the name tab of a package, not in the body. */ tab?: boolean }
 export interface BoxContent {
   /** Natural width and height to hold all text. */
   w: number;
@@ -89,7 +93,11 @@ export function describeBox(n: VmNode, measure: Measure): BoxContent {
   };
   y += 4;
   if (n.keyword) push("keyword", n.keyword, "italic");
-  push("label", n.label, "bold", 18);
+  if (n.shape === "package") {
+    // The name sits in the tab, not in the body.
+    rows.push({ kind: "label", text: n.label, y: TAB_H - 4, style: "bold", tab: true });
+    w = Math.max(w, measure(n.label, "bold") + 2 * TAB_PAD - 2 * PAD);
+  } else push("label", n.label, "bold", 18);
   if (n.shape === "unresolved") {
     push("warn", "unresolved", "italic");
     for (const l of wrapText(n.unresolvedRef ?? "", WRAP_W, measure, "small")) push("warn", l, "small", 14);
