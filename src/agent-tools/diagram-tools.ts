@@ -229,7 +229,7 @@ const addToDiagram: ToolDefinition = {
 const removeFromDiagram: ToolDefinition = {
   name: "sysml_remove_from_diagram",
   description:
-    "Remove nodes or edges from a diagram by their ids (from sysml_read_diagram). Removing a node also removes its child nodes and every edge attached to any of them. " +
+    "Remove nodes or edges from a diagram by their ids (from sysml_read_diagram) or by the qualified names of the elements they show (like sysml_add_to_diagram). Removing a node also removes its child nodes and every edge attached to any of them. " +
     "Only the diagram changes: the model and the .sysml files are never touched. One edit: applied as an undoable, unsaved edit when the diagram is open in an editor, written to the file otherwise. " +
     "Returns JSON with `applied` (editor, file or none), `removed` and the diagram as it is now. Not available in an untrusted workspace.",
   inputSchema: {
@@ -237,7 +237,7 @@ const removeFromDiagram: ToolDefinition = {
     properties: {
       full: fullProp,
       path: pathProp,
-      ids: { type: "array", minItems: 1, items: { type: "string", minLength: 1 }, description: `Node or edge ids to remove (at most ${DIAGRAM_ID_CAP}).` },
+      ids: { type: "array", minItems: 1, items: { type: "string", minLength: 1 }, description: `Node or edge ids, or qualified names of elements shown on the diagram, to remove (at most ${DIAGRAM_ID_CAP}).` },
     },
     required: ["path", "ids"],
     additionalProperties: false,
@@ -252,10 +252,13 @@ const removeFromDiagram: ToolDefinition = {
     let removed = 0;
     const r = await svc.edit(path, "Remove from Diagram", (doc, sourceOf) => {
       const known = new Set([...doc.nodes, ...doc.edges].map((i) => i.id));
-      unknown = ids.filter((i) => !known.has(i));
-      if (unknown.length === ids.length) throw new ToolError(`No node or edge with id ${unknown.slice(0, 10).join(", ")} in ${path}. Use sysml_read_diagram to see the ids.`);
       const vm = buildViewModel(doc, resolveDiagram(doc, ctx.index, { sourceOf }), ctx.index);
-      const next = removeItems(doc, ids, vm);
+      const byName = new Map<string, string>();
+      for (const n of vm.nodes) if (n.props?.qualifiedName && known.has(n.id) && !byName.has(n.props.qualifiedName)) byName.set(n.props.qualifiedName, n.id);
+      unknown = ids.filter((i) => !known.has(i) && !byName.has(i));
+      if (unknown.length === ids.length) throw new ToolError(`No node or edge with id or qualified name ${unknown.slice(0, 10).join(", ")} in ${path}. Use sysml_read_diagram to see the ids.`);
+      const resolved = ids.map((i) => (known.has(i) ? i : byName.get(i))).filter((i): i is string => i !== undefined);
+      const next = removeItems(doc, resolved, vm);
       removed = doc.nodes.length - next.nodes.length + (doc.edges.length - next.edges.length);
       return next === doc ? undefined : next;
     });
