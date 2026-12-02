@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallAnsweringSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchSoftware",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::RadioNetwork",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::VehicleLocator",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::MobileTerminal",
+      "parent": "n1"
+    }
+  ],
+  "edges": []
+}

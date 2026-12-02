@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Systems::EmergencyDispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::EmergencyDispatchSystem"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::EmergencyDispatchSystem::callAnswering"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::EmergencyDispatchSystem::dispatchSoftware"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::EmergencyDispatchSystem::radioNetwork"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::EmergencyDispatchSystem::mobileTerminal"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::EmergencyDispatchSystem::callRecordMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::EmergencyDispatchSystem::orderToRadioMsg",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Systems::EmergencyDispatchSystem::orderToVehicleMsg",
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Systems::EmergencyDispatchSystem::statusFromVehicleMsg",
+      "source": "n6",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Systems::EmergencyDispatchSystem::statusToDispatchMsg",
+      "source": "n4",
+      "target": "n3"
+    }
+  ]
+}

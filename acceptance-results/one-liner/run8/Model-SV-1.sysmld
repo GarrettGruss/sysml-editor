@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Systems::EmergencyDispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::EmergencyDispatchSystem"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::EmergencyDispatchSystem::callAnswering",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::EmergencyDispatchSystem::dispatchSoftware",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::EmergencyDispatchSystem::radioNetwork",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::EmergencyDispatchSystem::vehicleLocator",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::EmergencyDispatchSystem::mobileTerminal",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "Model::Systems::EmergencyDispatchSystem",
+        "kind": "connect",
+        "ends": [
+          "vehicleLocator",
+          "dispatchSoftware"
+        ]
+      },
+      "source": "n5",
+      "target": "n3"
+    }
+  ]
+}

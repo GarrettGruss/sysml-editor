@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Systems::ReceiveAndLocateCall",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::ReceiveAndLocateCall"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::RecordIncident"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::RecommendUnits"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::TransmitDispatchOrder"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::TrackUnitStatus"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::callToRecord",
+      "source": "n1",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::recordToRecommend",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Systems::recommendToTransmit",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Systems::statusToRecommend",
+      "source": "n5",
+      "target": "n3"
+    }
+  ]
+}
