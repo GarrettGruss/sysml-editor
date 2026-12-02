@@ -939,7 +939,7 @@
       {
         "name": "sysml_remove_from_diagram",
         "displayName": "SysML: Remove From Diagram",
-        "modelDescription": "Remove nodes or edges from a diagram by their ids (from sysml_read_diagram). Removing a node also removes its child nodes and every edge attached to any of them. Only the diagram changes: the model and the .sysml files are never touched. One edit: applied as an undoable, unsaved edit when the diagram is open in an editor, written to the file otherwise. Returns JSON with `applied` (editor, file or none), `removed` and the diagram as it is now. Not available in an untrusted workspace.",
+        "modelDescription": "Remove nodes or edges from a diagram by their ids (from sysml_read_diagram) or by the qualified names of the elements they show (like sysml_add_to_diagram). Removing a node also removes its child nodes and every edge attached to any of them. Only the diagram changes: the model and the .sysml files are never touched. One edit: applied as an undoable, unsaved edit when the diagram is open in an editor, written to the file otherwise. Returns JSON with `applied` (editor, file or none), `removed` and the diagram as it is now. Not available in an untrusted workspace.",
         "toolReferenceName": "sysmlRemoveFromDiagram",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -966,7 +966,7 @@
                 "type": "string",
                 "minLength": 1
               },
-              "description": "Node or edge ids to remove (at most 200)."
+              "description": "Node or edge ids, or qualified names of elements shown on the diagram, to remove (at most 200)."
             }
           },
           "required": [

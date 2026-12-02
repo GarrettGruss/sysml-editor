@@ -200,6 +200,13 @@ describe("sysml_add_to_diagram, sysml_remove_from_diagram and sysml_layout_diagr
     expect(diagrams.unsaved.has("ports-general.sysmld")).toBe(true);
     expect(await fails(ctx, "sysml_remove_from_diagram", { path: "ports-general.sysmld", ids: ["qq"] })).toContain("No node or edge");
   });
+  it("remove also accepts qualified names of shown elements", async () => {
+    const { ctx, diagrams } = setup();
+    diagrams.open.add("ports-general.sysmld");
+    const r = await ok(ctx, "sysml_remove_from_diagram", { path: "ports-general.sysmld", ids: ["Ports::Power", "Nothing::Here"] });
+    expect(r.removed).toBeGreaterThanOrEqual(1);
+    expect(r.unknownIds).toEqual(["Nothing::Here"]);
+  });
   it("layout goes to the service", async () => {
     const { ctx, diagrams } = setup();
     expect(await ok(ctx, "sysml_layout_diagram", { path: "ports-general.sysmld" })).toMatchObject({ applied: "file" });
