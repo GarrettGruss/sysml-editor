@@ -92,7 +92,10 @@ export function resolveReference(
   const kind = canonicalStatementKind(loc.kind);
   const loose = kind === "allocation" ? looseKey(loc.ends) : undefined;
   for (const owner of preferSources(index.findByQualifiedName(loc.owner), doc.sources, sourceOf)) {
-    const matches = ownedCandidates(owner, index).filter((c) => c.qualifiedName === undefined && c.kind === kind && (endsKey(c.ends) === key || (loose !== undefined && looseKey(c.ends) === loose) || (c.kind === "import" && loc.ends.length === 1 && (importEnd(c) === loc.ends[0] || c.importInfo?.target === loc.ends[0]))));
+    const cands = ownedCandidates(owner, index).filter((c) => c.qualifiedName === undefined && c.kind === kind);
+    // Exact ends first; the `::` / `.` loose form only when nothing matches exactly (referenceFor counts twins by exact ends).
+    let matches = cands.filter((c) => endsKey(c.ends) === key || (c.kind === "import" && loc.ends.length === 1 && (importEnd(c) === loc.ends[0] || c.importInfo?.target === loc.ends[0])));
+    if (!matches.length && loose !== undefined) matches = cands.filter((c) => looseKey(c.ends) === loose);
     if (matches.length) {
       if (loc.index === undefined) return matches.length === 1 ? matches[0] : undefined; // ambiguous without an index
       return matches[loc.index];
