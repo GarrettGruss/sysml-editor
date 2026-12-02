@@ -10,7 +10,7 @@ import {
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
-import { edgeRoute, placeLabel, routeFits, routeThroughBox, spreadEnds } from "./routing.js";
+import { edgeRoute, overlapsWith, placeLabel, routeFits, routeThroughBox, spreadEnds } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -325,17 +325,22 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const pair = [e.source, e.target].sort().join("\u0000");
     const twin = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && ((d.e.source === e.source && d.e.target === e.target) || (d.e.source === e.target && d.e.target === e.source))).length;
     if (twin === 0) twinBase.set(pair, { src: e.source, pts });
-    else if (!extras.overrides?.get(e.id)?.points && !e.points && twinBase.has(pair)) {
+    else if (!extras.overrides?.get(e.id)?.points && twinBase.has(pair) && (!e.points || overlapsWith(pts, drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && [d.e.source, d.e.target].sort().join("\u0000") === pair).map((d) => d.pts)) > 0)) {
       const base = twinBase.get(pair)!;
       const same = base.src === e.source;
       const fanned = fanRoute(same ? base.pts : [...base.pts].reverse(), twin, s, t);
       if (routeFits(fanned, s, t) && !obstacles.some((o) => routeThroughBox(fanned, o))) pts = fanned;
+      else {
+        // Fanning ran into a node: take the other side of the base route before giving up.
+        const other = fanRoute(same ? base.pts : [...base.pts].reverse(), twin + (twin % 2 ? 1 : -1), s, t);
+        if (routeFits(other, s, t) && !obstacles.some((o) => routeThroughBox(other, o))) pts = other;
+      }
     }
     routes.set(e.id, pts);
     drawn.push({ e, pts, ends: [s, t] });
   }
   // Ends that meet at one point of a node's side are spread along that side (#215).
-  spreadEnds(drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !d.e.points && !extras.overrides?.get(d.e.id)?.points).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo })));
+  spreadEnds(drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo })));
   for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
   const allNodes = order.map((n) => abs.get(n.id)!);

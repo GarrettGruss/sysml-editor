@@ -299,6 +299,8 @@ export interface LabelContext {
   labels?: readonly Box[];
 }
 
+/** Half-size of the zone around a route end that a label keeps off (the arrowhead). */
+const ARROW = 12;
 const grow = (b: Box, m: number): Box => ({ x: b.x - m, y: b.y - m, w: b.w + 2 * m, h: b.h + 2 * m });
 
 /**
@@ -322,7 +324,9 @@ export function placeLabel(pts: readonly Pt[], w: number, h: number, avoid: read
       }
     }
   }
-  const off = cands.filter((c) => !labelOnRoute(c, pts));
+  // Keep clear of the arrowheads at both ends of the route.
+  const tips = [0, pts.length - 1].map((i) => grow({ x: pts[i]!.x, y: pts[i]!.y, w: 0, h: 0 }, ARROW));
+  const off = cands.filter((c) => !labelOnRoute(c, pts) && !tips.some((t) => hit(c, t)));
   const holds = new Set(ctx.containers ?? []);
   const nodeFree = (c: Rect, margin: number) =>
     !avoid.some((n) => hit(c, grow(n, margin))) && !(ctx.nodes ?? []).some((n) => hit(c, grow(n, margin)) && !(holds.has(n) && contains(n, c)));
