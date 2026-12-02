@@ -22,6 +22,13 @@ export function annotationNames(index: ModelIndex, el: Element): string[] {
   return out;
 }
 
+/** Whether `el` is a reference usage (`ref item x : Def;`): it cites a definition, it is not an instance of it. */
+export function isRefUsage(index: ModelIndex, el: Element): boolean {
+  if (!el.isUsage) return false;
+  const text = index.getDocument(el.uri)?.text.slice(el.range.start.offset, el.range.end.offset);
+  return text !== undefined && /^(?:(?:#\s*(?:[^\s#;{}:]|::)+|private|public|protected|abstract|readonly|derived|end|in|out|inout)\s+)*ref\b/.test(text);
+}
+
 /** The metadata definition named by `def` (a qualified name, or the element). */
 function definitionOf(index: ModelIndex, def: string | Element): Element | undefined {
   if (typeof def !== "string") return def;
@@ -47,7 +54,7 @@ export function selectByMetadata(index: ModelIndex, def: string | Element): Elem
   const defs = new Set(out.filter((e) => e.isDefinition));
   if (defs.size === 0) return out;
   const chosen = new Set(out);
-  const typedBy = (e: Element): Element | undefined => e.isUsage ? e.typeNames.map((t) => index.resolve(t, e)).find((d) => d !== undefined && defs.has(d)) : undefined;
+  const typedBy = (e: Element): Element | undefined => e.isUsage && !isRefUsage(index, e) ? e.typeNames.map((t) => index.resolve(t, e)).find((d) => d !== undefined && defs.has(d)) : undefined;
   const typed = all.filter((e) => typedBy(e));
   // A definition with typed usages is replaced by them: the usages carry the allocations and flows.
   const replaced = new Set(typed.map(typedBy));

@@ -150,7 +150,7 @@ describe("StdV-1 and DIV-2", () => {
   it("DIV-2 shows multiplicity and flags untyped attributes", () => {
     const t = buildDiv2(ix, root);
     expect(t.rows).toContainEqual(["Track", "pos", "String", "[0..1]"]);
-    expect(t.rows).toContainEqual(["Empty", "", "", ""]);
+    expect(t.rows.map((r) => r[0])).not.toContain("Empty");
     expect(t.gaps.map((g) => g.element)).toEqual(["M::Track::x"]);
   });
 
