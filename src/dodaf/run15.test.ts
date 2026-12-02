@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ModelIndex } from "../model/index.js";
+import { resolveDiagram } from "../diagram/resolve.js";
+import { buildViewModel } from "../diagram/view-model.js";
 import { candidateBuilds, makeDiagram } from "./diagram-builds.js";
 import { buildAv2, buildCv1, buildSv5a } from "./tables/index.js";
 
@@ -16,6 +18,8 @@ describe("run 15 (#237, #239)", () => {
     const b = candidateBuilds(index, "CV-2", "general", root)[0]!;
     const doc = makeDiagram(index, b, (() => ({ file: "x", line: 0 })) as never);
     expect(doc.nodes.some((n) => n.ref === "Model")).toBe(false);
+    const vm = buildViewModel(doc, resolveDiagram(doc, index), index);
+    expect(vm.edges.filter((e) => e.style === "specialization").length).toBeGreaterThan(0);
     const ids = new Set(doc.nodes.map((n) => n.id));
     expect(doc.edges.every((e) => ids.has(e.source) && ids.has(e.target) && e.source !== e.target)).toBe(true);
   });
