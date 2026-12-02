@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::HandleEmergency",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::HandleEmergency"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::HandleEmergency::answer",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::HandleEmergency::capture",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::HandleEmergency::select",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::HandleEmergency::dispatch",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::HandleEmergency::track",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "start",
+        "ends": []
+      },
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "done",
+        "ends": []
+      },
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "answer"
+        ]
+      },
+      "source": "n7",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "answer",
+          "capture"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "capture",
+          "select"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "select",
+          "dispatch"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "track",
+          "done"
+        ]
+      },
+      "source": "n6",
+      "target": "n8"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "dispatch",
+          "track"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    }
+  ]
+}
