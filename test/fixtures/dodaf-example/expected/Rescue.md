@@ -46,13 +46,15 @@
 
 ## CV-2 Capability Taxonomy
 
-_No capability specialises another, so the taxonomy is flat; relate capabilities with `:&gt;` (e.g. `part def Detailed :&gt; Broad`) to show a hierarchy._
+_No capability specialises another, so the taxonomy is flat; relate capabilities with `:>` (e.g. `part def Detailed :> Broad`) to show a hierarchy._
 
 ![CV-2 Capability Taxonomy](images/CV-2.svg)
 
 ## OV-1 High-Level Operational Concept Graphic
 
 A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team.
+
+_OV-1 is drawn from the model (the performers and their connections, without the operational exchanges shown in OV-2) because there is no @OV1Graphic picture; add `@OV1Graphic { path = "concept.png"; }` to replace it._
 
 ![OV-1 High-Level Operational Concept Graphic](images/OV-1.svg)
 
@@ -91,6 +93,8 @@ _OV-5b: flow of the operational activity HandleIncident, its activities and the 
 ![OV-6c Event-Trace Description](images/OV-6c.svg)
 
 ## SV-1 Systems Interface Description
+
+_SV-1 shows no interfaces: add `connect` statements (or interfaces) between the systems so it differs from SV-2._
 
 ![SV-1 Systems Interface Description](images/SV-1.svg)
 

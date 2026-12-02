@@ -187,7 +187,17 @@ export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: Source
     if (drop.size) doc = { ...doc, edges: doc.edges.filter((e) => !drop.has(e.id)) };
   }
   if (b.dropIdle) doc = dropIdleNodes(doc);
-  return doc;
+  return dropContainerAllocations(doc, index, sourceOf);
+}
+
+/** Removes allocation edges whose target already contains the source node: the nesting shows it. */
+function dropContainerAllocations(doc: DiagramDocument, index: ModelIndex, sourceOf: SourceMapper): DiagramDocument {
+  if (!doc.edges.length) return doc;
+  const res = resolveDiagram(doc, index, { sourceOf });
+  const byId = new Map(doc.nodes.map((n) => [n.id, n]));
+  const inside = (id: string, anc: string): boolean => { for (let p = byId.get(id)?.parent; p !== undefined; p = byId.get(p)?.parent) if (p === anc) return true; return false; };
+  const drop = new Set(doc.edges.filter((e) => ["allocation", "allocate"].includes(res.get(e.id)?.kind ?? "") && inside(e.source, e.target)).map((e) => e.id));
+  return drop.size ? { ...doc, edges: doc.edges.filter((e) => !drop.has(e.id)) } : doc;
 }
 
 /** Adds the nested elements, each inside its nearest shown owner, then the relationship statements the scanned owners hold. */

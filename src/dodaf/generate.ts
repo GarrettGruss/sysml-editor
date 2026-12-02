@@ -104,6 +104,12 @@ function ov1Graphic(index: ModelIndex, root: Element): { path?: string; problem?
   return {};
 }
 
+/** Whether any of the capabilities (qualified names) specialises another of them. */
+function capabilitiesSpecialise(index: ModelIndex, refs: readonly string[]): boolean {
+  const els = refs.flatMap((r) => index.findByQualifiedName(r).slice(0, 1));
+  return els.some((e) => e.specializes.some((n) => { const t = index.resolve(n, e); return t !== undefined && t !== e && els.includes(t); }));
+}
+
 async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, gaps: Gap[]): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string } | { skip: string }> {
   const svc = req.diagrams;
   if (!svc) return { skip: "the diagram view is not available" };
@@ -131,7 +137,13 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
         const loose = r.doc.nodes.filter((n) => n.ref !== undefined && fns.has(n.ref) && !ends.has(n.id)).map((n) => n.ref!.split("::").pop()!);
         if (loose.length > 0) gaps.push({ view: "SV-4", message: `SV-4 shows ${loose.length === 1 ? "a system function" : "system functions"} without flows to the others (${loose.slice(0, 12).join(", ")}${loose.length > 12 ? ", ..." : ""}): add \`succession\` or \`flow\` statements between the @SystemFunction actions` });
       }
-      const flat = p.id === "CV-2" && r.doc.edges.length === 0 && r.doc.nodes.length >= 3 ? "No capability specialises another, so the taxonomy is flat; relate capabilities with `:>` (e.g. `part def Detailed :> Broad`) to show a hierarchy." : undefined;
+      let flat: string | undefined;
+      if (p.id === "CV-2" && r.doc.nodes.length >= 3 && !capabilitiesSpecialise(req.index, r.doc.nodes.flatMap((n) => (n.ref ? [n.ref] : [])))) flat = "No capability specialises another, so the taxonomy is flat; relate capabilities with `:>` (e.g. `part def Detailed :> Broad`) to show a hierarchy.";
+      if (p.id === "SV-1" && r.doc.edges.length === 0) {
+        flat = "SV-1 shows no interfaces: add `connect` statements (or interfaces) between the systems so it differs from SV-2.";
+        gaps.push({ view: "SV-1", message: flat });
+      }
+      if (p.id === "OV-1") flat = "OV-1 is drawn from the model (the performers and their connections, without the operational exchanges shown in OV-2) because there is no @OV1Graphic picture; add `@OV1Graphic { path = \"concept.png\"; }` to replace it.";
       let grouped: boolean | undefined;
       if (p.id === "SV-4") {
         const fnRefs = new Set([c.root, ...c.extra, ...(c.deep ?? [])].filter((f) => f.kind.startsWith("action")).map((f) => f.qualifiedName));
@@ -276,7 +288,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
           report.diagramCreated = d.created;
           if (d.flat) {
             report.note = [report.note, d.flat].filter(Boolean).join("; ");
-            section.narrative = [section.narrative, `_${escapeMd(d.flat)}_`].filter(Boolean).join("\n\n");
+            section.narrative = [section.narrative, `_${d.flat}_`].filter(Boolean).join("\n\n");
           }
           if (p.id === "SV-4") {
             sv4Grouped = d.grouped;
