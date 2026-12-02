@@ -46,7 +46,7 @@ const listFiles: ToolDefinition = {
   name: "sysml_list_files",
   description:
     "List the SysML v2 (.sysml) files of the workspace with their root package names and whether each has syntax errors. " +
-    "Standard library files are not listed; a DoDAF.sysml just copied into the workspace is listed once the editor has indexed it. Use it first to find out what models exist; then use sysml_get_element_tree or sysml_get_element. " +
+    "Standard library files are not listed; a file copied in by a command appears once the editor has indexed it. Use it first to find out what models exist; then use sysml_get_element_tree or sysml_get_element. " +
     "Returns JSON: { files: [{ path, rootPackages, hasSyntaxErrors }] } with paths relative to the workspace root.",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   readOnly: true,

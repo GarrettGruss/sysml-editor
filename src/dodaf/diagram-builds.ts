@@ -7,6 +7,7 @@ import { ownedCandidates, resolveDiagram, type SourceMapper } from "../diagram/r
 import { isActionLike, ownsMessages, type Element, type ModelIndex } from "../model/index.js";
 import { functionHomes } from "./allocation.js";
 import { isRefUsage, selectByMetadata } from "./library.js";
+import { dodafNames } from "./tables/common.js";
 import type { ViewId } from "./mapping.js";
 import { VIEWS } from "./mapping.js";
 
@@ -318,9 +319,10 @@ function collapseNested(doc: DiagramDocument): DiagramDocument {
 }
 
 /** Removes the nodes of `ref item` usages (and anything nested in them) with the edges that touch them. */
+/** Drops the `ref item` nodes that cite a #Standard; other ref items stay. */
 function dropRefItemNodes(doc: DiagramDocument, index: ModelIndex, sourceOf: SourceMapper): DiagramDocument {
   const res = resolveDiagram(doc, index, { sourceOf });
-  const drop = new Set(doc.nodes.filter((n) => ((e) => e !== undefined && (e.kind === "ref item" || (/(^|\s)item$/.test(e.kind) && isRefUsage(index, e))))(res.get(n.id))).map((n) => n.id));
+  const drop = new Set(doc.nodes.filter((n) => ((e) => e !== undefined && (e.kind === "ref item" || (/(^|\s)item$/.test(e.kind) && isRefUsage(index, e))) && e.typeNames.some((t) => { const r = index.resolve(t, e); return r !== undefined && dodafNames(index, r).includes("Standard"); }))(res.get(n.id))).map((n) => n.id));
   if (drop.size === 0) return doc;
   for (let grew = true; grew;) {
     grew = false;

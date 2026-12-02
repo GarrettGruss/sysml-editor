@@ -32,4 +32,18 @@ describe("run 19 (#259)", () => {
     }
     expect(lines.filter((l) => /\b(nena|p25)\b/.test(l))).toEqual([]);
   });
+  it("keeps a ref item that cites no #Standard", () => {
+    const ix = new ModelIndex();
+    ix.setDocument("file:///w/DoDAF.sysml", readFileSync(join(dir, "DoDAF.sysml"), "utf8"));
+    ix.setDocument("file:///w/m.sysml", `package M { private import DoDAF::*;
+      #Standard item def Std { doc /* s */ } item def Fuel { doc /* f */ }
+      #System part def Sys { doc /* x */ ref item fuel : Fuel; ref item std : Std; #SystemFunction action f { doc /* y */ } } }`);
+    const r = ix.findByQualifiedName("M")[0]!;
+    const sys = ix.findByQualifiedName("M::Sys")[0]!;
+    const b = { root: r, kind: "general" as const, extra: [], only: [], deep: [sys, ...sys.members.filter((m) => m.kind === "item")], dropRefItems: true };
+    const doc = makeDiagram(ix, b, (() => ({ file: "x", line: 0 })) as never);
+    const refs = doc.nodes.map((n) => n.ref ?? "");
+    expect(refs.some((q) => q.endsWith("::fuel"))).toBe(true);
+    expect(refs.some((q) => q.endsWith("::std"))).toBe(false);
+  });
 });
