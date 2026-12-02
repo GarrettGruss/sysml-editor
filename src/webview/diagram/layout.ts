@@ -262,7 +262,7 @@ export async function layoutDiagram(vm: ViewModel, elk: ElkLike, measure: Measur
       let wrapped = false;
       // Containers drawn with their contents inside are wide: a row of three or more of them is turned the other way
       // (a column), which keeps ELK's routes, when that is closer to the page's shape (#232).
-      if (edges.length && loose.length >= 3 && loose.length < 7 && loose.some((k) => children.has(k.id)) && aspectOf(res, sizes) > MAX_ASPECT) {
+      if (!flowsDown(vm) && edges.length && loose.length >= 3 && loose.length < 7 && loose.some((k) => children.has(k.id)) && aspectOf(res, sizes) > MAX_ASPECT) {
         const turned = JSON.parse(retry) as ElkGraph;
         turned.layoutOptions = { ...turned.layoutOptions, "elk.direction": flowsDown(vm) ? "RIGHT" : "DOWN" };
         try {

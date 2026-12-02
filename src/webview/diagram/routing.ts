@@ -70,7 +70,8 @@ function path(a: Pt, da: Side, b: Pt, db: Side, mid?: number): Pt[] {
   const ok = (da === "D" ? b.y > a.y : b.y < a.y) && (db === "L" ? a.x < b.x : a.x > b.x);
   if (ok && mid === undefined) return [a, { x: a.x, y: b.y }, b];
   const sa = step(a, da, STUB), sb = step(b, db, STUB);
-  if (mid !== undefined) return [a, sa, { x: mid, y: sa.y }, { x: mid, y: b.y }, b];
+  // The last segment into b stays at least a stub long, so the arrowhead fits.
+  if (mid !== undefined && Math.abs(b.x - mid) >= STUB && (db === "L" ? mid < b.x : mid > b.x)) return [a, sa, { x: mid, y: sa.y }, { x: mid, y: b.y }, b];
   return [a, sa, { x: sb.x, y: sa.y }, sb, b];
 }
 
