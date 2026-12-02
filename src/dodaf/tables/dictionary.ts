@@ -28,7 +28,13 @@ export function buildAv2(index: ModelIndex, root: Element): Table {
   const all = descendants(root);
   const listedDefs = new Set(all.filter((e) => e.isDefinition && e.name !== undefined).map((e) => e));
   const typedByListed = (e: Element) => e.typeNames.some((t) => { const r = index.resolve(t, e); return r !== undefined && listedDefs.has(r); });
-  const els = sortByName(all.filter((e) => isElementLike(e) && (dodafNames(index, e).length > 0 || (e.name !== undefined && (
+  // An untagged part def that only owns connects, flows, messages and parts of listed defs is scaffolding (#228), as are its untagged flows.
+  const wireKinds = ["connect", "connection", "flow", "message", "interface"];
+  const wiring = (e: Element): boolean => e.kind === "part def" && dodafNames(index, e).length === 0 && e.members.some((m) => wireKinds.includes(m.kind)) &&
+    e.members.every((m) => wireKinds.includes(m.kind) || m.kind === "doc" || (m.isUsage && m.kind === "part" && m.typeNames.some((t) => { const r = index.resolve(t, m); return r !== undefined && r.isDefinition; }))) &&
+    !all.some((u) => u.isUsage && dodafNames(index, u).length > 0 && u.typeNames.some((t) => index.resolve(t, u) === e));
+  const scaffold = new Set(all.filter(wiring));
+  const els = sortByName(all.filter((e) => isElementLike(e) && !scaffold.has(e) && (dodafNames(index, e).length > 0 || (e.name !== undefined && !(e.kind === "flow" && e.owner && scaffold.has(e.owner)) && (
     e.kind === "requirement def" || e.kind === "item def" || e.kind === "part def" ||
     ((e.kind === "requirement" || e.kind === "flow") && !typedByListed(e)))))));
   const gaps: Gap[] = [];

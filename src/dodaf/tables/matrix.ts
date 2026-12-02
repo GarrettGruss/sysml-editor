@@ -3,7 +3,7 @@ import type { Element, ModelIndex } from "../../model/index.js";
 import type { Gap, Table } from "../render.js";
 import { functionHomes } from "../allocation.js";
 import { isActionLike } from "../../model/index.js";
-import { annotated, cmp, descendants, doc, label } from "./common.js";
+import { annotated, cmp, descendants, doc, dodafNames, label } from "./common.js";
 
 export const MARK = "X";
 
@@ -21,8 +21,19 @@ export function buildSv5a(index: ModelIndex, root: Element): Table {
   const allFns = annotated(index, root, "SystemFunction");
   // A container (it owns another tagged element of its kind) is left out: its children are listed and carry the allocation.
   const holdsOther = (list: Element[]) => (e: Element): boolean => list.some((k) => k !== e && nested(e, k));
-  const acts = allActs.filter((a) => !holdsOther(allActs)(a));
-  const fns = allFns.filter((f) => !holdsOther(allFns)(f));
+  // A usage typed by a tagged definition stands for that definition, which allocations name (#228). A definition with several
+  // listed usages keeps one row per usage, so each usage's allocation is checked. A usage whose definition is a container is left out.
+  const tagged = (e: Element): Element | undefined => (e.isUsage ? e.typeNames.map((t) => index.resolve(t, e)).find((d) => d?.isDefinition && dodafNames(index, d).length > 0) : undefined);
+  const byDef = (list: Element[]): Element[] => {
+    const held = holdsOther(list);
+    const items = list.filter((e) => !held(e) && !(tagged(e) && held(tagged(e)!)));
+    const count = new Map<Element, number>();
+    for (const e of items) { const d = tagged(e); if (d) count.set(d, (count.get(d) ?? 0) + 1); }
+    return [...new Set(items.map((e) => { const d = tagged(e); return d && count.get(d) === 1 ? d : e; }))].sort((x, y) => cmp(show(x), show(y)));
+  };
+  const show = (e: Element): string => { const d = tagged(e); return d ? `${d.name} (${e.name})` : (e.name ?? ""); };
+  const acts = byDef(allActs);
+  const fns = byDef(allFns);
   const marks = new Set<string>();
   for (const e of descendants(root)) {
     if (!["allocation", "allocate", "satisfy", "satisfaction"].includes(e.kind)) continue;
@@ -35,12 +46,12 @@ export function buildSv5a(index: ModelIndex, root: Element): Table {
   const rows = acts.map((a) => {
     const cells = fns.map((f) => (marks.has(`${label(a)}\0${label(f)}`) ? MARK : ""));
     if (!cells.includes(MARK)) gaps.push({ view: "SV-5a", element: label(a), message: "operational activity is not allocated to any system function" });
-    return [a.name ?? "", ...cells];
+    return [show(a), ...cells];
   });
   fns.forEach((f, i) => {
     if (!rows.some((r) => r[i + 1] === MARK)) gaps.push({ view: "SV-5a", element: label(f), message: "system function is not allocated to any operational activity" });
   });
-  return { columns: ["Activity \\ Function", ...fns.map((f) => f.name ?? "")], rows, gaps };
+  return { columns: ["Activity \\ Function", ...fns.map(show)], rows, gaps };
 }
 
 /** SV-4 companion: the system functions listed per system (owner or `allocate fn to sys`); functions with no system are a gap (#199). */
