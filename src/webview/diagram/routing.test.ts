@@ -3,6 +3,15 @@ import { collinearOverlap, edgeRoute, isOrthogonal, labelOnRoute, overlapsWith, 
 
 const box = (x: number, y: number, w = 100, h = 60) => ({ x, y, w, h });
 
+describe("labels keep off arrowheads (#222)", () => {
+  it("does not put a label on the arrowhead end of a short edge", () => {
+    const pts = [{ x: 0, y: 50 }, { x: 60, y: 50 }];
+    const r = placeLabel(pts, 40, 12, []);
+    expect(rectsOverlap(r, { x: 48, y: 38, w: 24, h: 24 })).toBe(false);
+    expect(labelOnRoute(r, pts)).toBe(false);
+  });
+});
+
 describe("routeOrthogonal", () => {
   it("is a straight line when the boxes share a horizontal range", () => {
     const r = routeOrthogonal(box(0, 0), box(200, 10));
