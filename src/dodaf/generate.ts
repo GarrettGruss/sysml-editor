@@ -171,6 +171,21 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
     await restoreRefresh(req, rs, path, existing);
     return { skip: `diagram not created: ${why}` };
   }
+  // An OV-5b diagram of one lone action (no child actions, no successions) says nothing: report it instead of drawing a box.
+  if (p.id === "OV-5b") {
+    try {
+      const docs = candidates.map((c) => makeDiagram(req.index, c, makeSourceMapper()));
+      if (docs.every((d) => d.nodes.length <= 1 && d.edges.length === 0)) {
+        const name = rootEl.name ?? p.root.split("::").pop();
+        const def = rootEl.typeNames.map((t) => req.index.resolve(t, rootEl)).find((d) => d !== undefined && d.members.some((m) => m.kind.startsWith("action")));
+        const fix = def ? `its definition ${def.name} has steps: draw the definition instead, or move the steps into this activity` : "add a parent activity with steps (child actions joined by `first a then b;`, see the sysml-dodaf guide)";
+        const why = `OV-5b for ${name} has no child actions or successions: ${fix}; the diagram is not drawn`;
+        gaps.push({ view: "OV-5b", message: why });
+        await restoreRefresh(req, rs, path, existing);
+        return { skip: why };
+      }
+    } catch { /* the normal build below reports its own error */ }
+  }
   let last = "";
   for (const c of candidates.slice(0, 20)) {
     try {
