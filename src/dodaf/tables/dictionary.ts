@@ -39,11 +39,15 @@ export function buildAv2(index: ModelIndex, root: Element): Table {
   const els = sortByName(all.filter((e) => isElementLike(e) && !scaffold.has(e) && (dodafNames(index, e).length > 0 || (e.name !== undefined && (
     e.kind === "requirement def" || e.kind === "item def" || e.kind === "part def" ||
     (e.kind === "requirement" && !typedByListed(e)))))));
+  // Short names like the other views; qualified only where two listed elements share a name (#259).
+  const count = new Map<string, number>();
+  for (const e of els) count.set(e.name ?? "", (count.get(e.name ?? "") ?? 0) + 1);
+  const shown = (e: Element): string => (e.name !== undefined && count.get(e.name) === 1 ? e.name : label(e));
   const gaps: Gap[] = [];
   const rows = els.map((e) => {
     const d = doc(e);
     if (!d && dodafNames(index, e).length > 0) gaps.push({ view: "AV-2", element: label(e), message: "annotated element has no documentation" });
-    return [label(e), dodafKind(index, e) || e.kind, d];
+    return [shown(e), dodafKind(index, e) || e.kind, d];
   });
   return { columns: ["Name", "Kind", "Definition"], rows, gaps };
 }
