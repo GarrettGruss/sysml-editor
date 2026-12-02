@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::dispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::dispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::dispatchSystems::callSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::dispatchSystems::cadSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::dispatchSystems::radioSystem"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::dispatchSystems::deliverCall",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::dispatchSystems::sendOrderMsg",
+      "source": "n3",
+      "target": "n4"
+    }
+  ]
+}

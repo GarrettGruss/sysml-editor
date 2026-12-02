@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::operations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::operations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::operations::caller"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::operations::callTaker"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::operations::dispatcher"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::operations::responder"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::operations::call911",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::operations::passIncident",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::operations::orderUnit",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::operations::statusUpdate",
+      "source": "n5",
+      "target": "n4"
+    }
+  ]
+}
