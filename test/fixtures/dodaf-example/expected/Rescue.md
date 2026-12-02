@@ -46,6 +46,8 @@
 
 ## CV-2 Capability Taxonomy
 
+_No capability specialises another, so the taxonomy is flat; relate capabilities with `:&gt;` (e.g. `part def Detailed :&gt; Broad`) to show a hierarchy._
+
 ![CV-2 Capability Taxonomy](images/CV-2.svg)
 
 ## OV-1 High-Level Operational Concept Graphic

@@ -148,7 +148,8 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
       let owner = caps[0]!.owner;
       while (owner && !caps.every((c) => c.owner === owner || isUnder(owner!, c))) owner = owner.owner;
       const top = owner && owner.qualifiedName ? owner : root;
-      return [{ root: top, kind, extra: [], deep: all, scan: [top, ...all] }, ...plain];
+      // Only the capabilities (and what relates them) are drawn, not the other members of the package that owns them.
+      return [{ root: top, kind, extra: [], only: [], deep: all, scan: [top, ...all] }, ...plain];
     }
     default: return plain;
   }
