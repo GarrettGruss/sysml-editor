@@ -32,7 +32,7 @@ describe("DoDAF generator on a package root (emergency dispatch)", () => {
   it("draws each view from the tagged element with the right content", async () => {
     const { stats, report } = await run();
     expect(Object.fromEntries(stats)).toEqual({
-      "CV-2": "Model::Capabilities n=7 e=0",
+      "CV-2": "Model::Capabilities n=6 e=0",
       "OV-1": "Model::Operational::EmergencyResponseOperations n=9 e=7",
       "OV-2": "Model::Operational::EmergencyResponseOperations n=9 e=16",
       "OV-5b-HandleEmergency": "Model::Operational::HandleEmergency n=14 e=13",

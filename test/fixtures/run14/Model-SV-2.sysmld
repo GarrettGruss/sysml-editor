@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::DispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::DispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::DispatchSystems::callSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::DispatchSystems::cad",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::DispatchSystems::radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::DispatchSystems::terminal",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e4",
+      "ref": "Model::DispatchSystems::callData",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::DispatchSystems::orderData",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::DispatchSystems::orderRelay",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::DispatchSystems::statusUp",
+      "source": "n5",
+      "target": "n4"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::DispatchSystems::statusRelay",
+      "source": "n4",
+      "target": "n3"
+    }
+  ]
+}

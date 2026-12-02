@@ -167,7 +167,8 @@ export function missingRootAdvice(id: ViewId): string | undefined {
 /** Whether the candidate can head a diagram of its kind. */
 export const buildable = (b: DiagramBuild): boolean => rootProblem(b.kind, b.root) === undefined;
 
-export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: SourceMapper): DiagramDocument {
+/** `keepFrame`: keep a package root's frame node (the plan's size check counts it, so the split threshold stays as it was). */
+export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: SourceMapper, keepFrame = false): DiagramDocument {
   let doc = createDiagram(index, b.root.qualifiedName!, b.kind, { sourceOf, ...(b.only ? { elements: b.only } : {}) });
   if (b.extra.length) doc = addElements(doc, index, b.extra, { sourceOf }).doc;
   // Edges drawn while only the root's direct members were shown end on those members: draw them again once the nested ends are shown.
@@ -190,7 +191,21 @@ export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: Source
   }
   if (b.dropIdle) doc = dropIdleNodes(doc);
   if (b.dropRefItems) doc = dropRefItemNodes(doc, index, sourceOf);
-  return dropContainerAllocations(doc, index, sourceOf);
+  doc = dropContainerAllocations(doc, index, sourceOf);
+  return keepFrame ? doc : dropPackageFrame(doc, b.root);
+}
+
+/**
+ * Removes the root node when the root is a package that only frames the whole diagram (#232): no edge touches it and
+ * every other node sits inside it. Its children become top-level nodes; the frame and the package's doc are noise.
+ */
+export function dropPackageFrame(doc: DiagramDocument, root: Pick<Element, "kind" | "qualifiedName">): DiagramDocument {
+  if (root.kind !== "package" && root.kind !== "library package") return doc;
+  const frame = doc.nodes.find((n) => n.ref === root.qualifiedName && n.parent === undefined);
+  if (!frame || doc.nodes.length < 2) return doc;
+  if (doc.edges.some((e) => e.source === frame.id || e.target === frame.id)) return doc;
+  if (doc.nodes.some((n) => n !== frame && n.parent === undefined)) return doc;
+  return { ...doc, nodes: doc.nodes.filter((n) => n !== frame).map((n) => (n.parent === frame.id ? (({ parent: _p, ...r }) => r)(n) : n)) };
 }
 
 /** Removes allocation edges whose target already contains the source node: the nesting shows it. */
