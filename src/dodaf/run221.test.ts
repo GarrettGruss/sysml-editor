@@ -39,14 +39,22 @@ describe("#223 tables", () => {
     expect(names).not.toContain("Viewpoint");
     expect(names).not.toContain("Date created");
   });
-  it("AV-2 lists requirements, item defs and parts", () => {
+  it("AV-2 lists requirements, item defs and defs, not nested usages", () => {
     const { index, root } = load(src);
     const names = buildAv2(index, root).rows.map((r) => r[0]);
-    expect(names).toEqual(expect.arrayContaining(["Model::R", "Model::Pkt", "Model::sos", "Model::sos::x"]));
+    expect(names).toEqual(expect.arrayContaining(["Model::R", "Model::Pkt", "Model::A"]));
+    expect(names).not.toContain("Model::sos::x");
   });
   it("SV-4 and StdV-1 tables build", () => {
     const { index, root } = load(src);
     expect(buildSv4Functions(index, root).columns).toEqual(["System", "Functions"]);
     expect(buildStdV1(index, root).columns).toHaveLength(4);
+  });
+  it("SV-4 table keeps same-named systems in different packages apart", () => {
+    const { index, root } = load(`package Model { private import DoDAF::*;
+      package P { #System part def S { #SystemFunction action f; } }
+      package Q { #System part def S { #SystemFunction action g; } } }`);
+    const rows = buildSv4Functions(index, root).rows.map((r) => r[0]);
+    expect(rows).toEqual(["Model::P::S", "Model::Q::S"]);
   });
 });

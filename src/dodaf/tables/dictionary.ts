@@ -25,7 +25,12 @@ export function buildAv1(index: ModelIndex, root: Element): Table {
 
 /** AV-2: every DoDAF-annotated element under `root`, sorted by qualified name. */
 export function buildAv2(index: ModelIndex, root: Element): Table {
-  const els = sortByName(descendants(root).filter((e) => isElementLike(e) && (dodafNames(index, e).length > 0 || (e.name !== undefined && (e.kind === "requirement" || e.kind === "requirement def" || e.kind === "item def" || e.kind === "flow" || e.kind === "part" || e.kind === "part def")))));
+  const all = descendants(root);
+  const listedDefs = new Set(all.filter((e) => e.isDefinition && e.name !== undefined).map((e) => e));
+  const typedByListed = (e: Element) => e.typeNames.some((t) => { const r = index.resolve(t, e); return r !== undefined && listedDefs.has(r); });
+  const els = sortByName(all.filter((e) => isElementLike(e) && (dodafNames(index, e).length > 0 || (e.name !== undefined && (
+    e.kind === "requirement def" || e.kind === "item def" || e.kind === "part def" ||
+    ((e.kind === "requirement" || e.kind === "flow") && !typedByListed(e)))))));
   const gaps: Gap[] = [];
   const rows = els.map((e) => {
     const d = doc(e);

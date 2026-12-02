@@ -138,6 +138,21 @@ async function restoreRefresh(req: GenerateRequest, rs: Refresh, path: string, e
   existing.add(path);
 }
 
+/** A plan note naming systems that have flows but appear in no message: SV-10c shows only systems that exchange messages. */
+function sv10cNote(index: ModelIndex, root: Element): string | undefined {
+  const systems = annotated(index, root, "System");
+  const of = (from: Element, n: string): Element | undefined => {
+    const t = index.resolve(n, from);
+    if (!t) return undefined;
+    return systems.find((s) => s === t || s.typeNames.some((ty) => index.resolve(ty, s) === t) || t.typeNames.some((ty) => index.resolve(ty, t) === s));
+  };
+  const ends = (kind: string): Set<Element> => new Set(descendants(root).filter((m) => m.kind === kind).flatMap((m) => m.ends.map((n) => of(m, n)).filter((s): s is Element => s !== undefined)));
+  const withMsg = ends("message");
+  const lonely = [...ends("flow")].filter((s) => !withMsg.has(s)).map((s) => s.name ?? "");
+  if (lonely.length === 0 || withMsg.size === 0) return undefined;
+  return `SV-10c shows only systems that exchange messages; ${lonely.slice(0, 12).join(", ")} ${lonely.length === 1 ? "has" : "have"} flows but no message`;
+}
+
 async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, rs: Refresh, gaps: Gap[]): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string } | { skip: string }> {
   const svc = req.diagrams;
   if (!svc) return { skip: "the diagram view is not available" };
@@ -174,12 +189,6 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
         gaps.push({ view: "SV-1", message: flat });
       }
       if (p.id === "OV-1") flat = "OV-1 is drawn from the model (the performers and their connections, without the operational exchanges shown in OV-2) because there is no @OV1Graphic picture; add `@OV1Graphic { path = \"concept.png\"; }` to replace it.";
-      if (p.id === "SV-10c") {
-        const all = descendants(req.root);
-        const names = new Set(all.filter((m) => m.kind === "message").map((m) => m.name).filter(Boolean));
-        const lonely = all.filter((f) => f.kind === "flow" && f.name && !names.has(f.name)).map((f) => f.name!);
-        if (lonely.length > 0) gaps.push({ view: "SV-10c", message: `SV-10c shows messages only; ${lonely.length === 1 ? "a flow has" : "flows have"} no message of the same name (${lonely.slice(0, 12).join(", ")}${lonely.length > 12 ? ", ..." : ""}): add \`message <name> of <Item> from a to b;\` to the tagged system part for each flow to appear in the trace` });
-      }
       let grouped: boolean | undefined;
       if (p.id === "SV-4") {
         const fnRefs = new Set([c.root, ...c.extra, ...(c.deep ?? [])].filter((f) => f.kind.startsWith("action")).map((f) => f.qualifiedName));
@@ -333,6 +342,10 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         } else {
           report.diagram = d.path;
           report.diagramCreated = d.created;
+          if (p.id === "SV-10c") {
+            const note = sv10cNote(req.index, req.root);
+            if (note) report.note = [report.note, note].filter(Boolean).join("; ");
+          }
           if (d.flat) {
             report.note = [report.note, d.flat].filter(Boolean).join("; ");
             // The OV-1 fallback note is for the agent (plan notes), not the architecture document.

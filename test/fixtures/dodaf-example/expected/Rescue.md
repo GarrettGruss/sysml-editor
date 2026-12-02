@@ -31,7 +31,6 @@
 | Rescue::RescueService::FieldDivision | Organization | Teams that go out. |
 | Rescue::RescueService::FieldDivision::Team1 | Organization | First response team. |
 | Rescue::ShowPosition | System Function (SV-4) | Display the caller position. |
-| Rescue::audit | part |  |
 | Rescue::callSystem | System (resource performer) | Records calls. |
 | Rescue::caller | Performer | Person who reports the incident. |
 | Rescue::dispatcher | Performer | Person who assigns the team. |

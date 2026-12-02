@@ -51,13 +51,15 @@ export function buildSv4Functions(index: ModelIndex, root: Element): Table {
   for (const f of fns) {
     const h = homes.get(f);
     if (!h) continue;
-    const k = h.name ?? label(h);
+    const k = label(h);
     bySystem.set(k, [...(bySystem.get(k) ?? []), f.name ?? ""]);
   }
   const gaps: Gap[] = [];
   const loose = fns.filter((f) => !homes.has(f));
   if (loose.length > 0 && fns.length > 0) gaps.push({ view: "SV-4", message: `${loose.length === 1 ? "a system function is" : "system functions are"} not performed by any system (${loose.slice(0, 12).map((f) => f.name).join(", ")}${loose.length > 12 ? ", ..." : ""}): add \`allocate <function> to <system>;\` so each is drawn inside its system` });
-  const rows = [...bySystem].sort((a, b) => cmp(a[0], b[0])).map(([sys, names]) => [sys, names.sort(cmp).join(", ")]);
+  const short = new Map<string, number>();
+  for (const k of bySystem.keys()) { const n = k.split("::").pop()!; short.set(n, (short.get(n) ?? 0) + 1); }
+  const rows = [...bySystem].sort((a, b) => cmp(a[0], b[0])).map(([sys, names]) => [short.get(sys.split("::").pop()!)! > 1 ? sys : sys.split("::").pop()!, names.sort(cmp).join(", ")]);
   return { columns: ["System", "Functions"], rows, gaps };
 }
 
