@@ -1,6 +1,8 @@
 /** AV-1, AV-2 and CV-1 (D78). No `vscode` import. */
 import type { Element, ModelIndex } from "../../model/index.js";
 import type { Gap, Table } from "../render.js";
+import { isRefUsage } from "../library.js";
+import { supertypesOf } from "../../model/index.js";
 import { annotated, attributeValue, descendants, dodafKind, doc, dodafNames, isElementLike, label, metadataMember, sortByName } from "./common.js";
 
 /** AV-1: field/value rows from the root's `@ArchitectureDescription` and documentation. */
@@ -31,7 +33,7 @@ export function buildAv2(index: ModelIndex, root: Element): Table {
   // An untagged part def that only owns connects, flows, messages and parts of listed defs is scaffolding (#228), as are its untagged flows.
   const wireKinds = ["connect", "connection", "flow", "message", "interface"];
   const wiring = (e: Element): boolean => e.kind === "part def" && dodafNames(index, e).length === 0 && e.members.some((m) => wireKinds.includes(m.kind)) &&
-    e.members.every((m) => wireKinds.includes(m.kind) || m.kind === "doc" || (m.isUsage && m.kind === "part" && m.typeNames.some((t) => { const r = index.resolve(t, m); return r !== undefined && r.isDefinition; }))) &&
+    e.members.every((m) => wireKinds.includes(m.kind) || m.kind === "doc" || m.kind === "ref item" || (m.kind === "item" && isRefUsage(index, m)) || (m.isUsage && m.kind === "part" && m.typeNames.some((t) => { const r = index.resolve(t, m); return r !== undefined && r.isDefinition; }))) &&
     !all.some((u) => u.isUsage && dodafNames(index, u).length > 0 && u.typeNames.some((t) => index.resolve(t, u) === e));
   const scaffold = new Set(all.filter(wiring));
   const els = sortByName(all.filter((e) => isElementLike(e) && !scaffold.has(e) && (dodafNames(index, e).length > 0 || (e.name !== undefined && !(e.kind === "flow" && e.owner && scaffold.has(e.owner)) && (
@@ -49,7 +51,19 @@ export function buildAv2(index: ModelIndex, root: Element): Table {
 /** CV-1: each `@Capability` with its documentation and `@Vision` text. */
 export function buildCv1(index: ModelIndex, root: Element): Table {
   const gaps: Gap[] = [];
-  const rows = annotated(index, root, "Capability").map((c) => {
+  const caps = annotated(index, root, "Capability");
+  // Parents before children (#239): each capability follows the capability it specialises.
+  const parentOf = (c: Element): Element | undefined => supertypesOf(index, c).find((r) => caps.includes(r));
+  const ordered: Element[] = [];
+  const place = (c: Element, seen: Set<Element>): void => {
+    if (ordered.includes(c) || seen.has(c)) return;
+    seen.add(c);
+    const p = parentOf(c);
+    if (p) place(p, seen);
+    ordered.push(c);
+  };
+  for (const c of caps) place(c, new Set());
+  const rows = ordered.map((c) => {
     const d = doc(c);
     const vm = metadataMember(index, c, "Vision");
     const vision = vm ? (attributeValue(index, vm, "text") ?? "") : "";
