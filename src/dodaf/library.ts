@@ -35,8 +35,8 @@ function definitionOf(index: ModelIndex, def: string | Element): Element | undef
   return index.findByQualifiedName(def).find((e) => e.kind === "metadata def") ?? index.findByQualifiedName(`${DODAF_PACKAGE}::${def}`)[0];
 }
 
-/** Every element annotated with the metadata definition `def`, in document order. Unannotated elements and unresolved annotations are not selected. */
-export function selectByMetadata(index: ModelIndex, def: string | Element): Element[] {
+/** Every element annotated with the metadata definition `def`, in document order. Unannotated elements and unresolved annotations are not selected. Unless `directOnly`, usages typed by a tagged definition are selected in its place. */
+export function selectByMetadata(index: ModelIndex, def: string | Element, directOnly = false): Element[] {
   const target = definitionOf(index, def);
   if (!target) return [];
   const tags = (el: Element): boolean => annotationNames(index, el).some((name) => index.resolve(name, el) === target);
@@ -52,7 +52,7 @@ export function selectByMetadata(index: ModelIndex, def: string | Element): Elem
   for (const uri of index.uris()) for (const r of index.getDocument(uri)?.model.roots ?? []) visit(r);
   // A usage typed by a tagged definition counts as tagged (#193).
   const defs = new Set(out.filter((e) => e.isDefinition));
-  if (defs.size === 0) return out;
+  if (directOnly || defs.size === 0) return out;
   const chosen = new Set(out);
   const typedBy = (e: Element): Element | undefined => e.isUsage && !isRefUsage(index, e) ? e.typeNames.map((t) => index.resolve(t, e)).find((d) => d !== undefined && defs.has(d)) : undefined;
   const typed = all.filter((e) => typedBy(e));
