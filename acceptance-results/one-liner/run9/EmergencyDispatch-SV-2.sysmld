@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::EmergencyDispatch::DispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyDispatch::DispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::EmergencyDispatch::DispatchSystems::callSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::EmergencyDispatch::DispatchSystems::cad",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::EmergencyDispatch::DispatchSystems::radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::EmergencyDispatch::DispatchSystems::terminal",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e4",
+      "ref": "Model::EmergencyDispatch::DispatchSystems::incidentData",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::EmergencyDispatch::DispatchSystems::orderData",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::EmergencyDispatch::DispatchSystems::orderDelivery",
+      "source": "n4",
+      "target": "n5"
+    }
+  ]
+}

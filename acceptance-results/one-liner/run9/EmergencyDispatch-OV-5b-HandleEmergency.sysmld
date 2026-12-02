@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::EmergencyDispatch::HandleEmergency",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyDispatch::HandleEmergency"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::EmergencyDispatch::HandleEmergency::AnswerCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::EmergencyDispatch::HandleEmergency::ClassifyIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::EmergencyDispatch::HandleEmergency::SelectResponders",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::EmergencyDispatch::HandleEmergency::DispatchUnits",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::EmergencyDispatch::HandleEmergency::TrackIncident",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "AnswerCall",
+          "ClassifyIncident"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "ClassifyIncident",
+          "SelectResponders"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "SelectResponders",
+          "DispatchUnits"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::EmergencyDispatch::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "DispatchUnits",
+          "TrackIncident"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    }
+  ]
+}

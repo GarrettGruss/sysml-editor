@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::EmergencyDispatch",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyDispatch"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::EmergencyDispatch::EmergencyResponseCapability",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::EmergencyDispatch::CallHandlingCapability",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::EmergencyDispatch::ResponderDispatchCapability",
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

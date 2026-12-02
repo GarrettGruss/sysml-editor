@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::EmergencyDispatch",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyDispatch"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::EmergencyDispatch::CallHandlingSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::EmergencyDispatch::ComputerAidedDispatchSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::EmergencyDispatch::RadioNetwork",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::EmergencyDispatch::VehicleTerminal",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::EmergencyDispatch::DispatchSystems",
+      "parent": "n1"
+    }
+  ],
+  "edges": []
+}
