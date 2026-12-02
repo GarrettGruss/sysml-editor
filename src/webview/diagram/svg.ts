@@ -10,7 +10,7 @@ import {
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
-import { edgeRoute, overlapsWith, placeLabel, routeFits, routeThroughBox, spreadEnds } from "./routing.js";
+import { edgeRoute, overlapsWith, placeLabel, routeFits, routeThroughBox, separateChannels, spreadEnds } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -158,7 +158,7 @@ function drawPortLabel(n: VmNode, b: Box, owner: Box, o: SvgOptions): string {
 }
 
 /** Offsets a route by `n` fan steps: every segment moves sideways by the same amount; ends stay on their boxes and every segment stays orthogonal. */
-export function fanRoute(pts: Pt[], n: number, src: Box, tgt: Box, step = 12): Pt[] {
+export function fanRoute(pts: Pt[], n: number, src: Box, tgt: Box, step = 16): Pt[] {
   if (pts.length < 2) return pts;
   const d = (n % 2 === 1 ? 1 : -1) * Math.ceil(n / 2) * step;
   const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo + 4), hi - 4);
@@ -358,11 +358,14 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const pairKey = (x: VmEdge) => [x.source, x.target].sort().join("\u0000");
   const pairCount = new Map<string, number>();
   for (const d of drawn) pairCount.set(pairKey(d.e), (pairCount.get(pairKey(d.e)) ?? 0) + 1);
-  spreadEnds(drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && (pairCount.get(pairKey(d.e)) ?? 0) < 2 && !extras.overrides?.get(d.e.id)?.points).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo })));
+  spreadEnds(drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo })));
+  // Different pairs that still run on one channel are pulled apart (#227).
+  separateChannels(drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points).map((d) => ({ pts: d.pts, pair: pairKey(d.e) })), vm.nodes.filter((n) => n.shape !== "port" && abs.has(n.id) && !parentIds.has(n.id)).map((n) => abs.get(n.id)!));
   for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
   const allNodes = [...order.map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n))];
   const parents = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
+  const frame = boundsOf(order.map((n) => abs.get(n.id)!), 0);
   const containers = order.filter((n) => parents.has(n.id)).map((n) => abs.get(n.id)!);
   // Labels with a stored layout first, so the others keep off them.
   const layoutOf = (e: VmEdge): LabelLayout | undefined => {
@@ -400,7 +403,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     }
     const others = drawn.filter((x) => x !== d).map((x) => x.pts);
     const size = labelSize(d.e.label, measure);
-    labels.set(d.e.id, placeLabel(d.pts, size.w, size.h, d.ends, { nodes: allNodes, containers, routes: others, labels: [...labels.values()] }));
+    labels.set(d.e.id, placeLabel(d.pts, size.w, size.h, d.ends, { nodes: allNodes, containers, frame, routes: others, labels: [...labels.values()] }));
     labelLines.set(d.e.id, size.lines);
   }
   // Alternatives of a sequence view: a frame under the messages, an `alt` tab, guards, and dashed `else` dividers (D75).

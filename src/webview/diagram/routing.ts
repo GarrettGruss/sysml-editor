@@ -103,6 +103,8 @@ export function collinearOverlap(p: Pt, q: Pt, r: Pt, t: Pt, tol = 1): number {
 export const OVERLAP_MIN = 4;
 /** End points closer than this are "the same attachment point". */
 const SHARED_POINT = 6;
+/** Ends on one side of a node keep at least this far apart (room for an arrowhead or a diamond). */
+export const MIN_END_GAP = 16;
 
 /** How many segments of `r` run on top of a segment of another route, plus how many of its ends share a point with another route's end. */
 export function overlapsWith(r: readonly Pt[], others: readonly (readonly Pt[])[]): number {
@@ -297,6 +299,8 @@ export interface LabelContext {
   routes?: readonly (readonly Pt[])[];
   /** Labels already placed. */
   labels?: readonly Box[];
+  /** The drawing's frame: a label stays inside it. */
+  frame?: Box;
 }
 
 /** Half-size of the zone around a route end that a label keeps off (the arrowhead). */
@@ -314,25 +318,30 @@ export function placeLabel(pts: readonly Pt[], w: number, h: number, avoid: read
   const segs = pts.slice(1).map((q, i) => ({ p: pts[i]!, q, len: Math.abs(q.x - pts[i]!.x) + Math.abs(q.y - pts[i]!.y) })).sort((s, t) => t.len - s.len);
   const cands: Rect[] = [];
   // Closest to the line first; further rings (a row or two away, clearly still beside the edge) only when the near spots are taken.
-  for (const ring of [0, 1, 2]) {
+  for (const ring of [0, 1, 2, 3, 4, 5, 6]) {
     const extra = ring * (h + 2);
+    const sideGap = ring > 2 ? 8 + (ring - 2) * (w / 2) : Math.min(extra, 8);
     for (const s of segs) {
       for (const t of [0.5, 0.3, 0.7, 0.15, 0.85]) {
         const mx = s.p.x + (s.q.x - s.p.x) * t, my = s.p.y + (s.q.y - s.p.y) * t;
         if (eq(s.p.y, s.q.y)) cands.push({ x: mx - w / 2, y: my - h - 3 - extra, w, h }, { x: mx - w / 2, y: my + 3 + extra, w, h });
-        else cands.push({ x: mx + 4 + (ring ? Math.min(extra, 8) : 0), y: my - h / 2 + (ring ? (ring % 2 ? extra : -extra) : 0), w, h }, { x: mx - w - 4 - (ring ? Math.min(extra, 8) : 0), y: my - h / 2 + (ring ? (ring % 2 ? -extra : extra) : 0), w, h });
+        else cands.push({ x: mx + 4 + (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? extra : -extra) : 0), w, h }, { x: mx - w - 4 - (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? -extra : extra) : 0), w, h });
       }
     }
   }
   // Keep clear of the arrowheads at both ends of the route.
   const tips = [0, pts.length - 1].map((i) => grow({ x: pts[i]!.x, y: pts[i]!.y, w: 0, h: 0 }, ARROW));
-  const off = cands.filter((c) => !labelOnRoute(c, pts) && !tips.some((t) => hit(c, t)));
+  const inFrame = (c: Rect) => !ctx.frame || (c.x >= ctx.frame.x && c.y >= ctx.frame.y && c.x + c.w <= ctx.frame.x + ctx.frame.w && c.y + c.h <= ctx.frame.y + ctx.frame.h);
+  const off = cands.filter((c) => !labelOnRoute(c, pts) && !tips.some((t) => hit(c, t)) && inFrame(c));
   const holds = new Set(ctx.containers ?? []);
   const nodeFree = (c: Rect, margin: number) =>
     !avoid.some((n) => hit(c, grow(n, margin))) && !(ctx.nodes ?? []).some((n) => hit(c, grow(n, margin)) && !(holds.has(n) && contains(n, c)));
   const othersFree = (c: Rect) => !(ctx.routes ?? []).some((r) => labelOnRoute(grow(c, 1), r)) && !(ctx.labels ?? []).some((l) => hit(c, grow(l, 1)));
+  const labelsFree = (c: Rect) => !(ctx.labels ?? []).some((l) => hit(c, grow(l, 1)));
   return (
     off.find((c) => nodeFree(c, 4) && othersFree(c)) ??
+    off.find((c) => nodeFree(c, 4) && labelsFree(c)) ??
+    off.find((c) => nodeFree(c, 2) && labelsFree(c)) ??
     off.find((c) => nodeFree(c, 4)) ??
     off.find((c) => nodeFree(c, 2)) ??
     off.find((c) => nodeFree(c, 0)) ??
@@ -371,16 +380,28 @@ export function spreadEnds(items: SpreadItem[], margin = 8): void {
   for (const e of ends) {
     if (done.has(e)) continue;
     const alongKey = (x: End) => (horiz(x.side) ? x.at.y : x.at.x);
-    const group = ends.filter((x) => !done.has(x) && x.box === e.box && x.side === e.side && Math.abs(alongKey(x) - alongKey(e)) < SHARED_POINT);
+    // The ends on this side that chain together: each less than MIN_END_GAP from the next one.
+    const onSide = ends.filter((x) => !done.has(x) && x.box === e.box && x.side === e.side).sort((p, q) => alongKey(p) - alongKey(q));
+    const at = onSide.indexOf(e);
+    let first = at, last = at;
+    while (first > 0 && alongKey(onSide[first]!) - alongKey(onSide[first - 1]!) < 2 * MIN_END_GAP) first--;
+    while (last < onSide.length - 1 && alongKey(onSide[last + 1]!) - alongKey(onSide[last]!) < 2 * MIN_END_GAP) last++;
+    const group = onSide.slice(first, last + 1);
     group.forEach((g) => done.add(g));
     if (group.length < 2) continue;
     const b = e.box, h = horiz(e.side);
-    const lo = (h ? b.y : b.x) + margin, hi = (h ? b.y + b.h : b.x + b.w) - margin;
+    // A crowded side uses more of its length (down to 2 px from the corners) before the ends crowd each other.
+    const m = (group.length - 1) * MIN_END_GAP > (h ? b.h : b.w) - 2 * margin ? Math.min(margin, 2) : margin;
+    const lo = (h ? b.y : b.x) + m, hi = (h ? b.y + b.h : b.x + b.w) - m;
     if (hi - lo < group.length) continue;
     const far = (g: End) => { const q = g.it.pts[g.atStart ? 1 : g.it.pts.length - 2]!; return h ? q.y : q.x; };
     const sorted = [...group].sort((p, q) => far(p) - far(q));
+    // MIN_END_GAP apart around where the ends were when the side has room, else spread evenly over it.
+    const n = sorted.length, mean = sorted.reduce((t, g) => t + alongKey(g), 0) / n;
+    const roomy = (n - 1) * MIN_END_GAP <= hi - lo;
+    const first0 = Math.min(Math.max(mean - ((n - 1) * MIN_END_GAP) / 2, lo), hi - (n - 1) * MIN_END_GAP);
     sorted.forEach((g, i) => {
-      const v = lo + ((hi - lo) * (i + 1)) / (sorted.length + 1);
+      const v = roomy ? first0 + i * MIN_END_GAP : lo + ((hi - lo) * i) / Math.max(1, n - 1);
       const pts = g.it.pts, ei = g.atStart ? 0 : pts.length - 1, ni = g.atStart ? 1 : pts.length - 2;
       const end = pts[ei]!, nb = pts[ni]!;
       if (pts.length === 2) {
@@ -395,4 +416,43 @@ export function spreadEnds(items: SpreadItem[], margin = 8): void {
     });
     for (const g of group) g.it.pts.splice(0, g.it.pts.length, ...clean(g.it.pts));
   }
+}
+
+/**
+ * Routes of different pairs that run on one line (a shared channel) are pulled apart: the later route's interior
+ * segment moves sideways by `step` where that crosses no obstacle and runs on no other route. Routes change in place.
+ */
+export function separateChannels(items: { pts: Pt[]; pair: string }[], obstacles: readonly Box[], step = 14): void {
+  const overlapping = (pts: Pt[], other: Pt[]): boolean => {
+    for (let i = 1; i < pts.length; i++) for (let j = 1; j < other.length; j++) if (collinearOverlap(pts[i - 1]!, pts[i]!, other[j - 1]!, other[j]!) > OVERLAP_MIN) return true;
+    return false;
+  };
+  for (let b = 1; b < items.length; b++) {
+    const it = items[b]!;
+    for (let guard = 0; guard < 4; guard++) {
+      const clash = items.slice(0, b).find((o) => o.pair !== it.pair && overlapping(it.pts, o.pts));
+      if (!clash) break;
+      let moved = false;
+      // An interior segment (neither the first nor the last) that lies on the other route.
+      for (let i = 2; i <= it.pts.length - 2 && !moved; i++) {
+        const p = it.pts[i - 1]!, q = it.pts[i]!;
+        if (collinearOverlap(p, q, ...segOf(clash.pts, p, q)) <= OVERLAP_MIN) continue;
+        const vert = Math.abs(p.x - q.x) < 0.01;
+        for (const d of [step, -step, 2 * step, -2 * step]) {
+          const next = it.pts.map((x) => ({ ...x }));
+          for (const k of [i - 1, i]) { if (vert) next[k]!.x += d; else next[k]!.y += d; }
+          if (obstacles.some((o) => routeThroughBox(next, o)) || items.some((o, oi) => oi !== b && o.pair !== it.pair && overlapping(next, o.pts))) continue;
+          it.pts.splice(0, it.pts.length, ...next);
+          moved = true;
+          break;
+        }
+      }
+      if (!moved) break;
+    }
+  }
+}
+
+function segOf(route: Pt[], p: Pt, q: Pt): [Pt, Pt] {
+  for (let j = 1; j < route.length; j++) if (collinearOverlap(p, q, route[j - 1]!, route[j]!) > 0) return [route[j - 1]!, route[j]!];
+  return [p, p];
 }

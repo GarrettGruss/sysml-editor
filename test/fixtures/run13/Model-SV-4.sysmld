@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::CallSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::DispatchSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::MobileTerminal",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::ReceiveCallSignal",
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::RecordIncident",
+      "parent": "n3"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::RecommendUnit",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::TransmitOrder",
+      "parent": "n3"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::ReportUnitStatus",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::fnCallData",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::fnIncident",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::fnOrder",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::fnStatus",
+      "source": "n9",
+      "target": "n6"
+    }
+  ]
+}
