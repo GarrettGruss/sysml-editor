@@ -134,7 +134,8 @@ export function planViews(index: ModelIndex, root: Element, views?: readonly str
       ...common,
       root: root.qualifiedName ?? "",
       ...(m.form === "diagram" ? { fileName: `${base}-${id}.sysmld` } : {}),
-      missing,
+      // OV1Graphic only replaces the generated drawing, so its absence is not missing input.
+      missing: missing.filter((d) => d !== "OV1Graphic"),
       empty,
     });
   }

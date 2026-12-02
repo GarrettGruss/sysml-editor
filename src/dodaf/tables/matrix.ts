@@ -9,6 +9,12 @@ export const MARK = "X";
 
 const nested = (a: Element, b: Element): boolean => { for (let o = b.owner; o; o = o.owner) if (o === a) return true; return false; };
 
+/** The usages typed by `el` when it is a definition, or the definitions `el` is typed by. */
+function peers(index: ModelIndex, root: Element, el: Element): Element[] {
+  if (el.isUsage) return el.typeNames.map((t) => index.resolve(t, el)).filter((d): d is Element => d !== undefined && d.isDefinition);
+  return descendants(root).filter((u) => u.isUsage && u.typeNames.some((t) => index.resolve(t, u) === el));
+}
+
 /** Rows are operational activities, columns system functions; a cell is marked per `allocate` or `satisfy`. */
 export function buildSv5a(index: ModelIndex, root: Element): Table {
   const allActs = annotated(index, root, "OperationalActivity");
@@ -21,7 +27,9 @@ export function buildSv5a(index: ModelIndex, root: Element): Table {
   for (const e of descendants(root)) {
     if (!["allocation", "allocate", "satisfy", "satisfaction"].includes(e.kind)) continue;
     const ends = e.ends.map((n) => index.resolve(n, e)).filter((r): r is Element => !!r);
-    for (const a of ends) for (const b of ends) if (acts.includes(a) && fns.includes(b)) marks.add(`${label(a)}\0${label(b)}`);
+    // An allocation to a definition counts for the usages typed by it, and the reverse.
+    const same = (x: Element): Element[] => [x, ...peers(index, root, x)];
+    for (const a of ends.flatMap(same)) for (const b of ends.flatMap(same)) if (acts.includes(a) && fns.includes(b)) marks.add(`${label(a)}\0${label(b)}`);
   }
   const gaps: Gap[] = [];
   const rows = acts.map((a) => {
