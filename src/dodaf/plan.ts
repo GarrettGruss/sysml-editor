@@ -5,6 +5,7 @@ import { DEFAULT_MAX_ELEMENTS } from "../diagram/lint.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { isStructure } from "../diagram/create.js";
 import { buildable, candidateBuilds, makeDiagram, type PlanVariant } from "./diagram-builds.js";
+import { functionHomes } from "./allocation.js";
 import { selectByMetadata } from "./library.js";
 import { VIEWS, VIEW_IDS, type ViewForm, type ViewId, type ViewMapping } from "./mapping.js";
 
@@ -99,8 +100,9 @@ export function planViews(index: ModelIndex, root: Element, views?: readonly str
     }
     if (id === "SV-4") {
       const fns = (found.get("SystemFunction") ?? []).filter((a) => a.kind.startsWith("action"));
-      const owners = [...new Set(fns.map((f) => f.owner).filter((o): o is Element => o !== undefined && o.qualifiedName !== undefined))];
-      const structured = owners.length > 0 && owners.every(isStructure) && fns.every((f) => f.owner !== undefined && owners.includes(f.owner));
+      const homes = functionHomes(index, root, fns);
+      const owners = [...new Set(fns.map((f) => homes.get(f)).filter((o): o is Element => o !== undefined && o.qualifiedName !== undefined))];
+      const structured = owners.length > 0 && owners.every(isStructure) && fns.every((f) => homes.has(f));
       // One diagram of the functions grouped by system. Over the 20-element lint limit: an overview of the systems with the flows between them (when there are any), one detail diagram per system with two or more functions, and the single-function systems together.
       if (structured && owners.length > 1 && sizeOf(index, id, m.diagramKind!, root).n > DEFAULT_MAX_ELEMENTS) {
         const used = new Set<string>();
@@ -112,7 +114,7 @@ export function planViews(index: ModelIndex, root: Element, views?: readonly str
           return name;
         };
         if (sizeOf(index, id, m.diagramKind!, root, "overview").e > 0) out.push({ ...common, root: root.qualifiedName ?? "", fileName: `${base}-${id}-Overview.sysmld`, variant: "overview", missing: [], empty: false });
-        const count = (o: Element) => fns.filter((f) => f.owner === o).length;
+        const count = (o: Element) => fns.filter((f) => homes.get(f) === o).length;
         for (const o of owners.filter((o) => count(o) >= 2)) out.push({ ...common, root: o.qualifiedName!, fileName: `${base}-${id}-${uniq(o.name ?? "system")}.sysmld`, variant: "detail", missing: [], empty: false });
         // Every function appears on some detail diagram: the single-function systems share diagrams, filled up to the limit.
         const singles = owners.filter((o) => count(o) === 1).map((o) => o.qualifiedName!);
@@ -127,7 +129,7 @@ export function planViews(index: ModelIndex, root: Element, views?: readonly str
     }
     let empty = m.selects.length > 0 && missing.length === m.selects.length;
     if (id === "AV-2") empty = annotated.size === 0;
-    if (id === "DIV-2") empty = allUnder(root, (e) => e.kind === "item def" || e.kind === "attribute def").length === 0;
+    if (id === "DIV-2") empty = allUnder(root, (e) => (e.kind === "item def" || e.kind === "attribute def") && e.members.some((m) => m.kind === "attribute" && m.name)).length === 0;
     out.push({
       ...common,
       root: root.qualifiedName ?? "",

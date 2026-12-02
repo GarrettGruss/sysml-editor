@@ -40,6 +40,10 @@ function closure(index: ModelIndex, sys: Element, systems: Set<Element>, limit: 
   return out;
 }
 
+function allDefs(e: Element): Element[] {
+  return [e, ...e.members.flatMap(allDefs)];
+}
+
 const owners = (e: Element): Element[] => {
   const out: Element[] = [];
   for (let o = e.owner; o; o = o.owner) out.push(o);
@@ -66,13 +70,19 @@ export function structureDiagrams(index: ModelIndex, root: Element, baseName: st
     else for (const ty of t.typeNames) { const d = index.resolve(ty, t); if (d && isDef(d) && under(d)) defs.add(d); }
   }
   if (defs.size === 0) return [];
+  // An untagged composite that owns parts typed by tagged systems is drawn too, so the composition edges show (#199).
+  const seeds = new Set<Element>(defs);
+  for (const el of [...index.uris()].flatMap((u) => index.getDocument(u)?.model.roots ?? []).flatMap(allDefs)) {
+    if (defs.has(el) || el.kind !== "part def" || !isDef(el) || !under(el)) continue;
+    if (el.members.some((m) => m.isUsage && /(^|\s)part$/.test(m.kind) && m.typeNames.some((ty) => { const t = index.resolve(ty, m); return t !== undefined && defs.has(t); }))) seeds.add(el);
+  }
   const make = (els: Element[], fileName: string): StructureDiagram | undefined => {
     const pkg = commonPackage(els, root);
     const build: DiagramBuild = { root: pkg, kind: "general", extra: [], only: [], deep: els.filter((e) => e !== pkg) };
     return rootProblem("general", pkg) === undefined ? { fileName, build } : undefined;
   };
   const whole: Element[] = [];
-  for (const d of defs) for (const e of closure(index, d, defs, STRUCTURE_LIMIT, under)) if (!whole.includes(e)) whole.push(e);
+  for (const d of seeds) for (const e of closure(index, d, defs, STRUCTURE_LIMIT, under)) if (!whole.includes(e)) whole.push(e);
   const base = `${baseName}-SV-1-Structure`;
   if (whole.length <= STRUCTURE_LIMIT) {
     const d = make(whole, `${base}.sysmld`);
@@ -80,12 +90,12 @@ export function structureDiagrams(index: ModelIndex, root: Element, baseName: st
   }
   // Top-level systems are those no other tagged system owns a part of.
   const used = new Set<Element>();
-  for (const d of defs) for (const m of d.members) for (const ty of m.isUsage ? m.typeNames : []) { const t = index.resolve(ty, m); if (t && t !== d && defs.has(t)) used.add(t); }
-  const top = [...defs].filter((d) => !used.has(d));
+  for (const d of seeds) for (const m of d.members) for (const ty of m.isUsage ? m.typeNames : []) { const t = index.resolve(ty, m); if (t && t !== d && seeds.has(t)) used.add(t); }
+  const top = [...seeds].filter((d) => !used.has(d));
   const names = new Set<string>();
   const cut: Element[] = [];
   const out: StructureDiagram[] = [];
-  for (const d of top.length ? top : [...defs]) {
+  for (const d of top.length ? top : [...seeds]) {
     const raw = (d.name ?? "system").replace(/[^\w.-]+/g, "_") || "system";
     let stem = raw;
     for (let n = 2; names.has(stem); n++) stem = `${raw}-${n}`;
