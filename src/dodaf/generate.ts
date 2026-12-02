@@ -380,7 +380,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
               pending.push(img.svg !== undefined ? { path: report.image, text: img.svg, section } : { path: report.image, bytes: img.png, section });
               link(target);
             }
-          }
+          } else report.image = join(req.folder, `${rel}.${req.imageFormat}`);
         }
       }
     }

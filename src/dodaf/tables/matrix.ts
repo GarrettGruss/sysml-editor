@@ -51,7 +51,7 @@ export function buildSv5a(index: ModelIndex, root: Element): Table {
   fns.forEach((f, i) => {
     if (!rows.some((r) => r[i + 1] === MARK)) gaps.push({ view: "SV-5a", element: label(f), message: "system function is not allocated to any operational activity" });
   });
-  return { columns: ["Activity \\ Function", ...fns.map(show)], rows, gaps };
+  return { columns: ["Activity / Function", ...fns.map(show)], rows, gaps };
 }
 
 /** SV-4 companion: the system functions listed per system (owner or `allocate fn to sys`); functions with no system are a gap (#199). */

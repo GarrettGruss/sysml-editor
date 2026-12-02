@@ -39,6 +39,8 @@ export interface DiagramBuild {
   collapse?: boolean;
   /** Drop `ref item` nodes (SV-1 and SV-2 show the systems and their interfaces, not the standard items they reference). */
   dropRefItems?: boolean;
+  /** Keep only statement edges of these kinds (CV-2: none; specialisations are drawn from the nodes, not stored as edges). */
+  onlyEdges?: readonly string[];
 }
 
 const FLOW_KINDS = ["message", "flow", "succession flow", "flow def"];
@@ -151,7 +153,7 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
       while (owner && !caps.every((c) => c.owner === owner || isUnder(owner!, c))) owner = owner.owner;
       const top = owner && owner.qualifiedName ? owner : root;
       // Only the capabilities (and what relates them) are drawn, not the other members of the package that owns them.
-      return [{ root: top, kind, extra: [], only: [], deep: all, scan: [top, ...all] }, ...plain];
+      return [{ root: top, kind, extra: [], only: [], deep: all, scan: [top, ...all], onlyEdges: [] }, ...plain];
     }
     default: return plain;
   }
@@ -189,10 +191,24 @@ export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: Source
     }
     if (drop.size) doc = { ...doc, edges: doc.edges.filter((e) => !drop.has(e.id)) };
   }
+  if (b.onlyEdges) {
+    const res = resolveDiagram(doc, index, { sourceOf });
+    doc = { ...doc, edges: doc.edges.filter((e) => b.onlyEdges!.includes(res.get(e.id)?.kind ?? "")) };
+  }
   if (b.dropIdle) doc = dropIdleNodes(doc);
   if (b.dropRefItems) doc = dropRefItemNodes(doc, index, sourceOf);
   doc = dropContainerAllocations(doc, index, sourceOf);
+  doc = dropStrayEdges(doc, b.root);
   return keepFrame ? doc : dropPackageFrame(doc, b.root);
+}
+
+/** Removes edges whose ends are not both drawn nodes, and edges that collapse onto one node that holds others (a package-level flow drawn as a loop on the frame). */
+function dropStrayEdges(doc: DiagramDocument, root: Pick<Element, "kind">): DiagramDocument {
+  const ids = new Set(doc.nodes.map((n) => n.id));
+  const isPackage = root.kind === "package" || root.kind === "library package";
+  const frame = isPackage || doc.nodes.some((n) => n.parent === doc.nodes[0]?.id) ? doc.nodes[0]?.id : undefined;
+  const keep = doc.edges.filter((e) => ids.has(e.source) && ids.has(e.target) && !(e.source === e.target && e.source === frame));
+  return keep.length === doc.edges.length ? doc : { ...doc, edges: keep };
 }
 
 /**
