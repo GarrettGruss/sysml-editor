@@ -68,7 +68,7 @@ describe("OV-5b container gap (#222)", () => {
     const kids = vm.nodes.filter((n) => n.parent === root.id && abs.has(n.id));
     const top = Math.min(...kids.map((k) => abs.get(k.id)!.y));
     const body = abs.get(root.id)!.y + describeBox(root, measure).bodyTop;
-    expect(top - body).toBeLessThanOrEqual(40);
+    expect(top - body).toBeLessThanOrEqual(24);
   });
 });
 

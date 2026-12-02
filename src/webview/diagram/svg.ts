@@ -157,21 +157,23 @@ function drawPortLabel(n: VmNode, b: Box, owner: Box, o: SvgOptions): string {
   return text(o, x, b.y + b.h / 2 + 3, n.label, "small", "text", left ? "start" : "end");
 }
 
-/** Offsets a route by `n` fan steps perpendicular to its first segment; ends stay on their boxes. */
+/** Offsets a route by `n` fan steps: every segment moves sideways by the same amount; ends stay on their boxes and every segment stays orthogonal. */
 export function fanRoute(pts: Pt[], n: number, src: Box, tgt: Box, step = 12): Pt[] {
   if (pts.length < 2) return pts;
-  const a = pts[0]!, b = pts[1]!;
-  const horizontal = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
   const d = (n % 2 === 1 ? 1 : -1) * Math.ceil(n / 2) * step;
   const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo + 4), hi - 4);
+  // A horizontal segment moves in y, a vertical one in x; a bend between the two moves in both.
+  const vert = (i: number) => Math.abs(pts[i + 1]!.x - pts[i]!.x) < Math.abs(pts[i + 1]!.y - pts[i]!.y);
   const out = pts.map((p, i) => {
-    // Bends move along the first segment too, so a middle segment does not stay on the base route's line.
-    const inner = i > 0 && i < pts.length - 1;
-    const q = horizontal ? { x: p.x + (inner ? d : 0), y: p.y + d } : { x: p.x + d, y: p.y + (inner ? d : 0) };
-    const box = i === 0 ? src : i === pts.length - 1 ? tgt : undefined;
-    if (box) { if (horizontal) q.y = clamp(q.y, box.y, box.y + box.h); else q.x = clamp(q.x, box.x, box.x + box.w); }
-    return q;
+    const before = i > 0 ? vert(i - 1) : undefined, after = i < pts.length - 1 ? vert(i) : undefined;
+    const moveX = before === true || after === true, moveY = before === false || after === false;
+    return { x: p.x + (moveX ? d : 0), y: p.y + (moveY ? d : 0) };
   });
+  // An end stays on its box's border range; the bend next to it follows so the segment stays straight.
+  for (const [i, box, j] of [[0, src, 1], [pts.length - 1, tgt, pts.length - 2]] as const) {
+    const q = out[i]!, nb = out[j]!;
+    if (vert(Math.min(i, j))) { q.x = clamp(q.x, box.x, box.x + box.w); if (pts.length > 2) nb.x = q.x; } else { q.y = clamp(q.y, box.y, box.y + box.h); if (pts.length > 2) nb.y = q.y; }
+  }
   return out;
 }
 
@@ -278,6 +280,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // Route every edge first, in document order: a later edge keeps off the lines of the earlier ones.
   const drawn: { e: VmEdge; pts: Pt[]; ends: Box[] }[] = [];
   const twinBase = new Map<string, { src: string; pts: Pt[] }>();
+  const fanUsed = new Map<string, Set<number>>();
   // Self-transitions are planned first (loops and labels together, once per node): other lines keep off them.
   const loopEdges = new Map<string, VmEdge[]>();
   const loopPlan = new Map<string, SelfLoop>();
@@ -321,7 +324,10 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     };
     const skip = new Set([...related(e.source), ...related(e.target)]);
     // The header and doc band of every container, the ends' ancestors included: a route enters a container through its sides or bottom (#222).
-    const bands = vm.nodes.filter((n) => parentIds.has(n.id) && n.id !== e.source && n.id !== e.target && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n));
+    // Not for a user's own route (overrides), and not for a container whose port is an end of this edge.
+    const userRoute = !!extras.overrides?.get(e.id)?.points;
+    const portOwners = new Set([e.source, e.target].map((id) => byId.get(id)?.attachedTo).filter((x): x is string => x !== undefined));
+    const bands = userRoute ? [] : vm.nodes.filter((n) => parentIds.has(n.id) && n.id !== e.source && n.id !== e.target && !portOwners.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n));
     const obstacles = [...bands, ...vm.nodes.filter((n) => n.shape !== "port" && !skip.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...loopBoxes.filter((b) => b.node !== e.source && b.node !== e.target).map((b) => b.box)];
     // A stored route that no longer fits (an end moved or was resized) keeps its interior bends where it can.
     const stored = extras.overrides?.get(e.id)?.points ?? extras.routes?.get(e.id) ?? e.points;
@@ -334,19 +340,25 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     else if (!extras.overrides?.get(e.id)?.points && twinBase.has(pair) && (!e.points || overlapsWith(pts, drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && [d.e.source, d.e.target].sort().join("\u0000") === pair).map((d) => d.pts)) > 0)) {
       const base = twinBase.get(pair)!;
       const same = base.src === e.source;
-      const fanned = fanRoute(same ? base.pts : [...base.pts].reverse(), twin, s, t);
-      if (routeFits(fanned, s, t) && !obstacles.some((o) => routeThroughBox(fanned, o))) pts = fanned;
-      else {
-        // Fanning ran into a node: take the other side of the base route before giving up.
-        const other = fanRoute(same ? base.pts : [...base.pts].reverse(), twin + (twin % 2 ? 1 : -1), s, t);
-        if (routeFits(other, s, t) && !obstacles.some((o) => routeThroughBox(other, o))) pts = other;
+      // The wanted offset first; when it runs into a node, the nearest offset this pair has not used yet.
+      const used = fanUsed.get(pair) ?? new Set<number>();
+      fanUsed.set(pair, used);
+      const baseRoute = same ? base.pts : [...base.pts].reverse();
+      for (const k of [twin, ...Array.from({ length: twin + 2 }, (_, i) => i + 1).sort((x, y) => Math.abs(x - twin) - Math.abs(y - twin))]) {
+        if (used.has(k)) continue;
+        const fanned = fanRoute(baseRoute, k, s, t);
+        if (routeFits(fanned, s, t) && !obstacles.some((o) => routeThroughBox(fanned, o))) { pts = fanned; used.add(k); break; }
       }
     }
     routes.set(e.id, pts);
     drawn.push({ e, pts, ends: [s, t] });
   }
   // Ends that meet at one point of a node's side are spread along that side (#215).
-  spreadEnds(drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo })));
+  // Twins keep their fan offsets: spreading one of them would put it back onto the other.
+  const pairKey = (x: VmEdge) => [x.source, x.target].sort().join("\u0000");
+  const pairCount = new Map<string, number>();
+  for (const d of drawn) pairCount.set(pairKey(d.e), (pairCount.get(pairKey(d.e)) ?? 0) + 1);
+  spreadEnds(drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && (pairCount.get(pairKey(d.e)) ?? 0) < 2 && !extras.overrides?.get(d.e.id)?.points).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo })));
   for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
   const allNodes = [...order.map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n))];
