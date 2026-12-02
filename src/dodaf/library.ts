@@ -32,20 +32,26 @@ function definitionOf(index: ModelIndex, def: string | Element): Element | undef
 export function selectByMetadata(index: ModelIndex, def: string | Element): Element[] {
   const target = definitionOf(index, def);
   if (!target) return [];
+  const tags = (el: Element): boolean => annotationNames(index, el).some((name) => index.resolve(name, el) === target);
   const out: Element[] = [];
+  const all: Element[] = [];
   const visit = (el: Element): void => {
     if (el.kind !== "metadata" && el.kind !== "doc" && el.kind !== "import" && (el.isUsage || el.isDefinition || el.kind === "package")) {
-      for (const name of annotationNames(index, el)) {
-        if (index.resolve(name, el) === target) {
-          out.push(el);
-          break;
-        }
-      }
+      all.push(el);
+      if (tags(el)) out.push(el);
     }
     for (const m of el.members) visit(m);
   };
   for (const uri of index.uris()) for (const r of index.getDocument(uri)?.model.roots ?? []) visit(r);
-  return out;
+  // A usage typed by a tagged definition counts as tagged (#193).
+  const defs = new Set(out.filter((e) => e.isDefinition));
+  if (defs.size === 0) return out;
+  const chosen = new Set(out);
+  const typedBy = (e: Element): Element | undefined => e.isUsage ? e.typeNames.map((t) => index.resolve(t, e)).find((d) => d !== undefined && defs.has(d)) : undefined;
+  const typed = all.filter((e) => typedBy(e));
+  // A definition with typed usages is replaced by them: the usages carry the allocations and flows.
+  const replaced = new Set(typed.map(typedBy));
+  return all.filter((e) => (chosen.has(e) && !replaced.has(e)) || typed.includes(e));
 }
 
 /** The file operations `addLibrary` needs; the extension supplies `vscode.workspace.fs`, tests a fake. */

@@ -79,3 +79,38 @@ describe("SV-1 structure diagram (#187)", () => {
     }
   });
 });
+
+describe("run 7 tags (#193)", () => {
+  const model = `package Model { private import DoDAF::*;
+    #System part def Sys { part a : Sub; }
+    #System part def Sub {}
+    #OperationalPerformer part def Boss {}
+    #OperationalPerformer part def Aide {}
+    part def Ctx { part boss : Boss; part aide : Aide;
+      message m of Boss from boss to aide; }
+    action def Flow { #SystemFunction action answer; #SystemFunction action locate; first answer then locate; }
+  }`;
+  it("treats a usage typed by a tagged definition as tagged", async () => {
+    const ix = load(model);
+    const { selectByMetadata } = await import("./library.js");
+    const names = selectByMetadata(ix, "OperationalPerformer").map((e) => e.qualifiedName);
+    expect(names).toEqual(expect.arrayContaining(["Model::Ctx::boss", "Model::Ctx::aide"]));
+    const { report } = await run(ix);
+    expect(report.gaps.filter((g) => g.view === "OV-6c")).toEqual([]);
+  });
+  it("roots SV-4 at the containing action, not the first function", async () => {
+    const { diagrams } = await run(load(model));
+    const sv4 = [...diagrams.files].find(([k]) => /SV-4/.test(k))?.[1];
+    if (!sv4 || sv4 === "invalid") throw new Error("no SV-4");
+    expect(sv4.root).toBe("Model::Flow");
+  });
+  it("SV-1 structure stores no edges; composition is derived when rendered", async () => {
+    const ix = load(model);
+    const { diagrams } = await run(ix);
+    const [, doc] = structures(diagrams)[0]!;
+    if (doc === "invalid") throw new Error("invalid");
+    expect(doc.edges).toEqual([]);
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
+    expect(vm.edges.some((e) => e.style === "composition")).toBe(true);
+  });
+});

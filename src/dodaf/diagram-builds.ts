@@ -113,6 +113,8 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
       const scan = statementOwners(index, root);
       if (owners.length === 0 || all.some((f) => !f.owner || !owners.includes(f.owner))) {
         // The functions sit in an action (def) or a package: an action flow view needs an action root, so take the first and draw the others beside it.
+        const home = all[0]!.owner;
+        if (home && home.qualifiedName !== undefined && isActionLike(home) && all.every((f) => f.owner === home) && rootProblem(kind, home) === undefined) return [{ root: home, kind, extra: [], scan }, ...plain];
         const first = all[0]!;
         return [{ root: first, kind, extra: all.filter((f) => f !== first), scan }, ...plain];
       }
