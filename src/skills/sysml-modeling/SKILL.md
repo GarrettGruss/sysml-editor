@@ -47,6 +47,7 @@ Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_eleme
 - Diagram edits to an open diagram stay unsaved and undoable; a model edit never saves a diagram's layout.
 - Keep each diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) and name them consistently, e.g. `SV-4-<Function>`.
 - In a sequence diagram include only lifelines that send or receive a message.
+- A requirements diagram with many `satisfy` edges can exceed 20 elements: make one diagram per satisfying subsystem or per requirement group, each showing its requirements, the satisfiers and the edges between them.
 - After creating diagrams, run `sysml_validate` and act on any diagram-size warning (over 20 elements, oversized layout, idle lifelines) by splitting or trimming.
 
 ## Verify

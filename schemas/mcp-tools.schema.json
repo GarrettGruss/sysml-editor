@@ -144,6 +144,12 @@
                     "type": "string"
                   }
                 },
+                "metadata": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
                 "specializes": {
                   "type": "array",
                   "items": {
