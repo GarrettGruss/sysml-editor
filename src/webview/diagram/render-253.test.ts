@@ -163,3 +163,22 @@ describe("run 18 SV-10c (#253)", () => {
     expect(byX).toEqual(seen);
   });
 });
+
+describe("run 18 layouts after the fix (#253)", () => {
+  it("OV-5b wraps its steps into columns", async () => {
+    const { abs } = await render("OV-5b-HandleEmergency");
+    expect(Object.fromEntries(["n1", "n2", "n3", "n4", "n5", "n6"].map((id) => [id, abs.get(id)]))).toEqual({
+      n1: { x: 20, y: 20, w: 687, h: 600 },
+      n2: { x: 52, y: 118, w: 249, h: 68 },
+      n3: { x: 66, y: 254, w: 221, h: 84 },
+      n4: { x: 50, y: 398, w: 253, h: 68 },
+      n5: { x: 65, y: 526, w: 223, h: 84 },
+      n6: { x: 443, y: 110, w: 234, h: 84 },
+    });
+  });
+
+  it("SV-10c places the lifelines in message order", async () => {
+    const { abs } = await render("SV-10c");
+    expect(["n5", "n2", "n3", "n4"].map((id) => abs.get(id)!.x)).toEqual([20, 306, 592, 878]);
+  });
+});
