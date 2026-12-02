@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Operational::EmergencyResponseOperations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::EmergencyResponseOperations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::EmergencyResponseOperations::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::EmergencyResponseOperations::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::EmergencyResponseOperations::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::EmergencyResponseOperations::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": []
+}

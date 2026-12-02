@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Systems::EmergencyDispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::EmergencyDispatchSystem"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::EmergencyDispatchSystem::callHandling",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::EmergencyDispatchSystem::dispatch",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::EmergencyDispatchSystem::unitLocation",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::EmergencyDispatchSystem::radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::EmergencyDispatchSystem::terminal",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::EmergencyDispatchSystem::callDeliveryStandard",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::EmergencyDispatchSystem::radioStandard",
+      "parent": "n1"
+    }
+  ],
+  "edges": []
+}

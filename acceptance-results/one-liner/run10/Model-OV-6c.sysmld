@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Operational::EmergencyResponseOperations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::EmergencyResponseOperations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::EmergencyResponseOperations::caller"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::EmergencyResponseOperations::callTaker"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::EmergencyResponseOperations::dispatcher"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::EmergencyResponseOperations::responder"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Operational::EmergencyResponseOperations::callReceived",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Operational::EmergencyResponseOperations::incidentHandedOff",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Operational::EmergencyResponseOperations::unitDispatched",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Operational::EmergencyResponseOperations::statusReported",
+      "source": "n5",
+      "target": "n4"
+    }
+  ]
+}
