@@ -63,3 +63,24 @@ export function mergeDocument(previous: string, title: string, sections: readonl
   }
   return parts.join("\n\n") + "\n";
 }
+
+/** Replaces each image link whose file `exists` rejects by a note, so the document never links a missing image. Returns the new text and the missing targets (decoded). */
+export async function dropDanglingImages(md: string, exists: (target: string) => Promise<boolean>): Promise<{ text: string; missing: string[] }> {
+  const missing: string[] = [];
+  const cache = new Map<string, boolean>();
+  const links = [...md.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)];
+  for (const m of links) {
+    const raw = m[1]!;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(raw) || cache.has(raw)) continue;
+    let target = raw;
+    try { target = decodeURIComponent(raw); } catch { /* keep raw */ }
+    cache.set(raw, await exists(target).catch(() => false));
+    if (!cache.get(raw)) missing.push(target);
+  }
+  const text = md.replace(/!\[[^\]]*\]\(([^)\s]+)\)/g, (all, raw: string) => (cache.get(raw) === false ? `_Image not exported: ${escapeMd(decodeURIComponentSafe(raw))} was not written_` : all));
+  return { text, missing };
+}
+
+function decodeURIComponentSafe(s: string): string {
+  try { return decodeURIComponent(s); } catch { return s; }
+}

@@ -3,7 +3,7 @@ import type { Element, ModelIndex } from "../model/index.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { buildable, candidateBuilds, makeDiagram, missingRootAdvice } from "./diagram-builds.js";
 import { ToolError, type DiagramService, type DodafFiles } from "../agent-tools/types.js";
-import { encodeLink, mergeDocument, writeDocument, type DocumentSection } from "./document.js";
+import { dropDanglingImages, encodeLink, mergeDocument, writeDocument, type DocumentSection } from "./document.js";
 import { selectByMetadata } from "./library.js";
 import { structureDiagrams } from "./structure.js";
 import { VIEWS } from "./mapping.js";
@@ -31,6 +31,8 @@ export interface GenerateRequest {
   plan: boolean;
   /** Replace a document or images this generator did not write. */
   overwrite?: boolean;
+  /** Recreate the diagrams the plan names even when their files exist (not those open in an editor); layout of a saved diagram is lost. */
+  refresh?: boolean;
   /** Workspace-relative path of a document URI; undefined outside the workspace. */
   uriToPath(uri: string): string | undefined;
   files: DodafFiles;
@@ -110,13 +112,40 @@ function capabilitiesSpecialise(index: ModelIndex, refs: readonly string[]): boo
   return els.some((e) => e.specializes.some((n) => { const t = index.resolve(n, e); return t !== undefined && t !== e && els.includes(t); }));
 }
 
-async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, gaps: Gap[]): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string } | { skip: string }> {
+interface Refresh { on: boolean; openPaths: Set<string>; done: Set<string>; backups: Map<string, Uint8Array> }
+
+/** With `refresh`, removes an existing diagram file (once per run) so it is created again from the model. The bytes are kept so `restoreRefresh` can put the file back if no new diagram is made. A diagram open in an editor is kept, with a gap saying so. */
+async function dropForRefresh(req: GenerateRequest, rs: Refresh, path: string, existing: Set<string>, gaps: Gap[]): Promise<void> {
+  if (!rs.on || rs.done.has(path) || !existing.has(path)) return;
+  rs.done.add(path);
+  if (rs.openPaths.has(path)) {
+    gaps.push({ view: "AV-1", message: `refresh kept ${path}: it is open in an editor; close it to recreate it from the model` });
+    return;
+  }
+  const bytes = await req.files.readBytes(path).catch(() => undefined);
+  if (!bytes) return;
+  rs.backups.set(path, bytes);
+  await req.files.remove!(path).catch(() => undefined);
+  if (!(await req.files.exists(path).catch(() => true))) existing.delete(path);
+}
+
+/** Puts back a diagram `dropForRefresh` removed when no replacement was created. */
+async function restoreRefresh(req: GenerateRequest, rs: Refresh, path: string, existing: Set<string>): Promise<void> {
+  const bytes = rs.backups.get(path);
+  if (!bytes || existing.has(path)) return;
+  rs.backups.delete(path);
+  await req.files.writeBytes(path, bytes).catch(() => undefined);
+  existing.add(path);
+}
+
+async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, rs: Refresh, gaps: Gap[]): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string } | { skip: string }> {
   const svc = req.diagrams;
   if (!svc) return { skip: "the diagram view is not available" };
   const rootEl = req.index.findByQualifiedName(p.root)[0];
   const srcPath = rootEl ? req.uriToPath(rootEl.uri) : undefined;
   if (!rootEl || srcPath === undefined || !p.fileName || !p.diagramKind) return { skip: "the root has no source file in the workspace" };
   const path = join(dirname(srcPath), p.fileName);
+  await dropForRefresh(req, rs, path, existing, gaps);
   if (existing.has(path)) return { path, created: false };
   // A package root cannot head an interconnection, action or sequence view: pick the tagged element that can.
   const candidates = candidateBuilds(req.index, p.id, p.diagramKind, rootEl, p.variant, p.systems, req.root).filter(buildable);
@@ -124,6 +153,7 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
     const advice = missingRootAdvice(p.id);
     const why = advice ?? `no element under '${p.root}' can head a ${p.diagramKind} view`;
     gaps.push({ view: p.id, message: `${p.id} not drawn: ${why}` });
+    await restoreRefresh(req, rs, path, existing);
     return { skip: `diagram not created: ${why}` };
   }
   let last = "";
@@ -154,11 +184,12 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
       if (last === "") last = e instanceof Error ? e.message : String(e);
     }
   }
+  await restoreRefresh(req, rs, path, existing);
   return { skip: `diagram not created: ${last}` };
 }
 
 /** The SV-1 structure diagram(s) (#187): general views of the #System definitions, linked below the SV-1 interconnection view. Skips are reported as gaps; the SV-1 section stays. */
-async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string, existing: Set<string>, section: DocumentSection, report: ViewReport, gaps: Gap[], pending: PendingImage[]): Promise<void> {
+async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string, existing: Set<string>, rs: Refresh, section: DocumentSection, report: ViewReport, gaps: Gap[], pending: PendingImage[]): Promise<void> {
   const svc = req.diagrams;
   const rootEl = req.index.findByQualifiedName(p.root)[0];
   const srcPath = rootEl ? req.uriToPath(rootEl.uri) : undefined;
@@ -170,6 +201,7 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
   for (const sd of diagrams) {
     const path = join(dirname(srcPath), sd.fileName);
     try {
+      await dropForRefresh(req, rs, path, existing, gaps);
       if (!existing.has(path)) {
         if (req.plan) makeDiagram(req.index, sd.build, makeSourceMapper());
         else await svc.create({ path, root: sd.build.root, make: (sourceOf) => makeDiagram(req.index, sd.build, sourceOf) });
@@ -188,6 +220,7 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
       pending.push(img.svg !== undefined ? { path: out, text: img.svg, section } : { path: out, bytes: img.png, section });
       section.markdown = [section.markdown, `![${stem}](${encodeLink(target)})`].filter(Boolean).join("\n\n");
     } catch (e) {
+      await restoreRefresh(req, rs, path, existing);
       gaps.push({ view: "SV-1", message: `SV-1 structure diagram not created: ${e instanceof Error ? e.message : String(e)}` });
     }
   }
@@ -222,12 +255,20 @@ async function removeStaleOv5b(req: GenerateRequest, docPath: string, plans: Vie
   }
 }
 
+const viewOfImage = (target: string, views: readonly ViewReport[]): ViewId => (views.find((v) => target.includes(`/${v.id}`))?.id ?? views[0]?.id ?? "AV-1");
+
 /** Runs the plan. Existing `.sysmld` files are never rewritten; Markdown and images may be overwritten. */
 export async function generateDocument(req: GenerateRequest): Promise<GenerateReport> {
   const plans = planViews(req.index, req.root, req.views);
   const baseName = (req.root.name ?? "Architecture").replace(/[^\w.-]+/g, "_");
   const docPath = join(req.folder, `${baseName}.md`);
-  const existing = new Set((req.diagrams ? await req.diagrams.list() : []).map((d) => d.path));
+  // The diagram index can lag behind the file system (a file deleted a moment ago): keep only paths still on disk (#214).
+  const listed = req.diagrams ? await req.diagrams.list() : [];
+  const existing = new Set<string>();
+  const openPaths = new Set(listed.filter((d) => d.open).map((d) => d.path));
+  // An open diagram counts even when it is not saved yet.
+  for (const d of listed) if (d.open || (await req.files.exists(d.path).catch(() => false))) existing.add(d.path);
+  const rs: Refresh = { on: req.refresh === true && !req.plan && !!req.files.remove, openPaths, done: new Set(), backups: new Map() };
   const sections: DocumentSection[] = [];
   const views: ViewReport[] = [];
   const gaps: Gap[] = [];
@@ -277,7 +318,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         if (!req.plan) pending.push({ path: report.image, from: g.path, section });
         link(target);
       } else {
-        const d = await diagramFor(req, p, existing, gaps);
+        const d = await diagramFor(req, p, existing, rs, gaps);
         if ("skip" in d) {
           if (p.id === "SV-4") section.narrative = VIEW_PURPOSE["SV-4"];
           section.skipped = d.skip;
@@ -300,6 +341,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
             if (!img.ok) {
               // The tables are still written; the diagram view could not draw (D83).
               report.note = `image not exported: ${img.reason}`;
+              gaps.push({ view: p.id, message: `${p.id} image not exported: ${img.reason}` });
               const text = `_Image not exported: ${escapeMd(img.reason)}_`;
               section.narrative = [section.narrative, text].filter(Boolean).join("\n\n");
             } else {
@@ -312,7 +354,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         }
       }
     }
-    if (p.id === "SV-1" && report.status === "written" && p.fileName) await addStructure(req, p, baseName, existing, section, report, gaps, pending);
+    if (p.id === "SV-1" && report.status === "written" && p.fileName) await addStructure(req, p, baseName, existing, rs, section, report, gaps, pending);
     if (req.plan && report.status === "written") report.status = "planned";
     views.push(report);
     if (!prior) sections.push(section);
@@ -343,13 +385,23 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
           continue;
         }
         await req.files.writeBytes(im.path, bytes);
-      } else if (im.text !== undefined) await req.files.writeText(im.path, im.text);
-      else await req.files.writeBytes(im.path, im.bytes!);
+      } else {
+        try {
+          if (im.text !== undefined) await req.files.writeText(im.path, im.text);
+          else await req.files.writeBytes(im.path, im.bytes!);
+        } catch (e) {
+          gaps.push({ view: im.section.id, message: `${im.section.id} image not written: ${e instanceof Error ? e.message : String(e)}` });
+        }
+      }
     }
     const title = `${req.root.name ?? "Architecture"} DoDAF Architecture Description`;
     // A partial run updates only its own sections and keeps the rest of the generated document.
     const previous = partial && ours ? new TextDecoder().decode(await req.files.readBytes(docPath).catch(() => new Uint8Array())) : "";
-    await req.files.writeText(docPath, GENERATED_MARKER + "\n" + (previous ? mergeDocument(previous, title, sections) : writeDocument(title, sections)));
+    // Never link an image that is not on disk (a failed export, or a link kept from an earlier run): say so in the document and report a gap.
+    const body = previous ? mergeDocument(previous, title, sections) : writeDocument(title, sections);
+    const checked = await dropDanglingImages(body, (t) => req.files.exists(join(req.folder, t)));
+    for (const m of checked.missing) gaps.push({ view: viewOfImage(m, views), message: `image ${m} is not in the workspace; the document says so instead of linking it` });
+    await req.files.writeText(docPath, GENERATED_MARKER + "\n" + checked.text);
   }
   return { document: docPath, planOnly: req.plan, views, gaps, missing };
 }

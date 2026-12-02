@@ -37,6 +37,8 @@ export interface DiagramBuild {
   dropIdle?: boolean;
   /** Behaviour view: show only the root and its direct sub-actions; what is nested deeper is hidden. */
   collapse?: boolean;
+  /** Drop `ref item` nodes (SV-1 shows the systems and their interfaces, not the standard items they reference). */
+  dropRefItems?: boolean;
 }
 
 const FLOW_KINDS = ["message", "flow", "succession flow", "flow def"];
@@ -108,7 +110,7 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
     case "SV-1": case "SV-2": {
       const systems = structuresHolding(root, tagged(["System"])).filter((s) => s.members.some((m) => m.kind === "connect" || m.kind === "message" || m.kind.includes("interface") || m.kind.includes("flow")));
       const dropEdges = id === "SV-1" ? FLOW_KINDS : ["connect", "connection", "bind", "interface", "message"];
-      return [...systems.map((r) => ({ root: r, kind, extra: [], dropEdges, systemFlowsOnly: id === "SV-2", ...(id === "SV-2" ? { dropIdle: true } : {}) })), ...plain];
+      return [...systems.map((r) => ({ root: r, kind, extra: [], dropEdges, ...(id === "SV-1" ? { dropRefItems: true } : {}), systemFlowsOnly: id === "SV-2", ...(id === "SV-2" ? { dropIdle: true } : {}) })), ...plain];
     }
     case "SV-4": {
       // A detail diagram is rooted at one system whose functions may be allocated to it from elsewhere in the architecture.
@@ -187,6 +189,7 @@ export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: Source
     if (drop.size) doc = { ...doc, edges: doc.edges.filter((e) => !drop.has(e.id)) };
   }
   if (b.dropIdle) doc = dropIdleNodes(doc);
+  if (b.dropRefItems) doc = dropRefItemNodes(doc, index, sourceOf);
   return dropContainerAllocations(doc, index, sourceOf);
 }
 
@@ -265,5 +268,17 @@ function collapseNested(doc: DiagramDocument): DiagramDocument {
   const root = doc.nodes[0]!.id;
   const deep = (n: { parent?: string }): boolean => n.parent !== undefined && n.parent !== root && byId.has(n.parent);
   const drop = new Set(doc.nodes.filter(deep).map((n) => n.id));
+  return { ...doc, nodes: doc.nodes.filter((n) => !drop.has(n.id)), edges: doc.edges.filter((e) => !drop.has(e.source) && !drop.has(e.target)) };
+}
+
+/** Removes the nodes of `ref item` usages (and anything nested in them) with the edges that touch them. */
+function dropRefItemNodes(doc: DiagramDocument, index: ModelIndex, sourceOf: SourceMapper): DiagramDocument {
+  const res = resolveDiagram(doc, index, { sourceOf });
+  const drop = new Set(doc.nodes.filter((n) => res.get(n.id)?.kind === "ref item").map((n) => n.id));
+  if (drop.size === 0) return doc;
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const n of doc.nodes) if (!drop.has(n.id) && n.parent !== undefined && drop.has(n.parent)) { drop.add(n.id); grew = true; }
+  }
   return { ...doc, nodes: doc.nodes.filter((n) => !drop.has(n.id)), edges: doc.edges.filter((e) => !drop.has(e.source) && !drop.has(e.target)) };
 }
