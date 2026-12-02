@@ -1,3 +1,4 @@
+import { importEnd } from "../diagram/resolve.js";
 import { lintDiagram } from "../diagram/lint.js";
 import { isLibraryUri, splitQualified, type Element, type ModelIndex } from "../model/index.js";
 import { annotationNames } from "../dodaf/library.js";
@@ -85,7 +86,7 @@ interface TreeNode {
 function treeNode(e: Element): TreeNode {
   const n: TreeNode = { kind: e.kind };
   if (e.qualifiedName !== undefined) n.qualifiedName = e.qualifiedName;
-  else n.locator = { owner: e.owner?.qualifiedName, kind: e.kind, ends: e.ends };
+  else n.locator = { owner: e.owner?.qualifiedName, kind: e.kind, ends: e.kind === "import" && importEnd(e) ? [importEnd(e)!] : e.ends };
   if (e.name !== undefined) n.name = e.name;
   if (e.direction) n.direction = e.direction;
   const t = typeOf(e);
@@ -208,10 +209,11 @@ function describeElement(e: Element, ctx: ToolContext) {
     multiplicity: e.multiplicity,
     documentation: e.documentation,
     ...(e.direction ? { direction: e.direction } : {}),
+    ...(e.isReference ? { ref: true } : {}),
     visibility: e.visibility,
     owner: e.owner?.qualifiedName,
     metadata: annotationNames(ctx.index, e),
-    ownedMembers: owned.slice(0, MEMBER_CAP).map((m) => ({ name: m.name, kind: m.kind, ...(m.direction ? { direction: m.direction } : {}), type: typeOf(m) })),
+    ownedMembers: owned.slice(0, MEMBER_CAP).map((m) => ({ name: m.name, kind: m.kind, ...(m.direction ? { direction: m.direction } : {}), ...(m.isReference ? { ref: true } : {}), type: typeOf(m) })),
     ...(owned.length > MEMBER_CAP ? { ownedMembersTotal: owned.length } : {}),
     relationships: rels.slice(0, MEMBER_CAP).map((m) => ({ kind: m.kind, name: m.name, ends: m.ends, ...lines(m) })),
     ...(rels.length > MEMBER_CAP ? { relationshipsTotal: rels.length } : {}),
@@ -226,7 +228,7 @@ const getElement: ToolDefinition = {
   name: "sysml_get_element",
   description:
     "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, " +
-    "specializes/subsets/redefines, multiplicity, direction (in, out, inout), documentation, visibility, owner, owned members (name, kind, direction, type), relationship statements it owns " +
+    "specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, visibility, owner, owned members (name, kind, direction, type), relationship statements it owns " +
     "(connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only " +
     "standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. " +
     "Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",

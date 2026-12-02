@@ -264,6 +264,16 @@ function directionOf(ctx: ParserRuleContext, depth = 0): FeatureDirection | unde
   return undefined;
 }
 
+/** True when the usage is declared with the `ref` keyword in its prefix. */
+function isRefOf(ctx: ParserRuleContext, depth = 0): boolean {
+  for (const c of ctx.children ?? []) {
+    if (c instanceof TerminalNode) {
+      if (c.symbol.type === SysMLv2Parser.REF) return true;
+    } else if (c instanceof ParserRuleContext && depth < 3 && ruleName(c).endsWith("Prefix") && isRefOf(c, depth + 1)) return true;
+  }
+  return false;
+}
+
 // ---------------------------------------------------------------- builder
 
 interface MutableElement {
@@ -288,6 +298,7 @@ interface MutableElement {
   multiplicity?: string;
   documentation?: string;
   direction?: FeatureDirection;
+  isReference?: boolean;
   visibility?: Visibility;
   importInfo?: ImportInfo;
   aliasFor?: string;
@@ -422,6 +433,7 @@ class Builder {
     if (el.isUsage) {
       const dir = directionOf(ctx);
       if (dir) el.direction = dir;
+      if (isRefOf(ctx)) el.isReference = true;
     }
     if (rn === "importRule" || rn === "expose") el.importInfo = this.importInfo(ctx);
     if (rn === "documentation" || rn === "comment") {

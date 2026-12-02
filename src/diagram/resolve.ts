@@ -63,6 +63,12 @@ function namedOwner(e: Element): Element | undefined {
   return undefined;
 }
 
+/** An import statement's locator end: the target as written plus `::*` / `::**`. */
+export function importEnd(e: Element): string | undefined {
+  const i = e.importInfo;
+  return i ? i.target + (i.wildcard ? (i.recursive ? "::*::**" : "::*") : i.recursive ? "::**" : "") : undefined;
+}
+
 export function resolveReference(
   ref: ElementReference,
   doc: Pick<DiagramDocument, "sources">,
@@ -75,7 +81,7 @@ export function resolveReference(
   if (!loc) return undefined;
   const key = endsKey(loc.ends);
   for (const owner of preferSources(index.findByQualifiedName(loc.owner), doc.sources, sourceOf)) {
-    const matches = ownedCandidates(owner, index).filter((c) => c.qualifiedName === undefined && c.kind === loc.kind && endsKey(c.ends) === key);
+    const matches = ownedCandidates(owner, index).filter((c) => c.qualifiedName === undefined && c.kind === loc.kind && (endsKey(c.ends) === key || (c.kind === "import" && loc.ends.length === 1 && (importEnd(c) === loc.ends[0] || c.importInfo?.target === loc.ends[0]))));
     if (matches.length) {
       if (loc.index === undefined) return matches.length === 1 ? matches[0] : undefined; // ambiguous without an index
       return matches[loc.index];

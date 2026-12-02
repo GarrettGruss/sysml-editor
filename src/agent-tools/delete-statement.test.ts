@@ -1,3 +1,4 @@
+import { planDeleteElement } from "../edit/delete.js";
 import { describe, expect, it } from "vitest";
 import { FakeHost } from "../model-service/fake-host.js";
 import { ModelService } from "../model-service/service.js";
@@ -75,5 +76,49 @@ describe("metadata names (#159)", () => {
     const r = await invokeTool("sysml_delete_element", { statement: { owner: "P", kind: "dependency", ends: ["a", "b"], index: 1 } }, ctx);
     expect(r.isError, r.text).toBeUndefined();
     expect(host.disk.get(URI)!.match(/dependency/g)).toHaveLength(1);
+  });
+});
+
+describe("imports and ref (#200)", () => {
+  const lib = "package Lib { part def Q; part def R; }";
+  it("deleting an element removes imports that point at it", async () => {
+    const { host, ctx } = setup("package M { private import Lib::Q; private import Lib::R; part def S; }", lib);
+    const r = await invokeTool("sysml_delete_element", { element: "Lib::Q" }, ctx);
+    expect(r.isError, r.text).toBeUndefined();
+    expect(host.disk.get(OTHER)).not.toContain("part def Q");
+    expect(host.disk.get(URI)).not.toContain("Lib::Q");
+    expect(host.disk.get(URI)).toContain("Lib::R");
+  });
+  it("deletes an import statement by locator", async () => {
+    const { host, ctx } = setup("package M { private import Lib::*; part def S; }", lib);
+    const r = await invokeTool("sysml_delete_element", { statement: { owner: "M", kind: "import", ends: ["Lib::*"] } }, ctx);
+    expect(r.isError, r.text).toBeUndefined();
+    expect(host.disk.get(URI)).not.toContain("import");
+  });
+  it("sysml_get_element reports ref for a reference usage", async () => {
+    const { ctx } = setup("package M { item def D; ref item x : D; item y : D; }");
+    const r = await invokeTool("sysml_get_element", { qualifiedName: "M" }, ctx);
+    const m = JSON.parse(r.text).elements[0].ownedMembers;
+    expect(m.find((x: { name: string }) => x.name === "x").ref).toBe(true);
+    expect(m.find((x: { name: string }) => x.name === "y").ref).toBeUndefined();
+    const r2 = JSON.parse((await invokeTool("sysml_get_element", { qualifiedName: "M::x" }, ctx)).text);
+    expect(r2.elements[0].ref).toBe(true);
+  });
+});
+
+describe("import cleanup edge cases (#200)", () => {
+  it("removes two adjacent imports in one delete", async () => {
+    const { host, ctx } = setup("package M { private import Lib::Q; private import Lib::Q; part def S; }", "package Lib { part def Q; }");
+    const r = await invokeTool("sysml_delete_element", { element: "Lib::Q" }, ctx);
+    expect(r.isError, r.text).toBeUndefined();
+    expect(host.disk.get(URI)).not.toContain("import");
+  });
+  it("keeps imports of a package still declared in another file", () => {
+    const { host, ctx } = setup("package M { private import Lib::*; part def S; }", "package Lib { part def Q; }");
+    host.addDocument(ROOT + "lib2.sysml", "package Lib { part def R; }");
+    const lib = ctx.index.findByQualifiedName("Lib").find((e) => e.uri === OTHER)!;
+    const plan = planDeleteElement(ctx.index, lib);
+    expect(plan.ok).toBe(true);
+    if (plan.ok) expect(plan.edits.every((e) => e.uri === OTHER)).toBe(true);
   });
 });

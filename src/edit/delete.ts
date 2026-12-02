@@ -85,13 +85,26 @@ function namedWithin(el: Element): Element[] {
  * longer resolve, so callers warn about them.
  */
 export function referencesAfterDelete(index: ModelIndex, el: Element): RemainingReferences {
+  return refsAndImports(index, el).remaining;
+}
+
+/** Import statements outside `el` that import it or something it owns; deleting `el` removes them too. */
+export function refsAndImports(index: ModelIndex, el: Element): { remaining: RemainingReferences; imports: Element[] } {
   const targets = namedWithin(el);
-  if (!targets.length) return { count: 0, locations: [], unjudged: 0 };
+  if (!targets.length) return { remaining: { count: 0, locations: [], unjudged: 0 }, imports: [] };
   const scan = scanReferences(index, targets, { includeShortNames: true });
+  const importSet = new Set(scan.replacements.filter((r) => r.holder.kind === "import" && !within(r.holder, el)).map((r) => r.holder));
+  // An import whose target is still declared elsewhere (a package split over several files) keeps resolving.
+  const stillResolves = (imp: Element) => {
+    const t = imp.importInfo?.target;
+    if (!t) return false;
+    return targets.some((x) => x.qualifiedName !== undefined && (x.qualifiedName === t || x.qualifiedName.endsWith("::" + t)) && index.findByQualifiedName(x.qualifiedName).some((o) => !within(o, el)));
+  };
+  const imports = [...importSet].filter((i) => !stillResolves(i));
   // One reference per declaration part: `P::E::inner` mentions both E and inner but is one reference.
   const seen = new Set<number>();
   const outside = scan.replacements.filter((r) => {
-    if (within(r.holder, el) || seen.has(r.runStart)) return false;
+    if (within(r.holder, el) || importSet.has(r.holder) || seen.has(r.runStart)) return false;
     seen.add(r.runStart);
     return true;
   });
@@ -100,7 +113,7 @@ export function referencesAfterDelete(index: ModelIndex, el: Element): Remaining
   const before = (a: { line: number; column: number }, b: { line: number; column: number }) => a.line < b.line || (a.line === b.line && a.column < b.column);
   const inside = (l: SourceLocation) => l.uri === el.uri && !before(l, el.range.start) && before(l, el.range.end);
   const unjudged = scan.unjudged.filter((l) => !inside(l)).length;
-  return { count: outside.length, locations, unjudged };
+  return { remaining: { count: outside.length, locations, unjudged }, imports };
 }
 
 /**
@@ -113,8 +126,24 @@ export function planDeleteElement(index: ModelIndex, element: Element): PlanResu
   const r = deleteEdit(index, element);
   if (!r.ok) return r;
   if (!element.owner && element.range.start.offset === element.range.end.offset) return fail("Nothing to delete.");
-  const plan: PlanOk = { ok: true, edits: [r.edit], description: `Delete ${describeElement(element)}`, reads: index.uris().filter((u) => !index.isReadOnly(u)) };
-  const remaining = referencesAfterDelete(index, element);
+  const { remaining, imports } = refsAndImports(index, element);
+  const raw = [r.edit];
+  for (const imp of imports) {
+    if (index.isReadOnly(imp.uri)) continue;
+    const ie = deleteEdit(index, imp);
+    if (ie.ok) raw.push(ie.edit);
+  }
+  raw.sort((a, b) => (a.uri < b.uri ? -1 : a.uri > b.uri ? 1 : a.range.start - b.range.start));
+  const edits: TextEdit[] = [];
+  for (const e of raw) {
+    const last = edits[edits.length - 1];
+    if (last && last.uri === e.uri && e.range.start <= last.range.end) last.range = { start: last.range.start, end: Math.max(last.range.end, e.range.end) };
+    else edits.push({ ...e });
+  }
+  // The element's own edit comes first.
+  const own = edits.findIndex((e) => e.uri === r.edit.uri && e.range.start <= r.edit.range.start && r.edit.range.start < e.range.end || (e.uri === r.edit.uri && e.range.start === r.edit.range.start));
+  if (own > 0) edits.unshift(...edits.splice(own, 1));
+  const plan: PlanOk = { ok: true, edits, description: `Delete ${describeElement(element)}${imports.length ? ` and ${imports.length} import${imports.length > 1 ? "s" : ""} of it` : ""}`, reads: index.uris().filter((u) => !index.isReadOnly(u)) };
   if (remaining.count > 0 || (remaining.unjudged ?? 0) > 0) plan.remainingReferences = remaining;
   return validatePlan(index, plan);
 }

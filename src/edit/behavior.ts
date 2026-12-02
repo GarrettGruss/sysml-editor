@@ -10,7 +10,7 @@
  */
 import { analyze, inheritedMembers, interactionOf, participantChain, isActionNode, isControlNode, isStateNode, isSynthetic, parseTransition, quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { insertDecls } from "./body.js";
-import { deleteEdit, referencesAfterDelete } from "./delete.js";
+import { deleteEdit, refsAndImports } from "./delete.js";
 import { checkElement, describeElement } from "./guard.js";
 import { referenceText, type ImportNeed } from "./refs.js";
 import { referenceFor, referenceKey } from "../diagram/resolve.js";
@@ -466,19 +466,25 @@ export function planDeleteBehavior(index: ModelIndex, el: Element): PlanResult {
     while (text[end] === " " || text[end] === "\t") end++;
     raw.push({ uri: f.uri, range: { start: prev.start, end }, newText: "" });
   }
+  // Imports of the deleted element (outside it) go with it.
+  const { remaining, imports } = refsAndImports(index, el);
+  for (const imp of imports) {
+    if (index.isReadOnly(imp.uri) || targets.some((t) => t === imp)) continue;
+    const ie = deleteEdit(index, imp);
+    if (ie.ok) raw.push(ie.edit);
+  }
   // Merge edits that touch or overlap into one.
-  raw.sort((a, b) => a.range.start - b.range.start);
+  raw.sort((a, b) => (a.uri < b.uri ? -1 : a.uri > b.uri ? 1 : a.range.start - b.range.start));
   const edits: TextEdit[] = [];
   for (const e of raw) {
     const last = edits[edits.length - 1];
-    if (last && e.range.start <= last.range.end) last.range = { start: last.range.start, end: Math.max(last.range.end, e.range.end) };
+    if (last && last.uri === e.uri && e.range.start <= last.range.end) last.range = { start: last.range.start, end: Math.max(last.range.end, e.range.end) };
     else edits.push({ ...e });
   }
   const plan: PlanOk = {
     ok: true, edits, description: deps.length ? `Delete ${describeElement(el)} and ${deps.length} statement${deps.length === 1 ? "" : "s"} that connected it` : `Delete ${describeElement(el)}`,
     reads: index.uris().filter((u) => !index.isReadOnly(u)),
   };
-  const remaining = referencesAfterDelete(index, el);
   const gone = new Set(deps);
   if (remaining.count > 0 || (remaining.unjudged ?? 0) > 0) {
     // References from the statements that are deleted too do not remain.
