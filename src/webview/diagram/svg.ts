@@ -10,7 +10,7 @@ import {
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
-import { contains, edgeRoute, overlapsWith, placeLabel, routeFits, routeThroughBox, separateChannels, spreadEnds } from "./routing.js";
+import { contains, edgeRoute, lengthenStubs, overlapsWith, placeLabel, placeLabelNear, routeFits, routeThroughBox, separateChannels, spreadEnds } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -179,14 +179,16 @@ export function fanRoute(pts: Pt[], n: number, src: Box, tgt: Box, step = 16): P
 
 const DASHED = new Set(["typing", "satisfy", "verify", "derivation", "flow", "include", "dependency"]);
 
-function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false): string {
+function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false, merged = false): string {
   const first = pts[0]!;
   const second = pts[1] ?? first;
   const last = pts[pts.length - 1]!;
   const before = pts[pts.length - 2] ?? first;
   const dashed = DASHED.has(e.style) || !e.resolved || e.reply === true;
   const roleLine: Role = e.resolved ? "edge" : "warn";
-  let g = `<g data-edge="${esc(e.id)}" data-style="${e.style}"${e.order !== undefined ? ` data-order="${e.order}"` : ""}${e.unordered ? ' data-unordered="true"' : ""}${e.reply ? ' data-reply="true"' : ""}${selected ? ' data-selected="true"' : ""}>${selected ? `<polyline data-highlight="true" points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}" stroke-width="8" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${paint(o, "none", "sel")}/>` : ""}<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${dashed ? ' stroke-dasharray="6 4"' : ""}${paint(o, "none", roleLine)}/>`;
+  let g = `<g data-edge="${esc(e.id)}" data-style="${e.style}"${e.order !== undefined ? ` data-order="${e.order}"` : ""}${e.unordered ? ' data-unordered="true"' : ""}${e.reply ? ' data-reply="true"' : ""}${selected ? ' data-selected="true"' : ""}${merged ? ' data-merged="true"' : ""}>${selected ? `<polyline data-highlight="true" points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}" stroke-width="8" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${paint(o, "none", "sel")}/>` : ""}<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${dashed ? ' stroke-dasharray="6 4"' : ""}${paint(o, "none", roleLine)}/>`;
+  // Drawn on the line it is merged with: only its selection highlight is its own.
+  if (merged) return g.slice(0, g.lastIndexOf("<polyline points=")) + "</g>";
   const poly = (ps: Pt[], fill: Role | "none") => `<polygon points="${ps.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, fill, roleLine)}/>`;
   switch (e.style) {
     case "composition": g += poly(diamondPoints(first, second, 16, 5), "edge"); break;
@@ -256,6 +258,27 @@ function drawLegend(vm: ViewModel, x: number, y: number, o: SvgOptions, measure:
   return { svg: g + "</g>", box: { x, y, w, h } };
 }
 
+const samePts = (a: readonly Pt[], b: readonly Pt[]) => a.length === b.length && a.every((p, i) => Math.abs(p.x - b[i]!.x) < 0.5 && Math.abs(p.y - b[i]!.y) < 0.5);
+
+/**
+ * Item flows that may be drawn on the line of a succession between the same two steps, flow id -> succession id
+ * (issue 248). Not a flow the user routed: its stored route must be absent or the succession's own.
+ */
+export function mergeCandidates(vm: ViewModel, overrides?: BuildExtras["overrides"]): Map<string, string> {
+  const out = new Map<string, string>();
+  const taken = new Set<string>();
+  for (const e of vm.edges) {
+    if (e.style !== "flow" || e.fixed || e.source === e.target || overrides?.get(e.id)?.points) continue;
+    const s = vm.edges.find((x) => x.style === "succession" && x.source === e.source && x.target === e.target && !taken.has(x.id));
+    if (!s) continue;
+    const sp = overrides?.get(s.id)?.points ?? s.points;
+    if (e.points && !(sp && samePts(e.points, sp))) continue;
+    out.set(e.id, s.id);
+    taken.add(s.id);
+  }
+  return out;
+}
+
 export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: Measure, o: SvgOptions = {}, extras: BuildExtras = {}): SvgResult {
   const abs = absoluteBoxes(vm, rel);
   const d = depth(vm);
@@ -293,9 +316,16 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       if (p.label) loopBoxes.push({ node: id, box: p.label });
     });
   }
-  for (const e of vm.edges) {
+  // An item flow between the same two steps as a succession is drawn on the succession's line, as one arrow labelled
+  // with the item (issue 248). Candidates are routed last: one whose succession was not drawn gets a line of its own.
+  const candidates = mergeCandidates(vm, extras.overrides);
+  const mergedInto = new Map<string, string>();
+  const routeOrder = [...vm.edges.filter((e) => !candidates.has(e.id)), ...vm.edges.filter((e) => candidates.has(e.id))];
+  for (const e of routeOrder) {
     const s = abs.get(e.source);
     const t = abs.get(e.target);
+    const into = candidates.get(e.id);
+    if (into !== undefined && drawn.some((d) => d.e.id === into)) { mergedInto.set(e.id, into); continue; }
     if (e.fixed) {
       // A message: the route comes from time order (sequence layout) and is neither stored nor routed around nodes.
       const fixedPts = extras.routes?.get(e.id);
@@ -366,6 +396,13 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   spreadEnds(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo, ok: okFor(d) })));
   // Different pairs that still run on one channel are pulled apart (#227).
   separateChannels(movable.map((d) => ({ pts: d.pts, pair: pairKey(d.e), ok: okFor(d) })));
+  // A bend right next to an end leaves no room for its diamond or head, and a line hugging the node it ends at (issue 248).
+  const stub = (style: string, start: boolean) => (style === "composition" && start ? 24 : style === "specialization" && !start ? 22 : 10);
+  lengthenStubs(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, minStart: stub(d.e.style, true), minEnd: stub(d.e.style, false), ok: okFor(d) })));
+  for (const [id, into] of mergedInto) {
+    const e = vm.edges.find((x) => x.id === id)!, base = drawn.find((d) => d.e.id === into)!;
+    drawn.push({ e, pts: base.pts.map((p) => ({ ...p })), ends: base.ends });
+  }
   for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
   const allNodes = [...order.map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n))];
@@ -411,9 +448,21 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
         continue;
       }
     }
-    const others = drawn.filter((x) => x !== d).map((x) => x.pts);
-    const size = labelSize(d.e.label, measure);
-    labels.set(d.e.id, placeLabel(d.pts, size.w, size.h, d.ends, { nodes: allNodes, containers, frame, routes: others, labels: [...labels.values()], towardEnd: d.e.style === "composition" }));
+    // Not the line it is merged with: that is its own line.
+    const twinOf = mergedInto.get(d.e.id);
+    const others = drawn.filter((x) => x !== d && x.e.id !== twinOf && mergedInto.get(x.e.id) !== d.e.id).map((x) => x.pts);
+    const ctx = { nodes: allNodes, containers, frame, routes: others, labels: [...labels.values()], towardEnd: d.e.style === "composition" };
+    let size = labelSize(d.e.label, measure);
+    let box = placeLabelNear(d.pts, size.w, size.h, d.ends, ctx);
+    // A label that finds no room next to its line on one row is wrapped narrower before it is put further away (issue 248).
+    for (const frac of [0.6, 0.4]) {
+      if (box) break;
+      const narrow = labelSize(d.e.label, measure, size.w * frac);
+      if (narrow.lines.length < 2) continue;
+      const b = placeLabelNear(d.pts, narrow.w, narrow.h, d.ends, ctx);
+      if (b) { box = b; size = narrow; }
+    }
+    labels.set(d.e.id, box ?? placeLabel(d.pts, size.w, size.h, d.ends, ctx));
     labelLines.set(d.e.id, size.lines);
   }
   // Alternatives of a sequence view: a frame under the messages, an `alt` tab, guards, and dashed `else` dividers (D75).
@@ -426,7 +475,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     });
     out += "</g>";
   }
-  for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id));
+  for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id));
   for (const n of order) {
     if (n.shape !== "port") continue;
     const b = abs.get(n.id)!;
