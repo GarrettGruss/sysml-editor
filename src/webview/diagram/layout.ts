@@ -260,7 +260,11 @@ export async function layoutDiagram(vm: ViewModel, elk: ElkLike, measure: Measur
           if (aspectOf(alt, sizes) < aspectOf(res, sizes)) { res = alt; wrapped = true; }
         } catch { /* keep the first layout */ }
       }
-      for (const c of res.children ?? []) out.set(c.id, { x: (c.x ?? 0) + (extents.get(c.id)?.l ?? 0), y: (c.y ?? 0) + (extents.get(c.id)?.t ?? 0) });
+      // A wrapped layout may leave an empty band above its first row or left of its first column: close it (#222).
+      const kidsOut = res.children ?? [];
+      const dx = wrapped && kidsOut.length ? Math.min(...kidsOut.map((c) => c.x ?? 0)) : 0;
+      const dy = wrapped && kidsOut.length ? Math.min(...kidsOut.map((c) => c.y ?? 0)) : 0;
+      for (const c of kidsOut) out.set(c.id, { x: (c.x ?? 0) - dx + (extents.get(c.id)?.l ?? 0), y: (c.y ?? 0) - dy + (extents.get(c.id)?.t ?? 0) });
       for (const e of res.edges ?? []) {
         const sec = e.sections?.[0];
         const ge = edges.find((x) => x.id === e.id);

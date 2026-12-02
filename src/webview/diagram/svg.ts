@@ -165,7 +165,9 @@ export function fanRoute(pts: Pt[], n: number, src: Box, tgt: Box, step = 12): P
   const d = (n % 2 === 1 ? 1 : -1) * Math.ceil(n / 2) * step;
   const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo + 4), hi - 4);
   const out = pts.map((p, i) => {
-    const q = horizontal ? { x: p.x, y: p.y + d } : { x: p.x + d, y: p.y };
+    // Bends move along the first segment too, so a middle segment does not stay on the base route's line.
+    const inner = i > 0 && i < pts.length - 1;
+    const q = horizontal ? { x: p.x + (inner ? d : 0), y: p.y + d } : { x: p.x + d, y: p.y + (inner ? d : 0) };
     const box = i === 0 ? src : i === pts.length - 1 ? tgt : undefined;
     if (box) { if (horizontal) q.y = clamp(q.y, box.y, box.y + box.h); else q.x = clamp(q.x, box.x, box.x + box.w); }
     return q;
