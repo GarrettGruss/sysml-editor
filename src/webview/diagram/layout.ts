@@ -101,6 +101,16 @@ function clipEnd(pts: Pt[], atStart: boolean, padded: Box, real: Box): Pt[] | un
   return out;
 }
 
+/** The widest allowed ratio between the long and the short side of a laid-out level. */
+export const MAX_ASPECT = 3;
+
+/** Long side over short side of the extent of ELK's placed children. */
+export function aspectOf(res: ElkGraph, sizes: ReadonlyMap<string, { w: number; h: number }>): number {
+  let w = 0, h = 0;
+  for (const c of res.children ?? []) { w = Math.max(w, (c.x ?? 0) + (sizes.get(c.id)?.w ?? c.width)); h = Math.max(h, (c.y ?? 0) + (sizes.get(c.id)?.h ?? c.height)); }
+  return w > 0 && h > 0 ? Math.max(w / h, h / w) : 1;
+}
+
 export async function layoutDiagram(vm: ViewModel, elk: ElkLike, measure: Measure): Promise<LayoutResult> {
   if (vm.kind === "sequence") return layoutSequence(vm, measure);
   const byId = new Map(vm.nodes.map((n) => [n.id, n] as const));
@@ -238,12 +248,24 @@ export async function layoutDiagram(vm: ViewModel, elk: ElkLike, measure: Measur
     const out = new Map<string, { x: number; y: number }>();
     const routes: { id: string; pts: Pt[] }[] = [];
     try {
-      const res = await elk.layout(graph);
+      const retry = JSON.stringify(graph);
+      let res = await elk.layout(graph);
+      // A long chain makes a strip or a column far from the page's shape: wrap it into rows or columns (#215).
+      let wrapped = false;
+      if (edges.length && loose.length >= 7 && aspectOf(res, sizes) > MAX_ASPECT) {
+        const again = JSON.parse(retry) as ElkGraph;
+        again.layoutOptions = { ...again.layoutOptions, "elk.layered.wrapping.strategy": "MULTI_EDGE", "elk.aspectRatio": "1.6" };
+        try {
+          const alt = await elk.layout(again);
+          if (aspectOf(alt, sizes) < aspectOf(res, sizes)) { res = alt; wrapped = true; }
+        } catch { /* keep the first layout */ }
+      }
       for (const c of res.children ?? []) out.set(c.id, { x: (c.x ?? 0) + (extents.get(c.id)?.l ?? 0), y: (c.y ?? 0) + (extents.get(c.id)?.t ?? 0) });
       for (const e of res.edges ?? []) {
         const sec = e.sections?.[0];
         const ge = edges.find((x) => x.id === e.id);
-        if (!sec || !ge) continue;
+        // Edges of a wrapped layout are routed by the renderer.
+        if (!sec || !ge || wrapped) continue;
         // A route ELK computed against a padded node ends on the padded border: pull it onto the node's own border.
         let pts: Pt[] | undefined = [sec.startPoint, ...(sec.bendPoints ?? []), sec.endPoint].map((q) => ({ x: q.x, y: q.y }));
         for (const [end, id] of [[0, ge.sources[0]!], [1, ge.targets[0]!]] as const) {

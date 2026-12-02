@@ -266,8 +266,14 @@ export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], ob
     }
     return best;
   };
+  // After the header move the route must still keep off its own end boxes (a line across a node's header or description is wrong, #215).
+  const nested = contains(src.box, tgt.box) || contains(tgt.box, src.box);
+  const crossesEnds = (r: Pt[]) => !nested && !src.owner && !tgt.owner && (routeThroughBox(r, src.box) || routeThroughBox(r, tgt.box));
   // A stored or ELK route is kept only while it stays clear of other nodes (and so of their labels).
-  if (routeFits(stored as Pt[] | undefined, src.box, tgt.box) && !obstacles.some((o) => routeThroughBox(stored as Pt[], o))) return header(clean(stored!.map((p) => ({ x: p.x, y: p.y }))));
+  if (routeFits(stored as Pt[] | undefined, src.box, tgt.box) && !obstacles.some((o) => routeThroughBox(stored as Pt[], o))) {
+    const kept = header(clean(stored!.map((p) => ({ x: p.x, y: p.y }))));
+    if (!crossesEnds(kept) && !obstacles.some((o) => routeThroughBox(kept, o))) return kept;
+  }
   const sa = src.owner ? outwardSide(src.box, src.owner) : undefined;
   const sb = tgt.owner ? outwardSide(tgt.box, tgt.owner) : undefined;
   return header(routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others));
@@ -328,4 +334,61 @@ export function placeLabel(pts: readonly Pt[], w: number, h: number, avoid: read
     off.find((c) => nodeFree(c, 0)) ??
     off[0] ?? cands[0] ?? { x: 0, y: 0, w, h }
   );
+}
+
+export interface SpreadItem { pts: Pt[]; src: Box; tgt: Box; /** An end at a port keeps its place. */ locked?: boolean }
+
+/** Which side of `b` the point lies on, if any. */
+function sideOf(p: Pt, b: Box): Side | undefined {
+  if (!onBorder(p, b, 1.5)) return undefined;
+  if (Math.abs(p.x - b.x) < 1.5) return "L";
+  if (Math.abs(p.x - b.x - b.w) < 1.5) return "R";
+  if (Math.abs(p.y - b.y) < 1.5) return "U";
+  if (Math.abs(p.y - b.y - b.h) < 1.5) return "D";
+  return undefined;
+}
+
+/**
+ * Route ends that meet within a few px on the same side of a node are spread evenly along that side, ordered by where
+ * their lines go, so that several lines leaving one node do not start at one point. Routes are changed in place and stay orthogonal.
+ */
+export function spreadEnds(items: SpreadItem[], margin = 8): void {
+  type End = { it: SpreadItem; atStart: boolean; box: Box; side: Side; at: Pt };
+  const ends: End[] = [];
+  for (const it of items) {
+    if (it.locked || it.pts.length < 2) continue;
+    for (const atStart of [true, false]) {
+      const box = atStart ? it.src : it.tgt, at = it.pts[atStart ? 0 : it.pts.length - 1]!;
+      const side = sideOf(at, box);
+      if (side) ends.push({ it, atStart, box, side, at: { ...at } });
+    }
+  }
+  const done = new Set<End>();
+  for (const e of ends) {
+    if (done.has(e)) continue;
+    const alongKey = (x: End) => (horiz(x.side) ? x.at.y : x.at.x);
+    const group = ends.filter((x) => !done.has(x) && x.box === e.box && x.side === e.side && Math.abs(alongKey(x) - alongKey(e)) < SHARED_POINT);
+    group.forEach((g) => done.add(g));
+    if (group.length < 2) continue;
+    const b = e.box, h = horiz(e.side);
+    const lo = (h ? b.y : b.x) + margin, hi = (h ? b.y + b.h : b.x + b.w) - margin;
+    if (hi - lo < group.length) continue;
+    const far = (g: End) => { const q = g.it.pts[g.atStart ? 1 : g.it.pts.length - 2]!; return h ? q.y : q.x; };
+    const sorted = [...group].sort((p, q) => far(p) - far(q));
+    sorted.forEach((g, i) => {
+      const v = lo + ((hi - lo) * (i + 1)) / (sorted.length + 1);
+      const pts = g.it.pts, ei = g.atStart ? 0 : pts.length - 1, ni = g.atStart ? 1 : pts.length - 2;
+      const end = pts[ei]!, nb = pts[ni]!;
+      if (pts.length === 2) {
+        // A straight line: jog once in the middle so the other end stays where it is.
+        const bent: Pt[] = h
+          ? [{ x: end.x, y: v }, { x: (end.x + nb.x) / 2, y: v }, { x: (end.x + nb.x) / 2, y: nb.y }, nb]
+          : [{ x: v, y: end.y }, { x: v, y: (end.y + nb.y) / 2 }, { x: nb.x, y: (end.y + nb.y) / 2 }, nb];
+        pts.splice(0, pts.length, ...(g.atStart ? bent : bent.reverse()));
+        return;
+      }
+      if (h) { end.y = v; nb.y = v; } else { end.x = v; nb.x = v; }
+    });
+    for (const g of group) g.it.pts.splice(0, g.it.pts.length, ...clean(g.it.pts));
+  }
 }
