@@ -10,7 +10,7 @@ import {
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
-import { edgeRoute, placeLabel, routeFits, routeThroughBox } from "./routing.js";
+import { edgeRoute, placeLabel, routeFits, routeThroughBox, spreadEnds } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -273,6 +273,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   };
   // Route every edge first, in document order: a later edge keeps off the lines of the earlier ones.
   const drawn: { e: VmEdge; pts: Pt[]; ends: Box[] }[] = [];
+  const twinBase = new Map<string, { src: string; pts: Pt[] }>();
   // Self-transitions are planned first (loops and labels together, once per node): other lines keep off them.
   const loopEdges = new Map<string, VmEdge[]>();
   const loopPlan = new Map<string, SelfLoop>();
@@ -320,15 +321,22 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const stored = extras.overrides?.get(e.id)?.points ?? extras.routes?.get(e.id) ?? e.points;
     const kept = stored && !routeFits(stored as Pt[], s, t) ? repairRoute(stored, s, t) : undefined;
     let pts = edgeRoute(endOf(e.source), endOf(e.target), kept ?? stored, obstacles, drawn.map((d) => d.pts));
-    // Edges between the same two ends are fanned: the n-th is offset 12 px sideways (D74).
+    // Edges between the same two ends are fanned: the n-th is offset 12 px sideways from the first one's route (D74, #215).
+    const pair = [e.source, e.target].sort().join("\u0000");
     const twin = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && ((d.e.source === e.source && d.e.target === e.target) || (d.e.source === e.target && d.e.target === e.source))).length;
-    if (twin > 0 && !extras.overrides?.get(e.id)?.points && !e.points) {
-      const fanned = fanRoute(pts, twin, s, t);
+    if (twin === 0) twinBase.set(pair, { src: e.source, pts });
+    else if (!extras.overrides?.get(e.id)?.points && !e.points && twinBase.has(pair)) {
+      const base = twinBase.get(pair)!;
+      const same = base.src === e.source;
+      const fanned = fanRoute(same ? base.pts : [...base.pts].reverse(), twin, s, t);
       if (routeFits(fanned, s, t) && !obstacles.some((o) => routeThroughBox(fanned, o))) pts = fanned;
     }
     routes.set(e.id, pts);
     drawn.push({ e, pts, ends: [s, t] });
   }
+  // Ends that meet at one point of a node's side are spread along that side (#215).
+  spreadEnds(drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !d.e.points && !extras.overrides?.get(d.e.id)?.points).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo })));
+  for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
   const allNodes = order.map((n) => abs.get(n.id)!);
   const parents = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
