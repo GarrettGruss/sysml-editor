@@ -119,7 +119,7 @@ _SV-4: the system functions and the functional flows between them (not grouped b
 
 ## SV-5a Operational Activity to Systems Function Traceability Matrix
 
-| Activity \\ Function | RecordCall | ShowPosition |
+| Activity / Function | RecordCall | ShowPosition |
 | --- | --- | --- |
 | HandleIncident | X | X |
 

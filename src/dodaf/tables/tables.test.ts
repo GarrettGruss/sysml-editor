@@ -100,7 +100,7 @@ describe("SV-5a", () => {
   }`);
   const t = buildSv5a(ix, root);
   it("marks the allocated cell only", () => {
-    expect(t.columns).toEqual(["Activity \\ Function", "Orphan", "Track"]);
+    expect(t.columns).toEqual(["Activity / Function", "Orphan", "Track"]);
     expect(t.rows).toContainEqual(["Observe", "", "X"]);
     expect(t.rows).toContainEqual(["Idle", "", ""]);
   });
