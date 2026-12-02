@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::OperationalNodes",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::OperationalNodes"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::OperationalNodes::caller"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::OperationalNodes::callTaker"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::OperationalNodes::dispatcher"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::OperationalNodes::responder"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::OperationalNodes::emergencyCallMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::OperationalNodes::incidentRecordMsg",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::OperationalNodes::dispatchOrderMsg",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::OperationalNodes::statusReportMsg",
+      "source": "n5",
+      "target": "n4"
+    }
+  ]
+}

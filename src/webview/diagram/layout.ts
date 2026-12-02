@@ -232,11 +232,15 @@ export async function layoutDiagram(vm: ViewModel, elk: ElkLike, measure: Measur
       const key = `${s}\u0000${t}`;
       // Every label of the lines between the two (either direction) is given to ELK on the one edge it lays out, so the
       // layers leave room for them and the renderer can put each next to its own line (#232).
-      const label = e.label ? { id: `${e.id}:label`, text: e.label, width: labelSize(e.label, measure).w + 8, height: labelSize(e.label, measure).h + 4 } : undefined;
+      // A line between nested nodes is lifted onto their containers; its label goes with the renderer's own route, not
+      // into ELK's gap between the containers, which would leave an empty band (#238).
+      const label = e.label && s === e.source && t === e.target ? { id: `${e.id}:label`, text: e.label, width: labelSize(e.label, measure).w + 8, height: labelSize(e.label, measure).h + 4 } : undefined;
       const had = seen.get(key) ?? seen.get(`${t}\u0000${s}`);
       if (had) {
         if (label) had.labels = [...(had.labels ?? []), label];
-        if (seen.has(key)) continue;
+        // One ELK edge per pair, in the direction of the first line: lines both ways would form a cycle that ELK may
+        // break against the main flow and put the target left of its source (#238).
+        continue;
       }
       const edge = { id: e.id, sources: [s], targets: [t], ...(label && !had ? { labels: [label] } : {}) };
       seen.set(key, edge);
