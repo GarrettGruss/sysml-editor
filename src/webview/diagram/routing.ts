@@ -338,6 +338,17 @@ export function placeLabel(pts: readonly Pt[], w: number, h: number, avoid: read
         else cands.push({ x: mx + 4 + (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? extra : -extra) : 0), w, h }, { x: mx - w - 4 - (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? -extra : extra) : 0), w, h });
       }
     }
+    if (ctx.towardEnd && pts.length > 1) {
+      // Spots right next to the end (clear of its arrowhead), on the last segment: a role label reads with its part (issue 244).
+      const end = pts[pts.length - 1]!, prev = pts[pts.length - 2]!, gap = 6 + extra;
+      if (eq(prev.y, end.y) && Math.abs(end.x - prev.x) >= w + 2 * ARROW) {
+        const x = end.x > prev.x ? end.x - ARROW - 2 - w : end.x + ARROW + 2;
+        cands.push({ x, y: end.y - h - 3 - extra, w, h }, { x, y: end.y + 3 + extra, w, h });
+      } else if (eq(prev.x, end.x) && Math.abs(end.y - prev.y) >= h + 2 * ARROW) {
+        const y = end.y > prev.y ? end.y - ARROW - 2 - h : end.y + ARROW + 2;
+        cands.push({ x: end.x + gap - 2, y, w, h }, { x: end.x - w - gap + 2, y, w, h });
+      }
+    }
     if (ctx.towardEnd) {
       const end = pts[pts.length - 1]!, d = (c: Rect) => Math.hypot(c.x + c.w / 2 - end.x, c.y + c.h / 2 - end.y);
       cands.splice(from, cands.length - from, ...cands.slice(from).sort((a, b) => d(a) - d(b)));
@@ -404,19 +415,24 @@ export function spreadEnds(items: SpreadItem[], margin = 8): void {
     while (last < onSide.length - 1 && alongKey(onSide[last + 1]!) - alongKey(onSide[last]!) < chainGap) last++;
     if (last === first) continue;
     const b = e.box, h = horiz(e.side);
-    const far = (g: End) => { const q = g.it.pts[g.atStart ? 1 : g.it.pts.length - 2]!; return h ? q.y : q.x; };
+    // Where a line goes: its other end (the next bend may still sit at the packed end's height, issue 244).
+    const far = (g: End) => { const q = g.it.pts[g.atStart ? g.it.pts.length - 1 : 0]!; return h ? q.y : q.x; };
     // Where the group's ends go: MIN_END_GAP apart around where they were when the side has room, else spread evenly over it.
     // The gap grows with the side up to 32 px, so a few ends use the side instead of packing at the minimum (issue 238).
     const gapFor = (n: number) => Math.max(MIN_END_GAP, Math.min(32, (h ? b.h : b.w) / (n + 1)));
     // Ends an earlier group already placed on this side bound the room: the plan keeps a gap from them.
     const placed = ends.filter((x) => done.has(x) && x.box === b && x.side === e.side).map((x) => alongKey(x));
-    const plan = (n: number, mean: number): number[] => {
+    const room = (n: number, mean: number) => {
       const m = (n - 1) * MIN_END_GAP > (h ? b.h : b.w) - 2 * margin ? Math.min(margin, CORNER_FLOOR) : margin;
       const gap = gapFor(n);
       let lo = (h ? b.y : b.x) + m, hi = (h ? b.y + b.h : b.x + b.w) - m;
       const below = placed.filter((v) => v <= mean), above = placed.filter((v) => v > mean);
       const lo2 = below.length ? Math.max(lo, Math.max(...below) + gap) : lo, hi2 = above.length ? Math.min(hi, Math.min(...above) - gap) : hi;
       if (hi2 >= lo2) { lo = lo2; hi = hi2; }
+      return { gap, lo, hi };
+    };
+    const plan = (n: number, mean: number): number[] => {
+      const { gap, lo, hi } = room(n, mean);
       if ((n - 1) * gap <= hi - lo) {
         const f0 = Math.min(Math.max(mean - ((n - 1) * gap) / 2, lo), hi - (n - 1) * gap);
         return Array.from({ length: n }, (_, i) => f0 + i * gap);
@@ -438,12 +454,23 @@ export function spreadEnds(items: SpreadItem[], margin = 8): void {
     const group = onSide.slice(from, to + 1);
     group.forEach((g) => done.add(g));
     const sorted = [...group].sort((p, q) => far(p) - far(q));
+    // Each end as near as the gaps allow to where its line goes, so a line across from its other end runs straight (issue 244).
+    {
+      const { gap, lo, hi } = room(group.length, group.reduce((t, g) => t + alongKey(g), 0) / group.length);
+      if ((group.length - 1) * gap <= hi - lo) {
+        const want = sorted.map((g) => Math.min(Math.max(far(g), lo), hi));
+        for (let i = 0; i < want.length; i++) want[i] = Math.max(want[i]!, i ? want[i - 1]! + gap : lo);
+        for (let i = want.length - 1; i >= 0; i--) want[i] = Math.min(want[i]!, i < want.length - 1 ? want[i + 1]! - gap : hi);
+        pos = want;
+      }
+    }
     const items = new Set(group.map((g) => g.it));
     const saved = new Map([...items].map((it) => [it, it.pts.map((q) => ({ ...q }))] as const));
     sorted.forEach((g, i) => {
       const v = pos[i]!;
       const pts = g.it.pts, ei = g.atStart ? 0 : pts.length - 1, ni = g.atStart ? 1 : pts.length - 2;
       const end = pts[ei]!, nb = pts[ni]!;
+      if (pts.length === 2 && Math.abs((h ? nb.y : nb.x) - v) < 0.5) { if (h) end.y = v; else end.x = v; return; }
       if (pts.length === 2) {
         // A straight line: jog once in the middle so the other end stays where it is.
         const bent: Pt[] = h
@@ -457,6 +484,20 @@ export function spreadEnds(items: SpreadItem[], margin = 8): void {
     for (const it of items) {
       it.pts.splice(0, it.pts.length, ...clean(it.pts));
       if (it.ok && !it.ok(it.pts)) it.pts.splice(0, it.pts.length, ...saved.get(it)!);
+    }
+    // An end that came to lie across from the other box gets a straight line: the other end moves to meet it (issue 244).
+    for (const g of sorted) {
+      const pts = g.it.pts;
+      if (pts.length < 3) continue;
+      const end = pts[g.atStart ? 0 : pts.length - 1]!, other = pts[g.atStart ? pts.length - 1 : 0]!, ob = g.atStart ? g.it.tgt : g.it.src;
+      const os = sideOf(other, ob);
+      if (!os || horiz(os) !== h || (h ? (other.x - end.x) * (e.side === "R" ? 1 : -1) <= 0 : (other.y - end.y) * (e.side === "D" ? 1 : -1) <= 0)) continue;
+      const v = h ? end.y : end.x;
+      if (h ? v < ob.y + 4 || v > ob.y + ob.h - 4 : v < ob.x + 4 || v > ob.x + ob.w - 4) continue;
+      const moved = h ? { x: other.x, y: v } : { x: v, y: other.y };
+      const straight = g.atStart ? [{ ...end }, moved] : [moved, { ...end }];
+      if (g.it.ok && !g.it.ok(straight)) continue;
+      pts.splice(0, pts.length, ...straight);
     }
   }
 }

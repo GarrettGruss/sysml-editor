@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::EmergencyResponse"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::CallHandling"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::ResponderDispatch"
+    }
+  ],
+  "edges": []
+}

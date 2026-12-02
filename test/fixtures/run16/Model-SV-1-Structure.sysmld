@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::EmergencySystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::CallHandlingSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::CadSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::RadioSystem"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::MobileTerminal"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::DispatchSystems"
+    }
+  ],
+  "edges": []
+}
