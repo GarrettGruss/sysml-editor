@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::DispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::DispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::DispatchSystems::callSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::DispatchSystems::dispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::DispatchSystems::mobileTerminal"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::DispatchSystems::callDataMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::DispatchSystems::orderMsg",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::DispatchSystems::statusMsg",
+      "source": "n4",
+      "target": "n3"
+    }
+  ]
+}
