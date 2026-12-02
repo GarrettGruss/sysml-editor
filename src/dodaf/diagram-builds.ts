@@ -6,7 +6,6 @@ import { relationOf } from "../diagram/relations.js";
 import { ownedCandidates, resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
 import { isActionLike, ownsMessages, type Element, type ModelIndex } from "../model/index.js";
 import { functionHomes } from "./allocation.js";
-import { dodafNames } from "./tables/common.js";
 import { isRefUsage, selectByMetadata } from "./library.js";
 import type { ViewId } from "./mapping.js";
 import { VIEWS } from "./mapping.js";
@@ -172,19 +171,12 @@ export const buildable = (b: DiagramBuild): boolean => rootProblem(b.kind, b.roo
 
 /** `keepFrame`: keep a package root's frame node (the plan's size check counts it, so the split threshold stays as it was). */
 export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: SourceMapper, keepFrame = false): DiagramDocument {
-  return tagKeywords(index, buildDiagram(index, b, sourceOf, keepFrame));
+  return tagKeywords(buildDiagram(index, b, sourceOf, keepFrame));
 }
 
-/** Shows the DoDAF tag (`«System»`, `«OperationalPerformer»`) as a node keyword instead of the SysML kind; an untagged container that holds other nodes (modeling scaffolding) gets no keyword (#249). */
-function tagKeywords(index: ModelIndex, doc: DiagramDocument): DiagramDocument {
-  const parents = new Set(doc.nodes.flatMap((n) => (n.parent !== undefined ? [n.parent] : [])));
-  return { ...doc, nodes: doc.nodes.map((n) => {
-    const el = n.ref !== undefined ? index.findByQualifiedName(n.ref)[0] : undefined;
-    if (!el) return n;
-    const tag = dodafNames(index, el)[0] ?? el.typeNames.map((t) => index.resolve(t, el)).filter((d): d is Element => d !== undefined).map((d) => dodafNames(index, d)[0]).find((x) => x !== undefined);
-    if (tag) return { ...n, keyword: `«${tag}»` };
-    return parents.has(n.id) && el.isDefinition ? { ...n, keyword: "" } : n;
-  }) };
+/** Marks the diagram so the view shows DoDAF tags as node keywords, resolved from the model when drawn (#249). */
+function tagKeywords(doc: DiagramDocument): DiagramDocument {
+  return { ...doc, dodaf: true };
 }
 
 function buildDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: SourceMapper, keepFrame: boolean): DiagramDocument {

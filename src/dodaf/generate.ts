@@ -5,6 +5,7 @@ import { buildable, candidateBuilds, makeDiagram, missingRootAdvice } from "./di
 import { ToolError, type DiagramService, type DodafFiles } from "../agent-tools/types.js";
 import { dropDanglingImages, encodeLink, mergeDocument, writeDocument, type DocumentSection } from "./document.js";
 import { selectByMetadata } from "./library.js";
+import { functionHomes } from "./allocation.js";
 import { structureDiagrams } from "./structure.js";
 import { VIEWS } from "./mapping.js";
 import { planViews, type ViewPlan } from "./plan.js";
@@ -153,32 +154,30 @@ function sv10cNote(index: ModelIndex, root: Element): string | undefined {
   return `SV-10c shows only systems that exchange messages; ${lonely.slice(0, 12).join(", ")} ${lonely.length === 1 ? "has" : "have"} flows but no message`;
 }
 
-/** A plan note (not a gap) for SV-2 flows between systems whose functions have no SV-4 flow between them. */
-function sv2Note(index: ModelIndex, root: Element): string | undefined {
-  const systems = annotated(index, root, "System");
-  const fns = annotated(index, root, "SystemFunction");
-  const sysOf = (n: string, from: Element): Element | undefined => {
-    const t = index.resolve(n, from);
-    return t ? systems.find((s) => s === t || s.typeNames.some((ty) => index.resolve(ty, s) === t) || t.typeNames.some((ty) => index.resolve(ty, t) === s)) : undefined;
-  };
-  const homeOf = (f: Element): Element | undefined => { for (let o = f.owner; o; o = o.owner) if (systems.includes(o)) return o; return undefined; };
+/** A plan note (not a gap) for SV-2 flows between systems whose functions have no SV-4 flow between them (either direction). */
+export function sv2Note(index: ModelIndex, root: Element): string | undefined {
+  const fns = annotated(index, root, "SystemFunction").filter((f) => f.kind.startsWith("action"));
+  const homes = functionHomes(index, root, fns);
+  // A usage stands for its definition on both sides of the comparison.
+  const norm = (e: Element): Element => (e.isUsage ? e.typeNames.map((t) => index.resolve(t, e)).find((d) => d?.isDefinition) ?? e : e);
+  const systems = new Set(annotated(index, root, "System").map(norm));
+  const key = (a: Element, b: Element): string => [a.qualifiedName ?? a.name ?? "", b.qualifiedName ?? b.name ?? ""].sort().join("|");
   const fnPairs = new Set<string>();
   for (const m of descendants(root)) {
-    if (m.kind !== "flow" && m.kind !== "succession") continue;
-    const e = m.ends.map((n) => fns.find((f) => index.resolve(n, m) === f)).filter((f): f is Element => f !== undefined);
-    const a = e[0] && homeOf(e[0]);
-    const b = e[1] && homeOf(e[1]);
-    if (a && b) fnPairs.add(`${a.name}>${b.name}`);
+    if ((m.kind !== "flow" && m.kind !== "succession") || m.ends.length < 2) continue;
+    const e = m.ends.map((n) => index.resolve(n, m));
+    const a = e[0] && homes.get(e[0]);
+    const b = e[1] && homes.get(e[1]);
+    if (a && b) fnPairs.add(key(norm(a), norm(b)));
   }
-  const missing: string[] = [];
+  const missing = new Set<string>();
   for (const m of descendants(root)) {
     if (m.kind !== "flow" || m.ends.length < 2) continue;
-    const a = sysOf(m.ends[0]!, m);
-    const b = sysOf(m.ends[1]!, m);
-    if (a && b && a !== b && !fnPairs.has(`${a.name}>${b.name}`)) missing.push(`${a.name} to ${b.name}`);
+    const [a, b] = m.ends.slice(0, 2).map((n) => { const t = index.resolve(n, m); return t ? norm(t) : undefined; });
+    if (a && b && a !== b && systems.has(a) && systems.has(b) && !fnPairs.has(key(a, b))) missing.add(`${a.name} to ${b.name}`);
   }
-  if (missing.length === 0) return undefined;
-  return `SV-2 flows with no matching SV-4 function flow: ${[...new Set(missing)].slice(0, 12).join(", ")}`;
+  if (missing.size === 0) return undefined;
+  return `SV-2 flows with no matching SV-4 function flow: ${[...missing].slice(0, 12).join(", ")}`;
 }
 
 async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, rs: Refresh, gaps: Gap[]): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string } | { skip: string }> {

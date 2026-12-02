@@ -41,7 +41,7 @@ export function registerDodafCommands(extensionUri: vscode.Uri, agent: AgentInte
         ? `Added ${DODAF_FILE_NAME} to the workspace root.`
         : `${DODAF_FILE_NAME} already exists in the workspace root; it was not changed.`,
     );
-    return { completed: true, library: result.status, path: result.path };
+    return { library: result.status, path: result.path };
   });
   return vscode.Disposable.from(add, generate);
 }

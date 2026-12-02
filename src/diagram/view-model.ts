@@ -3,6 +3,7 @@
  * document, its resolution and the model. No `vscode` import and no DOM.
  */
 import { analyze, inheritedFrom, inheritedMembers, interactionOf, isLibraryUri, isSynthetic, stateActions, isStateKind, type Element, type ModelIndex } from "../model/index.js";
+import { dodafTag } from "../dodaf/library.js";
 import type { DiagramDocument, DiagramKind, DiagramNode, ElementReference, LabelLayout, Point } from "./format.js";
 import type { Resolution } from "./resolve.js";
 import { endElement, relationOf } from "./relations.js";
@@ -397,8 +398,12 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     if (!isPackage(el)) out.keyword = `«${el.kind}»`;
     if (shape === "start" || shape === "done" || shape === "fork" || shape === "decision") { out.variant = el.kind; delete out.keyword; }
     if (shape === "lifeline") delete out.keyword;
-    // A generator may set the keyword (a DoDAF tag), or an empty one to hide it.
-    else if (typeof n.keyword === "string" && out.keyword !== undefined) { if (n.keyword) out.keyword = n.keyword; else delete out.keyword; }
+    // A DoDAF diagram shows the DoDAF tag as the keyword; an untagged definition holding other nodes (scaffolding) shows none.
+    if (doc.dodaf === true && out.keyword !== undefined) {
+      const tag = dodafTag(index, el);
+      if (tag) out.keyword = `«${tag}»`;
+      else if (["part def", "item def", "port def"].includes(el.kind) && doc.nodes.some((x) => x.parent === n.id)) delete out.keyword;
+    }
     if (shape === "state") {
       const lines = stateActions(index, el).map((a) => `${a.kind} / ${a.text}`);
       if (lines.length) out.compartments = [{ title: "", lines }];
