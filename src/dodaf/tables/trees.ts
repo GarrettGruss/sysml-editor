@@ -1,7 +1,7 @@
 /** OV-4 and OV-5a as indented trees (D78). No `vscode` import. */
 import type { Element, ModelIndex } from "../../model/index.js";
 import type { Gap, Table } from "../render.js";
-import { annotated, doc, dodafNames, isElementLike, label } from "./common.js";
+import { annotated, descendants, doc, dodafNames, isElementLike, label } from "./common.js";
 
 const INDENT = "  ";
 
@@ -48,7 +48,10 @@ const typeOf = (index: ModelIndex, e: Element): Element[] => e.typeNames.map((t)
 /** OV-4: `@Organization` elements and what they contain: nested organizations and performers (tagged, or typed by a tagged definition). */
 export function buildOv4(index: ModelIndex, root: Element): Table {
   const gaps: Gap[] = [];
-  const rows = walk(index, topsOf(index, root, ["Organization"]), (e) => [e, ...typeOf(index, e)].some((x) => dodafNames(index, x).some((n) => n === "Organization" || n === "OperationalPerformer")), "OV-4", gaps);
+  // Model order, not alphabetical (#259).
+  const order = descendants(root);
+  const tops = topsOf(index, root, ["Organization"]).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const rows = walk(index, tops, (e) => [e, ...typeOf(index, e)].some((x) => dodafNames(index, x).some((n) => n === "Organization" || n === "OperationalPerformer")), "OV-4", gaps);
   return { columns: ["Level", "Organization", "Description"], rows, gaps };
 }
 

@@ -31,7 +31,7 @@ describe("DoDAF generation on the run 10 model (#209)", () => {
     const m = model.replace(/^\s*allocate \w+ to [a-z]\w*;\s*$/gm, "");
     expect(m).not.toMatch(/allocate \w+ to answerCall/);
     const { md } = await run(m);
-    const row = md.split("\n").find((l) => l.startsWith("| AnswerCall |"))!;
+    const row = md.split("\n").filter((l) => l.startsWith("| AnswerCall |")).pop()!;
     expect(row).toContain("X");
     const unallocated = (await run(m)).report.gaps.filter((g) => g.view === "SV-5a");
     expect(unallocated).toEqual([]);

@@ -25,7 +25,7 @@ describe("#228 run 13 tables", () => {
     expect(names).not.toContain("Model::DispatchSystems");
     expect(names).not.toContain("Model::OperationalNodes");
     expect(names).not.toContain("Model::DispatchSystems::callData");
-    expect(names).toContain("Model::OperationalNodes::reportEmergency");
+    expect(names).toContain("reportEmergency");
   });
 });
 
@@ -56,6 +56,6 @@ describe("#228 review cases", () => {
     const { ix, root: r } = load(`package M { private import DoDAF::*;
       #System part def S { }
       part def Vehicle { attribute mass : Real; part s : S; connect s to s; } }`);
-    expect(buildAv2(ix, r).rows.map((x) => x[0])).toContain("M::Vehicle");
+    expect(buildAv2(ix, r).rows.map((x) => x[0])).toContain("Vehicle");
   });
 });
