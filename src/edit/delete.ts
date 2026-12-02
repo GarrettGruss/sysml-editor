@@ -140,6 +140,9 @@ export function planDeleteElement(index: ModelIndex, element: Element): PlanResu
     if (last && last.uri === e.uri && e.range.start <= last.range.end) last.range = { start: last.range.start, end: Math.max(last.range.end, e.range.end) };
     else edits.push({ ...e });
   }
+  // The element's own edit comes first.
+  const own = edits.findIndex((e) => e.uri === r.edit.uri && e.range.start <= r.edit.range.start && r.edit.range.start < e.range.end || (e.uri === r.edit.uri && e.range.start === r.edit.range.start));
+  if (own > 0) edits.unshift(...edits.splice(own, 1));
   const plan: PlanOk = { ok: true, edits, description: `Delete ${describeElement(element)}${imports.length ? ` and ${imports.length} import${imports.length > 1 ? "s" : ""} of it` : ""}`, reads: index.uris().filter((u) => !index.isReadOnly(u)) };
   if (remaining.count > 0 || (remaining.unjudged ?? 0) > 0) plan.remainingReferences = remaining;
   return validatePlan(index, plan);
