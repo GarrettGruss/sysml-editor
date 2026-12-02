@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::OperationalNodes",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::OperationalNodes"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::OperationalNodes::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::OperationalNodes::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::OperationalNodes::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::OperationalNodes",
+        "kind": "connect",
+        "ends": [
+          "callTaker",
+          "dispatcher"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::OperationalNodes",
+        "kind": "connect",
+        "ends": [
+          "dispatcher",
+          "responder"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::OperationalNodes::incidentData",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::OperationalNodes::orderData",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::OperationalNodes::statusData",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}
