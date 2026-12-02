@@ -397,6 +397,8 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     if (!isPackage(el)) out.keyword = `«${el.kind}»`;
     if (shape === "start" || shape === "done" || shape === "fork" || shape === "decision") { out.variant = el.kind; delete out.keyword; }
     if (shape === "lifeline") delete out.keyword;
+    // A generator may set the keyword (a DoDAF tag), or an empty one to hide it.
+    else if (typeof n.keyword === "string" && out.keyword !== undefined) { if (n.keyword) out.keyword = n.keyword; else delete out.keyword; }
     if (shape === "state") {
       const lines = stateActions(index, el).map((a) => `${a.kind} / ${a.text}`);
       if (lines.length) out.compartments = [{ title: "", lines }];
