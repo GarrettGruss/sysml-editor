@@ -51,7 +51,7 @@ export function buildSv4Functions(index: ModelIndex, root: Element): Table {
   for (const f of fns) {
     const h = homes.get(f);
     if (!h) continue;
-    const k = label(h);
+    const k = h.name ?? label(h);
     bySystem.set(k, [...(bySystem.get(k) ?? []), f.name ?? ""]);
   }
   const gaps: Gap[] = [];

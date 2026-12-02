@@ -110,8 +110,8 @@ describe("SV-4 with allocate fn to sys (#199)", () => {
     expect(sv4.nodes.find((n) => n.ref === "M::Sys::F1")?.parent).toBe(idOf("M::Sys::A"));
     expect(sv4.nodes.find((n) => n.ref === "M::Sys::F3")?.parent).toBe(idOf("M::Sys::B"));
     expect(md).toContain("drawn inside the system that performs each one");
-    expect(md).toContain("| M::Sys::A | F1, F2 |");
-    expect(md).toContain("| M::Sys::B | F3 |");
+    expect(md).toContain("| A | F1, F2 |");
+    expect(md).toContain("| B | F3 |");
     expect(report.gaps.some((g) => g.message.includes("not performed by any system"))).toBe(false);
   });
 });

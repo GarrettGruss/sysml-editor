@@ -18,7 +18,10 @@
 | Name | Kind | Definition |
 | --- | --- | --- |
 | Rescue | Architectural Description (AV-1) | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |
+| Rescue::CallSystem | part def |  |
 | Rescue::HandleIncident | Operational Activity | Receive, dispatch and resolve an incident. |
+| Rescue::IncidentReport | item def |  |
+| Rescue::MapSystem | part def |  |
 | Rescue::RecordCall | System Function (SV-4) | Store the call details. |
 | Rescue::RescueCapability | Capability | Recover people in distress quickly. |
 | Rescue::RescueCapability::DispatchCapability | Capability | Assign the nearest team. |
@@ -28,6 +31,7 @@
 | Rescue::RescueService::FieldDivision | Organization | Teams that go out. |
 | Rescue::RescueService::FieldDivision::Team1 | Organization | First response team. |
 | Rescue::ShowPosition | System Function (SV-4) | Display the caller position. |
+| Rescue::audit | part |  |
 | Rescue::callSystem | System (resource performer) | Records calls. |
 | Rescue::caller | Performer | Person who reports the incident. |
 | Rescue::dispatcher | Performer | Person who assigns the team. |
@@ -53,8 +57,6 @@ _No capability specialises another, so the taxonomy is flat; relate capabilities
 ## OV-1 High-Level Operational Concept Graphic
 
 A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team.
-
-_OV-1 is drawn from the model (the performers and their connections, without the operational exchanges shown in OV-2) because there is no @OV1Graphic picture; add `@OV1Graphic { path = "concept.png"; }` to replace it._
 
 ![OV-1 High-Level Operational Concept Graphic](images/OV-1.svg)
 

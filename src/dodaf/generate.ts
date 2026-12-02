@@ -9,7 +9,7 @@ import { structureDiagrams } from "./structure.js";
 import { VIEWS } from "./mapping.js";
 import { planViews, type ViewPlan } from "./plan.js";
 import { escapeMd, renderMarkdown, type Gap, type Table } from "./render.js";
-import { annotated, attributeValue, doc } from "./tables/common.js";
+import { annotated, attributeValue, descendants, doc } from "./tables/common.js";
 import { buildAv1, buildAv2, buildCv1, buildDiv2, buildOv4, buildOv5a, buildStdV1, buildSv5a, buildSv4Functions, buildRequirementTrace } from "./tables/index.js";
 import type { ViewId } from "./mapping.js";
 
@@ -174,6 +174,12 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
         gaps.push({ view: "SV-1", message: flat });
       }
       if (p.id === "OV-1") flat = "OV-1 is drawn from the model (the performers and their connections, without the operational exchanges shown in OV-2) because there is no @OV1Graphic picture; add `@OV1Graphic { path = \"concept.png\"; }` to replace it.";
+      if (p.id === "SV-10c") {
+        const all = descendants(req.root);
+        const names = new Set(all.filter((m) => m.kind === "message").map((m) => m.name).filter(Boolean));
+        const lonely = all.filter((f) => f.kind === "flow" && f.name && !names.has(f.name)).map((f) => f.name!);
+        if (lonely.length > 0) gaps.push({ view: "SV-10c", message: `SV-10c shows messages only; ${lonely.length === 1 ? "a flow has" : "flows have"} no message of the same name (${lonely.slice(0, 12).join(", ")}${lonely.length > 12 ? ", ..." : ""}): add \`message <name> of <Item> from a to b;\` to the tagged system part for each flow to appear in the trace` });
+      }
       let grouped: boolean | undefined;
       if (p.id === "SV-4") {
         const fnRefs = new Set([c.root, ...c.extra, ...(c.deep ?? [])].filter((f) => f.kind.startsWith("action")).map((f) => f.qualifiedName));
@@ -329,7 +335,8 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
           report.diagramCreated = d.created;
           if (d.flat) {
             report.note = [report.note, d.flat].filter(Boolean).join("; ");
-            section.narrative = [section.narrative, `_${d.flat}_`].filter(Boolean).join("\n\n");
+            // The OV-1 fallback note is for the agent (plan notes), not the architecture document.
+            if (p.id !== "OV-1") section.narrative = [section.narrative, `_${d.flat}_`].filter(Boolean).join("\n\n");
           }
           if (p.id === "SV-4") {
             sv4Grouped = d.grouped;

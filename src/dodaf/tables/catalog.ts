@@ -16,9 +16,9 @@ export function buildStdV1(index: ModelIndex, root: Element): Table {
     const citing = all.filter((e) => e !== s && refs(e).some((n) => index.resolve(n, e) === s));
     const names = [...new Set(citing.map((c) => (isRefUsage(index, c) && c.owner ? label(c.owner) : label(c))))].sort(cmp);
     if (names.length === 0) gaps.push({ view: "StdV-1", element: label(s), message: "standard is not cited by any element" });
-    const id = attributeValue(index, s, "id") ?? attributeValue(index, s, "identifier") ?? "";
+    const id = attributeValue(index, s, "id") ?? attributeValue(index, s, "identifier") ?? s.shortName ?? "";
     if (!id) gaps.push({ view: "StdV-1", element: label(s), message: 'standard has no identifier: add `attribute id = "...";` to it' });
-    const title = attributeValue(index, s, "title") ?? doc(s);
+    const title = attributeValue(index, s, "title") ?? (doc(s) || (s.name ?? ""));
     return [s.name ?? "", id, title, names.join(", ")];
   });
   return { columns: ["Standard", "Identifier", "Title", "Cited by"], rows, gaps };
