@@ -187,9 +187,9 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     return { w: Math.ceil(w), h: Math.ceil(h) };
   };
 
-  /** Lay out the children of `pid`; returns the extent (relative to the container) the children need. */
   /** Whether a level runs top to bottom: the view's direction, or a nested level of a gridded diagram (issue 244). */
   const downAt = (pid: string | undefined) => flowsDown(vm) || (innerDown && pid !== undefined);
+  /** Lay out the children of `pid`; returns the extent (relative to the container) the children need. */
   const level = async (pid: string | undefined): Promise<{ w: number; h: number }> => {
     const kids = children.get(pid) ?? [];
     const side = pid === undefined ? 0 : INNER + Math.max(0, ...(ports.get(pid) ?? []).map((p) => measure(p.label, "small") + PORT_SIZE));
@@ -310,14 +310,14 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       }
       // A row of four to six nodes, far wider than tall, scales to tiny text in an exported image: it is wrapped into a
       // grid in flow order (issue 244). Plain nodes fill columns top to bottom, so every line still runs down or to the right;
-      // containers fill rows, every other row reversed (a snake), so a line between nested nodes enters the next container
+      // containers fill rows left to right, so a line between nested nodes enters the next container
       // from its side, not across its header.
-      if (!downAt(pid) && edges.length && loose.length >= 4 && loose.length < 7 && aspectOf(firstRes, sizes) > MAX_ASPECT) {
+      if (!downAt(pid) && edges.length && (pid !== undefined || loose.some((k) => children.has(k.id))) && loose.length >= 4 && loose.length < 7 && aspectOf(firstRes, sizes) > MAX_ASPECT) {
         const byRows = loose.some((k) => children.has(k.id));
         // The gap between columns holds the labels of every line between them, nested ends included.
         const between = vm.edges.filter((e) => { const s = liftTo(e.source, pid), t = liftTo(e.target, pid); return e.label && s !== undefined && t !== undefined && s !== t && ids.has(s) && ids.has(t); });
         const g = gridOf(firstRes, byRows, Math.max(0, ...between.map((e) => labelSize(e.label!, measure).w + 8)));
-        if (g && (byRows ? aspectOf(g, sizes) <= MAX_ASPECT : aspectOf(g, sizes) < aspectOf(res, sizes))) { res = g; wrapped = true; if (pid === undefined && byRows) gridded = true; }
+        if (g && (byRows ? pid === undefined || aspectOf(g, sizes) <= MAX_ASPECT : aspectOf(g, sizes) < aspectOf(res, sizes))) { res = g; wrapped = true; if (pid === undefined && byRows) gridded = true; }
       }
       // A wrapped layout may leave an empty band above its first row or left of its first column: close it (#222).
       const kidsOut = res.children ?? [];
@@ -364,16 +364,24 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
   /** ELK's children in flow order placed on a grid of 2 or more columns (rows when `byRows` is false), the most square one. */
   const gridOf = (r: ElkGraph, byRows: boolean, labelW: number): ElkGraph | undefined => {
     const kids = [...(r.children ?? [])].sort((a, b) => (a.x ?? 0) - (b.x ?? 0) || (a.y ?? 0) - (b.y ?? 0));
-    const n = kids.length, colGap = byRows ? Math.min(100, Math.max(60, labelW + 8)) : 60 + labelW, rowGap = 60;
+    const n = kids.length, colGap = byRows ? Math.max(60, labelW + 16) : 60 + labelW, rowGap = 60;
     let best: { g: ElkGraph; a: number } | undefined;
     for (let k = 2; k < n; k++) {
       const cols = byRows ? k : Math.ceil(n / k), rows = byRows ? Math.ceil(n / k) : k;
-      const cell = (i: number) => (byRows ? [Math.floor(i / cols) % 2 ? cols - 1 - (i % cols) : i % cols, Math.floor(i / cols)] : [Math.floor(i / rows), i % rows]) as [number, number];
+      const cell = (i: number) => (byRows ? [i % cols, Math.floor(i / cols)] : [Math.floor(i / rows), i % rows]) as [number, number];
       const colW = Array<number>(cols).fill(0), rowH = Array<number>(rows).fill(0);
       kids.forEach((c, i) => { const [cx, cy] = cell(i); colW[cx] = Math.max(colW[cx]!, c.width); rowH[cy] = Math.max(rowH[cy]!, c.height); });
       const x0 = colW.map((_, i) => colW.slice(0, i).reduce((t, w) => t + w + colGap, 0)), y0 = rowH.map((_, i) => rowH.slice(0, i).reduce((t, h) => t + h + rowGap, 0));
       // Plain nodes are centred in their column (a line down a column stays straight); containers keep to the top-left.
-      const children = kids.map((c, i) => { const [cx, cy] = cell(i); return { ...c, x: x0[cx]! + (byRows ? 0 : (colW[cx]! - c.width) / 2 + cy), y: y0[cy]! + (byRows ? 0 : (rowH[cy]! - c.height) / 2) }; });
+      // Whole px, and a centre never left of the one above it (a line down the column must not run right to left by half a px).
+      const lastC = new Map<number, number>();
+      const children = kids.map((c, i) => {
+        const [cx, cy] = cell(i);
+        let x = x0[cx]! + (byRows ? 0 : Math.round((colW[cx]! - c.width) / 2));
+        if (!byRows && x + c.width / 2 < (lastC.get(cx) ?? -Infinity)) x += 1;
+        lastC.set(cx, x + c.width / 2);
+        return { ...c, x, y: y0[cy]! + (byRows ? 0 : (rowH[cy]! - c.height) / 2) };
+      });
       const g = { ...r, children };
       const a = aspectOf(g, new Map());
       if (!best || a < best.a) best = { g, a };

@@ -120,16 +120,69 @@ describe("run 16 SV-4 (#244)", () => {
     expect(r, `${svg.bounds.w}x${svg.bounds.h}`).toBeGreaterThanOrEqual(0.5);
   });
 
-  it("leaves no empty band wider than 100 px between top-level boxes", async () => {
-    const { vm, abs } = await render("SV-4");
+  it("leaves no empty band wider than 100 px (or the widest label between them) between top-level boxes", async () => {
+    const { vm, abs, svg } = await render("SV-4");
+    // A column gap holds the labels of the lines that cross it (#245 made flow labels longer than 100 px).
+    const limit = Math.max(100, ...[...svg.labels.values()].map((l) => l.w + 24));
     const tops = vm.nodes.filter((n) => !n.parent && abs.has(n.id)).map((n) => abs.get(n.id)!);
     for (const [lo, len] of [["y", "h"], ["x", "w"]] as const) {
       const sorted = [...tops].sort((a, b) => a[lo] - b[lo]);
       for (let i = 1; i < sorted.length; i++) {
         const gap = sorted[i]![lo] - Math.max(...sorted.slice(0, i).map((b) => b[lo] + b[len]));
-        expect(gap, `${lo} ${JSON.stringify(tops)}`).toBeLessThanOrEqual(100);
+        expect(gap, `${lo} ${JSON.stringify(tops)}`).toBeLessThanOrEqual(lo === "x" ? limit : 100);
       }
     }
+  });
+});
+
+describe("run 16 SV-4 flow direction (#244)", () => {
+  const topOf = (vm: Awaited<ReturnType<typeof render>>["vm"], id: string) => { let n = vm.nodes.find((x) => x.id === id); while (n?.parent) n = vm.nodes.find((x) => x.id === n!.parent); return n!; };
+
+  it("containers follow the function flow left to right, row by row", async () => {
+    const { vm, abs } = await render("SV-4");
+    for (const e of vm.edges) {
+      const a = abs.get(topOf(vm, e.source).id)!, b = abs.get(topOf(vm, e.target).id)!;
+      if (a === b) continue;
+      // Same row: target to the right; next row: target below.
+      if (Math.abs(a.y - b.y) < 1) expect(b.x, e.id).toBeGreaterThan(a.x);
+      else expect(b.y, e.id).toBeGreaterThan(a.y);
+    }
+  });
+
+  it("a row-to-row line enters its container from a side, not across the header", async () => {
+    const { vm, abs, svg } = await render("SV-4");
+    for (const e of vm.edges) {
+      const tc = topOf(vm, e.target), sc = topOf(vm, e.source), pts = svg.routes.get(e.id)!;
+      if (tc.id === sc.id) continue;
+      const b = abs.get(tc.id)!, inner = abs.get(e.target)!;
+      // The header band: from the container top down to its first nested box.
+      const band = { x: b.x + 1, y: b.y + 1, w: b.w - 2, h: inner.y - b.y - 2 };
+      for (let i = 1; i < pts.length; i++) {
+        const p = pts[i - 1]!, q = pts[i]!;
+        const lx = Math.min(p.x, q.x), hx = Math.max(p.x, q.x), ly = Math.min(p.y, q.y), hy = Math.max(p.y, q.y);
+        expect(hx > band.x && lx < band.x + band.w && hy > band.y && ly < band.y + band.h, `${e.id} ${JSON.stringify(pts)}`).toBe(false);
+      }
+    }
+  });
+});
+
+describe("spreadEnds straightening (#244)", () => {
+  it("does not straighten onto another end and needs an ok check", async () => {
+    const { spreadEnds } = await import("./routing.js");
+    const src = { x: 0, y: 0, w: 100, h: 200 }, tgt = { x: 300, y: 0, w: 100, h: 200 };
+    const line = (y: number, ty: number) => [{ x: 100, y }, { x: 200, y }, { x: 200, y: ty }, { x: 300, y: ty }];
+    // Two ends packed on src's right side, their lines going to 60 and 140 on tgt.
+    const a = line(100, 60), b = line(108, 140);
+    // Without an ok check the far ends never move.
+    spreadEnds([{ pts: a, src, tgt }, { pts: b, src, tgt }]);
+    expect([a[a.length - 1]!.y, b[b.length - 1]!.y]).toEqual([60, 140]);
+    // With one, it runs straight, but not onto a third line's end at tgt.
+    const a2 = line(100, 60), b2 = line(108, 140), c = [{ x: 300, y: 128 }, { x: 250, y: 128 }, { x: 250, y: 190 }, { x: 100, y: 190 }];
+    const ok = () => true;
+    spreadEnds([{ pts: a2, src, tgt, ok }, { pts: b2, src, tgt, ok }, { pts: c, src: tgt, tgt: src, ok }]);
+    expect(a2.length).toBe(2);
+    const atTgt = [a2[a2.length - 1]!, b2[b2.length - 1]!, c[0]!].filter((q) => Math.abs(q.x - 300) < 1).map((q) => q.y).sort((x, y) => x - y);
+    for (let i = 1; i < atTgt.length; i++) expect(atTgt[i]! - atTgt[i - 1]!, JSON.stringify(atTgt)).toBeGreaterThanOrEqual(16);
   });
 });
 

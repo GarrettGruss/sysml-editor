@@ -326,13 +326,29 @@ const grow = (b: Box, m: number): Box => ({ x: b.x - m, y: b.y - m, w: b.w + 2 *
 export function placeLabel(pts: readonly Pt[], w: number, h: number, avoid: readonly Box[], ctx: LabelContext = {}): Rect {
   const segs = pts.slice(1).map((q, i) => ({ p: pts[i]!, q, len: Math.abs(q.x - pts[i]!.x) + Math.abs(q.y - pts[i]!.y) })).sort((s, t) => t.len - s.len);
   const cands: Rect[] = [];
+  // The middle of the longest stretch of a segment between the borders of the boxes it crosses, as a fraction of the
+  // segment: a line from a nested node into another container has its free stretch off the segment's middle (issue 244).
+  const gapMid = (p: Pt, q: Pt): number => {
+    const hz = eq(p.y, q.y), a = hz ? p.x : p.y, b = hz ? q.x : q.y, lo = Math.min(a, b), hi = Math.max(a, b);
+    if (hi - lo < 1) return 0.5;
+    const cuts = [lo, hi];
+    for (const n of [...avoid, ...(ctx.nodes ?? []), ...(ctx.containers ?? [])]) {
+      const across = hz ? p.y > n.y && p.y < n.y + n.h : p.x > n.x && p.x < n.x + n.w;
+      if (!across) continue;
+      for (const v of hz ? [n.x, n.x + n.w] : [n.y, n.y + n.h]) if (v > lo && v < hi) cuts.push(v);
+    }
+    cuts.sort((x, y) => x - y);
+    let best = [lo, hi];
+    for (let i = 1; i < cuts.length; i++) if (cuts[i]! - cuts[i - 1]! > best[1]! - best[0]! || best[0] === lo && best[1] === hi) best = [cuts[i - 1]!, cuts[i]!];
+    return ((best[0]! + best[1]!) / 2 - a) / (b - a);
+  };
   // Closest to the line first; further rings (a row or two away, clearly still beside the edge) only when the near spots are taken.
   for (const ring of [0, 1, 2, 3, 4, 5]) {
     const extra = ring * (h + 2);
     const sideGap = ring > 2 ? 8 + (ring - 2) * (w / 2) : Math.min(extra, 8);
     const from = cands.length;
     for (const s of segs) {
-      for (const t of [0.5, 0.3, 0.7, 0.15, 0.85]) {
+      for (const t of [0.5, gapMid(s.p, s.q), 0.3, 0.7, 0.15, 0.85]) {
         const mx = s.p.x + (s.q.x - s.p.x) * t, my = s.p.y + (s.q.y - s.p.y) * t;
         if (eq(s.p.y, s.q.y)) cands.push({ x: mx - w / 2, y: my - h - 3 - extra, w, h }, { x: mx - w / 2, y: my + 3 + extra, w, h });
         else cands.push({ x: mx + 4 + (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? extra : -extra) : 0), w, h }, { x: mx - w - 4 - (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? -extra : extra) : 0), w, h });
@@ -392,6 +408,7 @@ function sideOf(p: Pt, b: Box): Side | undefined {
  * their lines go, so that several lines leaving one node do not start at one point. Routes are changed in place and stay orthogonal.
  */
 export function spreadEnds(items: SpreadItem[], margin = 8): void {
+  const all = items;
   type End = { it: SpreadItem; atStart: boolean; box: Box; side: Side; at: Pt };
   const ends: End[] = [];
   for (const it of items) {
@@ -495,10 +512,51 @@ export function spreadEnds(items: SpreadItem[], margin = 8): void {
       const v = h ? end.y : end.x;
       if (h ? v < ob.y + 4 || v > ob.y + ob.h - 4 : v < ob.x + 4 || v > ob.x + ob.w - 4) continue;
       const moved = h ? { x: other.x, y: v } : { x: v, y: other.y };
+      // Not onto another line's end on that side of the other box.
+      const crowded = all.some((o) => o !== g.it && [o.pts[0]!, o.pts[o.pts.length - 1]!].some((q, k) => (k ? o.tgt : o.src) === ob && sideOf(q, ob) === os && Math.abs(h ? q.y - v : q.x - v) < MIN_END_GAP));
       const straight = g.atStart ? [{ ...end }, moved] : [moved, { ...end }];
-      if (g.it.ok && !g.it.ok(straight)) continue;
+      if (crowded || !g.it.ok || !g.it.ok(straight)) continue;
       pts.splice(0, pts.length, ...straight);
+      // The moved end is settled: a later group on that side keeps clear of it instead of spreading it again.
+      const farEnd = ends.find((x) => x.it === g.it && x.atStart !== g.atStart);
+      if (farEnd) { farEnd.at = { ...moved }; farEnd.box = ob; farEnd.side = os; done.add(farEnd); }
+      else { const add: End = { it: g.it, atStart: !g.atStart, box: ob, side: os, at: { ...moved } }; ends.push(add); done.add(add); }
     }
+  }
+  uncross(all);
+}
+
+/**
+ * Two lines that leave one side of a node (at any distance) in the opposite order of where they go cross each other
+ * right next to it: their ends swap places when both routes stay orthogonal and pass `ok` (issue 244).
+ */
+function uncross(items: SpreadItem[]): void {
+  type End = { it: SpreadItem; atStart: boolean };
+  const endOf = (x: End) => x.it.pts[x.atStart ? 0 : x.it.pts.length - 1]!;
+  const farOf = (x: End) => x.it.pts[x.atStart ? x.it.pts.length - 1 : 0]!;
+  const list: (End & { box: Box; side: Side })[] = [];
+  for (const it of items) {
+    if (it.locked || !it.ok || it.pts.length < 2) continue;
+    for (const atStart of [true, false]) {
+      const box = atStart ? it.src : it.tgt, side = sideOf(it.pts[atStart ? 0 : it.pts.length - 1]!, box);
+      if (side) list.push({ it, atStart, box, side });
+    }
+  }
+  const moveEnd = (x: End, v: number, h: boolean): Pt[] => {
+    const pts = x.it.pts.map((q) => ({ ...q })), ei = x.atStart ? 0 : pts.length - 1, ni = x.atStart ? 1 : pts.length - 2;
+    if (h) { pts[ei]!.y = v; pts[ni]!.y = v; } else { pts[ei]!.x = v; pts[ni]!.x = v; }
+    return clean(pts);
+  };
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i]!, b = list[j]!;
+    if (a.it === b.it || a.box !== b.box || a.side !== b.side) continue;
+    const h = horiz(a.side), k = (p: Pt) => (h ? p.y : p.x);
+    const pa = k(endOf(a)), pb = k(endOf(b)), fa = k(farOf(a)), fb = k(farOf(b));
+    if (Math.abs(pa - pb) < 1 || Math.abs(fa - fb) < 1 || pa < pb === fa < fb) continue;
+    const na = moveEnd(a, pb, h), nb = moveEnd(b, pa, h);
+    if (!isOrthogonal(na) || !isOrthogonal(nb) || !a.it.ok!(na) || !b.it.ok!(nb)) continue;
+    a.it.pts.splice(0, a.it.pts.length, ...na);
+    b.it.pts.splice(0, b.it.pts.length, ...nb);
   }
 }
 
