@@ -2493,6 +2493,10 @@
             "type": "boolean",
             "description": "Replace <folder>/<RootName>.md and images that were not written by this tool. Default false: such files make the call fail."
           },
+          "refresh": {
+            "type": "boolean",
+            "description": "Recreate the diagram files this call plans (<Root>-<VIEW>.sysmld) from the current model even when they exist, so model changes show; hand-made layout in those files is lost. A diagram open in an editor is kept. Default false: existing diagrams are never rewritten."
+          },
           "addLibrary": {
             "type": "boolean",
             "description": "Copy DoDAF.sysml into the workspace root (never overwrites) instead of generating; `root` is not needed."

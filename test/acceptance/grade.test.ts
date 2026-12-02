@@ -62,6 +62,14 @@ describe("gradeWorkspace", () => {
     expect(g.checks.find(byId("links-resolve"))!.details).toEqual(["images/missing.svg: missing", "images/empty.svg: empty"]);
   });
 
+  it("fails links-resolve for image links to missing files and for image-not-exported notes (#214)", async () => {
+    const d = ws();
+    mkdirSync(join(d, "docs/dodaf/images"), { recursive: true });
+    writeFileSync(join(d, "docs/dodaf/M.md"), doc(["AV-1"], "![a](images/OV-1.svg)\n\n_Image not exported: No diagram file_\n"));
+    const g = await gradeWorkspace(d);
+    expect(g.checks.find(byId("links-resolve"))!.details).toEqual(["images/OV-1.svg: missing", "No diagram file: image not exported"]);
+  });
+
   it("checks the SV-1 structure diagram for a composition edge (#187)", async () => {
     const d = ws();
     writeFileSync(join(d, "M.sysml"), STRUCT_MODEL);
