@@ -92,6 +92,12 @@ function structuresHolding(root: Element, tagged: Element[]): Element[] {
 
 /** The diagrams to try for view `id`, best first. `p.root` is the architecture root; the last candidate is the plain root. */
 export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind, root: Element, variant?: PlanVariant, systems?: readonly string[], arch?: Element): DiagramBuild[] {
+  const builds = candidateBuildsOf(index, id, kind, root, variant, systems, arch);
+  // SV-4 shows the systems and their functions, not the standard items they cite (#259).
+  return id === "SV-4" ? builds.map((b) => ({ ...b, dropRefItems: true })) : builds;
+}
+
+function candidateBuildsOf(index: ModelIndex, id: ViewId, kind: DiagramKind, root: Element, variant?: PlanVariant, systems?: readonly string[], arch?: Element): DiagramBuild[] {
   if (id === "OV-5b" && variant === "collapsed") return [{ root, kind, extra: [], collapse: true }];
   const under = (e: Element) => e.qualifiedName !== undefined && e.qualifiedName.startsWith(`${root.qualifiedName}::`);
   const tagged = (defs: readonly string[]) => defs.flatMap((d) => selectByMetadata(index, d).filter(under));

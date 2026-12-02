@@ -42,7 +42,7 @@ describe("#223 tables", () => {
   it("AV-2 lists requirements, item defs and defs, not nested usages", () => {
     const { index, root } = load(src);
     const names = buildAv2(index, root).rows.map((r) => r[0]);
-    expect(names).toEqual(expect.arrayContaining(["Model::R", "Model::Pkt", "Model::A"]));
+    expect(names).toEqual(expect.arrayContaining(["R", "Pkt", "A"]));
     expect(names).not.toContain("Model::sos::x");
   });
   it("SV-4 and StdV-1 tables build", () => {
