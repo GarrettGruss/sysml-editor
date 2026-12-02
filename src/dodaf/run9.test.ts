@@ -40,7 +40,7 @@ describe("DoDAF generation on the run 9 model (#204)", () => {
   it("counts `allocate fn to SystemDef` as performing, also when usages are typed by the definition", async () => {
     const m = model.replace(/allocate (\w+) to DispatchSystems\.\w+;/g, "");
     const { md, report } = await run(m);
-    expect(md).toMatch(/\| Model::EmergencyDispatch::ComputerAidedDispatchSystem \| RecommendUnits, TrackUnitStatus \|/);
+    expect(md).toMatch(/\| ComputerAidedDispatchSystem \| RecommendUnits, TrackUnitStatus \|/);
     expect(report.gaps.filter((g) => g.view === "SV-4")).toEqual([]);
   });
 

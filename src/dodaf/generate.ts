@@ -9,7 +9,7 @@ import { structureDiagrams } from "./structure.js";
 import { VIEWS } from "./mapping.js";
 import { planViews, type ViewPlan } from "./plan.js";
 import { escapeMd, renderMarkdown, type Gap, type Table } from "./render.js";
-import { annotated, attributeValue, doc } from "./tables/common.js";
+import { annotated, attributeValue, descendants, doc } from "./tables/common.js";
 import { buildAv1, buildAv2, buildCv1, buildDiv2, buildOv4, buildOv5a, buildStdV1, buildSv5a, buildSv4Functions, buildRequirementTrace } from "./tables/index.js";
 import type { ViewId } from "./mapping.js";
 
@@ -136,6 +136,21 @@ async function restoreRefresh(req: GenerateRequest, rs: Refresh, path: string, e
   rs.backups.delete(path);
   await req.files.writeBytes(path, bytes).catch(() => undefined);
   existing.add(path);
+}
+
+/** A plan note naming systems that have flows but appear in no message: SV-10c shows only systems that exchange messages. */
+function sv10cNote(index: ModelIndex, root: Element): string | undefined {
+  const systems = annotated(index, root, "System");
+  const of = (from: Element, n: string): Element | undefined => {
+    const t = index.resolve(n, from);
+    if (!t) return undefined;
+    return systems.find((s) => s === t || s.typeNames.some((ty) => index.resolve(ty, s) === t) || t.typeNames.some((ty) => index.resolve(ty, t) === s));
+  };
+  const ends = (kind: string): Set<Element> => new Set(descendants(root).filter((m) => m.kind === kind).flatMap((m) => m.ends.map((n) => of(m, n)).filter((s): s is Element => s !== undefined)));
+  const withMsg = ends("message");
+  const lonely = [...ends("flow")].filter((s) => !withMsg.has(s)).map((s) => s.name ?? "");
+  if (lonely.length === 0 || withMsg.size === 0) return undefined;
+  return `SV-10c shows only systems that exchange messages; ${lonely.slice(0, 12).join(", ")} ${lonely.length === 1 ? "has" : "have"} flows but no message`;
 }
 
 async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, rs: Refresh, gaps: Gap[]): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string } | { skip: string }> {
@@ -327,9 +342,14 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         } else {
           report.diagram = d.path;
           report.diagramCreated = d.created;
+          if (p.id === "SV-10c") {
+            const note = sv10cNote(req.index, req.root);
+            if (note) report.note = [report.note, note].filter(Boolean).join("; ");
+          }
           if (d.flat) {
             report.note = [report.note, d.flat].filter(Boolean).join("; ");
-            section.narrative = [section.narrative, `_${d.flat}_`].filter(Boolean).join("\n\n");
+            // The OV-1 fallback note is for the agent (plan notes), not the architecture document.
+            if (p.id !== "OV-1") section.narrative = [section.narrative, `_${d.flat}_`].filter(Boolean).join("\n\n");
           }
           if (p.id === "SV-4") {
             sv4Grouped = d.grouped;

@@ -76,6 +76,12 @@ export function structureDiagrams(index: ModelIndex, root: Element, baseName: st
     if (defs.has(el) || el.kind !== "part def" || !isDef(el) || !under(el)) continue;
     if (el.members.some((m) => m.isUsage && /(^|\s)part$/.test(m.kind) && m.typeNames.some((ty) => { const t = index.resolve(ty, m); return t !== undefined && defs.has(t); }))) seeds.add(el);
   }
+  // Systems that are parts of an untyped container usage get no composition edges (#221).
+  const typedSystem = (m: Element) => m.isUsage && /(^|\s)part$/.test(m.kind) && m.typeNames.some((ty) => { const t = index.resolve(ty, m); return t !== undefined && defs.has(t); });
+  for (const el of [...index.uris()].flatMap((u) => index.getDocument(u)?.model.roots ?? []).flatMap(allDefs)) {
+    if (!el.isUsage || !under(el) || !/(^|\s)part$/.test(el.kind) || el.typeNames.length > 0 || !el.members.some(typedSystem)) continue;
+    notes.push(`SV-1 structure shows no composition for '${el.name ?? "container"}': its systems are parts of an untyped usage; add a system-of-systems \`part def\` that owns them (e.g. \`part def ${el.name ? el.name[0]!.toUpperCase() + el.name.slice(1) : "SystemOfSystems"} { part a : A; }\`) and type '${el.name ?? "the container"}' by it`);
+  }
   const make = (els: Element[], fileName: string): StructureDiagram | undefined => {
     const pkg = commonPackage(els, root);
     const build: DiagramBuild = { root: pkg, kind: "general", extra: [], only: [], deep: els.filter((e) => e !== pkg) };
