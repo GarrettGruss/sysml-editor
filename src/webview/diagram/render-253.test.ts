@@ -17,7 +17,8 @@ import { buildSvg, LIGHT_PALETTE } from "./svg.js";
 
 const elk = new ELK() as unknown as ElkLike;
 const dir = new URL("../../../test/fixtures/run18/", import.meta.url);
-const GRAPH_VIEWS = ["CV-2", "OV-1", "OV-2", "OV-5b-HandleEmergency", "SV-1-Structure", "SV-1", "SV-2", "SV-4"];
+// SV-1-Structure is left out: since #259 the standard citation compartment is dropped, so its boxes differ from the run 18 export on purpose.
+const GRAPH_VIEWS = ["CV-2", "OV-1", "OV-2", "OV-5b-HandleEmergency", "SV-1", "SV-2", "SV-4"];
 
 async function render(name: string) {
   const ix = new ModelIndex();
