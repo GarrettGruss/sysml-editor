@@ -84,7 +84,7 @@ export function structureDiagrams(index: ModelIndex, root: Element, baseName: st
   }
   const make = (els: Element[], fileName: string): StructureDiagram | undefined => {
     const pkg = commonPackage(els, root);
-    const build: DiagramBuild = { root: pkg, kind: "general", extra: [], only: [], deep: els.filter((e) => e !== pkg) };
+    const build: DiagramBuild = { root: pkg, kind: "general", extra: [], only: [], deep: els.filter((e) => e !== pkg), dropRefItems: true };
     return rootProblem("general", pkg) === undefined ? { fileName, build } : undefined;
   };
   const whole: Element[] = [];

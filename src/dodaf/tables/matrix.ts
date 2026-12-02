@@ -3,7 +3,7 @@ import type { Element, ModelIndex } from "../../model/index.js";
 import type { Gap, Table } from "../render.js";
 import { functionHomes } from "../allocation.js";
 import { isActionLike } from "../../model/index.js";
-import { annotated, cmp, descendants, doc, dodafNames, label } from "./common.js";
+import { annotated, attributeValue, cmp, descendants, doc, dodafNames, label } from "./common.js";
 
 export const MARK = "X";
 
@@ -74,6 +74,12 @@ export function buildSv4Functions(index: ModelIndex, root: Element): Table {
   return { columns: ["System", "Functions"], rows, gaps };
 }
 
+/** The value of the requirement's own `attribute id` member (not one of a nested requirement). */
+function ownId(index: ModelIndex, r: Element): string {
+  const m = r.members.find((x) => x.kind === "attribute" && x.name === "id");
+  return m ? (attributeValue(index, m, "id") ?? "") : "";
+}
+
 /** Requirements and the elements that satisfy them (`satisfy req by x`). */
 export function buildRequirementTrace(index: ModelIndex, root: Element): Table {
   const reqs = descendants(root).filter((e) => e.kind === "requirement" || e.kind === "requirement def");
@@ -83,13 +89,13 @@ export function buildRequirementTrace(index: ModelIndex, root: Element): Table {
     const ends = e.ends.map((n) => index.resolve(n, e));
     const req = ends.find((r): r is Element => r !== undefined && reqs.includes(r));
     if (!req) continue;
-    for (const o of ends) if (o && o !== req) by.set(req, [...(by.get(req) ?? []), label(o)]);
+    for (const o of ends) if (o && o !== req) by.set(req, [...(by.get(req) ?? []), o.name ?? label(o)]);
   }
   const gaps: Gap[] = [];
   const rows = reqs.sort((a, b) => cmp(label(a), label(b))).map((r) => {
     const sat = [...new Set(by.get(r) ?? [])].sort(cmp);
     if (sat.length === 0) gaps.push({ view: "SV-5a", element: label(r), message: "requirement is not satisfied by any element" });
-    return [r.shortName ?? "", r.name ?? "", doc(r), sat.join(", ")];
+    return [r.shortName ?? ownId(index, r), r.name ?? "", doc(r), sat.join(", ")];
   });
   return { columns: ["Id", "Requirement", "Text", "Satisfied by"], rows, gaps };
 }
