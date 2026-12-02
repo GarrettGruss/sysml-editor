@@ -87,6 +87,24 @@ describe.each(files)("run 13 %s (#227)", (file) => {
   });
 });
 
+describe("routing helpers (#227 review)", () => {
+  it("a label with no in-frame spot still stays off its own route", async () => {
+    const { placeLabel, labelOnRoute } = await import("./routing.js");
+    const route = [{ x: 0, y: 5 }, { x: 100, y: 5 }];
+    const r = placeLabel(route, 40, 13, [], { frame: { x: -5, y: 0, w: 110, h: 10 } });
+    expect(labelOnRoute(r, route)).toBe(false);
+  });
+
+  it("ends 25 px apart stay put", async () => {
+    const { spreadEnds } = await import("./routing.js");
+    const src = { x: 0, y: 0, w: 100, h: 200 }, tgt = { x: 300, y: 0, w: 100, h: 200 };
+    const a = [{ x: 100, y: 50 }, { x: 300, y: 50 }], b = [{ x: 100, y: 75 }, { x: 300, y: 75 }];
+    spreadEnds([{ pts: a, src, tgt }, { pts: b, src, tgt }]);
+    expect(a[0]!.y).toBe(50);
+    expect(b[0]!.y).toBe(75);
+  });
+});
+
 describe("OV-5b final node (#227)", () => {
   it("is placed after (right of or below) its predecessor", async () => {
     const { vm, abs } = await render("Model-OV-5b.sysmld");

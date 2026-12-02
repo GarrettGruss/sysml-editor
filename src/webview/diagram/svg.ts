@@ -10,7 +10,7 @@ import {
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
-import { edgeRoute, overlapsWith, placeLabel, routeFits, routeThroughBox, separateChannels, spreadEnds } from "./routing.js";
+import { contains, edgeRoute, overlapsWith, placeLabel, routeFits, routeThroughBox, separateChannels, spreadEnds } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -333,7 +333,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const stored = extras.overrides?.get(e.id)?.points ?? extras.routes?.get(e.id) ?? e.points;
     const kept = stored && !routeFits(stored as Pt[], s, t) ? repairRoute(stored, s, t) : undefined;
     let pts = edgeRoute(endOf(e.source), endOf(e.target), kept ?? stored, obstacles, drawn.map((d) => d.pts));
-    // Edges between the same two ends are fanned: the n-th is offset 12 px sideways from the first one's route (D74, #215).
+    // Edges between the same two ends are fanned: the n-th is offset 16 px sideways from the first one's route (D74, #215).
     const pair = [e.source, e.target].sort().join("\u0000");
     const twin = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && ((d.e.source === e.source && d.e.target === e.target) || (d.e.source === e.target && d.e.target === e.source))).length;
     if (twin === 0) twinBase.set(pair, { src: e.source, pts });
@@ -354,13 +354,18 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     drawn.push({ e, pts, ends: [s, t] });
   }
   // Ends that meet at one point of a node's side are spread along that side (#215).
-  // Twins keep their fan offsets: spreading one of them would put it back onto the other.
   const pairKey = (x: VmEdge) => [x.source, x.target].sort().join("\u0000");
-  const pairCount = new Map<string, number>();
-  for (const d of drawn) pairCount.set(pairKey(d.e), (pairCount.get(pairKey(d.e)) ?? 0) + 1);
-  spreadEnds(drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo })));
+  // A changed route must not run through a node it does not end at, nor leave its ends (the same obstacles as edgeRoute).
+  const allObstacles = [...vm.nodes.filter((n) => n.shape !== "port" && abs.has(n.id)).map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n)), ...loopBoxes.map((l) => l.box)];
+  const okFor = (d: { ends: Box[] }) => {
+    const [s, t] = d.ends as [Box, Box];
+    const mine = allObstacles.filter((o) => !(contains(o, s) || contains(o, t) || contains(s, o) || contains(t, o)));
+    return (pts: Pt[]) => routeFits(pts, s, t) && !mine.some((o) => routeThroughBox(pts, o));
+  };
+  const movable = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points);
+  spreadEnds(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo, ok: okFor(d) })));
   // Different pairs that still run on one channel are pulled apart (#227).
-  separateChannels(drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points).map((d) => ({ pts: d.pts, pair: pairKey(d.e) })), vm.nodes.filter((n) => n.shape !== "port" && abs.has(n.id) && !parentIds.has(n.id)).map((n) => abs.get(n.id)!));
+  separateChannels(movable.map((d) => ({ pts: d.pts, pair: pairKey(d.e), ok: okFor(d) })));
   for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
   const allNodes = [...order.map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n))];
