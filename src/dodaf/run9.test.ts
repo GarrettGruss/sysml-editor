@@ -55,7 +55,7 @@ describe("DoDAF generation on the run 9 model (#204)", () => {
     const m = model.replace("doc /* Organization that operates the 911 call center and the dispatch floor. */", "part callTaker : CallTaker;\n part dispatcher : Dispatcher;");
     const { md } = await run(m);
     const ov4 = md.slice(md.indexOf("## OV-4"), md.indexOf("## OV-5a"));
-    expect(ov4).toMatch(/\| 1 \| PublicSafetyAnsweringPoint \|[\s\S]*\| 2 \| (&nbsp;)+callTaker \|/);
+    expect(ov4).toMatch(/\| 1 \| PublicSafetyAnsweringPoint \|[\s\S]*\| 2 \| (&nbsp;)+callTaker : \w+ \|/);
   });
 
   it("makes the SV-1 and SV-2 edges differ: connections against resource flows", async () => {

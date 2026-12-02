@@ -17,20 +17,20 @@
 
 | Name | Kind | Definition |
 | --- | --- | --- |
-| Rescue | Architectural Description (AV-1) | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |
 | CallSystem | part def |  |
-| HandleIncident | Operational Activity | Receive, dispatch and resolve an incident. |
-| IncidentReport | item def |  |
-| MapSystem | part def |  |
-| RecordCall | System Function (SV-4) | Store the call details. |
-| RescueCapability | Capability | Recover people in distress quickly. |
 | DispatchCapability | Capability | Assign the nearest team. |
-| LocateCapability | Capability | Find the position of the caller. |
-| RescueService | Organization | The regional rescue service. |
 | DispatchCenter | Organization | Takes calls and assigns teams. |
 | FieldDivision | Organization | Teams that go out. |
-| Team1 | Organization | First response team. |
+| HandleIncident | Operational Activity | Receive, dispatch and resolve an incident. |
+| IncidentReport | item def |  |
+| LocateCapability | Capability | Find the position of the caller. |
+| MapSystem | part def |  |
+| RecordCall | System Function (SV-4) | Store the call details. |
+| Rescue | Architectural Description (AV-1) | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |
+| RescueCapability | Capability | Recover people in distress quickly. |
+| RescueService | Organization | The regional rescue service. |
 | ShowPosition | System Function (SV-4) | Display the caller position. |
+| Team1 | Organization | First response team. |
 | callSystem | System (resource performer) | Records calls. |
 | caller | Performer | Person who reports the incident. |
 | dispatcher | Performer | Person who assigns the team. |

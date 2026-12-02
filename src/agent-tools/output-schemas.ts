@@ -105,7 +105,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_repair_element: edit({ op: str }),
   sysml_create_relationship: edit({ created: obj({ kind: str }, ["kind"]), diagram: anyObj }),
   sysml_set_transition: edit({ changed: obj({ guard: str, trigger: str }) }),
-  sysml_create_requirement: edit({ created: element }),
+  sysml_create_requirement: edit({ created: obj({ kind: str, name: str, qualifiedName: str, id: str, shortName: str }, ["kind", "qualifiedName"]) }),
 
   sysml_read_requirements_document: text,
   sysml_read_verification_matrix: {
