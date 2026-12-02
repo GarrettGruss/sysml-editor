@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallIntakeSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::RadioSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::UnitTrackingSystem"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::ReceiveCallData",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::RecommendUnits",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::IssueDispatchOrder",
+      "parent": "n4"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Systems::TrackUnits",
+      "parent": "n5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::callToRecommend",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::recommendToIssue",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Systems::trackToRecommend",
+      "source": "n9",
+      "target": "n7"
+    }
+  ],
+  "dodaf": true
+}

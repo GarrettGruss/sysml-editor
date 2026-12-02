@@ -448,6 +448,57 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
   return pick(off.filter(inFrame)) ?? pick(off) ?? cands[0] ?? { x: 0, y: 0, w, h };
 }
 
+export interface TreeItem { pts: Pt[]; src: Box; ok?: (pts: Pt[]) => boolean }
+
+/**
+ * The UML generalization tree (issue 258): the specialisations into one parent share a trunk, one segment from a bus
+ * to the middle of the parent's side facing the children, so a single hollow head is drawn there. Each line leaves
+ * its child on the side facing the parent and joins the bus. The parent's bottom is used when every child is below it,
+ * then its top, left or right side. Routes are changed in place, all or none; false when no side works. `keepOff` are
+ * the y of the parent's compartment dividers: the trunk meets a left or right side away from them, in the middle of a band.
+ */
+export function generalizationTree(items: TreeItem[], parent: Box, keepOff: readonly number[] = [], minTrunk = 22): boolean {
+  if (items.length < 2) return false;
+  // Each side as an axis: `a` runs from the parent towards the children, `b` along the side.
+  const vert = { a: (p: Pt) => p.y, b: (p: Pt) => p.x, pt: (a: number, b: number) => ({ x: b, y: a }), lo: (x: Box) => x.y, hi: (x: Box) => x.y + x.h, blo: (x: Box) => x.x, bhi: (x: Box) => x.x + x.w };
+  const hor = { a: (p: Pt) => p.x, b: (p: Pt) => p.y, pt: (a: number, b: number) => ({ x: a, y: b }), lo: (x: Box) => x.x, hi: (x: Box) => x.x + x.w, blo: (x: Box) => x.y, bhi: (x: Box) => x.y + x.h };
+  const sides = [
+    { ...vert, dir: 1, edge: parent.y + parent.h },
+    { ...vert, dir: -1, edge: parent.y },
+    { ...hor, dir: 1, edge: parent.x + parent.w },
+    { ...hor, dir: -1, edge: parent.x },
+  ];
+  for (const sd of sides) {
+    // The near face of each child, measured from the parent's side outward.
+    const gap = Math.min(...items.map((it) => (sd.dir > 0 ? sd.lo(it.src) - sd.edge : sd.edge - sd.hi(it.src))));
+    if (gap < minTrunk + 12) continue;
+    const busA = sd.edge + sd.dir * Math.max(minTrunk, Math.floor(gap / 2));
+    let mid = (sd.blo(parent) + sd.bhi(parent)) / 2;
+    if (sd.a === hor.a && keepOff.some((y) => Math.abs(y - mid) < 4)) {
+      // The middle of the band (header or compartment) nearest to the side's middle.
+      const cuts = [parent.y, ...keepOff, parent.y + parent.h].sort((u, v) => u - v);
+      const bands = cuts.slice(1).map((c, i) => (c + cuts[i]!) / 2);
+      mid = bands.reduce((m, c) => (Math.abs(c - mid) < Math.abs(m - mid) ? c : m), bands[0]!);
+    }
+    const end = sd.pt(sd.edge, mid), join = sd.pt(busA, mid);
+    const out = items.map((it) => {
+      const face = sd.dir > 0 ? sd.lo(it.src) : sd.hi(it.src);
+      // Keep the child's own end when it is already on the face towards the parent (it was spread and kept off dividers).
+      const p0 = it.pts[0]!;
+      const onFace = Math.abs(sd.a(p0) - face) < 1.5 && sd.b(p0) > sd.blo(it.src) && sd.b(p0) < sd.bhi(it.src);
+      // A child facing the trunk itself joins it straight, without a small jog.
+      const facesTrunk = mid > sd.blo(it.src) + 8 && mid < sd.bhi(it.src) - 8;
+      const b0 = facesTrunk ? mid : onFace ? sd.b(p0) : Math.round((sd.blo(it.src) + sd.bhi(it.src)) / 2);
+      const start = sd.pt(face, b0);
+      return Math.abs(b0 - mid) < 0.5 ? [start, end] : [start, sd.pt(busA, b0), join, end];
+    });
+    if (!items.every((it, i) => !it.ok || it.ok(out[i]!))) continue;
+    items.forEach((it, i) => it.pts.splice(0, it.pts.length, ...out[i]!));
+    return true;
+  }
+  return false;
+}
+
 export interface SpreadItem { pts: Pt[]; src: Box; tgt: Box; /** An end at a port keeps its place. */ locked?: boolean; /** The changed route must pass this check, else it is put back. */ ok?: (pts: Pt[]) => boolean }
 
 /** Which side of `b` the point lies on, if any. */

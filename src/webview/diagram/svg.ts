@@ -10,7 +10,7 @@ import {
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
-import { contains, edgeRoute, lengthenStubs, moveOffDividers, overlapsWith, placeLabel, placeLabelNear, routeFits, routeThroughBox, separateChannels, spreadEnds } from "./routing.js";
+import { contains, edgeRoute, generalizationTree, lengthenStubs, moveOffDividers, overlapsWith, placeLabel, placeLabelNear, routeFits, routeThroughBox, separateChannels, spreadEnds } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -179,7 +179,7 @@ export function fanRoute(pts: Pt[], n: number, src: Box, tgt: Box, step = 16): P
 
 const DASHED = new Set(["typing", "satisfy", "verify", "derivation", "flow", "include", "dependency"]);
 
-function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false, merged = false): string {
+function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false, merged = false, headless = false): string {
   const first = pts[0]!;
   const second = pts[1] ?? first;
   const last = pts[pts.length - 1]!;
@@ -192,7 +192,8 @@ function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, l
   const poly = (ps: Pt[], fill: Role | "none") => `<polygon points="${ps.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, fill, roleLine)}/>`;
   switch (e.style) {
     case "composition": g += poly(diamondPoints(first, second, 16, 5), "edge"); break;
-    case "specialization": g += poly(headPoints(last, before, 14, 7), "bg"); break;
+    // One head for a generalization tree: the lines after the first share it.
+    case "specialization": if (!headless) g += poly(headPoints(last, before, 14, 7), "bg"); break;
     case "message": g += poly(headPoints(last, before, 10, 4), "edge"); break;
     case "typing": case "dependency": case "satisfy": case "verify": case "derivation": case "succession": case "transition": case "flow": case "include": {
       const [t, a, b] = headPoints(last, before, 10, 5);
@@ -256,6 +257,13 @@ function drawLegend(vm: ViewModel, x: number, y: number, o: SvgOptions, measure:
     g += `<g data-legend-edge="${esc(e.label)}">${drawEdge(fake, [{ x: 10, y: ry - 1 }, { x: LEGEND_SYMBOL + 4, y: ry - 1 }], o, undefined, [])}${text(o, LEGEND_SYMBOL + 18, ry + 4, e.label, "normal", "text")}</g>`;
   }
   return { svg: g + "</g>", box: { x, y, w, h } };
+}
+
+/** Whether a border of container `b` runs through the inside of label `l`. */
+function straddles(l: Box, b: Box): boolean {
+  const inX = (x: number) => x > l.x + 1 && x < l.x + l.w - 1, inY = (y: number) => y > l.y + 1 && y < l.y + l.h - 1;
+  const spanY = l.y + l.h > b.y && l.y < b.y + b.h, spanX = l.x + l.w > b.x && l.x < b.x + b.w;
+  return (spanY && (inX(b.x) || inX(b.x + b.w))) || (spanX && (inY(b.y) || inY(b.y + b.h)));
 }
 
 const samePts = (a: readonly Pt[], b: readonly Pt[]) => a.length === b.length && a.every((p, i) => Math.abs(p.x - b[i]!.x) < 0.5 && Math.abs(p.y - b[i]!.y) < 0.5);
@@ -407,6 +415,16 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     return c.dividers.length ? { box: abs.get(id)!, dividers: c.dividers, headerH: c.headerH } : undefined;
   };
   moveOffDividers(movable.map((d) => ({ pts: d.pts, src: dividerEnd(d.e.source), tgt: dividerEnd(d.e.target), ok: okFor(d) })));
+  // Specialisations into one parent share a trunk and one head (issue 258); a user's own route keeps out of the tree.
+  const treeTails = new Set<string>();
+  const byParent = new Map<string, typeof movable>();
+  for (const d of movable) if (d.e.style === "specialization" && !byId.get(d.e.target)?.attachedTo) byParent.set(d.e.target, [...(byParent.get(d.e.target) ?? []), d]);
+  for (const [pid, ds] of byParent) {
+    const div = dividerEnd(pid);
+    const keepOff = div ? div.dividers.map((y) => div.box.y + y) : [];
+    if (ds.length < 2 || !generalizationTree(ds.map((d) => ({ pts: d.pts, src: d.ends[0]!, ok: okFor(d) })), abs.get(pid)!, keepOff)) continue;
+    for (const d of ds.slice(1)) treeTails.add(d.e.id);
+  }
   for (const [id, into] of mergedInto) {
     const e = vm.edges.find((x) => x.id === id)!, base = drawn.find((d) => d.e.id === into)!;
     drawn.push({ e, pts: base.pts.map((p) => ({ ...p })), ends: base.ends });
@@ -462,13 +480,15 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const ctx = { nodes: allNodes, containers, frame, routes: others, labels: [...labels.values()], towardEnd: d.e.style === "composition" };
     let size = labelSize(d.e.label, measure);
     let box = placeLabelNear(d.pts, size.w, size.h, d.ends, ctx);
-    // A label that finds no room next to its line on one row is wrapped narrower before it is put further away (issue 248).
+    // A label that finds no room next to its line on one row, or only across a container's border, is wrapped narrower
+    // before it is put further away (issues 248, 258).
+    const full = size.w;
     for (const frac of [0.6, 0.4]) {
-      if (box) break;
-      const narrow = labelSize(d.e.label, measure, size.w * frac);
+      if (box && !containers.some((c) => straddles(box!, c))) break;
+      const narrow = labelSize(d.e.label, measure, full * frac);
       if (narrow.lines.length < 2) continue;
       const b = placeLabelNear(d.pts, narrow.w, narrow.h, d.ends, ctx);
-      if (b) { box = b; size = narrow; }
+      if (b && (!box || !containers.some((c) => straddles(b, c)))) { box = b; size = narrow; }
     }
     labels.set(d.e.id, box ?? placeLabel(d.pts, size.w, size.h, d.ends, ctx));
     labelLines.set(d.e.id, size.lines);
@@ -483,7 +503,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     });
     out += "</g>";
   }
-  for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id));
+  for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id));
   for (const n of order) {
     if (n.shape !== "port") continue;
     const b = abs.get(n.id)!;

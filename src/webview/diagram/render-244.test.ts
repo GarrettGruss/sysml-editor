@@ -17,6 +17,9 @@ import { absoluteBoxes, type Box, type Pt } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { buildSvg } from "./svg.js";
 
+/** Two specialisations into one parent: since issue 258 they share a trunk and its head (the generalization tree). */
+const inTree = (a: string, b: string) => /^d:specialization:/.test(a) && /^d:specialization:/.test(b) && a.split(":")[3] === b.split(":")[3];
+
 const elk = new ELK() as unknown as ElkLike;
 const dir = new URL("../../../test/fixtures/run16/", import.meta.url);
 
@@ -45,8 +48,13 @@ describe("harness matches the real run 16 export (#244)", () => {
     expect(abs.get("n4")).toEqual({ x: 470, y: 144, w: 255, h: 84 });
     expect(abs.get("n5")).toEqual({ x: 470, y: 20, w: 245, h: 84 });
     expect(abs.get("n2")).toEqual({ x: 795, y: 158, w: 236, h: 84 });
-    // Run 16 drew it at y 186, on n4's header divider; since issue 253 the straight line moves up into n4's header.
-    expect(svg.routes.get("d:specialization:n4:n2")).toEqual([{ x: 725, y: 165 }, { x: 795, y: 165 }]);
+    // Run 16 drew it at y 186, on n4's header divider; since issue 253 the straight line moved up into n4's header, and
+    // since issue 258 it is the straight branch of the generalization tree, still in n4's header.
+    const r = svg.routes.get("d:specialization:n4:n2")!;
+    expect(r.length).toBe(2);
+    expect(r[0]!.y).toBe(r[1]!.y);
+    expect(r[0]!.y).toBeGreaterThan(144);
+    expect(r[0]!.y).toBeLessThan(144 + 42);
   });
 });
 
@@ -70,7 +78,7 @@ describe("run 16 SV-1-Structure (#244)", () => {
       const same = out.filter((b) => b.node === a.node && b.side === a.side);
       const box = abs.get(a.node)!, len = a.side === "L" || a.side === "R" ? box.h : box.w;
       const want = Math.min(32, len / (same.length + 1)) - 0.5;
-      for (const b of same) if (b !== a) expect(Math.hypot(a.pt.x - b.pt.x, a.pt.y - b.pt.y), `${a.e} vs ${b.e} on ${a.node}`).toBeGreaterThanOrEqual(want);
+      for (const b of same) if (b !== a && !inTree(a.e, b.e)) expect(Math.hypot(a.pt.x - b.pt.x, a.pt.y - b.pt.y), `${a.e} vs ${b.e} on ${a.node}`).toBeGreaterThanOrEqual(want);
     }
   });
 

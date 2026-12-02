@@ -17,6 +17,9 @@ import { layoutDiagram, type ElkLike } from "./layout.js";
 import { collinearOverlap, routeThroughBox } from "./routing.js";
 import { buildSvg } from "./svg.js";
 
+/** Two specialisations into one parent: since issue 258 they share a trunk and its head (the generalization tree). */
+const inTree = (a: string, b: string) => /^d:specialization:/.test(a) && /^d:specialization:/.test(b) && a.split(":")[3] === b.split(":")[3];
+
 // Close to the webview's canvas measure of 12 px / 10 px Segoe UI / Arial (average glyph widths).
 const measure: Measure = (t, s) => t.length * (s === "small" ? 5.5 : 6.5);
 const elk = new ELK() as unknown as ElkLike;
@@ -113,7 +116,7 @@ describe.each(["OV-2", "SV-1-Structure", "SV-2", "SV-4", "CV-2"])("run 15 %s (#2
     const es = ends(vm, abs, svg.routes, ["composition", "specialization"]);
     for (let i = 0; i < es.length; i++) for (let j = i + 1; j < es.length; j++) {
       const a = es[i]!, b = es[j]!;
-      if (a.node !== b.node || a.side !== b.side) continue;
+      if (a.node !== b.node || a.side !== b.side || inTree(a.e, b.e)) continue;
       expect(Math.hypot(a.pt.x - b.pt.x, a.pt.y - b.pt.y), `${a.e} vs ${b.e} on ${a.node}`).toBeGreaterThanOrEqual(16);
     }
   });
@@ -122,6 +125,7 @@ describe.each(["OV-2", "SV-1-Structure", "SV-2", "SV-4", "CV-2"])("run 15 %s (#2
     const { vm, svg } = await render(view);
     const es = vm.edges.filter((e) => e.source !== e.target && svg.routes.has(e.id));
     for (let i = 0; i < es.length; i++) for (let j = i + 1; j < es.length; j++) {
+      if (inTree(es[i]!.id, es[j]!.id)) continue;
       const p = svg.routes.get(es[i]!.id)!, q = svg.routes.get(es[j]!.id)!;
       let o = 0;
       for (let x = 1; x < p.length; x++) for (let y = 1; y < q.length; y++) o += collinearOverlap(p[x - 1]!, p[x]!, q[y - 1]!, q[y]!);
@@ -173,7 +177,7 @@ describe("run 15 SV-1-Structure ends and labels (#238)", () => {
       const same = es.filter((b) => b.node === a.node && b.side === a.side);
       const box = abs.get(a.node)!, len = a.side === "L" || a.side === "R" ? box.h : box.w;
       const want = Math.min(32, len / (same.length + 1)) - 0.5;
-      for (const b of same) if (b !== a) expect(Math.hypot(a.pt.x - b.pt.x, a.pt.y - b.pt.y), `${a.e} vs ${b.e} on ${a.node}`).toBeGreaterThanOrEqual(want);
+      for (const b of same) if (b !== a && !inTree(a.e, b.e)) expect(Math.hypot(a.pt.x - b.pt.x, a.pt.y - b.pt.y), `${a.e} vs ${b.e} on ${a.node}`).toBeGreaterThanOrEqual(want);
     }
   });
 
