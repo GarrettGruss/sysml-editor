@@ -5,6 +5,7 @@ import { nodesWithMessages } from "../diagram/lint.js";
 import { relationOf } from "../diagram/relations.js";
 import { ownedCandidates, resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
 import { isActionLike, ownsMessages, type Element, type ModelIndex } from "../model/index.js";
+import { functionHomes } from "./allocation.js";
 import { selectByMetadata } from "./library.js";
 import type { ViewId } from "./mapping.js";
 import { VIEWS } from "./mapping.js";
@@ -30,6 +31,10 @@ export interface DiagramBuild {
   overview?: boolean;
   /** Qualified names of the systems of an overview. */
   systems?: string[];
+  /** Functions drawn inside a system that does not own them (`allocate fn to sys`): function to system. */
+  homes?: Map<Element, Element>;
+  /** Drop nodes no edge touches, except the root and containers (SV-2 shows the systems that exchange resources). */
+  dropIdle?: boolean;
   /** Behaviour view: show only the root and its direct sub-actions; what is nested deeper is hidden. */
   collapse?: boolean;
 }
@@ -82,7 +87,7 @@ function structuresHolding(root: Element, tagged: Element[]): Element[] {
 }
 
 /** The diagrams to try for view `id`, best first. `p.root` is the architecture root; the last candidate is the plain root. */
-export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind, root: Element, variant?: PlanVariant, systems?: readonly string[]): DiagramBuild[] {
+export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind, root: Element, variant?: PlanVariant, systems?: readonly string[], arch?: Element): DiagramBuild[] {
   if (id === "OV-5b" && variant === "collapsed") return [{ root, kind, extra: [], collapse: true }];
   const under = (e: Element) => e.qualifiedName !== undefined && e.qualifiedName.startsWith(`${root.qualifiedName}::`);
   const tagged = (defs: readonly string[]) => defs.flatMap((d) => selectByMetadata(index, d).filter(under));
@@ -103,15 +108,20 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
     case "SV-1": case "SV-2": {
       const systems = structuresHolding(root, tagged(["System"])).filter((s) => s.members.some((m) => m.kind === "connect" || m.kind === "message" || m.kind.includes("interface") || m.kind.includes("flow")));
       const dropEdges = id === "SV-1" ? FLOW_KINDS : ["connect", "connection", "bind", "interface", "message"];
-      return [...systems.map((r) => ({ root: r, kind, extra: [], dropEdges, systemFlowsOnly: id === "SV-2" })), ...plain];
+      return [...systems.map((r) => ({ root: r, kind, extra: [], dropEdges, systemFlowsOnly: id === "SV-2", ...(id === "SV-2" ? { dropIdle: true } : {}) })), ...plain];
     }
     case "SV-4": {
-      const all = outermost(tagged(["SystemFunction"]).filter(isActionLike));
+      // A detail diagram is rooted at one system whose functions may be allocated to it from elsewhere in the architecture.
+      const scope = variant === "detail" && arch ? arch : root;
+      const allFns = outermost(selectByMetadata(index, "SystemFunction").filter((e) => e.qualifiedName !== undefined && e.qualifiedName.startsWith(`${scope.qualifiedName}::`)).filter(isActionLike));
+      const homes = functionHomes(index, scope, allFns);
+      const all = variant === "detail" ? allFns.filter((f) => homes.get(f) === root || under(f)) : allFns;
       if (all.length === 0) return plain;
-      // Systems functionality: the functions drawn inside the system (structure) that owns them, with the flows between them wherever those are owned. The frame is the plan root when it is itself a system, else the common owner of the systems (a system of systems, or a package: systems are then peers, not contained in one of them).
-      const owners = [...new Set(all.map((f) => f.owner).filter((o): o is Element => o !== undefined && isStructure(o) && o.qualifiedName !== undefined))];
-      const scan = statementOwners(index, root);
-      if (owners.length === 0 || all.some((f) => !f.owner || !owners.includes(f.owner))) {
+      const moved = new Map([...homes].filter(([f, h]) => f.owner !== h && all.includes(f)));
+      // Systems functionality: the functions drawn inside the system that performs each one (the structure that owns it, or the system it is allocated to), with the flows between them wherever those are owned. The frame is the plan root when it is itself a system, else the common owner of the systems (a system of systems, or a package: systems are then peers, not contained in one of them).
+      const owners = [...new Set(all.map((f) => homes.get(f)).filter((o): o is Element => o !== undefined && o.qualifiedName !== undefined))];
+      const scan = statementOwners(index, moved.size > 0 ? scope : root);
+      if (owners.length === 0 || all.some((f) => !homes.has(f))) {
         // The functions sit in an action (def) or a package: an action flow view needs an action root, so take the first and draw the others beside it.
         const home = all[0]!.owner;
         if (home && home.qualifiedName !== undefined && isActionLike(home) && all.every((f) => f.owner === home) && rootProblem(kind, home) === undefined) return [{ root: home, kind, extra: [], scan }, ...plain];
@@ -120,15 +130,16 @@ export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind
       }
       const overview = variant === "overview";
       const group = systems ? owners.filter((o) => systems.includes(o.qualifiedName!)) : owners;
-      const fns = systems ? all.filter((f) => group.includes(f.owner!)) : all;
+      const fns = systems ? all.filter((f) => group.includes(homes.get(f)!)) : all;
       if (group.length === 0) return plain;
-      if (!overview && !systems && isStructure(root) && all.some((f) => f.owner === root)) return [{ root, kind: "interconnection", extra: [], deep: all, scan }, ...plain];
-      if (group.length === 1 && !overview) return [{ root: group[0]!, kind: "interconnection", extra: [], deep: fns, scan }, ...plain];
+      const extraHomes = moved.size > 0 ? { homes: moved } : {};
+      if (!overview && !systems && isStructure(root) && all.some((f) => homes.get(f) === root)) return [{ root, kind: "interconnection", extra: [], deep: all, scan, ...extraHomes }, ...plain];
+      if (group.length === 1 && !overview) return [{ root: group[0]!, kind: "interconnection", extra: [], deep: fns, scan, ...extraHomes }, ...plain];
       let anc: Element | undefined = group[0]!.owner;
       while (anc && !group.every((o) => isUnder(anc!, o))) anc = anc.owner;
       if (!anc || anc.qualifiedName === undefined || !(anc === root || isUnder(root, anc))) anc = root;
       // The systems are shown (nested in the frame when they are below it) so the functions are always grouped inside the system that performs them.
-      return [{ root: anc, kind: isStructure(anc) ? "interconnection" : "general", extra: [], only: [], deep: [...group, ...fns], scan, ...(overview ? { overview: true, systems: group.map((o) => o.qualifiedName!) } : {}) }, ...plain];
+      return [{ root: anc, kind: isStructure(anc) ? "interconnection" : "general", extra: [], only: [], deep: [...group, ...fns], scan, ...extraHomes, ...(overview ? { overview: true, systems: group.map((o) => o.qualifiedName!) } : {}) }, ...plain];
     }
     case "CV-2": {
       const all = tagged(["Capability"]);
@@ -174,6 +185,7 @@ export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: Source
     }
     if (drop.size) doc = { ...doc, edges: doc.edges.filter((e) => !drop.has(e.id)) };
   }
+  if (b.dropIdle) doc = dropIdleNodes(doc);
   return doc;
 }
 
@@ -183,6 +195,8 @@ function addNested(doc0: DiagramDocument, index: ModelIndex, b: DiagramBuild, so
   for (const el of b.deep ?? []) {
     const res = resolveDiagram(doc, index, { sourceOf });
     let parent: string | undefined;
+    const home = b.homes?.get(el);
+    if (home) parent = doc.nodes.find((n) => res.get(n.id) === home)?.id;
     for (let o = el.owner; o && parent === undefined; o = o.owner) parent = doc.nodes.find((n) => res.get(n.id) === o)?.id;
     doc = addElement(doc, index, el, parent, { sourceOf }).doc;
   }
@@ -193,6 +207,14 @@ function addNested(doc0: DiagramDocument, index: ModelIndex, b: DiagramBuild, so
     }
   }
   return doc;
+}
+
+/** Removes the nodes no edge touches, except the root frame and nodes that hold others. */
+function dropIdleNodes(doc: DiagramDocument): DiagramDocument {
+  const used = new Set(doc.edges.flatMap((e) => [e.source, e.target]));
+  const parents = new Set(doc.nodes.flatMap((n) => (n.parent !== undefined ? [n.parent] : [])));
+  const idle = new Set(doc.nodes.slice(1).filter((n) => !used.has(n.id) && !parents.has(n.id) && n.parent === doc.nodes[0]!.id).map((n) => n.id));
+  return idle.size && idle.size < doc.nodes.length - 1 ? { ...doc, nodes: doc.nodes.filter((n) => !idle.has(n.id)) } : doc;
 }
 
 /** Removes the lifelines no message touches (#175); the root frame stays. */

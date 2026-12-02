@@ -100,11 +100,11 @@ _OV-5b: flow of the operational activity HandleIncident, its activities and the 
 
 ## SV-4 Systems Functionality Description
 
-The functions the systems perform, drawn inside the system that performs each one, with the functional flows between them.
+The system functions and the functional flows between them. No system is recorded as performing them, so they are not drawn inside systems.
 
 ![SV-4](images/SV-4.svg)
 
-_SV-4: the system functions, grouped by the system that performs them, and the functional flows between them._
+_SV-4: the system functions and the functional flows between them (not grouped by system: no function is allocated to a system)._
 
 ## SV-5a Operational Activity to Systems Function Traceability Matrix
 
