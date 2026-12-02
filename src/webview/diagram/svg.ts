@@ -386,13 +386,18 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     labelLines.set(d.e.id, r.lines);
     laidOut.add(d.e.id);
   }
+  const lifeX = vm.nodes.filter((n) => n.shape === "lifeline" && abs.has(n.id)).map((n) => abs.get(n.id)!.x + abs.get(n.id)!.w / 2);
   for (const d of drawn) {
     if (!d.e.label || laidOut.has(d.e.id)) continue;
     if (d.e.fixed) {
       // Above the arrow, between its ends; a self-message's label sits to the right of its loop.
       const p = d.pts, lw = measure((d.e.unordered ? "\u2248 " : "") + d.e.label, "small") + 4;
       const self = d.e.source === d.e.target;
-      labels.set(d.e.id, self ? { x: p[1]!.x + 4, y: p[1]!.y + 3, w: lw, h: 13 } : { x: (p[0]!.x + p[p.length - 1]!.x) / 2 - lw / 2, y: p[0]!.y - 15, w: lw, h: 13 });
+      // A label centred over a span that passes other lifelines would be crossed by them: it then sits next to the sender (#238).
+      const clear = (x: number) => !lifeX.some((lx) => lx > x - 1 && lx < x + lw + 1);
+      const x0 = p[0]!.x, x1 = p[p.length - 1]!.x;
+      const mid = (x0 + x1) / 2 - lw / 2, near = x1 >= x0 ? x0 + 6 : x0 - 6 - lw;
+      labels.set(d.e.id, self ? { x: p[1]!.x + 4, y: p[1]!.y + 3, w: lw, h: 13 } : { x: clear(mid) || !clear(near) ? mid : near, y: p[0]!.y - 15, w: lw, h: 13 });
       labelLines.set(d.e.id, [d.e.label]);
       continue;
     }
@@ -408,7 +413,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     }
     const others = drawn.filter((x) => x !== d).map((x) => x.pts);
     const size = labelSize(d.e.label, measure);
-    labels.set(d.e.id, placeLabel(d.pts, size.w, size.h, d.ends, { nodes: allNodes, containers, frame, routes: others, labels: [...labels.values()] }));
+    labels.set(d.e.id, placeLabel(d.pts, size.w, size.h, d.ends, { nodes: allNodes, containers, frame, routes: others, labels: [...labels.values()], towardEnd: d.e.style === "composition" }));
     labelLines.set(d.e.id, size.lines);
   }
   // Alternatives of a sequence view: a frame under the messages, an `alt` tab, guards, and dashed `else` dividers (D75).

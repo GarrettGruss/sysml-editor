@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::EmergencyResponse",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::CallHandling",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::ResponderDispatch",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::callToRecord",
+      "source": "n1",
+      "target": "n1"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::recordToRecommend",
+      "source": "n1",
+      "target": "n1"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::recommendToTransmit",
+      "source": "n1",
+      "target": "n1"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::transmitToPlot",
+      "source": "n1",
+      "target": "n1"
+    }
+  ]
+}
