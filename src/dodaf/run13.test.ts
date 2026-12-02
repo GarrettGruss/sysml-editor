@@ -28,3 +28,34 @@ describe("#228 run 13 tables", () => {
     expect(names).toContain("Model::OperationalNodes::reportEmergency");
   });
 });
+
+describe("#228 review cases", () => {
+  const load = (src: string) => {
+    const ix = new ModelIndex();
+    ix.setDocument("file:///w/DoDAF.sysml", readFileSync(join(dir, "DoDAF.sysml"), "utf8"));
+    ix.setDocument("file:///w/M.sysml", src);
+    return { ix, root: ix.findByQualifiedName("M")[0]! };
+  };
+  it("SV-5a keeps usage rows when a def has several usages, and gaps per usage", () => {
+    const { ix, root: r } = load(`package M { private import DoDAF::*;
+      #OperationalActivity action def OpAct { } #SystemFunction action def Fn { }
+      action p { #OperationalActivity action a1 : OpAct; #OperationalActivity action a2 : OpAct; #SystemFunction action f : Fn; }
+      allocate p.f to p.a1; }`);
+    const t = buildSv5a(ix, r);
+    expect(t.rows.map((x) => x[0])).toEqual(["OpAct (a1)", "OpAct (a2)"]);
+    expect(t.gaps.map((g) => g.element)).toEqual([expect.stringContaining("a2")]);
+  });
+  it("SV-5a drops a usage whose definition is a container", () => {
+    const { ix, root: r } = load(`package M { private import DoDAF::*;
+      #OperationalActivity action def D { #OperationalActivity action sub; }
+      #SystemFunction action fn; action p { #OperationalActivity action top : D; }
+      allocate fn to D::sub; }`);
+    expect(buildSv5a(ix, r).rows.map((x) => x[0])).not.toContain("D (top)");
+  });
+  it("AV-2 keeps a part def that has attributes", () => {
+    const { ix, root: r } = load(`package M { private import DoDAF::*;
+      #System part def S { }
+      part def Vehicle { attribute mass : Real; part s : S; connect s to s; } }`);
+    expect(buildAv2(ix, r).rows.map((x) => x[0])).toContain("M::Vehicle");
+  });
+});
