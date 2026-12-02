@@ -72,7 +72,11 @@ export function layoutSequence(vm: ViewModel, measure: Measure): LayoutResult {
   const routes = new Map<string, Pt[]>();
   const natural = new Map(vm.nodes.map((n) => [n.id, describeBox(n, measure)] as const));
   const stored = vm.nodes.filter((n) => n.geometry?.x !== undefined).sort((a, b) => a.geometry!.x! - b.geometry!.x! || (a.id < b.id ? -1 : 1));
-  const loose = vm.nodes.filter((n) => n.geometry?.x === undefined);
+  // Unplaced lifelines are ordered by their first appearance in the messages, so the first message does not cross them all (issue 253).
+  const first = new Map<string, number>();
+  messageRows(vm).forEach((e) => { for (const id of [e.source, e.target]) if (!first.has(id)) first.set(id, first.size); });
+  const loose = vm.nodes.map((n, i) => ({ n, i })).filter(({ n }) => n.geometry?.x === undefined)
+    .sort((a, b) => (first.get(a.n.id) ?? Infinity) - (first.get(b.n.id) ?? Infinity) || a.i - b.i).map(({ n }) => n);
   const looseW = Math.ceil(Math.max(0, ...loose.map((n) => natural.get(n.id)!.w)));
   const headH = Math.max(40, ...vm.nodes.map((n) => natural.get(n.id)!.headerH));
   const rows = messageRows(vm);
@@ -90,7 +94,7 @@ export function layoutSequence(vm: ViewModel, measure: Measure): LayoutResult {
     // Columns never overlap, whatever was stored: a stored position that would overlap moves right.
     put(n.id, Math.round(Math.max(n.geometry!.x!, right === -Infinity ? -Infinity : right + SEQ_MIN_GAP)), w);
   }
-  // Unplaced lifelines follow in model order, evenly spaced by one common width.
+  // Unplaced lifelines follow in that order, evenly spaced by one common width.
   const sameW = looseW || 120;
   loose.forEach((n) => {
     const w = Math.max(sameW, Math.ceil(natural.get(n.id)!.w));

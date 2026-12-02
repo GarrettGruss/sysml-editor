@@ -49,7 +49,8 @@ const routeDist = (b: Box, pts: readonly Pt[]) => Math.min(...pts.slice(1).map((
 const sameRoute = (a: readonly Pt[], b: readonly Pt[]) => a.length === b.length && a.every((p, i) => Math.abs(p.x - b[i]!.x) < 0.5 && Math.abs(p.y - b[i]!.y) < 0.5);
 
 describe("harness matches the real run 17 export (#248)", () => {
-  it.each(VIEWS)("%s node boxes are those of docs/dodaf/images", async (view) => {
+  // OV-5b is left out: since issue 253 its tall chain of steps is wrapped into columns.
+  it.each(VIEWS.filter((v) => v !== "OV-5b-HandleEmergency"))("%s node boxes are those of docs/dodaf/images", async (view) => {
     const { abs } = await render(view);
     const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");
     let n = 0;

@@ -10,7 +10,7 @@ import {
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
-import { contains, edgeRoute, lengthenStubs, overlapsWith, placeLabel, placeLabelNear, routeFits, routeThroughBox, separateChannels, spreadEnds } from "./routing.js";
+import { contains, edgeRoute, lengthenStubs, moveOffDividers, overlapsWith, placeLabel, placeLabelNear, routeFits, routeThroughBox, separateChannels, spreadEnds } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -399,6 +399,14 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // A bend right next to an end leaves no room for its diamond or head, and a line hugging the node it ends at (issue 248).
   const stub = (style: string, start: boolean) => (style === "composition" && start ? 24 : style === "specialization" && !start ? 22 : 10);
   lengthenStubs(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, minStart: stub(d.e.style, true), minEnd: stub(d.e.style, false), ok: okFor(d) })));
+  // An end on a compartment divider seems to attach to the compartment: it moves off it, into the header where it can (issue 253).
+  const dividerEnd = (id: string) => {
+    const n = byId.get(id);
+    if (!n || n.attachedTo !== undefined || n.shape === "port") return undefined;
+    const c = describeBox(n, measure);
+    return c.dividers.length ? { box: abs.get(id)!, dividers: c.dividers, headerH: c.headerH } : undefined;
+  };
+  moveOffDividers(movable.map((d) => ({ pts: d.pts, src: dividerEnd(d.e.source), tgt: dividerEnd(d.e.target), ok: okFor(d) })));
   for (const [id, into] of mergedInto) {
     const e = vm.edges.find((x) => x.id === id)!, base = drawn.find((d) => d.e.id === into)!;
     drawn.push({ e, pts: base.pts.map((p) => ({ ...p })), ends: base.ends });

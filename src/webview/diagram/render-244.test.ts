@@ -45,7 +45,8 @@ describe("harness matches the real run 16 export (#244)", () => {
     expect(abs.get("n4")).toEqual({ x: 470, y: 144, w: 255, h: 84 });
     expect(abs.get("n5")).toEqual({ x: 470, y: 20, w: 245, h: 84 });
     expect(abs.get("n2")).toEqual({ x: 795, y: 158, w: 236, h: 84 });
-    expect(svg.routes.get("d:specialization:n4:n2")).toEqual([{ x: 725, y: 186 }, { x: 795, y: 186 }]);
+    // Run 16 drew it at y 186, on n4's header divider; since issue 253 the straight line moves up into n4's header.
+    expect(svg.routes.get("d:specialization:n4:n2")).toEqual([{ x: 725, y: 165 }, { x: 795, y: 165 }]);
   });
 });
 
