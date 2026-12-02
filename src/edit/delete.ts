@@ -93,8 +93,14 @@ export function refsAndImports(index: ModelIndex, el: Element): { remaining: Rem
   const targets = namedWithin(el);
   if (!targets.length) return { remaining: { count: 0, locations: [], unjudged: 0 }, imports: [] };
   const scan = scanReferences(index, targets, { includeShortNames: true });
-  const imports = [...new Set(scan.replacements.filter((r) => r.holder.kind === "import" && !within(r.holder, el)).map((r) => r.holder))];
-  const importSet = new Set(imports);
+  const importSet = new Set(scan.replacements.filter((r) => r.holder.kind === "import" && !within(r.holder, el)).map((r) => r.holder));
+  // An import whose target is still declared elsewhere (a package split over several files) keeps resolving.
+  const stillResolves = (imp: Element) => {
+    const t = imp.importInfo?.target;
+    if (!t) return false;
+    return targets.some((x) => x.qualifiedName !== undefined && (x.qualifiedName === t || x.qualifiedName.endsWith("::" + t)) && index.findByQualifiedName(x.qualifiedName).some((o) => !within(o, el)));
+  };
+  const imports = [...importSet].filter((i) => !stillResolves(i));
   // One reference per declaration part: `P::E::inner` mentions both E and inner but is one reference.
   const seen = new Set<number>();
   const outside = scan.replacements.filter((r) => {
@@ -121,11 +127,18 @@ export function planDeleteElement(index: ModelIndex, element: Element): PlanResu
   if (!r.ok) return r;
   if (!element.owner && element.range.start.offset === element.range.end.offset) return fail("Nothing to delete.");
   const { remaining, imports } = refsAndImports(index, element);
-  const edits = [r.edit];
+  const raw = [r.edit];
   for (const imp of imports) {
     if (index.isReadOnly(imp.uri)) continue;
     const ie = deleteEdit(index, imp);
-    if (ie.ok) edits.push(ie.edit);
+    if (ie.ok) raw.push(ie.edit);
+  }
+  raw.sort((a, b) => (a.uri < b.uri ? -1 : a.uri > b.uri ? 1 : a.range.start - b.range.start));
+  const edits: TextEdit[] = [];
+  for (const e of raw) {
+    const last = edits[edits.length - 1];
+    if (last && last.uri === e.uri && e.range.start <= last.range.end) last.range = { start: last.range.start, end: Math.max(last.range.end, e.range.end) };
+    else edits.push({ ...e });
   }
   const plan: PlanOk = { ok: true, edits, description: `Delete ${describeElement(element)}${imports.length ? ` and ${imports.length} import${imports.length > 1 ? "s" : ""} of it` : ""}`, reads: index.uris().filter((u) => !index.isReadOnly(u)) };
   if (remaining.count > 0 || (remaining.unjudged ?? 0) > 0) plan.remainingReferences = remaining;

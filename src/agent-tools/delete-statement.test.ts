@@ -1,3 +1,4 @@
+import { planDeleteElement } from "../edit/delete.js";
 import { describe, expect, it } from "vitest";
 import { FakeHost } from "../model-service/fake-host.js";
 import { ModelService } from "../model-service/service.js";
@@ -102,5 +103,22 @@ describe("imports and ref (#200)", () => {
     expect(m.find((x: { name: string }) => x.name === "y").ref).toBeUndefined();
     const r2 = JSON.parse((await invokeTool("sysml_get_element", { qualifiedName: "M::x" }, ctx)).text);
     expect(r2.elements[0].ref).toBe(true);
+  });
+});
+
+describe("import cleanup edge cases (#200)", () => {
+  it("removes two adjacent imports in one delete", async () => {
+    const { host, ctx } = setup("package M { private import Lib::Q; private import Lib::Q; part def S; }", "package Lib { part def Q; }");
+    const r = await invokeTool("sysml_delete_element", { element: "Lib::Q" }, ctx);
+    expect(r.isError, r.text).toBeUndefined();
+    expect(host.disk.get(URI)).not.toContain("import");
+  });
+  it("keeps imports of a package still declared in another file", () => {
+    const { host, ctx } = setup("package M { private import Lib::*; part def S; }", "package Lib { part def Q; }");
+    host.addDocument(ROOT + "lib2.sysml", "package Lib { part def R; }");
+    const lib = ctx.index.findByQualifiedName("Lib").find((e) => e.uri === OTHER)!;
+    const plan = planDeleteElement(ctx.index, lib);
+    expect(plan.ok).toBe(true);
+    if (plan.ok) expect(plan.edits.every((e) => e.uri === OTHER)).toBe(true);
   });
 });
