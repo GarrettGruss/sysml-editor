@@ -103,6 +103,20 @@ describe("DoDAF export robustness (#214)", () => {
     expect(open.report.views.find((v) => v.id === "CV-2")!.diagramCreated).toBe(false);
   });
 
+  it("refresh puts a diagram back when it cannot be recreated", async () => {
+    const diagrams = new FakeDiagrams();
+    const disk: Disk = new Map();
+    await go({ diagrams, disk });
+    const before = diagrams.files.get("Model-CV-2.sysmld");
+    disk.set("Model-CV-2.sysmld", "saved");
+    const create = diagrams.create.bind(diagrams);
+    diagrams.create = async (r) => { if (r.path === "Model-CV-2.sysmld") throw new Error("boom"); return create(r); };
+    const re = await go({ diagrams, disk, refresh: true });
+    expect(re.report.views.find((v) => v.id === "CV-2")!.status).toBe("skipped");
+    expect(disk.get("Model-CV-2.sysmld")).toBeDefined();
+    expect(before).toBeDefined();
+  });
+
   it("SV-1 draws no `ref item` nodes", async () => {
     const r = await go();
     const sv1 = r.diagrams.files.get("Model-SV-1.sysmld");

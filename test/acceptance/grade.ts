@@ -95,7 +95,7 @@ export function checkDocument(docPath: string): Check[] {
     else if (statSync(p).size === 0) bad.push(`${link}: empty`);
   }
   // An image the generator could not export is a gap even though no link dangles.
-  for (const m of md.matchAll(/_Image not exported: ([^_\n]*)/g)) bad.push(`${m[1]!.trim()}: image not exported`);
+  for (const m of md.matchAll(/_Image not exported: ([^\n]*?)_(?:\n|$)/g)) bad.push(`${m[1]!.trim()}: image not exported`);
   return [
     check("views-17", missing.map((v) => `missing ${v}`)),
     check("links-resolve", bad),
