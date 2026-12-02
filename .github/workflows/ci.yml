@@ -35,4 +35,5 @@ jobs:
       - name: Integration tests on minimum VS Code
         run: xvfb-run -a npm run test:integration
       - name: Integration tests against the installed .vsix
+        timeout-minutes: 15
         run: SYSML_VSIX="$(ls sysml-editor-*.vsix)" xvfb-run -a npm run test:integration
