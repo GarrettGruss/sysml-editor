@@ -171,6 +171,15 @@ export const buildable = (b: DiagramBuild): boolean => rootProblem(b.kind, b.roo
 
 /** `keepFrame`: keep a package root's frame node (the plan's size check counts it, so the split threshold stays as it was). */
 export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: SourceMapper, keepFrame = false): DiagramDocument {
+  return tagKeywords(buildDiagram(index, b, sourceOf, keepFrame));
+}
+
+/** Marks the diagram so the view shows DoDAF tags as node keywords, resolved from the model when drawn (#249). */
+function tagKeywords(doc: DiagramDocument): DiagramDocument {
+  return { ...doc, dodaf: true };
+}
+
+function buildDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: SourceMapper, keepFrame: boolean): DiagramDocument {
   let doc = createDiagram(index, b.root.qualifiedName!, b.kind, { sourceOf, ...(b.only ? { elements: b.only } : {}) });
   if (b.extra.length) doc = addElements(doc, index, b.extra, { sourceOf }).doc;
   // Edges drawn while only the root's direct members were shown end on those members: draw them again once the nested ends are shown.

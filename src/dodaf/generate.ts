@@ -5,11 +5,12 @@ import { buildable, candidateBuilds, makeDiagram, missingRootAdvice } from "./di
 import { ToolError, type DiagramService, type DodafFiles } from "../agent-tools/types.js";
 import { dropDanglingImages, encodeLink, mergeDocument, writeDocument, type DocumentSection } from "./document.js";
 import { selectByMetadata } from "./library.js";
+import { functionHomes } from "./allocation.js";
 import { structureDiagrams } from "./structure.js";
 import { VIEWS } from "./mapping.js";
 import { planViews, type ViewPlan } from "./plan.js";
 import { escapeMd, renderMarkdown, type Gap, type Table } from "./render.js";
-import { annotated, attributeValue, descendants, doc } from "./tables/common.js";
+import { annotated, attributeValue, descendants, doc, metadataMember } from "./tables/common.js";
 import { buildAv1, buildAv2, buildCv1, buildDiv2, buildOv4, buildOv5a, buildStdV1, buildSv5a, buildSv4Functions, buildRequirementTrace } from "./tables/index.js";
 import type { ViewId } from "./mapping.js";
 
@@ -153,6 +154,32 @@ function sv10cNote(index: ModelIndex, root: Element): string | undefined {
   return `SV-10c shows only systems that exchange messages; ${lonely.slice(0, 12).join(", ")} ${lonely.length === 1 ? "has" : "have"} flows but no message`;
 }
 
+/** A plan note (not a gap) for SV-2 flows between systems whose functions have no SV-4 flow between them (either direction). */
+export function sv2Note(index: ModelIndex, root: Element): string | undefined {
+  const fns = annotated(index, root, "SystemFunction").filter((f) => f.kind.startsWith("action"));
+  const homes = functionHomes(index, root, fns);
+  // A usage stands for its definition on both sides of the comparison.
+  const norm = (e: Element): Element => (e.isUsage ? e.typeNames.map((t) => index.resolve(t, e)).find((d) => d?.isDefinition) ?? e : e);
+  const systems = new Set(annotated(index, root, "System").map(norm));
+  const key = (a: Element, b: Element): string => [a.qualifiedName ?? a.name ?? "", b.qualifiedName ?? b.name ?? ""].sort().join("|");
+  const fnPairs = new Set<string>();
+  for (const m of descendants(root)) {
+    if ((m.kind !== "flow" && m.kind !== "succession") || m.ends.length < 2) continue;
+    const e = m.ends.map((n) => index.resolve(n, m));
+    const a = e[0] && homes.get(e[0]);
+    const b = e[1] && homes.get(e[1]);
+    if (a && b) fnPairs.add(key(norm(a), norm(b)));
+  }
+  const missing = new Set<string>();
+  for (const m of descendants(root)) {
+    if (m.kind !== "flow" || m.ends.length < 2) continue;
+    const [a, b] = m.ends.slice(0, 2).map((n) => { const t = index.resolve(n, m); return t ? norm(t) : undefined; });
+    if (a && b && a !== b && systems.has(a) && systems.has(b) && !fnPairs.has(key(a, b))) missing.add(`${a.name} to ${b.name}`);
+  }
+  if (missing.size === 0) return undefined;
+  return `SV-2 flows with no matching SV-4 function flow: ${[...missing].slice(0, 12).join(", ")}`;
+}
+
 async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, rs: Refresh, gaps: Gap[]): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string } | { skip: string }> {
   const svc = req.diagrams;
   if (!svc) return { skip: "the diagram view is not available" };
@@ -244,7 +271,7 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
       made.push(path);
       const stem = sd.fileName.replace(/\.sysmld$/, "").replace(`${baseName}-`, "");
       const target = `images/${stem}.${req.imageFormat}`;
-      const entry: ViewReport = { id: "SV-1", form: "diagram", status: "written", diagram: path, diagramCreated: !req.plan && !had, note: stem };
+      const entry: ViewReport = { id: "SV-1", form: "diagram", status: "written", diagram: path, diagramCreated: !req.plan && !had, note: `SV-1 structure: ${stem.replace(/^SV-1-Structure-?/, "") || baseName}` };
       extra.push(entry);
       if (req.plan) { entry.status = "planned"; entry.image = join(req.folder, target); continue; }
       const img = await svc.renderImage(path, req.imageFormat);
@@ -339,7 +366,8 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
       if (t.rows.length) section.markdown = [section.markdown, "**Functions per system**", renderMarkdown(t)].filter(Boolean).join("\n\n");
     }
     if (p.id === "OV-1") {
-      const n = doc(req.root);
+      const md = metadataMember(req.index, req.root, "ArchitectureDescription");
+      const n = (md ? attributeValue(req.index, md, "purpose") : undefined) || doc(req.root);
       if (n) section.narrative = escapeMd(n);
     }
     if (p.form === "diagram" && !p.empty) {
@@ -367,6 +395,10 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         } else {
           report.diagram = d.path;
           report.diagramCreated = d.created;
+          if (p.id === "SV-2") {
+            const note = sv2Note(req.index, req.root);
+            if (note) report.note = [report.note, note].filter(Boolean).join("; ");
+          }
           if (p.id === "SV-10c") {
             const note = sv10cNote(req.index, req.root);
             if (note) report.note = [report.note, note].filter(Boolean).join("; ");

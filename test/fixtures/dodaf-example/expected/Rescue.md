@@ -55,7 +55,7 @@ _No capability specialises another, so the taxonomy is flat; relate capabilities
 
 ## OV-1 High-Level Operational Concept Graphic
 
-A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team.
+Show how an incident is received, dispatched and resolved
 
 ![OV-1 High-Level Operational Concept Graphic](images/OV-1.svg)
 

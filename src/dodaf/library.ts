@@ -1,6 +1,6 @@
 /** The DoDAF annotation library: selecting elements by metadata (D76) and copying the file (D85). No `vscode` import. */
 import type { Element } from "../model/index.js";
-import type { ModelIndex } from "../model/index.js";
+import { supertypesOf, type ModelIndex } from "../model/index.js";
 
 export const DODAF_PACKAGE = "DoDAF";
 export const DODAF_FILE_NAME = "DoDAF.sysml";
@@ -83,4 +83,19 @@ export async function addLibrary(fs: LibraryFs, source: string, destDir: string)
   await fs.mkdirs(destDir);
   await fs.writeText(path, text);
   return { status: "copied", path };
+}
+
+/** The DoDAF library tag (`System`, `OperationalPerformer`, ...) of `el`: its own, else that of its types and supertypes. */
+export function dodafTag(index: ModelIndex, el: Element, seen = new Set<Element>()): string | undefined {
+  if (seen.has(el)) return undefined;
+  seen.add(el);
+  for (const n of annotationNames(index, el)) {
+    const r = index.resolve(n, el);
+    if (r?.name && r.qualifiedName === `${DODAF_PACKAGE}::${r.name}` && r.kind === "metadata def") return r.name;
+  }
+  for (const t of supertypesOf(index, el)) {
+    const r = dodafTag(index, t, seen);
+    if (r) return r;
+  }
+  return undefined;
 }

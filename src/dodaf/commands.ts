@@ -32,7 +32,7 @@ export function registerDodafCommands(extensionUri: vscode.Uri, agent: AgentInte
     const folder = vscode.workspace.workspaceFolders?.[0];
     if (!folder) {
       void showWarning("Open a folder first: the DoDAF library is copied into the workspace.");
-      return;
+      return undefined;
     }
     const source = vscode.Uri.joinPath(extensionUri, "dist", "resources", "dodaf", DODAF_FILE_NAME).fsPath;
     const result = await addLibrary(vscodeFs, source, folder.uri.fsPath);
@@ -41,6 +41,7 @@ export function registerDodafCommands(extensionUri: vscode.Uri, agent: AgentInte
         ? `Added ${DODAF_FILE_NAME} to the workspace root.`
         : `${DODAF_FILE_NAME} already exists in the workspace root; it was not changed.`,
     );
+    return { library: result.status, path: result.path };
   });
   return vscode.Disposable.from(add, generate);
 }
