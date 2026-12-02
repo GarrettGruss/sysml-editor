@@ -324,6 +324,33 @@ const grow = (b: Box, m: number): Box => ({ x: b.x - m, y: b.y - m, w: b.w + 2 *
  * `avoid` are boxes (the end nodes) always kept clear of, on top of `ctx.nodes`.
  */
 export function placeLabel(pts: readonly Pt[], w: number, h: number, avoid: readonly Box[], ctx: LabelContext = {}): Rect {
+  return placeLabelImpl(pts, w, h, avoid, ctx, false)!;
+}
+
+/** The longest distance from a label to its own line (issue 248). */
+export const LABEL_REACH = 24;
+
+/** Distance from a box to a segment (0 when they touch). */
+function boxSegDist(b: Box, p: Pt, q: Pt): number {
+  const n = Math.max(1, Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / 2));
+  let best = Infinity;
+  for (let i = 0; i <= n; i++) {
+    const x = p.x + ((q.x - p.x) * i) / n, y = p.y + ((q.y - p.y) * i) / n;
+    best = Math.min(best, Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h)));
+  }
+  return best;
+}
+export const boxRouteDist = (b: Box, pts: readonly Pt[]): number => Math.min(Infinity, ...pts.slice(1).map((q, i) => boxSegDist(b, pts[i]!, q)));
+
+/**
+ * As `placeLabel`, but only a spot within LABEL_REACH of the line and nearer to it than to any other line (issue 248);
+ * a container's border may then run under the label. Undefined when there is none.
+ */
+export function placeLabelNear(pts: readonly Pt[], w: number, h: number, avoid: readonly Box[], ctx: LabelContext = {}): Rect | undefined {
+  return placeLabelImpl(pts, w, h, avoid, ctx, true);
+}
+
+function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonly Box[], ctx: LabelContext, strict: boolean): Rect | undefined {
   const segs = pts.slice(1).map((q, i) => ({ p: pts[i]!, q, len: Math.abs(q.x - pts[i]!.x) + Math.abs(q.y - pts[i]!.y) })).sort((s, t) => t.len - s.len);
   const cands: Rect[] = [];
   // The middle of the longest stretch of a segment between the borders of the boxes it crosses, as a fraction of the
@@ -387,6 +414,15 @@ export function placeLabel(pts: readonly Pt[], w: number, h: number, avoid: read
     list.find((c) => nodeFree(c, 2)) ??
     list.find((c) => nodeFree(c, 0)) ??
     list[0];
+  // A spot near its own line first: within reach, and nearer to it than to any other line (issue 248).
+  const near = (c: Rect) => { const d = boxRouteDist(c, pts); return d <= LABEL_REACH && (ctx.routes ?? []).every((r) => boxRouteDist(c, r) > d); };
+  const leafFree = (c: Rect) => !avoid.some((n) => hit(c, grow(n, 2))) && !(ctx.nodes ?? []).some((n) => !holds.has(n) && hit(c, grow(n, 2)));
+  const close = off.filter((c) => near(c));
+  const pickNear = (list: Rect[]) =>
+    list.find((c) => nodeFree(c, 4) && othersFree(c)) ?? list.find((c) => nodeFree(c, 4) && labelsFree(c)) ?? list.find((c) => nodeFree(c, 2) && labelsFree(c)) ??
+    list.find((c) => leafFree(c) && othersFree(c)) ?? list.find((c) => leafFree(c) && labelsFree(c));
+  const best = pickNear(close.filter(inFrame)) ?? pickNear(close);
+  if (best || strict) return best;
   // The frame is a preference: a spot inside it first, then any spot off the route.
   return pick(off.filter(inFrame)) ?? pick(off) ?? cands[0] ?? { x: 0, y: 0, w, h };
 }
@@ -597,4 +633,47 @@ export function separateChannels(items: { pts: Pt[]; pair: string; ok: (pts: Pt[
 function segOf(route: Pt[], p: Pt, q: Pt): [Pt, Pt] {
   for (let j = 1; j < route.length; j++) if (collinearOverlap(p, q, route[j - 1]!, route[j]!) > 0) return [route[j - 1]!, route[j]!];
   return [p, p];
+}
+
+export interface StubItem { pts: Pt[]; src: Box; tgt: Box; /** The shortest first and last segments before a bend. */ minStart: number; minEnd: number; ok: (pts: Pt[]) => boolean }
+
+/**
+ * Moves the first (or last) bend of a route away from its end node when the segment before it is too short to show
+ * the end's decoration or to read as leaving the node (issue 248). The lines leaving one side of a node move together,
+ * so the channels they run in keep their order and spacing.
+ */
+export function lengthenStubs(items: StubItem[]): void {
+  type Want = { it: StubItem; start: boolean; need: number };
+  const groups = new Map<string, Want[]>();
+  const boxKey = new Map<Box, number>();
+  const keyOf = (b: Box) => { if (!boxKey.has(b)) boxKey.set(b, boxKey.size); return boxKey.get(b)!; };
+  for (const it of items) {
+    const n = it.pts.length;
+    if (n < 4) continue;
+    for (const start of [true, false]) {
+      const [e, b, box, min] = start ? [it.pts[0]!, it.pts[1]!, it.src, it.minStart] : [it.pts[n - 1]!, it.pts[n - 2]!, it.tgt, it.minEnd];
+      if (!eq(e.x, b.x) && !eq(e.y, b.y)) continue;
+      const side = sideOf(e, box);
+      if (!side) continue;
+      const len = Math.abs(e.x - b.x) + Math.abs(e.y - b.y);
+      const k = `${keyOf(box)}:${side}`;
+      groups.set(k, [...(groups.get(k) ?? []), { it, start, need: Math.max(0, min - len) }]);
+    }
+  }
+  for (const g of groups.values()) {
+    const shift = Math.max(...g.map((w) => w.need));
+    if (shift <= 0) continue;
+    for (const { it, start } of g) {
+      const n = it.pts.length, i = start ? 1 : n - 2, j = start ? 2 : n - 3, e = start ? it.pts[0]! : it.pts[n - 1]!;
+      const before = it.pts.map((p) => ({ ...p }));
+      const hz = eq(e.y, it.pts[i]!.y), dir = Math.sign(hz ? it.pts[i]!.x - e.x : it.pts[i]!.y - e.y);
+      if (dir === 0) continue;
+      for (const k of [i, j]) { const q = it.pts[k]!; it.pts[k] = hz ? { x: q.x + dir * shift, y: q.y } : { x: q.x, y: q.y + dir * shift }; }
+      const seg = (ps: Pt[], a: number, b: number) => Math.abs(ps[a]!.x - ps[b]!.x) + Math.abs(ps[a]!.y - ps[b]!.y);
+      // The other end's segment may change too (a route of three segments): it must not get too short.
+      const [o, p, min] = start ? [n - 1, n - 2, it.minEnd] : [0, 1, it.minStart];
+      const worse = seg(it.pts, o, p) < min && seg(it.pts, o, p) < seg(before, o, p);
+      if (!it.ok(it.pts) || worse) it.pts.splice(0, n, ...before);
+    }
+  }
 }

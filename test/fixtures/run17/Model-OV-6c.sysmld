@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::OperationalContext",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::OperationalContext"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::OperationalContext::caller"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::OperationalContext::callTaker"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::OperationalContext::dispatcher"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::OperationalContext::responder"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::OperationalContext::reportEmergencyMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::OperationalContext::handOffIncidentMsg",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::OperationalContext::assignUnitMsg",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::OperationalContext::reportStatusMsg",
+      "source": "n5",
+      "target": "n4"
+    }
+  ]
+}
