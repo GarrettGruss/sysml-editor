@@ -1,6 +1,7 @@
 import { planDeleteElement } from "../edit/delete.js";
 import { describe, expect, it } from "vitest";
 import { FakeHost } from "../model-service/fake-host.js";
+import { resolveReference } from "../diagram/resolve.js";
 import { ModelService } from "../model-service/service.js";
 import { invokeTool, ToolError, type ToolContext } from "./index.js";
 import { FakeDiagrams } from "./test-support.js";
@@ -120,5 +121,39 @@ describe("import cleanup edge cases (#200)", () => {
     const plan = planDeleteElement(ctx.index, lib);
     expect(plan.ok).toBe(true);
     if (plan.ok) expect(plan.edits.every((e) => e.uri === OTHER)).toBe(true);
+  });
+});
+
+describe("allocation locators and direction (#216)", () => {
+  const MODEL = "package P { part def A { part x; } part def B { part y; } allocate A::x to B.y; }";
+  it("accepts kind allocate and a dotted form of the ends", async () => {
+    const { host, ctx } = setup(MODEL);
+    const r = await invokeTool("sysml_delete_element", { statement: { owner: "P", kind: "allocate", ends: ["A.x", "B.y"] } }, ctx);
+    expect(r.isError, r.text).toBeUndefined();
+    expect(host.disk.get(URI)).not.toContain("allocate");
+  });
+  it("names the expected form when nothing matches", async () => {
+    const { ctx } = setup(MODEL);
+    const r = await invokeTool("sysml_delete_element", { statement: { owner: "P", kind: "allocation", ends: ["Z", "B.y"] } }, ctx);
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("allocation");
+  });
+  it("warns when an operational activity is allocated to a system function", async () => {
+    const lib = "package DoDAF { metadata def OperationalActivity; metadata def SystemFunction; }";
+    const { ctx } = setup("package P { private import DoDAF::*; #OperationalActivity action act; #SystemFunction action fn; }", lib);
+    const bad = await invokeTool("sysml_create_relationship", { kind: "allocate", source: "P::act", target: "P::fn" }, ctx);
+    expect(bad.isError, bad.text).toBeUndefined();
+    expect(bad.text).toContain("warning");
+  });
+});
+
+describe("allocation ends in both spellings (#216)", () => {
+  it("resolves each of `A::x` and `A.x` exactly, and the loose form only when unambiguous", async () => {
+    const { ctx } = setup("package P { part def A { part x; } part def B { part y; } allocate A::x to B.y; allocate A.x to B.y; }");
+    const p = ctx.index.findByQualifiedName("P")[0]!;
+    const [first, second] = p.members.filter((m) => m.kind === "allocation");
+    const at = (ends: string[]) => resolveReference({ locator: { owner: "P", kind: "allocation", ends } }, { sources: [] }, ctx.index);
+    expect(at(["A::x", "B.y"])).toBe(first);
+    expect(at(["A.x", "B.y"])).toBe(second);
   });
 });

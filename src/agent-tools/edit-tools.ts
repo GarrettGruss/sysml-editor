@@ -5,6 +5,7 @@
  */
 import { isLibraryUri, unquoteName, virtualNode, type Element } from "../model/index.js";
 import { isCode, tokenize } from "../edit/text.js";
+import { selectByMetadata } from "../dodaf/library.js";
 import { resolveReference, statementFingerprint } from "../diagram/resolve.js";
 import type { OpFailure, OpOk, OpResult, Properties, Target } from "../model-service/service.js";
 import type { MetadataSpec, MetadataValue } from "../edit/index.js";
@@ -64,6 +65,14 @@ export function ok(r: OpResult): OpOk {
 async function diagramTarget(ctx: ToolContext, ed: EditContext, input: Record<string, unknown>): Promise<{ uri: string; path: string } | undefined> {
   if (typeof input.diagram !== "string") return undefined;
   return { uri: await ed.diagramUri(input.diagram), path: input.diagram };
+}
+
+/** DoDAF allocates a function to an activity (or to a system), never an activity to a function (#216). */
+function allocateDirectionWarning(ctx: ToolContext, source: Element, target: Element): string | undefined {
+  const activities = selectByMetadata(ctx.index, "OperationalActivity");
+  const functions = selectByMetadata(ctx.index, "SystemFunction");
+  if (!activities.includes(source) || !functions.includes(target)) return undefined;
+  return "The source is an @OperationalActivity and the target an @SystemFunction. DoDAF (SV-5a) expects `allocate <system function> to <operational activity>` (or to the system that performs it); this allocation was written as asked, but the direction is probably reversed. Delete it and create it again with source and target swapped.";
 }
 
 export function summary(ctx: ToolContext, r: OpOk, extra: Record<string, unknown> = {}) {
@@ -191,7 +200,7 @@ const deleteElement: ToolDefinition = {
   description:
     "Delete an element from the MODEL: its whole declaration (and the imports that point at it; with its body, owned members and attached documentation) is removed from the .sysml source and saved, and nodes for it are removed from every diagram file. " +
     "This is different from sysml_remove_from_diagram, which only removes a node from a diagram and leaves the model untouched. References to the deleted element elsewhere are not rewritten and will no longer resolve (check with sysml_validate); the result reports how many remain (`remainingReferences`) and where. " +
-    "`element` is the qualified name; an unnamed relationship (succession, transition, message, dependency, satisfy, derivation or connection; it has no qualified name) is given as `statement` (an `import` statement too: ends [target], e.g. [\"Lib::*\"]), the `locator` that sysml_read_diagram or sysml_read_requirements_document lists for it ({ owner, kind, ends, index? }). " +
+    "`element` is the qualified name; an unnamed relationship (succession, transition, message, dependency, satisfy, derivation, connection or allocation; it has no qualified name) is given as `statement` (an `import` statement too: ends [target], e.g. [\"Lib::*\"]), the `locator` that sysml_read_diagram or sysml_read_requirements_document lists for it ({ owner, kind, ends, index? }); an allocate statement has kind \"allocation\" (\"allocate\" is accepted) and its ends as written (`A::x` and `A.x` both match). " +
     "Deleting an action, state, control node or message also deletes the successions, transitions and flows that connect it, in the same edit (listed in `alsoDeleted`). A succession written as `then x;` inside a node declaration cannot be deleted on its own. " +
     "A feature that a usage only inherits from its definition (for example Model::vehicle1::engine, declared in Vehicle) cannot be deleted from the usage: the error names the declaring definition. " +
     "Applied directly; the user can undo it in one step. Refused for files with syntax errors and in an untrusted workspace.",
@@ -201,7 +210,7 @@ const deleteElement: ToolDefinition = {
       element: { type: "string", minLength: 1, description: "Qualified name of the element to delete." },
       statement: {
         type: "object",
-        description: "An unnamed relationship (succession, transition, message, dependency, satisfy, derivation, connection): its locator.",
+        description: "An unnamed relationship (succession, transition, message, dependency, satisfy, derivation, connection, allocation): its locator. For an allocate statement `kind` is \"allocation\" (\"allocate\" is accepted) and `ends` are as written, e.g. [\"A::x\", \"B.y\"].",
         properties: { owner: { type: "string", minLength: 1 }, kind: { type: "string", minLength: 1 }, ends: { type: "array", items: { type: "string" } }, index: { type: "integer", minimum: 0 }, fingerprint: { type: "string", description: "The `fingerprint` that sysml_read_diagram lists with the locator; the call is refused when the statement is no longer the one that was read." } },
         required: ["owner", "kind", "ends"],
         additionalProperties: false,
@@ -219,7 +228,7 @@ const deleteElement: ToolDefinition = {
       const { fingerprint, ...loc } = input.statement as { owner: string; kind: string; ends: string[]; index?: number; fingerprint?: string };
       const el = resolveReference({ locator: loc }, { sources: [] }, ctx.index);
       if (el) staleCheck(ctx, el, loc.index, fingerprint);
-      if (!el) throw new ToolError(`No ${loc.kind} with ends [${(loc.ends ?? []).join(", ")}] in "${loc.owner}". Use the locator from sysml_read_diagram exactly as listed (add \`index\` when several are alike).`);
+      if (!el) throw new ToolError(`No ${loc.kind} with ends [${(loc.ends ?? []).join(", ")}] in "${loc.owner}". Use the locator from sysml_read_diagram exactly as listed (an allocate statement has kind \"allocation\", or \"allocate\", and ends such as [\"A::x\", \"B.y\"] as written) (add \`index\` when several are alike).`);
       if (isLibraryUri(el.uri)) throw new ToolError("That statement is standard library content, which is read-only.");
       t = { element: el };
       label = `${loc.kind} ${loc.ends.join(" to ")} in ${loc.owner}`;
@@ -338,7 +347,7 @@ const repairElement: ToolDefinition = {
       element: { type: "string", minLength: 1, description: "Qualified name of the element or relationship." },
       statement: {
         type: "object",
-        description: "An unnamed statement: its locator.",
+        description: "An unnamed statement: its locator. For an allocate statement `kind` is \"allocation\" (\"allocate\" is accepted) and `ends` are as written.",
         properties: { owner: { type: "string", minLength: 1 }, kind: { type: "string", minLength: 1 }, ends: { type: "array", items: { type: "string" } }, index: { type: "integer", minimum: 0 }, fingerprint: { type: "string" } },
         required: ["owner", "kind", "ends"],
         additionalProperties: false,
@@ -357,7 +366,7 @@ const repairElement: ToolDefinition = {
     if (input.statement !== undefined && typeof input.statement === "object") {
       const { fingerprint, ...loc } = input.statement as { owner: string; kind: string; ends: string[]; index?: number; fingerprint?: string };
       const el = resolveReference({ locator: loc }, { sources: [] }, ctx.index);
-      if (!el) throw new ToolError(`No ${loc.kind} with ends [${(loc.ends ?? []).join(", ")}] in "${loc.owner}". Use the locator from sysml_read_diagram exactly as listed.`);
+      if (!el) throw new ToolError(`No ${loc.kind} with ends [${(loc.ends ?? []).join(", ")}] in "${loc.owner}". Use the locator from sysml_read_diagram exactly as listed (an allocate statement has kind \"allocation\", or \"allocate\", and ends such as [\"A::x\", \"B.y\"] as written).`);
       staleCheck(ctx, el, loc.index, fingerprint);
       if (isLibraryUri(el.uri)) throw new ToolError("That statement is standard library content, which is read-only.");
       t = { element: el };
@@ -402,7 +411,7 @@ const createRelationship: ToolDefinition = {
     "`kind: \"succession\"` adds `first <source> then <target>;` (with `guard`: `first <source> if <guard> then <target>;`) to `owner`, an action or action definition, after the two nodes; `source` and `target` are member names or qualified names of its actions or control nodes, or `start` and `done`; a succession that already exists is refused. " +
     "`kind: \"transition\"` adds `transition first <source> [accept <trigger>] [if <guard>] [do <effect>] then <target>;` to `owner`, a state or state definition; `source` and `target` are its states (`trigger`, `guard` and `effect` are source text, parsed before anything is changed and refused with the syntax error when invalid). " +
     "`kind: \"message\"` adds `message [name] [of <itemType>] from <from> to <to>;` to `owner`, an occurrence, part or interaction, written as `then message ...;` right after its last message so it comes last in time order; `from` and `to` are names of the parts taking part. " +
-    "`kind: \"allocate\"` adds `allocate <source> to <target>;` to `owner` (default: the package that holds `source`); `source` and `target` are qualified names of the allocated and the allocated-to elements. " +
+    "`kind: \"allocate\"` adds `allocate <source> to <target>;` to `owner` (default: the package that holds `source`); `source` and `target` are qualified names of the allocated and the allocated-to elements. Direction for DoDAF: the source is the system function and the target the operational activity or the system that performs it (function to activity, function to system), never activity to function; the result carries a `warning` when an @OperationalActivity is allocated to an @SystemFunction. " +
     "`kind: \"flow\"` adds `flow [name] [of <itemType>] from <from> to <to> [{ doc }];` to `owner`, a part, action or package-level usage; `from` and `to` are feature paths relative to owner (`dispatcher.orders`), `itemType` the item definition carried, `name` and `documentation` optional. " +
     "With `diagram`, the new edge is also placed on that diagram when both ends are shown; a specialization is a derived edge, drawn automatically when both definitions are on the diagram (the result reports `placed: true, derivedEdge: true`). Applied directly, saved, one undo step. Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed.",
   inputSchema: {
@@ -489,8 +498,9 @@ const createRelationship: ToolDefinition = {
       const ownerT = typeof input.owner === "string" && input.owner !== "" ? locate(ctx, ed, input.owner, "owner element") : undefined;
       const refusal = ownerT?.context ? ed.service.refuseIfInherited(ownerT, "extended") : undefined;
       if (refusal) throw refused(refusal);
+      const warning = allocateDirectionWarning(ctx, a.element, b.element);
       const r = ok(await ed.service.allocate(a.element, b.element, ownerT?.element, origin, relMeta));
-      return summary(ctx, r, { created: { kind: "allocate", source: input.source, target: input.target }, ...placementNote(ctx, r, target) });
+      return summary(ctx, r, { created: { kind: "allocate", source: input.source, target: input.target }, ...(warning ? { warning } : {}), ...placementNote(ctx, r, target) });
     }
     if (input.kind === "specialization" || input.kind === "dependency") {
       const a = relationshipEnd(ctx, ed, need("source"), "source");
