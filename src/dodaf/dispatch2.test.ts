@@ -32,19 +32,19 @@ describe("DoDAF generator on the nested one-liner model (#153, #154)", () => {
   it("draws nested performers, capabilities, flows between functions and resource flows only", async () => {
     const { stats, diagrams, report } = await run();
     expect(Object.fromEntries(stats)).toEqual({
-      "CV-2": "Model::Capabilities n=6 e=0",
+      "CV-2": "Model::Capabilities n=5 e=0",
       "OV-1": "Model::Operational::dispatchEnterprise n=14 e=0",
       "OV-2": "Model::Operational::dispatchEnterprise n=14 e=11",
       "OV-5b-HandleEmergency": "Model::Operational::HandleEmergency n=13 e=12",
       "OV-6c": "Model::Operational::dispatchEnterprise n=9 e=8",
       "SV-1": "Model::Systems::dispatchSystems n=7 e=6",
-      "SV-1-Structure": "Model::Systems n=7 e=0",
+      "SV-1-Structure": "Model::Systems n=6 e=0",
       "SV-2": "Model::Systems::dispatchSystems n=7 e=7",
-      "SV-4-Overview": "Model::Systems n=7 e=6",
+      "SV-4-Overview": "Model::Systems n=6 e=6",
       "SV-4-CallHandlingSystem": "Model::Systems::CallHandlingSystem n=6 e=0",
       "SV-4-ComputerAidedDispatch": "Model::Systems::ComputerAidedDispatch n=9 e=4",
       "SV-4-GeographicInformationService": "Model::Systems::GeographicInformationService n=3 e=0",
-      "SV-4-OtherSystems": "Model::Systems n=7 e=0",
+      "SV-4-OtherSystems": "Model::Systems n=6 e=0",
       "SV-10c": "Model::Systems::dispatchSystems n=7 e=9",
     });
     expect(report.views.filter((v) => v.status === "skipped")).toEqual([]);

@@ -223,16 +223,24 @@ export async function layoutDiagram(vm: ViewModel, elk: ElkLike, measure: Measur
 
   const place = async (pid: string | undefined, loose: VmNode[], sizes: Map<string, { w: number; h: number }>): Promise<{ pos: Map<string, { x: number; y: number }>; routes: { id: string; pts: Pt[] }[] }> => {
     const ids = new Set(loose.map((k) => k.id));
-    const seen = new Set<string>();
+    const seen = new Map<string, NonNullable<ElkGraph["edges"]>[number]>();
     const edges: NonNullable<ElkGraph["edges"]> = [];
     for (const e of vm.edges) {
       const s = liftTo(e.source, pid);
       const t = liftTo(e.target, pid);
       if (s === undefined || t === undefined || s === t || !ids.has(s) || !ids.has(t)) continue;
       const key = `${s}\u0000${t}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      edges.push({ id: e.id, sources: [s], targets: [t], ...(flowsDown(vm) && e.label ? { labels: [{ id: `${e.id}:label`, text: e.label, width: labelSize(e.label, measure).w + 4, height: labelSize(e.label, measure).h + 2 }] } : {}) });
+      // Every label of the lines between the two (either direction) is given to ELK on the one edge it lays out, so the
+      // layers leave room for them and the renderer can put each next to its own line (#232).
+      const label = e.label ? { id: `${e.id}:label`, text: e.label, width: labelSize(e.label, measure).w + 8, height: labelSize(e.label, measure).h + 4 } : undefined;
+      const had = seen.get(key) ?? seen.get(`${t}\u0000${s}`);
+      if (had) {
+        if (label) had.labels = [...(had.labels ?? []), label];
+        if (seen.has(key)) continue;
+      }
+      const edge = { id: e.id, sources: [s], targets: [t], ...(label && !had ? { labels: [label] } : {}) };
+      seen.set(key, edge);
+      edges.push(edge);
     }
     // A node with self-loops is given room for them (and their labels) around it.
     const extents = new Map(loose.map((k) => [k.id, extentOf(k.id, sizes.get(k.id)!)] as const));
@@ -252,6 +260,16 @@ export async function layoutDiagram(vm: ViewModel, elk: ElkLike, measure: Measur
       let res = await elk.layout(graph);
       // A long chain makes a strip or a column far from the page's shape: wrap it into rows or columns (#215).
       let wrapped = false;
+      // Containers drawn with their contents inside are wide: a row of three or more of them is turned the other way
+      // (a column), which keeps ELK's routes, when that is closer to the page's shape (#232).
+      if (!flowsDown(vm) && edges.length && loose.length >= 3 && loose.length < 7 && loose.some((k) => children.has(k.id)) && aspectOf(res, sizes) > MAX_ASPECT) {
+        const turned = JSON.parse(retry) as ElkGraph;
+        turned.layoutOptions = { ...turned.layoutOptions, "elk.direction": flowsDown(vm) ? "RIGHT" : "DOWN" };
+        try {
+          const alt = await elk.layout(turned);
+          if (aspectOf(alt, sizes) < aspectOf(res, sizes)) res = alt;
+        } catch { /* keep the first layout */ }
+      }
       if (edges.length && loose.length >= 7 && aspectOf(res, sizes) > MAX_ASPECT) {
         const again = JSON.parse(retry) as ElkGraph;
         again.layoutOptions = { ...again.layoutOptions, "elk.layered.wrapping.strategy": "MULTI_EDGE", "elk.aspectRatio": "1.6" };

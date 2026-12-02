@@ -61,13 +61,17 @@ function path(a: Pt, da: Side, b: Pt, db: Side, mid?: number): Pt[] {
   // One horizontal, one vertical: a single bend when both directions agree with where the other end is.
   if (horiz(da)) {
     const ok = (da === "R" ? b.x > a.x : b.x < a.x) && (db === "U" ? a.y < b.y : a.y > b.y);
-    if (ok) return [a, { x: b.x, y: a.y }, b];
+    if (ok && mid === undefined) return [a, { x: b.x, y: a.y }, b];
     const sa = step(a, da, STUB), sb = step(b, db, STUB);
+    // A lane for the vertical leg: around a box in the way (#232).
+    if (mid !== undefined) return [a, { x: mid, y: a.y }, { x: mid, y: sb.y }, sb, b];
     return [a, sa, { x: sa.x, y: sb.y }, sb, b];
   }
   const ok = (da === "D" ? b.y > a.y : b.y < a.y) && (db === "L" ? a.x < b.x : a.x > b.x);
-  if (ok) return [a, { x: a.x, y: b.y }, b];
+  if (ok && mid === undefined) return [a, { x: a.x, y: b.y }, b];
   const sa = step(a, da, STUB), sb = step(b, db, STUB);
+  // The last segment into b stays at least a stub long, so the arrowhead fits.
+  if (mid !== undefined && Math.abs(b.x - mid) >= STUB && (db === "L" ? mid < b.x : mid > b.x)) return [a, sa, { x: mid, y: sa.y }, { x: mid, y: b.y }, b];
   return [a, sa, { x: sb.x, y: sa.y }, sb, b];
 }
 
@@ -158,7 +162,8 @@ export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obst
   for (const sa of aSide ? [aSide] : sides) for (const sb of bSide ? [bSide] : sides) for (const fa of fracs(aSide)) for (const fb of fracs(bSide)) {
     const pa = anchor(a, sa, fa === undefined ? undefined : along(a, sa, fa)), pb = anchor(b, sb, fb === undefined ? undefined : along(b, sb, fb));
     // Only routes with both ends horizontal or both vertical have a middle segment to move onto a lane.
-    const mids: (number | undefined)[] = horiz(sa) === horiz(sb) ? [undefined, ...lanesX, ...lanesY] : [undefined];
+    // A route with one horizontal and one vertical end may move its free vertical leg onto a lane (#232).
+    const mids: (number | undefined)[] = horiz(sa) === horiz(sb) ? [undefined, ...lanesX, ...lanesY] : [undefined, ...lanesX];
     for (const m of mids) {
       const r = clean(path(pa, sa, pb, sb, m));
       const c = cost(r);

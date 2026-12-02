@@ -48,7 +48,7 @@ function allUnder(root: Element, pred: (e: Element) => boolean): Element[] {
 function sizeOf(index: ModelIndex, id: ViewId, kind: DiagramKind, from: Element, variant?: PlanVariant, systems?: readonly string[]): { n: number; e: number } {
   try {
     const b = candidateBuilds(index, id, kind, from, variant, systems).find(buildable);
-    const d = b ? makeDiagram(index, b, makeSourceMapper()) : undefined;
+    const d = b ? makeDiagram(index, b, makeSourceMapper(), true) : undefined;
     return { n: d?.nodes.length ?? 0, e: d?.edges.length ?? 0 };
   } catch { return { n: 0, e: 0 }; }
 }
