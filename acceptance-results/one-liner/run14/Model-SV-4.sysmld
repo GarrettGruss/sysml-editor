@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model"
+    },
+    {
+      "id": "n10",
+      "ref": "Model::ReportUnitStatus",
+      "parent": "n5"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::CallHandlingSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::CadSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::RadioSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::VehicleTerminal",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::PresentCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::CreateIncident",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::RecommendUnit",
+      "parent": "n3"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::RelayOrder",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::fnCallData",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::fnIncident",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::fnOrder",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::fnRelayedOrder",
+      "source": "n9",
+      "target": "n10"
+    }
+  ]
+}

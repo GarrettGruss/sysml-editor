@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::DispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::DispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::DispatchSystems::callSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::DispatchSystems::cad",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::DispatchSystems::radio",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::DispatchSystems::terminal",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::DispatchSystems::callStandard",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::DispatchSystems",
+        "kind": "connect",
+        "ends": [
+          "callSystem",
+          "cad"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::DispatchSystems",
+        "kind": "connect",
+        "ends": [
+          "cad",
+          "radio"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::DispatchSystems",
+        "kind": "connect",
+        "ends": [
+          "radio",
+          "terminal"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    }
+  ]
+}

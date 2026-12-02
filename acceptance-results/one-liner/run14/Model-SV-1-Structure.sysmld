@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::CallHandlingSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::CadSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::RadioSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::VehicleTerminal",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::DispatchSystems",
+      "parent": "n1"
+    }
+  ],
+  "edges": []
+}
