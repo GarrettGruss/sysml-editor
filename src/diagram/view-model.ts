@@ -252,7 +252,8 @@ function behaviorEdge(index: ModelIndex, el: Element): Partial<VmEdge> {
   if (el.kind === "flow") {
     const f = analyze(index, owner).flows.find((x) => x.statement === el);
     if (!f) return {};
-    const lbl = f.item ?? `${f.sourceText} \u2192 ${f.targetText}`;
+    const nm = f.statement.name;
+    const lbl = f.item !== undefined && nm !== undefined && nm !== f.item ? `${nm} : ${f.item}` : (f.item ?? `${f.sourceText} \u2192 ${f.targetText}`);
     return { label: lbl };
   }
   if (el.kind === "transition") {

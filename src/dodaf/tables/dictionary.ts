@@ -30,15 +30,15 @@ export function buildAv2(index: ModelIndex, root: Element): Table {
   const all = descendants(root);
   const listedDefs = new Set(all.filter((e) => e.isDefinition && e.name !== undefined).map((e) => e));
   const typedByListed = (e: Element) => e.typeNames.some((t) => { const r = index.resolve(t, e); return r !== undefined && listedDefs.has(r); });
-  // An untagged part def that only owns connects, flows, messages and parts of listed defs is scaffolding (#228), as are its untagged flows.
+  // An untagged part def that only owns connects, flows, messages and parts of listed defs is scaffolding (#228), and untagged flows are left out everywhere (only @OperationalExchange-tagged flows are listed, so the rule is the same in every container).
   const wireKinds = ["connect", "connection", "flow", "message", "interface"];
   const wiring = (e: Element): boolean => e.kind === "part def" && dodafNames(index, e).length === 0 && e.members.some((m) => wireKinds.includes(m.kind)) &&
     e.members.every((m) => wireKinds.includes(m.kind) || m.kind === "doc" || m.kind === "ref item" || (m.kind === "item" && isRefUsage(index, m)) || (m.isUsage && m.kind === "part" && m.typeNames.some((t) => { const r = index.resolve(t, m); return r !== undefined && r.isDefinition; }))) &&
     !all.some((u) => u.isUsage && dodafNames(index, u).length > 0 && u.typeNames.some((t) => index.resolve(t, u) === e));
   const scaffold = new Set(all.filter(wiring));
-  const els = sortByName(all.filter((e) => isElementLike(e) && !scaffold.has(e) && (dodafNames(index, e).length > 0 || (e.name !== undefined && !(e.kind === "flow" && e.owner && scaffold.has(e.owner)) && (
+  const els = sortByName(all.filter((e) => isElementLike(e) && !scaffold.has(e) && (dodafNames(index, e).length > 0 || (e.name !== undefined && (
     e.kind === "requirement def" || e.kind === "item def" || e.kind === "part def" ||
-    ((e.kind === "requirement" || e.kind === "flow") && !typedByListed(e)))))));
+    (e.kind === "requirement" && !typedByListed(e)))))));
   const gaps: Gap[] = [];
   const rows = els.map((e) => {
     const d = doc(e);
