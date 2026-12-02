@@ -14,7 +14,9 @@ import { dropPackageFrame } from "../../dodaf/diagram-builds.js";
 import { arialMeasure as measure } from "./arial-measure.js";
 import { absoluteBoxes, type Box, type Pt } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
-import { buildSvg } from "./svg.js";
+import { pickEdge } from "./routing.js";
+import { buildSvg, mergeCandidates } from "./svg.js";
+import type { ViewModel, VmEdge } from "../../diagram/view-model.js";
 
 const elk = new ELK() as unknown as ElkLike;
 const dir = new URL("../../../test/fixtures/run17/", import.meta.url);
@@ -165,4 +167,63 @@ describe("run 17 OV-5b (#248)", () => {
       expect(svg.labels.get(f.id), f.id).toBeDefined();
     }
   });
+});
+
+describe("merged succession and flow (#248 review)", () => {
+  const box = (id: string, x: number, y: number) => ({ id, shape: "definition" as const, label: id, resolved: true, x, y });
+  const vmOf = (edges: Partial<VmEdge>[]): { vm: ViewModel; rel: Map<string, Box> } => {
+    const ns = [box("a", 0, 0), box("b", 0, 200)];
+    return {
+      vm: { kind: "actionFlow", root: "R", nodes: ns.map(({ x: _x, y: _y, ...n }) => n), edges: edges.map((e) => ({ derived: false, resolved: true, source: "a", target: "b", ...e }) as VmEdge) } as unknown as ViewModel,
+      rel: new Map(ns.map((n) => [n.id, { x: n.x, y: n.y, w: 120, h: 60 }])),
+    };
+  };
+
+  it("lets a press cycle from the succession to the flow on their shared line, so either can be selected (and deleted)", async () => {
+    const { vm, svg } = await render("OV-5b-HandleEmergency");
+    const f = vm.edges.find((e) => e.style === "flow")!, s = vm.edges.find((e) => e.style === "succession" && e.source === f.source && e.target === f.target)!;
+    const pts = svg.routes.get(f.id)!, mid = { x: (pts[0]!.x + pts[1]!.x) / 2, y: (pts[0]!.y + pts[1]!.y) / 2 };
+    const first = pickEdge(svg.routes, mid, 6);
+    expect([s.id, f.id]).toContain(first);
+    const second = pickEdge(svg.routes, mid, 6, first);
+    expect(new Set([first, second])).toEqual(new Set([s.id, f.id]));
+    expect(pickEdge(svg.routes, mid, 6, second)).toBe(first);
+    // Without a selection (hover, hit tests) the answer does not change.
+    expect(pickEdge(svg.routes, mid, 6)).toBe(first);
+  });
+
+  it("keeps a flow merged when its stored route is the succession's, and not when it has its own", () => {
+    const route = [{ x: 60, y: 60 }, { x: 60, y: 200 }];
+    expect(mergeCandidates(vmOf([{ id: "s", style: "succession", points: route }, { id: "f", style: "flow", points: route }]).vm).get("f")).toBe("s");
+    expect(mergeCandidates(vmOf([{ id: "s", style: "succession" }, { id: "f", style: "flow", points: [{ x: 90, y: 60 }, { x: 90, y: 200 }] }]).vm).has("f")).toBe(false);
+  });
+
+  it("routes and draws the flow on its own when the succession is not drawn", () => {
+    const { vm, rel } = vmOf([{ id: "s", style: "succession", fixed: true }, { id: "f", style: "flow", label: "x : Item" }]);
+    const r = buildSvg(vm, rel, measure);
+    expect(r.routes.has("s")).toBe(false);
+    expect(r.routes.get("f")?.length).toBeGreaterThanOrEqual(2);
+    expect(r.content).toMatch(/<g data-edge="f"[^>]*><polyline points=/);
+    const both = buildSvg(vmOf([{ id: "s", style: "succession" }, { id: "f", style: "flow", label: "x : Item" }]).vm, rel, measure);
+    expect(both.content).toMatch(/<g data-edge="f"[^>]*data-merged="true"[^>]*><\/g>/);
+  });
+});
+
+describe("label placement cost (#248 review)", () => {
+  it("places the labels of 200 lines quickly", () => {
+    const nodes: { id: string; shape: "definition"; label: string; resolved: true }[] = [], rel = new Map<string, Box>(), edges: VmEdge[] = [];
+    for (let i = 0; i < 40; i++) { nodes.push({ id: `n${i}`, shape: "definition", label: `N${i}`, resolved: true }); rel.set(`n${i}`, { x: (i % 8) * 220, y: Math.floor(i / 8) * 180, w: 120, h: 60 }); }
+    for (let i = 0; i < 200; i++) edges.push({ id: `e${i}`, source: `n${i % 40}`, target: `n${(i * 7 + 3) % 40}`, style: "flow", label: `item${i} : Thing${i}`, derived: false, resolved: true });
+    const vm = { kind: "general", root: "R", nodes, edges } as unknown as ViewModel;
+    // The same drawing without labels: the difference is what placing the labels costs (routing dominates the rest).
+    const bare = { ...vm, edges: edges.map(({ label: _l, ...e }) => e) } as ViewModel;
+    let t0 = performance.now();
+    buildSvg(bare, rel, measure);
+    const routing = performance.now() - t0;
+    t0 = performance.now();
+    const r = buildSvg(vm, rel, measure);
+    const labelling = performance.now() - t0 - routing;
+    expect(r.labels.size).toBeGreaterThan(150);
+    expect(labelling, `labels ${labelling} ms, routing ${routing} ms`).toBeLessThan(5000);
+  }, 120000);
 });

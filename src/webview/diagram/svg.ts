@@ -258,6 +258,27 @@ function drawLegend(vm: ViewModel, x: number, y: number, o: SvgOptions, measure:
   return { svg: g + "</g>", box: { x, y, w, h } };
 }
 
+const samePts = (a: readonly Pt[], b: readonly Pt[]) => a.length === b.length && a.every((p, i) => Math.abs(p.x - b[i]!.x) < 0.5 && Math.abs(p.y - b[i]!.y) < 0.5);
+
+/**
+ * Item flows that may be drawn on the line of a succession between the same two steps, flow id -> succession id
+ * (issue 248). Not a flow the user routed: its stored route must be absent or the succession's own.
+ */
+export function mergeCandidates(vm: ViewModel, overrides?: BuildExtras["overrides"]): Map<string, string> {
+  const out = new Map<string, string>();
+  const taken = new Set<string>();
+  for (const e of vm.edges) {
+    if (e.style !== "flow" || e.fixed || e.source === e.target || overrides?.get(e.id)?.points) continue;
+    const s = vm.edges.find((x) => x.style === "succession" && x.source === e.source && x.target === e.target && !taken.has(x.id));
+    if (!s) continue;
+    const sp = overrides?.get(s.id)?.points ?? s.points;
+    if (e.points && !(sp && samePts(e.points, sp))) continue;
+    out.set(e.id, s.id);
+    taken.add(s.id);
+  }
+  return out;
+}
+
 export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: Measure, o: SvgOptions = {}, extras: BuildExtras = {}): SvgResult {
   const abs = absoluteBoxes(vm, rel);
   const d = depth(vm);
@@ -296,18 +317,15 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     });
   }
   // An item flow between the same two steps as a succession is drawn on the succession's line, as one arrow labelled
-  // with the item (issue 248); not when either has a route of its own.
-  const ownRoute = (x: VmEdge) => !!extras.overrides?.get(x.id)?.points || !!x.points;
+  // with the item (issue 248). Candidates are routed last: one whose succession was not drawn gets a line of its own.
+  const candidates = mergeCandidates(vm, extras.overrides);
   const mergedInto = new Map<string, string>();
-  for (const e of vm.edges) {
-    if (e.style !== "flow" || e.fixed || e.source === e.target || ownRoute(e)) continue;
-    const s = vm.edges.find((x) => x.style === "succession" && !x.fixed && x.source === e.source && x.target === e.target && !ownRoute(x) && ![...mergedInto.values()].includes(x.id));
-    if (s && abs.has(e.source) && abs.has(e.target)) mergedInto.set(e.id, s.id);
-  }
-  for (const e of vm.edges) {
+  const routeOrder = [...vm.edges.filter((e) => !candidates.has(e.id)), ...vm.edges.filter((e) => candidates.has(e.id))];
+  for (const e of routeOrder) {
     const s = abs.get(e.source);
     const t = abs.get(e.target);
-    if (mergedInto.has(e.id)) continue;
+    const into = candidates.get(e.id);
+    if (into !== undefined && drawn.some((d) => d.e.id === into)) { mergedInto.set(e.id, into); continue; }
     if (e.fixed) {
       // A message: the route comes from time order (sequence layout) and is neither stored nor routed around nodes.
       const fixedPts = extras.routes?.get(e.id);
@@ -381,9 +399,9 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // A bend right next to an end leaves no room for its diamond or head, and a line hugging the node it ends at (issue 248).
   const stub = (style: string, start: boolean) => (style === "composition" && start ? 24 : style === "specialization" && !start ? 22 : 10);
   lengthenStubs(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, minStart: stub(d.e.style, true), minEnd: stub(d.e.style, false), ok: okFor(d) })));
-  for (const e of vm.edges) {
-    const into = mergedInto.get(e.id), base = into !== undefined ? drawn.find((d) => d.e.id === into) : undefined;
-    if (base) drawn.push({ e, pts: base.pts.map((p) => ({ ...p })), ends: base.ends });
+  for (const [id, into] of mergedInto) {
+    const e = vm.edges.find((x) => x.id === id)!, base = drawn.find((d) => d.e.id === into)!;
+    drawn.push({ e, pts: base.pts.map((p) => ({ ...p })), ends: base.ends });
   }
   for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.

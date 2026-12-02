@@ -16,7 +16,7 @@ import { checkEdges } from "./metrics.js";
 import { compartmentLabel, showMenu, type MenuItem } from "./menu.js";
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, dragBend, dragSegment, isHorizontal, routeHandleAt, segmentAt } from "./route-edit.js";
-import { clean, routeFits, type Side } from "./routing.js";
+import { clean, pickEdge, routeFits, type Side } from "./routing.js";
 import { endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleRelation, hasHandles, sideAt } from "./connect.js";
 import { quickBarItems } from "../../diagram/palette.js";
 import { buildScene } from "./scene.js";
@@ -206,26 +206,14 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   /** Distance from `p` to the nearest edge route within reach, if any. */
-  private edgeAt(p: Pt): string | undefined {
+  private edgeAt(p: Pt, cycle = false): string | undefined {
     if (!this.vm) return undefined;
-    const reach = 5 / this.view.k + 1;
-    let best: { id: string; d: number } | undefined;
-    for (const [id, pts] of this.drawn.routes) {
-      for (let i = 1; i < pts.length; i++) {
-        const a = pts[i - 1]!, b = pts[i]!;
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const len2 = dx * dx + dy * dy;
-        const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
-        const d = Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
-        if (d <= reach && (!best || d < best.d)) best = { id, d };
-      }
-    }
-    return best?.id;
+    return pickEdge(this.drawn.routes, p, 5 / this.view.k + 1, cycle ? this.selectedEdge : undefined);
   }
 
   /** An edge under the point, unless a node that is not a container is there (nodes win at their borders). */
-  private edgeHit(p: Pt): string | undefined {
-    const edge = this.edgeAt(p);
+  private edgeHit(p: Pt, cycle = false): string | undefined {
+    const edge = this.edgeAt(p, cycle);
     if (edge === undefined) return undefined;
     const node = hit(this.scene, p);
     return node === undefined || this.vm?.nodes.some((n) => n.parent === node) || this.vm?.nodes.find((n) => n.id === node)?.shape === "lifeline" ? edge : undefined;
@@ -337,7 +325,8 @@ export class SvgRenderer implements DiagramRenderer {
       this.selectEdge(lab);
       return begin(lab, labelHit(this.labelOf(lab)!.box, p, zoom, wasSelected));
     }
-    const edge = this.edgeHit(p);
+    // A second press on a line shared by two edges selects the other one (issue 248).
+    const edge = this.edgeHit(p, true);
     if (edge === undefined) return false;
     this.selectEdge(edge);
     const r = this.routeOf(edge);
