@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::DispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::DispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::DispatchSystems::callSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::DispatchSystems::dispatchSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::DispatchSystems::radioSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::DispatchSystems::locationService",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::DispatchSystems",
+        "kind": "connect",
+        "ends": [
+          "callSystem",
+          "dispatchSystem"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::DispatchSystems",
+        "kind": "connect",
+        "ends": [
+          "locationService",
+          "callSystem"
+        ]
+      },
+      "source": "n5",
+      "target": "n2"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::DispatchSystems",
+        "kind": "connect",
+        "ends": [
+          "dispatchSystem",
+          "radioSystem"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

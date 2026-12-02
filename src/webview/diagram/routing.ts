@@ -743,3 +743,86 @@ function boundsOfPts(pts: readonly Pt[]): Box {
   return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
 const rectDist = (a: Box, b: Box) => Math.hypot(Math.max(0, b.x - a.x - a.w, a.x - b.x - b.w), Math.max(0, b.y - a.y - a.h, a.y - b.y - b.h));
+
+/** Total length that `r` runs within 6 px of, and along, the other routes. */
+function nearOverlap(r: readonly Pt[], others: readonly (readonly Pt[])[]): number {
+  let n = 0;
+  for (const o of others) for (let i = 1; i < r.length; i++) for (let j = 1; j < o.length; j++) n += collinearOverlap(r[i - 1]!, r[i]!, o[j - 1]!, o[j]!, 6);
+  return n;
+}
+
+export interface DividerEnd { box: Box; /** y offsets of the compartment dividers drawn across the node. */ dividers: readonly number[]; headerH?: number }
+export interface DividerItem { pts: Pt[]; src?: DividerEnd | undefined; tgt?: DividerEnd | undefined; ok: (pts: Pt[]) => boolean }
+
+/**
+ * Moves an end that meets a left or right side on (or within 4 px of) a compartment divider off it, preferably into
+ * the header, so a line never seems to attach to a compartment instead of the box (issue 253). Ends already on that side
+ * keep 16 px from the moved one.
+ */
+export function moveOffDividers(items: DividerItem[], clear = 4): void {
+  const endsAt = (box: Box, x: number, skip: DividerItem) => items.flatMap((it) => it === skip ? [] : [it.src?.box === box ? it.pts[0] : undefined, it.tgt?.box === box ? it.pts[it.pts.length - 1] : undefined]).filter((p): p is Pt => !!p && Math.abs(p.x - x) < 1.5);
+  for (const it of items) for (const start of [true, false]) {
+    const end = start ? it.src : it.tgt, n = it.pts.length;
+    if (!end || n < 2) continue;
+    const p = start ? it.pts[0]! : it.pts[n - 1]!, q = start ? it.pts[1]! : it.pts[n - 2]!, { box } = end;
+    const onSide = Math.abs(p.x - box.x) < 1.5 || Math.abs(p.x - box.x - box.w) < 1.5;
+    const bad = (y: number) => end.dividers.some((d) => Math.abs(y - box.y - d) < clear);
+    if (!onSide || !eq(p.y, q.y) || !bad(p.y)) continue;
+    const others = endsAt(box, p.x, it);
+    // The moved end keeps at least the gap it has now to the nearest end on that side (up to 32 px), and at least 16 px.
+    const gap = Math.max(16, Math.min(32, ...others.map((o) => Math.abs(o.y - p.y))));
+    const lines = items.filter((x) => x !== it).map((x) => x.pts);
+    const before = nearOverlap(it.pts, lines);
+    let moved = false;
+    const top = Math.min(end.headerH ?? Infinity, ...end.dividers);
+    const head = top < box.h - 2 ? [0, -8, 8].map((k) => box.y + top / 2 + k) : [];
+    const near = end.dividers.flatMap((d) => [-8, 8, -12, 12].map((k) => box.y + d + k)).sort((a, b) => Math.abs(a - p.y) - Math.abs(b - p.y));
+    for (const y of [...head, ...near]) {
+      if (y <= box.y + 4 || y >= box.y + box.h - 4 || bad(y) || others.some((o) => Math.abs(o.y - y) < gap || (o.y - p.y) * (o.y - y) < 0)) continue;
+      let c: Pt[];
+      const far = n === 2 ? (start ? it.tgt : it.src) : undefined;
+      if (n === 2 && (!far || far.box.y + 4 < y && y < far.box.y + far.box.h - 4 && !far.dividers.some((d) => Math.abs(y - far.box.y - d) < clear))) {
+        // A straight line stays straight: both ends move.
+        c = [{ x: it.pts[0]!.x, y }, { x: it.pts[1]!.x, y }];
+      } else if (n === 2) {
+        const mx = (p.x + q.x) / 2;
+        c = [{ x: p.x, y }, { x: mx, y }, { x: mx, y: q.y }, { ...q }];
+        if (!start) c = [{ ...q }, { x: mx, y: q.y }, { x: mx, y }, { x: p.x, y }];
+      } else {
+        c = it.pts.map((r) => ({ ...r }));
+        const i = start ? 0 : n - 1, j = start ? 1 : n - 2;
+        c[i]!.y = y; c[j]!.y = y;
+      }
+      if (!it.ok(c) || nearOverlap(c, lines) > before) continue;
+      it.pts.splice(0, n, ...c);
+      moved = true;
+      break;
+    }
+    if (!moved) shiftSide(items, box, p.x, bad);
+  }
+}
+
+/** Moves every end on one side of a box (with the segment it leaves on) by the same amount, so none is on a divider and their spacing stays. */
+function shiftSide(items: DividerItem[], box: Box, x: number, bad: (y: number) => boolean): void {
+  const ends: { it: DividerItem; start: boolean }[] = [];
+  for (const it of items) for (const start of [true, false]) {
+    const end = start ? it.src : it.tgt, n = it.pts.length, p = start ? it.pts[0]! : it.pts[n - 1]!, q = start ? it.pts[1]! : it.pts[n - 2]!;
+    if (end?.box === box && Math.abs(p.x - x) < 1.5 && eq(p.y, q.y)) ends.push({ it, start });
+  }
+  const ys = ends.map(({ it, start }) => (start ? it.pts[0]! : it.pts[it.pts.length - 1]!).y);
+  for (const k of [6, -6, 10, -10, 14, -14]) {
+    if (ys.some((y) => bad(y + k) || y + k <= box.y + 4 || y + k >= box.y + box.h - 4)) continue;
+    const next = ends.map(({ it, start }) => {
+      const n = it.pts.length;
+      if (n === 2) return undefined;
+      const c = it.pts.map((r) => ({ ...r })), i = start ? 0 : n - 1, j = start ? 1 : n - 2;
+      c[i]!.y += k; c[j]!.y += k;
+      const lines = items.filter((x) => x !== it).map((x) => x.pts);
+      return it.ok(c) && nearOverlap(c, lines) <= nearOverlap(it.pts, lines) ? c : undefined;
+    });
+    if (next.some((c) => !c)) continue;
+    ends.forEach(({ it }, i) => it.pts.splice(0, it.pts.length, ...next[i]!));
+    return;
+  }
+}
+

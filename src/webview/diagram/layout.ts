@@ -111,6 +111,9 @@ export function aspectOf(res: ElkGraph, sizes: ReadonlyMap<string, { w: number; 
   return w > 0 && h > 0 ? Math.max(w / h, h / w) : 1;
 }
 
+/** The tallest a flow running down may be against its width before it is wrapped into columns (issue 253). */
+const MAX_DOWN_ASPECT = 2.5;
+
 /** The widest ratio a laid-out diagram of containers should have before its nested levels are stacked (issue 244). */
 const MAX_CONTAINER_ASPECT = 2;
 
@@ -319,6 +322,12 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
         const g = gridOf(firstRes, byRows, Math.max(0, ...between.map((e) => labelSize(e.label!, measure).w + 8)));
         if (g && (byRows ? pid === undefined || aspectOf(g, sizes) <= MAX_ASPECT : aspectOf(g, sizes) < aspectOf(res, sizes))) { res = g; wrapped = true; if (pid === undefined && byRows) gridded = true; }
       }
+      // A chain running down inside an activity that is far taller than wide is wrapped into columns in flow order (issue 253).
+      if (!wrapped && pid !== undefined && downAt(pid) && edges.length && loose.length >= 4 && loose.length < 13 && !loose.some((k) => children.has(k.id)) && aspectOf(res, sizes) > MAX_DOWN_ASPECT) {
+        const between = vm.edges.filter((e) => { const s = liftTo(e.source, pid), t = liftTo(e.target, pid); return e.label && s !== undefined && t !== undefined && s !== t && ids.has(s) && ids.has(t); });
+        const g = gridOf(res, false, Math.max(0, ...between.map((e) => labelSize(e.label!, measure).w + 8)), true);
+        if (g && aspectOf(g, sizes) < aspectOf(res, sizes)) { res = g; wrapped = true; }
+      }
       // A wrapped layout may leave an empty band above its first row or left of its first column: close it (#222).
       const kidsOut = res.children ?? [];
       const dx = wrapped && kidsOut.length ? Math.min(...kidsOut.map((c) => c.x ?? 0)) : 0;
@@ -362,8 +371,8 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
   };
 
   /** ELK's children in flow order placed on a grid of 2 or more columns (rows when `byRows` is false), the most square one. */
-  const gridOf = (r: ElkGraph, byRows: boolean, labelW: number): ElkGraph | undefined => {
-    const kids = [...(r.children ?? [])].sort((a, b) => (a.x ?? 0) - (b.x ?? 0) || (a.y ?? 0) - (b.y ?? 0));
+  const gridOf = (r: ElkGraph, byRows: boolean, labelW: number, down = false): ElkGraph | undefined => {
+    const kids = [...(r.children ?? [])].sort((a, b) => (down ? (a.y ?? 0) - (b.y ?? 0) || (a.x ?? 0) - (b.x ?? 0) : (a.x ?? 0) - (b.x ?? 0) || (a.y ?? 0) - (b.y ?? 0)));
     const n = kids.length, colGap = byRows ? Math.max(60, labelW + 16) : 60 + labelW, rowGap = 60;
     let best: { g: ElkGraph; a: number } | undefined;
     for (let k = 2; k < n; k++) {
