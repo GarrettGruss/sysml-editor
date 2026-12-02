@@ -203,6 +203,8 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
   return { skip: `diagram not created: ${last}` };
 }
 
+const STRUCTURE_CAPTION = "_SV-1 structure: the system definitions and how they specialise, compose and type one another._";
+
 /** The SV-1 structure diagram(s) (#187): general views of the #System definitions, linked below the SV-1 interconnection view. Skips are reported as gaps; the SV-1 section stays. */
 async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string, existing: Set<string>, rs: Refresh, section: DocumentSection, report: ViewReport, gaps: Gap[], pending: PendingImage[]): Promise<ViewReport[]> {
   const svc = req.diagrams;
@@ -234,12 +236,13 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
       if (!img.ok) {
         gaps.push({ view: "SV-1", message: `SV-1 structure image not exported: ${img.reason}` });
         entry.note = `${stem}; image not exported: ${img.reason}`;
+        entry.status = "skipped";
         continue;
       }
       const out = join(req.folder, target);
       entry.image = out;
       pending.push(img.svg !== undefined ? { path: out, text: img.svg, section } : { path: out, bytes: img.png, section });
-      section.markdown = [section.markdown, `#### ${escapeMd(stem.replace(/^SV-1-Structure-?/, "SV-1 structure: ").replace(/: $/, ""))}`, `![${stem}](${encodeLink(target)})`, `_SV-1 structure: the system definitions and how they specialise, compose and type one another._`].filter(Boolean).join("\n\n");
+      section.markdown = [section.markdown, `#### ${escapeMd(stem.replace(/^SV-1-Structure-?/, "SV-1 structure: ").replace(/: $/, ""))}`, `![${stem}](${encodeLink(target)})`, ...(section.markdown?.includes(STRUCTURE_CAPTION) ? [] : [STRUCTURE_CAPTION])].filter(Boolean).join("\n\n");
     } catch (e) {
       await restoreRefresh(req, rs, path, existing);
       gaps.push({ view: "SV-1", message: `SV-1 structure diagram not created: ${e instanceof Error ? e.message : String(e)}` });

@@ -274,7 +274,7 @@ function collapseNested(doc: DiagramDocument): DiagramDocument {
 /** Removes the nodes of `ref item` usages (and anything nested in them) with the edges that touch them. */
 function dropRefItemNodes(doc: DiagramDocument, index: ModelIndex, sourceOf: SourceMapper): DiagramDocument {
   const res = resolveDiagram(doc, index, { sourceOf });
-  const drop = new Set(doc.nodes.filter((n) => ((e) => e !== undefined && (e.kind === "ref item" || isRefUsage(index, e)))(res.get(n.id))).map((n) => n.id));
+  const drop = new Set(doc.nodes.filter((n) => ((e) => e !== undefined && (e.kind === "ref item" || (/(^|\s)item$/.test(e.kind) && isRefUsage(index, e))))(res.get(n.id))).map((n) => n.id));
   if (drop.size === 0) return doc;
   for (let grew = true; grew;) {
     grew = false;
