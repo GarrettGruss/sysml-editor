@@ -308,6 +308,8 @@ export interface LabelContext {
   labels?: readonly Box[];
   /** The drawing's frame: a label stays inside it. */
   frame?: Box;
+  /** Prefer spots near the route's last point (a role name at the part end, issue 238). */
+  towardEnd?: boolean;
 }
 
 /** Half-size of the zone around a route end that a label keeps off (the arrowhead). */
@@ -328,12 +330,17 @@ export function placeLabel(pts: readonly Pt[], w: number, h: number, avoid: read
   for (const ring of [0, 1, 2, 3, 4, 5]) {
     const extra = ring * (h + 2);
     const sideGap = ring > 2 ? 8 + (ring - 2) * (w / 2) : Math.min(extra, 8);
+    const from = cands.length;
     for (const s of segs) {
       for (const t of [0.5, 0.3, 0.7, 0.15, 0.85]) {
         const mx = s.p.x + (s.q.x - s.p.x) * t, my = s.p.y + (s.q.y - s.p.y) * t;
         if (eq(s.p.y, s.q.y)) cands.push({ x: mx - w / 2, y: my - h - 3 - extra, w, h }, { x: mx - w / 2, y: my + 3 + extra, w, h });
         else cands.push({ x: mx + 4 + (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? extra : -extra) : 0), w, h }, { x: mx - w - 4 - (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? -extra : extra) : 0), w, h });
       }
+    }
+    if (ctx.towardEnd) {
+      const end = pts[pts.length - 1]!, d = (c: Rect) => Math.hypot(c.x + c.w / 2 - end.x, c.y + c.h / 2 - end.y);
+      cands.splice(from, cands.length - from, ...cands.slice(from).sort((a, b) => d(a) - d(b)));
     }
   }
   // Keep clear of the arrowheads at both ends of the route.
@@ -390,9 +397,11 @@ export function spreadEnds(items: SpreadItem[], margin = 8): void {
     const alongKey = (x: End) => (horiz(x.side) ? x.at.y : x.at.x);
     // The ends on this side that chain together: each less than MIN_END_GAP from the next one.
     const onSide = ends.filter((x) => !done.has(x) && x.box === e.box && x.side === e.side).sort((p, q) => alongKey(p) - alongKey(q));
+    // Ends packed at about the minimum gap chain together and are spread again with a gap that suits the side (issue 238).
+    const chainGap = MIN_END_GAP + 2;
     let first = onSide.indexOf(e), last = first;
-    while (first > 0 && alongKey(onSide[first]!) - alongKey(onSide[first - 1]!) < MIN_END_GAP) first--;
-    while (last < onSide.length - 1 && alongKey(onSide[last + 1]!) - alongKey(onSide[last]!) < MIN_END_GAP) last++;
+    while (first > 0 && alongKey(onSide[first]!) - alongKey(onSide[first - 1]!) < chainGap) first--;
+    while (last < onSide.length - 1 && alongKey(onSide[last + 1]!) - alongKey(onSide[last]!) < chainGap) last++;
     if (last === first) continue;
     const b = e.box, h = horiz(e.side);
     const far = (g: End) => { const q = g.it.pts[g.atStart ? 1 : g.it.pts.length - 2]!; return h ? q.y : q.x; };
@@ -400,9 +409,11 @@ export function spreadEnds(items: SpreadItem[], margin = 8): void {
     const plan = (n: number, mean: number): number[] => {
       const m = (n - 1) * MIN_END_GAP > (h ? b.h : b.w) - 2 * margin ? Math.min(margin, CORNER_FLOOR) : margin;
       const lo = (h ? b.y : b.x) + m, hi = (h ? b.y + b.h : b.x + b.w) - m;
-      if ((n - 1) * MIN_END_GAP <= hi - lo) {
-        const f0 = Math.min(Math.max(mean - ((n - 1) * MIN_END_GAP) / 2, lo), hi - (n - 1) * MIN_END_GAP);
-        return Array.from({ length: n }, (_, i) => f0 + i * MIN_END_GAP);
+      // The gap grows with the side up to 32 px, so a few ends use the side instead of packing at the minimum (issue 238).
+      const gap = Math.max(MIN_END_GAP, Math.min(32, (h ? b.h : b.w) / (n + 1)));
+      if ((n - 1) * gap <= hi - lo) {
+        const f0 = Math.min(Math.max(mean - ((n - 1) * gap) / 2, lo), hi - (n - 1) * gap);
+        return Array.from({ length: n }, (_, i) => f0 + i * gap);
       }
       return Array.from({ length: n }, (_, i) => lo + ((hi - lo) * i) / Math.max(1, n - 1));
     };

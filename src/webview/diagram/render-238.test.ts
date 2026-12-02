@@ -39,6 +39,18 @@ const hit = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y 
 const near = (a: number, b: number) => Math.abs(a - b) < 1.5;
 const sideOfPt = (p: Pt, b: Box): string | undefined => (near(p.x, b.x) && p.y >= b.y - 1 && p.y <= b.y + b.h + 1 ? "L" : near(p.x, b.x + b.w) && p.y >= b.y - 1 && p.y <= b.y + b.h + 1 ? "R" : near(p.y, b.y) && p.x >= b.x - 1 && p.x <= b.x + b.w + 1 ? "U" : near(p.y, b.y + b.h) && p.x >= b.x - 1 && p.x <= b.x + b.w + 1 ? "D" : undefined);
 
+/** Distance from a box to a segment (0 when they touch). */
+function boxSegDist(b: Box, p: Pt, q: Pt): number {
+  let best = Infinity;
+  for (let i = 0; i <= 20; i++) {
+    const x = p.x + ((q.x - p.x) * i) / 20, y = p.y + ((q.y - p.y) * i) / 20;
+    const dx = Math.max(b.x - x, 0, x - b.x - b.w), dy = Math.max(b.y - y, 0, y - b.y - b.h);
+    best = Math.min(best, Math.hypot(dx, dy));
+  }
+  return best;
+}
+const routeDist = (b: Box, pts: readonly Pt[]) => Math.min(...pts.slice(1).map((q, i) => boxSegDist(b, pts[i]!, q)));
+
 /** Two segments on one vertical or horizontal line whose ranges meet or come within 4 px. */
 function touchesOnLine(a: Pt, b: Pt, c: Pt, d: Pt): boolean {
   const v = (p: Pt, q: Pt) => Math.abs(p.x - q.x) < 0.5 && Math.abs(p.y - q.y) > 0.5, h = (p: Pt, q: Pt) => Math.abs(p.y - q.y) < 0.5 && Math.abs(p.x - q.x) > 0.5;
@@ -149,6 +161,62 @@ describe("run 15 SV-10c (#238)", () => {
       const x = b.x + b.w / 2;
       const crossed = x > l.x && x < l.x + l.w && l.y + l.h > b.y && l.y < b.y + b.h;
       expect(crossed, `${id} ${JSON.stringify(l)} crossed by lifeline at ${x}`).toBe(false);
+    }
+  });
+});
+
+describe("run 15 SV-1-Structure ends and labels (#238)", () => {
+  it("spreads decorated ends over a node side: at least min(32, side / (n + 1)) apart", async () => {
+    const { vm, abs, svg } = await render("SV-1-Structure");
+    const es = ends(vm, abs, svg.routes, ["composition", "specialization"]);
+    for (const a of es) {
+      const same = es.filter((b) => b.node === a.node && b.side === a.side);
+      const box = abs.get(a.node)!, len = a.side === "L" || a.side === "R" ? box.h : box.w;
+      const want = Math.min(32, len / (same.length + 1)) - 0.5;
+      for (const b of same) if (b !== a) expect(Math.hypot(a.pt.x - b.pt.x, a.pt.y - b.pt.y), `${a.e} vs ${b.e} on ${a.node}`).toBeGreaterThanOrEqual(want);
+    }
+  });
+
+  it("composition and specialization lines share no trunk", async () => {
+    const { vm, svg } = await render("SV-1-Structure");
+    const comp = vm.edges.filter((e) => e.style === "composition"), spec = vm.edges.filter((e) => e.style === "specialization");
+    for (const a of comp) for (const b of spec) {
+      const p = svg.routes.get(a.id)!, q = svg.routes.get(b.id)!;
+      for (let x = 1; x < p.length; x++) for (let y = 1; y < q.length; y++) {
+        const near = (o: Pt) => ({ x: o.x + 3, y: o.y + 3 });
+        const o = collinearOverlap(p[x - 1]!, p[x]!, q[y - 1]!, q[y]!) + collinearOverlap(near(p[x - 1]!), near(p[x]!), q[y - 1]!, q[y]!);
+        expect(o, `${a.id} vs ${b.id}`).toBeLessThanOrEqual(4);
+      }
+    }
+  });
+
+  it("each role label lies within 24 px of its own line, nearer the part end", async () => {
+    const { vm, svg } = await render("SV-1-Structure");
+    for (const e of vm.edges.filter((x) => x.style === "composition")) {
+      const l = svg.labels.get(e.id);
+      if (!l) continue;
+      const p = svg.routes.get(e.id)!;
+      expect(routeDist(l, p), e.id).toBeLessThanOrEqual(24);
+      const c = { x: l.x + l.w / 2, y: l.y + l.h / 2 }, s = p[0]!, t = p[p.length - 1]!;
+      expect(Math.hypot(c.x - t.x, c.y - t.y), `${e.id} ${JSON.stringify(l)} ${JSON.stringify(p)}`).toBeLessThanOrEqual(Math.hypot(c.x - s.x, c.y - s.y));
+    }
+  });
+});
+
+describe("run 15 SV-4 routes (#238)", () => {
+  it("no route goes more than 40 px outside its ends' nearest common container, or the node area", async () => {
+    const { vm, abs, svg } = await render("SV-4");
+    const byId = new Map(vm.nodes.map((n) => [n.id, n]));
+    const chain = (id: string) => { const out: string[] = []; for (let c = byId.get(id)?.parent; c; c = byId.get(c)?.parent) out.push(c); return out; };
+    const all = [...abs.values()];
+    const area = { x: Math.min(...all.map((b) => b.x)), y: Math.min(...all.map((b) => b.y)), r: Math.max(...all.map((b) => b.x + b.w)), b: Math.max(...all.map((b) => b.y + b.h)) };
+    for (const e of vm.edges) {
+      const pts = svg.routes.get(e.id);
+      if (!pts) continue;
+      const up = chain(e.target), common = chain(e.source).find((c) => up.includes(c));
+      const cb = common ? abs.get(common)! : undefined;
+      const r = cb ? { x: cb.x, y: cb.y, r: cb.x + cb.w, b: cb.y + cb.h } : area;
+      for (const q of pts) expect(q.x >= r.x - 40 && q.x <= r.r + 40 && q.y >= r.y - 40 && q.y <= r.b + 40, `${e.id} ${JSON.stringify(q)}`).toBe(true);
     }
   });
 });

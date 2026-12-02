@@ -413,7 +413,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     }
     const others = drawn.filter((x) => x !== d).map((x) => x.pts);
     const size = labelSize(d.e.label, measure);
-    labels.set(d.e.id, placeLabel(d.pts, size.w, size.h, d.ends, { nodes: allNodes, containers, frame, routes: others, labels: [...labels.values()] }));
+    labels.set(d.e.id, placeLabel(d.pts, size.w, size.h, d.ends, { nodes: allNodes, containers, frame, routes: others, labels: [...labels.values()], towardEnd: d.e.style === "composition" }));
     labelLines.set(d.e.id, size.lines);
   }
   // Alternatives of a sequence view: a frame under the messages, an `alt` tab, guards, and dashed `else` dividers (D75).
