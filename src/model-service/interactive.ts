@@ -4,7 +4,8 @@ import type { Element, ModelIndex } from "../model/index.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
 import { ADD_KINDS, confirmationText, deleteImpact, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
 import { allowedChildKinds, kindProblem } from "./kinds.js";
-import { convertTargets } from "../edit/index.js";
+import { convertTargets, redefineProblem } from "../edit/index.js";
+import { inheritedMembers } from "../model/index.js";
 import { type AddSpec, type ModelService, type Origin, type OpResult, type Target } from "./service.js";
 import type { Placement } from "./diagram-changes.js";
 import { showInfo, showWarning } from "../ui-messages.js";
@@ -89,6 +90,27 @@ export class ModelActions {
     if (name === undefined || name === el.name) return undefined;
     const r = await this.service.rename(target, name, opts.origin);
     return this.report(r, `Renamed ${el.name ?? el.kind} to ${name}`);
+  }
+
+  /** Redefine…: choose among the features the usage inherits that can be redefined (or use `member`), then insert `:>>` in the usage. */
+  async redefine(usage: Element, opts: { member?: Element; origin?: Origin } = {}): Promise<OpResult | undefined> {
+    let member = opts.member;
+    if (!member) {
+      if (!usage.isUsage) {
+        void showInfo(`${usage.name ?? usage.kind} is a ${usage.kind}; features are redefined in a usage.`);
+        return undefined;
+      }
+      const items = inheritedMembers(this.index, usage)
+        .filter((i) => redefineProblem(this.index, usage, i.member) === undefined)
+        .map((i) => ({ label: i.member.name ?? i.member.kind, description: `${i.member.kind}, from ${i.declaredIn.name ?? i.declaredIn.kind}`, element: i.member }));
+      if (!items.length) {
+        void showInfo(`${usage.name ?? usage.kind} has no inherited feature that can be redefined.`);
+        return undefined;
+      }
+      member = (await this.ui().pick(items, { title: `Redefine in ${usage.name ?? usage.kind}`, placeHolder: "Choose the inherited feature" }))?.element;
+      if (!member) return undefined;
+    }
+    return this.report(await this.service.redefine(usage, member, {}, opts.origin), `Redefined ${member.name ?? member.kind} in ${usage.name ?? usage.kind}`);
   }
 
   /** Convert Kind…: choose the new keyword, then apply (refusals are shown by `report`). */

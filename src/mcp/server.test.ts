@@ -18,7 +18,7 @@ import { startMcpServer, tokenMatches, type RunningMcpServer } from "./server.js
 
 const ROOT = "file:///w/";
 const index = new ModelIndex();
-const M_TEXT = "package P { part def Engine; part def Car { part engine : Engine; part gearbox; } requirement def Req; requirement def Req2; requirement ua; requirement ub; state def S { state off; state on; transition t1 first off then on; } action def Act { action a1; action a2; } part def Pt { part x; part y; } }";
+const M_TEXT = "package P { part def Engine; part def Car { part engine : Engine; part gearbox; } requirement def Req; requirement def Req2; requirement ua; requirement ub; state def S { state off; state on; transition t1 first off then on; } action def Act { action a1; action a2; } part def Pt { part x; part y; } part pt1 : Pt; }";
 index.setDocument(ROOT + "m.sysml", M_TEXT);
 index.setDocument(ROOT + "DoDAF.sysml", readFileSync(path.join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8")); // sysml_dodaf_generate needs the library
 index.setDocument(ROOT + "bad.sysml", "package Q { part x : Nope; }");
@@ -81,6 +81,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_set_element_properties: { element: "P::Car::engine", multiplicity: "2" },
   sysml_create_relationship: { kind: "connection", owner: "P::Car", source: "P::Car::engine", target: "P::Car::gearbox" },
   sysml_repair_element: { op: "convert", element: "P::Car::gearbox", kind: "item" },
+  sysml_redefine_feature: { usage: "P::pt1", feature: "x", multiplicity: "2" },
   sysml_read_requirements_document: { package: "P" },
   sysml_read_verification_matrix: { package: "P" },
   sysml_set_transition: { element: "P::S::t1", trigger: "Go", guard: "ready" },

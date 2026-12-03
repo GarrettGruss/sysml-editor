@@ -6,7 +6,7 @@
  */
 import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
 import {
-  buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
+  buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planRedefine, type RedefineSpec, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
   planSetMultiplicity, planSetShortName, planSetType, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
   isPlanCurrent, sourceMatches, sourceOf,
   detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
@@ -1009,6 +1009,14 @@ export class ModelService {
   /** `:> target` on the definition `source`: a model edit, saved at once. The source must be declared here, not inherited. */
   specialize(source: Element, target: Element, origin?: Origin): Promise<OpResult> {
     return this.plain([source, target], ([s, t]) => planSpecialize(this.index, s!, t!), () => [source.uri], origin);
+  }
+
+  /**
+   * `attribute :>> mass;` in `usage` for the feature it inherits (design D100): a model edit, saved at once.
+   * The definition that declares the feature is never edited.
+   */
+  redefine(usage: Element, member: Element, spec: RedefineSpec = {}, origin?: Origin): Promise<OpResult> {
+    return this.plain([usage, member], ([u, m]) => planRedefine(this.index, u!, m!, spec), () => [usage.uri], origin);
   }
 
   /** Change the kind keyword (`part def` to `item def`): a model edit, saved at once. */

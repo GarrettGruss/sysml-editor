@@ -418,6 +418,28 @@ export function editingTests(c: Ctx): Test[] {
       assert.notStrictEqual(kept, original);
     })],
 
+    ["Tree: Redefine Inherited Feature inserts :> > in the usage, leaves the definition unchanged and the tree shows it", scenario("EdRedef", { "tmp-edredef.sysmld": gen("EdRedef") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      const child = (p: ModelNode | undefined, l: string) => api.provider.getChildren(p).find((n) => label(n) === l);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdRedef")), 10000, "the tree has the package");
+      const before = onDisk(model);
+      const definition = (t: string) => t.slice(t.indexOf("part def Vehicle"), t.indexOf("part vehicle1"));
+      script.pick = "engine";
+      await vscode.commands.executeCommand("sysml.tree.redefine", child(rootNode, "vehicle2"));
+      await waitFor(() => onDisk(model).includes("part :>> engine;"), 15000, "the redefinition is written");
+      const after = onDisk(model);
+      assert.ok(after.includes("part vehicle2 : Vehicle {\n    part :>> engine;\n  }"), "a body was created in the usage");
+      assert.strictEqual(definition(after), definition(before), "the definition text is unchanged");
+      await clean(model);
+      await waitFor(() => !!child(child(rootNode, "vehicle2"), "engine"), 10000, "the tree shows the redefinition under the usage");
+      // The redefined feature is no longer offered.
+      script.pick = "engine";
+      await vscode.commands.executeCommand("sysml.tree.redefine", child(rootNode, "vehicle2"));
+      await sleep(300);
+      assert.strictEqual(onDisk(model), after, "nothing is inserted twice");
+    })],
+
     ["Elements view, reached through the folders and the file: element nodes are editable (sysmlElement context value, Add Child and Rename work)", scenario("EdFold", { "tmp-edfold.sysmld": gen("EdFold") }, async ({ model }) => {
       {
         const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);

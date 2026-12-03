@@ -17,3 +17,4 @@ export * from "./behavior.js";
 export { planNest, nestProblem, nestFamily } from "./nest.js";
 export { planConvert, planReplaceReference, planReverse, convertTargets } from "./repair.js";
 export { planAddMetadata, planWithMetadata, planSetValue, valueText, planRemoveMetadata, metadataParts, type MetadataSpec, type MetadataValue, type MetadataParts } from "./tagging.js";
+export { planRedefine, redefineProblem, type RedefineSpec } from "./redefine.js";
