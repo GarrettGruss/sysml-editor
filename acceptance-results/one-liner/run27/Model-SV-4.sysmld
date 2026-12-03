@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "Model::Functions::displayOrder",
+      "parent": "n5"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Functions::trackStatus",
+      "parent": "n3"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::RadioSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::UnitTerminal"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Functions::answerCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Functions::createIncident",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Functions::recommendUnit",
+      "parent": "n3"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Functions::transmitOrder",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Functions",
+        "kind": "flow",
+        "ends": [
+          "answerCall",
+          "createIncident"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Functions",
+        "kind": "flow",
+        "ends": [
+          "createIncident",
+          "recommendUnit"
+        ]
+      },
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Functions",
+        "kind": "flow",
+        "ends": [
+          "recommendUnit",
+          "transmitOrder"
+        ]
+      },
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Functions",
+        "kind": "flow",
+        "ends": [
+          "transmitOrder",
+          "displayOrder"
+        ]
+      },
+      "source": "n9",
+      "target": "n10"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::Functions",
+        "kind": "flow",
+        "ends": [
+          "displayOrder",
+          "trackStatus"
+        ]
+      },
+      "source": "n10",
+      "target": "n11"
+    }
+  ],
+  "dodaf": true
+}
