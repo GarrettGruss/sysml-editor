@@ -39,5 +39,9 @@ export function buildDiv2(index: ModelIndex, root: Element): Table {
       rows.push([ent.name ?? "", a.name ?? "", a.types.join(", "), a.multiplicity || "[1]"]);
     }
   }
+  if (rows.length === 0 && entities.length > 0) {
+    const names = entities.map((e) => e.name ?? e.kind).join(", ");
+    gaps.push({ view: "DIV-2", message: `item defs ${names} have no typed attributes` });
+  }
   return { columns: ["Entity", "Attribute", "Type", "Multiplicity"], rows, gaps };
 }
