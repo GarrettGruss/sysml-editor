@@ -123,6 +123,8 @@ _SV-4: the system functions and the functional flows between them (not grouped b
 | --- | --- | --- |
 | HandleIncident | X | X |
 
+The model has no requirements to trace.
+
 ## SV-10c Systems Event-Trace Description
 
 ![SV-10c Systems Event-Trace Description](images/SV-10c.svg)

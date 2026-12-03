@@ -47,6 +47,10 @@ export interface ViewReport {
   status: "written" | "empty" | "skipped" | "planned";
   diagram?: string;
   diagramCreated?: boolean;
+  /** An open diagram was recreated from the model and reloaded in its editor (refresh). */
+  reloaded?: boolean;
+  /** A diagram with unsaved changes was kept as it was (refresh); see the gap. */
+  kept?: boolean;
   image?: string;
   note?: string;
 }
@@ -113,13 +117,14 @@ function capabilitiesSpecialise(index: ModelIndex, refs: readonly string[]): boo
   return els.some((e) => e.specializes.some((n) => { const t = index.resolve(n, e); return t !== undefined && t !== e && els.includes(t); }));
 }
 
-interface Refresh { on: boolean; /** Open with unsaved changes: kept. */ openPaths: Set<string>; /** Open and clean: recreated, then reloaded in its editor. */ cleanOpen: Set<string>; done: Set<string>; backups: Map<string, Uint8Array> }
+interface Refresh { on: boolean; /** Open with unsaved changes: kept. */ openPaths: Set<string>; /** Open and clean: recreated, then reloaded in its editor. */ cleanOpen: Set<string>; done: Set<string>; reloaded: Set<string>; kept: Set<string>; backups: Map<string, Uint8Array> }
 
 /** With `refresh`, removes an existing diagram file (once per run) so it is created again from the model. The bytes are kept so `restoreRefresh` can put the file back if no new diagram is made. A diagram open in an editor with unsaved changes is kept, with a gap saying so; an open one without is recreated and `reloadRefreshed` reloads its editor. */
 async function dropForRefresh(req: GenerateRequest, rs: Refresh, path: string, existing: Set<string>, gaps: Gap[], view: string): Promise<void> {
   if (!rs.on || rs.done.has(path) || !existing.has(path)) return;
   rs.done.add(path);
   if (rs.openPaths.has(path)) {
+    rs.kept.add(path);
     gaps.push({ view, message: `refresh kept ${path}: it is open in an editor with unsaved changes; save or close it, then refresh again to recreate it from the model` });
     return;
   }
@@ -135,7 +140,8 @@ async function reloadRefreshed(req: GenerateRequest, rs: Refresh, path: string, 
   if (!rs.cleanOpen.has(path)) return;
   rs.cleanOpen.delete(path);
   const ok = await req.diagrams?.reload?.(path).catch(() => false);
-  if (!ok) gaps.push({ view, message: `refresh recreated ${path} but its open editor could not be reloaded; close and reopen it` });
+  if (ok) rs.reloaded.add(path);
+  else gaps.push({ view, message: `refresh recreated ${path} but its open editor could not be reloaded; close and reopen it` });
 }
 
 /** Puts back a diagram `dropForRefresh` removed when no replacement was created. */
@@ -283,7 +289,7 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
       made.push(path);
       const stem = sd.fileName.replace(/\.sysmld$/, "").replace(`${baseName}-`, "");
       const target = `images/${stem}.${req.imageFormat}`;
-      const entry: ViewReport = { id: "SV-1-Structure", form: "diagram", status: "written", diagram: path, diagramCreated: !req.plan && !had, note: `SV-1 structure: ${stem.replace(/^SV-1-Structure-?/, "") || baseName}` };
+      const entry: ViewReport = { id: "SV-1-Structure", form: "diagram", status: "written", diagram: path, diagramCreated: !req.plan && !had, ...(rs.reloaded.has(path) ? { reloaded: true } : {}), ...(rs.kept.has(path) ? { kept: true } : {}), note: `SV-1 structure: ${stem.replace(/^SV-1-Structure-?/, "") || baseName}` };
       extra.push(entry);
       if (req.plan) { entry.status = "planned"; entry.image = join(req.folder, target); continue; }
       const img = await svc.renderImage(path, req.imageFormat);
@@ -349,7 +355,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
   const cleanOpen = new Set(listed.filter((d) => d.open && d.unsaved === false && !!req.diagrams?.reload).map((d) => d.path));
   // An open diagram counts even when it is not saved yet.
   for (const d of listed) if (d.open || (await req.files.exists(d.path).catch(() => false))) existing.add(d.path);
-  const rs: Refresh = { on: req.refresh === true && !req.plan && !!req.files.remove, openPaths, cleanOpen, done: new Set(), backups: new Map() };
+  const rs: Refresh = { on: req.refresh === true && !req.plan && !!req.files.remove, openPaths, cleanOpen, done: new Set(), reloaded: new Set(), kept: new Set(), backups: new Map() };
   const sections: DocumentSection[] = [];
   const views: ViewReport[] = [];
   const gaps: Gap[] = [];
@@ -372,6 +378,8 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
       if (t.rows.length) {
         gaps.push(...t.gaps);
         section.markdown = [section.markdown, "**Requirements traceability**", renderMarkdown(t)].filter(Boolean).join("\n\n");
+      } else {
+        section.markdown = [section.markdown?.trim(), "The model has no requirements to trace."].filter(Boolean).join("\n\n");
       }
     }
     if (p.id === "SV-4" && !prior && !p.empty) {
@@ -409,6 +417,8 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         } else {
           report.diagram = d.path;
           report.diagramCreated = d.created;
+          if (rs.reloaded.has(d.path)) report.reloaded = true;
+          if (rs.kept.has(d.path)) report.kept = true;
           if (p.id === "SV-2") {
             const note = sv2Note(req.index, req.root);
             if (note) report.note = [report.note, note].filter(Boolean).join("; ");

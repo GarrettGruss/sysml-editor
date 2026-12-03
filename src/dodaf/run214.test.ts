@@ -13,10 +13,10 @@ const model = readFileSync(join(dir, "Model.sysml"), "utf8");
 type Disk = Map<string, string | Uint8Array>;
 
 /** Runs the generator over an in-memory workspace: `disk` holds the files, `diagrams` the (possibly stale) diagram index. */
-async function go(opts: { refresh?: boolean; diagrams?: FakeDiagrams; disk?: Disk; failWrite?: (p: string) => boolean; views?: string[] } = {}) {
+async function go(opts: { refresh?: boolean; diagrams?: FakeDiagrams; disk?: Disk; failWrite?: (p: string) => boolean; views?: string[]; model?: string } = {}) {
   const index = new ModelIndex();
   index.setDocument("file:///w/DoDAF.sysml", lib);
-  index.setDocument("file:///w/Model.sysml", model);
+  index.setDocument("file:///w/Model.sysml", opts.model ?? model);
   const diagrams = opts.diagrams ?? new FakeDiagrams();
   const out = opts.disk ?? new Map();
   const report = await generateDocument({
@@ -102,6 +102,7 @@ describe("DoDAF export robustness (#214)", () => {
     diagrams.unsaved.add("Model-CV-2.sysmld");
     const open = await go({ diagrams, disk, refresh: true });
     expect(open.report.views.find((v) => v.id === "CV-2")!.diagramCreated).toBe(false);
+    expect(open.report.views.find((v) => v.id === "CV-2")!.kept).toBe(true);
     const gap = JSON.stringify(open.report).match(/\{[^{}]*refresh kept Model-CV-2[^{}]*\}/);
     expect(gap?.[0]).toContain('"view":"CV-2"');
   });
@@ -114,7 +115,15 @@ describe("DoDAF export robustness (#214)", () => {
     const r = await go({ diagrams, disk, refresh: true });
     expect(r.report.views.find((v) => v.id === "CV-2")!.diagramCreated).toBe(true);
     expect(diagrams.reloaded).toEqual(["Model-CV-2.sysmld"]);
+    expect(r.report.views.find((v) => v.id === "CV-2")!.reloaded).toBe(true);
     expect(JSON.stringify(r.report.gaps)).not.toContain("refresh kept");
+  });
+
+  it("SV-5a says when no requirements are traced (#314)", async () => {
+    const noReqs = model.replace(/requirement <.R\d.> \w+ \{[^}]*\}/g, "");
+    expect(noReqs).not.toContain("requirement <");
+    const r = await go({ views: ["SV-5a"], model: noReqs });
+    expect(r.md).toContain("The model has no requirements to trace.");
   });
 
   it("refresh puts a diagram back when it cannot be recreated", async () => {
