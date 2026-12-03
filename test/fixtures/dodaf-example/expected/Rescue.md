@@ -57,6 +57,8 @@ _No capability specialises another, so the taxonomy is flat; relate capabilities
 
 Show how an incident is received, dispatched and resolved
 
+_This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._
+
 ![OV-1 High-Level Operational Concept Graphic](images/OV-1.svg)
 
 ## OV-2 Operational Resource Flow Description

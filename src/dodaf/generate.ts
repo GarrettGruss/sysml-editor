@@ -343,6 +343,17 @@ async function removeStaleOv5b(req: GenerateRequest, docPath: string, plans: Vie
 const viewOfImage = (target: string, views: readonly ViewReport[]): string => (views.find((v) => target.includes(`/${v.id}`))?.id ?? views[0]?.id ?? "AV-1");
 
 /** Runs the plan. Existing `.sysmld` files are never rewritten; Markdown and images may be overwritten. */
+const OV1_CAPTION = "_This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._";
+
+const TAG_NOUNS: Record<string, string> = { ArchitectureDescription: "architecture descriptions", Capability: "capabilities", Vision: "vision statements", OperationalPerformer: "operational performers", OperationalExchange: "operational exchanges", Organization: "organizations", OperationalActivity: "operational activities", System: "systems", SystemFunction: "system functions", Standard: "standards" };
+
+/** Reader-facing reason an empty view is empty; tag names stay in the tool result. */
+function emptyReasonFor(missing: readonly string[]): string {
+  const nouns = [...new Set(missing.map((m) => TAG_NOUNS[m]))];
+  if (nouns.length === 0 || nouns.some((n) => n === undefined)) return "No elements of this kind are modelled.";
+  return `No ${nouns.join(" or ")} are modelled.`;
+}
+
 export async function generateDocument(req: GenerateRequest): Promise<GenerateReport> {
   const plans = planViews(req.index, req.root, req.views);
   const baseName = (req.root.name ?? "Architecture").replace(/[^\w.-]+/g, "_");
@@ -367,6 +378,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
     const report: ViewReport = { id: p.id, form: p.form, status: p.empty ? "empty" : "written" };
     const prior = p.id === "OV-5b" || p.id === "SV-4" ? sections.find((s) => s.id === p.id) : undefined;
     const section: DocumentSection = prior ?? { id: p.id };
+    if (p.empty && p.missing.length) section.emptyReason = emptyReasonFor(p.missing);
     const builder = BUILDERS[p.id];
     if (builder) {
       const t = builder(req.index, req.root);
@@ -430,9 +442,9 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
           }
           if (d.flat) {
             report.note = [report.note, d.flat].filter(Boolean).join("; ");
-            // The OV-1 fallback note is for the agent (plan notes), not the architecture document.
             if (p.id !== "OV-1") section.narrative = [section.narrative, `_${d.flat}_`].filter(Boolean).join("\n\n");
           }
+          if (p.id === "OV-1" && d.flat) section.narrative = [section.narrative, OV1_CAPTION].filter(Boolean).join("\n\n");
           if (p.id === "SV-4") {
             sv4Grouped = d.grouped;
             section.narrative = d.grouped === false ? SV4_UNGROUPED : VIEW_PURPOSE["SV-4"];

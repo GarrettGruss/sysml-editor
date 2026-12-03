@@ -10,6 +10,8 @@ export interface DocumentSection {
   image?: string;
   /** Why the view was left out (e.g. diagram view unavailable). */
   skipped?: string;
+  /** Why an empty view is empty (the required tags no element carries); shown instead of the generic empty text. */
+  emptyReason?: string;
   /** Narrative text (e.g. package documentation). */
   narrative?: string;
 }
@@ -35,7 +37,7 @@ export function writeDocument(title: string, sections: readonly DocumentSection[
     if (s.narrative?.trim()) body.push(s.narrative.trim());
     if (s.image) body.push(`![${id} ${view.title}](${encodeLink(s.image)})`);
     if (s.markdown?.trim()) body.push(s.markdown.trim());
-    parts.push(body.length ? body.join("\n\n") : EMPTY_VIEW_TEXT);
+    parts.push(body.length ? body.join("\n\n") : s.emptyReason ? `_${escapeMd(s.emptyReason)}_` : EMPTY_VIEW_TEXT);
   }
   return parts.join("\n\n") + "\n";
 }
