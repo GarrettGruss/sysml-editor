@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::HandleEmergency",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::HandleEmergency"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::HandleEmergency::receiveCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::HandleEmergency::assessIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::HandleEmergency::assignUnits",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::HandleEmergency::respondToScene",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::HandleEmergency::closeIncident",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "receiveCall",
+          "assessIncident"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "assessIncident",
+          "assignUnits"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "assignUnits",
+          "respondToScene"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "respondToScene",
+          "closeIncident"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::HandleEmergency::callRecord",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::HandleEmergency::assessedIncident",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::HandleEmergency::orders",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::HandleEmergency::outcome",
+      "source": "n5",
+      "target": "n6"
+    }
+  ],
+  "dodaf": true
+}
