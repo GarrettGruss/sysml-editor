@@ -372,6 +372,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
       const t = builder(req.index, req.root);
       gaps.push(...t.gaps);
       if (!p.empty) section.markdown = renderMarkdown(t);
+      else if (p.id === "DIV-2" && t.gaps.length) section.markdown = t.gaps.map((g) => `_${g.message.replace(/^/, "DIV-2: ")}._`).join("\n\n");
     }
     if (p.id === "SV-5a" && !p.empty) {
       const t = buildRequirementTrace(req.index, req.root);

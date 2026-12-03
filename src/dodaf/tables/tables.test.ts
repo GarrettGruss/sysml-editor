@@ -128,6 +128,12 @@ describe("StdV-1 and DIV-2", () => {
     const t = buildDiv2(m.ix, m.root);
     expect(t.rows).toEqual([["Track", "id", "String", "[1]"], ["Track", "pos", "String", "[0..1]"]]);
   });
+  it("DIV-2 reports a gap naming item defs that have no attributes (#322)", () => {
+    const m = setup(`package M { item def A; item def B; }`);
+    const t = buildDiv2(m.ix, m.root);
+    expect(t.rows).toEqual([]);
+    expect(t.gaps.map((g) => g.message)).toEqual(["item defs A, B have no typed attributes"]);
+  });
   it("AV-2 lists qualified names, so same-named elements differ", () => {
     const m = setup(`package M { private import DoDAF::*;
       #OperationalPerformer part def Boss {}
