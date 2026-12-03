@@ -1,5 +1,6 @@
 import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
+import type { Logger } from "./logger.js";
 import { registerCommand } from "./command-events.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
@@ -45,21 +46,23 @@ export interface TestApi {
 
 export function activate(context: vscode.ExtensionContext): TestApi {
   const log = vscode.window.createOutputChannel("SysML", { log: true });
+  const logger: Logger = { debug: (m) => log.debug(m), info: (m) => log.info(m), warn: (m) => log.warn(m), error: (m) => log.error(m) };
   const model = new WorkspaceModel(context.extensionPath, (m) => log.warn(m));
   const provider = new ModelTreeProvider(model.index, undefined, context.workspaceState, model.onDidChangeFolders);
+  provider.logger = logger;
   const dnd = new ModelTreeDragAndDrop(model.index);
   const view = vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
 
-  const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m));
+  const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m), logger);
   const files = new DiagramFiles();
-  const modelHost = new VsCodeModelHost(model, diagrams, files, (m) => log.warn(m));
-  const edit = new ModelService(modelHost);
+  const modelHost = new VsCodeModelHost(model, diagrams, files, (m) => log.warn(m), logger);
+  const edit = new ModelService(modelHost, logger);
   modelHost.service = edit;
   provider.editBlocker = (uri) => edit.blockedReason(uri);
   diagrams.editBlocker = (uri) => edit.blockedReason(uri);
   const actions = new ModelActions(edit, model.index, () => diagrams.ui);
   diagrams.modelActions = actions;
-  const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui);
+  const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger);
   const folders = () => (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
   const diagramService = new VsCodeDiagramService(diagrams, files, folders);
   const agent = new AgentIntegration(model, (m) => log.info(m), String(context.extension.packageJSON.version ?? "0.0.1"), diagramService, {
@@ -68,9 +71,11 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     diagramUri: (path) => diagramService.uriForPath(path),
   });
   void agent.apply();
-  diagrams.revealInTree = (el) => {
+  diagrams.revealInTree = (el, cause = "diagram selection") => {
     const node = nodeForElement(model.index, el);
-    if (node && view.selection[0]?.id !== node.id) void provider.revealNode(view, node, (m) => log.warn(m));
+    if (!node) logger.debug(`reveal tree skipped: no tree node for ${el.qualifiedName} (${cause})`);
+    else if (view.selection[0]?.id === node.id) logger.debug(`reveal tree skipped: ${node.id} already selected (${cause})`);
+    else void provider.revealNode(view, node, (m) => log.warn(m), false, cause);
   };
 
   requirements.revealInTree = diagrams.revealInTree;
@@ -117,7 +122,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       supportsMultipleEditorsPerDocument: true,
     }),
     registerDodafCommands(context.extensionUri, agent, () => model.index),
-    registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(model.index, node)),
+    registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(model.index, node, logger, "sysml.goToDefinition command")),
     registerCommand("sysml.tree.changeView", async (arg?: unknown) => {
       let filter: TreeFilter | undefined = arg === "elements" || arg === "diagrams" || arg === "all" ? arg : undefined;
       if (filter === undefined) {

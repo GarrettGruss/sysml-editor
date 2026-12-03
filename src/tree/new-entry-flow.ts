@@ -66,6 +66,7 @@ export class NewEntryFlow {
     });
     const ph = this.provider.startNewEntry(folderKey, kind);
     box.show();
+    this.provider.logger.debug(`reveal tree ${ph.id} (new ${kind} placeholder, select=true)`);
     try {
       await this.view.reveal(ph, { select: true, focus: false, expand: true });
     } catch (e) {
@@ -106,6 +107,7 @@ export class NewEntryFlow {
     }
     if (cur.kind === "file") await this.indexFile(uri).catch(() => {});
     this.finish(cur);
+    this.provider.logger.debug(`${cur.kind === "file" ? "open" : "reveal tree"} ${uri.path.split("/").pop()} (new ${cur.kind} created)`);
     if (cur.kind === "file") await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri));
     else {
       try {
