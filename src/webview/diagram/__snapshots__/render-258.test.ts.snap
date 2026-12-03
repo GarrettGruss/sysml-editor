@@ -61,8 +61,8 @@ exports[`run 19 layouts after the fix (#258) > OV-1 node boxes 1`] = `
 exports[`run 19 layouts after the fix (#258) > OV-2 node boxes 1`] = `
 {
   "n1": {
-    "h": 408,
-    "w": 725,
+    "h": 280,
+    "w": 756,
     "x": 20,
     "y": 20,
   },
@@ -81,14 +81,14 @@ exports[`run 19 layouts after the fix (#258) > OV-2 node boxes 1`] = `
   "n4": {
     "h": 68,
     "w": 186,
-    "x": 67,
-    "y": 350,
+    "x": 508,
+    "y": 222,
   },
   "n5": {
     "h": 68,
     "w": 229,
-    "x": 486,
-    "y": 350,
+    "x": 487,
+    "y": 94,
   },
 }
 `;
@@ -214,7 +214,7 @@ exports[`run 19 layouts after the fix (#258) > SV-2 node boxes 1`] = `
 {
   "n1": {
     "h": 296,
-    "w": 695,
+    "w": 702,
     "x": 20,
     "y": 20,
   },

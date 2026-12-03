@@ -182,6 +182,8 @@ export function fanRoute(pts: Pt[], n: number, src: Box, tgt: Box, step = 16): P
   return out;
 }
 
+/** The least gap between the parallel risers of compositions from one whole (issue 275). */
+const RISER_GAP = 16;
 const DASHED = new Set(["typing", "satisfy", "verify", "derivation", "flow", "include", "dependency"]);
 
 function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false, merged = false, headless = false, hl: Pt[] = pts): string {
@@ -446,6 +448,24 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       next = [{ x: p.x, y }, { x: mx, y }, { x: mx, y: q.y }, { ...q }];
     }
     if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
+  }
+  // The risers of the compositions leaving one side of a whole stand at least RISER_GAP apart, the farther ones moved out (issue 275).
+  const risers = new Map<string, { d: (typeof movable)[number]; dir: number }[]>();
+  for (const d of movable) {
+    if (d.e.style !== "composition" || d.pts.length < 4) continue;
+    const [p, q, r] = d.pts as [Pt, Pt, Pt];
+    if (Math.abs(p.y - q.y) >= 1 || Math.abs(q.x - r.x) >= 1) continue;
+    const dir = Math.sign(q.x - p.x), key = `${d.e.source}\u0000${dir}`;
+    risers.set(key, [...(risers.get(key) ?? []), { d, dir }]);
+  }
+  for (const list of risers.values()) {
+    list.sort((a, b) => a.dir * (a.d.pts[1]!.x - b.d.pts[1]!.x));
+    for (let i = 1; i < list.length; i++) {
+      const { d, dir } = list[i]!, prev = list[i - 1]!.d.pts[1]!.x, x = d.pts[1]!.x;
+      if (dir * (x - prev) >= RISER_GAP) continue;
+      const next = d.pts.map((p, k) => (k === 1 || k === 2 ? { ...p, x: prev + dir * RISER_GAP } : { ...p }));
+      if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
+    }
   }
   // Specialisations into one parent share a trunk and one head (issue 258); a user's own route keeps out of the tree.
   const treeTails = new Set<string>();
