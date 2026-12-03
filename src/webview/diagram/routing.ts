@@ -265,34 +265,65 @@ export function mazeRoute(a: Box, b: Box, aSide: Side | undefined, bSide: Side |
   };
   const xs = axis(xsSet, bound.x, bound.x + bound.w), ys = axis(ysSet, bound.y, bound.y + bound.h);
   const W = xs.length, H = ys.length;
-  if (W * H > 40000) return undefined;
+  if (W * H > 10000) return undefined;
   const idx = (i: number, j: number) => j * W + i;
   const nested = contains(a, b) || contains(b, a);
   const solid = nested ? obstacles : [...obstacles, a, b];
-  const inside = (x: number, y: number, o: Box) => x > o.x + 0.01 && x < o.x + o.w - 0.01 && y > o.y + 0.01 && y < o.y + o.h - 0.01;
-  const onEnd = (x: number, y: number, o: Box) => x >= o.x - 0.01 && x <= o.x + o.w + 0.01 && y >= o.y - 0.01 && y <= o.y + o.h + 0.01;
   const startAt = new Map<number, (typeof starts)[number]>(), goalAt = new Map<number, (typeof goals)[number]>();
   const find = (p: Pt) => idx(xs.findIndex((x) => Math.abs(x - p.x) < 0.01), ys.findIndex((y) => Math.abs(y - p.y) < 0.01));
   for (const e of starts) startAt.set(find(e.p), e);
   for (const e of goals) goalAt.set(find(e.p), e);
+  // Every grid point and grid step is costed once, each box, frame and drawn segment visiting only the grid lines it
+  // spans, so a search costs about the size of the grid (not grid times boxes).
+  const after = (v: readonly number[], x: number) => { let lo = 0, hi = v.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v[m]! > x) hi = m; else lo = m + 1; } return lo; };
+  /** Indices k with lo < v[k] < hi. */
+  const within = (v: readonly number[], lo: number, hi: number): [number, number] => [after(v, lo), after(v, hi - 1e-9) - 1];
   const blocked = new Uint8Array(W * H);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const k = idx(i, j), x = xs[i]!, y = ys[j]!;
-    if (startAt.has(k) || goalAt.has(k)) continue;
-    if (solid.some((o) => inside(x, y, o)) || (!nested && (onEnd(x, y, a) || onEnd(x, y, b)))) blocked[k] = 1;
+  const hCost = new Float64Array(Math.max(0, W - 1) * H), vCost = new Float64Array(W * Math.max(0, H - 1));
+  for (let j = 0; j < H; j++) for (let i = 0; i + 1 < W; i++) hCost[j * (W - 1) + i] = xs[i + 1]! - xs[i]!;
+  for (let j = 0; j + 1 < H; j++) for (let i = 0; i < W; i++) vCost[j * W + i] = ys[j + 1]! - ys[j]!;
+  for (const o of solid) {
+    const [i0, i1] = within(xs, o.x + 0.01, o.x + o.w - 0.01), [j0, j1] = within(ys, o.y + 0.01, o.y + o.h - 0.01);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) blocked[idx(i, j)] = 1;
+    // A step through the box (a 1 px rim does not count): its span overlaps the inner box on a line inside it.
+    const [ri0, ri1] = within(ys, o.y + 1, o.y + o.h - 1), [ci0, ci1] = within(xs, o.x + 1, o.x + o.w - 1);
+    const hs = Math.max(0, after(xs, o.x + 1) - 1), he = Math.min(W - 2, after(xs, o.x + o.w - 1 - 1e-9) - 1);
+    for (let j = ri0; j <= ri1; j++) for (let i = hs; i <= he; i++) if (xs[i + 1]! > o.x + 1 && xs[i]! < o.x + o.w - 1) hCost[j * (W - 1) + i] = Infinity;
+    const vs = Math.max(0, after(ys, o.y + 1) - 1), ve = Math.min(H - 2, after(ys, o.y + o.h - 1 - 1e-9) - 1);
+    for (let i = ci0; i <= ci1; i++) for (let j = vs; j <= ve; j++) if (ys[j + 1]! > o.y + 1 && ys[j]! < o.y + o.h - 1) vCost[j * W + i] = Infinity;
+  }
+  if (!nested) for (const o of [a, b]) {
+    const [i0, i1] = within(xs, o.x - 0.02, o.x + o.w + 0.02), [j0, j1] = within(ys, o.y - 0.02, o.y + o.h + 0.02);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) blocked[idx(i, j)] = 1;
+  }
+  for (const k of [...startAt.keys(), ...goalAt.keys()]) blocked[k] = 0;
+  // Running along a frame's border, closer than FRAME_CLEAR.
+  for (const f of frames) {
+    for (const y of [f.y, f.y + f.h]) {
+      const [j0, j1] = within(ys, y - FRAME_CLEAR, y + FRAME_CLEAR);
+      for (let j = j0; j <= j1; j++) for (let i = 0; i + 1 < W; i++) if (xs[i + 1]! > f.x && xs[i]! < f.x + f.w) hCost[j * (W - 1) + i] = hCost[j * (W - 1) + i]! + 4 * (xs[i + 1]! - xs[i]!) + 50;
+    }
+    for (const x of [f.x, f.x + f.w]) {
+      const [i0, i1] = within(xs, x - FRAME_CLEAR, x + FRAME_CLEAR);
+      for (let i = i0; i <= i1; i++) for (let j = 0; j + 1 < H; j++) if (ys[j + 1]! > f.y && ys[j]! < f.y + f.h) vCost[j * W + i] = vCost[j * W + i]! + 4 * (ys[j + 1]! - ys[j]!) + 50;
+    }
+  }
+  // On top of another route.
+  for (const o of others) for (let m = 1; m < o.length; m++) {
+    const p = o[m - 1]!, q = o[m]!;
+    if (Math.abs(p.y - q.y) < 0.01) {
+      const [j0, j1] = within(ys, p.y - 1, p.y + 1), lo = Math.min(p.x, q.x), hi = Math.max(p.x, q.x);
+      for (let j = j0; j <= j1; j++) for (let i = Math.max(0, after(xs, lo) - 1); i + 1 < W && xs[i]! < hi; i++) if (Math.min(xs[i + 1]!, hi) - Math.max(xs[i]!, lo) > 0.5) hCost[j * (W - 1) + i] = hCost[j * (W - 1) + i]! + 200;
+    } else if (Math.abs(p.x - q.x) < 0.01) {
+      const [i0, i1] = within(xs, p.x - 1, p.x + 1), lo = Math.min(p.y, q.y), hi = Math.max(p.y, q.y);
+      for (let i = i0; i <= i1; i++) for (let j = Math.max(0, after(ys, lo) - 1); j + 1 < H && ys[j]! < hi; j++) if (Math.min(ys[j + 1]!, hi) - Math.max(ys[j]!, lo) > 0.5) vCost[j * W + i] = vCost[j * W + i]! + 200;
+    }
   }
   // Directions: 0 R, 1 L, 2 D, 3 U.
   const DX = [1, -1, 0, 0], DY = [0, 0, 1, -1];
   const SIDE_DIR: Record<Side, number> = { R: 0, L: 1, D: 2, U: 3 };
-  const stepCost = (i: number, j: number, d: number): number => {
-    const ni = i + DX[d]!, nj = j + DY[d]!;
-    const p = { x: xs[i]!, y: ys[j]! }, q = { x: xs[ni]!, y: ys[nj]! };
-    if (solid.some((o) => segmentThroughBox(p, q, o))) return Infinity;
-    let c = Math.abs(p.x - q.x) + Math.abs(p.y - q.y);
-    for (const f of frames) if (alongBorder([p, q], f)) c += 4 * (Math.abs(p.x - q.x) + Math.abs(p.y - q.y)) + 50;
-    for (const o of others) for (let m = 1; m < o.length; m++) if (collinearOverlap(p, q, o[m - 1]!, o[m]!) > 0.5) c += 200;
-    return c;
-  };
+  const stepCost = (i: number, j: number, d: number): number =>
+    d === 0 ? hCost[j * (W - 1) + i]! : d === 1 ? hCost[j * (W - 1) + i - 1]! : d === 2 ? vCost[j * W + i]! : vCost[(j - 1) * W + i]!;
   const N = W * H * 4;
   const dist = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1);
   const heap: [number, number][] = [];
