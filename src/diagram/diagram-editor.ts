@@ -187,6 +187,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   set ui(v: DiagramUi) { this.baseUi = v; }
   /** Called when a node is selected in a diagram and the tree should follow (set by the extension). */
   revealInTree?: (element: Element) => void;
+  /** Select the element in the tree when a diagram selection changes, without opening the view or an editor (#170). */
+  followInTree?: (element: Element) => void;
   /** Why a document cannot be edited (library aside); nodes of such elements are locked in the view model. Set by the extension. */
   editBlocker?: (uri: string) => string | undefined;
   /** Model edits (palette, connection tool, delete from model, rename, properties); set by the extension. */
@@ -1049,13 +1051,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   /** The tree follows a node selected in a diagram (behind `sysml.tree.followCursor`). */
   private followSelection(doc: SysmlDiagramDocument): void {
-    if (!this.revealInTree || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.followCursor", true)) return;
+    if (!this.followInTree || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.followCursor", true)) return;
     const d = doc.state.doc;
     const id = doc.selection[doc.selection.length - 1];
     const node = d?.nodes.find((n) => n.id === id);
     if (!d || !node) return;
     const el = resolveReference(node, d, this.model.index, this.opts(doc));
-    if (el) this.revealInTree(el);
+    if (el) this.followInTree(el);
   }
 
   /** References copied from a diagram, shared by all open diagrams (D47). */
