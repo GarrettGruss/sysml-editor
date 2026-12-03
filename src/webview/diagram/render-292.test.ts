@@ -38,7 +38,7 @@ const union = (a: Box, b: Box): Box => {
 };
 const outside = (p: Pt, b: Box) => Math.max(b.x - p.x, p.x - b.x - b.w, b.y - p.y, p.y - b.y - b.h, 0);
 
-const SV4_RUNS = ["run21", "run22", "run23", "run24", "run25", "run26", "run30"];
+const SV4_RUNS = ["run21", "run22", "run23", "run24", "run25", "run26", "run30", "run32"];
 
 describe("SV-4 on every acceptance run (#292)", () => {
   /** The top-level container of each end of every line. */
