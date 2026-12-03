@@ -68,7 +68,7 @@ export class RequirementsEditor implements vscode.Disposable {
   private readonly errorLog: string[] = [];
   private readonly navLog: string[] = [];
   private uiOverride: Partial<RequirementsUi> = {};
-  revealInTree?: (el: Element) => void;
+  revealInTree?: (el: Element, cause?: string) => void;
   /** The questions asked of the user, recorded when an agent drives the window (for the commands that ask before a scope is chosen). */
   get questions(): DiagramUi { return this.diagramUi(); }
 
@@ -126,8 +126,7 @@ export class RequirementsEditor implements vscode.Disposable {
   private readonly nav: Navigation = {
     revealInTree: (el) => {
       this.navLog.push(`tree ${el.qualifiedName}`);
-      this.logger.debug(`reveal tree ${el.qualifiedName} (requirements editor selection)`);
-      this.revealInTree?.(el);
+      this.revealInTree?.(el, "requirements selection");
     },
     goToText: (el) => {
       this.navLog.push(`text ${el.qualifiedName}`);

@@ -71,9 +71,11 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     diagramUri: (path) => diagramService.uriForPath(path),
   });
   void agent.apply();
-  diagrams.revealInTree = (el) => {
+  diagrams.revealInTree = (el, cause = "diagram selection") => {
     const node = nodeForElement(model.index, el);
-    if (node && view.selection[0]?.id !== node.id) void provider.revealNode(view, node, (m) => log.warn(m), false, "diagram selection");
+    if (!node) logger.debug(`reveal tree skipped: no tree node for ${el.qualifiedName} (${cause})`);
+    else if (view.selection[0]?.id === node.id) logger.debug(`reveal tree skipped: ${node.id} already selected (${cause})`);
+    else void provider.revealNode(view, node, (m) => log.warn(m), false, cause);
   };
 
   requirements.revealInTree = diagrams.revealInTree;

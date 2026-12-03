@@ -207,7 +207,7 @@ export async function showFailure(f: OpFailure, logger?: Logger): Promise<void> 
   const pick = await vscode.window.showWarningMessage(f.reason, ...actions);
   const spot = pick === "Go to error" ? f.goToError : pick === "Go to Definition" ? f.goToDefinition : undefined;
   if (!spot) return;
-  logger?.debug(`open ${spot.uri.split("/").pop()} (${pick} from failure "${f.reason.slice(0, 40)}")`);
+  logger?.debug(`open ${spot.uri.split("/").pop()} (${pick} from failure notification)`);
   const doc = await vscode.workspace.openTextDocument(vscode.Uri.parse(spot.uri));
   const p = new vscode.Position(spot.line, spot.column);
   await vscode.window.showTextDocument(doc, { selection: new vscode.Range(p, p) });
