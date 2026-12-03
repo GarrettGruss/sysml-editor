@@ -52,22 +52,9 @@ function boxSegDist(b: Box, p: Pt, q: Pt): number {
 const routeDist = (b: Box, pts: readonly Pt[]) => Math.min(...pts.slice(1).map((q, i) => boxSegDist(b, pts[i]!, q)));
 const sameRoute = (a: readonly Pt[], b: readonly Pt[]) => a.length === b.length && a.every((p, i) => Math.abs(p.x - b[i]!.x) < 0.5 && Math.abs(p.y - b[i]!.y) < 0.5);
 
-describe("harness matches the real run 17 export (#248)", () => {
-  // OV-5b is left out: since issue 253 its tall chain of steps is wrapped into columns.
-  // Since issue 258 CV-2 (a generalization tree, parent above), OV-1, OV-2, SV-1, SV-2 (wrapped by their lines) and SV-4
-  // (room for the labels between containers) are laid out differently on purpose.
-  it.each(["SV-1-Structure"])("%s node boxes are those of docs/dodaf/images", async (view) => {
-    const { abs } = await render(view);
-    const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");
-    let n = 0;
-    for (const m of real.matchAll(/<g data-node="([^"]+)"[^>]*transform="translate\(([-\d.]+) ([-\d.]+)\)"><title>[^<]*<\/title><rect width="([\d.]+)" height="([\d.]+)"/g)) {
-      const b = abs.get(m[1]!)!, want = [m[2], m[3], m[4], m[5]].map(Number);
-      [b.x, b.y, b.w, b.h].forEach((v, i) => expect(Math.abs(v - want[i]!), `${m[1]} ${JSON.stringify(b)} vs ${want}`).toBeLessThanOrEqual(2));
-      n++;
-    }
-    expect(n).toBeGreaterThan(0);
-  });
-});
+// The run 17 harness check (every view matched docs/dodaf/images to 2 px) is gone: since issue 253 OV-5b, since issue 258
+// CV-2, OV-1, OV-2, SV-1, SV-2 and SV-4, and since issue 263 SV-1-Structure (parts in the whole's part order) are laid out
+// differently on purpose.
 
 describe.each(VIEWS)("run 17 %s (#248)", (view) => {
   it("puts each label within 24 px of its own line and nearer to it than to any other line", async () => {

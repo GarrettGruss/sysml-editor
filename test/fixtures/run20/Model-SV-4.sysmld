@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::CadSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::MobileTerminal"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::ReceiveCallData",
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::CreateIncident",
+      "parent": "n3"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::RecommendUnit",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::DeliverOrder",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::fnCallFlow",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::fnIncidentFlow",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::fnOrderFlow",
+      "source": "n7",
+      "target": "n8"
+    }
+  ],
+  "dodaf": true
+}
