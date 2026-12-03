@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs the SysML Editor: the `sysml` CLI, the VS Code extension and the agent skills.
 #   curl -fsSL https://github.com/GarrettGruss/sysml-editor/releases/latest/download/install.sh | sh
-# Environment: SYSML_VERSION (default: latest release), SYSML_NO_EXTENSION=1, SYSML_NO_SKILLS=1,
+# Environment: SYSML_VERSION (default: latest release), SYSML_NO_EXTENSION=1, SYSML_NO_SKILLS=1, SYSML_NO_MCP=1 (skip registering the MCP bridge with Claude Code),
 #   SYSML_RELEASE_DIR=<dir> (use local release assets instead of downloading).
 set -eu
 
@@ -87,5 +87,9 @@ skl="skipped"
 if [ "${SYSML_NO_SKILLS:-}" != "1" ]; then
   if "$sysml_bin" skills -v; then skl="installed"; else skl="FAILED"; echo "Warning: installing the agent skills failed." >&2; fi
 fi
-echo "Summary: CLI installed; extension $ext; skills $skl."
+mcp="skipped"
+if [ "${SYSML_NO_MCP:-}" != "1" ] && command -v claude >/dev/null 2>&1; then
+  if "$sysml_bin" mcp install; then mcp="registered"; else mcp="FAILED"; echo "Warning: registering the MCP bridge with Claude Code failed; run 'sysml mcp install' later." >&2; fi
+fi
+echo "Summary: CLI installed; extension $ext; skills $skl; MCP $mcp."
 echo "Run 'sysml -h' for help."

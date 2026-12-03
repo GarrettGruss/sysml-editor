@@ -10,7 +10,7 @@ Requires Node 22 or newer and VS Code 1.106 or newer.
 curl -fsSL https://github.com/GarrettGruss/sysml-editor/releases/latest/download/install.sh | sh
 ```
 
-This installs the `sysml` CLI, the VS Code extension (if `code` is on your PATH) and the Claude Code skills. Set `SYSML_VERSION=0.6.0` to pick a version, `SYSML_NO_EXTENSION=1` to skip the extension, `SYSML_NO_SKILLS=1` to skip the skills. The skills are optional: an agent connected over MCP gets the same guidance from the server itself (see **AI agents**).
+This installs the `sysml` CLI, the VS Code extension (if `code` is on your PATH) and the Claude Code skills. Set `SYSML_VERSION=0.6.0` to pick a version, `SYSML_NO_EXTENSION=1` to skip the extension, `SYSML_NO_SKILLS=1` to skip the skills, `SYSML_NO_MCP=1` to skip registering the MCP server with Claude Code (done when `claude` is on the PATH). The skills are optional: an agent connected over MCP gets the same guidance from the server itself (see **AI agents**).
 
 Manually, from a [release](https://github.com/GarrettGruss/sysml-editor/releases):
 
@@ -25,6 +25,8 @@ code --install-extension sysml-editor-0.6.0.vsix                                
 sysml skills          # optional: install the skills into ~/.claude/skills for Claude Code skill discovery
 sysml skills -p       # ... or into ./.claude/skills
 sysml skills -pf      # overwrite skills that differ
+sysml mcp install     # register the MCP bridge with Claude Code (user scope); install.sh does this when `claude` is found
+sysml mcp status      # running VS Code servers
 sysml -h              # help; also: sysml skills -h, man sysml
 ```
 
