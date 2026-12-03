@@ -25,7 +25,7 @@ export interface LoopExtent { l: number; r: number; t: number; b: number }
 
 /** The lines of an automatically placed label and the box size they need. */
 export function labelSize(text: string, measure: Measure, wrapW = LABEL_WRAP_W): { lines: string[]; w: number; h: number } {
-  const lines = wrapText(text, wrapW, measure, "small");
+  const lines = wrapText(text, wrapW, measure, "small", true);
   return { lines, w: Math.ceil(Math.max(...lines.map((l) => measure(l, "small")))) + 4, h: Math.max(13, lines.length * LABEL_LINE + 1) };
 }
 
