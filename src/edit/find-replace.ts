@@ -5,7 +5,7 @@
  */
 import { quoteName, splitQualified, unquoteName, type Element, type ModelIndex } from "../model/index.js";
 import { checkDocument, describeElement } from "./guard.js";
-import { escapeTerminator } from "./comment.js";
+import { escapeTerminator, unescapeTerminator } from "./comment.js";
 import { scanReferences, type Snapshot } from "./refscan.js";
 import { collides, joinQn, namedOwnerQn, segKey, updateDiagrams, type LoadedDiagram } from "./rename.js";
 import { isBlockComment, tokenize } from "./text.js";
@@ -121,22 +121,23 @@ function freeSpans(raw: string): [number, number][] {
 function docEdit(el: Element, text: string, re: RegExp, replacement: string): { edit: TextEdit; oldText: string; newText: string; line: number } | undefined {
   const tok = tokenize(text).find((t) => isBlockComment(t) && t.start >= el.range.start.offset && t.end <= el.range.end.offset);
   if (!tok) return undefined;
-  const safe = escapeTerminator(replacement);
   let out = "";
   let last = 0;
   let firstOld: string | undefined;
   let firstNew = "";
   let firstAt = 0;
   for (const [a, b] of freeSpans(tok.text)) {
-    const seg = tok.text.slice(a, b);
-    const replaced = seg.replace(re, () => safe);
-    if (replaced === seg) continue;
+    const stored = tok.text.slice(a, b);
+    // Match on the displayed text, then escape the whole result: a match next to `*` or `/` cannot form `*/`.
+    const seg = unescapeTerminator(stored);
+    const replacedShown = seg.replace(re, () => replacement);
+    if (replacedShown === seg) continue;
     if (firstOld === undefined) {
       firstOld = seg.trim();
-      firstNew = replaced.trim();
+      firstNew = replacedShown.trim();
       firstAt = a;
     }
-    out += tok.text.slice(last, a) + replaced;
+    out += tok.text.slice(last, a) + escapeTerminator(replacedShown);
     last = b;
   }
   if (firstOld === undefined) return undefined;

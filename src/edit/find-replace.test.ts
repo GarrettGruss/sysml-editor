@@ -151,6 +151,24 @@ describe("planFindReplace documentation", () => {
     expect(t).toBe("package P { doc /* use *\\/ here */ part a; }");
     expect(defaultDocumentParser(A, t).errors).toEqual([]);
   });
+  it("does not form a comment terminator from a match next to * or /", () => {
+    const ix = ws({ [A]: "package P { doc /* rate 2*x/y */ part a; }" });
+    const plan = planFindReplace(ix, { find: "x", replace: "", scope: "documentation" });
+    const t = texts(ix, plan)[A]!;
+    expect(t).toBe("package P { doc /* rate 2*\\/y */ part a; }");
+    expect(defaultDocumentParser(A, t).errors).toEqual([]);
+  });
+  it("matches and previews the displayed text, not the escaped one", () => {
+    const ix = ws({ [A]: "package P { doc /* a *\\/ b */ part a; }" });
+    const pre = previewFindReplace(ix, { find: "\\", replace: "", scope: "documentation" });
+    expect(pre.ok && pre.items.length).toBe(0);
+    const p2 = previewFindReplace(ix, { find: "b", replace: "c", scope: "documentation" });
+    if (!p2.ok) throw new Error(p2.reason);
+    expect(p2.items[0]!.oldText).toBe("a */ b");
+    expect(p2.items[0]!.newText).toBe("a */ c");
+    const t = texts(ix, planFindReplace(ix, { find: "b", replace: "c", scope: "documentation" }))[A]!;
+    expect(t).toBe("package P { doc /* a *\\/ c */ part a; }");
+  });
   it("both scopes change names and documentation in one plan", () => {
     const ix = ws({ [A]: SRC });
     const plan = planFindReplace(ix, { find: "Engine", replace: "Motor", scope: "both", matchCase: true });
