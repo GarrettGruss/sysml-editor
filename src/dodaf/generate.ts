@@ -116,11 +116,11 @@ function capabilitiesSpecialise(index: ModelIndex, refs: readonly string[]): boo
 interface Refresh { on: boolean; openPaths: Set<string>; done: Set<string>; backups: Map<string, Uint8Array> }
 
 /** With `refresh`, removes an existing diagram file (once per run) so it is created again from the model. The bytes are kept so `restoreRefresh` can put the file back if no new diagram is made. A diagram open in an editor is kept, with a gap saying so. */
-async function dropForRefresh(req: GenerateRequest, rs: Refresh, path: string, existing: Set<string>, gaps: Gap[]): Promise<void> {
+async function dropForRefresh(req: GenerateRequest, rs: Refresh, path: string, existing: Set<string>, gaps: Gap[], view: ViewId): Promise<void> {
   if (!rs.on || rs.done.has(path) || !existing.has(path)) return;
   rs.done.add(path);
   if (rs.openPaths.has(path)) {
-    gaps.push({ view: "AV-1", message: `refresh kept ${path}: it is open in an editor; close it to recreate it from the model` });
+    gaps.push({ view, message: `refresh kept ${path}: it is open in an editor; close it to recreate it from the model` });
     return;
   }
   const bytes = await req.files.readBytes(path).catch(() => undefined);
@@ -187,7 +187,7 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
   const srcPath = rootEl ? req.uriToPath(rootEl.uri) : undefined;
   if (!rootEl || srcPath === undefined || !p.fileName || !p.diagramKind) return { skip: "the root has no source file in the workspace" };
   const path = join(dirname(srcPath), p.fileName);
-  await dropForRefresh(req, rs, path, existing, gaps);
+  await dropForRefresh(req, rs, path, existing, gaps, p.id);
   if (existing.has(path)) return { path, created: false };
   // A package root cannot head an interconnection, action or sequence view: pick the tagged element that can.
   const candidates = candidateBuilds(req.index, p.id, p.diagramKind, rootEl, p.variant, p.systems, req.root).filter(buildable);
@@ -261,7 +261,7 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
   for (const sd of diagrams) {
     const path = join(dirname(srcPath), sd.fileName);
     try {
-      await dropForRefresh(req, rs, path, existing, gaps);
+      await dropForRefresh(req, rs, path, existing, gaps, "SV-1");
       const had = existing.has(path);
       if (!had) {
         if (req.plan) makeDiagram(req.index, sd.build, makeSourceMapper());

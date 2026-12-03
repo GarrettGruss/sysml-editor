@@ -3,6 +3,7 @@
  * satisfy relationships. Transport-free. They call the same `ModelService` operations as the tree
  * and the diagram editor, so an agent and a person making the same edit produce the same text.
  */
+import { SYSML_KEYWORDS } from "../model/keywords.js";
 import { isLibraryUri, unquoteName, virtualNode, type Element } from "../model/index.js";
 import { isCode, tokenize } from "../edit/text.js";
 import { selectByMetadata } from "../dodaf/library.js";
@@ -189,9 +190,14 @@ const createElement: ToolDefinition = {
     if (spec.value !== undefined && spec.kind !== "attribute") throw new ToolError("`value` applies to attribute usages (kind attribute), not to " + spec.kind + ". To set a standard's id, create `attribute id = \"...\"` inside it: kind \"attribute\", name \"id\", owner the standard's item def (qualified name), value the text without quotes.");
     if (spec.ref && !USAGE_KINDS.includes(spec.kind)) throw new ToolError("`ref` applies to usage kinds only (part, port, attribute, item, ...).");
     const r = ok(await ed.service.addElement(owner.element, spec, { ...(owner.context ? { context: owner.context } : {}), ...(target ? { diagram: target.uri, placement: { diagram: target.uri } } : {}) }));
-    return summary(ctx, r, { created: { qualifiedName: r.element?.qualifiedName, kind: spec.kind, name: spec.name }, ...placementNote(ctx, r, target) });
+    return summary(ctx, r, { created: { qualifiedName: r.element?.qualifiedName, kind: spec.kind, name: spec.name }, ...(keywordNameWarning(spec.name) ? { warning: keywordNameWarning(spec.name) } : {}), ...placementNote(ctx, r, target) });
   },
 };
+
+/** A warning when a name is a SysML keyword and so is written quoted. */
+export function keywordNameWarning(name: string): string | undefined {
+  return SYSML_KEYWORDS.has(name) ? `"${name}" is a SysML keyword, so it is written quoted as '${name}' in the .sysml source; consider a different name.` : undefined;
+}
 
 // ------------------------------------------------------------------ sysml_delete_element
 
@@ -279,6 +285,7 @@ const renameElement: ToolDefinition = {
       qualifiedName: r.element?.qualifiedName,
       referencesUpdated: r.referencesUpdated ?? 0,
       couldNotJudge: r.unjudged?.count ?? 0,
+      ...(keywordNameWarning(input.newName as string) ? { warning: keywordNameWarning(input.newName as string) } : {}),
       ...(r.skippedDiagrams?.length ? { diagramFilesNotUpdated: r.skippedDiagrams.map((u) => pathOf(ctx, u)) } : {}),
       ...(r.unjudged && (r.unjudged.count > 0 || r.unjudged.skippedDocuments.length > 0)
         ? { couldNotJudgeLocations: r.unjudged.locations.map((l) => `${pathOf(ctx, l.uri)}:${l.line + 1}:${l.column + 1}`), filesNotExamined: r.unjudged.skippedDocuments.map((u) => pathOf(ctx, u)) }

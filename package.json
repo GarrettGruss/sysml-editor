@@ -2228,7 +2228,7 @@
       {
         "name": "sysml_ui_screenshot",
         "displayName": "SysML: Ui Screenshot",
-        "modelDescription": "A PNG of what a webview shows right now, as the user sees it, in the active theme: the selection, open context menu, legend, compartments, palette and properties panel of a diagram (`path`), or the requirements editor of a `package` or `file` (open it first with sysml_ui_requirements). Only that webview is captured, never the screen. Unlike sysml_read_diagram this is the live editor, not the export. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+        "modelDescription": "A PNG of what a webview shows right now, as the user sees it, in the active theme: the selection, open context menu, legend, compartments, palette and properties panel of a diagram (`path`), or the requirements editor of a `package` or `file` (open it first with sysml_ui_requirements). Only that webview is captured, never the screen. A diagram is captured whole, fitted to the image (a window-sized render of the whole diagram), so the current zoom and pan are not reflected. Unlike sysml_read_diagram this is the live editor, not the export. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
         "toolReferenceName": "sysmlUiScreenshot",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
