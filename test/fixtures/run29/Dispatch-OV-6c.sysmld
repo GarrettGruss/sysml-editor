@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Dispatch::Operational::DispatchOperations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Dispatch::Operational::DispatchOperations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::caller"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::callTaker"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::dispatcher"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::responder"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::reportEmergencyMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::handOverIncidentMsg",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::sendUnitMsg",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::reportStatusMsg",
+      "source": "n5",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

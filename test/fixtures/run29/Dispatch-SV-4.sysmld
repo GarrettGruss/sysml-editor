@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Dispatch::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::Dispatch::Systems::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Dispatch::Systems::CadSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Dispatch::Systems::RadioSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Dispatch::Systems::receiveCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Dispatch::Systems::createIncident",
+      "parent": "n3"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Dispatch::Systems::recommendUnit",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Dispatch::Systems::transmitOrder",
+      "parent": "n4"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Dispatch::Systems::trackStatus",
+      "parent": "n3"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Dispatch::Systems::callToIncident",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Dispatch::Systems::incidentToUnit",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Dispatch::Systems::unitToOrder",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Dispatch::Systems::orderToStatus",
+      "source": "n8",
+      "target": "n9"
+    }
+  ],
+  "dodaf": true
+}

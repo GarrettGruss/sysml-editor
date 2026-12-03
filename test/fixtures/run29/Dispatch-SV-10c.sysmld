@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Dispatch::Systems::DispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Dispatch::Systems::DispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Dispatch::Systems::DispatchSystems::callSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Dispatch::Systems::DispatchSystems::cadSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Dispatch::Systems::DispatchSystems::radioSystem"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Dispatch::Systems::DispatchSystems::callDataMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Dispatch::Systems::DispatchSystems::orderDataMsg",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Dispatch::Systems::DispatchSystems::statusDataMsg",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

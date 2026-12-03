@@ -537,6 +537,8 @@ export interface LabelContext {
   towardEnd?: boolean;
   /** The end containers of a line between nested nodes: a spot inside them first (issue 292). */
   within?: Box;
+  /** How far from its line a label may sit (default LABEL_REACH). */
+  reach?: number;
 }
 
 /** Half-size of the zone around a route end that a label keeps off (the arrowhead). */
@@ -615,13 +617,36 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
     for (let i = 1; i < cuts.length; i++) if (cuts[i]! - cuts[i - 1]! > best[1]! - best[0]! || best[0] === lo && best[1] === hi) best = [cuts[i - 1]!, cuts[i]!];
     return ((best[0]! + best[1]!) / 2 - a) / (b - a);
   };
+  // The middles of the other stretches between box borders and other lines crossing the segment that the label fits in
+  // along the segment (issue 305): a label between two containers, clear of a line running down the gap between them.
+  const stretchMids = (p: Pt, q: Pt): number[] => {
+    const hz = eq(p.y, q.y), a = hz ? p.x : p.y, b = hz ? q.x : q.y, lo = Math.min(a, b), hi = Math.max(a, b), need = (hz ? w : h) + 8;
+    if (hi - lo < need) return [];
+    const cuts = [lo, hi];
+    for (const n of [...avoid, ...(ctx.nodes ?? []), ...(ctx.containers ?? [])]) {
+      const across = hz ? p.y > n.y - (h + 6) && p.y < n.y + n.h + h + 6 : p.x > n.x - (w + 10) && p.x < n.x + n.w + w + 10;
+      if (!across) continue;
+      for (const v of hz ? [n.x, n.x + n.w] : [n.y, n.y + n.h]) if (v > lo && v < hi) cuts.push(v);
+    }
+    for (const r of ctx.routes ?? []) for (let i = 1; i < r.length; i++) {
+      const u = r[i - 1]!, v = r[i]!;
+      if (hz && eq(u.x, v.x) && Math.abs(u.y + v.y - 2 * p.y) / 2 < Math.abs(u.y - v.y) / 2 + h + 6 && u.x > lo && u.x < hi) cuts.push(u.x);
+      if (!hz && eq(u.y, v.y) && Math.abs(u.x + v.x - 2 * p.x) / 2 < Math.abs(u.x - v.x) / 2 + w + 10 && u.y > lo && u.y < hi) cuts.push(u.y);
+    }
+    cuts.sort((x, y) => x - y);
+    const out: number[] = [];
+    for (let i = 1; i < cuts.length; i++) if (cuts[i]! - cuts[i - 1]! >= need) out.push(((cuts[i - 1]! + cuts[i]!) / 2 - a) / (b - a));
+    return out;
+  };
+  const midsMemo = new Map<object, number[]>();
+  const mids = (s: { p: Pt; q: Pt }) => { let m = midsMemo.get(s); if (!m) midsMemo.set(s, m = stretchMids(s.p, s.q)); return m; };
   // Closest to the line first; further rings (a row or two away, clearly still beside the edge) only when the near spots are taken.
   for (const ring of [0, 1, 2, 3, 4, 5]) {
     const extra = ring * (h + 2);
     const sideGap = ring > 2 ? 8 + (ring - 2) * (w / 2) : Math.min(extra, 8);
     const from = cands.length;
     for (const s of segs) {
-      for (const t of [0.5, gapMid(s.p, s.q), 0.3, 0.7, 0.15, 0.85]) {
+      for (const t of [0.5, gapMid(s.p, s.q), 0.3, 0.7, 0.15, 0.85, ...mids(s)]) {
         const mx = s.p.x + (s.q.x - s.p.x) * t, my = s.p.y + (s.q.y - s.p.y) * t;
         if (eq(s.p.y, s.q.y)) cands.push({ x: mx - w / 2, y: my - h - 3 - extra, w, h }, { x: mx - w / 2, y: my + 3 + extra, w, h });
         else cands.push({ x: mx + SIDE_GAP + (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? extra : -extra) : 0), w, h }, { x: mx - w - SIDE_GAP - (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? -extra : extra) : 0), w, h });
@@ -641,6 +666,13 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
     if (ctx.towardEnd) {
       const end = pts[pts.length - 1]!, d = (c: Rect) => Math.hypot(c.x + c.w / 2 - end.x, c.y + c.h / 2 - end.y);
       cands.splice(from, cands.length - from, ...cands.slice(from).sort((a, b) => d(a) - d(b)));
+    }
+  }
+  // Further out (a wider reach): each spot across a container's border is also tried moved just clear of that border (issue 305).
+  if (ctx.reach !== undefined) {
+    for (const c of cands.slice()) for (const n of ctx.containers ?? []) {
+      if (!hit(c, n) || contains(n, c)) continue;
+      cands.push({ ...c, x: n.x + n.w + 4 }, { ...c, x: n.x - c.w - 4 }, { ...c, y: n.y + n.h + 4 }, { ...c, y: n.y - c.h - 4 });
     }
   }
   // Keep clear of the arrowheads at both ends of the route.
@@ -669,15 +701,18 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
     let v = nearMemo.get(c);
     if (v === undefined) {
       const d = boxRouteDist(c, pts);
-      v = d <= LABEL_REACH && others.every((o) => rectDist(c, o.b) > d || boxRouteDist(c, o.r) > d);
+      v = d <= (ctx.reach ?? LABEL_REACH) && others.every((o) => rectDist(c, o.b) > d || boxRouteDist(c, o.r) > d);
       nearMemo.set(c, v);
     }
     return v;
   };
   const leafFree = (c: Rect) => !avoid.some((n) => hit(c, grow(n, 2))) && !(ctx.nodes ?? []).some((n) => !holds.has(n) && hit(c, grow(n, 2)));
+  // A container's border through the label reads as the label overlapping the container (issue 305): kept only as a last resort.
+  const acrossBorder = (c: Rect) => (ctx.containers ?? []).some((n) => hit(c, grow(n, 2)) && !contains(n, c));
   // The cheap checks first, nearness last and only for the spots that pass them.
   const pickNear = (list: Rect[]) =>
     list.find((c) => nodeFree(c, 4) && othersFree(c) && near(c)) ?? list.find((c) => nodeFree(c, 4) && labelsFree(c) && near(c)) ?? list.find((c) => nodeFree(c, 2) && labelsFree(c) && near(c)) ??
+    list.find((c) => leafFree(c) && !acrossBorder(c) && othersFree(c) && near(c)) ?? list.find((c) => leafFree(c) && !acrossBorder(c) && labelsFree(c) && near(c)) ??
     list.find((c) => leafFree(c) && othersFree(c) && near(c)) ?? list.find((c) => leafFree(c) && labelsFree(c) && near(c));
   const inWithin = (c: Rect) => !!ctx.within && contains(ctx.within, c, 0);
   const best = (ctx.within ? pickNear(off.filter((c) => inFrame(c) && inWithin(c))) : undefined) ?? pickNear(off.filter(inFrame)) ?? pickNear(off);

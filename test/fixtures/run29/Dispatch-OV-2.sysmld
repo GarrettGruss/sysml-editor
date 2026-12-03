@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Dispatch::Operational::DispatchOperations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Dispatch::Operational::DispatchOperations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e4",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::emergencyCall",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::incidentRecord",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::dispatchOrder",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Dispatch::Operational::DispatchOperations::statusUpdate",
+      "source": "n5",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

@@ -10,7 +10,7 @@ import {
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
-import { contains, edgeRoute, generalizationTree, lengthenStubs, moveOffDividers, overlapsWith, crowdsLabels, placeLabel, placeLabelNear, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
+import { contains, edgeRoute, generalizationTree, lengthenStubs, moveOffDividers, overlapsWith, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -266,8 +266,9 @@ function drawLegend(vm: ViewModel, x: number, y: number, o: SvgOptions, measure:
   return { svg: g + "</g>", box: { x, y, w, h } };
 }
 
-/** Whether a border of container `b` runs through the inside of label `l`. */
+/** Whether a border of container `b` runs through the inside of label `l`, or the label overlaps it without lying inside it (issue 305). */
 function straddles(l: Box, b: Box): boolean {
+  if (Math.min(l.x + l.w, b.x + b.w) - Math.max(l.x, b.x) > 0.5 && Math.min(l.y + l.h, b.y + b.h) - Math.max(l.y, b.y) > 0.5 && !contains(b, l, 0)) return true;
   const inX = (x: number) => x > l.x + 1 && x < l.x + l.w - 1, inY = (y: number) => y > l.y + 1 && y < l.y + l.h - 1;
   const spanY = l.y + l.h > b.y && l.y < b.y + b.h, spanX = l.x + l.w > b.x && l.x < b.x + b.w;
   return (spanY && (inX(b.x) || inX(b.x + b.w))) || (spanX && (inY(b.y) || inY(b.y + b.h)));
@@ -586,6 +587,13 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       if (narrow.lines.length < 2) continue;
       const b = placeLabelNear(d.pts, narrow.w, narrow.h, d.ends, ctx);
       if (b && (!box || (!containers.some((c) => straddles(b, c)) && (!within || contains(within, b) || !contains(within, box))))) { box = b; size = narrow; }
+    }
+    // Still across a container's border: a spot further from the line, still nearer to it than to any other line (issue 305).
+    if (box && containers.some((c) => straddles(box!, c))) {
+      for (const sz of [size, ...[0.6, 0.4].map((frac) => tagged(labelSize(d.e.label ?? "", measure, full * frac)))]) {
+        const b = placeLabelNear(d.pts, sz.w, sz.h, d.ends, { ...ctx, reach: 3 * LABEL_REACH });
+        if (b && !containers.some((c) => straddles(b, c)) && !allNodes.some((n) => !containers.includes(n) && rectsOverlap(b, n))) { box = b; size = sz; break; }
+      }
     }
     return { box: box ?? placeLabel(d.pts, size.w, size.h, d.ends, ctx), lines: size.lines };
   }
