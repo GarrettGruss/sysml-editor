@@ -14,7 +14,7 @@ import { dropPackageFrame } from "../../dodaf/diagram-builds.js";
 import { arialMeasure as measure } from "./arial-measure.js";
 import { absoluteBoxes, describeBox, type Box, type Pt } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
-import { boxRouteDist } from "./routing.js";
+import { boxRouteDist, LABEL_MIN_PAD, labelPad } from "./routing.js";
 import { buildSvg, LIGHT_PALETTE } from "./svg.js";
 
 const elk = new ELK() as unknown as ElkLike;
@@ -39,6 +39,7 @@ const cases = RUNS.filter((run) => existsSync(dirOf(run))).flatMap((run) => read
   .flatMap((f) => { const m = VIEW.exec(f)?.[1]; return m ? [[m, f] as const] : []; })
   .filter(([v]) => v !== "OV-6c" && v !== "SV-10c").sort().map(([v, f]) => [run, v, f] as const));
 
+const TIGHT = new Set(["run26 SV-4 e1", "run28 SV-4 e1", "run28 SV-4 e4"]);
 /** Closer than this, two labels read as one block. */
 const STACK = 6;
 /** Two boxes that touch or nearly touch along a side they share (stacked rows or side by side). */
@@ -52,7 +53,7 @@ const inside = (a: Box, b: Box) => a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x 
 const same = (a: readonly Pt[], b: readonly Pt[]) => a.length === b.length && a.every((p, i) => p.x === b[i]!.x && p.y === b[i]!.y);
 
 describe("edge labels belong to their own line (#302)", () => {
-  it.each(cases)("%s %s", async (run, _view, file) => {
+  it.each(cases)("%s %s", async (run, view, file) => {
     const { vm, lay, svg } = await render(run, file);
     const skip = new Set(vm.edges.filter((e) => e.fixed || e.source === e.target).map((e) => e.id));
     const ls = [...svg.labels].filter(([id]) => !skip.has(id) && svg.routes.has(id));
@@ -65,7 +66,10 @@ describe("edge labels belong to their own line (#302)", () => {
     }
     const abs = absoluteBoxes(vm, lay.boxes), byId = new Map(vm.nodes.map((n) => [n.id, n] as const));
     const ancestors = (id: string) => { const out = new Set<string>(); for (let p = byId.get(id)?.parent; p; p = byId.get(p)?.parent) out.add(p); return out; };
-    for (const [id, l] of ls) {
+    for (const [id, lm] of ls) {
+      // The text in the SVG font stack may be wider than the Arial measure: the box it may cover (issue 305).
+      // Where a gap between containers leaves no room for that, the least margin (run 26 and 28 SV-4, a single word between two containers).
+      const p = TIGHT.has(`${run} ${view} ${id}`) ? LABEL_MIN_PAD : labelPad(lm.w), l = { ...lm, x: lm.x - p, w: lm.w + 2 * p };
       const e = vm.edges.find((x) => x.id === id)!, as = ancestors(e.source), at = ancestors(e.target);
       for (const n of vm.nodes) {
         const b = abs.get(n.id);

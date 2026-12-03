@@ -10,7 +10,7 @@ import {
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
-import { contains, edgeRoute, generalizationTree, lengthenStubs, moveOffDividers, overlapsWith, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
+import { contains, edgeRoute, generalizationTree, lengthenStubs, moveOffDividers, overlapsWith, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, LABEL_MIN_PAD, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -562,7 +562,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     if (!crowdsLabels(r.box, rest)) { labels.set(d.e.id, r.box); labelLines.set(d.e.id, r.lines); }
   }
   // The label of a graph line beside its line, keeping off `placed` (the labels already laid out).
-  function placeOnLine(d: (typeof drawn)[number], placed: Box[]): { box: Box; lines: string[] } {
+  function placeOnLine(d: (typeof drawn)[number], placed: Box[], tight = false): { box: Box; lines: string[] } {
     // Not the line it is merged with: that is its own line.
     const twinOf = mergedInto.get(d.e.id);
     const others = drawn.filter((x) => x !== d && x.e.id !== twinOf && mergedInto.get(x.e.id) !== d.e.id).map((x) => x.pts);
@@ -571,31 +571,43 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const within = nestedEnds ? unionBox(outermost(d.e.source), outermost(d.e.target)) : undefined;
     const ctx = { nodes: allNodes, containers, frame, routes: others, labels: placed, towardEnd: d.e.style === "composition", ...(within ? { within } : {}) };
     // An item flow drawn on a succession's line says so above its item, so the control flow can be told apart (issue 270).
-    const tagged = (sz: ReturnType<typeof labelSize>): ReturnType<typeof labelSize> => {
-      if (!twinOf) return sz;
-      const lines = [SUCCESSION_FLOW, ...sz.lines];
-      return { lines, w: Math.max(sz.w, Math.ceil(measure(SUCCESSION_FLOW, "small")) + 4), h: Math.max(13, lines.length * LABEL_LINE + 1) };
+    // Placed with room on each side for a viewer font wider than the measure (issue 305); the room is taken off at the end.
+    const tagged = (raw: ReturnType<typeof labelSize>): ReturnType<typeof labelSize> & { pad: number } => {
+      const sz = twinOf ? { lines: [SUCCESSION_FLOW, ...raw.lines], w: Math.max(raw.w, Math.ceil(measure(SUCCESSION_FLOW, "small")) + 4), h: Math.max(13, (raw.lines.length + 1) * LABEL_LINE + 1) } : raw;
+      const pad = tight ? LABEL_MIN_PAD : labelPad(sz.w);
+      return { ...sz, w: sz.w + 2 * pad, pad };
     };
     let size = tagged(labelSize(d.e.label ?? "", measure));
-    let box = placeLabelNear(d.pts, size.w, size.h, d.ends, ctx);
+    let box = placeLabelNear(d.pts, size.w, size.h, d.ends, { ...ctx, pad: size.pad });
     // A label that finds no room next to its line on one row, or only across a container's border, is wrapped narrower
     // before it is put further away (issues 248, 258).
-    const full = size.w;
+    const full = size.w - 2 * size.pad;
     for (const frac of [0.6, 0.4]) {
       if (box && !containers.some((c) => straddles(box!, c)) && (!within || contains(within, box))) break;
       const narrow = tagged(labelSize(d.e.label ?? "", measure, full * frac));
       if (narrow.lines.length < 2) continue;
-      const b = placeLabelNear(d.pts, narrow.w, narrow.h, d.ends, ctx);
+      const b = placeLabelNear(d.pts, narrow.w, narrow.h, d.ends, { ...ctx, pad: narrow.pad });
       if (b && (!box || (!containers.some((c) => straddles(b, c)) && (!within || contains(within, b) || !contains(within, box))))) { box = b; size = narrow; }
     }
-    // Still across a container's border: a spot further from the line, still nearer to it than to any other line (issue 305).
+    // No spot near the line, or one across a container's border: a spot further from the line, still nearer to it than to any other line (issue 305).
     if (box && containers.some((c) => straddles(box!, c))) {
       for (const sz of [size, ...[0.6, 0.4].map((frac) => tagged(labelSize(d.e.label ?? "", measure, full * frac)))]) {
-        const b = placeLabelNear(d.pts, sz.w, sz.h, d.ends, { ...ctx, reach: 3 * LABEL_REACH });
+        const b = placeLabelNear(d.pts, sz.w, sz.h, d.ends, { ...ctx, pad: sz.pad, reach: 3 * LABEL_REACH });
         if (b && !containers.some((c) => straddles(b, c)) && !allNodes.some((n) => !containers.includes(n) && rectsOverlap(b, n))) { box = b; size = sz; break; }
       }
     }
-    return { box: box ?? placeLabel(d.pts, size.w, size.h, d.ends, ctx), lines: size.lines };
+    // Still none: any spot off the nodes that is nearer to its own line than to any other, however far.
+    if (containers.length && (!box || containers.some((c) => straddles(box!, c)))) {
+      const b = placeLabel(d.pts, size.w, size.h, d.ends, { ...ctx, pad: size.pad, reach: 4 * LABEL_REACH }), own = boxRouteDist(b, d.pts);
+      if (!containers.some((c) => straddles(b, c)) && !allNodes.some((n) => !containers.includes(n) && rectsOverlap(b, n)) && others.every((r) => boxRouteDist(b, r) > own)) box = b;
+    }
+    const at = box ?? placeLabel(d.pts, size.w, size.h, d.ends, { ...ctx, pad: size.pad });
+    // Too little room between containers for the full margin: the least margin rather than across a border.
+    if (!tight && containers.some((c) => straddles(at, c))) {
+      const r = placeOnLine(d, placed, true), g = { ...r.box, x: r.box.x - LABEL_MIN_PAD, w: r.box.w + 2 * LABEL_MIN_PAD };
+      if (!containers.some((c) => straddles(g, c))) return r;
+    }
+    return { box: { ...at, x: at.x + size.pad, w: at.w - 2 * size.pad }, lines: size.lines };
   }
   // Alternatives of a sequence view: a frame under the messages, an `alt` tab, guards, and dashed `else` dividers (D75).
   for (const fr of sequenceFrames(vm, routes)) {
