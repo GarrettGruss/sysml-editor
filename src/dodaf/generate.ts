@@ -302,7 +302,7 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
       const out = join(req.folder, target);
       entry.image = out;
       pending.push(img.svg !== undefined ? { path: out, text: img.svg, section } : { path: out, bytes: img.png, section });
-      section.markdown = [section.markdown, `#### ${escapeMd(stem.replace(/^SV-1-Structure-?/, "SV-1 structure: ").replace(/: $/, ""))}`, `![${stem}](${encodeLink(target)})`, ...(section.markdown?.includes(STRUCTURE_CAPTION) ? [] : [STRUCTURE_CAPTION])].filter(Boolean).join("\n\n");
+      section.markdown = [section.markdown, `### ${escapeMd(stem.replace(/^SV-1-Structure-?/, "SV-1 structure: ").replace(/: $/, ""))}`, `![${stem}](${encodeLink(target)})`, ...(section.markdown?.includes(STRUCTURE_CAPTION) ? [] : [STRUCTURE_CAPTION])].filter(Boolean).join("\n\n");
     } catch (e) {
       await restoreRefresh(req, rs, path, existing);
       gaps.push({ view: "SV-1-Structure", message: `SV-1 structure diagram not created: ${e instanceof Error ? e.message : String(e)}` });

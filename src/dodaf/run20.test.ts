@@ -18,7 +18,7 @@ describe("run 20 (#264)", () => {
   });
   it("AV-2 rows are sorted by name", () => {
     const names = buildAv2(index, root).rows.map((r) => r[0]!);
-    expect(names).toEqual([...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
+    expect(names).toEqual(["CadSystem","CallHandling","CallSystem","CallTaker","CreateIncident","DeliverOrder","Dispatcher","DispatchOrder","DispatchWithinSixtySeconds","EmergencyCall","EmergencyResponse","EmergencySystem","FieldServices","HandleEmergency","incidentData","IncidentReport","MobileTerminal","Model","NenaI3","orderData","Psap","ReceiveCallData","RecommendUnit","Responder","ResponderDispatch","statusData","StatusUpdate"]);
   });
   it("OV-4 shows usage : Type", () => {
     expect(buildOv4(index, root).rows.map((r) => r[1]).some((n) => /\w+ : \w+/.test(n!))).toBe(true);
