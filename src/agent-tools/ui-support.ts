@@ -355,6 +355,7 @@ export const TREE_NODE_COMMANDS: readonly { command: string; contextValue: RegEx
   { command: "sysml.tree.addChild", contextValue: /^sysmlElement$/ },
   { command: "sysml.tree.rename", contextValue: /^sysmlElement$/ },
   { command: "sysml.tree.convert", contextValue: /^sysmlElement$/ },
+  { command: "sysml.tree.redefine", contextValue: /^sysmlElement$/ },
   { command: "sysml.tree.replaceReference", contextValue: /^sysmlElement$/ },
   { command: "sysml.tree.reverse", contextValue: /^sysmlElement$/ },
   { command: "sysml.tree.delete", contextValue: /^sysmlElement$/ },
