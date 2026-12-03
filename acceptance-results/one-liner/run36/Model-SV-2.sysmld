@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::EmergencyDispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyDispatchSystem"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}

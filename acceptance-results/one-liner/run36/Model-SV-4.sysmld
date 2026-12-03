@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::EmergencyDispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyDispatchSystem"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::AnswerCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::AssignResponders",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e3",
+      "ref": "Model::callData",
+      "source": "n2",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}
