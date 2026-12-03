@@ -142,7 +142,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
     ["enabled"],
   ),
   sysml_ui_diagram: obj(
-    { path: str, zoom: num, descriptions: bool, inlineEditor: bool, clipboard: str, edgeCount: int, nodes: arr({}), selected: arr({}), menu: arr({}), quickBar: arr({}) },
+    { path: str, zoom: num, descriptions: bool, inlineEditor: bool, clipboard: str, edgeCount: int, drag: anyObj, nodes: arr({}), selected: arr({}), menu: arr({}), quickBar: arr({}) },
     ["path"],
   ),
   sysml_ui_requirements: obj({ view: str, scopeName: str, errors: arr({}), items: arr({}), matrixRows: arr({}), outline: arr({}), pendingEdits: arr({}) }, ["view"]),

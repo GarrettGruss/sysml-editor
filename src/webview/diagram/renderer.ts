@@ -10,7 +10,8 @@ import { planAlign, planDistribute, type AlignMode, type DistributeMode } from "
 import { legendEntries } from "./legend.js";
 import { InlineInput } from "./inline-input.js";
 import { DOC_SHAPES, UNNAMED_KINDS, defaultStem, nextFreeName } from "../../diagram/authoring.js";
-import { DRAG_THRESHOLD, handleBoxes, Interaction, snap, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
+import { DRAG_THRESHOLD, describeMove, handleBoxes, Interaction, snap, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
+import type { DragReport } from "../../ui-gestures.js";
 import type { LayoutResult } from "./layout.js";
 import { checkEdges } from "./metrics.js";
 import { compartmentLabel, showMenu, type MenuItem } from "./menu.js";
@@ -1340,15 +1341,16 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   /** Replay a gesture as DOM events on the diagram, so it takes the paths real input takes. */
-  async testGesture(g: TestGesture): Promise<void> {
+  async testGesture(g: TestGesture): Promise<{ move: DragReport } | void> {
     switch (g.kind) {
       case "select": this.click(this.pointOn(g.id), g.shift); break;
       case "drag": {
-        if (!g.hold) { this.dragFrom(this.pointOn(g.id), g.dx, g.dy, g.steps); break; }
         const p = this.pointOn(g.id), steps = g.steps ?? 6;
+        const move = describeMove(this.scene, this.ia.selection.includes(g.id) ? this.ia.selection : [g.id], g.id, g.dx, g.dy);
+        if (!g.hold) { this.dragFrom(p, g.dx, g.dy, g.steps); return move ? { move } : undefined; }
         this.fire("pointerdown", p, { shift: false });
         for (let i = 1; i <= steps; i++) this.fire("pointermove", { x: p.x + (g.dx * i) / steps, y: p.y + (g.dy * i) / steps }, { shift: false });
-        return new Promise<void>((r) => setTimeout(() => { this.fire("pointerup", { x: p.x + g.dx, y: p.y + g.dy }, { shift: false }); r(); }, g.hold));
+        return new Promise<{ move: DragReport } | undefined>((r) => setTimeout(() => { this.fire("pointerup", { x: p.x + g.dx, y: p.y + g.dy }, { shift: false }); r(move ? { move } : undefined); }, g.hold));
       }
       case "resize": {
         if (!(this.ia.selection.length === 1 && this.ia.selection[0] === g.id)) this.click(this.pointOn(g.id));
