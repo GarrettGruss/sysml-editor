@@ -336,6 +336,11 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
    * keeps every pair of joined nested nodes nearest each other, with no other container across the way between them
    * and the drawing not far wider than tall (issue 292). Undefined when ELK's own placement is about as good.
    */
+  /**
+   * Room a column gap of the container grid keeps on top of its widest label (issue 310): the label's padding and a line
+   * running down the gap beside it, so a line across the gap is labelled in the gap, not across a container's border.
+   */
+  const LANE_ROOM = 32;
   const arrange = (loose: VmNode[], res: ElkGraph, sizes: Map<string, { w: number; h: number }>, gap: number): ElkGraph | undefined => {
     const ids = new Set(loose.map((k) => k.id));
     const kids = res.children ?? [];
@@ -387,7 +392,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       const colW = Array<number>(cols).fill(0), rowH = Array<number>(rows).fill(0);
       p.forEach((id, i) => { colW[i % cols] = Math.max(colW[i % cols]!, dims.get(id)!.w); rowH[Math.floor(i / cols)] = Math.max(rowH[Math.floor(i / cols)]!, dims.get(id)!.h); });
       const pos = new Map<string, { x: number; y: number }>();
-      p.forEach((id, i) => pos.set(id, { x: colW.slice(0, i % cols).reduce((t, w) => t + w + gap, 0), y: rowH.slice(0, Math.floor(i / cols)).reduce((t, h) => t + h + GAP + 20, 0) }));
+      p.forEach((id, i) => pos.set(id, { x: colW.slice(0, i % cols).reduce((t, w) => t + w + gap + LANE_ROOM, 0), y: rowH.slice(0, Math.floor(i / cols)).reduce((t, h) => t + h + GAP + 20, 0) }));
       const cost = score(pos);
       if (!best || cost < best.cost - 0.01) best = { pos, cost };
     }

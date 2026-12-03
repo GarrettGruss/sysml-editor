@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::DispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::DispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::DispatchSystems::callSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::DispatchSystems::cadSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::DispatchSystems::radioNetwork",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::DispatchSystems::mobileTerminal",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e4",
+      "ref": "Model::DispatchSystems::callData",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::DispatchSystems::orderToRadio",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::DispatchSystems::orderToUnit",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::DispatchSystems::statusToRadio",
+      "source": "n5",
+      "target": "n4"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::DispatchSystems::statusToCad",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

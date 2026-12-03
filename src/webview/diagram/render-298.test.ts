@@ -55,7 +55,7 @@ const flowOrder = (ids: string[], edges: E[]): string[] => {
   return post.reverse();
 };
 
-const SV4_RUNS = ["run21", "run22", "run23", "run24", "run25", "run26", "run27"];
+const SV4_RUNS = ["run21", "run22", "run23", "run24", "run25", "run26", "run27", "run30"];
 
 describe("SV-4 functions in flow order (#298)", () => {
   it.each(SV4_RUNS)("%s: a function later in the flow than another of its system is not before it", async (run) => {
@@ -83,7 +83,7 @@ describe("SV-4 functions in flow order (#298)", () => {
 });
 
 const CHAIN_VIEWS = ["OV-5b-HandleEmergency", "OV-1", "OV-2", "SV-1", "SV-2"];
-const CHAIN_RUNS = ["run19", "run21", "run22", "run23", "run24", "run25", "run26", "run27"];
+const CHAIN_RUNS = ["run19", "run21", "run22", "run23", "run24", "run25", "run26", "run27", "run30"];
 const cases = CHAIN_RUNS.flatMap((run) => CHAIN_VIEWS.map((view) => [run, view] as const));
 
 describe("wrapped chains read top to bottom in every column (#299)", () => {
