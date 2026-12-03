@@ -3,7 +3,7 @@
  * SV-4 functions inside a system follow the flow, on every SV-4 of runs 21 to 27 (#298); every column of a wrapped
  * chain reads top to bottom (#299, which replaced the snake of #258).
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import ELK from "elkjs/lib/elk.bundled.js";
 import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../../model/index.js";
@@ -121,6 +121,23 @@ describe("harness matches the real run 27 export (#298)", () => {
       const b = abs.get(id)!;
       [b.x, b.y, b.w, b.h].forEach((v, i) => expect(Math.abs(v - want[i]!), `${id} ${JSON.stringify(b)} vs ${want}`).toBeLessThanOrEqual(4));
     }
+  });
+});
+
+/**
+ * A regression net in place of the exact-export checks render-270 and render-289 dropped with #299: node boxes and each
+ * route's point count and ends, rounded, for the graph views of runs 21, 25 and 27. A layout change shows as a snapshot diff.
+ */
+const GRAPH = (run: string) => readdirSync(new URL(`../../../test/fixtures/${run}/`, import.meta.url))
+  .flatMap((f) => (/^Model-(.+)\.sysmld$/.exec(f)?.[1] ? [/^Model-(.+)\.sysmld$/.exec(f)![1]!] : []))
+  .filter((v) => v !== "OV-6c" && v !== "SV-10c").sort();
+describe("layout snapshots (#298, #299)", () => {
+  it.each(["run21", "run25", "run27"].flatMap((run) => GRAPH(run).map((v) => [run, v] as const)))("%s %s", async (run, view) => {
+    const { vm, abs, svg } = await render(run, view);
+    const r = (n: number) => Math.round(n);
+    const boxes = Object.fromEntries(vm.nodes.filter((n) => abs.has(n.id)).map((n) => { const b = abs.get(n.id)!; return [n.id, [r(b.x), r(b.y), r(b.w), r(b.h)].join(" ")]; }));
+    const routes = Object.fromEntries([...svg.routes].map(([id, p]) => [id, `${p.length}: ${r(p[0]!.x)},${r(p[0]!.y)} -> ${r(p[p.length - 1]!.x)},${r(p[p.length - 1]!.y)}`]));
+    expect({ boxes, routes }).toMatchSnapshot();
   });
 });
 
