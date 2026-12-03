@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "Model::receiveOrder",
+      "parent": "n5"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::relayStatus",
+      "parent": "n4"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::CadSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::RadioNetwork"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::MobileTerminal"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::answerCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::recommendUnits",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::transmitOrder",
+      "parent": "n4"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::reportStatus",
+      "parent": "n5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::fnCallData",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::fnOrder",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::fnOrderToUnit",
+      "source": "n8",
+      "target": "n10"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::fnStatusToRadio",
+      "source": "n9",
+      "target": "n11"
+    },
+    {
+      "id": "e9",
+      "ref": "Model::fnStatusToCad",
+      "source": "n11",
+      "target": "n7"
+    }
+  ],
+  "dodaf": true
+}
