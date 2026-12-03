@@ -38,7 +38,7 @@ const realRoutes = (svg: string) => [...svg.matchAll(/<g data-edge="([^"]+)"[^>]
   .map((m) => ({ id: m[1]!, pts: m[2]!.split(" ").map((p) => p.split(",").map(Number)) }));
 
 /** Before this fix every node box and route matched run 22's exported SVGs to 4 px (Arial measure); views this fix lays out anew are left out. */
-const CHANGED = new Set(["SV-4"]);
+const CHANGED = new Set(["SV-4", "SV-2", "OV-2", "SV-1-Structure"]);
 describe("harness matches the real run 22 export (#275)", () => {
   it.each(VIEWS.filter((v) => !CHANGED.has(v)))("%s boxes and routes are those of images/", async (view) => {
     const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");
@@ -86,6 +86,38 @@ describe("run 22 SV-4 (#275)", () => {
         if (!inside(e.source, f.id) && !inside(e.target, f.id)) expect(routeThroughBox(r, b), `${e.id} through ${f.id}`).toBe(false);
       }
     }
+  });
+});
+
+describe("run 22 compact views (#275)", () => {
+  it("SV-2 (three parts in a column) has short lines and is not overly tall", async () => {
+    const { svg, page } = await render("SV-2");
+    expect(page.height, `${page.width}x${page.height}`).toBeLessThanOrEqual(520);
+    for (const [id, r] of svg.routes) {
+      const len = r.slice(1).reduce((t, q, i) => t + Math.abs(q.x - r[i]!.x) + Math.abs(q.y - r[i]!.y), 0);
+      expect(len, `${id} ${JSON.stringify(r)}`).toBeLessThanOrEqual(100);
+    }
+  });
+  it("OV-2 (four performers in one container) leaves no quadrant of it empty", async () => {
+    const { vm, abs } = await render("OV-2");
+    const frame = vm.nodes.find((n) => n.parent === undefined)!, f = abs.get(frame.id)!;
+    const kids = vm.nodes.filter((n) => n.parent === frame.id).map((n) => abs.get(n.id)!);
+    const top = Math.min(...kids.map((b) => b.y)), bottom = Math.max(...kids.map((b) => b.y + b.h));
+    const cx = f.x + f.w / 2, cy = (top + bottom) / 2;
+    for (const [right, below] of [[false, false], [true, false], [false, true], [true, true]] as const) {
+      const hit = kids.some((b) => (right ? b.x + b.w > cx : b.x < cx) && (below ? b.y + b.h > cy : b.y < cy));
+      expect(hit, `${right ? "right" : "left"} ${below ? "bottom" : "top"} of ${JSON.stringify(kids)}`).toBe(true);
+    }
+  });
+});
+
+describe("run 22 SV-1-Structure (#275)", () => {
+  it("keeps the risers of the compositions from one whole at least 16 px apart", async () => {
+    const { svg } = await render("SV-1-Structure");
+    const xs = [...svg.routes].filter(([id]) => id.startsWith("d:composition:n6:"))
+      .flatMap(([, r]) => r.slice(1).filter((q, i) => q.x === r[i]!.x && q.y !== r[i]!.y).map((q) => q.x)).sort((a, b) => a - b);
+    expect(xs.length).toBeGreaterThanOrEqual(2);
+    xs.slice(1).forEach((x, i) => expect(x - xs[i]!, `risers at ${xs.join(",")}`).toBeGreaterThanOrEqual(16));
   });
 });
 

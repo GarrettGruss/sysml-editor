@@ -159,6 +159,8 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
   };
   const boxes = new Map<string, Box>();
   const placed = new Set<string>();
+  /** Levels turned into a column or wrapped into columns: their lines run down with the labels beside them (issue 275). */
+  const columned = new Set<string | undefined>();
   const mins = new Map<string, { w: number; h: number }>();
   const pending: { pid: string | undefined; id: string; pts: Pt[] }[] = [];
   const content = new Map<string, ReturnType<typeof describeBox>>();
@@ -244,6 +246,15 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     if (downAt(pid) && pid !== undefined) {
       const labelW = Math.max(0, ...vm.edges.filter((e) => e.label !== undefined && e.source !== e.target && liftTo(e.source, pid) !== undefined && liftTo(e.target, pid) !== undefined).map((e) => labelSize(e.label!, measure).w + 8));
       if (labelW > 0) w = Math.max(w, ...kids.map((k) => boxes.get(k.id)!.x + boxes.get(k.id)!.w / 2 + labelW + 8));
+    } else if (columned.has(pid) && pid !== undefined) {
+      // So do the labels of the lines running down a column of a turned or wrapped level (issue 275).
+      for (const e of vm.edges) {
+        const s = liftTo(e.source, pid), t = liftTo(e.target, pid);
+        if (!e.label || s === undefined || t === undefined || s === t) continue;
+        const a = boxes.get(s), b = boxes.get(t);
+        if (!a || !b || a.x >= b.x + b.w || b.x >= a.x + a.w) continue;
+        w = Math.max(w, Math.max(a.x + a.w / 2, b.x + b.w / 2) + labelSize(e.label, measure).w + 16);
+      }
     }
     // The extent is measured from the container's top-left; the caller adds the right and bottom padding.
     return kids.length ? { w: w + side, h: h + PAD } : { w: 0, h: 0 };
@@ -371,9 +382,12 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       if (!flowsDown(vm) && edges.length && loose.length >= 3 && loose.length < 7 && (loose.some((k) => children.has(k.id)) || nestedThree) && aspectOf(res, sizes) > MAX_ASPECT) {
         const turned = JSON.parse(retry) as ElkGraph;
         turned.layoutOptions = { ...turned.layoutOptions, "elk.direction": flowsDown(vm) ? "RIGHT" : "DOWN" };
+        // Turned to run down, a line's label is drawn beside it, not across the gap: given to ELK, each label would open
+        // that gap by its width (issue 275).
+        for (const e of turned.edges ?? []) delete e.labels;
         try {
           const alt = await elk.layout(turned);
-          if (aspectOf(alt, sizes) < aspectOf(res, sizes)) res = alt;
+          if (aspectOf(alt, sizes) < aspectOf(res, sizes)) { res = alt; columned.add(pid); }
         } catch { /* keep the first layout */ }
         // A chain of three containers stacked in a column makes its lines between nested nodes run down a side margin or
         // across a header: the middle one stands beside the other two instead, its contents running down (issue 263).
@@ -397,8 +411,9 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
         const byRows = loose.some((k) => children.has(k.id));
         // The gap between columns holds the labels of every line between them, nested ends included.
         const between = vm.edges.filter((e) => { const s = liftTo(e.source, pid), t = liftTo(e.target, pid); return e.label && s !== undefined && t !== undefined && s !== t && ids.has(s) && ids.has(t); });
-        const g = gridOf(firstRes, byRows, Math.max(0, ...between.map((e) => labelSize(e.label!, measure).w + 8)), false, edges);
-        if (g && (byRows ? pid === undefined || aspectOf(g, sizes) <= MAX_ASPECT : aspectOf(g, sizes) < aspectOf(res, sizes))) { res = g; wrapped = true; if (pid === undefined && byRows) gridded = true; }
+        const headH = pid === undefined ? 0 : contentOf(byId.get(pid)!).bodyTop + 2 * PAD;
+        const g = gridOf(firstRes, byRows, Math.max(0, ...between.map((e) => labelSize(e.label!, measure).w + 8)), false, edges, headH);
+        if (g && (byRows ? pid === undefined || aspectOf(g, sizes) <= MAX_ASPECT : aspectOf(g, sizes) < aspectOf(res, sizes))) { res = g; wrapped = true; if (pid === undefined && byRows) gridded = true; if (!byRows) columned.add(pid); }
       }
       // A chain running down inside an activity that is far taller than wide is wrapped into columns in flow order (issue 253).
       if (!wrapped && vm.kind === "actionFlow" && pid !== undefined && downAt(pid) && edges.length && loose.length >= 4 && loose.length < 13 && !loose.some((k) => children.has(k.id)) && aspectOf(res, sizes) > MAX_DOWN_ASPECT) {
@@ -454,7 +469,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
    * passing over a node of its own column, the columns balanced; a column may run upwards (a snake), so the step after the
    * last one of a column sits beside it, not at the top of the next column.
    */
-  const gridOf = (r: ElkGraph, byRows: boolean, labelW: number, down = false, links: NonNullable<ElkGraph["edges"]> = []): ElkGraph | undefined => {
+  const gridOf = (r: ElkGraph, byRows: boolean, labelW: number, down = false, links: NonNullable<ElkGraph["edges"]> = [], headH = 0): ElkGraph | undefined => {
     const kids = [...(r.children ?? [])].sort((a, b) => (down ? (a.y ?? 0) - (b.y ?? 0) || (a.x ?? 0) - (b.x ?? 0) : (a.x ?? 0) - (b.x ?? 0) || (a.y ?? 0) - (b.y ?? 0)));
     const n = kids.length, colGap = byRows ? Math.max(60, labelW + 16) : 60 + labelW, rowGap = 60;
     let best: { g: ElkGraph; a: number; cost: number } | undefined;
@@ -482,6 +497,8 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       const g = { ...r, children };
       const a = aspectOf(g, new Map());
       let cost = 0;
+      // The shape that counts is the container's, its header above the grid included (issue 275: a 2 by 2 grid is not too wide).
+      const h = Math.max(...children.map((c) => (c.y ?? 0) + c.height)) + headH, w = Math.max(...children.map((c) => (c.x ?? 0) + c.width));
       if (!byRows) {
         const at = new Map(kids.map((c, i) => [c.id, cell(i)] as const));
         for (const e of links) {
@@ -493,7 +510,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
         }
         const sizes = Array.from({ length: cols }, (_, c) => Math.min(rows, n - c * rows)).filter((x) => x > 0);
         cost += Math.max(...sizes) - Math.min(...sizes);
-        if (a > limit) cost += 100;
+        if (Math.max(w / h, h / w) > limit) cost += 100;
       }
       if (!best || cost < best.cost || (cost === best.cost && a < best.a)) best = { g, a, cost };
     }
