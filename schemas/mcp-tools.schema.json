@@ -1537,7 +1537,7 @@
       }
     },
     "sysml_rename_element": {
-      "description": "Rename an element: its declaration and every reference to it that resolves in the workspace (qualified references change only the matching segment; names are quoted when needed), and every diagram file that refers to it. `element` is the qualified name, `newName` the new name. Returns JSON with the new qualifiedName, `referencesUpdated`, and `couldNotJudge` (mentions of the old name that the tool could not decide about, with a few locations: check them). Refused when the new name clashes with another member, for inherited features (rename them in their definition), for files with syntax errors and in an untrusted workspace. Applied directly; one undo step for the user.",
+      "description": "Rename an element: its declaration and every reference to it that resolves in the workspace (qualified references change only the matching segment; names are quoted when needed), and every diagram file that refers to it. `element` is the qualified name, `newName` the new name (`name` is accepted as an alias; if both are given they must be equal). Returns JSON with the new qualifiedName, `referencesUpdated`, and `couldNotJudge` (mentions of the old name that the tool could not decide about, with a few locations: check them). Refused when the new name clashes with another member, for inherited features (rename them in their definition), for files with syntax errors and in an untrusted workspace. Applied directly; one undo step for the user.",
       "readOnly": false,
       "inputSchema": {
         "type": "object",
@@ -1551,11 +1551,15 @@
             "type": "string",
             "minLength": 1,
             "description": "The new name."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Alias for newName; if both are given they must be equal."
           }
         },
         "required": [
-          "element",
-          "newName"
+          "element"
         ],
         "additionalProperties": false
       },

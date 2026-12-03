@@ -264,28 +264,34 @@ const renameElement: ToolDefinition = {
   name: "sysml_rename_element",
   description:
     "Rename an element: its declaration and every reference to it that resolves in the workspace (qualified references change only the matching segment; names are quoted when needed), and every diagram file that refers to it. " +
-    "`element` is the qualified name, `newName` the new name. Returns JSON with the new qualifiedName, `referencesUpdated`, and `couldNotJudge` (mentions of the old name that the tool could not decide about, with a few locations: check them). " +
+    "`element` is the qualified name, `newName` the new name (`name` is accepted as an alias; if both are given they must be equal). Returns JSON with the new qualifiedName, `referencesUpdated`, and `couldNotJudge` (mentions of the old name that the tool could not decide about, with a few locations: check them). " +
     "Refused when the new name clashes with another member, for inherited features (rename them in their definition), for files with syntax errors and in an untrusted workspace. Applied directly; one undo step for the user.",
   inputSchema: {
     type: "object",
     properties: {
       element: { type: "string", minLength: 1, description: "Qualified name of the element to rename." },
       newName: { type: "string", minLength: 1, description: "The new name." },
+      name: { type: "string", minLength: 1, description: "Alias for newName; if both are given they must be equal." },
     },
-    required: ["element", "newName"],
+    required: ["element"],
     additionalProperties: false,
   },
   readOnly: false,
   async handler(input, ctx) {
     const ed = editing(ctx);
     const t = locate(ctx, ed, input.element as string, "element");
-    const r = ok(await ed.service.rename(t, input.newName as string));
+    const newName = (input.newName ?? input.name) as string | undefined;
+    if (newName === undefined) throw new ToolError("Give `newName` (or its alias `name`).");
+    if (input.newName !== undefined && input.name !== undefined && input.newName !== input.name) {
+      throw new ToolError("`newName` and `name` differ; give only one (they are aliases).");
+    }
+    const r = ok(await ed.service.rename(t, newName));
     return summary(ctx, r, {
       oldQualifiedName: input.element,
       qualifiedName: r.element?.qualifiedName,
       referencesUpdated: r.referencesUpdated ?? 0,
       couldNotJudge: r.unjudged?.count ?? 0,
-      ...(keywordNameWarning(input.newName as string) ? { warning: keywordNameWarning(input.newName as string) } : {}),
+      ...(keywordNameWarning(newName) ? { warning: keywordNameWarning(newName) } : {}),
       ...(r.skippedDiagrams?.length ? { diagramFilesNotUpdated: r.skippedDiagrams.map((u) => pathOf(ctx, u)) } : {}),
       ...(r.unjudged && (r.unjudged.count > 0 || r.unjudged.skippedDocuments.length > 0)
         ? { couldNotJudgeLocations: r.unjudged.locations.map((l) => `${pathOf(ctx, l.uri)}:${l.line + 1}:${l.column + 1}`), filesNotExamined: r.unjudged.skippedDocuments.map((u) => pathOf(ctx, u)) }
