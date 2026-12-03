@@ -41,6 +41,11 @@ const GAP = 40;
 /** Horizontal padding inside a container; wide enough that its own border ports clear nested ones. */
 const INNER = 30;
 const SIDE_LABEL_MARGIN = 8;
+/**
+ * The least gap between the layers of a level turned to run down whose lines carry labels: a label beside a line keeps
+ * clear of the arrowhead zones at both its ends (12 px each) and of both boxes; a 20 px gap put it on a box's border (issue 317).
+ */
+const TURNED_LABEL_GAP = 48;
 
 const rank = (n: VmNode): number => (n.variant === "start" ? 0 : n.variant === "done" ? 2 : 1);
 const hasPos = (n: VmNode) => n.geometry?.x !== undefined || n.geometry?.y !== undefined;
@@ -512,7 +517,10 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
         turned.layoutOptions = { ...turned.layoutOptions, "elk.direction": flowsDown(vm) ? "RIGHT" : "DOWN" };
         // Turned to run down, a line's label is drawn beside it, not across the gap: given to ELK, each label would open
         // that gap by its width (issue 275).
+        // The gap between the layers then holds each label beside its line (issue 317).
+        const hadLabels = (turned.edges ?? []).some((e) => e.labels?.length);
         for (const e of turned.edges ?? []) delete e.labels;
+        if (hadLabels) turned.layoutOptions = { ...turned.layoutOptions, "elk.layered.spacing.nodeNodeBetweenLayers": String(Math.max(Number(between), TURNED_LABEL_GAP)) };
         try {
           const alt = await elk.layout(turned);
           if (aspectOf(alt, sizes) < aspectOf(res, sizes)) { res = alt; columned.add(pid); }

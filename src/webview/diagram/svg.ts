@@ -214,10 +214,28 @@ function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, l
 }
 
 /** The text of a line's label, drawn after every node and edge so it is on top of them. */
-function drawEdgeLabel(e: VmEdge, o: SvgOptions, label: Box | undefined, lines: string[]): string {
+/** How near an upright stretch of its own line a label counts as standing beside it. */
+const BESIDE = 16;
+
+/**
+ * The anchor of a label's text: a label beside an upright stretch of its own line is anchored at the side facing the line,
+ * so a viewer font wider than the measure grows away from the line instead of across it (issue 317).
+ */
+function labelAnchorSide(label: Box, pts: readonly Pt[]): "start" | "middle" | "end" {
+  for (let i = 1; i < pts.length; i++) {
+    const p = pts[i - 1]!, q = pts[i]!;
+    if (Math.abs(p.x - q.x) > 0.5 || Math.max(p.y, q.y) < label.y || Math.min(p.y, q.y) > label.y + label.h) continue;
+    if (p.x <= label.x && label.x - p.x <= BESIDE) return "start";
+    if (p.x >= label.x + label.w && p.x - label.x - label.w <= BESIDE) return "end";
+  }
+  return "middle";
+}
+
+function drawEdgeLabel(e: VmEdge, o: SvgOptions, label: Box | undefined, lines: string[], pts: readonly Pt[]): string {
   if (!e.label || !label) return "";
   let g = `<g data-edge-label="${esc(e.id)}">`;
-  lines.forEach((l, i) => { g += text(o, label.x + label.w / 2, label.y + 10 + i * LABEL_LINE, (i === 0 && e.unordered ? "\u2248 " : "") + l, "small", e.resolved ? "subtext" : "warn", "middle"); });
+  const anchor = labelAnchorSide(label, pts), x = anchor === "start" ? label.x + 2 : anchor === "end" ? label.x + label.w - 2 : label.x + label.w / 2;
+  lines.forEach((l, i) => { g += text(o, x, label.y + 10 + i * LABEL_LINE, (i === 0 && e.unordered ? "\u2248 " : "") + l, "small", e.resolved ? "subtext" : "warn", anchor); });
   return g + "</g>";
 }
 
@@ -623,7 +641,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const owner = n.attachedTo !== undefined && byId.has(n.attachedTo) ? abs.get(n.attachedTo) : undefined;
     if (owner) out += drawPortLabel(n, b, owner, o);
   }
-  for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? []);
+  for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], d.pts);
   const shapes = [...abs.values(), ...labels.values()];
   if (vm.legend) {
     // Right of the drawing, level with its top; part of the content so exports carry it (D49).

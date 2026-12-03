@@ -32,7 +32,7 @@ async function render(run: string, file: string) {
   return { vm, abs: absoluteBoxes(vm, lay.boxes), svg: buildSvg(vm, lay.boxes, measure, { palette: LIGHT_PALETTE }, { routes: lay.routes }) };
 }
 
-const RUNS = ["run19", "run20", "run21", "run22", "run23", "run24", "run25", "run26", "run27", "run28", "run29", "run30"];
+const RUNS = ["run19", "run20", "run21", "run22", "run23", "run24", "run25", "run26", "run27", "run28", "run29", "run30", "run32"];
 const VIEW = /^[A-Za-z]+-(.+)\.sysmld$/;
 const cases = RUNS.filter((run) => existsSync(dirOf(run))).flatMap((run) => readdirSync(dirOf(run))
   .flatMap((f) => { const m = VIEW.exec(f)?.[1]; return m ? [[m, f] as const] : []; })
