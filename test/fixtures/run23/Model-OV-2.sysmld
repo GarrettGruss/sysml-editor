@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Operational::OperationalNodes",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::OperationalNodes"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::OperationalNodes::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::OperationalNodes::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::OperationalNodes::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::OperationalNodes::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e4",
+      "ref": "Model::Operational::OperationalNodes::callData",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Operational::OperationalNodes::incidentData",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Operational::OperationalNodes::orderData",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Operational::OperationalNodes::statusData",
+      "source": "n5",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

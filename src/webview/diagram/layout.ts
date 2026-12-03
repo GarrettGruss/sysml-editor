@@ -338,7 +338,10 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     // The labels of lines lifted onto containers are not given to ELK (#238), but the gap between the containers must still
     // hold them, wrapped as narrow as the renderer wraps them, so that none sits across a container's border (issue 258).
     const lifted = vm.edges.filter((e) => { const s = liftTo(e.source, pid), t = liftTo(e.target, pid); return e.label && s !== undefined && t !== undefined && s !== t && ids.has(s) && ids.has(t) && (s !== e.source || t !== e.target); });
-    const between = String(Math.max(70, ...lifted.map((e) => labelSize(e.label!, measure, labelSize(e.label!, measure).w * 0.6).w + 12)));
+    // Inside a container, a gap whose line carries a label ELK places is already as wide as that label; the full spacing on
+    // either side of the label's layer made the container far wider than its contents (issue 281).
+    const labelled = pid !== undefined && !downAt(pid) && !lifted.length && edges.some((ed) => ed.labels?.length) && edges.every((ed) => (ed.labels?.length ?? 0) <= 1);
+    const between = String(labelled ? 20 : Math.max(70, ...lifted.map((e) => labelSize(e.label!, measure, labelSize(e.label!, measure).w * 0.6).w + 12)));
     // The parts of a whole are kept in the whole's part order, so its composition diamonds run in that order (issue 263).
     const partsOf = new Map<string, string[]>();
     for (const ed of edges) {
