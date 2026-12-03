@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::ReceiveCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::SendResponders",
+      "parent": "n3"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::incidentFunctionFlow",
+      "source": "n4",
+      "target": "n5"
+    }
+  ],
+  "dodaf": true
+}
