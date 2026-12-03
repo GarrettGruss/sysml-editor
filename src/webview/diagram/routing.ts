@@ -505,12 +505,33 @@ export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], ob
   const crossesEnds = (r: Pt[]) => !nested && !src.owner && !tgt.owner && (routeThroughBox(r, src.box) || routeThroughBox(r, tgt.box));
   // A stored or ELK route is kept only while it stays clear of other nodes (and so of their labels).
   if (routeFits(stored as Pt[] | undefined, src.box, tgt.box) && !obstacles.some((o) => routeThroughBox(stored as Pt[], o))) {
-    const kept = header(clean(stored!.map((p) => ({ x: p.x, y: p.y }))));
+    const kept = header(clean(snapEnds(stored!, src.box, tgt.box)));
     if (!crossesEnds(kept) && !obstacles.some((o) => routeThroughBox(kept, o))) return kept;
   }
   const sa = src.owner ? outwardSide(src.box, src.owner) : undefined;
   const sb = tgt.owner ? outwardSide(tgt.box, tgt.owner) : undefined;
   return header(routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others, frames, bound));
+}
+
+/**
+ * A kept route whose ends lie within the fit tolerance of their boxes, moved onto the borders: a route stored before an end
+ * moved by a pixel would otherwise stop short of the node or run into it (issue 330). Each end moves along its own segment only,
+ * so the route stays orthogonal.
+ */
+export function snapEnds(pts: readonly Pt[], src: Box, tgt: Box): Pt[] {
+  const r = pts.map((p) => ({ x: p.x, y: p.y }));
+  const snap = (i: number, j: number, b: Box) => {
+    const p = r[i]!, q = r[j]!;
+    // Only a small move: an end that lies on the other pair of sides stays where it is.
+    const near = (v: number, a: number, c: number) => { const n = Math.abs(v - a) <= Math.abs(v - c) ? a : c; return Math.abs(n - v) <= 1.5 ? n : v; };
+    if (Math.abs(p.y - q.y) < 0.01 && Math.abs(p.x - q.x) >= 0.01) p.x = near(p.x, b.x, b.x + b.w);
+    else if (Math.abs(p.x - q.x) < 0.01 && Math.abs(p.y - q.y) >= 0.01) p.y = near(p.y, b.y, b.y + b.h);
+  };
+  if (r.length >= 2 && !contains(src, tgt) && !contains(tgt, src)) {
+    snap(0, 1, src);
+    snap(r.length - 1, r.length - 2, tgt);
+  }
+  return r;
 }
 
 export interface Rect extends Box {}
