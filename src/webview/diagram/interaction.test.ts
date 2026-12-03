@@ -51,6 +51,18 @@ describe("describeMove", () => {
     expect(r.requested).toEqual({ dx: -500, dy: 0 });
     expect(r.applied.dx).toBeGreaterThan(-500);
   });
+  it("reports a port sliding along the border, clamped at its end", () => {
+    const r = describeMove(scene(), ["port"], "port", 0, 5000)!;
+    expect(r.clamped).toBe(true);
+    expect(r.applied.dy).toBeLessThan(5000);
+  });
+  it("reports a child that moves with its selected container", () => {
+    const r = describeMove(scene(), ["box", "kid"], "kid", 12, 12)!;
+    expect(r.applied).toEqual({ dx: 12, dy: 12 });
+  });
+  it("reports nothing moved below the drag threshold", () => {
+    expect(describeMove(scene(), ["box"], "box", 2, 1)).toEqual({ requested: { dx: 2, dy: 1 }, applied: { dx: 0, dy: 0 }, snapped: false, clamped: false });
+  });
   it("is undefined for an unknown item", () => {
     expect(describeMove(scene(), ["nope"], "nope", 1, 1)).toBeUndefined();
   });

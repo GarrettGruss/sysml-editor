@@ -8,7 +8,6 @@ export type ConnectRelation = "specialization" | "dependency" | "satisfy" | "ver
 /** Commands on the selected nodes that need the host (pickers, the shared clipboard). */
 export type NodeCommand = "showHideMembers" | "displayRelated" | "copy" | "paste";
 
-/** Test-only gestures, replayed as DOM events so they take the code paths real input takes. */
 /** What a drag did to the dragged item: the delta asked for, the delta applied, and whether grid snapping or the parent clamp changed it. */
 export interface DragReport {
   requested: { dx: number; dy: number };
@@ -19,6 +18,7 @@ export interface DragReport {
   clamped: boolean;
 }
 
+/** Test-only gestures, replayed as DOM events so they take the code paths real input takes. */
 export type DiagramGesture =
   | { kind: "select"; id: string; shift?: boolean }
   | { kind: "drag"; id: string; dx: number; dy: number; steps?: number; /** Keep the pointer down this many ms before releasing (a nest needs the target highlighted for a while). */ hold?: number }
