@@ -115,10 +115,12 @@ describe("run 19 OV-5b (#258)", () => {
     const cols = new Map<number, number>();
     for (const s of steps) { const k = Math.round((s.x + s.w / 2) / 150); cols.set(k, (cols.get(k) ?? 0) + 1); }
     expect(Math.max(...cols.values()) - Math.min(...cols.values()), JSON.stringify(steps)).toBeLessThanOrEqual(1);
+    // Since issue 299 every column reads top to bottom (this issue had a snake): the succession from the bottom of the first
+    // column (e3, selectUnits) to the top of the next is the one longer line; the others stay short.
     for (const id of ["e1", "e2", "e3", "e4"]) {
       const r = svg.routes.get(id)!;
       const len = r.slice(1).reduce((t, q, i) => t + Math.abs(q.x - r[i]!.x) + Math.abs(q.y - r[i]!.y), 0);
-      expect(len, `${id} ${JSON.stringify(r)}`).toBeLessThanOrEqual(220);
+      expect(len, `${id} ${JSON.stringify(r)}`).toBeLessThanOrEqual(id === "e3" ? 600 : 220);
     }
   });
 });
@@ -141,10 +143,15 @@ describe("run 19 OV-2 (#258)", () => {
     const { abs } = await render("OV-2");
     const c = (id: string) => { const b = abs.get(id)!; return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; };
     const chain = ["n2", "n3", "n4", "n5"];
-    // Each next node shares a row or a column with the one before it, and no other node sits between the two.
+    // Each next node is below the one before it in its column, or (since issue 299, which replaced the snake of this issue)
+    // at the top of the next column after the bottom of the one before; no other node sits between the two.
+    const xs = chain.map((id) => c(id).x), ys = chain.map((id) => c(id).y);
     chain.slice(1).forEach((id, i) => {
       const a = c(chain[i]!), b = c(id);
-      expect(Math.abs(a.x - b.x) < 2 || Math.abs(a.y - b.y) < 2, `${chain[i]} ${id} ${JSON.stringify([a, b])}`).toBe(true);
+      const sameCol = Math.abs(a.x - b.x) < 2 && b.y > a.y;
+      const nextCol = b.x > a.x + 2 && chain.every((_, k) => Math.abs(xs[k]! - a.x) >= 2 || ys[k]! <= a.y) && chain.every((_, k) => Math.abs(xs[k]! - b.x) >= 2 || ys[k]! >= b.y);
+      expect(sameCol || nextCol, `${chain[i]} ${id} ${JSON.stringify([a, b])}`).toBe(true);
+      if (!sameCol) return;
       for (const o of chain) {
         if (o === id || o === chain[i]) continue;
         const m = c(o);
@@ -194,15 +201,17 @@ describe("run 19 layouts after the fix (#258)", () => {
   it("OV-1 is a 2x2 grid in chain order whose lines are straight and do not overlap", async () => {
     const { vm, abs, svg } = await render("OV-1");
     const c = (id: string) => { const b = abs.get(id)!; return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; };
-    // caller above callTaker; dispatcher right of callTaker; responder above dispatcher.
+    // Since issue 299 both columns read top to bottom (issue 258 had responder above dispatcher, a snake): caller above
+    // callTaker; dispatcher in the next column level with caller, responder below it.
     expect(Math.abs(c("n2").x - c("n3").x)).toBeLessThan(2);
     expect(c("n2").y).toBeLessThan(c("n3").y);
-    expect(Math.abs(c("n3").y - c("n4").y)).toBeLessThan(2);
+    expect(Math.abs(c("n2").y - c("n4").y)).toBeLessThan(2);
     expect(c("n3").x).toBeLessThan(c("n4").x);
     expect(Math.abs(c("n4").x - c("n5").x)).toBeLessThan(2);
-    expect(c("n5").y).toBeLessThan(c("n4").y);
+    expect(c("n4").y).toBeLessThan(c("n5").y);
     const es = vm.edges.filter((e) => svg.routes.has(e.id));
-    for (const e of es) expect(svg.routes.get(e.id)!.length, e.id).toBe(2);
+    // The lines down a column are straight; the one line from the bottom of the first column to the top of the next has two bends.
+    for (const e of es) expect(svg.routes.get(e.id)!.length, e.id).toBe(e.source === "n3" && e.target === "n4" ? 4 : 2);
     for (const a of es) for (const b of es) {
       if (a.id >= b.id) continue;
       const [p, q] = svg.routes.get(a.id)!, [r, t] = svg.routes.get(b.id)!;

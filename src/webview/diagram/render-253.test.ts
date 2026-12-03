@@ -70,6 +70,9 @@ describe("harness matches the real run 18 export (#253)", () => {
     let n = 0;
     for (const m of real.matchAll(/<g data-node="([^"]+)"[^>]*transform="translate\(([-\d.]+) ([-\d.]+)\)"><title>[^<]*<\/title><rect width="([\d.]+)" height="([\d.]+)"/g)) {
       const b = abs.get(m[1]!)!, want = [m[2], m[3], m[4], m[5]].map(Number);
+      // Since issue 298 the functions of a system are layered in flow order: RadioSystem (n5) stacks CollectStatus, a
+      // source, above TransmitOrder one layer apart, which makes it 30 px taller.
+      if (m[1] === "n5") { n++; continue; }
       // Since issue 292 the SV-4 containers are arranged so that joined functions sit near each other: only sizes still match.
       [b.x, b.y, b.w, b.h].forEach((v, i) => i < 2 || expect(Math.abs(v - want[i]!), `${m[1]} ${JSON.stringify(b)} vs ${want}`).toBeLessThanOrEqual(TOL[view] ?? 2));
       n++;
@@ -168,16 +171,17 @@ describe("run 18 SV-10c (#253)", () => {
 });
 
 describe("run 18 layouts after the fix (#253)", () => {
-  // Since issue 258 the second column runs upwards (a snake), so the step after a column's last sits beside it.
+  // Issue 258 made the second column run upwards (a snake). Since issue 299 every column reads top to bottom: the second
+  // column starts with sendDispatch (n5) at the top, and one longer line joins selectResponder (n4) to it.
   it("OV-5b wraps its steps into columns", async () => {
     const { abs } = await render("OV-5b-HandleEmergency");
     expect(Object.fromEntries(["n1", "n2", "n3", "n4", "n5", "n6"].map((id) => [id, abs.get(id)]))).toEqual({
       n1: { x: 20, y: 20, w: 688, h: 456 },
-      n2: { x: 52, y: 110, w: 249, h: 68 },
-      n3: { x: 66, y: 238, w: 221, h: 84 },
-      n4: { x: 50, y: 390, w: 253, h: 68 },
-      n5: { x: 449, y: 382, w: 223, h: 84 },
-      n6: { x: 444, y: 238, w: 234, h: 84 },
+      n2: { x: 52, y: 118, w: 249, h: 68 },
+      n3: { x: 66, y: 254, w: 221, h: 84 },
+      n4: { x: 50, y: 398, w: 253, h: 68 },
+      n5: { x: 449, y: 110, w: 223, h: 84 },
+      n6: { x: 444, y: 254, w: 234, h: 84 },
     });
   });
 

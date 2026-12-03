@@ -197,6 +197,39 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     return { w: Math.ceil(w), h: Math.ceil(h) };
   };
 
+  /**
+   * The flow rank of every node that lines join, over the whole diagram: the longest chain of lines leading to it, a line
+   * back to a node already on the way (a cycle) not counted. Nodes inside one container are put in this order, so a line
+   * that comes back from another container still meets a node later in the flow (issue 298).
+   */
+  const flowRank = new Map<string, number>();
+  {
+    const out = new Map<string, string[]>(), indeg = new Map<string, number>();
+    for (const e of vm.edges) {
+      if (e.source === e.target || !byId.has(e.source) || !byId.has(e.target) || e.style === "specialization" || e.style === "composition") continue;
+      out.set(e.source, [...(out.get(e.source) ?? []), e.target]);
+      indeg.set(e.target, (indeg.get(e.target) ?? 0) + 1);
+      if (!indeg.has(e.source)) indeg.set(e.source, 0);
+    }
+    const state = new Map<string, 1 | 2>(), order: string[] = [], back = new Set<string>();
+    const visit = (n: string) => {
+      state.set(n, 1);
+      for (const m of out.get(n) ?? []) {
+        if (state.get(m) === 1) back.add(`${n}\u0000${m}`);
+        else if (!state.has(m)) visit(m);
+      }
+      state.set(n, 2);
+      order.push(n);
+    };
+    const starts = [...indeg.keys()].sort((a, b) => indeg.get(a)! - indeg.get(b)!);
+    for (const n of starts) if (!state.has(n)) visit(n);
+    for (const n of order.reverse()) {
+      const r = flowRank.get(n) ?? 0;
+      flowRank.set(n, r);
+      for (const m of out.get(n) ?? []) if (!back.has(`${n}\u0000${m}`)) flowRank.set(m, Math.max(flowRank.get(m) ?? 0, r + 1));
+    }
+  }
+
   /** Whether a level runs top to bottom: the view's direction, or a nested level of a gridded diagram (issue 244). */
   const downAt = (pid: string | undefined) => flowsDown(vm) || (innerDown && pid !== undefined);
   /** Lay out the children of `pid`; returns the extent (relative to the container) the children need. */
@@ -402,6 +435,23 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     // A level of nothing but specialisations is a generalization tree: it runs down with each parent above its children (issue 258).
     const tree = !flowsDown(vm) && edges.length > 0 && edges.every((ed) => vm.edges.find((v) => v.id === ed.id)?.style === "specialization");
     if (tree) for (const edge of edges) { [edge.sources, edge.targets] = [edge.targets, edge.sources]; if (flipped.has(edge.id)) flipped.delete(edge.id); else flipped.add(edge.id); }
+    // The nodes of a container that lines join to other containers keep the diagram's flow order (issue 298): ELK sees only
+    // the lines inside the container, so a node reached from outside stood first. Unseen edges between nodes of successive
+    // flow ranks hold the order; they are not drawn.
+    const hidden: NonNullable<ElkGraph["edges"]> = [];
+    if (pid !== undefined && !flowsDown(vm) && !tree && !loose.some((k) => children.has(k.id)) && loose.some((k) => vm.edges.some((e) => (e.source === k.id && !ids.has(e.target)) || (e.target === k.id && !ids.has(e.source))))) {
+      // A line inside the container back against the flow (a return) is laid out the other way round, like a cycle's back edge.
+      for (const ed of edges) {
+        const rs = flowRank.get(ed.sources[0]!), rt = flowRank.get(ed.targets[0]!);
+        if (rs === undefined || rt === undefined || rs <= rt) continue;
+        [ed.sources, ed.targets] = [ed.targets, ed.sources];
+        if (flipped.has(ed.id)) flipped.delete(ed.id); else flipped.add(ed.id);
+      }
+      const ranks = [...new Set(loose.flatMap((k) => (flowRank.has(k.id) ? [flowRank.get(k.id)!] : [])))].sort((a, b) => a - b);
+      const at = (r: number) => loose.filter((k) => flowRank.get(k.id) === r).map((k) => k.id);
+      const joined = (a: string, b: string) => edges.some((ed) => (ed.sources[0] === a && ed.targets[0] === b) || (ed.sources[0] === b && ed.targets[0] === a));
+      for (let i = 1; i < ranks.length; i++) for (const a of at(ranks[i - 1]!)) for (const b of at(ranks[i]!)) if (!joined(a, b)) hidden.push({ id: `order:${a}:${b}`, sources: [a], targets: [b] });
+    }
     // A node with self-loops is given room for them (and their labels) around it.
     const extents = new Map(loose.map((k) => [k.id, extentOf(k.id, sizes.get(k.id)!)] as const));
     // The labels of lines lifted onto containers are not given to ELK (#238), but the gap between the containers must still
@@ -432,12 +482,12 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     const partOrder: Record<string, string> = groups.length || tree ? { "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES", "elk.layered.crossingMinimization.forceNodeModelOrder": "true", ...(tree ? { "elk.layered.nodePlacement.bk.fixedAlignment": "BALANCED" } : {}) } : {};
     const graph: ElkGraph = {
       id: "root",
-      layoutOptions: edges.length
+      layoutOptions: edges.length || hidden.length
         ? { "elk.algorithm": "layered", "elk.direction": downAt(pid) || tree ? "DOWN" : "RIGHT", "elk.edgeRouting": "ORTHOGONAL", ...(flowsDown(vm) ? { "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES", "elk.layered.cycleBreaking.strategy": hasCycle(ids, edges) ? "MODEL_ORDER" : "GREEDY" } : {}), ...partOrder, "elk.spacing.nodeNode": "40", "elk.layered.spacing.nodeNodeBetweenLayers": between, "elk.padding": "[top=0,left=0,bottom=0,right=0]" }
         : { "elk.algorithm": "rectpacking", "elk.spacing.nodeNode": "40", "elk.aspectRatio": "1.6", "elk.padding": "[top=0,left=0,bottom=0,right=0]" },
       // The start node leads and the done node ends, then the model's own order; ELK keeps it where the edges allow.
       children: (flowsDown(vm) ? orderLoose(loose, edges) : ordered()).map((k) => { const x = extents.get(k.id)!; return { id: k.id, width: sizes.get(k.id)!.w + x.l + x.r, height: sizes.get(k.id)!.h + x.t + x.b }; }),
-      edges,
+      edges: [...edges, ...hidden],
     };
     const out = new Map<string, { x: number; y: number }>();
     const routes: { id: string; pts: Pt[] }[] = [];
@@ -558,20 +608,32 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
   /**
    * ELK's children in flow order placed on a grid of 2 or more columns (rows when `byRows` is false), the most square one.
    * Columns of plain nodes are chosen by their lines first (issue 258): each line as short as it can be on the grid, none
-   * passing over a node of its own column, the columns balanced; a column may run upwards (a snake), so the step after the
-   * last one of a column sits beside it, not at the top of the next column.
+   * passing over a node of its own column, the columns balanced. Every column reads top to bottom: one longer line joins
+   * the bottom of a column to the top of the next (issue 299, which replaced the snake of issue 258).
    */
   const gridOf = (r: ElkGraph, byRows: boolean, labelW: number, down = false, links: NonNullable<ElkGraph["edges"]> = [], headH = 0): ElkGraph | undefined => {
     const kids = [...(r.children ?? [])].sort((a, b) => (down ? (a.y ?? 0) - (b.y ?? 0) || (a.x ?? 0) - (b.x ?? 0) : (a.x ?? 0) - (b.x ?? 0) || (a.y ?? 0) - (b.y ?? 0)));
+    // Columns follow the flow (issue 299): ELK may break a cycle against it, which put a later node above an earlier one.
+    // ELK's order is kept where the flow allows: each next node is the first in that order whose earlier nodes are placed.
+    if (!byRows && kids.every((c) => flowRank.has(c.id))) {
+      const ids = new Set(kids.map((c) => c.id));
+      const fwd = vm.edges.filter((e) => ids.has(e.source) && ids.has(e.target) && flowRank.get(e.source)! < flowRank.get(e.target)!);
+      const done = new Set<string>(), seq: typeof kids = [];
+      while (seq.length < kids.length) {
+        const next = kids.find((c) => !done.has(c.id) && fwd.every((e) => e.target !== c.id || done.has(e.source)))!;
+        done.add(next.id);
+        seq.push(next);
+      }
+      kids.splice(0, kids.length, ...seq);
+    }
     const n = kids.length, colGap = byRows ? Math.max(60, labelW + 16) : 60 + labelW, rowGap = 60;
     let best: { g: ElkGraph; a: number; cost: number } | undefined;
     const limit = down ? MAX_DOWN_ASPECT : MAX_ASPECT;
-    for (const snake of byRows ? [false] : [false, true]) for (let k = 2; k < n; k++) {
+    for (let k = 2; k < n; k++) {
       const cols = byRows ? k : Math.ceil(n / k), rows = byRows ? Math.ceil(n / k) : k;
       const cell = (i: number) => {
         if (byRows) return [i % cols, Math.floor(i / cols)] as [number, number];
-        const c = Math.floor(i / rows), y = i % rows;
-        return [c, snake && c % 2 === 1 ? Math.min(rows, n - c * rows) - 1 - y + (rows - Math.min(rows, n - c * rows)) : y] as [number, number];
+        return [Math.floor(i / rows), i % rows] as [number, number];
       };
       const colW = Array<number>(cols).fill(0), rowH = Array<number>(rows).fill(0);
       kids.forEach((c, i) => { const [cx, cy] = cell(i); colW[cx] = Math.max(colW[cx]!, c.width); rowH[cy] = Math.max(rowH[cy]!, c.height); });

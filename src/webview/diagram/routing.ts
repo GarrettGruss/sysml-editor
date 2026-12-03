@@ -32,7 +32,8 @@ function path(a: Pt, da: Side, b: Pt, db: Side, mid?: number): Pt[] {
     const facing = da === "R" && db === "L" ? a.x <= b.x : da === "L" && db === "R" ? a.x >= b.x : false;
     if (facing) {
       if (eq(a.y, b.y)) return [a, b];
-      const mx = mid ?? (a.x + b.x) / 2;
+      // A lane on or past an end's side would run along that side (issue 299): the leg stays between the two.
+      const mx = mid !== undefined && mid > Math.min(a.x, b.x) + 0.5 && mid < Math.max(a.x, b.x) - 0.5 ? mid : (a.x + b.x) / 2;
       return [a, { x: mx, y: a.y }, { x: mx, y: b.y }, b];
     }
     if (da === db) {
@@ -47,7 +48,7 @@ function path(a: Pt, da: Side, b: Pt, db: Side, mid?: number): Pt[] {
     const facing = da === "D" && db === "U" ? a.y <= b.y : da === "U" && db === "D" ? a.y >= b.y : false;
     if (facing) {
       if (eq(a.x, b.x)) return [a, b];
-      const my = mid ?? (a.y + b.y) / 2;
+      const my = mid !== undefined && mid > Math.min(a.y, b.y) + 0.5 && mid < Math.max(a.y, b.y) - 0.5 ? mid : (a.y + b.y) / 2;
       return [a, { x: a.x, y: my }, { x: b.x, y: my }, b];
     }
     if (da === db) {
@@ -295,6 +296,15 @@ export function mazeRoute(a: Box, b: Box, aSide: Side | undefined, bSide: Side |
   if (!nested) for (const o of [a, b]) {
     const [i0, i1] = within(xs, o.x - 0.02, o.x + o.w + 0.02), [j0, j1] = within(ys, o.y - 0.02, o.y + o.h + 0.02);
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) blocked[idx(i, j)] = 1;
+    // Nor along an end's own border: the line would seem to enter the node on its side's edge (issue 299).
+    for (const x of [o.x, o.x + o.w]) {
+      const [c0, c1] = within(xs, x - 0.5, x + 0.5);
+      for (let i = c0; i <= c1; i++) for (let j = 0; j + 1 < H; j++) if (Math.min(ys[j + 1]!, o.y + o.h) - Math.max(ys[j]!, o.y) > 0.5) vCost[j * W + i] = Infinity;
+    }
+    for (const y of [o.y, o.y + o.h]) {
+      const [r0, r1] = within(ys, y - 0.5, y + 0.5);
+      for (let j = r0; j <= r1; j++) for (let i = 0; i + 1 < W; i++) if (Math.min(xs[i + 1]!, o.x + o.w) - Math.max(xs[i]!, o.x) > 0.5) hCost[j * (W - 1) + i] = Infinity;
+    }
   }
   for (const k of [...startAt.keys(), ...goalAt.keys()]) blocked[k] = 0;
   // Running along a frame's border, closer than FRAME_CLEAR.
@@ -925,6 +935,30 @@ export function separateChannels(items: { pts: Pt[]; pair: string; ok: (pts: Pt[
       }
       if (!moved) break;
     }
+  }
+}
+
+/**
+ * Two routes of three segments whose middle legs run side by side in one gap and cross each other: the middle legs trade
+ * places when that leaves them apart and crosses no more other lines (issue 299: lines into the next column of a wrapped
+ * chain). Routes change in place.
+ */
+export function uncrossLegs(items: { pts: Pt[]; ok: (pts: Pt[]) => boolean }[]): void {
+  const crossing = (a: Pt[], b: Pt[]) => { let n = 0; for (let i = 1; i < a.length; i++) for (let j = 1; j < b.length; j++) if (segmentsCross(a[i - 1]!, a[i]!, b[j - 1]!, b[j]!)) n++; return n; };
+  const total = (k: number, pts: Pt[], skip: number) => items.reduce((t, o, oi) => (oi === k || oi === skip ? t : t + crossing(pts, o.pts)), 0);
+  for (let a = 0; a < items.length; a++) for (let b = a + 1; b < items.length; b++) {
+    const A = items[a]!, B = items[b]!;
+    if (A.pts.length !== 4 || B.pts.length !== 4 || !crossing(A.pts, B.pts)) continue;
+    const vert = (r: Pt[]) => eq(r[1]!.x, r[2]!.x) && eq(r[0]!.y, r[1]!.y) && eq(r[2]!.y, r[3]!.y);
+    const hor = (r: Pt[]) => eq(r[1]!.y, r[2]!.y) && eq(r[0]!.x, r[1]!.x) && eq(r[2]!.x, r[3]!.x);
+    const both = vert(A.pts) && vert(B.pts) ? "x" : hor(A.pts) && hor(B.pts) ? "y" : undefined;
+    if (!both) continue;
+    const swap = (r: Pt[], v: number) => r.map((p, i) => (i === 1 || i === 2 ? { ...p, [both]: v } : { ...p }));
+    const na = swap(A.pts, B.pts[1]![both]), nb = swap(B.pts, A.pts[1]![both]);
+    if (crossing(na, nb) || !A.ok(na) || !B.ok(nb)) continue;
+    if (total(a, na, b) + total(b, nb, a) > total(a, A.pts, b) + total(b, B.pts, a)) continue;
+    A.pts.splice(0, 4, ...na);
+    B.pts.splice(0, 4, ...nb);
   }
 }
 

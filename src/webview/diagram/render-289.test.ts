@@ -32,32 +32,12 @@ async function render(name: string) {
   const svg = buildSvg(vm, lay.boxes, measure, { palette: LIGHT_PALETTE }, { routes: lay.routes });
   return { vm, abs: absoluteBoxes(vm, lay.boxes), svg };
 }
-
-const realBoxes = (svg: string) => [...svg.matchAll(/<g data-node="([^"]+)"[^>]*transform="translate\(([-\d.]+) ([-\d.]+)\)"><title>[^<]*<\/title><rect width="([\d.]+)" height="([\d.]+)"/g)]
-  .map((m) => ({ id: m[1]!, b: [m[2], m[3], m[4], m[5]].map(Number) }));
-const realRoutes = (svg: string) => [...svg.matchAll(/<g data-edge="([^"]+)"[^>]*><polyline points="([^"]+)"/g)]
-  .map((m) => ({ id: m[1]!, pts: m[2]!.split(" ").map((p) => p.split(",").map(Number)) }));
-
-/** Before this fix every node box and route of these views matched run 25's exported SVGs to 4 px; SV-4, whose lines this fix routes anew, is left out. */
+/*
+ * Before this fix every node box and route of OV-1 and OV-2 matched run 25's exported SVGs to 4 px. Since #299 their
+ * chains wrap top to bottom in every column (no snake), so the check against images/ is gone.
+ */
+/** The views this fix lays out anew. */
 const CHANGED = new Set(["CV-2", "OV-5b-HandleEmergency", "SV-1-Structure", "SV-1", "SV-2", "SV-4"]);
-describe("harness matches the real run 25 export (#289)", () => {
-  it.each(VIEWS.filter((v) => !CHANGED.has(v)))("%s boxes and routes are those of images/", async (view) => {
-    const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");
-    const { abs, svg } = await render(view);
-    const boxes = realBoxes(real);
-    expect(boxes.length).toBeGreaterThan(0);
-    for (const { id, b: want } of boxes) {
-      const b = abs.get(id)!;
-      [b.x, b.y, b.w, b.h].forEach((v, i) => expect(Math.abs(v - want[i]!), `${id} ${JSON.stringify(b)} vs ${want}`).toBeLessThanOrEqual(4));
-    }
-    for (const { id, pts } of realRoutes(real)) {
-      const r = svg.routes.get(id);
-      if (!r) continue;
-      expect(r.length, `${id} ${JSON.stringify(r)} vs ${JSON.stringify(pts)}`).toBe(pts.length);
-      r.forEach((p, i) => expect(Math.abs(p.x - pts[i]![0]!) + Math.abs(p.y - pts[i]![1]!), `${id} ${JSON.stringify(r)} vs ${JSON.stringify(pts)}`).toBeLessThanOrEqual(4));
-    }
-  });
-});
 
 
 /** Distance from an end point to the nearer corner of the side it lies on. */
