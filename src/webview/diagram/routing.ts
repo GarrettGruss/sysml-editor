@@ -144,16 +144,18 @@ export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obst
   const offCentre = (p: Pt, box: Box) => Number(Math.abs(p.x - (box.x + box.w / 2)) > 1 && Math.abs(p.y - (box.y + box.h / 2)) > 1);
   // A frame the route may cross (a container of an end) is not an obstacle; running along its border is worse than
   // anything but crossing a node (#275).
-  const cost = (r: Pt[]): number[] => [collisions(r), hugs(r), overlapsWith(r, others), r.length, offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length(r)];
+  // Only boxes near the two ends matter, which keeps the search small in large diagrams.
+  const area = { x: Math.min(a.x, b.x) - 40, y: Math.min(a.y, b.y) - 40, w: Math.max(a.x + a.w, b.x + b.w) - Math.min(a.x, b.x) + 80, h: Math.max(a.y + a.h, b.y + b.h) - Math.min(a.y, b.y) + 80 };
+  // A route that loops out around the whole drawing is worse than one with a bend more that stays near its ends (issue 281).
+  const strays = (r: Pt[]) => Number(r.some((p) => p.x < area.x || p.y < area.y || p.x > area.x + area.w || p.y > area.y + area.h));
+  const cost = (r: Pt[]): number[] => [collisions(r), hugs(r), overlapsWith(r, others), strays(r), r.length, offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length(r)];
   const better = (c: number[], than: number[]) => {
-    for (let i = 0; i < 5; i++) if (c[i] !== than[i]) return c[i]! < than[i]!;
-    return c[5]! < than[5]! - 0.01;
+    for (let i = 0; i < 6; i++) if (c[i] !== than[i]) return c[i]! < than[i]!;
+    return c[6]! < than[6]! - 0.01;
   };
   let bestCost = cost(first);
   if (bestCost[0] === 0 && bestCost[1] === 0 && bestCost[2] === 0) return first;
   // Candidate lanes for the middle segment: halfway, and just outside every box that could be in the way.
-  // Only boxes near the two ends matter, which keeps the search small in large diagrams.
-  const area = { x: Math.min(a.x, b.x) - 40, y: Math.min(a.y, b.y) - 40, w: Math.max(a.x + a.w, b.x + b.w) - Math.min(a.x, b.x) + 80, h: Math.max(a.y + a.h, b.y + b.h) - Math.min(a.y, b.y) + 80 };
   const boxes = [a, b, ...obstacles.filter((o) => rectsOverlap(o, area))];
   const lanesX = new Set<number>(), lanesY = new Set<number>();
   for (const o of boxes) { lanesX.add(o.x - LANE); lanesX.add(o.x + o.w + LANE); lanesY.add(o.y - LANE); lanesY.add(o.y + o.h + LANE); }
@@ -172,6 +174,17 @@ export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obst
       const r = clean(path(pa, sa, pb, sb, m));
       const c = cost(r);
       if (better(c, bestCost)) { best = r; bestCost = c; }
+    }
+    // Leaving vertically and entering from a side: the first leg may also stop at a lane, so the route crosses a narrow
+    // band between two rows of boxes and runs down the gap between two columns (issue 281).
+    if (!horiz(sa) && horiz(sb)) for (const ly of lanesY) {
+      if (sa === "D" ? ly < pa.y + STUB : ly > pa.y - STUB) continue;
+      for (const mx of lanesX) {
+        if (Math.abs(pb.x - mx) < STUB || (sb === "L" ? mx > pb.x : mx < pb.x)) continue;
+        const r = clean([pa, { x: pa.x, y: ly }, { x: mx, y: ly }, { x: mx, y: pb.y }, pb]);
+        const c = cost(r);
+        if (better(c, bestCost)) { best = r; bestCost = c; }
+      }
     }
   }
   return best;
@@ -343,6 +356,9 @@ export function placeLabel(pts: readonly Pt[], w: number, h: number, avoid: read
   return placeLabelImpl(pts, w, h, avoid, ctx, false)!;
 }
 
+/** The gap a label's first-choice spot keeps from other labels (issue 281). */
+const LABEL_SPACE = 12;
+
 /** The longest distance from a label to its own line (issue 248). */
 export const LABEL_REACH = 24;
 
@@ -430,7 +446,8 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
   const holds = new Set(ctx.containers ?? []);
   const nodeFree = (c: Rect, margin: number) =>
     !avoid.some((n) => hit(c, grow(n, margin))) && !(ctx.nodes ?? []).some((n) => hit(c, grow(n, margin)) && !(holds.has(n) && contains(n, c)));
-  const othersFree = (c: Rect) => !(ctx.routes ?? []).some((r) => labelOnRoute(grow(c, 1), r)) && !(ctx.labels ?? []).some((l) => hit(c, grow(l, 1)));
+  // The first choice also keeps a few px from other labels, so two labels of close lines do not nearly touch (issue 281).
+  const othersFree = (c: Rect) => !(ctx.routes ?? []).some((r) => labelOnRoute(grow(c, 1), r)) && !(ctx.labels ?? []).some((l) => hit(c, grow(l, LABEL_SPACE)));
   const labelsFree = (c: Rect) => !(ctx.labels ?? []).some((l) => hit(c, grow(l, 1)));
   const pick = (list: Rect[]): Rect | undefined =>
     list.find((c) => nodeFree(c, 4) && othersFree(c)) ??

@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "Model::Systems::ReportStatus",
+      "parent": "n5"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Systems::DisplayOrder",
+      "parent": "n5"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Systems::RelayStatus",
+      "parent": "n4"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::RadioSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::MobileTerminal"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::ReceiveCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::RecordIncident",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::RecommendUnits",
+      "parent": "n3"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Systems::TransmitOrder",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::callToRecord",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e11",
+      "ref": "Model::Systems::transmitToDisplay",
+      "source": "n9",
+      "target": "n11"
+    },
+    {
+      "id": "e12",
+      "ref": "Model::Systems::reportToRelay",
+      "source": "n10",
+      "target": "n12"
+    },
+    {
+      "id": "e13",
+      "ref": "Model::Systems::relayToRecord",
+      "source": "n12",
+      "target": "n7"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::recordToRecommend",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Systems::recommendToTransmit",
+      "source": "n8",
+      "target": "n9"
+    }
+  ],
+  "dodaf": true
+}
