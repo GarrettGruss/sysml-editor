@@ -328,7 +328,7 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       break;
     case "testGesture":
       queue = queue
-        .then(async () => { await renderer.testGesture(m.gesture); post({ type: "gestureResult", requestId: m.requestId }); })
+        .then(async () => { const report = await renderer.testGesture(m.gesture); post({ type: "gestureResult", requestId: m.requestId, ...(report ? { move: report.move } : {}) }); })
         .catch((e) => post({ type: "gestureResult", requestId: m.requestId, error: e instanceof Error ? e.message : String(e) }));
       break;
   }

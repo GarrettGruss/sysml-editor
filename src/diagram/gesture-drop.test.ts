@@ -3,7 +3,7 @@ import { runGestureReportingDrops } from "./gesture-drop";
 
 describe("runGestureReportingDrops", () => {
   it("resolves when no model edit was dropped", async () => {
-    await expect(runGestureReportingDrops("drop", () => 0, async () => ({}))).resolves.toBeUndefined();
+    await expect(runGestureReportingDrops("drop", () => 0, async () => ({}))).resolves.toEqual({});
   });
   it("throws when a model edit was dropped during the gesture", async () => {
     let n = 0;

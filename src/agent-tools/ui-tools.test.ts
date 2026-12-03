@@ -32,7 +32,8 @@ class FakeDriver implements UiDriver {
   gestures: { path: string; gesture: DiagramGesture }[] = [];
   async diagramGesture(path: string, gesture: DiagramGesture): Promise<DiagramObservation> {
     this.gestures.push({ path, gesture });
-    return { path, selected: [], menu: ["Align Left"], nodes: [], edgeCount: 0, descriptions: true, inlineEditor: false, quickBar: [], zoom: 1, clipboard: "none" };
+    const drag = gesture.kind === "drag" ? { requested: { dx: gesture.dx, dy: gesture.dy }, applied: { dx: 0, dy: 8 }, snapped: true, clamped: true } : undefined;
+    return { path, selected: [], menu: ["Align Left"], ...(drag ? { drag } : {}), nodes: [], edgeCount: 0, descriptions: true, inlineEditor: false, quickBar: [], zoom: 1, clipboard: "none" };
   }
   reqCalls: { scope: RequirementsScopeArg; action: RequirementsAction }[] = [];
   async requirements(scope: RequirementsScopeArg, action: RequirementsAction): Promise<RequirementsObservation> {
@@ -289,6 +290,10 @@ describe("sysml_ui_state", () => {
 
 describe("sysml_ui_diagram", () => {
   const P = `${ROOT}/a.sysmld`;
+  it("returns the drag report (requested and applied delta, snapped, clamped)", async () => {
+    const r = await call(new FakeDriver(), "sysml_ui_diagram", { path: "a.sysmld", gesture: { kind: "drag", id: "n3", dx: 0, dy: 10 } });
+    expect(r.json.drag).toEqual({ requested: { dx: 0, dy: 10 }, applied: { dx: 0, dy: 8 }, snapped: true, clamped: true });
+  });
   it("passes a valid gesture and returns the observation, with the menu labels", async () => {
     const d = new FakeDriver();
     const r = await call(d, "sysml_ui_diagram", { path: "a.sysmld", gesture: { kind: "contextmenu", id: "n1" } });

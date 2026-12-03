@@ -4,6 +4,7 @@
  * a gesture ends in one `onEdit` call (design D7: one undoable edit per gesture).
  */
 import type { BoxPatch, DiagramEdit } from "../../diagram/protocol.js";
+import type { DragReport } from "../../ui-gestures.js";
 import { PAD, type Box, type Pt } from "./geometry.js";
 
 export const GRID = 8;
@@ -155,6 +156,23 @@ export function planMove(scene: Scene, ids: Iterable<string>, dx: number, dy: nu
     plan.set(id, { x, y });
   }
   return plan;
+}
+
+/** Report what `planMove` does to `id` for the requested delta; undefined when the item does not move. */
+export function describeMove(scene: Scene, ids: Iterable<string>, id: string, dx: number, dy: number, snapToGrid = true): DragReport | undefined {
+  const it = scene.get(id);
+  const list = [...ids];
+  const p = planMove(scene, list, dx, dy, snapToGrid).get(id);
+  if (!it || !p) return undefined;
+  const sn = (v: number) => (snapToGrid ? snap(v) : v);
+  const wantX = it.rel.x + dx, wantY = it.rel.y + dy;
+  const gridX = it.owner !== undefined ? p.x : sn(wantX);
+  return {
+    requested: { dx, dy },
+    applied: { dx: p.x - it.rel.x, dy: p.y - it.rel.y },
+    snapped: snapToGrid && ((it.owner === undefined && gridX !== wantX) || sn(wantY) !== wantY),
+    clamped: p.x !== gridX || p.y !== sn(wantY),
+  };
 }
 
 /** Resize a (non-port) node by dragging one handle by (dx, dy); its nested nodes keep their places, its ports stay on the border. */

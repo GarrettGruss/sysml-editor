@@ -80,6 +80,8 @@ export interface DiagramObservation {
   /** Labels of the context menu that is open (empty when none). */
   menu: string[];
   nodes: { id: string; x: number; y: number; w: number; h: number }[];
+  /** After a drag: the requested and applied delta, and whether grid snapping or the parent clamp changed it. */
+  drag?: { requested: { dx: number; dy: number }; applied: { dx: number; dy: number }; snapped: boolean; clamped: boolean };
   edgeCount: number;
   /** Labels in the legend when it is shown. */
   legend?: string[];

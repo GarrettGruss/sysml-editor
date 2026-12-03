@@ -24,6 +24,7 @@ import { defaultNameFor } from "./naming.js";
 import { listElements, relinkCandidates } from "./new-diagram.js";
 import { NavHistory } from "./nav-history.js";
 import type { DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
+import type { DragReport } from "../ui-gestures.js";
 import { applyUpdates, relink } from "./reconcile.js";
 import { makeSourceMapper, referenceKey, resolveReference } from "./resolve.js";
 import { DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
@@ -145,7 +146,7 @@ export interface DiagramTestApi {
   /** Base64 PNG of the editor window with the palette and properties panel, in the editor's own theme (light or dark). */
   pngWindow(uri: vscode.Uri, theme: "editor-dark" | "editor-light"): Promise<string>;
   /** Replays a gesture in the webview as DOM events; resolves when it has been handled. */
-  gesture(uri: vscode.Uri, g: TestGesture): Promise<void>;
+  gesture(uri: vscode.Uri, g: TestGesture): Promise<{ move?: DragReport } | void>;
   /** Replaces the questions the editor asks the user. */
   setUi(ui: Partial<DiagramUi> | undefined): void;
   /** The value of the `sysml.diagramSelection` context key (the selection size of the active diagram). */
@@ -1644,7 +1645,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       // A gesture made on a stale render is dropped by the generation check: let the webview catch up first.
       const d = this.docs.get(uri.toString());
       if (d) await this.waitUntil(() => [...(this.panels.get(d.key) ?? [])].every((p) => !p.ready || p.lastHash?.startsWith(`${d.state.generation}:`)), 10_000, "the diagram to be drawn at its latest generation", d.key);
-      await runGestureReportingDrops(gesture.kind, () => d?.droppedModelEdits ?? 0, () => this.request<"gestureResult">(uri, (requestId) => ({ type: "testGesture", requestId, gesture })));
+      return await runGestureReportingDrops(gesture.kind, () => d?.droppedModelEdits ?? 0, () => this.request<"gestureResult">(uri, (requestId) => ({ type: "testGesture", requestId, gesture })));
     },
     setUi: (ui) => { this.ui = ui ? { ...defaultUi, ...ui } : defaultUi; },
     selectionKey: () => this.selectionKey,
