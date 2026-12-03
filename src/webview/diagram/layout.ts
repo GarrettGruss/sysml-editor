@@ -303,6 +303,9 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     const seen = new Map<string, NonNullable<ElkGraph["edges"]>[number]>();
     const edges: NonNullable<ElkGraph["edges"]> = [];
     const net = new Map<NonNullable<ElkGraph["edges"]>[number], number>();
+    // ELK edges that stand for a line between nested nodes, lifted onto their containers: ELK's route joins the containers,
+    // not the line's own ends, so the renderer routes such a line itself (issue 286).
+    const liftedIds = new Set<string>();
     for (const e of vm.edges) {
       const s = liftTo(e.source, pid);
       const t = liftTo(e.target, pid);
@@ -324,6 +327,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
         continue;
       }
       const edge = { id: e.id, sources: [s], targets: [t], ...(label ? { labels: [label] } : {}) };
+      if (s !== e.source || t !== e.target) liftedIds.add(e.id);
       seen.set(key, edge);
       net.set(edge, 1);
       edges.push(edge);
@@ -433,7 +437,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
         const sec = e.sections?.[0];
         const ge = edges.find((x) => x.id === e.id);
         // Edges of a wrapped layout are routed by the renderer.
-        if (!sec || !ge || wrapped) continue;
+        if (!sec || !ge || wrapped || liftedIds.has(e.id)) continue;
         // A route ELK computed against a padded node ends on the padded border: pull it onto the node's own border.
         let pts: Pt[] | undefined = [sec.startPoint, ...(sec.bendPoints ?? []), sec.endPoint].map((q) => ({ x: q.x, y: q.y }));
         for (const [end, id] of [[0, ge.sources[0]!], [1, ge.targets[0]!]] as const) {

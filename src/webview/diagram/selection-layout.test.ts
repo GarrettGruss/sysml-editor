@@ -129,7 +129,9 @@ describe("layoutSelection across containers", () => {
     for (const b of out!.boxes) next.set(b.id, { x: b.x, y: b.y, w: b.w, h: b.h });
     const abs = absoluteBoxes(vm, next);
     for (const id of ["n1", "n2"]) expect(inside(abs.get(id)!, abs.get("n0")!), id).toBe(true);
-    expect(out!.edges.some((e) => e.id === "e1")).toBe(true); // both ends inside the group: laid out again
+    // Both ends inside the group, but in different containers: ELK routes only the containers, so the line's old route is
+    // dropped and the renderer routes it anew between its own ends (issue 286; it used to take the containers' route).
+    expect(out!.edges.some((e) => e.id === "e1")).toBe(false);
   });
   it("drops a kept route that the moved group now lies on", async () => {
     const ix = new ModelIndex();

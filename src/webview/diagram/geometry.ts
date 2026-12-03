@@ -52,13 +52,16 @@ export function clipLines(lines: readonly string[], max: number, measure: Measur
 }
 
 /** Break text into lines no wider than `max`, at spaces; a single long word is split by characters. */
-export function wrapText(text: string, max: number, measure: Measure, style: TextStyle = "normal"): string[] {
+export function wrapText(text: string, max: number, measure: Measure, style: TextStyle = "normal", wholeWords = false): string[] {
   const out: string[] = [];
   for (const para of text.split(/\r?\n/)) {
     let line = "";
-    for (const word of para.split(/\s+/).filter(Boolean)) {
+    const words = para.split(/\s+/).filter(Boolean);
+    // With `wholeWords` (line labels, issue 286) a line breaks only between words, and a ':' stays with the type after it.
+    if (wholeWords) for (let i = words.length - 2; i >= 0; i--) if (words[i] === ":") words.splice(i, 2, `: ${words[i + 1]}`);
+    for (const word of words) {
       let w = word;
-      while (measure(w, style) > max && w.length > 1) {
+      while (!wholeWords && measure(w, style) > max && w.length > 1) {
         let n = w.length - 1;
         while (n > 1 && measure(w.slice(0, n), style) > max) n--;
         if (line) { out.push(line); line = ""; }
