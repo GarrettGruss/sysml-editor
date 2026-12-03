@@ -56,5 +56,5 @@ describe("resolver scaling with same-named root packages", () => {
     expect(timings.get(37)!).toBeLessThan(1000);
     // linear would be 3.7x; allow generous slack, quadratic or worse would be 13x+
     expect(timings.get(37)! / Math.max(timings.get(10)!, 20)).toBeLessThan(8);
-  });
+  }, 60_000); // building the copies dominates on slow CI runners; the assertions above time resolution only
 });
