@@ -22,7 +22,7 @@ export function registerDiagramDiagnostics(index: ModelIndex): vscode.Disposable
       const parsed = parseDiagram(text);
       if (!parsed.ok) return void collection.delete(uri);
       const maxElements = vscode.workspace.getConfiguration("sysml.diagram").get<number>("maxElements", DEFAULT_MAX_ELEMENTS);
-      const sourceOf = makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString());
+      const sourceOf = makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString(), uri.toString());
       if (disposed) return;
       collection.set(uri, lintDiagram(parsed.doc, index, sourceOf, { maxElements }).map((w) => {
         const d = new vscode.Diagnostic(new vscode.Range(0, 0, 0, 1), w.message, vscode.DiagnosticSeverity.Warning);

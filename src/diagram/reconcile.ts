@@ -82,7 +82,7 @@ export function reconcile(doc: DiagramDocument, index: ModelIndex, previous?: Sn
       const prev = previous.items[item.id]!;
       // A child of an already renamed element follows its parent (step 2) instead.
       if ([...renames.keys()].some((old) => rewritePrefix(item.ref!, old, "x") !== undefined)) continue;
-      const owner = resolveReference({ ref: prev.owner }, doc, index, { sourceOf });
+      const owner = resolveReference({ ref: prev.owner }, doc, index, opts);
       if (!owner) continue;
       const known = new Set(previous.siblings[prev.owner] ?? []);
       const cands = ownedCandidates(owner).filter(
@@ -122,7 +122,7 @@ export function reconcile(doc: DiagramDocument, index: ModelIndex, previous?: Sn
         }
       }
       if (!next) continue;
-      const el = resolveReference(next, doc, index, { sourceOf });
+      const el = resolveReference(next, doc, index, opts);
       if (!el) continue;
       updates.push({ itemId: item.id, from: ref, to: next });
       resolution.set(item.id, el);

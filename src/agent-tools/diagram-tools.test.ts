@@ -87,6 +87,20 @@ describe("sysml_read_diagram", () => {
     expect(r.edges.every((e: { derived?: boolean }) => e.derived === true)).toBe(true);
     expect(r.unresolved).toEqual([]);
   });
+  it("resolves duplicate qualified names to the copy in the diagram's folder (#349)", async () => {
+    const index = new ModelIndex();
+    index.setDocument("file:///w/a/m.sysml", "package Model { part def Engine; }");
+    index.setDocument("file:///w/b/m.sysml", "package Model { item def Engine; }");
+    const diagrams = new FakeDiagrams();
+    const d = { version: 1, kind: "general", root: "Model", sources: [], nodes: [{ id: "n1", ref: "Model::Engine", x: 0, y: 0 }], edges: [] } as unknown as DiagramDocument;
+    diagrams.files.set("a/d.sysmld", d);
+    diagrams.files.set("b/d.sysmld", d);
+    const ctx: ToolContext = { index, uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams };
+    for (const dir of ["a", "b"]) {
+      const r = await ok(ctx, "sysml_read_diagram", { path: `${dir}/d.sysmld` });
+      expect(JSON.stringify(r.nodes.find((n: { id: string }) => n.id === "n1"))).toContain(dir === "a" ? "part def" : "item def");
+    }
+  });
   it("lists an unresolved reference", async () => {
     const { ctx, diagrams } = setup();
     const d = diagram("ports-general.sysmld");

@@ -73,6 +73,8 @@ To try the extension, open this folder in VS Code and press F5 (Extension Develo
 
 A `.sysmld` file opens in a graphical editor: a General View, an Interconnection View, a Requirements View, an Action Flow View, a State Transition View or a Sequence View of the model. A diagram stores which elements are shown and where, in the `.sysmld` file (format: [docs/diagram-format.md](docs/diagram-format.md)); names, types, compartments and relationships are read from the model and follow it within a second of a text edit. A member added to an element in the model appears in the owner's compartment (General View) but is not added as a new node; add it yourself. Layout and style actions never change SysML text; the model-editing actions described under **Editing the model from a diagram** do, and they save the `.sysml` file at once.
 
+**Same name in several files.** A diagram refers to elements by qualified name, and several files may declare the same one (for example many models that each have a root package `Model`). Such a reference resolves, in this order, to the copy in a file listed in the diagram's `sources`; else in the `.sysml` file in the diagram's own folder, or in the nearest ancestor folder; else in any other file. Selecting a node and **Show in Tree** reveal that same copy, never another model's.
+
 **Commands** (Command Palette, tree and toolbar)
 
 | Command | What it does |

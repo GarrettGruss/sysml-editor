@@ -1370,7 +1370,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   private opts(doc: SysmlDiagramDocument) {
     const folder = vscode.workspace.getWorkspaceFolder(doc.uri);
-    return { sourceOf: makeSourceMapper(folder?.uri.toString()) };
+    return { sourceOf: makeSourceMapper(folder?.uri.toString()), diagramUri: doc.uri.toString() };
   }
 
   /** Re-resolve, write detected renames to the file, and send the view model to every ready panel. */
