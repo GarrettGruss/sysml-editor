@@ -12,6 +12,7 @@ import {
   detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
   freeNodeName, planAddConnectedNode, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
+  planFindReplace, previewFindReplace, type FindReplaceOptions, type FindReplaceResult,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
 import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex } from "../model/index.js";
@@ -549,6 +550,29 @@ export class ModelService {
         () => [t.element.uri],
       ).then((r) => (r.ok ? { ...r, referencesUpdated: updated } : r));
     });
+  }
+
+  /** Find and Replace in Model: the list of planned changes (nothing is changed). */
+  previewFindReplace(o: FindReplaceOptions): Promise<FindReplaceResult> {
+    return this.serial(async () => {
+      await this.host.sync();
+      return previewFindReplace(this.index, o);
+    });
+  }
+
+  /**
+   * Apply a find and replace as ONE edit (one undo entry, saved at once): names (declarations, references and
+   * diagram files) and, when asked, documentation text. `only` limits it to the checked items of the preview.
+   */
+  findReplace(o: FindReplaceOptions, only?: ReadonlySet<string>, origin?: Origin): Promise<OpResult> {
+    return this.serial(() =>
+      this.run(
+        async () => planFindReplace(this.index, o, { diagrams: await this.host.closedDiagrams(), ...(only ? { only } : {}) }),
+        () => ({ extra: {} }),
+        origin,
+        () => [],
+      ),
+    );
   }
 
   private relocateRenamed(old: Element, newName: string): Element | undefined {

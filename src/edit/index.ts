@@ -5,6 +5,7 @@ export { validatePlan, checkResolutionPreserved, type ResolutionExpectations } f
 export { planInsertMember, buildDeclaration, insertWithImports, nameClash, type MemberSpec } from "./insert.js";
 export type { InsertPosition } from "./body.js";
 export { planDeleteElement, referencesAfterDelete } from "./delete.js";
+export { previewFindReplace, planFindReplace, type FindReplaceOptions, type FindReplaceItem, type FindReplaceResult, type FindReplaceScope } from "./find-replace.js";
 export { planRename, type LoadedDiagram, type RenameOptions } from "./rename.js";
 export { planSetType, planSetMultiplicity, planSetShortName, planSetDocumentation } from "./props.js";
 export * from "./comment.js";

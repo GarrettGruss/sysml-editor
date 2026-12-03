@@ -5,6 +5,7 @@ import { annotationNames } from "../dodaf/library.js";
 import { isVisible, visibleChildren, workspaceUris } from "../tree/tree-model.js";
 import { diagramToolDefinitions } from "./diagram-tools.js";
 import { editToolDefinitions } from "./edit-tools.js";
+import { findReplaceToolDefinitions } from "./find-replace-tool.js";
 import { requirementsToolDefinitions } from "./requirements-tools.js";
 import { dodafToolDefinitions } from "./dodaf-tools.js";
 import { uiToolDefinitions } from "./ui-tools.js";
@@ -311,7 +312,7 @@ const validate: ToolDefinition = {
   },
 };
 
-export const toolDefinitions: readonly PublishedTool[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...uiToolDefinitions].map((t) => {
+export const toolDefinitions: readonly PublishedTool[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...findReplaceToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...uiToolDefinitions].map((t) => {
   const outputSchema = OUTPUT_SCHEMAS[t.name];
   if (!outputSchema) throw new Error(`Tool ${t.name} has no output schema (add it to output-schemas.ts)`);
   return { ...t, outputSchema };

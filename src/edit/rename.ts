@@ -16,14 +16,14 @@ export interface LoadedDiagram {
 }
 
 /** Qualified names compare by their unquoted segments: `'A'::x` equals `A::x`. */
-function segKey(s: string): string {
+export function segKey(s: string): string {
   return splitQualified(s).join("\0");
 }
 
-const joinQn = (segs: readonly string[]) => segs.map(quoteName).join("::");
+export const joinQn = (segs: readonly string[]) => segs.map(quoteName).join("::");
 
 /** Siblings that would collide with a new name (members of every declaration of the owner, or other roots). */
-function collides(index: ModelIndex, el: Element, decls: readonly Element[], name: string): Element | undefined {
+export function collides(index: ModelIndex, el: Element, decls: readonly Element[], name: string): Element | undefined {
   const quoted = quoteName(name);
   const sameName = (x: Element) => !decls.includes(x) && x.kind !== "import" && x.kind !== "expose" && (x.name === name || x.shortName === name);
   if (el.owner) {
@@ -57,10 +57,9 @@ export function namedOwnerQn(e: Element): string | undefined {
  * start with its qualified name (compared by unquoted segments). Returns canonical texts, only
  * for diagrams that changed; every returned text is parsed back as validation.
  */
-function updateDiagrams(
+export function updateDiagrams(
   diagrams: readonly LoadedDiagram[],
-  oldSegs: readonly string[],
-  newSegs: readonly string[],
+  map: (s: string) => string | undefined,
   endsChanges: { ownerQn: string | undefined; kind: string; oldEnds: string[]; newEnds: string[] }[],
 ): { updates: DiagramUpdate[]; sources: PlanSource[] } | PlanFailure {
   const updates: DiagramUpdate[] = [];
@@ -69,7 +68,7 @@ function updateDiagrams(
     if (!doc) continue;
     let changed = false;
     const fix = (s: string) => {
-      const n = mapQn(oldSegs, newSegs, s);
+      const n = map(s);
       if (n === undefined) return s;
       changed = true;
       return n;
@@ -168,7 +167,7 @@ export function planRename(index: ModelIndex, element: Element, newName: string,
         oldEnds: [...ch.holder.ends],
         newEnds: ch.holder.ends.map((end) => (end === ch.oldText ? ch.tokens.map((t) => (ch.replaced.has(t.start) ? quoted : t.text)).join("") : end)),
       }));
-      const upd = updateDiagrams(opts.diagrams, oldSegs, newSegs, endsChanges);
+      const upd = updateDiagrams(opts.diagrams, (s) => mapQn(oldSegs, newSegs, s), endsChanges);
       if ("ok" in upd) return upd;
       if (upd.updates.length) {
         plan.diagramUpdates = upd.updates;

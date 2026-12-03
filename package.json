@@ -115,6 +115,11 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.findReplace",
+        "title": "Find and Replace in Model…",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.tree.convert",
         "title": "Convert Kind…",
         "category": "SysML"
@@ -557,6 +562,11 @@
         }
       ],
       "view/title": [
+        {
+          "command": "sysml.findReplace",
+          "when": "view == sysmlModel && sysml.treeFilter != diagrams",
+          "group": "1_edit@1"
+        },
         {
           "command": "sysml.tree.newFile",
           "when": "view == sysmlModel && sysml.treeFilter != diagrams",
@@ -1702,6 +1712,60 @@
           },
           "required": [
             "op"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_find_replace",
+        "displayName": "SysML: Find Replace",
+        "modelDescription": "Find and replace text in the model. By default (`scope: names`) only element NAMES are replaced, each through the rename logic (every reference to a renamed element and every diagram file that refers to it is updated, names are quoted when needed). `scope: documentation` replaces only the text inside `doc` comments (never names, keywords or comment delimiters; the comment terminator in the replacement is escaped). `scope: both` does both; documentation is opt-in. Matching is case-insensitive unless `matchCase`; `wholeWord` matches whole words only. Read-only library files and files with syntax errors are skipped. Without `apply: true` it only returns a PREVIEW: `items` (kind, element, file, line, old, new; at most 200, `count` is complete) and changes nothing. With `apply: true` it applies ALL changes as one edit, saved at once and undone in one step, and returns the usual edit result with `replaced` (the number of changes). Refused, with the clashes listed and nothing changed, when a new name would collide with a sibling or with another replaced name, when it would change what another reference resolves to, and in an untrusted workspace (apply only). Preview first, then apply.",
+        "toolReferenceName": "sysmlFindReplace",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "find": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Text to find (plain text, not a pattern)."
+            },
+            "replace": {
+              "type": "string",
+              "maxLength": 1000,
+              "description": "Replacement text; may be empty. Names must stay a single line."
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "names",
+                "documentation",
+                "both"
+              ],
+              "description": "What to replace. Default names."
+            },
+            "matchCase": {
+              "type": "boolean",
+              "description": "Case-sensitive match. Default false."
+            },
+            "wholeWord": {
+              "type": "boolean",
+              "description": "Match whole words only. Default false."
+            },
+            "apply": {
+              "type": "boolean",
+              "description": "Apply the replace. Default false: return the preview only."
+            }
+          },
+          "required": [
+            "find",
+            "replace"
           ],
           "additionalProperties": false
         }
