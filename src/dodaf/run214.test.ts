@@ -101,6 +101,8 @@ describe("DoDAF export robustness (#214)", () => {
     diagrams.open.add("Model-CV-2.sysmld");
     const open = await go({ diagrams, disk, refresh: true });
     expect(open.report.views.find((v) => v.id === "CV-2")!.diagramCreated).toBe(false);
+    const gap = JSON.stringify(open.report).match(/\{[^{}]*refresh kept Model-CV-2[^{}]*\}/);
+    expect(gap?.[0]).toContain('"view":"CV-2"');
   });
 
   it("refresh puts a diagram back when it cannot be recreated", async () => {
