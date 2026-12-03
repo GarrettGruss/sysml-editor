@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Operations::EmergencyOperations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operations::EmergencyOperations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operations::EmergencyOperations::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operations::EmergencyOperations::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operations::EmergencyOperations::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operations::EmergencyOperations::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Operations::EmergencyOperations::emergencyCall",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Operations::EmergencyOperations::incidentReport",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Operations::EmergencyOperations::dispatchOrder",
+      "source": "n4",
+      "target": "n5"
+    }
+  ],
+  "dodaf": true
+}

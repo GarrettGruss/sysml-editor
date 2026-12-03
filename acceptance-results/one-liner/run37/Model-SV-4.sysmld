@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallHandlingSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::AcceptCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::LogIncident",
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::SelectResponder",
+      "parent": "n3"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::IssueDispatchOrder",
+      "parent": "n3"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::callData",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::loggedIncident",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Systems::selection",
+      "source": "n6",
+      "target": "n7"
+    }
+  ],
+  "dodaf": true
+}

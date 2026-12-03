@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Capabilities",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::Capabilities::EmergencyCallHandling"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Capabilities::ResponderDispatch"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}
