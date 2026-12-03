@@ -109,8 +109,12 @@ export const OVERLAP_MIN = 4;
 const SHARED_POINT = 6;
 /** Ends on one side of a node keep at least this far apart (room for an arrowhead or a diamond). */
 export const MIN_END_GAP = 16;
+/** The closest an end comes to a corner of its node's side while the side has room (issue 289). */
+const CORNER_CLEAR = 16;
 /** The closest an end moves to a corner of its node's side when the side is crowded. */
 const CORNER_FLOOR = 2;
+/** How far an end keeps from the corners of a side `len` long: CORNER_CLEAR, or CORNER_FLOOR on a side too short for it. */
+export const cornerClear = (len: number): number => (len > 2 * CORNER_CLEAR ? CORNER_CLEAR : CORNER_FLOOR);
 
 /** How many segments of `r` run on top of a segment of another route, plus how many of its ends share a point with another route's end. */
 export function overlapsWith(r: readonly Pt[], others: readonly (readonly Pt[])[]): number {
@@ -134,6 +138,10 @@ const ALONG = [0.5, 0.25, 0.75];
 export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = []): Pt[] {
   const first = routeFacing(a, b, aSide, bSide);
   if (!obstacles.length && !others.length && !frames.length) return first;
+  // The drawing's extent: a route out on the canvas margin, outside every node, is worse than one that stays among them (issue 289).
+  const all = [a, b, ...obstacles, ...frames];
+  const ext = { x0: Math.min(...all.map((o) => o.x)), y0: Math.min(...all.map((o) => o.y)), x1: Math.max(...all.map((o) => o.x + o.w)), y1: Math.max(...all.map((o) => o.y + o.h)) };
+  const onMargin = (r: Pt[]) => Number(r.some((p) => p.x < ext.x0 || p.y < ext.y0 || p.x > ext.x1 || p.y > ext.y1));
   // Keep clear of other nodes by a margin, so a route does not run along a border.
   obstacles = obstacles.map((o) => ({ x: o.x - 8, y: o.y - 8, w: o.w + 16, h: o.h + 16 }));
   const nested = contains(a, b) || contains(b, a);
@@ -148,10 +156,10 @@ export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obst
   const area = { x: Math.min(a.x, b.x) - 40, y: Math.min(a.y, b.y) - 40, w: Math.max(a.x + a.w, b.x + b.w) - Math.min(a.x, b.x) + 80, h: Math.max(a.y + a.h, b.y + b.h) - Math.min(a.y, b.y) + 80 };
   // A route that loops out around the whole drawing is worse than one with a bend more that stays near its ends (issue 281).
   const strays = (r: Pt[]) => Number(r.some((p) => p.x < area.x || p.y < area.y || p.x > area.x + area.w || p.y > area.y + area.h));
-  const cost = (r: Pt[]): number[] => [collisions(r), hugs(r), overlapsWith(r, others), strays(r), r.length, offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length(r)];
+  const cost = (r: Pt[]): number[] => [collisions(r), hugs(r), overlapsWith(r, others), onMargin(r), strays(r), r.length, offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length(r)];
   const better = (c: number[], than: number[]) => {
-    for (let i = 0; i < 6; i++) if (c[i] !== than[i]) return c[i]! < than[i]!;
-    return c[6]! < than[6]! - 0.01;
+    for (let i = 0; i < 7; i++) if (c[i] !== than[i]) return c[i]! < than[i]!;
+    return c[7]! < than[7]! - 0.01;
   };
   let bestCost = cost(first);
   if (bestCost[0] === 0 && bestCost[1] === 0 && bestCost[2] === 0) return first;
@@ -272,7 +280,8 @@ export interface EdgeEnd { box: Box; /** For a port: its owner's box. */ owner?:
 export function attachToHeader(route: Pt[], end: EdgeEnd, atStart: boolean, shift = 0): Pt[] {
   const { box, headerH } = end;
   if (headerH === undefined || end.owner || headerH >= box.h - 2 || route.length < 2) return route;
-  const hy = box.y + headerH / 2 + shift;
+  // Not nearer a corner than CORNER_CLEAR while the header leaves room below that (issue 289).
+  const hy = Math.max(box.y + headerH / 2 + shift, Math.min(box.y + CORNER_CLEAR, box.y + headerH - 1));
   const r = route.map((p) => ({ x: p.x, y: p.y }));
   const i = atStart ? 0 : r.length - 1, j = atStart ? 1 : r.length - 2;
   const p = r[i]!, q = r[j]!;
@@ -358,6 +367,8 @@ export function placeLabel(pts: readonly Pt[], w: number, h: number, avoid: read
 
 /** The gap a label's first-choice spot keeps from other labels (issue 281). */
 const LABEL_SPACE = 12;
+/** The gap between a label and the upright stretch of its own line it stands beside: a viewer font wider than the measure must not reach the line (issue 289). */
+const SIDE_GAP = 8;
 
 /** The longest distance from a label to its own line (issue 248). */
 export const LABEL_REACH = 24;
@@ -420,7 +431,7 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
       for (const t of [0.5, gapMid(s.p, s.q), 0.3, 0.7, 0.15, 0.85]) {
         const mx = s.p.x + (s.q.x - s.p.x) * t, my = s.p.y + (s.q.y - s.p.y) * t;
         if (eq(s.p.y, s.q.y)) cands.push({ x: mx - w / 2, y: my - h - 3 - extra, w, h }, { x: mx - w / 2, y: my + 3 + extra, w, h });
-        else cands.push({ x: mx + 4 + (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? extra : -extra) : 0), w, h }, { x: mx - w - 4 - (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? -extra : extra) : 0), w, h });
+        else cands.push({ x: mx + SIDE_GAP + (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? extra : -extra) : 0), w, h }, { x: mx - w - SIDE_GAP - (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? -extra : extra) : 0), w, h });
       }
     }
     if (ctx.towardEnd && pts.length > 1) {
@@ -549,7 +560,7 @@ function sideOf(p: Pt, b: Box): Side | undefined {
  * Route ends that meet within a few px on the same side of a node are spread evenly along that side, ordered by where
  * their lines go, so that several lines leaving one node do not start at one point. Routes are changed in place and stay orthogonal.
  */
-export function spreadEnds(items: SpreadItem[], margin = 8): void {
+export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
   const all = items;
   type End = { it: SpreadItem; atStart: boolean; box: Box; side: Side; at: Pt };
   const ends: End[] = [];
@@ -652,7 +663,8 @@ export function spreadEnds(items: SpreadItem[], margin = 8): void {
       const os = sideOf(other, ob);
       if (!os || horiz(os) !== h || (h ? (other.x - end.x) * (e.side === "R" ? 1 : -1) <= 0 : (other.y - end.y) * (e.side === "D" ? 1 : -1) <= 0)) continue;
       const v = h ? end.y : end.x;
-      if (h ? v < ob.y + 4 || v > ob.y + ob.h - 4 : v < ob.x + 4 || v > ob.x + ob.w - 4) continue;
+      const cc = cornerClear(h ? ob.h : ob.w);
+      if (h ? v < ob.y + cc || v > ob.y + ob.h - cc : v < ob.x + cc || v > ob.x + ob.w - cc) continue;
       const moved = h ? { x: other.x, y: v } : { x: v, y: other.y };
       // Not onto another line's end on that side of the other box.
       const crowded = all.some((o) => o !== g.it && [o.pts[0]!, o.pts[o.pts.length - 1]!].some((q, k) => (k ? o.tgt : o.src) === ob && sideOf(q, ob) === os && Math.abs(h ? q.y - v : q.x - v) < MIN_END_GAP));
@@ -860,13 +872,18 @@ export function moveOffDividers(items: DividerItem[], clear = 4): void {
     const before = nearOverlap(it.pts, lines);
     let moved = false;
     const top = Math.min(end.headerH ?? Infinity, ...end.dividers);
-    const head = top < box.h - 2 ? [0, -8, 8].map((k) => box.y + top / 2 + k) : [];
+    // The middle of the header, but not nearer the corner than CORNER_CLEAR where the header leaves room (issue 289).
+    const mid = Math.max(top / 2, Math.min(CORNER_CLEAR, top - clear));
+    const head = top < box.h - 2 ? [0, -8, 8].map((k) => box.y + mid + k) : [];
     const near = end.dividers.flatMap((d) => [-8, 8, -12, 12].map((k) => box.y + d + k)).sort((a, b) => Math.abs(a - p.y) - Math.abs(b - p.y));
-    for (const y of [...head, ...near]) {
+    const far = n === 2 ? (start ? it.tgt : it.src) : undefined;
+    // A straight line may stay straight at this height: it keeps CORNER_CLEAR from the far box's corners too (issue 289).
+    const straight = (y: number) => n === 2 && (!far || far.box.y + cornerClear(far.box.h) <= y && y <= far.box.y + far.box.h - cornerClear(far.box.h) && !far.dividers.some((d) => Math.abs(y - far.box.y - d) < clear));
+    const ys = [...head, ...near];
+    for (const y of [...ys.filter(straight), ...ys.filter((v) => !straight(v))]) {
       if (y <= box.y + 4 || y >= box.y + box.h - 4 || bad(y) || others.some((o) => Math.abs(o.y - y) < gap || (o.y - p.y) * (o.y - y) < 0)) continue;
       let c: Pt[];
-      const far = n === 2 ? (start ? it.tgt : it.src) : undefined;
-      if (n === 2 && (!far || far.box.y + 4 < y && y < far.box.y + far.box.h - 4 && !far.dividers.some((d) => Math.abs(y - far.box.y - d) < clear))) {
+      if (straight(y)) {
         // A straight line stays straight: both ends move.
         c = [{ x: it.pts[0]!.x, y }, { x: it.pts[1]!.x, y }];
       } else if (n === 2) {

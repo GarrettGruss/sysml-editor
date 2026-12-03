@@ -5,7 +5,7 @@ exports[`run 19 layouts after the fix (#258) > CV-2 node boxes 1`] = `
   "n2": {
     "h": 84,
     "w": 253,
-    "x": 58,
+    "x": 160,
     "y": 20,
   },
   "n3": {

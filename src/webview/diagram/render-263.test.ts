@@ -40,9 +40,11 @@ const realRoutes = (svg: string) => [...svg.matchAll(/<g data-edge="([^"]+)"[^>]
  * Before this fix every node box and route of the eight views matched run 20's exported SVGs to 2 px (Arial measure).
  * This fix lays out SV-4 and orders the SV-1-Structure composition diamonds anew, so those two are left out here.
  */
-describe("harness matches the real run 20 export (#263)", () => {
+// #289 centres a generalization parent over its children in model order (CV-2), the last view left here: the suite now has none.
+const SAME = VIEWS.filter((v) => !["SV-4", "SV-1-Structure", "OV-1", "OV-2", "SV-1", "SV-2", "OV-5b-HandleEmergency", "CV-2"].includes(v));
+describe.skipIf(SAME.length === 0)("harness matches the real run 20 export (#263)", () => {
   // #270 stacks the three nodes of a lone container (OV-1, OV-2, SV-1, SV-2) and labels item flows of OV-5b beside their lines.
-  it.each(VIEWS.filter((v) => !["SV-4", "SV-1-Structure", "OV-1", "OV-2", "SV-1", "SV-2", "OV-5b-HandleEmergency"].includes(v)))("%s boxes and routes are those of images/", async (view) => {
+  it.each(SAME)("%s boxes and routes are those of images/", async (view) => {
     const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");
     const { abs, svg } = await render(view);
     const boxes = realBoxes(real);
