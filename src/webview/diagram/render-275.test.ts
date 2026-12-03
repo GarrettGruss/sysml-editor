@@ -38,7 +38,7 @@ const realRoutes = (svg: string) => [...svg.matchAll(/<g data-edge="([^"]+)"[^>]
   .map((m) => ({ id: m[1]!, pts: m[2]!.split(" ").map((p) => p.split(",").map(Number)) }));
 
 /** Before this fix every node box and route matched run 22's exported SVGs to 4 px (Arial measure); views this fix lays out anew are left out. */
-const CHANGED = new Set(["SV-4", "SV-2", "OV-2", "SV-1-Structure"]);
+const CHANGED = new Set(["SV-4", "SV-2", "OV-2", "SV-1-Structure", "CV-2", "OV-5b-HandleEmergency"]); // #289: CV-2 parent centred, OV-5b ends kept 16 px from corners.
 describe("harness matches the real run 22 export (#275)", () => {
   it.each(VIEWS.filter((v) => !CHANGED.has(v)))("%s boxes and routes are those of images/", async (view) => {
     const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");

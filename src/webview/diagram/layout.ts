@@ -363,7 +363,8 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       }
       return out;
     };
-    const partOrder: Record<string, string> = groups.length ? { "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES", "elk.layered.crossingMinimization.forceNodeModelOrder": "true" } : {};
+    // So are the specialisations of a generalization tree, in model order (issue 289).
+    const partOrder: Record<string, string> = groups.length || tree ? { "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES", "elk.layered.crossingMinimization.forceNodeModelOrder": "true", ...(tree ? { "elk.layered.nodePlacement.bk.fixedAlignment": "BALANCED" } : {}) } : {};
     const graph: ElkGraph = {
       id: "root",
       layoutOptions: edges.length

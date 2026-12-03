@@ -40,7 +40,7 @@ const realRoutes = (svg: string) => [...svg.matchAll(/<g data-edge="([^"]+)"[^>]
  * Before this fix every node box and route matched run 21's exported SVGs to 4 px (Arial measure); views this fix lays out anew are left out.
  * SV-4 since issue 286: its lines join nested functions, whose containers' ELK routes no longer stand in for theirs, so a container moves 5 px.
  */
-const CHANGED = new Set(["SV-1", "SV-2", "OV-6c", "OV-5b-HandleEmergency", "SV-1-Structure", "OV-2", "SV-4"]);
+const CHANGED = new Set(["SV-1", "SV-2", "OV-6c", "OV-5b-HandleEmergency", "SV-1-Structure", "OV-2", "SV-4", "CV-2"]); // CV-2: #289 centres the parent over its children in model order.
 describe("harness matches the real run 21 export (#270)", () => {
   it.each(VIEWS.filter((v) => !CHANGED.has(v)))("%s boxes and routes are those of images/", async (view) => {
     const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");
