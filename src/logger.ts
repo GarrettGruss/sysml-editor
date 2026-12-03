@@ -7,7 +7,11 @@ export interface Logger {
   info(m: string): void;
   warn(m: string): void;
   error(m: string): void;
+  /** Whether a line at `level` would be kept; absent means always. Lets callers skip building events. */
+  isEnabled?(level: LogLevel): boolean;
 }
+
+export const isEnabled = (logger: Logger, level: LogLevel): boolean => logger.isEnabled?.(level) ?? true;
 
 export const noopLogger: Logger = { trace() {}, debug() {}, info() {}, warn() {}, error() {} };
 
@@ -27,8 +31,9 @@ export function formatEvent(name: string, fields: LogFields = {}, id?: string): 
 }
 
 /** Log a structured event at `level`. */
-export function logEvent(logger: Logger, level: LogLevel, name: string, fields: LogFields = {}, id?: string): void {
-  logger[level](formatEvent(name, fields, id));
+export function logEvent(logger: Logger, level: LogLevel, name: string, fields: LogFields | (() => LogFields) = {}, id?: string): void {
+  if (!isEnabled(logger, level)) return;
+  logger[level](formatEvent(name, typeof fields === "function" ? fields() : fields, id));
 }
 
 let counter = 0;

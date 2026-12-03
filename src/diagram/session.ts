@@ -323,7 +323,7 @@ export function hashViewModel(vm: ViewModel): string {
 export interface Refreshed {
   viewModel: ViewModel;
   /** Distinct URIs of the model files the diagram's resolved elements come from (for logging). */
-  sourceUris?: string[];
+  sourceUris?: () => string[];
   /** Milliseconds spent resolving references and building the view model (for logging). */
   timing?: { resolveMs: number; buildMs: number };
   /** Rename updates were found; the document with them applied. */
@@ -346,7 +346,7 @@ export function refresh(state: DiagramState, index: ModelIndex, opts: ResolveOpt
   for (const [id, el] of r.resolution) if (el) state.kinds.set(id, el.kind);
   const vanished = vanishedKeys(state, doc, r.resolution, index, new Set(r.updates.map((u) => u.itemId)));
   const restore = restorable(state, index, opts);
-  const sourceUris = [...new Set([...r.resolution.values()].flatMap((el) => (el ? [el.uri] : [])))];
+  const sourceUris = (): string[] => [...new Set([...r.resolution.values()].flatMap((el) => (el ? [el.uri] : [])))];
   const extra = { ...(vanished.length ? { vanished } : {}), ...(restore.length ? { restore } : {}), sourceUris };
   const t2 = performance.now();
   const timing = (): { resolveMs: number; buildMs: number } => ({ resolveMs: Math.round(t1 - t0), buildMs: Math.round(performance.now() - t2) });

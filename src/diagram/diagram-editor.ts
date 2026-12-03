@@ -417,7 +417,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     webview.options = { enableScripts: true, localResourceRoots: [root] };
     const key = doc.key;
     const logId = newId("d");
-    const p: Panel = { panel: webviewPanel, ready: false, selection: [], logId, openTimer: startTimer(this.logger, "debug", "diagram.open rendered", {}, logId) };
+    const p: Panel = { panel: webviewPanel, ready: false, selection: [], logId, openTimer: startTimer(this.logger, "debug", "diagram.open webview-ready", {}, logId) };
     doc.logId = logId;
     const file = this.rel(doc.uri.toString());
     logEvent(this.logger, "debug", "diagram.open start", { file }, logId);
@@ -509,13 +509,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   }
 
   private onMessage(doc: SysmlDiagramDocument, p: Panel, m: WebviewToHost): void {
-    logEvent(this.logger, m.type === "hover" || m.type === "layoutChanged" ? "trace" : "debug", "diagram.message", { msg: describeWebviewMessage(m) }, p.logId);
+    logEvent(this.logger, m.type === "hover" || m.type === "layoutChanged" ? "trace" : "debug", "diagram.message", () => ({ msg: describeWebviewMessage(m) }), p.logId);
     if (doc.renderOnly && !["ready", "layoutChanged", "pngResult", "copyResult", "metricsResult", "gestureResult", "error"].includes(m.type)) return;
     switch (m.type) {
       case "ready":
         p.ready = true;
         p.lastHash = undefined;
-        if (p.openTimer) { logEvent(this.logger, "debug", "diagram.open rendered", { file: this.rel(doc.uri.toString()), total_ms: p.openTimer.lap() }, p.logId); p.openTimer = undefined; }
+        if (p.openTimer) { logEvent(this.logger, "debug", "diagram.open webview-ready", { file: this.rel(doc.uri.toString()), total_ms: p.openTimer.lap() }, p.logId); p.openTimer = undefined; }
         this.rerender(doc);
         break;
       case "layoutChanged":
@@ -1085,11 +1085,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   /** diagram.select: the selected element's qualified name and the file it resolved from. */
   private logSelect(doc: SysmlDiagramDocument, p: Panel): void {
-    const d = doc.state.doc;
-    const ids = doc.selection;
-    const node = d?.nodes.find((n) => n.id === ids[ids.length - 1]);
-    const el = d && node ? resolveReference(node, d, this.model.index, this.opts(doc)) : undefined;
-    logEvent(this.logger, "debug", "diagram.select", { count: ids.length, qn: el?.qualifiedName ?? node?.ref, file: el ? this.rel(el.uri) : undefined }, p.logId);
+    logEvent(this.logger, "debug", "diagram.select", () => {
+      const d = doc.state.doc;
+      const ids = doc.selection;
+      const node = d?.nodes.find((n) => n.id === ids[ids.length - 1]);
+      const el = d && node ? resolveReference(node, d, this.model.index, this.opts(doc)) : undefined;
+      return { count: ids.length, qn: el?.qualifiedName ?? node?.ref, file: el ? this.rel(el.uri) : undefined };
+    }, p.logId);
   }
 
   /** The tree follows a node selected in a diagram (behind `sysml.tree.followCursor`). */
@@ -1377,11 +1379,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     for (const p of this.panels.get(doc.key) ?? []) {
       if (!p.modelReady || p.resolvedLogged) continue;
       p.resolvedLogged = true;
-      logEvent(this.logger, "debug", "diagram.open resolved", {
+      logEvent(this.logger, "debug", "diagram.open resolved", () => ({
         file: this.rel(doc.uri.toString()), kind: r.viewModel.kind, root: r.viewModel.root, nodes: r.viewModel.nodes.length, edges: r.viewModel.edges.length,
-        unresolved: r.viewModel.nodes.filter((n) => !n.resolved).length, files: [...new Set((r.sourceUris ?? []).map((u) => this.rel(u)))],
+        unresolved: r.viewModel.nodes.filter((n) => !n.resolved).length, files: [...new Set((r.sourceUris?.() ?? []).map((u) => this.rel(u)))],
         resolve_ms: r.timing?.resolveMs, build_ms: r.timing?.buildMs,
-      }, p.logId);
+      }), p.logId);
     }
     if (r.updates && !doc.renderOnly) void this.followRename(doc, r.updates);
     if (r.vanished && !doc.renderOnly) void this.dropVanished(doc, r.vanished);
