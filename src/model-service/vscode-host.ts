@@ -1,6 +1,7 @@
 /** The VS Code side of `ModelService`: applies plans as one workspace edit, saves, and forces diagram changes. */
 import { isFileGone } from "../diagram/file-gone.js";
 import * as vscode from "vscode";
+import { noopLogger, type Logger } from "../logger.js";
 import { applyEdits, groupByUri, sourceMatches, type DiagramUpdate, type LoadedDiagram, type PlanSource, type TextEdit } from "../edit/index.js";
 import type { DiagramEditorProvider } from "../diagram/diagram-editor.js";
 import type { DiagramFiles } from "../diagram/commands.js";
@@ -29,6 +30,7 @@ export class VsCodeModelHost implements ModelHost {
     private readonly diagrams: DiagramEditorProvider,
     private readonly files: DiagramFiles,
     private readonly log: (m: string) => void = () => {},
+    private readonly logger: Logger = noopLogger,
   ) {
     this.index = model.index;
   }
@@ -73,6 +75,7 @@ export class VsCodeModelHost implements ModelHost {
       const doc = docs.get(uri)!;
       for (const e of es) we.replace(doc.uri, new vscode.Range(doc.positionAt(e.range.start), doc.positionAt(e.range.end)), e.newText);
     }
+    this.logger.debug(`apply edit: ${edits.length} change(s) in ${[...docs.keys()].map((u) => nameOf(u)).join(", ")}`);
     let applied: boolean;
     try {
       applied = await vscode.workspace.applyEdit(we);
@@ -196,7 +199,7 @@ export class VsCodeModelHost implements ModelHost {
 }
 
 /** Shows a refusal with the actions it offers: "Go to error" for syntax errors, "Go to Definition" for inherited features. */
-export async function showFailure(f: OpFailure): Promise<void> {
+export async function showFailure(f: OpFailure, logger?: Logger): Promise<void> {
   const actions: string[] = [];
   if (f.goToError) actions.push("Go to error");
   if (f.goToDefinition) actions.push("Go to Definition");
@@ -204,6 +207,7 @@ export async function showFailure(f: OpFailure): Promise<void> {
   const pick = await vscode.window.showWarningMessage(f.reason, ...actions);
   const spot = pick === "Go to error" ? f.goToError : pick === "Go to Definition" ? f.goToDefinition : undefined;
   if (!spot) return;
+  logger?.debug(`open ${spot.uri.split("/").pop()} (${pick} from failure "${f.reason.slice(0, 40)}")`);
   const doc = await vscode.workspace.openTextDocument(vscode.Uri.parse(spot.uri));
   const p = new vscode.Position(spot.line, spot.column);
   await vscode.window.showTextDocument(doc, { selection: new vscode.Range(p, p) });
