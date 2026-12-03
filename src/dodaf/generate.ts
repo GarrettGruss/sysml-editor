@@ -194,7 +194,7 @@ export function sv2Note(index: ModelIndex, root: Element): string | undefined {
   return `SV-2 flows with no matching SV-4 function flow: ${[...missing].slice(0, 12).join(", ")}`;
 }
 
-async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, rs: Refresh, gaps: Gap[]): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string } | { skip: string }> {
+async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, rs: Refresh, gaps: Gap[]): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string; readerFlat?: string; edges?: number } | { skip: string; reader?: string }> {
   const svc = req.diagrams;
   if (!svc) return { skip: "the diagram view is not available" };
   const rootEl = req.index.findByQualifiedName(p.root)[0];
@@ -210,7 +210,7 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
     const why = advice ?? `no element under '${p.root}' can head a ${p.diagramKind} view`;
     gaps.push({ view: p.id, message: `${p.id} not drawn: ${why}` });
     await restoreRefresh(req, rs, path, existing);
-    return { skip: `diagram not created: ${why}` };
+    return { skip: `diagram not created: ${why}`, ...(READER_SKIP[p.id] ? { reader: READER_SKIP[p.id] } : {}) };
   }
   // An OV-5b diagram of one lone action (no child actions, no successions) says nothing: report it instead of drawing a box.
   if (p.id === "OV-5b") {
@@ -223,7 +223,7 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
         const why = `OV-5b for ${name} has no child actions or successions: ${fix}; the diagram is not drawn`;
         gaps.push({ view: "OV-5b", message: why });
         await restoreRefresh(req, rs, path, existing);
-        return { skip: why };
+        return { skip: why, reader: "No operational activity with steps is modelled, so no activity diagram is shown." };
       }
     } catch { /* the normal build below reports its own error */ }
   }
@@ -240,9 +240,11 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
         if (loose.length > 0) gaps.push({ view: "SV-4", message: `SV-4 shows ${loose.length === 1 ? "a system function" : "system functions"} without flows to the others (${loose.slice(0, 12).join(", ")}${loose.length > 12 ? ", ..." : ""}): add \`succession\` or \`flow\` statements between the @SystemFunction actions` });
       }
       let flat: string | undefined;
-      if (p.id === "CV-2" && r.doc.nodes.length >= 3 && !capabilitiesSpecialise(req.index, r.doc.nodes.flatMap((n) => (n.ref ? [n.ref] : [])))) flat = "No capability specialises another, so the taxonomy is flat; relate capabilities with `:>` (e.g. `part def Detailed :> Broad`) to show a hierarchy.";
+      let readerFlat: string | undefined;
+      if (p.id === "CV-2" && r.doc.nodes.length >= 3 && !capabilitiesSpecialise(req.index, r.doc.nodes.flatMap((n) => (n.ref ? [n.ref] : [])))) { readerFlat = "No capability specialises another; the taxonomy is flat."; flat = "No capability specialises another, so the taxonomy is flat; relate capabilities with `:>` (e.g. `part def Detailed :> Broad`) to show a hierarchy."; }
       if (p.id === "SV-1" && r.doc.edges.length === 0) {
         flat = "SV-1 shows no interfaces: add `connect` statements (or interfaces) between the systems so it differs from SV-2.";
+        readerFlat = "No interfaces between systems are modelled.";
         gaps.push({ view: "SV-1", message: flat });
       }
       if (p.id === "OV-1") flat = "OV-1 is drawn from the model (the performers and their connections, without the operational exchanges shown in OV-2) because there is no @OV1Graphic picture; add `@OV1Graphic { path = \"concept.png\"; }` to replace it.";
@@ -251,7 +253,7 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
         const fnRefs = new Set([c.root, ...c.extra, ...(c.deep ?? [])].filter((f) => f.kind.startsWith("action")).map((f) => f.qualifiedName));
         grouped = p.variant === "overview" || p.variant === "detail" || p.variant === "group" || r.doc.nodes.some((n) => n.ref !== undefined && fnRefs.has(n.ref) && n.parent !== undefined);
       }
-      return { path: r.path, created: !req.plan, ...(flat ? { flat } : {}), ...(grouped !== undefined ? { grouped } : {}) };
+      return { path: r.path, created: !req.plan, ...(flat ? { flat } : {}), ...(readerFlat ? { readerFlat } : {}), edges: r.doc.edges.length, ...(grouped !== undefined ? { grouped } : {}) };
     } catch (e) {
       if (last === "") last = e instanceof Error ? e.message : String(e);
     }
@@ -260,6 +262,9 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
   return { skip: `diagram not created: ${last}` };
 }
 
+const SKIP_NO_MESSAGES = (who: string) => `No ${who} exchange messages in this architecture, so no event trace is shown.`;
+const READER_SKIP: Partial<Record<string, string>> = { "SV-10c": SKIP_NO_MESSAGES("systems"), "OV-6c": SKIP_NO_MESSAGES("operational performers") };
+const STRUCTURE_CAPTION_NONE = "_No specialisation or composition between systems is modelled._";
 const STRUCTURE_CAPTION = "_SV-1 structure: the system definitions and how they specialise, compose and type one another._";
 
 /** The SV-1 structure diagram(s) (#187): general views of the #System definitions, linked below the SV-1 interconnection view. Skips are reported as gaps; the SV-1 section stays. */
@@ -275,13 +280,14 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
   for (const n of notes) gaps.push({ view: "SV-1-Structure", message: n });
   for (const sd of diagrams) {
     const path = join(dirname(srcPath), sd.fileName);
+    let edgeCount: number | undefined;
     try {
       await dropForRefresh(req, rs, path, existing, gaps, "SV-1-Structure");
       const had = existing.has(path);
       if (!had) {
-        if (req.plan) makeDiagram(req.index, sd.build, makeSourceMapper());
+        if (req.plan) edgeCount = makeDiagram(req.index, sd.build, makeSourceMapper()).edges.length;
         else {
-          await svc.create({ path, root: sd.build.root, make: (sourceOf) => makeDiagram(req.index, sd.build, sourceOf) });
+          await svc.create({ path, root: sd.build.root, make: (sourceOf) => { const d = makeDiagram(req.index, sd.build, sourceOf); edgeCount = d.edges.length; return d; } });
           await reloadRefreshed(req, rs, path, gaps, "SV-1-Structure");
         }
         existing.add(path);
@@ -302,7 +308,7 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
       const out = join(req.folder, target);
       entry.image = out;
       pending.push(img.svg !== undefined ? { path: out, text: img.svg, section } : { path: out, bytes: img.png, section });
-      section.markdown = [section.markdown, `### ${escapeMd(stem.replace(/^SV-1-Structure-?/, "SV-1 structure: ").replace(/: $/, ""))}`, `![${stem}](${encodeLink(target)})`, ...(section.markdown?.includes(STRUCTURE_CAPTION) ? [] : [STRUCTURE_CAPTION])].filter(Boolean).join("\n\n");
+      section.markdown = [section.markdown, `### ${escapeMd(stem.replace(/^SV-1-Structure-?/, "SV-1 structure: ").replace(/: $/, ""))}`, `![${stem}](${encodeLink(target)})`, ...(section.markdown?.includes(STRUCTURE_CAPTION) || section.markdown?.includes(STRUCTURE_CAPTION_NONE) ? [] : [edgeCount === 0 ? STRUCTURE_CAPTION_NONE : STRUCTURE_CAPTION])].filter(Boolean).join("\n\n");
     } catch (e) {
       await restoreRefresh(req, rs, path, existing);
       gaps.push({ view: "SV-1-Structure", message: `SV-1 structure diagram not created: ${e instanceof Error ? e.message : String(e)}` });
@@ -384,7 +390,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
       const t = builder(req.index, req.root);
       gaps.push(...t.gaps);
       if (!p.empty) section.markdown = renderMarkdown(t);
-      else if (p.id === "DIV-2" && t.gaps.length) section.markdown = t.gaps.map((g) => `_${g.message.replace(/^/, "DIV-2: ")}._`).join("\n\n");
+      else if (p.id === "DIV-2" && t.gaps.length) section.markdown = t.gaps.map((g) => `_${g.message}._`).join("\n\n");
     }
     if (p.id === "SV-5a" && !p.empty) {
       const t = buildRequirementTrace(req.index, req.root);
@@ -424,7 +430,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         const d = await diagramFor(req, p, existing, rs, gaps);
         if ("skip" in d) {
           if (p.id === "SV-4") section.narrative = VIEW_PURPOSE["SV-4"];
-          section.skipped = d.skip;
+          section.skipped = d.reader ?? "No diagram is shown for this view.";
           report.status = "skipped";
           report.note = d.skip;
         } else {
@@ -432,6 +438,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
           report.diagramCreated = d.created;
           if (rs.reloaded.has(d.path)) report.reloaded = true;
           if (rs.kept.has(d.path)) report.kept = true;
+          if (p.id === "SV-2" && d.edges === 0) section.narrative = [section.narrative, "_No resource flows between systems are modelled._"].filter(Boolean).join("\n\n");
           if (p.id === "SV-2") {
             const note = sv2Note(req.index, req.root);
             if (note) report.note = [report.note, note].filter(Boolean).join("; ");
@@ -442,7 +449,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
           }
           if (d.flat) {
             report.note = [report.note, d.flat].filter(Boolean).join("; ");
-            if (p.id !== "OV-1") section.narrative = [section.narrative, `_${d.flat}_`].filter(Boolean).join("\n\n");
+            if (p.id !== "OV-1") section.narrative = [section.narrative, `_${d.readerFlat ?? d.flat}_`].filter(Boolean).join("\n\n");
           }
           if (p.id === "OV-1" && d.flat) section.narrative = [section.narrative, OV1_CAPTION].filter(Boolean).join("\n\n");
           if (p.id === "SV-4") {
@@ -456,7 +463,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
               // The tables are still written; the diagram view could not draw (D83).
               report.note = `image not exported: ${img.reason}`;
               gaps.push({ view: p.id, message: `${p.id} image not exported: ${img.reason}` });
-              const text = `_Image not exported: ${escapeMd(img.reason)}_`;
+              const text = `_The image for this view could not be produced._`;
               section.narrative = [section.narrative, text].filter(Boolean).join("\n\n");
             } else {
               const target = `${rel}.${req.imageFormat}`;
@@ -496,7 +503,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         if (!bytes) {
           // No link to a file that was not written.
           delete im.section.image;
-          im.section.skipped = `graphic ${im.from} could not be read`;
+          im.section.skipped = "The supplied graphic could not be read.";
           continue;
         }
         await req.files.writeBytes(im.path, bytes);

@@ -41,7 +41,7 @@ export function buildDiv2(index: ModelIndex, root: Element): Table {
   }
   if (rows.length === 0 && entities.length > 0) {
     const names = entities.map((e) => e.name ?? e.kind).join(", ");
-    gaps.push({ view: "DIV-2", message: `item defs ${names} have no typed attributes` });
+    gaps.push({ view: "DIV-2", message: `No logical data model is shown: the data items ${names} have no attributes` });
   }
   return { columns: ["Entity", "Attribute", "Type", "Multiplicity"], rows, gaps };
 }

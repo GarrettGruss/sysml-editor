@@ -50,7 +50,7 @@ describe("DoDAF export robustness (#214)", () => {
     const diagrams = new FakeDiagrams();
     diagrams.image = { ok: false, reason: "No diagram file" };
     const r = await go({ diagrams });
-    expect(r.md).toContain("_Image not exported: No diagram file_");
+    expect(r.md).toContain("_The image for this view could not be produced._");
     expect(r.report.views.find((v) => v.id === "OV-1")!.note).toContain("image not exported");
     expect(r.report.gaps.some((g) => g.message.includes("OV-1 image not exported: No diagram file"))).toBe(true);
     expect(links(r.md)).toEqual([]);

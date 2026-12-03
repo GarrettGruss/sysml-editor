@@ -132,7 +132,7 @@ describe("StdV-1 and DIV-2", () => {
     const m = setup(`package M { item def A; item def B; }`);
     const t = buildDiv2(m.ix, m.root);
     expect(t.rows).toEqual([]);
-    expect(t.gaps.map((g) => g.message)).toEqual(["item defs A, B have no typed attributes"]);
+    expect(t.gaps.map((g) => g.message)).toEqual(["No logical data model is shown: the data items A, B have no attributes"]);
   });
   it("AV-2 lists qualified names, so same-named elements differ", () => {
     const m = setup(`package M { private import DoDAF::*;
