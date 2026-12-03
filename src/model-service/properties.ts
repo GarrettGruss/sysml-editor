@@ -2,7 +2,7 @@
  * The state of the Properties panel (design D98, D99): what one selected element shows, built from the index.
  * `vscode`-free. The host owns this state and sends it by postMessage; the webview only renders it.
  */
-import { inheritedMembers, isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
+import { inheritedMembers, isLibraryUri, quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { redefineProblem } from "../edit/redefine.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
 import { unescapeTerminator } from "../edit/comment.js";
@@ -11,7 +11,12 @@ import { unescapeTerminator } from "../edit/comment.js";
 export interface ElementRef {
   id: string;
   uri: string;
+  /** Fingerprint of the element the panel showed (kind, name, declaration offset): a positional id can mean another element after an edit. */
+  fp?: string;
 }
+
+/** Identifies the declaration, so an edit aimed at a stale id is refused. */
+export const fingerprint = (el: Element): string => `${el.kind}|${el.name ?? ""}|${el.range.start.offset}`;
 
 export type FieldName = "name" | "shortName" | "type" | "multiplicity" | "documentation";
 export const FIELD_NAMES: readonly FieldName[] = ["name", "shortName", "type", "multiplicity", "documentation"];
@@ -70,7 +75,7 @@ const MAX_LIST = 200;
 
 const refOf = (index: ModelIndex, el: Element): ElementRef | undefined => {
   const n = nodeForElement(index, el);
-  return n ? { id: n.id, uri: n.uri } : undefined;
+  return n ? { id: n.id, uri: n.uri, fp: fingerprint(el) } : undefined;
 };
 
 /** The state for a selected element, or `removed` when the node no longer resolves. */
@@ -127,7 +132,7 @@ export function buildProperties(index: ModelIndex, node: ModelNode | undefined, 
       });
     }
   }
-  return { kind: "element", ref: { id: node.id, uri: node.uri }, elementKind: el.kind, ...(el.qualifiedName !== undefined ? { qualifiedName: el.qualifiedName } : {}), fields, relationships, inherited };
+  return { kind: "element", ref: { id: node.id, uri: node.uri, fp: fingerprint(el) }, elementKind: el.kind, ...(el.qualifiedName !== undefined ? { qualifiedName: el.qualifiedName } : {}), fields, relationships, inherited };
 }
 
 /** A message from the webview, checked; anything malformed is undefined. */
@@ -135,8 +140,8 @@ export function parsePropertiesMessage(m: unknown): PropertiesToHost | undefined
   if (typeof m !== "object" || m === null) return undefined;
   const x = m as Record<string, unknown>;
   const ref = (v: unknown): ElementRef | undefined => {
-    const r = v as { id?: unknown; uri?: unknown } | null;
-    return r && typeof r.id === "string" && typeof r.uri === "string" ? { id: r.id, uri: r.uri } : undefined;
+    const r = v as { id?: unknown; uri?: unknown; fp?: unknown } | null;
+    return r && typeof r.id === "string" && typeof r.uri === "string" ? { id: r.id, uri: r.uri, ...(typeof r.fp === "string" ? { fp: r.fp } : {}) } : undefined;
   };
   if (x.type === "ready") return { type: "ready" };
   const r = ref(x.ref);
@@ -166,6 +171,10 @@ export interface PropertiesEdits {
   navigate(node: ModelNode): Promise<void> | void;
   /** Tell the user the element is gone. */
   gone(): void;
+  /** The element the panel showed changed under it: say so and show the current one. */
+  stale(): void;
+  /** Show this node (the element was renamed, so its id changed). */
+  reselect(node: ModelNode): void;
 }
 
 /** Act on a message from the panel. The refs are resolved again against the current index; a stale one changes nothing. */
@@ -173,13 +182,25 @@ export async function handlePropertiesMessage(deps: PropertiesEdits, msg: Proper
   if (msg.type === "ready") return;
   const el = resolveNode(deps.index, { id: msg.ref.id, uri: msg.ref.uri });
   if (!el) return deps.gone();
+  if (msg.type !== "navigate" && msg.ref.fp !== fingerprint(el)) return deps.stale();
   if (msg.type === "navigate") return void (await deps.navigate({ id: msg.ref.id, uri: msg.ref.uri }));
   if (msg.type === "setProperties") {
+    const qn = el.qualifiedName;
     await deps.setProperties(el, msg.changes);
+    // The node id embeds the name: follow a rename so the panel stays on the element.
+    const name = msg.changes.name;
+    if (name !== undefined && qn !== undefined && name !== el.name) {
+      const parts = qn.split("::");
+      parts[parts.length - 1] = quoteName(name);
+      const moved = deps.index.findByQualifiedName(parts.join("::"))[0];
+      const node = moved && nodeForElement(deps.index, moved);
+      if (node) deps.reselect(node);
+    }
     return;
   }
   const member = resolveNode(deps.index, { id: msg.member.id, uri: msg.member.uri });
   if (!member) return deps.gone();
+  if (msg.member.fp !== fingerprint(member)) return deps.stale();
   await deps.redefine(el, member);
 }
 
@@ -195,7 +216,8 @@ export class PropertiesModel {
   private lastRevision = -1;
   private lastKey = "";
   private timer: ReturnType<typeof setTimeout> | undefined;
-  visible = true;
+  /** False until the view is shown: nothing is built for a view nobody has opened. */
+  visible = false;
   /** How many states were built (for tests and the log). */
   builds = 0;
 

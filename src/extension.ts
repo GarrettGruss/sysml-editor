@@ -125,6 +125,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       redefine: (usage, member) => actions.redefine(usage, { member }),
       navigate: (node) => goToDefinition(model.index, node, logger, "properties panel"),
       gone: () => void showError("The element is no longer in the model."),
+      stale: () => { void showError("The model changed; showing the current element."); properties.model.resend(); },
+      reselect: (node) => properties.model.select(node, "tree"),
     }),
     logger,
   );

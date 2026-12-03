@@ -11,10 +11,22 @@ function setup() {
   index.setDocument(U, TEXT);
   const posted: PropertiesState[] = [];
   const model = new PropertiesModel(index, (s) => posted.push(s), { debounceMs: 100 });
+  model.visible = true;
   const node = (qn: string) => nodeForElement(index, index.findByQualifiedName(qn)[0]!)!;
   const nameOf = (s: PropertiesState) => (s.kind === "element" ? s.fields.name.value : s.kind);
   return { index, posted, model, node, nameOf };
 }
+
+test("a new model is hidden until the view is shown", () => {
+  const index = new ModelIndex();
+  index.setDocument(U, TEXT);
+  const posted: PropertiesState[] = [];
+  const model = new PropertiesModel(index, (s) => posted.push(s));
+  expect(model.visible).toBe(false);
+  model.select(nodeForElement(index, index.findByQualifiedName("P::a")[0]!), "cursor");
+  expect(model.builds).toBe(0);
+  expect(posted).toEqual([]);
+});
 
 describe("PropertiesModel", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -72,6 +84,8 @@ describe("PropertiesModel", () => {
     const { posted, model, node } = setup();
     model.setVisible(false);
     model.select(node("P::a"), "tree");
+    model.revisionChanged();
+    vi.advanceTimersByTime(500);
     expect(model.builds).toBe(0);
     model.setVisible(true);
     expect(posted).toHaveLength(1);

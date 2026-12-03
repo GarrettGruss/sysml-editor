@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { nodeForElement } from "../tree/tree-model.js";
 import { FakeHost } from "./fake-host.js";
 import { ModelService } from "./service.js";
-import { buildProperties, handlePropertiesMessage, parsePropertiesMessage, type PropertiesEdits, type PropertiesState } from "./properties.js";
+import { buildProperties, fingerprint, handlePropertiesMessage, parsePropertiesMessage, type PropertiesEdits, type PropertiesState } from "./properties.js";
 
 const U = "file:///w/m.sysml";
 const MODEL = "package P { doc /* A package. */ part def Vehicle { attribute mass; part engine; } part v : Vehicle [1]; part def Car :> Vehicle; satisfy R by v; requirement R; }";
@@ -12,7 +12,7 @@ function setup(model = MODEL) {
   host.addDocument(U, model);
   const svc = new ModelService(host);
   const q = (qn: string) => host.index.findByQualifiedName(qn)[0]!;
-  const node = (qn: string) => nodeForElement(host.index, q(qn))!;
+  const node = (qn: string) => ({ ...nodeForElement(host.index, q(qn))!, fp: fingerprint(q(qn)) });
   const state = (qn: string) => buildProperties(host.index, node(qn)) as Extract<PropertiesState, { kind: "element" }>;
   return { host, svc, q, node, state };
 }
@@ -38,7 +38,7 @@ describe("buildProperties", () => {
 
   test("lists relationships with a clickable other end", () => {
     const { state, node } = setup();
-    expect(state("P::Car").relationships).toEqual([{ kind: "specializes", label: "Vehicle", target: { id: node("P::Vehicle").id, uri: U } }]);
+    expect(state("P::Car").relationships).toEqual([{ kind: "specializes", label: "Vehicle", target: node("P::Vehicle") }]);
     expect(state("P::v").relationships).toEqual([]);
     expect(state("P").relationships.map((r) => r.kind)).toContain("satisfy");
   });
@@ -85,14 +85,18 @@ describe("parsePropertiesMessage", () => {
 describe("edits from the panel (existing planners, saved at once)", () => {
   function deps(s: ReturnType<typeof setup>) {
     const gone: number[] = [];
+    const stale: number[] = [];
+    const reselected: string[] = [];
     const d: PropertiesEdits = {
       index: s.host.index,
       setProperties: (el, c) => s.svc.setProperties({ element: el }, c),
       redefine: (u, m) => s.svc.redefine(u, m),
       navigate: () => undefined,
       gone: () => void gone.push(1),
+      stale: () => void stale.push(1),
+      reselect: (n) => void reselected.push(n.id),
     };
-    return { gone, d };
+    return { gone, stale, reselected, d };
   }
 
   test("rename, retype, multiplicity and documentation are written to the file", async () => {
@@ -132,5 +136,27 @@ describe("edits from the panel (existing planners, saved at once)", () => {
     const s = setup();
     const r = await s.svc.setProperties({ element: s.q("P::Vehicle::mass"), context: s.q("P::v") }, { name: "m2" });
     expect(r.ok).toBe(false);
+  });
+
+  test("a rename from the panel keeps the panel on the element", async () => {
+    const s = setup();
+    const { d, reselected, gone } = deps(s);
+    await handlePropertiesMessage(d, { type: "setProperties", ref: s.node("P::v"), changes: { name: "w" } });
+    expect(gone).toEqual([]);
+    expect(reselected).toEqual([s.node("P::w").id]);
+    expect(buildProperties(s.host.index, { id: reselected[0]!, uri: U }).kind).toBe("element");
+  });
+
+  test("an edit aimed at a different element than the panel showed is refused", async () => {
+    const s = setup("package P { part a; part b; }");
+    const { d, stale } = deps(s);
+    const ref = s.node("P::b");
+    // Same positional id, different element after the text changed.
+    s.host.index.setDocument(U, "package P { part a; part c; part b; }".replace("part c; part b;", "part c;"));
+    const before = s.host.index.findByQualifiedName("P::c").length;
+    await handlePropertiesMessage(d, { type: "setProperties", ref: { ...ref, id: s.node("P::c").id }, changes: { name: "x" } });
+    expect(before).toBe(1);
+    expect(stale).toEqual([1]);
+    expect(s.host.disk.get(U)).toBe("package P { part a; part b; }");
   });
 });

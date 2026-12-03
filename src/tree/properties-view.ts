@@ -25,6 +25,7 @@ export class PropertiesViewProvider implements vscode.WebviewViewProvider {
     const webview = view.webview;
     webview.options = { enableScripts: true, localResourceRoots: [root] };
     webview.onDidReceiveMessage((m: unknown) => void this.handle(m));
+    this.model?.setVisible(view.visible);
     view.onDidChangeVisibility(() => this.model?.setVisible(view.visible));
     view.onDidDispose(() => {
       if (this.view === view) this.view = undefined;
