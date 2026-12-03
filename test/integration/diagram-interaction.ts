@@ -768,6 +768,28 @@ export function interactionTests(c: Ctx): Test[] {
       }
     }],
 
+    ["selecting a node in a diagram does not reveal or open a hidden tree view (#170)", async () => {
+      const f = "ports-general.sysmld";
+      const calls: ModelNode[] = [];
+      const view = api.view;
+      const orig = view.reveal.bind(view);
+      (view as { reveal: typeof view.reveal }).reveal = (n, o) => { calls.push(n); return orig(n, o); };
+      try {
+        await api.diagram.open(uriOf(f));
+        await c.eventually(async () => assert.ok((await metrics(f)).nodes.length > 0), "rendered");
+        await vscode.commands.executeCommand("workbench.action.closeSidebar");
+        await waitFor(() => !view.visible, 5000, "the tree view is hidden");
+        await gesture(f, { kind: "select", id: "n2" });
+        await sleep(700);
+        assert.deepStrictEqual(calls, [], "no reveal while the tree is hidden");
+        assert.strictEqual(view.visible, false, "the view stays hidden");
+      } finally {
+        (view as { reveal: typeof view.reveal }).reveal = orig;
+        await vscode.commands.executeCommand("sysmlModel.focus");
+        await close();
+      }
+    }],
+
     // ---- G: live refresh -----------------------------------------------------------------
     ["a text edit updates open diagrams within a second: label, type and compartments, positions unchanged, no new node for a new member", async () => {
       const model = "tmp-live.sysml", g = "tmp-live-general.sysmld", ic = "tmp-live-ic.sysmld";

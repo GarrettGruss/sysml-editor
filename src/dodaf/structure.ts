@@ -113,3 +113,11 @@ export function structureDiagrams(index: ModelIndex, root: Element, baseName: st
   if (cut.length) notes.push(`SV-1 structure diagram shows at most ${STRUCTURE_LIMIT} elements; more were left out for ${cut.map((c) => `'${c.name}'`).join(", ")}: hide or split by hand`);
   return out;
 }
+
+/** True when one shown element specialises another, or owns a part or item typed by another (#341). Read from the model, since derived lines are not stored in the diagram. */
+export function structureHasRelations(index: ModelIndex, shown: Element[]): boolean {
+  const set = new Set(shown);
+  return shown.some((el) =>
+    el.specializes.some((s) => { const t = index.resolve(s, el); return t !== undefined && t !== el && set.has(t); }) ||
+    el.members.some((m) => m.isUsage && /(^|\s)(part|item)$/.test(m.kind) && m.typeNames.some((ty) => { const t = index.resolve(ty, m); return t !== undefined && t !== el && set.has(t); })));
+}
