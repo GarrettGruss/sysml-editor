@@ -14,7 +14,7 @@ import { DRAG_THRESHOLD, describeMove, handleBoxes, Interaction, snap, type Inte
 import type { DragReport } from "../../ui-gestures.js";
 import type { LayoutResult } from "./layout.js";
 import { checkEdges } from "./metrics.js";
-import { compartmentLabel, showMenu, type MenuItem } from "./menu.js";
+import { compartmentLabel, relatePair, showMenu, type MenuItem } from "./menu.js";
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, dragBend, dragSegment, isHorizontal, routeHandleAt, segmentAt } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
@@ -747,6 +747,7 @@ export class SvgRenderer implements DiagramRenderer {
       ...(n.resolved ? [{ label: "Go to Definition", action: "goto" as const }] : []),
       ...(n.resolved && FREE_DIAGRAMS.has(this.vm!.kind) ? [{ label: "Show/Hide Parts and Ports\u2026", action: "showHideMembers" as const }, { label: "Display Related Elements\u2026", action: "displayRelated" as const }] : []),
       ...(n.resolved ? (n.compartmentTitles ?? []) : []).map((t) => ({ label: compartmentLabel(t, !(n.hiddenCompartments ?? []).includes(t)), action: `compartment:${t}` as const, checked: !(n.hiddenCompartments ?? []).includes(t) })),
+      ...(relatePair(sel, id, (x) => this.vm?.nodes.find((v) => v.id === x)?.resolved === true) ? [{ label: "Create Relationship\u2026", action: "relate" as const }] : []),
       ...(several ? ALIGN_ITEMS.filter((a) => sel.length >= 3 || !a.action.startsWith("distribute")) : []),
       ...(n.resolved ? [{ label: "Copy", action: "copy" as const }] : []),
       { label: "Remove from Diagram", action: "remove" as const },
@@ -791,6 +792,11 @@ export class SvgRenderer implements DiagramRenderer {
       return;
     }
     if (isAlign(action)) { this.align(action); return; }
+    if (action === "relate") {
+      const pair = relatePair(this.ia.selection, id, (x) => this.vm?.nodes.find((v) => v.id === x)?.resolved === true);
+      if (pair) this.cb.onModel({ kind: "relate", ...pair });
+      return;
+    }
     if (action === "showHideMembers" || action === "displayRelated" || action === "copy" || action === "paste") {
       this.cb.onNodeCommand(action, id, this.ia.selection.includes(id) ? [...this.ia.selection] : [id]);
       return;
@@ -1682,7 +1688,7 @@ const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
 ];
 const isAlign = (a: string): a is AlignCommand => a in ALIGN_BY_COMMAND;
 const FREE_DIAGRAMS = new Set(["general", "interconnection", "requirements"]);
-type MenuAction = "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
+type MenuAction = "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
 
 /** `light`, `dark` or `hc`, from the classes VS Code puts on the webview body. */
 function themeOf(): string {

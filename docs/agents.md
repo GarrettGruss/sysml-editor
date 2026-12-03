@@ -25,6 +25,7 @@ VS Code is open on that workspace.
 | `sysml_rename_element` | Rename an element, every reference to it, and the diagram files that refer to it. |
 | `sysml_set_element_properties` | Change name, short name, type, multiplicity, documentation or the `value` of an attribute (`attribute id = "x";`, a string, number, boolean or `{ raw }`) of an element, or add (`addMetadata`) and remove (`removeMetadata`) metadata usages: `#Tag` prefixes and `@Annotation { attr = value; }` members. |
 | `sysml_create_relationship` | Add a `connect` (connection), `satisfy`, `verify` or `derivation` (a `#derivation connection`) statement, a `succession` (`first a then b;`, optional guard), a `transition` (`transition first a accept T if g do e then b;`) a `message` (`message [name] [of T] from a to b;`, ordered after the last message), an `allocate` (`allocate a to b;`) or a `flow` (`flow [name] [of T] from a to b { doc ... }`, with item type, name and documentation). `metadata` (same shape as in `sysml_create_element`) tags a new `flow`, `allocate` or `connect` statement in the same edit (`#OperationalExchange flow ...`). |
+| `sysml_relationship_kinds` | Which relationship kinds (specialization, satisfy, verify, derivation, allocate, dependency, connect, flow, succession, transition) can go from `source` to `target`, with the reason for each refused kind. Read-only; the same table the diagram and the tree use for Create Relationship. |
 | `sysml_set_transition` | Change the trigger, guard and effect of an existing transition; the text is parsed before anything changes. |
 | `sysml_repair_element` | Convert an element kind (part def to item def), replace a referenced element, or reverse a relationship; one text edit, refused with a reason when not allowed. |
 | `sysml_create_requirement` | Create a requirement (or `requirement def`) with an optional id (`<'R1'>`) and documentation. |
@@ -32,7 +33,7 @@ VS Code is open on that workspace.
 
 | `sysml_read_verification_matrix` | Read the requirements verification matrix of a package, the same rows, columns and status as the editor's Matrix view: one row per requirement, numbered by ownership, with satisfied by, verification method (from `VerificationMethod` metadata), verified by and status (`not satisfied`, `no verification`, `covered`). `format`: `json` (default), `markdown` or `csv`. Read-only; at most 1000 rows. |
 
-Results are JSON text. The read-only tools (`sysml_list_files`, `sysml_get_element_tree`, `sysml_get_element`, `sysml_validate`, `sysml_get_editor_context`, `sysml_read_verification_matrix`) never write
+Results are JSON text. The read-only tools (`sysml_list_files`, `sysml_get_element_tree`, `sysml_get_element`, `sysml_validate`, `sysml_get_editor_context`, `sysml_read_verification_matrix`, `sysml_relationship_kinds`) never write
 files. The four diagram write tools (`sysml_create_diagram`, `sysml_add_to_diagram`, `sysml_remove_from_diagram`,
 `sysml_layout_diagram`) change only `.sysmld` files, never the model or any `.sysml` file; they are marked as not read-only
 (`readOnlyHint: false` over MCP, the `edits-diagram` tag in the manifest).

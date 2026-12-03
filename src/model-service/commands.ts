@@ -43,6 +43,11 @@ export function registerModelCommands(deps: { model: WorkspaceModel; actions: Mo
       if (!el) return noElement();
       await deps.actions.reverse({ element: el });
     }),
+    registerCommand("sysml.tree.createRelationship", async (node?: ModelNode) => {
+      const el = await elementOf(node);
+      if (!el) return noElement();
+      await deps.actions.createRelationship({ element: el });
+    }),
     registerCommand("sysml.tree.delete", async (node?: ModelNode) => {
       const el = await elementOf(node);
       if (!el) return noElement();
