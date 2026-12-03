@@ -8,7 +8,7 @@ USAGE
   sysml -V | --version
 
 COMMANDS
-  skills    Install the Claude agent skills (sysml-modeling, sysml-tutor, sysml-ui-testing)
+  skills    Install the Claude agent skills (sysml-modeling, sysml-dodaf, sysml-tutor, sysml-ui-testing)
   help      Show help for a command
 
 OPTIONS
@@ -30,7 +30,7 @@ export const SKILLS_HELP = `sysml skills: install the Claude agent skills
 USAGE
   sysml skills [-p | -d DIR] [-f] [-n] [-q | -v]
 
-  Copies the skills sysml-modeling, sysml-tutor and sysml-ui-testing into a
+  Copies the skills sysml-modeling, sysml-dodaf, sysml-tutor and sysml-ui-testing into a
   Claude skills folder. A skill that is already installed and identical is
   skipped. A skill that differs is refused unless -f is given.
 
