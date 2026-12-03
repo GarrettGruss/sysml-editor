@@ -114,3 +114,18 @@ describe("run 7 tags (#193)", () => {
     expect(vm.edges.some((e) => e.style === "composition")).toBe(true);
   });
 });
+
+describe("unique view ids (#305)", () => {
+  it("names the structure diagram SV-1-Structure, not SV-1", async () => {
+    const ix = load(`package Model { private import DoDAF::*;
+      #System part def A {}
+      #System part def B :> A {}
+      #System part def Sys { part a : A; part b : B; connect a to b; }
+      part sys : Sys;
+    }`);
+    const { report } = await run(ix);
+    const ids = report.views.map((v) => v.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toContain("SV-1-Structure");
+  });
+});
