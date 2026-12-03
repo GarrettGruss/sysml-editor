@@ -379,7 +379,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         gaps.push(...t.gaps);
         section.markdown = [section.markdown, "**Requirements traceability**", renderMarkdown(t)].filter(Boolean).join("\n\n");
       } else {
-        section.markdown = [section.markdown, "No requirements are traced to functions."].filter(Boolean).join("\n\n");
+        section.markdown = [section.markdown?.trim(), "The model has no requirements to trace."].filter(Boolean).join("\n\n");
       }
     }
     if (p.id === "SV-4" && !prior && !p.empty) {

@@ -123,7 +123,7 @@ describe("DoDAF export robustness (#214)", () => {
     const noReqs = model.replace(/requirement <.R\d.> \w+ \{[^}]*\}/g, "");
     expect(noReqs).not.toContain("requirement <");
     const r = await go({ views: ["SV-5a"], model: noReqs });
-    expect(r.md).toContain("No requirements are traced to functions.");
+    expect(r.md).toContain("The model has no requirements to trace.");
   });
 
   it("refresh puts a diagram back when it cannot be recreated", async () => {
