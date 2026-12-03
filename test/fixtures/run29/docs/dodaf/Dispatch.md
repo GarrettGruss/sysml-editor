@@ -22,14 +22,14 @@
 | CallTaker | Performer | Answers 911 calls and records the incident details. |
 | Caller | Performer | A member of the public who reports an emergency by calling 911. |
 | Dispatch | Architectural Description (AV-1) | Emergency dispatch architecture: answers 911 calls, creates incidents and sends responders to them. |
-| DispatchOrder | item def | An order that assigns a responder unit to an incident. |
+| DispatchOrder | Data item | An order that assigns a responder unit to an incident. |
 | DispatchWithinSixtySeconds | requirement | The dispatch system shall transmit a dispatch order within 60 seconds of the incident record being created for priority 1 incidents. |
 | Dispatcher | Performer | Selects responder units and sends them to an incident. |
-| EmergencyCall | item def | A 911 call with the caller's number and reported location. |
+| EmergencyCall | Data item | A 911 call with the caller's number and reported location. |
 | EmergencyResponse | Capability | Overall ability to turn an emergency call into a responder on scene. |
 | EmergencySystem | System (resource performer) | Generic emergency dispatch system element. |
 | HandleEmergency | Operational Activity | Handle an emergency from the 911 call to the incident being closed. |
-| IncidentRecord | item def | The incident created from a call: type, priority and location. |
+| IncidentRecord | Data item | The incident created from a call: type, priority and location. |
 | IncidentTracking | Capability | Ability to follow responder status until the incident closes. |
 | NenaI3 | Standard | NENA i3 standard for next generation 911 call delivery. |
 | P25 | Standard | APCO Project 25 standard for responder land mobile radio. |
@@ -38,7 +38,7 @@
 | Responder | Performer | A police, fire or medical unit that goes to the incident. |
 | ResponderAgency | Organization | Police, fire and emergency medical agencies that supply responder units. |
 | ResponderDispatch | Capability | Ability to select and send responders to an incident. |
-| StatusUpdate | item def | A responder status report such as en route, on scene or cleared. |
+| StatusUpdate | Data item | A responder status report such as en route, on scene or cleared. |
 | TrackUnitStatus | requirement | The dispatch system shall show each responder unit's status within 5 seconds of the unit reporting it. |
 | createIncident | System Function (SV-4) | Create an incident record from call data. |
 | dispatchOrder | Resource Flow (OV-2) | The dispatcher sends a unit to the incident. |
