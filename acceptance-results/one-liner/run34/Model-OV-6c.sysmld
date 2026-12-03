@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Ops::DispatchOperations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Ops::DispatchOperations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Ops::DispatchOperations::caller"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Ops::DispatchOperations::dispatcher"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Ops::DispatchOperations::responder"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Ops::DispatchOperations::reportCallMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Ops::DispatchOperations::sendToIncidentMsg",
+      "source": "n3",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

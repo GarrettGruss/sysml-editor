@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Ops::DispatchOperations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Ops::DispatchOperations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Ops::DispatchOperations::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Ops::DispatchOperations::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Ops::DispatchOperations::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e3",
+      "ref": "Model::Ops::DispatchOperations::reportCall",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Ops::DispatchOperations::sendToIncident",
+      "source": "n3",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

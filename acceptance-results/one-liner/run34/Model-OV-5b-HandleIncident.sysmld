@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Ops::HandleIncident",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Ops::HandleIncident"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Ops::HandleIncident::takeCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Ops::HandleIncident::sendResponders",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Ops::HandleIncident",
+        "kind": "succession",
+        "ends": [
+          "takeCall",
+          "sendResponders"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Ops::HandleIncident::incidentFlow",
+      "source": "n2",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}
