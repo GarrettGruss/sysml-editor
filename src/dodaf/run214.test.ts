@@ -99,10 +99,22 @@ describe("DoDAF export robustness (#214)", () => {
     const re = await go({ diagrams, disk, refresh: true });
     expect(re.report.views.find((v) => v.id === "CV-2")!.diagramCreated).toBe(true);
     diagrams.open.add("Model-CV-2.sysmld");
+    diagrams.unsaved.add("Model-CV-2.sysmld");
     const open = await go({ diagrams, disk, refresh: true });
     expect(open.report.views.find((v) => v.id === "CV-2")!.diagramCreated).toBe(false);
     const gap = JSON.stringify(open.report).match(/\{[^{}]*refresh kept Model-CV-2[^{}]*\}/);
     expect(gap?.[0]).toContain('"view":"CV-2"');
+  });
+
+  it("refresh recreates an open diagram without unsaved changes and reloads its editor (#309)", async () => {
+    const diagrams = new FakeDiagrams();
+    const disk: Disk = new Map();
+    await go({ diagrams, disk });
+    diagrams.open.add("Model-CV-2.sysmld");
+    const r = await go({ diagrams, disk, refresh: true });
+    expect(r.report.views.find((v) => v.id === "CV-2")!.diagramCreated).toBe(true);
+    expect(diagrams.reloaded).toEqual(["Model-CV-2.sysmld"]);
+    expect(JSON.stringify(r.report.gaps)).not.toContain("refresh kept");
   });
 
   it("refresh puts a diagram back when it cannot be recreated", async () => {

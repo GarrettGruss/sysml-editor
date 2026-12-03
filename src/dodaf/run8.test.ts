@@ -53,7 +53,7 @@ describe("DoDAF generation on the run 8 model (#199)", () => {
 
   it("lists requirements with their satisfy links in SV-5a", async () => {
     const { md } = await run(model);
-    expect(md).toMatch(/\*\*Requirements traceability\*\*[\s\S]*AnswerCallPromptly[\s\S]*Model::Systems::CallAnsweringSystem/);
+    expect(md).toMatch(/\*\*Requirements traceability\*\*[\s\S]*AnswerCallPromptly[\s\S]*\| CallAnsweringSystem \|/);
     expect(md).toContain("LocateCaller");
   });
 
@@ -124,7 +124,7 @@ describe("StdV-1 with a tagged item def cited by ref usages (#199)", () => {
       part def S { ref item std : Std; }
     }`, false, "M");
     expect(report.gaps.filter((g) => g.view === "StdV-1")).toEqual([]);
-    expect(md).toMatch(/\| Std \| X-1 \|[^\n]*M::S/);
+    expect(md).toMatch(/\| Std \| X-1 \|[^\n]*S \|/);
     expect(md).not.toContain("| std |");
   });
 });

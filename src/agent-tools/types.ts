@@ -52,6 +52,8 @@ export interface DiagramFileInfo {
   path: string;
   /** The diagram is open in an editor (its in-memory content is shown). */
   open: boolean;
+  /** Open with changes not saved yet. */
+  unsaved?: boolean;
   doc?: DiagramDocument;
   problems?: DiagramProblem[];
 }
@@ -104,6 +106,8 @@ export interface DiagramService {
   editorState(): EditorState;
   /** Open diagram: the Auto-layout command (undoable, unsaved). Closed: stored positions are cleared in the file. */
   layout(path: string, direction?: "down" | "right"): Promise<DiagramWriteResult>;
+  /** Open diagram without unsaved changes: reloads its editor from the file on disk (used after the file was recreated). False when not open, dirty or not reloaded. */
+  reload?(path: string): Promise<boolean>;
 }
 
 /** `text` is JSON. `image` is set by `sysml_read_diagram` when an image was asked for and could be rendered. */

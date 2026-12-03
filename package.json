@@ -1867,7 +1867,7 @@
                   "DIV-2"
                 ]
               },
-              "description": "View ids to produce. Default: all 17."
+              "description": "View ids to produce. Default: all 17. A run with views updates only those sections of an existing document written by this tool and keeps the others; a document this tool did not write is refused unless overwrite is given."
             },
             "format": {
               "type": "string",
@@ -1883,7 +1883,7 @@
             },
             "refresh": {
               "type": "boolean",
-              "description": "Recreate the diagram files this call plans (<Root>-<VIEW>.sysmld) from the current model even when they exist, so model changes show; hand-made layout in those files is lost. A diagram open in an editor is kept. Default false: existing diagrams are never rewritten."
+              "description": "Recreate the diagram files this call plans (<Root>-<VIEW>.sysmld) from the current model even when they exist, so model changes show; hand-made layout in those files is lost. A diagram open in an editor is recreated and its editor reloaded when it has no unsaved changes, and kept (with a gap) when it has. Default false: existing diagrams are never rewritten."
             },
             "addLibrary": {
               "type": "boolean",
