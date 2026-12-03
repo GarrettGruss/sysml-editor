@@ -137,18 +137,20 @@ export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obst
   // Keep clear of other nodes by a margin, so a route does not run along a border.
   obstacles = obstacles.map((o) => ({ x: o.x - 8, y: o.y - 8, w: o.w + 16, h: o.h + 16 }));
   const nested = contains(a, b) || contains(b, a);
-  // A frame the route may cross (a container of an end) is not an obstacle, but the route keeps clear of its borders (#275).
-  const collisions = (r: Pt[]) => obstacles.filter((o) => routeThroughBox(r, o)).length + (nested ? 0 : Number(routeThroughBox(r, a) || routeThroughBox(r, b))) + frames.filter((f) => alongBorder(r, f)).length;
+  const collisions = (r: Pt[]) => obstacles.filter((o) => routeThroughBox(r, o)).length + (nested ? 0 : Number(routeThroughBox(r, a) || routeThroughBox(r, b)));
+  const hugs = (r: Pt[]) => frames.filter((f) => alongBorder(r, f)).length;
   const length = (r: Pt[]) => r.reduce((n, p, i) => (i ? n + Math.abs(p.x - r[i - 1]!.x) + Math.abs(p.y - r[i - 1]!.y) : 0), 0);
   // An end away from the middle of its side only wins over a middle one when nothing else differs but the length.
   const offCentre = (p: Pt, box: Box) => Number(Math.abs(p.x - (box.x + box.w / 2)) > 1 && Math.abs(p.y - (box.y + box.h / 2)) > 1);
-  const cost = (r: Pt[]): number[] => [collisions(r), overlapsWith(r, others), r.length, offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length(r)];
+  // A frame the route may cross (a container of an end) is not an obstacle; running along its border is worse than
+  // anything but crossing a node (#275).
+  const cost = (r: Pt[]): number[] => [collisions(r), hugs(r), overlapsWith(r, others), r.length, offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length(r)];
   const better = (c: number[], than: number[]) => {
-    for (let i = 0; i < 4; i++) if (c[i] !== than[i]) return c[i]! < than[i]!;
-    return c[4]! < than[4]! - 0.01;
+    for (let i = 0; i < 5; i++) if (c[i] !== than[i]) return c[i]! < than[i]!;
+    return c[5]! < than[5]! - 0.01;
   };
   let bestCost = cost(first);
-  if (bestCost[0] === 0 && bestCost[1] === 0) return first;
+  if (bestCost[0] === 0 && bestCost[1] === 0 && bestCost[2] === 0) return first;
   // Candidate lanes for the middle segment: halfway, and just outside every box that could be in the way.
   // Only boxes near the two ends matter, which keeps the search small in large diagrams.
   const area = { x: Math.min(a.x, b.x) - 40, y: Math.min(a.y, b.y) - 40, w: Math.max(a.x + a.w, b.x + b.w) - Math.min(a.x, b.x) + 80, h: Math.max(a.y + a.h, b.y + b.h) - Math.min(a.y, b.y) + 80 };
