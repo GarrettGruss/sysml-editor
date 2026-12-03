@@ -8,13 +8,15 @@ function refs(e: Element): string[] {
   return [...e.typeNames, ...e.specializes, ...e.subsets, ...e.redefines, ...e.references, ...e.ends];
 }
 
+const short = (e: Element): string => e.name ?? e.kind;
+
 /** StdV-1: each `@Standard` with identifier, title and the elements that cite it. */
 export function buildStdV1(index: ModelIndex, root: Element): Table {
   const gaps: Gap[] = [];
   const all = descendants(root);
   const rows = annotated(index, root, "Standard").map((s) => {
     const citing = all.filter((e) => e !== s && refs(e).some((n) => index.resolve(n, e) === s));
-    const names = [...new Set(citing.map((c) => (isRefUsage(index, c) && c.owner ? label(c.owner) : label(c))))].sort(cmp);
+    const names = [...new Set(citing.map((c) => (isRefUsage(index, c) && c.owner ? short(c.owner) : short(c))))].sort(cmp);
     if (names.length === 0) gaps.push({ view: "StdV-1", element: label(s), message: "standard is not cited by any element" });
     const id = attributeValue(index, s, "id") ?? attributeValue(index, s, "identifier") ?? s.shortName ?? "";
     if (!id) gaps.push({ view: "StdV-1", element: label(s), message: 'standard has no identifier: add `attribute id = "...";` to it' });

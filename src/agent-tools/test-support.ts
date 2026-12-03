@@ -27,7 +27,13 @@ export class FakeDiagrams implements DiagramService {
   editorState() { return this.editor; }
   isTrusted() { return this.trusted; }
   async list(): Promise<DiagramFileInfo[]> {
-    return [...this.files].map(([path, d]) => (d === "invalid" ? { path, open: this.open.has(path), problems: [{ path: "", message: "not valid" }] } : { path, open: this.open.has(path), doc: d }));
+    return [...this.files].map(([path, d]) => (d === "invalid" ? { path, open: this.open.has(path), problems: [{ path: "", message: "not valid" }] } : { path, open: this.open.has(path), ...(this.open.has(path) ? { unsaved: this.unsaved.has(path) } : {}), doc: d }));
+  }
+  reloaded: string[] = [];
+  async reload(path: string) {
+    if (!this.open.has(path) || this.unsaved.has(path)) return false;
+    this.reloaded.push(path);
+    return true;
   }
   private get(path: string): DiagramDocument {
     const d = this.files.get(path);

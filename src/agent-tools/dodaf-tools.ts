@@ -19,10 +19,10 @@ const generate: ToolDefinition = {
     properties: {
       root: { type: "string", minLength: 1, maxLength: 4096, description: "Qualified name of the architecture root, e.g. Mission." },
       folder: { type: "string", minLength: 1, maxLength: 1000, description: `Workspace-relative output folder. Default ${DEFAULT_FOLDER}.` },
-      views: { type: "array", items: { type: "string", enum: [...VIEW_IDS] }, description: "View ids to produce. Default: all 17." },
+      views: { type: "array", items: { type: "string", enum: [...VIEW_IDS] }, description: "View ids to produce. Default: all 17. A run with views updates only those sections of an existing document written by this tool and keeps the others; a document this tool did not write is refused unless overwrite is given." },
       format: { type: "string", enum: ["svg", "png"], description: "Image format for diagram views. Default svg." },
       overwrite: { type: "boolean", description: "Replace <folder>/<RootName>.md and images that were not written by this tool. Default false: such files make the call fail." },
-      refresh: { type: "boolean", description: "Recreate the diagram files this call plans (<Root>-<VIEW>.sysmld) from the current model even when they exist, so model changes show; hand-made layout in those files is lost. A diagram open in an editor is kept. Default false: existing diagrams are never rewritten." },
+      refresh: { type: "boolean", description: "Recreate the diagram files this call plans (<Root>-<VIEW>.sysmld) from the current model even when they exist, so model changes show; hand-made layout in those files is lost. A diagram open in an editor is recreated and its editor reloaded when it has no unsaved changes, and kept (with a gap) when it has. Default false: existing diagrams are never rewritten." },
       addLibrary: { type: "boolean", description: "Copy DoDAF.sysml into the workspace root (never overwrites) instead of generating; `root` is not needed." },
       plan: { type: "boolean", description: "Only report what would be produced and the gaps; write nothing." },
     },

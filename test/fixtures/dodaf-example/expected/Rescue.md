@@ -131,7 +131,7 @@ _SV-4: the system functions and the functional flows between them (not grouped b
 
 | Standard | Identifier | Title | Cited by |
 | --- | --- | --- | --- |
-| iso22320 | ISO 22320 | Emergency management | Rescue::audit |
+| iso22320 | ISO 22320 | Emergency management | audit |
 
 ## DIV-2 Logical Data Model
 

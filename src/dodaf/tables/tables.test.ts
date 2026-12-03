@@ -120,7 +120,7 @@ describe("StdV-1 and DIV-2", () => {
   }`);
   it("StdV-1 lists identifier, title and citations", () => {
     const t = buildStdV1(ix, root);
-    expect(t.rows).toContainEqual(["iso", "ISO 1", "Units", "M::user"]);
+    expect(t.rows).toContainEqual(["iso", "ISO 1", "Units", "user"]);
     expect(t.gaps.map((g) => g.message)).toEqual(["standard is not cited by any element", expect.stringContaining("no identifier")]);
   });
   it("DIV-2 leaves Standard item defs out and defaults multiplicity to [1]", () => {

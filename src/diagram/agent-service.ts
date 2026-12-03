@@ -80,8 +80,8 @@ export class VsCodeDiagramService implements DiagramService {
       if (path === undefined) continue;
       const open = this.provider.openDocument(uri);
       const doc = open ? open.state.doc : this.files.index.get(key);
-      if (doc) out.push({ path, open: open !== undefined, doc });
-      else out.push({ path, open: open !== undefined, problems: open?.state.problems ?? [{ path: "", message: "not a valid diagram file" }] });
+      if (doc) out.push({ path, open: open !== undefined, ...(open ? { unsaved: open.state.dirty } : {}), doc });
+      else out.push({ path, open: open !== undefined, ...(open ? { unsaved: open.state.dirty } : {}), problems: open?.state.problems ?? [{ path: "", message: "not a valid diagram file" }] });
     }
     return out;
   }
@@ -111,6 +111,13 @@ export class VsCodeDiagramService implements DiagramService {
       return { path, open: true, unsaved: open.state.dirty, doc, sourceOf: sourceMapperFor(uri) };
     }
     return { path, open: false, unsaved: false, doc: await this.load(uri, path), sourceOf: sourceMapperFor(uri) };
+  }
+
+  async reload(path: string): Promise<boolean> {
+    const open = this.provider.openDocument(await this.toUri(path));
+    if (!open || open.state.dirty) return false;
+    await this.provider.revertCustomDocument(open);
+    return true;
   }
 
   async renderImage(path: string, format: "png" | "svg" = "png"): Promise<DiagramImage> {
