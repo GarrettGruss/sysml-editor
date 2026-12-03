@@ -537,7 +537,7 @@ export interface LabelContext {
   towardEnd?: boolean;
   /** The end containers of a line between nested nodes: a spot inside them first (issue 292). */
   within?: Box;
-  /** Room on each side of the label for a wider viewer font: it keeps off nodes but is not measured against lines. */
+  /** Room on each side of the label for rounding and fallback fonts: it keeps off nodes but is not measured against lines. */
   pad?: number;
   /** How far from its line a label may sit (default LABEL_REACH). */
   reach?: number;
@@ -569,8 +569,8 @@ const SIDE_GAP = 8;
 
 /** The least room left on each side of a label, where there is no room for `labelPad` (issue 305). */
 export const LABEL_MIN_PAD = 4;
-/** Room left on each side of a label for a viewer font wider than the measure, such as the SVG's 'Segoe UI' (issue 305). */
-export const labelPad = (w: number): number => Math.max(LABEL_MIN_PAD, Math.ceil(w * 0.09));
+/** Room left on each side of a label (issue 305): the drawing's font is the measured Arial, so a few px cover rounding and fallback fonts. */
+export const labelPad = (_w: number): number => LABEL_MIN_PAD;
 
 /** The longest distance from a label to its own line (issue 248). */
 export const LABEL_REACH = 24;
@@ -628,7 +628,8 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
   // along the segment (issue 305): a label between two containers, clear of a line running down the gap between them.
   const stretchMids = (p: Pt, q: Pt): number[] => {
     const hz = eq(p.y, q.y), a = hz ? p.x : p.y, b = hz ? q.x : q.y, lo = Math.min(a, b), hi = Math.max(a, b), need = hz ? w : h;
-    if (hi - lo < need) return [];
+    // Only where containers make gaps: elsewhere the fixed spots along the segment do (and keep placement cheap).
+    if (hi - lo < need || !ctx.containers?.length) return [];
     const cuts = [lo, hi];
     for (const n of [...avoid, ...(ctx.nodes ?? []), ...(ctx.containers ?? [])]) {
       const across = hz ? p.y > n.y - (h + 6) && p.y < n.y + n.h + h + 6 : p.x > n.x - (w + 10) && p.x < n.x + n.w + w + 10;
@@ -645,7 +646,7 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
     for (let i = 1; i < cuts.length; i++) if (cuts[i]! - cuts[i - 1]! >= need) out.push(((cuts[i - 1]! + cuts[i]!) / 2 - a) / (b - a));
     return out;
   };
-  // The room for a wider font is no gap from the line beside the label: the text itself keeps SIDE_GAP from it.
+  // The room on each side is no gap from the line beside the label: the text itself keeps SIDE_GAP from it.
   const padX = ctx.pad ?? 0;
   const text = (c: Rect): Rect => (padX ? { ...c, x: c.x + padX, w: c.w - 2 * padX } : c);
   const midsMemo = new Map<object, number[]>();
@@ -722,7 +723,7 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
   // The cheap checks first, nearness last and only for the spots that pass them.
   const pickNear = (list: Rect[]) =>
     list.find((c) => nodeFree(c, 4) && othersFree(c) && near(c)) ?? list.find((c) => nodeFree(c, 4) && labelsFree(c) && near(c)) ?? list.find((c) => nodeFree(c, 2) && labelsFree(c) && near(c)) ??
-    list.find((c) => leafFree(c) && !acrossBorder(c) && othersFree(c) && near(c)) ?? list.find((c) => leafFree(c) && !acrossBorder(c) && labelsFree(c) && near(c)) ??
+    (ctx.containers?.length ? list.find((c) => leafFree(c) && !acrossBorder(c) && othersFree(c) && near(c)) ?? list.find((c) => leafFree(c) && !acrossBorder(c) && labelsFree(c) && near(c)) : undefined) ??
     list.find((c) => leafFree(c) && othersFree(c) && near(c)) ?? list.find((c) => leafFree(c) && labelsFree(c) && near(c));
   const inWithin = (c: Rect) => !!ctx.within && contains(ctx.within, text(c), 0);
   const best = (ctx.within ? pickNear(off.filter((c) => inFrame(c) && inWithin(c))) : undefined) ?? pickNear(off.filter(inFrame)) ?? pickNear(off);

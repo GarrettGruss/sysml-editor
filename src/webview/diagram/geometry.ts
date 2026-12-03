@@ -7,7 +7,7 @@ export interface Pt { x: number; y: number }
 export type Measure = (text: string, style: TextStyle) => number;
 export type TextStyle = "normal" | "bold" | "italic" | "small";
 
-export const FONT_FAMILY = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
+export const FONT_FAMILY = "Arial, 'Liberation Sans', Helvetica, sans-serif";
 export const FONT_SIZE = 12;
 export const SMALL_SIZE = 10;
 export const PAD = 10;
