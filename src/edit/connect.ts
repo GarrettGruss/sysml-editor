@@ -82,7 +82,7 @@ export interface FlowSpec {
 export function planFlow(index: ModelIndex, owner: Element, from: string, to: string, spec: FlowSpec = {}): PlanResult {
   const c = checkElement(index, owner);
   if (!c.ok) return c;
-  for (const t of [from, to]) if (t.trim() === "" || /[;{}\n]/.test(t)) return fail("A flow end must be a path to a feature, such as detectThreat.scanReport.");
+  for (const t of [from, to]) if (t.trim() === "" || /[;{}\n]/.test(t)) return fail("A flow end must be a feature path or an element name or qualified name, such as answer.out or Pkg::RecordIncident.");
   const needs: ImportNeed[] = [];
   let head = "flow";
   if (spec.name !== undefined) {
