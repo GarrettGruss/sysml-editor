@@ -45,3 +45,20 @@ describe("OV-2 connectors (#267)", () => {
     });
   }
 });
+
+describe("OV-2 connectors on ports (#267)", () => {
+  const ports = (conn: string, flow: string) => `package P { item def Msg; port def Pt; part def G {
+#OperationalPerformer part a { port p : Pt; }
+#OperationalPerformer part b { port q : Pt; }
+connect ${conn};
+flow of Msg from ${flow};
+} part g : G; }`;
+  for (const [label, conn, flow] of [["connector on ports, flow on parts", "a.p to b.q", "a to b"], ["flow on ports, connector on parts", "a to b", "a.p to b.q"]]) {
+    it(`${label}: only the flow is drawn`, async () => {
+      const docs = await run(ports(conn!, flow!));
+      const d = [...docs].find(([k]) => k.startsWith("OV-2"))?.[1];
+      expect(d).toBeDefined();
+      expect(d!.edges).toHaveLength(1);
+    });
+  }
+});

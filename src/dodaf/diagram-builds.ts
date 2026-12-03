@@ -211,7 +211,10 @@ function buildDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: SourceMapper
   }
   if (b.connectorsUnlessFlows) {
     const res = resolveDiagram(doc, index, { sourceOf });
-    const pair = (e: { source: string; target: string }): string => [e.source, e.target].sort().join("|");
+    const byId = new Map(doc.nodes.map((n) => [n.id, n]));
+    // A port is a node of its own: key an edge by the nearest non-port node at each end.
+    const owner = (id: string): string => { let n = byId.get(id); while (n && res.get(n.id)?.kind.includes("port") && n.parent !== undefined && byId.has(n.parent)) n = byId.get(n.parent); return n?.id ?? id; };
+    const pair = (e: { source: string; target: string }): string => [owner(e.source), owner(e.target)].sort().join("|");
     const flowPairs = new Set(doc.edges.filter((e) => FLOW_KINDS.includes(res.get(e.id)?.kind ?? "")).map(pair));
     const drop = new Set(doc.edges.filter((e) => ["connect", "connection", "interface"].includes(res.get(e.id)?.kind ?? "") && flowPairs.has(pair(e))).map((e) => e.id));
     if (drop.size) doc = { ...doc, edges: doc.edges.filter((e) => !drop.has(e.id)) };
