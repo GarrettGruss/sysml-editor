@@ -12,7 +12,7 @@ export interface LoadedLibrary {
   sysmlTexts: string[];
 }
 
-function collect(dir: string, out: string[]): void {
+export function collect(dir: string, out: string[]): void {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
     if (e.isDirectory()) collect(p, out);

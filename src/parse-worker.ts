@@ -61,15 +61,20 @@ async function warm(): Promise<void> {
   for (const f of files) texts.push(readFileSync(f, "utf8"));
   // Every fourth file again with an error, so recovery paths are warm too.
   texts.push(...texts.filter((_, i) => i % 4 === 0).map(broken));
+  // `ms` is wall time and includes the requests served between steps; `busyMs` is the time spent
+  // parsing warm-up texts alone, so a long wall time can be told apart from a slow warm-up.
+  let busy = 0;
   for (const t of texts) {
     await new Promise((r) => setImmediate(r)); // let queued requests go first
+    const s = performance.now();
     try {
       twoStage(t);
     } catch {
       /* warm-up results are discarded */
     }
+    busy += performance.now() - s;
   }
-  port.postMessage({ type: "warmed", ms: Math.round(performance.now() - t0), files: texts.length } satisfies WorkerReply);
+  port.postMessage({ type: "warmed", ms: Math.round(performance.now() - t0), busyMs: Math.round(busy), files: texts.length } satisfies WorkerReply);
 }
 
 if (data.warm !== false) void warm();
