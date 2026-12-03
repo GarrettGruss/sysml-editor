@@ -10,7 +10,7 @@ import {
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
-import { contains, edgeRoute, generalizationTree, lengthenStubs, moveOffDividers, overlapsWith, placeLabel, placeLabelNear, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
+import { contains, edgeRoute, generalizationTree, lengthenStubs, moveOffDividers, overlapsWith, crowdsLabels, placeLabel, placeLabelNear, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -522,6 +522,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     laidOut.add(d.e.id);
   }
   const lifeX = vm.nodes.filter((n) => n.shape === "lifeline" && abs.has(n.id)).map((n) => abs.get(n.id)!.x + abs.get(n.id)!.w / 2);
+  const placedHere: (typeof drawn)[number][] = [];
   for (const d of drawn) {
     if (!d.e.label || laidOut.has(d.e.id)) continue;
     if (d.e.fixed) {
@@ -546,33 +547,47 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
         continue;
       }
     }
+    const r = placeOnLine(d, [...labels.values()]);
+    labels.set(d.e.id, r.box);
+    labelLines.set(d.e.id, r.lines);
+    placedHere.push(d);
+  }
+  // A label stacked edge to edge against a later line's label reads as one block with it (issue 302): placed again, now
+  // knowing the later one, it is kept where it no longer crowds any label.
+  for (const d of placedHere) {
+    const mine = labels.get(d.e.id)!, rest = [...labels].filter(([id]) => id !== d.e.id).map(([, b]) => b);
+    if (!crowdsLabels(mine, rest)) continue;
+    const r = placeOnLine(d, rest);
+    if (!crowdsLabels(r.box, rest)) { labels.set(d.e.id, r.box); labelLines.set(d.e.id, r.lines); }
+  }
+  // The label of a graph line beside its line, keeping off `placed` (the labels already laid out).
+  function placeOnLine(d: (typeof drawn)[number], placed: Box[]): { box: Box; lines: string[] } {
     // Not the line it is merged with: that is its own line.
     const twinOf = mergedInto.get(d.e.id);
     const others = drawn.filter((x) => x !== d && x.e.id !== twinOf && mergedInto.get(x.e.id) !== d.e.id).map((x) => x.pts);
     // A line between nested nodes is labelled inside its end containers (issue 292).
     const nestedEnds = outermostId(d.e.source) !== d.e.source && outermostId(d.e.target) !== d.e.target;
     const within = nestedEnds ? unionBox(outermost(d.e.source), outermost(d.e.target)) : undefined;
-    const ctx = { nodes: allNodes, containers, frame, routes: others, labels: [...labels.values()], towardEnd: d.e.style === "composition", ...(within ? { within } : {}) };
+    const ctx = { nodes: allNodes, containers, frame, routes: others, labels: placed, towardEnd: d.e.style === "composition", ...(within ? { within } : {}) };
     // An item flow drawn on a succession's line says so above its item, so the control flow can be told apart (issue 270).
     const tagged = (sz: ReturnType<typeof labelSize>): ReturnType<typeof labelSize> => {
       if (!twinOf) return sz;
       const lines = [SUCCESSION_FLOW, ...sz.lines];
       return { lines, w: Math.max(sz.w, Math.ceil(measure(SUCCESSION_FLOW, "small")) + 4), h: Math.max(13, lines.length * LABEL_LINE + 1) };
     };
-    let size = tagged(labelSize(d.e.label, measure));
+    let size = tagged(labelSize(d.e.label ?? "", measure));
     let box = placeLabelNear(d.pts, size.w, size.h, d.ends, ctx);
     // A label that finds no room next to its line on one row, or only across a container's border, is wrapped narrower
     // before it is put further away (issues 248, 258).
     const full = size.w;
     for (const frac of [0.6, 0.4]) {
       if (box && !containers.some((c) => straddles(box!, c)) && (!within || contains(within, box))) break;
-      const narrow = tagged(labelSize(d.e.label, measure, full * frac));
+      const narrow = tagged(labelSize(d.e.label ?? "", measure, full * frac));
       if (narrow.lines.length < 2) continue;
       const b = placeLabelNear(d.pts, narrow.w, narrow.h, d.ends, ctx);
       if (b && (!box || (!containers.some((c) => straddles(b, c)) && (!within || contains(within, b) || !contains(within, box))))) { box = b; size = narrow; }
     }
-    labels.set(d.e.id, box ?? placeLabel(d.pts, size.w, size.h, d.ends, ctx));
-    labelLines.set(d.e.id, size.lines);
+    return { box: box ?? placeLabel(d.pts, size.w, size.h, d.ends, ctx), lines: size.lines };
   }
   // Alternatives of a sequence view: a frame under the messages, an `alt` tab, guards, and dashed `else` dividers (D75).
   for (const fr of sequenceFrames(vm, routes)) {
