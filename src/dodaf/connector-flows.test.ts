@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { ModelIndex } from "../model/index.js";
+import type { DiagramDocument } from "../diagram/format.js";
+import { generateDocument } from "./generate.js";
+import { FakeDiagrams } from "../agent-tools/test-support.js";
+
+async function run(body: string) {
+  const index = new ModelIndex();
+  index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
+  index.setDocument("file:///w/Model.sysml", `package Model { private import DoDAF::*;\n${body}\n}`);
+  const diagrams = new FakeDiagrams();
+  await generateDocument({
+    index, root: index.findByQualifiedName("Model")[0]!, folder: "docs/dodaf", imageFormat: "svg", plan: false,
+    uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined),
+    files: { isTrusted: () => true, exists: async () => false, writeText: async () => undefined, writeBytes: async () => undefined, readBytes: async () => new Uint8Array() } as never,
+    diagrams,
+  });
+  const docs = new Map<string, DiagramDocument>();
+  for (const [k, d] of diagrams.files) if (d !== "invalid") docs.set(k.replace(/^.*Model-/, "").replace(".sysmld", ""), d);
+  return docs;
+}
+
+const model = (tag: string) => `package P { item def Msg; part def G {
+#${tag} part a { }
+#${tag} part b { }
+#${tag} part c { }
+connect a to b;
+connect a to c;
+flow of Msg from a to b;
+} part g : G; }`;
+
+describe("OV-2 connectors (#267)", () => {
+  for (const [view, tag] of [["OV-2", "OperationalPerformer"]] as const) {
+    it(`${view}: a pair with a flow loses its connector, a pair without keeps it`, async () => {
+      const docs = await run(model(tag));
+      const d = [...docs].find(([k]) => k.startsWith(view))?.[1];
+      expect(d).toBeDefined();
+      const name = (id: string) => d!.nodes.find((n) => n.id === id)?.ref?.split("::").pop();
+      const pairs = d!.edges.map((e) => [name(e.source), name(e.target)].sort().join("-"));
+      expect(d!.edges.map((e) => e.id).length).toBe(2);
+      expect(pairs.filter((p) => p === "a-b")).toHaveLength(1);
+      expect(pairs.filter((p) => p === "a-c")).toHaveLength(1);
+    });
+  }
+});
