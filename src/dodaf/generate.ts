@@ -6,7 +6,7 @@ import { ToolError, type DiagramService, type DodafFiles } from "../agent-tools/
 import { dropDanglingImages, encodeLink, mergeDocument, writeDocument, type DocumentSection } from "./document.js";
 import { selectByMetadata } from "./library.js";
 import { functionHomes } from "./allocation.js";
-import { structureDiagrams } from "./structure.js";
+import { structureDiagrams, structureHasRelations } from "./structure.js";
 import { VIEWS } from "./mapping.js";
 import { planViews, type ViewPlan } from "./plan.js";
 import { escapeMd, renderMarkdown, type Gap, type Table } from "./render.js";
@@ -280,14 +280,14 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
   for (const n of notes) gaps.push({ view: "SV-1-Structure", message: n });
   for (const sd of diagrams) {
     const path = join(dirname(srcPath), sd.fileName);
-    let edgeCount: number | undefined;
+    // Decided from the model: derived specialisation and composition lines are not stored in the diagram (#341).
+    const related = structureHasRelations(req.index, sd.build.deep ?? []);
     try {
       await dropForRefresh(req, rs, path, existing, gaps, "SV-1-Structure");
       const had = existing.has(path);
       if (!had) {
-        if (req.plan) edgeCount = makeDiagram(req.index, sd.build, makeSourceMapper()).edges.length;
-        else {
-          await svc.create({ path, root: sd.build.root, make: (sourceOf) => { const d = makeDiagram(req.index, sd.build, sourceOf); edgeCount = d.edges.length; return d; } });
+        if (!req.plan) {
+          await svc.create({ path, root: sd.build.root, make: (sourceOf) => makeDiagram(req.index, sd.build, sourceOf) });
           await reloadRefreshed(req, rs, path, gaps, "SV-1-Structure");
         }
         existing.add(path);
@@ -308,7 +308,7 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
       const out = join(req.folder, target);
       entry.image = out;
       pending.push(img.svg !== undefined ? { path: out, text: img.svg, section } : { path: out, bytes: img.png, section });
-      section.markdown = [section.markdown, `### ${escapeMd(stem.replace(/^SV-1-Structure-?/, "SV-1 structure: ").replace(/: $/, ""))}`, `![${stem}](${encodeLink(target)})`, ...(section.markdown?.includes(STRUCTURE_CAPTION) || section.markdown?.includes(STRUCTURE_CAPTION_NONE) ? [] : [edgeCount === 0 ? STRUCTURE_CAPTION_NONE : STRUCTURE_CAPTION])].filter(Boolean).join("\n\n");
+      section.markdown = [section.markdown, `### ${escapeMd(stem.replace(/^SV-1-Structure-?/, "SV-1 structure: ").replace(/: $/, ""))}`, `![${stem}](${encodeLink(target)})`, ...(section.markdown?.includes(STRUCTURE_CAPTION) || section.markdown?.includes(STRUCTURE_CAPTION_NONE) ? [] : [!related ? STRUCTURE_CAPTION_NONE : STRUCTURE_CAPTION])].filter(Boolean).join("\n\n");
     } catch (e) {
       await restoreRefresh(req, rs, path, existing);
       gaps.push({ view: "SV-1-Structure", message: `SV-1 structure diagram not created: ${e instanceof Error ? e.message : String(e)}` });
