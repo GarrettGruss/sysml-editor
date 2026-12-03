@@ -34,7 +34,7 @@ describe("DoDAF generator on a package root (emergency dispatch)", () => {
     expect(Object.fromEntries(stats)).toEqual({
       "CV-2": "Model::Capabilities n=6 e=0",
       "OV-1": "Model::Operational::EmergencyResponseOperations n=9 e=7",
-      "OV-2": "Model::Operational::EmergencyResponseOperations n=9 e=16",
+      "OV-2": "Model::Operational::EmergencyResponseOperations n=9 e=10",
       "OV-5b-HandleEmergency": "Model::Operational::HandleEmergency n=14 e=13",
       "OV-6c": "Model::Operational::EmergencyResponseOperations n=9 e=9",
       "SV-1": "Model::Systems::EmergencyDispatchSystem n=10 e=11",

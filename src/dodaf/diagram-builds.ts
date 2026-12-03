@@ -26,6 +26,8 @@ export interface DiagramBuild {
   scan?: Element[];
   /** Drop flows that start and end on the same node (functions of one system): SV-2 shows flows between systems only. */
   systemFlowsOnly?: boolean;
+  /** Drop connector edges (connect, connection, interface) between a pair of nodes that also has a flow: OV-2 draws only the flows there (SV-2 already drops all connectors) (#267). */
+  connectorsUnlessFlows?: boolean;
   /** Show only these members of the root besides the root itself (qualified names). */
   only?: string[];
   /** Systems only: the functions are hidden and flows between functions are drawn between their systems. */
@@ -114,7 +116,7 @@ function candidateBuildsOf(index: ModelIndex, id: ViewId, kind: DiagramKind, roo
     case "OV-6c": return withMessages(["OperationalPerformer"]);
     case "SV-10c": return withMessages(["System"]);
     // OV-2 shows needlines and resource flows between performers (messages belong to OV-6c); OV-1 is the high-level concept: performers and their connections, no flows.
-    case "OV-2": return [...structuresHolding(root, tagged(["OperationalPerformer", "OperationalExchange"])).map((r) => ({ root: r, kind, extra: [], dropEdges: ["message"], deep: nestedParts(r), scan: [r, ...nestedParts(r)] })), ...plain];
+    case "OV-2": return [...structuresHolding(root, tagged(["OperationalPerformer", "OperationalExchange"])).map((r) => ({ root: r, kind, extra: [], dropEdges: ["message"], connectorsUnlessFlows: true, deep: nestedParts(r), scan: [r, ...nestedParts(r)] })), ...plain];
     case "OV-1": return [...structuresHolding(root, tagged(["OperationalPerformer"])).map((r) => ({ root: r, kind, extra: [], dropEdges: FLOW_KINDS, deep: nestedParts(r), scan: [r, ...nestedParts(r)] })), ...plain];
     case "SV-1": case "SV-2": {
       const systems = structuresHolding(root, tagged(["System"])).filter((s) => s.members.some((m) => m.kind === "connect" || m.kind === "message" || m.kind.includes("interface") || m.kind.includes("flow")));
@@ -205,6 +207,16 @@ function buildDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: SourceMapper
         if (e.source === e.target) drop.add(e.id);
       }
     }
+    if (drop.size) doc = { ...doc, edges: doc.edges.filter((e) => !drop.has(e.id)) };
+  }
+  if (b.connectorsUnlessFlows) {
+    const res = resolveDiagram(doc, index, { sourceOf });
+    const byId = new Map(doc.nodes.map((n) => [n.id, n]));
+    // A port is a node of its own: key an edge by the nearest non-port node at each end.
+    const owner = (id: string): string => { let n = byId.get(id); while (n && res.get(n.id)?.kind.includes("port") && n.parent !== undefined && byId.has(n.parent)) n = byId.get(n.parent); return n?.id ?? id; };
+    const pair = (e: { source: string; target: string }): string => [owner(e.source), owner(e.target)].sort().join("|");
+    const flowPairs = new Set(doc.edges.filter((e) => FLOW_KINDS.includes(res.get(e.id)?.kind ?? "")).map(pair));
+    const drop = new Set(doc.edges.filter((e) => ["connect", "connection", "interface"].includes(res.get(e.id)?.kind ?? "") && flowPairs.has(pair(e))).map((e) => e.id));
     if (drop.size) doc = { ...doc, edges: doc.edges.filter((e) => !drop.has(e.id)) };
   }
   if (b.onlyEdges) {
