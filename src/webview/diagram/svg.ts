@@ -277,6 +277,9 @@ const samePts = (a: readonly Pt[], b: readonly Pt[]) => a.length === b.length &&
  * Item flows that may be drawn on the line of a succession between the same two steps, flow id -> succession id
  * (issue 248). Not a flow the user routed: its stored route must be absent or the succession's own.
  */
+/** The first label line of an item flow drawn on a succession's line (SysML v2 `succession flow`). */
+export const SUCCESSION_FLOW = "\u00absuccession flow\u00bb";
+
 export function mergeCandidates(vm: ViewModel, overrides?: BuildExtras["overrides"]): Map<string, string> {
   const out = new Map<string, string>();
   const taken = new Set<string>();
@@ -420,6 +423,26 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     return c.dividers.length ? { box: abs.get(id)!, dividers: c.dividers, headerH: c.headerH } : undefined;
   };
   moveOffDividers(movable.map((d) => ({ pts: d.pts, src: dividerEnd(d.e.source), tgt: dividerEnd(d.e.target), ok: okFor(d) })));
+  // A composition from a whole that lists the part starts level with the part's row, not at the whole's header (issue 270).
+  for (const d of movable) {
+    if (d.e.style !== "composition" || !d.e.label || d.pts.length < 2) continue;
+    const whole = byId.get(d.e.source);
+    if (!whole || whole.attachedTo !== undefined || whole.shape === "port") continue;
+    const row = describeBox(whole, measure).rows.find((r) => r.kind === "cline" && (r.text === d.e.label || r.text.startsWith(`${d.e.label} :`)));
+    const wb = abs.get(whole.id)!, p = d.pts[0]!, q = d.pts[1]!;
+    if (!row || (Math.abs(p.x - wb.x) >= 1 && Math.abs(p.x - wb.x - wb.w) >= 1) || Math.abs(p.y - q.y) >= 1) continue;
+    const y = Math.round(wb.y + row.y - 4);
+    if (Math.abs(y - p.y) < 1) continue;
+    const dir = Math.sign(q.x - p.x);
+    let next: Pt[];
+    if (d.pts.length > 2) next = [{ x: p.x, y }, { x: q.x, y }, ...d.pts.slice(2)];
+    else {
+      // A straight line: a jog half way, at least the diamond's length out.
+      const mx = Math.round(p.x + dir * Math.max(32, Math.abs(q.x - p.x) / 2));
+      next = [{ x: p.x, y }, { x: mx, y }, { x: mx, y: q.y }, { ...q }];
+    }
+    if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
+  }
   // Specialisations into one parent share a trunk and one head (issue 258); a user's own route keeps out of the tree.
   const treeTails = new Set<string>();
   const treeHeads: { parent: string; end: Pt; join: Pt }[] = [];
@@ -488,14 +511,20 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const twinOf = mergedInto.get(d.e.id);
     const others = drawn.filter((x) => x !== d && x.e.id !== twinOf && mergedInto.get(x.e.id) !== d.e.id).map((x) => x.pts);
     const ctx = { nodes: allNodes, containers, frame, routes: others, labels: [...labels.values()], towardEnd: d.e.style === "composition" };
-    let size = labelSize(d.e.label, measure);
+    // An item flow drawn on a succession's line says so above its item, so the control flow can be told apart (issue 270).
+    const tagged = (sz: ReturnType<typeof labelSize>): ReturnType<typeof labelSize> => {
+      if (!twinOf) return sz;
+      const lines = [SUCCESSION_FLOW, ...sz.lines];
+      return { lines, w: Math.max(sz.w, Math.ceil(measure(SUCCESSION_FLOW, "small")) + 4), h: Math.max(13, lines.length * LABEL_LINE + 1) };
+    };
+    let size = tagged(labelSize(d.e.label, measure));
     let box = placeLabelNear(d.pts, size.w, size.h, d.ends, ctx);
     // A label that finds no room next to its line on one row, or only across a container's border, is wrapped narrower
     // before it is put further away (issues 248, 258).
     const full = size.w;
     for (const frac of [0.6, 0.4]) {
       if (box && !containers.some((c) => straddles(box!, c))) break;
-      const narrow = labelSize(d.e.label, measure, full * frac);
+      const narrow = tagged(labelSize(d.e.label, measure, full * frac));
       if (narrow.lines.length < 2) continue;
       const b = placeLabelNear(d.pts, narrow.w, narrow.h, d.ends, ctx);
       if (b && (!box || !containers.some((c) => straddles(b, c)))) { box = b; size = narrow; }

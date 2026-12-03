@@ -41,7 +41,8 @@ const realRoutes = (svg: string) => [...svg.matchAll(/<g data-edge="([^"]+)"[^>]
  * This fix lays out SV-4 and orders the SV-1-Structure composition diamonds anew, so those two are left out here.
  */
 describe("harness matches the real run 20 export (#263)", () => {
-  it.each(VIEWS.filter((v) => v !== "SV-4" && v !== "SV-1-Structure"))("%s boxes and routes are those of images/", async (view) => {
+  // #270 stacks the three nodes of a lone container (OV-1, OV-2, SV-1, SV-2) and labels item flows of OV-5b beside their lines.
+  it.each(VIEWS.filter((v) => !["SV-4", "SV-1-Structure", "OV-1", "OV-2", "SV-1", "SV-2", "OV-5b-HandleEmergency"].includes(v)))("%s boxes and routes are those of images/", async (view) => {
     const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");
     const { abs, svg } = await render(view);
     const boxes = realBoxes(real);
