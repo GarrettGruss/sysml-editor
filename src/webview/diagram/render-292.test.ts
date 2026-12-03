@@ -81,7 +81,8 @@ describe("SV-4 on every acceptance run (#292)", () => {
 
 const VIEWS = ["CV-2", "OV-1", "OV-2", "OV-5b-HandleEmergency", "SV-1-Structure", "SV-1", "SV-2", "SV-4"];
 /** Views this fix lays out or routes anew; every other view matches run 26's exported SVGs to 4 px. */
-const CHANGED = new Set(["CV-2", "OV-2", "SV-4"]);
+// #299: OV-1 and SV-2 columns read top to bottom (no snake), so they no longer match run 26.
+const CHANGED = new Set(["CV-2", "OV-2", "SV-4", "OV-1", "SV-2"]);
 const realBoxes = (svg: string) => [...svg.matchAll(/<g data-node="([^"]+)"[^>]*transform="translate\(([-\d.]+) ([-\d.]+)\)"><title>[^<]*<\/title><rect width="([\d.]+)" height="([\d.]+)"/g)]
   .map((m) => ({ id: m[1]!, b: [m[2], m[3], m[4], m[5]].map(Number) }));
 const realRoutes = (svg: string) => [...svg.matchAll(/<g data-edge="([^"]+)"[^>]*><polyline points="([^"]+)"/g)]
