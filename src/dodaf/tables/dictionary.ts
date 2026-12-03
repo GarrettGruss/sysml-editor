@@ -44,7 +44,7 @@ export function buildAv2(index: ModelIndex, root: Element): Table {
   for (const e of els) count.set(e.name ?? "", (count.get(e.name ?? "") ?? 0) + 1);
   const shown = (e: Element): string => (e.name !== undefined && count.get(e.name) === 1 ? e.name : label(e));
   // One order for every kind: by the name shown, then qualified name (#264).
-  els.sort((a, b) => cmp(shown(a), shown(b)) || cmp(label(a), label(b)));
+  els.sort((a, b) => shown(a).localeCompare(shown(b), undefined, { sensitivity: "base" }) || cmp(shown(a), shown(b)) || cmp(label(a), label(b)));
   const gaps: Gap[] = [];
   const rows = els.map((e) => {
     const d = doc(e);

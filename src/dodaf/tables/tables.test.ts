@@ -46,7 +46,7 @@ describe("AV-1, AV-2, CV-1", () => {
   });
   it("AV-2 lists rows sorted, with the missing definition as a gap", () => {
     const t = buildAv2(ix, root);
-    expect(t.rows.map((r) => r[0])).toEqual(["M", "Observe", "bare", "cap"]);
+    expect(t.rows.map((r) => r[0])).toEqual(["bare", "cap", "M", "Observe"]);
     expect(t.rows.find((r) => r[0] === "bare")).toEqual(["bare", "Capability", ""]);
     expect(t.gaps.map((g) => g.element)).toEqual(["M::bare"]);
   });
