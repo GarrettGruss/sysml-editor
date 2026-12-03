@@ -25,6 +25,10 @@ For a usage and a feature it inherits, the planner SHALL insert a redefinition (
 - **WHEN** usage `v : Vehicle` inherits `attribute mass` and the user redefines it
 - **THEN** `v` gains `attribute :>> mass;`, the text of `Vehicle` is unchanged, and the file parses
 
+#### Scenario: Definition
+- **WHEN** the owner is a definition rather than a usage
+- **THEN** no redefine action is offered
+
 #### Scenario: Feature that cannot be redefined
 - **WHEN** the feature is already redefined, is a library member or cannot be redefined
 - **THEN** no redefine action is offered and a direct request is refused with a reason
@@ -36,8 +40,12 @@ Find and replace over names and documentation SHALL first list every planned edi
 - **WHEN** the user searches `Engine` and replaces it with `Motor`
 - **THEN** every matching name and reference is listed before anything is changed
 
+#### Scenario: Default scope is names
+- **WHEN** no scope is given
+- **THEN** only names and their references are replaced and documentation is unchanged
+
 #### Scenario: Documentation only
-- **WHEN** the scope is documentation
+- **WHEN** the user opts in to the documentation scope
 - **THEN** names, keywords and comment delimiters are unchanged
 
 #### Scenario: Undo as one step

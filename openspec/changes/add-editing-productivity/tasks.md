@@ -19,14 +19,14 @@ Order: 1 (#58), 2 (#54), 3 (#57), 4 (#55). Each group is one PR; the panel comes
 
 ## 3. Find and replace (#57)
 
-- [ ] 3.1 `src/edit/find-replace.ts`: preview, name replace merged from the rename planner, documentation replace, clash refusal; tests in `src/edit/find-replace.test.ts` including `*/` escaping
+- [ ] 3.1 `src/edit/find-replace.ts`: preview, names-only default with documentation opt-in, name replace merged from the rename planner, documentation replace, clash refusal; tests in `src/edit/find-replace.test.ts` including `*/` escaping
 - [ ] 3.2 Command `sysml.findReplace`, preview list and one-step apply/undo in `src/model-service/service.ts`; test in `src/model-service/find-replace.test.ts`
 - [ ] 3.3 Agent tool `sysml_find_replace` in `src/agent-tools/edit-tools.ts`; tests in `src/agent-tools/find-replace-tool.test.ts`
 
 ## 4. General properties panel (#55)
 
 - [ ] 4.1 Panel state builder (fields, relationships, inherited section, disabled reasons) in `src/model-service/properties.ts`, `vscode`-free; `src/model-service/properties.test.ts`
-- [ ] 4.2 Webview `src/webview/properties/` and view registration in `package.json`; message types shared with `PropertyChanges`; render test in `src/webview/properties/properties.test.ts`
+- [ ] 4.2 Webview `src/webview/properties/` and sidebar view registration in `package.json`; message types shared with `PropertyChanges`; render test in `src/webview/properties/properties.test.ts`
 - [ ] 4.3 Selection from tree, diagram and text cursor; refresh on index revision; test in `src/model-service/properties-selection.test.ts`
 - [ ] 4.4 Wire edits to existing planners, the read-only inherited section and the Redefine button (uses group 1); tests per scenario
 - [ ] 4.5 Update README and the `sysml-modeling` skill text for the new tools and panel

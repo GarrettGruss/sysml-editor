@@ -16,7 +16,7 @@ Selecting two diagram elements SHALL offer "Create Relationship..." listing only
 - **THEN** the text before the creation is restored
 
 ### Requirement: Properties panel for any element
-The properties panel SHALL show, for any selected element (from the diagram, the tree or the text cursor), name, kind, documentation, type, multiplicity and relationships. Edits SHALL go through the edit planner and be saved at once. On a usage, inherited features SHALL be shown read-only. The panel SHALL update when the text changes. It SHALL talk to the host only by message.
+The properties panel SHALL be a view in the SysML sidebar and SHALL show, for any selected element (from the diagram, the tree or the text cursor), name, kind, documentation, type, multiplicity and relationships. Edits SHALL go through the edit planner and be saved at once. On a usage, inherited features SHALL be shown read-only. The panel SHALL update when the text changes. It SHALL talk to the host only by message.
 
 #### Scenario: Show an element
 - **WHEN** the user selects a part usage
