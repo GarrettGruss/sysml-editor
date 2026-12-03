@@ -62,3 +62,24 @@ flow of Msg from ${flow};
     });
   }
 });
+
+describe("empty view reasons and OV-1 caption (#325)", () => {
+  async function doc(body: string) {
+    const index = new ModelIndex();
+    index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
+    index.setDocument("file:///w/Model.sysml", `package Model { private import DoDAF::*;\n${body}\n}`);
+    let text = "";
+    await generateDocument({
+      index, root: index.findByQualifiedName("Model")[0]!, folder: "docs/dodaf", imageFormat: "svg", plan: false,
+      uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined),
+      files: { isTrusted: () => true, exists: async () => false, writeText: async (p: string, t: string) => { if (p.endsWith(".md")) text = t; }, writeBytes: async () => undefined, readBytes: async () => new Uint8Array() } as never,
+      diagrams: new FakeDiagrams(),
+    });
+    return text;
+  }
+  it("names the missing tag in an empty section and captions the OV-1 stand-in", async () => {
+    const md = await doc("package P { part def G { #OperationalPerformer part a { } } }");
+    expect(md).toMatch(/## OV-4[^]*?_No element is tagged @\w+/);
+    expect(md).toContain("@OV1Graphic");
+  });
+});

@@ -367,6 +367,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
     const report: ViewReport = { id: p.id, form: p.form, status: p.empty ? "empty" : "written" };
     const prior = p.id === "OV-5b" || p.id === "SV-4" ? sections.find((s) => s.id === p.id) : undefined;
     const section: DocumentSection = prior ?? { id: p.id };
+    if (p.empty && p.missing.length) section.emptyReason = `No element is tagged ${p.missing.map((m) => `@${m}`).join(" or ")}.`;
     const builder = BUILDERS[p.id];
     if (builder) {
       const t = builder(req.index, req.root);
@@ -430,8 +431,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
           }
           if (d.flat) {
             report.note = [report.note, d.flat].filter(Boolean).join("; ");
-            // The OV-1 fallback note is for the agent (plan notes), not the architecture document.
-            if (p.id !== "OV-1") section.narrative = [section.narrative, `_${d.flat}_`].filter(Boolean).join("\n\n");
+            section.narrative = [section.narrative, `_${d.flat}_`].filter(Boolean).join("\n\n");
           }
           if (p.id === "SV-4") {
             sv4Grouped = d.grouped;

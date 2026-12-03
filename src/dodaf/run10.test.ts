@@ -40,7 +40,7 @@ describe("DoDAF generation on the run 10 model (#209)", () => {
   it("notes that SV-1 has no connections and OV-1 has no picture, without listing OV1Graphic as missing", async () => {
     const { report, md } = await run(model);
     expect(report.missing).toEqual({});
-    expect(md).not.toContain("OV-1 is drawn from the model");
+    expect(md).toContain("OV-1 is drawn from the model");
     expect(report.views.find((v) => v.id === "OV-1")?.note).toContain("OV-1 is drawn from the model");
     expect(md).toContain("add `connect` statements");
     expect(report.gaps.some((g) => g.view === "SV-1")).toBe(true);
