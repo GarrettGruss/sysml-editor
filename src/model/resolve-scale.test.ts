@@ -1,0 +1,60 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { ModelIndex } from "./index.js";
+import { loadLibrary } from "./library.js";
+import type { Element } from "./types.js";
+
+const dir = resolve(__dirname, "../../test/fixtures/resolver-scale");
+const libDir = resolve(__dirname, "../../fixtures/sysml-v2-release/sysml.library");
+const model = readFileSync(resolve(dir, "model.sysml"), "utf8");
+const dodaf = readFileSync(resolve(dir, "DoDAF.sysml"), "utf8");
+
+/** N copies of a workspace whose files all declare root packages `Model` and `DoDAF`. */
+function build(copies: number): ModelIndex {
+  const index = new ModelIndex();
+  if (existsSync(libDir)) loadLibrary(index, libDir);
+  const files: [string, string][] = [];
+  for (let i = 0; i < copies; i++) {
+    files.push([`file:///run${i}/model.sysml`, model], [`file:///run${i}/DoDAF.sysml`, dodaf]);
+  }
+  index.setDocuments(files);
+  return index;
+}
+
+/** Cold-resolve every type, specialization and import reference of the last copy's model. */
+function resolveAllRefs(index: ModelIndex, copies: number): { ms: number; count: number } {
+  const doc = index.getDocument(`file:///run${copies - 1}/model.sysml`)!;
+  const walk = (e: Element, out: Element[]) => {
+    out.push(e);
+    for (const m of e.members) walk(m, out);
+  };
+  const all: Element[] = [];
+  for (const r of doc.model.roots) walk(r, all);
+  const start = performance.now();
+  let count = 0;
+  for (const e of all) {
+    for (const t of [...e.typeNames, ...e.specializes, ...e.subsets, ...e.redefines, ...e.references, ...e.ends,
+      ...(e.importInfo ? [e.importInfo.target] : [])]) {
+      index.resolveAll(t, e);
+      count++;
+    }
+  }
+  return { ms: performance.now() - start, count };
+}
+
+describe("resolver scaling with same-named root packages", () => {
+  it("stays fast and roughly linear as copies grow", () => {
+    const timings = new Map<number, number>();
+    for (const n of [10, 20, 37]) {
+      const index = build(n);
+      const { ms, count } = resolveAllRefs(index, n);
+      expect(count).toBeGreaterThan(30);
+      timings.set(n, ms);
+    }
+    console.log("resolver-scale ms", Object.fromEntries(timings));
+    expect(timings.get(37)!).toBeLessThan(1000);
+    // linear would be 3.7x; allow generous slack, quadratic or worse would be 13x+
+    expect(timings.get(37)! / Math.max(timings.get(10)!, 20)).toBeLessThan(8);
+  });
+});
