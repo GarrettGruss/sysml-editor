@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::ResponderNotificationSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Functions::ReceiveCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Functions::LogIncident",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Functions::AssignResponder",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Functions::NotifyResponder",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Functions::callToLog",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Functions::logToAssign",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Functions::assignToNotify",
+      "source": "n7",
+      "target": "n8"
+    }
+  ],
+  "dodaf": true
+}
