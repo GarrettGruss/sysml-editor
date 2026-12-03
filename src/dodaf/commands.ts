@@ -26,6 +26,11 @@ export function registerDodafCommands(extensionUri: vscode.Uri, agent: AgentInte
       run: (input) => agent.call("sysml_dodaf_generate", input),
       info: (m) => void showInfo(m),
       warn: (m) => void showWarning(m),
+      offerAddLibrary: async (m) => {
+        if ((await vscode.window.showErrorMessage(m, "Add DoDAF Library")) !== "Add DoDAF Library") return false;
+        await vscode.commands.executeCommand("sysml.dodaf.addLibrary");
+        return true;
+      },
     }),
   );
   const add = registerCommand("sysml.dodaf.addLibrary", async () => {
