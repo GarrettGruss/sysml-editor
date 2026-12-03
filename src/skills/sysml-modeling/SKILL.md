@@ -31,6 +31,8 @@ The tools only work while VS Code is open on the workspace with the SysML Editor
 
 ## Edit the model
 
+The Properties view in the SysML sidebar shows and edits the selected element (name, type, multiplicity, documentation, relationships; inherited features are read-only with a Redefine button); there is no tool for the panel, because `sysml_set_element_properties` edits the same fields.
+
 Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_set_element_properties`, `sysml_create_relationship`, `sysml_set_transition`, `sysml_repair_element`, `sysml_create_requirement`.
 
 - Each call is one edit, saved at once to the `.sysml` files, with no approval prompt. Do not repeat an edit after a failed save; read `filesChanged`, `filesSaved`, `filesNotSaved` in the result.

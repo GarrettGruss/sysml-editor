@@ -10,6 +10,7 @@ import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
 import { workspaceSymbols } from "./tree/symbols.js";
 import { SEARCH_VIEW_ID, SearchViewProvider } from "./tree/search-view.js";
+import { PROPERTIES_VIEW_ID, PropertiesViewProvider, wirePropertiesView } from "./tree/properties-view.js";
 import { isFolderNode, nodeForElement, type ModelNode } from "./tree/tree-model.js";
 import { DiagramFiles, registerDiagramCommands } from "./diagram/commands.js";
 import { VsCodeDiagramService } from "./diagram/agent-service.js";
@@ -41,6 +42,8 @@ export interface TestApi {
   requirements: RequirementsTestApi;
   /** The search box: `post` delivers a message as the webview would. */
   search: { post(message: unknown): void; query(): string };
+  /** The Properties view: `post` delivers a message as its webview would; `state` is the last state sent to it. */
+  properties: { post(message: unknown): Promise<void>; state(): unknown; select(node: ModelNode): void };
   /** The input box of New File and New Folder. */
   newEntry: NewEntryTestApi;
   /** The UI-control driver; tests read its audit lines. */
@@ -114,7 +117,23 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   agent.ui = uiDriver;
   const search = new SearchViewProvider(context.extensionUri, (text) => provider.setQuery(text), () => provider.query);
 
+  const propertiesView = new PropertiesViewProvider(
+    context.extensionUri,
+    () => ({
+      index: model.index,
+      setProperties: async (el, changes) => actions.report(await edit.setProperties({ element: el }, changes), "Changed properties"),
+      redefine: (usage, member) => actions.redefine(usage, { member }),
+      navigate: (node) => goToDefinition(model.index, node, logger, "properties panel"),
+      gone: () => void showError("The element is no longer in the model."),
+    }),
+    logger,
+  );
+  const properties = wirePropertiesView({ index: model.index, provider: propertiesView, treeView: view, blocker: (uri) => edit.blockedReason(uri), logger });
+  diagrams.onSelectedElement = properties.selectElement;
+
   context.subscriptions.push(
+    properties.disposable,
+    vscode.window.registerWebviewViewProvider(PROPERTIES_VIEW_ID, propertiesView, { webviewOptions: { retainContextWhenHidden: true } }),
     log,
     model,
     registerDiagnostics(model.index),
@@ -205,7 +224,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     },
     setExpanded: (n: ModelNode, e: boolean) => provider.setExpanded(n, e),
   };
-  return { model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, newEntry: newEntry.testApi, ui: uiDriver };
+  return { model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver };
 }
 
 export function deactivate(): void {}

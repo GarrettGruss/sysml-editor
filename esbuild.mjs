@@ -45,6 +45,13 @@ await build({
 });
 cpSync("src/webview/search/search.css", "dist/webview/search.css");
 
+// The Properties view of the SysML sidebar (D98).
+await build({
+  bundle: true, platform: "browser", format: "iife", target: "es2022", minify: true,
+  entryPoints: ["src/webview/properties/main.ts"], outfile: "dist/webview/properties.js",
+});
+cpSync("src/webview/properties/properties.css", "dist/webview/properties.css");
+
 // Agent skills ship in the VSIX under dist/skills (src/ is never packaged).
 cpSync("src/skills", "dist/skills", { recursive: true, filter: (p) => !p.endsWith(".test.ts") });
 

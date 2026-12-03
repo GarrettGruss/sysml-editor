@@ -43,6 +43,12 @@
           "id": "sysmlModel",
           "name": "SysML Model",
           "initialSize": 12
+        },
+        {
+          "type": "webview",
+          "id": "sysmlProperties",
+          "name": "Properties",
+          "initialSize": 8
         }
       ]
     },

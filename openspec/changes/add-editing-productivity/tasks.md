@@ -25,8 +25,8 @@ Order: 1 (#58), 2 (#54), 3 (#57), 4 (#55). Each group is one PR; the panel comes
 
 ## 4. General properties panel (#55)
 
-- [ ] 4.1 Panel state builder (fields, relationships, inherited section, disabled reasons) in `src/model-service/properties.ts`, `vscode`-free; `src/model-service/properties.test.ts`
-- [ ] 4.2 Webview `src/webview/properties/` and sidebar view registration in `package.json`; message types shared with `PropertyChanges`; render test in `src/webview/properties/properties.test.ts`
-- [ ] 4.3 Selection from tree, diagram and text cursor; refresh on index revision; test in `src/model-service/properties-selection.test.ts`
-- [ ] 4.4 Wire edits to existing planners, the read-only inherited section and the Redefine button (uses group 1); tests per scenario
-- [ ] 4.5 Update README and the `sysml-modeling` skill text for the new tools and panel
+- [x] 4.1 Panel state builder (fields, relationships, inherited section, disabled reasons) in `src/model-service/properties.ts`, `vscode`-free; `src/model-service/properties.test.ts`
+- [x] 4.2 Webview `src/webview/properties/` and sidebar view registration in `package.json`; message types shared with `PropertyChanges`; render test in `src/webview/properties/properties.test.ts`
+- [x] 4.3 Selection from tree, diagram and text cursor; refresh on index revision; test in `src/model-service/properties-selection.test.ts`
+- [x] 4.4 Wire edits to existing planners, the read-only inherited section and the Redefine button (uses group 1); tests per scenario
+- [x] 4.5 Update README and the `sysml-modeling` skill text for the new tools and panel
