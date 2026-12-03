@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::MobileTerminal"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Functions::receiveCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Functions::logIncident",
+      "parent": "n3"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Functions::assignUnit",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Functions::notifyUnit",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Functions::incidentFlow",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Functions::assignFlow",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Functions::notifyFlow",
+      "source": "n7",
+      "target": "n8"
+    }
+  ],
+  "dodaf": true
+}

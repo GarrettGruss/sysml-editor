@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Systems::DispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::DispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::DispatchSystems::callSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchSystems::dispatchSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::DispatchSystems::mobileTerminal",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::DispatchSystems::callData",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::DispatchSystems::orderData",
+      "source": "n3",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}
