@@ -556,6 +556,10 @@ export function placeLabel(pts: readonly Pt[], w: number, h: number, avoid: read
 
 /** The gap a label's first-choice spot keeps from other labels (issue 281). */
 const LABEL_SPACE = 12;
+/** Closer than this, two labels of different lines read as one block (issue 302). */
+export const LABEL_APART = 6;
+/** Whether a label box comes within LABEL_APART of another label: stacked edge to edge with it (issue 302). */
+export const crowdsLabels = (c: Box, labels: readonly Box[]): boolean => labels.some((l) => hit(c, grow(l, LABEL_APART)));
 /** The gap between a label and the upright stretch of its own line it stands beside: a viewer font wider than the measure must not reach the line (issue 289). */
 const SIDE_GAP = 8;
 
