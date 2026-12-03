@@ -18,18 +18,18 @@
 | Name | Kind | Definition |
 | --- | --- | --- |
 | caller | Performer | Person who reports the incident. |
-| CallSystem | part def |  |
+| CallSystem | Part |  |
 | callSystem | System (resource performer) | Records calls. |
 | DispatchCapability | Capability | Assign the nearest team. |
 | DispatchCenter | Organization | Takes calls and assigns teams. |
 | dispatcher | Performer | Person who assigns the team. |
 | FieldDivision | Organization | Teams that go out. |
 | HandleIncident | Operational Activity | Receive, dispatch and resolve an incident. |
-| IncidentReport | item def |  |
+| IncidentReport | Data item |  |
 | incidentReport | Resource Flow (OV-2) | The report that moves between performers. |
 | iso22320 | Standard | Emergency management standard. |
 | LocateCapability | Capability | Find the position of the caller. |
-| MapSystem | part def |  |
+| MapSystem | Part |  |
 | mapSystem | System (resource performer) | Shows positions. |
 | RecordCall | System Function (SV-4) | Store the call details. |
 | Rescue | Architectural Description (AV-1) | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |

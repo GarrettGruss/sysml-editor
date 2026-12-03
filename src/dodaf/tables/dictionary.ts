@@ -6,6 +6,13 @@ import { supertypesOf } from "../../model/index.js";
 import { annotated, attributeValue, cmp, descendants, dodafKind, doc, dodafNames, isElementLike, label, metadataMember } from "./common.js";
 
 /** AV-1: field/value rows from the root's `@ArchitectureDescription` and documentation. */
+/** Reader terms for untagged elements; the SysML keyword is not shown to architecture readers (#336). */
+const READER_KINDS: Record<string, string> = {
+  "item def": "Data item", "item": "Data item", "part def": "Part", "part": "Part", "action def": "Action", "action": "Action",
+  "attribute def": "Attribute", "attribute": "Attribute", "port def": "Port", "port": "Port", "requirement def": "Requirement", "requirement": "Requirement",
+};
+function readerKind(kind: string): string { return READER_KINDS[kind] ?? kind; }
+
 export function buildAv1(index: ModelIndex, root: Element): Table {
   const gaps: Gap[] = [];
   const el = root.qualifiedName ?? root.name;
@@ -51,7 +58,7 @@ export function buildAv2(index: ModelIndex, root: Element): Table {
   const rows = els.map((e) => {
     const d = doc(e);
     if (!d && dodafNames(index, e).length > 0) gaps.push({ view: "AV-2", element: label(e), message: "annotated element has no documentation" });
-    return [shown(e), dodafKind(index, e) || e.kind, d];
+    return [shown(e), dodafKind(index, e) || readerKind(e.kind), d];
   });
   return { columns: ["Name", "Kind", "Definition"], rows, gaps };
 }

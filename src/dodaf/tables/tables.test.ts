@@ -142,6 +142,14 @@ describe("StdV-1 and DIV-2", () => {
     const names = buildAv2(m.ix, m.root).rows.map((r) => r[0]);
     expect(names.filter((n) => n?.endsWith("::lead")).sort()).toEqual(["M::Ops::lead", "M::Org::lead"]);
   });
+  it("AV-2 Kind shows reader terms, not SysML keywords (#336)", () => {
+    const m = setup(`package M { private import DoDAF::*;
+      item def Report { doc /* r */ }
+      part def Plain {}
+      #Capability part def Cap { doc /* c */ } }`);
+    const kinds = Object.fromEntries(buildAv2(m.ix, m.root).rows.map((r) => [r[0], r[1]]));
+    expect(kinds).toMatchObject({ Report: "Data item", Plain: "Part", Cap: "Capability" });
+  });
   it("OV-5a lists activities, not capabilities; OV-4 nests performers", () => {
     const m = setup(`package M { private import DoDAF::*;
       #Capability part def Cap {}
