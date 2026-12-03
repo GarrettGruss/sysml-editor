@@ -96,10 +96,14 @@ export function layoutSequence(vm: ViewModel, measure: Measure): LayoutResult {
   }
   // Unplaced lifelines follow in that order, evenly spaced by one common width.
   const sameW = looseW || 120;
+  // The gap between columns is only as wide as the longest message label needs, so a row of wide lifelines does not
+  // make a far wider than tall image (issue 270); never wider than SEQ_GAP.
+  const labelW = Math.max(0, ...rows.filter((e) => e.label && e.source !== e.target).map((e) => measure((e.unordered ? "\u2248 " : "") + e.label!, "small") + 16));
+  const gap = Math.min(SEQ_GAP, Math.max(SEQ_MIN_GAP, Math.ceil(labelW - sameW)));
   loose.forEach((n) => {
     const w = Math.max(sameW, Math.ceil(natural.get(n.id)!.w));
     placed.add(n.id);
-    put(n.id, right === -Infinity ? 20 : right + SEQ_GAP, w);
+    put(n.id, right === -Infinity ? 20 : right + gap, w);
   });
   for (const n of vm.nodes) mins.set(n.id, { w: Math.ceil(natural.get(n.id)!.w), h: height });
 

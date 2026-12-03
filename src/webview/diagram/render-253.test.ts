@@ -182,6 +182,7 @@ describe("run 18 layouts after the fix (#253)", () => {
 
   it("SV-10c places the lifelines in message order", async () => {
     const { abs } = await render("SV-10c");
-    expect(["n5", "n2", "n3", "n4"].map((id) => abs.get(id)!.x)).toEqual([20, 306, 592, 878]);
+    // Spaced by the longest message label since #270 (was 20, 306, 592, 878).
+    expect(["n5", "n2", "n3", "n4"].map((id) => abs.get(id)!.x)).toEqual([20, 260, 500, 740]);
   });
 });

@@ -301,7 +301,9 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       // layers leave room for them and the renderer can put each next to its own line (#232).
       // A line between nested nodes is lifted onto their containers; its label goes with the renderer's own route, not
       // into ELK's gap between the containers, which would leave an empty band (#238).
-      const label = e.label && s === e.source && t === e.target ? { id: `${e.id}:label`, text: e.label, width: labelSize(e.label, measure).w + 8, height: labelSize(e.label, measure).h + 4 } : undefined;
+      // An item flow of a top-to-bottom view is labelled beside its line, which the container is made wide enough for: given
+      // to ELK, its label would open a band between the layers as tall as the label is wide (issue 270).
+      const label = !(flowsDown(vm) && e.style === "flow") && e.label && s === e.source && t === e.target ? { id: `${e.id}:label`, text: e.label, width: labelSize(e.label, measure).w + 8, height: labelSize(e.label, measure).h + 4 } : undefined;
       const had = seen.get(key) ?? seen.get(`${t}\u0000${s}`);
       if (had) {
         if (label) had.labels = [...(had.labels ?? []), label];
@@ -363,7 +365,10 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       let wrapped = false;
       // Containers drawn with their contents inside are wide: a row of three or more of them is turned the other way
       // (a column), which keeps ELK's routes, when that is closer to the page's shape (#232).
-      if (!flowsDown(vm) && edges.length && loose.length >= 3 && loose.length < 7 && loose.some((k) => children.has(k.id)) && aspectOf(res, sizes) > MAX_ASPECT) {
+      // So is a row of exactly three plain nodes inside the view's one container (an SV-2 of three systems), which the grid below
+      // leaves alone (issue 270).
+      const nestedThree = pid !== undefined && (children.get(undefined) ?? []).length === 1 && byId.get(pid)?.parent === undefined && loose.length === 3 && !loose.some((k) => children.has(k.id));
+      if (!flowsDown(vm) && edges.length && loose.length >= 3 && loose.length < 7 && (loose.some((k) => children.has(k.id)) || nestedThree) && aspectOf(res, sizes) > MAX_ASPECT) {
         const turned = JSON.parse(retry) as ElkGraph;
         turned.layoutOptions = { ...turned.layoutOptions, "elk.direction": flowsDown(vm) ? "RIGHT" : "DOWN" };
         try {

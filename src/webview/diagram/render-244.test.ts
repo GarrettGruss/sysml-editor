@@ -81,7 +81,9 @@ describe("run 16 SV-1-Structure (#244)", () => {
       const same = out.filter((b) => b.node === a.node && b.side === a.side);
       const box = abs.get(a.node)!, len = a.side === "L" || a.side === "R" ? box.h : box.w;
       const want = Math.min(32, len / (same.length + 1)) - 0.5;
-      for (const b of same) if (b !== a && !inTree(a.e, b.e, svg.routes)) expect(Math.hypot(a.pt.x - b.pt.x, a.pt.y - b.pt.y), `${a.e} vs ${b.e} on ${a.node}`).toBeGreaterThanOrEqual(want);
+      // Since #270 composition diamonds start at their parts' rows of the whole, one row (16 px) apart.
+      const rows = (b: { e: string }) => a.e.startsWith("d:composition") && b.e.startsWith("d:composition");
+      for (const b of same) if (b !== a && !inTree(a.e, b.e, svg.routes)) expect(Math.hypot(a.pt.x - b.pt.x, a.pt.y - b.pt.y), `${a.e} vs ${b.e} on ${a.node}`).toBeGreaterThanOrEqual(rows(b) ? 15.5 : want);
     }
   });
 
