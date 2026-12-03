@@ -3,12 +3,13 @@ import { createHash } from "node:crypto";
 import { cachedSynthetic, syntheticMembers, type Element, type ModelIndex } from "../model/index.js";
 import type { DiagramDocument, ElementLocator, ElementReference } from "./format.js";
 
-export type SourceMapper = (uri: string) => string;
+/** Maps a model URI to the path stored in `sources`. May carry the URI of the diagram it serves (see `makeSourceMapper`). */
+export type SourceMapper = ((uri: string) => string) & { diagramUri?: string };
 
 /** Maps document URIs to workspace-relative paths (when `rootUri` is given and contains the file). */
-export function makeSourceMapper(rootUri?: string): SourceMapper {
+export function makeSourceMapper(rootUri?: string, diagramUri?: string): SourceMapper {
   const root = rootUri ? rootUri.replace(/\/+$/, "") + "/" : undefined;
-  return (uri) => {
+  const map: SourceMapper = (uri) => {
     const s = root && uri.startsWith(root) ? uri.slice(root.length) : uri.replace(/^file:\/\//, "");
     try {
       return decodeURIComponent(s);
@@ -16,6 +17,8 @@ export function makeSourceMapper(rootUri?: string): SourceMapper {
       return s;
     }
   };
+  if (diagramUri !== undefined) map.diagramUri = diagramUri;
+  return map;
 }
 
 export interface ResolveOptions {
@@ -109,13 +112,13 @@ export function resolveReference(
   opts: ResolveOptions = {},
 ): Element | undefined {
   const sourceOf = opts.sourceOf ?? makeSourceMapper();
-  if (ref.ref !== undefined) return preferSources(index.findByQualifiedName(ref.ref), doc.sources, sourceOf, opts.diagramUri)[0];
+  if (ref.ref !== undefined) return preferSources(index.findByQualifiedName(ref.ref), doc.sources, sourceOf, opts.diagramUri ?? sourceOf.diagramUri)[0];
   const loc = ref.locator;
   if (!loc) return undefined;
   const key = endsKey(loc.ends);
   const kind = canonicalStatementKind(loc.kind);
   const loose = kind === "allocation" ? looseKey(loc.ends) : undefined;
-  for (const owner of preferSources(index.findByQualifiedName(loc.owner), doc.sources, sourceOf, opts.diagramUri)) {
+  for (const owner of preferSources(index.findByQualifiedName(loc.owner), doc.sources, sourceOf, opts.diagramUri ?? sourceOf.diagramUri)) {
     const cands = ownedCandidates(owner, index).filter((c) => c.qualifiedName === undefined && c.kind === kind);
     // Exact ends first; the `::` / `.` loose form only when nothing matches exactly (referenceFor counts twins by exact ends).
     let matches = cands.filter((c) => endsKey(c.ends) === key || (c.kind === "import" && loc.ends.length === 1 && (importEnd(c) === loc.ends[0] || c.importInfo?.target === loc.ends[0])));
