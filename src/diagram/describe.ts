@@ -1,6 +1,7 @@
 /** A bounded plain-JSON description of a diagram for agents. No `vscode` import. */
 import { analyze, interactionOf, isSynthetic, type Element, type ModelIndex } from "../model/index.js";
 import type { DiagramDocument, ElementLocator, LabelLayout, Point } from "./format.js";
+import { routeFits, type Box } from "./route-fit.js";
 import { referenceFor, resolveDiagram, statementFingerprint, type Resolution, type ResolveOptions } from "./resolve.js";
 
 export const MAX_DESCRIBED_NODES = 500;
@@ -53,7 +54,7 @@ export interface DiagramDescription {
   root: string;
   sources: string[];
   nodes: (DescribedItem & { parent?: string; x?: number; y?: number; w?: number; h?: number; collapsed?: boolean })[];
-  edges: (DescribedItem & { source: string; target: string; points?: Point[]; label?: LabelLayout; behavior?: DescribedBehavior })[];
+  edges: (DescribedItem & { source: string; target: string; points?: Point[]; /** The stored route no longer joins its end boxes, so the renderer discards (or repairs) it and `points` is not what is drawn. */ routeStale?: boolean; label?: LabelLayout; behavior?: DescribedBehavior })[];
   /** Sequence views: the messages in time order, with the lifelines they run between. Vertical positions are computed, never stored. */
   messages?: { id?: string; name?: string; itemType?: string; from: string; to: string; order: number; unordered: boolean }[];
   unresolved: { id: string; ref?: string; locator?: ElementLocator }[];
@@ -108,9 +109,22 @@ export function describeDiagram(doc: DiagramDocument, index: ModelIndex, opts: R
     for (const k of ["x", "y", "w", "h", "collapsed"] as const) if (n[k] !== undefined) (out as unknown as Record<string, unknown>)[k] = n[k];
     return out;
   });
+  // Stored node boxes are relative to the parent; the renderer judges a route in absolute coordinates.
+  const byId = new Map(doc.nodes.map((n) => [n.id, n]));
+  const absBox = (id: string, depth = 0): Box | undefined => {
+    const n = byId.get(id);
+    if (!n || n.x === undefined || n.y === undefined || n.w === undefined || n.h === undefined || depth > 100) return undefined;
+    if (n.parent === undefined) return { x: n.x, y: n.y, w: n.w, h: n.h };
+    const p = absBox(n.parent, depth + 1);
+    return p ? { x: p.x + n.x, y: p.y + n.y, w: n.w, h: n.h } : undefined;
+  };
   const edges = doc.edges.slice(0, MAX_DESCRIBED_EDGES).map((e) => {
     const out: DiagramDescription["edges"][number] = { ...describe(e.id), source: e.source, target: e.target };
-    if (e.points?.length) out.points = e.points;
+    if (e.points?.length) {
+      out.points = e.points;
+      const sb = absBox(e.source), tb = absBox(e.target);
+      if (sb && tb && !routeFits(e.points, sb, tb)) out.routeStale = true;
+    }
     if (e.label) out.label = e.label;
     const el = res.get(e.id);
     const b = el ? behaviorOf(index, el) : undefined;

@@ -117,7 +117,7 @@ const readDiagram: ToolDefinition = {
   name: "sysml_read_diagram",
   description:
     "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), " +
-    "containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes and unresolved references (items whose element no longer exists). " +
+    "containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes (`points`; `routeStale: true` when the route no longer joins its end boxes, so the renderer does not draw it as stored) and unresolved references (items whose element no longer exists). " +
     "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved }. `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. " +
     "With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. " +
     "If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); " +

@@ -442,4 +442,15 @@ describe("describeDiagram", () => {
     expect(bd.nodes).toHaveLength(MAX_DESCRIBED_NODES);
     expect(bd.note).toMatch(/600 nodes/);
   });
+
+  it("marks a stored route routeStale when it no longer joins its end boxes", () => {
+    const ix = model(VEHICLE);
+    const doc = createDiagram(ix, "VehicleModel::Vehicle", "general");
+    const e = doc.edges[0]!;
+    const nodes = doc.nodes.map((n) => (n.id === e.source ? { ...n, parent: undefined, x: 0, y: 0, w: 100, h: 50 } : n.id === e.target ? { ...n, parent: undefined, x: 200, y: 0, w: 100, h: 50 } : n));
+    const fresh = describeDiagram({ ...doc, nodes, edges: [{ ...e, points: [{ x: 100, y: 25 }, { x: 200, y: 25 }] }] }, ix);
+    expect(fresh.edges[0]!.routeStale).toBeUndefined();
+    const stale = describeDiagram({ ...doc, nodes, edges: [{ ...e, points: [{ x: 100, y: 25 }, { x: 150, y: 25 }] }] }, ix);
+    expect(stale.edges[0]!.routeStale).toBe(true);
+  });
 });
