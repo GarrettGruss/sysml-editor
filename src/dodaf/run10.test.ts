@@ -44,7 +44,7 @@ describe("DoDAF generation on the run 10 model (#209)", () => {
     expect(md).not.toContain("@OV1Graphic");
     expect(md).toContain("This concept graphic is drawn from the model");
     expect(report.views.find((v) => v.id === "OV-1")?.note).toContain("OV-1 is drawn from the model");
-    expect(md).toContain("add `connect` statements");
+    expect(md).toContain("No interfaces between systems are modelled.");
     expect(report.gaps.some((g) => g.view === "SV-1")).toBe(true);
   });
 });

@@ -97,7 +97,7 @@ _OV-5b: flow of the operational activity HandleIncident, its activities and the 
 
 ## SV-1 Systems Interface Description
 
-_SV-1 shows no interfaces: add `connect` statements (or interfaces) between the systems so it differs from SV-2._
+_No interfaces between systems are modelled._
 
 ![SV-1 Systems Interface Description](images/SV-1.svg)
 
@@ -105,9 +105,11 @@ _SV-1 shows no interfaces: add `connect` statements (or interfaces) between the 
 
 ![SV-1-Structure](images/SV-1-Structure.svg)
 
-_SV-1 structure: the system definitions and how they specialise, compose and type one another._
+_No specialisation or composition between systems is modelled._
 
 ## SV-2 Systems Resource Flow Description
+
+_No resource flows between systems are modelled._
 
 ![SV-2 Systems Resource Flow Description](images/SV-2.svg)
 
