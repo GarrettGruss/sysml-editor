@@ -135,9 +135,23 @@ const ALONG = [0.5, 0.25, 0.75];
  * Preference: no collisions with nodes, no overlap with the `others` (routes already drawn) and no shared attachment
  * point, then the fewest bends, then the shortest.
  */
-export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = []): Pt[] {
+export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = [], bound?: Box): Pt[] {
   const first = routeFacing(a, b, aSide, bSide);
   if (!obstacles.length && !others.length && !frames.length) return first;
+  const best = routeShapes(a, b, aSide, bSide, obstacles, others, frames, first);
+  if (!bound) return best;
+  // A hard limit (issue 292): a route that leaves `bound` (its end containers and a margin) or crosses a node is replaced
+  // by the best route inside it, whatever its bends, whenever one exists.
+  const inflated = obstacles.map((o) => ({ x: o.x - 8, y: o.y - 8, w: o.w + 16, h: o.h + 16 }));
+  const nested = contains(a, b) || contains(b, a);
+  const out = (r: Pt[]) => r.some((p) => p.x < bound.x - 0.5 || p.y < bound.y - 0.5 || p.x > bound.x + bound.w + 0.5 || p.y > bound.y + bound.h + 0.5);
+  const crosses = (r: Pt[]) => inflated.some((o) => routeThroughBox(r, o)) || (!nested && (routeThroughBox(r, a) || routeThroughBox(r, b)));
+  if (!out(best) && !crosses(best)) return best;
+  const m = mazeRoute(a, b, aSide, bSide, inflated, bound, others, frames);
+  return m && !crosses(m) ? m : best;
+}
+
+function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | undefined, obstacles: readonly Box[], others: readonly (readonly Pt[])[], frames: readonly Box[], first: Pt[]): Pt[] {
   // The drawing's extent: a route out on the canvas margin, outside every node, is worse than one that stays among them (issue 289).
   const all = [a, b, ...obstacles, ...frames];
   const ext = { x0: Math.min(...all.map((o) => o.x)), y0: Math.min(...all.map((o) => o.y)), x1: Math.max(...all.map((o) => o.x + o.w)), y1: Math.max(...all.map((o) => o.y + o.h)) };
@@ -195,7 +209,170 @@ export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obst
       }
     }
   }
+  // Two boxes facing each other across a gap: straight lines at several places of their common range, so a second line
+  // between them runs beside the first one instead of round a side (issue 292).
+  if (!aSide && !bSide) {
+    const xo = [Math.max(a.x, b.x), Math.min(a.x + a.w, b.x + b.w)], yo = [Math.max(a.y, b.y), Math.min(a.y + a.h, b.y + b.h)];
+    for (const f of [...ALONG, 0.625, 0.375, 0.875, 0.125]) {
+      let r: Pt[] | undefined;
+      if (xo[1]! - xo[0]! >= 4 && (b.y >= a.y + a.h || a.y >= b.y + b.h)) {
+        const x = xo[0]! + (xo[1]! - xo[0]!) * f, down = b.y >= a.y + a.h;
+        r = [{ x, y: down ? a.y + a.h : a.y }, { x, y: down ? b.y : b.y + b.h }];
+      } else if (yo[1]! - yo[0]! >= 4 && (b.x >= a.x + a.w || a.x >= b.x + b.w)) {
+        const y = yo[0]! + (yo[1]! - yo[0]!) * f, right = b.x >= a.x + a.w;
+        r = [{ x: right ? a.x + a.w : a.x, y }, { x: right ? b.x : b.x + b.w, y }];
+      }
+      // Not across another line (the line round a side does not cross it either).
+      if (!r || others.some((o) => o.some((q, i) => i > 0 && segmentsCross(r![0]!, r![1]!, o[i - 1]!, q)))) continue;
+      const c = cost(r);
+      if (better(c, bestCost)) { best = r; bestCost = c; }
+    }
+  }
   return best;
+}
+
+/** Cost of a bend in mazeRoute, in px of length. */
+const MAZE_BEND = 40;
+/** Cost of an end off the middle of its side in mazeRoute. */
+const MAZE_OFF_CENTRE = 20;
+
+/**
+ * The shortest orthogonal route, bends counted, from a side of `a` to a side of `b` on the grid of lanes between the
+ * obstacles (already inflated), entirely inside `bound`, through no obstacle and neither end box (issue 292). Unlike the
+ * fixed shapes of routeOrthogonal it takes as many bends as the way needs, so a route that exists among the boxes is
+ * found and never loses to one around the whole drawing. Running along a frame's border or on top of another route
+ * costs extra. Undefined when no route inside `bound` exists.
+ */
+export function mazeRoute(a: Box, b: Box, aSide: Side | undefined, bSide: Side | undefined, obstacles: readonly Box[], bound: Box, others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = []): Pt[] | undefined {
+  const sides: Side[] = ["L", "R", "U", "D"];
+  const ends = (box: Box, given: Side | undefined) => (given ? [given] : sides).flatMap((s) => (given ? [undefined] : ALONG).map((f) => {
+    const p = anchor(box, s, f === undefined ? undefined : horiz(s) ? box.y + box.h * f : box.x + box.w * f);
+    return { p: { x: Math.round(p.x * 2) / 2, y: Math.round(p.y * 2) / 2 }, s, off: f !== undefined && f !== 0.5 ? MAZE_OFF_CENTRE : 0 };
+  }));
+  const starts = ends(a, aSide), goals = ends(b, bSide);
+  const inB = (p: Pt) => p.x >= bound.x - 0.01 && p.x <= bound.x + bound.w + 0.01 && p.y >= bound.y - 0.01 && p.y <= bound.y + bound.h + 0.01;
+  if (![...starts, ...goals].every((e) => inB(e.p))) return undefined;
+  const xsSet = new Set<number>([bound.x, bound.x + bound.w]), ysSet = new Set<number>([bound.y, bound.y + bound.h]);
+  for (const o of [...obstacles, a, b]) { xsSet.add(o.x - LANE); xsSet.add(o.x + o.w + LANE); ysSet.add(o.y - LANE); ysSet.add(o.y + o.h + LANE); }
+  for (const f of frames) for (const d of [-FRAME_CLEAR - LANE, FRAME_CLEAR + LANE]) { xsSet.add(f.x + d); xsSet.add(f.x + f.w + d); ysSet.add(f.y + d); ysSet.add(f.y + f.h + d); }
+  for (const e of [...starts, ...goals]) { xsSet.add(e.p.x); ysSet.add(e.p.y); }
+  const axis = (set: Set<number>, lo: number, hi: number) => {
+    const v = [...set].map((x) => Math.round(x * 2) / 2).filter((x) => x >= lo - 0.01 && x <= hi + 0.01).sort((p, q) => p - q);
+    const out: number[] = [];
+    // The middle of every gap too, so a route may run down the middle of a corridor.
+    for (let i = 0; i < v.length; i++) { if (i && v[i]! - v[i - 1]! > 1) { const m = Math.round(v[i - 1]! + v[i]!) / 2; if (m - v[i - 1]! > 0.6) out.push(m); } if (!i || v[i]! - v[i - 1]! > 0.01) out.push(v[i]!); }
+    return out;
+  };
+  const xs = axis(xsSet, bound.x, bound.x + bound.w), ys = axis(ysSet, bound.y, bound.y + bound.h);
+  const W = xs.length, H = ys.length;
+  if (W * H > 10000) return undefined;
+  const idx = (i: number, j: number) => j * W + i;
+  const nested = contains(a, b) || contains(b, a);
+  const solid = nested ? obstacles : [...obstacles, a, b];
+  const startAt = new Map<number, (typeof starts)[number]>(), goalAt = new Map<number, (typeof goals)[number]>();
+  const find = (p: Pt) => idx(xs.findIndex((x) => Math.abs(x - p.x) < 0.01), ys.findIndex((y) => Math.abs(y - p.y) < 0.01));
+  for (const e of starts) startAt.set(find(e.p), e);
+  for (const e of goals) goalAt.set(find(e.p), e);
+  // Every grid point and grid step is costed once, each box, frame and drawn segment visiting only the grid lines it
+  // spans, so a search costs about the size of the grid (not grid times boxes).
+  const after = (v: readonly number[], x: number) => { let lo = 0, hi = v.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v[m]! > x) hi = m; else lo = m + 1; } return lo; };
+  /** Indices k with lo < v[k] < hi. */
+  const within = (v: readonly number[], lo: number, hi: number): [number, number] => [after(v, lo), after(v, hi - 1e-9) - 1];
+  const blocked = new Uint8Array(W * H);
+  const hCost = new Float64Array(Math.max(0, W - 1) * H), vCost = new Float64Array(W * Math.max(0, H - 1));
+  for (let j = 0; j < H; j++) for (let i = 0; i + 1 < W; i++) hCost[j * (W - 1) + i] = xs[i + 1]! - xs[i]!;
+  for (let j = 0; j + 1 < H; j++) for (let i = 0; i < W; i++) vCost[j * W + i] = ys[j + 1]! - ys[j]!;
+  for (const o of solid) {
+    const [i0, i1] = within(xs, o.x + 0.01, o.x + o.w - 0.01), [j0, j1] = within(ys, o.y + 0.01, o.y + o.h - 0.01);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) blocked[idx(i, j)] = 1;
+    // A step through the box (a 1 px rim does not count): its span overlaps the inner box on a line inside it.
+    const [ri0, ri1] = within(ys, o.y + 1, o.y + o.h - 1), [ci0, ci1] = within(xs, o.x + 1, o.x + o.w - 1);
+    const hs = Math.max(0, after(xs, o.x + 1) - 1), he = Math.min(W - 2, after(xs, o.x + o.w - 1 - 1e-9) - 1);
+    for (let j = ri0; j <= ri1; j++) for (let i = hs; i <= he; i++) if (xs[i + 1]! > o.x + 1 && xs[i]! < o.x + o.w - 1) hCost[j * (W - 1) + i] = Infinity;
+    const vs = Math.max(0, after(ys, o.y + 1) - 1), ve = Math.min(H - 2, after(ys, o.y + o.h - 1 - 1e-9) - 1);
+    for (let i = ci0; i <= ci1; i++) for (let j = vs; j <= ve; j++) if (ys[j + 1]! > o.y + 1 && ys[j]! < o.y + o.h - 1) vCost[j * W + i] = Infinity;
+  }
+  if (!nested) for (const o of [a, b]) {
+    const [i0, i1] = within(xs, o.x - 0.02, o.x + o.w + 0.02), [j0, j1] = within(ys, o.y - 0.02, o.y + o.h + 0.02);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) blocked[idx(i, j)] = 1;
+  }
+  for (const k of [...startAt.keys(), ...goalAt.keys()]) blocked[k] = 0;
+  // Running along a frame's border, closer than FRAME_CLEAR.
+  for (const f of frames) {
+    for (const y of [f.y, f.y + f.h]) {
+      const [j0, j1] = within(ys, y - FRAME_CLEAR, y + FRAME_CLEAR);
+      for (let j = j0; j <= j1; j++) for (let i = 0; i + 1 < W; i++) if (xs[i + 1]! > f.x && xs[i]! < f.x + f.w) hCost[j * (W - 1) + i] = hCost[j * (W - 1) + i]! + 4 * (xs[i + 1]! - xs[i]!) + 50;
+    }
+    for (const x of [f.x, f.x + f.w]) {
+      const [i0, i1] = within(xs, x - FRAME_CLEAR, x + FRAME_CLEAR);
+      for (let i = i0; i <= i1; i++) for (let j = 0; j + 1 < H; j++) if (ys[j + 1]! > f.y && ys[j]! < f.y + f.h) vCost[j * W + i] = vCost[j * W + i]! + 4 * (ys[j + 1]! - ys[j]!) + 50;
+    }
+  }
+  // On top of another route.
+  for (const o of others) for (let m = 1; m < o.length; m++) {
+    const p = o[m - 1]!, q = o[m]!;
+    if (Math.abs(p.y - q.y) < 0.01) {
+      const [j0, j1] = within(ys, p.y - 1, p.y + 1), lo = Math.min(p.x, q.x), hi = Math.max(p.x, q.x);
+      for (let j = j0; j <= j1; j++) for (let i = Math.max(0, after(xs, lo) - 1); i + 1 < W && xs[i]! < hi; i++) if (Math.min(xs[i + 1]!, hi) - Math.max(xs[i]!, lo) > 0.5) hCost[j * (W - 1) + i] = hCost[j * (W - 1) + i]! + 200;
+    } else if (Math.abs(p.x - q.x) < 0.01) {
+      const [i0, i1] = within(xs, p.x - 1, p.x + 1), lo = Math.min(p.y, q.y), hi = Math.max(p.y, q.y);
+      for (let i = i0; i <= i1; i++) for (let j = Math.max(0, after(ys, lo) - 1); j + 1 < H && ys[j]! < hi; j++) if (Math.min(ys[j + 1]!, hi) - Math.max(ys[j]!, lo) > 0.5) vCost[j * W + i] = vCost[j * W + i]! + 200;
+    }
+  }
+  // Directions: 0 R, 1 L, 2 D, 3 U.
+  const DX = [1, -1, 0, 0], DY = [0, 0, 1, -1];
+  const SIDE_DIR: Record<Side, number> = { R: 0, L: 1, D: 2, U: 3 };
+  const stepCost = (i: number, j: number, d: number): number =>
+    d === 0 ? hCost[j * (W - 1) + i]! : d === 1 ? hCost[j * (W - 1) + i - 1]! : d === 2 ? vCost[j * W + i]! : vCost[(j - 1) * W + i]!;
+  const N = W * H * 4;
+  const dist = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1);
+  const heap: [number, number][] = [];
+  const push = (c: number, s: number) => {
+    heap.push([c, s]);
+    for (let i = heap.length - 1; i > 0; ) { const p = (i - 1) >> 1; if (heap[p]![0] <= heap[i]![0]) break; [heap[p], heap[i]] = [heap[i]!, heap[p]!]; i = p; }
+  };
+  const pop = (): [number, number] => {
+    const top = heap[0]!, last = heap.pop()!;
+    if (heap.length) {
+      heap[0] = last;
+      for (let i = 0; ; ) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l]![0] < heap[m]![0]) m = l; if (r < heap.length && heap[r]![0] < heap[m]![0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i]!, heap[m]!]; i = m; }
+    }
+    return top;
+  };
+  for (const [k, e] of startAt) { const s = k * 4 + SIDE_DIR[e.s]; if (e.off < dist[s]!) { dist[s] = e.off; push(e.off, s); } }
+  let end = -1, endCost = Infinity;
+  while (heap.length) {
+    const [c, s] = pop();
+    if (c > dist[s]! || c >= endCost) continue;
+    const k = s >> 2, d = s & 3, i = k % W, j = (k - i) / W;
+    const g = goalAt.get(k);
+    // A goal is reached moving into its box, against the side's outward direction.
+    if (g && !startAt.has(k) && d === SIDE_DIR[opposite[g.s]]) { if (c + g.off < endCost) { endCost = c + g.off; end = s; } continue; }
+    if (g) continue;
+    // From a start only outward; elsewhere straight on or a quarter turn.
+    const dirs = startAt.has(k) && prev[s] === -1 ? [d] : [0, 1, 2, 3].filter((nd) => nd !== (d ^ 1));
+    for (const nd of dirs) {
+      const ni = i + DX[nd]!, nj = j + DY[nd]!;
+      if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
+      const nk = idx(ni, nj);
+      if (blocked[nk]) continue;
+      const sc = stepCost(i, j, nd);
+      if (sc === Infinity) continue;
+      const ns = nk * 4 + nd, nc = c + sc + (nd !== d ? MAZE_BEND : 0);
+      if (nc < dist[ns]!) { dist[ns] = nc; prev[ns] = s; push(nc, ns); }
+    }
+  }
+  if (end < 0) return undefined;
+  const pts: Pt[] = [];
+  for (let s = end; s >= 0; s = prev[s]!) { const k = s >> 2, i = k % W; pts.push({ x: xs[i]!, y: ys[(k - i) / W]! }); }
+  return clean(pts.reverse());
+}
+
+/** Whether a horizontal and a vertical segment cross at a point inside both. */
+function segmentsCross(p: Pt, q: Pt, r: Pt, t: Pt): boolean {
+  const [h1, h2, v1, v2] = eq(p.y, q.y) && eq(r.x, t.x) ? [p, q, r, t] : eq(r.y, t.y) && eq(p.x, q.x) ? [r, t, p, q] : [];
+  if (!h1 || !h2 || !v1 || !v2) return false;
+  return v1.x > Math.min(h1.x, h2.x) + 0.5 && v1.x < Math.max(h1.x, h2.x) - 0.5 && h1.y > Math.min(v1.y, v2.y) + 0.5 && h1.y < Math.max(v1.y, v2.y) - 0.5;
 }
 
 /** How far a route keeps from the border of a frame it crosses. */
@@ -299,7 +476,7 @@ export function attachToHeader(route: Pt[], end: EdgeEnd, atStart: boolean, shif
 }
 
 /** The route to draw: the stored (or ELK) one while it fits, otherwise a computed orthogonal one. */
-export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = []): Pt[] {
+export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = [], bound?: Box): Pt[] {
   // The end that meets a side below the header moves up to it; where another line already ends, it takes a nearby height in the header instead.
   const header = (r: Pt[]) => {
     let best = attachToHeader(attachToHeader(r, src, true), tgt, false);
@@ -323,7 +500,7 @@ export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], ob
   }
   const sa = src.owner ? outwardSide(src.box, src.owner) : undefined;
   const sb = tgt.owner ? outwardSide(tgt.box, tgt.owner) : undefined;
-  return header(routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others, frames));
+  return header(routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others, frames, bound));
 }
 
 export interface Rect extends Box {}
@@ -348,6 +525,8 @@ export interface LabelContext {
   frame?: Box;
   /** Prefer spots near the route's last point (a role name at the part end, issue 238). */
   towardEnd?: boolean;
+  /** The end containers of a line between nested nodes: a spot inside them first (issue 292). */
+  within?: Box;
 }
 
 /** Half-size of the zone around a route end that a label keeps off (the arrowhead). */
@@ -486,7 +665,8 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
   const pickNear = (list: Rect[]) =>
     list.find((c) => nodeFree(c, 4) && othersFree(c) && near(c)) ?? list.find((c) => nodeFree(c, 4) && labelsFree(c) && near(c)) ?? list.find((c) => nodeFree(c, 2) && labelsFree(c) && near(c)) ??
     list.find((c) => leafFree(c) && othersFree(c) && near(c)) ?? list.find((c) => leafFree(c) && labelsFree(c) && near(c));
-  const best = pickNear(off.filter(inFrame)) ?? pickNear(off);
+  const inWithin = (c: Rect) => !!ctx.within && contains(ctx.within, c, 0);
+  const best = (ctx.within ? pickNear(off.filter((c) => inFrame(c) && inWithin(c))) : undefined) ?? pickNear(off.filter(inFrame)) ?? pickNear(off);
   if (best || strict) return best;
   // The frame is a preference: a spot inside it first, then any spot off the route.
   return pick(off.filter(inFrame)) ?? pick(off) ?? cands[0] ?? { x: 0, y: 0, w, h };
