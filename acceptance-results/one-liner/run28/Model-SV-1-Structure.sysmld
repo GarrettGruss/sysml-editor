@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::Systems::DispatchSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::CallSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::LocationService"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::CadSystem"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::RadioSystem"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::EmergencyDispatchSystems"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}
