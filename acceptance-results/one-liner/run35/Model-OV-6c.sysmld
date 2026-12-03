@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Operations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operations::caller"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operations::dispatchCenter"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operations::responder"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Operations::callReportMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Operations::dispatchOrderMsg",
+      "source": "n3",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Operations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operations::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operations::dispatchCenter",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operations::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e3",
+      "ref": "Model::Operations::callReport",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Operations::dispatchOrder",
+      "source": "n3",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

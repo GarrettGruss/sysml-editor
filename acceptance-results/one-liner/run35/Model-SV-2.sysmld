@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::DispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::DispatchSystem"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}

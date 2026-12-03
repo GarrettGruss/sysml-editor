@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::DispatchSystem",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::DispatchSystem"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::AcceptCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::DispatchResponders",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e3",
+      "ref": "Model::callToResponders",
+      "source": "n2",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

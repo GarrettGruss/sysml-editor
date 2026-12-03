@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Operations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operations::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operations::dispatchCenter",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operations::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Operations",
+        "kind": "connect",
+        "ends": [
+          "caller",
+          "dispatchCenter"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Operations",
+        "kind": "connect",
+        "ends": [
+          "dispatchCenter",
+          "responder"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

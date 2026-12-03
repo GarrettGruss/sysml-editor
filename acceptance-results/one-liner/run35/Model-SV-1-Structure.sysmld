@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::DispatchSystem"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}
