@@ -383,7 +383,7 @@
         },
         {
           "command": "sysml.tree.createRelationship",
-          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@2.4"
         },
         {

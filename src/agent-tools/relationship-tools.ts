@@ -28,7 +28,7 @@ const relationshipKindsTool: ToolDefinition = {
   handler(input, ctx) {
     const a = end(ctx, input.source, "source");
     const b = end(ctx, input.target, "target");
-    const kinds = relationshipKinds(ctx.index, a, b).map((k) => ({ kind: k.kind, valid: k.valid, ...(k.reason ? { reason: k.reason } : {}) }));
+    const kinds = relationshipKinds(ctx.index, a, b, { deep: true }).map((k) => ({ kind: k.kind, valid: k.valid, ...(k.reason ? { reason: k.reason } : {}) }));
     return { text: JSON.stringify({ source: a.qualifiedName, target: b.qualifiedName, valid: kinds.filter((k) => k.valid).map((k) => k.kind), kinds }, null, 2) };
   },
 };

@@ -47,7 +47,7 @@ export async function createRelationshipFromTree(deps: { service: ModelService; 
   if (!candidates.length) return { ok: false, reason: `${name(from)} cannot be related to any other element: no relationship kind is valid for it.` };
   const other = await deps.pick(candidates.map((e) => ({ label: e.name ?? "", description: e.kind, detail: e.qualifiedName ?? "", element: e })), { title: `Create Relationship from ${name(from)}`, placeHolder: "Choose the other end", matchOnDescription: true, matchOnDetail: true });
   if (!other) return undefined;
-  const chosen = await chooseKind(deps.pick, from, other.element, relationshipKinds(deps.index, from, other.element));
+  const chosen = await chooseKind(deps.pick, from, other.element, relationshipKinds(deps.index, from, other.element, { deep: true }));
   if (!chosen) return undefined;
   if ("problem" in chosen) return { ok: false, reason: chosen.problem };
   return deps.service.relate(from, other.element, chosen.kind);

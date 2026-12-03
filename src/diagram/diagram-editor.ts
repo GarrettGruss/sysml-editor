@@ -897,7 +897,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const a = this.targetOf(doc, intent.sourceId);
         const b = this.targetOf(doc, intent.targetId);
         if (!a || !b) return this.notice(doc, "Both elements must be resolved to create a relationship.");
-        const chosen = await chooseKind((items, o) => this.ui.pick(items as never, o) as never, a.element, b.element, relationshipKinds(this.model.index, a.element, b.element), intent.relation);
+        const chosen = await chooseKind((items, o) => this.ui.pick(items as never, o) as never, a.element, b.element, relationshipKinds(this.model.index, a.element, b.element, { deep: true }), intent.relation);
         if (!chosen) return;
         if ("problem" in chosen) return this.notice(doc, chosen.problem);
         // The kinds the connect gesture already draws go through it (placement on this diagram, one undo entry); allocate is a plain model edit.

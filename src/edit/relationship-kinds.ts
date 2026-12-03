@@ -35,25 +35,29 @@ export function refusalText(kind: RelationshipKind, a: Element, b: Element, reas
   return `A ${kind} cannot go from ${describeElement(a)} to ${describeElement(b)}: ${reason}`;
 }
 
-/** The valid relationship kinds from `source` to `target`, and a reason for each refused kind. */
-export function relationshipKinds(index: ModelIndex, source: Element, target: Element): RelationshipKindEntry[] {
+/**
+ * The valid relationship kinds from `source` to `target`, and a reason for each refused kind. By default only structural rules are
+ * applied (no planner runs, nothing is parsed), which is cheap enough to filter a whole model. With `deep`, specialization also runs
+ * its planner (same kind, no cycle, not already specialized); use that for one pair.
+ */
+export function relationshipKinds(index: ModelIndex, source: Element, target: Element, opts: { deep?: boolean } = {}): RelationshipKindEntry[] {
   const out: RelationshipKindEntry[] = [];
   const add = (kind: RelationshipKind, problem: string | undefined, plan?: () => PlanResult) =>
     out.push(problem === undefined ? { kind, valid: true, ...(plan ? { plan } : {}) } : { kind, valid: false, reason: refusalText(kind, source, target, problem) });
   const same = source === target ? "the two elements are the same" : undefined;
   const named = (e: Element) => (e.name === undefined ? `${describeElement(e)} has no name` : undefined);
 
-  // Specialization: the planner owns the rules (same kind, no cycle, not already specialized).
-  const sp = same ?? (source.isDefinition ? undefined : `${describeElement(source)} is a ${source.kind}; only definitions can be specialized`);
+  // Specialization: structural rules here; the planner (cycle, duplicate) only when `deep`.
+  const sp = same ?? (!source.isDefinition ? `${describeElement(source)} is a ${source.kind}; only definitions can be specialized` : !target.isDefinition || target.kind !== source.kind ? `${describeElement(source)} is a ${source.kind} and can only specialize another ${source.kind}` : undefined);
   if (sp !== undefined) add("specialization", sp);
   else {
-    const r = planSpecialize(index, source, target);
-    add("specialization", r.ok ? undefined : r.reason, () => planSpecialize(index, source, target));
+    const r = opts.deep ? planSpecialize(index, source, target) : undefined;
+    add("specialization", r && !r.ok ? r.reason : undefined, () => planSpecialize(index, source, target));
   }
 
   const reqFirst = isReq(source);
   const reqSecond = isReq(target);
-  add("satisfy", same ?? (reqFirst === reqSecond ? "one end must be a requirement and the other the element that satisfies it" : undefined), () => (reqFirst ? planSatisfy(index, source, target) : planSatisfy(index, target, source)));
+  add("satisfy", same ?? (reqFirst === reqSecond ? "one end must be a requirement and the other the element that satisfies it" : (reqFirst ? target : source).kind.includes("package") ? "a package cannot satisfy a requirement" : undefined), () => (reqFirst ? planSatisfy(index, source, target) : planSatisfy(index, target, source)));
   const [req, vc] = reqFirst ? [source, target] : [target, source];
   add("verify", same ?? (isReq(req) && isCase(vc) ? undefined : "one end must be a requirement and the other a verification case"), () => planVerify(index, req, vc));
   add("derivation", same ?? (!reqFirst || !reqSecond ? "both ends must be requirements" : source.kind === "requirement def" || target.kind === "requirement def" ? "a derivation connects requirement usages, not definitions" : undefined), () => planDerivation(index, source, [target]));
