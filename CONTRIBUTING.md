@@ -32,7 +32,8 @@ Work PRs follow the same convention for their titles (`feat(diagram): ...`, `fix
 2. **Do the work in work PRs.** Each piece of work gets its own branch, created from the deploy branch, and its own pull request that targets the deploy branch, not `main`, and names its issue.
 3. **Merge work PRs into the deploy branch.** Agents may open, close, and merge pull requests that target a deploy branch. A work PR should pass type checking and tests before it is merged.
 4. **Human review.** A human reviews the deploy PR, deletes everything from the `---- DELETE BEFORE MERGING ----` line down, and merges it into `main`. The PR title and remaining description become the merge commit message. This is the only way changes reach `main`.
-5. **Tag the version.** After the deploy PR is merged, tag the merge commit on `main` as `v<version>` and push the tag.
+5. **Tag the version.** After the deploy PR is merged, tag the merge commit on `main` as `v<version>` (an annotated tag) and push the tag. Before tagging, check that `package.json` and `cli/package.json` both say `<version>`; the release workflow fails otherwise.
+6. **Let the workflow publish the release.** Pushing the tag runs `.github/workflows/release.yml`, which tests and packages the extension and the CLI and creates the GitHub release with the `.vsix`, the CLI package, `install.sh` and `SHA256SUMS`, using GitHub's generated release notes. Do not create the release by hand: the workflow's final step fails if the release already exists, and the release is left without its files. If the workflow fails, fix the cause, delete any partial release, and re-run it (or move the tag if the tagged commit itself was wrong).
 
 ## Who may do what
 
