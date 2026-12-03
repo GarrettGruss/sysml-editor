@@ -16,7 +16,8 @@ function walk(index: ModelIndex, tops: Element[], child: (e: Element) => boolean
     const def = view === "OV-5a" && e.isUsage ? e.typeNames.map((t) => index.resolve(t, e)).find((x) => x?.isDefinition && dodafNames(index, x).length > 0) : undefined;
     const d = doc(e) || (def ? doc(def) : "");
     if (!d) gaps.push({ view, element: label(e), message: "element has no documentation" });
-    const name = def && e.name && def.name !== e.name ? `${def.name} (${e.name})` : (def?.name ?? e.name ?? e.kind);
+    const typed = view === "OV-4" && e.isUsage && e.name && e.typeNames.length > 0 ? `${e.name} : ${e.typeNames.join(", ")}` : undefined;
+    const name = typed ?? (def && e.name && def.name !== e.name ? `${def.name} (${e.name})` : (def?.name ?? e.name ?? e.kind));
     rows.push([String(depth + 1), INDENT.repeat(depth) + name, d]);
     const next = new Set(path).add(e);
     const kids = [...e.members];

@@ -145,7 +145,7 @@ describe("StdV-1 and DIV-2", () => {
     expect(buildOv5a(m.ix, m.root).rows.map((r) => r[1]!.replace(/&nbsp;/g, "").trim())).toEqual(["Act", "Sub"]);
     const ov4 = buildOv4(m.ix, m.root).rows.map((r) => [r[0], r[1]!.trim()]);
     expect(ov4).toContainEqual(["1", "Org"]);
-    expect(ov4).toContainEqual(["2", "staff"]);
+    expect(ov4).toContainEqual(["2", "staff : Worker"]);
   });
   it("DIV-2 shows multiplicity and flags untyped attributes", () => {
     const t = buildDiv2(ix, root);

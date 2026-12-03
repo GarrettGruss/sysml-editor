@@ -33,7 +33,7 @@ const createRequirement: ToolDefinition = {
   name: "sysml_create_requirement",
   description:
     "Create a requirement in a package: `requirement <'ID'> name;` (or `requirement def` with `definition: true`), with optional documentation as a doc comment, exactly as the requirements editor's Add Requirement does. " +
-    "`owner` is the qualified name of the package (or definition) to add it to. Text containing the comment terminator star-slash is stored as star-backslash-slash. Applied directly, saved, one undo step. Refused for files with syntax errors, existing names and in an untrusted workspace. Returns JSON with the new element's qualifiedName and the files changed.",
+    "`owner` is the qualified name of the package (or definition) to add it to. Text containing the comment terminator star-slash is stored as star-backslash-slash. Applied directly, saved, one undo step. Refused for files with syntax errors, existing names and in an untrusted workspace. Returns JSON with the new element's qualifiedName, name, id (short name) when given, and the files changed.",
   inputSchema: {
     type: "object",
     properties: {
@@ -58,7 +58,7 @@ const createRequirement: ToolDefinition = {
         ...(input.definition === true ? { definition: true } : {}),
       }),
     );
-    return summary(ctx, r, { created: { qualifiedName: r.element?.qualifiedName, kind: input.definition === true ? "requirement def" : "requirement", name: input.name } });
+    return summary(ctx, r, { created: { qualifiedName: r.element?.qualifiedName, kind: input.definition === true ? "requirement def" : "requirement", name: input.name, ...(typeof input.id === "string" && input.id !== "" ? { id: input.id, shortName: input.id } : {}) } });
   },
 };
 

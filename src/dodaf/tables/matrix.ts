@@ -17,7 +17,7 @@ function peers(index: ModelIndex, root: Element, el: Element): Element[] {
 
 /** Rows are operational activities, columns system functions; a cell is marked per `allocate` or `satisfy`. */
 export function buildSv5a(index: ModelIndex, root: Element): Table {
-  const allActs = annotated(index, root, "OperationalActivity");
+  const tagAct = annotated(index, root, "OperationalActivity");
   const allFns = annotated(index, root, "SystemFunction");
   // A container (it owns another tagged element of its kind) is left out: its children are listed and carry the allocation.
   const holdsOther = (list: Element[]) => (e: Element): boolean => list.some((k) => k !== e && nested(e, k));
@@ -32,6 +32,11 @@ export function buildSv5a(index: ModelIndex, root: Element): Table {
     return [...new Set(items.map((e) => { const d = tagged(e); return d && count.get(d) === 1 ? d : e; }))].sort((x, y) => cmp(show(x), show(y)));
   };
   const show = (e: Element): string => { const d = tagged(e); return d ? `${d.name} (${e.name})` : (e.name ?? ""); };
+  const allocEnds = descendants(root).filter((e) => ["allocation", "allocate"].includes(e.kind)).map((e) => ({ e, ends: e.ends.map((n) => index.resolve(n, e)).filter((r): r is Element => !!r) }));
+  // An allocation to an untagged step (child action) of a tagged activity counts as an allocation to that step: the step is listed, the container is left out (#264).
+  const inTagged = (e: Element): boolean => tagAct.some((t) => t !== e && nested(t, e));
+  const steps = [...new Set(allocEnds.flatMap((a) => a.ends).filter((x) => x.kind.includes("action") && !tagAct.includes(x) && dodafNames(index, x).length === 0 && inTagged(x)))];
+  const allActs = [...tagAct, ...steps];
   const acts = byDef(allActs);
   const fns = byDef(allFns);
   const marks = new Set<string>();
@@ -43,6 +48,16 @@ export function buildSv5a(index: ModelIndex, root: Element): Table {
     for (const a of ends.flatMap(same)) for (const b of ends.flatMap(same)) if (acts.includes(a) && fns.includes(b)) marks.add(`${label(a)}\0${label(b)}`);
   }
   const gaps: Gap[] = [];
+  const reported = new Set<Element>();
+  for (const a of allocEnds) {
+    if (!a.ends.some((x) => fns.some((f) => f === x || peers(index, root, x).includes(f) || peers(index, root, f).includes(x)))) continue;
+    for (const x of a.ends) {
+      if (x.kind.includes("action") && dodafNames(index, x).length === 0 && !inTagged(x) && !tagged(x) && !reported.has(x)) {
+        reported.add(x);
+        gaps.push({ view: "SV-5a", element: label(x), message: "allocation target is not tagged #OperationalActivity and is not inside a tagged activity: tag it (or the activity that contains it) #OperationalActivity" });
+      }
+    }
+  }
   const rows = acts.map((a) => {
     const cells = fns.map((f) => (marks.has(`${label(a)}\0${label(f)}`) ? MARK : ""));
     if (!cells.includes(MARK)) gaps.push({ view: "SV-5a", element: label(a), message: "operational activity is not allocated to any system function" });
