@@ -140,6 +140,16 @@ describe("edit tools", () => {
     expect(host.applied).toHaveLength(0);
   });
 
+  it("rename accepts name as an alias for newName", async () => {
+    const { host, ctx } = setup();
+    const bad = await call(ctx, "sysml_rename_element", { element: "VehicleModel::Engine", newName: "A", name: "B" });
+    expect(bad.isError).toBe(true);
+    expect(host.applied).toHaveLength(0);
+    const r = await call(ctx, "sysml_rename_element", { element: "VehicleModel::Engine", name: "Motor" });
+    expect(r.isError).toBeUndefined();
+    expect(r.json).toMatchObject({ qualifiedName: "VehicleModel::Motor" });
+  });
+
   it("rename reports references updated and not judged", async () => {
     const { host, ctx } = setup();
     const r = await call(ctx, "sysml_rename_element", { element: "VehicleModel::Engine", newName: "Motor" });
