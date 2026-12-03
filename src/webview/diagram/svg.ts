@@ -297,6 +297,11 @@ export function mergeCandidates(vm: ViewModel, overrides?: BuildExtras["override
   return out;
 }
 
+/** How far a computed route may leave the union of its end containers (issue 292). */
+const ROUTE_BOUND = 40;
+const unionBox = (a: Box, b: Box): Box => { const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; };
+const grownBox = (b: Box, m: number): Box => ({ x: b.x - m, y: b.y - m, w: b.w + 2 * m, h: b.h + 2 * m });
+
 export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: Measure, o: SvgOptions = {}, extras: BuildExtras = {}): SvgResult {
   const abs = absoluteBoxes(vm, rel);
   const d = depth(vm);
@@ -338,6 +343,9 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // with the item (issue 248). Candidates are routed last: one whose succession was not drawn gets a line of its own.
   const candidates = mergeCandidates(vm, extras.overrides);
   const mergedInto = new Map<string, string>();
+  /** The outermost container of a node (the node itself at the top level). */
+  const outermostId = (id: string) => { let cur = id; for (let i = 0; i < 100; i++) { const n = byId.get(cur); const up = n ? (n.attachedTo ?? n.parent) : undefined; if (up === undefined || !abs.has(up)) break; cur = up; } return cur; };
+  const outermost = (id: string) => abs.get(outermostId(id))!;
   const routeOrder = [...vm.edges.filter((e) => !candidates.has(e.id)), ...vm.edges.filter((e) => candidates.has(e.id))];
   for (const e of routeOrder) {
     const s = abs.get(e.source);
@@ -378,13 +386,18 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const bands = userRoute ? [] : vm.nodes.filter((n) => parentIds.has(n.id) && n.id !== e.source && n.id !== e.target && !portOwners.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n));
     const obstacles = [...bands, ...vm.nodes.filter((n) => n.shape !== "port" && !skip.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...loopBoxes.filter((b) => b.node !== e.source && b.node !== e.target).map((b) => b.box)];
     // A stored route that no longer fits (an end moved or was resized) keeps its interior bends where it can.
-    const stored = extras.overrides?.get(e.id)?.points ?? extras.routes?.get(e.id) ?? e.points;
+    // ELK lays out one edge per pair of nodes; a line with one back the other way is routed here with it, so the two
+    // run side by side instead of one going round the other (issue 292).
+    const backAndForth = vm.edges.some((x) => x.source === e.target && x.target === e.source && !x.fixed);
+    const stored = extras.overrides?.get(e.id)?.points ?? (backAndForth ? undefined : extras.routes?.get(e.id)) ?? e.points;
     const kept = stored && !routeFits(stored as Pt[], s, t) ? repairRoute(stored, s, t) : undefined;
     // The containers of the ends (not the ends themselves nor a port's owner): a computed route crosses their borders but keeps clear of them (#275).
     const ancestors = new Set<string>();
     for (const end of [e.source, e.target]) for (let cur = byId.get(end)?.parent, i = 0; cur !== undefined && i < 100; cur = byId.get(cur)?.parent, i++) ancestors.add(cur);
     const frames = userRoute ? [] : [...ancestors].filter((id) => id !== e.source && id !== e.target && !portOwners.has(id) && abs.has(id)).map((id) => abs.get(id)!);
-    let pts = edgeRoute(endOf(e.source), endOf(e.target), kept ?? stored, obstacles, drawn.map((d) => d.pts), frames);
+    // A computed route keeps within its end containers (the outermost ones) and a margin, when any route there exists (issue 292).
+    const bound = userRoute ? undefined : grownBox(unionBox(outermost(e.source), outermost(e.target)), ROUTE_BOUND);
+    let pts = edgeRoute(endOf(e.source), endOf(e.target), kept ?? stored, obstacles, drawn.map((d) => d.pts), frames, bound);
     // Edges between the same two ends are fanned: the n-th is offset 16 px sideways from the first one's route (D74, #215).
     const pair = [e.source, e.target].sort().join("\u0000");
     const twin = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && ((d.e.source === e.source && d.e.target === e.target) || (d.e.source === e.target && d.e.target === e.source))).length;
@@ -534,7 +547,10 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     // Not the line it is merged with: that is its own line.
     const twinOf = mergedInto.get(d.e.id);
     const others = drawn.filter((x) => x !== d && x.e.id !== twinOf && mergedInto.get(x.e.id) !== d.e.id).map((x) => x.pts);
-    const ctx = { nodes: allNodes, containers, frame, routes: others, labels: [...labels.values()], towardEnd: d.e.style === "composition" };
+    // A line between nested nodes is labelled inside its end containers (issue 292).
+    const nestedEnds = outermostId(d.e.source) !== d.e.source && outermostId(d.e.target) !== d.e.target;
+    const within = nestedEnds ? unionBox(outermost(d.e.source), outermost(d.e.target)) : undefined;
+    const ctx = { nodes: allNodes, containers, frame, routes: others, labels: [...labels.values()], towardEnd: d.e.style === "composition", ...(within ? { within } : {}) };
     // An item flow drawn on a succession's line says so above its item, so the control flow can be told apart (issue 270).
     const tagged = (sz: ReturnType<typeof labelSize>): ReturnType<typeof labelSize> => {
       if (!twinOf) return sz;
@@ -547,11 +563,11 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     // before it is put further away (issues 248, 258).
     const full = size.w;
     for (const frac of [0.6, 0.4]) {
-      if (box && !containers.some((c) => straddles(box!, c))) break;
+      if (box && !containers.some((c) => straddles(box!, c)) && (!within || contains(within, box))) break;
       const narrow = tagged(labelSize(d.e.label, measure, full * frac));
       if (narrow.lines.length < 2) continue;
       const b = placeLabelNear(d.pts, narrow.w, narrow.h, d.ends, ctx);
-      if (b && (!box || !containers.some((c) => straddles(b, c)))) { box = b; size = narrow; }
+      if (b && (!box || (!containers.some((c) => straddles(b, c)) && (!within || contains(within, b) || !contains(within, box))))) { box = b; size = narrow; }
     }
     labels.set(d.e.id, box ?? placeLabel(d.pts, size.w, size.h, d.ends, ctx));
     labelLines.set(d.e.id, size.lines);

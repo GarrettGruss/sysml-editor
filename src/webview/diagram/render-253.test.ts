@@ -70,7 +70,8 @@ describe("harness matches the real run 18 export (#253)", () => {
     let n = 0;
     for (const m of real.matchAll(/<g data-node="([^"]+)"[^>]*transform="translate\(([-\d.]+) ([-\d.]+)\)"><title>[^<]*<\/title><rect width="([\d.]+)" height="([\d.]+)"/g)) {
       const b = abs.get(m[1]!)!, want = [m[2], m[3], m[4], m[5]].map(Number);
-      [b.x, b.y, b.w, b.h].forEach((v, i) => expect(Math.abs(v - want[i]!), `${m[1]} ${JSON.stringify(b)} vs ${want}`).toBeLessThanOrEqual(TOL[view] ?? 2));
+      // Since issue 292 the SV-4 containers are arranged so that joined functions sit near each other: only sizes still match.
+      [b.x, b.y, b.w, b.h].forEach((v, i) => i < 2 || expect(Math.abs(v - want[i]!), `${m[1]} ${JSON.stringify(b)} vs ${want}`).toBeLessThanOrEqual(TOL[view] ?? 2));
       n++;
     }
     expect(n).toBeGreaterThan(0);

@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "Model::Systems::recommendUnit",
+      "parent": "n4"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Systems::issueOrder",
+      "parent": "n5"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Systems::trackUnits",
+      "parent": "n4"
+    },
+    {
+      "id": "n13",
+      "ref": "Model::Systems::reportStatus",
+      "parent": "n6"
+    },
+    {
+      "id": "n14",
+      "ref": "Model::Systems::relayStatus",
+      "parent": "n5"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallHandlingSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::LocationService"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::CadSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::RadioSystem"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::MobileTerminal"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::receiveCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::locateCaller",
+      "parent": "n3"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Systems::recordIncident",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Systems",
+        "kind": "flow",
+        "ends": [
+          "receiveCall",
+          "locateCaller"
+        ]
+      },
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "Model::Systems",
+        "kind": "flow",
+        "ends": [
+          "receiveCall",
+          "recordIncident"
+        ]
+      },
+      "source": "n7",
+      "target": "n9"
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "Model::Systems",
+        "kind": "flow",
+        "ends": [
+          "issueOrder",
+          "reportStatus"
+        ]
+      },
+      "source": "n11",
+      "target": "n13"
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "Model::Systems",
+        "kind": "flow",
+        "ends": [
+          "reportStatus",
+          "relayStatus"
+        ]
+      },
+      "source": "n13",
+      "target": "n14"
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "Model::Systems",
+        "kind": "flow",
+        "ends": [
+          "relayStatus",
+          "trackUnits"
+        ]
+      },
+      "source": "n14",
+      "target": "n12"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Systems",
+        "kind": "flow",
+        "ends": [
+          "locateCaller",
+          "recordIncident"
+        ]
+      },
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Systems",
+        "kind": "flow",
+        "ends": [
+          "recordIncident",
+          "recommendUnit"
+        ]
+      },
+      "source": "n9",
+      "target": "n10"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Systems",
+        "kind": "flow",
+        "ends": [
+          "recommendUnit",
+          "issueOrder"
+        ]
+      },
+      "source": "n10",
+      "target": "n11"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::Systems",
+        "kind": "flow",
+        "ends": [
+          "trackUnits",
+          "recommendUnit"
+        ]
+      },
+      "source": "n12",
+      "target": "n10"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "Model::Systems",
+        "kind": "flow",
+        "ends": [
+          "reportStatus",
+          "trackUnits"
+        ]
+      },
+      "source": "n13",
+      "target": "n12"
+    }
+  ],
+  "dodaf": true
+}

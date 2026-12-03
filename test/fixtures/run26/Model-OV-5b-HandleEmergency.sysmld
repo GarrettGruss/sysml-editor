@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Operations::HandleEmergency",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operations::HandleEmergency"
+    },
+    {
+      "id": "n10",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "done",
+        "ends": []
+      },
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operations::HandleEmergency::answerCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operations::HandleEmergency::interviewCaller",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operations::HandleEmergency::createIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operations::HandleEmergency::selectUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Operations::HandleEmergency::dispatchUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Operations::HandleEmergency::monitorResponse",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Operations::HandleEmergency::closeIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "start",
+        "ends": []
+      },
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "answerCall"
+        ]
+      },
+      "source": "n9",
+      "target": "n2"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "flow",
+        "ends": [
+          "interviewCaller",
+          "createIncident"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "flow",
+        "ends": [
+          "createIncident",
+          "selectUnit"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "flow",
+        "ends": [
+          "selectUnit",
+          "dispatchUnit"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "flow",
+        "ends": [
+          "dispatchUnit",
+          "monitorResponse"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "answerCall",
+          "interviewCaller"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "interviewCaller",
+          "createIncident"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "createIncident",
+          "selectUnit"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "selectUnit",
+          "dispatchUnit"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "dispatchUnit",
+          "monitorResponse"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "closeIncident",
+          "done"
+        ]
+      },
+      "source": "n8",
+      "target": "n10"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "monitorResponse",
+          "closeIncident"
+        ]
+      },
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "flow",
+        "ends": [
+          "answerCall",
+          "interviewCaller"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

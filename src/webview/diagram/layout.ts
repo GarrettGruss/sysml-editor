@@ -298,6 +298,71 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     return out;
   };
 
+  /**
+   * Top-level containers joined only through their nested nodes, put on the grid (order and number of columns) that
+   * keeps every pair of joined nested nodes nearest each other, with no other container across the way between them
+   * and the drawing not far wider than tall (issue 292). Undefined when ELK's own placement is about as good.
+   */
+  const arrange = (loose: VmNode[], res: ElkGraph, sizes: Map<string, { w: number; h: number }>, gap: number): ElkGraph | undefined => {
+    const ids = new Set(loose.map((k) => k.id));
+    const kids = res.children ?? [];
+    if (kids.length !== loose.length) return undefined;
+    const dims = new Map(kids.map((c) => [c.id, { w: c.width, h: c.height }] as const));
+    // The centre of a node relative to its top-level container.
+    const centre = (id: string): { top: string; x: number; y: number } | undefined => {
+      const own = ids.has(id) ? sizes.get(id) : boxes.get(id);
+      if (!own) return undefined;
+      let x = own.w / 2, y = own.h / 2, cur: string | undefined = id;
+      while (cur !== undefined && !ids.has(cur)) { const b = boxes.get(cur); if (!b) return undefined; x += b.x; y += b.y; cur = byId.get(cur)?.parent; }
+      return cur === undefined ? undefined : { top: cur, x, y };
+    };
+    const links = vm.edges.flatMap((e) => { const s = centre(e.source), t = centre(e.target); return s && t && s.top !== t.top ? [{ s, t }] : []; });
+    if (!links.length) return undefined;
+    const score = (pos: Map<string, { x: number; y: number }>): number => {
+      const rect = (id: string) => ({ ...pos.get(id)!, ...dims.get(id)! });
+      let cost = 0;
+      for (const l of links) {
+        const a = pos.get(l.s.top)!, b = pos.get(l.t.top)!;
+        const p = { x: a.x + l.s.x, y: a.y + l.s.y }, q = { x: b.x + l.t.x, y: b.y + l.t.y };
+        cost += Math.abs(p.x - q.x) + Math.abs(p.y - q.y);
+        // Containers one above the other: the line cannot come in across a header, so it goes round a side.
+        const ra = rect(l.s.top), rb = rect(l.t.top);
+        if (ra.x < rb.x + rb.w && rb.x < ra.x + ra.w) cost += 300;
+        // Against the reading order (issue 244): the target in an earlier row, or left of its source in the same row.
+        if (rb.y < ra.y - 1 || (Math.abs(rb.y - ra.y) < 1 && rb.x < ra.x)) cost += 600;
+        // A container across the way between the two is a detour around it.
+        const lo = { x: Math.min(p.x, q.x), y: Math.min(p.y, q.y) }, hi = { x: Math.max(p.x, q.x), y: Math.max(p.y, q.y) };
+        for (const id of ids) {
+          if (id === l.s.top || id === l.t.top) continue;
+          const r = rect(id);
+          if (r.x <= hi.x && lo.x <= r.x + r.w && r.y <= hi.y && lo.y <= r.y + r.h) cost += 300;
+        }
+      }
+      let w = 0, h = 0, x0 = Infinity, y0 = Infinity;
+      for (const id of ids) { const r = rect(id); w = Math.max(w, r.x + r.w); h = Math.max(h, r.y + r.h); x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); }
+      const asp = Math.max((w - x0) / (h - y0), (h - y0) / (w - x0));
+      return cost + (asp > MAX_CONTAINER_ASPECT ? 2000 * (asp - MAX_CONTAINER_ASPECT) : 0);
+    };
+    const order = kids.map((c) => c.id);
+    const perms: string[][] = [];
+    const permute = (rest: string[], acc: string[]) => { if (!rest.length) perms.push(acc); else rest.forEach((id, i) => permute([...rest.slice(0, i), ...rest.slice(i + 1)], [...acc, id])); };
+    permute(order, []);
+    let best: { pos: Map<string, { x: number; y: number }>; cost: number } | undefined;
+    for (let cols = 2; cols < order.length; cols++) for (const p of perms) {
+      const rows = Math.ceil(p.length / cols);
+      if (rows * cols - p.length >= cols) continue;
+      const colW = Array<number>(cols).fill(0), rowH = Array<number>(rows).fill(0);
+      p.forEach((id, i) => { colW[i % cols] = Math.max(colW[i % cols]!, dims.get(id)!.w); rowH[Math.floor(i / cols)] = Math.max(rowH[Math.floor(i / cols)]!, dims.get(id)!.h); });
+      const pos = new Map<string, { x: number; y: number }>();
+      p.forEach((id, i) => pos.set(id, { x: colW.slice(0, i % cols).reduce((t, w) => t + w + gap, 0), y: rowH.slice(0, Math.floor(i / cols)).reduce((t, h) => t + h + GAP + 20, 0) }));
+      const cost = score(pos);
+      if (!best || cost < best.cost - 0.01) best = { pos, cost };
+    }
+    const now = score(new Map(kids.map((c) => [c.id, { x: c.x ?? 0, y: c.y ?? 0 }] as const)));
+    if (!best || best.cost >= now * 0.85) return undefined;
+    return { ...res, children: kids.map((c) => ({ ...c, ...best!.pos.get(c.id)! })), edges: (res.edges ?? []).map((e) => ({ ...e, sections: [] })) };
+  };
+
   const place = async (pid: string | undefined, loose: VmNode[], sizes: Map<string, { w: number; h: number }>): Promise<{ pos: Map<string, { x: number; y: number }>; routes: { id: string; pts: Pt[] }[] }> => {
     const ids = new Set(loose.map((k) => k.id));
     const seen = new Map<string, NonNullable<ElkGraph["edges"]>[number]>();
@@ -428,6 +493,25 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
         const between = vm.edges.filter((e) => { const s = liftTo(e.source, pid), t = liftTo(e.target, pid); return e.label && s !== undefined && t !== undefined && s !== t && ids.has(s) && ids.has(t); });
         const g = gridOf(res, false, Math.max(0, ...between.map((e) => labelSize(e.label!, measure).w + 8)), true, edges);
         if (g && aspectOf(g, sizes) < aspectOf(res, sizes)) { res = g; wrapped = true; }
+      }
+      // Containers joined only by lines between their nested nodes: ELK sees one edge per pair of containers, not where
+      // those nodes sit inside them, so two joined nodes may end up on opposite sides of the drawing (issue 292).
+      const arranged = pid === undefined && !z && !flowsDown(vm) && !tree && loose.length >= 3 && loose.length <= 6 && loose.every((k) => children.has(k.id)) && edges.length > 0 && edges.every((ed) => liftedIds.has(ed.id)) ? arrange(loose, res, sizes, Number(between)) : undefined;
+      if (arranged) { res = arranged; wrapped = true; }
+      // The nodes of one rank of a generalization tree share a top line, whatever their heights: ELK centres them on the
+      // layer, so a shorter sibling stood lower than the others (issue 292).
+      if (tree && res.children?.length) {
+        const kids2 = [...res.children].sort((p, q) => (p.y ?? 0) - (q.y ?? 0));
+        let moved = false;
+        const top = new Map<string, number>();
+        for (const c of kids2) {
+          const y = c.y ?? 0;
+          const rank = kids2.find((o) => top.has(o.id) && (o.y ?? 0) < y + c.height && y < (o.y ?? 0) + o.height);
+          const t = rank ? top.get(rank.id)! : y;
+          top.set(c.id, t);
+          if (Math.abs(t - y) > 0.5) moved = true;
+        }
+        if (moved) { res = { ...res, children: res.children.map((c) => ({ ...c, y: top.get(c.id)! })) }; wrapped = true; }
       }
       // A wrapped layout may leave an empty band above its first row or left of its first column: close it (#222).
       const kidsOut = res.children ?? [];
