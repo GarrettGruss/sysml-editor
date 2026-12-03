@@ -21,7 +21,7 @@ import { buildSvg } from "./svg.js";
 const inTree = (a: string, b: string, routes: ReadonlyMap<string, readonly { x: number; y: number }[]>) => /^d:specialization:/.test(a) && /^d:specialization:/.test(b) && a.split(":")[3] === b.split(":")[3] && sameEnd(routes.get(a), routes.get(b));
 const sameEnd = (p?: readonly { x: number; y: number }[], q?: readonly { x: number; y: number }[]) => !!p && !!q && Math.abs(p.at(-1)!.x - q.at(-1)!.x) < 0.5 && Math.abs(p.at(-1)!.y - q.at(-1)!.y) < 0.5;
 
-// Close to the webview's canvas measure of 12 px / 10 px Segoe UI / Arial (average glyph widths).
+// Close to the webview's canvas measure of 12 px / 10 px Arial (average glyph widths).
 const measure: Measure = (t, s) => t.length * (s === "small" ? 5.5 : 6.5);
 const elk = new ELK() as unknown as ElkLike;
 const dir = new URL("../../../test/fixtures/run15/", import.meta.url);

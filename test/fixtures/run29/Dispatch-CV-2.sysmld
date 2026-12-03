@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Dispatch::Capabilities",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::Dispatch::Capabilities::EmergencyResponse"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Dispatch::Capabilities::CallHandling"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Dispatch::Capabilities::ResponderDispatch"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Dispatch::Capabilities::IncidentTracking"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}
