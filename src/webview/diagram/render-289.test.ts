@@ -12,7 +12,7 @@ import { dropPackageFrame } from "../../dodaf/diagram-builds.js";
 import { arialMeasure as measure } from "./arial-measure.js";
 import { absoluteBoxes } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
-import { boxRouteDist, LABEL_REACH, labelOnRoute, onBorder } from "./routing.js";
+import { boxRouteDist, cornerClear, LABEL_REACH, labelOnRoute, onBorder, spreadEnds } from "./routing.js";
 import { buildSvg, LIGHT_PALETTE } from "./svg.js";
 import type { Pt } from "./geometry.js";
 
@@ -82,8 +82,10 @@ describe("run 25 lines (#289)", () => {
       if (!r || e.source === e.target) continue;
       for (const [p, id] of [[r[0]!, e.source], [r.at(-1)!, e.target]] as const) {
         const n = vm.nodes.find((x) => x.id === id)!, b = abs.get(id)!;
-        if (n.shape === "port" || n.attachedTo !== undefined || Math.min(b.w, b.h) < 48) continue;
-        expect(cornerDist(p, b), `${e.id} at ${JSON.stringify(p)} on ${id} ${JSON.stringify(b)}`).toBeGreaterThanOrEqual(16);
+        if (n.shape === "port" || n.attachedTo !== undefined) continue;
+        // A side too short for 16 px from both corners keeps the fallback margin.
+        const side = Math.abs(p.x - b.x) <= 1.5 || Math.abs(p.x - b.x - b.w) <= 1.5 ? b.h : b.w;
+        expect(cornerDist(p, b), `${e.id} at ${JSON.stringify(p)} on ${id} ${JSON.stringify(b)}`).toBeGreaterThanOrEqual(cornerClear(side) - 0.01);
       }
     }
   });
@@ -115,5 +117,34 @@ describe("run 25 lines (#289)", () => {
     const p = abs.get("n2")!, m = abs.get("n4")!;
     expect(p.x + p.w / 2).toBeGreaterThan(m.x);
     expect(p.x + p.w / 2).toBeLessThan(m.x + m.w);
+  });
+});
+
+describe("run 25 layouts left out of the exact match (#289)", () => {
+  it.each([...CHANGED])("%s: no two sibling nodes overlap and every node lies inside its parent", async (view) => {
+    const { vm, abs } = await render(view);
+    const ns = vm.nodes.filter((n) => abs.has(n.id) && n.shape !== "port" && n.attachedTo === undefined);
+    for (const n of ns) {
+      const b = abs.get(n.id)!;
+      const par = n.parent !== undefined ? abs.get(n.parent) : undefined;
+      if (par) expect(b.x >= par.x && b.y >= par.y && b.x + b.w <= par.x + par.w && b.y + b.h <= par.y + par.h, `${n.id} outside ${n.parent}`).toBe(true);
+      for (const m of ns) {
+        if (m.id <= n.id || m.parent !== n.parent) continue;
+        const c = abs.get(m.id)!;
+        expect(b.x < c.x + c.w && c.x < b.x + b.w && b.y < c.y + c.h && c.y < b.y + b.h, `${n.id} overlaps ${m.id}`).toBe(false);
+      }
+    }
+  });
+});
+
+describe("corner clearance on a small box (#289)", () => {
+  it("a line into a box under 32 px tall is still re-aligned straight", () => {
+    // Two lines leave one side of a tall box at one point; the spread end of the one to a 24 px pill lies across from it but off its line.
+    const src = { x: 0, y: 0, w: 100, h: 200 }, pill = { x: 300, y: 150, w: 80, h: 24 }, other = { x: 300, y: 180, w: 80, h: 40 };
+    const a = { pts: [{ x: 100, y: 100 }, { x: 200, y: 100 }, { x: 200, y: 190 }, { x: 300, y: 190 }], src, tgt: other, ok: () => true };
+    const b = { pts: [{ x: 100, y: 100 }, { x: 200, y: 100 }, { x: 200, y: 172 }, { x: 300, y: 172 }], src, tgt: pill, ok: () => true };
+    spreadEnds([a, b]);
+    expect(b.pts.length, JSON.stringify(b.pts)).toBe(2);
+    expect(b.pts[0]!.y).toBe(b.pts[1]!.y);
   });
 });

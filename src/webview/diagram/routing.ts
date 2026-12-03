@@ -113,6 +113,8 @@ export const MIN_END_GAP = 16;
 const CORNER_CLEAR = 16;
 /** The closest an end moves to a corner of its node's side when the side is crowded. */
 const CORNER_FLOOR = 2;
+/** How far an end keeps from the corners of a side `len` long: CORNER_CLEAR, or CORNER_FLOOR on a side too short for it. */
+export const cornerClear = (len: number): number => (len > 2 * CORNER_CLEAR ? CORNER_CLEAR : CORNER_FLOOR);
 
 /** How many segments of `r` run on top of a segment of another route, plus how many of its ends share a point with another route's end. */
 export function overlapsWith(r: readonly Pt[], others: readonly (readonly Pt[])[]): number {
@@ -661,7 +663,8 @@ export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
       const os = sideOf(other, ob);
       if (!os || horiz(os) !== h || (h ? (other.x - end.x) * (e.side === "R" ? 1 : -1) <= 0 : (other.y - end.y) * (e.side === "D" ? 1 : -1) <= 0)) continue;
       const v = h ? end.y : end.x;
-      if (h ? v < ob.y + CORNER_CLEAR || v > ob.y + ob.h - CORNER_CLEAR : v < ob.x + CORNER_CLEAR || v > ob.x + ob.w - CORNER_CLEAR) continue;
+      const cc = cornerClear(h ? ob.h : ob.w);
+      if (h ? v < ob.y + cc || v > ob.y + ob.h - cc : v < ob.x + cc || v > ob.x + ob.w - cc) continue;
       const moved = h ? { x: other.x, y: v } : { x: v, y: other.y };
       // Not onto another line's end on that side of the other box.
       const crowded = all.some((o) => o !== g.it && [o.pts[0]!, o.pts[o.pts.length - 1]!].some((q, k) => (k ? o.tgt : o.src) === ob && sideOf(q, ob) === os && Math.abs(h ? q.y - v : q.x - v) < MIN_END_GAP));
@@ -875,7 +878,7 @@ export function moveOffDividers(items: DividerItem[], clear = 4): void {
     const near = end.dividers.flatMap((d) => [-8, 8, -12, 12].map((k) => box.y + d + k)).sort((a, b) => Math.abs(a - p.y) - Math.abs(b - p.y));
     const far = n === 2 ? (start ? it.tgt : it.src) : undefined;
     // A straight line may stay straight at this height: it keeps CORNER_CLEAR from the far box's corners too (issue 289).
-    const straight = (y: number) => n === 2 && (!far || far.box.y + CORNER_CLEAR <= y && y <= far.box.y + far.box.h - CORNER_CLEAR && !far.dividers.some((d) => Math.abs(y - far.box.y - d) < clear));
+    const straight = (y: number) => n === 2 && (!far || far.box.y + cornerClear(far.box.h) <= y && y <= far.box.y + far.box.h - cornerClear(far.box.h) && !far.dividers.some((d) => Math.abs(y - far.box.y - d) < clear));
     const ys = [...head, ...near];
     for (const y of [...ys.filter(straight), ...ys.filter((v) => !straight(v))]) {
       if (y <= box.y + 4 || y >= box.y + box.h - 4 || bad(y) || others.some((o) => Math.abs(o.y - y) < gap || (o.y - p.y) * (o.y - y) < 0)) continue;
