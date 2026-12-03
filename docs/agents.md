@@ -176,14 +176,13 @@ Two walkthroughs, opened from the Welcome page (Get Started), cover the same gro
 (the Model view, creating a file, the requirements editor) and **SysML: Diagram Basics** (creating a diagram, placing an
 element, connecting, saving). Their steps complete when the user runs the matching command.
 
-## Skills
+## Guidance in the server
 
-Four Claude agent skills are kept in `src/skills/` and ship in the VSIX under `dist/skills/`: `sysml-modeling` (read and edit the model and
-diagrams), `sysml-ui-testing` (drive and test the UI, record acceptance results) `sysml-tutor` (teach with highlights) and `sysml-dodaf` (tag a model and generate a DoDAF document). In this
-repository they are linked from `.claude/skills/`. To use them in another Claude setup, copy the folders
-(`<extension path>/dist/skills/<name>`) into your own skills folder, for example `~/.claude/skills/` or a project's `.claude/skills/`.
+Four guides are kept in `src/skills/` (as Claude skills) and are built into the MCP server, so an agent connected over MCP needs no skill install: `sysml-modeling` (read and edit the model and
+diagrams), `sysml-dodaf` (tag a model and generate a DoDAF document), `sysml-ui-testing` (drive and test the UI, record acceptance results) and `sysml-tutor` (teach with highlights). The server delivers them three ways: its
+instructions (sent on connect), the `sysml_guide` tool (`topic` is one of the four names; without it the topics are listed) and MCP prompts of the same names.
 
-The `sysml` CLI does this for you: `sysml skills` installs them into `~/.claude/skills`, `sysml skills -p` into `./.claude/skills`, `-d DIR` into a folder of your choice, `-f` overwrites changed skills and `-n` previews. See `sysml skills -h` or `man sysml`.
+Optionally, `sysml skills` copies the guides into a Claude skills folder so Claude Code can discover them as skills: `sysml skills` installs them into `~/.claude/skills`, `sysml skills -p` into `./.claude/skills`, `-d DIR` into a folder of your choice, `-f` overwrites changed skills and `-n` previews. See `sysml skills -h` or `man sysml`. In this repository they are linked from `.claude/skills/`.
 
 ## Channels
 
