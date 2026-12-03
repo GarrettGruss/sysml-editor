@@ -1,6 +1,6 @@
 import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
-import type { Logger } from "./logger.js";
+import { logEvent, relPath, type Logger } from "./logger.js";
 import { registerCommand } from "./command-events.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
@@ -46,8 +46,8 @@ export interface TestApi {
 
 export function activate(context: vscode.ExtensionContext): TestApi {
   const log = vscode.window.createOutputChannel("SysML", { log: true });
-  const logger: Logger = { debug: (m) => log.debug(m), info: (m) => log.info(m), warn: (m) => log.warn(m), error: (m) => log.error(m) };
-  const model = new WorkspaceModel(context.extensionPath, (m) => log.warn(m));
+  const logger: Logger = { trace: (m) => log.trace(m), debug: (m) => log.debug(m), info: (m) => log.info(m), warn: (m) => log.warn(m), error: (m) => log.error(m) };
+  const model = new WorkspaceModel(context.extensionPath, (m) => log.warn(m), logger);
   const provider = new ModelTreeProvider(model.index, undefined, context.workspaceState, model.onDidChangeFolders);
   provider.logger = logger;
   const dnd = new ModelTreeDragAndDrop(model.index);
@@ -71,11 +71,13 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     diagramUri: (path) => diagramService.uriForPath(path),
   });
   void agent.apply();
-  diagrams.revealInTree = (el, cause = "diagram selection") => {
+  diagrams.revealInTree = (el, cause = "diagram selection", corr) => {
     const node = nodeForElement(model.index, el);
-    if (!node) logger.debug(`reveal tree skipped: no tree node for ${el.qualifiedName} (${cause})`);
-    else if (view.selection[0]?.id === node.id) logger.debug(`reveal tree skipped: ${node.id} already selected (${cause})`);
-    else void provider.revealNode(view, node, (m) => log.warn(m), false, cause);
+    const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.toString());
+    const file = relPath(el.uri, roots);
+    if (!node) logEvent(logger, "debug", "tree.reveal.skipped", { reason: "no tree node", cause, qn: el.qualifiedName, file }, corr);
+    else if (view.selection[0]?.id === node.id) logEvent(logger, "debug", "tree.reveal.skipped", { reason: "already selected", cause, node: node.id, file }, corr);
+    else void provider.revealNode(view, node, (m) => log.warn(m), false, cause, corr, file);
   };
 
   requirements.revealInTree = diagrams.revealInTree;

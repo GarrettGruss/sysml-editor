@@ -4,7 +4,7 @@
  * rule, calls the edit planner, applies ALL text edits of an operation as one workspace edit,
  * saves the touched files, and forces the resulting changes onto diagram files (design D6, D11, D18).
  */
-import { noopLogger, type Logger } from "../logger.js";
+import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
 import {
   buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
   planSetMultiplicity, planSetShortName, planSetType, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
@@ -121,6 +121,8 @@ export interface ForceOutcome {
 export interface Origin {
   /** URI of the diagram the edit is made from (it gets the undo entry). */
   diagram?: string;
+  /** Correlation id of the session or tool call the edit belongs to (log lines only). */
+  logId?: string;
 }
 
 /** The same owner: the element itself, or another declaration of the same name in the same file. */
@@ -262,6 +264,7 @@ export class ModelService {
   ): Promise<OpResult> {
     const blockedTarget = this.guard(touched());
     if (blockedTarget) return blockedTarget;
+    const timer = startTimer(this.logger, "debug", "model.edit", {}, origin?.logId);
     for (let attempt = 0; attempt < 2; attempt++) {
       await this.host.sync();
       const p = await plan();
@@ -290,7 +293,7 @@ export class ModelService {
       const outcome = await this.host.applyAndSave(p.edits, sources);
       if (!outcome.ok && outcome.stale) continue;
       if (!outcome.ok) return fail(outcome.reason);
-      this.logger.debug(`model edit applied: ${p.description} (${[...base.keys()].map(nameOfUri).join(", ")}${origin?.diagram ? `, from diagram ${nameOfUri(origin.diagram)}` : ""})`);
+      timer.end({ intent: p.description.slice(0, 80), files: [...base.keys()].map(nameOfUri), from: origin?.diagram ? nameOfUri(origin.diagram) : undefined });
       // From here the edit IS applied (documents that could not be saved keep it as unsaved changes): everything
       // that belongs to the operation still happens, and the result says what was and was not saved.
       // The undo entry exists from the moment the text changed: an Undo pressed while the diagram files are still being

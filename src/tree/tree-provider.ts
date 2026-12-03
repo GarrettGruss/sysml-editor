@@ -1,6 +1,6 @@
 /** VS Code adapter for the model tree: renders what tree-model.ts computes. */
 import * as vscode from "vscode";
-import { noopLogger, type Logger } from "../logger.js";
+import { logEvent, noopLogger, type Logger } from "../logger.js";
 import { uriKey } from "../workspace/uri-key.js";
 import type { ModelIndex } from "../model/index.js";
 import { ELEMENT_MIME } from "../diagram/protocol.js";
@@ -688,8 +688,8 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   /** Debug log of reveals and opens; set by the extension. */
   logger: Logger = noopLogger;
 
-  async revealNode(view: vscode.TreeView<ModelNode>, node: ModelNode, log?: (m: string) => void, follow = false, cause = "reveal"): Promise<void> {
-    this.logger.debug(`reveal tree ${node.id} (${cause}, select=true)`);
+  async revealNode(view: vscode.TreeView<ModelNode>, node: ModelNode, log?: (m: string) => void, follow = false, cause = "reveal", corr?: string, file?: string): Promise<void> {
+    logEvent(this.logger, "debug", "tree.reveal", { cause, node: node.id, file: file ?? (node.uri ? node.uri.split("/").pop() : undefined) }, corr);
     if (!follow) this.lastExplicitReveal = Date.now();
     const say = log ?? ((m: string) => console.warn(m));
     if (!this.isShown(node)) {
@@ -835,7 +835,7 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
 /** Open the element's file with its name (or whole declaration) selected. */
 export async function goToDefinition(index: ModelIndex, node: ModelNode | undefined, logger: Logger = noopLogger, cause = "goToDefinition"): Promise<void> {
   if (!node) return;
-  logger.debug(`open ${node.uri.split("/").pop()} (${cause} ${node.id})`);
+  logEvent(logger, "debug", "editor.open", { cause, node: node.id, file: node.uri.split("/").pop() });
   if (isFileNode(node)) {
     await vscode.commands.executeCommand("vscode.open", vscode.Uri.parse(node.uri));
     return;

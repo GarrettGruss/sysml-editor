@@ -25,6 +25,8 @@ export interface ParseWorkerClientOptions extends WorkerData {
   /** Path of the bundled worker script (dist/parse-worker.js). */
   workerPath: string;
   log?: (msg: string) => void;
+  /** Receives the warm-up line at info level. */
+  info?: (msg: string) => void;
   /** Called when the worker has finished warming up. */
   onWarmed?: (info: { ms: number; files: number }) => void;
   /** Crashes tolerated within `restartWindowMs` before the client is dead (default 3). */
@@ -142,7 +144,7 @@ export class ParseWorkerClient implements DetailsProvider {
   private onMessage(m: WorkerReply): void {
     if (m.type === "warmed") {
       this.crashes = [];
-      this.opts.log?.(`parse worker warmed in ${m.ms} ms (${m.files} texts)`);
+      (this.opts.info ?? this.opts.log)?.(`model.index parse-worker warmed texts=${m.files} ms=${m.ms}`);
       try {
         this.opts.onWarmed?.(m);
       } catch (e) {

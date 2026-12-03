@@ -1,7 +1,7 @@
 /** The VS Code side of `ModelService`: applies plans as one workspace edit, saves, and forces diagram changes. */
 import { isFileGone } from "../diagram/file-gone.js";
 import * as vscode from "vscode";
-import { noopLogger, type Logger } from "../logger.js";
+import { logEvent, noopLogger, type Logger } from "../logger.js";
 import { applyEdits, groupByUri, sourceMatches, type DiagramUpdate, type LoadedDiagram, type PlanSource, type TextEdit } from "../edit/index.js";
 import type { DiagramEditorProvider } from "../diagram/diagram-editor.js";
 import type { DiagramFiles } from "../diagram/commands.js";
@@ -75,7 +75,7 @@ export class VsCodeModelHost implements ModelHost {
       const doc = docs.get(uri)!;
       for (const e of es) we.replace(doc.uri, new vscode.Range(doc.positionAt(e.range.start), doc.positionAt(e.range.end)), e.newText);
     }
-    this.logger.debug(`apply edit: ${edits.length} change(s) in ${[...docs.keys()].map((u) => nameOf(u)).join(", ")}`);
+    logEvent(this.logger, "trace", "model.apply", { changes: edits.length, files: [...docs.keys()].map((u) => nameOf(u)) });
     let applied: boolean;
     try {
       applied = await vscode.workspace.applyEdit(we);
