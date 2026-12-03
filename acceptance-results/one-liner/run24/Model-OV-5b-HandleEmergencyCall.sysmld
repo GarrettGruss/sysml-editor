@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Operational::HandleEmergencyCall",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::HandleEmergencyCall"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::HandleEmergencyCall::answerCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::HandleEmergencyCall::locateCaller",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::HandleEmergencyCall::createIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::HandleEmergencyCall::selectUnits",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Operational::HandleEmergencyCall::notifyUnits",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Operational::HandleEmergencyCall::trackUnits",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergencyCall",
+        "kind": "succession",
+        "ends": [
+          "answerCall",
+          "locateCaller"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e10",
+      "ref": "Model::Operational::HandleEmergencyCall::status",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergencyCall",
+        "kind": "succession",
+        "ends": [
+          "locateCaller",
+          "createIncident"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergencyCall",
+        "kind": "succession",
+        "ends": [
+          "createIncident",
+          "selectUnits"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergencyCall",
+        "kind": "succession",
+        "ends": [
+          "selectUnits",
+          "notifyUnits"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergencyCall",
+        "kind": "succession",
+        "ends": [
+          "notifyUnits",
+          "trackUnits"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Operational::HandleEmergencyCall::callDetails",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Operational::HandleEmergencyCall::position",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::Operational::HandleEmergencyCall::incident",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e9",
+      "ref": "Model::Operational::HandleEmergencyCall::order",
+      "source": "n5",
+      "target": "n6"
+    }
+  ],
+  "dodaf": true
+}

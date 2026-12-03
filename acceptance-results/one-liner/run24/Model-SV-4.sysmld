@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "Model::Systems::collectUnitStatus",
+      "parent": "n5"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::LocationService"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::CadSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::RadioSystem"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::receiveCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::resolveLocation",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::recommendUnits",
+      "parent": "n4"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Systems::transmitDispatch",
+      "parent": "n5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::callToRecommend",
+      "source": "n6",
+      "target": "n8"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::locationToRecommend",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Systems::recommendToTransmit",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Systems::statusToRecommend",
+      "source": "n10",
+      "target": "n8"
+    }
+  ],
+  "dodaf": true
+}
