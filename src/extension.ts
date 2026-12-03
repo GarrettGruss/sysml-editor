@@ -87,7 +87,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     else if (!shouldFollowInTree({ enabled: true, treeVisible: true, selectedNodeId: view.selection[0]?.id, nodeId: node.id })) logger.debug(`reveal tree skipped: ${node.id} already selected (${cause})`);
     else void provider.revealNode(view, node, (m) => log.warn(m), true, cause);
   };
-  requirements.revealInTree = diagrams.followInTree;
+  requirements.revealInTree = diagrams.revealInTree;
+  requirements.followInTree = diagrams.followInTree;
 
   view.message = "Loading SysML model…";
   model.ready
