@@ -42,7 +42,7 @@ export interface GenerateRequest {
 }
 
 export interface ViewReport {
-  id: ViewId;
+  id: ViewId | "SV-1-Structure";
   form: string;
   status: "written" | "empty" | "skipped" | "planned";
   diagram?: string;
@@ -116,7 +116,7 @@ function capabilitiesSpecialise(index: ModelIndex, refs: readonly string[]): boo
 interface Refresh { on: boolean; openPaths: Set<string>; done: Set<string>; backups: Map<string, Uint8Array> }
 
 /** With `refresh`, removes an existing diagram file (once per run) so it is created again from the model. The bytes are kept so `restoreRefresh` can put the file back if no new diagram is made. A diagram open in an editor is kept, with a gap saying so. */
-async function dropForRefresh(req: GenerateRequest, rs: Refresh, path: string, existing: Set<string>, gaps: Gap[], view: ViewId): Promise<void> {
+async function dropForRefresh(req: GenerateRequest, rs: Refresh, path: string, existing: Set<string>, gaps: Gap[], view: string): Promise<void> {
   if (!rs.on || rs.done.has(path) || !existing.has(path)) return;
   rs.done.add(path);
   if (rs.openPaths.has(path)) {
@@ -257,11 +257,11 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
   const made: string[] = [];
   const notes: string[] = [];
   const diagrams = structureDiagrams(req.index, req.root, baseName, notes);
-  for (const n of notes) gaps.push({ view: "SV-1", message: n });
+  for (const n of notes) gaps.push({ view: "SV-1-Structure", message: n });
   for (const sd of diagrams) {
     const path = join(dirname(srcPath), sd.fileName);
     try {
-      await dropForRefresh(req, rs, path, existing, gaps, "SV-1");
+      await dropForRefresh(req, rs, path, existing, gaps, "SV-1-Structure");
       const had = existing.has(path);
       if (!had) {
         if (req.plan) makeDiagram(req.index, sd.build, makeSourceMapper());
@@ -271,12 +271,12 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
       made.push(path);
       const stem = sd.fileName.replace(/\.sysmld$/, "").replace(`${baseName}-`, "");
       const target = `images/${stem}.${req.imageFormat}`;
-      const entry: ViewReport = { id: "SV-1", form: "diagram", status: "written", diagram: path, diagramCreated: !req.plan && !had, note: `SV-1 structure: ${stem.replace(/^SV-1-Structure-?/, "") || baseName}` };
+      const entry: ViewReport = { id: "SV-1-Structure", form: "diagram", status: "written", diagram: path, diagramCreated: !req.plan && !had, note: `SV-1 structure: ${stem.replace(/^SV-1-Structure-?/, "") || baseName}` };
       extra.push(entry);
       if (req.plan) { entry.status = "planned"; entry.image = join(req.folder, target); continue; }
       const img = await svc.renderImage(path, req.imageFormat);
       if (!img.ok) {
-        gaps.push({ view: "SV-1", message: `SV-1 structure image not exported: ${img.reason}` });
+        gaps.push({ view: "SV-1-Structure", message: `SV-1 structure image not exported: ${img.reason}` });
         entry.note = `${stem}; image not exported: ${img.reason}`;
         entry.status = "skipped";
         continue;
@@ -287,7 +287,7 @@ async function addStructure(req: GenerateRequest, p: ViewPlan, baseName: string,
       section.markdown = [section.markdown, `#### ${escapeMd(stem.replace(/^SV-1-Structure-?/, "SV-1 structure: ").replace(/: $/, ""))}`, `![${stem}](${encodeLink(target)})`, ...(section.markdown?.includes(STRUCTURE_CAPTION) ? [] : [STRUCTURE_CAPTION])].filter(Boolean).join("\n\n");
     } catch (e) {
       await restoreRefresh(req, rs, path, existing);
-      gaps.push({ view: "SV-1", message: `SV-1 structure diagram not created: ${e instanceof Error ? e.message : String(e)}` });
+      gaps.push({ view: "SV-1-Structure", message: `SV-1 structure diagram not created: ${e instanceof Error ? e.message : String(e)}` });
     }
   }
   if (made.length) report.note = [report.note, `structure: ${made.join(", ")}`].filter(Boolean).join("; ");
@@ -322,7 +322,7 @@ async function removeStaleOv5b(req: GenerateRequest, docPath: string, plans: Vie
   }
 }
 
-const viewOfImage = (target: string, views: readonly ViewReport[]): ViewId => (views.find((v) => target.includes(`/${v.id}`))?.id ?? views[0]?.id ?? "AV-1");
+const viewOfImage = (target: string, views: readonly ViewReport[]): string => (views.find((v) => target.includes(`/${v.id}`))?.id ?? views[0]?.id ?? "AV-1");
 
 /** Runs the plan. Existing `.sysmld` files are never rewritten; Markdown and images may be overwritten. */
 export async function generateDocument(req: GenerateRequest): Promise<GenerateReport> {

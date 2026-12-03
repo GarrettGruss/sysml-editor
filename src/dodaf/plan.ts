@@ -57,7 +57,8 @@ const baseName = (root: Element): string => (root.name ?? root.qualifiedName ?? 
 
 /** The plan for `views` (all 17 when omitted, in DoDAF order) under `root`. Unknown ids are ignored. */
 export function planViews(index: ModelIndex, root: Element, views?: readonly string[]): ViewPlan[] {
-  const wanted = views ? VIEW_IDS.filter((v) => views.includes(v)) : VIEW_IDS;
+  const wantedIds = views && views.includes("SV-1-Structure") ? [...views, "SV-1"] : views;
+  const wanted = wantedIds ? VIEW_IDS.filter((v) => wantedIds.includes(v)) : VIEW_IDS;
   const annotated = new Set<Element>();
   for (const v of VIEWS) for (const d of v.selects) for (const e of selectByMetadata(index, d)) if (within(root, e)) annotated.add(e);
   const out: ViewPlan[] = [];
