@@ -1,3 +1,4 @@
+import { SKILLS } from "../skills/bundle.generated.js";
 import { spawn } from "node:child_process";
 import { request } from "node:http";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
@@ -8,7 +9,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { ModelIndex } from "../model/index.js";
-import { callTool, toolDefinitions, type ToolContext, type UiDriver } from "../agent-tools/index.js";
+import { callTool, toolDefinitions, validateSchema, type ToolContext, type UiDriver } from "../agent-tools/index.js";
 import { FakeDiagrams, fixtureDiagram, fixtureText } from "../agent-tools/test-support.js";
 import { FakeHost } from "../model-service/fake-host.js";
 import { ModelService } from "../model-service/service.js";
@@ -63,6 +64,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_get_element_tree: { depth: 1 },
   sysml_get_element: { qualifiedName: "P::Car" },
   sysml_validate: {},
+  sysml_guide: { topic: "sysml-modeling" },
   sysml_list_diagrams: {},
   sysml_read_diagram: { path: "ports-general.sysmld" },
   sysml_create_diagram: { root: "P::Car", kind: "general", path: "car.sysmld" },
@@ -77,6 +79,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_rename_element: { element: "P::Engine", newName: "Motor" },
   sysml_set_element_properties: { element: "P::Car::engine", multiplicity: "2" },
   sysml_create_relationship: { kind: "connection", owner: "P::Car", source: "P::Car::engine", target: "P::Car::gearbox" },
+  sysml_repair_element: { op: "convert", element: "P::Car::gearbox", kind: "item" },
   sysml_read_requirements_document: { package: "P" },
   sysml_read_verification_matrix: { package: "P" },
   sysml_set_transition: { element: "P::S::t1", trigger: "Go", guard: "ready" },
@@ -136,6 +139,21 @@ describe("tokenMatches", () => {
 });
 
 describe("MCP server over HTTP", () => {
+  it("sends instructions and serves the skills as prompts and through sysml_guide", async () => {
+    const c = await connect(server.token);
+    try {
+      expect(c.getInstructions()).toContain("sysml_guide");
+      expect(c.getInstructions()!.split("\n").length).toBeLessThanOrEqual(15);
+      const { prompts } = await c.listPrompts();
+      expect(prompts.map((p) => p.name)).toEqual(SKILLS.map((s) => s.name));
+      const got = await c.getPrompt({ name: "sysml-dodaf" });
+      expect((got.messages[0]!.content as { text: string }).text).toBe(SKILLS.find((s) => s.name === "sysml-dodaf")!.body);
+      const guide = await c.callTool({ name: "sysml_guide", arguments: { topic: "sysml-dodaf" } });
+      expect((guide.content as { text: string }[])[0]!.text).toBe(SKILLS.find((s) => s.name === "sysml-dodaf")!.body);
+    } finally {
+      await c.close();
+    }
+  });
   it("covers every tool definition in this test", () => {
     expect(Object.keys(INPUTS).sort()).toEqual(toolDefinitions.map((t) => t.name).sort());
   });
@@ -167,6 +185,7 @@ describe("MCP server over HTTP", () => {
       const d = toolDefinitions.find((x) => x.name === t.name)!;
       expect(t.description).toBe(d.description);
       expect(t.inputSchema).toMatchObject(d.inputSchema as object);
+      expect(t.outputSchema).toMatchObject(d.outputSchema as object);
     }
     await client.close();
   });
@@ -186,6 +205,8 @@ describe("MCP server over HTTP", () => {
       const expected = await callTool(name, input, ctx);
       expect((r.content as unknown[])[0]).toEqual({ type: "text", text: expected.text });
       expect((r.content as unknown[]).length).toBe(expected.image ? 2 : 1);
+      expect(r.structuredContent).toEqual(expected.structured);
+      expect(validateSchema(r.structuredContent, toolDefinitions.find((t) => t.name === name)!.outputSchema)).toEqual([]);
       expect(r.isError).toBeUndefined();
     }
     await client.close();
@@ -280,16 +301,20 @@ describe("stdio bridge", () => {
     expect(err.trim()).toBe("VS Code must be open on this workspace");
   }, 30_000);
 
-  it("reports a stale entry when the recorded server is not reachable", async () => {
+  it("answers with an error and keeps running when the recorded server is not reachable", async () => {
     const ws = path.join(home, "stale");
     writeDiscoveryFile({ port: 1, token: "x", pid: process.pid, workspace: ws }, home);
-    const child = spawn(process.execPath, args(ws), { env: env(), stdio: ["pipe", "ignore", "pipe"] });
+    const child = spawn(process.execPath, args(ws), { env: env(), stdio: ["pipe", "pipe", "pipe"] });
+    let out = "";
     let err = "";
+    child.stdout.on("data", (d: Buffer) => (out += d.toString()));
     child.stderr.on("data", (d: Buffer) => (err += d.toString()));
     child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) + "\n");
-    const code = await new Promise<number | null>((r) => child.on("close", r));
-    expect(code).toBe(1);
-    expect(err).toContain("Stale server entry for this workspace; reopen it in VS Code");
+    for (let i = 0; i < 100 && !out.includes("\n"); i++) await new Promise((r) => setTimeout(r, 100));
+    expect(child.exitCode).toBeNull(); // still running: it will reconnect on the next message
+    expect(JSON.parse(out.split("\n")[0]!).error.message).toContain("Stale server entry for this workspace; reopen it in VS Code");
+    expect(err).toContain("Stale server entry");
+    child.kill();
     removeDiscoveryFile(ws, home);
   }, 30_000);
 

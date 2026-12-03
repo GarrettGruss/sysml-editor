@@ -1,12 +1,17 @@
+import { importEnd } from "../diagram/resolve.js";
+import { lintDiagram } from "../diagram/lint.js";
 import { isLibraryUri, splitQualified, type Element, type ModelIndex } from "../model/index.js";
+import { annotationNames } from "../dodaf/library.js";
 import { isVisible, visibleChildren, workspaceUris } from "../tree/tree-model.js";
 import { diagramToolDefinitions } from "./diagram-tools.js";
 import { editToolDefinitions } from "./edit-tools.js";
 import { requirementsToolDefinitions } from "./requirements-tools.js";
 import { dodafToolDefinitions } from "./dodaf-tools.js";
 import { uiToolDefinitions } from "./ui-tools.js";
-import { findUnresolvedNames } from "./unresolved.js";
-import { ToolError, type ToolContext, type ToolDefinition } from "./types.js";
+import { guideTool } from "./guide-tool.js";
+import { computeFileProblems } from "../diagnostics/problems.js";
+import { ToolError, type ToolContext, type ToolResult, type ToolDefinition, type PublishedTool } from "./types.js";
+import { OUTPUT_SCHEMAS } from "./output-schemas.js";
 
 export const DEFAULT_DEPTH = 2;
 export const MAX_DEPTH = 10;
@@ -41,7 +46,7 @@ const listFiles: ToolDefinition = {
   name: "sysml_list_files",
   description:
     "List the SysML v2 (.sysml) files of the workspace with their root package names and whether each has syntax errors. " +
-    "Standard library files are not listed. Use it first to find out what models exist; then use sysml_get_element_tree or sysml_get_element. " +
+    "Standard library files are not listed; a file copied in by a command appears once the editor has indexed it. Use it first to find out what models exist; then use sysml_get_element_tree or sysml_get_element. " +
     "Returns JSON: { files: [{ path, rootPackages, hasSyntaxErrors }] } with paths relative to the workspace root.",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   readOnly: true,
@@ -81,7 +86,7 @@ interface TreeNode {
 function treeNode(e: Element): TreeNode {
   const n: TreeNode = { kind: e.kind };
   if (e.qualifiedName !== undefined) n.qualifiedName = e.qualifiedName;
-  else n.locator = { owner: e.owner?.qualifiedName, kind: e.kind, ends: e.ends };
+  else n.locator = { owner: e.owner?.qualifiedName, kind: e.kind, ends: e.kind === "import" && importEnd(e) ? [importEnd(e)!] : e.ends };
   if (e.name !== undefined) n.name = e.name;
   if (e.direction) n.direction = e.direction;
   const t = typeOf(e);
@@ -204,9 +209,11 @@ function describeElement(e: Element, ctx: ToolContext) {
     multiplicity: e.multiplicity,
     documentation: e.documentation,
     ...(e.direction ? { direction: e.direction } : {}),
+    ...(e.isReference ? { ref: true } : {}),
     visibility: e.visibility,
     owner: e.owner?.qualifiedName,
-    ownedMembers: owned.slice(0, MEMBER_CAP).map((m) => ({ name: m.name, kind: m.kind, ...(m.direction ? { direction: m.direction } : {}), type: typeOf(m) })),
+    metadata: annotationNames(ctx.index, e),
+    ownedMembers: owned.slice(0, MEMBER_CAP).map((m) => ({ name: m.name, kind: m.kind, ...(m.direction ? { direction: m.direction } : {}), ...(m.isReference ? { ref: true } : {}), type: typeOf(m) })),
     ...(owned.length > MEMBER_CAP ? { ownedMembersTotal: owned.length } : {}),
     relationships: rels.slice(0, MEMBER_CAP).map((m) => ({ kind: m.kind, name: m.name, ends: m.ends, ...lines(m) })),
     ...(rels.length > MEMBER_CAP ? { relationshipsTotal: rels.length } : {}),
@@ -221,7 +228,7 @@ const getElement: ToolDefinition = {
   name: "sysml_get_element",
   description:
     "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, " +
-    "specializes/subsets/redefines, multiplicity, direction (in, out, inout), documentation, visibility, owner, owned members (name, kind, direction, type), relationship statements it owns " +
+    "specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, visibility, owner, owned members (name, kind, direction, type), relationship statements it owns " +
     "(connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only " +
     "standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. " +
     "Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
@@ -249,7 +256,7 @@ const validate: ToolDefinition = {
     "Check SysML v2 files for problems and return them as a list; an empty list means clean. Call it after writing or editing a .sysml file. " +
     "Reports (1) syntax errors and (2) unresolved names, limited to what can be judged reliably: the type after ':' of a usage, supertypes (:>) of definitions, " +
     "and import targets. It does NOT check redefinitions, subsetting, feature chains, expressions, or semantic rules. A file with syntax errors is not checked for unresolved names. " +
-    "`file` is a workspace-relative path; without it the whole workspace is checked. Reflects unsaved editor content. " +
+    "`file` is a workspace-relative path; without it the whole workspace is checked. Reflects unsaved editor content. Without `file` it also lints the .sysmld diagrams (warnings: too many elements, too large, sequence lifeline without messages). " +
     "Returns JSON: { problems: [{ file, line, column, severity, message }] } with 1-based line and column. " +
     "If `detailsPending` lists files, their syntax errors are still being computed: the problem shown for them is provisional (\"details pending\"); call again shortly for the precise errors.",
   inputSchema: {
@@ -273,21 +280,39 @@ const validate: ToolDefinition = {
       const doc = ctx.index.getDocument(uri);
       if (!doc) continue;
       if (doc.detailsPending) detailsPending.push(file);
-      for (const e of doc.errors) problems.push({ file, line: e.line + 1, column: e.column + 1, severity: "error", message: e.message });
-      for (const u of findUnresolvedNames(ctx.index, uri))
-        problems.push({ file, line: u.line + 1, column: u.column + 1, severity: "warning", message: u.message });
+      for (const p of computeFileProblems(ctx.index, uri).problems)
+        problems.push({ file, line: p.line + 1, column: p.column + 1, severity: p.severity, message: p.message });
     }
-    const pending = detailsPending.length
-      ? { detailsPending, pendingNote: "Syntax error details for these files are still being computed; the problems shown for them are provisional. Call sysml_validate again in a moment." }
-      : {};
-    if (problems.length > PROBLEM_CAP)
-      return json({
-        problems: problems.slice(0, PROBLEM_CAP),
-        note: `Showing ${PROBLEM_CAP} of ${problems.length} problems. Call sysml_validate with \`file\` for one file at a time to see the rest.`,
-        ...pending,
-      });
-    return json({ problems, ...pending });
+    // Diagram warnings need the diagram files, which are read asynchronously; without diagrams the reply is synchronous.
+    const finish = (): ToolResult => {
+      const pending = detailsPending.length
+        ? { detailsPending, pendingNote: "Syntax error details for these files are still being computed; the problems shown for them are provisional. Call sysml_validate again in a moment." }
+        : {};
+      if (problems.length > PROBLEM_CAP)
+        return json({
+          problems: problems.slice(0, PROBLEM_CAP),
+          note: `Showing ${PROBLEM_CAP} of ${problems.length} problems. Call sysml_validate with \`file\` for one file at a time to see the rest.`,
+          ...pending,
+        });
+      return json({ problems, ...pending });
+    };
+    const diagrams = ctx.diagrams;
+    if (!diagrams || typeof input.file === "string") return finish();
+    return (async () => {
+      for (const d of await diagrams.list()) {
+        if (!d.doc) continue;
+        const sourceOf = (await diagrams.read(d.path)).sourceOf;
+        const maxElements = ctx.diagramMaxElements?.();
+        for (const w of lintDiagram(d.doc, ctx.index, sourceOf, maxElements === undefined ? {} : { maxElements }))
+          problems.push({ file: d.path, line: 1, column: 1, severity: "warning", message: `${w.message} [${w.code}]` });
+      }
+      return finish();
+    })();
   },
 };
 
-export const toolDefinitions: readonly ToolDefinition[] = [listFiles, getElementTree, getElement, validate, ...diagramToolDefinitions, ...editToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...uiToolDefinitions];
+export const toolDefinitions: readonly PublishedTool[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...uiToolDefinitions].map((t) => {
+  const outputSchema = OUTPUT_SCHEMAS[t.name];
+  if (!outputSchema) throw new Error(`Tool ${t.name} has no output schema (add it to output-schemas.ts)`);
+  return { ...t, outputSchema };
+});

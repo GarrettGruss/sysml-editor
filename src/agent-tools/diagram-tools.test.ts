@@ -17,8 +17,9 @@ function setup() {
   const ctx: ToolContext = { index, uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams };
   return { ctx, diagrams };
 }
+const WRITE = ["sysml_create_diagram", "sysml_add_to_diagram", "sysml_remove_from_diagram", "sysml_layout_diagram", "sysml_apply_diagram_aspect", "sysml_show_hide_diagram_members"];
 const ok = async (ctx: ToolContext, name: string, input: unknown = {}) => {
-  const r = await callTool(name, input, ctx);
+  const r = await callTool(name, WRITE.includes(name) ? { full: true, ...(input as object) } : input, ctx);
   expect(r.isError, r.text).toBeUndefined();
   return JSON.parse(r.text);
 };
@@ -28,11 +29,22 @@ const fails = async (ctx: ToolContext, name: string, input: unknown = {}) => {
   return r.text;
 };
 
+describe("diagram write tool replies", () => {
+  it("summarise by default and return every node and edge with full: true", async () => {
+    const { ctx } = setup();
+    const r = await callTool("sysml_layout_diagram", { path: "ports-general.sysmld" }, ctx);
+    const d = JSON.parse(r.text).diagram;
+    expect(d.nodes).toBeUndefined();
+    expect(typeof d.nodeCount).toBe("number");
+    expect(JSON.parse((await callTool("sysml_layout_diagram", { path: "ports-general.sysmld", full: true }, ctx)).text).diagram.nodes).toBeDefined();
+  });
+});
+
 describe("diagram tool definitions", () => {
   it("the write tools are marked not read-only, the others read-only", () => {
     const writes = toolDefinitions.filter((t) => !t.readOnly).map((t) => t.name).sort();
-    expect(writes).toEqual(["sysml_add_to_diagram", "sysml_apply_diagram_aspect", "sysml_create_diagram", "sysml_create_element", "sysml_create_relationship", "sysml_create_requirement", "sysml_delete_element", "sysml_dodaf_generate", "sysml_layout_diagram", "sysml_remove_from_diagram", "sysml_rename_element", "sysml_set_element_properties", "sysml_set_transition", "sysml_show_hide_diagram_members", "sysml_ui_answer", "sysml_ui_command", "sysml_ui_diagram", "sysml_ui_requirements", "sysml_ui_tree"]);
-    expect(toolDefinitions.filter((t) => t.readOnly).map((t) => t.name)).toEqual(["sysml_list_files", "sysml_get_element_tree", "sysml_get_element", "sysml_validate", "sysml_list_diagrams", "sysml_read_diagram", "sysml_get_editor_context", "sysml_read_requirements_document", "sysml_read_verification_matrix", "sysml_ui_state", "sysml_ui_screenshot", "sysml_ui_highlight", "sysml_ui_wait_for_user"]);
+    expect(writes).toEqual(["sysml_add_to_diagram", "sysml_apply_diagram_aspect", "sysml_create_diagram", "sysml_create_element", "sysml_create_relationship", "sysml_create_requirement", "sysml_delete_element", "sysml_dodaf_generate", "sysml_layout_diagram", "sysml_remove_from_diagram", "sysml_rename_element", "sysml_repair_element", "sysml_set_element_properties", "sysml_set_transition", "sysml_show_hide_diagram_members", "sysml_ui_answer", "sysml_ui_command", "sysml_ui_diagram", "sysml_ui_requirements", "sysml_ui_tree"]);
+    expect(toolDefinitions.filter((t) => t.readOnly).map((t) => t.name)).toEqual(["sysml_list_files", "sysml_get_element_tree", "sysml_get_element", "sysml_validate", "sysml_guide", "sysml_list_diagrams", "sysml_read_diagram", "sysml_get_editor_context", "sysml_read_requirements_document", "sysml_read_verification_matrix", "sysml_ui_state", "sysml_ui_screenshot", "sysml_ui_highlight", "sysml_ui_wait_for_user"]);
     for (const t of toolDefinitions) expect(t.description.length).toBeGreaterThan(80);
   });
   it("validates paths", () => {
@@ -72,7 +84,7 @@ describe("sysml_read_diagram", () => {
     expect(r).toMatchObject({ path: "ports-general.sysmld", open: false, unsaved: false, kind: "general", root: "Ports" });
     const n5 = r.nodes.find((n: { id: string }) => n.id === "n5");
     expect(n5).toMatchObject({ resolved: true, x: 380, y: 60, element: { name: "battery", qualifiedName: "Ports::Drivetrain::battery", kind: "part", types: ["Battery"] } });
-    expect(r.edges.map((e: { id: string }) => e.id)).toEqual([]);
+    expect(r.edges.every((e: { derived?: boolean }) => e.derived === true)).toBe(true);
     expect(r.unresolved).toEqual([]);
   });
   it("lists an unresolved reference", async () => {
@@ -187,6 +199,13 @@ describe("sysml_add_to_diagram, sysml_remove_from_diagram and sysml_layout_diagr
     expect(r.diagram.nodes.map((n: { id: string }) => n.id)).not.toContain("n3");
     expect(diagrams.unsaved.has("ports-general.sysmld")).toBe(true);
     expect(await fails(ctx, "sysml_remove_from_diagram", { path: "ports-general.sysmld", ids: ["qq"] })).toContain("No node or edge");
+  });
+  it("remove also accepts qualified names of shown elements", async () => {
+    const { ctx, diagrams } = setup();
+    diagrams.open.add("ports-general.sysmld");
+    const r = await ok(ctx, "sysml_remove_from_diagram", { path: "ports-general.sysmld", ids: ["Ports::Power", "Nothing::Here"] });
+    expect(r.removed).toBeGreaterThanOrEqual(1);
+    expect(r.unknownIds).toEqual(["Nothing::Here"]);
   });
   it("layout goes to the service", async () => {
     const { ctx, diagrams } = setup();
@@ -312,5 +331,29 @@ describe("sysml_apply_diagram_aspect and sysml_show_hide_diagram_members", () =>
     expect(await fails(ctx, "sysml_show_hide_diagram_members", { path: "ports-general.sysmld", node: "zz", show: ["motor"] })).toContain("No node");
     expect(await fails(ctx, "sysml_show_hide_diagram_members", { path: "ports-general.sysmld", node: "n4" })).toContain("at least one");
     expect(diagrams.files.get("ports-general.sysmld")).toBeDefined();
+  });
+});
+
+describe("sysml_validate diagram warnings (#175)", () => {
+  it("lints the diagrams of the workspace and honours the element threshold", async () => {
+    const { ctx } = setup();
+    const isDiagram = (p: { file: string }) => p.file.endsWith(".sysmld");
+    expect((await ok(ctx, "sysml_validate")).problems.filter(isDiagram)).toEqual([]);
+    const small = { ...ctx, diagramMaxElements: () => 1 };
+    const w = (await ok(small, "sysml_validate")).problems.filter(isDiagram);
+    expect(w[0]).toMatchObject({ file: "ports-general.sysmld", severity: "warning" });
+    expect(w[0].message).toContain("[too-many-elements]");
+  });
+});
+
+describe("sysml_read_diagram derived edges (#216)", () => {
+  it("lists specialization lines the view derives, flagged derived", async () => {
+    const index = new ModelIndex();
+    index.setDocument("file:///w/m.sysml", "package P { part def Ship; part def Frigate :> Ship; }");
+    const diagrams = new FakeDiagrams();
+    diagrams.files.set("d.sysmld", { ...diagram("ports-general.sysmld"), root: "P", nodes: [{ id: "n1", ref: "P::Ship" }, { id: "n2", ref: "P::Frigate" }], edges: [] } as DiagramDocument);
+    const ctx: ToolContext = { index, uriToPath: () => undefined, pathToUri: () => undefined, diagrams };
+    const r = await ok(ctx, "sysml_read_diagram", { path: "d.sysmld" });
+    expect(r.edges.some((e: { derived?: boolean; relationship?: string }) => e.derived === true && e.relationship === "specialization")).toBe(true);
   });
 });

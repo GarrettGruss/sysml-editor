@@ -1,5 +1,6 @@
 /** VS Code adapter for the model tree: renders what tree-model.ts computes. */
 import * as vscode from "vscode";
+import { logEvent, noopLogger, type Logger } from "../logger.js";
 import { uriKey } from "../workspace/uri-key.js";
 import type { ModelIndex } from "../model/index.js";
 import { ELEMENT_MIME } from "../diagram/protocol.js";
@@ -629,6 +630,21 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     this.fullRefresh();
   }
 
+  /** Select the next or previous matching element of the active search, wrapping around; returns whether one was shown. */
+  async stepMatch(view: vscode.TreeView<ModelNode>, dir: 1 | -1, log?: (m: string) => void): Promise<boolean> {
+    if (!this.queryValue || this.filterValue === "diagrams") return false;
+    const order = this.activeElementFilter().order;
+    if (order.length === 0) return false;
+    const cur = view.selection[0]?.id;
+    const at = cur === undefined ? -1 : order.indexOf(cur);
+    const next = at < 0 ? (dir === 1 ? 0 : order.length - 1) : (at + dir + order.length) % order.length;
+    const id = order[next]!;
+    const node: ModelNode = { id, uri: id.slice(0, id.lastIndexOf("|")) };
+    await this.revealNode(view, node, log, false, "search step");
+    await goToDefinition(this.index, node, this.logger, "search step");
+    return true;
+  }
+
   /** How many nodes match the active query (0 without one). */
   private matchCount(): number {
     if (!this.queryValue) return 0;
@@ -669,8 +685,11 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   /** Select a node; VS Code resolves it through getParent/getChildren. Failures are logged. */
   /** When an explicit reveal (Show in Tree, navigation) last ran; editor activation that follows it must not override it. */
   lastExplicitReveal = 0;
+  /** Debug log of reveals and opens; set by the extension. */
+  logger: Logger = noopLogger;
 
-  async revealNode(view: vscode.TreeView<ModelNode>, node: ModelNode, log?: (m: string) => void, follow = false): Promise<void> {
+  async revealNode(view: vscode.TreeView<ModelNode>, node: ModelNode, log?: (m: string) => void, follow = false, cause = "reveal", corr?: string, file?: string): Promise<void> {
+    logEvent(this.logger, "debug", "tree.reveal", { cause, node: node.id, file: file ?? (node.uri ? node.uri.split("/").pop() : undefined) }, corr);
     if (!follow) this.lastExplicitReveal = Date.now();
     const say = log ?? ((m: string) => console.warn(m));
     if (!this.isShown(node)) {
@@ -771,7 +790,6 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     item.description = info.description;
     item.iconPath = new vscode.ThemeIcon(ICONS[info.icon] ?? ICONS.element!);
     item.contextValue = this.editBlocker?.(node.uri) ? "sysmlElementReadOnly" : "sysmlElement";
-    item.command = { command: "sysml.goToDefinition", title: "Go to Definition", arguments: [node] };
     if (isErrorNode(node)) {
       item.contextValue = "sysmlSyntaxError";
       item.iconPath = new vscode.ThemeIcon("error", new vscode.ThemeColor("problemsErrorIcon.foreground"));
@@ -815,8 +833,9 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
 }
 
 /** Open the element's file with its name (or whole declaration) selected. */
-export async function goToDefinition(index: ModelIndex, node: ModelNode | undefined): Promise<void> {
+export async function goToDefinition(index: ModelIndex, node: ModelNode | undefined, logger: Logger = noopLogger, cause = "goToDefinition"): Promise<void> {
   if (!node) return;
+  logEvent(logger, "debug", "editor.open", { cause, node: node.id, file: node.uri.split("/").pop() });
   if (isFileNode(node)) {
     await vscode.commands.executeCommand("vscode.open", vscode.Uri.parse(node.uri));
     return;
@@ -854,7 +873,7 @@ export function registerCursorSync(index: ModelIndex, view: vscode.TreeView<Mode
     const node = nodeAtOffset(index, key, doc.offsetAt(editor.selections[0]!.active));
     if (!node || (requested === node.id && view.selection[0]?.id === node.id)) return;
     requested = node.id;
-    void provider.revealNode(view, node, log, true);
+    void provider.revealNode(view, node, log, true, "cursor sync");
   };
   // Switching to an editor (opening a file from the Explorer restores its cursor without a selection event) follows too.
   return vscode.Disposable.from(
@@ -879,8 +898,9 @@ export function keepSelectionAcrossRefresh(index: ModelIndex, view: vscode.TreeV
       timer = undefined;
       const again = lost.filter((n) => isFolderNode(n) || isFileNode(n) || isDiagramNode(n) || resolveNode(index, n));
       if (!again.length || view.selection.length) { lost = []; return; }
+      if (!view.visible) { lost = []; return; }
       void (async () => {
-        for (const n of again) await provider.revealNode(view, n, log, true);
+        for (const n of again) await provider.revealNode(view, n, log, true, "selection restore after refresh");
         if (!view.selection.length && Date.now() - refreshedAt < 1000) schedule();
         else lost = [];
       })();

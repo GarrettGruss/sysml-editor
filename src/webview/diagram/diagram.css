@@ -29,7 +29,7 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
 .diagram .s-line, .diagram .s-edge { stroke: var(--vscode-contrastBorder, var(--vscode-editor-foreground, #1f2328)); }
 .diagram .s-warn { stroke: var(--vscode-editorWarning-foreground, #bf8700); }
 .diagram .s-text, .diagram .s-subtext, .diagram .s-bg, .diagram .s-node { stroke: none; }
-.diagram text { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; stroke: none; }
+.diagram text { font-family: Arial, 'Liberation Sans', Helvetica, sans-serif; stroke: none; }
 .vscode-high-contrast .diagram .s-line, .vscode-high-contrast .diagram .s-edge, .vscode-high-contrast-light .diagram .s-line, .vscode-high-contrast-light .diagram .s-edge { stroke-width: 2; }
 .vscode-high-contrast .diagram g[data-selected] rect, .vscode-high-contrast-light .diagram g[data-selected] rect { stroke-width: 3; }
 .error-page { padding: 24px; max-width: 760px; font-family: var(--vscode-font-family); }

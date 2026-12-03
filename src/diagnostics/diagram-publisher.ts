@@ -1,0 +1,97 @@
+import * as vscode from "vscode";
+import { parseDiagram } from "../diagram/format.js";
+import { DEFAULT_MAX_ELEMENTS, lintDiagram } from "../diagram/lint.js";
+import { makeSourceMapper } from "../diagram/resolve.js";
+import type { ModelIndex } from "../model/index.js";
+
+import { planFileChange, planIndexChange, runBatched } from "./lint-plan.js";
+
+const DELAY_MS = 1000;
+const BATCH = 5;
+
+/** Publishes the diagram linter's warnings (#175) for the saved .sysmld files to the Problems panel. */
+export function registerDiagramDiagnostics(index: ModelIndex): vscode.Disposable {
+  const collection = vscode.languages.createDiagnosticCollection("sysml-diagram");
+  let timer: NodeJS.Timeout | undefined;
+  let initTimer: NodeJS.Timeout | undefined;
+  let disposed = false;
+  const publish = async (uri: vscode.Uri): Promise<void> => {
+    if (disposed) return;
+    try {
+      const text = new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
+      const parsed = parseDiagram(text);
+      if (!parsed.ok) return void collection.delete(uri);
+      const maxElements = vscode.workspace.getConfiguration("sysml.diagram").get<number>("maxElements", DEFAULT_MAX_ELEMENTS);
+      const sourceOf = makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString());
+      if (disposed) return;
+      collection.set(uri, lintDiagram(parsed.doc, index, sourceOf, { maxElements }).map((w) => {
+        const d = new vscode.Diagnostic(new vscode.Range(0, 0, 0, 1), w.message, vscode.DiagnosticSeverity.Warning);
+        d.source = "sysml";
+        d.code = w.code;
+        return d;
+      }));
+    } catch {
+      if (!disposed) collection.delete(uri);
+    }
+  };
+  const isDiagramTab = (t: vscode.Tab): vscode.Uri | undefined => {
+    const u = (t.input as { uri?: vscode.Uri } | undefined)?.uri;
+    return u && u.path.endsWith(".sysmld") ? u : undefined;
+  };
+  const openDiagrams = (): string[] =>
+    vscode.window.tabGroups.all.flatMap((g) => g.tabs.map(isDiagramTab).filter((u): u is vscode.Uri => !!u).map((u) => u.toString()));
+  const flagged = (): string[] => {
+    const out: string[] = [];
+    collection.forEach((u) => void out.push(u.toString()));
+    return out;
+  };
+  // One initial workspace pass, in small batches that yield so it never blocks opening a diagram.
+  const initial = async () => {
+    initTimer = undefined;
+    const files = await vscode.workspace.findFiles("**/*.sysmld", "**/node_modules/**");
+    if (disposed) return;
+    await runBatched(files.map((f) => f.toString()), BATCH, (u) => publish(vscode.Uri.parse(u)), () => new Promise<void>((r) => setImmediate(r)), () => disposed);
+  };
+  const pending = new Set<string>();
+  let indexChanged = false;
+  const flush = async () => {
+    timer = undefined;
+    const uris = new Set(pending);
+    if (indexChanged) for (const u of planIndexChange(openDiagrams(), flagged())) uris.add(u);
+    pending.clear();
+    indexChanged = false;
+    for (const u of uris) await publish(vscode.Uri.parse(u));
+  };
+  const arm = () => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => void flush(), DELAY_MS);
+  };
+  const onFile = (u: vscode.Uri) => {
+    for (const f of planFileChange(u.toString())) pending.add(f);
+    arm();
+  };
+  const onIndex = () => {
+    indexChanged = true;
+    arm();
+  };
+  const watcher = vscode.workspace.createFileSystemWatcher("**/*.sysmld");
+  const subs = [
+    watcher,
+    watcher.onDidChange(onFile),
+    watcher.onDidCreate(onFile),
+    watcher.onDidDelete((u) => collection.delete(u)),
+    index.onDidChange(onIndex),
+    vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration("sysml.diagram.maxElements") && onIndex()),
+    vscode.window.tabGroups.onDidChangeTabs((e) => e.opened.forEach((t) => { const u = isDiagramTab(t); if (u) onFile(u); })),
+  ];
+  initTimer = setTimeout(() => void initial(), DELAY_MS);
+  return {
+    dispose: () => {
+      disposed = true;
+      if (timer) clearTimeout(timer);
+      if (initTimer) clearTimeout(initTimer);
+      for (const s of subs) s.dispose();
+      collection.dispose();
+    },
+  };
+}

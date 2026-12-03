@@ -3,8 +3,8 @@ import { isLibraryUri, type Element } from "../model/index.js";
 import { addElements, createDiagram } from "../diagram/create.js";
 import { describeDiagram } from "../diagram/describe.js";
 import { removeItems } from "../diagram/edits.js";
-import { DIAGRAM_KINDS, type DiagramKind } from "../diagram/format.js";
-import { resolveDiagram } from "../diagram/resolve.js";
+import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../diagram/format.js";
+import { resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
 import { buildViewModel } from "../diagram/view-model.js";
 import { activeAspect, applyAspect, aspectsOf } from "../diagram/style.js";
 import { FREE_KINDS, memberChoices, setMembers } from "../diagram/related.js";
@@ -61,16 +61,20 @@ function workspaceElement(ctx: ToolContext, qn: string): Element {
 }
 
 /** What every write tool answers: how it was applied and the diagram as it is now. */
-function wrote(ctx: ToolContext, r: DiagramWriteResult, extra: Record<string, unknown> = {}) {
+function wrote(ctx: ToolContext, r: DiagramWriteResult, extra: Record<string, unknown> = {}, full = false) {
   const note =
     r.applied === "editor"
       ? "Applied to the open diagram editor as an unsaved change; the user can undo it (Ctrl+Z) or save it."
       : r.applied === "file"
         ? "Written to the diagram file (it is not open in an editor)."
         : "Nothing changed: the diagram already matched the request (for a layout of a diagram that is not open, it stores no positions to clear; they are computed when it is opened).";
-  return json({ path: r.path, applied: r.applied, note, ...extra, diagram: describeDiagram(r.doc, ctx.index, { sourceOf: r.sourceOf }) });
+  const d = describeDiagram(r.doc, ctx.index, { sourceOf: r.sourceOf });
+  // By default a summary, so an agent's context is not filled with every node and edge; `full: true` returns them (sysml_read_diagram always does).
+  const diagram = full ? d : { kind: d.kind, root: d.root, nodeCount: r.doc.nodes.length, edgeCount: r.doc.edges.length, ...(d.unresolved.length ? { unresolved: d.unresolved } : {}), ...(d.note ? { note: d.note } : {}), summary: "Pass `full: true` or call sysml_read_diagram for every node and edge." };
+  return json({ path: r.path, applied: r.applied, note, ...extra, diagram });
 }
 
+const fullProp = { type: "boolean" as const, description: "Return the full node and edge list in `diagram` instead of the default summary (counts)." };
 const pathProp = { type: "string" as const, minLength: 1, description: "Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams." };
 
 // ------------------------------------------------------------------ sysml_list_diagrams
@@ -97,6 +101,16 @@ const listDiagrams: ToolDefinition = {
   },
 };
 
+/** Edges the renderer derives from the model (specialization, composition, typing, ...; not stored in the file), flagged `derived`. */
+function derivedEdges(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMapper, known: Set<string>): Record<string, unknown>[] {
+  try {
+    const vm = buildViewModel(doc, resolveDiagram(doc, ctx.index, { sourceOf }), ctx.index);
+    return vm.edges.filter((e) => e.derived && !known.has(e.id)).map((e) => ({ id: e.id, derived: true, ...(e.style !== undefined ? { relationship: e.style } : {}), source: e.source, target: e.target, resolved: true }));
+  } catch {
+    return [];
+  }
+}
+
 // ------------------------------------------------------------------ sysml_read_diagram
 
 const readDiagram: ToolDefinition = {
@@ -104,7 +118,7 @@ const readDiagram: ToolDefinition = {
   description:
     "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), " +
     "containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes and unresolved references (items whose element no longer exists). " +
-    "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved }. " +
+    "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved }. `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. " +
     "With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. " +
     "If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); " +
     "if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
@@ -123,7 +137,8 @@ const readDiagram: ToolDefinition = {
     const svc = service(ctx);
     const path = checkedPath(input);
     const c = await svc.read(path);
-    const out: Record<string, unknown> = { path: c.path, open: c.open, unsaved: c.unsaved, ...describeDiagram(c.doc, ctx.index, { sourceOf: c.sourceOf }) };
+    const described = describeDiagram(c.doc, ctx.index, { sourceOf: c.sourceOf });
+    const out: Record<string, unknown> = { path: c.path, open: c.open, unsaved: c.unsaved, ...described, edges: [...described.edges, ...derivedEdges(ctx, c.doc, c.sourceOf, new Set(described.edges.map((e) => e.id)))] };
     if (input.includeImage !== true) return json(out);
     const format = input.format === "svg" ? "svg" : "png";
     const img = await svc.renderImage(path, format);
@@ -149,6 +164,7 @@ const createDiagramTool: ToolDefinition = {
   inputSchema: {
     type: "object",
     properties: {
+      full: fullProp,
       root: { type: "string", minLength: 1, description: "Qualified name of the root element, e.g. Vehicle::Car." },
       kind: { type: "string", enum: KINDS, description: "general, interconnection, requirements, actionFlow, stateTransition or sequence." },
       elements: { type: "array", items: { type: "string", minLength: 1 }, description: `Qualified names of the members to show (at most ${DIAGRAM_ELEMENT_CAP}). Default: all visible direct members.` },
@@ -177,7 +193,7 @@ const createDiagramTool: ToolDefinition = {
         }
       },
     });
-    return wrote(ctx, r, { created: true, ...(notFound.length ? { notFound } : {}) });
+    return wrote(ctx, r, { created: true, ...(notFound.length ? { notFound } : {}) }, input.full === true);
   },
 };
 
@@ -193,6 +209,7 @@ const addToDiagram: ToolDefinition = {
   inputSchema: {
     type: "object",
     properties: {
+      full: fullProp,
       path: pathProp,
       elements: { type: "array", minItems: 1, items: { type: "string", minLength: 1 }, description: `Qualified names of the elements to add (at most ${DIAGRAM_ELEMENT_CAP}).` },
     },
@@ -214,7 +231,7 @@ const addToDiagram: ToolDefinition = {
       added = res.added.length;
       return res.added.length ? res.doc : undefined;
     });
-    return wrote(ctx, r, { added, ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}) });
+    return wrote(ctx, r, { added, ...(added === 0 ? { alreadyShownOrNotPlaceable: true } : {}), ...(notFound.length ? { notFound } : {}) }, input.full === true);
   },
 };
 
@@ -223,14 +240,15 @@ const addToDiagram: ToolDefinition = {
 const removeFromDiagram: ToolDefinition = {
   name: "sysml_remove_from_diagram",
   description:
-    "Remove nodes or edges from a diagram by their ids (from sysml_read_diagram). Removing a node also removes its child nodes and every edge attached to any of them. " +
+    "Remove nodes or edges from a diagram by their ids (from sysml_read_diagram) or by the qualified names of the elements they show (like sysml_add_to_diagram). Removing a node also removes its child nodes and every edge attached to any of them. " +
     "Only the diagram changes: the model and the .sysml files are never touched. One edit: applied as an undoable, unsaved edit when the diagram is open in an editor, written to the file otherwise. " +
     "Returns JSON with `applied` (editor, file or none), `removed` and the diagram as it is now. Not available in an untrusted workspace.",
   inputSchema: {
     type: "object",
     properties: {
+      full: fullProp,
       path: pathProp,
-      ids: { type: "array", minItems: 1, items: { type: "string", minLength: 1 }, description: `Node or edge ids to remove (at most ${DIAGRAM_ID_CAP}).` },
+      ids: { type: "array", minItems: 1, items: { type: "string", minLength: 1 }, description: `Node or edge ids, or qualified names of elements shown on the diagram, to remove (at most ${DIAGRAM_ID_CAP}).` },
     },
     required: ["path", "ids"],
     additionalProperties: false,
@@ -245,14 +263,17 @@ const removeFromDiagram: ToolDefinition = {
     let removed = 0;
     const r = await svc.edit(path, "Remove from Diagram", (doc, sourceOf) => {
       const known = new Set([...doc.nodes, ...doc.edges].map((i) => i.id));
-      unknown = ids.filter((i) => !known.has(i));
-      if (unknown.length === ids.length) throw new ToolError(`No node or edge with id ${unknown.slice(0, 10).join(", ")} in ${path}. Use sysml_read_diagram to see the ids.`);
       const vm = buildViewModel(doc, resolveDiagram(doc, ctx.index, { sourceOf }), ctx.index);
-      const next = removeItems(doc, ids, vm);
+      const byName = new Map<string, string>();
+      for (const n of vm.nodes) if (n.props?.qualifiedName && known.has(n.id) && !byName.has(n.props.qualifiedName)) byName.set(n.props.qualifiedName, n.id);
+      unknown = ids.filter((i) => !known.has(i) && !byName.has(i));
+      if (unknown.length === ids.length) throw new ToolError(`No node or edge with id or qualified name ${unknown.slice(0, 10).join(", ")} in ${path}. Use sysml_read_diagram to see the ids.`);
+      const resolved = ids.map((i) => (known.has(i) ? i : byName.get(i))).filter((i): i is string => i !== undefined);
+      const next = removeItems(doc, resolved, vm);
       removed = doc.nodes.length - next.nodes.length + (doc.edges.length - next.edges.length);
       return next === doc ? undefined : next;
     });
-    return wrote(ctx, r, { removed, ...(unknown.length ? { unknownIds: unknown } : {}) });
+    return wrote(ctx, r, { removed, ...(unknown.length ? { unknownIds: unknown } : {}) }, input.full === true);
   },
 };
 
@@ -266,7 +287,7 @@ const layoutDiagram: ToolDefinition = {
     "(the returned description then has no positions). Only the diagram changes. Returns JSON with `applied` (editor, file or none) and the diagram as it is now. Not available in an untrusted workspace.",
   inputSchema: {
     type: "object",
-    properties: { path: pathProp, direction: { type: "string", enum: ["down", "right"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom) or right (left to right). Omit to keep the current direction." } },
+    properties: { full: fullProp, path: pathProp, direction: { type: "string", enum: ["down", "right"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom) or right (left to right). Omit to keep the current direction." } },
     required: ["path"],
     additionalProperties: false,
   },
@@ -275,7 +296,7 @@ const layoutDiagram: ToolDefinition = {
     const svc = writable(ctx);
     const d = (input as { direction?: unknown }).direction;
     if (d !== undefined && d !== "down" && d !== "right") throw new ToolError('direction must be "down" or "right".');
-    return wrote(ctx, await svc.layout(checkedPath(input), d));
+    return wrote(ctx, await svc.layout(checkedPath(input), d), {}, input.full === true);
   },
 };
 
@@ -292,6 +313,7 @@ const applyDiagramAspect: ToolDefinition = {
   inputSchema: {
     type: "object",
     properties: {
+      full: fullProp,
       path: pathProp,
       action: { type: "string", enum: ["apply", "clear"], description: "apply a named aspect, or clear the applied one." },
       name: { type: "string", minLength: 1, maxLength: 200, description: "apply: the name of the aspect." },
@@ -313,7 +335,7 @@ const applyDiagramAspect: ToolDefinition = {
       if (action === "apply" && !aspects.includes(name as string)) throw new ToolError(`No aspect named "${String(name)}" in ${path}.${aspects.length ? ` Aspects: ${aspects.slice(0, 20).join(", ")}.` : " The diagram has no aspects."}`);
       return applyAspect(doc, action === "apply" ? (name as string) : undefined);
     });
-    return wrote(ctx, r, { edit: "layout", layoutNote: LAYOUT_NOTE, aspects, activeAspect: activeAspect(r.doc) ?? null });
+    return wrote(ctx, r, { edit: "layout", layoutNote: LAYOUT_NOTE, aspects, activeAspect: activeAspect(r.doc) ?? null }, input.full === true);
   },
 };
 
@@ -329,6 +351,7 @@ const showHideMembers: ToolDefinition = {
   inputSchema: {
     type: "object",
     properties: {
+      full: fullProp,
       path: pathProp,
       node: { type: "string", minLength: 1, maxLength: 200, description: "Id of the node, from sysml_read_diagram." },
       show: { type: "array", items: { type: "string", minLength: 1, maxLength: 200 }, description: "Names of parts and ports to draw." },
@@ -366,7 +389,7 @@ const showHideMembers: ToolDefinition = {
       members = memberChoices(res.doc, ctx.index, node, opts).map((c) => ({ name: c.label, kind: c.kind, drawn: c.drawn, ...(c.inheritedFrom ? { inheritedFrom: c.inheritedFrom } : {}) }));
       return res.added || res.removed ? res.doc : undefined;
     });
-    return wrote(ctx, r, { edit: "layout", layoutNote: LAYOUT_NOTE, ...counts, members });
+    return wrote(ctx, r, { edit: "layout", layoutNote: LAYOUT_NOTE, ...counts, members }, input.full === true);
   },
 };
 

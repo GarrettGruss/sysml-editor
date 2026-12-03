@@ -13,6 +13,7 @@ import { SysMLv2Parser } from "../parser/generated/SysMLv2Parser.js";
 import { processDocComment, quoteName, unquoteName } from "./names.js";
 import type {
   DocumentModel,
+  ExpressionRef,
   Element,
   ImportInfo,
   ModelSyntaxError,
@@ -263,6 +264,16 @@ function directionOf(ctx: ParserRuleContext, depth = 0): FeatureDirection | unde
   return undefined;
 }
 
+/** True when the usage is declared with the `ref` keyword in its prefix. */
+function isRefOf(ctx: ParserRuleContext, depth = 0): boolean {
+  for (const c of ctx.children ?? []) {
+    if (c instanceof TerminalNode) {
+      if (c.symbol.type === SysMLv2Parser.REF) return true;
+    } else if (c instanceof ParserRuleContext && depth < 3 && ruleName(c).endsWith("Prefix") && isRefOf(c, depth + 1)) return true;
+  }
+  return false;
+}
+
 // ---------------------------------------------------------------- builder
 
 interface MutableElement {
@@ -287,6 +298,7 @@ interface MutableElement {
   multiplicity?: string;
   documentation?: string;
   direction?: FeatureDirection;
+  isReference?: boolean;
   visibility?: Visibility;
   importInfo?: ImportInfo;
   aliasFor?: string;
@@ -294,6 +306,8 @@ interface MutableElement {
   nameRange?: SourceRange;
   shortNameRange?: SourceRange;
   bodyRange?: SourceRange;
+  expressionRefs?: ExpressionRef[];
+  scopeNames?: string[];
 }
 
 class Builder {
@@ -318,7 +332,10 @@ class Builder {
 
   private visit(ctx: ParserRuleContext, owner: MutableElement | undefined): void {
     const rn = ruleName(ctx);
-    if (SKIP_RULES.has(rn)) return;
+    if (SKIP_RULES.has(rn)) {
+      if (owner && rn !== "bodyExpression") this.collectRefs(ctx, owner);
+      return;
+    }
     if (isElementRule(rn)) {
       let el: MutableElement;
       try {
@@ -347,6 +364,43 @@ class Builder {
     for (const c of childCtxs(ctx)) this.visit(c, owner);
   }
 
+  /**
+   * Records the feature references (plain names, heads of chains, not invocations, type references
+   * or anything inside a `{ }` body expression) of an expression subtree on the owning element.
+   */
+  private collectRefs(ctx: ParserRuleContext, owner: MutableElement): void {
+    const rn = ruleName(ctx);
+    if (rn === "bodyExpression" || rn === "typeReference") return;
+    if (rn === "baseExpression") {
+      const kids = childCtxs(ctx);
+      const qn = kids.find((c) => ruleName(c) === "qualifiedName");
+      const callOrMeta =
+        kids.some((c) => ruleName(c) === "argumentList") ||
+        ctx.children.some((c) => c instanceof TerminalNode && c.symbol.type === SysMLv2Parser.DOT);
+      const quals = kids.filter((c) => ruleName(c) === "qualifiedName");
+      if (qn && quals.length === 1 && !callOrMeta) {
+        const range = this.map.range(qn.start, qn.stop);
+        if (range) (owner.expressionRefs ??= []).push({ name: ctxText(qn).trim(), range });
+        return;
+      }
+    }
+    for (const c of childCtxs(ctx)) this.collectRefs(c, owner);
+  }
+
+  /** Names declared in the element's own header or parameters that the model does not keep as elements (`for v in`, `accept p : T`, `loop action a`). */
+  private collectScopeNames(ctx: ParserRuleContext, el: MutableElement, top: boolean): void {
+    const rn = ruleName(ctx);
+    if (!top && (SKIP_RULES.has(rn) || isElementRule(rn))) return;
+    if (rn === "identification") {
+      for (const c of childCtxs(ctx)) {
+        const n = ruleName(c) === "name" ? this.nameOf(c) : undefined;
+        if (n) (el.scopeNames ??= []).push(n.text);
+      }
+      return;
+    }
+    for (const c of childCtxs(ctx)) this.collectScopeNames(c, el, false);
+  }
+
   private unknown(ctx: ParserRuleContext, owner: MutableElement | undefined): MutableElement {
     const r = this.map.range(ctx.start, ctx.stop) ?? { start: this.map.pos(0), end: this.map.pos(0) };
     return {
@@ -368,6 +422,7 @@ class Builder {
     };
     this.applyName(ctx, rn, el);
     this.scanOwn(ctx, el);
+    this.collectScopeNames(ctx, el, true);
     for (const t of el.types) {
       const conj = t.startsWith("~");
       el.typeConjugated.push(conj);
@@ -378,6 +433,7 @@ class Builder {
     if (el.isUsage) {
       const dir = directionOf(ctx);
       if (dir) el.direction = dir;
+      if (isRefOf(ctx)) el.isReference = true;
     }
     if (rn === "importRule" || rn === "expose") el.importInfo = this.importInfo(ctx);
     if (rn === "documentation" || rn === "comment") {

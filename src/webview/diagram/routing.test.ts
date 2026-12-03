@@ -3,6 +3,15 @@ import { collinearOverlap, edgeRoute, isOrthogonal, labelOnRoute, overlapsWith, 
 
 const box = (x: number, y: number, w = 100, h = 60) => ({ x, y, w, h });
 
+describe("labels keep off arrowheads (#222)", () => {
+  it("does not put a label on the arrowhead end of a short edge", () => {
+    const pts = [{ x: 0, y: 50 }, { x: 60, y: 50 }];
+    const r = placeLabel(pts, 40, 12, []);
+    expect(rectsOverlap(r, { x: 48, y: 38, w: 24, h: 24 })).toBe(false);
+    expect(labelOnRoute(r, pts)).toBe(false);
+  });
+});
+
 describe("routeOrthogonal", () => {
   it("is a straight line when the boxes share a horizontal range", () => {
     const r = routeOrthogonal(box(0, 0), box(200, 10));
@@ -188,5 +197,17 @@ describe("stored routes and other nodes (#114)", () => {
     const r = edgeRoute({ box: a }, { box: b }, stored, [mid]);
     expect(routeThroughBox(r, mid)).toBe(false);
     expect(edgeRoute({ box: a }, { box: b }, stored, [])).toEqual(stored);
+  });
+});
+
+describe("frames a route crosses (#275)", () => {
+  it("runs along a frame border rather than through a node", () => {
+    const a = { x: 0, y: 30, w: 20, h: 8 }, b = { x: 200, y: 30, w: 20, h: 8 };
+    // Two bars above and below, and a node between a and b that leaves one narrow gap under the top bar; the frame's
+    // bottom border runs through that gap, so the only route clear of every node runs along it.
+    const nodes = [{ x: -500, y: -60, w: 1200, h: 50 }, { x: -500, y: 70, w: 1200, h: 50 }, { x: 100, y: 12, w: 20, h: 48 }];
+    const frame = { x: -50, y: -100, w: 400, h: 101 };
+    const r = routeOrthogonal(a, b, undefined, undefined, nodes, [], [frame]);
+    expect(nodes.some((n) => routeThroughBox(r, n)), JSON.stringify(r)).toBe(false);
   });
 });

@@ -4,6 +4,7 @@
  * a gesture ends in one `onEdit` call (design D7: one undoable edit per gesture).
  */
 import type { BoxPatch, DiagramEdit } from "../../diagram/protocol.js";
+import type { DragReport } from "../../ui-gestures.js";
 import { PAD, type Box, type Pt } from "./geometry.js";
 
 export const GRID = 8;
@@ -155,6 +156,30 @@ export function planMove(scene: Scene, ids: Iterable<string>, dx: number, dy: nu
     plan.set(id, { x, y });
   }
   return plan;
+}
+
+/** Report what `planMove` does for the requested delta. For an item that moves with a selected ancestor, the ancestor's delta is reported; undefined when nothing is planned for it. A drag shorter than the drag threshold moves nothing. */
+export function describeMove(scene: Scene, ids: Iterable<string>, id: string, dx: number, dy: number, snapToGrid = true): DragReport | undefined {
+  const list = [...ids];
+  const set = new Set(list);
+  let mover = scene.get(id);
+  while (mover && !(set.has(mover.id) && !scene.hasAncestorIn(mover.id, set))) mover = mover.parent !== undefined ? scene.get(mover.parent) : undefined;
+  if (!mover) return undefined;
+  const requested = { dx, dy };
+  if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return { requested, applied: { dx: 0, dy: 0 }, snapped: false, clamped: false };
+  const p = planMove(scene, list, dx, dy, snapToGrid).get(mover.id);
+  if (!p) return undefined;
+  const sn = (v: number) => (snapToGrid ? snap(v) : v);
+  const port = mover.owner !== undefined;
+  const wantX = mover.rel.x + dx, wantY = mover.rel.y + dy;
+  const clampedX = !port && p.x !== sn(wantX), clampedY = p.y !== sn(wantY);
+  const snappedX = !port && !clampedX && sn(wantX) !== wantX, snappedY = !clampedY && sn(wantY) !== wantY;
+  return {
+    requested,
+    applied: { dx: p.x - mover.rel.x, dy: p.y - mover.rel.y },
+    snapped: snapToGrid && (snappedX || snappedY),
+    clamped: clampedX || clampedY,
+  };
 }
 
 /** Resize a (non-port) node by dragging one handle by (dx, dy); its nested nodes keep their places, its ports stay on the border. */

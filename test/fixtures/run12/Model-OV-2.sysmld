@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::operations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::operations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::operations::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::operations::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::operations::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::operations::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::operations",
+        "kind": "connect",
+        "ends": [
+          "caller",
+          "callTaker"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::operations",
+        "kind": "connect",
+        "ends": [
+          "callTaker",
+          "dispatcher"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::operations",
+        "kind": "connect",
+        "ends": [
+          "dispatcher",
+          "responder"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::operations::reportEmergency",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::operations::handOffIncident",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::operations::sendOrder",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::operations::reportStatus",
+      "source": "n5",
+      "target": "n4"
+    }
+  ]
+}

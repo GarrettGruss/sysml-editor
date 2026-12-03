@@ -2,7 +2,7 @@
   "name": "sysml-editor",
   "displayName": "SysML Editor",
   "description": "Graphical and model-aware editor for SysML v2",
-  "version": "0.4.0",
+  "version": "0.6.0",
   "publisher": "garrettgruss",
   "license": "MIT",
   "repository": {
@@ -115,6 +115,21 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.tree.convert",
+        "title": "Convert Kind…",
+        "category": "SysML"
+      },
+      {
+        "command": "sysml.tree.replaceReference",
+        "title": "Replace Reference…",
+        "category": "SysML"
+      },
+      {
+        "command": "sysml.tree.reverse",
+        "title": "Reverse Relationship",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.tree.delete",
         "title": "Delete…",
         "category": "SysML"
@@ -149,6 +164,18 @@
         "command": "sysml.copyDocumentAnnotations",
         "title": "Copy Document Annotations Library to Workspace",
         "category": "SysML"
+      },
+      {
+        "command": "sysml.search.next",
+        "title": "Next Search Result",
+        "category": "SysML",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "sysml.search.previous",
+        "title": "Previous Search Result",
+        "category": "SysML",
+        "icon": "$(arrow-up)"
       },
       {
         "command": "sysml.tree.clearSearch",
@@ -335,6 +362,21 @@
           "group": "edit@2"
         },
         {
+          "command": "sysml.tree.convert",
+          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "group": "edit@2.1"
+        },
+        {
+          "command": "sysml.tree.replaceReference",
+          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "group": "edit@2.2"
+        },
+        {
+          "command": "sysml.tree.reverse",
+          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "group": "edit@2.3"
+        },
+        {
           "command": "sysml.tree.delete",
           "when": "view == sysmlModel && viewItem == sysmlElement",
           "group": "edit@3"
@@ -399,6 +441,18 @@
         },
         {
           "command": "sysml.tree.rename",
+          "when": "false"
+        },
+        {
+          "command": "sysml.tree.convert",
+          "when": "false"
+        },
+        {
+          "command": "sysml.tree.replaceReference",
+          "when": "false"
+        },
+        {
+          "command": "sysml.tree.reverse",
           "when": "false"
         },
         {
@@ -524,6 +578,16 @@
           "group": "navigation@101"
         },
         {
+          "command": "sysml.search.previous",
+          "when": "view == sysmlModel && sysml.searchActive",
+          "group": "navigation@103"
+        },
+        {
+          "command": "sysml.search.next",
+          "when": "view == sysmlModel && sysml.searchActive",
+          "group": "navigation@104"
+        },
+        {
           "command": "sysml.tree.clearSearch",
           "when": "view == sysmlModel && sysml.searchActive",
           "group": "navigation@102"
@@ -551,6 +615,12 @@
           ],
           "default": "light",
           "description": "Theme of images saved or copied from a diagram: a fixed light theme, or the editor's current theme."
+        },
+        "sysml.diagram.maxElements": {
+          "type": "number",
+          "default": 20,
+          "minimum": 1,
+          "description": "A diagram that shows more elements than this gets a warning in the Problems panel and in sysml_validate."
         },
         "sysml.tree.followCursor": {
           "type": "boolean",
@@ -596,7 +666,7 @@
       {
         "name": "sysml_list_files",
         "displayName": "SysML: List Files",
-        "modelDescription": "List the SysML v2 (.sysml) files of the workspace with their root package names and whether each has syntax errors. Standard library files are not listed. Use it first to find out what models exist; then use sysml_get_element_tree or sysml_get_element. Returns JSON: { files: [{ path, rootPackages, hasSyntaxErrors }] } with paths relative to the workspace root.",
+        "modelDescription": "List the SysML v2 (.sysml) files of the workspace with their root package names and whether each has syntax errors. Standard library files are not listed; a file copied in by a command appears once the editor has indexed it. Use it first to find out what models exist; then use sysml_get_element_tree or sysml_get_element. Returns JSON: { files: [{ path, rootPackages, hasSyntaxErrors }] } with paths relative to the workspace root.",
         "toolReferenceName": "sysmlListFiles",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -642,7 +712,7 @@
       {
         "name": "sysml_get_element",
         "displayName": "SysML: Get Element",
-        "modelDescription": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), documentation, visibility, owner, owned members (name, kind, direction, type), relationship statements it owns (connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
+        "modelDescription": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, visibility, owner, owned members (name, kind, direction, type), relationship statements it owns (connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
         "toolReferenceName": "sysmlGetElement",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -667,7 +737,7 @@
       {
         "name": "sysml_validate",
         "displayName": "SysML: Validate",
-        "modelDescription": "Check SysML v2 files for problems and return them as a list; an empty list means clean. Call it after writing or editing a .sysml file. Reports (1) syntax errors and (2) unresolved names, limited to what can be judged reliably: the type after ':' of a usage, supertypes (:>) of definitions, and import targets. It does NOT check redefinitions, subsetting, feature chains, expressions, or semantic rules. A file with syntax errors is not checked for unresolved names. `file` is a workspace-relative path; without it the whole workspace is checked. Reflects unsaved editor content. Returns JSON: { problems: [{ file, line, column, severity, message }] } with 1-based line and column. If `detailsPending` lists files, their syntax errors are still being computed: the problem shown for them is provisional (\"details pending\"); call again shortly for the precise errors.",
+        "modelDescription": "Check SysML v2 files for problems and return them as a list; an empty list means clean. Call it after writing or editing a .sysml file. Reports (1) syntax errors and (2) unresolved names, limited to what can be judged reliably: the type after ':' of a usage, supertypes (:>) of definitions, and import targets. It does NOT check redefinitions, subsetting, feature chains, expressions, or semantic rules. A file with syntax errors is not checked for unresolved names. `file` is a workspace-relative path; without it the whole workspace is checked. Reflects unsaved editor content. Without `file` it also lints the .sysmld diagrams (warnings: too many elements, too large, sequence lifeline without messages). Returns JSON: { problems: [{ file, line, column, severity, message }] } with 1-based line and column. If `detailsPending` lists files, their syntax errors are still being computed: the problem shown for them is provisional (\"details pending\"); call again shortly for the precise errors.",
         "toolReferenceName": "sysmlValidate",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -681,6 +751,34 @@
             "file": {
               "type": "string",
               "description": "Workspace-relative path of one file. Default: whole workspace."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_guide",
+        "displayName": "SysML: Guide",
+        "modelDescription": "Return the usage guide (a skill) for a kind of SysML Editor work. Call it before DoDAF generation, diagram or requirements work, UI testing or teaching, and whenever unsure how to use the sysml_* tools. `topic` is one of: sysml-dodaf (Produce a DoDAF 2.02 architecture description (17 core views) from a SysML v2 model with the SysML Editor tool sysml_dodaf_generate. Use when the user asks for DoDAF views, an architecture description document, or to tag a model for DoDAF.); sysml-modeling (Read and edit a SysML v2 model and its diagrams through the SysML Editor MCP tools (sysml_*). Use when the user asks to inspect, create, change or verify SysML elements, relationships, requirements or .sysmld diagrams in a workspace open in VS Code.); sysml-tutor (Teach a user to use the SysML Editor by highlighting things in the editor and waiting for them to act (sysml_ui_highlight, sysml_ui_wait_for_user). Use when the user wants to be guided or taught step by step, or asks how to do something in the diagram or requirements editor or the Model view.); sysml-ui-testing (Drive and test the SysML Editor's real UI (commands, diagram gestures, requirements editor, model tree, prompts, screenshots) through the sysml_ui_* tools and record acceptance results. Use when the user asks to test, exercise or acceptance-check the editor as a user would.). Without `topic` it lists the topics with their descriptions. Returns the guide as Markdown text.",
+        "toolReferenceName": "sysmlGuide",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "read-only"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "topic": {
+              "type": "string",
+              "enum": [
+                "sysml-dodaf",
+                "sysml-modeling",
+                "sysml-tutor",
+                "sysml-ui-testing"
+              ],
+              "description": "The guide to return. Default: list the topics."
             }
           },
           "additionalProperties": false
@@ -706,7 +804,7 @@
       {
         "name": "sysml_read_diagram",
         "displayName": "SysML: Read Diagram",
-        "modelDescription": "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes and unresolved references (items whose element no longer exists). If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved }. With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
+        "modelDescription": "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes and unresolved references (items whose element no longer exists). If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved }. `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
         "toolReferenceName": "sysmlReadDiagram",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -757,6 +855,10 @@
         "inputSchema": {
           "type": "object",
           "properties": {
+            "full": {
+              "type": "boolean",
+              "description": "Return the full node and edge list in `diagram` instead of the default summary (counts)."
+            },
             "root": {
               "type": "string",
               "minLength": 1,
@@ -808,6 +910,10 @@
         "inputSchema": {
           "type": "object",
           "properties": {
+            "full": {
+              "type": "boolean",
+              "description": "Return the full node and edge list in `diagram` instead of the default summary (counts)."
+            },
             "path": {
               "type": "string",
               "minLength": 1,
@@ -833,7 +939,7 @@
       {
         "name": "sysml_remove_from_diagram",
         "displayName": "SysML: Remove From Diagram",
-        "modelDescription": "Remove nodes or edges from a diagram by their ids (from sysml_read_diagram). Removing a node also removes its child nodes and every edge attached to any of them. Only the diagram changes: the model and the .sysml files are never touched. One edit: applied as an undoable, unsaved edit when the diagram is open in an editor, written to the file otherwise. Returns JSON with `applied` (editor, file or none), `removed` and the diagram as it is now. Not available in an untrusted workspace.",
+        "modelDescription": "Remove nodes or edges from a diagram by their ids (from sysml_read_diagram) or by the qualified names of the elements they show (like sysml_add_to_diagram). Removing a node also removes its child nodes and every edge attached to any of them. Only the diagram changes: the model and the .sysml files are never touched. One edit: applied as an undoable, unsaved edit when the diagram is open in an editor, written to the file otherwise. Returns JSON with `applied` (editor, file or none), `removed` and the diagram as it is now. Not available in an untrusted workspace.",
         "toolReferenceName": "sysmlRemoveFromDiagram",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -844,6 +950,10 @@
         "inputSchema": {
           "type": "object",
           "properties": {
+            "full": {
+              "type": "boolean",
+              "description": "Return the full node and edge list in `diagram` instead of the default summary (counts)."
+            },
             "path": {
               "type": "string",
               "minLength": 1,
@@ -856,7 +966,7 @@
                 "type": "string",
                 "minLength": 1
               },
-              "description": "Node or edge ids to remove (at most 200)."
+              "description": "Node or edge ids, or qualified names of elements shown on the diagram, to remove (at most 200)."
             }
           },
           "required": [
@@ -880,6 +990,10 @@
         "inputSchema": {
           "type": "object",
           "properties": {
+            "full": {
+              "type": "boolean",
+              "description": "Return the full node and edge list in `diagram` instead of the default summary (counts)."
+            },
             "path": {
               "type": "string",
               "minLength": 1,
@@ -914,6 +1028,10 @@
         "inputSchema": {
           "type": "object",
           "properties": {
+            "full": {
+              "type": "boolean",
+              "description": "Return the full node and edge list in `diagram` instead of the default summary (counts)."
+            },
             "path": {
               "type": "string",
               "minLength": 1,
@@ -955,6 +1073,10 @@
         "inputSchema": {
           "type": "object",
           "properties": {
+            "full": {
+              "type": "boolean",
+              "description": "Return the full node and edge list in `diagram` instead of the default summary (counts)."
+            },
             "path": {
               "type": "string",
               "minLength": 1,
@@ -1012,7 +1134,7 @@
       {
         "name": "sysml_create_element",
         "displayName": "SysML: Create Element",
-        "modelDescription": "Create a new element in the model by inserting its declaration into the owner's .sysml source, exactly as the diagram palette and the tree's Add Child do (minimal text edit, indentation copied, a body created when the owner ends in `;`). `owner` is the qualified name of the package, definition or usage to add it to (a feature a usage only inherits cannot be the owner; add to the usage itself). `kind` is one of: package, part def, port def, attribute def, item def, action def, state def, requirement def, verification def, part, port, attribute, item, action, state, requirement, verification, fork, join, decide, merge. `state` and `state def` add states (inside a state or state definition they are nested states); `fork`, `join`, `decide` and `merge` add control nodes and are only allowed inside an action or action definition: give them a name, because successions refer to nodes by name. Optional `type` (qualified name or name of a definition of the matching kind; an import is added when needed), `multiplicity` (e.g. 0..1 or *), `shortName` and `documentation`. With `diagram`, a node for the new element is also placed on that diagram. The edit is applied directly, the file is saved, and the user can undo it in one step. Returns JSON with the new element's qualifiedName, the files changed and (with `diagram`) the placement. Refused for files with syntax errors, in an untrusted workspace and for names that already exist in the owner. Not for deleting (sysml_delete_element) or changing (sysml_set_element_properties).",
+        "modelDescription": "Create a new element in the model by inserting its declaration into the owner's .sysml source, exactly as the diagram palette and the tree's Add Child do (minimal text edit, indentation copied, a body created when the owner ends in `;`). `owner` is the qualified name of the package, definition or usage to add it to (a feature a usage only inherits cannot be the owner; add to the usage itself). `kind` is one of: package, part def, port def, attribute def, item def, action def, state def, requirement def, verification def, part, port, attribute, item, action, state, requirement, verification, fork, join, decide, merge. `state` and `state def` add states (inside a state or state definition they are nested states); `fork`, `join`, `decide` and `merge` add control nodes and are only allowed inside an action or action definition: give them a name, because successions refer to nodes by name. Optional `value` for an attribute (`attribute id = \"NENA-i3\";`), `type` (qualified name or name of a definition of the matching kind; an import is added when needed; a bare scalar name such as `String`, `Integer`, `Real` or `Boolean` resolves to `ScalarValues::String` etc. when nothing else has that name, with the import added), `multiplicity` (e.g. 0..1 or *), `shortName` and `documentation`. `ref: true` adds a reference usage (`ref item standard : Standards::IetfSip;`) that cites an element instead of owning one: give `type` as the cited element's definition. `metadata` adds metadata usages in the same edit (`#Capability` prefixes and `@Vision { text = \"...\"; }` annotations). With `diagram`, a node for the new element is also placed on that diagram. The edit is applied directly, the file is saved, and the user can undo it in one step. Returns JSON with the new element's qualifiedName, the files changed and (with `diagram`) the placement. Refused for files with syntax errors, in an untrusted workspace and for names that already exist in the owner. Not for deleting (sysml_delete_element) or changing (sysml_set_element_properties).",
         "toolReferenceName": "sysmlCreateElement",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1076,6 +1198,37 @@
               "type": "string",
               "description": "Documentation text, written as a doc comment."
             },
+            "ref": {
+              "type": "boolean",
+              "description": "Add a ref usage (`ref part x : T;`); usage kinds only."
+            },
+            "metadata": {
+              "type": "array",
+              "description": "Metadata usages to add: each { name: metadata definition (qualified name or name), hash?: true for a #Tag prefix (no values) instead of an @Annotation body member, values?: { attribute: value } }. A value is a string (written quoted), number, boolean, or { raw: \"source text\" } for an enum literal, reference or expression.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hash": {
+                    "type": "boolean"
+                  },
+                  "values": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "value": {
+              "description": "Value of an attribute usage (`attribute id = \"x\";`): a string (quoted by the tool: do not add quotes), number, boolean, or { raw: \"source text\" } for an enum literal, reference or expression."
+            },
             "diagram": {
               "type": "string",
               "description": "Optional workspace-relative path of a .sysmld diagram to place the new element on (as a node, or an edge for a relationship). The diagram file is updated on top of its last saved state; pending layout in an open diagram stays unsaved."
@@ -1092,7 +1245,7 @@
       {
         "name": "sysml_delete_element",
         "displayName": "SysML: Delete Element",
-        "modelDescription": "Delete an element from the MODEL: its whole declaration (with its body, owned members and attached documentation) is removed from the .sysml source and saved, and nodes for it are removed from every diagram file. This is different from sysml_remove_from_diagram, which only removes a node from a diagram and leaves the model untouched. References to the deleted element elsewhere are not rewritten and will no longer resolve (check with sysml_validate); the result reports how many remain (`remainingReferences`) and where. `element` is the qualified name; an unnamed succession, transition or message (they have no qualified name) is given as `statement`, the `locator` that sysml_read_diagram lists for it ({ owner, kind, ends, index? }). Deleting an action, state, control node or message also deletes the successions, transitions and flows that connect it, in the same edit (listed in `alsoDeleted`). A succession written as `then x;` inside a node declaration cannot be deleted on its own. A feature that a usage only inherits from its definition (for example Model::vehicle1::engine, declared in Vehicle) cannot be deleted from the usage: the error names the declaring definition. Applied directly; the user can undo it in one step. Refused for files with syntax errors and in an untrusted workspace.",
+        "modelDescription": "Delete an element from the MODEL: its whole declaration (and the imports that point at it; with its body, owned members and attached documentation) is removed from the .sysml source and saved, and nodes for it are removed from every diagram file. This is different from sysml_remove_from_diagram, which only removes a node from a diagram and leaves the model untouched. References to the deleted element elsewhere are not rewritten and will no longer resolve (check with sysml_validate); the result reports how many remain (`remainingReferences`) and where. `element` is the qualified name; an unnamed relationship (succession, transition, message, dependency, satisfy, derivation, connection or allocation; it has no qualified name) is given as `statement` (an `import` statement too: ends [target], e.g. [\"Lib::*\"]), the `locator` that sysml_read_diagram or sysml_read_requirements_document lists for it ({ owner, kind, ends, index? }); an allocate statement has kind \"allocation\" (\"allocate\" is accepted) and its ends as written (`A::x` and `A.x` both match). Deleting an action, state, control node or message also deletes the successions, transitions and flows that connect it, in the same edit (listed in `alsoDeleted`). A succession written as `then x;` inside a node declaration cannot be deleted on its own. A feature that a usage only inherits from its definition (for example Model::vehicle1::engine, declared in Vehicle) cannot be deleted from the usage: the error names the declaring definition. Applied directly; the user can undo it in one step. Refused for files with syntax errors and in an untrusted workspace.",
         "toolReferenceName": "sysmlDeleteElement",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1110,7 +1263,7 @@
             },
             "statement": {
               "type": "object",
-              "description": "An unnamed succession, transition or message: its locator.",
+              "description": "An unnamed relationship (succession, transition, message, dependency, satisfy, derivation, connection, allocation): its locator. For an allocate statement `kind` is \"allocation\" (\"allocate\" is accepted) and `ends` are as written, e.g. [\"A::x\", \"B.y\"].",
               "properties": {
                 "owner": {
                   "type": "string",
@@ -1149,7 +1302,7 @@
       {
         "name": "sysml_rename_element",
         "displayName": "SysML: Rename Element",
-        "modelDescription": "Rename an element: its declaration and every reference to it that resolves in the workspace (qualified references change only the matching segment; names are quoted when needed), and every diagram file that refers to it. `element` is the qualified name, `newName` the new name. Returns JSON with the new qualifiedName, `referencesUpdated`, and `couldNotJudge` (mentions of the old name that the tool could not decide about, with a few locations: check them). Refused when the new name clashes with another member, for inherited features (rename them in their definition), for files with syntax errors and in an untrusted workspace. Applied directly; one undo step for the user.",
+        "modelDescription": "Rename an element: its declaration and every reference to it that resolves in the workspace (qualified references change only the matching segment; names are quoted when needed), and every diagram file that refers to it. `element` is the qualified name, `newName` the new name (`name` is accepted as an alias; if both are given they must be equal). Returns JSON with the new qualifiedName, `referencesUpdated`, and `couldNotJudge` (mentions of the old name that the tool could not decide about, with a few locations: check them). Refused when the new name clashes with another member, for inherited features (rename them in their definition), for files with syntax errors and in an untrusted workspace. Applied directly; one undo step for the user.",
         "toolReferenceName": "sysmlRenameElement",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1169,11 +1322,15 @@
               "type": "string",
               "minLength": 1,
               "description": "The new name."
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Alias for newName; if both are given they must be equal."
             }
           },
           "required": [
-            "element",
-            "newName"
+            "element"
           ],
           "additionalProperties": false
         }
@@ -1181,7 +1338,7 @@
       {
         "name": "sysml_set_element_properties",
         "displayName": "SysML: Set Element Properties",
-        "modelDescription": "Change properties of an element in its .sysml source: `name`, `shortName`, `type` (of a usage: qualified name or name of a definition; an import is added when needed), `multiplicity` and `documentation`. Give only the properties to change; an empty string removes shortName, type, multiplicity or documentation. All changes are one edit. A feature that a usage only inherits cannot be changed from the usage (the error names the declaring definition). Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed and the qualifiedName after the edit.",
+        "modelDescription": "Change properties of an element in its .sysml source: `name`, `shortName`, `type` (of a usage: qualified name or name of a definition or a usage; an import is added when needed), `multiplicity`, `documentation`, the `value` of an attribute (`attribute id = \"x\";`; a string value is quoted by the tool, so do not add quotes), and add (`addMetadata`) or remove (`removeMetadata`) metadata usages: `#Tag` prefixes (the metadata name may be unqualified when exactly one metadata def has it; an ambiguous name lists the candidates; one `private import Pkg::*;` is added per package, and the short name is written) and `@Annotation { attribute = value; }` members, for example `addMetadata: [{ name: \"Vision\", values: { text: \"...\" } }, { name: \"Capability\", hash: true }]`, `removeMetadata: [\"Vision\"]`. Give only the properties to change; an empty string removes shortName, type, multiplicity or documentation. All changes are one edit. A feature that a usage only inherits cannot be changed from the usage (the error names the declaring definition). Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed and the qualifiedName after the edit.",
         "toolReferenceName": "sysmlSetElementProperties",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1217,6 +1374,41 @@
             "documentation": {
               "type": "string",
               "description": "Documentation text; empty removes it."
+            },
+            "value": {
+              "description": "Value of an attribute usage (string, number, boolean or { raw: \"source text\" }); a string is quoted by the tool, do not add quotes; an empty string removes it."
+            },
+            "addMetadata": {
+              "type": "array",
+              "description": "Metadata usages to add: each { name: metadata definition (qualified name or name), hash?: true for a #Tag prefix (no values) instead of an @Annotation body member, values?: { attribute: value } }. A value is a string (written quoted), number, boolean, or { raw: \"source text\" } for an enum literal, reference or expression.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hash": {
+                    "type": "boolean"
+                  },
+                  "values": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "removeMetadata": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Names of metadata usages to remove (#Tag or @Annotation, written with or without the symbol)."
             }
           },
           "required": [
@@ -1228,7 +1420,7 @@
       {
         "name": "sysml_create_relationship",
         "displayName": "SysML: Create Relationship",
-        "modelDescription": "Create a relationship statement in the model. `kind: \"connection\"` adds `connect <source> to <target>;` to `owner` (the element that contains both ends, e.g. the part def or usage that owns the two parts); `source` and `target` are qualified names of the connected parts or ports, written as feature chains relative to the owner. `kind: \"specialization\"` writes `:> <target>` on the declaration of the definition `source` (`part def Frigate :> Ship`); `source` and `target` are qualified names of two definitions of the same kind; a different kind, itself, an existing specialization, a cycle and an inherited or library source are refused with the reason. `kind: \"dependency\"` adds `dependency from <source> to <target>;` to `owner` (default: the package that holds `source`); `source` is the client and `target` the supplier, both qualified names. `kind: \"satisfy\"` adds `satisfy <requirement> by <by>;` to `owner` (default: the package that holds `by`); `requirement` and `by` are qualified names. Names are written so they resolve from the owner; an import is added when needed. `kind: \"verify\"` adds `verify <requirement>;` to the objective of a verification case (SysML v2 allows verify only there): give `verificationCase` (qualified name of an existing verification case; its objective is created when missing) or `newVerificationCase` (a name; a new `verification` containing the objective is created in `owner`, default the package of the requirement). `kind: \"derivation\"` adds `#derivation connection { end #original ::> <original>; end #derive ::> <derived>; ... }` (derivation is not a keyword) to `owner` (default: the package of the first derived requirement) and `private import RequirementDerivation::*;` when missing; `original` and `derived` (a list) are qualified names of requirements. `kind: \"succession\"` adds `first <source> then <target>;` (with `guard`: `first <source> if <guard> then <target>;`) to `owner`, an action or action definition, after the two nodes; `source` and `target` are member names or qualified names of its actions or control nodes, or `start` and `done`; a succession that already exists is refused. `kind: \"transition\"` adds `transition first <source> [accept <trigger>] [if <guard>] [do <effect>] then <target>;` to `owner`, a state or state definition; `source` and `target` are its states (`trigger`, `guard` and `effect` are source text, parsed before anything is changed and refused with the syntax error when invalid). `kind: \"message\"` adds `message [name] [of <itemType>] from <from> to <to>;` to `owner`, an occurrence, part or interaction, written as `then message ...;` right after its last message so it comes last in time order; `from` and `to` are names of the parts taking part. With `diagram`, the new edge is also placed on that diagram when both ends are shown; a specialization is a derived edge, drawn automatically when both definitions are on the diagram (the result reports `placed: true, derivedEdge: true`). Applied directly, saved, one undo step. Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed.",
+        "modelDescription": "Create a relationship statement in the model. `kind: \"connection\"` adds `connect <source> to <target>;` to `owner` (the element that contains both ends, e.g. the part def or usage that owns the two parts); `source` and `target` are qualified names of the connected parts or ports, written as feature chains relative to the owner. `kind: \"specialization\"` writes `:> <target>` on the declaration of the definition `source` (`part def Frigate :> Ship`); `source` and `target` are qualified names of two definitions of the same kind; a different kind, itself, an existing specialization, a cycle and an inherited or library source are refused with the reason. `kind: \"dependency\"` adds `dependency from <source> to <target>;` to `owner` (default: the package that holds `source`); `source` is the client and `target` the supplier, both qualified names. `kind: \"satisfy\"` adds `satisfy <requirement> by <by>;` to `owner` (default: the package that holds `by`); `requirement` and `by` are qualified names. Names are written so they resolve from the owner; an import is added when needed. `kind: \"verify\"` adds `verify <requirement>;` to the objective of a verification case (SysML v2 allows verify only there): give `verificationCase` (qualified name of an existing verification case; its objective is created when missing) or `newVerificationCase` (a name; a new `verification` containing the objective is created in `owner`, default the package of the requirement). `kind: \"derivation\"` adds `#derivation connection { end #original ::> <original>; end #derive ::> <derived>; ... }` (derivation is not a keyword) to `owner` (default: the package of the first derived requirement) and `private import RequirementDerivation::*;` when missing; `original` and `derived` (a list) are qualified names of requirements. `kind: \"succession\"` adds `first <source> then <target>;` (with `guard`: `first <source> if <guard> then <target>;`) to `owner`, an action or action definition, after the two nodes; `source` and `target` are member names or qualified names of its actions or control nodes, or `start` and `done`; a succession that already exists is refused. `kind: \"transition\"` adds `transition first <source> [accept <trigger>] [if <guard>] [do <effect>] then <target>;` to `owner`, a state or state definition; `source` and `target` are its states (`trigger`, `guard` and `effect` are source text, parsed before anything is changed and refused with the syntax error when invalid). `kind: \"message\"` adds `message [name] [of <itemType>] from <from> to <to>;` to `owner`, an occurrence, part or interaction, written as `then message ...;` right after its last message so it comes last in time order; `from` and `to` are names of the parts taking part. `kind: \"allocate\"` adds `allocate <source> to <target>;` to `owner` (default: the package that holds `source`, which for a package-level action is that package itself, and for a nested element the package enclosing it); `source` and `target` are qualified names of the allocated and the allocated-to elements. Direction for DoDAF: the source is the system function and the target the operational activity or the system that performs it (function to activity, function to system), never activity to function; the result carries a `warning` when an @OperationalActivity is allocated to an @SystemFunction. `kind: \"flow\"` adds `flow [name] [of <itemType>] from <from> to <to> [{ doc }];` to `owner`, a part, action or package-level usage (`owner` is required for a flow, there is no default; for a flow between two package-level actions pass their package, and write `from` and `to` as paths from it, e.g. `answer.out`); `from` and `to` are written into the statement as given (only syntax-checked when created: not empty, no `;`, braces or newline) and resolved by SysML name scoping from owner: a feature path (`dispatcher.orders`, `answer.out`) or the name or qualified name of an element in scope, such as an action def or action (`ReceiveCall`, `Pkg::RecordIncident`); SV-4 draws both forms, `itemType` the item definition carried, `name` and `documentation` optional. With `diagram`, the new edge is also placed on that diagram when both ends are shown; a specialization is a derived edge, drawn automatically when both definitions are on the diagram (the result reports `placed: true, derivedEdge: true`). Applied directly, saved, one undo step. Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed.",
         "toolReferenceName": "sysmlCreateRelationship",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1250,9 +1442,11 @@
                 "derivation",
                 "succession",
                 "transition",
-                "message"
+                "message",
+                "allocate",
+                "flow"
               ],
-              "description": "connection, specialization, dependency, satisfy, verify, derivation, succession, transition or message."
+              "description": "connection, specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate or flow."
             },
             "owner": {
               "type": "string",
@@ -1309,19 +1503,47 @@
             },
             "from": {
               "type": "string",
-              "description": "message: name of the sending part."
+              "description": "message or flow: name (flow: feature path) of the sending end."
             },
             "to": {
               "type": "string",
-              "description": "message: name of the receiving part."
+              "description": "message or flow: name (flow: feature path) of the receiving end."
             },
             "name": {
               "type": "string",
-              "description": "message: optional name of the message."
+              "description": "message or flow: optional name."
             },
             "itemType": {
               "type": "string",
-              "description": "message: optional item type (qualified name or name of a definition)."
+              "description": "message or flow: optional item type (qualified name or name of a definition)."
+            },
+            "documentation": {
+              "type": "string",
+              "description": "flow: optional doc text of the flow."
+            },
+            "metadata": {
+              "type": "array",
+              "description": "flow, allocate or connection: metadata usages written on the new statement (same shape as sysml_create_element), e.g. [{ name: \"OperationalExchange\", hash: true }].",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hash": {
+                    "type": "boolean"
+                  },
+                  "values": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
             },
             "diagram": {
               "type": "string",
@@ -1406,6 +1628,85 @@
         }
       },
       {
+        "name": "sysml_repair_element",
+        "displayName": "SysML: Repair Element",
+        "modelDescription": "Repair an element or relationship in place, as one text edit. `op: \"convert\"` changes the kind keyword of `element` to `kind` (part def to item def, part to item, action to state; other conversions are refused with the reason, as are ones that would make a type or supertype disagree). `op: \"replace\"` makes the declaration of `element` (a usage, a definition or a statement) refer to `with` instead of `from` (both qualified names; the same kind); an import is added when needed. `op: \"reverse\"` swaps the two ends of a connection, binding, flow, dependency or succession (`element`, or `statement`, the locator that sysml_read_diagram lists). Applied directly, saved, one undo step. Refused for files with syntax errors, inherited features and in an untrusted workspace.",
+        "toolReferenceName": "sysmlRepairElement",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "convert",
+                "replace",
+                "reverse"
+              ]
+            },
+            "element": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the element or relationship."
+            },
+            "statement": {
+              "type": "object",
+              "description": "An unnamed statement: its locator. For an allocate statement `kind` is \"allocation\" (\"allocate\" is accepted) and `ends` are as written.",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ends": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "fingerprint": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "owner",
+                "kind",
+                "ends"
+              ],
+              "additionalProperties": false
+            },
+            "kind": {
+              "type": "string",
+              "description": "convert: the new kind, such as item def or item."
+            },
+            "from": {
+              "type": "string",
+              "description": "replace: qualified name of the element now referenced."
+            },
+            "with": {
+              "type": "string",
+              "description": "replace: qualified name of the element to reference instead."
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
         "name": "sysml_read_requirements_document",
         "displayName": "SysML: Read Requirements Document",
         "modelDescription": "Read a package as a specification document, the same projection the requirements editor's Document view shows, as Markdown: the title (from a @DocumentRoot annotation, else the package name), a table of contents, numbered sections (1, 1.1, ...; nested packages), their paragraphs (doc and comment text), requirement items (id, name, text, satisfied by / verified by / derived from) and appendices (packages annotated @Appendix, lettered A, B, ...). Section numbers are generated from the nesting and source order and are not stored in the model. Each heading and each requirement is followed by a marker such as `<!-- qn: VehicleSpec::Performance::accel -->` with the qualified name to pass to the edit tools (sysml_set_element_properties, sysml_create_requirement, sysml_create_relationship, ...). `package` is the qualified name of the root package (a nested package reads just that part). Output is limited to 60000 characters; the end then says it was truncated. Read-only.",
@@ -1435,7 +1736,7 @@
       {
         "name": "sysml_create_requirement",
         "displayName": "SysML: Create Requirement",
-        "modelDescription": "Create a requirement in a package: `requirement <'ID'> name;` (or `requirement def` with `definition: true`), with optional documentation as a doc comment, exactly as the requirements editor's Add Requirement does. `owner` is the qualified name of the package (or definition) to add it to. Text containing the comment terminator star-slash is stored as star-backslash-slash. Applied directly, saved, one undo step. Refused for files with syntax errors, existing names and in an untrusted workspace. Returns JSON with the new element's qualifiedName and the files changed.",
+        "modelDescription": "Create a requirement in a package: `requirement <'ID'> name;` (or `requirement def` with `definition: true`), with optional documentation as a doc comment, exactly as the requirements editor's Add Requirement does. `owner` is the qualified name of the package (or definition) to add it to. Text containing the comment terminator star-slash is stored as star-backslash-slash. Applied directly, saved, one undo step. Refused for files with syntax errors, existing names and in an untrusted workspace. Returns JSON with the new element's qualifiedName, name, id (short name) when given, and the files changed.",
         "toolReferenceName": "sysmlCreateRequirement",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1519,7 +1820,7 @@
       {
         "name": "sysml_dodaf_generate",
         "displayName": "SysML: Dodaf Generate",
-        "modelDescription": "Generate a DoDAF 2.02 architecture description document from the model under `root` (a package or element, by qualified name). Views are selected from DoDAF metadata annotations (see the DoDAF library, SysML: Add DoDAF Library). Table views (AV-1, AV-2, CV-1, OV-4, OV-5a, SV-5a, StdV-1, DIV-2) are written as Markdown tables; diagram views (CV-2, OV-1, OV-2, OV-5b, OV-6c, SV-1, SV-2, SV-4, SV-10c) get a diagram beside the root's source file, named <Name>-<VIEW>.sysmld, created if missing and reused if present (an existing .sysmld is never rewritten), and an image rendered by the diagram view into <folder>/images/. OV-1 uses the picture named by @OV1Graphic { path } (workspace-relative) instead of a drawing when present. If the diagram view cannot draw, the tables are still written and the diagram sections say so. The document is <folder>/<RootName>.md (default folder docs/dodaf; a document this tool wrote, and its images, are replaced; any other existing file there is refused unless `overwrite: true`; diagrams are never overwritten). With `plan: true` nothing is created or written: the result lists what would be produced. Returns JSON: document path, per-view status (written, empty, skipped, planned) with diagram and image paths, `gaps` (model problems found in the tables) and `missing` (annotation definitions no element uses, per view): fix these and run again. Not available in an untrusted workspace.",
+        "modelDescription": "Generate a DoDAF 2.02 architecture description document from the model under `root` (a package or element, by qualified name). The returned views have unique ids; the SV-1 structure diagrams are entries with id SV-1-Structure (note names the diagram). views: [SV-1] selects both. Views are selected from DoDAF metadata annotations (see the DoDAF library: command sysml.dodaf.addLibrary, \"SysML: Add DoDAF Library\", or call this tool with `addLibrary: true`). Table views (AV-1, AV-2, CV-1, OV-4, OV-5a, SV-5a, StdV-1, DIV-2) are written as Markdown tables; diagram views (CV-2, OV-1, OV-2, OV-5b, OV-6c, SV-1, SV-2, SV-4, SV-10c) get a diagram beside the root's source file, named <Name>-<VIEW>.sysmld, created if missing and reused if present (an existing .sysmld is never rewritten), and an image rendered by the diagram view into <folder>/images/. OV-1 uses the picture named by @OV1Graphic { path } (workspace-relative) instead of a drawing when present. If the diagram view cannot draw, the tables are still written and the diagram sections say so. The document is <folder>/<RootName>.md (default folder docs/dodaf; a document this tool wrote, and its images, are replaced; any other existing file there is refused unless `overwrite: true`; diagrams are never overwritten). With `plan: true` nothing is created or written: the result lists what would be produced. Returns JSON: document path, per-view status (written, empty, skipped, planned) with diagram and image paths (on a refresh, `reloaded: true` when an open diagram was recreated and reloaded, `kept: true` when one with unsaved changes was kept), `gaps` (model problems found in the tables) and `missing` (annotation definitions no element uses, per view): fix these and run again. With `addLibrary: true` (and no `root`) the tool only copies DoDAF.sysml into the workspace root, never overwriting an existing file, and returns {library: \"copied\"|\"exists\", path}. Not available in an untrusted workspace.",
         "toolReferenceName": "sysmlDodafGenerate",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1566,7 +1867,7 @@
                   "DIV-2"
                 ]
               },
-              "description": "View ids to produce. Default: all 17."
+              "description": "View ids to produce. Default: all 17. A run with views updates only those sections of an existing document written by this tool and keeps the others; a document this tool did not write is refused unless overwrite is given."
             },
             "format": {
               "type": "string",
@@ -1580,14 +1881,19 @@
               "type": "boolean",
               "description": "Replace <folder>/<RootName>.md and images that were not written by this tool. Default false: such files make the call fail."
             },
+            "refresh": {
+              "type": "boolean",
+              "description": "Recreate the diagram files this call plans (<Root>-<VIEW>.sysmld) from the current model even when they exist, so model changes show; hand-made layout in those files is lost. A diagram open in an editor is recreated and its editor reloaded when it has no unsaved changes, and kept (with a gap) when it has. Default false: existing diagrams are never rewritten."
+            },
+            "addLibrary": {
+              "type": "boolean",
+              "description": "Copy DoDAF.sysml into the workspace root (never overwrites) instead of generating; `root` is not needed."
+            },
             "plan": {
               "type": "boolean",
               "description": "Only report what would be produced and the gaps; write nothing."
             }
           },
-          "required": [
-            "root"
-          ],
           "additionalProperties": false
         }
       },
@@ -1700,7 +2006,7 @@
       {
         "name": "sysml_ui_diagram",
         "displayName": "SysML: Ui Diagram",
-        "modelDescription": "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes), rubber {x0, y0, x1, y1}, contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). The result: the selected ids, the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+        "modelDescription": "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes), rubber {x0, y0, x1, y1}, contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
         "toolReferenceName": "sysmlUiDiagram",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1863,7 +2169,7 @@
       {
         "name": "sysml_ui_tree",
         "displayName": "SysML: Ui Tree",
-        "modelDescription": "Use the SysML Model tree. `op`: list {parent?, depth? (1 to 4, default 1), limit?} lists the visible nodes with id, label, context value, depth and selection; select {nodes: [one id]} selects and reveals one node (ids from list; the tree API cannot select several, so more than one is refused); command {command, node?} runs a command the tree offers: the view title commands (sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.tree.clearSearch; no node) or a node's context commands (sysml.tree.rename, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.addChild, sysml.newDiagram, sysml.showInDiagram, sysml.openRequirementsEditor, sysml.goToDefinition, sysml.addToActiveDiagram, sysml.tree.newFile and newFolder on folders). A command not offered for that node is refused. The result lists the prompts the command opened, which sysml_ui_answer answers. collapseAll collapses the tree. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+        "modelDescription": "Use the SysML Model tree. `op`: list {parent?, depth? (1 to 4, default 1), limit?} lists the visible nodes with id, label, context value, depth and selection; select {nodes: [one id]} selects and reveals one node (ids from list; the tree API cannot select several, so more than one is refused); command {command, node?} runs a command the tree offers: the view title commands (sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.tree.clearSearch, sysml.search.previous, sysml.search.next; no node) or a node's context commands (sysml.tree.rename, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.addChild, sysml.newDiagram, sysml.showInDiagram, sysml.openRequirementsEditor, sysml.goToDefinition, sysml.addToActiveDiagram, sysml.tree.newFile and newFolder on folders). A command not offered for that node is refused. The result lists the prompts the command opened, which sysml_ui_answer answers. collapseAll collapses the tree. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
         "toolReferenceName": "sysmlUiTree",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1926,7 +2232,7 @@
       {
         "name": "sysml_ui_screenshot",
         "displayName": "SysML: Ui Screenshot",
-        "modelDescription": "A PNG of what a webview shows right now, as the user sees it, in the active theme: the selection, open context menu, legend, compartments, palette and properties panel of a diagram (`path`), or the requirements editor of a `package` or `file` (open it first with sysml_ui_requirements). Only that webview is captured, never the screen. Unlike sysml_read_diagram this is the live editor, not the export. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+        "modelDescription": "A PNG of what a webview shows right now, as the user sees it, in the active theme: the selection, open context menu, legend, compartments, palette and properties panel of a diagram (`path`), or the requirements editor of a `package` or `file` (open it first with sysml_ui_requirements). Only that webview is captured, never the screen. A diagram is captured whole, fitted to the image (a window-sized render of the whole diagram), so the current zoom and pan are not reflected. Unlike sysml_read_diagram this is the live editor, not the export. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
         "toolReferenceName": "sysmlUiScreenshot",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -2159,7 +2465,7 @@
   },
   "scripts": {
     "typecheck": "npm run generate:parser && tsc --noEmit",
-    "build": "npm run generate:parser && node esbuild.mjs && node cli/build.mjs",
+    "build": "npm run generate:parser && npm run generate:skills && node esbuild.mjs && node cli/build.mjs",
     "test": "npm run generate:parser && vitest run",
     "test:integration": "npm run build && tsc -p tsconfig.integration.json && node out/test/integration/runTest.js",
     "generate:parser": "antlr-ng -Dlanguage=TypeScript -v -o src/parser/generated --lib vendor/sysml-v2-grammar vendor/sysml-v2-grammar/SysMLv2Lexer.g4 vendor/sysml-v2-grammar/SysMLv2Parser.g4",
@@ -2168,6 +2474,7 @@
     "check:dfa": "npm run generate:parser && tsx scripts/check-dfa-snapshot.ts",
     "gate:parser": "npm run generate:parser && tsx scripts/parser-gate.ts",
     "gate:parser:record": "npm run generate:parser && tsx scripts/parser-gate.ts --write",
+    "generate:skills": "tsx scripts/generate-skills.ts",
     "generate:manifest": "tsx scripts/generate-manifest.ts",
     "package": "npm run build && vsce package --no-dependencies",
     "check:vsix": "tsx scripts/check-vsix.ts",

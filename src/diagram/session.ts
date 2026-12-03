@@ -322,6 +322,10 @@ export function hashViewModel(vm: ViewModel): string {
 
 export interface Refreshed {
   viewModel: ViewModel;
+  /** Distinct URIs of the model files the diagram's resolved elements come from (for logging). */
+  sourceUris?: () => string[];
+  /** Milliseconds spent resolving references and building the view model (for logging). */
+  timing?: { resolveMs: number; buildMs: number };
   /** Rename updates were found; the document with them applied. */
   renamed?: DiagramDocument;
   updates?: ReferenceUpdate[];
@@ -335,17 +339,22 @@ export interface Refreshed {
 export function refresh(state: DiagramState, index: ModelIndex, opts: ResolveOptions = {}, readOnly?: (uri: string) => string | undefined): Refreshed | undefined {
   const doc = state.doc;
   if (!doc) return undefined;
+  const t0 = performance.now();
   const r = reconcile(doc, index, state.snapshot, opts);
+  const t1 = performance.now();
   state.snapshot = r.snapshot;
   for (const [id, el] of r.resolution) if (el) state.kinds.set(id, el.kind);
   const vanished = vanishedKeys(state, doc, r.resolution, index, new Set(r.updates.map((u) => u.itemId)));
   const restore = restorable(state, index, opts);
-  const extra = { ...(vanished.length ? { vanished } : {}), ...(restore.length ? { restore } : {}) };
+  const sourceUris = (): string[] => [...new Set([...r.resolution.values()].flatMap((el) => (el ? [el.uri] : [])))];
+  const extra = { ...(vanished.length ? { vanished } : {}), ...(restore.length ? { restore } : {}), sourceUris };
+  const t2 = performance.now();
+  const timing = (): { resolveMs: number; buildMs: number } => ({ resolveMs: Math.round(t1 - t0), buildMs: Math.round(performance.now() - t2) });
   if (r.updates.length) {
     const renamed = applyUpdates(doc, r.updates);
-    return { viewModel: (state.viewModel = buildViewModel(renamed, r.resolution, index, readOnly)), renamed, updates: [...r.updates], ...extra };
+    return { viewModel: (state.viewModel = buildViewModel(renamed, r.resolution, index, readOnly)), renamed, updates: [...r.updates], ...extra, timing: timing() };
   }
-  return { viewModel: (state.viewModel = buildViewModel(doc, r.resolution, index, readOnly)), ...extra };
+  return { viewModel: (state.viewModel = buildViewModel(doc, r.resolution, index, readOnly)), ...extra, timing: timing() };
 }
 
 export const MAX_COORD = 1_000_000;

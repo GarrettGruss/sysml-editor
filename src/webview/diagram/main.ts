@@ -8,7 +8,7 @@ import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { layoutSelection } from "./selection-layout.js";
 import { SvgRenderer, type View } from "./renderer.js";
-import { exportBackground } from "./svg.js";
+import { exportBackground, mergeCandidates } from "./svg.js";
 
 interface VsCodeApi {
   postMessage(m: WebviewToHost): void;
@@ -109,7 +109,9 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
   }
   if (layout.placed.size) {
     const nodes: NodeBox[] = [...layout.placed].map((id) => ({ id, ...layout.boxes.get(id)! }));
-    const edges = [...layout.routes].filter(([id]) => vm.edges.some((e) => e.id === id && !e.derived)).map(([id, points]) => ({ id, points }));
+    // A flow drawn on its succession's line stores no route of its own, so it stays merged (issue 248).
+    const merged = mergeCandidates(vm);
+    const edges = [...layout.routes].filter(([id]) => !merged.has(id) && vm.edges.some((e) => e.id === id && !e.derived)).map(([id, points]) => ({ id, points }));
     post({ type: "layoutChanged", nodes, edges });
   }
 }
@@ -121,7 +123,7 @@ async function autoLayout(whole = false): Promise<void> {
   const gen = generation;
   const part = whole ? undefined : await layoutSelection(vm, renderer.ia.selection, lastBoxes, elk, measure);
   if (part) {
-    post({ type: "edit", edit: { kind: "autoLayout", boxes: part.boxes, edges: part.edges }, ...(gen !== undefined ? { generation: gen } : {}) });
+    post({ type: "edit", edit: { kind: "autoLayout", boxes: part.boxes, edges: part.edges.filter((x) => !mergeCandidates(vm).has(x.id)) }, ...(gen !== undefined ? { generation: gen } : {}) });
     return;
   }
   const stripped: ViewModel = {
@@ -131,7 +133,8 @@ async function autoLayout(whole = false): Promise<void> {
   };
   const layout = await layoutDiagram(stripped, elk, measure);
   const boxes: NodeBox[] = vm.nodes.flatMap((n) => (layout.boxes.has(n.id) ? [{ id: n.id, ...layout.boxes.get(n.id)! }] : []));
-  const edges = vm.edges.filter((e) => !e.derived && layout.routes.has(e.id)).map((e) => ({ id: e.id, points: layout.routes.get(e.id)! }));
+  const merged = mergeCandidates(stripped);
+  const edges = vm.edges.filter((e) => !e.derived && !merged.has(e.id) && layout.routes.has(e.id)).map((e) => ({ id: e.id, points: layout.routes.get(e.id)! }));
   post({ type: "edit", edit: { kind: "autoLayout", boxes, edges }, ...(gen !== undefined ? { generation: gen } : {}) });
 }
 
@@ -325,7 +328,7 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       break;
     case "testGesture":
       queue = queue
-        .then(async () => { await renderer.testGesture(m.gesture); post({ type: "gestureResult", requestId: m.requestId }); })
+        .then(async () => { const report = await renderer.testGesture(m.gesture); post({ type: "gestureResult", requestId: m.requestId, ...(report ? { move: report.move } : {}) }); })
         .catch((e) => post({ type: "gestureResult", requestId: m.requestId, error: e instanceof Error ? e.message : String(e) }));
       break;
   }

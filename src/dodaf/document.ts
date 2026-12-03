@@ -10,6 +10,8 @@ export interface DocumentSection {
   image?: string;
   /** Why the view was left out (e.g. diagram view unavailable). */
   skipped?: string;
+  /** Why an empty view is empty (the required tags no element carries); shown instead of the generic empty text. */
+  emptyReason?: string;
   /** Narrative text (e.g. package documentation). */
   narrative?: string;
 }
@@ -35,7 +37,52 @@ export function writeDocument(title: string, sections: readonly DocumentSection[
     if (s.narrative?.trim()) body.push(s.narrative.trim());
     if (s.image) body.push(`![${id} ${view.title}](${encodeLink(s.image)})`);
     if (s.markdown?.trim()) body.push(s.markdown.trim());
-    parts.push(body.length ? body.join("\n\n") : EMPTY_VIEW_TEXT);
+    parts.push(body.length ? body.join("\n\n") : s.emptyReason ? `_${escapeMd(s.emptyReason)}_` : EMPTY_VIEW_TEXT);
   }
   return parts.join("\n\n") + "\n";
+}
+
+const SECTION_START = /^(?=## (?:[A-Za-z]+-\d+[a-z]?) )/m;
+
+/** The `## ID Title` sections of a document written by `writeDocument`, by view id. */
+function sectionsOf(md: string): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const chunk of md.split(SECTION_START).slice(1)) {
+    const id = /^## (\S+) /.exec(chunk)?.[1];
+    if (id) out.set(id, chunk.trimEnd());
+  }
+  return out;
+}
+
+/** `writeDocument(title, sections)`, but views the new run did not produce keep their section from `previous` (a partial run). */
+export function mergeDocument(previous: string, title: string, sections: readonly DocumentSection[]): string {
+  const old = sectionsOf(previous);
+  const fresh = sectionsOf(writeDocument(title, sections));
+  const parts = [`# ${escapeMd(title)}`];
+  for (const id of VIEW_IDS) {
+    const text = fresh.get(id) ?? old.get(id);
+    if (text) parts.push(text);
+  }
+  return parts.join("\n\n") + "\n";
+}
+
+/** Replaces each image link whose file `exists` rejects by a note, so the document never links a missing image. Returns the new text and the missing targets (decoded). */
+export async function dropDanglingImages(md: string, exists: (target: string) => Promise<boolean>): Promise<{ text: string; missing: string[] }> {
+  const missing: string[] = [];
+  const cache = new Map<string, boolean>();
+  const links = [...md.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)];
+  for (const m of links) {
+    const raw = m[1]!;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(raw) || cache.has(raw)) continue;
+    let target = raw;
+    try { target = decodeURIComponent(raw); } catch { /* keep raw */ }
+    cache.set(raw, await exists(target).catch(() => false));
+    if (!cache.get(raw)) missing.push(target);
+  }
+  const text = md.replace(/!\[[^\]]*\]\(([^)\s]+)\)/g, (all, raw: string) => (cache.get(raw) === false ? `_Image not exported: ${escapeMd(decodeURIComponentSafe(raw))} was not written_` : all));
+  return { text, missing };
+}
+
+function decodeURIComponentSafe(s: string): string {
+  try { return decodeURIComponent(s); } catch { return s; }
 }

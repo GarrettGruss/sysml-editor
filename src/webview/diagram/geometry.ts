@@ -7,7 +7,7 @@ export interface Pt { x: number; y: number }
 export type Measure = (text: string, style: TextStyle) => number;
 export type TextStyle = "normal" | "bold" | "italic" | "small";
 
-export const FONT_FAMILY = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
+export const FONT_FAMILY = "Arial, 'Liberation Sans', Helvetica, sans-serif";
 export const FONT_SIZE = 12;
 export const SMALL_SIZE = 10;
 export const PAD = 10;
@@ -16,9 +16,13 @@ export const MIN_NODE_W = 90;
 export const WRAP_W = 240;
 const ROW = 16;
 const TAB_H = 16;
+/** Horizontal padding of a package name inside its tab. */
+export const TAB_PAD = 6;
+/** Width of a package tab for a name of the given text width. */
+export const tabWidth = (textW: number, boxW: number): number => Math.min(boxW, Math.ceil(textW) + 2 * TAB_PAD);
 
 export type RowKind = "keyword" | "label" | "doc" | "ctitle" | "cline" | "icline" | "warn";
-export interface Row { kind: RowKind; text: string; /** Baseline y within the node. */ y: number; style: TextStyle }
+export interface Row { kind: RowKind; text: string; /** Baseline y within the node. */ y: number; style: TextStyle; /** Drawn left-aligned in the name tab of a package, not in the body. */ tab?: boolean }
 export interface BoxContent {
   /** Natural width and height to hold all text. */
   w: number;
@@ -48,13 +52,16 @@ export function clipLines(lines: readonly string[], max: number, measure: Measur
 }
 
 /** Break text into lines no wider than `max`, at spaces; a single long word is split by characters. */
-export function wrapText(text: string, max: number, measure: Measure, style: TextStyle = "normal"): string[] {
+export function wrapText(text: string, max: number, measure: Measure, style: TextStyle = "normal", wholeWords = false): string[] {
   const out: string[] = [];
   for (const para of text.split(/\r?\n/)) {
     let line = "";
-    for (const word of para.split(/\s+/).filter(Boolean)) {
+    const words = para.split(/\s+/).filter(Boolean);
+    // With `wholeWords` (line labels, issue 286) a line breaks only between words, and a ':' stays with the type after it.
+    if (wholeWords) for (let i = words.length - 2; i >= 0; i--) if (words[i] === ":") words.splice(i, 2, `: ${words[i + 1]}`);
+    for (const word of words) {
       let w = word;
-      while (measure(w, style) > max && w.length > 1) {
+      while (!wholeWords && measure(w, style) > max && w.length > 1) {
         let n = w.length - 1;
         while (n > 1 && measure(w.slice(0, n), style) > max) n--;
         if (line) { out.push(line); line = ""; }
@@ -89,7 +96,11 @@ export function describeBox(n: VmNode, measure: Measure): BoxContent {
   };
   y += 4;
   if (n.keyword) push("keyword", n.keyword, "italic");
-  push("label", n.label, "bold", 18);
+  if (n.shape === "package") {
+    // The name sits in the tab, not in the body.
+    rows.push({ kind: "label", text: n.label, y: TAB_H - 4, style: "bold", tab: true });
+    w = Math.max(w, measure(n.label, "bold") + 2 * TAB_PAD - 2 * PAD);
+  } else push("label", n.label, "bold", 18);
   if (n.shape === "unresolved") {
     push("warn", "unresolved", "italic");
     for (const l of wrapText(n.unresolvedRef ?? "", WRAP_W, measure, "small")) push("warn", l, "small", 14);

@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "Model::TrackUnit",
+      "parent": "n4"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::ReportStatus",
+      "parent": "n5"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::CallIntakeSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::LocationService"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::DispatchSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::MobileTerminal"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::AnswerCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::LocateCaller",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::RecommendUnit",
+      "parent": "n4"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::SendOrder",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::callToLocate",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e11",
+      "ref": "Model::statusToTrack",
+      "source": "n11",
+      "target": "n10"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::locatedToRecommend",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::recommendToSend",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::sentToTrack",
+      "source": "n9",
+      "target": "n10"
+    }
+  ]
+}

@@ -5,12 +5,12 @@
  */
 import type { VmEdge, VmNode, ViewModel } from "../../diagram/view-model.js";
 import {
-  FONT_FAMILY, FONT_SIZE, SMALL_SIZE, absoluteBoxes, boundsOf, describeBox, diamondPoints, headPoints,
+  FONT_FAMILY, FONT_SIZE, SMALL_SIZE, TAB_PAD, absoluteBoxes, boundsOf, describeBox, diamondPoints, headPoints, tabWidth,
   type Box, type Measure, type Pt, type TextStyle,
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
-import { edgeRoute, placeLabel, routeFits, routeThroughBox } from "./routing.js";
+import { contains, edgeRoute, generalizationTree, lengthenStubs, moveOffDividers, overlapsWith, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -48,6 +48,11 @@ export interface SvgResult {
   labelLines: Map<string, string[]>;
   /** Edges whose label has a stored layout. */
   laidOut: Set<string>;
+  /**
+   * The routes to pick and highlight an edge by: a specialisation of a generalization tree by its own branch only, without
+   * the trunk it shares with the others (issue 258).
+   */
+  hitRoutes: Map<string, Pt[]>;
 }
 
 export interface BuildExtras {
@@ -109,12 +114,13 @@ function drawNode(n: VmNode, b: Box, o: SvgOptions, measure: Measure, selected: 
   const rx = n.shape === "usage" || n.shape === "action" ? ' rx="10"' : n.shape === "state" ? ' rx="16"' : n.shape === "requirement" ? ' rx="3"' : "";
   if (n.shape === "package") {
     g += `<rect y="16" width="${f(b.w)}" height="${f(b.h - 16)}"${paint(o, fill, stroke)}/>`;
-    g += `<rect width="${f(Math.min(b.w * 0.4, 70))}" height="16"${paint(o, fill, stroke)}/>`;
+    g += `<rect width="${f(tabWidth(measure(n.label, "bold"), b.w))}" height="16"${paint(o, fill, stroke)}/>`;
   } else g += `<rect width="${f(b.w)}" height="${f(b.h)}"${rx}${dash}${sw}${paint(o, fill, stroke)}/>`;
   for (const y of c.dividers) g += `<line x1="0" y1="${f(y)}" x2="${f(b.w)}" y2="${f(y)}"${paint(o, "none", stroke)}/>`;
   for (const r of c.rows) {
     const role: Role = r.kind === "keyword" || r.kind === "ctitle" || r.kind === "icline" ? "subtext" : r.kind === "warn" ? "warn" : "text";
-    if (r.kind === "cline" || r.kind === "icline" || r.kind === "ctitle" || r.kind === "doc") g += text(o, PAD_LEFT, r.y, r.text, r.style, role);
+    if (r.tab) g += text(o, TAB_PAD, r.y, r.text, r.style, role);
+    else if (r.kind === "cline" || r.kind === "icline" || r.kind === "ctitle" || r.kind === "doc") g += text(o, PAD_LEFT, r.y, r.text, r.style, role);
     else g += text(o, b.w / 2, r.y, r.text, r.style, role, "middle");
   }
   return g + "</g>";
@@ -156,36 +162,45 @@ function drawPortLabel(n: VmNode, b: Box, owner: Box, o: SvgOptions): string {
   return text(o, x, b.y + b.h / 2 + 3, n.label, "small", "text", left ? "start" : "end");
 }
 
-/** Offsets a route by `n` fan steps perpendicular to its first segment; ends stay on their boxes. */
-export function fanRoute(pts: Pt[], n: number, src: Box, tgt: Box, step = 12): Pt[] {
+/** Offsets a route by `n` fan steps: every segment moves sideways by the same amount; ends stay on their boxes and every segment stays orthogonal. */
+export function fanRoute(pts: Pt[], n: number, src: Box, tgt: Box, step = 16): Pt[] {
   if (pts.length < 2) return pts;
-  const a = pts[0]!, b = pts[1]!;
-  const horizontal = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
   const d = (n % 2 === 1 ? 1 : -1) * Math.ceil(n / 2) * step;
   const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo + 4), hi - 4);
+  // A horizontal segment moves in y, a vertical one in x; a bend between the two moves in both.
+  const vert = (i: number) => Math.abs(pts[i + 1]!.x - pts[i]!.x) < Math.abs(pts[i + 1]!.y - pts[i]!.y);
   const out = pts.map((p, i) => {
-    const q = horizontal ? { x: p.x, y: p.y + d } : { x: p.x + d, y: p.y };
-    const box = i === 0 ? src : i === pts.length - 1 ? tgt : undefined;
-    if (box) { if (horizontal) q.y = clamp(q.y, box.y, box.y + box.h); else q.x = clamp(q.x, box.x, box.x + box.w); }
-    return q;
+    const before = i > 0 ? vert(i - 1) : undefined, after = i < pts.length - 1 ? vert(i) : undefined;
+    const moveX = before === true || after === true, moveY = before === false || after === false;
+    return { x: p.x + (moveX ? d : 0), y: p.y + (moveY ? d : 0) };
   });
+  // An end stays on its box's border range; the bend next to it follows so the segment stays straight.
+  for (const [i, box, j] of [[0, src, 1], [pts.length - 1, tgt, pts.length - 2]] as const) {
+    const q = out[i]!, nb = out[j]!;
+    if (vert(Math.min(i, j))) { q.x = clamp(q.x, box.x, box.x + box.w); if (pts.length > 2) nb.x = q.x; } else { q.y = clamp(q.y, box.y, box.y + box.h); if (pts.length > 2) nb.y = q.y; }
+  }
   return out;
 }
 
+/** The least gap between the parallel risers of compositions from one whole (issue 275). */
+const RISER_GAP = 16;
 const DASHED = new Set(["typing", "satisfy", "verify", "derivation", "flow", "include", "dependency"]);
 
-function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false): string {
+function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false, merged = false, headless = false, hl: Pt[] = pts): string {
   const first = pts[0]!;
   const second = pts[1] ?? first;
   const last = pts[pts.length - 1]!;
   const before = pts[pts.length - 2] ?? first;
   const dashed = DASHED.has(e.style) || !e.resolved || e.reply === true;
   const roleLine: Role = e.resolved ? "edge" : "warn";
-  let g = `<g data-edge="${esc(e.id)}" data-style="${e.style}"${e.order !== undefined ? ` data-order="${e.order}"` : ""}${e.unordered ? ' data-unordered="true"' : ""}${e.reply ? ' data-reply="true"' : ""}${selected ? ' data-selected="true"' : ""}>${selected ? `<polyline data-highlight="true" points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}" stroke-width="8" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${paint(o, "none", "sel")}/>` : ""}<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${dashed ? ' stroke-dasharray="6 4"' : ""}${paint(o, "none", roleLine)}/>`;
+  let g = `<g data-edge="${esc(e.id)}" data-style="${e.style}"${e.order !== undefined ? ` data-order="${e.order}"` : ""}${e.unordered ? ' data-unordered="true"' : ""}${e.reply ? ' data-reply="true"' : ""}${selected ? ' data-selected="true"' : ""}${merged ? ' data-merged="true"' : ""}>${selected ? `<polyline data-highlight="true" points="${hl.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}" stroke-width="8" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${paint(o, "none", "sel")}/>` : ""}<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${dashed ? ' stroke-dasharray="6 4"' : ""}${paint(o, "none", roleLine)}/>`;
+  // Drawn on the line it is merged with: only its selection highlight is its own.
+  if (merged) return g.slice(0, g.lastIndexOf("<polyline points=")) + "</g>";
   const poly = (ps: Pt[], fill: Role | "none") => `<polygon points="${ps.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, fill, roleLine)}/>`;
   switch (e.style) {
     case "composition": g += poly(diamondPoints(first, second, 16, 5), "edge"); break;
-    case "specialization": g += poly(headPoints(last, before, 14, 7), "bg"); break;
+    // A generalization tree draws its one head itself.
+    case "specialization": if (!headless) g += poly(headPoints(last, before, 14, 7), "bg"); break;
     case "message": g += poly(headPoints(last, before, 10, 4), "edge"); break;
     case "typing": case "dependency": case "satisfy": case "verify": case "derivation": case "succession": case "transition": case "flow": case "include": {
       const [t, a, b] = headPoints(last, before, 10, 5);
@@ -199,10 +214,28 @@ function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, l
 }
 
 /** The text of a line's label, drawn after every node and edge so it is on top of them. */
-function drawEdgeLabel(e: VmEdge, o: SvgOptions, label: Box | undefined, lines: string[]): string {
+/** How near an upright stretch of its own line a label counts as standing beside it. */
+const BESIDE = 16;
+
+/**
+ * The anchor of a label's text: a label beside an upright stretch of its own line is anchored at the side facing the line,
+ * so a viewer font wider than the measure grows away from the line instead of across it (issue 317).
+ */
+function labelAnchorSide(label: Box, pts: readonly Pt[]): "start" | "middle" | "end" {
+  for (let i = 1; i < pts.length; i++) {
+    const p = pts[i - 1]!, q = pts[i]!;
+    if (Math.abs(p.x - q.x) > 0.5 || Math.max(p.y, q.y) < label.y || Math.min(p.y, q.y) > label.y + label.h) continue;
+    if (p.x <= label.x && label.x - p.x <= BESIDE) return "start";
+    if (p.x >= label.x + label.w && p.x - label.x - label.w <= BESIDE) return "end";
+  }
+  return "middle";
+}
+
+function drawEdgeLabel(e: VmEdge, o: SvgOptions, label: Box | undefined, lines: string[], pts: readonly Pt[]): string {
   if (!e.label || !label) return "";
   let g = `<g data-edge-label="${esc(e.id)}">`;
-  lines.forEach((l, i) => { g += text(o, label.x + label.w / 2, label.y + 10 + i * LABEL_LINE, (i === 0 && e.unordered ? "\u2248 " : "") + l, "small", e.resolved ? "subtext" : "warn", "middle"); });
+  const anchor = labelAnchorSide(label, pts), x = anchor === "start" ? label.x + 2 : anchor === "end" ? label.x + label.w - 2 : label.x + label.w / 2;
+  lines.forEach((l, i) => { g += text(o, x, label.y + 10 + i * LABEL_LINE, (i === 0 && e.unordered ? "\u2248 " : "") + l, "small", e.resolved ? "subtext" : "warn", anchor); });
   return g + "</g>";
 }
 
@@ -251,6 +284,43 @@ function drawLegend(vm: ViewModel, x: number, y: number, o: SvgOptions, measure:
   return { svg: g + "</g>", box: { x, y, w, h } };
 }
 
+/** Whether a border of container `b` runs through the inside of label `l`, or the label overlaps it without lying inside it (issue 305). */
+function straddles(l: Box, b: Box): boolean {
+  if (Math.min(l.x + l.w, b.x + b.w) - Math.max(l.x, b.x) > 0.5 && Math.min(l.y + l.h, b.y + b.h) - Math.max(l.y, b.y) > 0.5 && !contains(b, l, 0)) return true;
+  const inX = (x: number) => x > l.x + 1 && x < l.x + l.w - 1, inY = (y: number) => y > l.y + 1 && y < l.y + l.h - 1;
+  const spanY = l.y + l.h > b.y && l.y < b.y + b.h, spanX = l.x + l.w > b.x && l.x < b.x + b.w;
+  return (spanY && (inX(b.x) || inX(b.x + b.w))) || (spanX && (inY(b.y) || inY(b.y + b.h)));
+}
+
+const samePts = (a: readonly Pt[], b: readonly Pt[]) => a.length === b.length && a.every((p, i) => Math.abs(p.x - b[i]!.x) < 0.5 && Math.abs(p.y - b[i]!.y) < 0.5);
+
+/**
+ * Item flows that may be drawn on the line of a succession between the same two steps, flow id -> succession id
+ * (issue 248). Not a flow the user routed: its stored route must be absent or the succession's own.
+ */
+/** The first label line of an item flow drawn on a succession's line (SysML v2 `succession flow`). */
+export const SUCCESSION_FLOW = "\u00absuccession flow\u00bb";
+
+export function mergeCandidates(vm: ViewModel, overrides?: BuildExtras["overrides"]): Map<string, string> {
+  const out = new Map<string, string>();
+  const taken = new Set<string>();
+  for (const e of vm.edges) {
+    if (e.style !== "flow" || e.fixed || e.source === e.target || overrides?.get(e.id)?.points) continue;
+    const s = vm.edges.find((x) => x.style === "succession" && x.source === e.source && x.target === e.target && !taken.has(x.id));
+    if (!s) continue;
+    const sp = overrides?.get(s.id)?.points ?? s.points;
+    if (e.points && !(sp && samePts(e.points, sp))) continue;
+    out.set(e.id, s.id);
+    taken.add(s.id);
+  }
+  return out;
+}
+
+/** How far a computed route may leave the union of its end containers (issue 292). */
+const ROUTE_BOUND = 40;
+const unionBox = (a: Box, b: Box): Box => { const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; };
+const grownBox = (b: Box, m: number): Box => ({ x: b.x - m, y: b.y - m, w: b.w + 2 * m, h: b.h + 2 * m });
+
 export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: Measure, o: SvgOptions = {}, extras: BuildExtras = {}): SvgResult {
   const abs = absoluteBoxes(vm, rel);
   const d = depth(vm);
@@ -259,6 +329,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const selected = extras.selected ?? new Set<string>();
   let out = "";
   for (const n of order) if (n.shape !== "port") out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id));
+  const parentIds = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
+  const headerBand = (n: VmNode): Box => { const b = abs.get(n.id)!; return { x: b.x, y: b.y, w: b.w, h: Math.min(b.h, describeBox(n, measure).bodyTop) }; };
   const routes = new Map<string, Pt[]>();
   const labels = new Map<string, Box>();
   const labelLines = new Map<string, string[]>();
@@ -272,6 +344,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   };
   // Route every edge first, in document order: a later edge keeps off the lines of the earlier ones.
   const drawn: { e: VmEdge; pts: Pt[]; ends: Box[] }[] = [];
+  const twinBase = new Map<string, { src: string; pts: Pt[] }>();
+  const fanUsed = new Map<string, Set<number>>();
   // Self-transitions are planned first (loops and labels together, once per node): other lines keep off them.
   const loopEdges = new Map<string, VmEdge[]>();
   const loopPlan = new Map<string, SelfLoop>();
@@ -284,9 +358,19 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       if (p.label) loopBoxes.push({ node: id, box: p.label });
     });
   }
-  for (const e of vm.edges) {
+  // An item flow between the same two steps as a succession is drawn on the succession's line, as one arrow labelled
+  // with the item (issue 248). Candidates are routed last: one whose succession was not drawn gets a line of its own.
+  const candidates = mergeCandidates(vm, extras.overrides);
+  const mergedInto = new Map<string, string>();
+  /** The outermost container of a node (the node itself at the top level). */
+  const outermostId = (id: string) => { let cur = id; for (let i = 0; i < 100; i++) { const n = byId.get(cur); const up = n ? (n.attachedTo ?? n.parent) : undefined; if (up === undefined || !abs.has(up)) break; cur = up; } return cur; };
+  const outermost = (id: string) => abs.get(outermostId(id))!;
+  const routeOrder = [...vm.edges.filter((e) => !candidates.has(e.id)), ...vm.edges.filter((e) => candidates.has(e.id))];
+  for (const e of routeOrder) {
     const s = abs.get(e.source);
     const t = abs.get(e.target);
+    const into = candidates.get(e.id);
+    if (into !== undefined && drawn.some((d) => d.e.id === into)) { mergedInto.set(e.id, into); continue; }
     if (e.fixed) {
       // A message: the route comes from time order (sequence layout) and is neither stored nor routed around nodes.
       const fixedPts = extras.routes?.get(e.id);
@@ -307,27 +391,140 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       // The end itself, what it sits in and what sits in it: a route may cross those.
       const set = new Set<string>();
       for (let cur: string | undefined = id, i = 0; cur !== undefined && i < 100; i++) { set.add(cur); const n = byId.get(cur); cur = n ? (n.attachedTo ?? n.parent) : undefined; }
-      for (let grew = true; grew; ) { grew = false; for (const n of vm.nodes) { const up = n.attachedTo ?? n.parent; if (up !== undefined && set.has(up) && !set.has(n.id)) { set.add(n.id); grew = true; } } }
+      // What sits in the end itself (not in its ancestors: their other children are unrelated boxes a route must keep off).
+      const inside = new Set<string>([id]);
+      for (let grew = true; grew; ) { grew = false; for (const n of vm.nodes) { const up = n.attachedTo ?? n.parent; if (up !== undefined && inside.has(up) && !inside.has(n.id)) { inside.add(n.id); grew = true; } } }
+      for (const x of inside) set.add(x);
       return set;
     };
     const skip = new Set([...related(e.source), ...related(e.target)]);
-    const obstacles = [...vm.nodes.filter((n) => n.shape !== "port" && !skip.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...loopBoxes.filter((b) => b.node !== e.source && b.node !== e.target).map((b) => b.box)];
+    // The header and doc band of every container, the ends' ancestors included: a route enters a container through its sides or bottom (#222).
+    // Not for a user's own route (overrides), and not for a container whose port is an end of this edge.
+    const userRoute = !!extras.overrides?.get(e.id)?.points;
+    const portOwners = new Set([e.source, e.target].map((id) => byId.get(id)?.attachedTo).filter((x): x is string => x !== undefined));
+    const bands = userRoute ? [] : vm.nodes.filter((n) => parentIds.has(n.id) && n.id !== e.source && n.id !== e.target && !portOwners.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n));
+    const obstacles = [...bands, ...vm.nodes.filter((n) => n.shape !== "port" && !skip.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...loopBoxes.filter((b) => b.node !== e.source && b.node !== e.target).map((b) => b.box)];
     // A stored route that no longer fits (an end moved or was resized) keeps its interior bends where it can.
-    const stored = extras.overrides?.get(e.id)?.points ?? extras.routes?.get(e.id) ?? e.points;
+    // ELK lays out one edge per pair of nodes; a line with one back the other way is routed here with it, so the two
+    // run side by side instead of one going round the other (issue 292).
+    const backAndForth = vm.edges.some((x) => x.source === e.target && x.target === e.source && !x.fixed);
+    const stored = extras.overrides?.get(e.id)?.points ?? (backAndForth ? undefined : extras.routes?.get(e.id)) ?? e.points;
     const kept = stored && !routeFits(stored as Pt[], s, t) ? repairRoute(stored, s, t) : undefined;
-    let pts = edgeRoute(endOf(e.source), endOf(e.target), kept ?? stored, obstacles, drawn.map((d) => d.pts));
-    // Edges between the same two ends are fanned: the n-th is offset 12 px sideways (D74).
+    // The containers of the ends (not the ends themselves nor a port's owner): a computed route crosses their borders but keeps clear of them (#275).
+    const ancestors = new Set<string>();
+    for (const end of [e.source, e.target]) for (let cur = byId.get(end)?.parent, i = 0; cur !== undefined && i < 100; cur = byId.get(cur)?.parent, i++) ancestors.add(cur);
+    const frames = userRoute ? [] : [...ancestors].filter((id) => id !== e.source && id !== e.target && !portOwners.has(id) && abs.has(id)).map((id) => abs.get(id)!);
+    // A computed route keeps within its end containers (the outermost ones) and a margin, when any route there exists (issue 292).
+    const bound = userRoute || outermostId(e.source) === e.source || outermostId(e.target) === e.target ? undefined : grownBox(unionBox(outermost(e.source), outermost(e.target)), ROUTE_BOUND);
+    let pts = edgeRoute(endOf(e.source), endOf(e.target), kept ?? stored, obstacles, drawn.map((d) => d.pts), frames, bound);
+    // Edges between the same two ends are fanned: the n-th is offset 16 px sideways from the first one's route (D74, #215).
+    const pair = [e.source, e.target].sort().join("\u0000");
     const twin = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && ((d.e.source === e.source && d.e.target === e.target) || (d.e.source === e.target && d.e.target === e.source))).length;
-    if (twin > 0 && e.style === "connection" && !extras.overrides?.get(e.id)?.points && !e.points) {
-      const fanned = fanRoute(pts, twin, s, t);
-      if (routeFits(fanned, s, t) && !obstacles.some((o) => routeThroughBox(fanned, o))) pts = fanned;
+    if (twin === 0) twinBase.set(pair, { src: e.source, pts });
+    else if (!extras.overrides?.get(e.id)?.points && twinBase.has(pair) && (!e.points || overlapsWith(pts, drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && [d.e.source, d.e.target].sort().join("\u0000") === pair).map((d) => d.pts)) > 0)) {
+      const base = twinBase.get(pair)!;
+      const same = base.src === e.source;
+      // The wanted offset first; when it runs into a node, the nearest offset this pair has not used yet.
+      const used = fanUsed.get(pair) ?? new Set<number>();
+      fanUsed.set(pair, used);
+      const baseRoute = same ? base.pts : [...base.pts].reverse();
+      for (const k of [twin, ...Array.from({ length: twin + 2 }, (_, i) => i + 1).sort((x, y) => Math.abs(x - twin) - Math.abs(y - twin))]) {
+        if (used.has(k)) continue;
+        const fanned = fanRoute(baseRoute, k, s, t);
+        if (routeFits(fanned, s, t) && !obstacles.some((o) => routeThroughBox(fanned, o))) { pts = fanned; used.add(k); break; }
+      }
     }
     routes.set(e.id, pts);
     drawn.push({ e, pts, ends: [s, t] });
   }
+  // Ends that meet at one point of a node's side are spread along that side (#215).
+  const pairKey = (x: VmEdge) => [x.source, x.target].sort().join("\u0000");
+  // A changed route must not run through a node it does not end at, nor leave its ends (the same obstacles as edgeRoute).
+  const allObstacles = [...vm.nodes.filter((n) => n.shape !== "port" && abs.has(n.id)).map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n)), ...loopBoxes.map((l) => l.box)];
+  const okFor = (d: { ends: Box[] }) => {
+    const [s, t] = d.ends as [Box, Box];
+    const mine = allObstacles.filter((o) => !(contains(o, s) || contains(o, t) || contains(s, o) || contains(t, o)));
+    return (pts: Pt[]) => routeFits(pts, s, t) && !mine.some((o) => routeThroughBox(pts, o));
+  };
+  const movable = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points);
+  spreadEnds(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo, ok: okFor(d) })));
+  // Different pairs that still run on one channel are pulled apart (#227).
+  separateChannels(movable.map((d) => ({ pts: d.pts, pair: pairKey(d.e), ok: okFor(d) })));
+  // Two lines whose middle legs cross in one gap trade those legs (issue 299).
+  uncrossLegs(movable.map((d) => ({ pts: d.pts, ok: okFor(d) })));
+  // A bend right next to an end leaves no room for its diamond or head, and a line hugging the node it ends at (issue 248).
+  const stub = (style: string, start: boolean) => (style === "composition" && start ? 24 : style === "specialization" && !start ? 22 : 10);
+  lengthenStubs(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, minStart: stub(d.e.style, true), minEnd: stub(d.e.style, false), ok: okFor(d) })));
+  // An end on a compartment divider seems to attach to the compartment: it moves off it, into the header where it can (issue 253).
+  const dividerEnd = (id: string) => {
+    const n = byId.get(id);
+    if (!n || n.attachedTo !== undefined || n.shape === "port") return undefined;
+    const c = describeBox(n, measure);
+    return c.dividers.length ? { box: abs.get(id)!, dividers: c.dividers, headerH: c.headerH } : undefined;
+  };
+  moveOffDividers(movable.map((d) => ({ pts: d.pts, src: dividerEnd(d.e.source), tgt: dividerEnd(d.e.target), ok: okFor(d) })));
+  // A composition from a whole that lists the part starts level with the part's row, not at the whole's header (issue 270).
+  for (const d of movable) {
+    if (d.e.style !== "composition" || !d.e.label || d.pts.length < 2) continue;
+    const whole = byId.get(d.e.source);
+    if (!whole || whole.attachedTo !== undefined || whole.shape === "port") continue;
+    const row = describeBox(whole, measure).rows.find((r) => r.kind === "cline" && (r.text === d.e.label || r.text.startsWith(`${d.e.label} :`)));
+    const wb = abs.get(whole.id)!, p = d.pts[0]!, q = d.pts[1]!;
+    if (!row || (Math.abs(p.x - wb.x) >= 1 && Math.abs(p.x - wb.x - wb.w) >= 1) || Math.abs(p.y - q.y) >= 1) continue;
+    const y = Math.round(wb.y + row.y - 4);
+    if (Math.abs(y - p.y) < 1) continue;
+    const dir = Math.sign(q.x - p.x);
+    let next: Pt[];
+    if (d.pts.length > 2) next = [{ x: p.x, y }, { x: q.x, y }, ...d.pts.slice(2)];
+    else {
+      // A straight line: a jog half way, at least the diamond's length out.
+      const mx = Math.round(p.x + dir * Math.max(32, Math.abs(q.x - p.x) / 2));
+      next = [{ x: p.x, y }, { x: mx, y }, { x: mx, y: q.y }, { ...q }];
+    }
+    if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
+  }
+  // The risers of the compositions leaving one side of a whole stand at least RISER_GAP apart, the farther ones moved out (issue 275).
+  const risers = new Map<string, { d: (typeof movable)[number]; dir: number }[]>();
+  for (const d of movable) {
+    if (d.e.style !== "composition" || d.pts.length < 4) continue;
+    const [p, q, r] = d.pts as [Pt, Pt, Pt];
+    if (Math.abs(p.y - q.y) >= 1 || Math.abs(q.x - r.x) >= 1) continue;
+    const dir = Math.sign(q.x - p.x), key = `${d.e.source}\u0000${dir}`;
+    risers.set(key, [...(risers.get(key) ?? []), { d, dir }]);
+  }
+  for (const list of risers.values()) {
+    list.sort((a, b) => a.dir * (a.d.pts[1]!.x - b.d.pts[1]!.x));
+    for (let i = 1; i < list.length; i++) {
+      const { d, dir } = list[i]!, prev = list[i - 1]!.d.pts[1]!.x, x = d.pts[1]!.x;
+      if (dir * (x - prev) >= RISER_GAP) continue;
+      const next = d.pts.map((p, k) => (k === 1 || k === 2 ? { ...p, x: prev + dir * RISER_GAP } : { ...p }));
+      if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
+    }
+  }
+  // Specialisations into one parent share a trunk and one head (issue 258); a user's own route keeps out of the tree.
+  const treeTails = new Set<string>();
+  const treeHeads: { parent: string; end: Pt; join: Pt }[] = [];
+  const branches = new Map<string, Pt[]>();
+  const byParent = new Map<string, typeof movable>();
+  for (const d of movable) if (d.e.style === "specialization" && !byId.get(d.e.target)?.attachedTo) byParent.set(d.e.target, [...(byParent.get(d.e.target) ?? []), d]);
+  for (const [pid, ds] of byParent) {
+    const div = dividerEnd(pid);
+    const keepOff = div ? div.dividers.map((y) => div.box.y + y) : [];
+    const t = ds.length < 2 ? undefined : generalizationTree(ds.map((d) => ({ pts: d.pts, src: d.ends[0]!, ok: okFor(d) })), abs.get(pid)!, keepOff);
+    if (!t) continue;
+    // Every line of the tree is drawn without a head; the shared head is its own element, not part of any line.
+    treeHeads.push({ parent: pid, ...t });
+    for (const d of ds) { treeTails.add(d.e.id); branches.set(d.e.id, d.pts.length > 2 ? d.pts.slice(0, -1) : [d.pts[0]!, t.join]); }
+  }
+  for (const [id, into] of mergedInto) {
+    const e = vm.edges.find((x) => x.id === id)!, base = drawn.find((d) => d.e.id === into)!;
+    drawn.push({ e, pts: base.pts.map((p) => ({ ...p })), ends: base.ends });
+  }
+  for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
-  const allNodes = order.map((n) => abs.get(n.id)!);
+  const allNodes = [...order.map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n))];
   const parents = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
+  const frame = boundsOf(order.map((n) => abs.get(n.id)!), 0);
   const containers = order.filter((n) => parents.has(n.id)).map((n) => abs.get(n.id)!);
   // Labels with a stored layout first, so the others keep off them.
   const layoutOf = (e: VmEdge): LabelLayout | undefined => {
@@ -343,13 +540,19 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     labelLines.set(d.e.id, r.lines);
     laidOut.add(d.e.id);
   }
+  const lifeX = vm.nodes.filter((n) => n.shape === "lifeline" && abs.has(n.id)).map((n) => abs.get(n.id)!.x + abs.get(n.id)!.w / 2);
+  const placedHere: (typeof drawn)[number][] = [];
   for (const d of drawn) {
     if (!d.e.label || laidOut.has(d.e.id)) continue;
     if (d.e.fixed) {
       // Above the arrow, between its ends; a self-message's label sits to the right of its loop.
       const p = d.pts, lw = measure((d.e.unordered ? "\u2248 " : "") + d.e.label, "small") + 4;
       const self = d.e.source === d.e.target;
-      labels.set(d.e.id, self ? { x: p[1]!.x + 4, y: p[1]!.y + 3, w: lw, h: 13 } : { x: (p[0]!.x + p[p.length - 1]!.x) / 2 - lw / 2, y: p[0]!.y - 15, w: lw, h: 13 });
+      // A label centred over a span that passes other lifelines would be crossed by them: it then sits next to the sender (#238).
+      const clear = (x: number) => !lifeX.some((lx) => lx > x - 1 && lx < x + lw + 1);
+      const x0 = p[0]!.x, x1 = p[p.length - 1]!.x;
+      const mid = (x0 + x1) / 2 - lw / 2, near = x1 >= x0 ? x0 + 6 : x0 - 6 - lw;
+      labels.set(d.e.id, self ? { x: p[1]!.x + 4, y: p[1]!.y + 3, w: lw, h: 13 } : { x: clear(mid) || !clear(near) ? mid : near, y: p[0]!.y - 15, w: lw, h: 13 });
       labelLines.set(d.e.id, [d.e.label]);
       continue;
     }
@@ -363,10 +566,61 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
         continue;
       }
     }
-    const others = drawn.filter((x) => x !== d).map((x) => x.pts);
-    const size = labelSize(d.e.label, measure);
-    labels.set(d.e.id, placeLabel(d.pts, size.w, size.h, d.ends, { nodes: allNodes, containers, routes: others, labels: [...labels.values()] }));
-    labelLines.set(d.e.id, size.lines);
+    const r = placeOnLine(d, [...labels.values()]);
+    labels.set(d.e.id, r.box);
+    labelLines.set(d.e.id, r.lines);
+    placedHere.push(d);
+  }
+  // A label stacked edge to edge against a later line's label reads as one block with it (issue 302): placed again, now
+  // knowing the later one, it is kept where it no longer crowds any label.
+  for (const d of placedHere) {
+    const mine = labels.get(d.e.id)!, rest = [...labels].filter(([id]) => id !== d.e.id).map(([, b]) => b);
+    if (!crowdsLabels(mine, rest)) continue;
+    const r = placeOnLine(d, rest);
+    if (!crowdsLabels(r.box, rest)) { labels.set(d.e.id, r.box); labelLines.set(d.e.id, r.lines); }
+  }
+  // The label of a graph line beside its line, keeping off `placed` (the labels already laid out).
+  function placeOnLine(d: (typeof drawn)[number], placed: Box[]): { box: Box; lines: string[] } {
+    // Not the line it is merged with: that is its own line.
+    const twinOf = mergedInto.get(d.e.id);
+    const others = drawn.filter((x) => x !== d && x.e.id !== twinOf && mergedInto.get(x.e.id) !== d.e.id).map((x) => x.pts);
+    // A line between nested nodes is labelled inside its end containers (issue 292).
+    const nestedEnds = outermostId(d.e.source) !== d.e.source && outermostId(d.e.target) !== d.e.target;
+    const within = nestedEnds ? unionBox(outermost(d.e.source), outermost(d.e.target)) : undefined;
+    const ctx = { nodes: allNodes, containers, frame, routes: others, labels: placed, towardEnd: d.e.style === "composition", ...(within ? { within } : {}) };
+    // An item flow drawn on a succession's line says so above its item, so the control flow can be told apart (issue 270).
+    // Placed with room on each side for rounding and fallback fonts (issue 305); the room is taken off at the end.
+    const tagged = (raw: ReturnType<typeof labelSize>): ReturnType<typeof labelSize> & { pad: number } => {
+      const sz = twinOf ? { lines: [SUCCESSION_FLOW, ...raw.lines], w: Math.max(raw.w, Math.ceil(measure(SUCCESSION_FLOW, "small")) + 4), h: Math.max(13, (raw.lines.length + 1) * LABEL_LINE + 1) } : raw;
+      const pad = labelPad(sz.w);
+      return { ...sz, w: sz.w + 2 * pad, pad };
+    };
+    let size = tagged(labelSize(d.e.label ?? "", measure));
+    let box = placeLabelNear(d.pts, size.w, size.h, d.ends, { ...ctx, pad: size.pad });
+    // A label that finds no room next to its line on one row, or only across a container's border, is wrapped narrower
+    // before it is put further away (issues 248, 258).
+    const full = size.w - 2 * size.pad;
+    for (const frac of [0.6, 0.4]) {
+      if (box && !containers.some((c) => straddles(box!, c)) && (!within || contains(within, box))) break;
+      const narrow = tagged(labelSize(d.e.label ?? "", measure, full * frac));
+      if (narrow.lines.length < 2) continue;
+      const b = placeLabelNear(d.pts, narrow.w, narrow.h, d.ends, { ...ctx, pad: narrow.pad });
+      if (b && (!box || (!containers.some((c) => straddles(b, c)) && (!within || contains(within, b) || !contains(within, box))))) { box = b; size = narrow; }
+    }
+    // No spot near the line, or one across a container's border: a spot further from the line, still nearer to it than to any other line (issue 305).
+    if (box && containers.some((c) => straddles(box!, c))) {
+      for (const sz of [size, ...[0.6, 0.4].map((frac) => tagged(labelSize(d.e.label ?? "", measure, full * frac)))]) {
+        const b = placeLabelNear(d.pts, sz.w, sz.h, d.ends, { ...ctx, pad: sz.pad, reach: 3 * LABEL_REACH });
+        if (b && !containers.some((c) => straddles(b, c)) && !allNodes.some((n) => !containers.includes(n) && rectsOverlap(b, n))) { box = b; size = sz; break; }
+      }
+    }
+    // Still none: any spot off the nodes that is nearer to its own line than to any other, however far.
+    if (containers.length && (!box || containers.some((c) => straddles(box!, c)))) {
+      const b = placeLabel(d.pts, size.w, size.h, d.ends, { ...ctx, pad: size.pad, reach: 4 * LABEL_REACH }), own = boxRouteDist(b, d.pts);
+      if (!containers.some((c) => straddles(b, c)) && !allNodes.some((n) => !containers.includes(n) && rectsOverlap(b, n)) && others.every((r) => boxRouteDist(b, r) > own)) box = b;
+    }
+    const at = box ?? placeLabel(d.pts, size.w, size.h, d.ends, { ...ctx, pad: size.pad });
+    return { box: { ...at, x: at.x + size.pad, w: at.w - 2 * size.pad }, lines: size.lines };
   }
   // Alternatives of a sequence view: a frame under the messages, an `alt` tab, guards, and dashed `else` dividers (D75).
   for (const fr of sequenceFrames(vm, routes)) {
@@ -378,7 +632,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     });
     out += "</g>";
   }
-  for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id));
+  for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id), branches.get(d.e.id));
+  for (const h of treeHeads) out += `<polygon data-tree-head="${esc(h.parent)}" pointer-events="none" points="${headPoints(h.end, h.join, 14, 7).map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, "bg", "edge")}/>`;
   for (const n of order) {
     if (n.shape !== "port") continue;
     const b = abs.get(n.id)!;
@@ -386,7 +641,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const owner = n.attachedTo !== undefined && byId.has(n.attachedTo) ? abs.get(n.attachedTo) : undefined;
     if (owner) out += drawPortLabel(n, b, owner, o);
   }
-  for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? []);
+  for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], d.pts);
   const shapes = [...abs.values(), ...labels.values()];
   if (vm.legend) {
     // Right of the drawing, level with its top; part of the content so exports carry it (D49).
@@ -394,7 +649,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const legend = drawLegend(vm, shapes.length ? b.x + b.w + 32 : 0, shapes.length ? b.y : 0, o, measure);
     if (legend) { out += legend.svg; shapes.push(legend.box); }
   }
-  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut };
+  const hitRoutes = new Map([...routes].map(([id, p]) => [id, branches.get(id) ?? p] as const));
+  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes };
 }
 
 /** Selection outlines and resize handles (single selected non-port node), and the rubber band. */

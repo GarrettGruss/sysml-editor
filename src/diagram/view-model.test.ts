@@ -51,7 +51,7 @@ describe("view model: general view", () => {
   });
   it("derives composition and typing edges that are not stored", () => {
     const keys = vm.edges.map((e) => `${e.style} ${e.source}->${e.target}`).sort();
-    expect(keys).toEqual(["composition n4->n5", "typing n5->n2"]);
+    expect(keys).toEqual(["composition n4->n3", "composition n4->n5", "typing n5->n2"]);
     expect(vm.edges.every((e) => e.derived)).toBe(true);
   });
 });

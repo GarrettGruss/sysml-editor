@@ -50,6 +50,18 @@ Work PRs follow the same convention for their titles (`feat(diagram): ...`, `fix
 - `npm test`
 - `openspec validate <change> --strict` when planning files under `openspec/` changed
 
+## Logging
+
+The extension logs to the "SysML" output channel (a `LogOutputChannel`). Lines are structured events, `area.action key=value ...`, built with `logEvent`/`startTimer` from `src/logger.ts`: values with spaces are quoted, paths are workspace-relative, and one correlation id (`id=d1`) is on every line of a diagram session. Never log element documentation, values or file contents.
+
+| Level | Use |
+|---|---|
+| error | An operation failed (model load, diagram open failed) |
+| warning | Degraded or recovered (parse errors, failed reveal) |
+| info | Lifecycle, few lines per session (activation, MCP listening, workspace indexed with file count and ms, library loaded ms) |
+| debug | Each user or agent action with its cause, result and duration |
+| trace | High volume (hover, layoutChanged, per-name resolution) |
+
 ## Issue tracking
 
 Work is tracked in GitHub issues, Scrum style. The human maintainer is the product owner: they set priorities and decide what goes into a version.
@@ -91,3 +103,7 @@ Planned work lives in `openspec/changes/`. An OpenSpec change usually has one is
 ### Local integration runs
 
 `npm run test:integration` takes a machine-wide lock (a file in the temp directory), so a second run waits until the first finishes instead of starting another VS Code. Several at once exhausted memory on a 7 GB WSL machine. Set `SYSML_TEST_NO_LOCK=1` to skip the lock.
+
+### Bumping the pinned VS Code
+
+Integration tests run in the VS Code version pinned by `PINNED_VSCODE_VERSION` in `test/integration/lock.ts` (shared with `test/acceptance/launch-host.ts`) (CI uses it too), so a VS Code release cannot break CI on its own. To bump it, edit that constant (keep it at or above `engines.vscode` in `package.json`), run `npm run test:integration`, and open a PR. Raise `engines.vscode` and the `@types/vscode` version in the same PR if the extension starts to need the newer API. Set `VSCODE_VERSION=<version>` to try another version locally without editing.

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::ReceiveCall",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::ReceiveCall"
+    }
+  ],
+  "edges": []
+}

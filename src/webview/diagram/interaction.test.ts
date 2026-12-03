@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DiagramEdit } from "../../diagram/protocol.js";
 import type { Box } from "./geometry.js";
-import { GRID, Interaction, dropTargetAt, Scene, handleAt, hitTest, planMove, planResize, rubberBand, snap, tabOrder, type InteractionHost, type PointerInput, type SceneItem } from "./interaction.js";
+import { GRID, Interaction, dropTargetAt, Scene, handleAt, hitTest, describeMove, planMove, planResize, rubberBand, snap, tabOrder, type InteractionHost, type PointerInput, type SceneItem } from "./interaction.js";
 
 /** A container (parent) with a child and a port, plus a free node. Absolute origin of the container is (100, 100). */
 function scene(): Scene {
@@ -34,6 +34,37 @@ describe("hit testing", () => {
   it("finds resize handles on the outline", () => {
     expect(handleAt({ x: 100, y: 100, w: 400, h: 300 }, { x: 500, y: 400 })).toBe("se");
     expect(handleAt({ x: 100, y: 100, w: 400, h: 300 }, { x: 300, y: 250 })).toBeUndefined();
+  });
+});
+
+describe("describeMove", () => {
+  it("reports a snapped move", () => {
+    expect(describeMove(scene(), ["box"], "box", 13, 11)).toEqual({ requested: { dx: 13, dy: 11 }, applied: { dx: 12, dy: 12 }, snapped: true, clamped: false });
+  });
+  it("reports an exact grid move as neither snapped nor clamped", () => {
+    const r = describeMove(scene(), ["box"], "box", 12, 12)!;
+    expect(r).toMatchObject({ applied: { dx: 12, dy: 12 }, snapped: false, clamped: false });
+  });
+  it("reports a move limited by the parent as clamped", () => {
+    const r = describeMove(scene(), ["kid"], "kid", -500, 0)!;
+    expect(r.clamped).toBe(true);
+    expect(r.requested).toEqual({ dx: -500, dy: 0 });
+    expect(r.applied.dx).toBeGreaterThan(-500);
+  });
+  it("reports a port sliding along the border, clamped at its end", () => {
+    const r = describeMove(scene(), ["port"], "port", 0, 5000)!;
+    expect(r.clamped).toBe(true);
+    expect(r.applied.dy).toBeLessThan(5000);
+  });
+  it("reports a child that moves with its selected container", () => {
+    const r = describeMove(scene(), ["box", "kid"], "kid", 12, 12)!;
+    expect(r.applied).toEqual({ dx: 12, dy: 12 });
+  });
+  it("reports nothing moved below the drag threshold", () => {
+    expect(describeMove(scene(), ["box"], "box", 2, 1)).toEqual({ requested: { dx: 2, dy: 1 }, applied: { dx: 0, dy: 0 }, snapped: false, clamped: false });
+  });
+  it("is undefined for an unknown item", () => {
+    expect(describeMove(scene(), ["nope"], "nope", 1, 1)).toBeUndefined();
   });
 });
 

@@ -9,28 +9,37 @@ const GAP_CAP = 200;
 const generate: ToolDefinition = {
   name: "sysml_dodaf_generate",
   description:
-    "Generate a DoDAF 2.02 architecture description document from the model under `root` (a package or element, by qualified name). Views are selected from DoDAF metadata annotations (see the DoDAF library, SysML: Add DoDAF Library). " +
+    "Generate a DoDAF 2.02 architecture description document from the model under `root` (a package or element, by qualified name). The returned views have unique ids; the SV-1 structure diagrams are entries with id SV-1-Structure (note names the diagram). views: [SV-1] selects both. Views are selected from DoDAF metadata annotations (see the DoDAF library: command sysml.dodaf.addLibrary, \"SysML: Add DoDAF Library\", or call this tool with `addLibrary: true`). " +
     "Table views (AV-1, AV-2, CV-1, OV-4, OV-5a, SV-5a, StdV-1, DIV-2) are written as Markdown tables; diagram views (CV-2, OV-1, OV-2, OV-5b, OV-6c, SV-1, SV-2, SV-4, SV-10c) get a diagram beside the root's source file, named <Name>-<VIEW>.sysmld, created if missing and reused if present (an existing .sysmld is never rewritten), " +
     "and an image rendered by the diagram view into <folder>/images/. OV-1 uses the picture named by @OV1Graphic { path } (workspace-relative) instead of a drawing when present. If the diagram view cannot draw, the tables are still written and the diagram sections say so. " +
     "The document is <folder>/<RootName>.md (default folder docs/dodaf; a document this tool wrote, and its images, are replaced; any other existing file there is refused unless `overwrite: true`; diagrams are never overwritten). With `plan: true` nothing is created or written: the result lists what would be produced. " +
-    "Returns JSON: document path, per-view status (written, empty, skipped, planned) with diagram and image paths, `gaps` (model problems found in the tables) and `missing` (annotation definitions no element uses, per view): fix these and run again. Not available in an untrusted workspace.",
+    "Returns JSON: document path, per-view status (written, empty, skipped, planned) with diagram and image paths (on a refresh, `reloaded: true` when an open diagram was recreated and reloaded, `kept: true` when one with unsaved changes was kept), `gaps` (model problems found in the tables) and `missing` (annotation definitions no element uses, per view): fix these and run again. With `addLibrary: true` (and no `root`) the tool only copies DoDAF.sysml into the workspace root, never overwriting an existing file, and returns {library: \"copied\"|\"exists\", path}. Not available in an untrusted workspace.",
   inputSchema: {
     type: "object",
     properties: {
       root: { type: "string", minLength: 1, maxLength: 4096, description: "Qualified name of the architecture root, e.g. Mission." },
       folder: { type: "string", minLength: 1, maxLength: 1000, description: `Workspace-relative output folder. Default ${DEFAULT_FOLDER}.` },
-      views: { type: "array", items: { type: "string", enum: [...VIEW_IDS] }, description: "View ids to produce. Default: all 17." },
+      views: { type: "array", items: { type: "string", enum: [...VIEW_IDS] }, description: "View ids to produce. Default: all 17. A run with views updates only those sections of an existing document written by this tool and keeps the others; a document this tool did not write is refused unless overwrite is given." },
       format: { type: "string", enum: ["svg", "png"], description: "Image format for diagram views. Default svg." },
       overwrite: { type: "boolean", description: "Replace <folder>/<RootName>.md and images that were not written by this tool. Default false: such files make the call fail." },
+      refresh: { type: "boolean", description: "Recreate the diagram files this call plans (<Root>-<VIEW>.sysmld) from the current model even when they exist, so model changes show; hand-made layout in those files is lost. A diagram open in an editor is recreated and its editor reloaded when it has no unsaved changes, and kept (with a gap) when it has. Default false: existing diagrams are never rewritten." },
+      addLibrary: { type: "boolean", description: "Copy DoDAF.sysml into the workspace root (never overwrites) instead of generating; `root` is not needed." },
       plan: { type: "boolean", description: "Only report what would be produced and the gaps; write nothing." },
     },
-    required: ["root"],
     additionalProperties: false,
   },
   readOnly: false,
   async handler(input, ctx) {
     const files = ctx.dodaf;
     if (!files) throw new ToolError("DoDAF generation is not available in this session.");
+    if (input.addLibrary === true) {
+      if (!files.isTrusted()) throw new ToolError("This workspace is not trusted, so the DoDAF library cannot be added. Ask the user to trust the workspace.");
+      if (!files.libraryText) throw new ToolError("The DoDAF library is not available in this session.");
+      if (await files.exists("DoDAF.sysml")) return { text: JSON.stringify({ library: "exists", path: "DoDAF.sysml" }) };
+      await files.writeText("DoDAF.sysml", await files.libraryText());
+      return { text: JSON.stringify({ library: "copied", path: "DoDAF.sysml" }) };
+    }
+    if (typeof input.root !== "string" || input.root === "") throw new ToolError("`root` is required unless `addLibrary` is true.");
     const plan = input.plan === true;
     if (!plan && !files.isTrusted())
       throw new ToolError("This workspace is not trusted, so the DoDAF generator is disabled. Ask the user to trust the workspace (Workspace Trust) to allow it. `plan: true` still works.");
@@ -50,6 +59,7 @@ const generate: ToolDefinition = {
       imageFormat: input.format === "png" ? "png" : "svg",
       plan,
       ...(input.overwrite === true ? { overwrite: true } : {}),
+      ...(input.refresh === true ? { refresh: true } : {}),
       uriToPath: ctx.uriToPath,
       files,
       ...(ctx.diagrams ? { diagrams: ctx.diagrams } : {}),

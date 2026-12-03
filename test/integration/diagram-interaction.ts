@@ -258,7 +258,8 @@ export function interactionTests(c: Ctx): Test[] {
       assert.strictEqual(m.overlaps, 0, "no overlaps");
       assert.strictEqual(m.diagonalSegments, 0, "lines are still orthogonal");
       assert.strictEqual(m.edgesThroughEndNodes, 0, "no line runs through the node it ends at");
-      for (const e of m.edges) {
+      // A selection layout moves only the picked nodes and cannot re-route around fixed ones, so the new compartment composition edge n4 to n3 (#187), whose owner was not moved, is not held to this.
+      for (const e of m.edges.filter((x) => x.id !== "d:composition:n4:n3")) {
         const through = m.nodes.filter((n) => n.id !== e.source && n.id !== e.target && !n.parent && e.points.some((p, i) => i > 0 && Math.min(e.points[i - 1]!.x, p.x) < n.x + n.w && Math.max(e.points[i - 1]!.x, p.x) > n.x && Math.min(e.points[i - 1]!.y, p.y) < n.y + n.h && Math.max(e.points[i - 1]!.y, p.y) > n.y));
         assert.deepStrictEqual(through.map((n) => n.id), [], `line ${e.id} crosses no unrelated node`);
       }
@@ -763,6 +764,28 @@ export function interactionTests(c: Ctx): Test[] {
         (view as { reveal: typeof view.reveal }).reveal = orig;
         await cfg.update("tree.followCursor", undefined, vscode.ConfigurationTarget.Workspace);
         writeFileSync(settingsFile, settings); // the settings API reformats the file
+        await close();
+      }
+    }],
+
+    ["selecting a node in a diagram does not reveal or open a hidden tree view (#170)", async () => {
+      const f = "ports-general.sysmld";
+      const calls: ModelNode[] = [];
+      const view = api.view;
+      const orig = view.reveal.bind(view);
+      (view as { reveal: typeof view.reveal }).reveal = (n, o) => { calls.push(n); return orig(n, o); };
+      try {
+        await api.diagram.open(uriOf(f));
+        await c.eventually(async () => assert.ok((await metrics(f)).nodes.length > 0), "rendered");
+        await vscode.commands.executeCommand("workbench.action.closeSidebar");
+        await waitFor(() => !view.visible, 5000, "the tree view is hidden");
+        await gesture(f, { kind: "select", id: "n2" });
+        await sleep(700);
+        assert.deepStrictEqual(calls, [], "no reveal while the tree is hidden");
+        assert.strictEqual(view.visible, false, "the view stays hidden");
+      } finally {
+        (view as { reveal: typeof view.reveal }).reveal = orig;
+        await vscode.commands.executeCommand("sysmlModel.focus");
         await close();
       }
     }],

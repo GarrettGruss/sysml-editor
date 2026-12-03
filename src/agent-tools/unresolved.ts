@@ -42,7 +42,7 @@ const supertypesOf = (e: Element): string[] => [...e.typeNames, ...e.specializes
  * specialization, which the resolver does not follow. Conservative: an enclosing supertype that
  * cannot itself be resolved (or is not a plain name) means "could be", so nothing is reported.
  */
-function mayBeInherited(index: ModelIndex, name: string, el: Element): boolean {
+function mayBeInherited(index: ModelIndex, name: string, el: Element, includeSelf = false): boolean {
   const first = splitQualified(name)[0]!;
   const seen = new Set<Element>();
   const declares = (t: Element): boolean => {
@@ -60,7 +60,7 @@ function mayBeInherited(index: ModelIndex, name: string, el: Element): boolean {
     }
     return false;
   };
-  for (let scope = el.owner; scope; scope = scope.owner) if (supers(scope)) return true;
+  for (let scope = includeSelf ? el : el.owner; scope; scope = scope.owner) if (supers(scope)) return true;
   return false;
 }
 
@@ -99,5 +99,57 @@ export function findUnresolvedNames(index: ModelIndex, uri: string): UnresolvedN
     for (const m of el.members) walk(m);
   };
   for (const r of doc.model.roots) walk(r);
+  for (const x of findUnresolvedInExpressions(index, doc.model.roots)) {
+    const p = lineCol(doc.text, x.start);
+    out.push({ uri, ...p, name: x.name, message: `Unresolved name '${x.name}' in expression: no element with that name is visible here` });
+  }
+  return out;
+}
+
+const unquote = (n: string) => (n.startsWith("'") ? n.slice(1, -1).replace(/\\(.)/gs, "$1") : n);
+
+const declaredCache = new WeakMap<ModelIndex, { revision: number; names: Set<string> }>();
+
+/** Every name and short name declared in any indexed document (cached per index revision). */
+function declaredNames(index: ModelIndex): Set<string> {
+  const c = declaredCache.get(index);
+  if (c && c.revision === index.revision) return c.names;
+  const names = new Set<string>();
+  const walk = (e: Element) => {
+    if (e.name !== undefined) names.add(e.name);
+    if (e.shortName !== undefined) names.add(e.shortName);
+    for (const m of e.members) walk(m);
+  };
+  for (const u of index.uris()) for (const r of index.getDocument(u)?.model.roots ?? []) walk(r);
+  declaredCache.set(index, { revision: index.revision, names });
+  return names;
+}
+
+/** True when `el` or an ancestor declares `name` in its header or parameters (loop variable, accept payload). */
+function inScopeNames(el: Element, name: string): boolean {
+  for (let e: Element | undefined = el; e; e = e.owner) if (e.scopeNames?.includes(name)) return true;
+  return false;
+}
+
+/**
+ * Feature references recorded by the parser in guards, values and constraint bodies. The resolver
+ * does not follow inherited or typed features, parameters or chains, so only a head name that no
+ * indexed element is called anywhere is judged.
+ */
+function findUnresolvedInExpressions(index: ModelIndex, roots: readonly Element[]): { name: string; start: number; end: number }[] {
+  const out: { name: string; start: number; end: number }[] = [];
+  const walk = (el: Element) => {
+    if (el.kind === "unknown") return;
+    for (const r of el.expressionRefs ?? []) {
+      const first = splitQualified(r.name)[0]!;
+      if (declaredNames(index).has(unquote(first))) continue;
+      if (inScopeNames(el, unquote(first))) continue;
+      if (index.resolve(r.name, el)) continue;
+      if (mayBeInherited(index, r.name, el, true)) continue;
+      out.push({ name: r.name, start: r.range.start.offset, end: r.range.end.offset });
+    }
+    for (const m of el.members) walk(m);
+  };
+  for (const r of roots) walk(r);
   return out;
 }

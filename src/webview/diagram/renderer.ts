@@ -10,13 +10,14 @@ import { planAlign, planDistribute, type AlignMode, type DistributeMode } from "
 import { legendEntries } from "./legend.js";
 import { InlineInput } from "./inline-input.js";
 import { DOC_SHAPES, UNNAMED_KINDS, defaultStem, nextFreeName } from "../../diagram/authoring.js";
-import { DRAG_THRESHOLD, handleBoxes, Interaction, snap, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
+import { DRAG_THRESHOLD, describeMove, handleBoxes, Interaction, snap, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
+import type { DragReport } from "../../ui-gestures.js";
 import type { LayoutResult } from "./layout.js";
 import { checkEdges } from "./metrics.js";
 import { compartmentLabel, showMenu, type MenuItem } from "./menu.js";
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, dragBend, dragSegment, isHorizontal, routeHandleAt, segmentAt } from "./route-edit.js";
-import { clean, routeFits, type Side } from "./routing.js";
+import { clean, pickEdge, routeFits, type Side } from "./routing.js";
 import { endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleRelation, hasHandles, sideAt } from "./connect.js";
 import { quickBarItems } from "../../diagram/palette.js";
 import { buildScene } from "./scene.js";
@@ -61,7 +62,7 @@ export class SvgRenderer implements DiagramRenderer {
   private scene: Scene;
   private preview?: Map<string, Box>;
   private band?: Box;
-  private drawn = { routes: new Map<string, Pt[]>(), labels: new Map<string, Box>(), labelLines: new Map<string, string[]>(), laidOut: new Set<string>() };
+  private drawn = { routes: new Map<string, Pt[]>(), labels: new Map<string, Box>(), labelLines: new Map<string, string[]>(), laidOut: new Set<string>(), hitRoutes: new Map<string, Pt[]>() };
   /** A route or label gesture in progress, and what it draws instead of the stored layout. */
   private rg?: LineGesture;
   private overrides = new Map<string, { points?: Pt[]; label?: LabelLayout | null }>();
@@ -191,7 +192,7 @@ export class SvgRenderer implements DiagramRenderer {
     if (!this.vm) return;
     const rel = this.currentRel();
     const r = buildSvg(this.vm, rel, this.measure, {}, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides });
-    this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut };
+    this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes };
     for (const [id, pts] of this.pendingRoutes) {
       const now = r.routes.get(id);
       if (!now || now.length !== pts.length || now.some((q, i) => Math.abs(q.x - pts[i]!.x) > 0.5 || Math.abs(q.y - pts[i]!.y) > 0.5)) this.staleDraws++;
@@ -206,26 +207,14 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   /** Distance from `p` to the nearest edge route within reach, if any. */
-  private edgeAt(p: Pt): string | undefined {
+  private edgeAt(p: Pt, cycle = false): string | undefined {
     if (!this.vm) return undefined;
-    const reach = 5 / this.view.k + 1;
-    let best: { id: string; d: number } | undefined;
-    for (const [id, pts] of this.drawn.routes) {
-      for (let i = 1; i < pts.length; i++) {
-        const a = pts[i - 1]!, b = pts[i]!;
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const len2 = dx * dx + dy * dy;
-        const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
-        const d = Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
-        if (d <= reach && (!best || d < best.d)) best = { id, d };
-      }
-    }
-    return best?.id;
+    return pickEdge(this.drawn.hitRoutes, p, 5 / this.view.k + 1, cycle ? this.selectedEdge : undefined);
   }
 
   /** An edge under the point, unless a node that is not a container is there (nodes win at their borders). */
-  private edgeHit(p: Pt): string | undefined {
-    const edge = this.edgeAt(p);
+  private edgeHit(p: Pt, cycle = false): string | undefined {
+    const edge = this.edgeAt(p, cycle);
     if (edge === undefined) return undefined;
     const node = hit(this.scene, p);
     return node === undefined || this.vm?.nodes.some((n) => n.parent === node) || this.vm?.nodes.find((n) => n.id === node)?.shape === "lifeline" ? edge : undefined;
@@ -337,7 +326,8 @@ export class SvgRenderer implements DiagramRenderer {
       this.selectEdge(lab);
       return begin(lab, labelHit(this.labelOf(lab)!.box, p, zoom, wasSelected));
     }
-    const edge = this.edgeHit(p);
+    // A second press on a line shared by two edges selects the other one (issue 248).
+    const edge = this.edgeHit(p, true);
     if (edge === undefined) return false;
     this.selectEdge(edge);
     const r = this.routeOf(edge);
@@ -1351,15 +1341,16 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   /** Replay a gesture as DOM events on the diagram, so it takes the paths real input takes. */
-  async testGesture(g: TestGesture): Promise<void> {
+  async testGesture(g: TestGesture): Promise<{ move: DragReport } | void> {
     switch (g.kind) {
       case "select": this.click(this.pointOn(g.id), g.shift); break;
       case "drag": {
-        if (!g.hold) { this.dragFrom(this.pointOn(g.id), g.dx, g.dy, g.steps); break; }
         const p = this.pointOn(g.id), steps = g.steps ?? 6;
+        const move = describeMove(this.scene, this.ia.selection.includes(g.id) ? this.ia.selection : [g.id], g.id, g.dx, g.dy);
+        if (!g.hold) { this.dragFrom(p, g.dx, g.dy, g.steps); return move ? { move } : undefined; }
         this.fire("pointerdown", p, { shift: false });
         for (let i = 1; i <= steps; i++) this.fire("pointermove", { x: p.x + (g.dx * i) / steps, y: p.y + (g.dy * i) / steps }, { shift: false });
-        return new Promise<void>((r) => setTimeout(() => { this.fire("pointerup", { x: p.x + g.dx, y: p.y + g.dy }, { shift: false }); r(); }, g.hold));
+        return new Promise<{ move: DragReport } | undefined>((r) => setTimeout(() => { this.fire("pointerup", { x: p.x + g.dx, y: p.y + g.dy }, { shift: false }); r(move ? { move } : undefined); }, g.hold));
       }
       case "resize": {
         if (!(this.ia.selection.length === 1 && this.ia.selection[0] === g.id)) this.click(this.pointOn(g.id));

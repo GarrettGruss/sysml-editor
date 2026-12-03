@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Capabilities",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::Capabilities::EmergencyResponse"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Capabilities::CallIntake"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Capabilities::IncidentManagement"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Capabilities::ResponderDispatch"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Capabilities::UnitStatusTracking"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}

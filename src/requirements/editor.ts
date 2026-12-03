@@ -2,6 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import * as vscode from "vscode";
+import { describeWebviewMessage, noopLogger, type Logger } from "../logger.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
 import type { Element, ModelIndex } from "../model/index.js";
 import type { ModelActions } from "../model-service/interactive.js";
@@ -67,7 +68,9 @@ export class RequirementsEditor implements vscode.Disposable {
   private readonly errorLog: string[] = [];
   private readonly navLog: string[] = [];
   private uiOverride: Partial<RequirementsUi> = {};
-  revealInTree?: (el: Element) => void;
+  revealInTree?: (el: Element, cause?: string) => void;
+  /** Passive selection following: selects in the tree only while it is visible, never opens it (#170). */
+  followInTree?: (el: Element, cause?: string) => void;
   /** The questions asked of the user, recorded when an agent drives the window (for the commands that ask before a scope is chosen). */
   get questions(): DiagramUi { return this.diagramUi(); }
 
@@ -77,6 +80,7 @@ export class RequirementsEditor implements vscode.Disposable {
     private readonly service: ModelService,
     private readonly actions: ModelActions,
     private readonly diagramUi: () => DiagramUi,
+    private readonly logger: Logger = noopLogger,
   ) {
     this.subs.push(this.model.index.onDidChange(() => this.schedule()));
     this.subs.push(vscode.window.registerWebviewPanelSerializer(REQUIREMENTS_VIEW_TYPE, {
@@ -124,15 +128,17 @@ export class RequirementsEditor implements vscode.Disposable {
   private readonly nav: Navigation = {
     revealInTree: (el) => {
       this.navLog.push(`tree ${el.qualifiedName}`);
-      this.revealInTree?.(el);
+      this.revealInTree?.(el, "requirements go to tree");
     },
     goToText: (el) => {
       this.navLog.push(`text ${el.qualifiedName}`);
+      this.logger.debug(`open ${el.uri.split("/").pop()} (goToText from requirements editor, ${el.qualifiedName})`);
       const range = el.nameRange ?? el.range;
       void vscode.window.showTextDocument(vscode.Uri.parse(el.uri), { selection: new vscode.Range(range.start.line, range.start.column, range.end.line, range.end.column), viewColumn: vscode.ViewColumn.Beside });
     },
     showInDiagram: (el) => {
       this.navLog.push(`diagram ${el.qualifiedName}`);
+      this.logger.debug(`executeCommand sysml.showInDiagram (requirements editor, ${el.qualifiedName})`);
       const node = nodeForElement(this.index, el);
       if (node) void vscode.commands.executeCommand("sysml.showInDiagram", node);
     },
@@ -149,10 +155,12 @@ export class RequirementsEditor implements vscode.Disposable {
     const key = scopeKey(scope);
     const existing = this.panels.get(key);
     if (existing) {
+      this.logger.debug(`reveal requirements panel ${key} (open)`);
       existing.panel.reveal();
       return;
     }
     const root = vscode.Uri.joinPath(this.extensionUri, "dist", "webview");
+    this.logger.debug(`createWebviewPanel requirements ${key} (open)`);
     const panel = vscode.window.createWebviewPanel(REQUIREMENTS_VIEW_TYPE, titleOf(scope), vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [root], retainContextWhenHidden: true });
     this.attach(panel, scope, view);
   }
@@ -202,6 +210,7 @@ export class RequirementsEditor implements vscode.Disposable {
   }
 
   private async onMessage(p: Panel, m: WebviewToHost): Promise<void> {
+    this.logger.debug(`requirements ${scopeKey(p.scope)}: ${describeWebviewMessage(m)}`);
     switch (m.type) {
       case "ready":
         p.ready = true;

@@ -5,7 +5,7 @@
  */
 import { ToolError, type ToolContext, type ToolDefinition, type ToolResult } from "./types.js";
 import type { DiagramGesture, RequirementsAction, RequirementsGesture, RequirementsScopeArg, ScreenshotTarget, UiAnswer, UiDriver } from "./ui-driver.js";
-import { CHROME_TARGETS, SETTING_OFF, UNTRUSTED, gateFor, truncateCallout, waitMs, type ToolClass, formatAuditLine, isAllowedCommand, resolveInWorkspace, treeCommandOffered, validSelector, validateCommandArgs } from "./ui-support.js";
+import { CHROME_TARGETS, SETTING_OFF, UNTRUSTED, gateFor, truncateCallout, waitMs, type ToolClass, formatAuditLine, isAllowedCommand, unknownCommandMessage, resolveInWorkspace, treeCommandOffered, validSelector, validateCommandArgs } from "./ui-support.js";
 
 const json = (v: unknown): ToolResult => ({ text: JSON.stringify(v, null, 2) });
 const refused = (reason: string): ToolResult => ({ isError: true, text: reason });
@@ -51,7 +51,7 @@ const sysmlUiCommand: ToolDefinition = {
     const id = input.command as string;
     const d = enter(ctx, "sysml_ui_command", id, input.args);
     if (!isDriver(d)) return d;
-    if (!isAllowedCommand(id, d.ownCommands())) return refused(`The command "${id}" is not on the allowlist. Allowed: sysml.* commands, undo, redo, workbench.action.files.save, workbench.action.files.saveAll, workbench.action.navigateBack, workbench.action.navigateForward.`);
+    if (!isAllowedCommand(id, d.ownCommands())) return refused(unknownCommandMessage(id, d.ownCommands()));
     const a = validateCommandArgs(input.args, d.workspaceRoots());
     if (!a.ok) return refused(`Refused: ${a.reason}.`);
     const r = await d.runCommand(id, a.args);
@@ -241,7 +241,7 @@ const sysmlUiDiagram: ToolDefinition = {
   description:
     "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes), rubber {x0, y0, x1, y1}, " +
     "contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). " +
-    "The result: the selected ids, the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+    "The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
   inputSchema: {
     type: "object",
     properties: {
@@ -360,7 +360,7 @@ const sysmlUiTree: ToolDefinition = {
   name: "sysml_ui_tree",
   description:
     "Use the SysML Model tree. `op`: list {parent?, depth? (1 to 4, default 1), limit?} lists the visible nodes with id, label, context value, depth and selection; select {nodes: [one id]} selects and reveals one node (ids from list; the tree API cannot select several, so more than one is refused); " +
-    "command {command, node?} runs a command the tree offers: the view title commands (sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.tree.clearSearch; no node) or a node's context commands (sysml.tree.rename, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.addChild, sysml.newDiagram, sysml.showInDiagram, sysml.openRequirementsEditor, sysml.goToDefinition, sysml.addToActiveDiagram, sysml.tree.newFile and newFolder on folders). A command not offered for that node is refused. " +
+    "command {command, node?} runs a command the tree offers: the view title commands (sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.tree.clearSearch, sysml.search.previous, sysml.search.next; no node) or a node's context commands (sysml.tree.rename, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.addChild, sysml.newDiagram, sysml.showInDiagram, sysml.openRequirementsEditor, sysml.goToDefinition, sysml.addToActiveDiagram, sysml.tree.newFile and newFolder on folders). A command not offered for that node is refused. " +
     "The result lists the prompts the command opened, which sysml_ui_answer answers. collapseAll collapses the tree. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
   inputSchema: {
     type: "object",
@@ -426,7 +426,7 @@ const sysmlUiTree: ToolDefinition = {
 const sysmlUiScreenshot: ToolDefinition = {
   name: "sysml_ui_screenshot",
   description:
-    "A PNG of what a webview shows right now, as the user sees it, in the active theme: the selection, open context menu, legend, compartments, palette and properties panel of a diagram (`path`), or the requirements editor of a `package` or `file` (open it first with sysml_ui_requirements). Only that webview is captured, never the screen. " +
+    "A PNG of what a webview shows right now, as the user sees it, in the active theme: the selection, open context menu, legend, compartments, palette and properties panel of a diagram (`path`), or the requirements editor of a `package` or `file` (open it first with sysml_ui_requirements). Only that webview is captured, never the screen. A diagram is captured whole, fitted to the image (a window-sized render of the whole diagram), so the current zoom and pan are not reflected. " +
     "Unlike sysml_read_diagram this is the live editor, not the export. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
   inputSchema: {
     type: "object",

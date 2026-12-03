@@ -8,9 +8,9 @@
  *   message     `message [name] [of T] from a to b;`, written as `then message ...;` directly after the last
  *               message in time order when there is one, which orders it after that message
  */
-import { analyze, inheritedMembers, interactionOf, isActionNode, isControlNode, isStateNode, isSynthetic, parseTransition, quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { analyze, inheritedMembers, interactionOf, participantChain, isActionNode, isControlNode, isStateNode, isSynthetic, parseTransition, quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { insertDecls } from "./body.js";
-import { deleteEdit, referencesAfterDelete } from "./delete.js";
+import { deleteEdit, refsAndImports } from "./delete.js";
 import { checkElement, describeElement } from "./guard.js";
 import { referenceText, type ImportNeed } from "./refs.js";
 import { referenceFor, referenceKey } from "../diagram/resolve.js";
@@ -313,6 +313,8 @@ export function transitionParts(index: ModelIndex, transition: Element): Transit
 
 // ------------------------------------------------------------------------------ messages
 
+const quoteChain = (s: string): string => s.split(".").map(quoteName).join(".");
+
 const QUALIFIED = /^(?:[A-Za-z_]\w*|'[^'\r\n]*')(?:(?:::|\.)(?:[A-Za-z_]\w*|'[^'\r\n]*'))*$/;
 
 export interface MessageSpec {
@@ -332,7 +334,7 @@ export function planAddMessage(index: ModelIndex, owner: Element, from: string, 
   const inter = interactionOf(index, owner);
   const known = new Set(inter.participants.map((p) => p.name));
   for (const [what, name] of [["sender", from], ["receiver", to]] as const) {
-    if (!known.has(name)) return fail(`'${name}' is not a participant of ${describeElement(owner)} (${[...known].join(", ") || "it has no parts"}); the ${what} of a message must be one of its parts.`);
+    if (!known.has(name) && !(name.includes(".") && participantChain(index, owner, name))) return fail(`'${name}' is not a participant of ${describeElement(owner)} (${[...known].join(", ") || "it has no parts"}); the ${what} of a message must be one of its parts or a feature chain through one (\`a.b\`).`);
   }
   if (spec.name !== undefined && (spec.name === "" || /[\u0000-\u001f\u007f]/.test(spec.name))) return fail("The name must be a single line of text.");
   if (spec.name !== undefined && owner.members.some((m) => m.name === spec.name)) return fail(`${describeElement(owner)} already has a member named '${spec.name}'.`);
@@ -349,7 +351,7 @@ export function planAddMessage(index: ModelIndex, owner: Element, from: string, 
     if (type === "" || partProblem("item type", type) || !QUALIFIED.test(type)) return fail("The item type is not a valid reference.");
   }
   const last = inter.messages[inter.messages.length - 1];
-  const decl = [last ? "then" : "", "message", ...(spec.name !== undefined ? [quoteName(spec.name)] : []), ...(type !== undefined ? ["of", type] : []), "from", quoteName(from), "to", quoteName(to) + ";"].filter(Boolean).join(" ");
+  const decl = [last ? "then" : "", "message", ...(spec.name !== undefined ? [quoteName(spec.name)] : []), ...(type !== undefined ? ["of", type] : []), "from", quoteChain(from), "to", quoteChain(to) + ";"].filter(Boolean).join(" ");
   // `then` binds to the member before it: put it right after the last message, and refuse when the next statement also starts with `then`.
   if (last) {
     const text = index.getDocument(owner.uri)!.text;
@@ -464,19 +466,25 @@ export function planDeleteBehavior(index: ModelIndex, el: Element): PlanResult {
     while (text[end] === " " || text[end] === "\t") end++;
     raw.push({ uri: f.uri, range: { start: prev.start, end }, newText: "" });
   }
+  // Imports of the deleted element (outside it) go with it.
+  const { remaining, imports } = refsAndImports(index, el);
+  for (const imp of imports) {
+    if (index.isReadOnly(imp.uri) || targets.some((t) => t === imp)) continue;
+    const ie = deleteEdit(index, imp);
+    if (ie.ok) raw.push(ie.edit);
+  }
   // Merge edits that touch or overlap into one.
-  raw.sort((a, b) => a.range.start - b.range.start);
+  raw.sort((a, b) => (a.uri < b.uri ? -1 : a.uri > b.uri ? 1 : a.range.start - b.range.start));
   const edits: TextEdit[] = [];
   for (const e of raw) {
     const last = edits[edits.length - 1];
-    if (last && e.range.start <= last.range.end) last.range = { start: last.range.start, end: Math.max(last.range.end, e.range.end) };
+    if (last && last.uri === e.uri && e.range.start <= last.range.end) last.range = { start: last.range.start, end: Math.max(last.range.end, e.range.end) };
     else edits.push({ ...e });
   }
   const plan: PlanOk = {
     ok: true, edits, description: deps.length ? `Delete ${describeElement(el)} and ${deps.length} statement${deps.length === 1 ? "" : "s"} that connected it` : `Delete ${describeElement(el)}`,
     reads: index.uris().filter((u) => !index.isReadOnly(u)),
   };
-  const remaining = referencesAfterDelete(index, el);
   const gone = new Set(deps);
   if (remaining.count > 0 || (remaining.unjudged ?? 0) > 0) {
     // References from the statements that are deleted too do not remain.

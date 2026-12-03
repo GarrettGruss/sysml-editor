@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::Systems::EmergencySystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::CallIntakeSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::DispatchSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::UnitTrackingSystem"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::RadioSystem"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::DispatchSystems"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}

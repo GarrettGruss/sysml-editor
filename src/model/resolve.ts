@@ -30,6 +30,10 @@ export interface ResolveContext {
 export class Resolver {
   /** Resolved import targets; must be cleared whenever the index changes. */
   private readonly targetMemo = new Map<Element, Element[]>();
+  /** Memoized `exported` results per namespace group, segment and mode; same invalidation as `targetMemo`. */
+  private readonly exportedMemo = new Map<Element, Map<string, Element[]>>();
+  /** Memoized `viaImport` results per import and segment. */
+  private readonly viaMemo = new Map<Element, Map<string, Element[]>>();
   /** Bumped whenever a cycle guard cuts a path; results computed across a cut are not memoized. */
   private cuts = 0;
 
@@ -38,6 +42,8 @@ export class Resolver {
   /** Drop memoized import targets (call when documents change). */
   clear(): void {
     this.targetMemo.clear();
+    this.exportedMemo.clear();
+    this.viaMemo.clear();
   }
 
   /** The first candidate of `resolveAll`. */
@@ -114,8 +120,25 @@ export class Resolver {
       this.cuts++;
       return out;
     }
-    const g2 = new Set(guard).add(key);
-    const members = this.equivalents(ns).flatMap((s) => s.members);
+    const eq = this.equivalents(ns);
+    // All same-named declarations of a namespace are merged, so they share one memo entry.
+    const memoKey = `${seg}\0${all ? 1 : 0}`;
+    const memo = this.exportedMemo.get(eq[0]!)?.get(memoKey);
+    if (memo) return memo;
+    const before = this.cuts;
+    const result = this.exportedUncached(ns, eq, seg, guard, all);
+    if (this.cuts === before) {
+      let m = this.exportedMemo.get(eq[0]!);
+      if (!m) this.exportedMemo.set(eq[0]!, (m = new Map()));
+      m.set(memoKey, result);
+    }
+    return result;
+  }
+
+  private exportedUncached(ns: Element, eq: readonly Element[], seg: string, guard: Set<Element>, all: boolean): Element[] {
+    const out: Element[] = [];
+    const g2 = new Set(guard).add(ns);
+    const members = eq.flatMap((s) => s.members);
     for (const m of members) {
       if (m.kind === "import" || m.kind === "expose" || (!all && m.visibility === "private")) continue;
       if (m.nameImplicit || m.name !== seg && m.shortName !== seg) continue;
@@ -137,6 +160,19 @@ export class Resolver {
       this.cuts++;
       return [];
     }
+    const memo = this.viaMemo.get(imp)?.get(seg);
+    if (memo) return memo;
+    const before = this.cuts;
+    const result = this.viaImportUncached(imp, seg, guard);
+    if (this.cuts === before) {
+      let m = this.viaMemo.get(imp);
+      if (!m) this.viaMemo.set(imp, (m = new Map()));
+      m.set(seg, result);
+    }
+    return result;
+  }
+
+  private viaImportUncached(imp: Element, seg: string, guard: Set<Element>): Element[] {
     const g2 = new Set(guard).add(imp);
     const info = imp.importInfo!;
     const targets = this.importTarget(imp, g2);
@@ -183,7 +219,11 @@ export class Resolver {
   }
 
   private aliasTarget(alias: Element, guard: Set<Element>): Element | undefined {
-    if (!alias.aliasFor || guard.has(alias)) return undefined;
+    if (!alias.aliasFor) return undefined;
+    if (guard.has(alias)) {
+      this.cuts++;
+      return undefined;
+    }
     const g2 = new Set(guard).add(alias);
     const scope = alias.owner;
     const r = scope

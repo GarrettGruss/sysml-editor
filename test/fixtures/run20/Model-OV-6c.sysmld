@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::OperationalNodes",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::OperationalNodes"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::OperationalNodes::callTaker"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::OperationalNodes::dispatcher"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::OperationalNodes::responder"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::OperationalNodes::incidentDataMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::OperationalNodes::orderDataMsg",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::OperationalNodes::statusDataMsg",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

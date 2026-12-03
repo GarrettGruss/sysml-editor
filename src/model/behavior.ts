@@ -136,6 +136,29 @@ const splitSegs = (s: string): string[] => {
 const firstSegment = (s: string): string => splitSegs(s)[0] ?? s;
 const unq = unquoteName;
 
+/** A message end as a participant name: its segments unquoted and joined by dots (`a.b` is the feature chain a then b). */
+export const chainName = (s: string): string => splitSegs(s).map(unq).join(".");
+
+/** The feature `name` of `el`, own or inherited through its types and supertypes. */
+function featureOf(index: ModelIndex, el: Element, name: string, depth = 0): Element | undefined {
+  const own = el.members.find((m) => m.name === name);
+  if (own || depth > 5) return own;
+  for (const t of [...el.typeNames, ...el.specializes]) {
+    const def = index.resolve(t, el);
+    const found = def && featureOf(index, def, name, depth + 1);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+/** The element a participant name (`a` or the feature chain `a.b`) stands for in the interaction of `owner`, if it resolves. */
+export function participantChain(index: ModelIndex, owner: Element, name: string): Element | undefined {
+  const [head, ...rest] = name.split(".");
+  let el: Element | undefined = owner.members.find((m) => OCCURRENCE_PART_KINDS.has(m.kind) && participantName(m) === head) ?? index.resolve(head!, owner);
+  for (const seg of rest) el = el && featureOf(index, el, seg);
+  return el;
+}
+
 /** Whether the keyword `then` ends right before the declaration (comments and blanks between are skipped). */
 function precededByThen(text: string, el: Element): boolean {
   const toks = tokenize(text);
@@ -423,7 +446,19 @@ export function interactionOf(index: ModelIndex, owner: Element): Interaction {
     if (!parts.has(name)) parts.set(name, { name, ...(element ? { element } : {}) });
   };
   for (const m of owner.members) if (OCCURRENCE_PART_KINDS.has(m.kind) && participantName(m) !== undefined && m.kind !== "event occurrence") addPart(participantName(m)!, m);
-  const resolve = (seg: string): Element | undefined => parts.get(seg)?.element ?? index.resolve(seg, owner);
+  // `a.b` names the nested part b of a when it is one; any other chain (`a.sourceEvent`) stands for its first segment.
+  const participantKey = (end: string): string => {
+    const full = chainName(end);
+    if (!full.includes(".")) return full;
+    const el = resolve(full);
+    return el && OCCURRENCE_PART_KINDS.has(el.kind) && el.kind !== "event occurrence" ? full : full.split(".")[0]!;
+  };
+  const resolve = (name: string): Element | undefined => {
+    const [head, ...rest] = name.split(".");
+    let el = parts.get(head!)?.element ?? index.resolve(head!, owner);
+    for (const seg of rest) el = el && featureOf(index, el, seg);
+    return el;
+  };
   // Ordering relations between message indices: a < b.
   const idx = new Map<string, number>();
   msgs.forEach((m, i) => { if (m.name !== undefined) idx.set(m.name, i); });
@@ -502,7 +537,7 @@ export function interactionOf(index: ModelIndex, owner: Element): Interaction {
       if (rest.length) itemType = text.slice(rest[0]!.start, rest[rest.length - 1]!.end).replace(/\s+/g, "");
     }
     const unorderedWith = msgs.map((_x, j) => j).filter((j) => j !== mi && !reach[mi]![j] && !reach[j]![mi]).map((j) => orderOf.get(j)!);
-    const fromSeg = unq(firstSegment(m.ends[0]!)), toSeg = unq(firstSegment(m.ends[m.ends.length - 1]!));
+    const fromSeg = participantKey(m.ends[0]!), toSeg = participantKey(m.ends[m.ends.length - 1]!);
     const info: MessageInfo = {
       statement: m, from: m.ends[0]!, to: m.ends[m.ends.length - 1]!, fromParticipant: fromSeg, toParticipant: toSeg,
       order: orderOf.get(mi)!, unordered: unorderedWith.length > 0, unorderedWith,

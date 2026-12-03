@@ -1,6 +1,6 @@
 /** Helpers shared by the table builders. No `vscode` import. */
 import type { Element, ModelIndex } from "../../model/index.js";
-import { annotationNames, DODAF_PACKAGE } from "../library.js";
+import { annotationNames, DODAF_PACKAGE, isRefUsage } from "../library.js";
 import { UAF_TO_DODAF } from "../mapping.js";
 
 /** `root` and everything it owns, depth first in source order. */
@@ -50,7 +50,14 @@ export function sortByName(els: Element[]): Element[] {
 
 /** Elements under `root` (including it) annotated with the DoDAF definition `name`, sorted by qualified name. */
 export function annotated(index: ModelIndex, root: Element, name: string): Element[] {
-  return sortByName(descendants(root).filter((e) => isElementLike(e) && dodafNames(index, e).includes(name)));
+  const els = descendants(root).filter((e) => isElementLike(e));
+  const own = els.filter((e) => dodafNames(index, e).includes(name));
+  // A usage typed by a tagged definition counts as tagged (#193).
+  const defs = new Set(own.filter((e) => e.isDefinition));
+  const typed = els.filter((e) => e.isUsage && !isRefUsage(index, e) && e.typeNames.some((t) => { const d = index.resolve(t, e); return d !== undefined && defs.has(d); }));
+  // A definition with typed usages is replaced by them: the usages carry the allocations and flows.
+  const replaced = new Set(typed.flatMap((e) => e.typeNames.map((t) => index.resolve(t, e))));
+  return sortByName([...new Set([...own.filter((e) => !replaced.has(e)), ...typed])]);
 }
 
 /** The DoDAF 2.02 term for the first DoDAF annotation of `el`, or empty. */

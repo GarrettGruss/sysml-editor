@@ -7,10 +7,10 @@ description: Read and edit a SysML v2 model and its diagrams through the SysML E
 
 ## Alpha software: report what you find
 
-The SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or draw, layouts that read badly, tools that refuse or return less than you need. Do not silently work around a deficiency. When you notice one, raise it as a GitHub issue on https://github.com/GarrettGruss/sysml-editor:
+The SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or draw, layouts that read badly, tools that refuse or return less than you need. Do not silently work around a deficiency. When you notice one, report it to the user in your final answer. File a GitHub issue on https://github.com/GarrettGruss/sysml-editor only if the user asks you to; never file one on your own. If the user asks:
 
 1. Search first (`gh issue list --repo GarrettGruss/sysml-editor --search "<words>"`); add a comment to a matching issue instead of opening a duplicate.
-2. Tell the user what you plan to file and get their go-ahead, since an issue is public.
+2. Tell the user what you plan to file, since an issue is public.
 3. Title it `fix(<area>): …` or `feat(<area>): …`. In the body give the editor version, the current behavior, the expected behavior, and a minimal example: a small `.sysml` file and, for diagrams, the `.sysmld` file, plus the steps to see it.
 4. File with `gh issue create --repo GarrettGruss/sysml-editor`, then give the user the issue link and carry on with the task.
 
@@ -31,19 +31,24 @@ The tools only work while VS Code is open on the workspace with the SysML Editor
 
 ## Edit the model
 
-Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_set_element_properties`, `sysml_create_relationship`, `sysml_set_transition`, `sysml_create_requirement`.
+Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_set_element_properties`, `sysml_create_relationship`, `sysml_set_transition`, `sysml_repair_element`, `sysml_create_requirement`.
 
 - Each call is one edit, saved at once to the `.sysml` files, with no approval prompt. Do not repeat an edit after a failed save; read `filesChanged`, `filesSaved`, `filesNotSaved` in the result.
 - A refusal is an error with a reason and nothing changed (syntax errors in the file, library content, a kind not allowed for the owner, a duplicate name, an untrusted workspace).
 - A feature a usage only inherits from its definition cannot be changed from the usage. The error names the declaring definition; use that definition's qualified name instead.
+- Tag and annotate with tools, not file edits: `metadata` on `sysml_create_element` and `addMetadata`/`removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `sysml_create_relationship` kinds `allocate` and `flow` (with `itemType`, `name`, `documentation`) write allocations and item flows (both, and `connect`, take `metadata` such as `[{ name: "OperationalExchange", hash: true }]`); `value` on `sysml_create_element` / `sysml_set_element_properties` sets an attribute value (`attribute id = "x";`); `ref: true` on `sysml_create_element` adds a ref usage citing an element.
 - Pass `diagram` to a create tool to place the new node on a diagram in the same operation.
-- Unnamed statements (succession, transition, message) are addressed by the `statement` locator and `fingerprint` from `sysml_read_diagram`.
+- Unnamed statements (succession, transition, message, dependency, satisfy, derivation, connection; also for `sysml_delete_element`) are addressed by the `statement` locator and `fingerprint` from `sysml_read_diagram`.
 - `sysml_delete_element` deletes from the model. `sysml_remove_from_diagram` only removes a node from a diagram.
 
 ## Diagrams
 
 - `sysml_list_diagrams`, `sysml_read_diagram` (add `includeImage: true` for a PNG), `sysml_create_diagram` (kinds: general, interconnection, requirements, actionFlow, stateTransition, sequence), `sysml_add_to_diagram`, `sysml_remove_from_diagram`, `sysml_layout_diagram` (optional `direction`: `down` or `right`).
 - Diagram edits to an open diagram stay unsaved and undoable; a model edit never saves a diagram's layout.
+- Keep each diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) and name them consistently, e.g. `SV-4-<Function>`.
+- In a sequence diagram include only lifelines that send or receive a message.
+- A requirements diagram with many `satisfy` edges can exceed 20 elements: make one diagram per satisfying subsystem or per requirement group, each showing its requirements, the satisfiers and the edges between them.
+- After creating diagrams, run `sysml_validate` and act on any diagram-size warning (over 20 elements, oversized layout, idle lifelines) by splitting or trimming.
 
 ## Verify
 

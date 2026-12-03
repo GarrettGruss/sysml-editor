@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Systems::DispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::DispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::DispatchSystems::callSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchSystems::cad"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::DispatchSystems::radio"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::DispatchSystems::mapping"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::DispatchSystems::callRecordMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::DispatchSystems::locationRequestMsg",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Systems::DispatchSystems::locationResultMsg",
+      "source": "n5",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Systems::DispatchSystems::unitOrderMsg",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Systems::DispatchSystems::unitStatusMsg",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

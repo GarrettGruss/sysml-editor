@@ -88,7 +88,7 @@ export type ModelIntent =
   /** Nest by dropping (D33): move the declaration of node `id` into the element of node `targetId` (the diagram's root when absent). */
   | { kind: "nest"; id: string; targetId?: string };
 
-import type { ConnectRelation, NodeCommand, DiagramGesture } from "../ui-gestures.js";
+import type { ConnectRelation, NodeCommand, DiagramGesture, DragReport } from "../ui-gestures.js";
 export type { ConnectRelation, NodeCommand };
 
 
@@ -249,7 +249,7 @@ export type WebviewToHost =
   /** `base64` is the PNG that was produced; `copied` says whether the clipboard took it (`error` when not). */
   | { type: "copyResult"; requestId: number; base64: string; copied: boolean; error?: string }
   | ({ type: "metricsResult"; requestId: number } & DiagramMetrics)
-  | { type: "gestureResult"; requestId: number; error?: string }
+  | { type: "gestureResult"; requestId: number; error?: string; move?: DragReport }
   | { type: "openAsText" }
   | { type: "error"; message: string };
 

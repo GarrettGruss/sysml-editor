@@ -1,6 +1,6 @@
 /** The DoDAF annotation library: selecting elements by metadata (D76) and copying the file (D85). No `vscode` import. */
 import type { Element } from "../model/index.js";
-import type { ModelIndex } from "../model/index.js";
+import { supertypesOf, type ModelIndex } from "../model/index.js";
 
 export const DODAF_PACKAGE = "DoDAF";
 export const DODAF_FILE_NAME = "DoDAF.sysml";
@@ -22,30 +22,43 @@ export function annotationNames(index: ModelIndex, el: Element): string[] {
   return out;
 }
 
+/** Whether `el` is a reference usage (`ref item x : Def;`): it cites a definition, it is not an instance of it. */
+export function isRefUsage(index: ModelIndex, el: Element): boolean {
+  if (!el.isUsage) return false;
+  const text = index.getDocument(el.uri)?.text.slice(el.range.start.offset, el.range.end.offset);
+  return text !== undefined && /^(?:(?:#\s*(?:[^\s#;{}:]|::)+|private|public|protected|abstract|readonly|derived|end|in|out|inout)\s+)*ref\b/.test(text);
+}
+
 /** The metadata definition named by `def` (a qualified name, or the element). */
 function definitionOf(index: ModelIndex, def: string | Element): Element | undefined {
   if (typeof def !== "string") return def;
   return index.findByQualifiedName(def).find((e) => e.kind === "metadata def") ?? index.findByQualifiedName(`${DODAF_PACKAGE}::${def}`)[0];
 }
 
-/** Every element annotated with the metadata definition `def`, in document order. Unannotated elements and unresolved annotations are not selected. */
-export function selectByMetadata(index: ModelIndex, def: string | Element): Element[] {
+/** Every element annotated with the metadata definition `def`, in document order. Unannotated elements and unresolved annotations are not selected. Unless `directOnly`, usages typed by a tagged definition are selected in its place. */
+export function selectByMetadata(index: ModelIndex, def: string | Element, directOnly = false): Element[] {
   const target = definitionOf(index, def);
   if (!target) return [];
+  const tags = (el: Element): boolean => annotationNames(index, el).some((name) => index.resolve(name, el) === target);
   const out: Element[] = [];
+  const all: Element[] = [];
   const visit = (el: Element): void => {
     if (el.kind !== "metadata" && el.kind !== "doc" && el.kind !== "import" && (el.isUsage || el.isDefinition || el.kind === "package")) {
-      for (const name of annotationNames(index, el)) {
-        if (index.resolve(name, el) === target) {
-          out.push(el);
-          break;
-        }
-      }
+      all.push(el);
+      if (tags(el)) out.push(el);
     }
     for (const m of el.members) visit(m);
   };
   for (const uri of index.uris()) for (const r of index.getDocument(uri)?.model.roots ?? []) visit(r);
-  return out;
+  // A usage typed by a tagged definition counts as tagged (#193).
+  const defs = new Set(out.filter((e) => e.isDefinition));
+  if (directOnly || defs.size === 0) return out;
+  const chosen = new Set(out);
+  const typedBy = (e: Element): Element | undefined => e.isUsage && !isRefUsage(index, e) ? e.typeNames.map((t) => index.resolve(t, e)).find((d) => d !== undefined && defs.has(d)) : undefined;
+  const typed = all.filter((e) => typedBy(e));
+  // A definition with typed usages is replaced by them: the usages carry the allocations and flows.
+  const replaced = new Set(typed.map(typedBy));
+  return all.filter((e) => (chosen.has(e) && !replaced.has(e)) || typed.includes(e));
 }
 
 /** The file operations `addLibrary` needs; the extension supplies `vscode.workspace.fs`, tests a fake. */
@@ -70,4 +83,19 @@ export async function addLibrary(fs: LibraryFs, source: string, destDir: string)
   await fs.mkdirs(destDir);
   await fs.writeText(path, text);
   return { status: "copied", path };
+}
+
+/** The DoDAF library tag (`System`, `OperationalPerformer`, ...) of `el`: its own, else that of its types and supertypes. */
+export function dodafTag(index: ModelIndex, el: Element, seen = new Set<Element>()): string | undefined {
+  if (seen.has(el)) return undefined;
+  seen.add(el);
+  for (const n of annotationNames(index, el)) {
+    const r = index.resolve(n, el);
+    if (r?.name && r.qualifiedName === `${DODAF_PACKAGE}::${r.name}` && r.kind === "metadata def") return r.name;
+  }
+  for (const t of supertypesOf(index, el)) {
+    const r = dodafTag(index, t, seen);
+    if (r) return r;
+  }
+  return undefined;
 }

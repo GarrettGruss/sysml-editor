@@ -327,7 +327,7 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
     const uri = vscode.Uri.file(path);
     const api = this.deps.diagrams.testApi;
     await api.open(uri);
-    await api.gesture(uri, gesture);
+    const outcome = await api.gesture(uri, gesture);
     // A gesture that edits redraws a moment later: read until the boxes stop changing.
     let m = await api.metrics(uri);
     for (let i = 0; i < 6; i++) {
@@ -342,6 +342,7 @@ export class VsCodeUiDriver implements UiDriver, vscode.Disposable {
       selected: m.selected,
       menu: m.menu,
       nodes: m.nodes.slice(0, 300).map((n) => ({ id: n.id, x: Math.round(n.x), y: Math.round(n.y), w: Math.round(n.w), h: Math.round(n.h) })),
+      ...(outcome && outcome.move ? { drag: outcome.move } : {}),
       edgeCount: m.edges.length,
       ...(m.legend ? { legend: m.legend } : {}),
       descriptions: m.descriptions,

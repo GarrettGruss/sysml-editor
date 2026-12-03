@@ -13,6 +13,7 @@ import { makeIndexFilter } from "./exclude.js";
 import { ScanTracker } from "./scan-tracker.js";
 import { uriKey } from "./uri-key.js";
 import type { FolderChange } from "../tree/tree-model.js";
+import { noopLogger, startTimer, type Logger } from "../logger.js";
 
 const DEBOUNCE_MS = 200;
 const GLOB = "**/*.sysml";
@@ -43,11 +44,11 @@ export class WorkspaceModel implements vscode.Disposable {
   private filter: (rel: string) => boolean = () => false;
   private disposed = false;
 
-  constructor(extensionPath: string, private readonly log: (msg: string) => void = () => {}) {
+  constructor(extensionPath: string, private readonly log: (msg: string) => void = () => {}, private readonly logger: Logger = noopLogger) {
     // dist/parse-worker.js sits next to the bundled extension (dist/extension.js).
     const workerPath = path.join(__dirname, "parse-worker.js");
     if (existsSync(workerPath)) {
-      this.worker = new ParseWorkerClient({ workerPath, libraryDir: path.join(extensionPath, "dist", "sysml.library"), log });
+      this.worker = new ParseWorkerClient({ workerPath, libraryDir: path.join(extensionPath, "dist", "sysml.library"), log, info: (m) => logger.info(m) });
       const t = setTimeout(() => this.worker?.start(), WORKER_START_MS);
       this.subs.push({ dispose: () => clearTimeout(t) }, { dispose: () => this.worker?.dispose() });
     } else {
@@ -84,9 +85,17 @@ export class WorkspaceModel implements vscode.Disposable {
     if (deleted) {
       const prefix = key + "/";
       if (this.hasUriWithPrefix(prefix)) {
-        // Only unsaved edits are protected: a clean editor of a deleted file stays open in VS Code but its model must go.
-        const open = new Set(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.isDirty).map((d) => uriKey(d.uri)));
-        for (const u of this.index.uris()) if (u.startsWith(prefix) && !open.has(u)) this.index.removeDocument(u);
+        // A late delete event may belong to a folder created again since (its files re-indexed): drop only what is still gone.
+        void (async () => {
+          try {
+            await vscode.workspace.fs.stat(uri);
+            return; // the folder exists again; the create event re-reads it
+          } catch { /* still gone */ }
+          if (this.disposed) return;
+          // Only unsaved edits are protected: a clean editor of a deleted file stays open in VS Code but its model must go.
+          const open = new Set(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.isDirty).map((d) => uriKey(d.uri)));
+          for (const u of this.index.uris()) if (u.startsWith(prefix) && !open.has(u)) this.index.removeDocument(u);
+        })();
       }
     } else {
       void this.loadCreatedFolder(uri);
@@ -141,7 +150,9 @@ export class WorkspaceModel implements vscode.Disposable {
     try {
       // Open editors first: their text wins and the scan skips them.
       for (const d of vscode.workspace.textDocuments) this.openDoc(d);
-      await Promise.all([this.loadLibrary(extensionPath), this.scanWorkspace()]);
+      const total = startTimer(this.logger, "info", "model.index startup");
+      await Promise.all([this.loadLibrary(extensionPath), this.scanWorkspace(true)]);
+      total.end({ docs: this.index.uris().length });
     } finally {
       this.tracker.end();
     }
@@ -154,7 +165,9 @@ export class WorkspaceModel implements vscode.Disposable {
       this.log(`standard library not found at ${lib}`);
       return;
     }
+    const timer = startTimer(this.logger, "info", "model.index library");
     const r = await loadLibraryChunked(this.index, lib, { chunk: LIBRARY_CHUNK, cancelled: () => this.disposed });
+    timer.end({ files: this.index.uris().filter((u) => isLibraryUri(u)).length, failed: r.failed.length });
     for (const f of r.failed) this.log(`library file failed: ${f.path}: ${f.error}`);
   }
 
@@ -173,7 +186,8 @@ export class WorkspaceModel implements vscode.Disposable {
     }
   }
 
-  private async scanWorkspace(): Promise<vscode.Uri[]> {
+  private async scanWorkspace(startup = false): Promise<vscode.Uri[]> {
+    const timer = startTimer(this.logger, startup ? "info" : "debug", startup ? "model.index workspace" : "model.index rescan");
     // Passing no exclude keeps the user's `files.exclude`; sysml.exclude and search.exclude are applied below.
     const found = await vscode.workspace.findFiles(GLOB, undefined);
     const files = found.filter((u) => this.indexable(u));
@@ -196,6 +210,7 @@ export class WorkspaceModel implements vscode.Disposable {
       },
       { cancelled: () => this.disposed },
     );
+    timer.end({ files: files.length });
     return files;
   }
 
@@ -245,7 +260,10 @@ export class WorkspaceModel implements vscode.Disposable {
       key,
       setTimeout(() => {
         this.timers.delete(key);
-        if (!this.disposed) this.index.setDocument(key, d.getText());
+        if (this.disposed) return;
+        const timer = startTimer(this.logger, "debug", "model.index reindex");
+        this.index.setDocument(key, d.getText());
+        timer.end({ file: vscode.workspace.asRelativePath(d.uri, false), cause: "editor change" });
       }, DEBOUNCE_MS),
     );
   }
@@ -276,8 +294,12 @@ export class WorkspaceModel implements vscode.Disposable {
       this.index.removeDocument(key);
       return;
     }
+    const timer = startTimer(this.logger, "debug", "model.index reindex");
     const text = await this.read(uri);
-    if (text !== undefined && !this.disposed) this.index.setDocument(key, text);
+    if (text !== undefined && !this.disposed) {
+      this.index.setDocument(key, text);
+      timer.end({ file: vscode.workspace.asRelativePath(uri, false), cause: "file changed on disk" });
+    }
   }
 
   private remove(uri: vscode.Uri): void {

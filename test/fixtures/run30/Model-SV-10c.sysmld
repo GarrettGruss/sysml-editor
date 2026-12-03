@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::DispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::DispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::DispatchSystems::callSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::DispatchSystems::cadSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::DispatchSystems::radioNetwork"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::DispatchSystems::mobileTerminal"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::DispatchSystems::callDataMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::DispatchSystems::orderToRadioMsg",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::DispatchSystems::orderToUnitMsg",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::DispatchSystems::statusToRadioMsg",
+      "source": "n5",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::DispatchSystems::statusToCadMsg",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

@@ -1,6 +1,8 @@
 import { quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { checkElement, describeElement } from "./guard.js";
-import { insertWithImports } from "./insert.js";
+import { insertWithImports, nameClash } from "./insert.js";
+import { detectIndentUnit } from "./text.js";
+import { escapeTerminator, newCommentDecl, trimBlankLines } from "./comment.js";
 import { enclosingPackage, referenceText, type ImportNeed } from "./refs.js";
 import { fail, type PlanFailure, type PlanResult } from "./types.js";
 import { validatePlan } from "./validate.js";
@@ -66,12 +68,65 @@ export function planSatisfy(index: ModelIndex, requirement: Element, by: Element
   return plan(index, target, `satisfy ${r.text} by ${b.text};`, needs, `${describeElement(by)} satisfies ${describeElement(requirement)}`);
 }
 
-/** `flow from a.x to b.y;` in `owner`; the ends are paths to features, written as given (`detectThreat.scanReport`). */
-export function planFlow(index: ModelIndex, owner: Element, from: string, to: string): PlanResult {
+export interface FlowSpec {
+  name?: string;
+  /** The item type: an element (written through the reference writer) or text. */
+  itemType?: Element | string;
+  documentation?: string;
+}
+
+/**
+ * `flow [name] [of T] from a.x to b.y [{ doc /* ... *\/ }];` in `owner`; the ends are paths to features, written as given
+ * (`detectThreat.scanReport`).
+ */
+export function planFlow(index: ModelIndex, owner: Element, from: string, to: string, spec: FlowSpec = {}): PlanResult {
   const c = checkElement(index, owner);
   if (!c.ok) return c;
-  for (const t of [from, to]) if (t.trim() === "" || /[;{}\n]/.test(t)) return fail("A flow end must be a path to a feature, such as detectThreat.scanReport.");
-  return plan(index, owner, `flow from ${from.trim()} to ${to.trim()};`, [], `Flow from ${from.trim()} to ${to.trim()} in ${describeElement(owner)}`);
+  for (const t of [from, to]) if (t.trim() === "" || /[;{}\n]/.test(t)) return fail("A flow end must be a feature path or an element name or qualified name, such as answer.out or Pkg::RecordIncident.");
+  const needs: ImportNeed[] = [];
+  let head = "flow";
+  if (spec.name !== undefined) {
+    if (spec.name === "" || /[\u0000-\u001f\u007f]/.test(spec.name)) return fail("The name must be a single line of text.");
+    const clash = nameClash(index, owner, [spec.name]);
+    if (clash) return fail(clash);
+    head += " " + quoteName(spec.name);
+  }
+  if (spec.itemType !== undefined) {
+    let t: string;
+    if (typeof spec.itemType === "string") t = spec.itemType.trim();
+    else {
+      const r = referenceText(index, spec.itemType, owner);
+      if (!r.ok) return r;
+      t = r.text;
+      if (r.need) needs.push(r.need);
+    }
+    if (t === "" || /[;{}\n\s]/.test(t)) return fail("The item type is not a valid reference.");
+    head += ` of ${t}`;
+  }
+  let decl = `${head} from ${from.trim()} to ${to.trim()};`;
+  if (spec.documentation !== undefined && spec.documentation.trim() !== "") {
+    const unit = detectIndentUnit(index.getDocument(owner.uri)?.text ?? "");
+    const doc = newCommentDecl("doc", escapeTerminator(trimBlankLines(spec.documentation.replace(/\r\n/g, "\n"))), "\n", "");
+    decl = decl.replace(/;$/, ` {\n${unit}${doc.split("\n").join("\n" + unit)}\n}`);
+  }
+  const r = insertWithImports(index, owner, [decl], needs, "end");
+  if (!r.ok) return r;
+  return validatePlan(index, { ok: true, edits: r.edits, description: `Flow from ${from.trim()} to ${to.trim()} in ${describeElement(owner)}` });
+}
+
+/** `allocate <source> to <target>;` in `owner` (default: the package owning the source); the ends are written so they resolve from there. */
+export function planAllocate(index: ModelIndex, source: Element, target: Element, owner?: Element): PlanResult {
+  if (source === target) return fail("An allocation needs two different elements.");
+  const where = owner ?? enclosingPackage(source.owner ?? source);
+  if (!where) return fail(`${describeElement(source)} is not inside a package; choose where the allocation goes.`);
+  const c = checkElement(index, where);
+  if (!c.ok) return c;
+  const a = endText(index, where, source);
+  if (!a.ok) return a;
+  const b = endText(index, where, target);
+  if (!b.ok) return b;
+  const needs = [a.need, b.need].filter((x): x is ImportNeed => !!x);
+  return plan(index, where, `allocate ${a.text} to ${b.text};`, needs, `Allocate ${describeElement(source)} to ${describeElement(target)}`);
 }
 
 /** `dependency from <client> to <supplier>;` in `owner` (default: the package owning the client). */

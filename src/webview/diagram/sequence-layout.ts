@@ -25,6 +25,34 @@ export function messageRows(vm: ViewModel): ViewModel["edges"] {
   return vm.edges.filter((e) => e.order !== undefined).sort((a, b) => a.order! - b.order! || (a.id < b.id ? -1 : 1));
 }
 
+/**
+ * The order of the unplaced lifelines in which the messages pass over the fewest other lifelines (issue 286); among equal
+ * orders the one closest to the model order of the lifelines, then `order` (first appearance in the messages). Up to 7 lifelines are tried.
+ */
+function leastCrossing(order: ViewModel["nodes"], vm: ViewModel): ViewModel["nodes"] {
+  if (order.length < 3 || order.length > 7) return order;
+  const ids = new Set(order.map((n) => n.id));
+  const msgs = messageRows(vm).filter((e) => e.source !== e.target && ids.has(e.source) && ids.has(e.target));
+  const model = new Map(vm.nodes.map((n, i) => [n.id, i] as const));
+  const cost = (p: ViewModel["nodes"]) => {
+    const at = new Map(p.map((n, i) => [n.id, i] as const));
+    return msgs.reduce((t, e) => t + Math.abs(at.get(e.source)! - at.get(e.target)!) - 1, 0);
+  };
+  // How far an order is from the model order: the pairs of lifelines it puts the other way round.
+  const rank = (p: ViewModel["nodes"]) => p.reduce((t, a, i) => t + p.slice(i + 1).filter((b) => model.get(b.id)! < model.get(a.id)!).length, 0);
+  let best = order, bestCost = cost(order), bestRank = rank(order);
+  const perm = (rest: ViewModel["nodes"], acc: ViewModel["nodes"]) => {
+    if (!rest.length) {
+      const c = cost(acc), r = rank(acc);
+      if (c < bestCost || (c === bestCost && r < bestRank)) { best = [...acc]; bestCost = c; bestRank = r; }
+      return;
+    }
+    rest.forEach((n, i) => perm([...rest.slice(0, i), ...rest.slice(i + 1)], [...acc, n]));
+  };
+  perm(order, []);
+  return best;
+}
+
 /** Vertical offset added to each message row by the guard rows of the frames above it (D75). */
 function rowOffsets(vm: ViewModel, rows: ViewModel["edges"]): number[] {
   const starts = new Set<string>();
@@ -72,7 +100,11 @@ export function layoutSequence(vm: ViewModel, measure: Measure): LayoutResult {
   const routes = new Map<string, Pt[]>();
   const natural = new Map(vm.nodes.map((n) => [n.id, describeBox(n, measure)] as const));
   const stored = vm.nodes.filter((n) => n.geometry?.x !== undefined).sort((a, b) => a.geometry!.x! - b.geometry!.x! || (a.id < b.id ? -1 : 1));
-  const loose = vm.nodes.filter((n) => n.geometry?.x === undefined);
+  // Unplaced lifelines are ordered by their first appearance in the messages, so the first message does not cross them all (issue 253).
+  const first = new Map<string, number>();
+  messageRows(vm).forEach((e) => { for (const id of [e.source, e.target]) if (!first.has(id)) first.set(id, first.size); });
+  const loose = leastCrossing(vm.nodes.map((n, i) => ({ n, i })).filter(({ n }) => n.geometry?.x === undefined)
+    .sort((a, b) => (first.get(a.n.id) ?? Infinity) - (first.get(b.n.id) ?? Infinity) || a.i - b.i).map(({ n }) => n), vm);
   const looseW = Math.ceil(Math.max(0, ...loose.map((n) => natural.get(n.id)!.w)));
   const headH = Math.max(40, ...vm.nodes.map((n) => natural.get(n.id)!.headerH));
   const rows = messageRows(vm);
@@ -90,12 +122,17 @@ export function layoutSequence(vm: ViewModel, measure: Measure): LayoutResult {
     // Columns never overlap, whatever was stored: a stored position that would overlap moves right.
     put(n.id, Math.round(Math.max(n.geometry!.x!, right === -Infinity ? -Infinity : right + SEQ_MIN_GAP)), w);
   }
-  // Unplaced lifelines follow in model order, evenly spaced by one common width.
+  // Unplaced lifelines follow in that order, evenly spaced by one common width.
   const sameW = looseW || 120;
+  // The gap between columns is only as wide as the longest message label needs, so a row of wide lifelines does not
+  // make a far wider than tall image (issue 270); never wider than SEQ_GAP. The label, centred on its line, keeps clear of
+  // the arrowhead at the line's end (issue 298).
+  const labelW = Math.max(0, ...rows.filter((e) => e.label && e.source !== e.target).map((e) => measure((e.unordered ? "\u2248 " : "") + e.label!, "small") + 36));
+  const gap = Math.min(SEQ_GAP, Math.max(SEQ_MIN_GAP, Math.ceil(labelW - sameW)));
   loose.forEach((n) => {
     const w = Math.max(sameW, Math.ceil(natural.get(n.id)!.w));
     placed.add(n.id);
-    put(n.id, right === -Infinity ? 20 : right + SEQ_GAP, w);
+    put(n.id, right === -Infinity ? 20 : right + gap, w);
   });
   for (const n of vm.nodes) mins.set(n.id, { w: Math.ceil(natural.get(n.id)!.w), h: height });
 

@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "Model::TransmitOrder",
+      "parent": "n5"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::CollectStatus",
+      "parent": "n5"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::LocationService"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::DispatchSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::RadioSystem"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::ReceiveCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::LocateCaller",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::CreateIncident",
+      "parent": "n4"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::RecommendUnit",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::fnCallToIncident",
+      "source": "n6",
+      "target": "n8"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::fnLocationToCall",
+      "source": "n7",
+      "target": "n6"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::fnIncidentToRecommend",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::fnOrderToTransmit",
+      "source": "n9",
+      "target": "n10"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::fnStatusToIncident",
+      "source": "n11",
+      "target": "n8"
+    }
+  ],
+  "dodaf": true
+}

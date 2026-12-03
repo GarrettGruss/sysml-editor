@@ -1,9 +1,12 @@
 import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
+import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
 import { registerCommand } from "./command-events.js";
+import { shouldFollowInTree } from "./diagram/selection-follow.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
+import { workspaceSymbols } from "./tree/symbols.js";
 import { SEARCH_VIEW_ID, SearchViewProvider } from "./tree/search-view.js";
 import { isFolderNode, nodeForElement, type ModelNode } from "./tree/tree-model.js";
 import { DiagramFiles, registerDiagramCommands } from "./diagram/commands.js";
@@ -18,6 +21,8 @@ import { ModelActions } from "./model-service/interactive.js";
 import { registerModelCommands } from "./model-service/commands.js";
 import { RequirementsEditor, type RequirementsTestApi } from "./requirements/editor.js";
 import { registerRequirementsCommands } from "./requirements/commands.js";
+import { registerDiagnostics } from "./diagnostics/publisher.js";
+import { registerDiagramDiagnostics } from "./diagnostics/diagram-publisher.js";
 import { showError } from "./ui-messages.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
@@ -42,21 +47,24 @@ export interface TestApi {
 
 export function activate(context: vscode.ExtensionContext): TestApi {
   const log = vscode.window.createOutputChannel("SysML", { log: true });
-  const model = new WorkspaceModel(context.extensionPath, (m) => log.warn(m));
+  const levelNo: Record<LogLevel, number> = { trace: vscode.LogLevel.Trace, debug: vscode.LogLevel.Debug, info: vscode.LogLevel.Info, warn: vscode.LogLevel.Warning, error: vscode.LogLevel.Error };
+  const logger: Logger = { isEnabled: (l) => log.logLevel !== vscode.LogLevel.Off && log.logLevel <= levelNo[l], trace: (m) => log.trace(m), debug: (m) => log.debug(m), info: (m) => log.info(m), warn: (m) => log.warn(m), error: (m) => log.error(m) };
+  const model = new WorkspaceModel(context.extensionPath, (m) => log.warn(m), logger);
   const provider = new ModelTreeProvider(model.index, undefined, context.workspaceState, model.onDidChangeFolders);
+  provider.logger = logger;
   const dnd = new ModelTreeDragAndDrop(model.index);
   const view = vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
 
-  const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m));
+  const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m), logger);
   const files = new DiagramFiles();
-  const modelHost = new VsCodeModelHost(model, diagrams, files, (m) => log.warn(m));
-  const edit = new ModelService(modelHost);
+  const modelHost = new VsCodeModelHost(model, diagrams, files, (m) => log.warn(m), logger);
+  const edit = new ModelService(modelHost, logger);
   modelHost.service = edit;
   provider.editBlocker = (uri) => edit.blockedReason(uri);
   diagrams.editBlocker = (uri) => edit.blockedReason(uri);
   const actions = new ModelActions(edit, model.index, () => diagrams.ui);
   diagrams.modelActions = actions;
-  const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui);
+  const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger);
   const folders = () => (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
   const diagramService = new VsCodeDiagramService(diagrams, files, folders);
   const agent = new AgentIntegration(model, (m) => log.info(m), String(context.extension.packageJSON.version ?? "0.0.1"), diagramService, {
@@ -65,12 +73,27 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     diagramUri: (path) => diagramService.uriForPath(path),
   });
   void agent.apply();
-  diagrams.revealInTree = (el) => {
+  diagrams.revealInTree = (el, cause = "diagram selection", corr) => {
     const node = nodeForElement(model.index, el);
-    if (node && view.selection[0]?.id !== node.id) void provider.revealNode(view, node, (m) => log.warn(m));
+    const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.toString());
+    const file = relPath(el.uri, roots);
+    if (!node) logEvent(logger, "debug", "tree.reveal.skipped", { reason: "no tree node", cause, qn: el.qualifiedName, file }, corr);
+    else if (view.selection[0]?.id === node.id) logEvent(logger, "debug", "tree.reveal.skipped", { reason: "already selected", cause, node: node.id, file }, corr);
+    else void provider.revealNode(view, node, (m) => log.warn(m), false, cause, corr, file);
   };
 
+  // A diagram selection follows only into a tree that is showing; it must not open the view (#170).
+  diagrams.followInTree = (el, cause = "diagram selection", corr) => {
+    const node = nodeForElement(model.index, el);
+    const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.toString());
+    const skip = (reason: string) => logEvent(logger, "debug", "tree.reveal.skipped", { reason, cause, qn: el.qualifiedName, file: relPath(el.uri, roots) }, corr);
+    if (!node) skip("no tree node");
+    else if (!view.visible) skip("tree not visible");
+    else if (!shouldFollowInTree({ enabled: true, treeVisible: true, selectedNodeId: view.selection[0]?.id, nodeId: node.id })) skip("already selected");
+    else void provider.revealNode(view, node, (m) => log.warn(m), true, cause, corr, relPath(el.uri, roots));
+  };
   requirements.revealInTree = diagrams.revealInTree;
+  requirements.followInTree = diagrams.followInTree;
 
   view.message = "Loading SysML model…";
   model.ready
@@ -92,6 +115,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   context.subscriptions.push(
     log,
     model,
+    registerDiagnostics(model.index),
+    registerDiagramDiagnostics(model.index),
     agent,
     uiDriver,
     provider,
@@ -112,7 +137,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       supportsMultipleEditorsPerDocument: true,
     }),
     registerDodafCommands(context.extensionUri, agent, () => model.index),
-    registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(model.index, node)),
+    registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(model.index, node, logger, "sysml.goToDefinition command")),
     registerCommand("sysml.tree.changeView", async (arg?: unknown) => {
       let filter: TreeFilter | undefined = arg === "elements" || arg === "diagrams" || arg === "all" ? arg : undefined;
       if (filter === undefined) {
@@ -125,6 +150,14 @@ export function activate(context: vscode.ExtensionContext): TestApi {
         filter = (await diagrams.ui.pick(items, { placeHolder: "Show in the SysML Model view", title: "Show in the SysML Model view" }))?.filter;
       }
       if (filter) await provider.setFilter(filter);
+    }),
+    registerCommand("sysml.search.next", () => provider.stepMatch(view, 1, (m) => log.warn(m))),
+    registerCommand("sysml.search.previous", () => provider.stepMatch(view, -1, (m) => log.warn(m))),
+    vscode.languages.registerWorkspaceSymbolProvider({
+      provideWorkspaceSymbols: (query) =>
+        workspaceSymbols(model.index, query).map(
+          (s) => new vscode.SymbolInformation(s.name, vscode.SymbolKind[s.symbolKind as keyof typeof vscode.SymbolKind] ?? vscode.SymbolKind.Object, s.container, new vscode.Location(vscode.Uri.parse(s.uri), new vscode.Position(s.line, s.column))),
+        ),
     }),
     registerCommand("sysml.tree.clearSearch", () => {
       provider.setQuery("");

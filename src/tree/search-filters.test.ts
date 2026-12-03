@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { ModelIndex } from "../model/index.js";
+import { buildElementFilter, parseSearchQuery } from "./tree-model.js";
+import { workspaceSymbols } from "./symbols.js";
+
+const A = "file:///w/a.sysml";
+const B = "file:///w/b.sysml";
+
+function setup(): ModelIndex {
+  const ix = new ModelIndex();
+  ix.setDocument(A, `package P {\n  part def Engine { doc /* drives the wheels */ }\n  part engine : Engine;\n  package Inner { part def Gear; }\n}\n`);
+  ix.setDocument(B, `package Q { part def Engine; part def Brake; }\n`);
+  return ix;
+}
+
+describe("parseSearchQuery", () => {
+  it("extracts kinds, scope and doc flag", () => {
+    expect(parseSearchQuery('eng kind:"part def" kind:port in:P::Inner doc:')).toEqual({ text: "eng", kinds: ["part def", "port"], scope: "P::Inner", docs: true });
+    expect(parseSearchQuery("kind:part_def")).toMatchObject({ text: "", kinds: ["part def"], docs: false });
+  });
+});
+
+describe("filtered search", () => {
+  it("limits to a package, a file and an element kind", () => {
+    const ix = setup();
+    expect(buildElementFilter(ix, "engine in:P").matches).toBe(2);
+    expect(buildElementFilter(ix, "engine in:b.sysml").matches).toBe(1);
+    ix.setDocument("file:///w/data.sysml", "package D { part def Engine; }");
+    expect(buildElementFilter(ix, "engine in:a.sysml").matches).toBe(2);
+    expect([...buildElementFilter(ix, "engine kind:part_def").files].sort()).toEqual([A, B, "file:///w/data.sysml"]);
+    expect(buildElementFilter(ix, "engine kind:part_def").matches).toBe(3);
+    expect(buildElementFilter(ix, "kind:part in:P").matches).toBe(1);
+  });
+
+  it("searches documentation only with doc:", () => {
+    const ix = setup();
+    expect(buildElementFilter(ix, "wheels").matches).toBe(0);
+    const f = buildElementFilter(ix, "wheels doc:");
+    expect(f.matches).toBe(1);
+    expect(f.order).toHaveLength(1);
+  });
+
+  it("lists matches in source order for next and previous", () => {
+    const ix = setup();
+    const f = buildElementFilter(ix, "engine");
+    expect(f.order).toHaveLength(3);
+    expect(f.order[0]!.startsWith(A)).toBe(true);
+    expect(f.order[2]!.startsWith(B)).toBe(true);
+  });
+});
+
+describe("workspaceSymbols", () => {
+  it("filters named elements by query and reports container and position", () => {
+    const ix = setup();
+    const s = workspaceSymbols(ix, "gear");
+    expect(s).toHaveLength(1);
+    expect(s[0]).toMatchObject({ symbolKind: "Class", name: "Gear", container: "P::Inner", uri: A, line: 3 });
+    expect(workspaceSymbols(ix, "").length).toBeGreaterThan(5);
+    expect(workspaceSymbols(ix, "", 2)).toHaveLength(2);
+  });
+});

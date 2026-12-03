@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeF
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { describe, expect, it } from "vitest";
-import { TREE_NODE_COMMANDS, TREE_TITLE_COMMANDS, resolveInWorkspace, saveAnswerAllowed, treeCommandOffered, validateCommandArgs } from "./ui-support.js";
+import { TREE_NODE_COMMANDS, TREE_TITLE_COMMANDS, resolveInWorkspace, unknownCommandMessage, saveAnswerAllowed, treeCommandOffered, validateCommandArgs } from "./ui-support.js";
 
 describe("resolveInWorkspace and symlinks", () => {
   const base = realpathSync(mkdtempSync(path.join(tmpdir(), "sysml-ui-")));
@@ -96,5 +96,13 @@ describe("ActionGrace and diagram paths", () => {
     expect(isDiagramPath("/w/a.sysmld")).toBe(true);
     expect(isDiagramPath("/w/a.sysml")).toBe(false);
     expect(isDiagramPath("/w/a.png")).toBe(false);
+  });
+});
+
+describe("unknownCommandMessage", () => {
+  it("says an unknown sysml id does not exist and suggests close ids", () => {
+    const m = unknownCommandMessage("sysml.addDodafLibrary", ["sysml.dodaf.addLibrary", "sysml.createDiagram"]);
+    expect(m).toContain("does not exist");
+    expect(m).toContain("sysml.dodaf.addLibrary");
   });
 });

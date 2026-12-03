@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::EmergencyOperations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyOperations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::EmergencyOperations::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::EmergencyOperations::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::EmergencyOperations::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::EmergencyOperations::responder",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::EmergencyOperations::supervisor",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::EmergencyOperations",
+        "kind": "connect",
+        "ends": [
+          "supervisor",
+          "dispatcher"
+        ]
+      },
+      "source": "n6",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "Model::EmergencyOperations",
+        "kind": "connect",
+        "ends": [
+          "supervisor",
+          "callTaker"
+        ]
+      },
+      "source": "n6",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

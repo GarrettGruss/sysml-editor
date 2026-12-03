@@ -4,11 +4,12 @@
  * rule, calls the edit planner, applies ALL text edits of an operation as one workspace edit,
  * saves the touched files, and forces the resulting changes onto diagram files (design D6, D11, D18).
  */
+import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
 import {
-  buildDeclaration, planConnect, planDependency, planSpecialize, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
-  planSetMultiplicity, planSetShortName, planSetType, validatePlan,
+  buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
+  planSetMultiplicity, planSetShortName, planSetType, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
   isPlanCurrent, sourceMatches, sourceOf,
-  detectIndentUnit, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
+  detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
   freeNodeName, planAddConnectedNode, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
@@ -120,6 +121,8 @@ export interface ForceOutcome {
 export interface Origin {
   /** URI of the diagram the edit is made from (it gets the undo entry). */
   diagram?: string;
+  /** Correlation id of the session or tool call the edit belongs to (log lines only). */
+  logId?: string;
 }
 
 /** The same owner: the element itself, or another declaration of the same name in the same file. */
@@ -134,6 +137,12 @@ export interface AddSpec {
   type?: string;
   multiplicity?: string;
   documentation?: string;
+  /** Add a `ref` usage (`ref part x : T;`) instead of an owned one. */
+  ref?: boolean;
+  /** Metadata usages written with the declaration. */
+  metadata?: MetadataSpec[];
+  /** Value of an attribute usage (`= value`): a string, number, boolean or `{ raw }`. */
+  value?: MetadataValue;
 }
 
 export interface Properties {
@@ -143,6 +152,12 @@ export interface Properties {
   type?: string | null;
   multiplicity?: string | null;
   documentation?: string | null;
+  /** Value of a usage; `null` removes it. */
+  value?: MetadataValue | null;
+  /** Metadata usages (`#Tag` or `@Annotation { attr = value; }`) to add. */
+  addMetadata?: MetadataSpec[];
+  /** Names of metadata usages to remove. */
+  removeMetadata?: string[];
 }
 
 export interface Target {
@@ -184,7 +199,7 @@ export class ModelService {
   /** Operations are serialised: two edits never plan against the same text at once. */
   private queue: Promise<unknown> = Promise.resolve();
 
-  constructor(private readonly host: ModelHost) {}
+  constructor(private readonly host: ModelHost, private readonly logger: Logger = noopLogger) {}
 
   private get index(): ModelIndex {
     return this.host.index;
@@ -249,6 +264,7 @@ export class ModelService {
   ): Promise<OpResult> {
     const blockedTarget = this.guard(touched());
     if (blockedTarget) return blockedTarget;
+    const timer = startTimer(this.logger, "debug", "model.edit", {}, origin?.logId);
     for (let attempt = 0; attempt < 2; attempt++) {
       await this.host.sync();
       const p = await plan();
@@ -277,6 +293,7 @@ export class ModelService {
       const outcome = await this.host.applyAndSave(p.edits, sources);
       if (!outcome.ok && outcome.stale) continue;
       if (!outcome.ok) return fail(outcome.reason);
+      timer.end({ intent: p.description.slice(0, 80), files: [...base.keys()].map(nameOfUri), from: origin?.diagram ? nameOfUri(origin.diagram) : undefined });
       // From here the edit IS applied (documents that could not be saved keep it as unsaved changes): everything
       // that belongs to the operation still happens, and the result says what was and was not saved.
       // The undo entry exists from the moment the text changed: an Undo pressed while the diagram files are still being
@@ -402,7 +419,7 @@ export class ModelService {
   }
 
   private resolveType(text: string, from: Element): Element | OpFailure {
-    const direct = this.index.findByQualifiedName(text)[0] ?? this.index.resolve(text, from);
+    const direct = this.index.findByQualifiedName(text)[0] ?? this.index.resolve(text, from) ?? (/^\w+$/.test(text) ? this.index.findByQualifiedName(`ScalarValues::${text}`)[0] : undefined);
     return direct ?? fail(`No element named '${text}' was found to use as a type.`);
   }
 
@@ -437,7 +454,7 @@ export class ModelService {
             if ("ok" in t) return t;
             type = t;
           }
-          const memberSpec = { kind: spec.kind, ...(spec.name !== undefined ? { name: spec.name } : {}), ...(spec.shortName ? { shortName: spec.shortName } : {}), ...(type !== undefined ? { type } : {}), ...(spec.multiplicity ? { multiplicity: spec.multiplicity } : {}) };
+          const memberSpec = { kind: spec.ref ? `ref ${spec.kind}` : spec.kind, ...(spec.name !== undefined ? { name: spec.name } : {}), ...(spec.shortName ? { shortName: spec.shortName } : {}), ...(type !== undefined ? { type } : {}), ...(spec.multiplicity ? { multiplicity: spec.multiplicity } : {}) };
           let at: import("../edit/body.js").InsertPosition = "end";
           if (opts.before) {
             const bef = this.fresh(opts.before);
@@ -445,13 +462,28 @@ export class ModelService {
             if (pos === undefined || pos === "same") return fail("The member the new element should go above is no longer in that owner; nothing was changed.");
             at = pos;
           }
-          if (!spec.documentation) return planInsertMember(this.index, ownerNow, memberSpec, at);
+          if (spec.ref && !ownerNow.isDefinition && !ownerNow.isUsage) return fail("A ref usage can only be added to a definition or a usage.");
+          if (!spec.documentation && !spec.metadata?.length && spec.value === undefined) return planInsertMember(this.index, ownerNow, memberSpec, at);
           const b = buildDeclaration(this.index, ownerNow, memberSpec);
           if (!b.ok) return b;
-          const docText = newCommentDecl("doc", escapeTerminator(spec.documentation.replace(/\r\n/g, "\n").trim()), "\n", "");
+          const clash = nameClash(this.index, ownerNow, [spec.name, spec.shortName]);
+          if (clash) return fail(clash);
+          const md = spec.metadata?.length ? metadataParts(this.index, ownerNow, spec.metadata) : undefined;
+          if (md && !md.ok) return md;
           const unit = detectIndentUnit(this.index.getDocument(ownerNow.uri)?.text ?? "");
-          const decl = b.text.replace(/;$/, ` {\n${unit}${docText.split("\n").join("\n" + unit)}\n}`);
-          return planInsertMember(this.index, ownerNow, decl, at);
+          const inner = [...(md?.body ?? [])];
+          if (spec.documentation) inner.push(newCommentDecl("doc", escapeTerminator(spec.documentation.replace(/\r\n/g, "\n").trim()), "\n", ""));
+          let decl = b.text;
+          if (spec.value !== undefined) {
+            const vt = valueText(spec.value);
+            if (vt === undefined) return fail("The value is not valid (give a string, number, boolean or { raw: \"source text\" } without a semicolon).");
+            decl = decl.replace(/;$/, ` = ${vt};`);
+          }
+          if (md?.prefix) decl = decl.replace(/^((?:public|private|protected)\s+)?(?:ref\s+)?/, (m) => m + md.prefix);
+          if (inner.length) decl = decl.replace(/;$/, ` {\n${inner.map((x) => unit + x.split("\n").join("\n" + unit)).join("\n")}\n}`);
+          const ins = insertWithImports(this.index, ownerNow, [decl], [...b.needs, ...(md?.needs ?? [])], at);
+          if (!ins.ok) return ins;
+          return validatePlan(this.index, { ok: true, edits: ins.edits, description: `Add ${spec.kind} ${spec.name ?? ""} to ${ownerNow.name ?? ownerNow.kind}`.replace(/\s+/g, " ") });
         },
         () => ({
           element: () => {
@@ -562,10 +594,17 @@ export class ModelService {
             const s = props.shortName === null || props.shortName === "" ? undefined : props.shortName;
             if (s !== el.shortName) plans.push(planSetShortName(this.index, el, s));
           }
+          let leadingDoc: string[] = [];
+          if (props.value !== undefined) plans.push(planSetValue(this.index, el, props.value === null ? undefined : props.value));
           if (props.documentation !== undefined) {
             const d = props.documentation === null || props.documentation === "" ? undefined : props.documentation;
-            if ((d ?? "") !== (el.documentation ?? "")) plans.push(planSetDocumentation(this.index, el, d));
+            const hasDoc = el.members.some((m) => m.kind === "doc" && m.range.start.offset >= (el.bodyRange?.start.offset ?? Infinity));
+            // A new doc and new metadata go into the body together: two separate insertions would overlap.
+            if (d !== undefined && d.trim() === "" && !hasDoc) { /* nothing to write */ } else if (d !== undefined && !hasDoc && props.addMetadata?.length) leadingDoc = [newCommentDecl("doc", escapeTerminator(d.replace(/\r\n/g, "\n").trim()), "\n", "")];
+            else if ((d ?? "") !== (el.documentation ?? "")) plans.push(planSetDocumentation(this.index, el, d));
           }
+          if (props.removeMetadata?.length) plans.push(planRemoveMetadata(this.index, el, props.removeMetadata));
+          if (props.addMetadata?.length) plans.push(planAddMetadata(this.index, el, props.addMetadata, leadingDoc));
           if (!plans.length) return fail("Nothing to change: the element already has these values.");
           return this.merge(plans);
         },
@@ -602,7 +641,7 @@ export class ModelService {
     return validatePlan(this.index, merged);
   }
 
-  connect(owner: Element, source: Target | string, target: Target | string, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
+  connect(owner: Element, source: Target | string, target: Target | string, opts: Origin & { metadata?: MetadataSpec[]; placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
     return this.serial(async () => {
       let created: Element | undefined;
       const sig = (m: Element) => `${m.kind}\0${m.name ?? ""}\0${m.ends.join("|")}`;
@@ -619,7 +658,7 @@ export class ModelService {
           const b = typeof target === "string" ? target : this.freshEnd(target, o);
           if (typeof a !== "string" && !a) return fail(gone("The source of the connection", source));
           if (typeof b !== "string" && !b) return fail(gone("The target of the connection", target));
-          return planConnect(this.index, o, a as Element | string, b as Element | string);
+          return planWithMetadata(this.index, o, planConnect(this.index, o, a as Element | string, b as Element | string), "connect", opts.metadata ?? []);
         },
         () => ({
           element: () => {
@@ -697,8 +736,28 @@ export class ModelService {
   }
 
   /** `flow from a.x to b.y;` in `owner`: the ends are dotted paths to features (pins), written as given. */
-  addFlow(owner: Element, from: string, to: string, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
-    return this.statementIn(owner, "flow", (o2) => planFlow(this.index, o2, from, to), opts, "Add flow");
+  addFlow(owner: Element, from: string, to: string, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string }; name?: string; itemType?: string; documentation?: string; metadata?: MetadataSpec[] } = {}): Promise<OpResult> {
+    return this.statementIn(owner, "flow", (o2) => {
+      const spec: FlowSpec = { ...(opts.name ? { name: opts.name } : {}), ...(opts.documentation ? { documentation: opts.documentation } : {}) };
+      const it = opts.itemType?.trim();
+      if (it) spec.itemType = this.index.findByQualifiedName(it)[0] ?? this.index.resolve(it, o2) ?? it;
+      return planWithMetadata(this.index, o2, planFlow(this.index, o2, from, to, spec), "flow", opts.metadata ?? []);
+    }, opts, "Add flow");
+  }
+
+  /** `allocate source to target;` in `owner` (default: the package of the source), placed on the origin diagram. */
+  allocate(source: Element, target: Element, owner?: Element, origin?: Origin, metadata: MetadataSpec[] = []): Promise<OpResult> {
+    return this.statementOp(
+      ["allocation"],
+      () => {
+        const f = [source, target, ...(owner ? [owner] : [])].map((e) => this.fresh(e));
+        if (f.some((e) => !e)) return fail(gone("An element"));
+        return planWithMetadata(this.index, (owner ? f[2]! : enclosingPackage(f[0]!.owner ?? f[0]!)) ?? f[0]!, planAllocate(this.index, f[0]!, f[1]!, owner ? f[2]! : undefined), "allocate", metadata);
+      },
+      () => [source.uri, ...(owner ? [owner.uri] : [])],
+      origin,
+      "Allocation",
+    );
   }
 
   /** `transition first a [accept T] [if g] [do e] then b;` in the nearest common owner of the two states (see `addSuccession`). */
@@ -950,6 +1009,21 @@ export class ModelService {
   /** `:> target` on the definition `source`: a model edit, saved at once. The source must be declared here, not inherited. */
   specialize(source: Element, target: Element, origin?: Origin): Promise<OpResult> {
     return this.plain([source, target], ([s, t]) => planSpecialize(this.index, s!, t!), () => [source.uri], origin);
+  }
+
+  /** Change the kind keyword (`part def` to `item def`): a model edit, saved at once. */
+  convert(element: Element, newKind: string, origin?: Origin): Promise<OpResult> {
+    return this.plain([element], ([e]) => planConvert(this.index, e!, newKind), () => [element.uri], origin);
+  }
+
+  /** In the declaration of `holder`, refer to `to` instead of `from`. */
+  replaceReference(holder: Element, from: Element, to: Element, origin?: Origin): Promise<OpResult> {
+    return this.plain([holder, from, to], ([h, f, t]) => planReplaceReference(this.index, h!, f!, t!), () => [holder.uri], origin);
+  }
+
+  /** Swap the two ends of a connection, binding, flow, dependency or succession. */
+  reverse(relationship: Element, origin?: Origin): Promise<OpResult> {
+    return this.plain([relationship], ([r]) => planReverse(this.index, r!), () => [relationship.uri], origin);
   }
 
   /** `dependency from client to supplier;` in `owner` (default: the package of the client), placed on the origin diagram. */

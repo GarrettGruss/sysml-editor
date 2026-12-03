@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Operational::HandleEmergency",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::HandleEmergency"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::HandleEmergency::receiveCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::HandleEmergency::locateCaller",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::HandleEmergency::createIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::HandleEmergency::selectUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Operational::HandleEmergency::dispatchUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Operational::HandleEmergency::monitorUnit",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "receiveCall",
+          "locateCaller"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "flow",
+        "ends": [
+          "dispatchUnit",
+          "monitorUnit"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "locateCaller",
+          "createIncident"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "createIncident",
+          "selectUnit"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "selectUnit",
+          "dispatchUnit"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "dispatchUnit",
+          "monitorUnit"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "flow",
+        "ends": [
+          "receiveCall",
+          "locateCaller"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "flow",
+        "ends": [
+          "locateCaller",
+          "createIncident"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "flow",
+        "ends": [
+          "createIncident",
+          "selectUnit"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "Model::Operational::HandleEmergency",
+        "kind": "flow",
+        "ends": [
+          "selectUnit",
+          "dispatchUnit"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    }
+  ],
+  "dodaf": true
+}

@@ -17,6 +17,8 @@ export interface ToolContext {
   edits?: EditContext;
   /** The UI-control driver; implemented by the VS Code layer. Absent when UI control is not available. */
   ui?: UiDriver;
+  /** Value of `sysml.diagram.maxElements`; absent: the linter default. */
+  diagramMaxElements?(): number;
   /** The workspace files the DoDAF generator writes; implemented by the VS Code layer. Absent when not available. */
   dodaf?: DodafFiles;
 }
@@ -29,6 +31,10 @@ export interface DodafFiles {
   writeText(path: string, text: string): Promise<void>;
   writeBytes(path: string, bytes: Uint8Array): Promise<void>;
   readBytes(path: string): Promise<Uint8Array>;
+  /** The text of the shipped DoDAF.sysml library; absent when not available. */
+  libraryText?(): Promise<string>;
+  /** Deletes a file this generator wrote earlier. */
+  remove?(path: string): Promise<void>;
 }
 
 /** What the edit tools need: the shared `ModelService`, the trust state and the mapping of diagram paths. */
@@ -46,6 +52,8 @@ export interface DiagramFileInfo {
   path: string;
   /** The diagram is open in an editor (its in-memory content is shown). */
   open: boolean;
+  /** Open with changes not saved yet. */
+  unsaved?: boolean;
   doc?: DiagramDocument;
   problems?: DiagramProblem[];
 }
@@ -98,6 +106,8 @@ export interface DiagramService {
   editorState(): EditorState;
   /** Open diagram: the Auto-layout command (undoable, unsaved). Closed: stored positions are cleared in the file. */
   layout(path: string, direction?: "down" | "right"): Promise<DiagramWriteResult>;
+  /** Open diagram without unsaved changes: reloads its editor from the file on disk (used after the file was recreated). False when not open, dirty or not reloaded. */
+  reload?(path: string): Promise<boolean>;
 }
 
 /** `text` is JSON. `image` is set by `sysml_read_diagram` when an image was asked for and could be rendered. */
@@ -105,11 +115,15 @@ export interface ToolResult {
   text: string;
   isError?: boolean;
   image?: { data: Uint8Array; mimeType: string };
+  /** The result as an object matching the tool's `outputSchema`: the parsed JSON text, or `{ text }` for a text result. Set by `invokeTool` on success only. */
+  structured?: Record<string, unknown>;
 }
+
+export type JsonSchemaType = "object" | "string" | "integer" | "number" | "boolean" | "array" | "null";
 
 /** The subset of JSON Schema the validator understands. */
 export interface JsonSchema {
-  type?: "object" | "string" | "integer" | "number" | "boolean" | "array";
+  type?: JsonSchemaType | JsonSchemaType[];
   description?: string;
   properties?: Record<string, JsonSchema>;
   required?: string[];
@@ -135,9 +149,14 @@ export interface ToolDefinition {
   /** Written for an AI agent: what it returns, when to use it, what the inputs mean. */
   description: string;
   inputSchema: JsonSchema & { type: "object" };
+  /** Shape of `ToolResult.structured` on success (MCP `outputSchema`). Attached to every tool in `toolDefinitions`. */
+  outputSchema?: JsonSchema & { type: "object" };
   readOnly: boolean;
   handler(input: Record<string, unknown>, ctx: ToolContext): ToolResult | Promise<ToolResult>;
 }
 
 /** Thrown by handlers for expected failures; turned into an `isError` result. */
 export class ToolError extends Error {}
+
+/** A tool as published: with its output schema. */
+export type PublishedTool = ToolDefinition & { outputSchema: JsonSchema & { type: "object" } };

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "Model::ReportStatus",
+      "parent": "n5"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::CallHandlingSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::CadSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::RadioSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::MobileTerminal"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::AnswerCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::StoreIncident",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::RecommendUnit",
+      "parent": "n3"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::TransmitOrder",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e6",
+      "ref": "Model::callToIncident",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::incidentToUnit",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::unitToOrder",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e9",
+      "ref": "Model::orderToStatus",
+      "source": "n9",
+      "target": "n10"
+    }
+  ]
+}

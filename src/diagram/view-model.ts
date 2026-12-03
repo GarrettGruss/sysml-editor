@@ -3,6 +3,8 @@
  * document, its resolution and the model. No `vscode` import and no DOM.
  */
 import { analyze, inheritedFrom, inheritedMembers, interactionOf, isLibraryUri, isSynthetic, stateActions, isStateKind, type Element, type ModelIndex } from "../model/index.js";
+import { dodafTag, isRefUsage } from "../dodaf/library.js";
+import { dodafNames } from "../dodaf/tables/common.js";
 import type { DiagramDocument, DiagramKind, DiagramNode, ElementReference, LabelLayout, Point } from "./format.js";
 import type { Resolution } from "./resolve.js";
 import { endElement, relationOf } from "./relations.js";
@@ -142,6 +144,13 @@ export interface SeqFragment {
 export const showsDescriptions = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.descriptions !== false;
 
 /** Human-readable form of a stored reference. */
+/** Whether a usage is declared with the `ref` keyword (a reference, not an owned part). */
+export function isReferenceUsage(index: ModelIndex, e: Element): boolean {
+  const doc = index.getDocument(e.uri);
+  const text = doc && "text" in doc && typeof doc.text === "string" ? doc.text.slice(e.range.start.offset, e.range.end.offset) : "";
+  return /^\s*(?:(?:#\s*\w+|private|protected|public|abstract|readonly|derived|end|in|out|inout)\s+)*ref\b/.test(text);
+}
+
 export function referenceText(r: ElementReference): string {
   if (r.ref !== undefined) return r.ref;
   const l = r.locator;
@@ -194,12 +203,14 @@ function directed(e: Element): string {
 }
 
 /** Direct members that are not shown as their own nodes, grouped by kind. */
-function compartmentsOf(e: Element, shown: Set<Element>, index: ModelIndex, withOwn: boolean, inheritedOwner?: string): Compartment[] {
+function compartmentsOf(e: Element, shown: Set<Element>, index: ModelIndex, withOwn: boolean, inheritedOwner?: string, dodaf = false): Compartment[] {
+  // A DoDAF view does not list the standards a system cites (`ref item nena : NenaI3`, #259).
+  const cited = (m: Element): boolean => dodaf && isRefUsage(index, m) && m.typeNames.some((t) => { const r = index.resolve(t, m); return r !== undefined && dodafNames(index, r).includes("Standard"); });
   const groups = new Map<string, { lines: string[]; inherited: Record<number, string> }>();
   const group = (kind: string) => groups.get(kind) ?? groups.set(kind, { lines: [], inherited: {} }).get(kind)!;
   if (withOwn) {
     for (const m of e.members) {
-      if (shown.has(m) || m.name === undefined || !m.isUsage || m.ends.length >= 2) continue;
+      if (shown.has(m) || m.name === undefined || !m.isUsage || m.ends.length >= 2 || cited(m)) continue;
       const g = group(m.direction ? "parameter" : m.kind);
       // Lines of a node that is itself inherited (or lies beneath an inherited feature) are inherited too.
       if (inheritedOwner !== undefined) g.inherited[g.lines.length] = inheritedOwner;
@@ -208,7 +219,7 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelIndex, with
   }
   // Features inherited through typing and specialization, after the own ones.
   for (const { member, declaredIn } of inheritedMembers(index, e)) {
-    if (shown.has(member)) continue;
+    if (shown.has(member) || cited(member)) continue;
     const g = group(member.direction ? "parameter" : member.kind);
     g.inherited[g.lines.length] = declaredIn.qualifiedName ?? declaredIn.name ?? "";
     g.lines.push(directed(member) + member.name + typed(member));
@@ -245,7 +256,8 @@ function behaviorEdge(index: ModelIndex, el: Element): Partial<VmEdge> {
   if (el.kind === "flow") {
     const f = analyze(index, owner).flows.find((x) => x.statement === el);
     if (!f) return {};
-    const lbl = f.item ?? `${f.sourceText} \u2192 ${f.targetText}`;
+    const nm = f.statement.name;
+    const lbl = f.item !== undefined && nm !== undefined && nm !== f.item ? `${nm} : ${f.item}` : (f.item ?? `${f.sourceText} \u2192 ${f.targetText}`);
     return { label: lbl };
   }
   if (el.kind === "transition") {
@@ -389,6 +401,12 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     if (!isPackage(el)) out.keyword = `«${el.kind}»`;
     if (shape === "start" || shape === "done" || shape === "fork" || shape === "decision") { out.variant = el.kind; delete out.keyword; }
     if (shape === "lifeline") delete out.keyword;
+    // A DoDAF diagram shows the DoDAF tag as the keyword; an untagged definition holding other nodes (scaffolding) shows none.
+    if (doc.dodaf === true && out.keyword !== undefined) {
+      const tag = dodafTag(index, el);
+      if (tag) out.keyword = `«${tag}»`;
+      else if (["part def", "item def", "port def"].includes(el.kind) && doc.nodes.some((x) => x.parent === n.id)) delete out.keyword;
+    }
     if (shape === "state") {
       const lines = stateActions(index, el).map((a) => `${a.kind} / ${a.text}`);
       if (lines.length) out.compartments = [{ title: "", lines }];
@@ -403,7 +421,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     }
     const fromName = inheritedOf(n);
     if (general && (shape === "definition" || shape === "usage")) {
-      const c = compartmentsOf(el, shown, index, shape === "definition", fromName);
+      const c = compartmentsOf(el, shown, index, shape === "definition", fromName, doc.dodaf === true);
       for (const x of c) titles.push(x.title);
       const kept = c.filter((x) => !hidden.includes(x.title));
       if (kept.length) out.compartments = kept;
@@ -549,6 +567,17 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
         }
       }
       if (el.isDefinition) {
+        // Parts a definition owns that are drawn in its compartment, not as nodes: a line to the definition they are typed by (composition for a part, plain for a reference).
+        for (const m of el.members) {
+          if (!m.isUsage || nodeOfElement.has(m) || !/(^|\s)(part|item)$/.test(m.kind)) continue;
+          for (const ty of m.typeNames) {
+            const t = index.resolve(ty, m);
+            const tid = t ? nodeOfElement.get(t) : undefined;
+            if (tid === undefined) continue;
+            const label = m.name ? m.name + (m.multiplicity ? ` ${m.multiplicity}` : "") : undefined;
+            add(isReferenceUsage(index, m) ? "association" : "composition", id, tid, label);
+          }
+        }
         for (const s of el.specializes) {
           const t = index.resolve(s, el);
           const tid = t ? nodeOfElement.get(t) : undefined;
