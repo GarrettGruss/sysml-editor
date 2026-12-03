@@ -69,6 +69,8 @@ export class RequirementsEditor implements vscode.Disposable {
   private readonly navLog: string[] = [];
   private uiOverride: Partial<RequirementsUi> = {};
   revealInTree?: (el: Element, cause?: string) => void;
+  /** Passive selection following: selects in the tree only while it is visible, never opens it (#170). */
+  followInTree?: (el: Element, cause?: string) => void;
   /** The questions asked of the user, recorded when an agent drives the window (for the commands that ask before a scope is chosen). */
   get questions(): DiagramUi { return this.diagramUi(); }
 
@@ -126,7 +128,7 @@ export class RequirementsEditor implements vscode.Disposable {
   private readonly nav: Navigation = {
     revealInTree: (el) => {
       this.navLog.push(`tree ${el.qualifiedName}`);
-      this.revealInTree?.(el, "requirements selection");
+      this.revealInTree?.(el, "requirements go to tree");
     },
     goToText: (el) => {
       this.navLog.push(`text ${el.qualifiedName}`);

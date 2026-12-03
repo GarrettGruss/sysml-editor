@@ -898,6 +898,7 @@ export function keepSelectionAcrossRefresh(index: ModelIndex, view: vscode.TreeV
       timer = undefined;
       const again = lost.filter((n) => isFolderNode(n) || isFileNode(n) || isDiagramNode(n) || resolveNode(index, n));
       if (!again.length || view.selection.length) { lost = []; return; }
+      if (!view.visible) { lost = []; return; }
       void (async () => {
         for (const n of again) await provider.revealNode(view, n, log, true, "selection restore after refresh");
         if (!view.selection.length && Date.now() - refreshedAt < 1000) schedule();

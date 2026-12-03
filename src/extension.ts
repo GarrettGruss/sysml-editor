@@ -2,6 +2,7 @@ import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
 import type { Logger } from "./logger.js";
 import { registerCommand } from "./command-events.js";
+import { shouldFollowInTree } from "./diagram/selection-follow.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
@@ -78,7 +79,16 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     else void provider.revealNode(view, node, (m) => log.warn(m), false, cause);
   };
 
+  // A diagram selection follows only into a tree that is showing; it must not open the view (#170).
+  diagrams.followInTree = (el, cause = "diagram selection") => {
+    const node = nodeForElement(model.index, el);
+    if (!node) logger.debug(`reveal tree skipped: no tree node for ${el.qualifiedName} (${cause})`);
+    else if (!view.visible) logger.debug(`reveal tree skipped: tree not visible (${cause})`);
+    else if (!shouldFollowInTree({ enabled: true, treeVisible: true, selectedNodeId: view.selection[0]?.id, nodeId: node.id })) logger.debug(`reveal tree skipped: ${node.id} already selected (${cause})`);
+    else void provider.revealNode(view, node, (m) => log.warn(m), true, cause);
+  };
   requirements.revealInTree = diagrams.revealInTree;
+  requirements.followInTree = diagrams.followInTree;
 
   view.message = "Loading SysML model…";
   model.ready
