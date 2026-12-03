@@ -358,37 +358,37 @@
         },
         {
           "command": "sysml.tree.addChild",
-          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@1"
         },
         {
           "command": "sysml.tree.rename",
-          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@2"
         },
         {
           "command": "sysml.tree.convert",
-          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@2.1"
         },
         {
           "command": "sysml.tree.redefine",
-          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "when": "view == sysmlModel && viewItem == sysmlElementRedefinable",
           "group": "edit@2.15"
         },
         {
           "command": "sysml.tree.replaceReference",
-          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@2.2"
         },
         {
           "command": "sysml.tree.reverse",
-          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@2.3"
         },
         {
           "command": "sysml.tree.delete",
-          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@3"
         },
         {

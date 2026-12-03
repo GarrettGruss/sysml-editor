@@ -2,7 +2,8 @@
  * Pure mapping from the ModelIndex to tree nodes. No `vscode` import: the VS Code adapter in
  * tree-provider.ts only renders what this module computes.
  */
-import { isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
+import { inheritedMembers, isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
+import { redefineProblem } from "../edit/redefine.js";
 
 /** A lightweight handle: the element is looked up again from the index, so nodes survive re-parses. */
 export interface ModelNode {
@@ -721,4 +722,10 @@ export function buildAllFilter(index: ModelIndex, diagrams: Iterable<string>, qu
     }
   }
   return { ...ef, files, matches, folders: ancestorsOf(files) };
+}
+
+/** The tree item's context value: `sysmlElementRedefinable` for a usage with an inherited feature that can be redefined, so only then the menu offers Redefine. */
+export function elementContextValue(index: ModelIndex, el: Element, readOnly: boolean): string {
+  if (readOnly) return "sysmlElementReadOnly";
+  return el.isUsage && inheritedMembers(index, el).some((i) => redefineProblem(index, el, i.member) === undefined) ? "sysmlElementRedefinable" : "sysmlElement";
 }
