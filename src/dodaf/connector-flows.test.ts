@@ -79,7 +79,8 @@ describe("empty view reasons and OV-1 caption (#325)", () => {
   }
   it("names the missing tag in an empty section and captions the OV-1 stand-in", async () => {
     const md = await doc("package P { part def G { #OperationalPerformer part a { } } }");
-    expect(md).toMatch(/## OV-4[^]*?_No element is tagged @\w+/);
-    expect(md).toContain("@OV1Graphic");
+    expect(md).toMatch(/## OV-4[^]*?_No organizations are modelled\./);
+    expect(md).not.toContain("@OV1Graphic");
+    expect(md).toContain("This concept graphic is drawn from the model");
   });
 });

@@ -57,7 +57,7 @@ _No capability specialises another, so the taxonomy is flat; relate capabilities
 
 Show how an incident is received, dispatched and resolved
 
-_OV-1 is drawn from the model (the performers and their connections, without the operational exchanges shown in OV-2) because there is no @OV1Graphic picture; add `@OV1Graphic { path = "concept.png"; }` to replace it._
+_This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._
 
 ![OV-1 High-Level Operational Concept Graphic](images/OV-1.svg)
 
