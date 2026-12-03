@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Operational::EmergencyOperations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::EmergencyOperations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::EmergencyOperations::caller"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::EmergencyOperations::callTaker"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::EmergencyOperations::dispatcher"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::EmergencyOperations::responder"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Operational::EmergencyOperations::callReportMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Operational::EmergencyOperations::incidentHandoffMsg",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Operational::EmergencyOperations::dispatchInstructionMsg",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Operational::EmergencyOperations::statusReportMsg",
+      "source": "n5",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

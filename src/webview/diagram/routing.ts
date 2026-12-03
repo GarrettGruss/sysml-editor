@@ -131,29 +131,33 @@ const ALONG = [0.5, 0.25, 0.75];
  * Preference: no collisions with nodes, no overlap with the `others` (routes already drawn) and no shared attachment
  * point, then the fewest bends, then the shortest.
  */
-export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = []): Pt[] {
+export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = []): Pt[] {
   const first = routeFacing(a, b, aSide, bSide);
-  if (!obstacles.length && !others.length) return first;
+  if (!obstacles.length && !others.length && !frames.length) return first;
   // Keep clear of other nodes by a margin, so a route does not run along a border.
   obstacles = obstacles.map((o) => ({ x: o.x - 8, y: o.y - 8, w: o.w + 16, h: o.h + 16 }));
   const nested = contains(a, b) || contains(b, a);
   const collisions = (r: Pt[]) => obstacles.filter((o) => routeThroughBox(r, o)).length + (nested ? 0 : Number(routeThroughBox(r, a) || routeThroughBox(r, b)));
+  const hugs = (r: Pt[]) => frames.filter((f) => alongBorder(r, f)).length;
   const length = (r: Pt[]) => r.reduce((n, p, i) => (i ? n + Math.abs(p.x - r[i - 1]!.x) + Math.abs(p.y - r[i - 1]!.y) : 0), 0);
   // An end away from the middle of its side only wins over a middle one when nothing else differs but the length.
   const offCentre = (p: Pt, box: Box) => Number(Math.abs(p.x - (box.x + box.w / 2)) > 1 && Math.abs(p.y - (box.y + box.h / 2)) > 1);
-  const cost = (r: Pt[]): number[] => [collisions(r), overlapsWith(r, others), r.length, offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length(r)];
+  // A frame the route may cross (a container of an end) is not an obstacle; running along its border is worse than
+  // anything but crossing a node (#275).
+  const cost = (r: Pt[]): number[] => [collisions(r), hugs(r), overlapsWith(r, others), r.length, offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length(r)];
   const better = (c: number[], than: number[]) => {
-    for (let i = 0; i < 4; i++) if (c[i] !== than[i]) return c[i]! < than[i]!;
-    return c[4]! < than[4]! - 0.01;
+    for (let i = 0; i < 5; i++) if (c[i] !== than[i]) return c[i]! < than[i]!;
+    return c[5]! < than[5]! - 0.01;
   };
   let bestCost = cost(first);
-  if (bestCost[0] === 0 && bestCost[1] === 0) return first;
+  if (bestCost[0] === 0 && bestCost[1] === 0 && bestCost[2] === 0) return first;
   // Candidate lanes for the middle segment: halfway, and just outside every box that could be in the way.
   // Only boxes near the two ends matter, which keeps the search small in large diagrams.
   const area = { x: Math.min(a.x, b.x) - 40, y: Math.min(a.y, b.y) - 40, w: Math.max(a.x + a.w, b.x + b.w) - Math.min(a.x, b.x) + 80, h: Math.max(a.y + a.h, b.y + b.h) - Math.min(a.y, b.y) + 80 };
   const boxes = [a, b, ...obstacles.filter((o) => rectsOverlap(o, area))];
   const lanesX = new Set<number>(), lanesY = new Set<number>();
   for (const o of boxes) { lanesX.add(o.x - LANE); lanesX.add(o.x + o.w + LANE); lanesY.add(o.y - LANE); lanesY.add(o.y + o.h + LANE); }
+  for (const f of frames) for (const d of [-FRAME_CLEAR - LANE, FRAME_CLEAR + LANE]) { lanesX.add(f.x + d); lanesX.add(f.x + f.w + d); lanesY.add(f.y + d); lanesY.add(f.y + f.h + d); }
   let best = first;
   const sides: Side[] = ["L", "R", "U", "D"];
   const along = (box: Box, s: Side, f: number) => (horiz(s) ? box.y + box.h * f : box.x + box.w * f);
@@ -171,6 +175,18 @@ export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obst
     }
   }
   return best;
+}
+
+/** How far a route keeps from the border of a frame it crosses. */
+const FRAME_CLEAR = 8;
+/** Whether a segment of the route runs along a border of the frame closer than FRAME_CLEAR (parallel to it and overlapping it). */
+export function alongBorder(r: readonly Pt[], f: Box): boolean {
+  return r.some((q, i) => {
+    if (i === 0) return false;
+    const p = r[i - 1]!;
+    if (eq(p.y, q.y)) return Math.max(p.x, q.x) > f.x && Math.min(p.x, q.x) < f.x + f.w && (Math.abs(p.y - f.y) < FRAME_CLEAR || Math.abs(p.y - f.y - f.h) < FRAME_CLEAR);
+    return Math.max(p.y, q.y) > f.y && Math.min(p.y, q.y) < f.y + f.h && (Math.abs(p.x - f.x) < FRAME_CLEAR || Math.abs(p.x - f.x - f.w) < FRAME_CLEAR);
+  });
 }
 
 function routeFacing(a: Box, b: Box, aSide?: Side, bSide?: Side): Pt[] {
@@ -261,7 +277,7 @@ export function attachToHeader(route: Pt[], end: EdgeEnd, atStart: boolean, shif
 }
 
 /** The route to draw: the stored (or ELK) one while it fits, otherwise a computed orthogonal one. */
-export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = []): Pt[] {
+export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = []): Pt[] {
   // The end that meets a side below the header moves up to it; where another line already ends, it takes a nearby height in the header instead.
   const header = (r: Pt[]) => {
     let best = attachToHeader(attachToHeader(r, src, true), tgt, false);
@@ -285,7 +301,7 @@ export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], ob
   }
   const sa = src.owner ? outwardSide(src.box, src.owner) : undefined;
   const sb = tgt.owner ? outwardSide(tgt.box, tgt.owner) : undefined;
-  return header(routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others));
+  return header(routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others, frames));
 }
 
 export interface Rect extends Box {}
