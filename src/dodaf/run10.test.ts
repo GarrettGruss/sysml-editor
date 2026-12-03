@@ -15,7 +15,7 @@ describe("DoDAF generation on the run 10 model (#209)", () => {
     expect(md).not.toContain("taxonomy is flat");
     const flat = await run(model.replace(/ :> EmergencyResponse/g, ""));
     expect(flat.md).toContain("taxonomy is flat");
-    expect(flat.md).toContain("`:>`");
+    expect(flat.md).not.toContain(":>");
     expect(flat.md).not.toContain("&gt;");
   });
 

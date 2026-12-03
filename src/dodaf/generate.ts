@@ -223,7 +223,7 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
         const why = `OV-5b for ${name} has no child actions or successions: ${fix}; the diagram is not drawn`;
         gaps.push({ view: "OV-5b", message: why });
         await restoreRefresh(req, rs, path, existing);
-        return { skip: why };
+        return { skip: why, reader: "No operational activity with steps is modelled, so no activity diagram is shown." };
       }
     } catch { /* the normal build below reports its own error */ }
   }
@@ -241,7 +241,7 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
       }
       let flat: string | undefined;
       let readerFlat: string | undefined;
-      if (p.id === "CV-2" && r.doc.nodes.length >= 3 && !capabilitiesSpecialise(req.index, r.doc.nodes.flatMap((n) => (n.ref ? [n.ref] : [])))) flat = "No capability specialises another, so the taxonomy is flat; relate capabilities with `:>` (e.g. `part def Detailed :> Broad`) to show a hierarchy.";
+      if (p.id === "CV-2" && r.doc.nodes.length >= 3 && !capabilitiesSpecialise(req.index, r.doc.nodes.flatMap((n) => (n.ref ? [n.ref] : [])))) { readerFlat = "No capability specialises another; the taxonomy is flat."; flat = "No capability specialises another, so the taxonomy is flat; relate capabilities with `:>` (e.g. `part def Detailed :> Broad`) to show a hierarchy."; }
       if (p.id === "SV-1" && r.doc.edges.length === 0) {
         flat = "SV-1 shows no interfaces: add `connect` statements (or interfaces) between the systems so it differs from SV-2.";
         readerFlat = "No interfaces between systems are modelled.";
@@ -430,7 +430,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         const d = await diagramFor(req, p, existing, rs, gaps);
         if ("skip" in d) {
           if (p.id === "SV-4") section.narrative = VIEW_PURPOSE["SV-4"];
-          section.skipped = d.reader ?? d.skip;
+          section.skipped = d.reader ?? "No diagram is shown for this view.";
           report.status = "skipped";
           report.note = d.skip;
         } else {
@@ -463,7 +463,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
               // The tables are still written; the diagram view could not draw (D83).
               report.note = `image not exported: ${img.reason}`;
               gaps.push({ view: p.id, message: `${p.id} image not exported: ${img.reason}` });
-              const text = `_Image not exported: ${escapeMd(img.reason)}_`;
+              const text = `_The image for this view could not be produced._`;
               section.narrative = [section.narrative, text].filter(Boolean).join("\n\n");
             } else {
               const target = `${rel}.${req.imageFormat}`;
@@ -503,7 +503,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         if (!bytes) {
           // No link to a file that was not written.
           delete im.section.image;
-          im.section.skipped = `graphic ${im.from} could not be read`;
+          im.section.skipped = "The supplied graphic could not be read.";
           continue;
         }
         await req.files.writeBytes(im.path, bytes);

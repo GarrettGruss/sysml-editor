@@ -102,7 +102,7 @@ describe("sysml_dodaf_generate", () => {
     diagrams.image = { ok: false, reason: "no webview" };
     const { json } = await call(ctx, { root: "M", views: ["AV-2", "OV-2"] });
     expect(json.views.find((v: { id: string }) => v.id === "OV-2").note).toContain("no webview");
-    expect(out.get("docs/dodaf/M.md")).toContain("No webview".toLowerCase() === "" ? "" : "no webview");
+    expect(out.get("docs/dodaf/M.md")).toContain("The image for this view could not be produced.");
     expect(out.has("docs/dodaf/images/OV-2.svg")).toBe(false);
   });
 

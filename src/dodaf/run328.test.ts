@@ -31,4 +31,22 @@ describe("#328 reader-facing text for sparse system views", () => {
     expect(report.gaps.some((g) => g.view === "SV-1" && g.message.includes("add `connect`"))).toBe(true);
     expect(report.gaps.some((g) => g.view === "SV-10c" && g.message.includes("add messages"))).toBe(true);
   });
+  it("capabilities and a lone action are explained without instructions", async () => {
+    const index = new ModelIndex();
+    index.setDocument("file:///w/DoDAF.sysml", readFileSync(join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8"));
+    index.setDocument("file:///w/Model.sysml", `package Model { private import DoDAF::*;
+      #Capability part def C1 { doc /* a */ } #Capability part def C2 { doc /* b */ } #Capability part def C3 { doc /* c */ }
+      #OperationalActivity action def Lone { doc /* l */ }
+      #System part def A { doc /* a */ } }`);
+    const out = new Map<string, string>();
+    await generateDocument({
+      index, root: index.findByQualifiedName("Model")[0]!, folder: "docs/dodaf", imageFormat: "svg", plan: false,
+      uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined),
+      files: { isTrusted: () => true, exists: async (p: string) => out.has(p), writeText: async (p: string, t: string) => void out.set(p, t), writeBytes: async () => undefined, readBytes: async () => new Uint8Array() } as never,
+      diagrams: new FakeDiagrams(),
+    });
+    const md = out.get("docs/dodaf/Model.md")!;
+    expect(md).toContain("No capability specialises another; the taxonomy is flat.");
+    for (const bad of [":>", "add ", "@", "sysml-dodaf", "first a then b", "`"]) expect(md).not.toContain(bad);
+  });
 });

@@ -49,7 +49,7 @@
 
 ## CV-2 Capability Taxonomy
 
-_No capability specialises another, so the taxonomy is flat; relate capabilities with `:>` (e.g. `part def Detailed :> Broad`) to show a hierarchy._
+_No capability specialises another; the taxonomy is flat._
 
 ![CV-2 Capability Taxonomy](images/CV-2.svg)
 
