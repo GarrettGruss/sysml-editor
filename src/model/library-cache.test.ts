@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -38,6 +38,10 @@ describe("library parse cache", () => {
       expect(second.ix.resolve("P", q)?.qualifiedName).toBe("A::P");
       expect((await load("1.0.1")).r.cache).toBe("miss"); // new extension version
       expect((await load("1.0.1")).r.cache).toBe("hit");
+      // A different build identity with the same version misses, and only the newest cache file remains.
+      expect((await load("1.0.1+build2")).r.cache).toBe("miss");
+      expect((await load("1.0.1+build2")).r.cache).toBe("hit");
+      expect((await readdir(cacheDir)).filter((f) => f.startsWith("library-cache-"))).toHaveLength(1);
       await writeFile(join(lib, "A.sysml"), "standard library package A { part def P; part def P2; }");
       const changed = await load("1.0.1");
       expect(changed.r.cache).toBe("miss"); // library content changed
@@ -57,7 +61,7 @@ describe("library parse cache", () => {
       expect(off.cache).toBe("off");
       const cacheDir = join(root, "s");
       await mkdir(cacheDir);
-      await writeFile(join(cacheDir, "library-cache.json"), "{not json");
+      await writeFile(join(cacheDir, "library-cache-0000000000000000.json"), "{not json");
       const ix = new ModelIndex();
       const r = await loadLibraryCached(ix, lib, { cacheDir, version: "1", yieldFn: async () => {} });
       expect(r.cache).toBe("miss");

@@ -8,7 +8,7 @@
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import type { ModelIndex } from "./index.js";
 import { collect, type LoadedLibrary } from "./library.js";
@@ -16,7 +16,7 @@ import { LIBRARY_URI_SCHEME } from "./library-uri.js";
 import { deserializeModel, serializeModel, type SerializedModel } from "./serialize.js";
 
 const FORMAT = 1;
-const FILE = "library-cache.json";
+const PREFIX = "library-cache-";
 
 interface CacheFile {
   format: number;
@@ -27,7 +27,7 @@ interface CacheFile {
 export interface CachedLibraryOptions {
   /** Directory the cache file lives in (for example `context.globalStorageUri.fsPath`); no caching when omitted. */
   cacheDir?: string;
-  /** Extension version, part of the cache key. */
+  /** Extension version plus a build identity (for example a hash of the extension bundle), part of the cache key. */
   version: string;
   chunk?: number;
   yieldFn?: () => Promise<void>;
@@ -86,9 +86,14 @@ export async function loadLibraryCached(index: ModelIndex, dir: string, opts: Ca
   return result;
 }
 
+/** One file per key, so windows running different builds do not overwrite each other. */
+function fileFor(key: string): string {
+  return `${PREFIX}${createHash("sha256").update(key).digest("hex").slice(0, 16)}.json`;
+}
+
 async function readCache(dir: string, key: string): Promise<CacheFile | undefined> {
   try {
-    const c = JSON.parse(await readFile(join(dir, FILE), "utf8")) as CacheFile;
+    const c = JSON.parse(await readFile(join(dir, fileFor(key)), "utf8")) as CacheFile;
     return c.format === FORMAT && c.key === key && c.docs ? c : undefined;
   } catch {
     return undefined;
@@ -98,9 +103,12 @@ async function readCache(dir: string, key: string): Promise<CacheFile | undefine
 async function writeCache(dir: string, c: CacheFile): Promise<void> {
   try {
     await mkdir(dir, { recursive: true });
-    const tmp = join(dir, `${FILE}.${process.pid}.tmp`);
+    const name = fileFor(c.key);
+    const tmp = join(dir, `${name}.${process.pid}.tmp`);
     await writeFile(tmp, JSON.stringify(c));
-    await rename(tmp, join(dir, FILE));
+    await rename(tmp, join(dir, name));
+    // Older caches are never read again; another window's file is recreated by that window on its next start.
+    for (const f of await readdir(dir)) if (f.startsWith(PREFIX) && f.endsWith(".json") && f !== name) await rm(join(dir, f), { force: true });
   } catch {
     /* the cache is an optimization only */
   }
