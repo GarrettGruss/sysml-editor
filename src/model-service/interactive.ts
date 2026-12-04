@@ -8,6 +8,7 @@ import { convertTargets, redefineProblem } from "../edit/index.js";
 import { inheritedMembers } from "../model/index.js";
 import { type AddSpec, type ModelService, type Origin, type OpResult, type Target } from "./service.js";
 import type { Placement } from "./diagram-changes.js";
+import { createRelationshipFromTree } from "../tree/create-relationship.js";
 import { showInfo, showWarning } from "../ui-messages.js";
 
 export class ModelActions {
@@ -153,6 +154,15 @@ export class ModelActions {
     const to = (await this.ui().pick(items, { title: `Replace ${from.name ?? from.kind}`, placeHolder: `Choose the ${from.kind} to refer to instead`, matchOnDescription: true }))?.element;
     if (!to) return undefined;
     return this.report(await this.service.replaceReference(holder, from, to), `Replaced ${from.name ?? from.kind} with ${to.name ?? to.kind}`);
+  }
+
+  /** Create Relationship... on a tree element (D97): pick the other end among the valid ones, then the kind. */
+  async createRelationship(target: Target): Promise<OpResult | undefined> {
+    const refusal = this.service.refuseIfInherited(target, "related");
+    if (refusal) return this.report(refusal, "");
+    await this.service.ready();
+    const r = await createRelationshipFromTree({ service: this.service, index: this.index, pick: (items, o) => this.ui().pick(items as never, o) as never }, target.element);
+    return r ? this.report(r, "Created the relationship") : undefined;
   }
 
   async reverse(target: Target): Promise<OpResult | undefined> {

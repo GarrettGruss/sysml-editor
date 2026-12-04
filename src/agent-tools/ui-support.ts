@@ -358,6 +358,7 @@ export const TREE_NODE_COMMANDS: readonly { command: string; contextValue: RegEx
   { command: "sysml.tree.redefine", contextValue: /^sysmlElementRedefinable$/ },
   { command: "sysml.tree.replaceReference", contextValue: /^sysmlElement(Redefinable)?$/ },
   { command: "sysml.tree.reverse", contextValue: /^sysmlElement(Redefinable)?$/ },
+  { command: "sysml.tree.createRelationship", contextValue: /^sysmlElement(Redefinable)?$/ },
   { command: "sysml.tree.delete", contextValue: /^sysmlElement(Redefinable)?$/ },
   { command: "sysml.tree.deleteFile", contextValue: /^sysmlFile$/ },
   { command: "sysml.openRequirementsEditor", contextValue: /^sysmlElement/ },

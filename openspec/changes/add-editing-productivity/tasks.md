@@ -11,11 +11,11 @@ Order: 1 (#58), 2 (#54), 3 (#57), 4 (#55). Each group is one PR; the panel comes
 
 ## 2. Create a relationship (#54)
 
-- [ ] 2.1 `src/edit/relationship-kinds.ts` (table, reasons) over the existing planners; `src/edit/relationship-kinds.test.ts` for valid and invalid pairs
-- [ ] 2.2 `relate` intent in `src/diagram/protocol.ts`, host handling in `src/diagram/diagram-editor.ts` (pick, one undo entry, no layout save); `src/diagram/relate.test.ts`
-- [ ] 2.3 Context menu for two selected nodes in `src/webview/diagram/menu.ts`; test in `src/webview/diagram/menu.test.ts`
-- [ ] 2.4 Tree action `sysml.tree.createRelationship` and target picker (`src/tree/`, `package.json`); test with a stubbed picker
-- [ ] 2.5 Agent tool `sysml_relationship_kinds` in `src/agent-tools/`; test in `src/agent-tools/relationship-kinds-tool.test.ts`
+- [x] 2.1 `src/edit/relationship-kinds.ts` (table, reasons) over the existing planners; `src/edit/relationship-kinds.test.ts` for valid and invalid pairs
+- [x] 2.2 `relate` intent in `src/diagram/protocol.ts`, host handling in `src/diagram/diagram-editor.ts` (pick, one undo entry, no layout save); `src/diagram/relate.test.ts`
+- [x] 2.3 Context menu for two selected nodes in `src/webview/diagram/menu.ts`; test in `src/webview/diagram/menu.test.ts`
+- [x] 2.4 Tree action `sysml.tree.createRelationship` and target picker (`src/tree/`, `package.json`); test with a stubbed picker
+- [x] 2.5 Agent tool `sysml_relationship_kinds` in `src/agent-tools/`; test in `src/agent-tools/relationship-kinds-tool.test.ts`
 
 ## 3. Find and replace (#57)
 

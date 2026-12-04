@@ -135,6 +135,11 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.tree.createRelationship",
+        "title": "Create Relationship…",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.tree.delete",
         "title": "Delete…",
         "category": "SysML"
@@ -387,6 +392,11 @@
           "group": "edit@2.3"
         },
         {
+          "command": "sysml.tree.createRelationship",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
+          "group": "edit@2.4"
+        },
+        {
           "command": "sysml.tree.delete",
           "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@3"
@@ -467,6 +477,10 @@
         },
         {
           "command": "sysml.tree.reverse",
+          "when": "false"
+        },
+        {
+          "command": "sysml.tree.createRelationship",
           "when": "false"
         },
         {
@@ -1952,6 +1966,38 @@
               "description": "Only report what would be produced and the gaps; write nothing."
             }
           },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_relationship_kinds",
+        "displayName": "SysML: Relationship Kinds",
+        "modelDescription": "List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connect, flow, succession, transition. Each kind is reported valid or refused, with the reason for a refused one (\"A satisfy cannot go from A to B: ...\"). Read-only; it is the same table the diagram's and the tree's Create Relationship use. Create the relationship with sysml_create_relationship. Returns JSON: { source, target, valid: [kind], kinds: [{ kind, valid, reason? }] }.",
+        "toolReferenceName": "sysmlRelationshipKinds",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "read-only"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the element the relationship starts at."
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the element it ends at."
+            }
+          },
+          "required": [
+            "source",
+            "target"
+          ],
           "additionalProperties": false
         }
       },

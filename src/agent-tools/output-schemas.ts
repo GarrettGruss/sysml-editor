@@ -108,6 +108,8 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_set_transition: edit({ changed: obj({ guard: str, trigger: str }) }),
   sysml_create_requirement: edit({ created: obj({ kind: str, name: str, qualifiedName: str, id: str, shortName: str }, ["kind", "qualifiedName"]) }),
 
+  sysml_relationship_kinds: obj({ source: str, target: str, valid: strings, kinds: arr(obj({ kind: str, valid: bool, reason: str }, ["kind", "valid"])) }, ["source", "target", "valid", "kinds"]),
+
   sysml_read_requirements_document: text,
   sysml_read_verification_matrix: {
     ...obj({

@@ -3,6 +3,8 @@
  * happen in the webview (design D7); this file only owns documents, messages and files.
  */
 import { badConnectIntent } from "./intent-check.js";
+import { relationshipKinds } from "../edit/index.js";
+import { chooseKind } from "../tree/create-relationship.js";
 import { randomBytes } from "node:crypto";
 import { describeWebviewMessage, logEvent, newId, noopLogger, relPath, startTimer, type Logger } from "../logger.js";
 import * as vscode from "vscode";
@@ -888,6 +890,26 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const shown = await actions.report(r, "Added connection");
         if (!shown.ok) this.notice(doc, shown.reason);
         return;
+      }
+      case "relate": {
+        const bad = badConnectIntent(intent);
+        if (bad) return this.notice(doc, bad);
+        const a = this.targetOf(doc, intent.sourceId);
+        const b = this.targetOf(doc, intent.targetId);
+        if (!a || !b) return this.notice(doc, "Both elements must be resolved to create a relationship.");
+        const chosen = await chooseKind((items, o) => this.ui.pick(items as never, o) as never, a.element, b.element, relationshipKinds(this.model.index, a.element, b.element, { deep: true }), intent.relation);
+        if (!chosen) return;
+        if ("problem" in chosen) return this.notice(doc, chosen.problem);
+        // The kinds the connect gesture already draws go through it (placement on this diagram, one undo entry); allocate is a plain model edit.
+        if (chosen.kind === "allocate") {
+          const refusal = actions.service.refuseIfInherited(a, "allocated");
+          const r = refusal ?? (await actions.service.allocate(a.element, b.element, undefined, { ...origin }));
+          const shown = await actions.report(r, "Added allocate");
+          if (!shown.ok) this.notice(doc, shown.reason);
+          return;
+        }
+        const relation = chosen.kind === "connect" ? undefined : chosen.kind;
+        return this.onModelIntent(doc, { kind: "connect", sourceId: intent.sourceId, targetId: intent.targetId, ...(relation ? { relation } : {}) });
       }
       case "connectNew": {
         const bad = badConnectIntent(intent);
