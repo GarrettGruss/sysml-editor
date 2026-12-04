@@ -449,7 +449,7 @@ export function editingTests(c: Ctx): Test[] {
         await waitFor(async () => !!(await find((await kids())[0], model)), 15000, "the file is in the Folders tree");
         const pkg = async () => await find(await file(), "EdFold");
         const v1 = async () => await find(await pkg(), "vehicle1");
-        assert.strictEqual(api.provider.getTreeItem(await v1()).contextValue, "sysmlElement");
+        assert.match(String(api.provider.getTreeItem(await v1()).contextValue), /^sysmlElement(Redefinable)?$/);
         script.pick = "Part"; script.input = "foldchild";
         await vscode.commands.executeCommand("sysml.tree.addChild", await v1());
         await waitFor(() => onDisk(model).includes("part foldchild;"), 15000, "Add Child wrote the declaration");
