@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ModelIndex } from "../model/index.js";
+import { applyEdits, planRename } from "../edit/index.js";
 import { nodeAtOffset, nodeForElement } from "../tree/tree-model.js";
 import { PropertiesModel, type PropertiesState } from "./properties.js";
 
@@ -75,6 +76,28 @@ describe("PropertiesModel", () => {
     const { index, posted, model, node } = setup();
     model.select(node("P::a"), "tree");
     index.setDocument(U, "package P { part b; }");
+    model.revisionChanged();
+    vi.advanceTimersByTime(150);
+    expect(posted.at(-1)).toEqual({ kind: "removed" });
+  });
+
+  test("stays on the child when its parent is renamed through the planner", () => {
+    const { index, posted, model, node } = setup();
+    model.select(node("P::a"), "tree");
+    const plan = planRename(index, index.findByQualifiedName("P")[0]!, "Q");
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    index.setDocument(U, applyEdits(TEXT, plan.edits));
+    model.revisionChanged();
+    vi.advanceTimersByTime(150);
+    expect(posted.at(-1)).toMatchObject({ kind: "element", qualifiedName: "Q::a", fields: { name: { value: "a" } } });
+    expect(model.selected?.id).toContain("Q");
+  });
+
+  test("shows removed when the element is deleted with its siblings kept", () => {
+    const { index, posted, model, node } = setup();
+    model.select(node("P::b"), "tree");
+    index.setDocument(U, "package P { part a; }");
     model.revisionChanged();
     vi.advanceTimersByTime(150);
     expect(posted.at(-1)).toEqual({ kind: "removed" });
