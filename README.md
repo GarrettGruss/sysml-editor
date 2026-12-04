@@ -82,7 +82,7 @@ Action Flow, State Transition and Sequence views (the picture shows an Action Fl
 
 In a General View a use case is an oval joined to its `«subject»` and `«actor»` boxes, with `«include»` as a dashed arrow.
 
-> TODO: screenshot `docs/images/use-case-diagram.png` (alt: "Use case diagram with an oval, an actor and an include arrow"). Capture with `sysml_ui_screenshot` once VS Code is running; no image yet.
+![Use case diagram for the 911 dispatch model: three use cases linked to Caller and Dispatcher actors, with DispatchResponder including SelectResponderUseCase](docs/images/use-case-diagram.png)
 
 ### Inspect and edit properties
 
