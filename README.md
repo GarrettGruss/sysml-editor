@@ -66,19 +66,19 @@ Add Child, Rename (F2), Delete, Redefine Inherited Feature and Create Relationsh
 
 A `.sysmld` file opens as a graphical General, Interconnection or Requirements view that follows the model within a second of a text edit; layout and style are stored in the diagram file ([format](docs/diagram-format.md)).
 
-> TODO: screenshot `docs/images/diagram-general.png` (alt: "General View diagram of part definitions with compartments"). Capture with `sysml_ui_screenshot` once VS Code is running; no image yet.
+![Interconnection View of the EmergencyOperations performers with the palette on the left](docs/images/diagram-general.png)
 
 ### Edit the model from a diagram
 
 Use the palette to create elements and connections, rename inline, and edit in the properties panel; model edits are saved at once, while moves and resizes wait until you save the diagram.
 
-> TODO: screenshot `docs/images/diagram-palette.png` (alt: "Diagram editor with the palette and properties panel open"). Capture with `sysml_ui_screenshot` once VS Code is running; no image yet.
+![Diagram editor with the palette listing the kinds that can be created, beside two capability nodes](docs/images/diagram-palette.png)
 
 ### Model behaviour
 
-Action Flow, State Transition and Sequence views draw actions, states and messages from the model, and their palettes write the SysML statements (`first a then b;`, `transition ...`, `message ...`).
+Action Flow, State Transition and Sequence views (the picture shows an Action Flow View) draw actions, states and messages from the model, and their palettes write the SysML statements (`first a then b;`, `transition ...`, `message ...`).
 
-> TODO: screenshot `docs/images/behavior-diagrams.png` (alt: "State Transition View with states and labelled transitions"). Capture with `sysml_ui_screenshot` once VS Code is running; no image yet.
+![Action Flow View of HandleEmergency with four actions joined by succession flows](docs/images/behavior-diagrams.png)
 
 ### Model use cases
 
