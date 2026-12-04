@@ -48,13 +48,13 @@ Test fixtures in `fixtures/` are git submodules: run `git submodule update --ini
 
 The **SysML Model** view in the activity bar is a tree of the elements in your workspace's `.sysml` files and `.sysmld` diagrams, with search (`kind:`, `in:`, `doc:`), new file and folder actions, and Go to Definition.
 
-> TODO: screenshot `docs/images/model-tree.png` (alt: "The SysML Model tree listing packages, definitions and diagrams"). Capture with `sysml_ui_screenshot` once VS Code is running; no image yet.
+![The SysML Model tree with the Properties panel below it](docs/images/model-tree.png)
 
 ### Edit the model from the tree
 
 Add Child, Rename (F2), Delete, Redefine Inherited Feature and Create Relationship change the `.sysml` text with a minimal edit and save it at once; one Undo reverses it.
 
-> TODO: screenshot `docs/images/tree-edit.png` (alt: "Context menu on a part in the Model tree showing edit commands"). Capture with `sysml_ui_screenshot` once VS Code is running; no image yet.
+![Context menu on a part in the Model tree showing Add Child, Rename, Create Relationship and Delete](docs/images/tree-edit.png)
 
 ### Find and replace across the model
 
@@ -90,13 +90,13 @@ In a General View a use case is an oval joined to its `«subject»` and `«actor
 
 The **Properties** view below the tree shows the selected element's name, kind, documentation, type, multiplicity and relationships, lists inherited features, and edits them in place.
 
-> TODO: screenshot `docs/images/properties-view.png` (alt: "Properties view for a selected part with inherited features"). Capture with `sysml_ui_screenshot` once VS Code is running; no image yet.
+![Properties panel for the selected part definition, below the Model tree](docs/images/model-tree.png)
 
 ### Write requirements
 
 `SysML: Open Requirements Editor` opens a table of requirements (with satisfy and verify counts) and a Document view that renders the package as a numbered specification ([details](docs/requirements-document.md)).
 
-> TODO: screenshot `docs/images/requirements-editor.png` (alt: "Requirements editor table with ids, names and text"). Capture with `sysml_ui_screenshot` once VS Code is running; no image yet.
+![Requirements editor with ids, names, text and satisfied-by links](docs/images/requirements-editor.png)
 
 ### Work with AI agents
 
@@ -108,7 +108,7 @@ Agents read, validate and edit the model and diagrams through MCP tools (`sysml_
 
 `sysml_dodaf_generate` builds the DoDAF views, such as SV-1, from annotated elements. See [docs/dodaf.md](docs/dodaf.md).
 
-> TODO: screenshot `docs/images/dodaf-output.png` (alt: "Generated DoDAF SV-1 view"). Capture with `sysml_ui_screenshot` once VS Code is running; no image yet.
+![Generated DoDAF SV-1 Structure view](docs/images/dodaf-output.png)
 
 Other details: the diagram linter reports oversized diagrams in the Problems panel, `schemas/mcp-tools.schema.json` publishes the MCP tool schemas, and "Developer: Set Log Level..." set to SysML enables debug logging.
 
