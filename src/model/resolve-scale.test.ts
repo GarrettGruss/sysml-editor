@@ -23,14 +23,14 @@ function build(copies: number): ModelIndex {
 }
 
 /** Cold-resolve every type, specialization and import reference of the last copy's model. */
-function resolveAllRefs(index: ModelIndex, copies: number): { ms: number; count: number } {
-  const doc = index.getDocument(`file:///run${copies - 1}/model.sysml`)!;
+function resolveAllRefs(index: ModelIndex, copies: number, everyCopy = false): { ms: number; count: number } {
+  const docs = (everyCopy ? [...Array(copies).keys()] : [copies - 1]).map((i) => index.getDocument(`file:///run${i}/model.sysml`)!);
   const walk = (e: Element, out: Element[]) => {
     out.push(e);
     for (const m of e.members) walk(m, out);
   };
   const all: Element[] = [];
-  for (const r of doc.model.roots) walk(r, all);
+  for (const doc of docs) for (const r of doc.model.roots) walk(r, all);
   const start = performance.now();
   let count = 0;
   for (const e of all) {
@@ -57,4 +57,26 @@ describe("resolver scaling with same-named root packages", () => {
     // linear would be 3.7x; allow generous slack, quadratic or worse would be 13x+
     expect(timings.get(37)! / Math.max(timings.get(10)!, 20)).toBeLessThan(8);
   }, 60_000); // building the copies dominates on slow CI runners; the assertions above time resolution only
+});
+
+describe("resolver memo across edits (#357)", () => {
+  it("re-resolving after an edit in another file stays within a generous bound", () => {
+    const copies = 37;
+    const index = new ModelIndex();
+    if (existsSync(libDir)) loadLibrary(index, libDir);
+    const files: [string, string][] = [];
+    // Distinct root package names per copy, like a real workspace.
+    const rename = (t: string, i: number) => t.replace(/\b(Model|DoDAF)\b/g, (m) => `${m}${i}`);
+    for (let i = 0; i < copies; i++) {
+      files.push([`file:///run${i}/model.sysml`, rename(model, i)], [`file:///run${i}/DoDAF.sysml`, rename(dodaf, i)]);
+    }
+    index.setDocuments(files);
+    const cold = resolveAllRefs(index, copies, true);
+    expect(cold.count).toBeGreaterThan(30);
+    const warm = resolveAllRefs(index, copies, true);
+    index.setDocument("file:///run0/model.sysml", rename(model, 0) + "\n// edited\n");
+    const afterEdit = resolveAllRefs(index, copies, true);
+    console.log("resolver-memo-edit ms", { cold: cold.ms, warm: warm.ms, afterEdit: afterEdit.ms });
+    expect(afterEdit.ms).toBeLessThan(Math.max(cold.ms * 3, 1000)); // generous bound; see the logged numbers
+  }, 60_000);
 });

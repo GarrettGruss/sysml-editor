@@ -100,6 +100,14 @@ export class ModelIndex {
     if (this.apply(uri, text)) this.emit([uri]);
   }
 
+  /**
+   * Offer an already parsed result for `uri`; it is used instead of parsing when the document is
+   * next set to exactly `text`. Used by the library cache.
+   */
+  seedParsed(uri: string, text: string, parsed: ParsedDocument): void {
+    this.syncResolved.set(uri, { text, parsed });
+  }
+
   /** Several documents with a single change event. */
   setDocuments(entries: Iterable<[uri: string, text: string]>): void {
     const changed: string[] = [];
@@ -111,6 +119,7 @@ export class ModelIndex {
     const e = this.docs.get(uri);
     if (!e) return false;
     this.clearResolver();
+    this.invalidateResolver(uri, e.model);
     this.unindex(e.model);
     this.docs.delete(uri);
     this.syncResolved.delete(uri);
@@ -147,9 +156,15 @@ export class ModelIndex {
     return f;
   }
 
+  /** Bumps the revision. The resolver memo is not cleared here; `invalidateResolver` drops what a model change affects. */
   private clearResolver(): void {
     this.revision++;
-    this.resolver.clear();
+  }
+
+  private invalidateResolver(uri: string, ...models: (DocumentModel | undefined)[]): void {
+    const names: string[] = [];
+    for (const m of models) for (const r of m?.roots ?? []) names.push(...[r.name, r.shortName].filter((n): n is string => n !== undefined));
+    this.resolver.invalidate([uri], names);
   }
 
   /** The array for `key` in one of the maps, copied first when the original index still shares it. */
@@ -245,6 +260,7 @@ export class ModelIndex {
   }
 
   private setClean(uri: string, text: string, version: number, model: DocumentModel, old: Entry | undefined): void {
+    this.invalidateResolver(uri, old?.model, model);
     if (old) this.unindex(old.model);
     this.index(model);
     this.docs.set(uri, { text, model, errors: [], everParsedCleanly: true, version, detailsPending: false });

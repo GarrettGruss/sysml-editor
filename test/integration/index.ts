@@ -668,7 +668,7 @@ export async function run(): Promise<void> {
   ];
 
   const failures: string[] = [];
-  const only = process.env.SYSML_TEST_FILTER ? new RegExp(process.env.SYSML_TEST_FILTER) : undefined;
+  const only = (process.env.SYSML_TEST_GREP ?? process.env.SYSML_TEST_FILTER) ? new RegExp((process.env.SYSML_TEST_GREP ?? process.env.SYSML_TEST_FILTER)!) : undefined;
   for (const [name, fn] of tests) {
     if (only && !only.test(name)) continue;
     try {

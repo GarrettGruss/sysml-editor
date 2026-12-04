@@ -1298,6 +1298,10 @@ export class SvgRenderer implements DiagramRenderer {
     const b = this.scene.get(id)?.abs;
     if (!b) throw new Error(`no node ${id}`);
     const c = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+    // A line that runs through a container would take the press instead of the container (edgeHit): keep off lines when a free point exists.
+    const free = (p: Pt) => hit(this.scene, p) === id && this.edgeHit(p) === undefined;
+    if (free(c)) return c;
+    for (let y = b.y + 4; y < b.y + b.h; y += 6) for (let x = b.x + 4; x < b.x + b.w; x += 6) if (free({ x, y })) return { x, y };
     if (hit(this.scene, c) === id) return c;
     for (let y = b.y + 4; y < b.y + b.h; y += 6) for (let x = b.x + 4; x < b.x + b.w; x += 6) if (hit(this.scene, { x, y }) === id) return { x, y };
     return c;

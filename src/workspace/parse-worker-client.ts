@@ -144,7 +144,7 @@ export class ParseWorkerClient implements DetailsProvider {
   private onMessage(m: WorkerReply): void {
     if (m.type === "warmed") {
       this.crashes = [];
-      (this.opts.info ?? this.opts.log)?.(`model.index parse-worker warmed texts=${m.files} ms=${m.ms}`);
+      (this.opts.info ?? this.opts.log)?.(`model.index parse-worker warmed texts=${m.files} ms=${m.ms}${m.busyMs !== undefined ? ` busyMs=${m.busyMs}` : ""}`);
       try {
         this.opts.onWarmed?.(m);
       } catch (e) {

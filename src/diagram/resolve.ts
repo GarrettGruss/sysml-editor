@@ -3,12 +3,13 @@ import { createHash } from "node:crypto";
 import { cachedSynthetic, syntheticMembers, type Element, type ModelIndex } from "../model/index.js";
 import type { DiagramDocument, ElementLocator, ElementReference } from "./format.js";
 
-export type SourceMapper = (uri: string) => string;
+/** Maps a model URI to the path stored in `sources`. May carry the URI of the diagram it serves (see `makeSourceMapper`). */
+export type SourceMapper = ((uri: string) => string) & { diagramUri?: string };
 
 /** Maps document URIs to workspace-relative paths (when `rootUri` is given and contains the file). */
-export function makeSourceMapper(rootUri?: string): SourceMapper {
+export function makeSourceMapper(rootUri?: string, diagramUri?: string): SourceMapper {
   const root = rootUri ? rootUri.replace(/\/+$/, "") + "/" : undefined;
-  return (uri) => {
+  const map: SourceMapper = (uri) => {
     const s = root && uri.startsWith(root) ? uri.slice(root.length) : uri.replace(/^file:\/\//, "");
     try {
       return decodeURIComponent(s);
@@ -16,11 +17,15 @@ export function makeSourceMapper(rootUri?: string): SourceMapper {
       return s;
     }
   };
+  if (diagramUri !== undefined) map.diagramUri = diagramUri;
+  return map;
 }
 
 export interface ResolveOptions {
   /** Defaults to `makeSourceMapper()`. */
   sourceOf?: SourceMapper;
+  /** URI of the `.sysmld` file being resolved; when several files declare the same qualified name, the copy nearest to it wins. */
+  diagramUri?: string;
 }
 
 /** Item id (node or edge) to its element, or undefined when unresolved. */
@@ -43,10 +48,32 @@ function looseKey(ends: readonly string[]): string {
   return ends.map((e) => normalizeEnd(e).replace(/::/g, ".")).join("\u0000");
 }
 
-/** Named elements first-found in a preferred source file, declaration order otherwise. */
-function preferSources(cands: readonly Element[], sources: readonly string[], sourceOf: SourceMapper): Element[] {
-  const inSources = (e: Element) => sources.includes(sourceOf(e.uri));
-  return [...cands.filter(inSources), ...cands.filter((e) => !inSources(e))];
+/** Number of leading directory segments a URI shares with the diagram's directory. */
+function sharedDirs(uri: string, diagramUri: string): number {
+  const a = uri.split("/").slice(0, -1), b = diagramUri.split("/").slice(0, -1);
+  let n = 0;
+  while (n < a.length && n < b.length && a[n] === b[n]) n++;
+  return n;
+}
+
+/**
+ * Candidates for a qualified name in precedence order (issue #349), because several files may declare the same
+ * name (for example many models each with a root package `Model`):
+ *   1. a file listed in the diagram's `sources` (the diagram's own model files);
+ *   2. the file in the diagram's own folder, else in the nearest ancestor folder (most shared directory segments);
+ *   3. any other file, in declaration order.
+ * Within a tier the nearer copy comes first; ties keep declaration order. Without `diagramUri` only tier 1 applies.
+ */
+export function preferSources(cands: readonly Element[], sources: readonly string[], sourceOf: SourceMapper, diagramUri?: string): Element[] {
+  if (cands.length < 2) return [...cands];
+  const rank = (e: Element): [number, number] => [
+    sources.includes(sourceOf(e.uri)) ? 0 : 1,
+    diagramUri !== undefined ? -sharedDirs(e.uri, diagramUri) : 0,
+  ];
+  return cands
+    .map((e, i) => ({ e, i, r: rank(e) }))
+    .sort((x, y) => x.r[0] - y.r[0] || x.r[1] - y.r[1] || x.i - y.i)
+    .map((x) => x.e);
 }
 
 /**
@@ -85,13 +112,13 @@ export function resolveReference(
   opts: ResolveOptions = {},
 ): Element | undefined {
   const sourceOf = opts.sourceOf ?? makeSourceMapper();
-  if (ref.ref !== undefined) return preferSources(index.findByQualifiedName(ref.ref), doc.sources, sourceOf)[0];
+  if (ref.ref !== undefined) return preferSources(index.findByQualifiedName(ref.ref), doc.sources, sourceOf, opts.diagramUri ?? sourceOf.diagramUri)[0];
   const loc = ref.locator;
   if (!loc) return undefined;
   const key = endsKey(loc.ends);
   const kind = canonicalStatementKind(loc.kind);
   const loose = kind === "allocation" ? looseKey(loc.ends) : undefined;
-  for (const owner of preferSources(index.findByQualifiedName(loc.owner), doc.sources, sourceOf)) {
+  for (const owner of preferSources(index.findByQualifiedName(loc.owner), doc.sources, sourceOf, opts.diagramUri ?? sourceOf.diagramUri)) {
     const cands = ownedCandidates(owner, index).filter((c) => c.qualifiedName === undefined && c.kind === kind);
     // Exact ends first; the `::` / `.` loose form only when nothing matches exactly (referenceFor counts twins by exact ends).
     let matches = cands.filter((c) => endsKey(c.ends) === key || (c.kind === "import" && loc.ends.length === 1 && (importEnd(c) === loc.ends[0] || c.importInfo?.target === loc.ends[0])));

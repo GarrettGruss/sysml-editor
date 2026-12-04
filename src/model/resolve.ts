@@ -27,17 +27,86 @@ export interface ResolveContext {
  * `a::x` where `x` is declared in the type of `a` does not resolve), feature chains through typed
  * usages, redefinition-based scoping, import filters, and `$::` beyond "start from the roots".
  */
+interface Deps {
+  uris: Set<string>;
+  roots: Set<string>;
+}
+interface Memo {
+  result: Element[];
+  deps: Deps;
+}
+
+function mergeDeps(into: Deps, from: Deps): void {
+  for (const x of from.uris) into.uris.add(x);
+  for (const x of from.roots) into.roots.add(x);
+}
+
 export class Resolver {
   /** Resolved import targets; must be cleared whenever the index changes. */
-  private readonly targetMemo = new Map<Element, Element[]>();
+  private readonly targetMemo = new Map<Element, Memo>();
   /** Memoized `exported` results per namespace group, segment and mode; same invalidation as `targetMemo`. */
-  private readonly exportedMemo = new Map<Element, Map<string, Element[]>>();
+  private readonly exportedMemo = new Map<Element, Map<string, Memo>>();
   /** Memoized `viaImport` results per import and segment. */
-  private readonly viaMemo = new Map<Element, Map<string, Element[]>>();
+  private readonly viaMemo = new Map<Element, Map<string, Memo>>();
+  /** Dependencies recorded for the memoized computation currently running. */
+  private frame: Deps | undefined;
   /** Bumped whenever a cycle guard cuts a path; results computed across a cut are not memoized. */
   private cuts = 0;
 
-  constructor(private readonly ctx: ResolveContext) {}
+  private readonly ctx: ResolveContext;
+
+  constructor(ctx: ResolveContext) {
+    // Every context lookup is recorded as a dependency of the memo entry being computed.
+    this.ctx = {
+      modelOf: (uri) => (this.touch(uri), ctx.modelOf(uri)),
+      rootsNamed: (name) => (this.frame?.roots.add(name), ctx.rootsNamed(name)),
+      withQualifiedName: (qn) => (this.frame?.roots.add(qn.split("::")[0]!), ctx.withQualifiedName(qn)),
+    };
+  }
+
+  private touch(uri: string): void {
+    this.frame?.uris.add(uri);
+  }
+
+  /** Runs `f` recording what it depends on; the dependencies also count for the enclosing computation. */
+  private track<T>(f: () => T): { result: T; deps: Deps } {
+    const parent = this.frame;
+    const deps: Deps = { uris: new Set(), roots: new Set() };
+    this.frame = deps;
+    try {
+      return { result: f(), deps };
+    } finally {
+      this.frame = parent;
+      if (parent) mergeDeps(parent, deps);
+    }
+  }
+
+  private hit(m: Memo): Element[] {
+    if (this.frame) mergeDeps(this.frame, m.deps);
+    return m.result;
+  }
+
+  /**
+   * Drop only the memo entries an edit can affect: those that read one of the changed documents,
+   * or looked up a root name that one of them declared before or declares now (a name lookup
+   * across documents can gain or lose candidates without touching the other document).
+   */
+  invalidate(uris: Iterable<string>, rootNames: Iterable<string>): void {
+    const u = new Set(uris);
+    const r = new Set(rootNames);
+    const stale = (d: Deps) => {
+      for (const x of d.uris) if (u.has(x)) return true;
+      for (const x of d.roots) if (r.has(x)) return true;
+      return false;
+    };
+    for (const [k, m] of this.targetMemo) if (stale(m.deps)) this.targetMemo.delete(k);
+    for (const map of [this.exportedMemo, this.viaMemo]) {
+      for (const [k, inner] of map) {
+        for (const [k2, m] of inner) if (stale(m.deps)) inner.delete(k2);
+        if (inner.size === 0) map.delete(k);
+      }
+    }
+  }
 
   /** Drop memoized import targets (call when documents change). */
   clear(): void {
@@ -82,7 +151,9 @@ export class Resolver {
   /** `noImportsAt`: a scope whose own imports must not be consulted (used to resolve its imports' targets). */
   private lexical(seg: string, from: Element, guard: Set<Element>, noImportsAt?: Element): Element[] {
     for (let scope: Element | undefined = from; scope; scope = scope.owner) {
-      const r = this.inScope(this.equivalents(scope).flatMap((s) => s.members), seg, guard, scope === noImportsAt);
+      const eqs = this.equivalents(scope);
+      for (const s of eqs) this.touch(s.uri);
+      const r = this.inScope(eqs.flatMap((s) => s.members), seg, guard, scope === noImportsAt);
       if (r.length) return r;
     }
     const doc = this.ctx.modelOf(from.uri);
@@ -124,13 +195,18 @@ export class Resolver {
     // All same-named declarations of a namespace are merged, so they share one memo entry.
     const memoKey = `${seg}\0${all ? 1 : 0}`;
     const memo = this.exportedMemo.get(eq[0]!)?.get(memoKey);
-    if (memo) return memo;
+    if (memo) return this.hit(memo);
     const before = this.cuts;
-    const result = this.exportedUncached(ns, eq, seg, guard, all);
+    const { result, deps } = this.track(() => {
+      for (const s of eq) this.touch(s.uri);
+      // The set of merged declarations is part of what this entry depends on.
+      if (ns.qualifiedName !== undefined) this.frame!.roots.add(ns.qualifiedName.split("::")[0]!);
+      return this.exportedUncached(ns, eq, seg, guard, all);
+    });
     if (this.cuts === before) {
       let m = this.exportedMemo.get(eq[0]!);
       if (!m) this.exportedMemo.set(eq[0]!, (m = new Map()));
-      m.set(memoKey, result);
+      m.set(memoKey, { result, deps });
     }
     return result;
   }
@@ -161,13 +237,13 @@ export class Resolver {
       return [];
     }
     const memo = this.viaMemo.get(imp)?.get(seg);
-    if (memo) return memo;
+    if (memo) return this.hit(memo);
     const before = this.cuts;
-    const result = this.viaImportUncached(imp, seg, guard);
+    const { result, deps } = this.track(() => (this.touch(imp.uri), this.viaImportUncached(imp, seg, guard)));
     if (this.cuts === before) {
       let m = this.viaMemo.get(imp);
       if (!m) this.viaMemo.set(imp, (m = new Map()));
-      m.set(seg, result);
+      m.set(seg, { result, deps });
     }
     return result;
   }
@@ -197,10 +273,10 @@ export class Resolver {
    */
   private importTarget(imp: Element, guard: Set<Element>): Element[] {
     const hit = this.targetMemo.get(imp);
-    if (hit) return hit;
+    if (hit) return this.hit(hit);
     const before = this.cuts;
-    const r = this.qualified(imp.importInfo!.target, (first) => this.lexicalNoOwnImports(first, imp, guard), guard);
-    if (this.cuts === before) this.targetMemo.set(imp, r);
+    const { result: r, deps } = this.track(() => (this.touch(imp.uri), this.qualified(imp.importInfo!.target, (first) => this.lexicalNoOwnImports(first, imp, guard), guard)));
+    if (this.cuts === before) this.targetMemo.set(imp, { result: r, deps });
     return r;
   }
 
@@ -224,6 +300,7 @@ export class Resolver {
       this.cuts++;
       return undefined;
     }
+    this.touch(alias.uri);
     const g2 = new Set(guard).add(alias);
     const scope = alias.owner;
     const r = scope
@@ -256,6 +333,7 @@ export class Resolver {
       for (const s of this.equivalents(e)) {
         if (seen.has(s)) continue;
         seen.add(s);
+        this.touch(s.uri);
         for (const m of s.members) {
           if (m.kind === "import" || m.visibility === "private") continue;
           if (!m.nameImplicit && (m.name === seg || m.shortName === seg) && m.kind !== "alias") pushUnique(out, m);
@@ -270,7 +348,7 @@ export class Resolver {
   private equivalents(e: Element): readonly Element[] {
     if (e.qualifiedName === undefined || e.owner === undefined && e.kind !== "package" && e.kind !== "library package")
       return [e];
-    const all = this.ctx.withQualifiedName(e.qualifiedName);
+    const all = this.ctx.withQualifiedName(e.qualifiedName); // records the root name as a dependency
     return all.length > 1 && all.includes(e) ? all : [e];
   }
 }

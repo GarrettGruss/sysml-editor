@@ -14,6 +14,8 @@ export const fixtureDiagram = (f: string): DiagramDocument => {
 };
 
 export const sourceOf = makeSourceMapper("file:///w");
+/** Like the real service: the mapper knows which diagram file it serves. */
+const sourceOfDiagram = (path: string) => makeSourceMapper("file:///w", `file:///w/${path}`);
 
 /** A diagram service over memory: files, the set of open ones, and what the last write did. */
 export class FakeDiagrams implements DiagramService {
@@ -42,7 +44,7 @@ export class FakeDiagrams implements DiagramService {
     return d;
   }
   async read(path: string) {
-    return { path, open: this.open.has(path), unsaved: this.unsaved.has(path), doc: this.get(path), sourceOf };
+    return { path, open: this.open.has(path), unsaved: this.unsaved.has(path), doc: this.get(path), sourceOf: sourceOfDiagram(path) };
   }
   svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"></svg>";
   async renderImage(_path?: string, format?: "png" | "svg") { return format === "svg" && this.image.ok ? ({ ok: true, svg: this.svg } as const) : this.image; }

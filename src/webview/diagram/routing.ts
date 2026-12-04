@@ -116,14 +116,37 @@ const CORNER_FLOOR = 2;
 /** How far an end keeps from the corners of a side `len` long: CORNER_CLEAR, or CORNER_FLOOR on a side too short for it. */
 export const cornerClear = (len: number): number => (len > 2 * CORNER_CLEAR ? CORNER_CLEAR : CORNER_FLOOR);
 
+/** The bounding rectangle of a polyline grown by `m`, as [x0, y0, x1, y1]; a quick reject for pairwise segment tests. */
+function ptsBounds(r: readonly Pt[], m: number): [number, number, number, number] {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of r) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+  return [x0 - m, y0 - m, x1 + m, y1 + m];
+}
+/** Whether the polyline `o` has a point inside `b` or crosses it; false means no segment of `o` can come within the margin of the first route. */
+function boundsMeet(b: readonly [number, number, number, number], o: readonly Pt[]): boolean {
+  return boxesMeet(b, ptsBounds(o, 0));
+}
+const boxesMeet = (b: readonly [number, number, number, number], c: readonly [number, number, number, number]): boolean => c[0] <= b[2] && c[2] >= b[0] && c[1] <= b[3] && c[3] >= b[1];
+
 /** How many segments of `r` run on top of a segment of another route, plus how many of its ends share a point with another route's end. */
-export function overlapsWith(r: readonly Pt[], others: readonly (readonly Pt[])[]): number {
+export function overlapsWith(r: readonly Pt[], others: readonly (readonly Pt[])[], otherBounds?: readonly (readonly [number, number, number, number])[]): number {
   let n = 0;
-  for (const o of others) {
+  const rb = ptsBounds(r, SHARED_POINT);
+  for (let k = 0; k < others.length; k++) {
+    const o = others[k]!;
+    if (otherBounds ? !boxesMeet(rb, otherBounds[k]!) : !boundsMeet(rb, o)) continue;
     for (let i = 1; i < r.length; i++) for (let j = 1; j < o.length; j++) if (collinearOverlap(r[i - 1]!, r[i]!, o[j - 1]!, o[j]!) > OVERLAP_MIN) n++;
     for (const e of [r[0]!, r[r.length - 1]!]) for (const f of [o[0]!, o[o.length - 1]!]) if (Math.abs(e.x - f.x) < SHARED_POINT && Math.abs(e.y - f.y) < SHARED_POINT) n++;
   }
   return n;
+}
+
+/**
+ * Whether `r` runs on top of another route for more than a stub: a shared end point or a short common stretch at an end is left to
+ * spreadEnds, so a route a user drew (from a handle, or bent) is not replaced by a fanned copy for touching the twin's end.
+ */
+export function runsOnTop(r: readonly Pt[], others: readonly (readonly Pt[])[], min = 2 * MIN_END_GAP): boolean {
+  return others.some((o) => r.some((p, i) => i > 0 && o.some((q, j) => j > 0 && collinearOverlap(r[i - 1]!, p, o[j - 1]!, q) > min)));
 }
 
 /** Where along a side an end may attach: the middle first, then spread to the quarters. */
@@ -159,7 +182,13 @@ function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | unde
   // Keep clear of other nodes by a margin, so a route does not run along a border.
   obstacles = obstacles.map((o) => ({ x: o.x - 8, y: o.y - 8, w: o.w + 16, h: o.h + 16 }));
   const nested = contains(a, b) || contains(b, a);
-  const collisions = (r: Pt[]) => obstacles.filter((o) => routeThroughBox(r, o)).length + (nested ? 0 : Number(routeThroughBox(r, a) || routeThroughBox(r, b)));
+  const collisions = (r: Pt[], cap = Infinity) => {
+    const rb = ptsBounds(r, 0);
+    let n = 0;
+    for (const o of obstacles) if (rb[2] > o.x && rb[0] < o.x + o.w && rb[3] > o.y && rb[1] < o.y + o.h && routeThroughBox(r, o) && ++n > cap) return n;
+    return n;
+  };
+  const collisionsAll = (r: Pt[], cap = Infinity) => collisions(r, cap) + (nested ? 0 : Number(routeThroughBox(r, a) || routeThroughBox(r, b)));
   const hugs = (r: Pt[]) => frames.filter((f) => alongBorder(r, f)).length;
   const length = (r: Pt[]) => r.reduce((n, p, i) => (i ? n + Math.abs(p.x - r[i - 1]!.x) + Math.abs(p.y - r[i - 1]!.y) : 0), 0);
   // An end away from the middle of its side only wins over a middle one when nothing else differs but the length.
@@ -170,10 +199,19 @@ function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | unde
   const area = { x: Math.min(a.x, b.x) - 40, y: Math.min(a.y, b.y) - 40, w: Math.max(a.x + a.w, b.x + b.w) - Math.min(a.x, b.x) + 80, h: Math.max(a.y + a.h, b.y + b.h) - Math.min(a.y, b.y) + 80 };
   // A route that loops out around the whole drawing is worse than one with a bend more that stays near its ends (issue 281).
   const strays = (r: Pt[]) => Number(r.some((p) => p.x < area.x || p.y < area.y || p.x > area.x + area.w || p.y > area.y + area.h));
-  const cost = (r: Pt[]): number[] => [collisions(r), hugs(r), overlapsWith(r, others), onMargin(r), strays(r), r.length, offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length(r)];
-  const better = (c: number[], than: number[]) => {
-    for (let i = 0; i < 7; i++) if (c[i] !== than[i]) return c[i]! < than[i]!;
-    return c[7]! < than[7]! - 0.01;
+  const othersB = others.map((o) => ptsBounds(o, 0));
+  const cost = (r: Pt[]): number[] => [collisionsAll(r), hugs(r), overlapsWith(r, others, othersB), onMargin(r), strays(r), r.length, offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length(r)];
+  // The cost of `r` if it beats `than`, else undefined. Costs compare lexicographically, so the dear terms are skipped once a cheaper one has lost.
+  const costIfBetter = (r: Pt[], than: number[]): number[] | undefined => {
+    const c: number[] = [];
+    let ahead = false;
+    for (let i = 0; i < 7; i++) {
+      const v = i === 0 ? collisionsAll(r, than[0]) : i === 1 ? hugs(r) : i === 2 ? overlapsWith(r, others, othersB) : i === 3 ? onMargin(r) : i === 4 ? strays(r) : i === 5 ? r.length : offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b);
+      c.push(v);
+      if (!ahead) { if (v > than[i]!) return undefined; if (v < than[i]!) ahead = true; }
+    }
+    c.push(length(r));
+    return ahead || c[7]! < than[7]! - 0.01 ? c : undefined;
   };
   let bestCost = cost(first);
   if (bestCost[0] === 0 && bestCost[1] === 0 && bestCost[2] === 0) return first;
@@ -194,8 +232,8 @@ function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | unde
     const mids: (number | undefined)[] = horiz(sa) === horiz(sb) ? [undefined, ...lanesX, ...lanesY] : [undefined, ...lanesX];
     for (const m of mids) {
       const r = clean(path(pa, sa, pb, sb, m));
-      const c = cost(r);
-      if (better(c, bestCost)) { best = r; bestCost = c; }
+      const c = costIfBetter(r, bestCost);
+      if (c) { best = r; bestCost = c; }
     }
     // Leaving vertically and entering from a side: the first leg may also stop at a lane, so the route crosses a narrow
     // band between two rows of boxes and runs down the gap between two columns (issue 281).
@@ -204,8 +242,8 @@ function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | unde
       for (const mx of lanesX) {
         if (Math.abs(pb.x - mx) < STUB || (sb === "L" ? mx > pb.x : mx < pb.x)) continue;
         const r = clean([pa, { x: pa.x, y: ly }, { x: mx, y: ly }, { x: mx, y: pb.y }, pb]);
-        const c = cost(r);
-        if (better(c, bestCost)) { best = r; bestCost = c; }
+        const c = costIfBetter(r, bestCost);
+        if (c) { best = r; bestCost = c; }
       }
     }
   }
@@ -224,8 +262,8 @@ function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | unde
       }
       // Not across another line (the line round a side does not cross it either).
       if (!r || others.some((o) => o.some((q, i) => i > 0 && segmentsCross(r![0]!, r![1]!, o[i - 1]!, q)))) continue;
-      const c = cost(r);
-      if (better(c, bestCost)) { best = r; bestCost = c; }
+      const c = costIfBetter(r, bestCost);
+      if (c) { best = r; bestCost = c; }
     }
   }
   return best;
@@ -482,7 +520,11 @@ export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], ob
   }
   const sa = src.owner ? outwardSide(src.box, src.owner) : undefined;
   const sb = tgt.owner ? outwardSide(tgt.box, tgt.owner) : undefined;
-  return header(routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others, frames, bound));
+  const routed = routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others, frames, bound);
+  const moved = header(routed);
+  // The move into the header bends a straight line in the middle: not through a node that the straight line passes.
+  const through = (r: Pt[]) => obstacles.some((o) => routeThroughBox(r, o));
+  return moved !== routed && through(moved) && !through(routed) ? routed : moved;
 }
 
 /**
@@ -642,6 +684,7 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
   // The room on each side is no gap from the line beside the label: the text itself keeps SIDE_GAP from it.
   const padX = ctx.pad ?? 0;
   const text = (c: Rect): Rect => (padX ? { ...c, x: c.x + padX, w: c.w - 2 * padX } : c);
+  const gapMemo = new Map<object, number>();
   const midsMemo = new Map<object, number[]>();
   const mids = (s: { p: Pt; q: Pt }) => { let m = midsMemo.get(s); if (!m) midsMemo.set(s, m = stretchMids(s.p, s.q)); return m; };
   // Closest to the line first; further rings (a row or two away, clearly still beside the edge) only when the near spots are taken.
@@ -650,7 +693,8 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
     const sideGap = ring > 2 ? 8 + (ring - 2) * (w / 2) : Math.min(extra, 8);
     const from = cands.length;
     for (const s of segs) {
-      for (const t of [0.5, gapMid(s.p, s.q), 0.3, 0.7, 0.15, 0.85, ...mids(s)]) {
+      let gm = gapMemo.get(s); if (gm === undefined) gapMemo.set(s, gm = gapMid(s.p, s.q));
+      for (const t of [0.5, gm, 0.3, 0.7, 0.15, 0.85, ...mids(s)]) {
         const mx = s.p.x + (s.q.x - s.p.x) * t, my = s.p.y + (s.q.y - s.p.y) * t;
         if (eq(s.p.y, s.q.y)) cands.push({ x: mx - w / 2, y: my - h - 3 - extra, w, h }, { x: mx - w / 2, y: my + 3 + extra, w, h });
         else cands.push({ x: mx + SIDE_GAP - padX + (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? extra : -extra) : 0), w, h }, { x: mx - w - SIDE_GAP + padX - (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? -extra : extra) : 0), w, h });
@@ -684,10 +728,31 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
   const inFrame = (c: Rect) => !ctx.frame || (c.x >= ctx.frame.x && c.y >= ctx.frame.y && c.x + c.w <= ctx.frame.x + ctx.frame.w && c.y + c.h <= ctx.frame.y + ctx.frame.h);
   const off = cands.filter((c) => !labelOnRoute(text(c), pts) && !tips.some((t) => hit(text(c), t)) );
   const holds = new Set(ctx.containers ?? []);
-  const nodeFree = (c: Rect, margin: number) =>
-    !avoid.some((n) => hit(c, grow(n, margin))) && !(ctx.nodes ?? []).some((n) => hit(c, grow(n, margin)) && !(holds.has(n) && contains(n, c)));
+  const hitM = (c: Box, n: Box, m: number): boolean => c.x < n.x + n.w + m && n.x - m < c.x + c.w && c.y < n.y + n.h + m && n.y - m < c.y + c.h;
+  const nodeFreeMemo = new Map<number, Map<Rect, boolean>>();
+  const nodeFree = (c: Rect, margin: number): boolean => {
+    let memo = nodeFreeMemo.get(margin);
+    if (!memo) nodeFreeMemo.set(margin, memo = new Map());
+    let v = memo.get(c);
+    if (v === undefined) {
+      v = !avoid.some((n) => hitM(c, n, margin)) && !(ctx.nodes ?? []).some((n) => hitM(c, n, margin) && !(holds.has(n) && contains(n, c)));
+      memo.set(c, v);
+    }
+    return v;
+  };
   // The first choice also keeps a few px from other labels, so two labels of close lines do not nearly touch (issue 281).
-  const othersFree = (c: Rect) => !(ctx.routes ?? []).some((r) => labelOnRoute(grow(c, 1), r)) && !(ctx.labels ?? []).some((l) => hit(c, grow(l, LABEL_SPACE)));
+  // A route whose bounds miss the grown spot cannot cross it.
+  const routeBounds = (ctx.routes ?? []).map((r) => ({ r, b: boundsOfPts(r) }));
+  const othersFreeMemo = new Map<Rect, boolean>();
+  const othersFree = (c: Rect): boolean => {
+    let v = othersFreeMemo.get(c);
+    if (v === undefined) {
+      const g = grow(c, 1);
+      v = !routeBounds.some(({ r, b }) => b.x + b.w > g.x && b.x < g.x + g.w && b.y + b.h > g.y && b.y < g.y + g.h && labelOnRoute(g, r)) && !(ctx.labels ?? []).some((l) => hit(c, grow(l, LABEL_SPACE)));
+      othersFreeMemo.set(c, v);
+    }
+    return v;
+  };
   const labelsFree = (c: Rect) => !(ctx.labels ?? []).some((l) => hit(c, grow(l, 1)));
   const pick = (list: Rect[]): Rect | undefined =>
     list.find((c) => nodeFree(c, 4) && othersFree(c)) ??
@@ -710,7 +775,7 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
     }
     return v;
   };
-  const leafFree = (c: Rect) => !avoid.some((n) => hit(c, grow(n, 2))) && !(ctx.nodes ?? []).some((n) => !holds.has(n) && hit(c, grow(n, 2)));
+  const leafFree = (c: Rect) => !avoid.some((n) => hitM(c, n, 2)) && !(ctx.nodes ?? []).some((n) => !holds.has(n) && hitM(c, n, 2));
   // A container's border through the label reads as the label overlapping the container (issue 305): kept only as a last resort.
   const acrossBorder = (c: Rect) => (ctx.containers ?? []).some((n) => hit(c, n) && !contains(n, c));
   // The cheap checks first, nearness last and only for the spots that pass them.
@@ -1101,7 +1166,11 @@ const rectDist = (a: Box, b: Box) => Math.hypot(Math.max(0, b.x - a.x - a.w, a.x
 /** Total length that `r` runs within 6 px of, and along, the other routes. */
 function nearOverlap(r: readonly Pt[], others: readonly (readonly Pt[])[]): number {
   let n = 0;
-  for (const o of others) for (let i = 1; i < r.length; i++) for (let j = 1; j < o.length; j++) n += collinearOverlap(r[i - 1]!, r[i]!, o[j - 1]!, o[j]!, 6);
+  const rb = ptsBounds(r, 6);
+  for (const o of others) {
+    if (!boundsMeet(rb, o)) continue;
+    for (let i = 1; i < r.length; i++) for (let j = 1; j < o.length; j++) n += collinearOverlap(r[i - 1]!, r[i]!, o[j - 1]!, o[j]!, 6);
+  }
   return n;
 }
 
