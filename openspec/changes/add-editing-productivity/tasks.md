@@ -19,9 +19,9 @@ Order: 1 (#58), 2 (#54), 3 (#57), 4 (#55). Each group is one PR; the panel comes
 
 ## 3. Find and replace (#57)
 
-- [ ] 3.1 `src/edit/find-replace.ts`: preview, names-only default with documentation opt-in, name replace merged from the rename planner, documentation replace, clash refusal; tests in `src/edit/find-replace.test.ts` including `*/` escaping
-- [ ] 3.2 Command `sysml.findReplace`, preview list and one-step apply/undo in `src/model-service/service.ts`; test in `src/model-service/find-replace.test.ts`
-- [ ] 3.3 Agent tool `sysml_find_replace` in `src/agent-tools/edit-tools.ts`; tests in `src/agent-tools/find-replace-tool.test.ts`
+- [x] 3.1 `src/edit/find-replace.ts`: preview, names-only default with documentation opt-in, name replace merged from the rename planner, documentation replace, clash refusal; tests in `src/edit/find-replace.test.ts` including `*/` escaping
+- [x] 3.2 Command `sysml.findReplace`, preview list and one-step apply/undo in `src/model-service/service.ts`; test in `src/model-service/find-replace.test.ts`
+- [x] 3.3 Agent tool `sysml_find_replace` in `src/agent-tools/edit-tools.ts`; tests in `src/agent-tools/find-replace-tool.test.ts`
 
 ## 4. General properties panel (#55)
 

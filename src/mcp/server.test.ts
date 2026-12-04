@@ -78,6 +78,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_create_element: { owner: "P::Car", kind: "part", name: "wheel", type: "Engine" },
   sysml_delete_element: { element: "P::Car::engine" },
   sysml_rename_element: { element: "P::Engine", newName: "Motor" },
+  sysml_find_replace: { find: "Engine", replace: "Motor" },
   sysml_set_element_properties: { element: "P::Car::engine", multiplicity: "2" },
   sysml_create_relationship: { kind: "connection", owner: "P::Car", source: "P::Car::engine", target: "P::Car::gearbox" },
   sysml_relationship_kinds: { source: "P::Car::engine", target: "P::Car::gearbox" },

@@ -343,7 +343,7 @@ export function validSelector(sel: unknown): sel is string {
 }
 
 /** Tree commands in the view title (`view/title` of package.json). */
-export const TREE_TITLE_COMMANDS: readonly string[] = ["sysml.tree.newFile", "sysml.tree.newFolder", "sysml.tree.refresh", "sysml.tree.changeView", "sysml.tree.clearSearch", "sysml.search.previous", "sysml.search.next"];
+export const TREE_TITLE_COMMANDS: readonly string[] = ["sysml.tree.newFile", "sysml.tree.newFolder", "sysml.tree.refresh", "sysml.tree.changeView", "sysml.tree.clearSearch", "sysml.search.previous", "sysml.search.next", "sysml.findReplace"];
 
 /** Tree commands a node offers by its context value (`view/item/context` of package.json); a unit test compares this with the manifest. */
 export const TREE_NODE_COMMANDS: readonly { command: string; contextValue: RegExp }[] = [
