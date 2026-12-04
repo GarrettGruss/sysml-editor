@@ -215,6 +215,8 @@ export class PropertiesModel {
   private node: ModelNode | undefined;
   private lastRevision = -1;
   private lastKey = "";
+  /** The declaration the panel last showed, to find it again when its path-based node id stops resolving. */
+  private anchor: { uri: string; kind: string; name: string | undefined; offset: number } | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** False until the view is shown: nothing is built for a view nobody has opened. */
   visible = false;
@@ -235,6 +237,7 @@ export class PropertiesModel {
   select(node: ModelNode | undefined, source: SelectionSource): void {
     if (node?.id === this.node?.id && node?.uri === this.node?.uri && this.lastRevision === this.index.revision) return;
     this.node = node;
+    this.anchor = undefined;
     this.flush(source);
   }
 
@@ -266,6 +269,7 @@ export class PropertiesModel {
   private flush(source: string): void {
     if (!this.visible) return;
     if (this.lastRevision === this.index.revision && source === "revision") return;
+    this.refollow();
     this.builds++;
     const state = buildProperties(this.index, this.node, this.opts.blocker);
     this.lastRevision = this.index.revision;
@@ -274,5 +278,29 @@ export class PropertiesModel {
     this.lastKey = key;
     this.opts.log?.(source, state);
     this.post(state);
+  }
+
+  /** The node id embeds the names on the path, so renaming an ancestor breaks it: find the declaration again and re-select it. */
+  private refollow(): void {
+    if (!this.node) return;
+    const el = resolveNode(this.index, this.node);
+    if (el) {
+      this.anchor = { uri: el.uri, kind: el.kind, name: el.name, offset: el.range.start.offset };
+      return;
+    }
+    const a = this.anchor;
+    const doc = a && this.index.getDocument(a.uri);
+    if (!a || !doc) return;
+    let best: Element | undefined;
+    const walk = (e: Element): void => {
+      if (e.kind === a.kind && e.name === a.name && (!best || Math.abs(e.range.start.offset - a.offset) < Math.abs(best.range.start.offset - a.offset))) best = e;
+      for (const m of e.members) walk(m);
+    };
+    for (const r of doc.model.roots) walk(r);
+    const node = best && nodeForElement(this.index, best);
+    if (best && node) {
+      this.node = node;
+      this.anchor = { uri: best.uri, kind: best.kind, name: best.name, offset: best.range.start.offset };
+    }
   }
 }
