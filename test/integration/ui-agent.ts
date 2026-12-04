@@ -240,11 +240,24 @@ export function uiAgentTests(c: Ctx): Test[] {
       await vscode.commands.executeCommand("vscode.openWith", uriOf("tmp-ui-a.sysmld"), "sysml.diagram");
       await vscode.commands.executeCommand("vscode.openWith", uriOf("tmp-ui-b.sysmld"), "sysml.diagram");
       await waitFor(async () => (await state()).activeEditor?.path === rel("tmp-ui-b.sysmld"), 10000, "b is active");
-      const r = ok(await call("sysml_ui_command", { command: "workbench.action.navigateBack" }), "back");
-      assert.strictEqual(r.json.completed, true);
-      await waitFor(async () => (await state()).activeEditor?.path === rel("tmp-ui-a.sysmld"), 10000, "back shows a");
-      ok(await call("sysml_ui_command", { command: "workbench.action.navigateForward" }), "forward");
-      await waitFor(async () => (await state()).activeEditor?.path === rel("tmp-ui-b.sysmld"), 10000, "forward shows b");
+      // VS Code records an editor in its navigation history asynchronously, so a Back issued right after the
+      // open can find no entry and do nothing. Re-issue it only while b is still active (a no-op Back changes
+      // nothing, so repeating is safe) until a shows.
+      const activeIs = async (f: string) => (await state()).activeEditor?.path === rel(f);
+      await waitFor(async () => {
+        const r = ok(await call("sysml_ui_command", { command: "workbench.action.navigateBack" }), "back");
+        assert.strictEqual(r.json.completed, true);
+        const end = Date.now() + 1500;
+        while (Date.now() < end) { if (await activeIs("tmp-ui-a.sysmld")) return true; await new Promise((res) => setTimeout(res, 50)); }
+        return false;
+      }, 30000, "back shows a");
+      // Forward has the same asynchrony: a's history position is settled once a is active, but retry the same way.
+      await waitFor(async () => {
+        ok(await call("sysml_ui_command", { command: "workbench.action.navigateForward" }), "forward");
+        const end = Date.now() + 1500;
+        while (Date.now() < end) { if (await activeIs("tmp-ui-b.sysmld")) return true; await new Promise((res) => setTimeout(res, 50)); }
+        return false;
+      }, 30000, "forward shows b");
     })],
 
     ["Tree through the tools: list, select one node (several are refused), collapse all, refresh, create a diagram with its default name, then undo, dirty and save", withFleet({

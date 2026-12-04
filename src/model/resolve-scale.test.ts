@@ -45,12 +45,19 @@ function resolveAllRefs(index: ModelIndex, copies: number, everyCopy = false): {
 
 describe("resolver scaling with same-named root packages", () => {
   it("stays fast and roughly linear as copies grow", () => {
+    // Shared CI runners add large one-off pauses (GC, noisy neighbours, JIT warm-up) to any single timing.
+    // Noise only ever adds time, so take the minimum of several runs per size, after a warm-up. Quadratic
+    // growth raises every run, so the minimum still shows it (about 13x against the 8x bound).
+    resolveAllRefs(build(10), 10);
     const timings = new Map<number, number>();
     for (const n of [10, 20, 37]) {
-      const index = build(n);
-      const { ms, count } = resolveAllRefs(index, n);
-      expect(count).toBeGreaterThan(30);
-      timings.set(n, ms);
+      const runs: number[] = [];
+      for (let i = 0; i < 5; i++) {
+        const { ms, count } = resolveAllRefs(build(n), n);
+        expect(count).toBeGreaterThan(30);
+        runs.push(ms);
+      }
+      timings.set(n, Math.min(...runs));
     }
     console.log("resolver-scale ms", Object.fromEntries(timings));
     expect(timings.get(37)!).toBeLessThan(1000);
