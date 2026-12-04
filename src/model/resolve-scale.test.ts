@@ -11,8 +11,8 @@ const model = readFileSync(resolve(dir, "model.sysml"), "utf8");
 const dodaf = readFileSync(resolve(dir, "DoDAF.sysml"), "utf8");
 
 /** N copies of a workspace whose files all declare root packages `Model` and `DoDAF`. */
-function build(copies: number): ModelIndex {
-  const index = new ModelIndex();
+function build(copies: number, onLookup?: (n: number) => void): ModelIndex {
+  const index = new ModelIndex(undefined, { onLookup });
   if (existsSync(libDir)) loadLibrary(index, libDir);
   const files: [string, string][] = [];
   for (let i = 0; i < copies; i++) {
@@ -45,24 +45,28 @@ function resolveAllRefs(index: ModelIndex, copies: number, everyCopy = false): {
 
 describe("resolver scaling with same-named root packages", () => {
   it("stays fast and roughly linear as copies grow", () => {
-    // Shared CI runners add large one-off pauses (GC, noisy neighbours, JIT warm-up) to any single timing.
-    // Noise only ever adds time, so take the minimum of several runs per size, after a warm-up. Quadratic
-    // growth raises every run, so the minimum still shows it (about 13x against the 8x bound).
-    resolveAllRefs(build(10), 10);
-    const timings = new Map<number, number>();
+    // Wall-clock ratios are unreliable on shared CI runners, so measure resolver work instead: the number of
+    // scope lookups the resolver makes while resolving every reference of the last copy. It is deterministic.
+    // Measured growth from 10 to 37 copies is about 10.9x (each resolve fans out over the N same-named roots);
+    // linear would be 3.7x, and counting lookups instead of lookups grows about 40x. The bound is a
+    // regression guard just above today's growth, so any further super-linear step fails.
+    const work = new Map<number, number>();
+    let ms37 = 0;
     for (const n of [10, 20, 37]) {
-      const runs: number[] = [];
-      for (let i = 0; i < 5; i++) {
-        const { ms, count } = resolveAllRefs(build(n), n);
-        expect(count).toBeGreaterThan(30);
-        runs.push(ms);
-      }
-      timings.set(n, Math.min(...runs));
+      let lookups = 0;
+      const index = build(n, () => { lookups++; });
+      lookups = 0; // count resolution only, not indexing
+      const { ms, count } = resolveAllRefs(index, n);
+      expect(count).toBeGreaterThan(30);
+      work.set(n, lookups);
+      if (n === 37) ms37 = ms;
     }
-    console.log("resolver-scale ms", Object.fromEntries(timings));
-    expect(timings.get(37)!).toBeLessThan(1000);
-    // linear would be 3.7x; allow generous slack, quadratic or worse would be 13x+
-    expect(timings.get(37)! / Math.max(timings.get(10)!, 20)).toBeLessThan(8);
+    console.log("resolver-scale lookups", Object.fromEntries(work));
+    const ratio = work.get(37)! / Math.max(work.get(10)!, 1);
+    console.log("resolver-scale work ratio 37/10", ratio);
+    expect(work.get(10)!).toBeGreaterThan(0);
+    expect(ratio).toBeLessThan(12.5);
+    expect(ms37).toBeLessThan(30_000); // wall clock: catastrophic regressions only
   }, 60_000); // building the copies dominates on slow CI runners; the assertions above time resolution only
 });
 

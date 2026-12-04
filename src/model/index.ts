@@ -29,6 +29,8 @@ export interface ModelIndexOptions {
    * full synchronous one (tests, scripts).
    */
   details?: DetailsProvider;
+  /** Test hook: called with the each resolver scope lookup, with the number of candidates it returned (resolution work). */
+  onLookup?: (candidates: number) => void;
 }
 
 export interface ModelChangeEvent {
@@ -72,6 +74,7 @@ export class ModelIndex {
   private readonly listeners = new Set<(e: ModelChangeEvent) => void>();
   private readonly resolver: Resolver;
   private readonly details?: DetailsProvider;
+  private readonly onLookup?: (candidates: number) => void;
   /** Last text per URI that was parsed synchronously because details were unavailable, with its result. */
   private readonly syncResolved = new Map<string, { text: string; parsed: ParsedDocument }>();
   private readonly inFlight = new Set<Promise<void>>();
@@ -85,10 +88,11 @@ export class ModelIndex {
     opts: ModelIndexOptions = {},
   ) {
     this.details = opts.details;
+    this.onLookup = opts.onLookup;
     this.resolver = new Resolver({
       modelOf: (uri) => this.docs.get(uri)?.model,
-      rootsNamed: (name) => this.unshadowed(name, this.roots.get(name) ?? []),
-      withQualifiedName: (qn) => this.unshadowed(qn.split("::")[0]!, this.byQn.get(qn) ?? []),
+      rootsNamed: (name) => this.counted(this.unshadowed(name, this.roots.get(name) ?? [])),
+      withQualifiedName: (qn) => this.counted(this.unshadowed(qn.split("::")[0]!, this.byQn.get(qn) ?? [])),
     });
   }
 
@@ -165,6 +169,11 @@ export class ModelIndex {
     const names: string[] = [];
     for (const m of models) for (const r of m?.roots ?? []) names.push(...[r.name, r.shortName].filter((n): n is string => n !== undefined));
     this.resolver.invalidate([uri], names);
+  }
+
+  private counted(list: readonly Element[]): readonly Element[] {
+    this.onLookup?.(list.length);
+    return list;
   }
 
   /** The array for `key` in one of the maps, copied first when the original index still shares it. */
