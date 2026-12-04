@@ -396,7 +396,12 @@ export function editingTests(c: Ctx): Test[] {
       assert.ok(offered[0]!.includes("dependency") && offered[0]!.includes("specialization"), "valid kinds are offered");
       assert.ok(!offered[0]!.includes("satisfy"), "invalid kinds are not offered");
       await clean(model);
-      assert.strictEqual(onDisk(diagram), diagramBefore, "the diagram file is not saved by a model edit");
+      // The model edit writes the line it draws (the placed edge) at once; nothing else of the diagram is saved.
+      const before = JSON.parse(diagramBefore) as DiagramDoc;
+      await waitFor(() => diskDiagram(diagram).edges.some((e) => e.locator?.kind === "dependency"), 15000, "the drawn line is on disk");
+      const after = diskDiagram(diagram);
+      assert.deepStrictEqual(after.nodes, before.nodes, "the diagram's nodes and layout are not saved by a model edit");
+      assert.strictEqual(after.edges.length, 1, "only the new line is added to the diagram file");
       await undoActive();
       await waitFor(() => onDisk(model) === original, 15000, "Undo restores the text");
       // The tree action: pick the other end, then the kind.

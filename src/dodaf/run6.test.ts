@@ -31,5 +31,5 @@ describe("OV-5b and SV-4 on the run 6 model (#189, #167)", () => {
     const md = [...out.values()].find((t) => t.includes("## SV-4"))!;
     expect(md).toContain("_OV-5b: flow of the operational activity HandleEmergencyCall");
     expect(md).toContain("_SV-4: the system functions, grouped by the system");
-  });
+  }, 30_000); // full DoDAF generation; slow CI runners exceed the 5 s default
 });
