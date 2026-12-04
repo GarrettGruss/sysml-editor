@@ -62,7 +62,19 @@ Agent tools SHALL include a validate tool that reports syntax errors and unresol
 - **THEN** it returns an empty list
 
 ### Requirement: Published tool contract
-Every agent tool SHALL declare an `outputSchema` (JSON Schema, object type, per MCP 2025-06-18) next to its input schema, and a successful call SHALL return `structuredContent` matching it, together with the same result as text for clients that ignore structured content. A tool whose result is text (markdown or CSV) SHALL return it as `{ "text": ... }`. An error result SHALL carry no structured content. The input and output schema of every tool SHALL be published as [`schemas/mcp-tools.schema.json`](../../../../../schemas/mcp-tools.schema.json), generated from the tool definitions by `npm run generate:manifest`; a test SHALL fail when the file is out of date, and another SHALL validate each tool result in the tool tests against its output schema.
+Every agent tool SHALL declare an `outputSchema` (JSON Schema, object type, per MCP 2025-06-18) next to its input schema, and a successful call SHALL return `structuredContent` matching it, together with the same result as text for clients that ignore structured content. The input and output schema of every tool SHALL be published as [`schemas/mcp-tools.schema.json`](../../../../../schemas/mcp-tools.schema.json), generated from the tool definitions by `npm run generate:manifest`.
+
+#### Scenario: Text result
+- **WHEN** a tool's result is text (markdown or CSV)
+- **THEN** it is returned as `{ "text": ... }`
+
+#### Scenario: Error result
+- **WHEN** a tool call fails
+- **THEN** the error result carries no structured content
+
+#### Scenario: Results validated in tests
+- **WHEN** the tool tests run
+- **THEN** another test validates each tool result against its output schema
 
 #### Scenario: Structured result
 - **WHEN** an agent calls validate over MCP
