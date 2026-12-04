@@ -60,8 +60,6 @@ Add Child, Rename (F2), Delete, Redefine Inherited Feature and Create Relationsh
 
 **Find and Replace in Model...** lists every planned rename in a checkable preview, follows references and diagram files, and applies the rest as one undoable edit.
 
-> TODO: screenshot `docs/images/find-replace.png` (alt: "Find and Replace preview listing planned changes with checkboxes"). Capture with `sysml_ui_screenshot` once VS Code is running; no image yet.
-
 ### Draw General and Interconnection diagrams
 
 A `.sysmld` file opens as a graphical General, Interconnection or Requirements view that follows the model within a second of a text edit; layout and style are stored in the diagram file ([format](docs/diagram-format.md)).
@@ -102,7 +100,13 @@ The **Properties** view below the tree shows the selected element's name, kind, 
 
 Agents read, validate and edit the model and diagrams through MCP tools (`sysml_*`) with the same operations as the UI, and can ask what you are looking at; the guides ship in the server via `sysml_guide`. See [docs/agents.md](docs/agents.md).
 
-> TODO: screenshot `docs/images/agent-flow.png` (alt: "An agent session editing the model through MCP tools beside the diagram"). Capture with `sysml_ui_screenshot` once VS Code is running; no image yet.
+```mermaid
+flowchart LR
+  A[Agent<br/>Claude Code] -- sysml_* tools --> B[MCP bridge<br/>sysml mcp]
+  B --> C[SysML Editor<br/>in VS Code]
+  C -- minimal edit, saved at once --> D[.sysml files]
+  C -- redraws --> E[Diagrams and<br/>requirements editor]
+```
 
 ### Generate DoDAF 2.02 documents
 
