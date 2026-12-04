@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { makeExcludeFilter } from "../workspace/exclude.js";
 import { ModelIndex, LIBRARY_URI_SCHEME } from "../model/index.js";
 import {
-  affectedDiagramNodes, affectedFolderNodes, diagramRoots, diagramChildren, diagramFolderInfo, diagramKindLabel, diagramNode, folderChain, isExcludedPath, visibleDiagrams, hasDiagramBelow, childNodes, fileChildren, folderChildren, folderInfo, folderParent, folderRoots, hasSysmlBelow, fileNode, folderNode, type FolderEnv, elementNames, nodeForElement, firstErrorPosition, firstErrorText, isErrorNode, iconKeyOf, nodeAtOffset, nodeInfo, resolveNode, rootNodes,
+  affectedDiagramNodes, affectedFolderNodes, diagramRoots, diagramChildren, diagramFolderInfo, diagramKindLabel, diagramNode, folderChain, isExcludedPath, visibleDiagrams, hasDiagramBelow, childNodes, fileChildren, folderChildren, folderInfo, folderParent, folderRoots, hasSysmlBelow, fileNode, folderNode, type FolderEnv, elementNames, nodeForElement, firstErrorPosition, firstErrorText, isErrorNode, iconKeyOf, nodeAtOffset, nodeInfo, resolveNode, rootNodes, elementContextValue,
   allChildren, allFolderInfo, buildAllFilter, buildDiagramFilter, buildElementFilter, keepElementNodes, keepFolderNodes, matchesQuery,
   type ModelNode,
 } from "./tree-model.js";
@@ -430,5 +430,18 @@ describe("All view", () => {
     expect(byFile.folders.has("file:///w/Alpha")).toBe(true);
     expect(byFile.matches).toBe(1);
     expect([...buildAllFilter(ix, diagrams, "m.sysml").files]).toEqual(["file:///w/m.sysml"]);
+  });
+});
+
+describe("elementContextValue", () => {
+  const ix = new ModelIndex();
+  ix.setDocument("file:///w/c.sysml", "package C { part def V { attribute mass; } part v : V; part e; part w : V { attribute :>> mass; } }");
+  const q = (n: string) => ix.findByQualifiedName(n)[0]!;
+  it("offers Redefine only on a usage with a redefinable inherited feature", () => {
+    expect(elementContextValue(ix, q("C::v"), false)).toBe("sysmlElementRedefinable");
+    expect(elementContextValue(ix, q("C::V"), false)).toBe("sysmlElement");
+    expect(elementContextValue(ix, q("C::e"), false)).toBe("sysmlElement");
+    expect(elementContextValue(ix, q("C::w"), false)).toBe("sysmlElement");
+    expect(elementContextValue(ix, q("C::v"), true)).toBe("sysmlElementReadOnly");
   });
 });

@@ -6,7 +6,7 @@ import type { Ctx } from "./diagram-interaction.js";
 
 type Test = [name: string, fn: () => Promise<void>];
 
-const VIEWS = ["AV-1", "AV-2", "CV-1", "CV-2", "OV-1", "OV-2", "OV-4", "OV-5a", "OV-5b", "OV-6c", "SV-1", "SV-2", "SV-4", "SV-5a", "SV-10c", "StdV-1", "DIV-2"];
+const VIEWS = ["AV-1", "AV-2", "CV-1", "CV-2", "OV-1", "OV-2", "OV-4", "OV-5a", "OV-5b", "OV-6c", "SV-1", "SV-1-Structure", "SV-2", "SV-4", "SV-5a", "SV-10c", "StdV-1", "DIV-2"];
 
 /** The DoDAF generator against the real editor: a small tagged model, every view, every link. */
 export function dodafTests(c: Ctx): Test[] {

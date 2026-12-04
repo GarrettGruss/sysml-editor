@@ -53,7 +53,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
         obj(
           {
             kind: str, name: str, qualifiedName: str, owner: str, file: str, startLine: int, endLine: int, readOnly: bool, ref: bool, documentation: str, multiplicity: str,
-            types: strings, metadata: strings, specializes: strings, subsets: strings, redefines: strings, ownedMembers: objs, ownedMembersTotal: int, relationships: objs, note: str,
+            types: strings, metadata: strings, specializes: strings, subsets: strings, redefines: strings, ownedMembers: objs, ownedMembersTotal: int, inheritedFeatures: objs, relationships: objs, note: str,
           },
           ["kind", "qualifiedName"],
         ),
@@ -104,6 +104,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_set_element_properties: edit({ qualifiedName: str }),
   sysml_repair_element: edit({ op: str }),
   sysml_create_relationship: edit({ created: obj({ kind: str }, ["kind"]), diagram: anyObj }),
+  sysml_redefine_feature: edit({ redefined: obj({ usage: str, feature: str }, ["usage", "feature"]) }),
   sysml_set_transition: edit({ changed: obj({ guard: str, trigger: str }) }),
   sysml_create_requirement: edit({ created: obj({ kind: str, name: str, qualifiedName: str, id: str, shortName: str }, ["kind", "qualifiedName"]) }),
 

@@ -33,6 +33,11 @@ export function registerModelCommands(deps: { model: WorkspaceModel; actions: Mo
       if (!el) return noElement();
       await deps.actions.convert({ element: el });
     }),
+    registerCommand("sysml.tree.redefine", async (node?: ModelNode) => {
+      const el = await elementOf(node);
+      if (!el) return noElement();
+      await deps.actions.redefine(el);
+    }),
     registerCommand("sysml.tree.replaceReference", async (node?: ModelNode) => {
       const el = await elementOf(node);
       if (!el) return noElement();
