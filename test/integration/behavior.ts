@@ -185,7 +185,12 @@ export function behaviorTests(c: Ctx): Test[] {
       const pack = m.nodes.find((n) => n.text?.includes("pack : Pack"))!;
       const ship = m.nodes.find((n) => n.text?.includes("ship : Ship"))!;
       const [start, decision, done] = [by("start")[0]!, by("decision")[0]!, by("done")[0]!];
-      assert.ok(start.y < pack.y && pack.y < decision.y && decision.y < ship.y && ship.y < done.y, "top to bottom: start, pack, decision, ship, done");
+      // A chain much taller than wide is wrapped into columns in flow order (#253, #256): top to bottom in each column, the next column to its right.
+      const flow = [start, pack, decision, ship, done];
+      for (let i = 1; i < flow.length; i++) {
+        const [a, b] = [flow[i - 1]!, flow[i]!];
+        assert.ok(a.y < b.y || b.x > a.x + a.w, `in flow order: ${a.id} (${a.x},${a.y}) then ${b.id} (${b.x},${b.y}), below it or in the next column`);
+      }
       for (const n of [pack, ship, start, decision, done]) assert.strictEqual(n.parent, by("action").find((x) => x.text?.includes("«action» | deliverOrder"))!.id, "nested inside the owning action");
       assert.strictEqual(m.edges.filter((e) => e.source === decision.id).length, 2, "one outgoing edge per branch");
       assert.strictEqual(m.edges.find((e) => e.source === start.id)!.target, pack.id, "starting from the start node, in order");

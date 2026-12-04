@@ -10,7 +10,7 @@ import {
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
-import { contains, edgeRoute, generalizationTree, lengthenStubs, moveOffDividers, overlapsWith, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
+import { contains, edgeRoute, generalizationTree, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -344,7 +344,9 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   };
   // Route every edge first, in document order: a later edge keeps off the lines of the earlier ones.
   const drawn: { e: VmEdge; pts: Pt[]; ends: Box[] }[] = [];
-  const twinBase = new Map<string, { src: string; pts: Pt[] }>();
+  const twinBase = new Map<string, { src: string; pts: Pt[]; id: string; stored: boolean }>();
+  /** First lines of a pair with a twin whose stored route has bends: the twin, fanned 16 px off, must not make the ends spread pull that route straight (a route the user bent stays as it is). A stored straight route is left to the spreading, so it draws as it did before it was stored. */
+  const keptBases = new Set<string>();
   const fanUsed = new Map<string, Set<number>>();
   // Self-transitions are planned first (loops and labels together, once per node): other lines keep off them.
   const loopEdges = new Map<string, VmEdge[]>();
@@ -420,8 +422,9 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     // Edges between the same two ends are fanned: the n-th is offset 16 px sideways from the first one's route (D74, #215).
     const pair = [e.source, e.target].sort().join("\u0000");
     const twin = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && ((d.e.source === e.source && d.e.target === e.target) || (d.e.source === e.target && d.e.target === e.source))).length;
-    if (twin === 0) twinBase.set(pair, { src: e.source, pts });
-    else if (!extras.overrides?.get(e.id)?.points && twinBase.has(pair) && (!e.points || overlapsWith(pts, drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && [d.e.source, d.e.target].sort().join("\u0000") === pair).map((d) => d.pts)) > 0)) {
+    if (twin === 0) twinBase.set(pair, { src: e.source, pts, id: e.id, stored: (e.points?.length ?? 0) > 2 });
+    else if (twinBase.get(pair)?.stored) keptBases.add(twinBase.get(pair)!.id);
+    if (twin > 0 && !extras.overrides?.get(e.id)?.points && twinBase.has(pair) && (!e.points || runsOnTop(pts, drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && [d.e.source, d.e.target].sort().join("\u0000") === pair).map((d) => d.pts)))) {
       const base = twinBase.get(pair)!;
       const same = base.src === e.source;
       // The wanted offset first; when it runs into a node, the nearest offset this pair has not used yet.
@@ -447,7 +450,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     return (pts: Pt[]) => routeFits(pts, s, t) && !mine.some((o) => routeThroughBox(pts, o));
   };
   const movable = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points);
-  spreadEnds(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo, ok: okFor(d) })));
+  spreadEnds(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) })));
   // Different pairs that still run on one channel are pulled apart (#227).
   separateChannels(movable.map((d) => ({ pts: d.pts, pair: pairKey(d.e), ok: okFor(d) })));
   // Two lines whose middle legs cross in one gap trade those legs (issue 299).
