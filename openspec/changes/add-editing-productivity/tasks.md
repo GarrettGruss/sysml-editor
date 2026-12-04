@@ -4,18 +4,18 @@ Order: 1 (#58), 2 (#54), 3 (#57), 4 (#55). Each group is one PR; the panel comes
 
 ## 1. Redefine an inherited feature (#58)
 
-- [ ] 1.1 Add `planRedefine` in `src/edit/redefine.ts`, export from `src/edit/index.ts`; tests in `src/edit/redefine.test.ts` for every scenario (definition text unchanged, result parses, refused cases)
-- [ ] 1.2 Service operation in `src/model-service/service.ts` and command `sysml.tree.redefine` (context menu on an inherited node, `package.json`); test in `src/model-service/redefine.test.ts`
-- [ ] 1.3 Agent tool `sysml_redefine_feature` in `src/agent-tools/edit-tools.ts`; `sysml_get_element` reports inherited features; tests in `src/agent-tools/redefine-tool.test.ts`
-- [ ] 1.4 Integration test in `test/integration/` for the tree action and the tree showing the redefinition
+- [x] 1.1 Add `planRedefine` in `src/edit/redefine.ts`, export from `src/edit/index.ts`; tests in `src/edit/redefine.test.ts` for every scenario (definition text unchanged, result parses, refused cases)
+- [x] 1.2 Service operation in `src/model-service/service.ts` and command `sysml.tree.redefine` (context menu on an inherited node, `package.json`); test in `src/model-service/redefine.test.ts`
+- [x] 1.3 Agent tool `sysml_redefine_feature` in `src/agent-tools/edit-tools.ts`; `sysml_get_element` reports inherited features; tests in `src/agent-tools/redefine-tool.test.ts`
+- [x] 1.4 Integration test in `test/integration/` for the tree action and the tree showing the redefinition
 
 ## 2. Create a relationship (#54)
 
-- [ ] 2.1 `src/edit/relationship-kinds.ts` (table, reasons) over the existing planners; `src/edit/relationship-kinds.test.ts` for valid and invalid pairs
-- [ ] 2.2 `relate` intent in `src/diagram/protocol.ts`, host handling in `src/diagram/diagram-editor.ts` (pick, one undo entry, no layout save); `src/diagram/relate.test.ts`
-- [ ] 2.3 Context menu for two selected nodes in `src/webview/diagram/menu.ts`; test in `src/webview/diagram/menu.test.ts`
-- [ ] 2.4 Tree action `sysml.tree.createRelationship` and target picker (`src/tree/`, `package.json`); test with a stubbed picker
-- [ ] 2.5 Agent tool `sysml_relationship_kinds` in `src/agent-tools/`; test in `src/agent-tools/relationship-kinds-tool.test.ts`
+- [x] 2.1 `src/edit/relationship-kinds.ts` (table, reasons) over the existing planners; `src/edit/relationship-kinds.test.ts` for valid and invalid pairs
+- [x] 2.2 `relate` intent in `src/diagram/protocol.ts`, host handling in `src/diagram/diagram-editor.ts` (pick, one undo entry, no layout save); `src/diagram/relate.test.ts`
+- [x] 2.3 Context menu for two selected nodes in `src/webview/diagram/menu.ts`; test in `src/webview/diagram/menu.test.ts`
+- [x] 2.4 Tree action `sysml.tree.createRelationship` and target picker (`src/tree/`, `package.json`); test with a stubbed picker
+- [x] 2.5 Agent tool `sysml_relationship_kinds` in `src/agent-tools/`; test in `src/agent-tools/relationship-kinds-tool.test.ts`
 
 ## 3. Find and replace (#57)
 

@@ -141,6 +141,14 @@ export function overlapsWith(r: readonly Pt[], others: readonly (readonly Pt[])[
   return n;
 }
 
+/**
+ * Whether `r` runs on top of another route for more than a stub: a shared end point or a short common stretch at an end is left to
+ * spreadEnds, so a route a user drew (from a handle, or bent) is not replaced by a fanned copy for touching the twin's end.
+ */
+export function runsOnTop(r: readonly Pt[], others: readonly (readonly Pt[])[], min = 2 * MIN_END_GAP): boolean {
+  return others.some((o) => r.some((p, i) => i > 0 && o.some((q, j) => j > 0 && collinearOverlap(r[i - 1]!, p, o[j - 1]!, q) > min)));
+}
+
 /** Where along a side an end may attach: the middle first, then spread to the quarters. */
 const ALONG = [0.5, 0.25, 0.75];
 
@@ -512,7 +520,11 @@ export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], ob
   }
   const sa = src.owner ? outwardSide(src.box, src.owner) : undefined;
   const sb = tgt.owner ? outwardSide(tgt.box, tgt.owner) : undefined;
-  return header(routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others, frames, bound));
+  const routed = routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others, frames, bound);
+  const moved = header(routed);
+  // The move into the header bends a straight line in the middle: not through a node that the straight line passes.
+  const through = (r: Pt[]) => obstacles.some((o) => routeThroughBox(r, o));
+  return moved !== routed && through(moved) && !through(routed) ? routed : moved;
 }
 
 /**

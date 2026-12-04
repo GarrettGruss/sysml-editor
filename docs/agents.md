@@ -26,6 +26,8 @@ VS Code is open on that workspace.
 | `sysml_find_replace` | Find and replace across the model. Names only by default (each match is renamed with its references and diagram entries); `scope: documentation` or `both` also changes `doc` text. Previews by default (`items`, `count`); `apply: true` applies everything as one edit and one undo step. Refused, with the clashes listed, when a new name would collide. |
 | `sysml_set_element_properties` | Change name, short name, type, multiplicity, documentation or the `value` of an attribute (`attribute id = "x";`, a string, number, boolean or `{ raw }`) of an element, or add (`addMetadata`) and remove (`removeMetadata`) metadata usages: `#Tag` prefixes and `@Annotation { attr = value; }` members. |
 | `sysml_create_relationship` | Add a `connect` (connection), `satisfy`, `verify` or `derivation` (a `#derivation connection`) statement, a `succession` (`first a then b;`, optional guard), a `transition` (`transition first a accept T if g do e then b;`) a `message` (`message [name] [of T] from a to b;`, ordered after the last message), an `allocate` (`allocate a to b;`) or a `flow` (`flow [name] [of T] from a to b { doc ... }`, with item type, name and documentation). `metadata` (same shape as in `sysml_create_element`) tags a new `flow`, `allocate` or `connect` statement in the same edit (`#OperationalExchange flow ...`). |
+| `sysml_relationship_kinds` | Which relationship kinds (specialization, satisfy, verify, derivation, allocate, dependency, connect, flow, succession, transition) can go from `source` to `target`, with the reason for each refused kind. Read-only; the same table the diagram and the tree use for Create Relationship. |
+| `sysml_redefine_feature` | Redefine a feature a usage inherits: inserts `attribute :>> mass;` (kind and direction copied; optional `type`, `multiplicity`, `value`) into the usage's body and never edits the definition. Usages only; refused with a reason for an already redefined, library, read-only or non-redefinable feature. `sysml_get_element` lists a usage's `inheritedFeatures`. |
 | `sysml_set_transition` | Change the trigger, guard and effect of an existing transition; the text is parsed before anything changes. |
 | `sysml_repair_element` | Convert an element kind (part def to item def), replace a referenced element, or reverse a relationship; one text edit, refused with a reason when not allowed. |
 | `sysml_create_requirement` | Create a requirement (or `requirement def`) with an optional id (`<'R1'>`) and documentation. |
@@ -33,7 +35,7 @@ VS Code is open on that workspace.
 
 | `sysml_read_verification_matrix` | Read the requirements verification matrix of a package, the same rows, columns and status as the editor's Matrix view: one row per requirement, numbered by ownership, with satisfied by, verification method (from `VerificationMethod` metadata), verified by and status (`not satisfied`, `no verification`, `covered`). `format`: `json` (default), `markdown` or `csv`. Read-only; at most 1000 rows. |
 
-Results are JSON text. The read-only tools (`sysml_list_files`, `sysml_get_element_tree`, `sysml_get_element`, `sysml_validate`, `sysml_get_editor_context`, `sysml_read_verification_matrix`) never write
+Results are JSON text. The read-only tools (`sysml_list_files`, `sysml_get_element_tree`, `sysml_get_element`, `sysml_validate`, `sysml_get_editor_context`, `sysml_read_verification_matrix`, `sysml_relationship_kinds`) never write
 files. The four diagram write tools (`sysml_create_diagram`, `sysml_add_to_diagram`, `sysml_remove_from_diagram`,
 `sysml_layout_diagram`) change only `.sysmld` files, never the model or any `.sysml` file; they are marked as not read-only
 (`readOnlyHint: false` over MCP, the `edits-diagram` tag in the manifest).
@@ -83,7 +85,7 @@ and the model read tools) keep working.
 ## Model edits
 
 `sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_find_replace`, `sysml_set_element_properties`,
-`sysml_create_relationship` and `sysml_set_transition` change the SysML text, the source of truth. They go through the same operations as the tree
+`sysml_create_relationship`, `sysml_redefine_feature` and `sysml_set_transition` change the SysML text, the source of truth. They go through the same operations as the tree
 (Add Child, Rename, Delete) and the diagram editor (palette, connection tool, Delete from Model, inline rename, properties panel), so an agent and a
 person making the same edit produce byte-identical text (a parity test runs each operation both ways).
 
