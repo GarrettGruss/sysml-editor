@@ -44,3 +44,9 @@ export function showMenu<A extends string>(host: HTMLElement, x: number, y: numb
 export function compartmentLabel(t: string, shown: boolean): string {
   return `${shown ? "Hide" : "Show"} ${t === "doc" ? "Description" : t.charAt(0).toUpperCase() + t.slice(1)}`;
 }
+
+/** The two nodes "Create Relationship..." relates (first selected is the source), or undefined unless exactly two resolved nodes are selected and the menu is on one of them. */
+export function relatePair(selection: readonly string[], id: string, resolved: (id: string) => boolean): { sourceId: string; targetId: string } | undefined {
+  if (selection.length !== 2 || !selection.includes(id) || !selection.every(resolved)) return undefined;
+  return { sourceId: selection[0]!, targetId: selection[1]! };
+}

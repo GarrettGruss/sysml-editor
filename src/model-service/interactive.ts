@@ -4,10 +4,11 @@ import type { Element, ModelIndex } from "../model/index.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
 import { ADD_KINDS, confirmationText, deleteImpact, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
 import { allowedChildKinds, kindProblem } from "./kinds.js";
-import { convertTargets, redefineProblem } from "../edit/index.js";
+import { convertTargets, redefineProblem, type FindReplaceItem, type FindReplaceOptions } from "../edit/index.js";
 import { inheritedMembers } from "../model/index.js";
 import { type AddSpec, type ModelService, type Origin, type OpResult, type Target } from "./service.js";
 import type { Placement } from "./diagram-changes.js";
+import { createRelationshipFromTree } from "../tree/create-relationship.js";
 import { showInfo, showWarning } from "../ui-messages.js";
 
 export class ModelActions {
@@ -155,6 +156,15 @@ export class ModelActions {
     return this.report(await this.service.replaceReference(holder, from, to), `Replaced ${from.name ?? from.kind} with ${to.name ?? to.kind}`);
   }
 
+  /** Create Relationship... on a tree element (D97): pick the other end among the valid ones, then the kind. */
+  async createRelationship(target: Target): Promise<OpResult | undefined> {
+    const refusal = this.service.refuseIfInherited(target, "related");
+    if (refusal) return this.report(refusal, "");
+    await this.service.ready();
+    const r = await createRelationshipFromTree({ service: this.service, index: this.index, pick: (items, o) => this.ui().pick(items as never, o) as never }, target.element);
+    return r ? this.report(r, "Created the relationship") : undefined;
+  }
+
   async reverse(target: Target): Promise<OpResult | undefined> {
     const refusal = this.service.refuseIfInherited(target, "reversed");
     if (refusal) return this.report(refusal, "");
@@ -173,5 +183,53 @@ export class ModelActions {
     }
     const r = await this.service.deleteElement(target, opts.origin);
     return this.report(r, `Deleted ${el.name ?? el.kind}`);
+  }
+
+  /**
+   * Find and Replace in Model…: ask for the text and the options, show the checkable preview (count in the title) and
+   * apply the checked items as one edit. If the model changed while the list was open, the list is rebuilt and the user told.
+   */
+  async findReplace(): Promise<OpResult | undefined> {
+    const find = await this.ui().input({ title: "Find and Replace in Model (1/2)", prompt: "Text to find in names (and optionally documentation)" });
+    if (!find) return undefined;
+    const replace = await this.ui().input({ title: "Find and Replace in Model (2/2)", prompt: `Replace '${find}' with` });
+    if (replace === undefined) return undefined;
+    const optionItems = [
+      { label: "Match case", key: "matchCase" },
+      { label: "Whole word", key: "wholeWord" },
+      { label: "Also replace in documentation text", key: "documentation", description: "names are always replaced" },
+    ];
+    const picked = await this.ui().pickMany(optionItems, { title: "Find and Replace: options", placeHolder: "Tick the options you want (none is fine)" });
+    if (!picked) return undefined;
+    const has = (k: string) => picked.some((p) => p.key === k);
+    const o: FindReplaceOptions = { find, replace, scope: has("documentation") ? "both" : "names", matchCase: has("matchCase"), wholeWord: has("wholeWord") };
+    let shown: FindReplaceItem[] | undefined;
+    for (;;) {
+      const pre = await this.service.previewFindReplace(o);
+      if (!pre.ok) return this.report({ ok: false, reason: pre.clashes?.length ? `${pre.reason} ${pre.clashes.slice(0, 5).join(" ")}` : pre.reason }, "");
+      if (pre.items.length === 0) {
+        void showInfo(`Nothing to replace: '${find}' was not found${pre.skippedReadOnly ? ` outside library files (${pre.skippedReadOnly} match${pre.skippedReadOnly === 1 ? "" : "es"} in read-only library files are never changed)` : ""}.`);
+        return undefined;
+      }
+      const key = (items: readonly FindReplaceItem[]) => items.map((i) => `${i.id}\0${i.newText}`).join("\n");
+      if (shown && key(shown) !== key(pre.items)) void showInfo("The model changed while the list was open; the list was rebuilt.");
+      shown = pre.items;
+      const rows = shown.map((i) => ({
+        label: `${i.oldText}  →  ${i.newText}`,
+        description: `${i.kind === "name" ? "name" : "documentation"} in ${i.element}`,
+        detail: `${i.uri.split("/").pop()}:${i.line + 1}`,
+        picked: true,
+        item: i,
+      }));
+      const skipped = pre.skippedReadOnly ? `; ${pre.skippedReadOnly} in read-only files skipped` : "";
+      const chosen = await this.ui().pickMany(rows, { title: `Find and Replace: ${rows.length} change${rows.length === 1 ? "" : "s"}${skipped}`, placeHolder: "Untick what to keep, Enter to apply the rest", matchOnDescription: true, matchOnDetail: true });
+      if (!chosen || chosen.length === 0) return undefined;
+      const now = await this.service.previewFindReplace(o);
+      if (!now.ok || key(now.items) !== key(shown)) continue;
+      const r = await this.service.findReplace(o, new Set(chosen.map((c) => c.item.id)));
+      const out = await this.report(r, r.ok ? r.description : "");
+      if (out.ok) void showInfo(`${out.description}. Undo with Ctrl+Z.`);
+      return out;
+    }
   }
 }

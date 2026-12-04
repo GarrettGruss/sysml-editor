@@ -101,12 +101,15 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_create_element: edit({ warning: str, created: element, diagram: obj({ path: str, placed: bool }) }),
   sysml_delete_element: edit({ deleted: str, alsoDeleted: str, warning: str, remainingReferences: int, remainingReferenceLocations: strings }),
   sysml_rename_element: edit({ warning: str, oldQualifiedName: str, qualifiedName: str, referencesUpdated: int, couldNotJudge: int }),
+  sysml_find_replace: obj({ ...editFields, applied: bool, replaced: int, count: int, items: objs, truncated: bool, skippedReadOnly: int }, []),
   sysml_set_element_properties: edit({ qualifiedName: str }),
   sysml_repair_element: edit({ op: str }),
   sysml_create_relationship: edit({ created: obj({ kind: str }, ["kind"]), diagram: anyObj }),
   sysml_redefine_feature: edit({ redefined: obj({ usage: str, feature: str }, ["usage", "feature"]) }),
   sysml_set_transition: edit({ changed: obj({ guard: str, trigger: str }) }),
   sysml_create_requirement: edit({ created: obj({ kind: str, name: str, qualifiedName: str, id: str, shortName: str }, ["kind", "qualifiedName"]) }),
+
+  sysml_relationship_kinds: obj({ source: str, target: str, valid: strings, kinds: arr(obj({ kind: str, valid: bool, reason: str }, ["kind", "valid"])) }, ["source", "target", "valid", "kinds"]),
 
   sysml_read_requirements_document: text,
   sysml_read_verification_matrix: {

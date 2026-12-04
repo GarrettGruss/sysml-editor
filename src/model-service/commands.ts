@@ -28,6 +28,11 @@ export function registerModelCommands(deps: { model: WorkspaceModel; actions: Mo
       if (!el) return noElement();
       await deps.actions.rename({ element: el });
     }),
+    registerCommand("sysml.findReplace", async () => {
+      await deps.model.ready;
+      if (!vscode.workspace.isTrusted) return void showWarning("Find and Replace in Model is not available in an untrusted workspace.");
+      await deps.actions.findReplace();
+    }),
     registerCommand("sysml.tree.convert", async (node?: ModelNode) => {
       const el = await elementOf(node);
       if (!el) return noElement();
@@ -47,6 +52,11 @@ export function registerModelCommands(deps: { model: WorkspaceModel; actions: Mo
       const el = await elementOf(node);
       if (!el) return noElement();
       await deps.actions.reverse({ element: el });
+    }),
+    registerCommand("sysml.tree.createRelationship", async (node?: ModelNode) => {
+      const el = await elementOf(node);
+      if (!el) return noElement();
+      await deps.actions.createRelationship({ element: el });
     }),
     registerCommand("sysml.tree.delete", async (node?: ModelNode) => {
       const el = await elementOf(node);

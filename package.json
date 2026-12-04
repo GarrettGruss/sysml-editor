@@ -121,6 +121,11 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.findReplace",
+        "title": "Find and Replace in Model…",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.tree.convert",
         "title": "Convert Kind…",
         "category": "SysML"
@@ -138,6 +143,11 @@
       {
         "command": "sysml.tree.reverse",
         "title": "Reverse Relationship",
+        "category": "SysML"
+      },
+      {
+        "command": "sysml.tree.createRelationship",
+        "title": "Create Relationship…",
         "category": "SysML"
       },
       {
@@ -393,6 +403,11 @@
           "group": "edit@2.3"
         },
         {
+          "command": "sysml.tree.createRelationship",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
+          "group": "edit@2.4"
+        },
+        {
           "command": "sysml.tree.delete",
           "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@3"
@@ -473,6 +488,10 @@
         },
         {
           "command": "sysml.tree.reverse",
+          "when": "false"
+        },
+        {
+          "command": "sysml.tree.createRelationship",
           "when": "false"
         },
         {
@@ -577,6 +596,11 @@
         }
       ],
       "view/title": [
+        {
+          "command": "sysml.findReplace",
+          "when": "view == sysmlModel && sysml.treeFilter != diagrams",
+          "group": "1_edit@1"
+        },
         {
           "command": "sysml.tree.newFile",
           "when": "view == sysmlModel && sysml.treeFilter != diagrams",
@@ -1771,6 +1795,60 @@
         }
       },
       {
+        "name": "sysml_find_replace",
+        "displayName": "SysML: Find Replace",
+        "modelDescription": "Find and replace text in the model. By default (`scope: names`) only element NAMES are replaced, each through the rename logic (every reference to a renamed element and every diagram file that refers to it is updated, names are quoted when needed). `scope: documentation` replaces only the text inside `doc` comments (never names, keywords or comment delimiters; the comment terminator in the replacement is escaped). `scope: both` does both; documentation is opt-in. Matching is case-insensitive unless `matchCase`; `wholeWord` matches whole words only. Read-only library files and files with syntax errors are skipped. Without `apply: true` it only returns a PREVIEW: `items` (kind, element, file, line, old, new; at most 200, `count` is complete) and changes nothing. With `apply: true` it applies ALL changes as one edit, saved at once and undone in one step, and returns the usual edit result with `replaced` (the number of changes). Refused, with the clashes listed and nothing changed, when a new name would collide with a sibling or with another replaced name, when it would change what another reference resolves to, and in an untrusted workspace (apply only). Preview first, then apply.",
+        "toolReferenceName": "sysmlFindReplace",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "find": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Text to find (plain text, not a pattern)."
+            },
+            "replace": {
+              "type": "string",
+              "maxLength": 1000,
+              "description": "Replacement text; may be empty. Names must stay a single line."
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "names",
+                "documentation",
+                "both"
+              ],
+              "description": "What to replace. Default names."
+            },
+            "matchCase": {
+              "type": "boolean",
+              "description": "Case-sensitive match. Default false."
+            },
+            "wholeWord": {
+              "type": "boolean",
+              "description": "Match whole words only. Default false."
+            },
+            "apply": {
+              "type": "boolean",
+              "description": "Apply the replace. Default false: return the preview only."
+            }
+          },
+          "required": [
+            "find",
+            "replace"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
         "name": "sysml_read_requirements_document",
         "displayName": "SysML: Read Requirements Document",
         "modelDescription": "Read a package as a specification document, the same projection the requirements editor's Document view shows, as Markdown: the title (from a @DocumentRoot annotation, else the package name), a table of contents, numbered sections (1, 1.1, ...; nested packages), their paragraphs (doc and comment text), requirement items (id, name, text, satisfied by / verified by / derived from) and appendices (packages annotated @Appendix, lettered A, B, ...). Section numbers are generated from the nesting and source order and are not stored in the model. Each heading and each requirement is followed by a marker such as `<!-- qn: VehicleSpec::Performance::accel -->` with the qualified name to pass to the edit tools (sysml_set_element_properties, sysml_create_requirement, sysml_create_relationship, ...). `package` is the qualified name of the root package (a nested package reads just that part). Output is limited to 60000 characters; the end then says it was truncated. Read-only.",
@@ -1958,6 +2036,38 @@
               "description": "Only report what would be produced and the gaps; write nothing."
             }
           },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_relationship_kinds",
+        "displayName": "SysML: Relationship Kinds",
+        "modelDescription": "List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connect, flow, succession, transition. Each kind is reported valid or refused, with the reason for a refused one (\"A satisfy cannot go from A to B: ...\"). Read-only; it is the same table the diagram's and the tree's Create Relationship use. Create the relationship with sysml_create_relationship. Returns JSON: { source, target, valid: [kind], kinds: [{ kind, valid, reason? }] }.",
+        "toolReferenceName": "sysmlRelationshipKinds",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "read-only"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the element the relationship starts at."
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the element it ends at."
+            }
+          },
+          "required": [
+            "source",
+            "target"
+          ],
           "additionalProperties": false
         }
       },

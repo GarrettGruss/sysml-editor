@@ -363,7 +363,7 @@ export async function run(): Promise<void> {
     }],
   ];
 
-  const TOOL_COUNT = 34; // every sysml_ tool in the manifest, including the seven UI-control tools, the two tutor tools and the DoDAF generator and sysml_guide
+  const TOOL_COUNT = ((ext!.packageJSON as { contributes: { languageModelTools: { name: string }[] } }).contributes.languageModelTools).filter((t) => t.name.startsWith("sysml_")).length; // every sysml_ tool in the manifest
 
   const tests: Test[] = [
     ["the tree starts in the Elements view", async () => {
@@ -670,7 +670,7 @@ export async function run(): Promise<void> {
   ];
 
   const failures: string[] = [];
-  const only = process.env.SYSML_TEST_FILTER ? new RegExp(process.env.SYSML_TEST_FILTER) : undefined;
+  const only = (process.env.SYSML_TEST_GREP ?? process.env.SYSML_TEST_FILTER) ? new RegExp((process.env.SYSML_TEST_GREP ?? process.env.SYSML_TEST_FILTER)!) : undefined;
   for (const [name, fn] of tests) {
     if (only && !only.test(name)) continue;
     try {

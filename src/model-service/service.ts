@@ -12,11 +12,12 @@ import {
   detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
   freeNodeName, planAddConnectedNode, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
+  planFindReplace, previewFindReplace, type FindReplaceOptions, type FindReplaceResult,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
 import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { ALL_KINDS, DEFINITION_KINDS, USAGE_KINDS, allowedChildKinds, kindProblem } from "./kinds.js";
-import { planFlow, planNest } from "../edit/index.js";
+import { planFlow, planNest, relationshipKinds, type RelationshipKind } from "../edit/index.js";
 import { composeChanges, nestChange, nameNodesChange, placeElementChange, placeNodeAndLineChange, reconnectChange, addStatementChange, removeEntriesChange, retargetChange, type DiagramChange, type Placement } from "./diagram-changes.js";
 import { referenceFor } from "../diagram/resolve.js";
 import { analyze, isSynthetic, virtualNode } from "../model/index.js";
@@ -551,6 +552,29 @@ export class ModelService {
     });
   }
 
+  /** Find and Replace in Model: the list of planned changes (nothing is changed). */
+  previewFindReplace(o: FindReplaceOptions): Promise<FindReplaceResult> {
+    return this.serial(async () => {
+      await this.host.sync();
+      return previewFindReplace(this.index, o);
+    });
+  }
+
+  /**
+   * Apply a find and replace as ONE edit (one undo entry, saved at once): names (declarations, references and
+   * diagram files) and, when asked, documentation text. `only` limits it to the checked items of the preview.
+   */
+  findReplace(o: FindReplaceOptions, only?: ReadonlySet<string>, origin?: Origin): Promise<OpResult> {
+    return this.serial(() =>
+      this.run(
+        async () => planFindReplace(this.index, o, { diagrams: await this.host.closedDiagrams(), ...(only ? { only } : {}) }),
+        () => ({ extra: {} }),
+        origin,
+        () => [],
+      ),
+    );
+  }
+
   private relocateRenamed(old: Element, newName: string): Element | undefined {
     if (old.qualifiedName === undefined) return undefined;
     const parts = old.qualifiedName.split("::");
@@ -1009,6 +1033,42 @@ export class ModelService {
   /** `:> target` on the definition `source`: a model edit, saved at once. The source must be declared here, not inherited. */
   specialize(source: Element, target: Element, origin?: Origin): Promise<OpResult> {
     return this.plain([source, target], ([s, t]) => planSpecialize(this.index, s!, t!), () => [source.uri], origin);
+  }
+
+  /**
+   * Create a relationship of `kind` from `source` to `target` as one model edit, saved at once (D96, D97). The table in the edit
+   * layer decides whether the pair is valid; connect, flow, succession and transition go in the nearest common owner.
+   */
+  relate(source: Element, target: Element, kind: RelationshipKind, origin?: Origin): Promise<OpResult> {
+    const entry = relationshipKinds(this.index, source, target, { deep: true }).find((k) => k.kind === kind);
+    if (!entry) return Promise.resolve({ ok: false, reason: `Unknown relationship kind ${kind}.` });
+    if (!entry.valid) return Promise.resolve({ ok: false, reason: entry.reason ?? `A ${kind} is not valid for this pair.` });
+    const isReq = (e: Element) => e.kind === "requirement" || e.kind === "requirement def";
+    switch (kind) {
+      case "specialization": return this.specialize(source, target, origin);
+      case "satisfy": return isReq(source) ? this.satisfy(source, target, undefined, origin) : this.satisfy(target, source, undefined, origin);
+      case "verify": return isReq(source) ? this.verify(source, target, origin) : this.verify(target, source, origin);
+      case "derivation": return this.derive(source, [target], undefined, origin);
+      case "allocate": return this.allocate(source, target, undefined, origin);
+      case "dependency": return this.dependency(source, target, undefined, origin);
+      default: break;
+    }
+    const owner = kind === "succession" || kind === "transition" ? source.owner : commonOwner(source, target);
+    if (!owner) return Promise.resolve({ ok: false, reason: `There is nowhere to put the ${kind}: the two elements have no common owner.` });
+    if (kind === "connect") return this.connect(owner, { element: source }, { element: target }, origin ?? {});
+    if (kind === "succession") return this.addSuccession(owner, source, target, origin ?? {});
+    if (kind === "transition") return this.addTransition(owner, source, target, {}, origin ?? {});
+    const path = (e: Element): string | undefined => {
+      const names: string[] = [];
+      for (let x: Element | undefined = e; x && x !== owner; x = x.owner) {
+        if (x.name === undefined) return undefined;
+        names.unshift(quoteName(x.name));
+      }
+      return names.length ? names.join(".") : undefined;
+    };
+    const a = path(source), b = path(target);
+    if (a === undefined || b === undefined) return Promise.resolve({ ok: false, reason: "A flow end must be a named element inside the common owner." });
+    return this.addFlow(owner, a, b, origin ?? {});
   }
 
   /**

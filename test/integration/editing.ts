@@ -378,6 +378,38 @@ export function editingTests(c: Ctx): Test[] {
       await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.text?.includes("battery2"))), "battery2 is drawn");
     })],
 
+    ["Create Relationship: two selected nodes offer only valid kinds, the choice is written and saved at once without saving the diagram, and Undo restores the text; the tree action does the same", scenario("EdRel", { "tmp-edrel.sysmld": gen("EdRel") }, async ({ model, diagram }) => {
+      const queue: string[] = [];
+      const offered: string[][] = [];
+      api.diagram.setUi({
+        pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.description ?? i.label)); const want = queue.shift(); return items.find((i) => i.label === want); },
+        fail: async (f) => { rec.fails.push(f); },
+      });
+      const original = onDisk(model);
+      const diagramBefore = onDisk(diagram);
+      // Vehicle (n2) and Engine (n3) are two part definitions: specialization, allocate and dependency are valid, satisfy is not.
+      await gesture(diagram, { kind: "select", id: "n2" });
+      await gesture(diagram, { kind: "select", id: "n3", shift: true });
+      queue.push("Dependency");
+      await gesture(diagram, { kind: "menu", id: "n3", action: "relate" });
+      await waitFor(() => onDisk(model).includes("dependency from Vehicle to Engine;"), 15000, "the dependency is written");
+      assert.ok(offered[0]!.includes("dependency") && offered[0]!.includes("specialization"), "valid kinds are offered");
+      assert.ok(!offered[0]!.includes("satisfy"), "invalid kinds are not offered");
+      await clean(model);
+      assert.strictEqual(onDisk(diagram), diagramBefore, "the diagram file is not saved by a model edit");
+      await undoActive();
+      await waitFor(() => onDisk(model) === original, 15000, "Undo restores the text");
+      // The tree action: pick the other end, then the kind.
+      let rootNode: ModelNode | undefined;
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdRel")), 10000, "the tree has the package");
+      const vehicle2 = api.provider.getChildren(rootNode).find((n) => label(n) === "vehicle2")!;
+      queue.push("vehicle1", "Dependency");
+      await vscode.commands.executeCommand("sysml.tree.createRelationship", vehicle2);
+      await waitFor(() => onDisk(model).includes("dependency from vehicle2 to vehicle1;"), 15000, "the tree action wrote the dependency");
+      await clean(model);
+    })],
+
     ["Tree: Add Child, Rename and Delete (with confirmation) edit the text and the tree", scenario("EdTree", { "tmp-edtree.sysmld": gen("EdTree") }, async ({ model }) => {
       const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
       const child = (p: ModelNode | undefined, l: string) => api.provider.getChildren(p).find((n) => label(n) === l.replace(/ .*$/, "") || label(n) === l);
@@ -472,7 +504,7 @@ export function editingTests(c: Ctx): Test[] {
         await waitFor(async () => !!(await find((await kids())[0], model)), 15000, "the file is in the Folders tree");
         const pkg = async () => await find(await file(), "EdFold");
         const v1 = async () => await find(await pkg(), "vehicle1");
-        assert.strictEqual(api.provider.getTreeItem(await v1()).contextValue, "sysmlElement");
+        assert.match(String(api.provider.getTreeItem(await v1()).contextValue), /^sysmlElement(Redefinable)?$/);
         script.pick = "Part"; script.input = "foldchild";
         await vscode.commands.executeCommand("sysml.tree.addChild", await v1());
         await waitFor(() => onDisk(model).includes("part foldchild;"), 15000, "Add Child wrote the declaration");
