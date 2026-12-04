@@ -120,6 +120,11 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.tree.redefine",
+        "title": "Redefine Inherited Feature…",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.tree.replaceReference",
         "title": "Replace Reference…",
         "category": "SysML"
@@ -353,32 +358,37 @@
         },
         {
           "command": "sysml.tree.addChild",
-          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@1"
         },
         {
           "command": "sysml.tree.rename",
-          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@2"
         },
         {
           "command": "sysml.tree.convert",
-          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@2.1"
         },
         {
+          "command": "sysml.tree.redefine",
+          "when": "view == sysmlModel && viewItem == sysmlElementRedefinable",
+          "group": "edit@2.15"
+        },
+        {
           "command": "sysml.tree.replaceReference",
-          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@2.2"
         },
         {
           "command": "sysml.tree.reverse",
-          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@2.3"
         },
         {
           "command": "sysml.tree.delete",
-          "when": "view == sysmlModel && viewItem == sysmlElement",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@3"
         },
         {
@@ -445,6 +455,10 @@
         },
         {
           "command": "sysml.tree.convert",
+          "when": "false"
+        },
+        {
+          "command": "sysml.tree.redefine",
           "when": "false"
         },
         {
@@ -712,7 +726,7 @@
       {
         "name": "sysml_get_element",
         "displayName": "SysML: Get Element",
-        "modelDescription": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, visibility, owner, owned members (name, kind, direction, type), relationship statements it owns (connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
+        "modelDescription": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, visibility, owner, owned members (name, kind, direction, type), for a usage the `inheritedFeatures` it inherits from its definition (read-only there; sysml_redefine_feature redefines one in the usage), relationship statements it owns (connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
         "toolReferenceName": "sysmlGetElement",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1702,6 +1716,50 @@
           },
           "required": [
             "op"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_redefine_feature",
+        "displayName": "SysML: Redefine Feature",
+        "modelDescription": "Redefine a feature a usage inherits from its definition: inserts `attribute :>> mass;` (the kind keyword and direction are copied from the inherited feature) into the usage's body, creating the body when the usage ends with `;`. The definition that declares the feature is never changed. `usage` is the qualified name of the usage (for example Model::vehicle1), `feature` the inherited feature's name (`mass`) or qualified name (`Model::Vehicle::mass`). Optional `type` (qualified name of an element, or text), `multiplicity` (0..1, *) and `value` (expression text, written after `=`). Offered for usages only, not for a definition's inherited features. Refused, with a reason, for a feature that is already redefined, not inherited, a library or read-only member or one that cannot be redefined, and for files with syntax errors or in an untrusted workspace. Applied directly; one undo step. Afterwards sysml_get_element no longer lists the feature as inherited.",
+        "toolReferenceName": "sysmlRedefineFeature",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "usage": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the usage that inherits the feature."
+            },
+            "feature": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name or qualified name of the inherited feature."
+            },
+            "type": {
+              "type": "string",
+              "description": "Optional type of the redefining feature."
+            },
+            "multiplicity": {
+              "type": "string",
+              "description": "Optional multiplicity, e.g. 0..1 or *."
+            },
+            "value": {
+              "type": "string",
+              "description": "Optional value expression."
+            }
+          },
+          "required": [
+            "usage",
+            "feature"
           ],
           "additionalProperties": false
         }

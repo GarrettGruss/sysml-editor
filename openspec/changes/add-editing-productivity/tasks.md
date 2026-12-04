@@ -4,10 +4,10 @@ Order: 1 (#58), 2 (#54), 3 (#57), 4 (#55). Each group is one PR; the panel comes
 
 ## 1. Redefine an inherited feature (#58)
 
-- [ ] 1.1 Add `planRedefine` in `src/edit/redefine.ts`, export from `src/edit/index.ts`; tests in `src/edit/redefine.test.ts` for every scenario (definition text unchanged, result parses, refused cases)
-- [ ] 1.2 Service operation in `src/model-service/service.ts` and command `sysml.tree.redefine` (context menu on an inherited node, `package.json`); test in `src/model-service/redefine.test.ts`
-- [ ] 1.3 Agent tool `sysml_redefine_feature` in `src/agent-tools/edit-tools.ts`; `sysml_get_element` reports inherited features; tests in `src/agent-tools/redefine-tool.test.ts`
-- [ ] 1.4 Integration test in `test/integration/` for the tree action and the tree showing the redefinition
+- [x] 1.1 Add `planRedefine` in `src/edit/redefine.ts`, export from `src/edit/index.ts`; tests in `src/edit/redefine.test.ts` for every scenario (definition text unchanged, result parses, refused cases)
+- [x] 1.2 Service operation in `src/model-service/service.ts` and command `sysml.tree.redefine` (context menu on an inherited node, `package.json`); test in `src/model-service/redefine.test.ts`
+- [x] 1.3 Agent tool `sysml_redefine_feature` in `src/agent-tools/edit-tools.ts`; `sysml_get_element` reports inherited features; tests in `src/agent-tools/redefine-tool.test.ts`
+- [x] 1.4 Integration test in `test/integration/` for the tree action and the tree showing the redefinition
 
 ## 2. Create a relationship (#54)
 
