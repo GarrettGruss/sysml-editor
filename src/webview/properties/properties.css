@@ -1,0 +1,27 @@
+html, body { margin: 0; padding: 0; background: transparent; }
+body { padding: 6px 10px; font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); color: var(--vscode-foreground); }
+.head { display: flex; gap: 8px; align-items: baseline; margin-bottom: 6px; }
+.kind { font-weight: 600; }
+.qn, .from, .why, .empty, .none { color: var(--vscode-descriptionForeground); }
+.why { font-size: 0.9em; margin: 2px 0 0; }
+label { display: block; margin: 8px 0 2px; }
+input, textarea {
+  box-sizing: border-box; width: 100%; padding: 3px 6px;
+  color: var(--vscode-input-foreground); background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, transparent); border-radius: 2px; font: inherit; outline: none;
+}
+textarea { resize: vertical; }
+input:focus, textarea:focus { border-color: var(--vscode-focusBorder); }
+input:disabled, textarea:disabled { opacity: 0.6; }
+h3 { margin: 14px 0 4px; font-size: 1em; }
+ul { margin: 0; padding: 0; list-style: none; }
+li { padding: 2px 0; }
+.rk { color: var(--vscode-descriptionForeground); }
+a { color: var(--vscode-textLink-foreground); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button {
+  margin-left: 6px; padding: 1px 8px; color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground);
+  border: 0; border-radius: 2px; cursor: pointer; font: inherit;
+}
+button:hover:not(:disabled) { background: var(--vscode-button-secondaryHoverBackground); }
+button:disabled { opacity: 0.5; cursor: default; }

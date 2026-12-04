@@ -472,6 +472,29 @@ export function editingTests(c: Ctx): Test[] {
       assert.strictEqual(onDisk(model), after, "nothing is inserted twice");
     })],
 
+    ["Properties panel: shows the selected usage with inherited features, edits are saved at once, Redefine inserts :>> and the definition is untouched", scenario("EdProps", { "tmp-edprops.sysmld": gen("EdProps") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      const child = (p: ModelNode | undefined, l: string) => api.provider.getChildren(p).find((n) => label(n) === l);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdProps")), 10000, "the tree has the package");
+      type St = { kind: string; ref?: { id: string; uri: string }; fields?: Record<string, { value: string; disabled?: string }>; inherited?: { name: string; canRedefine: boolean; member?: { id: string; uri: string } }[] };
+      const state = () => api.properties.state() as St | undefined;
+      const usage = child(rootNode, "vehicle2")!;
+      api.properties.select(usage);
+      await waitFor(() => state()?.kind === "element" && state()?.fields?.name?.value === "vehicle2", 5000, "the panel shows the usage");
+      const engine = state()!.inherited!.find((i) => i.name === "engine");
+      assert.ok(engine?.canRedefine, "inherited engine can be redefined");
+      const before = onDisk(model);
+      const definition = (t: string) => t.slice(t.indexOf("part def Vehicle"), t.indexOf("part vehicle1"));
+      await api.properties.post({ type: "setProperties", ref: state()!.ref, changes: { documentation: "Panel doc." } });
+      await waitFor(() => onDisk(model).includes("Panel doc."), 15000, "the documentation is saved at once");
+      await clean(model);
+      await api.properties.post({ type: "redefine", ref: state()!.ref, member: engine!.member });
+      await waitFor(() => onDisk(model).includes(":>> engine"), 15000, "the redefinition is written");
+      assert.strictEqual(definition(onDisk(model)), definition(before), "the definition text is unchanged");
+      await waitFor(() => !state()?.inherited?.some((i) => i.name === "engine"), 10000, "the panel no longer offers the redefined feature");
+    })],
+
     ["Elements view, reached through the folders and the file: element nodes are editable (sysmlElement context value, Add Child and Rename work)", scenario("EdFold", { "tmp-edfold.sysmld": gen("EdFold") }, async ({ model }) => {
       {
         const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);

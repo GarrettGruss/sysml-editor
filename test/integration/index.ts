@@ -45,6 +45,8 @@ export interface TestApi {
   };
   /** The search box above the tree; `post` delivers a message as its webview would. */
   search: { post(message: unknown): void; query(): string };
+  /** The Properties view: `post` delivers a message as its webview would; `state` is the last state sent to it. */
+  properties: { post(message: unknown): Promise<void>; state(): unknown; select(node: ModelNode): void };
   /** The input box of New File and New Folder. */
   newEntry: {
     active(): { kind: "file" | "folder"; value: string; validation: { severity: "error" | "info"; message: string } | undefined; label: string | undefined } | undefined;
