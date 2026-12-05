@@ -12,7 +12,7 @@ The tree SHALL offer toggles for standard libraries, user libraries, root namesp
 
 #### Scenario: Edit in library refused
 - **WHEN** the user renames an element under Libraries
-- **THEN** a message explains it is read-only and nothing changes
+- **THEN** a message explains it is read-only and nothing changes, and an agent edit to the same file is refused the same way
 
 ### Requirement: Drag and drop move
 Dragging a tree element onto another SHALL move its declaration when valid, saved at once, and refuse invalid targets with a message.

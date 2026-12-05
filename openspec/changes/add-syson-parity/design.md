@@ -20,7 +20,7 @@ Planners in `src/edit/` return a `PlanResult` that `src/model-service/service.ts
 Anything about how a diagram looks (palette search, snap, helper lines, arrange, hide/fade/pin, find, paths, frame, banner, style) is webview state sent to the host only as a layout change, kept in memory until the user saves. Anything that changes SysML text is a `ModelIntent` handled by a planner. Element fields go in the Properties view (visibility, expressions); structure and navigation go in the tree. Each feature gets its UI in exactly one of these three places, plus an agent tool.
 
 ### D108: Duplicate is a copy planner (#379)
-`planDuplicate(index, ids, { owner, withContents, withReferences })` in `src/edit/duplicate.ts` copies the declaration text, picks a unique name (`name_copy`, `name_copy2`), and by default copies owned contents but not outgoing references (documented). Name clashes or a forbidden owner refuse the whole plan. A diagram node duplicate (palette and Ctrl+D) runs the planner and adds a node for the new element near the original; a multi-selection is one merged plan and one undo step. Tool: `sysml_duplicate_element`.
+`planDuplicate(index, ids, { owner, withContents, withReferences })` in `src/edit/duplicate.ts` copies the declaration text, picks a unique name (`name_copy`, `name_copy2`), copies owned members, and keeps the copy's own outgoing references (its type, redefinitions and targets). Connections to elements outside the copy are not duplicated (settled). Name clashes or a forbidden owner refuse the whole plan. A diagram node duplicate (palette and Ctrl+D) runs the planner and adds a node for the new element near the original; a multi-selection is one merged plan and one undo step. Tool: `sysml_duplicate_element`.
 
 ### D109: Shorthand labels and deletion impact (#389)
 `parseShorthand` in `src/edit/shorthand.ts` parses `name <short> :> sub : Type [0..*]` and `:>> redefined` into the existing set-type, multiplicity, subsetting and redefinition planners; it reports the offending token and applies nothing on error. `planDeleteImpact` returns direct (owned members, references that would dangle) and indirect (diagram nodes, relationships, requirements satisfied) effects; Alt+Delete on a node or edge and the tree Delete open it before confirming. Visibility is a `public|private|protected` prefix set through the Properties view. A model browser is a quick-pick tree over the index used wherever a reference is picked. Nested redefinition `engine.power` inserts `:>> engine.power` in the usage, resolving each segment through `inheritedMembers`; inherited features are still never changed from the usage, only redefined.
@@ -36,8 +36,8 @@ The diagram file stores an optional `frame` (title, kind) and `banner` (text) an
 
 ### D113: New diagram element kinds map to SysML v2 text (#382, #383, #384, #393)
 - Action flow: `first start;` and `done` nodes become the `start`/`done` actions; an items compartment lists `in item`/`out item` usages and adds one with an item picker. Succession guards remain `if` on `then`.
-- States: start and done are `entry; then s;` state-start and `done` markers; entry, do, exit are `entry action a;`, `do action a;`, `exit action a;` members of the state; a transition compartment lists `transition t first a accept e if g then b;` and creates them; exhibit state is `exhibit state s;` in a part.
-- Connectors: port direction is `in|out|inout port p`; an interface between ports is `interface a to b;`, a binding is `bind a = b;` (`connect a = b` is accepted on read, `bind` is written); `allocate a to b` and subsetting `:>` get their own edge styles; redefinition `:>>` edges are drawn distinct.
+- States: a state start is the entry transition `entry; then s;` and done is `then done;` (`start` and `done` are library actions, not keywords); entry, do, exit are `entry action a;`, `do action a;`, `exit action a;` members of the state; a transition compartment lists `transition t first a accept e if g then b;` and creates them; exhibit state is `exhibit state s;` in a part.
+- Connectors: port direction is `in|out|inout port p`; an interface between ports is `interface a to b;`, a binding is `bind a = b;` (grammar `bindingConnectorAsUsage`, `BIND connectorEndMember EQ connectorEndMember`; `connect a = b` is invalid and is never written); `allocate a to b` and subsetting `:>` get their own edge styles; redefinition `:>>` edges are drawn distinct.
 - Occurrences: `timeslice t;` and `snapshot s;` members of an occurrence, item or part usage or definition, drawn with a dashed border and a keyword label, listed in the tree.
 All go through planners (saved at once); node positions and compartment visibility stay in memory.
 
@@ -48,7 +48,7 @@ Only the pairs the SysML spec permits are offered, through the existing relation
 In scope: start/done, entry/do/exit as named or inline `action`, transitions with trigger, guard, effect, and exhibit states. Out of scope: parallel regions beyond `parallel` keyword toggle, `send`/`accept` payload editing beyond text, and state-definition inheritance redefinition. Entry/do/exit edit via the Properties view and the node; each is one planner call.
 
 ### D116: Occurrences and variability are bounded (#393)
-Timeslices and snapshots: create `timeslice`/`snapshot` members of an occurrence, item or part, optionally typed. Variability: `variation part def X { variant part a; variant part b; }` and `variation part x { variant ... }`; the editor creates a `variation`, adds `variant` members, and marks a usage a variant. The configurations table (requirements-editor surface) has one row per feature path of a chosen root and columns for each variation and its variants, shows configurable attributes, and edits only variant choice via `sysml_set_variant` style planners (a `:>>` redefinition choosing a variant). Constraint solving, the Individual and Time roles, `portion`, and full `occurrence` temporal ordering (`then` between timeslices) are out of scope; the table's layout stays in memory until saved.
+Timeslices and snapshots (grammar `portionUsage`, `portionKind`): create `timeslice t;`/`snapshot s;` members of an occurrence, item or part, optionally typed. Variability: `variation part def X { variant part a; variant part b; }` and `variation part x { variant ... }`; the editor creates a `variation`, adds `variant` members, and marks a usage a variant. The configurations table (requirements-editor surface) has one row per feature path of a chosen root and columns for each variation and its variants, shows configurable attributes, and edits only variant choice via `sysml_set_variant` style planners (a `:>>` redefinition choosing a variant). Constraint solving, the Individual and Time roles, `portion`, and full `occurrence` temporal ordering (`then` between timeslices) are out of scope; the table's layout stays in memory until saved.
 
 ### D117: Requirements parts (#385, #386)
 `require constraint { ... }` and `assume constraint { ... }` are members of a requirement, shown in compartments and creatable from the requirements editor or diagram; a stakeholder is `stakeholder s : Part;` referencing an existing part usage (the picker lists only part usages); `frame concern c;` is created from a requirement and shown in a frames compartment. Each can be removed. Table row actions: "Remove from table" hides the row in table state (in memory until saved, never edits the model), "Add sub-requirement" creates a nested `requirement` in the row's requirement, and a hierarchy toggle nests rows by ownership. Delete from model keeps its confirmation.
@@ -68,11 +68,15 @@ New tools: `sysml_duplicate_element`, `sysml_delete_impact`, `sysml_set_expressi
 - [Scope: #393 variability and #383 states could expand] -> bounded in D115 and D116; extras filed as follow-ups.
 - [False positives from specification rules] -> fixtures gate; rules start narrow.
 - [Performance work may change index structures] -> done last in the task order and verified with existing scale tests.
-- [Some SysML text forms differ by tool version, for example `bind` against `connect`] -> the parser accepts both; the writer uses the form already used in the repo.
+
+## Settled decisions
+
+- Duplicate keeps the copy's outgoing references; only owned members are copied (D108).
+- Read-only libraries: editor and agent edits to library files are refused with a message; the files stay writable on disk (D118).
+- Binding connectors are written `bind a = b;` everywhere (D113).
+- First validation rule set, about ten core rules (D119): validateFeatureTypingType, validateFeatureTypingMultiplicity, validateRedefinitionDirectionConformance, validateRedefinitionFeaturingTypes, validateRedefinitionMultiplicityConformance, validateSubsettingMultiplicityConformance, validateMultiplicityBounds, validatePortUsageNestedPorts, validateFeatureDirectionConjugation (port direction), validateConnectorEnds.
+- The configurations table chooses a variant only; no solver, no `portion`, no temporal ordering (D116).
 
 ## Open Questions
 
-- Should duplicate copy outgoing references by default? Proposed: no.
-- Does "read-only library folder" mean refusing edits only, or also making the file system read-only? Proposed: refusing edits only.
-- Which specification constraints are in the first rule set (D119)? Proposed: ten rules on typing, redefinition, multiplicity and directions; to be listed in the first PR.
-- Exact `bind` against `connect` keyword for binding connectors (D113).
+None.
