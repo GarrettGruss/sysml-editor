@@ -48,6 +48,8 @@ Test fixtures in `fixtures/` are git submodules: run `git submodule update --ini
 
 The **SysML Model** view in the activity bar is a tree of the elements in your workspace's `.sysml` files and `.sysmld` diagrams, with search (`kind:`, `in:`, `doc:`), new file and folder actions, and Go to Definition.
 
+Three settings tune the tree and apply at once: `sysml.tree.sort` (`source` or `alphabetical`), `sysml.tree.qualifiedNames` (show `A::B::c` labels) and `sysml.tree.relations` (a Relations branch under each element that declares types, specializations, subsettings, redefinitions, references or connection ends).
+
 ![The SysML Model tree with the Properties panel below it](docs/images/model-tree.png)
 
 ### Edit the model from the tree
