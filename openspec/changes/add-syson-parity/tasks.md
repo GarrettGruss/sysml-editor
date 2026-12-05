@@ -9,7 +9,7 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 2. Find in diagram (#68)
 
-- [ ] 2.1 Find box with next/previous and centred highlight in `src/webview/diagram/`; test in `src/webview/diagram/find.test.ts`
+- [x] 2.1 Find box with next/previous and centred highlight in `src/webview/diagram/`; test in `src/webview/diagram/find.test.ts`
 
 ## 3. Duplicate (#379)
 
