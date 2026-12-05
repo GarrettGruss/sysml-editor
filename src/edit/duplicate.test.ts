@@ -123,4 +123,65 @@ describe("planDuplicate", () => {
     expect(p.ok).toBe(true);
     if (p.ok) expect(p.edits.every((e) => e.range.start === e.range.end)).toBe(true);
   });
+
+  test("createdFor lines up with the elements asked for, whatever their owners", () => {
+    const text = `package P {
+    part def Pd;
+    part car { part a; part b; }
+    part x;
+}
+`;
+    const { ix, q } = setup(text);
+    const p = planDuplicate(ix, [q("P::car::a"), q("P::x"), q("P::car::b")]);
+    expect(p.ok && p.createdFor).toEqual(["P::car::a_copy", "P::x_copy", "P::car::b_copy"]);
+    const { ix: ix2, q: q2 } = setup();
+    const p2 = planDuplicate(ix2, [q2("P::Car::engine"), q2("P::Car")]);
+    expect(p2.ok && p2.createdFor).toEqual([null, "P::Car_copy"]);
+    expect(p2.ok && p2.created).toEqual(["P::Car_copy"]);
+  });
+
+  test("a copy in another owner keeps internal references: connect a.p to b.q now reaches the copy's own parts", () => {
+    const text = `package P {
+    port def Pd;
+    part car {
+        part a { port p : Pd; }
+        part b { port q : Pd; }
+        connect a.p to b.q;
+    }
+    package Q { }
+}
+`;
+    const { ix, q } = setup(text);
+    const p = planDuplicate(ix, [q("P::car")], { owner: q("P::Q") });
+    const out = run(p, text);
+    expect(out).toMatch(/package Q \{\s+part car_copy \{/);
+    expect(out.match(/connect a\.p to b\.q;/g)).toHaveLength(2);
+    expect(p.ok && p.created).toEqual(["P::Q::car_copy"]);
+  });
+
+  test("a copy that would refer to a different element in the new owner is still refused", () => {
+    const text = `package P {
+    part def E;
+    part x : E;
+    package Q { part def E; }
+}
+`;
+    const { ix, q } = setup(text);
+    expect(reason(planDuplicate(ix, [q("P::x")], { owner: q("P::Q") }))).toMatch(/different elements/);
+  });
+
+  test("compact syntax without spaces is removed when references are off", () => {
+    const text = `package P {
+    part def E;
+    part x:E;
+    part y :> x;
+    part z:>x;
+    part w defined by E;
+}
+`;
+    for (const [qn, want] of [["P::x", "part x_copy;"], ["P::y", "part y_copy;"], ["P::z", "part z_copy;"], ["P::w", "part w_copy;"]] as const) {
+      const { ix, q } = setup(text);
+      expect(run(planDuplicate(ix, [q(qn)], { withReferences: false }), text)).toContain(want);
+    }
+  });
 });

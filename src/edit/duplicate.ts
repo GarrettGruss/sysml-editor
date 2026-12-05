@@ -31,8 +31,9 @@ const inside = (e: Element, root: Element): boolean => {
   return false;
 };
 
-/** The reference clauses of a declaration header: `: T`, `:> A, B`, `:>> r`, `::> r`, `specializes`, `subsets`, `redefines`, `references`, `defined by`. */
-const REF_CLAUSE = /\s*(?:::>|:>>|:>|:|specializes|subsets|redefines|references|defined\s+by)\s+[^\s;{[,]+(?:\s*,\s*[^\s;{[,]+)*/g;
+/** The reference clauses of a declaration header: `: T`, `:> A, B`, `:>> r`, `::> r` (with or without spaces, as in `part x:E;`) and the keyword forms `specializes`, `subsets`, `redefines`, `references`, `defined by`. */
+const REF_NAME = "[^\\s;{[,]+(?:\\s*,\\s*[^\\s;{[,]+)*";
+const REF_CLAUSE = new RegExp(`\\s*(?:::>|:>>|:>|:)\\s*${REF_NAME}|\\s+(?:specializes|subsets|redefines|references|defined\\s+by)\\s+${REF_NAME}`, "g");
 
 /** Why `owner` cannot own a copy of `el`, or undefined. */
 export function duplicateOwnerProblem(el: Element, owner: Element): string | undefined {
@@ -89,6 +90,7 @@ export function planDuplicate(index: ModelIndex, elements: readonly Element[], o
   if (opts.name !== undefined && chosen.length > 1) return fail("A name can only be given when one element is duplicated.");
   const taken = new Map<Element, Set<string>>();
   const byOwner = new Map<Element, { el: Element; name: string; text: string }[]>();
+  const copyOf = new Map<Element, { owner: Element; name: string }>();
   for (const el of chosen) {
     const c = checkElement(index, el);
     if (!c.ok) return c;
@@ -117,31 +119,30 @@ export function planDuplicate(index: ModelIndex, elements: readonly Element[], o
     const text = copyText(c.state.text, el, name, withContents, withReferences);
     if (text === undefined) return fail(`${describeElement(el)} could not be copied.`);
     byOwner.set(owner, [...(byOwner.get(owner) ?? []), { el, name, text }]);
+    copyOf.set(el, { owner, name });
   }
   const edits: TextEdit[] = [];
-  const created: { el: Element; owner: Element; name: string }[] = [];
   for (const [owner, items] of byOwner) {
     const r = insertDecls(index, owner, items.map((i) => i.text), "end");
     if (!r.ok) return r;
     edits.push(...r.edits);
-    for (const i of items) created.push({ el: i.el, owner, name: i.name });
   }
   const what = chosen.length === 1 ? describeElement(chosen[0]!) : `${chosen.length} elements`;
   const plan: PlanOk = { ok: true, edits, description: `Duplicate ${what}` };
   const valid = validatePlan(index, plan);
   if (!valid.ok) return valid;
-  const names = created.map((c) => (c.owner.qualifiedName !== undefined ? `${c.owner.qualifiedName}::${quoteName(c.name)}` : undefined));
+  const created = chosen.map((el) => ({ el, owner: copyOf.get(el)!.owner, name: copyOf.get(el)!.name }));
+  const qnOf = (c: { owner: Element; name: string }) => (c.owner.qualifiedName !== undefined ? `${c.owner.qualifiedName}::${quoteName(c.name)}` : undefined);
+  const names = created.map(qnOf);
   // A copy in another owner must keep the meaning of the names it uses.
   const moved = created.filter((c) => c.owner !== c.el.owner);
   if (moved.length) {
-    if (names.some((n, i) => n === undefined && created[i]!.owner !== created[i]!.el.owner)) return fail("The target has no name, so the copy could not be checked; nothing was changed.");
-    const texts = new Map<string, string>();
-    for (const e of valid.edits) texts.set(e.uri, texts.get(e.uri) ?? index.getDocument(e.uri)!.text);
-    const scratchEdits = new Map<string, TextEdit[]>();
-    for (const e of valid.edits) scratchEdits.set(e.uri, [...(scratchEdits.get(e.uri) ?? []), e]);
+    if (created.some((c, i) => names[i] === undefined && c.owner !== c.el.owner)) return fail("The target has no name, so the copy could not be checked; nothing was changed.");
     const after = new Map<string, string>();
-    for (const [uri, es] of scratchEdits) {
-      let t = texts.get(uri)!;
+    const perUri = new Map<string, TextEdit[]>();
+    for (const e of valid.edits) perUri.set(e.uri, [...(perUri.get(e.uri) ?? []), e]);
+    for (const [uri, es] of perUri) {
+      let t = index.getDocument(uri)!.text;
       for (const e of [...es].sort((a, b) => b.range.start - a.range.start)) t = t.slice(0, e.range.start) + e.newText + t.slice(e.range.end);
       after.set(uri, t);
     }
@@ -150,15 +151,23 @@ export function planDuplicate(index: ModelIndex, elements: readonly Element[], o
       const c = created[i]!;
       if (c.owner === c.el.owner) continue;
       const copy = scratch.findByQualifiedName(names[i]!)[0];
-      if (!copy) return fail("The copy could not be checked; nothing was changed.");
+      const origQn = c.el.qualifiedName;
+      if (!copy || origQn === undefined) return fail("The copy could not be checked; nothing was changed.");
+      // A reference to something inside the original must reach the matching element inside the copy.
+      const expect = (q: string | undefined) => (q !== undefined && (q === origQn || q.startsWith(origQn + "::")) ? names[i]! + q.slice(origQn.length) : q);
       const before: (string | undefined)[][] = [];
-      walkReferences(index, (v) => { if (inside(v.holder, c.el)) before.push(v.resolved.map((x) => x?.qualifiedName)); });
+      walkReferences(index, (v) => { if (inside(v.holder, c.el)) before.push(v.resolved.map((x) => expect(x?.qualifiedName))); });
       const now: (string | undefined)[][] = [];
       walkReferences(scratch, (v) => { if (inside(v.holder, copy)) now.push(v.resolved.map((x) => x?.qualifiedName)); });
       const same = before.length === now.length && before.every((b, k) => b.length === now[k]!.length && b.every((q, j) => q === now[k]![j]));
       if (!same) return fail(`The copy of ${describeElement(c.el)} would refer to different elements from ${describeElement(c.owner)}; nothing was changed. Use qualified names or choose another owner.`);
     }
   }
-  const resolved = names.filter((n): n is string => n !== undefined);
-  return { ...valid, ...(resolved.length === names.length ? { created: resolved } : {}) };
+  if (names.some((n) => n === undefined)) return valid;
+  // One entry per requested element: the copy's qualified name, or null for an element that was copied inside another selected one.
+  const createdFor = elements.map((e) => {
+    const i = created.findIndex((x) => x.el === e);
+    return i >= 0 ? names[i]! : null;
+  });
+  return { ...valid, created: names as string[], createdFor };
 }

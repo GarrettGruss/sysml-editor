@@ -72,8 +72,10 @@ export interface PlanOk {
   sources?: PlanSource[];
   /** Nesting: the qualified names before and after the move, and the line ends whose text changed (for diagram files). */
   nest?: { oldQn: string; newQn: string | undefined; endsChanges: { ownerQn: string | undefined; kind: string; oldEnds: string[]; newEnds: string[] }[] };
-  /** Duplicate: the qualified names of the copies, in the order of the elements. */
+  /** Duplicate: the qualified names of the copies (one per element copied; an element inside another selected one is copied with it). */
   created?: string[];
+  /** Duplicate: for each element asked for, in the order given, the qualified name of its copy, or null when it was copied inside another selected element. */
+  createdFor?: (string | null)[];
   /** Planner input for `validatePlan`: documents read beyond the ones with edits. */
   reads?: string[];
 }

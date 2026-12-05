@@ -1271,22 +1271,29 @@ export class ModelService {
    */
   duplicate(elements: readonly Element[], opts: DuplicateOptions = {}, origin?: Origin, at: ReadonlyMap<Element, { x?: number; y?: number; parentNode?: string }> = new Map()): Promise<OpResult> {
     const slots: (Element | undefined)[] = [...elements, opts.owner];
-    let created: string[] = [];
+    let createdFor: (string | null)[] = [];
     return this.plain(slots, (f) => {
       const owner = opts.owner ? f[f.length - 1] : undefined;
       const els = opts.owner ? f.slice(0, -1) : f;
       const r = planDuplicate(this.index, els, { ...opts, ...(owner ? { owner } : {}) });
-      created = r.ok ? r.created ?? [] : [];
+      createdFor = r.ok ? r.createdFor ?? [] : [];
       return r;
     }, () => [...new Set([...elements.map((e) => e.uri), ...(opts.owner ? [opts.owner.uri] : [])])], origin, () => ({
-      element: () => (created[0] ? this.index.findByQualifiedName(created[0])[0] : undefined),
+      element: () => {
+        const first = createdFor.find((n): n is string => n !== null);
+        return first ? this.index.findByQualifiedName(first)[0] : undefined;
+      },
       ...(origin?.diagram
         ? {
             change: () => {
               const diagram = origin.diagram!;
-              const changes = created.map((qn, i) => {
+              const seen = new Set<string>();
+              const changes: DiagramChange[] = [];
+              createdFor.forEach((qn, i) => {
+                if (qn === null || seen.has(qn)) return;
+                seen.add(qn);
                 const pos = at.get(elements[i]!);
-                return placeElementChange(this.index, () => this.index.findByQualifiedName(qn)[0], { diagram, ...(pos?.parentNode !== undefined ? { parentNode: pos.parentNode } : {}), ...(pos?.x !== undefined ? { x: pos.x } : {}), ...(pos?.y !== undefined ? { y: pos.y } : {}) }, "Duplicate");
+                changes.push(placeElementChange(this.index, () => this.index.findByQualifiedName(qn)[0], { diagram, ...(pos?.parentNode !== undefined ? { parentNode: pos.parentNode } : {}), ...(pos?.x !== undefined ? { x: pos.x } : {}), ...(pos?.y !== undefined ? { y: pos.y } : {}) }, "Duplicate"));
               });
               return changes.reduce<DiagramChange | undefined>((acc, c) => (acc ? composeChanges(acc, c, "Duplicate") : c), undefined);
             },

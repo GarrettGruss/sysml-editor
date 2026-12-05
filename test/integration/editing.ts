@@ -492,6 +492,29 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(() => onDisk(model) === original, 15000, "undo removes the copy");
     })],
 
+    ["Diagram: Ctrl+D on two nodes with different owners puts each copy at its own original's position, in its own container", scenario("EdDupE", { "tmp-eddupe.sysmld": { version: 1, kind: "general", root: "EdDupE", sources: ["tmp-eddupe.sysml"], nodes: [
+      { id: "n1", ref: "EdDupE" },
+      { id: "n2", ref: "EdDupE::Vehicle", parent: "n1", x: 100, y: 100 },
+      { id: "n3", ref: "EdDupE::Engine", parent: "n1", x: 300, y: 50 },
+      { id: "n5", ref: "EdDupE::Vehicle::engine", parent: "n2", x: 20, y: 30 },
+    ], edges: [] } }, async ({ model, diagram }) => {
+      const original = onDisk(model);
+      await api.diagram.open(uriOf(diagram));
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.length > 0), "rendered");
+      await gesture(diagram, { kind: "select", id: "n3" });
+      await gesture(diagram, { kind: "select", id: "n5", shift: true });
+      await gesture(diagram, { kind: "key", key: "d", ctrl: true });
+      await waitFor(() => onDisk(model).includes("part def Engine_copy;") && onDisk(model).includes("part engine_copy : Engine;"), 15000, "both copies are written");
+      assert.strictEqual(onDisk(model).split("part def Vehicle_copy").length, 1, "nothing else is copied");
+      await waitFor(() => mem(diagram).nodes.some((n) => n.ref === "EdDupE::Engine_copy") && mem(diagram).nodes.some((n) => n.ref === "EdDupE::Vehicle::engine_copy"), 15000, "both copies are drawn");
+      const e = mem(diagram).nodes.find((n) => n.ref === "EdDupE::Engine_copy")!;
+      const s = mem(diagram).nodes.find((n) => n.ref === "EdDupE::Vehicle::engine_copy")!;
+      assert.deepStrictEqual([e.parent, e.x, e.y], ["n1", 330, 80], "the package-level copy sits beside Engine in the package node");
+      assert.deepStrictEqual([s.parent, s.x, s.y], ["n2", 50, 60], "the copy of the nested part sits beside engine in the Vehicle node");
+      await undoActive();
+      await waitFor(() => onDisk(model) === original, 15000, "undo removes both copies in one step");
+    })],
+
     ["Tree: Redefine Inherited Feature inserts :> > in the usage, leaves the definition unchanged and the tree shows it", scenario("EdRedef", { "tmp-edredef.sysmld": gen("EdRedef") }, async ({ model }) => {
       const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
       const child = (p: ModelNode | undefined, l: string) => api.provider.getChildren(p).find((n) => label(n) === l);
