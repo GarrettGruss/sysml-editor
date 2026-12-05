@@ -228,6 +228,8 @@ export interface DiagramMetrics {
 
 export type WebviewToHost =
   | { type: "ready" }
+  /** The first drawing is done: layout and render times in ms (webview clock). */
+  | { type: "rendered"; layoutMs: number; renderMs: number }
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */
   | { type: "layoutChanged"; nodes: NodeBox[]; edges: EdgePoints[] }
   /** `generation` is that of the last render the edit was made on. */

@@ -1,3 +1,4 @@
+import { openBudgetTests } from "./open-budget.js";
 import * as assert from "node:assert";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -65,6 +66,8 @@ export interface TestApi {
   };
   diagram: {
     open(uri: vscode.Uri): Promise<void>;
+    openTiming(uri: vscode.Uri): { ready: Record<string, number>; rendered?: { layout_ms: number; render_ms: number; total_ms: number } } | undefined;
+    closeAll(): Promise<void>;
     metrics(uri: vscode.Uri): Promise<Metrics>;
     png(uri: vscode.Uri): Promise<string>;
     pngEditor(uri: vscode.Uri): Promise<string>;
@@ -655,6 +658,7 @@ export async function run(): Promise<void> {
         await set(undefined);
       }
     }],
+    ...openBudgetTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...diagramTests(),
     ...interactionTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...architectureTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),

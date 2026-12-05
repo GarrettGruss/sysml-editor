@@ -24,7 +24,7 @@ async function main(): Promise<void> {
 async function run(): Promise<void> {
   const root = path.resolve(__dirname, "../../..");
   const version = vscodeVersion();
-  const workspace = path.join(root, "test/fixtures/workspace-basic");
+  const workspace = process.env.SYSML_TEST_WORKSPACE ? path.resolve(process.env.SYSML_TEST_WORKSPACE) : path.join(root, "test/fixtures/workspace-basic");
   const artifacts = process.env.SYSML_TEST_ARTIFACTS ? path.resolve(process.env.SYSML_TEST_ARTIFACTS) : path.join(root, "out/test-artifacts");
   // Scratch files (tmp-*) a crashed run left behind would leak into the next run's model.
   for (const f of readdirSync(workspace)) if (f.startsWith("tmp-")) rmSync(path.join(workspace, f), { recursive: true, force: true });

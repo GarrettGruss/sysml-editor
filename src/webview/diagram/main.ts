@@ -98,7 +98,9 @@ function withKnownPositions(vm: ViewModel): ViewModel {
 async function render(vm: ViewModel, gen: number): Promise<void> {
   renderer.ia.flushNudge();
   current = vm;
+  const t0 = performance.now();
   const layout = await layoutDiagram(withKnownPositions(vm), elk, measure);
+  const t1 = performance.now();
   renderer.render(vm, layout);
   generation = gen;
   lastBoxes = new Map([...layout.boxes].map(([id, b]) => [id, { x: b.x, y: b.y, w: b.w, h: b.h }]));
@@ -106,6 +108,7 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
     first = false;
     if (saved?.view) renderer.setView(saved.view);
     else renderer.fitOnOpen();
+    post({ type: "rendered", layoutMs: Math.round(t1 - t0), renderMs: Math.round(performance.now() - t1) });
   }
   if (layout.placed.size) {
     const nodes: NodeBox[] = [...layout.placed].map((id) => ({ id, ...layout.boxes.get(id)! }));
