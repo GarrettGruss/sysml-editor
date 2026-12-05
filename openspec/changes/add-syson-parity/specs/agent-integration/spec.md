@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Tools for parity features
-The server SHALL provide tools for duplicate, delete impact, expressions, visibility, diagram view state, timeslices, variations, requirement parts, package export, related elements and shown-in, each reporting a refusal reason.
+Agent tools SHALL cover duplicate, delete impact, expressions, visibility, diagram view state, timeslices, variations, requirement parts, package export, related elements and shown-in, each reporting a refusal reason.
 
 #### Scenario: Duplicate by tool
 - **WHEN** an agent calls `sysml_duplicate_element` on a part
@@ -15,7 +15,7 @@ The server SHALL provide tools for duplicate, delete impact, expressions, visibi
 - **THEN** the result names the element and rule id
 
 ### Requirement: Use case tools
-The server SHALL create `use case def`, `use case`, `actor`, `subject` and `include use case` through its tools, and `sysml_relationship_kinds` SHALL report `include` where the target is a use case.
+Agent tools SHALL create `use case def`, `use case`, `actor`, `subject` and `include use case`, and `sysml_relationship_kinds` SHALL report `include` where the target is a use case.
 
 #### Scenario: Include
 - **WHEN** an agent creates an include from a use case to another use case
