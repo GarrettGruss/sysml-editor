@@ -683,6 +683,7 @@ export class SvgRenderer implements DiagramRenderer {
         const k = e.key.toLowerCase();
         if (k === "c" && this.ia.selection.length) { this.cb.onNodeCommand("copy", undefined, [...this.ia.selection]); e.preventDefault(); return; }
         if (k === "v") { this.cb.onNodeCommand("paste", undefined, []); e.preventDefault(); return; }
+        if (k === "d" && this.ia.selection.length) { this.cb.onModel({ kind: "duplicate", ids: [...this.ia.selection] }); e.preventDefault(); return; }
       }
       // With nothing selected the arrow keys pan the view; with a selection they nudge it (below). Not while a text field has focus.
       const pan = this.ia.selection.length === 0 && this.editor === undefined ? arrowPan(e.key, e.shiftKey) : undefined;
@@ -750,6 +751,7 @@ export class SvgRenderer implements DiagramRenderer {
       ...(relatePair(sel, id, (x) => this.vm?.nodes.find((v) => v.id === x)?.resolved === true) ? [{ label: "Create Relationship\u2026", action: "relate" as const }] : []),
       ...(several ? ALIGN_ITEMS.filter((a) => sel.length >= 3 || !a.action.startsWith("distribute")) : []),
       ...(n.resolved ? [{ label: "Copy", action: "copy" as const }] : []),
+      ...(editable ? [{ label: "Duplicate", action: "duplicate" as const }] : []),
       { label: "Remove from Diagram", action: "remove" as const },
       ...(n.resolved ? [{ label: "Delete from Model…", action: "deleteModel" as const }] : []),
       ...(n.shape === "unresolved" ? [{ label: "Re-link…", action: "relink" as const }] : []),
@@ -804,6 +806,7 @@ export class SvgRenderer implements DiagramRenderer {
     if (action === "rename") this.openEditor(id);
     else if (action === "description") this.openDocEditor(id);
     else if (action === "goto") this.cb.onModel({ kind: "goToDefinition", id });
+    else if (action === "duplicate") this.cb.onModel({ kind: "duplicate", ids: this.ia.selection.includes(id) ? [...this.ia.selection] : [id] });
     else if (action === "deleteModel") this.cb.onModel({ kind: "deleteFromModel", ids: this.ia.selection.includes(id) ? [...this.ia.selection] : [id] });
     else if (action === "remove") {
       const ids = this.ia.selection.includes(id) ? this.ia.selection : [id];
@@ -1692,7 +1695,7 @@ const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
 ];
 const isAlign = (a: string): a is AlignCommand => a in ALIGN_BY_COMMAND;
 const FREE_DIAGRAMS = new Set(["general", "interconnection", "requirements"]);
-type MenuAction = "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
+type MenuAction = "duplicate" | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
 
 /** `light`, `dark` or `hc`, from the classes VS Code puts on the webview body. */
 function themeOf(): string {

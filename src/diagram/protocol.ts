@@ -84,6 +84,8 @@ export type ModelIntent =
   /** Trigger, guard and effect of the transition edge `id`, as text (a missing field is left as it is). */
   | { kind: "setTransition"; id: string; changes: { trigger?: string; guard?: string; effect?: string } }
   | { kind: "deleteFromModel"; ids: string[] }
+  /** Duplicate the elements of the nodes (D108): copies next to the originals, each with a node near its original. */
+  | { kind: "duplicate"; ids: string[] }
   | { kind: "rename"; id: string; name: string }
   | { kind: "setProperties"; id: string; changes: PropertyChanges }
   | { kind: "goToDefinition"; id: string }

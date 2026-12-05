@@ -151,6 +151,17 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.tree.duplicate",
+        "title": "Duplicate…",
+        "category": "SysML"
+      },
+      {
+        "command": "sysml.diagram.duplicate",
+        "title": "Duplicate",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
         "command": "sysml.tree.delete",
         "title": "Delete…",
         "category": "SysML"
@@ -408,6 +419,11 @@
           "group": "edit@2.4"
         },
         {
+          "command": "sysml.tree.duplicate",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
+          "group": "edit@2.9"
+        },
+        {
           "command": "sysml.tree.delete",
           "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@3"
@@ -495,12 +511,20 @@
           "when": "false"
         },
         {
+          "command": "sysml.tree.duplicate",
+          "when": "false"
+        },
+        {
           "command": "sysml.tree.delete",
           "when": "false"
         },
         {
           "command": "sysml.tree.deleteFile",
           "when": "false"
+        },
+        {
+          "command": "sysml.diagram.duplicate",
+          "when": "sysml.diagramActive"
         },
         {
           "command": "sysml.diagram.deleteFromModel",
@@ -1849,6 +1873,56 @@
         }
       },
       {
+        "name": "sysml_duplicate_element",
+        "displayName": "SysML: Duplicate Element",
+        "modelDescription": "Duplicate one or more model elements: the declaration text is copied under a unique name (`<name>_copy`, `<name>_copy2`, ...) into the same owner, or into `owner`. By default the owned members are copied too (`withContents: false` copies the declaration alone) and the copy keeps its own outgoing references, such as its type, specializations, subsettings and redefinitions (`withReferences: false` drops them from the copy's header). Connections and relationships between the copied element and elements outside the copy are not duplicated. Several `elements` are copied as one edit and one undo step; an element inside another selected element is copied with it. Refused, with nothing changed, for a forbidden owner (for example a part definition into a port definition, or an element into itself), an unnamed or top-level element without `owner`, library or read-only content, a feature a usage only inherits, an explicit `name` that clashes, files with syntax errors and an untrusted workspace. Returns JSON with `created` (the qualified names of the copies, in the order given) and the usual edit result.",
+        "toolReferenceName": "sysmlDuplicateElement",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "elements": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Qualified names of the elements to duplicate."
+            },
+            "element": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of one element (alias for `elements` with one entry)."
+            },
+            "owner": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the owner of the copies. Default: the owner of each original."
+            },
+            "withContents": {
+              "type": "boolean",
+              "description": "Copy owned members. Default true."
+            },
+            "withReferences": {
+              "type": "boolean",
+              "description": "Keep the copy's own outgoing references (type, specializations, ...). Default true."
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the copy, for a single element. Default `<name>_copy`."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
         "name": "sysml_read_requirements_document",
         "displayName": "SysML: Read Requirements Document",
         "modelDescription": "Read a package as a specification document, the same projection the requirements editor's Document view shows, as Markdown: the title (from a @DocumentRoot annotation, else the package name), a table of contents, numbered sections (1, 1.1, ...; nested packages), their paragraphs (doc and comment text), requirement items (id, name, text, satisfied by / verified by / derived from) and appendices (packages annotated @Appendix, lettered A, B, ...). Section numbers are generated from the nesting and source order and are not stored in the model. Each heading and each requirement is followed by a marker such as `<!-- qn: VehicleSpec::Performance::accel -->` with the qualified name to pass to the edit tools (sysml_set_element_properties, sysml_create_requirement, sysml_create_relationship, ...). `package` is the qualified name of the root package (a nested package reads just that part). Output is limited to 60000 characters; the end then says it was truncated. Read-only.",
@@ -2546,6 +2620,12 @@
       {
         "command": "sysml.tree.rename",
         "key": "f2",
+        "when": "focusedView == sysmlModel"
+      },
+      {
+        "command": "sysml.tree.duplicate",
+        "key": "ctrl+d",
+        "mac": "cmd+d",
         "when": "focusedView == sysmlModel"
       }
     ],

@@ -4,7 +4,7 @@ import type { Element, ModelIndex } from "../model/index.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
 import { ADD_KINDS, confirmationText, deleteImpact, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
 import { allowedChildKinds, kindProblem } from "./kinds.js";
-import { convertTargets, redefineProblem, type FindReplaceItem, type FindReplaceOptions } from "../edit/index.js";
+import { convertTargets, duplicateOwnerProblem, redefineProblem, type FindReplaceItem, type FindReplaceOptions } from "../edit/index.js";
 import { inheritedMembers } from "../model/index.js";
 import { type AddSpec, type ModelService, type Origin, type OpResult, type Target } from "./service.js";
 import type { Placement } from "./diagram-changes.js";
@@ -112,6 +112,48 @@ export class ModelActions {
       if (!member) return undefined;
     }
     return this.report(await this.service.redefine(usage, member, {}, opts.origin), `Redefined ${member.name ?? member.kind} in ${usage.name ?? usage.kind}`);
+  }
+
+  /**
+   * Duplicate…: with `ask`, choose the owner (default: the same one) and whether to copy the owned contents and the copy's own
+   * outgoing references (both on by default); without it the copies go next to the originals with the defaults. One edit, one undo.
+   */
+  async duplicate(elements: readonly Element[], opts: { origin?: Origin; ask?: boolean; at?: ReadonlyMap<Element, { x?: number; y?: number; parentNode?: string }> } = {}): Promise<OpResult | undefined> {
+    if (!elements.length) return undefined;
+    let owner: Element | undefined;
+    let withContents = true;
+    let withReferences = true;
+    if (opts.ask) {
+      const same = elements[0]!.owner;
+      const candidates: Element[] = [];
+      const walk = (e: Element) => {
+        if (candidates.length >= 200) return;
+        if (e.qualifiedName !== undefined && e !== same && elements.every((x) => duplicateOwnerProblem(x, e) === undefined)) candidates.push(e);
+        for (const m of e.members) walk(m);
+      };
+      for (const uri of this.index.uris()) if (!this.index.isReadOnly(uri)) for (const r of this.index.getDocument(uri)?.model.roots ?? []) walk(r);
+      const items = [
+        ...(same ? [{ label: `Same owner (${same.qualifiedName ?? same.name ?? same.kind})`, description: "default", target: same as Element | undefined }] : []),
+        ...candidates.map((c) => ({ label: c.qualifiedName!, description: c.kind, target: c as Element | undefined })),
+      ];
+      if (!items.length) {
+        void showInfo("There is no owner to copy into.");
+        return undefined;
+      }
+      const pick = await this.ui().pick(items, { title: `Duplicate ${elements.length === 1 ? elements[0]!.name ?? elements[0]!.kind : `${elements.length} elements`}`, placeHolder: "Choose the owner of the copy" });
+      if (!pick) return undefined;
+      owner = pick.target === same ? undefined : pick.target;
+      const options = [
+        { label: "Owned contents", description: "copy the members too", picked: true, key: "contents" },
+        { label: "Outgoing references", description: "keep the copy's own types and specializations", picked: true, key: "references" },
+      ];
+      const chosen = await this.ui().pickMany(options, { title: "Duplicate: options", placeHolder: "Untick what the copy should leave out" });
+      if (!chosen) return undefined;
+      withContents = chosen.some((c) => c.key === "contents");
+      withReferences = chosen.some((c) => c.key === "references");
+    }
+    const r = await this.service.duplicate(elements, { ...(owner ? { owner } : {}), withContents, withReferences }, opts.origin, opts.at);
+    return this.report(r, `Duplicated ${elements.length === 1 ? elements[0]!.name ?? elements[0]!.kind : `${elements.length} elements`}`);
   }
 
   /** Convert Kind…: choose the new keyword, then apply (refusals are shown by `report`). */

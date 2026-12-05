@@ -13,9 +13,9 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 3. Duplicate (#379)
 
-- [ ] 3.1 `planDuplicate` in `src/edit/duplicate.ts`; tests for unique name, contents, refusal, multi-selection, undo
-- [ ] 3.2 Tree command, Ctrl+D and palette action, one undo step; test in `src/model-service/duplicate.test.ts` and an integration test
-- [ ] 3.3 Agent tool `sysml_duplicate_element`; test in `src/agent-tools/duplicate-tool.test.ts`
+- [x] 3.1 `planDuplicate` in `src/edit/duplicate.ts`; tests for unique name, contents, refusal, multi-selection, undo
+- [x] 3.2 Tree command, Ctrl+D and palette action, one undo step; test in `src/model-service/duplicate.test.ts` and an integration test
+- [x] 3.3 Agent tool `sysml_duplicate_element`; test in `src/agent-tools/duplicate-tool.test.ts`
 
 ## 4. Deletion impact, shorthand, visibility, browser (#389)
 
