@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: CLI commands
-The `sysml` CLI SHALL provide `parse`, `validate`, `create`, `format`, `index`, `query`, `diagram`, `server`, `mcp` and `skills`, built on the same core as the language server, and SHALL run without VS Code.
+The `sysml` CLI SHALL provide `parse`, `validate`, `create`, `format`, `index`, `query`, `diagram migrate`, `server`, `mcp` and `skills`, built on the same core as the language server, and SHALL run without VS Code.
 
 #### Scenario: Validate in CI
 - **WHEN** `sysml validate --format json` runs on a workspace with an error

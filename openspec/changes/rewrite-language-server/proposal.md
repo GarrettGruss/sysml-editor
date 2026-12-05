@@ -9,10 +9,10 @@ The core (parser, model index, edit planner, diagram serialization, agent tool h
 - Diagram and requirements webviews send intents to `model/plan`; the server returns a `WorkspaceEdit` that the extension applies as undoable text edits; the re-parse refreshes tree and diagram.
 - Stable element IDs minted by the server, persisted in a sidecar index (`.sysml/ids.json`), reconciled across outside edits; `.sysmld` version 2 refers to elements by ID, with automatic migration from qualified-name and locator references.
 - Rust parser: decision between porting the vendored ANTLR grammar, a hand-written full-grammar parser and tree-sitter, gated by `npm run gate:parser` corpus parity.
-- The CLI (`sysml parse | validate | create | format | index | query | diagram export | server | mcp | skills`) shares the core and is described by `schemas/cli.schema.json` for CI.
+- The CLI (`sysml parse | validate | create | format | index | query | diagram migrate | server | mcp | skills`) shares the core and is described by `schemas/cli.schema.json` for CI.
 - The MCP server and agent tools keep `schemas/mcp-tools.schema.json` unchanged and are implemented as server requests; the MCP bridge talks to the server, not the extension host.
 - Side-by-side migration behind `sysml.core = "typescript" | "rust" | "compare"` until parity, then the TypeScript core is removed.
-- Proposed CLAUDE.md rewording (design D132), for the user to approve; this change does not edit CLAUDE.md.
+- Approved CLAUDE.md rewording (design D132), applied by task 0.1; this change does not edit CLAUDE.md.
 
 ## Capabilities
 

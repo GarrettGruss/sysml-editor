@@ -36,12 +36,12 @@ Constraint: CLAUDE.md requires the full official grammar and forbids a subset gr
 | B. Hand-written full-grammar parser (recursive descent plus Pratt expressions, lossless CST) | Fast, incremental-friendly, best error recovery, full control of spans for the index | Largest effort; must be proven equal to the grammar |
 | C. tree-sitter grammar | Incremental parse and error recovery for free | The grammar must be rewritten in its DSL (a second grammar to keep equal), GLR conflicts on SysML's keyword-heavy syntax, no proof of equivalence |
 
-Recommendation: **B**, with the vendored ANTLR grammar kept as the executable specification: a generated test mode (Node, dev only) dumps the reference accept/reject and tree shape per corpus file, and the Rust parser must match. Option A is the fallback only if B misses the gate after phase 2; C is rejected because it creates a subset-prone second grammar. This stays inside CLAUDE.md's "full grammar" rule; only the "vendored ANTLR4 TypeScript grammar" wording changes (D132).
+Settled (user decision): **B**, with the vendored ANTLR grammar kept as the executable specification: a generated test mode (Node, dev only) dumps the reference accept/reject and tree shape per corpus file, and the Rust parser must match. The antlr4rust port (A) is kept only as the fallback if B fails the gate; tree-sitter (C) is dropped because it creates a subset-prone second grammar. This stays inside CLAUDE.md's "full grammar" rule; only the "vendored ANTLR4 TypeScript grammar" wording changes (D132).
 
 Acceptance gate (reuses `npm run gate:parser`): a new `npm run gate:parser:rust` runs `scripts/parser-gate.ts` over the same groups (release examples, kerml examples, standard library, community models) with the same `scripts/expected-invalid.json` excusals, calling `sysml parse --format json`. It passes only if (1) acceptance percentages are not below the recorded TypeScript baseline for every group, (2) every file the reference rejects is rejected (negative corpus), (3) for accepted files the element tree (kind, name, qualified name, span) equals the reference's, (4) the full corpus parses in under 1.5 times the TypeScript fast-path time on one core, and a 10 MB file in under 1 s. Failure of (1) to (3) blocks removal of the TypeScript parser.
 
 ### D126: Stable IDs (b)
-Mint: when the server first sees an element it assigns an ID `e_` plus 12 base32 characters from a random 64-bit value (not derived from names, so rename keeps it). Persist: **a sidecar index** `.sysml/ids.json` at the workspace root (committed to git, merge-friendly: sorted, one element per line), mapping ID to `{file, path, kind, ordinal, contentHash}` where `path` is the owner-ID chain plus name. Not a metadata annotation: annotations would put a line in every element, show in text diffs, and break library files that are read-only. An optional `@Id` metadata is out of scope.
+Mint: when the server first sees an element it assigns an ID `e_` plus 12 base32 characters from a random 64-bit value (not derived from names, so rename keeps it). Persist: **a sidecar index** `.sysml/ids.json` at the workspace root, settled as committed to git (sorted, one element per line, so diffs stay clean), mapping ID to `{file, path, kind, ordinal, contentHash}` where `path` is the owner-ID chain plus name. Not a metadata annotation: annotations would put a line in every element, show in text diffs, and break library files that are read-only. An optional `@Id` metadata is out of scope.
 
 Survival of outside edits (git pull, another editor, agent writing files): on each re-parse the reconciler matches new elements to old entries in order: (1) same owner ID, kind and name; (2) same owner, kind and contentHash (rename); (3) same name, kind and contentHash under a different owner (move); (4) for didChange edits, positional mapping of the edit ranges; (5) unmatched old entries become tombstones kept 30 days (a diagram node pointing to one shows as unresolved, as today); unmatched new elements get new IDs. Ambiguity (several candidates) picks none and mints a new ID rather than guess; the CLI `index --check` lists ambiguities. Library elements get deterministic IDs (`lib_` plus hash of library version and qualified name) and are not stored in the sidecar. Where the sidecar is missing (fresh clone without it, CLI in CI), IDs are re-minted and `.sysmld` ID refs fall back to the stored `qn` hint (below).
 
@@ -65,7 +65,7 @@ Budgets (checked in CI by `cargo bench` and by the extension integration suite):
 Setting `sysml.core`: `typescript` (default through phase 3), `rust`, `compare`. In `compare`, both cores run, the client uses the TypeScript answer, and differences in diagnostics, tree, planned edits and tool output are logged and counted by a nightly job over the fixtures. Switch the default to `rust` when, for two consecutive releases, parser gate parity holds, the compare difference rate on the corpus is zero apart from listed accepted differences, all unit and integration suites pass on `rust`, and the performance budgets hold. The TypeScript core is removed one release after the default flip (`typescript` setting kept for that release as rollback), and the removal is its own PR. Until removal both cores stay vscode-free as CLAUDE.md requires.
 
 ### D132: CLAUDE.md conflicts (h)
-This change does not edit CLAUDE.md. Proposed rewording, for approval:
+This change does not edit CLAUDE.md. The wording below is approved by the user and is applied by task 0.1 when v0.9.0 work starts:
 
 | Current line | Conflict | Proposed wording |
 |---|---|---|
@@ -85,7 +85,7 @@ This change does not edit CLAUDE.md. Proposed rewording, for approval:
 `model/plan` takes `{intent, docVersions}` and returns `{edit: WorkspaceEdit, selection?: ID[], diagnostics?: [...]}` or `{refused: reason}`. The planner validates by re-parsing the edited text in memory before returning (as `validatePlan` does today); a syntax or resolution error returns `refused`. The client applies the edit as one undoable step with `workspace.applyEdit` and saves, so undo is the editor's undo stack. Layout-only changes never call it. Intents are the existing ModelIntent kinds, addressed by stable ID.
 
 ### D134: CLI contract
-Commands and output are defined in `schemas/cli.schema.json` (version field `schemaVersion`). Every command accepts `--format text|json` (default text; json for CI), `--workspace DIR`, and `--quiet`. JSON output is one object on stdout (an envelope with `schemaVersion`, `command`, `ok`, `data`, `diagnostics`); logs go to stderr. Exit codes: 0 ok, 1 findings at or above `--fail-on` (default error), 2 usage, 3 IO or internal error, 4 server unavailable. CI check: a vitest test (`cli.schema.test.ts`) runs each command over fixtures with `--format json` and validates stdout against the matching `$defs` entry with Ajv (draft 2020-12, `ajv/dist/2020`), and a `cargo test` serializes the Rust output types and checks the schema `examples`. `diagram export` is included (SVG and PNG headless using the same webview drawing code via a bundled static renderer) only as a stretch in phase 5, because CLAUDE.md allows one renderer; if the user does not approve, it is dropped from the schema.
+Commands and output are defined in `schemas/cli.schema.json` (version field `schemaVersion`). Every command accepts `--format text|json` (default text; json for CI), `--workspace DIR`, and `--quiet`. JSON output is one object on stdout (an envelope with `schemaVersion`, `command`, `ok`, `data`, `diagnostics`); logs go to stderr. Exit codes: 0 ok, 1 findings at or above `--fail-on` (default error), 2 usage, 3 IO or internal error, 4 server unavailable. CI check: a vitest test (`cli.schema.test.ts`) runs each command over fixtures with `--format json` and validates stdout against the matching `$defs` entry with Ajv (draft 2020-12, `ajv/dist/2020`), and a `cargo test` serializes the Rust output types and checks the schema `examples`. There is no `diagram export` command: exporting stays in the VS Code diagram editor, so there is a single renderer. `diagram migrate` is kept.
 
 ### D135: Phasing
 Each phase ships something usable: (1) Rust CLI parse/validate/format on the corpus for CI; (2) language server with diagnostics, definition, rename, symbols behind `sysml.core=rust`; (3) tree and model requests, stable IDs and `.sysmld` v2; (4) edit planner and webviews; (5) MCP over the server, distribution, default flip; (6) removal of the TypeScript core.
@@ -99,10 +99,14 @@ Each phase ships something usable: (1) Rust CLI parse/validate/format on the cor
 - [Server crash loses UX] -> supervisor, buffers resent, pure planner.
 - [Agents lose tools when VS Code closes] -> headless server covers model tools.
 
+## Settled decisions
+
+- CLAUDE.md wording in D132 is approved; it is applied by task 0.1, not by this change.
+- Parser is the hand-written Rust full-grammar parser (D125 option B); antlr4rust is the fallback only.
+- `.sysml/ids.json` is committed to git (D126).
+- No `diagram export` command (D134); `diagram migrate` stays.
+
 ## Open Questions
 
-1. Approve the CLAUDE.md wording in D132?
-2. Approve the hand-written parser (option B) over a port (A)?
-3. Sidecar `.sysml/ids.json` committed to git, or git-ignored and re-minted?
-4. Include `diagram export` in the CLI (a static renderer in Rust-adjacent tooling)?
-5. Publish the CLI through npm shim packages as well as release assets?
+1. Publish the CLI through npm shim packages as well as release assets?
+2. Final stable ID format (the `e_` plus 12 base32 characters is a placeholder).

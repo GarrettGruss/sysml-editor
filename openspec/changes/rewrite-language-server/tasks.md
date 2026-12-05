@@ -2,6 +2,10 @@
 
 Each phase ships something usable and is one or more PRs. The TypeScript core stays until phase 6.
 
+## 0. Preparation
+
+- [ ] 0.1 Apply the approved D132 wording to CLAUDE.md when v0.9.0 work starts
+
 ## 1. Rust core and CLI for CI (v0.9.0-alpha)
 
 - [ ] 1.1 Cargo workspace, `rust-toolchain.toml`, CI jobs for `cargo test` and `cargo clippy`; verify CI is green
@@ -33,7 +37,7 @@ Each phase ships something usable and is one or more PRs. The TypeScript core st
 ## 5. MCP, CLI completion and default flip
 
 - [ ] 5.1 Tool handlers in `sysml-core`, request `sysml/tool`, `sysml mcp` connecting to the server socket (D128); verify tool contract tests on both cores against `schemas/mcp-tools.schema.json`
-- [ ] 5.2 CLI `create`, `index`, `query`, `diagram`, `server`; skills and mcp unchanged; verify CLI schema tests and `cli.test.ts`
+- [ ] 5.2 CLI `create`, `index`, `query`, `diagram migrate`, `server`; skills and mcp unchanged; verify CLI schema tests and `cli.test.ts`
 - [ ] 5.3 Release assets, npm shim, signing; verify `sysml --version` equals extension version
 - [ ] 5.4 Flip the default to `rust` once D131 criteria hold for two releases; verify acceptance cases
 

@@ -88,7 +88,7 @@
         "format": { "const": "sysml format [FILE...] [--check | --write]" },
         "index": { "const": "sysml index [--check] [--rebuild-ids]" },
         "query": { "const": "sysml query (--name PATTERN | --kind KIND | --id ID | --qualified-name QN) [--limit N]" },
-        "diagram": { "const": "sysml diagram (migrate FILE... | export FILE --out PATH [--as svg|png])" },
+        "diagram": { "const": "sysml diagram migrate FILE..." },
         "server": { "const": "sysml server [--stdio | --socket PATH] [--log-level LEVEL]" },
         "mcp": { "const": "sysml mcp [install | status]" },
         "skills": { "const": "sysml skills [-p | -d DIR] [-f] [-n]" }
@@ -179,7 +179,7 @@
       "examples": [{ "matches": [], "truncated": false }]
     },
     "DiagramResult": {
-      "description": "data of `diagram migrate` and `diagram export`.",
+      "description": "data of `diagram migrate`.",
       "type": "object",
       "required": ["files"],
       "additionalProperties": false,
@@ -192,9 +192,8 @@
             "additionalProperties": false,
             "properties": {
               "file": { "type": "string" },
-              "status": { "enum": ["migrated", "unchanged", "unresolved", "exported", "error"] },
-              "unresolvedRefs": { "type": "integer", "minimum": 0 },
-              "output": { "type": "string" }
+              "status": { "enum": ["migrated", "unchanged", "unresolved", "error"] },
+              "unresolvedRefs": { "type": "integer", "minimum": 0 }
             }
           }
         }
