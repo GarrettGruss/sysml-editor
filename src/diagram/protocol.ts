@@ -75,6 +75,8 @@ export type ModelIntent =
   | { kind: "add"; paletteKind: string; ownerId?: string; x: number; y: number; /** The name confirmed in the inline input (the next free one when absent). */ name?: string }
   /** `relation`: a relationship tool of the palette (satisfy, verify, derivation, succession, transition, message); absent: a connection. */
   | { kind: "connect"; sourceId: string; targetId: string; relation?: ConnectRelation }
+  /** Create Relationship... on two selected nodes (D97): the host asks the relationship-kind table, picks a valid kind (or uses `relation`) and writes it as one model edit. */
+  | { kind: "relate"; sourceId: string; targetId: string; relation?: RelationshipKind }
   /** A node of `paletteKind` and the `relation` line from `sourceId` to it, as one edit; the node at (x, y) relative to the source's container. */
   | { kind: "connectNew"; sourceId: string; relation: "succession" | "transition"; paletteKind: string; x: number; y: number; /** The name confirmed in the inline input (the next free one when absent). */ name?: string }
   /** Rewrite one end of the line `id` to end at `nodeId`. */
@@ -88,6 +90,7 @@ export type ModelIntent =
   /** Nest by dropping (D33): move the declaration of node `id` into the element of node `targetId` (the diagram's root when absent). */
   | { kind: "nest"; id: string; targetId?: string };
 
+import type { RelationshipKind } from "../edit/relationship-kinds.js";
 import type { ConnectRelation, NodeCommand, DiagramGesture, DragReport } from "../ui-gestures.js";
 export type { ConnectRelation, NodeCommand };
 
@@ -225,6 +228,8 @@ export interface DiagramMetrics {
 
 export type WebviewToHost =
   | { type: "ready" }
+  /** The first drawing is done: layout and render times in ms (webview clock). */
+  | { type: "rendered"; layoutMs: number; renderMs: number }
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */
   | { type: "layoutChanged"; nodes: NodeBox[]; edges: EdgePoints[] }
   /** `generation` is that of the last render the edit was made on. */

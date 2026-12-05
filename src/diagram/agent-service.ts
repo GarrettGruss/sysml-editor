@@ -16,7 +16,7 @@ import { makeSourceMapper, type SourceMapper } from "./resolve.js";
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
 
-const sourceMapperFor = (uri: vscode.Uri): SourceMapper => makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString());
+const sourceMapperFor = (uri: vscode.Uri): SourceMapper => makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString(), uri.toString());
 
 export class VsCodeDiagramService implements DiagramService {
   /** Writes are serialised so that two tool calls on one diagram never interleave. */

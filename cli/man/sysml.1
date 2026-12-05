@@ -19,6 +19,9 @@ installs the Claude agent skills that ship with the SysML Editor VS Code extensi
 .B skills
 Install the skills sysml-modeling, sysml-dodaf, sysml-tutor and sysml-ui-testing.
 .TP
+.B mcp
+Run the stdio MCP bridge, or register it with Claude Code (mcp install, mcp status).
+.TP
 .BI help " command"
 Show help for a command.
 .SH OPTIONS
@@ -62,6 +65,18 @@ sysml skills \-n \-v                 Show what would happen
 sysml skills \-d ~/work/skills      Install into a custom folder
 sysml skills \-\-dir=./skills \-v     Same, with the long option
 .fi
+.SS sysml mcp [\-\-workspace dir]
+.br
+.B sysml mcp install
+.RB [ \-\-scope " user|project]"
+.br
+.B sysml mcp status
+.PP
+With no subcommand, runs the stdio MCP bridge (the same as the extension's dist/mcp-bridge.js): it forwards to the server the VS Code window for the workspace hosts. Without \-\-workspace it uses the current directory.
+.B install
+runs "claude mcp add \-\-scope user sysml \-\- sysml mcp"; if claude is not on the PATH it prints the mcpServers JSON entry instead. With \-\-scope project it writes or merges the entry into ./.mcp.json.
+.B status
+lists the running VS Code servers (folder, pid, alive) from ~/.sysml-editor/servers/.
 .SH EXIT STATUS
 0 on success, 1 on failure, 2 on a usage error. Errors are printed to standard error as "sysml: <message>", followed by the help page of the command. Nothing is printed on success unless \-v is given. Colour is used only on a terminal and never when NO_COLOR is set.
 .SH FILES

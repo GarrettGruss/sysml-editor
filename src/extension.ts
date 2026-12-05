@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
@@ -8,6 +10,7 @@ import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
 import { workspaceSymbols } from "./tree/symbols.js";
 import { SEARCH_VIEW_ID, SearchViewProvider } from "./tree/search-view.js";
+import { PROPERTIES_VIEW_ID, PropertiesViewProvider, wirePropertiesView } from "./tree/properties-view.js";
 import { isFolderNode, nodeForElement, type ModelNode } from "./tree/tree-model.js";
 import { DiagramFiles, registerDiagramCommands } from "./diagram/commands.js";
 import { VsCodeDiagramService } from "./diagram/agent-service.js";
@@ -39,6 +42,8 @@ export interface TestApi {
   requirements: RequirementsTestApi;
   /** The search box: `post` delivers a message as the webview would. */
   search: { post(message: unknown): void; query(): string };
+  /** The Properties view: `post` delivers a message as its webview would; `state` is the last state sent to it. */
+  properties: { post(message: unknown): Promise<void>; state(): unknown; select(node: ModelNode): void };
   /** The input box of New File and New Folder. */
   newEntry: NewEntryTestApi;
   /** The UI-control driver; tests read its audit lines. */
@@ -49,7 +54,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const log = vscode.window.createOutputChannel("SysML", { log: true });
   const levelNo: Record<LogLevel, number> = { trace: vscode.LogLevel.Trace, debug: vscode.LogLevel.Debug, info: vscode.LogLevel.Info, warn: vscode.LogLevel.Warning, error: vscode.LogLevel.Error };
   const logger: Logger = { isEnabled: (l) => log.logLevel !== vscode.LogLevel.Off && log.logLevel <= levelNo[l], trace: (m) => log.trace(m), debug: (m) => log.debug(m), info: (m) => log.info(m), warn: (m) => log.warn(m), error: (m) => log.error(m) };
-  const model = new WorkspaceModel(context.extensionPath, (m) => log.warn(m), logger);
+  const model = new WorkspaceModel(context.extensionPath, (m) => log.warn(m), logger, { dir: context.globalStorageUri.fsPath, version: `${String(context.extension.packageJSON.version ?? "0")}+${bundleId()}` });
   const provider = new ModelTreeProvider(model.index, undefined, context.workspaceState, model.onDidChangeFolders);
   provider.logger = logger;
   const dnd = new ModelTreeDragAndDrop(model.index);
@@ -112,7 +117,25 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   agent.ui = uiDriver;
   const search = new SearchViewProvider(context.extensionUri, (text) => provider.setQuery(text), () => provider.query);
 
+  const propertiesView = new PropertiesViewProvider(
+    context.extensionUri,
+    () => ({
+      index: model.index,
+      setProperties: async (el, changes) => actions.report(await edit.setProperties({ element: el }, changes), "Changed properties"),
+      redefine: (usage, member) => actions.redefine(usage, { member }),
+      navigate: (node) => goToDefinition(model.index, node, logger, "properties panel"),
+      gone: () => void showError("The element is no longer in the model."),
+      stale: () => { void showError("The model changed; showing the current element."); properties.model.resend(); },
+      reselect: (node) => properties.model.select(node, "tree"),
+    }),
+    logger,
+  );
+  const properties = wirePropertiesView({ index: model.index, provider: propertiesView, treeView: view, blocker: (uri) => edit.blockedReason(uri), logger });
+  diagrams.onSelectedElement = properties.selectElement;
+
   context.subscriptions.push(
+    properties.disposable,
+    vscode.window.registerWebviewViewProvider(PROPERTIES_VIEW_ID, propertiesView, { webviewOptions: { retainContextWhenHidden: true } }),
     log,
     model,
     registerDiagnostics(model.index),
@@ -203,8 +226,17 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     },
     setExpanded: (n: ModelNode, e: boolean) => provider.setExpanded(n, e),
   };
-  return { model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, newEntry: newEntry.testApi, ui: uiDriver };
+  return { model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver };
 }
 
 export function deactivate(): void {}
 
+
+/** Identity of this build of the extension bundle, so development builds with an unchanged version do not share a library cache. */
+function bundleId(): string {
+  try {
+    return createHash("sha256").update(readFileSync(__filename)).digest("hex").slice(0, 16);
+  } catch {
+    return "unknown";
+  }
+}

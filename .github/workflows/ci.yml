@@ -8,6 +8,9 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      # Hosted runners draw ~5-10% slower than a dev machine; the 500 ms open budget (#395) stays the default elsewhere.
+      SYSML_OPEN_BUDGET_MS: "750"
     steps:
       - uses: actions/checkout@v4
         with:

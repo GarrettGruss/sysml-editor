@@ -4,7 +4,7 @@
  * and the diagram editor, so an agent and a person making the same edit produce the same text.
  */
 import { SYSML_KEYWORDS } from "../model/keywords.js";
-import { isLibraryUri, unquoteName, virtualNode, type Element } from "../model/index.js";
+import { inheritedMembers, isLibraryUri, unquoteName, virtualNode, type Element } from "../model/index.js";
 import { isCode, tokenize } from "../edit/text.js";
 import { selectByMetadata } from "../dodaf/library.js";
 import { resolveReference, statementFingerprint } from "../diagram/resolve.js";
@@ -608,6 +608,45 @@ const setTransition: ToolDefinition = {
   },
 };
 
-export const editToolDefinitions: readonly ToolDefinition[] = [createElement, deleteElement, renameElement, setProperties, createRelationship, setTransition, repairElement];
+// ------------------------------------------------------------------ sysml_redefine_feature
+
+const redefineFeature: ToolDefinition = {
+  name: "sysml_redefine_feature",
+  description:
+    "Redefine a feature a usage inherits from its definition: inserts `attribute :>> mass;` (the kind keyword and direction are copied from the inherited feature) into the usage's body, creating the body when the usage ends with `;`. The definition that declares the feature is never changed. " +
+    "`usage` is the qualified name of the usage (for example Model::vehicle1), `feature` the inherited feature's name (`mass`) or qualified name (`Model::Vehicle::mass`). Optional `type` (qualified name of an element, or text), `multiplicity` (0..1, *) and `value` (expression text, written after `=`). " +
+    "Offered for usages only, not for a definition's inherited features. Refused, with a reason, for a feature that is already redefined, not inherited, a library or read-only member or one that cannot be redefined, and for files with syntax errors or in an untrusted workspace. Applied directly; one undo step. Afterwards sysml_get_element no longer lists the feature as inherited.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      usage: { type: "string", minLength: 1, description: "Qualified name of the usage that inherits the feature." },
+      feature: { type: "string", minLength: 1, description: "Name or qualified name of the inherited feature." },
+      type: { type: "string", description: "Optional type of the redefining feature." },
+      multiplicity: { type: "string", description: "Optional multiplicity, e.g. 0..1 or *." },
+      value: { type: "string", description: "Optional value expression." },
+    },
+    required: ["usage", "feature"],
+    additionalProperties: false,
+  },
+  readOnly: false,
+  async handler(input, ctx) {
+    const ed = editing(ctx);
+    const usage = locate(ctx, ed, input.usage as string, "usage");
+    const refusal = usage.context ? ed.service.refuseIfInherited(usage, "changed") : undefined;
+    if (refusal) throw refused(refusal);
+    const name = input.feature as string;
+    const inherited = inheritedMembers(ctx.index, usage.element);
+    const member = inherited.find((i) => i.member.qualifiedName === name)?.member ?? inherited.find((i) => i.member.name === name || i.member.shortName === name)?.member ?? ed.service.find(name)?.element;
+    if (!member) throw new ToolError(`No feature "${name}" found. Inherited by ${input.usage}: ${inherited.map((i) => i.member.name).filter((n) => n !== undefined).join(", ") || "nothing"}.`);
+    const spec: { type?: Element | string; multiplicity?: string; value?: string } = {};
+    if (typeof input.type === "string" && input.type !== "") spec.type = ed.service.find(input.type)?.element ?? input.type;
+    if (typeof input.multiplicity === "string" && input.multiplicity !== "") spec.multiplicity = input.multiplicity;
+    if (typeof input.value === "string" && input.value !== "") spec.value = input.value;
+    const r = ok(await ed.service.redefine(usage.element, member, spec));
+    return summary(ctx, r, { redefined: { usage: input.usage, feature: member.qualifiedName ?? name, ...(input.type ? { type: input.type } : {}), ...(input.multiplicity ? { multiplicity: input.multiplicity } : {}), ...(input.value ? { value: input.value } : {}) } });
+  },
+};
+
+export const editToolDefinitions: readonly ToolDefinition[] = [createElement, deleteElement, renameElement, setProperties, createRelationship, setTransition, repairElement, redefineFeature];
 
 export type { Element };

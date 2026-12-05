@@ -1,0 +1,642 @@
+# diagram-editor Specification
+
+## Purpose
+The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.
+
+## Requirements
+
+### Requirement: Diagram editor opens diagram files
+Opening a `.sysmld` file SHALL open it in a graphical custom editor inside VS Code, which renders its referenced elements using live data from the SysML model. The editor SHALL participate in VS Code's dirty state, save, revert, undo, and redo.
+
+#### Scenario: Open diagram
+- **WHEN** the user opens `vehicle.sysmld`
+- **THEN** a graphical editor tab shows the stored nodes and edges, labeled with current names and types from the model
+
+### Requirement: Supported diagram kinds
+The editor SHALL support at minimum: a General View (definitions, usages, and specialization/composition/typing relationships), an Interconnection View (parts, ports, and connections nested within a part), and a Requirements View (requirements with satisfy, verify, and derivation relationships). Notation SHALL follow the SysML v2 graphical notation for the supported element kinds (compartmented boxes, kind keyword in guillemets, port squares on borders).
+
+#### Scenario: Interconnection View
+- **WHEN** an Interconnection View of part `vehicle` is open
+- **THEN** nested parts render inside `vehicle`, ports render on their owner's border, and connections render as edges between ports
+
+### Requirement: Layout editing
+The user SHALL be able to select (single and multi), move, resize, and auto-lay-out nodes, route edges, and pan and zoom. Layout edits SHALL modify only the diagram file.
+
+#### Scenario: Resize node
+- **WHEN** the user resizes a node
+- **THEN** the new size persists after save and reopen, and no `.sysml` file changes
+
+### Requirement: Add existing elements
+The user SHALL be able to add existing model elements to a diagram by dragging from the tree view onto the diagram or by "Add to Diagram" in the tree's context menu, without changing the model. The diagram toolbar SHALL NOT have a "Show Element…" button.
+
+#### Scenario: Drag from tree
+- **WHEN** the user drags part def `Wheel` from the tree onto a diagram of any kind
+- **THEN** a `Wheel` node appears at the pointer and only the diagram file changes
+
+#### Scenario: No Show Element button
+- **WHEN** the user opens a diagram
+- **THEN** the toolbar has no "Show Element…" button
+
+### Requirement: Remove from diagram
+The user SHALL be able to remove an element from a diagram without changing the model. The Delete key SHALL perform this action.
+
+#### Scenario: Remove from diagram
+- **WHEN** the user chooses "Remove from Diagram" on `engine`
+- **THEN** the node is removed from the diagram and the `.sysml` file is unchanged
+
+### Requirement: Theme and accessibility
+The editor SHALL use VS Code theme colors, support light, dark, and high-contrast themes, and support keyboard operation for selection and removal.
+
+#### Scenario: Keyboard delete
+- **WHEN** a node is selected and the user presses Delete
+- **THEN** "Remove from Diagram" is performed
+
+### Requirement: Auto-layout of the selection
+When nodes are selected, Auto-layout SHALL arrange only the selected nodes and the lines between them; unselected nodes SHALL keep their positions, and lines joining a selected and an unselected node SHALL be re-routed. With nothing selected, Auto-layout SHALL arrange the whole diagram.
+
+#### Scenario: Selected nodes only
+- **WHEN** three of eight nodes are selected and the user runs Auto-layout
+- **THEN** only those three nodes move, keeping their group near its previous position without overlapping unselected nodes, and the other five nodes stay where they were
+
+### Requirement: Dragging lines
+Every drawn line with a stored route (for example transitions, successions, flows, connections, satisfy and verify), but not derived lines (composition, typing) or sequence messages, SHALL be adjustable as an orthogonal route, following draw.io conventions. Route changes are layout: they SHALL change only the diagram file and are saved when the user saves the diagram.
+
+#### Scenario: Drag a segment
+- **WHEN** the user drags a segment of a line
+- **THEN** the segment moves perpendicular to its direction, the adjacent segments stretch to stay orthogonal, and the line stays attached to the borders of its two nodes
+
+#### Scenario: Drag beyond a node
+- **WHEN** the user drags an end segment past the edge of the node it connects to
+- **THEN** bend points are added so the route goes around the node and still meets its border orthogonally
+
+#### Scenario: Add a bend point
+- **WHEN** the user double-clicks on a line, or drags the handle shown at the middle of a segment
+- **THEN** a bend point is added there and the route stays orthogonal
+
+#### Scenario: Node moved: the user's route keeps its bends and stays attached
+- **WHEN** an end node of a line with a user-shaped route is moved or resized
+- **THEN** the route keeps its bends and stays attached: only its end segments are adjusted to meet the node's border orthogonally, and a computed route replaces it only when no valid adjusted route exists
+
+#### Scenario: Remove bend points
+- **WHEN** the user drags a segment back into line with its neighbours so that two consecutive segments are collinear
+- **THEN** the redundant bend points are removed
+
+### Requirement: Adjustable labels
+Labels drawn on lines (names, guards, triggers, effects, keywords such as `«include»`) SHALL be movable and resizable by dragging a handle, and SHALL wrap their text within their width by default. Right-clicking a label handle SHALL offer "Reset Position and Size" and a "Wrap Text" check toggle.
+
+#### Scenario: Label layout is stored as layout
+- **WHEN** the user moves, resizes or changes wrapping of a label
+- **THEN** only the diagram file changes, the change is saved when the user saves the diagram, and the label's text still comes from the model
+
+#### Scenario: Move and resize a label
+- **WHEN** the user drags a transition's label away from the line and widens it
+- **THEN** the label stays at the new place and size relative to its line when the line or its nodes move, and after save and reopen
+
+#### Scenario: Reset a label
+- **WHEN** the user right-clicks the label's handle and chooses "Reset Position and Size"
+- **THEN** the label returns to its computed place and size
+
+#### Scenario: Turn wrapping off
+- **WHEN** the user right-clicks the label's handle and unchecks "Wrap Text"
+- **THEN** the label shows its text on one line, ignoring its width
+
+### Requirement: Add elements from palette
+The editor SHALL provide a palette of element and relationship kinds valid for the diagram kind. Creating an element from the palette SHALL create the corresponding SysML element in the model (owned by the element the user dropped it into, or the diagram's root element) and place it on the diagram.
+
+#### Scenario: Add part to a part def
+- **WHEN** the user drags "Part" from the palette into part def `Vehicle` and names it `engine`
+- **THEN** `part engine;` is inserted inside `Vehicle`'s body in the `.sysml` file, and a node for `engine` appears inside `Vehicle` on the diagram
+
+#### Scenario: Add connection
+- **WHEN** the user draws a connection between ports `engine.drive` and `transmission.input`
+- **THEN** a `connect engine.drive to transmission.input;` declaration is added to the common owner, and an edge appears
+
+### Requirement: Delete from model
+The editor SHALL provide "Delete from Model", distinct from "Remove from Diagram", which deletes the SysML element and its owned members from the source and removes it from all open diagrams. It SHALL require an explicit command, and confirmation when the element has owned members or is referenced elsewhere.
+
+#### Scenario: Delete from model
+- **WHEN** the user chooses "Delete from Model" on `engine` and confirms
+- **THEN** `part engine ...;` (including its body) is removed from the `.sysml` file and the node disappears from every open diagram
+
+#### Scenario: Delete key does not delete from model
+- **WHEN** a node is selected and the user presses Delete
+- **THEN** the node is removed from the diagram only and the `.sysml` file is unchanged
+
+### Requirement: Inline and property editing
+The user SHALL be able to rename elements inline on the diagram and edit common properties (name, short name, type, multiplicity, documentation) in a properties panel; these edits SHALL modify the SysML text.
+
+#### Scenario: Change type
+- **WHEN** the user sets the type of `engine` to `Engine` in the properties panel
+- **THEN** the declaration becomes `part engine : Engine;`
+
+### Requirement: Inherited features are read-only
+When a diagram shows a feature that a usage inherits from its definition, the feature SHALL be drawn as inherited and SHALL NOT be deleted, renamed, or retyped from that usage, by a person or by an agent. The refusal SHALL offer navigation to the definition. Adding a feature inside a usage SHALL add it to that usage only and SHALL NOT change the definition.
+
+#### Scenario: Delete refused
+- **WHEN** `part vehicle1 : Vehicle` shows `engine`, which is declared in `Vehicle`, and the user chooses "Delete from Model" on it
+- **THEN** nothing is deleted, and a message explains that `engine` is inherited from `Vehicle` and offers "Go to Definition"
+
+#### Scenario: Add goes to the usage
+- **WHEN** the user drags "Part" from the palette into `vehicle1` and names it `battery`
+- **THEN** `part battery;` is added inside the body of `vehicle1`, `Vehicle` is unchanged, and other usages of `Vehicle` do not show `battery`
+
+#### Scenario: Agent edit refused
+- **WHEN** an agent calls delete-element on the inherited `engine` of `vehicle1`
+- **THEN** the tool returns an error naming the definition that declares it, and no file changes
+
+### Requirement: Requirement relationships on diagrams
+The Requirements View palette SHALL offer satisfy, verify, and derivation relationships, and drawing one SHALL produce the same text as the requirements editor.
+
+#### Scenario: Draw derivation
+- **WHEN** the user draws a derivation edge from `massLimit` to `chassisMass` on a Requirements View
+- **THEN** a `#derivation connection` is added to the model and the edge appears
+
+### Requirement: Action Flow View
+The editor SHALL support an Action Flow View that shows the actions nested in an action, their successions and control nodes (start, done, fork, join, decide, merge), and the flows between their parameters, in SysML v2 graphical notation.
+
+#### Scenario: Succession
+- **WHEN** an Action Flow View of an action containing `first start; then action provide; then action deliver;` is open
+- **THEN** `provide` and `deliver` are shown as action nodes connected in that order, starting from the start node
+
+#### Scenario: Decision
+- **WHEN** the action contains a `decide` node with guarded successions
+- **THEN** the decision node is shown with one outgoing edge per branch, labeled with its guard
+
+### Requirement: State Transition View
+The editor SHALL support a State Transition View that shows the states nested in a state, their entry, do, and exit actions, and the transitions between them labeled with trigger, guard, and effect.
+
+#### Scenario: Transition
+- **WHEN** a State Transition View of a state containing `transition off_to_on first off accept TurnOn then on;` is open
+- **THEN** `off` and `on` are shown as state nodes joined by an edge labeled `TurnOn`
+
+#### Scenario: Nested states
+- **WHEN** a state contains nested states
+- **THEN** the nested states are drawn inside their owner
+
+### Requirement: Sequence View
+The editor SHALL support a Sequence View that shows the parts taking part in an interaction as lifelines and the messages between them in time order.
+
+#### Scenario: Messages in order
+- **WHEN** a Sequence View of an occurrence containing two `message` usages ordered by succession is open
+- **THEN** each participating part is a lifeline, and the two messages are drawn as arrows between lifelines, the earlier one above the later one
+
+### Requirement: Use cases in the General View
+The General View SHALL show use case definitions and usages, their subject and actors, and include relationships, in SysML v2 graphical notation.
+
+#### Scenario: Use case with actor
+- **WHEN** a General View shows a use case that declares `actor driver : Driver;`
+- **THEN** the use case and the actor are shown, connected to each other
+
+### Requirement: Edit actions from the Action Flow View
+The Action Flow View SHALL provide a palette to add actions and control nodes and to draw successions between them, and SHALL allow deleting them from the model. Each edit SHALL be written to the SysML text under the model-synchronization rules.
+
+#### Scenario: Add action
+- **WHEN** the user drags "Action" from the palette into action `deliverOrder` and names it `pack`
+- **THEN** `action pack;` is inserted in the body of `deliverOrder` and a `pack` node appears
+
+#### Scenario: Draw succession
+- **WHEN** the user draws a succession from `pack` to `ship`
+- **THEN** `first pack then ship;` is added to the owning action and the edge appears
+
+### Requirement: Edit states from the State Transition View
+The State Transition View SHALL provide a palette to add states and to draw transitions between them, SHALL allow editing a transition's trigger, guard, and effect as text in the properties panel, and SHALL allow deleting states and transitions from the model.
+
+#### Scenario: Add state
+- **WHEN** the user drags "State" from the palette into state `operating` and names it `idle`
+- **THEN** `state idle;` is inserted in the body of `operating` and an `idle` node appears
+
+#### Scenario: Draw transition
+- **WHEN** the user draws a transition from `off` to `on` and enters trigger `TurnOn`
+- **THEN** a transition declaration `first off accept TurnOn then on` is added to the owning state and the labeled edge appears
+
+#### Scenario: Invalid guard text
+- **WHEN** the user enters guard text that is not a valid expression
+- **THEN** the edit is refused with the syntax error, and the text is unchanged
+
+### Requirement: Edit messages from the Sequence View
+The Sequence View SHALL allow adding a message between two lifelines and deleting a message from the model. The vertical order of messages SHALL always reflect the model's time order.
+
+#### Scenario: Add message
+- **WHEN** the user draws a message from lifeline `driver` to lifeline `vehicle`
+- **THEN** a `message` declaration from `driver` to `vehicle` is added to the interaction, ordered after the existing messages, and the arrow appears below them
+
+#### Scenario: Time order is not editable by dragging
+- **WHEN** the user drags a message above an earlier message
+- **THEN** the message returns to its position in time order and no file changes
+
+### Requirement: Layout of behaviour diagrams
+In the Action Flow, State Transition, and Sequence views the user SHALL be able to arrange nodes, add existing elements, and remove elements from the diagram without changing the model, as in the other diagram kinds.
+
+#### Scenario: Move a state
+- **WHEN** the user moves a state node and saves
+- **THEN** only the `.sysmld` file changes
+
+### Requirement: Segment drag routes around nodes
+Dragging a line segment past a node SHALL route the line around the side of that node and keep it orthogonal. This is a layout edit, saved with the diagram.
+
+#### Scenario: Drag past a state
+- **WHEN** the user drags the horizontal segment of `test` to `Packaged` below `test`
+- **THEN** the route goes around the side of `test` and does not reset to the computed route
+
+### Requirement: Bend drag flips the corner
+Dragging a bend SHALL move the corner to the pointer, move its two adjacent segments with it, and flip the corner when the pointer crosses to the other side. The route SHALL stay a simple orthogonal path attached to the node border. This is a layout edit.
+
+#### Scenario: Corner beside the end node
+- **WHEN** the user drags the lower-left corner down and right beside `test`
+- **THEN** the route has no extra segments, does not cross itself, and leaves `test` from the nearer side
+
+### Requirement: No flicker on release
+After a drag of a line, node, or label is released, the preview SHALL stay drawn until the host confirms or rejects the edit. On rejection the last committed state SHALL be restored.
+
+#### Scenario: Release a line drag
+- **WHEN** the user releases a dragged line
+- **THEN** the old route is never drawn again between release and confirmation
+
+### Requirement: Click a label selects its line
+A click on a label's drawn text box SHALL select the label's line and show the label handles at once. Only the enlarged handle area SHALL need the line to be selected. Labels SHALL be drawn above nodes.
+
+#### Scenario: Resize in one go
+- **WHEN** the user clicks the label of an unselected transition and then resizes it
+- **THEN** the label is selected by the first click and resized without selecting the line first
+
+### Requirement: Selected line highlight
+A selected line SHALL be drawn with a wide translucent stroke in the selection colour behind it, in light, dark, and high-contrast themes. Handles SHALL stay above the highlight.
+
+#### Scenario: Select a straight line
+- **WHEN** the user selects a straight transition
+- **THEN** a highlight runs along the whole line
+
+### Requirement: Labels do not overlap after Auto-layout
+Auto-layout SHALL wrap each label to a default width, reserve space for it, give each self-transition its own loop, and place each label beside its own loop or segment. The number of labels overlapping other labels SHALL be 0.
+
+#### Scenario: Many self-transitions
+- **WHEN** the user runs Auto-layout on a state with many self-transitions that have long labels
+- **THEN** no two labels overlap and no label runs past the frame
+
+### Requirement: Transitions between nested states
+Drawing a transition or succession SHALL work when an end is a state or action nested below the owner. The text SHALL use a dotted path and the owner SHALL be the nearest common ancestor. When an end is unreachable the message SHALL say why. This is a model edit, saved at once.
+
+#### Scenario: Nested end
+- **WHEN** the user draws a transition from `idle` to `operating.high`
+- **THEN** `transition first idle then operating.high;` is written and no "out of date" message is shown
+
+#### Scenario: Unnamed control node
+- **WHEN** the user draws a succession from an action to an unnamed `fork`, `join`, `decide` or `merge`
+- **THEN** the node is named with the next free name of its kind in its owner (`fork;` becomes `fork fork1;`, keeping the statements and comments after it) and the succession is written with that name, as one edit and one undo step, and the node stays drawn in place; where naming is impossible the message says why
+
+#### Scenario: Unreachable end
+- **WHEN** an end cannot be reached from the owner
+- **THEN** the message names the end and the reason
+
+### Requirement: Directed features
+The model SHALL record the direction of `in`, `out`, and `inout` features. Compartments SHALL show them as "parameters" with the direction.
+
+#### Scenario: Directed feature compartment
+- **WHEN** a part definition has `in scanCommand : ShipCommand;`
+- **THEN** its "parameters" compartment shows `in scanCommand : ShipCommand`
+
+### Requirement: Diagram root rules
+"New Diagram…" SHALL offer only the kinds that fit the root: Interconnection needs a part, item, interface, or connection definition or usage. Opening a diagram with an invalid root SHALL show a message with the actions "Change root" and "Convert to General".
+
+#### Scenario: Package root
+- **WHEN** the user opens an Interconnection diagram rooted at a package
+- **THEN** a message explains that it needs a part definition or usage, with "Change root" and "Convert to General"
+
+#### Scenario: Kind choice
+- **WHEN** the user runs "New Diagram…" on a package
+- **THEN** Interconnection is not offered
+
+### Requirement: Fit on first open
+A diagram with no stored view SHALL be fitted to the window on open. A stored zoom and pan SHALL be kept.
+
+#### Scenario: New diagram
+- **WHEN** the user opens a diagram with no stored view
+- **THEN** all content is visible and centered
+
+### Requirement: Canvas focus indicator
+The canvas SHALL NOT show a focus border on mouse focus. Keyboard focus SHALL show a thin inset line that does not look like a selection. The requirements editor SHALL be checked for the same border.
+
+#### Scenario: Click the canvas
+- **WHEN** the user clicks the canvas
+- **THEN** no blue border is drawn
+
+### Requirement: Wheel zoom speed
+The wheel zoom per step SHALL be 1.5 times the earlier exponent, symmetric for zoom in and out. Toolbar zoom steps and panning speed SHALL not change.
+
+#### Scenario: Zoom in and out
+- **WHEN** the user scrolls one step in and one step out
+- **THEN** the zoom returns to its start value
+
+### Requirement: Arrow keys pan
+When the canvas has focus and nothing is selected, the arrow keys SHALL pan the view by 40 px per press (larger with Shift), repeating while held. With a selection, arrow keys SHALL nudge as before. Escape SHALL clear the selection. Panning SHALL NOT happen while a text input has focus. Panning is a view change, not saved as a model edit.
+
+#### Scenario: Pan with nothing selected
+- **WHEN** the user presses the left arrow with nothing selected
+- **THEN** the view pans 40 px
+
+#### Scenario: Nudge with selection
+- **WHEN** a node is selected and the user presses an arrow key
+- **THEN** the node is nudged and the view does not pan
+
+### Requirement: Ghost line for connection tools
+Every connection tool SHALL show a dashed orthogonal preview with an arrowhead from the source to the pointer, highlight a valid target and snap to its border, show the not-allowed cursor over an invalid target, and cancel on Escape or right-click. The preview is on screen only.
+
+#### Scenario: Valid target
+- **WHEN** the user starts a succession and moves over a valid action
+- **THEN** that action is highlighted and the preview snaps to its border
+
+#### Scenario: Cancel
+- **WHEN** the user presses Escape while connecting
+- **THEN** the preview is removed and nothing is written
+
+### Requirement: Quick-connect handles
+Hovering a state or an Action Flow node SHALL show a small box at the middle of each side. Dragging from one SHALL start a connection leaving from that side with the ghost line. Dropping on a node SHALL write the transition or succession like the palette tool. This is a model edit, saved at once.
+
+#### Scenario: Handle to another state
+- **WHEN** the user drags from the right handle of `idle` onto `running`
+- **THEN** `transition first idle then running;` is written and the route leaves from the right side
+
+### Requirement: Lines to empty space
+Releasing a connection over empty canvas SHALL keep the ghost line and show a quick bar at its end with the node kinds valid for the diagram and line. Choosing one SHALL create the node and the line as one model edit and one undo step. Escape or a click elsewhere SHALL cancel. A line without a target SHALL never be written.
+
+#### Scenario: Action Flow succession
+- **WHEN** the user releases a succession over empty canvas and chooses Fork
+- **THEN** the fork and the succession to it are written together
+
+#### Scenario: Cancel
+- **WHEN** the user presses Escape with the quick bar open
+- **THEN** nothing is written
+
+### Requirement: Reconnect line ends
+A selected line SHALL show a handle at each end. Dragging one SHALL show the ghost line and highlight valid targets. Dropping on a valid node SHALL rewrite that end in the text and keep the rest of the statement. Dropping on empty canvas or an invalid node SHALL snap back. This is a model edit, saved at once.
+
+#### Scenario: Retarget a succession
+- **WHEN** the user drags the target end of `detectThreat` to `engageDefenses` onto a fork
+- **THEN** the `then` target is rewritten and the rest of the statement is unchanged
+
+#### Scenario: Flow to a fork
+- **WHEN** the user drags an item flow end onto a fork
+- **THEN** the not-allowed cursor shows a tooltip saying flows connect features
+
+### Requirement: Palette ghost and inline naming
+Choosing a palette tool SHALL show a ghost with a default name following the pointer. Clicking the canvas SHALL place it and open an inline input with the name selected. Enter or a click elsewhere SHALL write the element with the typed name as one model edit saved at once. Escape SHALL cancel and write nothing. The quick input box SHALL NOT be used. Unnamed elements (Fork, Join, Decide, Merge) SHALL be placed without the input. Name errors SHALL show under the input.
+
+#### Scenario: Place a state
+- **WHEN** the user picks State, clicks the canvas, types `idle`, and presses Enter
+- **THEN** `state idle;` is written in the owner
+
+#### Scenario: Duplicate name
+- **WHEN** the typed name already exists in the owner
+- **THEN** an error shows under the input and nothing is written
+
+#### Scenario: Escape
+- **WHEN** the user presses Escape in the input
+- **THEN** nothing is written and the ghost is removed
+
+### Requirement: Inline rename
+Double-clicking an element's name SHALL open an inline input with the name selected. Enter or a click outside SHALL save a model rename with references updated; Escape SHALL cancel. Inherited elements SHALL NOT offer the input and SHALL have a tooltip saying why.
+
+#### Scenario: Click outside saves
+- **WHEN** the user edits the name and clicks outside
+- **THEN** the rename is saved
+
+### Requirement: Show documentation on nodes
+A node SHALL show the first `doc` of its element in a description area below the name, wrapped and clipped with an ellipsis, with the full text in the tooltip. Inherited elements are read-only.
+
+#### Scenario: Long doc
+- **WHEN** a doc is longer than the node
+- **THEN** it is clipped with an ellipsis and the tooltip shows the full text
+
+### Requirement: Edit documentation inline
+Double-clicking the description SHALL open a multi-line inline input: Enter or a click outside saves, Shift+Enter adds a line, Escape cancels. Saving SHALL rewrite or add the `doc` comment (model edit, saved at once); an empty result removes it; `*/` is stored as `*\/`. Elements without a doc SHALL have "Add Description" in the context menu. A per-diagram toggle SHALL show or hide descriptions, stored as diagram style (layout edit).
+
+#### Scenario: Edit a doc
+- **WHEN** the user double-clicks the description, types text, and presses Enter
+- **THEN** the element's `doc /* … */` has the new text
+
+#### Scenario: Empty removes
+- **WHEN** the user clears the text and presses Enter
+- **THEN** the `doc` is removed
+
+#### Scenario: Hide descriptions
+- **WHEN** the user turns the toggle off
+- **THEN** descriptions are hidden, the `.sysml` file is unchanged, and the diagram is marked changed
+
+### Requirement: Nest by dropping
+Dropping a state, action, or part onto a node of a kind that can own it SHALL move its declaration into that node (model edit, saved at once, undoable), only after a deliberate drop. Moving a node out SHALL move it one level up, to its parent's owner. References SHALL be rewritten to still resolve or the move SHALL be refused with a reason. Inherited elements SHALL NOT be movable from a usage.
+
+#### Scenario: Nest a state
+- **WHEN** the user drops `test` onto the state `big`
+- **THEN** the declaration of `test` is inside `big` and moving `big` moves `test`
+
+#### Scenario: Deliberate drop
+- **WHEN** the pointer is at least 12 px inside the target and the target has been highlighted for 400 ms
+- **THEN** the drop nests, and the highlight appeared only then
+
+#### Scenario: Move out
+- **WHEN** the whole box of a nested node ends outside its parent (a small overshoot stays a clamped layout move)
+- **THEN** the declaration moves to the parent's owner, or the move is refused when there is none
+
+#### Scenario: Edge of a sibling
+- **WHEN** the user releases a state with the pointer within 12 px of another state's border, or before the target has been highlighted for 400 ms
+- **THEN** nothing is nested and the move is a layout edit
+
+#### Scenario: Refused move
+- **WHEN** a reference cannot be rewritten
+- **THEN** the move is refused and the message gives the reason
+
+### Requirement: Parameter pins
+In Action Flow, an action's directed features (own and inherited) SHALL be drawn as pins on its border, inputs left or top and outputs right or bottom, labelled with the name and with the type in the tooltip. Item flows SHALL connect pin to pin with the item type as label. New and reconnected flows SHALL be able to target a pin and write the dotted feature path. Pins SHALL be placed by ELK as ports and be slidable along the border (layout edit). Inherited pins SHALL be read-only.
+
+#### Scenario: Pin to pin flow
+- **WHEN** the user drags a flow from pin `scanReport` of `detectThreat` to pin `report` of `engageDefenses`
+- **THEN** `flow from detectThreat.scanReport to engageDefenses.report;` is written
+
+#### Scenario: Slide a pin
+- **WHEN** the user slides a pin along the border
+- **THEN** only the diagram changes
+
+### Requirement: Show and hide parts and ports
+A node command SHALL list the direct parts and ports of the selected element, own and inherited, with a tick for each one drawn. Ticking adds the node and its lines; unticking removes only the node and its lines from the diagram. This is a layout edit; the model text SHALL NOT change.
+
+#### Scenario: Show ports
+- **WHEN** the user selects `Frigate`, opens Show/Hide Parts and Ports and ticks `radarPort`
+- **THEN** `radarPort` is drawn on the border of `Frigate` and the `.sysml` text is unchanged
+
+#### Scenario: Hide a part
+- **WHEN** the user unticks `engine`
+- **THEN** `engine` and its lines leave the diagram and stay in the model
+
+### Requirement: Display related elements
+A node command SHALL ask for relation kinds among those present for the selected element (connections, flows, specialization, typing, satisfy, verify, derivation, ownership) and add the related nodes and lines not yet drawn, laid out near the source. This is a layout edit.
+
+#### Scenario: Pick a kind
+- **WHEN** the user chooses Display Related Elements on `Frigate` and picks only specialization
+- **THEN** its general and specific definitions and the lines between them are added
+
+#### Scenario: Nothing to add
+- **WHEN** every related element is already drawn
+- **THEN** a message says so and nothing changes
+
+### Requirement: Copy and paste nodes
+Copy SHALL put references to the selected nodes and the lines among them on a clipboard shared by all open diagrams; paste SHALL add nodes for the same elements, offset from the copied position, skipping elements already drawn. Pasting SHALL NOT create model elements. Paste into a diagram whose kind cannot show an element SHALL skip it and report how many.
+
+#### Scenario: Copy to another diagram
+- **WHEN** the user copies two nodes in diagram A and pastes in diagram B
+- **THEN** B shows nodes for the same two elements and the model is unchanged
+
+#### Scenario: Already drawn
+- **WHEN** the user pastes into a diagram that already shows one of them
+- **THEN** only the missing one is added
+
+### Requirement: Align and distribute
+With two or more nodes selected, commands SHALL align left, right, top, bottom, centre and middle, and distribute horizontally and vertically (three or more). Nodes inside a selected parent SHALL move with it. This is a layout edit and one undo step.
+
+#### Scenario: Align left
+- **WHEN** the user selects three nodes and chooses Align Left
+- **THEN** their left edges equal the leftmost edge
+
+#### Scenario: Distribute needs three
+- **WHEN** two nodes are selected
+- **THEN** the distribute commands are disabled
+
+### Requirement: Compartment visibility
+A node with attribute, port, part, or doc compartments SHALL offer a menu to show or hide each compartment. The choice is diagram style, held in memory until the diagram is saved; hidden compartments SHALL shrink the node. Inherited features follow the same rule.
+
+#### Scenario: Hide attributes
+- **WHEN** the user hides the attributes compartment of `Frigate`
+- **THEN** the compartment is gone, the node is smaller, and the model text is unchanged
+
+### Requirement: Legend
+A diagram SHALL offer a toggle for a legend listing each node kind and line kind currently drawn with its symbol. The legend SHALL update as content changes and SHALL appear in image exports. The toggle is diagram style.
+
+#### Scenario: Show legend
+- **WHEN** the user turns the legend on in a diagram with parts and connections
+- **THEN** a box lists Part and Connection with their symbols
+
+### Requirement: Aspects
+The user SHALL be able to save the currently drawn nodes as a named aspect of the diagram, apply an aspect, and delete one. Applying an aspect SHALL hide the nodes not in it; clearing SHALL show all again. Aspects are diagram style and never change the model.
+
+#### Scenario: Apply
+- **WHEN** an aspect `Power` lists three nodes and the user applies it
+- **THEN** only those nodes and the lines among them are drawn
+
+#### Scenario: Clear
+- **WHEN** the user clears the aspect
+- **THEN** every node is drawn again
+
+### Requirement: Specialization and dependency tools
+The general diagram SHALL offer relationship tools for specialization and dependency, with the click-source-then-target flow and the ghost line. Each SHALL write the language text (`:>` on the source, or a `dependency` statement) as a model edit saved at once, and draw the line. Invalid pairs (kind mismatch, cycle, inherited source) SHALL be refused with a reason.
+
+#### Scenario: Specialize
+- **WHEN** the user connects part def `Frigate` to part def `Ship` with the specialization tool
+- **THEN** `part def Frigate :> Ship` is written and a specialization line is drawn
+
+#### Scenario: Cycle
+- **WHEN** the user connects `Ship` to `Frigate` after that
+- **THEN** nothing is written and a reason is shown
+
+### Requirement: Diagram navigation history
+Each diagram tab SHALL keep a back and forward history of the diagrams opened in it, with commands and title buttons. Back reopens the previous diagram in the same tab; opening a new diagram clears forward entries. A diagram whose file is gone SHALL be skipped.
+
+#### Scenario: Back and forward
+- **WHEN** the user opens diagram A, then B in the same tab, then runs Back
+- **THEN** A is shown, and Forward shows B
+
+### Requirement: Highlight overlay and dismissal
+The diagram and requirements webviews SHALL draw highlights only on request from the host over `postMessage`. Esc and a close button on the callout SHALL clear all highlights. A highlight SHALL clear when its target disappears (node deleted, menu closed, view switched). Highlights SHALL not block input to the target and SHALL not change the model or diagram state.
+
+#### Scenario: Esc clears
+- **WHEN** a highlight is shown and the user presses Esc
+- **THEN** all highlights are removed
+
+#### Scenario: Close button
+- **WHEN** the user presses the callout's close button
+- **THEN** that highlight is removed
+
+#### Scenario: Target disappears
+- **WHEN** the highlighted node is deleted
+- **THEN** the highlight is cleared
+
+### Requirement: Walkthroughs
+The extension SHALL contribute two walkthroughs: "First steps" (create a file, create a diagram, add a requirement) and "Diagram basics". Each step SHALL complete when its command runs.
+
+#### Scenario: Step completes
+- **WHEN** the user runs the command a step names
+- **THEN** the step shows as completed
+
+### Requirement: Decisions sit between their neighbours
+In an Action Flow View, Auto-layout SHALL place each `decide` node in a layer after its incoming succession source and before its targets, so no succession out of a decision points upward.
+
+#### Scenario: Review action
+- **WHEN** the user runs Auto-layout on the Action Flow View of `Review` (`inspect`, decision, `approve`, `deny`)
+- **THEN** the decision is below `inspect` and above `approve` and `deny`
+
+### Requirement: Layout direction
+A diagram SHALL accept `"style": { "layoutDirection": "down" | "right" }`. Auto-layout SHALL use it for every diagram kind; when absent it SHALL keep today's default (down for action flow and state transition, right otherwise). The toolbar SHALL offer a toggle that sets the style in memory; it is saved with the diagram like other layout style.
+
+#### Scenario: Parts tree downward
+- **WHEN** a General View has `layoutDirection` `down` and the user runs Auto-layout on `Vehicle`, `engine`, `wheels`
+- **THEN** `engine` and `wheels` are below `Vehicle`
+
+### Requirement: Actor definition association
+In the General View, when a use case has an `actor` usage that is typed by a definition shown on the diagram and the usage is not shown, an `association` edge SHALL be drawn from the use case to that definition. Several use cases SHALL share one actor node.
+
+#### Scenario: One operator
+- **WHEN** `Operator`, `StartJob` and `StopJob` are shown and each use case has `actor operator : Operator`
+- **THEN** one association edge joins `StartJob` to `Operator` and one joins `StopJob` to `Operator`
+
+### Requirement: Requirement containment edges
+The Requirements View SHALL accept the style `containment: true`. With it, an owned requirement usage shown as its own node (not nested) SHALL be joined to its owner by a derived `composition` edge drawn with the containment symbol.
+
+#### Scenario: Top requirement
+- **WHEN** `top`, `top::child1`, `top::child2` are shown as separate nodes with `containment` on
+- **THEN** two containment edges run from `top`
+
+### Requirement: Interface edges
+An interface usage SHALL be drawn with the `connection` edge style and its name as the label. Edges between the same two ends SHALL be routed apart and their labels SHALL NOT overlap after Auto-layout.
+
+#### Scenario: Two interfaces
+- **WHEN** `statusApi` and `dataApi` both connect `client.output` to `server.input` and the user runs Auto-layout
+- **THEN** two connection edges have different routes and their labels do not overlap
+
+### Requirement: Alternatives in the Sequence View
+The Sequence View SHALL draw alternative messages as a frame labelled `alt` with a guard for each branch, separated by dashed `else` lines. Branches come from a `decide` / `if` in the occurrence or from a nested occurrence per alternative. Reply messages (from the callee back to the caller) SHALL be drawn with a dashed line.
+
+#### Scenario: Ok or error
+- **WHEN** the view of `RequestSequence` has `ok` and `error` as two alternatives
+- **THEN** one `alt` frame holds `ok` under its guard and `error` under an `else` guard, and both are dashed
+
+### Requirement: Create relationship from a selection
+Selecting two diagram elements SHALL offer "Create Relationship..." listing only the valid kinds. The webview SHALL send the request to the host by message. The relationship SHALL be written to the text and saved at once; diagram layout SHALL stay in memory until the diagram is saved. Undo SHALL restore the text.
+
+#### Scenario: Two selected elements
+- **WHEN** the user selects two elements and chooses Create Relationship
+- **THEN** only valid kinds are offered, the chosen one is written to the text, and the diagram file is not saved by this edit
+
+#### Scenario: Invalid pair
+- **WHEN** the pair has no valid kind or the chosen kind is refused
+- **THEN** a message says why and the text is unchanged
+
+#### Scenario: Undo
+- **WHEN** the user undoes the creation
+- **THEN** the text before the creation is restored
+
+### Requirement: Properties panel for any element
+The properties panel SHALL be a view in the SysML sidebar and SHALL show, for any selected element (from the diagram, the tree or the text cursor), name, kind, documentation, type, multiplicity and relationships. Edits SHALL go through the edit planner and be saved at once. On a usage, inherited features SHALL be shown read-only. The panel SHALL update when the text changes. It SHALL talk to the host only by message.
+
+#### Scenario: Show an element
+- **WHEN** the user selects a part usage
+- **THEN** its name, kind, documentation, type, multiplicity and relationships are shown
+
+#### Scenario: Edit a field
+- **WHEN** the user changes the multiplicity
+- **THEN** the text changes and is saved at once
+
+#### Scenario: Inherited feature on a usage
+- **WHEN** the selected usage inherits `mass`
+- **THEN** `mass` is listed read-only with its definition, and its inputs are disabled
+
+#### Scenario: Text changes
+- **WHEN** the element is renamed in the text editor
+- **THEN** the panel shows the new name without a reselect

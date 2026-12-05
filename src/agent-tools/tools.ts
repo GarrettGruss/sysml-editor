@@ -1,12 +1,14 @@
 import { importEnd } from "../diagram/resolve.js";
 import { lintDiagram } from "../diagram/lint.js";
-import { isLibraryUri, splitQualified, type Element, type ModelIndex } from "../model/index.js";
+import { inheritedMembers, isLibraryUri, splitQualified, type Element, type ModelIndex } from "../model/index.js";
 import { annotationNames } from "../dodaf/library.js";
 import { isVisible, visibleChildren, workspaceUris } from "../tree/tree-model.js";
 import { diagramToolDefinitions } from "./diagram-tools.js";
 import { editToolDefinitions } from "./edit-tools.js";
+import { findReplaceToolDefinitions } from "./find-replace-tool.js";
 import { requirementsToolDefinitions } from "./requirements-tools.js";
 import { dodafToolDefinitions } from "./dodaf-tools.js";
+import { relationshipToolDefinitions } from "./relationship-tools.js";
 import { uiToolDefinitions } from "./ui-tools.js";
 import { guideTool } from "./guide-tool.js";
 import { computeFileProblems } from "../diagnostics/problems.js";
@@ -194,7 +196,9 @@ function describeElement(e: Element, ctx: ToolContext) {
   const members = visibleChildren(e);
   const owned = members.filter((m) => m.ends.length === 0);
   const rels = members.filter((m) => m.ends.length > 0);
+  const inherited = e.isUsage ? inheritedMembers(ctx.index, e) : [];
   const notes: string[] = [];
+  if (inherited.length > MEMBER_CAP) notes.push(`inheritedFeatures shows ${MEMBER_CAP} of ${inherited.length}.`);
   if (owned.length > MEMBER_CAP) notes.push(`ownedMembers shows ${MEMBER_CAP} of ${owned.length}; use sysml_get_element_tree with this element as root and a depth to browse the rest.`);
   if (rels.length > MEMBER_CAP) notes.push(`relationships shows ${MEMBER_CAP} of ${rels.length}.`);
   return {
@@ -215,6 +219,9 @@ function describeElement(e: Element, ctx: ToolContext) {
     metadata: annotationNames(ctx.index, e),
     ownedMembers: owned.slice(0, MEMBER_CAP).map((m) => ({ name: m.name, kind: m.kind, ...(m.direction ? { direction: m.direction } : {}), ...(m.isReference ? { ref: true } : {}), type: typeOf(m) })),
     ...(owned.length > MEMBER_CAP ? { ownedMembersTotal: owned.length } : {}),
+    ...(inherited.length
+      ? { inheritedFeatures: inherited.slice(0, MEMBER_CAP).map((i) => ({ name: i.member.name, kind: i.member.kind, ...(i.member.direction ? { direction: i.member.direction } : {}), type: typeOf(i.member), declaredIn: i.declaredIn.qualifiedName })) }
+      : {}),
     relationships: rels.slice(0, MEMBER_CAP).map((m) => ({ kind: m.kind, name: m.name, ends: m.ends, ...lines(m) })),
     ...(rels.length > MEMBER_CAP ? { relationshipsTotal: rels.length } : {}),
     ...(notes.length ? { note: notes.join(" ") } : {}),
@@ -228,7 +235,7 @@ const getElement: ToolDefinition = {
   name: "sysml_get_element",
   description:
     "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, " +
-    "specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, visibility, owner, owned members (name, kind, direction, type), relationship statements it owns " +
+    "specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, visibility, owner, owned members (name, kind, direction, type), for a usage the `inheritedFeatures` it inherits from its definition (read-only there; sysml_redefine_feature redefines one in the usage), relationship statements it owns " +
     "(connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only " +
     "standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. " +
     "Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
@@ -311,7 +318,7 @@ const validate: ToolDefinition = {
   },
 };
 
-export const toolDefinitions: readonly PublishedTool[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...uiToolDefinitions].map((t) => {
+export const toolDefinitions: readonly PublishedTool[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...findReplaceToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...relationshipToolDefinitions, ...uiToolDefinitions].map((t) => {
   const outputSchema = OUTPUT_SCHEMAS[t.name];
   if (!outputSchema) throw new Error(`Tool ${t.name} has no output schema (add it to output-schemas.ts)`);
   return { ...t, outputSchema };

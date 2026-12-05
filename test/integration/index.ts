@@ -1,3 +1,4 @@
+import { openBudgetTests } from "./open-budget.js";
 import * as assert from "node:assert";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -45,6 +46,8 @@ export interface TestApi {
   };
   /** The search box above the tree; `post` delivers a message as its webview would. */
   search: { post(message: unknown): void; query(): string };
+  /** The Properties view: `post` delivers a message as its webview would; `state` is the last state sent to it. */
+  properties: { post(message: unknown): Promise<void>; state(): unknown; select(node: ModelNode): void };
   /** The input box of New File and New Folder. */
   newEntry: {
     active(): { kind: "file" | "folder"; value: string; validation: { severity: "error" | "info"; message: string } | undefined; label: string | undefined } | undefined;
@@ -63,6 +66,8 @@ export interface TestApi {
   };
   diagram: {
     open(uri: vscode.Uri): Promise<void>;
+    openTiming(uri: vscode.Uri): { ready: Record<string, number>; rendered?: { layout_ms: number; render_ms: number; total_ms: number } } | undefined;
+    closeAll(): Promise<void>;
     metrics(uri: vscode.Uri): Promise<Metrics>;
     png(uri: vscode.Uri): Promise<string>;
     pngEditor(uri: vscode.Uri): Promise<string>;
@@ -361,7 +366,7 @@ export async function run(): Promise<void> {
     }],
   ];
 
-  const TOOL_COUNT = 34; // every sysml_ tool in the manifest, including the seven UI-control tools, the two tutor tools and the DoDAF generator and sysml_guide
+  const TOOL_COUNT = ((ext!.packageJSON as { contributes: { languageModelTools: { name: string }[] } }).contributes.languageModelTools).filter((t) => t.name.startsWith("sysml_")).length; // every sysml_ tool in the manifest
 
   const tests: Test[] = [
     ["the tree starts in the Elements view", async () => {
@@ -653,6 +658,7 @@ export async function run(): Promise<void> {
         await set(undefined);
       }
     }],
+    ...openBudgetTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...diagramTests(),
     ...interactionTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...architectureTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
@@ -668,7 +674,7 @@ export async function run(): Promise<void> {
   ];
 
   const failures: string[] = [];
-  const only = process.env.SYSML_TEST_FILTER ? new RegExp(process.env.SYSML_TEST_FILTER) : undefined;
+  const only = (process.env.SYSML_TEST_GREP ?? process.env.SYSML_TEST_FILTER) ? new RegExp((process.env.SYSML_TEST_GREP ?? process.env.SYSML_TEST_FILTER)!) : undefined;
   for (const [name, fn] of tests) {
     if (only && !only.test(name)) continue;
     try {

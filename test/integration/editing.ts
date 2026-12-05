@@ -378,6 +378,43 @@ export function editingTests(c: Ctx): Test[] {
       await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.text?.includes("battery2"))), "battery2 is drawn");
     })],
 
+    ["Create Relationship: two selected nodes offer only valid kinds, the choice is written and saved at once without saving the diagram, and Undo restores the text; the tree action does the same", scenario("EdRel", { "tmp-edrel.sysmld": gen("EdRel") }, async ({ model, diagram }) => {
+      const queue: string[] = [];
+      const offered: string[][] = [];
+      api.diagram.setUi({
+        pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.description ?? i.label)); const want = queue.shift(); return items.find((i) => i.label === want); },
+        fail: async (f) => { rec.fails.push(f); },
+      });
+      const original = onDisk(model);
+      const diagramBefore = onDisk(diagram);
+      // Vehicle (n2) and Engine (n3) are two part definitions: specialization, allocate and dependency are valid, satisfy is not.
+      await gesture(diagram, { kind: "select", id: "n2" });
+      await gesture(diagram, { kind: "select", id: "n3", shift: true });
+      queue.push("Dependency");
+      await gesture(diagram, { kind: "menu", id: "n3", action: "relate" });
+      await waitFor(() => onDisk(model).includes("dependency from Vehicle to Engine;"), 15000, "the dependency is written");
+      assert.ok(offered[0]!.includes("dependency") && offered[0]!.includes("specialization"), "valid kinds are offered");
+      assert.ok(!offered[0]!.includes("satisfy"), "invalid kinds are not offered");
+      await clean(model);
+      // The model edit writes the line it draws (the placed edge) at once; nothing else of the diagram is saved.
+      const before = JSON.parse(diagramBefore) as DiagramDoc;
+      await waitFor(() => diskDiagram(diagram).edges.some((e) => e.locator?.kind === "dependency"), 15000, "the drawn line is on disk");
+      const after = diskDiagram(diagram);
+      assert.deepStrictEqual(after.nodes, before.nodes, "the diagram's nodes and layout are not saved by a model edit");
+      assert.strictEqual(after.edges.length, 1, "only the new line is added to the diagram file");
+      await undoActive();
+      await waitFor(() => onDisk(model) === original, 15000, "Undo restores the text");
+      // The tree action: pick the other end, then the kind.
+      let rootNode: ModelNode | undefined;
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdRel")), 10000, "the tree has the package");
+      const vehicle2 = api.provider.getChildren(rootNode).find((n) => label(n) === "vehicle2")!;
+      queue.push("vehicle1", "Dependency");
+      await vscode.commands.executeCommand("sysml.tree.createRelationship", vehicle2);
+      await waitFor(() => onDisk(model).includes("dependency from vehicle2 to vehicle1;"), 15000, "the tree action wrote the dependency");
+      await clean(model);
+    })],
+
     ["Tree: Add Child, Rename and Delete (with confirmation) edit the text and the tree", scenario("EdTree", { "tmp-edtree.sysmld": gen("EdTree") }, async ({ model }) => {
       const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
       const child = (p: ModelNode | undefined, l: string) => api.provider.getChildren(p).find((n) => label(n) === l.replace(/ .*$/, "") || label(n) === l);
@@ -418,6 +455,51 @@ export function editingTests(c: Ctx): Test[] {
       assert.notStrictEqual(kept, original);
     })],
 
+    ["Tree: Redefine Inherited Feature inserts :> > in the usage, leaves the definition unchanged and the tree shows it", scenario("EdRedef", { "tmp-edredef.sysmld": gen("EdRedef") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      const child = (p: ModelNode | undefined, l: string) => api.provider.getChildren(p).find((n) => label(n) === l);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdRedef")), 10000, "the tree has the package");
+      const before = onDisk(model);
+      const definition = (t: string) => t.slice(t.indexOf("part def Vehicle"), t.indexOf("part vehicle1"));
+      script.pick = "engine";
+      await vscode.commands.executeCommand("sysml.tree.redefine", child(rootNode, "vehicle2"));
+      await waitFor(() => onDisk(model).includes("part :>> engine;"), 15000, "the redefinition is written");
+      const after = onDisk(model);
+      assert.ok(after.includes("part vehicle2 : Vehicle {\n    part :>> engine;\n  }"), "a body was created in the usage");
+      assert.strictEqual(definition(after), definition(before), "the definition text is unchanged");
+      await clean(model);
+      await waitFor(() => !!child(child(rootNode, "vehicle2"), "engine"), 10000, "the tree shows the redefinition under the usage");
+      // The redefined feature is no longer offered.
+      script.pick = "engine";
+      await vscode.commands.executeCommand("sysml.tree.redefine", child(rootNode, "vehicle2"));
+      await sleep(300);
+      assert.strictEqual(onDisk(model), after, "nothing is inserted twice");
+    })],
+
+    ["Properties panel: shows the selected usage with inherited features, edits are saved at once, Redefine inserts :>> and the definition is untouched", scenario("EdProps", { "tmp-edprops.sysmld": gen("EdProps") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      const child = (p: ModelNode | undefined, l: string) => api.provider.getChildren(p).find((n) => label(n) === l);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdProps")), 10000, "the tree has the package");
+      type St = { kind: string; ref?: { id: string; uri: string }; fields?: Record<string, { value: string; disabled?: string }>; inherited?: { name: string; canRedefine: boolean; member?: { id: string; uri: string } }[] };
+      const state = () => api.properties.state() as St | undefined;
+      const usage = child(rootNode, "vehicle2")!;
+      api.properties.select(usage);
+      await waitFor(() => state()?.kind === "element" && state()?.fields?.name?.value === "vehicle2", 5000, "the panel shows the usage");
+      const engine = state()!.inherited!.find((i) => i.name === "engine");
+      assert.ok(engine?.canRedefine, "inherited engine can be redefined");
+      const before = onDisk(model);
+      const definition = (t: string) => t.slice(t.indexOf("part def Vehicle"), t.indexOf("part vehicle1"));
+      await api.properties.post({ type: "setProperties", ref: state()!.ref, changes: { documentation: "Panel doc." } });
+      await waitFor(() => onDisk(model).includes("Panel doc."), 15000, "the documentation is saved at once");
+      await clean(model);
+      await api.properties.post({ type: "redefine", ref: state()!.ref, member: engine!.member });
+      await waitFor(() => onDisk(model).includes(":>> engine"), 15000, "the redefinition is written");
+      assert.strictEqual(definition(onDisk(model)), definition(before), "the definition text is unchanged");
+      await waitFor(() => !state()?.inherited?.some((i) => i.name === "engine"), 10000, "the panel no longer offers the redefined feature");
+    })],
+
     ["Elements view, reached through the folders and the file: element nodes are editable (sysmlElement context value, Add Child and Rename work)", scenario("EdFold", { "tmp-edfold.sysmld": gen("EdFold") }, async ({ model }) => {
       {
         const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
@@ -427,7 +509,7 @@ export function editingTests(c: Ctx): Test[] {
         await waitFor(async () => !!(await find((await kids())[0], model)), 15000, "the file is in the Folders tree");
         const pkg = async () => await find(await file(), "EdFold");
         const v1 = async () => await find(await pkg(), "vehicle1");
-        assert.strictEqual(api.provider.getTreeItem(await v1()).contextValue, "sysmlElement");
+        assert.match(String(api.provider.getTreeItem(await v1()).contextValue), /^sysmlElement(Redefinable)?$/);
         script.pick = "Part"; script.input = "foldchild";
         await vscode.commands.executeCommand("sysml.tree.addChild", await v1());
         await waitFor(() => onDisk(model).includes("part foldchild;"), 15000, "Add Child wrote the declaration");

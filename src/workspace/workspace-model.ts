@@ -6,7 +6,8 @@
 import * as path from "node:path";
 import { existsSync } from "node:fs";
 import * as vscode from "vscode";
-import { ModelIndex, isLibraryUri, loadLibraryChunked } from "../model/index.js";
+import { ModelIndex, isLibraryUri } from "../model/index.js";
+import { loadLibraryCached } from "../model/library-cache.js";
 import { inBatches, yieldToEventLoop } from "./chunked.js";
 import { ParseWorkerClient } from "./parse-worker-client.js";
 import { makeIndexFilter } from "./exclude.js";
@@ -44,7 +45,7 @@ export class WorkspaceModel implements vscode.Disposable {
   private filter: (rel: string) => boolean = () => false;
   private disposed = false;
 
-  constructor(extensionPath: string, private readonly log: (msg: string) => void = () => {}, private readonly logger: Logger = noopLogger) {
+  constructor(extensionPath: string, private readonly log: (msg: string) => void = () => {}, private readonly logger: Logger = noopLogger, private readonly libraryCache?: { dir: string; version: string }) {
     // dist/parse-worker.js sits next to the bundled extension (dist/extension.js).
     const workerPath = path.join(__dirname, "parse-worker.js");
     if (existsSync(workerPath)) {
@@ -166,8 +167,8 @@ export class WorkspaceModel implements vscode.Disposable {
       return;
     }
     const timer = startTimer(this.logger, "info", "model.index library");
-    const r = await loadLibraryChunked(this.index, lib, { chunk: LIBRARY_CHUNK, cancelled: () => this.disposed });
-    timer.end({ files: this.index.uris().filter((u) => isLibraryUri(u)).length, failed: r.failed.length });
+    const r = await loadLibraryCached(this.index, lib, { chunk: LIBRARY_CHUNK, cancelled: () => this.disposed, cacheDir: this.libraryCache?.dir, version: this.libraryCache?.version ?? "0" });
+    timer.end({ cache: r.cache, files: this.index.uris().filter((u) => isLibraryUri(u)).length, failed: r.failed.length });
     for (const f of r.failed) this.log(`library file failed: ${f.path}: ${f.error}`);
   }
 

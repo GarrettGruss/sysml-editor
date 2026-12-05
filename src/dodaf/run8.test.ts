@@ -42,7 +42,7 @@ describe("DoDAF generation on the run 8 model (#199)", () => {
       const g = await gradeWorkspace(root);
       expect(g.checks.find((c) => c.id === "sv1-structure")!.details).toEqual([]);
     } finally { rmSync(root, { recursive: true, force: true }); }
-  });
+  }, 30_000); // full DoDAF generation; slow CI runners exceed the 5 s default
 
   it("StdV-1 cites standards and DIV-2 lists only definitions with attributes", async () => {
     const { md, report } = await run(model);

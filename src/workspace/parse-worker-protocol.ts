@@ -28,4 +28,4 @@ export type WorkerReply =
       ms: number;
     }
   | { type: "failed"; id: number; message: string }
-  | { type: "warmed"; ms: number; files: number };
+  | { type: "warmed"; ms: number; /** Time spent parsing warm-up texts (ms is wall time including served requests). */ busyMs?: number; files: number };

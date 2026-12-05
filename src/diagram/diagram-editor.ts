@@ -3,6 +3,8 @@
  * happen in the webview (design D7); this file only owns documents, messages and files.
  */
 import { badConnectIntent } from "./intent-check.js";
+import { relationshipKinds } from "../edit/index.js";
+import { chooseKind } from "../tree/create-relationship.js";
 import { randomBytes } from "node:crypto";
 import { describeWebviewMessage, logEvent, newId, noopLogger, relPath, startTimer, type Logger } from "../logger.js";
 import * as vscode from "vscode";
@@ -27,6 +29,7 @@ import { NavHistory } from "./nav-history.js";
 import type { DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
 import type { DragReport } from "../ui-gestures.js";
 import { applyUpdates, relink } from "./reconcile.js";
+import { OpenPhases } from "./open-phases.js";
 import { makeSourceMapper, referenceKey, resolveReference } from "./resolve.js";
 import { DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
@@ -133,7 +136,9 @@ interface Panel {
   /** Correlation id of this diagram session; on every log line from it. */
   logId: string;
   /** Measures the open from resolveCustomEditor; undefined once `rendered` was logged. */
-  openTimer?: ReturnType<typeof startTimer>;
+  phases?: OpenPhases;
+  /** Kept after `ready` to time the first drawing (`rendered`). */
+  sinceOpen?: OpenPhases;
   /** The resolved line of diagram.open is logged once. */
   resolvedLogged?: boolean;
   /** The model finished loading (the first render may resolve). */
@@ -148,6 +153,10 @@ interface Pending {
 }
 
 export interface DiagramTestApi {
+  /** Phases of the latest open (D104): the `webview-ready` fields and, once drawn, the webview's `rendered` times. */
+  openTiming(uri: vscode.Uri): { ready: Record<string, number>; rendered?: { layout_ms: number; render_ms: number; total_ms: number } } | undefined;
+  /** Closes every editor and forgets the open timings. */
+  closeAll(): Promise<void>;
   open(uri: vscode.Uri): Promise<void>;
   metrics(uri: vscode.Uri): Promise<Extract<WebviewToHost, { type: "metricsResult" }>>;
   /** Base64 PNG of the diagram. */
@@ -200,6 +209,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   revealInTree?: (element: Element, cause?: string, corr?: string) => void;
   /** Select the element in the tree when a diagram selection changes, without opening the view or an editor (#170). */
   followInTree?: (element: Element, cause?: string, corr?: string) => void;
+  /** The element of the last node selected in a diagram (feeds the Properties view, D98). */
+  onSelectedElement?: (element: Element) => void;
   /** Why a document cannot be edited (library aside); nodes of such elements are locked in the view model. Set by the extension. */
   editBlocker?: (uri: string) => string | undefined;
   /** Model edits (palette, connection tool, delete from model, rename, properties); set by the extension. */
@@ -419,10 +430,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     webview.options = { enableScripts: true, localResourceRoots: [root] };
     const key = doc.key;
     const logId = newId("d");
-    const p: Panel = { panel: webviewPanel, ready: false, selection: [], logId, openTimer: startTimer(this.logger, "debug", "diagram.open webview-ready", {}, logId) };
+    const p: Panel = { panel: webviewPanel, ready: false, selection: [], logId, phases: new OpenPhases(undefined, true) };
     doc.logId = logId;
     const file = this.rel(doc.uri.toString());
-    logEvent(this.logger, "debug", "diagram.open start", { file }, logId);
+    logEvent(this.logger, "debug", "diagram.open start", { file, visible: webviewPanel.visible }, logId);
     this.panels.set(key, (this.panels.get(key) ?? new Set()).add(p));
     webviewPanel.onDidDispose(() => {
       logEvent(this.logger, "debug", "diagram.close", { file }, logId);
@@ -440,7 +451,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     this.syncPage(doc, p);
     // The model must have loaded before references can resolve.
     const waited = startTimer(this.logger, "debug", "diagram.open model-ready", { file }, logId);
-    const ready = (): void => { p.modelReady = true; this.rerender(doc); };
+    const ready = (): void => { p.modelReady = true; p.phases?.mark("model"); this.rerender(doc); };
     void this.model.ready.then(
       () => { waited.end(); ready(); },
       (e: unknown) => {
@@ -517,8 +528,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "ready":
         p.ready = true;
         p.lastHash = undefined;
-        if (p.openTimer) { logEvent(this.logger, "debug", "diagram.open webview-ready", { file: this.rel(doc.uri.toString()), total_ms: p.openTimer.lap() }, p.logId); p.openTimer = undefined; }
+        if (p.phases) { const fields = p.phases.fields(); logEvent(this.logger, "debug", "diagram.open webview-ready", { file: this.rel(doc.uri.toString()), ...fields, visible: p.panel.visible }, p.logId); this.openTimings.set(doc.uri.toString(), { ready: fields as Record<string, number> }); p.sinceOpen = p.phases; p.phases = undefined; }
         this.rerender(doc);
+        break;
+      case "rendered":
+        // The first drawing finished in the webview: its own layout and render time, measured from the open request.
+        if (p.sinceOpen) { logEvent(this.logger, "debug", "diagram.open rendered", { file: this.rel(doc.uri.toString()), layout_ms: m.layoutMs, render_ms: m.renderMs, total_ms: p.sinceOpen.elapsed() }, p.logId); const t = this.openTimings.get(doc.uri.toString()); if (t) t.rendered = { layout_ms: m.layoutMs, render_ms: m.renderMs, total_ms: p.sinceOpen.elapsed() }; p.sinceOpen = undefined; }
         break;
       case "layoutChanged":
         // Held in memory until the next save: automatic layout is not an edit.
@@ -889,6 +904,26 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (!shown.ok) this.notice(doc, shown.reason);
         return;
       }
+      case "relate": {
+        const bad = badConnectIntent(intent);
+        if (bad) return this.notice(doc, bad);
+        const a = this.targetOf(doc, intent.sourceId);
+        const b = this.targetOf(doc, intent.targetId);
+        if (!a || !b) return this.notice(doc, "Both elements must be resolved to create a relationship.");
+        const chosen = await chooseKind((items, o) => this.ui.pick(items as never, o) as never, a.element, b.element, relationshipKinds(this.model.index, a.element, b.element, { deep: true }), intent.relation);
+        if (!chosen) return;
+        if ("problem" in chosen) return this.notice(doc, chosen.problem);
+        // The kinds the connect gesture already draws go through it (placement on this diagram, one undo entry); allocate is a plain model edit.
+        if (chosen.kind === "allocate") {
+          const refusal = actions.service.refuseIfInherited(a, "allocated");
+          const r = refusal ?? (await actions.service.allocate(a.element, b.element, undefined, { ...origin }));
+          const shown = await actions.report(r, "Added allocate");
+          if (!shown.ok) this.notice(doc, shown.reason);
+          return;
+        }
+        const relation = chosen.kind === "connect" ? undefined : chosen.kind;
+        return this.onModelIntent(doc, { kind: "connect", sourceId: intent.sourceId, targetId: intent.targetId, ...(relation ? { relation } : {}) });
+      }
       case "connectNew": {
         const bad = badConnectIntent(intent);
         if (bad) return this.notice(doc, bad);
@@ -1098,13 +1133,16 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   /** The tree follows a node selected in a diagram (behind `sysml.tree.followCursor`). */
   private followSelection(doc: SysmlDiagramDocument, corr?: string): void {
-    if (!this.followInTree || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.followCursor", true)) return;
+    const follow = this.followInTree && vscode.workspace.getConfiguration("sysml").get<boolean>("tree.followCursor", true);
+    if (!follow && !this.onSelectedElement) return;
     const d = doc.state.doc;
     const id = doc.selection[doc.selection.length - 1];
     const node = d?.nodes.find((n) => n.id === id);
     if (!d || !node) return;
     const el = resolveReference(node, d, this.model.index, this.opts(doc));
-    if (el) this.followInTree(el, "diagram selection", corr);
+    if (!el) return;
+    this.onSelectedElement?.(el);
+    if (follow) this.followInTree!(el, "diagram selection", corr);
   }
 
   /** References copied from a diagram, shared by all open diagrams (D47). */
@@ -1370,7 +1408,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   private opts(doc: SysmlDiagramDocument) {
     const folder = vscode.workspace.getWorkspaceFolder(doc.uri);
-    return { sourceOf: makeSourceMapper(folder?.uri.toString()) };
+    return { sourceOf: makeSourceMapper(folder?.uri.toString()), diagramUri: doc.uri.toString() };
   }
 
   /** Re-resolve, write detected renames to the file, and send the view model to every ready panel. */
@@ -1379,6 +1417,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const r = refresh(doc.state, this.model.index, this.opts(doc), this.editBlocker);
     if (!r) return;
     for (const p of this.panels.get(doc.key) ?? []) {
+      if (p.modelReady) p.phases?.mark("resolved");
       if (!p.modelReady || p.resolvedLogged) continue;
       p.resolvedLogged = true;
       logEvent(this.logger, "debug", "diagram.open resolved", () => ({
@@ -1400,6 +1439,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (h === p.lastHash) continue;
       p.lastHash = h;
       this.post(p, { type: "render", viewModel: r.viewModel, generation: doc.state.generation });
+      p.phases?.mark("posted");
     }
     if (doc.pendingSelect) {
       const ids = doc.pendingSelect;
@@ -1689,7 +1729,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     return r.base64;
   }
 
+  /** The phases of the latest open of each diagram, for the budget test. */
+  private readonly openTimings = new Map<string, { ready: Record<string, number>; rendered?: { layout_ms: number; render_ms: number; total_ms: number } }>();
+
   readonly testApi: DiagramTestApi = {
+    openTiming: (uri) => this.openTimings.get(uri.toString()),
+    closeAll: async () => { this.openTimings.clear(); await vscode.commands.executeCommand("workbench.action.closeAllEditors"); },
     open: async (uri) => {
       this.logger.debug(`open ${uri.path.split("/").pop()} (test api)`);
       await vscode.commands.executeCommand("vscode.openWith", uri, VIEW_TYPE);

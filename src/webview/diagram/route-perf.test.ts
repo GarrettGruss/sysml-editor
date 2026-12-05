@@ -28,8 +28,8 @@ it("a dense diagram of nested nodes with far-apart lines renders in reasonable t
   const svg = buildSvg(vm, lay.boxes, measure, { palette: LIGHT_PALETTE }, { routes: lay.routes });
   const ms = performance.now() - t0;
   expect(svg.routes.size).toBe(edges.length);
-  // About 4 s locally, nearly all in the label placement and route clean-up that predate the maze; generous for CI.
-  expect(ms, `${ms.toFixed(0)} ms`).toBeLessThan(15000);
+  // 72 nodes and 96 lines (issue 296): about 3.6 s before the route cost and label spot scans were pruned, about 0.6 s now; generous for CI.
+  expect(ms, `${ms.toFixed(0)} ms`).toBeLessThan(5000);
 }, 60000);
 
 it("the maze search on a dense grid of boxes and drawn lines takes milliseconds", () => {

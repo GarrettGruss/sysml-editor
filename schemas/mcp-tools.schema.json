@@ -85,7 +85,7 @@
       }
     },
     "sysml_get_element": {
-      "description": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, visibility, owner, owned members (name, kind, direction, type), relationship statements it owns (connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
+      "description": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, visibility, owner, owned members (name, kind, direction, type), for a usage the `inheritedFeatures` it inherits from its definition (read-only there; sysml_redefine_feature redefines one in the usage), relationship statements it owns (connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",
@@ -179,6 +179,12 @@
                 },
                 "ownedMembersTotal": {
                   "type": "integer"
+                },
+                "inheritedFeatures": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
                 },
                 "relationships": {
                   "type": "array",
@@ -347,7 +353,7 @@
       }
     },
     "sysml_read_diagram": {
-      "description": "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes and unresolved references (items whose element no longer exists). If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved }. `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
+      "description": "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes (`points`; `routeStale: true` when the route no longer joins its end boxes, so the renderer does not draw it as stored) and unresolved references (items whose element no longer exists). If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved }. `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",
@@ -2184,6 +2190,214 @@
         ]
       }
     },
+    "sysml_redefine_feature": {
+      "description": "Redefine a feature a usage inherits from its definition: inserts `attribute :>> mass;` (the kind keyword and direction are copied from the inherited feature) into the usage's body, creating the body when the usage ends with `;`. The definition that declares the feature is never changed. `usage` is the qualified name of the usage (for example Model::vehicle1), `feature` the inherited feature's name (`mass`) or qualified name (`Model::Vehicle::mass`). Optional `type` (qualified name of an element, or text), `multiplicity` (0..1, *) and `value` (expression text, written after `=`). Offered for usages only, not for a definition's inherited features. Refused, with a reason, for a feature that is already redefined, not inherited, a library or read-only member or one that cannot be redefined, and for files with syntax errors or in an untrusted workspace. Applied directly; one undo step. Afterwards sysml_get_element no longer lists the feature as inherited.",
+      "readOnly": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "usage": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Qualified name of the usage that inherits the feature."
+          },
+          "feature": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Name or qualified name of the inherited feature."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional type of the redefining feature."
+          },
+          "multiplicity": {
+            "type": "string",
+            "description": "Optional multiplicity, e.g. 0..1 or *."
+          },
+          "value": {
+            "type": "string",
+            "description": "Optional value expression."
+          }
+        },
+        "required": [
+          "usage",
+          "feature"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "What was done, one sentence."
+          },
+          "filesChanged": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Workspace-relative paths of the changed .sysml files."
+          },
+          "filesSaved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "filesNotSaved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diagramFilesChanged": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diagramFilesNotUpdated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "redefined": {
+            "type": "object",
+            "properties": {
+              "usage": {
+                "type": "string"
+              },
+              "feature": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "usage",
+              "feature"
+            ]
+          }
+        },
+        "required": [
+          "description",
+          "filesChanged"
+        ]
+      }
+    },
+    "sysml_find_replace": {
+      "description": "Find and replace text in the model. By default (`scope: names`) only element NAMES are replaced, each through the rename logic (every reference to a renamed element and every diagram file that refers to it is updated, names are quoted when needed). `scope: documentation` replaces only the text inside `doc` comments (never names, keywords or comment delimiters; the comment terminator in the replacement is escaped). `scope: both` does both; documentation is opt-in. Matching is case-insensitive unless `matchCase`; `wholeWord` matches whole words only. Read-only library files and files with syntax errors are skipped. Without `apply: true` it only returns a PREVIEW: `items` (kind, element, file, line, old, new; at most 200, `count` is complete) and changes nothing. With `apply: true` it applies ALL changes as one edit, saved at once and undone in one step, and returns the usual edit result with `replaced` (the number of changes). Refused, with the clashes listed and nothing changed, when a new name would collide with a sibling or with another replaced name, when it would change what another reference resolves to, and in an untrusted workspace (apply only). Preview first, then apply.",
+      "readOnly": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "find": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Text to find (plain text, not a pattern)."
+          },
+          "replace": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Replacement text; may be empty. Names must stay a single line."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "names",
+              "documentation",
+              "both"
+            ],
+            "description": "What to replace. Default names."
+          },
+          "matchCase": {
+            "type": "boolean",
+            "description": "Case-sensitive match. Default false."
+          },
+          "wholeWord": {
+            "type": "boolean",
+            "description": "Match whole words only. Default false."
+          },
+          "apply": {
+            "type": "boolean",
+            "description": "Apply the replace. Default false: return the preview only."
+          }
+        },
+        "required": [
+          "find",
+          "replace"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "What was done, one sentence."
+          },
+          "filesChanged": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Workspace-relative paths of the changed .sysml files."
+          },
+          "filesSaved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "filesNotSaved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diagramFilesChanged": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diagramFilesNotUpdated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "applied": {
+            "type": "boolean"
+          },
+          "replaced": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "skippedReadOnly": {
+            "type": "integer"
+          }
+        }
+      }
+    },
     "sysml_read_requirements_document": {
       "description": "Read a package as a specification document, the same projection the requirements editor's Document view shows, as Markdown: the title (from a @DocumentRoot annotation, else the package name), a table of contents, numbered sections (1, 1.1, ...; nested packages), their paragraphs (doc and comment text), requirement items (id, name, text, satisfied by / verified by / derived from) and appendices (packages annotated @Appendix, lettered A, B, ...). Section numbers are generated from the nesting and source order and are not stored in the model. Each heading and each requirement is followed by a marker such as `<!-- qn: VehicleSpec::Performance::accel -->` with the qualified name to pass to the edit tools (sysml_set_element_properties, sysml_create_requirement, sysml_create_relationship, ...). `package` is the qualified name of the root package (a nested package reads just that part). Output is limited to 60000 characters; the end then says it was truncated. Read-only.",
       "readOnly": true,
@@ -2615,6 +2829,74 @@
           }
         },
         "description": "Library-only mode: library and path. Otherwise the generation report."
+      }
+    },
+    "sysml_relationship_kinds": {
+      "description": "List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connect, flow, succession, transition. Each kind is reported valid or refused, with the reason for a refused one (\"A satisfy cannot go from A to B: ...\"). Read-only; it is the same table the diagram's and the tree's Create Relationship use. Create the relationship with sysml_create_relationship. Returns JSON: { source, target, valid: [kind], kinds: [{ kind, valid, reason? }] }.",
+      "readOnly": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Qualified name of the element the relationship starts at."
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Qualified name of the element it ends at."
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "valid": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "valid": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "valid"
+              ]
+            }
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "valid",
+          "kinds"
+        ]
       }
     },
     "sysml_ui_command": {

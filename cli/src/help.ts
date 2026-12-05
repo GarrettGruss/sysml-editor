@@ -9,6 +9,7 @@ USAGE
 
 COMMANDS
   skills    Install the Claude agent skills (sysml-modeling, sysml-dodaf, sysml-tutor, sysml-ui-testing)
+  mcp       Run the MCP bridge, or register it with Claude Code (mcp install, mcp status)
   help      Show help for a command
 
 OPTIONS
@@ -53,8 +54,37 @@ EXAMPLES
   sysml skills --dir=./skills -v     Same, with the long option
 `;
 
+export const MCP_HELP = `sysml mcp: the MCP bridge for agent clients
+
+USAGE
+  sysml mcp [--workspace DIR]
+  sysml mcp install [--scope user|project]
+  sysml mcp status
+
+  With no subcommand, runs the stdio MCP bridge (same as the extension's dist/mcp-bridge.js)
+  that forwards to the server the VS Code window for the workspace hosts. A client entry
+  is just 'sysml mcp'; it survives extension upgrades. Without --workspace the bridge
+  uses its current directory.
+
+  install   Runs 'claude mcp add --scope user sysml -- sysml mcp'. If 'claude' is not on
+            the PATH, prints the mcpServers JSON entry to paste into another client.
+            With --scope project, writes or merges a 'sysml' entry into ./.mcp.json.
+  status    Lists the running VS Code servers (folder, pid, alive).
+
+OPTIONS
+  --workspace DIR    Choose the window by folder (bridge only)
+  --scope SCOPE      user (default) or project (install only)
+  -h, --help         Show this help and exit
+
+EXAMPLES
+  sysml mcp install                  Register for your user with Claude Code
+  sysml mcp install --scope project  Write ./.mcp.json
+  sysml mcp status                   Show running VS Code servers
+`;
+
 export function helpFor(cmd: string | undefined): string | undefined {
   if (cmd === undefined) return MAIN_HELP;
+  if (cmd === "mcp") return MCP_HELP;
   if (cmd === "skills") return SKILLS_HELP;
   return undefined;
 }

@@ -1,7 +1,8 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, lstatSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync, readFileSync, rmSync, lstatSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { helpFor, MAIN_HELP, SKILLS_HELP, VERSION } from "./help.js";
+import { entryJson, mergeMcpJson, readServers, realClaude, type ClaudeCli } from "./mcp.js";
+import { helpFor, MAIN_HELP, MCP_HELP, SKILLS_HELP, VERSION } from "./help.js";
 
 export interface Io {
   out: (s: string) => void;
@@ -9,6 +10,9 @@ export interface Io {
   cwd: string;
   home: string;
   skillsSource: string;
+  /** Starts the stdio bridge (`sysml mcp`); it keeps the process alive and exits it itself. */
+  bridge?: (args: string[]) => void;
+  claude?: ClaudeCli;
 }
 
 class UsageError extends Error {}
@@ -108,6 +112,67 @@ function skills(args: string[], io: Io): void {
   }
 }
 
+function mcp(args: string[], io: Io): void {
+  const sub = args[0];
+  if (sub === "-h" || sub === "--help") {
+    io.out(MCP_HELP);
+    return;
+  }
+  if (sub === "install") {
+    let parsed;
+    try {
+      parsed = parseArgs({ args: args.slice(1), options: { scope: { type: "string" }, help: { type: "boolean", short: "h" } } });
+    } catch (e) {
+      throw new UsageError((e as Error).message);
+    }
+    if (parsed.values.help) {
+      io.out(MCP_HELP);
+      return;
+    }
+    const scope = parsed.values.scope ?? "user";
+    if (scope !== "user" && scope !== "project") throw new UsageError(`invalid scope '${scope}' (expected user or project)`);
+    if (scope === "project") {
+      const file = join(io.cwd, ".mcp.json");
+      let merged: string;
+      try {
+        merged = mergeMcpJson(existsSync(file) ? readFileSync(file, "utf8") : undefined);
+      } catch (e) {
+        throw new Failure(`cannot merge into ${file}: ${(e as Error).message}`);
+      }
+      writeFileSync(file, merged);
+      io.out(`wrote the sysml entry to ${file}\n`);
+      return;
+    }
+    const claude = io.claude ?? realClaude;
+    if (!claude.available()) {
+      io.out(`'claude' was not found on the PATH. Add this entry to your MCP client's configuration:\n\n${entryJson()}`);
+      return;
+    }
+    if (claude.add("user") !== 0) throw new Failure("'claude mcp add' failed");
+    return;
+  }
+  if (sub === "status") {
+    if (args.length > 1) throw new UsageError(`unexpected argument '${args[1]}'`);
+    const rows = readServers(io.home);
+    if (rows.length === 0) {
+      io.out("no VS Code servers found (open a folder in VS Code with the SysML Editor extension)\n");
+      return;
+    }
+    for (const r of rows) io.out(`${r.workspace || "(no folder)"}  pid ${r.pid}  ${r.alive ? "alive" : "dead"}\n`);
+    return;
+  }
+  let ws: string | undefined;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--workspace") {
+      ws = args[++i];
+      if (!ws) throw new UsageError("option '--workspace' needs a directory");
+    } else if (args[i]!.startsWith("--workspace=")) ws = args[i]!.slice(12);
+    else throw new UsageError(`unknown argument '${args[i]}'`);
+  }
+  if (!io.bridge) throw new Failure("the MCP bridge is not available here");
+  io.bridge(ws !== undefined ? ["--workspace", ws] : []);
+}
+
 export function run(argv: string[], io: Io): number {
   let help = MAIN_HELP;
   try {
@@ -137,6 +202,11 @@ export function run(argv: string[], io: Io): number {
         if (e instanceof UsageError || e instanceof Failure) throw e;
         throw new Failure((e as Error).message);
       }
+      return 0;
+    }
+    if (first === "mcp") {
+      help = MCP_HELP;
+      mcp(argv.slice(1), io);
       return 0;
     }
     if (first.startsWith("-")) throw new UsageError(`unknown option '${first}'`);

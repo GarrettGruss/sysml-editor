@@ -43,8 +43,8 @@ describe("diagram write tool replies", () => {
 describe("diagram tool definitions", () => {
   it("the write tools are marked not read-only, the others read-only", () => {
     const writes = toolDefinitions.filter((t) => !t.readOnly).map((t) => t.name).sort();
-    expect(writes).toEqual(["sysml_add_to_diagram", "sysml_apply_diagram_aspect", "sysml_create_diagram", "sysml_create_element", "sysml_create_relationship", "sysml_create_requirement", "sysml_delete_element", "sysml_dodaf_generate", "sysml_layout_diagram", "sysml_remove_from_diagram", "sysml_rename_element", "sysml_repair_element", "sysml_set_element_properties", "sysml_set_transition", "sysml_show_hide_diagram_members", "sysml_ui_answer", "sysml_ui_command", "sysml_ui_diagram", "sysml_ui_requirements", "sysml_ui_tree"]);
-    expect(toolDefinitions.filter((t) => t.readOnly).map((t) => t.name)).toEqual(["sysml_list_files", "sysml_get_element_tree", "sysml_get_element", "sysml_validate", "sysml_guide", "sysml_list_diagrams", "sysml_read_diagram", "sysml_get_editor_context", "sysml_read_requirements_document", "sysml_read_verification_matrix", "sysml_ui_state", "sysml_ui_screenshot", "sysml_ui_highlight", "sysml_ui_wait_for_user"]);
+    expect(writes).toEqual(["sysml_add_to_diagram", "sysml_apply_diagram_aspect", "sysml_create_diagram", "sysml_create_element", "sysml_create_relationship", "sysml_create_requirement", "sysml_delete_element", "sysml_dodaf_generate", "sysml_find_replace", "sysml_layout_diagram", "sysml_redefine_feature", "sysml_remove_from_diagram", "sysml_rename_element", "sysml_repair_element", "sysml_set_element_properties", "sysml_set_transition", "sysml_show_hide_diagram_members", "sysml_ui_answer", "sysml_ui_command", "sysml_ui_diagram", "sysml_ui_requirements", "sysml_ui_tree"]);
+    expect(toolDefinitions.filter((t) => t.readOnly).map((t) => t.name)).toEqual(["sysml_list_files", "sysml_get_element_tree", "sysml_get_element", "sysml_validate", "sysml_guide", "sysml_list_diagrams", "sysml_read_diagram", "sysml_get_editor_context", "sysml_read_requirements_document", "sysml_read_verification_matrix", "sysml_relationship_kinds", "sysml_ui_state", "sysml_ui_screenshot", "sysml_ui_highlight", "sysml_ui_wait_for_user"]);
     for (const t of toolDefinitions) expect(t.description.length).toBeGreaterThan(80);
   });
   it("validates paths", () => {
@@ -86,6 +86,20 @@ describe("sysml_read_diagram", () => {
     expect(n5).toMatchObject({ resolved: true, x: 380, y: 60, element: { name: "battery", qualifiedName: "Ports::Drivetrain::battery", kind: "part", types: ["Battery"] } });
     expect(r.edges.every((e: { derived?: boolean }) => e.derived === true)).toBe(true);
     expect(r.unresolved).toEqual([]);
+  });
+  it("resolves duplicate qualified names to the copy in the diagram's folder (#349)", async () => {
+    const index = new ModelIndex();
+    index.setDocument("file:///w/a/m.sysml", "package Model { part def Engine; }");
+    index.setDocument("file:///w/b/m.sysml", "package Model { item def Engine; }");
+    const diagrams = new FakeDiagrams();
+    const d = { version: 1, kind: "general", root: "Model", sources: [], nodes: [{ id: "n1", ref: "Model::Engine", x: 0, y: 0 }], edges: [] } as unknown as DiagramDocument;
+    diagrams.files.set("a/d.sysmld", d);
+    diagrams.files.set("b/d.sysmld", d);
+    const ctx: ToolContext = { index, uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams };
+    for (const dir of ["a", "b"]) {
+      const r = await ok(ctx, "sysml_read_diagram", { path: `${dir}/d.sysmld` });
+      expect(JSON.stringify(r.nodes.find((n: { id: string }) => n.id === "n1"))).toContain(dir === "a" ? "part def" : "item def");
+    }
   });
   it("lists an unresolved reference", async () => {
     const { ctx, diagrams } = setup();

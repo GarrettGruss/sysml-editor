@@ -1,0 +1,239 @@
+# requirements-editor Specification
+
+## Purpose
+The requirements document and verification matrix editor.
+
+## Requirements
+
+### Requirement: Requirements table
+The extension SHALL provide a requirements editor that lists requirement definitions and usages within a selected scope (package or file) as a table with columns for short name / id, name, documentation text, owner, and counts of satisfy and verify relationships.
+
+#### Scenario: Open table for a package
+- **WHEN** the user runs "Open Requirements Editor" on package `VehicleRequirements`
+- **THEN** a table shows each requirement in that package and its nested packages
+
+### Requirement: Edit requirement properties
+The user SHALL be able to edit a requirement's id (short name), name, and documentation text in the requirements editor; each edit SHALL modify the corresponding SysML text.
+
+#### Scenario: Edit text
+- **WHEN** the user changes the text of requirement `<'R1'> massLimit` to "Vehicle mass shall not exceed 2000 kg"
+- **THEN** the `doc /* ... */` comment of that requirement in the `.sysml` file contains the new text
+
+### Requirement: Create and delete requirements
+The user SHALL be able to add a new requirement (definition or usage) to the current scope and delete an existing one, with changes applied to the SysML text.
+
+#### Scenario: Add requirement
+- **WHEN** the user clicks "Add Requirement" and enters id `R2` and name `rangeReq`
+- **THEN** `requirement <'R2'> rangeReq;` is inserted into the scope package
+
+### Requirement: Satisfy relationships
+The user SHALL be able to view, add, and remove `satisfy` relationships between a requirement and model elements from the requirements editor.
+
+#### Scenario: Add satisfy
+- **WHEN** the user adds a satisfy relationship from requirement `massLimit` to part `vehicle`
+- **THEN** a `satisfy massLimit by vehicle;` declaration is added to the model and the satisfy count updates
+
+### Requirement: Verify relationships
+The user SHALL be able to view, add, and remove verification of a requirement. Because SysML v2 allows `verify` only inside a verification case, adding one SHALL require choosing an existing verification case or creating a new one, and SHALL place the `verify` statement in that case's objective.
+
+#### Scenario: Add verify to an existing case
+- **WHEN** the user adds verification of `massLimit` and picks verification case `weighVehicle`
+- **THEN** `verify massLimit;` is added inside the objective of `weighVehicle`, and the verify count updates
+
+#### Scenario: No verification case exists
+- **WHEN** the user adds verification of `massLimit` and no verification case exists
+- **THEN** the user is asked to name a new verification case, which is created containing the `verify` statement
+
+### Requirement: Derivation relationships
+The user SHALL be able to view, add, and remove derivation between requirements. Derivation SHALL be written as a `#derivation connection` with `#original` and `#derive` ends, as defined by the standard `RequirementDerivation` library, and the import of that library SHALL be added if it is missing.
+
+#### Scenario: Add derivation
+- **WHEN** the user marks `chassisMass` as derived from `massLimit`
+- **THEN** the model gains `#derivation connection { end #original ::> massLimit; end #derive ::> chassisMass; }` and an import of `RequirementDerivation` if absent, and the file parses without errors
+
+### Requirement: Navigation and consistency
+Selecting a requirement in the editor SHALL be able to reveal it in the tree, text, and diagrams; edits made elsewhere SHALL be reflected in the open requirements editor.
+
+#### Scenario: External edit
+- **WHEN** a requirement name is changed in the text editor
+- **THEN** the open requirements table shows the new name
+
+### Requirement: Document view of requirements
+The requirements editor SHALL offer a document view, alongside the table view, that renders a package as a structured specification document: title block, generated table of contents, numbered sections and subsections, prose paragraphs, requirement items, and appendices. The document SHALL be a projection of SysML v2 text only; no separate document file SHALL be stored.
+
+#### Scenario: Open document view
+- **WHEN** the user switches the requirements editor for package `VehicleSpec` to Document view
+- **THEN** the package renders as a document with a table of contents listing its nested packages as numbered sections
+
+### Requirement: Document sections are SysML packages
+In the document view, each nested package of the root package SHALL be a section whose heading is the package's name, with nesting depth setting the heading level. The `doc` and `comment` elements owned by a package SHALL be its prose paragraphs in source order, requirement definitions and usages SHALL be requirement items (short-name id, name, documentation text), and other owned elements SHALL appear as a compact model-elements listing.
+
+#### Scenario: Section content
+- **WHEN** package `'Performance Requirements'` contains `doc /* Scope of performance. */`, `requirement <'R3'> accel;`, and `part def TestRig;`
+- **THEN** its section shows the heading "Performance Requirements", the paragraph, the requirement item R3 accel, and TestRig in a model-elements listing
+
+### Requirement: Document metadata annotations
+Document-only information SHALL be expressed with SysML v2 metadata from a library package shipped with the extension: `DocumentRoot` (title, version) on the root package, and `Appendix` on packages that render as appendices after all sections. Without `DocumentRoot`, the title SHALL default to the package name.
+
+#### Scenario: Annotated source renders as document
+- **WHEN** the source is `package VehicleSpec { @DocumentRoot { title = "Vehicle SRS"; } package 'Performance Requirements' { requirement <'R3'> accel; } package Glossary { @Appendix; } }`
+- **THEN** the document title is "Vehicle SRS", section 1 is "Performance Requirements", and "Appendix A Glossary" follows the sections
+
+#### Scenario: Unannotated package
+- **WHEN** a package has no document metadata
+- **THEN** it still renders as a document titled with the package name, with nested packages as sections and no appendices
+
+### Requirement: Generated numbering and table of contents
+Section numbers (1, 1.1, …), appendix letters (A, B, …), and the table of contents SHALL be computed from package nesting and source order and SHALL NOT be written into the SysML text. Selecting a table of contents entry SHALL scroll to that section.
+
+#### Scenario: Reorder renumbers
+- **WHEN** section 3 is moved before section 2
+- **THEN** both sections are renumbered and the table of contents updates, and no numbers appear in the `.sysml` text
+
+### Requirement: Document edits produce valid SysML v2
+Edits in the document view SHALL be applied as SysML text edits under the model-synchronization rules. Editing a heading SHALL rename the package (using a quoted name when needed), editing a paragraph SHALL edit the `doc` or `comment` body, and adding a section, appendix, paragraph, or requirement SHALL insert the corresponding SysML declaration. Adding document metadata SHALL also insert the library import if it is missing.
+
+#### Scenario: Add section
+- **WHEN** the user adds a section "Safety" after section 2
+- **THEN** `package Safety;` is inserted after the second section's package and the document shows it as section 3
+
+#### Scenario: Heading with spaces
+- **WHEN** the user renames the heading "Safety" to "Functional Safety"
+- **THEN** the package declaration becomes `package 'Functional Safety'` and references and diagram files are updated
+
+#### Scenario: Add appendix
+- **WHEN** the user adds an appendix "Glossary" to a file that does not import the document metadata library
+- **THEN** `package Glossary { @Appendix; }` and the library import are inserted, and the file parses without errors
+
+### Requirement: Comment terminator in paragraphs
+SysML v2 comments cannot contain `*/` and define no escape for it. Paragraph text containing `*/` SHALL be stored as `*\/`, a convention of this extension, and SHALL be shown as `*/` in the document view. The stored text SHALL remain valid SysML v2.
+
+#### Scenario: Paragraph with comment terminator
+- **WHEN** the user types a paragraph containing `*/`
+- **THEN** the resulting SysML text still parses, the `.sysml` file contains `*\/` at that position, and the document view shows `*/`
+
+### Requirement: Section reorder and delete
+Reordering sections in the table of contents SHALL move the package declaration in the text, and deleting a section SHALL delete its package after confirmation.
+
+#### Scenario: Move section
+- **WHEN** the user drags section 3 above section 2 in the table of contents
+- **THEN** the third section's package declaration now precedes the second's in the text
+
+#### Scenario: Delete section
+- **WHEN** the user deletes section "Safety" and confirms
+- **THEN** its package and contents are removed from the text and the following sections are renumbered
+
+### Requirement: Prose formatting
+Paragraph bodies SHALL support a limited Markdown subset (emphasis, inline code, bulleted and numbered lists, links) for rendering in the document view, while being stored as plain SysML comment text.
+
+#### Scenario: List in paragraph
+- **WHEN** a `doc` body contains lines beginning with `- `
+- **THEN** the document view renders them as a bulleted list
+
+### Requirement: Document layout default
+The requirements editor SHALL open a package or requirement definition as a document: the owner as a heading, each requirement as a sub-heading `<id> : <name>`, its text as a paragraph, and satisfy and verify status as inline badges. Every part SHALL be editable in place with the same model edits and conflict detection as before. A plain package with no annotations SHALL render this way.
+
+#### Scenario: Open a plain package
+- **WHEN** the user opens `MiningFrigateRequirementsDef` with no `DocumentAnnotations`
+- **THEN** it shows as a heading with `MFRQ01 : OreExtractionEfficiencyRequirement` and its text below
+
+#### Scenario: Edit in place
+- **WHEN** the user edits the paragraph of a requirement
+- **THEN** the `doc` of that requirement is rewritten at once
+
+### Requirement: Inline add
+Each section SHALL end with an inline "+ requirement" control. The Add Requirement bar SHALL be removed.
+
+#### Scenario: Add at the end
+- **WHEN** the user clicks "+ requirement" in a section
+- **THEN** inline inputs for id and name open and the requirement is written on confirm
+
+### Requirement: Requirement hierarchy
+A requirement that owns requirements SHALL be a heading with its requirements as sub-headings at any depth. Numbers SHALL be computed from nesting and order and never stored. Headings SHALL collapse and expand, and the TOC SHALL include requirement headings.
+
+#### Scenario: Nested numbering
+- **WHEN** `MFRQ01` owns two requirements
+- **THEN** they are numbered 1.1 and 1.2 and no number appears in the text
+
+#### Scenario: Collapse
+- **WHEN** the user collapses a heading
+- **THEN** its sub-headings are hidden
+
+### Requirement: Right-click palette with ghost
+Right-clicking the background or the space between two items SHALL open a palette at the pointer with Requirement, Child Requirement, and Package. Choosing one SHALL show a ghost following the pointer and open a gap with live shifting at each allowed position, including the nesting level. Disallowed positions SHALL show no gap.
+
+#### Scenario: Package in a requirement
+- **WHEN** the user moves a Package ghost over a requirement
+- **THEN** no gap opens there
+
+### Requirement: Confirm a placed requirement
+A click SHALL confirm the position and open inline inputs for id and name; the SysML SHALL be written once they are confirmed (model edit, saved at once). Escape SHALL cancel at any point and write nothing.
+
+#### Scenario: Child requirement
+- **WHEN** the user chooses Child Requirement and clicks the gap below `MFRQ01`
+- **THEN** the new requirement is written inside the body of `MFRQ01`
+
+#### Scenario: Escape
+- **WHEN** the user presses Escape after the click
+- **THEN** nothing is written
+
+### Requirement: Reorder and nest by dragging
+Dragging a requirement SHALL use the same ghost and live gaps. Dropping between items SHALL move the declaration with its leading comments (model edit, saved at once, undoable); dropping onto a requirement SHALL nest it, creating `{ }` if needed; dragging out SHALL un-nest. A move that would change what a name resolves to SHALL be refused with a reason. "Move up" and "Move down" SHALL be available from the keyboard and menu.
+
+#### Scenario: Reorder
+- **WHEN** the user drops `MFRQ02` above `MFRQ01`
+- **THEN** the declaration of `MFRQ02` is moved above in the text with its comments
+
+#### Scenario: Refused move
+- **WHEN** a move would change what a name resolves to
+- **THEN** it is refused with a reason
+
+### Requirement: Verification matrix
+The requirements editor SHALL provide a verification matrix, replacing the table, with one row per requirement, hierarchical and numbered, and columns for id and name, satisfied by, verification method, verified by, and status. The matrix SHALL be derived from the model.
+
+#### Scenario: Rows
+- **WHEN** a package has nested requirements
+- **THEN** rows are numbered and nested like the document
+
+### Requirement: Matrix cells
+The method SHALL be read from `VerificationMethod` metadata on the verification case (inspect, analyze, demo, test). Cells SHALL link to their declaration. The matrix SHALL be read-only, except that cells offer the document view's add and remove actions for `satisfy` and `verify`.
+
+#### Scenario: Method from metadata
+- **WHEN** a verification case has `@VerificationMethod { kind = VerificationMethodKind::test; }` and verifies `MFRQ01`
+- **THEN** the row of `MFRQ01` shows method "test" and the case as verified by
+
+#### Scenario: Add satisfy from a cell
+- **WHEN** the user adds a satisfying element in the Satisfied by cell
+- **THEN** a `satisfy` statement is written at once
+
+### Requirement: Matrix status and coverage
+Status SHALL be one of "not satisfied", "partly satisfied", "no verification", or "covered". A child SHALL count its parent's `satisfy` and `verify`, and a requirement definition (with the requirements it owns) SHALL count as satisfied only when every usage of it is satisfied. A coverage summary and filters for the gaps SHALL be shown.
+
+#### Scenario: Inherited satisfy
+- **WHEN** a parent requirement is satisfied and its child has no own `satisfy`
+- **THEN** the child is not shown as "not satisfied"
+
+#### Scenario: Filter gaps
+- **WHEN** the user filters for "no verification"
+- **THEN** only those rows are shown
+
+### Requirement: Matrix export
+The matrix SHALL be exportable as CSV and Markdown with the same rows and columns.
+
+#### Scenario: Export CSV
+- **WHEN** the user chooses export as CSV
+- **THEN** a CSV file with one row per requirement is written to the chosen path
+
+### Requirement: Trace line
+For a selected requirement the editor SHALL show a trace line from the requirement to its satisfying elements and its verification cases. Results SHALL NOT be part of it.
+
+#### Scenario: Select a requirement
+- **WHEN** the user selects `MFRQ01`
+- **THEN** its satisfying elements and verification cases are shown
+
+### Requirement: No overlap in the old table layout
+Until the table is removed, its ID and Name inputs SHALL NOT truncate, the Owner SHALL NOT overrun the Satisfy column, and badges SHALL NOT wrap mid-word.
+
+#### Scenario: Normal width
+- **WHEN** the table is shown at normal width
+- **THEN** no text overlaps another column
