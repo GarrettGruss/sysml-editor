@@ -141,6 +141,24 @@ export function architectureTests(c: Ctx): Test[] {
       assert.strictEqual(JSON.stringify(doc(f)), settled, "nothing changed");
     })],
 
+    ["Find in diagram: Ctrl+F opens the find box, Enter steps to the second match, then wraps around; the file and the model are untouched", withFleet({
+      "tmp-fleet-find.sysmld": { kind: "general", root: "Fleet", nodes: [{ id: "n1", ref: "Fleet::Ship", x: 40, y: 40, w: 160, h: 60 }, { id: "n2", ref: "Fleet::Frigate", x: 40, y: 200, w: 160, h: 60 }, { id: "n3", ref: "Fleet::Destroyer", x: 400, y: 200, w: 160, h: 60 }] },
+    }, async () => {
+      const f = "tmp-fleet-find.sysmld";
+      await open(f);
+      const before = readFileSync(uriOf(f).fsPath, "utf8");
+      const sel = async () => (await api.diagram.metrics(uriOf(f))).selected;
+      await api.diagram.gesture(uriOf(f), { kind: "key", key: "f", ctrl: true });
+      await api.diagram.gesture(uriOf(f), { kind: "find", query: "r", presses: 1 });
+      await c.eventually(async () => assert.deepStrictEqual(await sel(), ["n2"]), "the first match is selected");
+      await api.diagram.gesture(uriOf(f), { kind: "find", query: "r", presses: 1 });
+      await c.eventually(async () => assert.deepStrictEqual(await sel(), ["n3"]), "Enter again selects the second match");
+      await api.diagram.gesture(uriOf(f), { kind: "find", query: "r", presses: 1 });
+      await c.eventually(async () => assert.deepStrictEqual(await sel(), ["n2"]), "the search wraps around to the first match");
+      assert.strictEqual(readFileSync(uriOf(f).fsPath, "utf8"), before, "the diagram file is untouched");
+      assert.strictEqual(dirty(f), false);
+    })],
+
     ["copying two nodes and pasting in another diagram adds nodes for the same elements; elements already drawn are skipped", withFleet({
       "tmp-fleet-a.sysmld": { kind: "general", root: "Fleet", nodes: [{ id: "n1", ref: "Fleet::Ship", x: 40, y: 40, w: 160, h: 60 }, { id: "n2", ref: "Fleet::Frigate", x: 40, y: 200, w: 160, h: 60 }] },
       "tmp-fleet-b.sysmld": { kind: "general", root: "Fleet", nodes: [{ id: "n1", ref: "Fleet::Engine", x: 40, y: 40, w: 160, h: 60 }] },

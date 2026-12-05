@@ -68,6 +68,8 @@ A `.sysmld` file opens as a graphical General, Interconnection or Requirements v
 
 ![Interconnection View of the EmergencyOperations performers with the palette on the left](docs/images/diagram-general.png)
 
+Press Ctrl+F (or the Find button) in a diagram to search the labels of the nodes shown: Enter and Shift+Enter step through the matches, and each match is selected and centred. Find changes neither the model text nor the layout.
+
 ### Edit the model from a diagram
 
 Use the palette to create elements and connections, rename inline, and edit in the properties panel; model edits are saved at once, while moves and resizes wait until you save the diagram.

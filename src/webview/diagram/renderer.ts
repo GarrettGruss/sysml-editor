@@ -34,6 +34,7 @@ export interface DiagramRenderer {
   toSvgString(theme: PngTheme): string;
 }
 
+import { centreOn, findKeyAction, findMatches, findStatus, stepMatch } from "./find.js";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** Pan and zoom state. */
@@ -525,6 +526,73 @@ export class SvgRenderer implements DiagramRenderer {
     this.repaintOverlay();
   }
 
+  // ---- find ------------------------------------------------------------------------------
+
+  private findBox?: { el: HTMLElement; input: HTMLInputElement; status: HTMLElement; matches: string[]; current: number };
+
+  /** Opens the find box (Ctrl+F); it searches the labels of the nodes shown. Only the selection and the view change. */
+  openFind(): void {
+    if (this.findBox) { this.findBox.input.focus(); this.findBox.input.select(); return; }
+    const el = document.createElement("div");
+    el.className = "find-box";
+    el.setAttribute("role", "search");
+    const input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = "Find in diagram";
+    input.setAttribute("aria-label", "Find in diagram");
+    const status = document.createElement("span");
+    status.className = "find-status";
+    const mk = (text: string, title: string, dir: 1 | -1) => {
+      const b = document.createElement("button");
+      b.textContent = text;
+      b.title = title;
+      b.addEventListener("click", () => this.findStep(dir));
+      return b;
+    };
+    el.append(input, status, mk("\u2191", "Previous match (Shift+Enter)", -1), mk("\u2193", "Next match (Enter)", 1));
+    const box = { el, input, status, matches: [] as string[], current: -1 };
+    this.findBox = box;
+    input.addEventListener("input", () => { box.matches = findMatches(this.findable(), input.value); box.current = -1; status.textContent = findStatus(box.matches.length, -1, input.value); });
+    input.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      const a = findKeyAction(e);
+      if (!a) return;
+      e.preventDefault();
+      if (a === "close") this.closeFind();
+      else this.findStep(a === "next" ? 1 : -1);
+    });
+    this.svg.parentElement?.append(el);
+    input.focus();
+  }
+
+  /** The nodes find can reach: those with a box on the canvas (not hidden by a collapsed container). */
+  private findable() {
+    return (this.vm?.nodes ?? []).filter((n) => this.nodeBox(n.id) !== undefined);
+  }
+
+  closeFind(): void {
+    this.findBox?.el.remove();
+    this.findBox = undefined;
+    this.svg.focus({ preventScroll: true });
+  }
+
+  /** Selects the next or previous match and centres the view on it. */
+  findStep(dir: 1 | -1): void {
+    const f = this.findBox;
+    if (!f) return;
+    f.matches = findMatches(this.findable(), f.input.value);
+    f.current = stepMatch(f.matches.length, f.current, dir);
+    f.status.textContent = findStatus(f.matches.length, f.current, f.input.value);
+    const id = f.matches[f.current];
+    if (id === undefined) return;
+    this.select([id]);
+    const box = this.nodeBox(id);
+    if (!box) return;
+    this.autoFit = false;
+    this.setView(centreOn(box, this.canvasSize(), this.view.k));
+    this.cb.onView(this.getView());
+  }
+
   selectAll(): void {
     this.ia.keyDown({ key: "a", shift: false, mod: true });
   }
@@ -664,6 +732,13 @@ export class SvgRenderer implements DiagramRenderer {
         this.cb.onView(this.getView());
       }
     }, { passive: false });
+    // Ctrl+F reaches the find box wherever the focus is in the diagram page, except in a text field.
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "f" && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
+        this.openFind();
+        e.preventDefault();
+      }
+    });
     svg.addEventListener("keydown", (e) => {
       svg.removeAttribute("data-pointer");
       // An inline input that lost focus after an error is still open: Escape cancels it (and so the ghost and the tool behind it).
@@ -1577,6 +1652,16 @@ export class SvgRenderer implements DiagramRenderer {
         if (g.id === undefined) { this.svg.dispatchEvent(new PointerEvent("pointerleave", { pointerId: 7 })); break; }
         const p = this.drawn.routes.has(g.id) && !this.scene.get(g.id) ? this.pointOnEdge(g.id) : this.pointOn(g.id);
         this.svg.dispatchEvent(new PointerEvent("pointermove", { ...this.toClient(p), buttons: 0, pointerId: 7, bubbles: true }));
+        break;
+      }
+      case "find": {
+        this.openFind();
+        const f = this.findBox!;
+        if (f.input.value !== g.query) {
+          f.input.value = g.query;
+          f.input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        for (let i = 0; i < (g.presses ?? 0); i++) f.input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
         break;
       }
       case "flush": this.ia.flushNudge(); break;
