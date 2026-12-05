@@ -84,6 +84,13 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 - [ ] 15.2 `variation` and `variant` planners; tests; agent tool `sysml_create_variation`
 - [ ] 15.3 Configurations table with one row per feature path; test in `src/requirements/configurations.test.ts`
 
+## 16a. Editor context and lasso select (#403, #404)
+
+- [ ] 16a.1 Selection state for tree, requirements and text plus `lastSurface`; additive output schema; tests in `src/agent-tools/editor-context.test.ts`
+- [ ] 16a.2 Integration test: select in tree, requirements editor and text, and read the context
+- [ ] 16a.3 `src/webview/diagram/lasso.ts` polygon hit tests; unit tests in `src/webview/diagram/lasso.test.ts`
+- [ ] 16a.4 Lasso toggle and Alt-drag, Shift add, Esc cancel; integration test of the gesture and that `selected` reports it
+
 ## 16. Agent tools for new kinds and use cases (#378)
 
 - [ ] 16.2 `use case def`, `use case`, actor, subject and `include` in `sysml_create_element`, `sysml_add_case_member`, `sysml_create_relationship`, `sysml_relationship_kinds`; handler tests in `src/agent-tools/use-case-tool.test.ts`

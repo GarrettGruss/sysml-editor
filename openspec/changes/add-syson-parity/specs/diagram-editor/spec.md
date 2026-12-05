@@ -85,6 +85,17 @@ The General View palette SHALL create use cases, actors and include relationship
 - **WHEN** the user picks Actor in the palette on a use case
 - **THEN** an `actor` member is written to the text
 
+### Requirement: Lasso select
+The diagram editor SHALL select every node and line intersecting a freehand loop drawn with the Lasso toggle or Alt-drag on empty canvas, add to the selection with Shift, cancel with Esc, and change neither model nor layout.
+
+#### Scenario: Intersecting node
+- **WHEN** the user draws a loop that crosses a node's corner
+- **THEN** that node is selected and `sysml_get_editor_context` reports it
+
+#### Scenario: Cancel
+- **WHEN** the user presses Esc during the loop
+- **THEN** the selection is unchanged
+
 ## MODIFIED Requirements
 
 ### Requirement: Delete from model
