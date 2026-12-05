@@ -1,5 +1,6 @@
 /** VS Code adapter for the model tree: renders what tree-model.ts computes. */
 import * as vscode from "vscode";
+import { readTreeOptions, TREE_OPTION_KEYS, type TreeOptions } from "./options.js";
 import { logEvent, noopLogger, type Logger } from "../logger.js";
 import { uriKey } from "../workspace/uri-key.js";
 import type { ModelIndex } from "../model/index.js";
@@ -11,7 +12,7 @@ import {
   folderNode,
   NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath,
   affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, elementNames, fileChildren, fileName, firstErrorPosition, firstErrorText,
-  diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, nodeAtOffset, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris,
+  diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isRelationsNode, nodeAtOffset, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris,
   type DiagramFilter, type ElementFilter, type FolderChange, type FolderEnv, type ModelNode,
 } from "./tree-model.js";
 
@@ -116,6 +117,14 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   /** Why a document cannot be edited (workspace boundary, `sysml.exclude`, not a file); such nodes get no Add Child, Rename or Delete. */
   editBlocker?: (uri: string) => string | undefined;
 
+  /** The tree options (sort order, qualified names, relations branch); reloaded when a `sysml.tree.*` setting changes. */
+  private options: TreeOptions = this.loadOptions();
+
+  private loadOptions(): TreeOptions {
+    const cfg = vscode.workspace.getConfiguration("sysml");
+    return readTreeOptions((key, fallback) => cfg.get(key, fallback));
+  }
+
   constructor(
     readonly index: ModelIndex,
     env: FolderEnv = workspaceFolderEnv(),
@@ -144,6 +153,12 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       vscode.workspace.onDidChangeWorkspaceFolders(() => this.rescanAll()),
       vscode.workspace.onDidChangeConfiguration((e) => {
         if (["sysml.exclude", "files.exclude"].some((k) => e.affectsConfiguration(k))) this.rescanAll();
+        if (TREE_OPTION_KEYS.some((k) => e.affectsConfiguration("sysml." + k))) {
+          this.options = this.loadOptions();
+          this.elementFilterCache = undefined;
+          this.allFilterCache = undefined;
+          this.fullRefresh();
+        }
       }),
     );
     if (folderChanges) this.subs.push(folderChanges((parent) => this.onFolderChange(parent)));
@@ -503,7 +518,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
           await Promise.all(kids.filter(isDiagramNode).map((k) => this.loadKind(k.uri)));
           return track(f ? kids : this.withNewEntry(node, kids));
         }
-        const kids = isFileNode(node) ? fileChildren(this.index, node) : childNodes(this.index, node);
+        const kids = isFileNode(node) ? fileChildren(this.index, node, this.options) : childNodes(this.index, node, f ? { ...this.options, relations: false } : this.options);
         return track(f ? keepElementNodes(kids, f) : kids);
       });
     }
@@ -521,7 +536,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
         return track(f ? keepFolderNodes(k, f) : this.withNewEntry(node, k));
       });
     }
-    const kids = isFileNode(node) ? fileChildren(this.index, node) : childNodes(this.index, node);
+    const kids = isFileNode(node) ? fileChildren(this.index, node, this.options) : childNodes(this.index, node, f ? { ...this.options, relations: false } : this.options);
     return track(f ? keepElementNodes(kids, f) : kids);
   }
 
@@ -782,12 +797,17 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       return item;
     }
     if (isFolderNode(node) || isFileNode(node) || isDiagramNode(node)) return this.folderItem(node);
-    const info = nodeInfo(this.index, node);
+    const info = nodeInfo(this.index, node, this.options);
     const item = new vscode.TreeItem(info?.label ?? "<gone>");
     item.id = node.id;
     if (!info) return item;
     item.collapsibleState = info.hasChildren ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None;
     item.description = info.description;
+    if (isRelationsNode(node)) {
+      item.iconPath = new vscode.ThemeIcon("references");
+      item.contextValue = "sysmlRelations";
+      return item;
+    }
     item.iconPath = new vscode.ThemeIcon(ICONS[info.icon] ?? ICONS.element!);
     const el = resolveNode(this.index, node);
     item.contextValue = el ? elementContextValue(this.index, el, !!this.editBlocker?.(node.uri)) : this.editBlocker?.(node.uri) ? "sysmlElementReadOnly" : "sysmlElement";
