@@ -34,6 +34,7 @@ export interface DiagramRenderer {
   toSvgString(theme: PngTheme): string;
 }
 
+import { centreOn, findKeyAction, findMatches, findStatus, stepMatch } from "./find.js";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** Pan and zoom state. */
@@ -525,6 +526,68 @@ export class SvgRenderer implements DiagramRenderer {
     this.repaintOverlay();
   }
 
+  // ---- find ------------------------------------------------------------------------------
+
+  private findBox?: { el: HTMLElement; input: HTMLInputElement; status: HTMLElement; matches: string[]; current: number };
+
+  /** Opens the find box (Ctrl+F); it searches the labels of the nodes shown. Only the selection and the view change. */
+  openFind(): void {
+    if (this.findBox) { this.findBox.input.focus(); this.findBox.input.select(); return; }
+    const el = document.createElement("div");
+    el.className = "find-box";
+    el.setAttribute("role", "search");
+    const input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = "Find in diagram";
+    input.setAttribute("aria-label", "Find in diagram");
+    const status = document.createElement("span");
+    status.className = "find-status";
+    const mk = (text: string, title: string, dir: 1 | -1) => {
+      const b = document.createElement("button");
+      b.textContent = text;
+      b.title = title;
+      b.addEventListener("click", () => this.findStep(dir));
+      return b;
+    };
+    el.append(input, status, mk("\u2191", "Previous match (Shift+Enter)", -1), mk("\u2193", "Next match (Enter)", 1));
+    const box = { el, input, status, matches: [] as string[], current: -1 };
+    this.findBox = box;
+    input.addEventListener("input", () => { box.matches = findMatches(this.vm?.nodes ?? [], input.value); box.current = -1; status.textContent = findStatus(box.matches.length, -1, input.value); });
+    input.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      const a = findKeyAction(e);
+      if (!a) return;
+      e.preventDefault();
+      if (a === "close") this.closeFind();
+      else this.findStep(a === "next" ? 1 : -1);
+    });
+    this.svg.parentElement?.append(el);
+    input.focus();
+  }
+
+  closeFind(): void {
+    this.findBox?.el.remove();
+    this.findBox = undefined;
+    this.svg.focus({ preventScroll: true });
+  }
+
+  /** Selects the next or previous match and centres the view on it. */
+  findStep(dir: 1 | -1): void {
+    const f = this.findBox;
+    if (!f) return;
+    f.matches = findMatches(this.vm?.nodes ?? [], f.input.value);
+    f.current = stepMatch(f.matches.length, f.current, dir);
+    f.status.textContent = findStatus(f.matches.length, f.current, f.input.value);
+    const id = f.matches[f.current];
+    if (id === undefined) return;
+    this.select([id]);
+    const box = this.nodeBox(id);
+    if (!box) return;
+    this.autoFit = false;
+    this.setView(centreOn(box, this.canvasSize(), this.view.k));
+    this.cb.onView(this.getView());
+  }
+
   selectAll(): void {
     this.ia.keyDown({ key: "a", shift: false, mod: true });
   }
@@ -683,6 +746,7 @@ export class SvgRenderer implements DiagramRenderer {
         const k = e.key.toLowerCase();
         if (k === "c" && this.ia.selection.length) { this.cb.onNodeCommand("copy", undefined, [...this.ia.selection]); e.preventDefault(); return; }
         if (k === "v") { this.cb.onNodeCommand("paste", undefined, []); e.preventDefault(); return; }
+        if (k === "f") { this.openFind(); e.preventDefault(); return; }
       }
       // With nothing selected the arrow keys pan the view; with a selection they nudge it (below). Not while a text field has focus.
       const pan = this.ia.selection.length === 0 && this.editor === undefined ? arrowPan(e.key, e.shiftKey) : undefined;

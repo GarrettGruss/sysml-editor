@@ -152,10 +152,11 @@ function toolbar(): void {
     b.textContent = label;
     b.title = title;
     b.setAttribute("aria-label", title);
-    b.addEventListener("click", () => { fn(); renderer.svg.focus({ preventScroll: true }); });
+    b.addEventListener("click", () => { fn(); if (label !== "Find") renderer.svg.focus({ preventScroll: true }); });
     bar.append(b);
   };
   add("Fit", "Fit diagram to window", () => renderer.fit());
+  add("Find", "Find a node by its label (Ctrl+F)", () => renderer.openFind());
   add("+", "Zoom in", () => renderer.zoomBy(1.25));
   add("\u2212", "Zoom out", () => renderer.zoomBy(0.8));
   add("Auto-layout", "Auto-layout: arrange the selected elements again (all of them when none is selected)", () => void autoLayout().catch(fail));
