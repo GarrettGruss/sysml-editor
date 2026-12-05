@@ -66,6 +66,33 @@ export function foldersTests(c: Ctx): Test[] {
   };
 
   return [
+    ["Tree options: sort order, qualified names and the Relations branch take effect at once when the settings change", withFolders(async () => {
+      const cfg = vscode.workspace.getConfiguration("sysml");
+      const set = async (k: string, v: unknown) => { await cfg.update(k, v, vscode.ConfigurationTarget.Global); };
+      try {
+        const root = (await kids())[0]!;
+        const file = await find(root, "vehicle.sysml");
+        const vehicle = await find(file, "Vehicle");
+        const source = (await kids(vehicle)).map(label);
+        assert.ok(source.length > 1, "Vehicle has members");
+        await set("tree.sort", "alphabetical");
+        await waitFor(async () => (await kids(vehicle)).map(label).join() !== source.join(), 3000, "sorted");
+        const sorted = (await kids(vehicle)).map(label);
+        assert.deepStrictEqual(sorted, [...sorted].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base", numeric: true })));
+        await set("tree.sort", "source");
+        await waitFor(async () => (await kids(vehicle)).map(label).join() === source.join(), 3000, "source order again");
+        await set("tree.qualifiedNames", true);
+        await waitFor(async () => label((await kids(vehicle))[0]!).startsWith("Vehicle::"), 3000, "qualified names");
+        await set("tree.qualifiedNames", false);
+        await set("tree.relations", true);
+        const engine = await find(await find(vehicle, "Car"), "engine");
+        await waitFor(async () => (await kids(engine)).some((k) => label(k) === "Relations"), 3000, "Relations branch on engine");
+        const rel = await find(engine, "Relations");
+        assert.deepStrictEqual((await kids(rel)).map(label), ["type: Engine"]);
+      } finally {
+        for (const k of ["tree.sort", "tree.qualifiedNames", "tree.relations"]) await set(k, undefined);
+      }
+    })],
     ["Elements view: workspace folder, folders before files sorted by name, excluded folders hidden, empty folders marked", withFolders(async () => {
       setup();
       try {

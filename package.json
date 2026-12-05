@@ -690,6 +690,29 @@
           "minimum": 1,
           "description": "A diagram that shows more elements than this gets a warning in the Problems panel and in sysml_validate."
         },
+        "sysml.tree.sort": {
+          "type": "string",
+          "enum": [
+            "source",
+            "alphabetical"
+          ],
+          "enumDescriptions": [
+            "Members in the order they are written in the file.",
+            "Members sorted by name."
+          ],
+          "default": "source",
+          "description": "Order of the members in the model tree. The tree refreshes at once."
+        },
+        "sysml.tree.qualifiedNames": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show qualified names (A::B::c) as the labels in the model tree."
+        },
+        "sysml.tree.relations": {
+          "type": "boolean",
+          "default": false,
+          "description": "Add a Relations branch to each element that declares relationships (types, specializations, subsettings, redefinitions, references, connection ends)."
+        },
         "sysml.tree.followCursor": {
           "type": "boolean",
           "default": true,
