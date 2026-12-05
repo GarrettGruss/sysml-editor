@@ -84,6 +84,8 @@ export type DiagramGesture =
   | { kind: "wheel"; deltaY: number; ctrl?: boolean }
   /** Focus the canvas with a mouse press (`true`) or from the keyboard (`false`). */
   | { kind: "focusCanvas"; mouse: boolean }
+  /** Type `query` into the find box (opened if needed; a query already there is kept, so the position continues) and press Enter `presses` times (default 0). */
+  | { kind: "find"; query: string; presses?: number }
   | { kind: "flush" };
 
 /** Gestures in the requirements editor, replayed as DOM events. */

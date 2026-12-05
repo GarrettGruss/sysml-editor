@@ -7,11 +7,11 @@ export interface FindNode {
   keyword?: string;
 }
 
-/** Ids of the nodes whose label (or keyword) contains the query, ignoring case, in diagram order. Empty for a blank query. */
+/** Ids of the nodes (callers pass only those drawn on the canvas, so hidden ones are not counted) whose label contains the query, ignoring case, in diagram order. Empty for a blank query. */
 export function findMatches(nodes: readonly FindNode[], query: string): string[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
-  return nodes.filter((n) => n.label.toLowerCase().includes(q) || (n.keyword?.toLowerCase().includes(q) ?? false)).map((n) => n.id);
+  return nodes.filter((n) => n.label.toLowerCase().includes(q)).map((n) => n.id);
 }
 
 /** The match index after a step, wrapping around; -1 when there are no matches. `current` -1 means none shown yet. */

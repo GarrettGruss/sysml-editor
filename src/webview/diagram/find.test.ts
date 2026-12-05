@@ -15,8 +15,8 @@ describe("find in diagram", () => {
     expect(findMatches(nodes, "zzz")).toEqual([]);
     expect(findMatches(nodes, "")).toEqual([]);
   });
-  it("matches the keyword too", () => {
-    expect(findMatches(nodes, "part")).toEqual(["b"]);
+  it("does not match the keyword", () => {
+    expect(findMatches(nodes, "part")).toEqual([]);
   });
   it("steps next and previous with wrap-around", () => {
     expect(stepMatch(2, -1, 1)).toBe(0);
@@ -43,5 +43,13 @@ describe("find in diagram", () => {
     expect(findStatus(3, 1, "x")).toBe("2 of 3");
     expect(findStatus(0, -1, "x")).toBe("No matches");
     expect(findStatus(0, -1, " ")).toBe("");
+  });
+});
+
+describe("find among drawn nodes", () => {
+  it("counts only the nodes it is given, so hidden nodes are left out by the caller", () => {
+    const all = [{ id: "a", label: "engine" }, { id: "b", label: "engine hidden" }, { id: "c", label: "Engine2" }];
+    const drawn = all.filter((n) => n.id !== "b");
+    expect(findMatches(drawn, "engine")).toEqual(["a", "c"]);
   });
 });

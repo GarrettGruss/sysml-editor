@@ -178,6 +178,7 @@ const DIAGRAM_GESTURES: Record<string, Record<string, Field>> = {
   labelClick: { id: req("s") },
   wheel: { deltaY: req("n"), ctrl: opt("b") },
   focusCanvas: { mouse: req("b") },
+  find: { query: req("s"), presses: opt("n") },
   flush: {},
 };
 

@@ -552,7 +552,7 @@ export class SvgRenderer implements DiagramRenderer {
     el.append(input, status, mk("\u2191", "Previous match (Shift+Enter)", -1), mk("\u2193", "Next match (Enter)", 1));
     const box = { el, input, status, matches: [] as string[], current: -1 };
     this.findBox = box;
-    input.addEventListener("input", () => { box.matches = findMatches(this.vm?.nodes ?? [], input.value); box.current = -1; status.textContent = findStatus(box.matches.length, -1, input.value); });
+    input.addEventListener("input", () => { box.matches = findMatches(this.findable(), input.value); box.current = -1; status.textContent = findStatus(box.matches.length, -1, input.value); });
     input.addEventListener("keydown", (e) => {
       e.stopPropagation();
       const a = findKeyAction(e);
@@ -565,6 +565,11 @@ export class SvgRenderer implements DiagramRenderer {
     input.focus();
   }
 
+  /** The nodes find can reach: those with a box on the canvas (not hidden by a collapsed container). */
+  private findable() {
+    return (this.vm?.nodes ?? []).filter((n) => this.nodeBox(n.id) !== undefined);
+  }
+
   closeFind(): void {
     this.findBox?.el.remove();
     this.findBox = undefined;
@@ -575,7 +580,7 @@ export class SvgRenderer implements DiagramRenderer {
   findStep(dir: 1 | -1): void {
     const f = this.findBox;
     if (!f) return;
-    f.matches = findMatches(this.vm?.nodes ?? [], f.input.value);
+    f.matches = findMatches(this.findable(), f.input.value);
     f.current = stepMatch(f.matches.length, f.current, dir);
     f.status.textContent = findStatus(f.matches.length, f.current, f.input.value);
     const id = f.matches[f.current];
@@ -727,6 +732,13 @@ export class SvgRenderer implements DiagramRenderer {
         this.cb.onView(this.getView());
       }
     }, { passive: false });
+    // Ctrl+F reaches the find box wherever the focus is in the diagram page, except in a text field.
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "f" && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
+        this.openFind();
+        e.preventDefault();
+      }
+    });
     svg.addEventListener("keydown", (e) => {
       svg.removeAttribute("data-pointer");
       // An inline input that lost focus after an error is still open: Escape cancels it (and so the ghost and the tool behind it).
@@ -746,7 +758,6 @@ export class SvgRenderer implements DiagramRenderer {
         const k = e.key.toLowerCase();
         if (k === "c" && this.ia.selection.length) { this.cb.onNodeCommand("copy", undefined, [...this.ia.selection]); e.preventDefault(); return; }
         if (k === "v") { this.cb.onNodeCommand("paste", undefined, []); e.preventDefault(); return; }
-        if (k === "f") { this.openFind(); e.preventDefault(); return; }
       }
       // With nothing selected the arrow keys pan the view; with a selection they nudge it (below). Not while a text field has focus.
       const pan = this.ia.selection.length === 0 && this.editor === undefined ? arrowPan(e.key, e.shiftKey) : undefined;
@@ -1641,6 +1652,16 @@ export class SvgRenderer implements DiagramRenderer {
         if (g.id === undefined) { this.svg.dispatchEvent(new PointerEvent("pointerleave", { pointerId: 7 })); break; }
         const p = this.drawn.routes.has(g.id) && !this.scene.get(g.id) ? this.pointOnEdge(g.id) : this.pointOn(g.id);
         this.svg.dispatchEvent(new PointerEvent("pointermove", { ...this.toClient(p), buttons: 0, pointerId: 7, bubbles: true }));
+        break;
+      }
+      case "find": {
+        this.openFind();
+        const f = this.findBox!;
+        if (f.input.value !== g.query) {
+          f.input.value = g.query;
+          f.input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        for (let i = 0; i < (g.presses ?? 0); i++) f.input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
         break;
       }
       case "flush": this.ia.flushNudge(); break;
