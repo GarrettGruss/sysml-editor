@@ -184,7 +184,7 @@ const DIAGRAM_GESTURES: Record<string, Record<string, Field>> = {
 
 const MAX_TEXT = 500;
 const MAX_COORD = 1_000_000;
-const MENU_ACTION = /^(?:remove|relink|deleteModel|rename|goto|description|showHideMembers|displayRelated|copy|paste|compartment:[A-Za-z0-9_.:-]{1,100}|align(?:Left|Right|Top|Bottom|Center|Middle)|distribute(?:Horizontal|Vertical))$/;
+const MENU_ACTION = /^(?:duplicate|remove|relink|deleteModel|rename|goto|description|showHideMembers|displayRelated|copy|paste|compartment:[A-Za-z0-9_.:-]{1,100}|align(?:Left|Right|Top|Bottom|Center|Middle)|distribute(?:Horizontal|Vertical))$/;
 
 const text = (v: unknown, where: string, max = MAX_TEXT): string => {
   if (typeof v !== "string" || v.includes("\0")) throw new ToolError(`${where} must be a string.`);

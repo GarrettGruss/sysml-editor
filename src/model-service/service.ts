@@ -12,7 +12,7 @@ import {
   detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
   freeNodeName, planAddConnectedNode, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
-  planFindReplace, previewFindReplace, type FindReplaceOptions, type FindReplaceResult,
+  planFindReplace, previewFindReplace, planDuplicate, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
 import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex } from "../model/index.js";
@@ -53,6 +53,8 @@ export interface OpOk {
   files: string[];
   /** The element the operation created or changed, as it is after the edit. */
   element?: ElementInfo;
+  /** Duplicate: the qualified names of the copies. */
+  created?: string[];
   /** Rename: references updated (not counting the declaration) and references that could not be judged. */
   referencesUpdated?: number;
   unjudged?: UnjudgedReferences;
@@ -356,6 +358,7 @@ export class ModelService {
         files,
         ...(el ? { element: info(el) } : {}),
         ...(p.unjudged ? { unjudged: p.unjudged } : {}),
+        ...(p.created ? { created: p.created } : {}),
         ...(p.remainingReferences ? { remainingReferences: p.remainingReferences } : {}),
         ...(p.skippedDiagrams?.length ? { skippedDiagrams: p.skippedDiagrams } : {}),
         record,
@@ -1155,7 +1158,7 @@ export class ModelService {
   // ---- requirements and documents ------------------------------------------------------------
 
   /** Run a plan over fresh elements; `elements` are re-read from the current model right before planning. */
-  private plain(elements: readonly (Element | undefined)[], plan: (fresh: Element[]) => PlanResult, touched: () => string[], origin?: Origin): Promise<OpResult> {
+  private plain(elements: readonly (Element | undefined)[], plan: (fresh: Element[]) => PlanResult, touched: () => string[], origin?: Origin, after: () => { element?: () => Element | undefined; change?: () => DiagramChange | undefined } = () => ({})): Promise<OpResult> {
     return this.serial(async () =>
       this.run(
         () => {
@@ -1168,7 +1171,7 @@ export class ModelService {
           }
           return plan(fresh);
         },
-        () => ({}),
+        after,
         origin,
         touched,
       ),
@@ -1260,6 +1263,43 @@ export class ModelService {
         () => [t.element.uri, owner.uri],
       );
     });
+  }
+
+  /**
+   * Duplicate elements (design D108) as one edit and one undo step. With `origin.diagram`, each copy also gets a node in that
+   * diagram: at `at` (diagram coordinates, relative to `parentNode`) when given for its original, else where the diagram puts it.
+   */
+  duplicate(elements: readonly Element[], opts: DuplicateOptions = {}, origin?: Origin, at: ReadonlyMap<Element, { x?: number; y?: number; parentNode?: string }> = new Map()): Promise<OpResult> {
+    const slots: (Element | undefined)[] = [...elements, opts.owner];
+    let createdFor: (string | null)[] = [];
+    return this.plain(slots, (f) => {
+      const owner = opts.owner ? f[f.length - 1] : undefined;
+      const els = opts.owner ? f.slice(0, -1) : f;
+      const r = planDuplicate(this.index, els, { ...opts, ...(owner ? { owner } : {}) });
+      createdFor = r.ok ? r.createdFor ?? [] : [];
+      return r;
+    }, () => [...new Set([...elements.map((e) => e.uri), ...(opts.owner ? [opts.owner.uri] : [])])], origin, () => ({
+      element: () => {
+        const first = createdFor.find((n): n is string => n !== null);
+        return first ? this.index.findByQualifiedName(first)[0] : undefined;
+      },
+      ...(origin?.diagram
+        ? {
+            change: () => {
+              const diagram = origin.diagram!;
+              const seen = new Set<string>();
+              const changes: DiagramChange[] = [];
+              createdFor.forEach((qn, i) => {
+                if (qn === null || seen.has(qn)) return;
+                seen.add(qn);
+                const pos = at.get(elements[i]!);
+                changes.push(placeElementChange(this.index, () => this.index.findByQualifiedName(qn)[0], { diagram, ...(pos?.parentNode !== undefined ? { parentNode: pos.parentNode } : {}), ...(pos?.x !== undefined ? { x: pos.x } : {}), ...(pos?.y !== undefined ? { y: pos.y } : {}) }, "Duplicate"));
+              });
+              return changes.reduce<DiagramChange | undefined>((acc, c) => (acc ? composeChanges(acc, c, "Duplicate") : c), undefined);
+            },
+          }
+        : {}),
+    }));
   }
 
   /** Replace the body of a `doc` or `comment` element (an empty text removes it). */

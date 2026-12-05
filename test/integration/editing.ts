@@ -82,6 +82,7 @@ export function editingTests(c: Ctx): Test[] {
       input: async (o) => { rec.inputs.push({ ...(o.validateInput && script.input !== undefined ? { validate: o.validateInput(script.input) } : {}) } as never); return script.input; },
       pick: async (items: PickItem[]) => items.find((i) => i.label === script.pick),
       confirm: async (message, detail) => { rec.confirms.push({ message, detail }); return script.confirm ?? true; },
+      pickMany: async (items: PickItem[]) => items,
       fail: async (f) => { rec.fails.push(f); },
     });
   };
@@ -453,6 +454,65 @@ export function editingTests(c: Ctx): Test[] {
       await sleep(300);
       assert.strictEqual(onDisk(model), kept);
       assert.notStrictEqual(kept, original);
+    })],
+
+    ["Tree: Duplicate copies a definition with its contents next to it, saves at once, and one undo removes it", scenario("EdDup", { "tmp-eddup.sysmld": gen("EdDup") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdDup")), 10000, "the tree has the package");
+      const original = onDisk(model);
+      const vehicle = api.provider.getChildren(rootNode).find((n) => label(n) === "Vehicle")!;
+      script.pick = "Same owner (EdDup)";
+      await vscode.commands.executeCommand("sysml.tree.duplicate", vehicle);
+      await waitFor(() => onDisk(model).includes("part def Vehicle_copy {"), 15000, "the copy is written");
+      assert.strictEqual(onDisk(model).match(/part engine : Engine;/g)!.length, 2, "the owned contents are copied");
+      await clean(model);
+      await waitFor(() => api.provider.getChildren(rootNode).some((n) => label(n) === "Vehicle_copy"), 10000, "the tree shows the copy");
+      const doc = await vscode.workspace.openTextDocument(uriOf(model));
+      await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Beside });
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => doc.getText() === original, 5000, "one undo in the text editor removes the whole copy");
+      await vscode.commands.executeCommand("workbench.action.files.save");
+      await waitFor(() => onDisk(model) === original, 15000, "the undone text is saved");
+    })],
+
+    ["Diagram: Ctrl+D duplicates the selected node's element and shows a node for the copy; only the model edit is saved", scenario("EdDupD", { "tmp-eddupd.sysmld": gen("EdDupD") }, async ({ model, diagram }) => {
+      const original = onDisk(model);
+      const diskBefore = onDisk(diagram);
+      await api.diagram.open(uriOf(diagram));
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.length > 0), "rendered");
+      await gesture(diagram, { kind: "select", id: "n2" });
+      await gesture(diagram, { kind: "key", key: "d", ctrl: true });
+      await waitFor(() => onDisk(model).includes("part def Vehicle_copy {"), 15000, "the copy is written");
+      await waitFor(() => mem(diagram).nodes.some((n) => n.ref === "EdDupD::Vehicle_copy"), 15000, "the diagram shows a node for the copy");
+      // Like every element created from a diagram, the copy's node is written with the model edit; nothing else of the diagram is saved.
+      const written = JSON.parse(onDisk(diagram)) as DiagramDoc;
+      assert.deepStrictEqual(written.nodes.filter((n) => n.ref !== "EdDupD::Vehicle_copy"), (JSON.parse(diskBefore) as DiagramDoc).nodes, "the other nodes and the layout are not saved");
+      await undoActive();
+      await waitFor(() => onDisk(model) === original, 15000, "undo removes the copy");
+    })],
+
+    ["Diagram: Ctrl+D on two nodes with different owners puts each copy at its own original's position, in its own container", scenario("EdDupE", { "tmp-eddupe.sysmld": { version: 1, kind: "general", root: "EdDupE", sources: ["tmp-eddupe.sysml"], nodes: [
+      { id: "n1", ref: "EdDupE" },
+      { id: "n2", ref: "EdDupE::Vehicle", parent: "n1", x: 100, y: 100 },
+      { id: "n3", ref: "EdDupE::Engine", parent: "n1", x: 300, y: 50 },
+      { id: "n5", ref: "EdDupE::Vehicle::engine", parent: "n2", x: 20, y: 30 },
+    ], edges: [] } }, async ({ model, diagram }) => {
+      const original = onDisk(model);
+      await api.diagram.open(uriOf(diagram));
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.length > 0), "rendered");
+      await gesture(diagram, { kind: "select", id: "n3" });
+      await gesture(diagram, { kind: "select", id: "n5", shift: true });
+      await gesture(diagram, { kind: "key", key: "d", ctrl: true });
+      await waitFor(() => onDisk(model).includes("part def Engine_copy;") && onDisk(model).includes("part engine_copy : Engine;"), 15000, "both copies are written");
+      assert.strictEqual(onDisk(model).split("part def Vehicle_copy").length, 1, "nothing else is copied");
+      await waitFor(() => mem(diagram).nodes.some((n) => n.ref === "EdDupE::Engine_copy") && mem(diagram).nodes.some((n) => n.ref === "EdDupE::Vehicle::engine_copy"), 15000, "both copies are drawn");
+      const e = mem(diagram).nodes.find((n) => n.ref === "EdDupE::Engine_copy")!;
+      const s = mem(diagram).nodes.find((n) => n.ref === "EdDupE::Vehicle::engine_copy")!;
+      assert.deepStrictEqual([e.parent, e.x, e.y], ["n1", 330, 80], "the package-level copy sits beside Engine in the package node");
+      assert.deepStrictEqual([s.parent, s.x, s.y], ["n2", 50, 60], "the copy of the nested part sits beside engine in the Vehicle node");
+      await undoActive();
+      await waitFor(() => onDisk(model) === original, 15000, "undo removes both copies in one step");
     })],
 
     ["Tree: Redefine Inherited Feature inserts :> > in the usage, leaves the definition unchanged and the tree shows it", scenario("EdRedef", { "tmp-edredef.sysmld": gen("EdRedef") }, async ({ model }) => {

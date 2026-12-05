@@ -20,3 +20,4 @@ export { planConvert, planReplaceReference, planReverse, convertTargets } from "
 export { planAddMetadata, planWithMetadata, planSetValue, valueText, planRemoveMetadata, metadataParts, type MetadataSpec, type MetadataValue, type MetadataParts } from "./tagging.js";
 export { relationshipKinds, refusalText, type RelationshipKind, type RelationshipKindEntry } from "./relationship-kinds.js";
 export { planRedefine, redefineProblem, type RedefineSpec } from "./redefine.js";
+export { planDuplicate, duplicateOwnerProblem, type DuplicateOptions } from "./duplicate.js";

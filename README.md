@@ -58,6 +58,8 @@ Add Child, Rename (F2), Delete, Redefine Inherited Feature and Create Relationsh
 
 ![Context menu on a part in the Model tree showing Add Child, Rename, Create Relationship and Delete](docs/images/tree-edit.png)
 
+**Duplicate...** (Ctrl+D in the tree) copies the selected elements, with their owned contents and their own types and specializations by default, under a unique name (`Name_copy`) in the same or a chosen owner. In a diagram, Ctrl+D or **Duplicate** in a node's menu does the same and adds a node for each copy beside its original (the node position stays in memory until you save the diagram). It is one edit and one Undo; a forbidden owner or a name clash is refused and nothing changes.
+
 ### Find and replace across the model
 
 **Find and Replace in Model...** lists every planned rename in a checkable preview, follows references and diagram files, and applies the rest as one undoable edit.

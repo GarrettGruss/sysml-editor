@@ -974,6 +974,27 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         }
         return;
       }
+      case "duplicate": {
+        const els: Element[] = [];
+        const at = new Map<Element, { x?: number; y?: number; parentNode?: string }>();
+        for (const id of Array.isArray(intent.ids) ? intent.ids : []) {
+          const t = typeof id === "string" ? this.targetOf(doc, id) : undefined;
+          if (!t) continue;
+          const refusal = actions.service.refuseIfInherited(t, "duplicated");
+          if (refusal) {
+            void actions.report(refusal, "");
+            return this.notice(doc, refusal.reason);
+          }
+          if (d.edges.some((e) => e.id === id)) continue;
+          const node = d.nodes.find((n) => n.id === id);
+          els.push(t.element);
+          if (node) at.set(t.element, { ...(node.x !== undefined ? { x: node.x + 30 } : {}), ...(node.y !== undefined ? { y: node.y + 30 } : {}), ...(node.parent !== undefined ? { parentNode: node.parent } : {}) });
+        }
+        if (!els.length) return this.notice(doc, "Select an element to duplicate.");
+        const r = await actions.duplicate(els, { origin, at });
+        if (r && !r.ok) this.notice(doc, r.reason);
+        return;
+      }
       case "rename": {
         const t = this.targetOf(doc, intent.id);
         if (!t) return;
@@ -1106,6 +1127,15 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       return;
     }
     await this.onModelIntent(doc, { kind: "deleteFromModel", ids: [...doc.selection] });
+  }
+
+  /** "Duplicate" on the selected nodes (the command, the context menu and Ctrl+D). */
+  async duplicateSelection(doc: SysmlDiagramDocument): Promise<void> {
+    if (!doc.selection.length) {
+      void showInfo("Select an element in the diagram first.");
+      return;
+    }
+    await this.onModelIntent(doc, { kind: "duplicate", ids: [...doc.selection] });
   }
 
   // ---- model-aware actions ---------------------------------------------------------------
