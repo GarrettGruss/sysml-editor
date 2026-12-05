@@ -4,6 +4,7 @@
  */
 import { inheritedMembers, isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
 import { redefineProblem } from "../edit/redefine.js";
+import { DEFAULT_TREE_OPTIONS, labelWith, relationLines, sortSiblings, type TreeOptions } from "./options.js";
 
 /** A lightweight handle: the element is looked up again from the index, so nodes survive re-parses. */
 export interface ModelNode {
@@ -11,7 +12,7 @@ export interface ModelNode {
   id: string;
   uri: string;
   /** Absent for element nodes (everything below a file in the Elements view). */
-  kind?: "folder" | "file" | "diagram" | "message" | "placeholder";
+  kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations";
 }
 
 /** A path created or deleted in the workspace: `parent` is the folder URI key above `path`. */
@@ -95,7 +96,7 @@ export function firstErrorPosition(index: ModelIndex, uri: string): { line: numb
   return err ? { line: err.line, column: err.column } : undefined;
 }
 
-export function rootNodes(index: ModelIndex): ModelNode[] {
+export function rootNodes(index: ModelIndex, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
   const out: ModelNode[] = [];
   for (const uri of workspaceUris(index)) {
     const doc = index.getDocument(uri);
@@ -106,18 +107,40 @@ export function rootNodes(index: ModelIndex): ModelNode[] {
     }
     const roots = doc.model.roots.filter(isVisible);
     const segs = segments(roots);
-    for (const r of roots) out.push({ id: makeId(uri, [segs.get(r)!]), uri });
+    for (const r of sortSiblings(roots, options.sort)) out.push({ id: makeId(uri, [segs.get(r)!]), uri });
   }
   return out;
 }
 
-export function childNodes(index: ModelIndex, node: ModelNode): ModelNode[] {
+export function childNodes(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
   if (isErrorNode(node)) return [];
+  if (isRelationsNode(node)) return relationNodes(index, node);
   const el = resolveNode(index, node);
   if (!el) return [];
   const kids = visibleChildren(el);
   const segs = segments(kids);
-  return kids.map((k) => ({ id: node.id + "/" + segs.get(k)!, uri: node.uri }));
+  const out: ModelNode[] = sortSiblings(kids, options.sort).map((k) => ({ id: node.id + "/" + segs.get(k)!, uri: node.uri }));
+  if (options.relations && relationLines(el).length > 0) out.unshift({ id: node.id + RELATIONS_SUFFIX, uri: node.uri, kind: "relations" });
+  return out;
+}
+
+const RELATIONS_SUFFIX = "/!relations";
+const RELATION_PREFIX = "!rel:";
+
+export function isRelationsNode(n: ModelNode): boolean {
+  return n.kind === "relations";
+}
+
+/** The element a Relations branch belongs to. */
+function relationsOwner(index: ModelIndex, node: ModelNode): Element | undefined {
+  return resolveNode(index, { id: node.id.slice(0, -RELATIONS_SUFFIX.length), uri: node.uri });
+}
+
+/** The lines below a Relations branch, as message nodes carrying their text. */
+function relationNodes(index: ModelIndex, node: ModelNode): ModelNode[] {
+  const el = relationsOwner(index, node);
+  if (!el) return [];
+  return relationLines(el).map((line, i) => ({ id: `${node.id}/${RELATION_PREFIX}${i}:${line.replace(/\//g, "\u2215")}`, uri: node.uri, kind: "message" as const }));
 }
 
 /** Find the element a node id refers to in the current model, if it still exists. */
@@ -214,7 +237,8 @@ export function firstErrorText(index: ModelIndex, uri: string): string | undefin
   return err ? `line ${err.line + 1}, column ${err.column + 1}: ${err.message}` : undefined;
 }
 
-export function nodeInfo(index: ModelIndex, node: ModelNode): NodeInfo | undefined {
+export function nodeInfo(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): NodeInfo | undefined {
+  if (isRelationsNode(node)) return relationsOwner(index, node) ? { label: "Relations", icon: "element", isRoot: false, hasChildren: true } : undefined;
   if (isErrorNode(node)) {
     if (!firstErrorText(index, node.uri)) return undefined;
     return { label: fileName(node.uri), description: "syntax error", icon: "error", isRoot: true, hasChildren: false };
@@ -227,7 +251,8 @@ export function nodeInfo(index: ModelIndex, node: ModelNode): NodeInfo | undefin
     const errors = index.getDocument(node.uri)?.errors.length ?? 0;
     description = fileName(node.uri) + (errors ? ` (${errors} syntax error${errors === 1 ? "" : "s"})` : "");
   }
-  return { label: labelOf(e), description, icon: iconKeyOf(e), isRoot, hasChildren: visibleChildren(e).length > 0 };
+  const hasChildren = visibleChildren(e).length > 0 || (options.relations && relationLines(e).length > 0);
+  return { label: labelWith(e, options), description, icon: iconKeyOf(e), isRoot, hasChildren };
 }
 
 /** True when the document of this root node currently has syntax errors. */
@@ -288,6 +313,8 @@ export function moreFoldersNode(parentUri: string, count: number): ModelNode {
 
 /** The text of a message node. */
 export function messageText(node: ModelNode): string {
+  const rel = node.id.lastIndexOf("/" + RELATION_PREFIX);
+  if (rel >= 0) return node.id.slice(node.id.indexOf(":", rel + 1 + RELATION_PREFIX.length) + 1);
   if (node.id.startsWith(TOO_MANY_PREFIX)) return `${node.id.slice(TOO_MANY_PREFIX.length)} matches, refine the search to expand`;
   if (node.id.startsWith(MORE_FOLDERS_PREFIX)) return `\u2026${node.id.slice(MORE_FOLDERS_PREFIX.length).split(":")[0]} more folders`;
   return "No matches";
@@ -408,8 +435,8 @@ export async function folderChildren(index: ModelIndex, env: FolderEnv, node: Mo
 }
 
 /** The elements shown below a file: its top-level elements, or the error placeholder. */
-export function fileChildren(index: ModelIndex, node: ModelNode): ModelNode[] {
-  return rootNodes(index).filter((n) => n.uri === node.uri);
+export function fileChildren(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
+  return rootNodes(index, options).filter((n) => n.uri === node.uri);
 }
 
 export function folderInfo(index: ModelIndex, env: FolderEnv, node: ModelNode): { label: string; description?: string; empty: boolean } {

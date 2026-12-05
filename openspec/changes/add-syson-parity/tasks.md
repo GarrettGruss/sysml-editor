@@ -4,8 +4,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 1. Tree options (#70)
 
-- [ ] 1.1 Settings for sort order, qualified names and a Relations branch in `src/tree/`; unit test in `src/tree/options.test.ts`
-- [ ] 1.2 Tree refreshes at once on a setting change; integration test in `test/integration/`
+- [x] 1.1 Settings for sort order, qualified names and a Relations branch in `src/tree/`; unit test in `src/tree/options.test.ts`
+- [x] 1.2 Tree refreshes at once on a setting change; integration test in `test/integration/`
 
 ## 2. Find in diagram (#68)
 

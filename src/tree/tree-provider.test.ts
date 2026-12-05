@@ -20,6 +20,7 @@ vi.mock("vscode", () => {
       createFileSystemWatcher: () => ({ dispose() {}, onDidCreate: ev(), onDidDelete: ev(), onDidChange: ev() }),
       onDidChangeWorkspaceFolders: ev(),
       onDidChangeConfiguration: ev(),
+      getConfiguration: () => ({ get: (_k: string, d: unknown) => d }),
       workspaceFolders: [],
     },
     window: {},
