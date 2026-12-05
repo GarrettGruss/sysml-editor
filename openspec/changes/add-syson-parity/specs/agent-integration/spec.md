@@ -13,3 +13,10 @@ The server SHALL provide tools for duplicate, delete impact, expressions, visibi
 #### Scenario: Rule diagnostic
 - **WHEN** a model breaks a checked rule
 - **THEN** the result names the element and rule id
+
+### Requirement: Use case tools
+The server SHALL create `use case def`, `use case`, `actor`, `subject` and `include use case` through its tools, and `sysml_relationship_kinds` SHALL report `include` where the target is a use case.
+
+#### Scenario: Include
+- **WHEN** an agent creates an include from a use case to another use case
+- **THEN** `include use case` is saved at once

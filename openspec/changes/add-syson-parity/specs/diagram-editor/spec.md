@@ -94,3 +94,10 @@ The editor SHALL provide "Delete from Model", distinct from "Remove from Diagram
 #### Scenario: Impact report
 - **WHEN** the user presses Alt+Delete on a node that is referenced elsewhere
 - **THEN** a report lists the references and relationships that would be affected before confirmation
+
+### Requirement: Use case palette items
+The General View palette SHALL create use cases, actors and include relationships, each saved at once.
+
+#### Scenario: Add actor
+- **WHEN** the user picks Actor in the palette on a use case
+- **THEN** an `actor` member is written to the text

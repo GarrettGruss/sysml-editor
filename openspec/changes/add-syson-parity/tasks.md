@@ -1,6 +1,6 @@
 # Tasks
 
-Order: small and independent first (1 to 5), then tree and Properties (6 to 8), diagram canvas (9 to 11), authoring (12 to 16), requirements (17 to 18), validation and search (19 to 20), performance last (21). Each group is one PR.
+Order (markdown preview 21 and performance 22 last): small and independent first (1 to 5), then tree and Properties (6 to 8), diagram canvas (9 to 11), authoring (12 to 16), requirements (17 to 18), validation and search (19 to 20), performance last (21). Each group is one PR.
 
 ## 1. Tree options (#70)
 
@@ -84,7 +84,10 @@ Order: small and independent first (1 to 5), then tree and Properties (6 to 8), 
 - [ ] 15.2 `variation` and `variant` planners; tests; agent tool `sysml_create_variation`
 - [ ] 15.3 Configurations table with one row per feature path; test in `src/requirements/configurations.test.ts`
 
-## 16. Agent tools for new kinds
+## 16. Agent tools for new kinds and use cases (#378)
+
+- [ ] 16.2 `use case def`, `use case`, actor, subject and `include` in `sysml_create_element`, `sysml_add_case_member`, `sysml_create_relationship`, `sysml_relationship_kinds`; handler tests in `src/agent-tools/use-case-tool.test.ts`
+- [ ] 16.3 Use case, actor and include palette items; palette test; update the sysml-modeling guide
 
 - [ ] 16.1 `sysml_create_timeslice` and related handlers; handler tests; agent testability coverage test
 
@@ -107,7 +110,13 @@ Order: small and independent first (1 to 5), then tree and Properties (6 to 8), 
 - [ ] 20.1 `under:` search scope; test; list diagrams and tables showing an element with open and delete; integration test
 - [ ] 20.2 Agent tools `sysml_related_elements`, `sysml_shown_in`; tool tests
 
-## 21. Performance (#392)
+## 21. Markdown preview (#402)
+
+- [ ] 22.1 markdown-it plugin marking `.sysmld` links; unit test in `src/markdown/plugin.test.ts`
+- [ ] 22.2 Host resolver sending diagram data or an error message (`vscode`-free core); test in `src/markdown/resolve.test.ts`
+- [ ] 22.3 Preview script with the read-only renderer; integration test for a working link, a missing file and a live update
+
+## 22. Performance (#392)
 
 - [ ] 21.1 Generated 10 MB model scale test with recorded times; `npm test`
 - [ ] 21.2 1,000-element diagram culling and 2,000-diagram lazy listing; tests; fix or file hot paths; document budgets

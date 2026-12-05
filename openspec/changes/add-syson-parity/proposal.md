@@ -10,13 +10,14 @@ A comparison with Eclipse SysON (MBSE study, 2026-12-04) found gaps in diagram a
 - Requirements: `require`/`assume` constraints, stakeholders, `frame concern` (#385); table row actions (#386).
 - Tree and project: selection follows into diagrams, filters, drag-and-drop move, Libraries category, read-only libraries (#388); inheritance and structure trees with related elements (#60); sort, qualified names, relations branch (#70); package export and new-from-template (#65).
 - Validation and search: specification validation constraints and a single incomplete-redefinition error (#390); selection-scoped queries and diagrams/tables that show an element (#391).
+- Agent tools and palette for use cases, actors and `include` (#378); read-only diagrams in the Markdown preview (#402).
 - Scale: 10 MB / 150,000-element model and 1,000-element diagram budgets (#392).
-- Agent tools for each of the above (see design D107 to D119).
+- Agent tools for each of the above (see design D107 to D121).
 
 ## Capabilities
 
 ### New Capabilities
-None.
+- `markdown-preview` : Markdown preview diagrams (#402).
 
 ### Modified Capabilities
 - `diagram-editor`: canvas tools, visibility, find, paths, frames, new element kinds, connectors.
@@ -27,11 +28,12 @@ None.
 - `diagram-files`: stored visibility, pin, style, frame and banner.
 - `model-synchronization`: scale budgets.
 
+
 ## Impact
 
 - Touches `src/edit/`, `src/model/`, `src/diagnostics/`, `src/diagram/` (protocol, serialization), `src/webview/diagram/`, `src/webview/requirements/`, `src/tree/`, `src/model-service/`, `src/agent-tools/`, `package.json`, `docs/editing-coverage.md`.
 - Model edits are saved at once; layout, style, visibility, pin and table-only state stay in memory until the user saves. Planners, index, diagnostics and tool handlers stay `vscode`-free.
-- Decisions D107 to D119. Source issues: #60, #63, #64, #65, #68, #70, #379 to #393.
+- Decisions D107 to D121. Source issues: #60, #63, #64, #65, #68, #70, #378 to #393, #402.
 
 ## Out of scope
 
