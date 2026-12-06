@@ -6,6 +6,7 @@ import { inheritedMembers, isLibraryUri, quoteName, type Element, type ModelInde
 import { redefineProblem } from "../edit/redefine.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
 import { unescapeTerminator } from "../edit/comment.js";
+import { expressionSpan } from "../edit/expression.js";
 
 /** A handle the webview echoes back; the host resolves it again, so a stale panel cannot edit the wrong element. */
 export interface ElementRef {
@@ -22,7 +23,7 @@ export type FieldName = "name" | "shortName" | "type" | "multiplicity" | "docume
 export const FIELD_NAMES: readonly FieldName[] = ["name", "shortName", "type", "multiplicity", "documentation"];
 
 /** `null` removes a value; the name cannot be removed. */
-export type FieldChanges = { name?: string } & Partial<Record<Exclude<FieldName, "name">, string | null>>;
+export type FieldChanges = { name?: string; /** The expression text (D110); applied with Update or Ctrl+Enter. */ expression?: string } & Partial<Record<Exclude<FieldName, "name">, string | null>>;
 
 export interface PanelField {
   value: string;
@@ -59,6 +60,8 @@ export type PropertiesState =
       elementKind: string;
       qualifiedName?: string;
       fields: Record<FieldName, PanelField>;
+      /** Only on an element that has an expression (an attribute value, a constraint, a succession or transition guard). */
+      expression?: { label: string; value: string; exists: boolean; disabled?: string };
       relationships: PanelRelationship[];
       /** Only on a usage: features it inherits (read-only), with a Redefine button where D100 allows it. */
       inherited: PanelInherited[];
@@ -98,6 +101,8 @@ export function buildProperties(index: ModelIndex, node: ModelNode | undefined, 
     documentation: { value: el.documentation !== undefined ? unescapeTerminator(el.documentation) : "", ...dis(isStatement ? "A statement has no documentation field." : undefined) },
   };
 
+  const span = expressionSpan(index, el);
+  const expression = typeof span === "string" || (span.kind === "value" && !span.exists && el.kind !== "attribute") ? undefined : { label: span.kind === "guard" ? "Guard" : span.kind === "constraint" ? "Constraint expression" : "Value expression", value: span.text, exists: span.exists, ...dis() };
   const relationships: PanelRelationship[] = [];
   const target = (text: string): ElementRef | undefined => {
     const t = index.resolve(text, el);
@@ -132,7 +137,7 @@ export function buildProperties(index: ModelIndex, node: ModelNode | undefined, 
       });
     }
   }
-  return { kind: "element", ref: { id: node.id, uri: node.uri, fp: fingerprint(el) }, elementKind: el.kind, ...(el.qualifiedName !== undefined ? { qualifiedName: el.qualifiedName } : {}), fields, relationships, inherited };
+  return { kind: "element", ref: { id: node.id, uri: node.uri, fp: fingerprint(el) }, elementKind: el.kind, ...(el.qualifiedName !== undefined ? { qualifiedName: el.qualifiedName } : {}), fields, ...(expression ? { expression } : {}), relationships, inherited };
 }
 
 /** A message from the webview, checked; anything malformed is undefined. */
@@ -157,6 +162,8 @@ export function parsePropertiesMessage(m: unknown): PropertiesToHost | undefined
       const v = (x.changes as Record<string, unknown>)[f];
       if (typeof v === "string" || (v === null && f !== "name")) changes[f] = v;
     }
+    const expr = (x.changes as Record<string, unknown>).expression;
+    if (typeof expr === "string") changes.expression = expr;
     return Object.keys(changes).length ? { type: "setProperties", ref: r, changes: changes as FieldChanges } : undefined;
   }
   return undefined;

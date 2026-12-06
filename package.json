@@ -151,6 +151,11 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.tree.editExpression",
+        "title": "Edit Expression…",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.tree.duplicate",
         "title": "Duplicate…",
         "category": "SysML"
@@ -419,6 +424,11 @@
           "group": "edit@2.4"
         },
         {
+          "command": "sysml.tree.editExpression",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
+          "group": "edit@2.8"
+        },
+        {
           "command": "sysml.tree.duplicate",
           "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@2.9"
@@ -508,6 +518,10 @@
         },
         {
           "command": "sysml.tree.createRelationship",
+          "when": "false"
+        },
+        {
+          "command": "sysml.tree.editExpression",
           "when": "false"
         },
         {
@@ -713,6 +727,11 @@
           "default": false,
           "description": "Add a Relations branch to each element that declares relationships (types, specializations, subsettings, redefinitions, references, connection ends)."
         },
+        "sysml.tree.expressionInternals": {
+          "type": "boolean",
+          "default": false,
+          "description": "Add the names an expression mentions (attribute value, constraint, guard) to the Relations branch of its element. Hidden by default; the expression text is always shown beside the element."
+        },
         "sysml.tree.followCursor": {
           "type": "boolean",
           "default": true,
@@ -803,7 +822,7 @@
       {
         "name": "sysml_get_element",
         "displayName": "SysML: Get Element",
-        "modelDescription": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, visibility, owner, owned members (name, kind, direction, type), for a usage the `inheritedFeatures` it inherits from its definition (read-only there; sysml_redefine_feature redefines one in the usage), relationship statements it owns (connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
+        "modelDescription": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, `expression` (the text of an attribute value, a constraint body or a guard, when it has one), visibility, owner, owned members (name, kind, direction, type), for a usage the `inheritedFeatures` it inherits from its definition (read-only there; sysml_redefine_feature redefines one in the usage), relationship statements it owns (connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
         "toolReferenceName": "sysmlGetElement",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1942,6 +1961,70 @@
               "description": "Name of the copy, for a single element. Default `<name>_copy`."
             }
           },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_set_expression",
+        "displayName": "SysML: Set Expression",
+        "modelDescription": "Set (or create) the expression text of an element: the value of an attribute (`attribute mass = 1000;`), the body of a constraint (`constraint c { speed < 100 }`), the guard of a succession (`first a if g then b;`) or of a transition. Only that slice of the text is replaced; the rest of the declaration is kept. Identify the element by `element` (qualified name) or, for an unnamed succession, transition or constraint, by `statement` (the locator sysml_read_diagram lists: { owner, kind, ends, index?, fingerprint? }). `sysml_get_element` returns the current text as `expression`. An empty `text` removes a guard; a value or a constraint body is not removed this way. The edited file is parsed again: text that does not parse, or names that do not resolve, is refused with the reason and nothing is saved. Applied directly, saved at once, one undo step. Refused in an untrusted workspace, for read-only content, a feature a usage only inherits, and files with syntax errors.",
+        "toolReferenceName": "sysmlSetExpression",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the element."
+            },
+            "statement": {
+              "type": "object",
+              "description": "Locator of an unnamed succession, transition or constraint.",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ends": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "fingerprint": {
+                  "type": "string",
+                  "description": "The `fingerprint` listed with the locator; the call is refused when the statement is no longer the one that was read."
+                }
+              },
+              "required": [
+                "owner",
+                "kind",
+                "ends"
+              ],
+              "additionalProperties": false
+            },
+            "text": {
+              "type": "string",
+              "description": "The expression text, for example `mass > 10` (no `;` and no braces)."
+            }
+          },
+          "required": [
+            "text"
+          ],
           "additionalProperties": false
         }
       },

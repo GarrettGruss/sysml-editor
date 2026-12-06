@@ -13,7 +13,7 @@ import type { MetadataSpec, MetadataValue } from "../edit/index.js";
 import { CREATABLE_KINDS, USAGE_KINDS } from "../model-service/kinds.js";
 import { ToolError, type EditContext, type JsonSchema, type ToolContext, type ToolDefinition } from "./types.js";
 
-function staleCheck(ctx: ToolContext, el: Element, index: number | undefined, fingerprint: string | undefined): void {
+export function staleCheck(ctx: ToolContext, el: Element, index: number | undefined, fingerprint: string | undefined): void {
   if (fingerprint !== undefined && fingerprint !== statementFingerprint(ctx.index, el, index ?? 0))
     throw new ToolError("That statement is no longer the one that was read (the model changed since the locator was listed). Read the diagram again with sysml_read_diagram and use the new locator and fingerprint. Nothing was changed.");
 }

@@ -2,11 +2,13 @@ import { importEnd } from "../diagram/resolve.js";
 import { lintDiagram } from "../diagram/lint.js";
 import { inheritedMembers, isLibraryUri, splitQualified, type Element, type ModelIndex } from "../model/index.js";
 import { annotationNames } from "../dodaf/library.js";
+import { expressionSpan } from "../edit/expression.js";
 import { isVisible, visibleChildren, workspaceUris } from "../tree/tree-model.js";
 import { diagramToolDefinitions } from "./diagram-tools.js";
 import { editToolDefinitions } from "./edit-tools.js";
 import { findReplaceToolDefinitions } from "./find-replace-tool.js";
 import { duplicateToolDefinitions } from "./duplicate-tool.js";
+import { expressionToolDefinitions } from "./expression-tool.js";
 import { requirementsToolDefinitions } from "./requirements-tools.js";
 import { dodafToolDefinitions } from "./dodaf-tools.js";
 import { relationshipToolDefinitions } from "./relationship-tools.js";
@@ -193,6 +195,12 @@ const getElementTree: ToolDefinition = {
 
 // ------------------------------------------------------------------ sysml_get_element
 
+/** The expression text (D110) of a value, constraint or guard, when there is one. */
+function expressionOf(e: Element, ctx: ToolContext): { expression?: string } {
+  const s = expressionSpan(ctx.index, e);
+  return typeof s !== "string" && s.exists ? { expression: s.text } : {};
+}
+
 function describeElement(e: Element, ctx: ToolContext) {
   const members = visibleChildren(e);
   const owned = members.filter((m) => m.ends.length === 0);
@@ -213,6 +221,7 @@ function describeElement(e: Element, ctx: ToolContext) {
     redefines: e.redefines,
     multiplicity: e.multiplicity,
     documentation: e.documentation,
+    ...expressionOf(e, ctx),
     ...(e.direction ? { direction: e.direction } : {}),
     ...(e.isReference ? { ref: true } : {}),
     visibility: e.visibility,
@@ -236,7 +245,7 @@ const getElement: ToolDefinition = {
   name: "sysml_get_element",
   description:
     "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, " +
-    "specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, visibility, owner, owned members (name, kind, direction, type), for a usage the `inheritedFeatures` it inherits from its definition (read-only there; sysml_redefine_feature redefines one in the usage), relationship statements it owns " +
+    "specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, `expression` (the text of an attribute value, a constraint body or a guard, when it has one), visibility, owner, owned members (name, kind, direction, type), for a usage the `inheritedFeatures` it inherits from its definition (read-only there; sysml_redefine_feature redefines one in the usage), relationship statements it owns " +
     "(connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only " +
     "standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. " +
     "Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
@@ -319,7 +328,7 @@ const validate: ToolDefinition = {
   },
 };
 
-export const toolDefinitions: readonly PublishedTool[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...findReplaceToolDefinitions, ...duplicateToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...relationshipToolDefinitions, ...uiToolDefinitions].map((t) => {
+export const toolDefinitions: readonly PublishedTool[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...findReplaceToolDefinitions, ...duplicateToolDefinitions, ...expressionToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...relationshipToolDefinitions, ...uiToolDefinitions].map((t) => {
   const outputSchema = OUTPUT_SCHEMAS[t.name];
   if (!outputSchema) throw new Error(`Tool ${t.name} has no output schema (add it to output-schemas.ts)`);
   return { ...t, outputSchema };

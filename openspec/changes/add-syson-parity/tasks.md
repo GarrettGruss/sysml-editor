@@ -26,9 +26,9 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 5. Expressions (#387)
 
-- [ ] 5.1 `planSetExpression`, text span read in the index; test in `src/edit/expression.test.ts`
-- [ ] 5.2 Tree label, expression-internals filter, Properties field with Ctrl+Enter and Update; test in `src/model-service/properties.test.ts`
-- [ ] 5.3 Agent tool `sysml_set_expression`; tool test; update `docs/editing-coverage.md`
+- [x] 5.1 `planSetExpression`, text span read in the index; test in `src/edit/expression.test.ts`
+- [x] 5.2 Tree label, expression-internals filter, Properties field with Ctrl+Enter and Update; test in `src/model-service/properties.test.ts`
+- [x] 5.3 Agent tool `sysml_set_expression`; tool test; update `docs/editing-coverage.md`
 
 ## 6. Tree selection, filters, move, libraries (#388)
 

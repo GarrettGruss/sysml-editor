@@ -58,6 +58,11 @@ export function registerModelCommands(deps: { model: WorkspaceModel; actions: Mo
       if (!el) return noElement();
       await deps.actions.createRelationship({ element: el });
     }),
+    registerCommand("sysml.tree.editExpression", async (node?: ModelNode, text?: string) => {
+      const el = await elementOf(node);
+      if (!el) return noElement();
+      await deps.actions.editExpression({ element: el }, typeof text === "string" ? { text } : {});
+    }),
     registerCommand("sysml.tree.duplicate", async (node?: ModelNode, selected?: readonly ModelNode[]) => {
       await deps.model.ready;
       const nodes = selected && selected.length > 1 && node && selected.some((n) => n.id === node.id) ? selected : node ? [node] : deps.selection();

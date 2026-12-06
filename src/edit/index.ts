@@ -21,3 +21,4 @@ export { planAddMetadata, planWithMetadata, planSetValue, valueText, planRemoveM
 export { relationshipKinds, refusalText, type RelationshipKind, type RelationshipKindEntry } from "./relationship-kinds.js";
 export { planRedefine, redefineProblem, type RedefineSpec } from "./redefine.js";
 export { planDuplicate, duplicateOwnerProblem, type DuplicateOptions } from "./duplicate.js";
+export { planSetExpression, expressionText, expressionSpan, expressionProblem, type ExpressionSpan, type ExpressionKind } from "./expression.js";

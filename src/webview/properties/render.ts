@@ -20,6 +20,12 @@ export function renderProperties(state: PropertiesState): string {
       : `<input id="${id}" data-field="${f}" type="text" value="${esc(field.value)}" spellcheck="false" autocomplete="off"${dis}>`;
     out.push(`<label for="${id}">${LABELS[f]}</label>${input}${field.disabled ? `<div class="why">${esc(field.disabled)}</div>` : ""}`);
   }
+  if (state.expression) {
+    const x = state.expression;
+    const dis = x.disabled ? ` disabled title="${esc(x.disabled)}"` : "";
+    out.push(`<label for="f-expression">${esc(x.label)}</label><textarea id="f-expression" data-expression="1" rows="3" spellcheck="false"${dis}>${esc(x.value)}</textarea>`);
+    out.push(`<div class="why" data-testid="props-expression-hint">${x.disabled ? esc(x.disabled) : "Ctrl+Enter applies the text."}</div><button type="button" data-update-expression="1"${dis}>Update</button>`);
+  }
   out.push(`<h3>Relationships</h3>`);
   if (!state.relationships.length) out.push(`<p class="none">None.</p>`);
   else {

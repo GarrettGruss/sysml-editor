@@ -64,7 +64,8 @@ Columns: *Diagram* is any diagram view that offers the construct. *Tree* is the 
 | imports | text only | text only | text only | text only | Added automatically when a reference needs one. |
 | specialization, redefinition | text only | text only | text only | text only | Shown as edges where drawn. Not created. |
 | visibility | text only | text only | text only | text only | |
-| values, constraints, expressions | text only | — | text only | text only | Not created or changed by any tool. |
+| expressions (attribute value, constraint body, succession and transition guard) | properties (Expression field, Ctrl+Enter or Update); tree description; Edit Expression… | — | text only | create, set (`sysml_set_expression`; `sysml_get_element` reads it) | Only the expression text is replaced. Text that does not parse or names something that does not resolve is refused and not saved. The names an expression mentions are listed in the tree under Relations with `sysml.tree.expressionInternals` (off by default). |
+| other values | properties (`sysml_set_element_properties` `value`) | — | text only | create, set properties | |
 
 ## Not read by the diagrams
 

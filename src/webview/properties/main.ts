@@ -15,13 +15,13 @@ const post = (m: PropertiesToHost): void => vscode.postMessage(m);
 function draw(next: PropertiesState): void {
   // Keep what the user is typing: a refresh (the text changed elsewhere) must not eat a draft.
   const active = document.activeElement as HTMLInputElement | HTMLTextAreaElement | null;
-  const field = active?.dataset?.field;
+  const field = active?.dataset?.field ?? (active?.dataset?.expression !== undefined ? "@expression" : undefined);
   const draft = field && root.contains(active) ? { field, value: active!.value, start: active!.selectionStart, end: active!.selectionEnd } : undefined;
   const sameElement = state.kind === "element" && next.kind === "element" && state.ref.id === next.ref.id;
   state = next;
   root.innerHTML = renderProperties(next);
   if (draft && sameElement) {
-    const el = root.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-field="${draft.field}"]`);
+    const el = root.querySelector<HTMLInputElement | HTMLTextAreaElement>(draft.field === "@expression" ? "[data-expression]" : `[data-field="${draft.field}"]`);
     if (el && !el.disabled) {
       el.value = draft.value;
       el.focus();
@@ -41,12 +41,26 @@ function commit(el: HTMLInputElement | HTMLTextAreaElement): void {
   post({ type: "setProperties", ref: state.ref, changes: { [f]: el.value === "" && f !== "name" ? null : el.value } });
 }
 
+function applyExpression(): void {
+  if (state.kind !== "element" || !state.expression) return;
+  const el = root.querySelector<HTMLTextAreaElement>("[data-expression]");
+  if (!el || el.disabled || el.value === state.expression.value) return;
+  post({ type: "setProperties", ref: state.ref, changes: { expression: el.value } });
+}
+
 root.addEventListener("change", (e) => {
   const t = e.target as HTMLElement;
   if (t.dataset?.field) commit(t as HTMLInputElement);
 });
 root.addEventListener("keydown", (e) => {
   const t = e.target as HTMLInputElement | HTMLTextAreaElement;
+  if (t.dataset?.expression !== undefined) {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      applyExpression();
+    } else if (e.key === "Escape" && state.kind === "element" && state.expression) t.value = state.expression.value;
+    return;
+  }
   if (!t.dataset?.field) return;
   if (e.key === "Enter" && t.tagName === "INPUT") commit(t);
   else if (e.key === "Escape" && state.kind === "element") t.value = state.fields[t.dataset.field as FieldName].value;
@@ -61,6 +75,7 @@ root.addEventListener("click", (e) => {
     if (r) post({ type: "navigate", ref: r });
     return;
   }
+  if (t.closest("[data-update-expression]")) return applyExpression();
   const btn = t.closest<HTMLButtonElement>("[data-redefine]");
   if (btn && !btn.disabled) {
     const m = state.inherited[Number(btn.dataset.redefine)]?.member;

@@ -48,4 +48,13 @@ describe("renderProperties", () => {
     expect(section).toContain('<button type="button" data-redefine="0">Redefine</button>');
     expect(section).toContain('data-redefine="1" disabled title="Already redefined."');
   });
+
+  test("an expression gets a textarea and an Update button; none, none", () => {
+    expect(renderProperties(base())).not.toContain("data-expression");
+    const h = renderProperties(base({ expression: { label: "Guard", value: "a < b & c", exists: true } }));
+    expect(h).toContain('data-expression="1"');
+    expect(h).toContain("a &lt; b &amp; c");
+    expect(h).toContain("data-update-expression");
+    expect(h).toContain("Ctrl+Enter");
+  });
 });

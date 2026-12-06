@@ -4,6 +4,7 @@
  */
 import { inheritedMembers, isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
 import { redefineProblem } from "../edit/redefine.js";
+import { expressionText } from "../edit/expression.js";
 import { DEFAULT_TREE_OPTIONS, labelWith, relationLines, sortSiblings, type TreeOptions } from "./options.js";
 
 /** A lightweight handle: the element is looked up again from the index, so nodes survive re-parses. */
@@ -114,13 +115,13 @@ export function rootNodes(index: ModelIndex, options: TreeOptions = DEFAULT_TREE
 
 export function childNodes(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
   if (isErrorNode(node)) return [];
-  if (isRelationsNode(node)) return relationNodes(index, node);
+  if (isRelationsNode(node)) return relationNodes(index, node, options);
   const el = resolveNode(index, node);
   if (!el) return [];
   const kids = visibleChildren(el);
   const segs = segments(kids);
   const out: ModelNode[] = sortSiblings(kids, options.sort).map((k) => ({ id: node.id + "/" + segs.get(k)!, uri: node.uri }));
-  if (options.relations && relationLines(el).length > 0) out.unshift({ id: node.id + RELATIONS_SUFFIX, uri: node.uri, kind: "relations" });
+  if ((options.relations || options.expressionInternals) && relationLines(el, options).length > 0) out.unshift({ id: node.id + RELATIONS_SUFFIX, uri: node.uri, kind: "relations" });
   return out;
 }
 
@@ -137,10 +138,10 @@ function relationsOwner(index: ModelIndex, node: ModelNode): Element | undefined
 }
 
 /** The lines below a Relations branch, as message nodes carrying their text. */
-function relationNodes(index: ModelIndex, node: ModelNode): ModelNode[] {
+function relationNodes(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
   const el = relationsOwner(index, node);
   if (!el) return [];
-  return relationLines(el).map((line, i) => ({ id: `${node.id}/${RELATION_PREFIX}${i}:${line.replace(/\//g, "\u2215")}`, uri: node.uri, kind: "message" as const }));
+  return relationLines(el, options).map((line, i) => ({ id: `${node.id}/${RELATION_PREFIX}${i}:${line.replace(/\//g, "\u2215")}`, uri: node.uri, kind: "message" as const }));
 }
 
 /** Find the element a node id refers to in the current model, if it still exists. */
@@ -237,6 +238,15 @@ export function firstErrorText(index: ModelIndex, uri: string): string | undefin
   return err ? `line ${err.line + 1}, column ${err.column + 1}: ${err.message}` : undefined;
 }
 
+/** The expression of an element as a one-line label (D110): `= 1000`, `{ speed < 100 }`, `if g`. */
+export function expressionLabel(index: ModelIndex, e: Element): string | undefined {
+  if (e.kind !== "attribute" && e.kind !== "succession" && e.kind !== "transition" && !e.kind.includes("constraint")) return undefined;
+  const t = expressionText(index, e);
+  if (!t) return undefined;
+  const one = t.length > 60 ? t.slice(0, 57) + "..." : t;
+  return e.kind === "attribute" ? `= ${one}` : e.kind.includes("constraint") ? `{ ${one} }` : `if ${one}`;
+}
+
 export function nodeInfo(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): NodeInfo | undefined {
   if (isRelationsNode(node)) return relationsOwner(index, node) ? { label: "Relations", icon: "element", isRoot: false, hasChildren: true } : undefined;
   if (isErrorNode(node)) {
@@ -251,7 +261,9 @@ export function nodeInfo(index: ModelIndex, node: ModelNode, options: TreeOption
     const errors = index.getDocument(node.uri)?.errors.length ?? 0;
     description = fileName(node.uri) + (errors ? ` (${errors} syntax error${errors === 1 ? "" : "s"})` : "");
   }
-  const hasChildren = visibleChildren(e).length > 0 || (options.relations && relationLines(e).length > 0);
+  const expr = isRoot ? undefined : expressionLabel(index, e);
+  if (expr) description = description ? `${description}  ${expr}` : expr;
+  const hasChildren = visibleChildren(e).length > 0 || ((options.relations || options.expressionInternals) && relationLines(e, options).length > 0);
   return { label: labelWith(e, options), description, icon: iconKeyOf(e), isRoot, hasChildren };
 }
 

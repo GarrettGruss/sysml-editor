@@ -7,7 +7,7 @@
 import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
 import {
   buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planRedefine, type RedefineSpec, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
-  planSetMultiplicity, planSetShortName, planSetType, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
+  planSetMultiplicity, planSetShortName, planSetType, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, planSetExpression, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
   isPlanCurrent, sourceMatches, sourceOf,
   detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
@@ -157,6 +157,8 @@ export interface Properties {
   documentation?: string | null;
   /** Value of a usage; `null` removes it. */
   value?: MetadataValue | null;
+  /** Expression text (D110): an attribute value, a constraint body, a succession or transition guard; empty removes a guard. */
+  expression?: string;
   /** Metadata usages (`#Tag` or `@Annotation { attr = value; }`) to add. */
   addMetadata?: MetadataSpec[];
   /** Names of metadata usages to remove. */
@@ -623,6 +625,7 @@ export class ModelService {
           }
           let leadingDoc: string[] = [];
           if (props.value !== undefined) plans.push(planSetValue(this.index, el, props.value === null ? undefined : props.value));
+          if (props.expression !== undefined) plans.push(planSetExpression(this.index, el, props.expression));
           if (props.documentation !== undefined) {
             const d = props.documentation === null || props.documentation === "" ? undefined : props.documentation;
             const hasDoc = el.members.some((m) => m.kind === "doc" && m.range.start.offset >= (el.bodyRange?.start.offset ?? Infinity));
