@@ -48,6 +48,16 @@ describe("require and assume constraints", () => {
   });
 });
 
+describe("constraint expression injection", () => {
+  test("an expression cannot close the constraint and add members", () => {
+    const { ix, q } = setup();
+    for (const expression of ["true } part injected; constraint z { true", "a }", "{ b", "x \n y", "true */ }", "{ { }"]) {
+      expect(planAddRequirementConstraint(ix, q("P::Mass"), "require", { expression }).ok, expression).toBe(false);
+    }
+    expect(after(planAddRequirementConstraint(ix, q("P::Mass"), "require", { expression: 'x == "}" and { y }' }))).toContain('{ x == "}" and { y } }');
+  });
+});
+
 describe("stakeholders", () => {
   test("refer to an existing part usage, in a requirement and in a concern", () => {
     const { ix, q } = setup();

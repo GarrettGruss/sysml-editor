@@ -48,12 +48,27 @@ function requirementOwner(index: ModelIndex, owner: Element, what: string): Plan
   return undefined;
 }
 
+/** Why `expression` cannot go between the braces of a constraint, or undefined: it must be one line with balanced braces, so it cannot close the constraint and add members. */
+export function constraintExpressionProblem(expression: string): string | undefined {
+  if (/[\u0000-\u001f\u007f]/.test(expression)) return "The constraint expression must be a single line of text.";
+  const code = expression.replace(/"(?:[^"\\]|\\.)*"/g, '""').replace(/'(?:[^'\\]|\\.)*'/g, "''");
+  let depth = 0;
+  for (const ch of code) {
+    if (ch === "{") depth++;
+    else if (ch === "}" && --depth < 0) return "The constraint expression has a closing brace without an opening one.";
+  }
+  if (depth !== 0) return "The constraint expression has unbalanced braces.";
+  if (/\*\/|\/\*|\/\//.test(code)) return "The constraint expression cannot contain comments.";
+  return undefined;
+}
+
 /** `require constraint name { expression }` or the `assume` form in a requirement; the expression may be empty (`{ }`). */
 export function planAddRequirementConstraint(index: ModelIndex, requirement: Element, which: "require" | "assume", spec: { name?: string; expression?: string } = {}): PlanResult {
   const bad = requirementOwner(index, requirement, `a ${which} constraint`);
   if (bad) return bad;
   const expression = spec.expression?.trim() ?? "";
-  if (/[\u0000-\u001f]/.test(expression.replace(/[\n\t]/g, " ")) || expression.includes("\n")) return fail("The constraint expression must be a single line of text.");
+  const bad2 = constraintExpressionProblem(expression);
+  if (bad2) return fail(bad2);
   const name = spec.name ?? freeName(index, requirement, which === "require" ? "required" : "assumed");
   const dup = nameClash(index, requirement, [name]);
   if (dup) return fail(dup);
