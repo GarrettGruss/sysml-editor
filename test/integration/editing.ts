@@ -314,19 +314,28 @@ export function editingTests(c: Ctx): Test[] {
         await waitFor(() => /dependency from a to b;/.test(onDisk(model)), 15000, "the dependency is written");
         await undoActive();
         await waitFor(() => onDisk(model) === original, 15000, "Undo removes the dependency");
-        // A directed port from the palette, then Set Direction on a port, then none.
+        // A directed port from the palette, then Set Direction on that port (a port the owner declares itself; one it only inherits is refused), then none.
         await gesture(diagram, { kind: "palette", item: "in port", id: "n0", x: 30, y: 30, name: "feed" });
         await waitFor(() => /in port feed;/.test(onDisk(model)), 15000, "an in port is written");
         await clean(model);
-        await undoActive();
-        await waitFor(() => onDisk(model) === original, 15000, "Undo removes the port");
+        const feed = () => mem(diagram).nodes.find((n) => n.ref === "EdCn::Sys::feed")?.id;
+        await waitFor(() => feed() !== undefined, 15000, "the port is on the diagram");
         queue.push("out");
-        await gesture(diagram, { kind: "menu", id: "n3", action: "setDirection" });
-        await waitFor(() => /out port o : Pw;/.test(onDisk(model)), 15000, "the port is out");
+        await gesture(diagram, { kind: "menu", id: feed()!, action: "setDirection" });
+        await waitFor(() => /out port feed;/.test(onDisk(model)), 15000, "the port is out");
         await clean(model);
         queue.push("none");
+        await gesture(diagram, { kind: "menu", id: feed()!, action: "setDirection" });
+        await waitFor(() => /\n\s+port feed;/.test(onDisk(model)), 15000, "the direction is removed again");
+        await clean(model);
+        // A port a usage only inherits cannot be changed from the usage.
+        rec.fails = [];
+        queue.push("out");
         await gesture(diagram, { kind: "menu", id: "n3", action: "setDirection" });
-        await waitFor(() => onDisk(model) === original, 15000, "the direction is removed again");
+        await waitFor(() => rec.fails.length > 0, 15000, "the inherited port is refused");
+        assert.ok(!/out port o/.test(onDisk(model)), "the definition of the port is unchanged");
+        for (let i = 0; i < 3; i++) await undoActive();
+        await waitFor(() => onDisk(model) === original, 15000, "three undo steps restore the text");
         assert.strictEqual(JSON.stringify(diskDiagram(diagram).nodes), nodesBefore, "the model edits saved no layout: the nodes in the diagram file are as they were");
       },
       { probe: "Sys", model: "package EdCn {\n  port def Pw;\n  part def A { port o : Pw; }\n  part def B { port i : Pw; }\n  part def Sys {\n    part a : A;\n    part b : B;\n  }\n}\n" },

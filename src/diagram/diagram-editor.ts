@@ -898,7 +898,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           if (!shown.ok) this.notice(doc, shown.reason);
           return;
         }
-        if (intent.relation) {
+        if (intent.relation && intent.relation !== "interface" && intent.relation !== "binding") {
           const r = await this.drawRequirementRelation(actions, intent.relation, a.element, b.element, origin);
           const shown = await actions.report(r, `Added ${intent.relation}`);
           if (!shown.ok) this.notice(doc, shown.reason);
@@ -923,8 +923,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           }
         } else owner = commonOwner(a.element, b.element);
         if (!owner) return this.notice(doc, "These two elements have no common owner on this diagram, so there is nowhere to put the connection.");
-        const r = await actions.service.connect(owner, endA, endB, { ...origin, placement: { diagram: origin.diagram } });
-        const shown = await actions.report(r, "Added connection");
+        // An interface usage or a binding is written in the common owner like a connection: `interface a.o to b.i;`, `bind a.o = b.i;`.
+        const form = intent.relation === "interface" ? "interface" : intent.relation === "binding" ? "bind" : "connect";
+        const r = await actions.service.connect(owner, endA, endB, { ...origin, form, placement: { diagram: origin.diagram } });
+        const shown = await actions.report(r, form === "bind" ? "Added binding" : form === "interface" ? "Added interface usage" : "Added connection");
         if (!shown.ok) this.notice(doc, shown.reason);
         return;
       }
@@ -945,12 +947,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           if (!shown.ok) this.notice(doc, shown.reason);
           return;
         }
-        // Interface usage, binding and subsetting are model edits too, placed on this diagram (the subsetting is a derived line).
-        if (chosen.kind === "interface" || chosen.kind === "binding" || chosen.kind === "subsetting") {
-          // An interface or a binding is written in the common owner, like a connection; only a subsetting changes the source itself.
-          const refusal = chosen.kind === "subsetting" ? actions.service.refuseIfInherited(a, "made to subset another feature") : undefined;
-          const r = refusal ?? (await actions.service.relate(a.element, b.element, chosen.kind, { ...origin, placement: { diagram: origin.diagram } }));
-          const shown = await actions.report(r, `Added ${chosen.kind}`);
+        // Interface usage and binding are written in the common owner by the connect gesture; a subsetting is a model edit on the source (a derived line).
+        if (chosen.kind === "subsetting") {
+          const refusal = actions.service.refuseIfInherited(a, "made to subset another feature");
+          const r = refusal ?? (await actions.service.relate(a.element, b.element, chosen.kind, { ...origin }));
+          const shown = await actions.report(r, "Added subsetting");
           if (!shown.ok) this.notice(doc, shown.reason);
           return;
         }
