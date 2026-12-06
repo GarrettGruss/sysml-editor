@@ -66,6 +66,8 @@ Add Child, Rename (F2), Delete, Redefine Inherited Feature and Create Relationsh
 
 **Duplicate...** (Ctrl+D in the tree) copies the selected elements, with their owned contents and their own types and specializations by default, under a unique name (`Name_copy`) in the same or a chosen owner. In a diagram, Ctrl+D or **Duplicate** in a node's menu does the same and adds a node for each copy beside its original (the node position stays in memory until you save the diagram). It is one edit and one Undo; a forbidden owner or a name clash is refused and nothing changes.
 
+**Packages and templates.** **Export Package...** (tree context menu on a package) moves or copies a package to its own new `.sysml` file. A nested package becomes a top-level package of the new file; references written through its old owner are rewritten and an import of the old owner is added when the package needs it, or the export is refused with the reason (one undo step also removes the new file). **Import Package...** adds `private import <package>::*;` to the selected package so the names of a package in another file resolve. **New File from Template...** (folder context menu or the Command Palette) creates a `.sysml` file from a bundled template (empty package, system structure, requirements, behavior). Agents use `sysml_export_package`.
+
 **Expressions.** The tree shows the text of an attribute value, a constraint or a succession or transition guard beside the element. The Properties view has an expression field for these elements: type the text and press Ctrl+Enter or click Update, and it is saved at once. **Edit Expression...** in the tree menu does the same from an input box and creates the expression when there is none. Text that does not parse, or names something that does not exist, is refused with the reason and nothing is saved. The setting `sysml.tree.expressionInternals` (off by default) lists the names an expression uses under the element's Relations branch.
 
 **Deletion impact.** **Delete...** in the tree and **Delete from Model...** in a diagram show a report before they ask: the direct effects (the elements deleted with it and the references elsewhere that will no longer resolve) and the indirect ones (diagram nodes, relationships that lose an end, requirements that are no longer satisfied). **Alt+Delete** on a selected diagram node or line always opens that report first. Agents get the same report from `sysml_delete_impact` before deleting.
@@ -96,6 +98,8 @@ Press Ctrl+F (or the Find button) in a diagram to search the labels of the nodes
 
 Use the palette to create elements and connections (In Port, Out Port and Inout Port give a port its direction; Create Relationship offers connection, interface usage, binding connector, allocation and subsetting for a valid pair, each drawn with its own line), rename inline, and edit in the properties panel; model edits are saved at once, while moves and resizes wait until you save the diagram.
 
+**Lasso select.** The toolbar's **Lasso** toggle, or Alt-drag on empty canvas, draws a freehand loop that selects every node and line it touches (a node need not lie inside it). Shift adds to the selection and Esc cancels the loop. Selecting changes nothing in the model or the layout, and agents see the result in `sysml_get_editor_context`, which also reports what you selected in the Model tree, the requirements editor and a text editor, and which of them you used last.
+
 ![Diagram editor with the palette listing the kinds that can be created, beside two capability nodes](docs/images/diagram-palette.png)
 
 ### Model behaviour
@@ -124,6 +128,11 @@ The **Properties** view below the tree shows the selected element's name, kind, 
 
 ![Requirements editor with ids, names, text and satisfied-by links](docs/images/requirements-editor.png)
 
+### Model occurrences and variants
+
+In a General diagram, the **Timeslice** and **Snapshot** palette tools add `timeslice t;` and `snapshot s;` members to an occurrence, item or part node (Add Child in the tree offers the same). They are drawn with a dashed border and a keyword. Variations are written in the text (`variation part def Engines { variant part four; variant part six; }`) or created by an agent (`sysml_create_variation`); a variation shows as `«variation part def»` and its variants as `«variant part»`.
+
+`SysML: Open Configurations Table` (right-click a part, item or definition in the Model view) lists one row per feature path of that element: its kind, type, attribute values, and, for each variation point, its variants. On a usage, a list per variation point chooses the variant: the choice is written as `part :>> engine = engine::four;` in the usage, saved at once, and undone in one step. The definition that declares the variation point is never edited. Constraint solving and temporal ordering of timeslices are not modelled.
 ### Build use cases
 
 In a General diagram the **Use case def**, **Use case** and **Actor** palette items add `use case def U;`, `use case u : U;` and `actor a;` (an actor goes into a use case node), and the **Include** tool draws `include use case i : U;` from the including use case to the included use case definition. The same elements are created from the tree's Add Child, and by agents with `sysml_create_element` (`use case def`, `use case`), `sysml_add_case_member` (actor, subject) and `sysml_create_relationship` with kind `include`. Each is saved at once and undone in one step.

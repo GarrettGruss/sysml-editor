@@ -76,13 +76,13 @@ export function editingTests(c: Ctx): Test[] {
   });
 
   /** A UI that answers the questions instead of a person; records what was asked and shown. */
-  interface Script { input?: string; pick?: string; /** Answers to successive picks (the model browser asks level by level); used before `pick`. */ picks?: string[]; confirm?: boolean }
+  interface Script { input?: string; /** Answers to successive inputs, used before `input`. */ inputs?: string[]; pick?: string; /** Answers to successive picks (the model browser asks level by level); used before `pick`. */ picks?: string[]; confirm?: boolean }
   const rec = { confirms: [] as { message: string; detail: string }[], fails: [] as Failure[], inputs: [] as { validate?: string }[] };
   const script: Script = {};
   const installUi = () => {
     rec.confirms = []; rec.fails = []; rec.inputs = [];
     api.diagram.setUi({
-      input: async (o) => { rec.inputs.push({ ...(o.validateInput && script.input !== undefined ? { validate: o.validateInput(script.input) } : {}) } as never); return script.input; },
+      input: async (o) => { if (script.inputs?.length) return script.inputs.shift(); rec.inputs.push({ ...(o.validateInput && script.input !== undefined ? { validate: o.validateInput(script.input) } : {}) } as never); return script.input; },
       pick: async (items: PickItem[]) => { const want = script.picks?.length ? script.picks.shift() : script.pick; return pickItem(items, want); },
       confirm: async (message, detail) => { rec.confirms.push({ message, detail }); return script.confirm ?? true; },
       pickMany: async (items: PickItem[]) => items,
@@ -97,7 +97,7 @@ export function editingTests(c: Ctx): Test[] {
     writeFileSync(uriOf(model).fsPath, opts.model ?? MODEL(pkg));
     for (const [n, d] of Object.entries(diagrams)) writeFileSync(uriOf(n).fsPath, JSON.stringify(d, null, 2) + "\n");
     installUi();
-    script.input = undefined; script.pick = undefined; script.picks = undefined; script.confirm = undefined;
+    script.input = undefined; script.inputs = undefined; script.pick = undefined; script.picks = undefined; script.confirm = undefined;
     try {
       await vscode.workspace.openTextDocument(uriOf(model));
       const started = performance.now();
@@ -145,7 +145,7 @@ export function editingTests(c: Ctx): Test[] {
       const original = MODEL("EdAdd");
       script.input = "wheel";
       const m0 = await metrics(diagram);
-      assert.deepStrictEqual(m0.palette, ["Part def", "Port def", "Attribute def", "Item def", "Action def", "Use case def", "Part", "Port", "In Port", "Out Port", "Inout Port", "Attribute", "Item", "Action", "Use case", "Exhibit state", "Actor", "Include", "Specialization", "Dependency"], "General palette");
+      assert.deepStrictEqual(m0.palette, ["Part def", "Port def", "Attribute def", "Item def", "Action def", "Use case def", "Part", "Port", "In Port", "Out Port", "Inout Port", "Attribute", "Item", "Action", "Use case", "Exhibit state", "Actor", "Include", "Timeslice", "Snapshot", "Specialization", "Dependency"], "General palette");
       await gesture(diagram, { kind: "palette", item: "part", id: "n2", x: 10, y: 10 });
       await settled(model, { present: ["part wheel;"] }, 15000, "the part is on disk without saving");
       assert.strictEqual(without(onDisk(model), /    part wheel;\n/), original, "unrelated text is byte-identical");
@@ -1477,6 +1477,40 @@ export function editingTests(c: Ctx): Test[] {
       },
       { model: "package EdDoc {\n  // keep me\n  part def Engine {\n    doc /* The engine converts stored fuel into rotation for the drive train. It must run smoothly across the whole temperature range, start without hesitation, and stay within its emission limits for the full service life of the vehicle under any load. */\n  }\n  part def Vehicle {\n    part engine : Engine;\n    port drive;\n    part spare;\n  }\n  part vehicle1 : Vehicle {\n    part battery;\n  }\n  part vehicle2 : Vehicle;\n}\n" },
     )],
+    ["Tree: Export Package moves a nested package to its own file with references kept valid, New File from Template creates a file, Import Package adds the import", scenario("EdExp", { "tmp-edexp.sysmld": gen("EdExp") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      const parts = "tmp-edexp-parts.sysml";
+      const tpl = "tmp-edexp-tpl.sysml";
+      try {
+        let rootNode: ModelNode | undefined;
+        await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdExp")), 10000, "the tree has the package");
+        let node: ModelNode | undefined;
+        await waitFor(() => !!(node = api.provider.getChildren(rootNode).find((x) => label(x) === "ExpParts")), 10000, "the tree has the nested package");
+        // Export Package: move, answered like a user would
+        script.input = parts; script.pick = "Move";
+        await vscode.commands.executeCommand("sysml.tree.exportPackage", node);
+        await waitFor(() => existsSync(uriOf(parts).fsPath) && /package ExpParts/.test(onDisk(parts)) && !/package ExpParts/.test(onDisk(model)), 30000, "the new file holds the package and the source no longer does");
+        await clean(model);
+        assert.match(onDisk(model), /part w : ExpParts::Wheel;/, "the reference stays valid");
+        await waitFor(() => api.model.index.findByQualifiedName("ExpParts::Wheel").length === 1 && api.model.index.getDocument(uriOf(parts).toString())?.errors.length === 0, 30000, "ExpParts::Wheel is declared in the new file");
+        assert.deepStrictEqual(rec.fails, [], "no refusal");
+        // New File from Template, into the workspace folder
+        const folderNode = (await api.provider.getChildren(undefined))[0]!;
+        script.pick = "Requirements"; script.inputs = [tpl, "EdExpTpl"];
+        await vscode.commands.executeCommand("sysml.tree.newFromTemplate", folderNode);
+        await waitFor(() => existsSync(uriOf(tpl).fsPath) && /requirement def Need/.test(onDisk(tpl)), 30000, "the template file is created");
+        // Import Package: the template's package imports ExpParts
+        let tplRoot: ModelNode | undefined;
+        await waitFor(async () => !!(tplRoot = (await elementRoots(api)).find((r) => label(r) === "EdExpTpl")), 30000, "the tree has the template package");
+        script.pick = "ExpParts";
+        await vscode.commands.executeCommand("sysml.tree.importPackage", tplRoot);
+        await waitFor(() => /private import ExpParts::\*;/.test(onDisk(tpl)), 30000, "the import is written and saved");
+        assert.deepStrictEqual(rec.fails, [], "no refusal");
+      } finally {
+        rmSync(uriOf(parts).fsPath, { force: true });
+        rmSync(uriOf(tpl).fsPath, { force: true });
+      }
+    }, { model: MODEL("EdExp").replace(/\}\s*$/, "  package ExpParts { part def Wheel; }\n  part w : ExpParts::Wheel;\n}\n") })],
     ["Validation: a specification rule shows in the Problems panel with its rule id and element, and clears when the text is fixed (saved with doc.save)", async () => {
       const file = "tmp-specrules.sysml";
       writeFileSync(uriOf(file).fsPath, "package SpecRules {\n  part def A;\n  part a : A [3..1];\n}\n");
@@ -1517,6 +1551,10 @@ export function editingTests(c: Ctx): Test[] {
         const ed = vscode.window.activeTextEditor;
         await waitFor(() => vscode.window.activeTextEditor?.document.uri.fsPath === uriOf(model).fsPath && vscode.window.activeTextEditor.document.getText(vscode.window.activeTextEditor.selection) === "vehicle2", 10000, "the entry opens the source with vehicle2 selected");
         assert.ok(ed);
+        // Selecting a structure entry in the tree reports the element it links to in the editor context.
+        // (Delivered to the handler directly: a real tree selection can be overridden by a late diagram-driven reveal.)
+        api.surfaces.noteTree([target]);
+        await waitFor(async () => (JSON.parse((await viaMcp(api, "sysml_get_editor_context", {})).text) as { tree: { qualifiedName: string }[] }).tree.some((t) => t.qualifiedName === "EdStruct::vehicle2"), 10000, "the context reports the linked element as the tree selection");
       } finally {
         await cfg.update("tree.structure", undefined, vscode.ConfigurationTarget.Workspace);
       }

@@ -26,9 +26,12 @@ function prevSignificant(toks: Tok[], off: number): number {
   return found;
 }
 
-/** Start of the declaration including a visibility keyword the model range leaves out. */
+/** Start of the declaration including a visibility keyword and a `variant` keyword the model range leaves out. */
 export function declStart(text: string, el: Element): number {
-  const s = el.range.start.offset;
+  let s = el.range.start.offset;
+  const pre = text.slice(Math.max(0, s - 40), s);
+  const v = /\bvariant\s+$/.exec(pre);
+  if (v) s -= pre.length - v.index;
   if (!el.visibility) return s;
   const toks = tokenize(text);
   const i = prevSignificant(toks, s);

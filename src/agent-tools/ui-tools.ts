@@ -136,7 +136,7 @@ const sysmlUiState: ToolDefinition = {
 
 // ---- diagram gestures (2.3) ------------------------------------------------------------------------
 
-type FieldType = "s" | "n" | "b" | "ss" | readonly string[];
+type FieldType = "s" | "n" | "b" | "ss" | "nn" | readonly string[];
 interface Field { type: FieldType; required?: boolean }
 const req = (type: FieldType): Field => ({ type, required: true });
 const opt = (type: FieldType): Field => ({ type });
@@ -155,6 +155,8 @@ const DIAGRAM_GESTURES: Record<string, Record<string, Field>> = {
   resize: { id: req("s"), handle: req("s"), dx: req("n"), dy: req("n") },
   key: { key: req("s"), shift: opt("b"), ctrl: opt("b"), meta: opt("b"), alt: opt("b") },
   rubber: { x0: req("n"), y0: req("n"), x1: req("n"), y1: req("n") },
+  lasso: { points: req("nn"), alt: opt("b"), shift: opt("b"), hold: opt("b") },
+  lassoMode: { on: req("b") },
   menu: { id: req("s"), action: req("s") },
   contextmenu: { id: req("s") },
   menuItem: { label: req("s") },
@@ -221,6 +223,9 @@ export function parseDiagramGesture(raw: unknown): DiagramGesture {
     } else if (f.type === "b") {
       if (typeof v !== "boolean") throw new ToolError(`${where} must be true or false.`);
       out[name] = v;
+    } else if (f.type === "nn") {
+      if (!Array.isArray(v) || v.length > 400 || v.some((x) => typeof x !== "number" || !Number.isFinite(x))) throw new ToolError(`${where} must be an array of at most 400 numbers (x, y pairs).`);
+      out[name] = v;
     } else if (f.type === "ss") {
       if (!Array.isArray(v) || v.length > 50) throw new ToolError(`${where} must be an array of at most 50 strings.`);
       out[name] = v.map((x, i) => text(x, `${where}[${i}]`));
@@ -246,7 +251,7 @@ function diagramPath(raw: unknown, d: UiDriver): string {
 const sysmlUiDiagram: ToolDefinition = {
   name: "sysml_ui_diagram",
   description:
-    "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?, alt?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes, Alt+Delete shows the deletion impact first), rubber {x0, y0, x1, y1}, " +
+    "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?, alt?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes, Alt+Delete shows the deletion impact first), rubber {x0, y0, x1, y1}, lasso {points (flat x, y pairs), alt?, shift?, hold?} (a freehand loop that selects what it touches), lassoMode {on}, " +
     "contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), toolbar {label} (clicks a toolbar button, e.g. \"View\", which opens a menu), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), paletteSearch {text} (filters the palette tools by name; empty clears), snap {on} and helperLines {on} (the toolbar toggles; the result's state is in sysml_ui_state metrics), dragHold {id, dx, dy} then dragEnd {release?} (drag with the button down so the drop feedback of valid and invalid containers can be observed), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). " +
     "The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
   inputSchema: {
@@ -367,7 +372,7 @@ const sysmlUiTree: ToolDefinition = {
   name: "sysml_ui_tree",
   description:
     "Use the SysML Model tree. `op`: list {parent?, depth? (1 to 4, default 1), limit?} lists the visible nodes with id, label, context value, depth and selection; select {nodes: [one id]} selects and reveals one node (ids from list; the tree API cannot select several, so more than one is refused); " +
-    "command {command, node?} runs a command the tree offers: the view title commands (sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.tree.clearSearch, sysml.search.previous, sysml.search.next; no node) or a node's context commands (sysml.tree.rename, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.addChild, sysml.newDiagram, sysml.showInDiagram, sysml.shownIn, sysml.searchUnder, sysml.openRequirementsEditor, sysml.goToDefinition, sysml.addToActiveDiagram, sysml.tree.newFile and newFolder on folders). A command not offered for that node is refused. " +
+    "command {command, node?} runs a command the tree offers: the view title commands (sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.tree.clearSearch, sysml.search.previous, sysml.search.next; no node) or a node's context commands (sysml.tree.rename, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.addChild, sysml.tree.exportPackage, sysml.tree.importPackage, sysml.newDiagram, sysml.showInDiagram, sysml.shownIn, sysml.searchUnder, sysml.openRequirementsEditor, sysml.goToDefinition, sysml.addToActiveDiagram, sysml.tree.newFile, newFolder and newFromTemplate on folders). A command not offered for that node is refused. " +
     "The result lists the prompts the command opened, which sysml_ui_answer answers. collapseAll collapses the tree. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
   inputSchema: {
     type: "object",

@@ -43,8 +43,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 8. Package export and templates (#65)
 
-- [ ] 8.1 `planExportPackage` rewriting imports so references resolve; test in `src/edit/export-package.test.ts`
-- [ ] 8.2 New-from-template and import wizard; integration test; agent tool `sysml_export_package` with a tool test
+- [x] 8.1 `planExportPackage` rewriting imports so references resolve; test in `src/edit/export-package.test.ts`
+- [x] 8.2 New-from-template and import wizard; integration test; agent tool `sysml_export_package` with a tool test
 
 ## 9. Canvas tools (#380)
 
@@ -80,23 +80,23 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 15. Occurrences and variability (#393)
 
-- [ ] 15.1 `timeslice` and `snapshot` planners, drawing and tree; tests
-- [ ] 15.2 `variation` and `variant` planners; tests; agent tool `sysml_create_variation`
-- [ ] 15.3 Configurations table with one row per feature path; test in `src/requirements/configurations.test.ts`
+- [x] 15.1 `timeslice` and `snapshot` planners, drawing and tree; tests
+- [x] 15.2 `variation` and `variant` planners; tests; agent tool `sysml_create_variation`
+- [x] 15.3 Configurations table with one row per feature path; test in `src/requirements/configurations.test.ts`
 
 ## 16a. Editor context and lasso select (#403, #404)
 
-- [ ] 16a.1 Selection state for tree, requirements and text plus `lastSurface`; additive output schema; tests in `src/agent-tools/editor-context.test.ts`
-- [ ] 16a.2 Integration test: select in tree, requirements editor and text, and read the context
-- [ ] 16a.3 `src/webview/diagram/lasso.ts` polygon hit tests; unit tests in `src/webview/diagram/lasso.test.ts`
-- [ ] 16a.4 Lasso toggle and Alt-drag, Shift add, Esc cancel; integration test of the gesture and that `selected` reports it
+- [x] 16a.1 Selection state for tree, requirements and text plus `lastSurface`; additive output schema; tests in `src/agent-tools/editor-context.test.ts`
+- [x] 16a.2 Integration test: select in tree, requirements editor and text, and read the context
+- [x] 16a.3 `src/webview/diagram/lasso.ts` polygon hit tests; unit tests in `src/webview/diagram/lasso.test.ts`
+- [x] 16a.4 Lasso toggle and Alt-drag, Shift add, Esc cancel; integration test of the gesture and that `selected` reports it
 
 ## 16. Agent tools for new kinds and use cases (#378)
 
 - [x] 16.2 `use case def`, `use case`, actor, subject and `include` in `sysml_create_element`, `sysml_add_case_member`, `sysml_create_relationship`, `sysml_relationship_kinds`; handler tests in `src/agent-tools/use-case-tool.test.ts`
 - [x] 16.3 Use case, actor and include palette items; palette test; update the sysml-modeling guide
 
-- [ ] 16.1 `sysml_create_timeslice` and related handlers; handler tests; agent testability coverage test
+- [x] 16.1 `sysml_create_timeslice` and related handlers; handler tests; agent testability coverage test
 
 ## 17. Requirement parts (#385)
 
