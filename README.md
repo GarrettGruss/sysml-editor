@@ -122,6 +122,8 @@ The **Properties** view below the tree shows the selected element's name, kind, 
 
 `SysML: Open Requirements Editor` opens a table of requirements (with satisfy and verify counts) and a Document view that renders the package as a numbered specification ([details](docs/requirements-document.md)).
 
+**Row actions.** In the Matrix view each requirement row has **Add sub-requirement** (creates a requirement owned by that row, saved at once) and **Remove from table** (hides the row in the table only; the element stays in the model and the row can be added back from the list above the table). The **Hierarchy** checkbox switches between rows nested by ownership and a flat list. Removed rows and the toggle are view state, never written to the model. Deleting from the model keeps its confirmation.
+
 ![Requirements editor with ids, names, text and satisfied-by links](docs/images/requirements-editor.png)
 
 ### Build use cases

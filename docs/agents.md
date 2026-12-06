@@ -299,6 +299,8 @@ their relationships, and appendices (`@Appendix`, lettered A, B, ...). Headings 
 `<!-- qn: VehicleSpec::'Performance Requirements'::massLimit -->`; pass that qualified name to the edit tools. Text from the model
 cannot forge a marker (`<!--` and `-->` in model text are escaped).
 
+The Matrix view's row actions (Add sub-requirement, Remove from table, Hierarchy) are editor gestures; agents create a sub-requirement with `sysml_create_requirement` (owner: the requirement) and the removed rows are view state only, so no tool reads them.
+
 `sysml_read_verification_matrix` returns the matrix of the requirements editor's Matrix view for a package: rows nested and numbered
 by ownership (packages are section rows), each requirement with `satisfiedBy`, `methods`, `verifiedBy` and `status`. The method is
 read from the standard `@VerificationMethod { kind = VerificationMethodKind::test; }` metadata on the verification case
