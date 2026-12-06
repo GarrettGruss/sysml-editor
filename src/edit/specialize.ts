@@ -1,9 +1,10 @@
-import type { Element, ModelIndex } from "../model/index.js";
+import { inheritedMembers, quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { declarationTokens, findRuns } from "./decl.js";
 import { checkElement, describeElement } from "./guard.js";
 import { importEdits, referenceText } from "./refs.js";
 import { fail, type PlanResult, type TextEdit } from "./types.js";
 import { validatePlan } from "./validate.js";
+import { planSetSubsetting } from "./shorthand.js";
 
 /** Whether `start` already specializes `goal`, directly or through other definitions (a cycle check). */
 function reaches(index: ModelIndex, start: Element, goal: Element): boolean {
@@ -51,4 +52,73 @@ export function planSpecialize(index: ModelIndex, source: Element, target: Eleme
   const imp = importEdits(index, r.need ? [r.need] : []);
   if (!imp.ok) return imp;
   return validatePlan(index, { ok: true, edits: [...imp.edits, edit], description: `${describeElement(source)} specializes ${describeElement(target)}` });
+}
+
+const baseKind = (e: Element): string => e.kind.split(/\s+/).pop() ?? e.kind;
+
+/** Every definition `e` is typed by, with what those specialize (the types its features conform to). */
+function typesOf(index: ModelIndex, e: Element): Set<Element> {
+  const out = new Set<Element>();
+  const walk = (d: Element | undefined, depth: number): void => {
+    if (!d || out.has(d) || depth > 20) return;
+    out.add(d);
+    for (const s of d.specializes) walk(index.resolve(s, d), depth + 1);
+  };
+  for (const t of e.typeNames) walk(index.resolve(t, e), 0);
+  return out;
+}
+
+/** Whether usage `start` already subsets `goal`, directly or through other usages (a cycle check). */
+function subsetsReach(index: ModelIndex, start: Element, goal: Element): boolean {
+  const seen = new Set<Element>();
+  const walk = (e: Element): boolean => {
+    if (e === goal) return true;
+    if (seen.has(e)) return false;
+    seen.add(e);
+    return e.subsets.some((s) => {
+      const t = index.resolve(s, e);
+      return t !== undefined && walk(t);
+    });
+  };
+  return walk(start);
+}
+
+/** Why usage `source` cannot subset `target`, or undefined (also the check behind the relationship-kind table). */
+export function subsettingProblem(index: ModelIndex, source: Element, target: Element): string | undefined {
+  if (source === target) return "the two elements are the same";
+  if (!source.isUsage || !target.isUsage) return "subsetting relates two usages";
+  // A usage can subset any usage its type conforms to (SysML): the same kind of usage, or one whose types the source's types specialize.
+  if (baseKind(source) !== baseKind(target)) {
+    const mine = typesOf(index, source);
+    const theirs = [...typesOf(index, target)];
+    if (!(theirs.length > 0 && theirs.some((t) => mine.has(t)))) return `${describeElement(source)} is a ${source.kind} and ${describeElement(target)} a ${target.kind}, and their types are not compatible`;
+  }
+  if (target.name === undefined) return `${describeElement(target)} has no name`;
+  if (subsetsReach(index, source, target)) return `${describeElement(source)} already subsets ${describeElement(target)}`;
+  if (subsetsReach(index, target, source)) return `${describeElement(target)} already subsets ${describeElement(source)}; the reverse would be a cycle`;
+  return undefined;
+}
+
+/** `:> target` on the declaration of usage `source` (added to the subsetting it already has). Refused: other kinds, itself, an existing subsetting, a cycle. */
+export function planSubset(index: ModelIndex, source: Element, target: Element): PlanResult {
+  const c = checkElement(index, source);
+  if (!c.ok) return c;
+  const problem = subsettingProblem(index, source, target);
+  if (problem !== undefined) return fail(`A subsetting cannot go from ${describeElement(source)} to ${describeElement(target)}: ${problem}.`);
+  // A name the usage already sees (its own scope, or the features its owner inherits) is written as it is: no import.
+  const simple = quoteName(target.name!);
+  const seen = index.resolveAll(simple, source);
+  let visible = seen.length === 1 && seen[0] === target;
+  // Names resolve through inheritance: a feature of a supertype of an enclosing element is in scope too.
+  for (let o = source.owner; !visible && o; o = o.owner) {
+    if (o.members.some((m) => m !== source && (m.name === target.name))) break;
+    visible = inheritedMembers(index, o).filter((i) => i.member.name === target.name).every((i) => i.member === target) && inheritedMembers(index, o).some((i) => i.member === target);
+  }
+  const r = visible ? ({ ok: true, text: simple } as const) : referenceText(index, target, source.owner ?? source);
+  if (!r.ok) return r;
+  const imp = importEdits(index, "need" in r && r.need ? [r.need] : []);
+  if (!imp.ok) return imp;
+  const p = planSetSubsetting(index, source, [...source.subsets, r.text]);
+  if (!p.ok) return p;
+  return validatePlan(index, { ok: true, edits: [...imp.edits, ...p.edits], description: `${describeElement(source)} subsets ${describeElement(target)}` });
 }

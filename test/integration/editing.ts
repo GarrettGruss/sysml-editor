@@ -145,7 +145,7 @@ export function editingTests(c: Ctx): Test[] {
       const original = MODEL("EdAdd");
       script.input = "wheel";
       const m0 = await metrics(diagram);
-      assert.deepStrictEqual(m0.palette, ["Part def", "Port def", "Attribute def", "Item def", "Action def", "Use case def", "Part", "Port", "Attribute", "Item", "Action", "Use case", "Actor", "Include", "Specialization", "Dependency"], "General palette");
+      assert.deepStrictEqual(m0.palette, ["Part def", "Port def", "Attribute def", "Item def", "Action def", "Use case def", "Part", "Port", "In Port", "Out Port", "Inout Port", "Attribute", "Item", "Action", "Use case", "Exhibit state", "Actor", "Include", "Specialization", "Dependency"], "General palette");
       await gesture(diagram, { kind: "palette", item: "part", id: "n2", x: 10, y: 10 });
       await settled(model, { present: ["part wheel;"] }, 15000, "the part is on disk without saving");
       assert.strictEqual(without(onDisk(model), /    part wheel;\n/), original, "unrelated text is byte-identical");
@@ -250,7 +250,7 @@ export function editingTests(c: Ctx): Test[] {
       },
       async ({ model, diagram }) => {
         const m0 = await metrics(diagram);
-        assert.deepStrictEqual(m0.palette, ["Part", "Port", "Attribute", "Connection"], "Interconnection palette");
+        assert.deepStrictEqual(m0.palette, ["Part", "Port", "In Port", "Out Port", "Inout Port", "Attribute", "Connection"], "Interconnection palette");
         await gesture(diagram, { kind: "connect", source: "n3", target: "n4" });
         await settled(model, { present: [/connect a\.o to b\.i;/] }, 15000, "the connection is on disk");
         assert.match(onDisk(model), /part b : B;\n    connect a\.o to b\.i;\n  \}/, "added to the common owner (Sys)");
@@ -263,6 +263,139 @@ export function editingTests(c: Ctx): Test[] {
       },
       { probe: "Sys", model: "package EdConn {\n  port def Pw;\n  part def A { port o : Pw; }\n  part def B { port i : Pw; }\n  part def Sys {\n    part a : A;\n    part b : B;\n  }\n}\n" },
     )],
+
+    ["Connectors: Create Relationship offers interface usage and binding for two ports and writes them with their own lines; In Port and Set Direction give a port its direction; each is one undo step and the diagram is not saved by the model edit", scenario(
+      "EdCn",
+      {
+        "tmp-edcn.sysmld": {
+          version: 1, kind: "interconnection", root: "EdCn::Sys", sources: ["tmp-edcn.sysml"],
+          nodes: [
+            { id: "n0", ref: "EdCn::Sys" },
+            { id: "n1", ref: "EdCn::Sys::a", parent: "n0" },
+            { id: "n2", ref: "EdCn::Sys::b", parent: "n0" },
+            { id: "n3", ref: "EdCn::A::o", parent: "n1" },
+            { id: "n4", ref: "EdCn::B::i", parent: "n2" },
+          ],
+          edges: [],
+        },
+      },
+      async ({ model, diagram }) => {
+        const queue: string[] = [];
+        const offered: string[][] = [];
+        api.diagram.setUi({
+          pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.label)); const want = queue.shift(); return pickItem(items, want); },
+          fail: async (f) => { rec.fails.push(f); },
+        });
+        const original = onDisk(model);
+        const nodesBefore = JSON.stringify(diskDiagram(diagram).nodes);
+        // Two ports: connection, interface usage and binding are offered.
+        await gesture(diagram, { kind: "select", id: "n3" });
+        await gesture(diagram, { kind: "select", id: "n4", shift: true });
+        queue.push("Interface usage");
+        await gesture(diagram, { kind: "menu", id: "n4", action: "relate" });
+        await settled(model, { present: [/interface a\.o to b\.i;/] }, 15000, "the interface usage is written");
+        assert.ok(["Connection", "Interface usage", "Binding connector"].every((l) => offered[0]!.includes(l)), `the three connector kinds are offered: ${offered[0]!.join(", ")}`);
+        await clean(model);
+        await waitFor(() => diskDiagram(diagram).edges.some((e) => e.locator?.kind === "interface"), 15000, "the line is on disk");
+        await c.eventually(async () => assert.ok((await metrics(diagram)).edges.some((e) => e.style === "interface")), "an interface line is drawn");
+        await undoActive();
+        await settled(model, { equals: original }, 15000, "Undo removes the interface usage");
+        queue.push("Binding connector");
+        await gesture(diagram, { kind: "menu", id: "n4", action: "relate" });
+        await settled(model, { present: [/bind a\.o = b\.i;/] }, 15000, "the binding is written as bind a = b");
+        assert.ok(!/connect a\.o = /.test(onDisk(model)), "connect a = b is never written");
+        await clean(model);
+        await c.eventually(async () => assert.ok((await metrics(diagram)).edges.some((e) => e.style === "binding")), "a binding line is drawn");
+        await undoActive();
+        await settled(model, { equals: original }, 15000, "Undo removes the binding");
+        // Two parts: no interface usage and no binding.
+        await gesture(diagram, { kind: "select", id: "n1" });
+        await gesture(diagram, { kind: "select", id: "n2", shift: true });
+        queue.push("Dependency");
+        offered.length = 0;
+        await gesture(diagram, { kind: "menu", id: "n2", action: "relate" });
+        await waitFor(() => offered.length > 0, 15000, "the kinds are offered");
+        assert.ok(!offered[0]!.includes("Interface usage"), "an interface usage is not offered for two parts");
+        await settled(model, { present: [/dependency from a to b;/] }, 15000, "the dependency is written");
+        await undoActive();
+        await settled(model, { equals: original }, 15000, "Undo removes the dependency");
+        // A directed port from the palette, then Set Direction on that port (a port the owner declares itself; one it only inherits is refused), then none.
+        await gesture(diagram, { kind: "palette", item: "in port", id: "n0", x: 30, y: 30, name: "feed" });
+        await settled(model, { present: [/in port feed;/] }, 15000, "an in port is written");
+        await clean(model);
+        const feed = () => mem(diagram).nodes.find((n) => n.ref === "EdCn::Sys::feed")?.id;
+        await waitFor(() => feed() !== undefined, 15000, "the port is on the diagram");
+        queue.push("out");
+        await gesture(diagram, { kind: "menu", id: feed()!, action: "setDirection" });
+        await settled(model, { present: [/out port feed;/] }, 15000, "the port is out");
+        await clean(model);
+        queue.push("none");
+        await gesture(diagram, { kind: "menu", id: feed()!, action: "setDirection" });
+        await settled(model, { present: [/\n\s+port feed;/] }, 15000, "the direction is removed again");
+        await clean(model);
+        // A port a usage only inherits cannot be changed from the usage.
+        rec.fails = [];
+        queue.push("out");
+        await gesture(diagram, { kind: "menu", id: "n3", action: "setDirection" });
+        await waitFor(() => rec.fails.length > 0, 15000, "the inherited port is refused");
+        assert.ok(!/out port o/.test(onDisk(model)), "the definition of the port is unchanged");
+        for (let i = 0; i < 3; i++) await undoActive();
+        await settled(model, { equals: original }, 15000, "three undo steps restore the text");
+        assert.strictEqual(JSON.stringify(diskDiagram(diagram).nodes), nodesBefore, "the model edits saved no layout: the nodes in the diagram file are as they were");
+      },
+      { probe: "Sys", model: "package EdCn {\n  port def Pw;\n  part def A { port o : Pw; }\n  part def B { port i : Pw; }\n  part def Sys {\n    part a : A;\n    part b : B;\n  }\n}\n" },
+    )],
+
+    ["Subsetting: Create Relationship on two usages writes `:> target` on the source, saved at once with no import added, one undo; a pair of other kinds is refused", scenario(
+      "EdSub",
+      {
+        "tmp-edsub.sysmld": {
+          version: 1, kind: "general", root: "EdSub", sources: ["tmp-edsub.sysml"],
+          nodes: [
+            { id: "n1", ref: "EdSub" },
+            { id: "n2", ref: "EdSub::fleet", parent: "n1" },
+            { id: "n3", ref: "EdSub::convoy", parent: "n1" },
+            { id: "n4", ref: "EdSub::Ship", parent: "n1" },
+          ],
+          edges: [],
+        },
+      },
+      async ({ model, diagram }) => {
+        const queue: string[] = [];
+        api.diagram.setUi({
+          pick: async (items: PickItem[]) => { const want = queue.shift(); return pickItem(items, want); },
+          fail: async (f) => { rec.fails.push(f); },
+        });
+        const original = onDisk(model);
+        await gesture(diagram, { kind: "select", id: "n3" });
+        await gesture(diagram, { kind: "select", id: "n2", shift: true });
+        queue.push("Subsetting");
+        await gesture(diagram, { kind: "menu", id: "n2", action: "relate" });
+        await settled(model, { present: [/part convoy : Ship :> fleet;/] }, 15000, "the subsetting is written on the source");
+        assert.ok(!onDisk(model).includes("import"), "no import was added");
+        await clean(model);
+        await undoActive();
+        await settled(model, { equals: original }, 15000, "Undo removes the subsetting");
+        // A usage and a definition: no subsetting is offered.
+        const offered: string[][] = [];
+        api.diagram.setUi({ pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.label)); return items.find((i) => i.label === "Dependency"); }, fail: async (f) => { rec.fails.push(f); } });
+        await gesture(diagram, { kind: "select", id: "n2" });
+        await gesture(diagram, { kind: "select", id: "n4", shift: true });
+        await gesture(diagram, { kind: "menu", id: "n4", action: "relate" });
+        await waitFor(() => offered.length > 0, 15000, "the kinds are offered");
+        assert.ok(!offered[0]!.includes("Subsetting"), "a usage and a definition do not subset");
+      },
+      { probe: "Ship", model: "package EdSub {\n  part def Ship;\n  part fleet : Ship;\n  part convoy : Ship;\n}\n" },
+    )],
+
+    ["Exhibit state: the palette writes `exhibit state running;` in a part definition, saved at once, one undo", scenario("EdExh", { "tmp-edexh.sysmld": gen("EdExh") }, async ({ model, diagram }) => {
+      const original = onDisk(model);
+      await gesture(diagram, { kind: "palette", item: "exhibit state", id: "n2", x: 30, y: 30, name: "running" });
+      await settled(model, { present: [/part def Vehicle \{[^}]*exhibit state running;/] }, 15000, "exhibit state running; is in the part definition on disk");
+      await clean(model);
+      await undoActive();
+      await settled(model, { equals: original }, 15000, "Undo removes it");
+    })],
 
     ["Delete from model: confirmed, the declaration goes from the file and the node from every open diagram and from closed diagram files; Delete key removes from the diagram only", scenario(
       "EdDel",

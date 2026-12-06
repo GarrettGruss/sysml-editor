@@ -281,9 +281,10 @@ export function analyze(index: ModelIndex, owner: Element): Analysis {
       last = endEl(m.ends[0], true);
       continue;
     }
-    if (m.kind === "entry" && m.ends.length === 0 && /^entry\s*;/.test(slice(m))) {
-      // `entry; then s;`: the transition from the initial pseudostate is written after the bare entry.
-      const rest = /^\s*then\s+([^;{}\s][^;{}]*);/.exec(text.slice(m.range.end.offset, m.range.end.offset + 400));
+    const thenAfter = m.kind === "entry" && m.ends.length === 0 ? /^\s*then\s+([^;{}\s][^;{}]*);/.exec(text.slice(m.range.end.offset, m.range.end.offset + 400)) : null;
+    // `entry; then s;` and `entry action a; then s;`: the transition from the initial pseudostate is written after the entry.
+    if (m.kind === "entry" && m.ends.length === 0 && (/^entry\s*;/.test(slice(m)) || thenAfter)) {
+      const rest = thenAfter;
       const target = rest ? endEl(rest[1]) : undefined;
       last = start;
       if (target) {

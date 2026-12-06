@@ -41,8 +41,11 @@ function plan(index: ModelIndex, owner: Element, decl: string, needs: ImportNeed
   return validatePlan(index, { ok: true, edits: r.edits, description });
 }
 
-/** `connect a.x to b.y;` in `owner`; ends are written as feature chains relative to the owner. */
-export function planConnect(index: ModelIndex, owner: Element, endA: Element | string, endB: Element | string): PlanResult {
+/** The written forms of a connector between two features (D113): `connect a to b;`, `interface a to b;` and `bind a = b;` (`connect a = b` is not valid). */
+export type ConnectorForm = "connect" | "interface" | "bind";
+
+/** `connect a.x to b.y;`, `interface a.x to b.y;` or `bind a.x = b.y;` in `owner`; ends are written as feature chains relative to the owner. */
+export function planConnect(index: ModelIndex, owner: Element, endA: Element | string, endB: Element | string, form: ConnectorForm = "connect"): PlanResult {
   const c = checkElement(index, owner);
   if (!c.ok) return c;
   const a = endText(index, owner, endA);
@@ -50,7 +53,9 @@ export function planConnect(index: ModelIndex, owner: Element, endA: Element | s
   const b = endText(index, owner, endB);
   if (!b.ok) return b;
   const needs = [a.need, b.need].filter((x): x is ImportNeed => !!x);
-  return plan(index, owner, `connect ${a.text} to ${b.text};`, needs, `Connect ${a.text} to ${b.text} in ${describeElement(owner)}`);
+  const decl = form === "bind" ? `bind ${a.text} = ${b.text};` : `${form} ${a.text} to ${b.text};`;
+  const what = form === "bind" ? "Bind" : form === "interface" ? "Interface" : "Connect";
+  return plan(index, owner, decl, needs, `${what} ${a.text} ${form === "bind" ? "=" : "to"} ${b.text} in ${describeElement(owner)}`);
 }
 
 /** `satisfy <requirement> by <element>;` in `owner` (default: the package owning the satisfying element). */

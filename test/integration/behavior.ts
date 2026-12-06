@@ -407,7 +407,7 @@ export function behaviorTests(c: Ctx): Test[] {
     // ---- editing: State Transition -----------------------------------------------------------
     ["Add state, Draw transition, then enter the trigger: `state idle;`, `transition first off then idle;`, `transition first off accept TurnOn then idle;` (saved at once; the edge keeps its place)", scenario("BhSt", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, id, original }) => {
       const m0 = await metrics(diagram);
-      assert.deepStrictEqual(m0.palette, ["State", "Transition"], "the State Transition palette");
+      assert.deepStrictEqual(m0.palette, ["State", "Start", "Done", "Transition"], "the State Transition palette");
       script.input = "idle";
       await gesture(diagram, { kind: "palette", item: "state", id: id("lamp"), x: 30, y: 40 });
       await settled(model, { present: ["state idle;"] }, 15000, "the state is on disk");
@@ -439,6 +439,88 @@ export function behaviorTests(c: Ctx): Test[] {
       await vscode.commands.executeCommand("undo");
       await settled(model, { present: ["transition first off then idle;"], absent: ["accept TurnOn then idle"] }, 15000, "undo reverts the trigger");
     })],
+
+    ["State authoring: Start and Done from the palette, entry/do/exit from the state's menu, Add Transition from the transitions compartment; each saved at once and one undo step", scenario("BhStAuth", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, id, original }) => {
+      const lamp = id("lamp");
+      // The start leads into a state: the first of the two is offered, and `entry; then off;` is written first in the body.
+      await gesture(diagram, { kind: "palette", item: "start", id: lamp, x: 30, y: 20 });
+      await settled(model, { present: [/lamp : LampStates \{\s*entry;\s*then off;/] }, 15000, "entry; then off; is first in the body on disk");
+      await savedAndClean(model);
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "start")), "the start node is drawn");
+      const text = onDisk(model);
+      rec.fails = [];
+      await gesture(diagram, { kind: "palette", item: "start", id: lamp, x: 60, y: 20 });
+      await waitFor(() => rec.fails.length > 0, 15000, "a second start is refused");
+      assert.match(rec.fails[0]!.reason, /already has a start/);
+      assert.strictEqual(onDisk(model), text, "nothing changed");
+      await gesture(diagram, { kind: "palette", item: "done", id: lamp, x: 30, y: 300 });
+      await settled(model, { present: [/then done;/] }, 15000, "then done; is on disk");
+      await savedAndClean(model);
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "done")), "the done node is drawn");
+      await vscode.commands.executeCommand("undo");
+      await settled(model, { absent: ["then done;"] }, 15000, "undo removes done");
+      await vscode.commands.executeCommand("undo");
+      await settled(model, { equals: original }, 15000, "undo removes start");
+      // Entry, do and exit from the menu of the state `off`: add, change, remove.
+      const off = id("lamp::off");
+      script.input = "warmUp";
+      await gesture(diagram, { kind: "menu", id: off, action: "stateAction:add:entry" });
+      await settled(model, { present: [/state off \{\s*entry action warmUp;\s*\}/] }, 15000, "the entry action is written in the state");
+      await savedAndClean(model);
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.text?.includes("warmUp"))), "the entry action is listed in the state");
+      script.input = "boot";
+      await gesture(diagram, { kind: "menu", id: off, action: "stateAction:set:entry" });
+      await settled(model, { present: ["entry action boot;"], absent: ["warmUp"] }, 15000, "the entry action is changed");
+      await savedAndClean(model);
+      await gesture(diagram, { kind: "menu", id: off, action: "stateAction:remove:entry" });
+      await settled(model, { absent: [/state off[^;{]*\{[^}]*entry/] }, 15000, "the entry action of off is removed");
+      await savedAndClean(model);
+      for (let i = 0; i < 3; i++) await vscode.commands.executeCommand("undo");
+      await settled(model, { equals: original }, 15000, "three undo steps restore the text");
+      // Add Transition from the state's menu: source and target are picked, the trigger is typed.
+      const queue: string[] = [];
+      api.diagram.setUi({
+        input: async () => script.input,
+        pick: async (items: PickItem[]) => { const want = queue.shift(); return items.find((i) => i.label === want); },
+        confirm: async () => true,
+        fail: async (f) => { rec.fails.push(f); },
+      });
+      script.input = "Reset";
+      queue.push("off", "operating");
+      await gesture(diagram, { kind: "menu", id: lamp, action: "addTransition" });
+      await settled(model, { present: [/transition first off accept Reset then operating;/] }, 15000, "the transition is written with its trigger");
+      await savedAndClean(model);
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.text?.includes("Reset"))), "the transitions compartment lists it");
+      await vscode.commands.executeCommand("undo");
+      await settled(model, { equals: original }, 15000, "undo removes the transition");
+    }, { text: (t) => t.replace("    first start then off;\n", "") })],
+
+    ["One entry per state: Start in a state that has an entry action, and an entry action in a state that has a start, each leave a single `entry`; removing the action keeps the start", scenario("BhStEntry", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, id, original }) => {
+      const entriesOf = (state: string) => { const m = new RegExp(`state ${state}[^;{]*\\{`).exec(onDisk(model)); if (!m) return -1; let d = 1, i = m.index + m[0].length, n = 0; const t = onDisk(model); for (; i < t.length && d > 0; i++) { if (t[i] === "{") d++; else if (t[i] === "}") d--; else if (d === 1 && t.startsWith("entry", i) && /\W/.test(t[i - 1]!) && /\W/.test(t[i + 5]!)) n++; } return n; };
+      // `operating` has `entry action coolDown;`: the start's `then low;` goes right after it.
+      await gesture(diagram, { kind: "palette", item: "start", id: id("lamp::operating"), x: 30, y: 20 });
+      await settled(model, { present: [/entry action coolDown;\s*then low;/] }, 15000, "entry action coolDown; then low; is written");
+      await savedAndClean(model);
+      assert.strictEqual(entriesOf("operating"), 1, "one entry in operating");
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "start")), "the start node is drawn");
+      await vscode.commands.executeCommand("undo");
+      await settled(model, { equals: original }, 15000, "undo restores the text");
+      // `lamp` has no start in this copy: add the start, then an entry action over the bare `entry;`.
+      await gesture(diagram, { kind: "palette", item: "start", id: id("lamp"), x: 30, y: 20 });
+      await settled(model, { present: [/lamp : LampStates \{\s*entry;\s*then off;/] }, 15000, "entry; then off; is written");
+      await savedAndClean(model);
+      script.input = "warmUp";
+      await gesture(diagram, { kind: "menu", id: id("lamp"), action: "stateAction:add:entry" });
+      await settled(model, { present: [/lamp : LampStates \{\s*entry action warmUp;\s*then off;/] }, 15000, "the entry action replaces the bare entry");
+      await savedAndClean(model);
+      assert.strictEqual(entriesOf("lamp"), 1, "one entry in lamp");
+      await gesture(diagram, { kind: "menu", id: id("lamp"), action: "stateAction:remove:entry" });
+      await settled(model, { present: [/lamp : LampStates \{\s*entry;\s*then off;/] }, 15000, "removing the action keeps the start");
+      await savedAndClean(model);
+      assert.strictEqual(entriesOf("lamp"), 1, "still one entry in lamp");
+      for (let i = 0; i < 3; i++) await vscode.commands.executeCommand("undo");
+      await settled(model, { equals: original }, 15000, "three undo steps restore the text");
+    }, { text: (t) => t.replace("    first start then off;\n", "") })],
 
     ["Invalid guard text is refused with the syntax error and the text is unchanged; a valid guard and effect are re-planned into the statement", scenario("BhGuard", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, edge }) => {
       const eid = edge((e) => e.ref === "BhGuard::lamp::off_to_on");
@@ -508,7 +590,7 @@ export function behaviorTests(c: Ctx): Test[] {
         assert.strictEqual(p.id, edge.id);
         assert.deepStrictEqual([p.fields["trigger"]?.value, p.fields["guard"]?.value, p.fields["effect"]?.value], ["TurnOn", "powerAvailable", "action logEvent"], "the panel shows the transition's text");
       }, "the properties panel shows the selected transition");
-      assert.deepStrictEqual((await metrics(f)).palette, ["State", "Transition"]);
+      assert.deepStrictEqual((await metrics(f)).palette, ["State", "Start", "Done", "Transition"]);
       assert.strictEqual((await metrics(f)).theme, "dark", "the test window starts in a dark theme");
       png("editor-state-palette-dark.png", await api.diagram.pngWindow(uriOf(f), "editor-dark"));
     })],

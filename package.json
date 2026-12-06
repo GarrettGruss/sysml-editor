@@ -1765,7 +1765,7 @@
       {
         "name": "sysml_create_element",
         "displayName": "SysML: Create Element",
-        "modelDescription": "Create a new element in the model by inserting its declaration into the owner's .sysml source, exactly as the diagram palette and the tree's Add Child do (minimal text edit, indentation copied, a body created when the owner ends in `;`). `owner` is the qualified name of the package, definition or usage to add it to (a feature a usage only inherits cannot be the owner; add to the usage itself). `kind` is one of: package, part def, port def, attribute def, item def, action def, state def, requirement def, verification def, use case def, part, port, attribute, item, action, state, requirement, verification, use case, fork, join, decide, merge, start, done, actor, subject. `state` and `state def` add states (inside a state or state definition they are nested states); `fork`, `join`, `decide` and `merge` add control nodes and are only allowed inside an action or action definition: give them a name, because successions refer to nodes by name. `start` and `done` add the action's start node (`first start;`, first in the body) and done node (`then done;`, last; it needs a node to follow), once each, only inside an action or action definition, and take no `name`. Optional `value` for an attribute (`attribute id = \"NENA-i3\";`), `type` (qualified name or name of a definition of the matching kind; an import is added when needed; a bare scalar name such as `String`, `Integer`, `Real` or `Boolean` resolves to `ScalarValues::String` etc. when nothing else has that name, with the import added), `multiplicity` (e.g. 0..1 or *), `shortName` and `documentation`. `ref: true` adds a reference usage (`ref item standard : Standards::IetfSip;`) that cites an element instead of owning one: give `type` as the cited element's definition. `metadata` adds metadata usages in the same edit (`#Capability` prefixes and `@Vision { text = \"...\"; }` annotations). With `diagram`, a node for the new element is also placed on that diagram. The edit is applied directly, the file is saved, and the user can undo it in one step. Returns JSON with the new element's qualifiedName, the files changed and (with `diagram`) the placement. Refused for files with syntax errors, in an untrusted workspace and for names that already exist in the owner. Not for deleting (sysml_delete_element) or changing (sysml_set_element_properties).",
+        "modelDescription": "Create a new element in the model by inserting its declaration into the owner's .sysml source, exactly as the diagram palette and the tree's Add Child do (minimal text edit, indentation copied, a body created when the owner ends in `;`). `owner` is the qualified name of the package, definition or usage to add it to (a feature a usage only inherits cannot be the owner; add to the usage itself). `kind` is one of: package, part def, port def, attribute def, item def, action def, state def, requirement def, verification def, use case def, part, port, attribute, item, action, state, requirement, verification, use case, exhibit state, fork, join, decide, merge, start, done, actor, subject. `state` and `state def` add states (inside a state or state definition they are nested states); `fork`, `join`, `decide` and `merge` add control nodes and are only allowed inside an action or action definition: give them a name, because successions refer to nodes by name. `start` and `done` add the action's start node (`first start;`, first in the body) and done node (`then done;`, last; it needs a node to follow), once each, only inside an action or action definition, and take no `name`; inside a state or state definition, `start` writes `entry; then <target>;` (`target` is the state it leads into, default the only or first state) and `done` writes `then done;` after the last state. `exhibit state` adds `exhibit state <name>;` to a part or part definition (a State Transition View can be made from it); entry, do and exit actions of a state are changed with sysml_state_action. Optional `value` for an attribute (`attribute id = \"NENA-i3\";`), `type` (qualified name or name of a definition of the matching kind; an import is added when needed; a bare scalar name such as `String`, `Integer`, `Real` or `Boolean` resolves to `ScalarValues::String` etc. when nothing else has that name, with the import added), `multiplicity` (e.g. 0..1 or *), `shortName` and `documentation`. `ref: true` adds a reference usage (`ref item standard : Standards::IetfSip;`) that cites an element instead of owning one: give `type` as the cited element's definition. `metadata` adds metadata usages in the same edit (`#Capability` prefixes and `@Vision { text = \"...\"; }` annotations). With `diagram`, a node for the new element is also placed on that diagram. The edit is applied directly, the file is saved, and the user can undo it in one step. Returns JSON with the new element's qualifiedName, the files changed and (with `diagram`) the placement. Refused for files with syntax errors, in an untrusted workspace and for names that already exist in the owner. Not for deleting (sysml_delete_element) or changing (sysml_set_element_properties).",
         "toolReferenceName": "sysmlCreateElement",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1803,6 +1803,7 @@
                 "requirement",
                 "verification",
                 "use case",
+                "exhibit state",
                 "fork",
                 "join",
                 "decide",
@@ -1835,6 +1836,10 @@
                 "inout"
               ],
               "description": "Direction of a port, item or attribute usage, written before the kind (`in item parcel : Parcel;`)."
+            },
+            "target": {
+              "type": "string",
+              "description": "start of a state: the name of the state it leads into."
             },
             "shortName": {
               "type": "string",
@@ -2016,6 +2021,16 @@
               "type": "string",
               "description": "Multiplicity, e.g. 4, 0..1 or *; empty removes it."
             },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "in",
+                "out",
+                "inout",
+                ""
+              ],
+              "description": "Direction of a port, item or attribute usage; empty removes it."
+            },
             "documentation": {
               "type": "string",
               "description": "Documentation text; empty removes it."
@@ -2065,7 +2080,7 @@
       {
         "name": "sysml_create_relationship",
         "displayName": "SysML: Create Relationship",
-        "modelDescription": "Create a relationship statement in the model. `kind: \"connection\"` adds `connect <source> to <target>;` to `owner` (the element that contains both ends, e.g. the part def or usage that owns the two parts); `source` and `target` are qualified names of the connected parts or ports, written as feature chains relative to the owner. `kind: \"specialization\"` writes `:> <target>` on the declaration of the definition `source` (`part def Frigate :> Ship`); `source` and `target` are qualified names of two definitions of the same kind; a different kind, itself, an existing specialization, a cycle and an inherited or library source are refused with the reason. `kind: \"dependency\"` adds `dependency from <source> to <target>;` to `owner` (default: the package that holds `source`); `source` is the client and `target` the supplier, both qualified names. `kind: \"satisfy\"` adds `satisfy <requirement> by <by>;` to `owner` (default: the package that holds `by`); `requirement` and `by` are qualified names. Names are written so they resolve from the owner; an import is added when needed. `kind: \"include\"` adds `include use case <name> : <target>;` to the use case `source` (a `use case` or `use case def`); `target` is a use case definition; the name defaults to the target's name in lower camel case; anything else is refused with the reason. `kind: \"verify\"` adds `verify <requirement>;` to the objective of a verification case (SysML v2 allows verify only there): give `verificationCase` (qualified name of an existing verification case; its objective is created when missing) or `newVerificationCase` (a name; a new `verification` containing the objective is created in `owner`, default the package of the requirement). `kind: \"derivation\"` adds `#derivation connection { end #original ::> <original>; end #derive ::> <derived>; ... }` (derivation is not a keyword) to `owner` (default: the package of the first derived requirement) and `private import RequirementDerivation::*;` when missing; `original` and `derived` (a list) are qualified names of requirements. `kind: \"succession\"` adds `first <source> then <target>;` (with `guard`: `first <source> if <guard> then <target>;`) to `owner`, an action or action definition, after the two nodes; `source` and `target` are member names or qualified names of its actions or control nodes, or `start` and `done`; a succession that already exists is refused. `kind: \"transition\"` adds `transition first <source> [accept <trigger>] [if <guard>] [do <effect>] then <target>;` to `owner`, a state or state definition; `source` and `target` are its states (`trigger`, `guard` and `effect` are source text, parsed before anything is changed and refused with the syntax error when invalid). `kind: \"message\"` adds `message [name] [of <itemType>] from <from> to <to>;` to `owner`, an occurrence, part or interaction, written as `then message ...;` right after its last message so it comes last in time order; `from` and `to` are names of the parts taking part. `kind: \"allocate\"` adds `allocate <source> to <target>;` to `owner` (default: the package that holds `source`, which for a package-level action is that package itself, and for a nested element the package enclosing it); `source` and `target` are qualified names of the allocated and the allocated-to elements. Direction for DoDAF: the source is the system function and the target the operational activity or the system that performs it (function to activity, function to system), never activity to function; the result carries a `warning` when an @OperationalActivity is allocated to an @SystemFunction. `kind: \"flow\"` adds `flow [name] [of <itemType>] from <from> to <to> [{ doc }];` to `owner`, a part, action or package-level usage (`owner` is required for a flow, there is no default; for a flow between two package-level actions pass their package, and write `from` and `to` as paths from it, e.g. `answer.out`); `from` and `to` are written into the statement as given (only syntax-checked when created: not empty, no `;`, braces or newline) and resolved by SysML name scoping from owner: a feature path (`dispatcher.orders`, `answer.out`) or the name or qualified name of an element in scope, such as an action def or action (`ReceiveCall`, `Pkg::RecordIncident`); SV-4 draws both forms, `itemType` the item definition carried, `name` and `documentation` optional. With `diagram`, the new edge is also placed on that diagram when both ends are shown; a specialization is a derived edge, drawn automatically when both definitions are on the diagram (the result reports `placed: true, derivedEdge: true`). Applied directly, saved, one undo step. Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed.",
+        "modelDescription": "Create a relationship statement in the model. `kind: \"connection\"` adds `connect <source> to <target>;` to `owner` (the element that contains both ends, e.g. the part def or usage that owns the two parts); `source` and `target` are qualified names of the connected parts or ports, written as feature chains relative to the owner. `kind: \"interface\"` adds `interface <source> to <target>;` and `kind: \"binding\"` adds `bind <source> = <target>;` to `owner` (`connect a = b` is not valid); an interface joins two port usages and a binding two part, port, item or attribute usages, other pairs are refused with the reason. `kind: \"subsetting\"` writes `:> <target>` on the usage `source` (both usages of the same kind, qualified names). `kind: \"specialization\"` writes `:> <target>` on the declaration of the definition `source` (`part def Frigate :> Ship`); `source` and `target` are qualified names of two definitions of the same kind; a different kind, itself, an existing specialization, a cycle and an inherited or library source are refused with the reason. `kind: \"dependency\"` adds `dependency from <source> to <target>;` to `owner` (default: the package that holds `source`); `source` is the client and `target` the supplier, both qualified names. `kind: \"satisfy\"` adds `satisfy <requirement> by <by>;` to `owner` (default: the package that holds `by`); `requirement` and `by` are qualified names. Names are written so they resolve from the owner; an import is added when needed. `kind: \"include\"` adds `include use case <name> : <target>;` to the use case `source` (a `use case` or `use case def`); `target` is a use case definition; the name defaults to the target's name in lower camel case; anything else is refused with the reason. `kind: \"verify\"` adds `verify <requirement>;` to the objective of a verification case (SysML v2 allows verify only there): give `verificationCase` (qualified name of an existing verification case; its objective is created when missing) or `newVerificationCase` (a name; a new `verification` containing the objective is created in `owner`, default the package of the requirement). `kind: \"derivation\"` adds `#derivation connection { end #original ::> <original>; end #derive ::> <derived>; ... }` (derivation is not a keyword) to `owner` (default: the package of the first derived requirement) and `private import RequirementDerivation::*;` when missing; `original` and `derived` (a list) are qualified names of requirements. `kind: \"succession\"` adds `first <source> then <target>;` (with `guard`: `first <source> if <guard> then <target>;`) to `owner`, an action or action definition, after the two nodes; `source` and `target` are member names or qualified names of its actions or control nodes, or `start` and `done`; a succession that already exists is refused. `kind: \"transition\"` adds `transition first <source> [accept <trigger>] [if <guard>] [do <effect>] then <target>;` to `owner`, a state or state definition; `source` and `target` are its states (`trigger`, `guard` and `effect` are source text, parsed before anything is changed and refused with the syntax error when invalid). `kind: \"message\"` adds `message [name] [of <itemType>] from <from> to <to>;` to `owner`, an occurrence, part or interaction, written as `then message ...;` right after its last message so it comes last in time order; `from` and `to` are names of the parts taking part. `kind: \"allocate\"` adds `allocate <source> to <target>;` to `owner` (default: the package that holds `source`, which for a package-level action is that package itself, and for a nested element the package enclosing it); `source` and `target` are qualified names of the allocated and the allocated-to elements. Direction for DoDAF: the source is the system function and the target the operational activity or the system that performs it (function to activity, function to system), never activity to function; the result carries a `warning` when an @OperationalActivity is allocated to an @SystemFunction. `kind: \"flow\"` adds `flow [name] [of <itemType>] from <from> to <to> [{ doc }];` to `owner`, a part, action or package-level usage (`owner` is required for a flow, there is no default; for a flow between two package-level actions pass their package, and write `from` and `to` as paths from it, e.g. `answer.out`); `from` and `to` are written into the statement as given (only syntax-checked when created: not empty, no `;`, braces or newline) and resolved by SysML name scoping from owner: a feature path (`dispatcher.orders`, `answer.out`) or the name or qualified name of an element in scope, such as an action def or action (`ReceiveCall`, `Pkg::RecordIncident`); SV-4 draws both forms, `itemType` the item definition carried, `name` and `documentation` optional. With `diagram`, the new edge is also placed on that diagram when both ends are shown; a specialization is a derived edge, drawn automatically when both definitions are on the diagram (the result reports `placed: true, derivedEdge: true`). Applied directly, saved, one undo step. Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed.",
         "toolReferenceName": "sysmlCreateRelationship",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -2080,6 +2095,9 @@
               "type": "string",
               "enum": [
                 "connection",
+                "interface",
+                "binding",
+                "subsetting",
                 "specialization",
                 "dependency",
                 "satisfy",
@@ -2497,6 +2515,56 @@
               "description": "Name of the copy, for a single element. Default `<name>_copy`."
             }
           },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_state_action",
+        "displayName": "SysML: State Action",
+        "modelDescription": "Add, change or remove the entry, do or exit action of a state, state definition or `exhibit state`, as the state node's menu in a State Transition View does. `op: \"add\"` writes `entry action <name>;` (or `do action ...;`, `exit action ...;`) first in the body, `op: \"set\"` replaces the text of the existing action, `op: \"remove\"` deletes it. `action` is a name (`initialize`, written as `action initialize`) or the text `action name` / `perform name`, on one line without `;` or braces. A state has at most one action of each kind; one with a body is changed in the text. A state a usage only inherits is not changed from the usage (the error names the declaring definition). Saved at once, one undo step. Refused for files with syntax errors and in an untrusted workspace. To add the start or done state use `sysml_create_element` with kind `start` (optional `target`, the state it leads into) or `done`; to add a transition use `sysml_create_relationship` with kind `transition`.",
+        "toolReferenceName": "sysmlStateAction",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the state."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "entry",
+                "do",
+                "exit"
+              ],
+              "description": "Which action."
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "add",
+                "set",
+                "remove"
+              ],
+              "description": "add, set or remove."
+            },
+            "action": {
+              "type": "string",
+              "description": "The action, a name or `action name`; not for remove."
+            }
+          },
+          "required": [
+            "state",
+            "kind",
+            "op"
+          ],
           "additionalProperties": false
         }
       },
