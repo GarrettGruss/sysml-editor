@@ -511,12 +511,7 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdLib")), 10000, "the tree has the package");
       const diskBefore = onDisk(diagram);
       const vehicle = api.provider.getChildren(rootNode).find((x) => label(x) === "Vehicle")!;
-      // VS Code drops a reveal that lands while the tree is refreshing (the scenario just wrote new files), so reveal until the
-      // tree selection is Vehicle: that selection is the input under test.
-      await waitFor(async () => {
-        if (api.view.selection[0]?.id !== vehicle.id) await api.view.reveal(vehicle, { select: true, focus: false });
-        return api.view.selection[0]?.id === vehicle.id;
-      }, 10000, "the tree selects Vehicle");
+      await api.view.reveal(vehicle, { select: true, focus: false });
       await waitFor(async () => (await metrics(diagram)).selected.includes("n2"), 10000, "the diagram selects the Vehicle node");
       assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
       assert.strictEqual(onDisk(diagram), diskBefore, "nor save it");

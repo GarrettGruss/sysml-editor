@@ -501,9 +501,16 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   }
 
   /** The children of a node; `record` false for callers other than VS Code (tests), whose objects VS Code does not know. */
-  children(node: ModelNode | undefined, record: boolean): ModelNode[] | Promise<ModelNode[]> {
+  children(node: ModelNode | undefined, recordAsked: boolean): ModelNode[] | Promise<ModelNode[]> {
+    // VS Code drops a children fetch that a refresh of the same node overtook, and folder listings are async, so an older fetch can
+    // finish last. Only the newest fetch per node records: recording a dropped one would hand fireTargeted objects VS Code never
+    // registered, and it ignores a refresh of those, leaving that branch stale (a new file never shows, a reveal into it does nothing).
+    const key = node?.id ?? "";
+    const seq = recordAsked ? (this.fetchSeq.get(key) ?? 0) + 1 : 0;
+    if (recordAsked) this.fetchSeq.set(key, seq);
+    const record = () => recordAsked && this.fetchSeq.get(key) === seq;
     const track = (kids: ModelNode[]) => {
-      if (record) for (const k of kids) this.handed.set(k.id, k);
+      if (record()) for (const k of kids) this.handed.set(k.id, k);
       return kids;
     };
     if (node?.kind === "placeholder") return [];
@@ -517,11 +524,14 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     return this.childrenOf(node, record);
   }
 
-  private childrenOf(node: ModelNode | undefined, record: boolean): ModelNode[] | Promise<ModelNode[]> {
+  /** The latest children fetch by VS Code, by parent id ("" for the roots). */
+  private readonly fetchSeq = new Map<string, number>();
+
+  private childrenOf(node: ModelNode | undefined, record: () => boolean): ModelNode[] | Promise<ModelNode[]> {
     const hide = (kids: ModelNode[]) => hideLibraryNodes(kids, this.libFolders);
     const track = (kids: ModelNode[]) => {
       kids = hide(kids);
-      if (record) for (const k of kids) this.handed.set(k.id, k);
+      if (record()) for (const k of kids) this.handed.set(k.id, k);
       return kids;
     };
     if (this.filterValue === "diagrams") {
