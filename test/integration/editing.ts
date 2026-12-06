@@ -511,6 +511,9 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdLib")), 10000, "the tree has the package");
       const diskBefore = onDisk(diagram);
       const vehicle = api.provider.getChildren(rootNode).find((x) => label(x) === "Vehicle")!;
+      // A selection the diagram itself just drove into the tree (Engine) opens a short window; a different tree selection inside it must still follow.
+      await api.diagram.gesture(uriOf(diagram), { kind: "select", id: "n3" });
+      await waitFor(async () => (await metrics(diagram)).selected.includes("n3"), 10000, "the diagram selects the Engine node");
       await api.view.reveal(vehicle, { select: true, focus: false });
       await waitFor(async () => (await metrics(diagram)).selected.includes("n2"), 10000, "the diagram selects the Vehicle node");
       assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");

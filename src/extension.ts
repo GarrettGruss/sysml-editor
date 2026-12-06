@@ -104,14 +104,19 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     else if (!shouldFollowInTree({ enabled: true, treeVisible: true, selectedNodeId: view.selection[0]?.id, nodeId: node.id })) skip("already selected");
     else void provider.revealNode(view, node, (m) => log.warn(m), true, cause, corr, relPath(el.uri, roots));
   };
-  // The tree selection follows into the open diagrams that show it (D118). A tree selection caused by a diagram selection is ignored.
-  let diagramDrivenUntil = 0;
+  // The tree selection follows into the open diagrams that show it (D118). A tree selection that a diagram selection itself caused is
+  // ignored: only that one node, and only briefly. Any other tree selection (a click, a reveal from elsewhere) follows at once.
+  let diagramDriven: { id: string; until: number } | undefined;
   const diagramRevealOf = diagrams.revealInTree;
   const diagramFollowOf = diagrams.followInTree;
-  diagrams.revealInTree = (...a) => { diagramDrivenUntil = Date.now() + 1500; diagramRevealOf?.(...a); };
-  diagrams.followInTree = (...a) => { diagramDrivenUntil = Date.now() + 1500; diagramFollowOf?.(...a); };
+  const markDriven = (el: Parameters<NonNullable<typeof diagrams.revealInTree>>[0]) => {
+    const node = nodeForElement(model.index, el);
+    diagramDriven = node ? { id: node.id, until: Date.now() + 1500 } : undefined;
+  };
+  diagrams.revealInTree = (...a) => { markDriven(a[0]); diagramRevealOf?.(...a); };
+  diagrams.followInTree = (...a) => { markDriven(a[0]); diagramFollowOf?.(...a); };
   const followTreeSelection = (nodes: readonly ModelNode[]): void => {
-    if (Date.now() < diagramDrivenUntil || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
+    if ((diagramDriven && Date.now() < diagramDriven.until && nodes.length === 1 && nodes[0]!.id === diagramDriven.id) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
     const hits: { uri: string; itemId: string }[] = [];
     for (const n of nodes) {
       const el = resolveNode(model.index, n);
