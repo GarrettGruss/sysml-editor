@@ -259,7 +259,8 @@ export async function run(): Promise<void> {
       assert.strictEqual(st.dirty, false, "automatic layout is not an unsaved change");
       assert.strictEqual(tabDirty(uri), false, "the tab is not dirty");
       assert.ok(before.equals(bytesOf(file)), "the file on disk is unchanged");
-      await api.diagram.save(uri);
+      await vscode.commands.executeCommand("vscode.open", uri); // focus the diagram tab: the save command acts on the focused editor
+        await vscode.commands.executeCommand("workbench.action.files.save");
       const saved = JSON.parse(readFileSync(uri.fsPath, "utf8")) as { nodes: { x?: number; y?: number }[] };
       assert.ok(saved.nodes.every((n) => typeof n.x === "number" && typeof n.y === "number"), "an explicit save writes the positions");
       writeFileSync(uri.fsPath, before);
@@ -300,6 +301,7 @@ export async function run(): Promise<void> {
         api.diagram.edit(uri, [{ id: "n1", x: 600, y: 60 }]);
         await waitFor(() => tabDirty(uri) === true, 5000, "the edit dirties the tab");
         assert.strictEqual(onDisk(), 520, "nothing is written before save");
+        await vscode.commands.executeCommand("vscode.open", uri); // focus the diagram tab: the save command acts on the focused editor
         await vscode.commands.executeCommand("workbench.action.files.save");
         await waitFor(() => tabDirty(uri) === false, 5000, "save cleans the tab");
         assert.strictEqual(onDisk(), 600, "save wrote the move");

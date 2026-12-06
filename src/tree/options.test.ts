@@ -64,7 +64,7 @@ describe("tree options", () => {
 
   it("reads settings and ignores unknown values", () => {
     const get = (m: Record<string, unknown>) => <T>(k: string, d: T) => (k in m ? (m[k] as T) : d);
-    expect(readTreeOptions(get({ "tree.sort": "alphabetical", "tree.qualifiedNames": true, "tree.relations": true }))).toEqual({ sort: "alphabetical", qualifiedNames: true, relations: true });
+    expect(readTreeOptions(get({ "tree.sort": "alphabetical", "tree.qualifiedNames": true, "tree.relations": true }))).toEqual({ sort: "alphabetical", qualifiedNames: true, relations: true, expressionInternals: false });
     expect(readTreeOptions(get({ "tree.sort": "weird" }))).toEqual(DEFAULT_TREE_OPTIONS);
   });
 });

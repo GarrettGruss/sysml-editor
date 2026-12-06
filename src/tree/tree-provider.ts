@@ -792,7 +792,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     const item = new vscode.TreeItem(fileName(node.uri), kids ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None);
     item.id = node.id;
     item.iconPath = new vscode.ThemeIcon("file-code");
-    item.contextValue = "sysmlFile";
+    item.contextValue = node.uri.startsWith("sysml-library:") || this.editBlocker?.(node.uri) ? "sysmlLibraryFile" : "sysmlFile";
     item.tooltip = vscode.Uri.parse(node.uri).fsPath;
     item.command = { command: "vscode.open", title: "Open File", arguments: [vscode.Uri.parse(node.uri)] };
     return item;

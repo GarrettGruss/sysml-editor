@@ -21,6 +21,7 @@ import { clean, pickEdge, routeFits, type Side } from "./routing.js";
 import { endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleRelation, hasHandles, sideAt } from "./connect.js";
 import { quickBarItems } from "../../diagram/palette.js";
 import { buildScene } from "./scene.js";
+import { looksLikeShorthand, parseShorthand } from "../../edit/shorthand-parse.js";
 import { arrowPan, wheelFactor } from "./view-input.js";
 import { Tools, type Suggestion, type Tool } from "./tools.js";
 import { DARK_PALETTE, LIGHT_PALETTE, buildSvg, edgeHandlesSvg, esc, overlaySvg, wrapStandalone } from "./svg.js";
@@ -747,6 +748,12 @@ export class SvgRenderer implements DiagramRenderer {
       if (e.key === "Escape" && this.cancelLineGesture()) { e.preventDefault(); return; }
       if (e.key === "Escape" && !this.tool && this.selectedEdge !== undefined) { this.selectedEdge = undefined; this.repaint(); this.tools.setSelection(this.vm, this.ia.selection); }
       if (e.key === "Escape" && this.tool) { this.setTool(undefined); e.preventDefault(); return; }
+      if (e.altKey && e.key === "Delete" && !this.editor && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
+        const ids = this.selectedEdge !== undefined ? [this.selectedEdge] : [...this.ia.selection];
+        if (ids.length) this.cb.onModel({ kind: "deleteFromModel", ids, impact: true });
+        e.preventDefault();
+        return;
+      }
       if (this.selectedEdge !== undefined && (e.key === "Delete" || e.key === "Backspace")) {
         const id = this.selectedEdge;
         this.selectedEdge = undefined;
@@ -827,6 +834,7 @@ export class SvgRenderer implements DiagramRenderer {
       ...(several ? ALIGN_ITEMS.filter((a) => sel.length >= 3 || !a.action.startsWith("distribute")) : []),
       ...(n.resolved ? [{ label: "Copy", action: "copy" as const }] : []),
       ...(editable ? [{ label: "Duplicate", action: "duplicate" as const }] : []),
+      ...(n.resolved && editable ? [{ label: "Redefine Inherited Feature\u2026", action: "redefine" as const }] : []),
       { label: "Remove from Diagram", action: "remove" as const },
       ...(n.resolved ? [{ label: "Delete from Model…", action: "deleteModel" as const }] : []),
       ...(n.shape === "unresolved" ? [{ label: "Re-link…", action: "relink" as const }] : []),
@@ -881,6 +889,7 @@ export class SvgRenderer implements DiagramRenderer {
     if (action === "rename") this.openEditor(id);
     else if (action === "description") this.openDocEditor(id);
     else if (action === "goto") this.cb.onModel({ kind: "goToDefinition", id });
+    else if (action === "redefine") this.cb.onModel({ kind: "redefine", id });
     else if (action === "duplicate") this.cb.onModel({ kind: "duplicate", ids: this.ia.selection.includes(id) ? [...this.ia.selection] : [id] });
     else if (action === "deleteModel") this.cb.onModel({ kind: "deleteFromModel", ids: this.ia.selection.includes(id) ? [...this.ia.selection] : [id] });
     else if (action === "remove") {
@@ -1308,7 +1317,16 @@ export class SvgRenderer implements DiagramRenderer {
       left: r.left + this.view.x + (box.x + 4) * this.view.k, top: r.top + this.view.y + top * this.view.k, width: Math.max(90, (box.w - 8) * this.view.k), anchor: { x: box.x + 4, y: top },
       anchorNow: () => { const b = this.scene.get(id)?.abs; const nn = this.vm?.nodes.find((x) => x.id === id); return b && nn ? { x: b.x + 4, y: b.y + (nn.keyword ? 18 : 3) } : undefined; },
       value: original, purpose: "rename", label: `Rename ${original}`,
-      check: async (v) => (v === original ? undefined : (await this.cb.checkName({ name: v, siblingOf: id, rename: true })).problem),
+      check: async (v) => {
+        if (v === original) return undefined;
+        if (looksLikeShorthand(v)) {
+          // `name <short> :> sub : Type [0..*]` (D109): name the first offending token while typing.
+          const p = parseShorthand(v);
+          if (!p.ok) return `${p.reason}${p.token ? ` (at ${p.token})` : ""}`;
+          return p.value.name !== undefined && p.value.name !== original ? (await this.cb.checkName({ name: p.value.name, siblingOf: id, rename: true })).problem : undefined;
+        }
+        return (await this.cb.checkName({ name: v, siblingOf: id, rename: true })).problem;
+      },
       onCommit: (v) => { this.editor = undefined; this.svg.focus({ preventScroll: true }); if (v.trim() !== "" && v !== original) this.cb.onModel({ kind: "rename", id, name: v }); },
       onCancel: () => { this.editor = undefined; this.svg.focus({ preventScroll: true }); },
     });
@@ -1464,7 +1482,7 @@ export class SvgRenderer implements DiagramRenderer {
         break;
       case "rubber": this.dragFrom({ x: g.x0, y: g.y0 }, g.x1 - g.x0, g.y1 - g.y0, 4, true); break;
       case "key":
-        this.svg.dispatchEvent(new KeyboardEvent("keydown", { key: g.key, shiftKey: !!g.shift, ctrlKey: !!g.ctrl, metaKey: !!g.meta, bubbles: true, cancelable: true }));
+        this.svg.dispatchEvent(new KeyboardEvent("keydown", { key: g.key, shiftKey: !!g.shift, ctrlKey: !!g.ctrl, metaKey: !!g.meta, altKey: !!g.alt, bubbles: true, cancelable: true }));
         break;
       case "menu": this.invoke(g.action, g.id); break;
       case "contextmenu": {
@@ -1780,7 +1798,7 @@ const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
 ];
 const isAlign = (a: string): a is AlignCommand => a in ALIGN_BY_COMMAND;
 const FREE_DIAGRAMS = new Set(["general", "interconnection", "requirements"]);
-type MenuAction = "duplicate" | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
+type MenuAction = "duplicate" | "redefine" | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
 
 /** `light`, `dark` or `hc`, from the classes VS Code puts on the webview body. */
 function themeOf(): string {

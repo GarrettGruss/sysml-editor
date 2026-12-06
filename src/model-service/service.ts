@@ -7,12 +7,12 @@
 import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
 import {
   buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planRedefine, type RedefineSpec, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
-  planSetMultiplicity, planSetShortName, planSetType, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
+  planSetMultiplicity, planSetShortName, planSetType, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, planSetExpression, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
   isPlanCurrent, sourceMatches, sourceOf,
   detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
   freeNodeName, planAddConnectedNode, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
-  planFindReplace, previewFindReplace, planDuplicate, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
+  planFindReplace, previewFindReplace, planDuplicate, planSetVisibility, planRedefinePath, planSetSubsetting, planSetRedefinition, resolveRedefinePath, parseShorthand, planDeleteImpact, type DeleteImpactReport, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
 import { libraryRefusal } from "../tree/filters.js";
@@ -99,6 +99,8 @@ export interface ModelHost {
   applyAndSave(edits: readonly TextEdit[], sources: readonly PlanSource[]): Promise<ApplyOutcome>;
   /** Saved state of the diagram files that are not open in an editor (open ones follow renames themselves). */
   closedDiagrams(): Promise<LoadedDiagram[]>;
+  /** In-memory state (unsaved changes included) of the diagrams open in editors; used by read-only reports. */
+  openDiagrams?(): Promise<LoadedDiagram[]>;
   writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void>;
   /** Apply or revert a forced change on the matching diagram files. */
   forceDiagramChange(change: DiagramChange, mode: "apply" | "revert"): Promise<ForceOutcome>;
@@ -157,9 +159,17 @@ export interface Properties {
   /** Qualified name or name; `null` removes the type. */
   type?: string | null;
   multiplicity?: string | null;
+  /** `public`, `private` or `protected`; `null` removes the keyword. */
+  visibility?: "public" | "private" | "protected" | null;
+  /** `:>` subsetting, a feature or several separated by commas; `null` is not supported (nothing is removed). */
+  subsets?: string;
+  /** `:>>` redefinition, a feature or several separated by commas. */
+  redefines?: string;
   documentation?: string | null;
   /** Value of a usage; `null` removes it. */
   value?: MetadataValue | null;
+  /** Expression text (D110): an attribute value, a constraint body, a succession or transition guard; empty removes a guard. */
+  expression?: string;
   /** Metadata usages (`#Tag` or `@Annotation { attr = value; }`) to add. */
   addMetadata?: MetadataSpec[];
   /** Names of metadata usages to remove. */
@@ -175,6 +185,9 @@ export interface Target {
 import { dependentsOf } from "../edit/index.js";
 import { referenceKey as referenceKeyOf } from "../diagram/resolve.js";
 const dependentStatements = dependentsOf;
+
+/** Whether a dotted path such as `engine.power` names an inherited feature of `el` (design D109). */
+const inheritedPath = (index: ModelIndex, el: Element, path: string): boolean => typeof resolveRedefinePath(index, el, path) !== "string";
 
 const nameOfUri = (uri: string) => decodeURIComponent(uri.split(/[?#]/, 1)[0]!.split("/").pop() ?? uri);
 
@@ -257,6 +270,11 @@ export class ModelService {
       if (why) return fail(why);
     }
     return undefined;
+  }
+
+  private refuseUndo<T extends object>(what: string, reason: string, out: T): T & { warning: string } {
+    this.warn(`${what}: ${reason} Nothing was changed.`);
+    return { ...out, warning: reason };
   }
 
   private warn(message: string, action?: { label: string; command: string }): void {
@@ -560,6 +578,31 @@ export class ModelService {
     });
   }
 
+  /** The direct and indirect effects of deleting `el` (design D109); nothing is changed. Counts nodes in closed diagram files (as saved) and open ones (as in memory). */
+  async deleteImpact(el: Element): Promise<DeleteImpactReport> {
+    await this.host.sync();
+    const fresh = this.fresh(el) ?? el;
+    return planDeleteImpact(this.index, fresh, [...(await this.host.closedDiagrams()), ...((await this.host.openDiagrams?.()) ?? [])]);
+  }
+
+  /**
+   * A shorthand label such as `name <short> :> sub : Type [0..*]` or `:>> redefined` (design D109): the parts it gives are set
+   * through the property planners as one edit; a part that is absent is left as it is. A syntax error names the offending token and changes nothing.
+   */
+  applyShorthand(t: Target, label: string, origin?: Origin): Promise<OpResult> {
+    const p = parseShorthand(label);
+    if (!p.ok) return Promise.resolve(fail(`Cannot read the label: ${p.reason}${p.token ? ` (at \`${p.token}\`)` : ""} Nothing was changed.`));
+    const v = p.value;
+    return this.setProperties(t, {
+      ...(v.name !== undefined ? { name: v.name } : {}),
+      ...(v.shortName !== undefined ? { shortName: v.shortName } : {}),
+      ...(v.type !== undefined ? { type: v.type } : {}),
+      ...(v.multiplicity !== undefined ? { multiplicity: v.multiplicity } : {}),
+      ...(v.subsets ? { subsets: v.subsets.join(", ") } : {}),
+      ...(v.redefines ? { redefines: v.redefines.join(", ") } : {}),
+    }, origin);
+  }
+
   /** Find and Replace in Model: the list of planned changes (nothing is changed). */
   previewFindReplace(o: FindReplaceOptions): Promise<FindReplaceResult> {
     return this.serial(async () => {
@@ -622,12 +665,26 @@ export class ModelService {
             const norm = m === undefined ? undefined : "[" + m.trim().replace(/^\[|\]$/g, "").replace(/\s+/g, "") + "]";
             if (norm !== cur) plans.push(planSetMultiplicity(this.index, el, m));
           }
+          if (props.visibility !== undefined) {
+            const v = props.visibility === null ? undefined : props.visibility;
+            if (v !== el.visibility) plans.push(planSetVisibility(this.index, el, v));
+          }
+          for (const [field, plan, cur] of [["subsets", planSetSubsetting, el.subsets], ["redefines", planSetRedefinition, el.redefines]] as const) {
+            const raw = props[field];
+            if (raw === undefined) continue;
+            const refs = raw.split(",").map((x) => x.trim()).filter((x) => x !== "");
+            if (refs.join(",") === cur.join(",")) continue;
+            const unresolved = refs.find((r) => this.index.resolve(r, el) === undefined && (el.owner ? this.index.resolve(r, el.owner) : undefined) === undefined && !inheritedPath(this.index, el, r));
+            if (unresolved !== undefined) return fail(`'${unresolved}' does not resolve to a feature; nothing was changed.`);
+            plans.push(plan(this.index, el, refs));
+          }
           if (props.shortName !== undefined) {
             const s = props.shortName === null || props.shortName === "" ? undefined : props.shortName;
             if (s !== el.shortName) plans.push(planSetShortName(this.index, el, s));
           }
           let leadingDoc: string[] = [];
           if (props.value !== undefined) plans.push(planSetValue(this.index, el, props.value === null ? undefined : props.value));
+          if (props.expression !== undefined) plans.push(planSetExpression(this.index, el, props.expression));
           if (props.documentation !== undefined) {
             const d = props.documentation === null || props.documentation === "" ? undefined : props.documentation;
             const hasDoc = el.members.some((m) => m.kind === "doc" && m.range.start.offset >= (el.bodyRange?.start.offset ?? Infinity));
@@ -1087,6 +1144,11 @@ export class ModelService {
     return this.plain([usage, member], ([u, m]) => planRedefine(this.index, u!, m!, spec), () => [usage.uri], origin);
   }
 
+  /** `attribute :>> engine.power;` in `usage` for a nested inherited feature (design D109). */
+  redefinePath(usage: Element, path: string, spec: RedefineSpec = {}, origin?: Origin): Promise<OpResult> {
+    return this.plain([usage], ([u]) => planRedefinePath(this.index, u!, path, spec), () => [usage.uri], origin);
+  }
+
   /** Change the kind keyword (`part def` to `item def`): a model edit, saved at once. */
   convert(element: Element, newKind: string, origin?: Origin): Promise<OpResult> {
     return this.plain([element], ([e]) => planConvert(this.index, e!, newKind), () => [element.uri], origin);
@@ -1342,6 +1404,8 @@ export class ModelService {
   undo(result: OpOk): Promise<{ textReverted: boolean; warning?: string }> {
     return this.serial(async () => {
       await this.host.sync();
+      const blocked = this.guard([...result.record.after.keys()]);
+      if (blocked) return this.refuseUndo("Undo", blocked.reason, { textReverted: false });
       const current = new Map<string, string | undefined>();
       for (const uri of result.record.after.keys()) current.set(uri, await this.host.currentText(uri));
       const plan = planUndo(result.record, current);
@@ -1365,6 +1429,8 @@ export class ModelService {
   redo(result: OpOk): Promise<{ textApplied: boolean; warning?: string }> {
     return this.serial(async () => {
       await this.host.sync();
+      const blocked = this.guard([...result.record.before.keys()]);
+      if (blocked) return this.refuseUndo("Redo", blocked.reason, { textApplied: false });
       const current = new Map<string, string | undefined>();
       for (const uri of result.record.before.keys()) current.set(uri, await this.host.currentText(uri));
       const plan = planRedo(result.record, current);

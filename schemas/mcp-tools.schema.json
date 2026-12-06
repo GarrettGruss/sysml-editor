@@ -85,7 +85,7 @@
       }
     },
     "sysml_get_element": {
-      "description": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, visibility, owner, owned members (name, kind, direction, type), for a usage the `inheritedFeatures` it inherits from its definition (read-only there; sysml_redefine_feature redefines one in the usage), relationship statements it owns (connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
+      "description": "Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `ref: true` for a reference usage (`ref item x : T`), documentation, `expression` (the text of an attribute value, a constraint body or a guard, when it has one), visibility, owner, owned members (name, kind, direction, type), for a usage the `inheritedFeatures` it inherits from its definition (read-only there; sysml_redefine_feature redefines one in the usage), relationship statements it owns (connect, bind, satisfy, ... with their ends), the file (workspace-relative) and 1-based line range of its declaration, and whether it is read-only standard library content. Use sysml_get_element_tree first to discover qualified names. A package declared in several files returns one entry per declaration. Returns JSON: { elements: [...] }. If nothing matches, an error names the closest existing prefix.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",
@@ -139,6 +139,9 @@
                   "type": "string"
                 },
                 "multiplicity": {
+                  "type": "string"
+                },
+                "expression": {
                   "type": "string"
                 },
                 "types": {
@@ -2499,6 +2502,283 @@
         ]
       }
     },
+    "sysml_delete_impact": {
+      "description": "Preview what deleting an element would change, without changing anything: the direct effects (the elements it owns that go with it, the references elsewhere that would no longer resolve) and the indirect ones (diagram nodes of saved diagram files that show it or what it owns, relationship statements that connect it, requirements that stop being satisfied). Call it before sysml_delete_element. Returns JSON with `target`, `direct` (`ownedMembers`, `danglingReferences`, `locations`, `unjudged`), `indirect` (`diagramNodes`, `relationships`, `satisfied`) and a readable `text`.",
+      "readOnly": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "element": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Qualified name of the element."
+          }
+        },
+        "required": [
+          "element"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "direct": {
+            "type": "object",
+            "properties": {
+              "ownedMembers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "danglingReferences": {
+                "type": "integer"
+              },
+              "locations": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "unjudged": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "ownedMembers",
+              "danglingReferences",
+              "locations",
+              "unjudged"
+            ]
+          },
+          "indirect": {
+            "type": "object",
+            "properties": {
+              "diagramNodes": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "relationships": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "satisfied": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "diagramNodes",
+              "relationships",
+              "satisfied"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "direct",
+          "indirect",
+          "text"
+        ]
+      }
+    },
+    "sysml_set_visibility": {
+      "description": "Set the visibility of a member: `public`, `private` or `protected` is written in front of its declaration (`private part engine : Engine;`); `none` removes the keyword. Saved at once, one undo step. Refused, with nothing changed, for a top-level element, a feature a usage only inherits, library or read-only content, files with syntax errors and an untrusted workspace. Returns JSON with the files changed and the qualifiedName.",
+      "readOnly": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "element": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Qualified name of the member."
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private",
+              "protected",
+              "none"
+            ],
+            "description": "The visibility keyword; `none` removes it."
+          }
+        },
+        "required": [
+          "element",
+          "visibility"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "What was done, one sentence."
+          },
+          "filesChanged": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Workspace-relative paths of the changed .sysml files."
+          },
+          "filesSaved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "filesNotSaved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diagramFilesChanged": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diagramFilesNotUpdated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "qualifiedName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "filesChanged"
+        ]
+      }
+    },
+    "sysml_set_expression": {
+      "description": "Set (or create) the expression text of an element: the value of an attribute (`attribute mass = 1000;`), the body of a constraint (`constraint c { speed < 100 }`), the guard of a succession (`first a if g then b;`) or of a transition. Only that slice of the text is replaced; the rest of the declaration is kept. Identify the element by `element` (qualified name) or, for an unnamed succession, transition or constraint, by `statement` (the locator sysml_read_diagram lists: { owner, kind, ends, index?, fingerprint? }). `sysml_get_element` returns the current text as `expression`. An empty `text` removes a guard; a value or a constraint body is not removed this way. The edited file is parsed again: text that does not parse, or names that do not resolve, is refused with the reason and nothing is saved. Applied directly, saved at once, one undo step. Refused in an untrusted workspace, for read-only content, a feature a usage only inherits, and files with syntax errors.",
+      "readOnly": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "element": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Qualified name of the element."
+          },
+          "statement": {
+            "type": "object",
+            "description": "Locator of an unnamed succession, transition or constraint.",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ends": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "fingerprint": {
+                "type": "string",
+                "description": "The `fingerprint` listed with the locator; the call is refused when the statement is no longer the one that was read."
+              }
+            },
+            "required": [
+              "owner",
+              "kind",
+              "ends"
+            ],
+            "additionalProperties": false
+          },
+          "text": {
+            "type": "string",
+            "description": "The expression text, for example `mass > 10` (no `;` and no braces)."
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "What was done, one sentence."
+          },
+          "filesChanged": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Workspace-relative paths of the changed .sysml files."
+          },
+          "filesSaved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "filesNotSaved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diagramFilesChanged": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diagramFilesNotUpdated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "expression": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "filesChanged"
+        ]
+      }
+    },
     "sysml_read_requirements_document": {
       "description": "Read a package as a specification document, the same projection the requirements editor's Document view shows, as Markdown: the title (from a @DocumentRoot annotation, else the package name), a table of contents, numbered sections (1, 1.1, ...; nested packages), their paragraphs (doc and comment text), requirement items (id, name, text, satisfied by / verified by / derived from) and appendices (packages annotated @Appendix, lettered A, B, ...). Section numbers are generated from the nesting and source order and are not stored in the model. Each heading and each requirement is followed by a marker such as `<!-- qn: VehicleSpec::Performance::accel -->` with the qualified name to pass to the edit tools (sysml_set_element_properties, sysml_create_requirement, sysml_create_relationship, ...). `package` is the qualified name of the root package (a nested package reads just that part). Output is limited to 60000 characters; the end then says it was truncated. Read-only.",
       "readOnly": true,
@@ -3181,7 +3461,7 @@
       }
     },
     "sysml_ui_diagram": {
-      "description": "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes), rubber {x0, y0, x1, y1}, contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+      "description": "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?, alt?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes, Alt+Delete shows the deletion impact first), rubber {x0, y0, x1, y1}, contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
       "readOnly": false,
       "inputSchema": {
         "type": "object",

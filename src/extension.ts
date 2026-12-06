@@ -179,7 +179,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     requirements,
     files,
     ...registerDiagramCommands({ model, diagrams, files }),
-    ...registerModelCommands({ model, actions, diagrams, selection: () => view.selection }),
+    ...registerModelCommands({ model, actions, diagrams, selection: () => view.selection, blockedReason: (uri) => edit.blockedReason(uri) }),
     ...registerRequirementsCommands({ model, editor: requirements, extensionUri: context.extensionUri, selection: () => view.selection }),
     vscode.window.registerCustomEditorProvider(DIAGRAM_VIEW_TYPE, diagrams, {
       webviewOptions: { retainContextWhenHidden: true },

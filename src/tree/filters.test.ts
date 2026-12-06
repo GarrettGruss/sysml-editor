@@ -15,6 +15,7 @@ describe("tree filters", () => {
   });
 
   test("library folders resolve a workspace folder name or a path below one", () => {
+    expect(libraryFolderUris(["my lib(v1)'x"], ROOTS)).toEqual(["file:///w/app/my%20lib%28v1%29%27x"]);
     expect(libraryFolderUris(["lib", "app/vendor/", "other"], ROOTS)).toEqual(["file:///w/lib", "file:///w/app/vendor", "file:///w/app/other"]);
     expect(libraryKind("file:///w/lib/a.sysml", ["file:///w/lib"])).toBe("user");
     expect(libraryKind("file:///w/library2/a.sysml", ["file:///w/lib"])).toBeUndefined();

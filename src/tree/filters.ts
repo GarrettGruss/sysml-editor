@@ -32,7 +32,9 @@ export function readTreeFilters(get: <T>(key: string, fallback: T) => T): TreeFi
   };
 }
 
-const enc = (path: string) => path.split("/").map(encodeURIComponent).join("/");
+/** Encodes like VS Code's `Uri.toString()`: `encodeURIComponent` also escapes `!`, `\'`, `(`, `)` and `*`, which it leaves alone. */
+const encSegment = (s: string) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+const enc = (path: string) => path.split("/").map(encSegment).join("/");
 
 /**
  * The folder URIs the `sysml.libraries.folders` entries stand for. An entry is the name of a workspace folder or a path

@@ -3,7 +3,7 @@
  * happen in the webview (design D7); this file only owns documents, messages and files.
  */
 import { badConnectIntent } from "./intent-check.js";
-import { relationshipKinds } from "../edit/index.js";
+import { looksLikeShorthand, relationshipKinds } from "../edit/index.js";
 import { chooseKind } from "../tree/create-relationship.js";
 import { randomBytes } from "node:crypto";
 import { describeWebviewMessage, logEvent, newId, noopLogger, relPath, startTimer, type Logger } from "../logger.js";
@@ -982,9 +982,18 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           const t = this.targetOf(doc, id);
           if (!t) continue;
           // An edge (succession, transition, message) is an unnamed statement: always ask, naming its text.
-          const r = await actions.delete(t, { origin, ...(d.edges.some((e) => e.id === id) ? { alwaysConfirm: true } : {}) });
+          const r = await actions.delete(t, { origin, ...(intent.impact || d.edges.some((e) => e.id === id) ? { alwaysConfirm: true } : {}) });
           if (r && !r.ok) this.notice(doc, r.reason);
         }
+        return;
+      }
+      case "redefine": {
+        const t = this.targetOf(doc, intent.id);
+        if (!t) return;
+        const refusal = actions.service.refuseIfInherited(t, "redefined");
+        if (refusal) return void (await actions.report(refusal, ""));
+        const r = await actions.redefine(t.element, { origin });
+        if (r && !r.ok) this.notice(doc, r.reason);
         return;
       }
       case "duplicate": {
@@ -1011,6 +1020,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "rename": {
         const t = this.targetOf(doc, intent.id);
         if (!t) return;
+        // A label with shorthand (`name :> sub : Type [0..*]`, D109) sets the parts it gives; a plain label is a rename.
+        if (typeof intent.name === "string" && looksLikeShorthand(intent.name)) {
+          const refusal = actions.service.refuseIfInherited(t, "changed");
+          if (refusal) return void (await actions.report(refusal, ""));
+          const sr = await actions.report(await actions.service.applyShorthand(t, intent.name, origin), "Updated from the label");
+          if (!sr.ok) this.notice(doc, sr.reason);
+          return;
+        }
         const r = await actions.rename(t, { origin, name: intent.name });
         if (r && !r.ok) this.notice(doc, r.reason);
         return;
@@ -1134,12 +1151,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   }
 
   /** "Delete from Model…" on the selected nodes (the command and the context menu). */
-  async deleteSelectionFromModel(doc: SysmlDiagramDocument): Promise<void> {
+  async deleteSelectionFromModel(doc: SysmlDiagramDocument, impact = false): Promise<void> {
     if (!doc.selection.length) {
       void showInfo("Select an element in the diagram first.");
       return;
     }
-    await this.onModelIntent(doc, { kind: "deleteFromModel", ids: [...doc.selection] });
+    await this.onModelIntent(doc, { kind: "deleteFromModel", ids: [...doc.selection], ...(impact ? { impact: true } : {}) });
   }
 
   /** "Duplicate" on the selected nodes (the command, the context menu and Ctrl+D). */

@@ -141,6 +141,10 @@ export class VsCodeModelHost implements ModelHost {
     return out;
   }
 
+  async openDiagrams(): Promise<LoadedDiagram[]> {
+    return this.diagrams.openUris().map((uri) => ({ uri, doc: this.diagrams.openDocument(vscode.Uri.parse(uri))?.state.doc }));
+  }
+
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {
     for (const u of updates) {
       await writeDiagramFile(vscode.Uri.parse(u.uri), encoder.encode(u.text));
