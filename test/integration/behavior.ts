@@ -470,7 +470,7 @@ export function behaviorTests(c: Ctx): Test[] {
       await waitFor(() => onDisk(model).includes("entry action boot;") && !onDisk(model).includes("warmUp"), 15000, "the entry action is changed");
       await savedAndClean(model);
       await gesture(diagram, { kind: "menu", id: off, action: "stateAction:remove:entry" });
-      await waitFor(() => !onDisk(model).includes("entry action"), 15000, "the entry action is removed");
+      await waitFor(() => !/state off[^;{]*\{[^}]*entry/.test(onDisk(model)), 15000, "the entry action of off is removed");
       await savedAndClean(model);
       for (let i = 0; i < 3; i++) await vscode.commands.executeCommand("undo");
       await waitFor(() => onDisk(model) === original, 15000, "three undo steps restore the text");
