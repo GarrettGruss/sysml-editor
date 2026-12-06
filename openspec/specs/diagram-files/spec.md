@@ -113,3 +113,10 @@ Commands SHALL save the open diagram as PNG or SVG to a path the user picks, and
 #### Scenario: Copy
 - **WHEN** the user runs Copy as Image
 - **THEN** the clipboard holds a PNG of the diagram
+
+### Requirement: Stored view state
+A diagram file SHALL store hide, fade, pin, expose, frame, banner and node style, written only when the user saves.
+
+#### Scenario: Round trip
+- **WHEN** a diagram with a pinned node is saved and reopened
+- **THEN** the node is pinned
