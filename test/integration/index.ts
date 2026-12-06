@@ -15,12 +15,13 @@ import { dodafTests } from "./dodaf.js";
 import { editingTests } from "./editing.js";
 import { requirementsTests } from "./requirements.js";
 import { requirementsAuthoringTests } from "./requirements-authoring.js";
+import { useCaseTests } from "./use-case.js";
 import { elementRoots } from "./tree-util.js";
 import type { DiagramGesture as Gesture, RequirementsGesture as ReqGesture } from "../../src/ui-gestures.js";
 export type { Gesture, ReqGesture };
 
 // Structural copies of the extension's test API (importing src/ would pull the whole bundle into this compile).
-export interface ModelNode { id: string; uri: string; kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" }
+export interface ModelNode { id: string; uri: string; kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" | "group" | "link" }
 export interface TestApi {
   model: { ready: Promise<void>; index: { uris(): string[]; isReadOnly(u: string): boolean; getDocument(u: string): { errors: unknown[]; detailsPending?: boolean } | undefined; findByQualifiedName(qn: string): readonly unknown[]; pendingDetails(): string[] } };
   provider: {
@@ -125,7 +126,7 @@ export interface Metrics {
   selected: string[]; menu: string[]; selectedNamed: number; handles: number; routeHandles: number; labelHandles: number; focusable: boolean; zoom: number;
   view: { x: number; y: number; k: number }; canvas: { w: number; h: number }; highlights: number; staleDraws: number; focusOutline: boolean;
   ghost?: { target?: string; invalid?: string; points: number }; quickBar: string[]; quickAnchor?: { bar: { x: number; y: number }; ghostEnd: { x: number; y: number } }; connectHandles: number; reconnectHandles: number;
-  inheritedNodes: number; palette: string[]; tool?: string; inlineEditor: boolean; inline?: { value: string; error?: string; purpose: string }; paletteGhost?: { kind: string; name: string; placed: boolean }; descriptions: boolean; legend?: string[]; theme: string;
+  inheritedNodes: number; palette: string[]; paletteSearch: string; snap: boolean; helperLines: boolean; guides: number; dropFeedback?: { valid: string[]; invalid: string[]; hover?: "valid" | "invalid" }; tool?: string; inlineEditor: boolean; inline?: { value: string; error?: string; purpose: string }; paletteGhost?: { kind: string; name: string; placed: boolean }; descriptions: boolean; legend?: string[]; theme: string;
   properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string };
 }
 
@@ -668,6 +669,7 @@ export async function run(): Promise<void> {
     ...editingTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...requirementsTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...requirementsAuthoringTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...useCaseTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...behaviorTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...foldersTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...dodafTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),

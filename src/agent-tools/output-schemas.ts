@@ -86,6 +86,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_add_to_diagram: diagramWrite({ added: int, notFound: strings, alreadyShownOrNotPlaceable: bool }),
   sysml_remove_from_diagram: diagramWrite({ removed: int, unknownIds: strings }),
   sysml_layout_diagram: diagramWrite(),
+  sysml_diagram_view: diagramWrite({ added: num, edit: str, layoutNote: str }),
   sysml_apply_diagram_aspect: diagramWrite({ activeAspect: nullable(str), aspects: strings, edit: str, layoutNote: str }),
   sysml_show_hide_diagram_members: diagramWrite({ added: int, removed: int, members: arr(obj({ name: str, kind: str, drawn: bool })), edit: str, layoutNote: str }),
   sysml_get_editor_context: obj(
@@ -98,7 +99,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
     ["activeDiagram", "hovered", "selected", "openDiagrams"],
   ),
 
-  sysml_create_element: edit({ warning: str, created: element, diagram: obj({ path: str, placed: bool }) }),
+  sysml_create_element: edit({ warning: str, created: obj({ kind: str, name: str, qualifiedName: str }, ["kind"]), diagram: obj({ path: str, placed: bool }) }),
   sysml_delete_element: edit({ deleted: str, alsoDeleted: str, warning: str, remainingReferences: int, remainingReferenceLocations: strings }),
   sysml_rename_element: edit({ warning: str, oldQualifiedName: str, qualifiedName: str, referencesUpdated: int, couldNotJudge: int }),
   sysml_set_expression: edit({ expression: str }),
@@ -111,6 +112,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_set_visibility: edit({ qualifiedName: str }),
   sysml_duplicate_element: edit({ duplicated: strings, created: strings }),
   sysml_export_package: edit({ exported: str, mode: str, file: str }),
+  sysml_add_case_member: edit({ created: obj({ qualifiedName: str, kind: str, name: str }, ["kind", "name"]) }),
   sysml_find_replace: obj({ ...editFields, applied: bool, replaced: int, count: int, items: objs, truncated: bool, skippedReadOnly: int }, []),
   sysml_set_element_properties: edit({ qualifiedName: str }),
   sysml_repair_element: edit({ op: str }),

@@ -11,7 +11,7 @@ export interface PaletteItem {
 const item = (kind: string, label?: string): PaletteItem => ({ kind, label: label ?? kind.charAt(0).toUpperCase() + kind.slice(1) });
 
 // Every palette kind comes from the one list of kinds the model service accepts (`ALL_KINDS`).
-const GENERAL: PaletteItem[] = ALL_KINDS.filter((k) => k !== "package" && !k.startsWith("requirement") && !k.startsWith("verification") && !k.startsWith("state")).map((k) => item(k)).concat([item("specialization", "Specialization"), item("dependency", "Dependency")]);
+const GENERAL: PaletteItem[] = ALL_KINDS.filter((k) => k !== "package" && !k.startsWith("requirement") && !k.startsWith("verification") && !k.startsWith("state")).map((k) => item(k)).concat([item("actor", "Actor"), item("include", "Include"), item("specialization", "Specialization"), item("dependency", "Dependency")]);
 const INTERCONNECTION: PaletteItem[] = [...USAGE_KINDS.filter((k) => k === "part" || k === "port" || k === "attribute").map((k) => item(k)), item("connection", "Connection")];
 // The relationship tools go through the same model operations as the requirements editor (click the source, then the target).
 const REQUIREMENTS: PaletteItem[] = [
@@ -22,12 +22,12 @@ const REQUIREMENTS: PaletteItem[] = [
 ];
 
 // Behaviour views (design D20): the nodes of the view and the tool that draws its edge. The edge tools are click-source-then-target tools.
-const ACTION_FLOW: PaletteItem[] = [item("action", "Action"), item("fork", "Fork"), item("join", "Join"), item("decide", "Decide"), item("merge", "Merge"), item("succession", "Succession"), item("flow", "Flow")];
+const ACTION_FLOW: PaletteItem[] = [item("action", "Action"), item("start", "Start"), item("done", "Done"), item("fork", "Fork"), item("join", "Join"), item("decide", "Decide"), item("merge", "Merge"), item("succession", "Succession"), item("flow", "Flow")];
 const STATE_TRANSITION: PaletteItem[] = [item("state", "State"), item("transition", "Transition")];
 const SEQUENCE: PaletteItem[] = [item("message", "Message")];
 
 /** Palette kinds that are relationship tools (click the source, then the target) rather than elements to create. */
-export const CONNECT_TOOLS: ReadonlySet<string> = new Set(["connection", "specialization", "dependency", "satisfy", "verify", "derivation", "succession", "transition", "message", "flow"]);
+export const CONNECT_TOOLS: ReadonlySet<string> = new Set(["connection", "specialization", "dependency", "satisfy", "verify", "derivation", "succession", "transition", "message", "flow", "include"]);
 
 export function paletteFor(kind: DiagramKind): PaletteItem[] {
   switch (kind) {
@@ -42,7 +42,7 @@ export function paletteFor(kind: DiagramKind): PaletteItem[] {
 
 /** The node kinds the quick bar offers at the end of a line released over empty canvas, for the diagram kind and the line drawn; none when no node can end that line. */
 export function quickBarItems(kind: DiagramKind, relation: string | undefined): PaletteItem[] {
-  if (kind === "actionFlow" && relation === "succession") return ACTION_FLOW.filter((i) => !CONNECT_TOOLS.has(i.kind));
+  if (kind === "actionFlow" && relation === "succession") return ACTION_FLOW.filter((i) => !CONNECT_TOOLS.has(i.kind) && i.kind !== "start" && i.kind !== "done");
   if (kind === "stateTransition" && relation === "transition") return STATE_TRANSITION.filter((i) => !CONNECT_TOOLS.has(i.kind));
   return [];
 }

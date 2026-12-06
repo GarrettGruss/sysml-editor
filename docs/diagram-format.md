@@ -172,3 +172,7 @@ Trigger, guard and effect are never stored in the diagram file. They are read fr
 ## Layout direction
 
 `style.layoutDirection` is `"down"` or `"right"`. It sets the direction Auto-layout flows in; any other value is ignored. When absent, Action Flow and State Transition views flow down and the other kinds flow right. The toolbar "Direction" button writes it as a layout edit (in memory until the diagram is saved) and does not re-run layout; use Auto-layout to apply it.
+
+## Frame, banner and node style
+
+`frame` is an optional object `{ "title": string, "kind": string }` (both optional): the diagram draws a frame round its content with a `kind title` tab. `banner` is an optional string drawn above and below the diagram, for example a classification marking. A node's `style` may hold `fill` and `line` (a colour) and `font` (`{ "color": colour, "bold": true }`). A colour is `#rgb`, `#rrggbb`, `#rrggbbaa` or a CSS colour name; any other value is ignored. They are layout: set from the "Set Diagram Frame...", "Set Diagram Banner..." and "Style..." commands, kept in memory until the diagram is saved, and never written by a model edit.

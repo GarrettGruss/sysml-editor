@@ -17,6 +17,8 @@ export interface MemberSpec {
   /** `[0..1]`, `0..1`, `*`. */
   multiplicity?: string;
   visibility?: "public" | "private" | "protected";
+  /** `in`, `out` or `inout`, written before the kind (`in item parcel : Parcel;`); usages of port, item and attribute only. */
+  direction?: "in" | "out" | "inout";
 }
 
 /** Short names of requirements are written quoted (`<'R2'>`), as ids usually are; others only when needed. */
@@ -83,7 +85,12 @@ export function buildDeclaration(
   const isDef = words[words.length - 1] === "def";
   if (spec.type !== undefined && isDef) return fail("A definition has no type; specialization is not supported by this edit.");
   const needs: ImportNeed[] = [];
-  let out = (spec.visibility ? spec.visibility + " " : "") + words.join(" ");
+  if (spec.direction !== undefined) {
+    if (!["in", "out", "inout"].includes(spec.direction)) return fail("The direction must be in, out or inout.");
+    const kindWord = words.filter((w) => w !== "ref")[0];
+    if (isDef || !["port", "item", "attribute"].includes(kindWord ?? "")) return fail("Only a port, item or attribute usage has a direction.");
+  }
+  let out = (spec.visibility ? spec.visibility + " " : "") + (spec.direction ? spec.direction + " " : "") + words.join(" ");
   if (spec.shortName !== undefined) out += ` <${shortNameText(words, spec.shortName)}>`;
   if (spec.name !== undefined) {
     if (spec.name === "" || /[\u0000-\u001f\u007f]/.test(spec.name)) return fail("The name must be a single line of text.");

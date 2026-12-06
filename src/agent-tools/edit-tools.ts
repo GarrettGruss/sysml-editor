@@ -33,7 +33,7 @@ export function dottedPath(text: string): string[] {
 const json = (v: unknown) => ({ text: JSON.stringify(v, null, 2) });
 
 /** The kinds `sysml_create_relationship` accepts (also the palette kinds that are not creatable elements). */
-export const RELATIONSHIP_KINDS = ["connection", "specialization", "dependency", "satisfy", "verify", "derivation", "succession", "transition", "message", "allocate", "flow"] as readonly string[];
+export const RELATIONSHIP_KINDS = ["connection", "specialization", "dependency", "satisfy", "verify", "derivation", "succession", "transition", "message", "allocate", "flow", "include"] as readonly string[];
 
 export function editing(ctx: ToolContext): EditContext {
   if (!ctx.edits) throw new ToolError("Model editing is not available in this session.");
@@ -146,7 +146,7 @@ const createElement: ToolDefinition = {
   description:
     "Create a new element in the model by inserting its declaration into the owner's .sysml source, exactly as the diagram palette and the tree's Add Child do (minimal text edit, indentation copied, a body created when the owner ends in `;`). " +
     "`owner` is the qualified name of the package, definition or usage to add it to (a feature a usage only inherits cannot be the owner; add to the usage itself). `kind` is one of: " + KINDS.join(", ") + ". " +
-    "`state` and `state def` add states (inside a state or state definition they are nested states); `fork`, `join`, `decide` and `merge` add control nodes and are only allowed inside an action or action definition: give them a name, because successions refer to nodes by name. " +
+    "`state` and `state def` add states (inside a state or state definition they are nested states); `fork`, `join`, `decide` and `merge` add control nodes and are only allowed inside an action or action definition: give them a name, because successions refer to nodes by name. `start` and `done` add the action's start node (`first start;`, first in the body) and done node (`then done;`, last; it needs a node to follow), once each, only inside an action or action definition, and take no `name`. " +
     "Optional `value` for an attribute (`attribute id = \"NENA-i3\";`), `type` (qualified name or name of a definition of the matching kind; an import is added when needed; a bare scalar name such as `String`, `Integer`, `Real` or `Boolean` resolves to `ScalarValues::String` etc. when nothing else has that name, with the import added), `multiplicity` (e.g. 0..1 or *), `shortName` and `documentation`. " +
     "`ref: true` adds a reference usage (`ref item standard : Standards::IetfSip;`) that cites an element instead of owning one: give `type` as the cited element's definition. `metadata` adds metadata usages in the same edit (`#Capability` prefixes and `@Vision { text = \"...\"; }` annotations). " +
     "With `diagram`, a node for the new element is also placed on that diagram. The edit is applied directly, the file is saved, and the user can undo it in one step. " +
@@ -159,6 +159,7 @@ const createElement: ToolDefinition = {
       name: { type: "string", minLength: 1, description: "Name of the new element (quoted automatically when it needs quotes)." },
       type: { type: "string", description: "Type of a usage: qualified name or name of a definition, e.g. Engine or Powertrain::Engine." },
       multiplicity: { type: "string", description: "Multiplicity of a usage, e.g. 4, 0..1 or *." },
+      direction: { type: "string", enum: ["in", "out", "inout"], description: "Direction of a port, item or attribute usage, written before the kind (`in item parcel : Parcel;`)." },
       shortName: { type: "string", description: "Short name, written as <shortName>." },
       documentation: { type: "string", description: "Documentation text, written as a doc comment." },
       ref: { type: "boolean", description: "Add a ref usage (`ref part x : T;`); usage kinds only." },
@@ -166,22 +167,25 @@ const createElement: ToolDefinition = {
       value: valueProp,
       diagram: diagramProp,
     },
-    required: ["owner", "kind", "name"],
+    required: ["owner", "kind"],
     additionalProperties: false,
   },
   readOnly: false,
   async handler(input, ctx) {
     const ed = editing(ctx);
+    const pseudo = input.kind === "start" || input.kind === "done";
+    if (!pseudo && (typeof input.name !== "string" || input.name === "")) throw new ToolError("`name` is required for every kind except start and done.");
     const owner = locate(ctx, ed, input.owner as string, "owner element");
     const refusal = owner.context ? ed.service.refuseIfInherited(owner, "extended") : undefined;
     if (refusal) throw refused(refusal);
     const target = await diagramTarget(ctx, ed, input);
     const spec = {
       kind: input.kind as string,
-      name: input.name as string,
+      ...(pseudo ? {} : { name: input.name as string }),
       ...(typeof input.type === "string" && input.type !== "" ? { type: input.type } : {}),
       ...(typeof input.multiplicity === "string" && input.multiplicity !== "" ? { multiplicity: input.multiplicity } : {}),
       ...(typeof input.shortName === "string" && input.shortName !== "" ? { shortName: input.shortName } : {}),
+      ...(input.direction === "in" || input.direction === "out" || input.direction === "inout" ? { direction: input.direction as "in" | "out" | "inout" } : {}),
       ...(typeof input.documentation === "string" && input.documentation !== "" ? { documentation: input.documentation } : {}),
       ...(input.ref === true ? { ref: true } : {}),
       ...(metadataInput(input.metadata)?.length ? { metadata: metadataInput(input.metadata)! } : {}),
@@ -190,7 +194,7 @@ const createElement: ToolDefinition = {
     if (spec.value !== undefined && spec.kind !== "attribute") throw new ToolError("`value` applies to attribute usages (kind attribute), not to " + spec.kind + ". To set a standard's id, create `attribute id = \"...\"` inside it: kind \"attribute\", name \"id\", owner the standard's item def (qualified name), value the text without quotes.");
     if (spec.ref && !USAGE_KINDS.includes(spec.kind)) throw new ToolError("`ref` applies to usage kinds only (part, port, attribute, item, ...).");
     const r = ok(await ed.service.addElement(owner.element, spec, { ...(owner.context ? { context: owner.context } : {}), ...(target ? { diagram: target.uri, placement: { diagram: target.uri } } : {}) }));
-    return summary(ctx, r, { created: { qualifiedName: r.element?.qualifiedName, kind: spec.kind, name: spec.name }, ...(keywordNameWarning(spec.name) ? { warning: keywordNameWarning(spec.name) } : {}), ...placementNote(ctx, r, target) });
+    return summary(ctx, r, { created: { qualifiedName: r.element?.qualifiedName, kind: spec.kind, ...(spec.name !== undefined ? { name: spec.name } : {}) }, ...(spec.name !== undefined && keywordNameWarning(spec.name) ? { warning: keywordNameWarning(spec.name) } : {}), ...placementNote(ctx, r, target) });
   },
 };
 
@@ -419,6 +423,7 @@ const createRelationship: ToolDefinition = {
     "`kind: \"specialization\"` writes `:> <target>` on the declaration of the definition `source` (`part def Frigate :> Ship`); `source` and `target` are qualified names of two definitions of the same kind; a different kind, itself, an existing specialization, a cycle and an inherited or library source are refused with the reason. " +
     "`kind: \"dependency\"` adds `dependency from <source> to <target>;` to `owner` (default: the package that holds `source`); `source` is the client and `target` the supplier, both qualified names. " +
     "`kind: \"satisfy\"` adds `satisfy <requirement> by <by>;` to `owner` (default: the package that holds `by`); `requirement` and `by` are qualified names. Names are written so they resolve from the owner; an import is added when needed. " +
+    "`kind: \"include\"` adds `include use case <name> : <target>;` to the use case `source` (a `use case` or `use case def`); `target` is a use case definition; the name defaults to the target's name in lower camel case; anything else is refused with the reason. " +
     "`kind: \"verify\"` adds `verify <requirement>;` to the objective of a verification case (SysML v2 allows verify only there): give `verificationCase` (qualified name of an existing verification case; its objective is created when missing) or `newVerificationCase` (a name; a new `verification` containing the objective is created in `owner`, default the package of the requirement). " +
     "`kind: \"derivation\"` adds `#derivation connection { end #original ::> <original>; end #derive ::> <derived>; ... }` (derivation is not a keyword) to `owner` (default: the package of the first derived requirement) and `private import RequirementDerivation::*;` when missing; `original` and `derived` (a list) are qualified names of requirements. " +
     "`kind: \"succession\"` adds `first <source> then <target>;` (with `guard`: `first <source> if <guard> then <target>;`) to `owner`, an action or action definition, after the two nodes; `source` and `target` are member names or qualified names of its actions or control nodes, or `start` and `done`; a succession that already exists is refused. " +
@@ -430,7 +435,7 @@ const createRelationship: ToolDefinition = {
   inputSchema: {
     type: "object",
     properties: {
-      kind: { type: "string", enum: [...RELATIONSHIP_KINDS], description: "connection, specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate or flow." },
+      kind: { type: "string", enum: [...RELATIONSHIP_KINDS], description: "connection, specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate, flow or include." },
       owner: { type: "string", description: "Qualified name of the element that receives the statement. Required for a connection." },
       source: { type: "string", description: "connection or dependency: qualified name of the first end; specialization: the specializing definition." },
       target: { type: "string", description: "connection or dependency: qualified name of the second end; specialization: the definition specialized." },
@@ -529,6 +534,14 @@ const createRelationship: ToolDefinition = {
       const ownerEl = typeof input.owner === "string" && input.owner !== "" ? locate(ctx, ed, input.owner, "owner element").element : undefined;
       const r = ok(await ed.service.dependency(a.element, b.element, ownerEl, origin));
       return summary(ctx, r, { created: { kind: "dependency", source: input.source, target: input.target }, ...placementNote(ctx, r, target) });
+    }
+    if (input.kind === "include") {
+      const a = relationshipEnd(ctx, ed, need("source"), "source");
+      const b = relationshipEnd(ctx, ed, need("target"), "target");
+      const refusal = ed.service.refuseIfInherited(a, "extended");
+      if (refusal) throw refused(refusal);
+      const r = ok(await ed.service.relate(a.element, b.element, "include", origin));
+      return summary(ctx, r, { created: { kind: "include", source: input.source, target: input.target }, ...placementNote(ctx, r, target) });
     }
     if (input.kind === "connection") {
       const owner = locate(ctx, ed, need("owner"), "owner element");

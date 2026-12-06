@@ -29,3 +29,23 @@ export function selectionForOpenDiagrams(
   }
   return out;
 }
+
+/**
+ * A tree selection that a diagram selection itself caused must not bounce back into the diagram. Only the one node the diagram
+ * just revealed counts, and only for `windowMs`; any other tree selection (a click, a reveal from elsewhere) follows at once.
+ */
+export class DiagramDrivenGuard {
+  private driven: { id: string; until: number } | undefined;
+  constructor(private readonly now: () => number = Date.now, private readonly windowMs = 1500) {}
+
+  /** The diagram is revealing the tree node `id` (undefined: the element has no tree node). */
+  mark(id: string | undefined): void {
+    this.driven = id === undefined ? undefined : { id, until: this.now() + this.windowMs };
+  }
+
+  /** True when the tree selection is exactly the node the diagram just revealed. */
+  isEcho(selection: readonly { id: string }[]): boolean {
+    const d = this.driven;
+    return d !== undefined && this.now() < d.until && selection.length === 1 && selection[0]!.id === d.id;
+  }
+}

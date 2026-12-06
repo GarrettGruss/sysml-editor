@@ -142,7 +142,7 @@ export function editingTests(c: Ctx): Test[] {
       const original = MODEL("EdAdd");
       script.input = "wheel";
       const m0 = await metrics(diagram);
-      assert.deepStrictEqual(m0.palette, ["Part def", "Port def", "Attribute def", "Item def", "Action def", "Part", "Port", "Attribute", "Item", "Action", "Specialization", "Dependency"], "General palette");
+      assert.deepStrictEqual(m0.palette, ["Part def", "Port def", "Attribute def", "Item def", "Action def", "Use case def", "Part", "Port", "Attribute", "Item", "Action", "Use case", "Actor", "Include", "Specialization", "Dependency"], "General palette");
       await gesture(diagram, { kind: "palette", item: "part", id: "n2", x: 10, y: 10 });
       await waitFor(() => onDisk(model).includes("part wheel;"), 15000, "the part is on disk without saving");
       assert.strictEqual(without(onDisk(model), /    part wheel;\n/), original, "unrelated text is byte-identical");
@@ -383,7 +383,7 @@ export function editingTests(c: Ctx): Test[] {
       const queue: string[] = [];
       const offered: string[][] = [];
       api.diagram.setUi({
-        pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.description ?? i.label)); const want = queue.shift(); return items.find((i) => i.label === want); },
+        pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.description ?? i.label)); const want = queue.shift(); return items.find((i) => i.label === want || (i as { detail?: string }).detail === want); },
         fail: async (f) => { rec.fails.push(f); },
       });
       const original = onDisk(model);
@@ -410,7 +410,8 @@ export function editingTests(c: Ctx): Test[] {
       const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
       await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdRel")), 10000, "the tree has the package");
       const vehicle2 = api.provider.getChildren(rootNode).find((n) => label(n) === "vehicle2")!;
-      queue.push("vehicle1", "Dependency");
+      // By qualified name: other tests' packages can also have a vehicle1.
+      queue.push("EdRel::vehicle1", "Dependency");
       await vscode.commands.executeCommand("sysml.tree.createRelationship", vehicle2);
       await waitFor(() => onDisk(model).includes("dependency from vehicle2 to vehicle1;"), 15000, "the tree action wrote the dependency");
       await clean(model);
@@ -733,6 +734,8 @@ export function editingTests(c: Ctx): Test[] {
       const original = onDisk(model);
       await gesture(diagram, { kind: "inlineRename", id: "n5", text: "engine <e1> [2] :> spare", commit: true });
       await waitFor(() => onDisk(model).includes("part <e1> engine : Engine[2] :> spare;"), 15000, "the parts of the label are written");
+      // The save and re-parse must be finished, or the undo races them.
+      await clean(model);
       await undoActive();
       await waitFor(() => onDisk(model) === original, 15000, "one undo restores the declaration");
       await gesture(diagram, { kind: "select", id: "n5" });
@@ -1365,6 +1368,28 @@ export function editingTests(c: Ctx): Test[] {
         rmSync(uriOf(tpl).fsPath, { force: true });
       }
     }, { model: MODEL("EdExp").replace(/\}\s*$/, "  package ExpParts { part def Wheel; }\n  part w : ExpParts::Wheel;\n}\n") })],
+    ["Tree: the structure setting lists usages and specializations under a definition, and an entry opens its source", scenario("EdStruct", { "tmp-edstruct.sysmld": gen("EdStruct") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdStruct")), 10000, "the tree has the package");
+      const cfg = vscode.workspace.getConfiguration("sysml");
+      try {
+        await cfg.update("tree.structure", true, vscode.ConfigurationTarget.Workspace);
+        const vehicle = api.provider.getChildren(rootNode).find((x) => label(x) === "Vehicle")!;
+        let usages: ModelNode | undefined;
+        await waitFor(() => !!(usages = api.provider.getChildren(vehicle).find((x) => label(x) === "Usages")), 10000, "the Vehicle node has a Usages branch");
+        const entries = api.provider.getChildren(usages);
+        assert.deepStrictEqual(entries.map(label).sort(), ["vehicle1", "vehicle2"]);
+        const target = entries.find((e) => label(e) === "vehicle2")!;
+        assert.strictEqual(api.provider.getTreeItem(target).command?.command, "sysml.tree.openRelated");
+        await vscode.commands.executeCommand("sysml.tree.openRelated", target);
+        const ed = vscode.window.activeTextEditor;
+        await waitFor(() => vscode.window.activeTextEditor?.document.uri.fsPath === uriOf(model).fsPath && vscode.window.activeTextEditor.document.getText(vscode.window.activeTextEditor.selection) === "vehicle2", 10000, "the entry opens the source with vehicle2 selected");
+        assert.ok(ed);
+      } finally {
+        await cfg.update("tree.structure", undefined, vscode.ConfigurationTarget.Workspace);
+      }
+    })],
 
   ];
 }

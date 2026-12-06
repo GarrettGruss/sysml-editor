@@ -286,7 +286,7 @@ export function behaviorTests(c: Ctx): Test[] {
     // ---- editing: Action Flow ----------------------------------------------------------------
     ["Add action and Draw succession: the palette writes `action pack2;` and `first retry then ship;`, saved at once, one undo each; a duplicate succession is refused", scenario("BhAct", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
       const m0 = await metrics(diagram);
-      assert.deepStrictEqual(m0.palette, ["Action", "Fork", "Join", "Decide", "Merge", "Succession", "Flow"], "the Action Flow palette");
+      assert.deepStrictEqual(m0.palette, ["Action", "Start", "Done", "Fork", "Join", "Decide", "Merge", "Succession", "Flow"], "the Action Flow palette");
       const root = id("deliverOrder");
       script.input = "pack2";
       await gesture(diagram, { kind: "palette", item: "action", id: root, x: 30, y: 60 });
@@ -320,9 +320,51 @@ export function behaviorTests(c: Ctx): Test[] {
       await waitFor(() => onDisk(model) === original, 15000, "undo removes the action");
     })],
 
+    ["Start and Done from the palette: `first start;` first and `then done;` last, saved at once, one undo each, once only; Add Item on the action writes an in item and the items compartment lists it", scenario("BhPseudo", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
+      const root = id("deliverOrder");
+      assert.ok(!mem(diagram).nodes.some((n) => (n as { locator?: { kind: string } }).locator?.kind === "start"), "no start node yet");
+      await gesture(diagram, { kind: "palette", item: "start", id: root, x: 30, y: 20 });
+      await waitFor(() => /deliverOrder \{\s*first start;/.test(onDisk(model)), 15000, "first start; is first in the body on disk");
+      await savedAndClean(model);
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "start")), "the start node is drawn");
+      const withStart = onDisk(model);
+      await gesture(diagram, { kind: "palette", item: "done", id: root, x: 30, y: 300 });
+      await waitFor(() => /\}\s*then done;\s*flow of Parcel/.test(onDisk(model)), 15000, "then done; follows the last node on disk");
+      await savedAndClean(model);
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "done")), "the done node is drawn");
+      // a second start is refused with a message and nothing changes
+      const text = onDisk(model);
+      rec.fails = [];
+      await gesture(diagram, { kind: "palette", item: "start", id: root, x: 60, y: 20 });
+      await waitFor(() => rec.fails.length > 0, 15000, "the second start is refused");
+      assert.match(rec.fails[0]!.reason, /already has a start node/);
+      assert.strictEqual(onDisk(model), text, "nothing changed");
+      // Add Item: name, direction (the first choice, in) and no type
+      script.input = "crate";
+      await gesture(diagram, { kind: "menu", id: root, action: "addItem" });
+      await waitFor(() => /in item crate;/.test(onDisk(model)), 15000, "the item is on disk");
+      await savedAndClean(model);
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.text?.includes("crate"))), "the item is listed");
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => !/in item crate;/.test(onDisk(model)) && onDisk(model).includes("then done;"), 15000, "undo removes the item");
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => !onDisk(model).includes("then done;"), 15000, "undo removes done");
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => onDisk(model) === original, 15000, "undo removes start");
+      void withStart;
+    }, { text: (t) => t.replace("first start;\n    then action pack", "action pack").replace("    then done;\n", "") })],
+
     ["Add a control node and draw succession from start: decide/merge/fork/join are placed without an input (named fork1), `first start then pack2;` is accepted", scenario("BhCtl", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id }) => {
       const root = id("deliverOrder");
-      await gesture(diagram, { kind: "palette", item: "fork", id: root, x: 30, y: 60 });
+      // A free spot in the owner (the layout depends on the sizes of the nodes, so the place is read, not assumed).
+      const m0 = await metrics(diagram);
+      const owner = nodeOf(m0, root);
+      const kids = m0.nodes.filter((n) => n.parent === root);
+      const free = (x: number, y: number) => kids.every((k) => x + 80 <= k.x || k.x + k.w <= x || y + 30 <= k.y || k.y + k.h <= y);
+      let spot: { x: number; y: number } | undefined;
+      for (let y = 40; y + 40 < owner.h && !spot; y += 10) for (let x = 10; x + 90 < owner.w && !spot; x += 10) if (free(owner.x + x, owner.y + y)) spot = { x, y };
+      assert.ok(spot, "the owner has a free spot for a fork");
+      await gesture(diagram, { kind: "palette", item: "fork", id: root, ...spot! });
       assert.strictEqual((await metrics(diagram)).inlineEditor, false, "a control node is placed without the inline input");
       await waitFor(() => onDisk(model).includes("fork fork1;"), 15000, "the fork is on disk");
       await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "fork")), "the fork bar is drawn");
@@ -569,7 +611,8 @@ export function behaviorTests(c: Ctx): Test[] {
       const eid = edge((e) => e.ref === "BhDel2::lamp::low_to_high".replace("low_to_high", "on_to_off"));
       await gesture(diagram, { kind: "selectEdge", id: eid });
       await gesture(diagram, { kind: "menu", id: eid, action: "deleteModel" });
-      await waitFor(() => !onDisk(model).includes("on_to_off"), 15000, "the transition is deleted");
+      // A half-written file also lacks "on_to_off": wait for the saved, settled text with the other transition present.
+      await waitFor(() => { const d = onDisk(model); return d.includes("off_to_on") && !d.includes("on_to_off") && textDoc(model)?.isDirty === false && textDoc(model)?.getText() === d; }, 15000, "the transition is deleted and the text is saved and settled");
       assert.ok(onDisk(model).includes("off_to_on"), "the other transition stays");
       await waitFor(() => !diskDiagram(diagram).edges.some((e) => e.id === eid), 15000, "its edge is gone from the diagram file");
       assert.strictEqual(rec.confirms.length, 1, "asked once");
@@ -578,7 +621,8 @@ export function behaviorTests(c: Ctx): Test[] {
     ["Delete from Model: a message edge, and refusal for an implied succession", scenario("BhDel3", "interaction.sysml", "sequence", "OrderInteraction", async ({ model, diagram, edge }) => {
       const eid = edge((e) => e.ref === "BhDel3::OrderInteraction::pickGoods");
       await gesture(diagram, { kind: "menu", id: eid, action: "deleteModel" });
-      await waitFor(() => !onDisk(model).includes("pickGoods"), 15000, "the message is deleted");
+      // A half-written file also lacks "pickGoods": wait for the saved, settled text with the following message present.
+      await waitFor(() => { const d = onDisk(model); return d.includes("then message sendReceipt") && !d.includes("pickGoods") && textDoc(model)?.isDirty === false && textDoc(model)?.getText() === d; }, 15000, "the message is deleted and the text is saved and settled");
       assert.ok(onDisk(model).includes("then message sendReceipt"), "the following message stays");
       await waitFor(() => !diskDiagram(diagram).edges.some((e) => e.id === eid), 15000, "its arrow is gone from the diagram file");
       await c.eventually(async () => assert.strictEqual((await metrics(diagram)).edges.length, 2), "two arrows remain");
