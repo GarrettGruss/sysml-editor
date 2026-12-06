@@ -39,7 +39,7 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 7. Inheritance, structure and related elements (#60)
 
-- [ ] 7.1 Definition, usage and related-elements trees in `src/tree/`; unit test and an integration test; refresh on file change
+- [x] 7.1 Definition, usage and related-elements trees in `src/tree/`; unit test and an integration test; refresh on file change
 
 ## 8. Package export and templates (#65)
 
