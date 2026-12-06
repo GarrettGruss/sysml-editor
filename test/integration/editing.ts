@@ -383,6 +383,15 @@ export function editingTests(c: Ctx): Test[] {
       { probe: "Ship", model: "package EdSub {\n  part def Ship;\n  part fleet : Ship;\n  part convoy : Ship;\n}\n" },
     )],
 
+    ["Exhibit state: the palette writes `exhibit state running;` in a part definition, saved at once, one undo", scenario("EdExh", { "tmp-edexh.sysmld": gen("EdExh") }, async ({ model, diagram }) => {
+      const original = onDisk(model);
+      await gesture(diagram, { kind: "palette", item: "exhibit state", id: "n2", x: 30, y: 30, name: "running" });
+      await waitFor(() => /part def Vehicle \{[^}]*exhibit state running;/.test(onDisk(model)), 15000, "exhibit state running; is in the part definition on disk");
+      await clean(model);
+      await undoActive();
+      await waitFor(() => onDisk(model) === original, 15000, "Undo removes it");
+    })],
+
     ["Delete from model: confirmed, the declaration goes from the file and the node from every open diagram and from closed diagram files; Delete key removes from the diagram only", scenario(
       "EdDel",
       { "tmp-eddel.sysmld": gen("EdDel"), "tmp-eddel2.sysmld": gen("EdDel"), "tmp-eddel3.sysmld": gen("EdDel") },

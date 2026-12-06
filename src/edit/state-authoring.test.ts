@@ -85,3 +85,58 @@ describe("entry, do and exit", () => {
     expect(planAddStateAction(ix, q("P::Eng"), "entry", "x")).toMatchObject({ ok: false });
   });
 });
+
+describe("one entry per state", () => {
+  const entries = (t: string, qn: string) => setup(t).q(qn).members.filter((m) => m.kind === "entry").length;
+  const T1 = "package P { state def S { entry action init; state a; state b; } }";
+  const T2 = "package P { state def S { entry; then a; state a; state b; } }";
+  test("adding a start where an entry action exists gives `entry action init; then a;`", () => {
+    const { ix, q, text } = setup(T1);
+    const r = apply(planAddPseudoNode(ix, q("P::S"), "start"), text);
+    expect(r).toMatch(/entry action init;\s*then a;/);
+    expect(entries(r, "P::S")).toBe(1);
+    const i2 = setup(r);
+    expect(analyze(i2.ix, i2.q("P::S")).nodes.some((n) => n.kind === "start")).toBe(true);
+    expect(stateActions(i2.ix, i2.q("P::S")).map((a) => a.kind)).toEqual(["entry"]);
+  });
+  test("adding an entry action where `entry; then a;` exists replaces the bare entry", () => {
+    const { ix, q, text } = setup(T2);
+    const r = apply(planAddStateAction(ix, q("P::S"), "entry", "init"), text);
+    expect(r).toMatch(/entry action init;\s*then a;/);
+    expect(entries(r, "P::S")).toBe(1);
+    const i2 = setup(r);
+    expect(analyze(i2.ix, i2.q("P::S")).nodes.some((n) => n.kind === "start")).toBe(true);
+  });
+  test("removing the entry action while a start exists leaves `entry; then a;`", () => {
+    const { ix, q, text } = setup("package P { state def S { entry action init; then a; state a; state b; } }");
+    const r = apply(planRemoveStateAction(ix, q("P::S"), "entry"), text);
+    expect(r).toMatch(/entry;\s*then a;/);
+    expect(r).not.toContain("init");
+    const i2 = setup(r);
+    expect(analyze(i2.ix, i2.q("P::S")).nodes.some((n) => n.kind === "start")).toBe(true);
+    expect(stateActions(i2.ix, i2.q("P::S"))).toEqual([]);
+  });
+  test("an entry action alone is removed as before, and a bare entry without a start gets the `then` after it", () => {
+    const { ix, q, text } = setup(T1);
+    expect(entries(apply(planRemoveStateAction(ix, q("P::S"), "entry"), text), "P::S")).toBe(0);
+    const b = setup("package P { state def S { entry; state a; } }");
+    const r = apply(planAddPseudoNode(b.ix, b.q("P::S"), "start"), b.text);
+    expect(r).toMatch(/entry;\s*then a;/);
+    expect(entries(r, "P::S")).toBe(1);
+  });
+  test("start and entry action in either order end with one entry", () => {
+    const a = setup("package P { state def S { state a; } }");
+    const withStart = apply(planAddPseudoNode(a.ix, a.q("P::S"), "start"), a.text);
+    const s2 = setup(withStart);
+    const both = apply(planAddStateAction(s2.ix, s2.q("P::S"), "entry", "init"), withStart);
+    expect(entries(both, "P::S")).toBe(1);
+    const b = setup("package P { state def S { state a; } }");
+    const withAct = apply(planAddStateAction(b.ix, b.q("P::S"), "entry", "init"), b.text);
+    const s3 = setup(withAct);
+    expect(entries(apply(planAddPseudoNode(s3.ix, s3.q("P::S"), "start"), withAct), "P::S")).toBe(1);
+  });
+  test("the read-back of a changed action ignores spacing", () => {
+    const { ix, q, text } = setup(T1);
+    expect(apply(planSetStateAction(ix, q("P::S"), "entry", "action   boot"), text)).toContain("entry action   boot;");
+  });
+});

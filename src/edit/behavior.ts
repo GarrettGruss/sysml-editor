@@ -557,7 +557,9 @@ function planAddStatePseudo(index: ModelIndex, owner: Element, kind: "start" | "
     const to = target ?? states[0];
     if (!to) return fail(`${describeElement(owner)} has no state for the start to lead into; add a state first.`);
     if (!states.includes(to) && !(to.owner === owner && isStateNode(to) && to.name !== undefined)) return fail(`${describeElement(to)} is not a state of ${describeElement(owner)}, so the start cannot lead into it.`);
-    return edit(["entry;", `then ${quoteName(to.name!)};`], ["start"]);
+    // One entry per state: an entry that already exists (`entry;` or `entry action init;`) gets the `then s;` after it.
+    const entry = owner.members.find((m) => m.kind === "entry");
+    return entry ? edit([`then ${quoteName(to.name!)};`], [{ after: entry }]) : edit(["entry;", `then ${quoteName(to.name!)};`], ["start"]);
   }
   const last = states[states.length - 1];
   if (!last) return fail(`${describeElement(owner)} has no state for done to follow; add a state first.`);
@@ -569,6 +571,17 @@ function planAddStatePseudo(index: ModelIndex, owner: Element, kind: "start" | "
 function stateActionMember(index: ModelIndex, state: Element, kind: "entry" | "do" | "exit"): Element | undefined {
   const text = index.getDocument(state.uri)?.text ?? "";
   return state.members.find((m) => m.kind === kind && !new RegExp(`^${kind}\\s*;`).test(text.slice(m.range.start.offset, m.range.end.offset)));
+}
+
+/** The bare `entry;` of a state (the start marker), if it has one. */
+function bareEntry(index: ModelIndex, state: Element): Element | undefined {
+  const text = index.getDocument(state.uri)?.text ?? "";
+  return state.members.find((m) => m.kind === "entry" && /^entry\s*;/.test(text.slice(m.range.start.offset, m.range.end.offset)));
+}
+
+/** Whether a `then s;` follows the member (it is the start's transition). */
+function followedByThen(index: ModelIndex, m: Element): boolean {
+  return /^\s*then\s+[^;{}\s][^;{}]*;/.test((index.getDocument(m.uri)?.text ?? "").slice(m.range.end.offset, m.range.end.offset + 400));
 }
 
 /** `action name` for a bare name, the text as typed when it starts with `action` or `perform`. */
@@ -597,6 +610,16 @@ export function planAddStateAction(index: ModelIndex, state: Element, kind: Stat
   if (body === undefined) return fail(`Give the ${kind} action as a name or as \`action name\`, on one line, without ';' or braces.`);
   if (stateActionMember(index, state, kind)) return fail(`${describeElement(state)} already has a ${kind} action; edit or remove it.`);
   const decl = `${kind} ${body};`;
+  // One entry per state: an entry action takes the place of the bare `entry;` that starts the state (`entry action init; then s;`).
+  const bare = kind === "entry" ? bareEntry(index, state) : undefined;
+  if (bare) {
+    const edit: TextEdit = { uri: state.uri, range: { start: bare.range.start.offset, end: bare.range.end.offset }, newText: decl };
+    const v = checked(index, state, { ok: true, edits: [edit], description: `Add the entry action to ${describeElement(state)}` });
+    if (!v.ok) return v;
+    const now = after(index, state, [edit]);
+    const keepsStart = !followedByThen(index, bare) || (now !== undefined && analyze(now.index, now.owner).nodes.some((n) => n.kind === "start"));
+    return now && keepsStart && stateActions(now.index, now.owner).some((a) => a.kind === "entry") && now.owner.members.filter((m) => m.kind === "entry").length === 1 ? v : fail("The entry action would not be read back as written; nothing was changed.");
+  }
   const existing = STATE_ACTIONS.map((k) => stateActionMember(index, state, k)).filter((m): m is Element => m !== undefined).sort((a, b) => b.range.end.offset - a.range.end.offset);
   const positions: Position[] = existing[0] ? [{ after: existing[0] }, "start"] : ["start"];
   let first: PlanResult | undefined;
@@ -628,7 +651,7 @@ export function planSetStateAction(index: ModelIndex, state: Element, kind: Stat
   const v = checked(index, state, { ok: true, edits: [edit], description: `Change the ${kind} action of ${describeElement(state)}` });
   if (!v.ok) return v;
   const now = after(index, state, [edit]);
-  return now && stateActions(now.index, now.owner).some((a) => a.kind === kind && a.text.replace(/^action /, "") === body.replace(/^action /, "")) ? v : fail(`The ${kind} action would not be read back as written; nothing was changed.`);
+  return now && stateActions(now.index, now.owner).some((a) => a.kind === kind && a.text.replace(/\s+/g, " ").replace(/^action /, "") === body.replace(/\s+/g, " ").replace(/^action /, "")) ? v : fail(`The ${kind} action would not be read back as written; nothing was changed.`);
 }
 
 /** Remove the entry, do or exit action of a state. */
@@ -639,6 +662,14 @@ export function planRemoveStateAction(index: ModelIndex, state: Element, kind: S
   if (bad) return fail(bad);
   const member = stateActionMember(index, state, kind);
   if (!member) return fail(`${describeElement(state)} has no ${kind} action to remove.`);
+  // The start of the state is written after its entry action: the action goes, the `entry;` stays (`entry action init; then s;` becomes `entry; then s;`).
+  if (kind === "entry" && followedByThen(index, member)) {
+    const edit: TextEdit = { uri: state.uri, range: { start: member.range.start.offset, end: member.range.end.offset }, newText: "entry;" };
+    const v = checked(index, state, { ok: true, edits: [edit], description: `Remove the entry action of ${describeElement(state)}` });
+    if (!v.ok) return v;
+    const now = after(index, state, [edit]);
+    return now && analyze(now.index, now.owner).nodes.some((n) => n.kind === "start") && stateActions(now.index, now.owner).every((a) => a.kind !== "entry") ? v : fail("Removing the entry action would not be read back as written; nothing was changed.");
+  }
   const p = planDeleteElement(index, member);
   return p.ok ? { ...p, description: `Remove the ${kind} action of ${describeElement(state)}` } : p;
 }
