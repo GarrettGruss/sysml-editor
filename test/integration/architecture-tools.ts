@@ -111,6 +111,60 @@ export function architectureTests(c: Ctx): Test[] {
       assert.strictEqual(api.model.index.findByQualifiedName("Fleet::Frigate::engine").length, 1, "engine stays in the model");
     })],
 
+    ["Frame, banner and node style are set from commands and the node menu, stay unsaved while the model is edited, and are restored after Save and reopen", withFleet({
+      "tmp-fleet-style.sysmld": { kind: "general", root: "Fleet", nodes: [
+        { id: "n1", ref: "Fleet::Ship", x: 40, y: 40, w: 160, h: 60 },
+        { id: "n2", ref: "Fleet::Engine", x: 300, y: 40, w: 160, h: 60 },
+      ] },
+    }, async () => {
+      const f = "tmp-fleet-style.sysmld";
+      const onDisk = readFileSync(uriOf(f).fsPath, "utf8");
+      await open(f);
+      const d = () => doc(f) as unknown as { frame?: { title?: string; kind?: string }; banner?: string; nodes: { id: string; ref?: string; style?: Record<string, unknown> }[] };
+      const answers: (string | undefined)[] = [];
+      const messages: string[] = [];
+      api.diagram.setUi({
+        notify: (m: string) => { messages.push(m); },
+        input: async () => answers.shift(),
+        pick: async (items: PickItem[]) => { const want = answers.shift(); return items.find((i) => i.label === want); },
+      });
+      answers.push("Fleet overview", "bdd");
+      await vscode.commands.executeCommand("sysml.diagram.setFrame");
+      await waitFor(() => d().frame?.title === "Fleet overview" && d().frame?.kind === "bdd", 10000, "the frame is set");
+      answers.push("UNCLASSIFIED");
+      await vscode.commands.executeCommand("sysml.diagram.setBanner");
+      await waitFor(() => d().banner === "UNCLASSIFIED", 10000, "the banner is set");
+      await api.diagram.gesture(uriOf(f), { kind: "select", id: "n1" });
+      answers.push("Fill", "Blue");
+      await api.diagram.gesture(uriOf(f), { kind: "menu", id: "n1", action: "nodeStyle" });
+      await waitFor(() => d().nodes.find((n) => n.id === "n1")!.style?.fill === "#64b5f6", 10000, "the fill is set");
+      answers.push("Font colour", "Custom...", "red");
+      await vscode.commands.executeCommand("sysml.diagram.styleNodes");
+      await waitFor(() => (d().nodes.find((n) => n.id === "n1")!.style?.font as { color?: string } | undefined)?.color === "red", 10000, "the font colour is set");
+      answers.push("Fill", "Custom...", "<bad>");
+      await vscode.commands.executeCommand("sysml.diagram.styleNodes");
+      await waitFor(() => messages.some((m) => /not a colour/.test(m)), 10000, "an invalid colour is refused");
+      assert.strictEqual(d().nodes.find((n) => n.id === "n1")!.style?.fill, "#64b5f6", "the fill is unchanged");
+      assert.strictEqual(dirty(f), true, "style edits dirty the diagram");
+      assert.strictEqual(readFileSync(uriOf(f).fsPath, "utf8"), onDisk, "nothing is saved");
+
+      // A model edit (renaming the node's element) is saved at once; the diagram file is not.
+      await api.diagram.gesture(uriOf(f), { kind: "dblclick", id: "n2" });
+      await api.diagram.gesture(uriOf(f), { kind: "inline", text: "Motor", end: "enter" });
+      await waitFor(() => readFileSync(uriOf("tmp-fleet.sysml").fsPath, "utf8").includes("part def Motor"), 15000, "the model rename is saved");
+      assert.strictEqual(readFileSync(uriOf(f).fsPath, "utf8"), onDisk, "a model edit does not save the diagram file");
+      assert.strictEqual(dirty(f), true, "the diagram is still unsaved");
+
+      await api.diagram.save(uriOf(f));
+      await waitFor(() => { const t = readFileSync(uriOf(f).fsPath, "utf8"); return t.includes("UNCLASSIFIED") && t.includes("Fleet overview") && t.includes("#64b5f6"); }, 15000, "the saved file carries frame, banner and style");
+      await close();
+      await open(f);
+      assert.deepStrictEqual([d().frame, d().banner, d().nodes.find((n) => n.id === "n1")!.style], [{ title: "Fleet overview", kind: "bdd" }, "UNCLASSIFIED", { fill: "#64b5f6", font: { color: "red" } }], "restored after reopen");
+      answers.push("");
+      await vscode.commands.executeCommand("sysml.diagram.setBanner");
+      await waitFor(() => d().banner === undefined, 10000, "an empty banner removes it");
+    }, { changesModel: true })],
+
     ["Display Related Elements adds only the picked kind, and says so when everything related is already drawn", withFleet({
       "tmp-fleet-gen.sysmld": { kind: "general", root: "Fleet", nodes: [{ id: "n1", ref: "Fleet::Frigate", x: 40, y: 40, w: 160, h: 60 }] },
     }, async () => {

@@ -22,6 +22,7 @@ import { addElement, addElements, rootProblem } from "./create.js";
 import { copyNodes, pasteNodes, type DiagramClip } from "./clipboard.js";
 import { RELATED_LABELS, displayRelated, memberChoices, missingRelated, setMembers, FREE_KINDS, type RelatedKind } from "./related.js";
 import { applyAutoLayout, applyBoxPatches, applyDiagramStyle, applyEdgeLayout, materializePins, removeItems } from "./edits.js";
+import { STYLE_COMMANDS, styleCommand } from "./style-commands.js";
 import { activeAspect, applyAspect, applyCompartments, aspectsOf, deleteAspect, saveAspect } from "./style.js";
 import { defaultNameFor } from "./naming.js";
 import { listElements, relinkCandidates } from "./new-diagram.js";
@@ -1216,6 +1217,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const opts = this.opts(doc);
     const known = (i: unknown): i is string => typeof i === "string" && cur.nodes.some((n) => n.id === i);
     const selected = (Array.isArray(ids) ? ids : doc.selection).filter(known);
+    if ((STYLE_COMMANDS as readonly string[]).includes(command)) {
+      await styleCommand({ ui: this.ui, doc: cur, selected, now: () => this.activeDoc(doc), edit: (d, label) => this.edit(doc, d, label) }, command as never);
+      return;
+    }
     if (command === "copy") {
       const clip = copyNodes(cur, selected);
       if (!clip) { this.ui.notify("Select one or more nodes to copy."); return; }

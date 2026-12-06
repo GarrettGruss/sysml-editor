@@ -6,7 +6,10 @@
 export type ConnectRelation = "specialization" | "dependency" | "satisfy" | "verify" | "derivation" | "succession" | "transition" | "message" | "flow";
 
 /** Commands on the selected nodes that need the host (pickers, the shared clipboard). */
-export type NodeCommand = "showHideMembers" | "displayRelated" | "copy" | "paste";
+export type NodeCommand = "showHideMembers" | "displayRelated" | "copy" | "paste" | StyleCommand;
+
+/** Frame, banner and node style (D112): layout edits of the diagram file, never of the model. */
+export type StyleCommand = "nodeStyle" | "frame" | "banner";
 
 /** What a drag did to the dragged item: the delta asked for, the delta applied, and whether grid snapping or the parent clamp changed it. */
 export interface DragReport {

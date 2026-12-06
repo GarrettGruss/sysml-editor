@@ -247,6 +247,9 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
 const NODE_COMMANDS: readonly (readonly [string, NodeCommand])[] = [
   ["showHideParts", "showHideMembers"],
   ["displayRelated", "displayRelated"],
+  ["styleNodes", "nodeStyle"],
+  ["setFrame", "frame"],
+  ["setBanner", "banner"],
   ["copyNodes", "copy"],
   ["pasteNodes", "paste"],
 ];

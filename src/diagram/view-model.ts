@@ -11,7 +11,7 @@ import { endElement, relationOf } from "./relations.js";
 import { nestFamily } from "../edit/nest.js";
 import { unescapeTerminator } from "../edit/comment.js";
 import { DOC_SHAPES } from "./authoring.js";
-import { hiddenCompartments, layoutDirectionOf, showsContainment, showsLegend, visibleDocument } from "./style.js";
+import { bannerOf, frameOf, nodeStyleOf, hiddenCompartments, layoutDirectionOf, showsContainment, showsLegend, visibleDocument } from "./style.js";
 
 export type ShapeKind =
   | "definition" | "usage" | "package" | "requirement" | "port" | "unresolved"
@@ -62,6 +62,8 @@ export interface VmNode {
   tooltip?: string;
   /** The control node kind (`fork`, `join`, `decide`, `merge`) or pseudostate (`start`, `done`). */
   variant?: string;
+  /** Fill, line and font the user set on the node (D112). */
+  style?: { fill?: string; line?: string; fontColor?: string; bold?: boolean };
 }
 
 export interface NodeProps {
@@ -132,6 +134,9 @@ export interface ViewModel {
   layoutDirection?: "down" | "right";
   /** Sequence views: alternatives over message rows (D75). */
   fragments?: SeqFragment[];
+  /** The frame and the banner of the diagram (D112). */
+  frame?: { title?: string; kind?: string };
+  banner?: string;
 }
 
 /** An `alt` frame: each branch is a guard and the ids of its message edges. */
@@ -384,6 +389,8 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     const geometry: NonNullable<VmNode["geometry"]> = {};
     for (const k of ["x", "y", "w", "h"] as const) if (typeof n[k] === "number") geometry[k] = n[k];
     const out: VmNode = { id: n.id, shape: "unresolved", label: "", resolved: !!el };
+    const ns = nodeStyleOf(n);
+    if (Object.keys(ns).length) out.style = ns;
     if (Object.keys(geometry).length) out.geometry = geometry;
     if (!el) {
       out.unresolvedRef = referenceText(n);
@@ -593,5 +600,5 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     }
   }
   const fragments = doc.kind === "sequence" ? sequenceFragments(edges, resolution, doc) : [];
-  return { kind: doc.kind, root: doc.root, nodes, edges, descriptions: showsDescriptions(doc), ...(showsLegend(doc) ? { legend: true } : {}), ...(showsContainment(doc) ? { containment: true } : {}), ...(layoutDirectionOf(doc) ? { layoutDirection: layoutDirectionOf(doc)! } : {}), ...(fragments.length ? { fragments } : {}) };
+  return { kind: doc.kind, root: doc.root, nodes, edges, descriptions: showsDescriptions(doc), ...(showsLegend(doc) ? { legend: true } : {}), ...(showsContainment(doc) ? { containment: true } : {}), ...(layoutDirectionOf(doc) ? { layoutDirection: layoutDirectionOf(doc)! } : {}), ...(fragments.length ? { fragments } : {}), ...(frameOf(doc) ? { frame: frameOf(doc)! } : {}), ...(bannerOf(doc) ? { banner: bannerOf(doc)! } : {}) };
 }

@@ -84,6 +84,8 @@ A `.sysmld` file opens as a graphical General, Interconnection or Requirements v
 
 Press Ctrl+F (or the Find button) in a diagram to search the labels of the nodes shown: Enter and Shift+Enter step through the matches, and each match is selected and centred. Find changes neither the model text nor the layout.
 
+**Frame, banner and style.** **Set Diagram Frame...** draws a frame with a `kind title` tab round the diagram, **Set Diagram Banner...** draws a line of text (for example a classification marking) above and below it, and **Style...** in the node menu (or **Style Selected Nodes...**) sets the fill, line and font colour and bold of the selected nodes. They appear in exported images too. They are diagram state: they stay in memory until you save the diagram, are restored when it reopens, and a model edit never saves them.
+
 ### Edit the model from a diagram
 
 Use the palette to create elements and connections, rename inline, and edit in the properties panel; model edits are saved at once, while moves and resizes wait until you save the diagram.

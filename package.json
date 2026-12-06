@@ -99,6 +99,24 @@
         "enablement": "sysml.diagramActive"
       },
       {
+        "command": "sysml.diagram.styleNodes",
+        "title": "Style Selected Nodes…",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.setFrame",
+        "title": "Set Diagram Frame…",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.setBanner",
+        "title": "Set Diagram Banner…",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
         "command": "sysml.diagram.copyNodes",
         "title": "Copy Nodes",
         "category": "SysML",
@@ -508,6 +526,18 @@
         },
         {
           "command": "sysml.diagram.displayRelated",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.styleNodes",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.setFrame",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.setBanner",
           "when": "sysml.diagramActive"
         },
         {
