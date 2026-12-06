@@ -64,6 +64,11 @@ export class Tools {
   private readonly noticeLine = el("div", "props-notice");
   private suggestSeq = 0;
   private buttons: HTMLButtonElement[] = [];
+  /** The palette search (D111): filters the tools by name as the user types. */
+  private readonly searchInput = el("input", "palette-search");
+  private readonly searchClear = el("button", "palette-search-clear", "\u00d7");
+  private readonly searchRow = el("div", "palette-search-row");
+  private readonly noMatch = el("div", "palette-empty", "No tool matches.");
   /** "Show descriptions": the diagram style that shows or hides the first `doc` on the nodes. */
   readonly descriptionToggle = document.createElement("input");
   private readonly descriptionRow = el("label", "palette-toggle");
@@ -89,6 +94,19 @@ export class Tools {
     this.containmentToggle.addEventListener("change", () => this.cb.toggleContainment(this.containmentToggle.checked));
     this.containmentRow.title = "Draw a containment line from a requirement to the requirements it owns. Saved with the diagram layout; the model text does not change.";
     this.containmentRow.append(this.containmentToggle, document.createTextNode(" Containment"));
+    this.searchInput.type = "search";
+    this.searchInput.placeholder = "Search tools";
+    this.searchInput.setAttribute("aria-label", "Search palette tools");
+    this.searchInput.dataset.testid = "palette-search";
+    this.searchInput.addEventListener("input", () => this.applyFilter());
+    this.searchInput.addEventListener("keydown", (e) => { if (e.key === "Escape") this.search(""); e.stopPropagation(); });
+    this.searchClear.type = "button";
+    this.searchClear.title = "Clear the search";
+    this.searchClear.setAttribute("aria-label", "Clear the search");
+    this.searchClear.hidden = true;
+    this.searchClear.addEventListener("click", () => { this.search(""); this.searchInput.focus(); });
+    this.searchRow.append(this.searchInput, this.searchClear);
+    this.noMatch.hidden = true;
     this.palette.setAttribute("role", "toolbar");
     this.palette.setAttribute("aria-label", "Palette");
     this.props.setAttribute("role", "region");
@@ -108,7 +126,7 @@ export class Tools {
     this.containmentRow.hidden = vm.kind !== "requirements";
     if (this.kind === vm.kind) return;
     this.kind = vm.kind;
-    this.palette.replaceChildren(el("div", "panel-title", "Palette"));
+    this.palette.replaceChildren(el("div", "panel-title", "Palette"), this.searchRow);
     this.buttons = [];
     for (const item of paletteFor(vm.kind)) {
       const b = el("button", "palette-item", item.label);
@@ -120,7 +138,27 @@ export class Tools {
       this.palette.append(b);
       this.buttons.push(b);
     }
-    this.palette.append(this.descriptionRow, this.legendRow, this.containmentRow);
+    this.palette.append(this.noMatch, this.descriptionRow, this.legendRow, this.containmentRow);
+    this.applyFilter();
+  }
+
+  /** Type into the palette search (the test gesture and Escape use it too). */
+  search(text: string): void {
+    this.searchInput.value = text;
+    this.applyFilter();
+  }
+
+  /** Show the tools whose name contains the search text (case-insensitive); the active tool stays visible. */
+  private applyFilter(): void {
+    const q = this.searchInput.value.trim().toLowerCase();
+    let shown = 0;
+    for (const b of this.buttons) {
+      const on = q === "" || (b.textContent ?? "").toLowerCase().includes(q);
+      b.hidden = !on;
+      if (on) shown++;
+    }
+    this.searchClear.hidden = this.searchInput.value === "";
+    this.noMatch.hidden = shown > 0 || this.buttons.length === 0;
   }
 
   private isActive(item: PaletteItem): boolean {
@@ -305,13 +343,14 @@ export class Tools {
     input.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
-  state(): { palette: string[]; tool: string | undefined; properties: PropertiesState } {
+  state(): { palette: string[]; paletteSearch: string; tool: string | undefined; properties: PropertiesState } {
     const fields: PropertiesState["fields"] = {};
     for (const [k, i] of this.inputs) fields[k] = { value: i.value, disabled: i.disabled };
     const note = this.body.querySelector(".props-reason")?.textContent ?? undefined;
     const p = this.shown?.props;
     return {
-      palette: this.buttons.map((b) => b.textContent ?? ""),
+      palette: this.buttons.filter((b) => !b.hidden).map((b) => b.textContent ?? ""),
+      paletteSearch: this.searchInput.value,
       tool: this.tool?.kind === "add" ? this.tool.item.kind : this.tool?.kind,
       properties: { visible: !!this.shown || !!this.shownEdge, ...(this.shown ? { id: this.shown.id } : this.shownEdge ? { id: this.shownEdge.id, kind: this.shownEdge.elementKind ?? this.shownEdge.style } : {}), ...(p ? { kind: p.kind } : {}), ...(p?.qualifiedName !== undefined ? { qualifiedName: p.qualifiedName } : {}), fields, ...(note ? { note } : {}) },
     };

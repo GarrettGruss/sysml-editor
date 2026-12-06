@@ -84,6 +84,8 @@ A `.sysmld` file opens as a graphical General, Interconnection or Requirements v
 
 Press Ctrl+F (or the Find button) in a diagram to search the labels of the nodes shown: Enter and Shift+Enter step through the matches, and each match is selected and centred. Find changes neither the model text nor the layout.
 
+**Canvas tools.** The palette has a search field that lists only the tools whose name matches what you type (clear it with the x or Escape). The toolbar has **Snap** (snap to the 8 px grid while moving and resizing; on by default) and **Guides** (helper lines that line up the dragged element with its neighbours); both are kept with the open diagram view. While you drag a node, the containers that can take it (same nesting rules as nesting by dropping) are outlined and the others are faded; releasing over a faded one changes nothing. With two or more nodes selected, **Arrange in Row / Column / Grid** and **Same Width / Same Height / Same Size** are in the node menu and the command palette (`sysml.diagram.arrangeRow` and so on, `sysml.diagram.toggleSnap`, `sysml.diagram.toggleHelperLines`). These change the layout in memory only until you save the diagram; they never edit the model text.
+
 ### Edit the model from a diagram
 
 Use the palette to create elements and connections, rename inline, and edit in the properties panel; model edits are saved at once, while moves and resizes wait until you save the diagram.

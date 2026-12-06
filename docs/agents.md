@@ -149,7 +149,7 @@ off, every UI tool refuses and says which setting to change, and `sysml_ui_state
 | `sysml_ui_command` | Run an allowlisted command: any `sysml.*` command, undo, redo, save, save all, back, forward. Returns when it finishes or opens a prompt. |
 | `sysml_ui_answer` | Answer an open prompt (pick, picks, text, confirm, save path, cancel). Unanswered prompts time out as cancelled. |
 | `sysml_ui_state` | Active editor and dirty flag, diagram selections, open menus, undo and redo labels, user messages (drained on read), open prompts, navigation history, clipboard kind. |
-| `sysml_ui_diagram` | Replay a gesture in a diagram (select, drag, keys, context menu and click by label, palette, legend, connect, inline edit, ...) and observe nodes, menu, legend, clipboard. |
+| `sysml_ui_diagram` | Replay a gesture in a diagram (select, drag, keys, context menu and click by label, palette and palette search, legend, snap and helper-line toggles, drag with drop feedback, connect, inline edit, ...) and observe nodes, menu, legend, palette, drop feedback, clipboard. |
 | `sysml_ui_requirements` | Open a view (table, matrix, document), click, type, drag a section in the contents, export the matrix, observe. |
 | `sysml_ui_tree` | List, select one node, collapse all, and run the tree commands a node offers. Selecting several nodes is refused (the tree API cannot). |
 | `sysml_ui_screenshot` | A PNG of a diagram or requirements webview (only that webview, never the screen). |
