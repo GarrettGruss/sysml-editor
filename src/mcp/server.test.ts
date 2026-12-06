@@ -81,6 +81,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_rename_element: { element: "P::Engine", newName: "Motor" },
   sysml_add_case_member: { owner: "P::Drive", kind: "actor", name: "driver", type: "Engine" },
   sysml_duplicate_element: { element: "P::Car::engine" },
+  sysml_export_package: { package: "P", file: "x.sysml" },
   sysml_state_action: { state: "P::S", kind: "entry", op: "add", action: "init" },
   sysml_set_expression: { element: "P::Car::n", text: "2 + 3" },
   sysml_delete_impact: { element: "P::Car::engine" },
@@ -208,6 +209,9 @@ describe("MCP server over HTTP", () => {
         host.disk.set(ROOT + "m.sysml", M_TEXT);
         index.setDocument(ROOT + "m.sysml", M_TEXT);
         diagrams.files.delete("car.sysmld");
+        host.buffers.delete(ROOT + "x.sysml");
+        host.disk.delete(ROOT + "x.sysml");
+        index.removeDocument(ROOT + "x.sysml");
         diagrams.files.set("ports-general.sysmld", fixtureDiagram("ports-general.sysmld"));
       };
       reset();

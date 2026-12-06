@@ -10,9 +10,11 @@ export interface EditRecord {
   edits: TextEdit[];
   before: ReadonlyMap<string, string>;
   after: ReadonlyMap<string, string>;
+  /** Files the edit created: absent before, this text after. */
+  created?: readonly { uri: string; text: string }[];
 }
 
-export function makeRecord(edits: readonly TextEdit[], before: ReadonlyMap<string, string>): EditRecord {
+export function makeRecord(edits: readonly TextEdit[], before: ReadonlyMap<string, string>, created: readonly { uri: string; text: string }[] = []): EditRecord {
   const after = new Map<string, string>();
   const base = new Map<string, string>();
   for (const [uri, es] of groupByUri([...edits])) {
@@ -20,7 +22,7 @@ export function makeRecord(edits: readonly TextEdit[], before: ReadonlyMap<strin
     base.set(uri, text);
     after.set(uri, applyEdits(text, es));
   }
-  return { edits: [...edits], before: base, after };
+  return { edits: [...edits], before: base, after, ...(created.length ? { created: [...created] } : {}) };
 }
 
 /** The edits that turn `after` back into `before`: each planned edit, shifted by the edits before it. */
@@ -47,8 +49,13 @@ function name(uri: string): string {
 
 /** The text to revert, or why it cannot be: every touched document must still be exactly as the edit left it. */
 export function planUndo(rec: EditRecord, current: ReadonlyMap<string, string | undefined>): UndoPlan {
+  // A created file that was edited cannot be removed: the edit is refused as a whole, like any changed file.
+  for (const f of rec.created ?? []) {
+    const now = current.get(f.uri);
+    if (now !== undefined && now !== f.text) return { ok: false, reason: `${name(f.uri)} was changed after the edit, so the edit cannot be reverted automatically.` };
+  }
   // Already reverted (for example by Undo in the text editor): nothing to do.
-  if ([...rec.before].every(([uri, t]) => current.get(uri) === t)) return { ok: true, edits: [], expected: new Map(rec.before) };
+  if ([...rec.before].every(([uri, t]) => current.get(uri) === t) && (rec.created ?? []).every((f) => current.get(f.uri) === undefined)) return { ok: true, edits: [], expected: new Map(rec.before) };
   for (const [uri, after] of rec.after) {
     if (current.get(uri) !== after) return { ok: false, reason: `${name(uri)} was changed after the edit, so the edit cannot be reverted automatically.` };
   }
@@ -57,6 +64,10 @@ export function planUndo(rec: EditRecord, current: ReadonlyMap<string, string | 
 
 /** The edits to repeat: every touched document must be exactly as it was before the edit. */
 export function planRedo(rec: EditRecord, current: ReadonlyMap<string, string | undefined>): UndoPlan {
+  for (const f of rec.created ?? []) {
+    const now = current.get(f.uri);
+    if (now !== undefined && now !== f.text) return { ok: false, reason: `${name(f.uri)} exists again with other content, so the edit cannot be repeated automatically.` };
+  }
   if ([...rec.after].every(([uri, t]) => current.get(uri) === t)) return { ok: true, edits: [], expected: new Map(rec.after) };
   for (const [uri, before] of rec.before) {
     if (current.get(uri) !== before) return { ok: false, reason: `${name(uri)} was changed since the edit was undone, so the edit cannot be repeated automatically.` };
