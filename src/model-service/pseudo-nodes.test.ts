@@ -102,7 +102,7 @@ describe("state authoring through the service (D113, D115)", () => {
     expect((await svc.addElement(q("P::Lamp"), { kind: "start", target: "nope" })).ok).toBe(false);
     ok(await svc.addElement(q("P::Eng"), { kind: "exhibit state", name: "running" }));
     expect(host.disk.get(U)).toContain("exhibit state running;");
-    expect((await svc.addElement(q("P::P"), { kind: "exhibit state", name: "x" })).ok).toBe(false);
+    expect((await svc.addElement(q("P"), { kind: "exhibit state", name: "x" })).ok).toBe(false);
     expect((await svc.addElement(q("P::Lamp"), { kind: "exhibit state", name: "x" })).ok).toBe(false);
   });
   test("entry, do and exit are added, changed and removed as one saved edit each", async () => {

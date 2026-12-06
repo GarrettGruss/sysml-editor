@@ -63,7 +63,7 @@ describe("entry, do and exit", () => {
     const d = apply(planAddStateAction(i2.ix, i2.q("P::Lamp"), "do", "action glow"), e);
     expect(d).toContain("do action glow;");
     const i3 = setup(d);
-    expect(stateActions(i3.ix, i3.q("P::Lamp")).map((a) => `${a.kind}:${a.text}`)).toEqual(["entry:action warmUp", "do:action glow"]);
+    expect(stateActions(i3.ix, i3.q("P::Lamp")).map((a) => `${a.kind}:${a.text}`)).toEqual(["entry:warmUp", "do:glow"]);
     expect(planAddStateAction(i3.ix, i3.q("P::Lamp"), "entry", "other")).toMatchObject({ ok: false });
   });
   test("set replaces the text and keeps the rest; remove deletes the member", () => {

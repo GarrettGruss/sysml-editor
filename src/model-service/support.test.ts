@@ -28,7 +28,7 @@ describe("palette", () => {
 describe("tree and dialog helpers", () => {
   it("offers package, definitions and usages under a package and usages under others", () => {
     expect(allowedChildKinds(q("P"))).toEqual(expect.arrayContaining(["package", "part def", "port def", "attribute def", "item def", "action def", "requirement def", "part", "port", "attribute", "item", "action", "requirement", "verification"]));
-    expect(allowedChildKinds(q("P::Vehicle"))).toEqual(["part", "port", "attribute", "item", "action", "state", "requirement", "verification"]);
+    expect(allowedChildKinds(q("P::Vehicle"))).toEqual(["part", "port", "attribute", "item", "action", "state", "requirement", "verification", "exhibit state"]);
     expect(allowedChildKinds(q("P::Vehicle"))).not.toContain("fork");
   });
   it("validates names", () => {
