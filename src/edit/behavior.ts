@@ -8,7 +8,7 @@
  *   message     `message [name] [of T] from a to b;`, written as `then message ...;` directly after the last
  *               message in time order when there is one, which orders it after that message
  */
-import { analyze, inheritedMembers, interactionOf, participantChain, isActionNode, isControlNode, isStateNode, isSynthetic, parseTransition, quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { analyze, virtualNode, inheritedMembers, interactionOf, participantChain, isActionNode, isControlNode, isStateNode, isSynthetic, parseTransition, quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { insertDecls } from "./body.js";
 import { deleteEdit, refsAndImports } from "./delete.js";
 import { checkElement, describeElement } from "./guard.js";
@@ -496,6 +496,38 @@ export function planDeleteBehavior(index: ModelIndex, el: Element): PlanResult {
 }
 
 
+
+// ------------------------------------------------------------------------------ start and done nodes
+
+/**
+ * The start or done node of an action written on its own (design D113): `first start;` first in the body, `then done;` last.
+ * Each exists once in an action. The result is read back, so a form the grammar would take for something else is refused.
+ */
+export function planAddPseudoNode(index: ModelIndex, owner: Element, kind: "start" | "done"): PlanResult {
+  const c = checkElement(index, owner);
+  if (!c.ok) return c;
+  if (owner.kind !== "action" && owner.kind !== "action def") return fail(`A ${kind} node belongs in an action or an action definition, not in ${describeElement(owner)}.`);
+  if (analyze(index, owner).nodes.some((n) => n.kind === kind)) return fail(`${describeElement(owner)} already has a ${kind} node.`);
+  if (kind === "done" && !owner.members.some((m) => isActionNode(m) || isControlNode(m) || m.kind === "first")) return fail(`${describeElement(owner)} has no node for done to follow; add an action or the start node first.`);
+  const decl = kind === "start" ? "first start;" : "then done;";
+  // `then done;` is not accepted straight after a flow or a succession statement: the end of the body first, then right after the last node.
+  const lastNode = [...owner.members].reverse().find((m) => isActionNode(m) || isControlNode(m));
+  const positions: Position[] = kind === "start" ? ["start"] : lastNode && lastNode !== owner.members[owner.members.length - 1] ? ["end", { after: lastNode }] : ["end"];
+  let first: PlanResult | undefined;
+  for (const pos of positions) {
+    const ins = insertDecls(index, owner, [decl], pos);
+    if (!ins.ok) return ins;
+    const v = checked(index, owner, { ok: true, edits: ins.edits, description: `Add the ${kind} node to ${describeElement(owner)}` });
+    if (!v.ok) { first ??= v; continue; }
+    const now = after(index, owner, ins.edits);
+    if (now && analyze(now.index, now.owner).nodes.some((n) => n.kind === kind)) return v;
+    first ??= fail(`The ${kind} node would not be read back as written; nothing was changed.`);
+  }
+  return first ?? fail("Nothing to insert.");
+}
+
+/** Whether the action has the node already (the palette hides nothing, the refusal says it). */
+export const hasPseudoNode = (index: ModelIndex, owner: Element, kind: "start" | "done"): boolean => analyze(index, owner).nodes.includes(virtualNode(owner, kind));
 
 // ------------------------------------------------------------------------------ connecting from the diagram
 

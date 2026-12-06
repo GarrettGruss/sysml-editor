@@ -30,6 +30,8 @@ Columns: *Diagram* is any diagram view that offers the construct. *Tree* is the 
 | action def | create (General), rename, delete, properties | create, rename, delete | — | create, rename, delete, set properties | |
 | action | create (General, Action Flow), rename, delete, properties | create, rename, delete | — | create, rename, delete, set properties | Action Flow nodes. |
 | perform, send, accept, assign, terminate, if, while, loop, for | read only | text only | — | text only | Drawn as action nodes. Not created by any tool. Tree delete and rename not verified. |
+| start, done (`first start;`, `then done;`) | create (Action Flow palette: Start, Done), delete from model | create (Add Child on an action) | — | create (`kind` start or done, no name) | Once each per action; done needs a node to follow. Written first and last in the body. |
+| item in an action (`in item parcel : Parcel;`) | items compartment lists them; Add Item... on the action node (name, direction, type); rename, delete | create, rename, delete | — | create (`direction` in, out, inout), rename, delete | The compartment is shown or hidden like the others (diagram style). |
 | fork, join, decide, merge | create (Action Flow), rename, delete | create, rename, delete | — | create, rename, delete | Need a name. Only inside an action or action def. |
 | succession (`first a then b;`) | create (Action Flow), delete from model | — | — | create (guard optional), delete | Guard: agent only. `then x;` written inside a node cannot be deleted alone. |
 | flow (`flow from a.x to b.y;`) | read only | text only | — | text only | Drawn in Action Flow. No create tool. |

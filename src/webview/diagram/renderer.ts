@@ -866,6 +866,7 @@ export class SvgRenderer implements DiagramRenderer {
       ...(n.resolved ? [{ label: "Copy", action: "copy" as const }] : []),
       ...(editable ? [{ label: "Duplicate", action: "duplicate" as const }] : []),
       ...(n.resolved && editable ? [{ label: "Redefine Inherited Feature\u2026", action: "redefine" as const }] : []),
+      ...(editable && n.shape === "action" ? [{ label: "Add Item\u2026", action: "addItem" as const }] : []),
       ...(n.resolved ? [{ label: "Style\u2026", action: "nodeStyle" as const }] : []),
       ...(n.resolved ? [
       { label: n.faded ? "Unfade" : "Fade", action: n.faded ? "unfade" as const : "fade" as const },
@@ -932,6 +933,7 @@ export class SvgRenderer implements DiagramRenderer {
     else if (action === "description") this.openDocEditor(id);
     else if (action === "goto") this.cb.onModel({ kind: "goToDefinition", id });
     else if (action === "redefine") this.cb.onModel({ kind: "redefine", id });
+    else if (action === "addItem") this.cb.onModel({ kind: "addItem", id });
     else if (action === "duplicate") this.cb.onModel({ kind: "duplicate", ids: this.ia.selection.includes(id) ? [...this.ia.selection] : [id] });
     else if (action === "deleteModel") this.cb.onModel({ kind: "deleteFromModel", ids: this.ia.selection.includes(id) ? [...this.ia.selection] : [id] });
     else if (action === "remove") {
@@ -1884,7 +1886,7 @@ const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
 ];
 const isAlign = (a: string): a is AlignCommand => a in ALIGN_BY_COMMAND;
 const FREE_DIAGRAMS = new Set(["general", "interconnection", "requirements"]);
-type MenuAction = "duplicate" | "redefine" | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
+type MenuAction = "duplicate" | "redefine" | "addItem" | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
 
 /** `light`, `dark` or `hc`, from the classes VS Code puts on the webview body. */
 function themeOf(): string {
@@ -1909,7 +1911,7 @@ function hit(scene: Scene, p: Pt): string | undefined {
 /** The size and look of the palette ghost of a kind: a control node is its fixed small shape, others a box sized for the keyword and the name. */
 function ghostBox(kind: string, name: string, measure: Measure): { w: number; h: number; rx: number; keyword?: string; control?: boolean } {
   if (UNNAMED_KINDS.has(kind)) {
-    const shape = kind === "fork" || kind === "join" ? "fork" : "decision";
+    const shape = kind === "start" || kind === "done" ? kind : kind === "fork" || kind === "join" ? "fork" : "decision";
     const c = describeBox({ id: "ghost", shape, label: "", resolved: true }, measure);
     return { w: c.w, h: c.h, rx: 0, control: true };
   }

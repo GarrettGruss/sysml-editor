@@ -863,6 +863,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         }
         const owner = ownerT?.element ?? (intent.ownerId === undefined ? resolveReference({ ref: d.root }, d, this.model.index, this.opts(doc)) : undefined);
         if (!owner) return this.notice(doc, "The element to add to could not be found; it may be unresolved.");
+        if (intent.paletteKind === "start" || intent.paletteKind === "done") {
+          // The start and done nodes of an action have no name: `first start;` and `then done;`, once each.
+          const r = await actions.service.addElement(owner, { kind: intent.paletteKind }, { ...origin, placement: { diagram: origin.diagram, ...(intent.ownerId !== undefined ? { parentNode: intent.ownerId } : {}), x: intent.x, y: intent.y } });
+          const shown = await actions.report(r, `Added ${intent.paletteKind} node`);
+          if (!shown.ok) this.notice(doc, shown.reason);
+          return;
+        }
         // The name was confirmed in the inline input (no quick input); a name missing from an older caller is the default one.
         const name = typeof intent.name === "string" ? intent.name : defaultNameFor(this.model.index, owner, intent.paletteKind);
         const problem = nameProblem(name, owner, undefined, this.model.index);
@@ -996,6 +1003,26 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (refusal) return void (await actions.report(refusal, ""));
         const r = await actions.redefine(t.element, { origin });
         if (r && !r.ok) this.notice(doc, r.reason);
+        return;
+      }
+      case "addItem": {
+        const t = this.targetOf(doc, intent.id);
+        if (!t) return;
+        const refusal = actions.service.refuseIfInherited(t, "extended");
+        if (refusal) return void (await actions.report(refusal, ""));
+        const owner = t.element;
+        const name = await this.ui.input({ title: "New item", prompt: `Name of the new item in ${owner.name ?? owner.kind}`, validateInput: (v) => nameProblem(v, owner, undefined, this.model.index) });
+        if (name === undefined) return;
+        const problem = nameProblem(name, owner, undefined, this.model.index);
+        if (problem) return this.notice(doc, problem);
+        const dir = await this.ui.pick([{ label: "in", description: "an input item" }, { label: "out", description: "an output item" }, { label: "inout", description: "an item in and out" }, { label: "none", description: "no direction" }], { title: "Direction of the item", placeHolder: "in, out, inout or none" });
+        if (!dir) return;
+        const types = typeCandidates(this.model.index, { kind: "item" } as Element, "");
+        const type = await this.ui.pick([{ label: "(no type)", description: "" }, ...types.map((x) => ({ label: x.name, description: x.qualifiedName }))], { title: "Type of the item", placeHolder: "Choose an item definition, or no type", matchOnDescription: true });
+        if (!type) return;
+        const r = await actions.service.addElement(owner, { kind: "item", name, ...(dir.label !== "none" ? { direction: dir.label as "in" | "out" | "inout" } : {}), ...(type.description ? { type: type.description } : {}) }, { ...origin });
+        const shown = await actions.report(r, `Added item ${name}`);
+        if (!shown.ok) this.notice(doc, shown.reason);
         return;
       }
       case "duplicate": {
