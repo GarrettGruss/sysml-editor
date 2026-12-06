@@ -48,8 +48,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 9. Canvas tools (#380)
 
-- [ ] 9.1 Palette search, snap toggle and helper lines in the webview; tests in `src/webview/diagram/`
-- [ ] 9.2 Drop-target feedback, row/column/grid arrange, same size; test; confirm no model edit or layout save
+- [x] 9.1 Palette search, snap toggle and helper lines in the webview; tests in `src/webview/diagram/`
+- [x] 9.2 Drop-target feedback, row/column/grid arrange, same size; test; confirm no model edit or layout save
 
 ## 10. Visibility controls (#381, #64)
 
