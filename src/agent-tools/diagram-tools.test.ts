@@ -390,3 +390,26 @@ describe("sysml_diagram_view", () => {
     expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", expose: "No::Such" })).toContain("No package");
   });
 });
+
+describe("sysml_diagram_view frame, banner and style", () => {
+  it("sets and clears a frame, a banner and node style as a layout edit", async () => {
+    const { ctx, diagrams } = setup();
+    diagrams.open.add("ports-general.sysmld");
+    const d = () => diagrams.files.get("ports-general.sysmld") as DiagramDocument;
+    const r = await ok(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", frame: { title: "Power", kind: "ibd" }, banner: "UNCLASSIFIED", style: { nodes: ["n1"], fill: "#aabbcc", fontColor: "red", bold: true } });
+    expect(r).toMatchObject({ applied: "editor", edit: "layout" });
+    expect(d().frame).toEqual({ title: "Power", kind: "ibd" });
+    expect(d().banner).toBe("UNCLASSIFIED");
+    expect(d().nodes.find((n) => n.id === "n1")!.style).toMatchObject({ fill: "#aabbcc", font: { color: "red", bold: true } });
+    await ok(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", frame: { title: "" }, banner: "", style: { nodes: ["n1"], reset: true } });
+    expect(d().frame).toBeUndefined();
+    expect(d().banner).toBeUndefined();
+    expect(d().nodes.find((n) => n.id === "n1")!.style).toBeUndefined();
+  });
+  it("refuses a bad colour, an unknown node and a malformed frame", async () => {
+    const { ctx } = setup();
+    expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", style: { nodes: ["n1"], fill: "red;x" } })).toContain("colour");
+    expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", style: { nodes: ["nope"], fill: "red" } })).toContain("No node with id");
+    expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", frame: { title: 3 } })).toBeTruthy();
+  });
+});

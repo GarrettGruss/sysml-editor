@@ -13,6 +13,77 @@ export const exposedPackage = (doc: Pick<DiagramDocument, "style">): { package: 
   return typeof e === "string" && e !== "" ? { package: e, recursive: doc.style?.recursive === true } : undefined;
 };
 
+// ---- frame, banner and node style (D112) ----------------------------------------------------
+
+/** A colour the diagram accepts: `#rgb`, `#rrggbb`, `#rrggbbaa` or a CSS colour name. Anything else is ignored, so a hand-edited file cannot inject markup. */
+export const isColor = (c: unknown): c is string => typeof c === "string" && /^(#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|[a-zA-Z]{3,20})$/.test(c);
+
+export interface NodeStyle { fill?: string; line?: string; fontColor?: string; bold?: boolean }
+export type NodeStylePatch = { [K in keyof NodeStyle]?: NodeStyle[K] | null };
+
+/** The fill, line and font a node stores in its style; invalid values are left out. */
+export function nodeStyleOf(n: Pick<DiagramNode, "style">): NodeStyle {
+  const s = n.style;
+  const out: NodeStyle = {};
+  if (isColor(s?.fill)) out.fill = s!.fill as string;
+  if (isColor(s?.line)) out.line = s!.line as string;
+  const font = s?.font as { color?: unknown; bold?: unknown } | undefined;
+  if (font && typeof font === "object") {
+    if (isColor(font.color)) out.fontColor = font.color;
+    if (font.bold === true) out.bold = true;
+  }
+  return out;
+}
+
+/** Set or clear (`null`) the style of nodes `ids`; undefined when nothing changes or a colour is not valid. */
+export function applyNodeStyle(doc: DiagramDocument, ids: readonly string[], patch: NodeStylePatch): DiagramDocument | undefined {
+  for (const k of ["fill", "line", "fontColor"] as const) if (patch[k] != null && !isColor(patch[k])) return undefined;
+  const want = new Set(ids);
+  let changed = false;
+  const nodes = doc.nodes.map((n): DiagramNode => {
+    if (!want.has(n.id)) return n;
+    const cur = nodeStyleOf(n);
+    const next: NodeStyle = { ...cur };
+    for (const k of ["fill", "line", "fontColor"] as const) if (patch[k] !== undefined) { if (patch[k] === null) delete next[k]; else next[k] = patch[k] as string; }
+    if (patch.bold !== undefined) { if (patch.bold) next.bold = true; else delete next.bold; }
+    if (JSON.stringify(next) === JSON.stringify(cur)) return n;
+    changed = true;
+    const { style, ...rest } = n;
+    const kept: Record<string, unknown> = { ...style };
+    delete kept.fill; delete kept.line; delete kept.font;
+    if (next.fill) kept.fill = next.fill;
+    if (next.line) kept.line = next.line;
+    if (next.fontColor || next.bold) kept.font = { ...(next.fontColor ? { color: next.fontColor } : {}), ...(next.bold ? { bold: true } : {}) };
+    return Object.keys(kept).length ? { ...rest, style: kept } : rest;
+  });
+  return changed ? { ...doc, nodes } : undefined;
+}
+
+export const frameOf = (doc: Pick<DiagramDocument, "frame">): { title?: string; kind?: string } | undefined => {
+  const f = doc.frame;
+  if (!f || typeof f !== "object") return undefined;
+  const title = typeof f.title === "string" && f.title.trim() ? f.title.trim() : undefined;
+  const kind = typeof f.kind === "string" && f.kind.trim() ? f.kind.trim() : undefined;
+  return title || kind ? { ...(title ? { title } : {}), ...(kind ? { kind } : {}) } : undefined;
+};
+export const bannerOf = (doc: Pick<DiagramDocument, "banner">): string | undefined => (typeof doc.banner === "string" && doc.banner.trim() ? doc.banner.trim() : undefined);
+
+/** Set the frame (`null` or empty: none); undefined when nothing changes. */
+export function applyFrame(doc: DiagramDocument, frame: { title?: string; kind?: string } | null): DiagramDocument | undefined {
+  const next = frame ? frameOf({ frame }) : undefined;
+  if (JSON.stringify(next) === JSON.stringify(frameOf(doc))) return undefined;
+  const { frame: _f, ...rest } = doc;
+  return next ? { ...rest, frame: next } : (rest as DiagramDocument);
+}
+
+/** Set the banner text (`null` or empty: none); undefined when nothing changes. */
+export function applyBanner(doc: DiagramDocument, text: string | null): DiagramDocument | undefined {
+  const next = text === null ? undefined : text.trim() || undefined;
+  if (next === bannerOf(doc)) return undefined;
+  const { banner: _b, ...rest } = doc;
+  return next ? { ...rest, banner: next } : (rest as DiagramDocument);
+}
+
 export const showsLegend = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.legend === true;
 
 export const showsContainment = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.containment === true;
