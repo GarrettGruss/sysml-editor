@@ -22,6 +22,8 @@ import { addElement, addElements, rootProblem } from "./create.js";
 import { copyNodes, pasteNodes, type DiagramClip } from "./clipboard.js";
 import { RELATED_LABELS, displayRelated, memberChoices, missingRelated, setMembers, FREE_KINDS, type RelatedKind } from "./related.js";
 import { applyAutoLayout, applyBoxPatches, applyDiagramStyle, applyEdgeLayout, materializePins, removeItems } from "./edits.js";
+import { STYLE_COMMANDS, styleCommand } from "./style-commands.js";
+import { VISIBILITY_COMMANDS, visibilityCommand } from "./visibility-commands.js";
 import { activeAspect, applyAspect, applyCompartments, aspectsOf, deleteAspect, saveAspect } from "./style.js";
 import { defaultNameFor } from "./naming.js";
 import { listElements, relinkCandidates } from "./new-diagram.js";
@@ -862,6 +864,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         }
         const owner = ownerT?.element ?? (intent.ownerId === undefined ? resolveReference({ ref: d.root }, d, this.model.index, this.opts(doc)) : undefined);
         if (!owner) return this.notice(doc, "The element to add to could not be found; it may be unresolved.");
+        if (intent.paletteKind === "start" || intent.paletteKind === "done") {
+          // The start and done nodes of an action have no name: `first start;` and `then done;`, once each.
+          const r = await actions.service.addElement(owner, { kind: intent.paletteKind }, { ...origin, placement: { diagram: origin.diagram, ...(intent.ownerId !== undefined ? { parentNode: intent.ownerId } : {}), x: intent.x, y: intent.y } });
+          const shown = await actions.report(r, `Added ${intent.paletteKind} node`);
+          if (!shown.ok) this.notice(doc, shown.reason);
+          return;
+        }
         // The name was confirmed in the inline input (no quick input); a name missing from an older caller is the default one.
         const name = typeof intent.name === "string" ? intent.name : defaultNameFor(this.model.index, owner, intent.paletteKind);
         const problem = nameProblem(name, owner, undefined, this.model.index);
@@ -885,6 +894,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           const refusal = actions.service.refuseIfInherited(a, intent.relation === "specialization" ? "specialized" : "made a dependency client");
           const r = refusal ?? (intent.relation === "specialization" ? await actions.service.specialize(a.element, b.element, origin) : await actions.service.dependency(a.element, b.element, undefined, origin));
           const shown = await actions.report(r, `Added ${intent.relation}`);
+          if (!shown.ok) this.notice(doc, shown.reason);
+          return;
+        }
+        if (intent.relation === "include") {
+          // `include use case i : U;` in the including use case: a model edit saved at once; the include line is derived from it.
+          const refusal = actions.service.refuseIfInherited(a, "extended");
+          const r = refusal ?? (await actions.service.relate(a.element, b.element, "include", origin));
+          const shown = await actions.report(r, "Added include");
           if (!shown.ok) this.notice(doc, shown.reason);
           return;
         }
@@ -995,6 +1012,26 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (refusal) return void (await actions.report(refusal, ""));
         const r = await actions.redefine(t.element, { origin });
         if (r && !r.ok) this.notice(doc, r.reason);
+        return;
+      }
+      case "addItem": {
+        const t = this.targetOf(doc, intent.id);
+        if (!t) return;
+        const refusal = actions.service.refuseIfInherited(t, "extended");
+        if (refusal) return void (await actions.report(refusal, ""));
+        const owner = t.element;
+        const name = await this.ui.input({ title: "New item", prompt: `Name of the new item in ${owner.name ?? owner.kind}`, validateInput: (v) => nameProblem(v, owner, undefined, this.model.index) });
+        if (name === undefined) return;
+        const problem = nameProblem(name, owner, undefined, this.model.index);
+        if (problem) return this.notice(doc, problem);
+        const dir = await this.ui.pick([{ label: "in", description: "an input item" }, { label: "out", description: "an output item" }, { label: "inout", description: "an item in and out" }, { label: "none", description: "no direction" }], { title: "Direction of the item", placeHolder: "in, out, inout or none" });
+        if (!dir) return;
+        const types = typeCandidates(this.model.index, { kind: "item" } as Element, "");
+        const type = await this.ui.pick([{ label: "(no type)", description: "" }, ...types.map((x) => ({ label: x.name, description: x.qualifiedName }))], { title: "Type of the item", placeHolder: "Choose an item definition, or no type", matchOnDescription: true });
+        if (!type) return;
+        const r = await actions.service.addElement(owner, { kind: "item", name, ...(dir.label !== "none" ? { direction: dir.label as "in" | "out" | "inout" } : {}), ...(type.description ? { type: type.description } : {}) }, { ...origin });
+        const shown = await actions.report(r, `Added item ${name}`);
+        if (!shown.ok) this.notice(doc, shown.reason);
         return;
       }
       case "duplicate": {
@@ -1174,6 +1211,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private selectIds(doc: SysmlDiagramDocument, ids: string[]): void {
     if (!ids.length) return;
     doc.selection = ids;
+    this.syncSelectionKey();
     let sent = false;
     for (const p of this.panels.get(doc.key) ?? []) {
       if (p.ready && p.lastHash !== undefined) { this.post(p, { type: "select", ids }); sent = true; }
@@ -1217,6 +1255,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const opts = this.opts(doc);
     const known = (i: unknown): i is string => typeof i === "string" && cur.nodes.some((n) => n.id === i);
     const selected = (Array.isArray(ids) ? ids : doc.selection).filter(known);
+    if ((VISIBILITY_COMMANDS as readonly string[]).includes(command)) {
+      await visibilityCommand({ ui: this.ui, index, opts, doc: cur, vm: doc.state.viewModel, selected, now: () => this.activeDoc(doc), edit: (d, label) => this.edit(doc, d, label), select: (ids) => this.selectIds(doc, ids) }, command as never, id);
+      return;
+    }
+    if ((STYLE_COMMANDS as readonly string[]).includes(command)) {
+      await styleCommand({ ui: this.ui, doc: cur, selected, now: () => this.activeDoc(doc), edit: (d, label) => this.edit(doc, d, label) }, command as never);
+      return;
+    }
     if (command === "copy") {
       const clip = copyNodes(cur, selected);
       if (!clip) { this.ui.notify("Select one or more nodes to copy."); return; }

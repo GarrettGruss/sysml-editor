@@ -50,6 +50,8 @@ The **SysML Model** view in the activity bar is a tree of the elements in your w
 
 Three settings tune the tree and apply at once: `sysml.tree.sort` (`source` or `alphabetical`), `sysml.tree.qualifiedNames` (show `A::B::c` labels) and `sysml.tree.relations` (a Relations branch under each element that declares types, specializations, subsettings, redefinitions, references or connection ends).
 
+**Structure branches.** With `sysml.tree.structure` on, each element gets branches below it: a definition lists its Specializations and Usages, a usage or definition its Type chain, a usage its Inherited features, and every element its Related elements (what it references and what references it). Selecting an entry opens its declaration in the text. The branches refresh when files change.
+
 Selecting an element in the tree also selects its node in every open diagram that shows it (selection only; no diagram is changed or saved; `sysml.tree.selectInDiagrams`). Toggles for what the tree lists: `sysml.tree.showMemberships` (imports and exposes), `sysml.tree.showStandardLibraries`, `sysml.tree.showUserLibraries` and `sysml.tree.showRootNamespaces`. A **Libraries** category lists the standard library and the user library folders, which are read-only. **SysML: Add Library Folder...** (also on a folder in the tree) records a workspace folder, or a folder inside one, in the workspace setting `sysml.libraries.folders`; nothing is written into the model. Editor commands and agent tools refuse to edit a file in a library folder with a message; the files themselves stay writable on disk.
 
 Drag an element in the tree onto another element to move its declaration there. It is saved at once and one Undo reverses it; a target that cannot own it, a move into the element itself or its own content, or a library is refused with a message and nothing changes.
@@ -84,6 +86,12 @@ A `.sysmld` file opens as a graphical General, Interconnection or Requirements v
 
 Press Ctrl+F (or the Find button) in a diagram to search the labels of the nodes shown: Enter and Shift+Enter step through the matches, and each match is selected and centred. Find changes neither the model text nor the layout.
 
+**Visibility controls.** The node menu hides, fades and pins the selected nodes (a pinned node keeps its place on Auto-layout), and hides all content, shows only valued content or resets it. The toolbar View menu turns node icons and inherited members (also those of standard libraries) on or off, filters nodes by kind or state and then selects, collapses, expands, shows, hides, fades or pins them, exposes a package (its members, and with Recursive those of nested packages) and shows hidden nodes. **Display Paths** draws the relationships between two or more selected nodes, and **Select Same Kind** and **Select Same Owner** extend the selection. These are diagram state: they stay in memory until you save the diagram and never change the model text.
+
+**Canvas tools.** The palette has a search field that lists only the tools whose name matches what you type (clear it with the x or Escape). The toolbar has **Snap** (snap to the 8 px grid while moving and resizing; on by default) and **Guides** (helper lines that line up the dragged element with its neighbours); both are kept with the open diagram view. While you drag a node, the containers that can take it (same nesting rules as nesting by dropping) are outlined and the others are faded; releasing over a faded one changes nothing. With two or more nodes selected, **Arrange in Row / Column / Grid** and **Same Width / Same Height / Same Size** are in the node menu and the command palette (`sysml.diagram.arrangeRow` and so on, `sysml.diagram.toggleSnap`, `sysml.diagram.toggleHelperLines`). These change the layout in memory only until you save the diagram; they never edit the model text.
+
+**Frame, banner and style.** **Set Diagram Frame...** draws a frame with a `kind title` tab round the diagram, **Set Diagram Banner...** draws a line of text (for example a classification marking) above and below it, and **Style...** in the node menu (or **Style Selected Nodes...**) sets the fill, line and font colour and bold of the selected nodes. They appear in exported images too. They are diagram state: they stay in memory until you save the diagram, are restored when it reopens, and a model edit never saves them.
+
 ### Edit the model from a diagram
 
 Use the palette to create elements and connections, rename inline, and edit in the properties panel; model edits are saved at once, while moves and resizes wait until you save the diagram.
@@ -94,7 +102,7 @@ Use the palette to create elements and connections, rename inline, and edit in t
 
 ### Model behaviour
 
-Action Flow, State Transition and Sequence views (the picture shows an Action Flow View) draw actions, states and messages from the model, and their palettes write the SysML statements (`first a then b;`, `transition ...`, `message ...`).
+Action Flow, State Transition and Sequence views (the picture shows an Action Flow View) draw actions, states and messages from the model, and their palettes write the SysML statements (`first start;`, `then done;`, `first a then b;`, `transition ...`, `message ...`). An action node lists its items in an items compartment and offers Add Item... in its menu.
 
 ![Action Flow View of HandleEmergency with four actions joined by succession flows](docs/images/behavior-diagrams.png)
 
@@ -115,6 +123,10 @@ The **Properties** view below the tree shows the selected element's name, kind, 
 `SysML: Open Requirements Editor` opens a table of requirements (with satisfy and verify counts) and a Document view that renders the package as a numbered specification ([details](docs/requirements-document.md)).
 
 ![Requirements editor with ids, names, text and satisfied-by links](docs/images/requirements-editor.png)
+
+### Build use cases
+
+In a General diagram the **Use case def**, **Use case** and **Actor** palette items add `use case def U;`, `use case u : U;` and `actor a;` (an actor goes into a use case node), and the **Include** tool draws `include use case i : U;` from the including use case to the included use case definition. The same elements are created from the tree's Add Child, and by agents with `sysml_create_element` (`use case def`, `use case`), `sysml_add_case_member` (actor, subject) and `sysml_create_relationship` with kind `include`. Each is saved at once and undone in one step.
 
 ### Work with AI agents
 

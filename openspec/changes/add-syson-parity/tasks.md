@@ -39,7 +39,7 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 7. Inheritance, structure and related elements (#60)
 
-- [ ] 7.1 Definition, usage and related-elements trees in `src/tree/`; unit test and an integration test; refresh on file change
+- [x] 7.1 Definition, usage and related-elements trees in `src/tree/`; unit test and an integration test; refresh on file change
 
 ## 8. Package export and templates (#65)
 
@@ -48,24 +48,24 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 9. Canvas tools (#380)
 
-- [ ] 9.1 Palette search, snap toggle and helper lines in the webview; tests in `src/webview/diagram/`
-- [ ] 9.2 Drop-target feedback, row/column/grid arrange, same size; test; confirm no model edit or layout save
+- [x] 9.1 Palette search, snap toggle and helper lines in the webview; tests in `src/webview/diagram/`
+- [x] 9.2 Drop-target feedback, row/column/grid arrange, same size; test; confirm no model edit or layout save
 
 ## 10. Visibility controls (#381, #64)
 
-- [ ] 10.1 Hide, fade, pin, filter menu, icon and inherited toggles; view-model tests
-- [ ] 10.2 Expose and recursive on the diagram, stored in `.sysmld`; serialization test in `src/diagram/`
-- [ ] 10.3 Display paths and selection modes (#64); test
-- [ ] 10.4 Agent tool `sysml_diagram_view`; tool test
+- [x] 10.1 Hide, fade, pin, filter menu, icon and inherited toggles; view-model tests
+- [x] 10.2 Expose and recursive on the diagram, stored in `.sysmld`; serialization test in `src/diagram/`
+- [x] 10.3 Display paths and selection modes (#64); test
+- [x] 10.4 Agent tool `sysml_diagram_view`; tool test
 
 ## 11. Frames, banners, style (#63)
 
-- [ ] 11.1 Frame, banner and node style in the file format and webview; round-trip test; test that a model edit does not save the file
+- [x] 11.1 Frame, banner and node style in the file format and webview; round-trip test; test that a model edit does not save the file
 
 ## 12. Action flow authoring (#382)
 
-- [ ] 12.1 Start and done from the palette, items compartment with add item; planner tests and a diagram test
-- [ ] 12.2 Update `docs/editing-coverage.md`; agent tool coverage test
+- [x] 12.1 Start and done from the palette, items compartment with add item; planner tests and a diagram test
+- [x] 12.2 Update `docs/editing-coverage.md`; agent tool coverage test
 
 ## 13. Connectors (#384)
 
@@ -93,8 +93,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 16. Agent tools for new kinds and use cases (#378)
 
-- [ ] 16.2 `use case def`, `use case`, actor, subject and `include` in `sysml_create_element`, `sysml_add_case_member`, `sysml_create_relationship`, `sysml_relationship_kinds`; handler tests in `src/agent-tools/use-case-tool.test.ts`
-- [ ] 16.3 Use case, actor and include palette items; palette test; update the sysml-modeling guide
+- [x] 16.2 `use case def`, `use case`, actor, subject and `include` in `sysml_create_element`, `sysml_add_case_member`, `sysml_create_relationship`, `sysml_relationship_kinds`; handler tests in `src/agent-tools/use-case-tool.test.ts`
+- [x] 16.3 Use case, actor and include palette items; palette test; update the sysml-modeling guide
 
 - [ ] 16.1 `sysml_create_timeslice` and related handlers; handler tests; agent testability coverage test
 

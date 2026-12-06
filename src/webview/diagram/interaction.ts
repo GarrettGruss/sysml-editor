@@ -6,6 +6,7 @@
 import type { BoxPatch, DiagramEdit } from "../../diagram/protocol.js";
 import type { DragReport } from "../../ui-gestures.js";
 import { PAD, type Box, type Pt } from "./geometry.js";
+import { applyGuides, type Guide } from "./guides.js";
 
 export const GRID = 8;
 export const DRAG_THRESHOLD = 3;
@@ -63,6 +64,44 @@ export function dropTargetAt(scene: Scene, id: string, p: Pt, delta: Pt = { x: 0
   const b = { x: it.abs.x + delta.x, y: it.abs.y + delta.y, w: it.abs.w, h: it.abs.h }, pb = parent.abs;
   const apart = b.x >= pb.x + pb.w || b.x + b.w <= pb.x || b.y >= pb.y + pb.h || b.y + b.h <= pb.y;
   return apart ? {} : undefined;
+}
+
+/** What a drag of one node shows about where it may be dropped (D111): containers that could take it, and other containers that cannot. `hover` says what lies under the pointer. */
+export interface DropFeedback {
+  valid: string[];
+  invalid: string[];
+  hover?: "valid" | "invalid";
+}
+
+/**
+ * The same nesting rules as `dropTargetAt`, shown while dragging: a container of its family (or a package) other than the node's
+ * own owner is valid; any other container is invalid; the node itself, what is inside it and the nodes it already sits in are
+ * left alone. A node that cannot nest (inherited, a port, a requirement) shows nothing.
+ */
+export function dropFeedbackAt(scene: Scene, id: string, p: Pt): DropFeedback | undefined {
+  const it = scene.get(id);
+  if (!it || !it.movable || it.owner !== undefined || it.nest === undefined) return undefined;
+  const ancestors = new Set<string>();
+  for (let cur = it.parent !== undefined ? scene.get(it.parent) : undefined, i = 0; cur && i < 100; i++) {
+    ancestors.add(cur.id);
+    cur = cur.parent !== undefined ? scene.get(cur.parent) : undefined;
+  }
+  const self = new Set([id]);
+  const canOwn = (c: SceneItem) => c.nest === "package" || c.nest === it.nest;
+  const out: DropFeedback = { valid: [], invalid: [] };
+  for (const c of scene.items) {
+    if (c.owner !== undefined || c.nest === undefined || c.id === id || ancestors.has(c.id) || scene.hasAncestorIn(c.id, self)) continue;
+    (canOwn(c) ? out.valid : out.invalid).push(c.id);
+  }
+  for (let i = scene.items.length - 1; i >= 0; i--) {
+    const c = scene.items[i]!;
+    if (c.owner !== undefined || c.id === id || scene.hasAncestorIn(c.id, self) || !inside(c.abs, p)) continue;
+    if (ancestors.has(c.id)) break;
+    const deep = p.x - c.abs.x >= NEST_INSET && c.abs.x + c.abs.w - p.x >= NEST_INSET && p.y - c.abs.y >= NEST_INSET && c.abs.y + c.abs.h - p.y >= NEST_INSET;
+    if (deep && c.nest !== undefined) out.hover = canOwn(c) ? "valid" : "invalid";
+    break;
+  }
+  return out;
 }
 
 export type Handle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w";
@@ -183,7 +222,7 @@ export function describeMove(scene: Scene, ids: Iterable<string>, id: string, dx
 }
 
 /** Resize a (non-port) node by dragging one handle by (dx, dy); its nested nodes keep their places, its ports stay on the border. */
-export function planResize(scene: Scene, id: string, handle: Handle, dx: number, dy: number): Plan {
+export function planResize(scene: Scene, id: string, handle: Handle, dx: number, dy: number, snapToGrid = true): Plan {
   const it = scene.get(id);
   const plan: Plan = new Map();
   if (!it || it.owner !== undefined) return plan;
@@ -194,8 +233,8 @@ export function planResize(scene: Scene, id: string, handle: Handle, dx: number,
   const top = it.headerH + PAD;
   const axis = (lo: number, hi: number, moveLo: boolean, moveHi: boolean, d: number, min: number, kidLo: number, kidHi: number, boundLo: number, boundHi: number): [number, number] => {
     let l = lo, h = hi;
-    if (moveLo) l = snap(lo + d);
-    if (moveHi) h = snap(hi + d);
+    if (moveLo) l = snapToGrid ? snap(lo + d) : lo + d;
+    if (moveHi) h = snapToGrid ? snap(hi + d) : hi + d;
     // Own parent first (lowest priority), then the minimum size and the nested nodes.
     if (moveLo) l = Math.max(l, boundLo);
     if (moveHi) h = Math.min(h, boundHi);
@@ -278,6 +317,10 @@ export interface InteractionHost {
   onMenu(id: string): void;
   /** The highlighted drop target changed (a move gesture over a node that can own the dragged one, or out of its parent); undefined: none. */
   onDropTarget?(t: DropTarget | undefined, dragged?: string): void;
+  /** Drop feedback while one node is dragged (D111): the containers that could take it and those that cannot; undefined: the drag ended. */
+  onDropFeedback?(f: DropFeedback | undefined): void;
+  /** Helper lines while a drag is aligned to neighbours; undefined: none (the drag ended). */
+  onGuides?(g: Guide[] | undefined): void;
   /** A node was released on a target: a model edit (nesting), not a layout edit. */
   onNest?(id: string, targetId: string | undefined): void;
   /** Current zoom, for handle hit areas. */
@@ -287,7 +330,7 @@ export interface InteractionHost {
 }
 
 type Gesture =
-  | { kind: "move"; start: Pt; ids: string[]; moved: boolean; collapseTo?: string; plan?: Plan; drop?: DropTarget; dropKey?: string; armed?: boolean; timer?: unknown }
+  | { kind: "move"; start: Pt; ids: string[]; moved: boolean; collapseTo?: string; plan?: Plan; drop?: DropTarget; dropKey?: string; armed?: boolean; timer?: unknown; /** Released over a container that cannot take the node: nothing changes. */ refused?: boolean; fb?: string }
   | { kind: "resize"; start: Pt; id: string; handle: Handle; plan?: Plan }
   | { kind: "band"; start: Pt; cur: Pt; add: boolean; base: string[] }
   | { kind: "pan"; sx: number; sy: number; moved: boolean; clear: boolean };
@@ -297,6 +340,9 @@ export class Interaction {
   private sel = new Set<string>();
   private g?: Gesture;
   private nudge?: { dx: number; dy: number; ids: string[]; timer: unknown };
+  /** Snap to the grid while moving and resizing (a toolbar toggle), and helper lines while moving (a toolbar toggle). */
+  private snapOn = true;
+  private helpersOn = false;
 
   constructor(private readonly host: InteractionHost) {}
 
@@ -308,6 +354,11 @@ export class Interaction {
   rejected(): void {
     this.host.onPreview(undefined, undefined);
   }
+
+  get snapping(): boolean { return this.snapOn; }
+  get helperLines(): boolean { return this.helpersOn; }
+  setSnap(on: boolean): void { this.snapOn = on; }
+  setHelperLines(on: boolean): void { this.helpersOn = on; }
 
   get busy(): boolean {
     return this.g !== undefined;
@@ -390,7 +441,16 @@ export class Interaction {
     if (g.kind === "move") {
       if (!g.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       g.moved = true;
-      g.plan = planMove(this.scene, g.ids, dx, dy);
+      g.plan = planMove(this.scene, g.ids, dx, dy, this.snapOn);
+      if (this.helpersOn) {
+        const r = applyGuides(this.scene, g.ids, g.plan);
+        g.plan = r.plan;
+        this.host.onGuides?.(r.guides.length ? r.guides : undefined);
+      }
+      const fb = g.ids.length === 1 ? dropFeedbackAt(this.scene, g.ids[0]!, e) : undefined;
+      const fbKey = fb ? JSON.stringify(fb) : "";
+      if (fbKey !== (g.fb ?? "")) { g.fb = fbKey; this.host.onDropFeedback?.(fb); }
+      g.refused = fb?.hover === "invalid";
       const cand = g.ids.length === 1 ? dropTargetAt(this.scene, g.ids[0]!, e, { x: dx, y: dy }) : undefined;
       const key = cand ? cand.id ?? "" : undefined;
       if (key !== g.dropKey) {
@@ -406,7 +466,7 @@ export class Interaction {
           g.timer = this.host.setTimer(() => { g.armed = true; g.timer = undefined; this.host.onDropTarget?.(cand, id); }, NEST_DWELL_MS);
         }
       }
-    } else g.plan = planResize(this.scene, g.id, g.handle, dx, dy);
+    } else g.plan = planResize(this.scene, g.id, g.handle, dx, dy, this.snapOn);
     this.host.onPreview(applyPlan(this.scene, g.plan), undefined);
   }
 
@@ -421,6 +481,13 @@ export class Interaction {
     }
     if (g.kind === "move" && g.timer !== undefined) this.host.clearTimer(g.timer);
     if (g.kind === "move" && !g.moved && g.collapseTo !== undefined) this.setSelection([g.collapseTo]);
+    if (g.kind === "move") { this.host.onDropFeedback?.(undefined); this.host.onGuides?.(undefined); }
+    if (g.kind === "move" && g.moved && g.refused) {
+      // Released over a container that cannot take the node: the preview goes back and nothing is written.
+      this.host.onDropTarget?.(undefined);
+      this.host.onPreview(undefined, undefined);
+      return;
+    }
     if (g.kind === "move" && g.drop && g.armed) {
       // Nesting is a model edit: the gesture ends in the host, which moves the declaration or refuses.
       this.host.onDropTarget?.(undefined);
@@ -445,6 +512,8 @@ export class Interaction {
     if (was.kind === "move") {
       if (was.timer !== undefined) this.host.clearTimer(was.timer);
       this.host.onDropTarget?.(undefined);
+      this.host.onDropFeedback?.(undefined);
+      this.host.onGuides?.(undefined);
     }
     if (was.kind === "pan") this.host.onPanEnd();
     this.host.onPreview(undefined, undefined);
@@ -463,11 +532,11 @@ export class Interaction {
   }
 
   /** Align or distribute the selection: one layout edit, so one undo step. */
-  arrange(plan: (scene: Scene, ids: string[]) => Plan): void {
+  arrange(plan: (scene: Scene, ids: string[]) => Plan, label: "Align" | "Resize" = "Align"): void {
     this.flushNudge();
     const p = plan(this.scene, [...this.sel]);
     this.host.onPreview(p.size ? applyPlan(this.scene, p) : undefined, undefined);
-    this.commit(p, "Align");
+    this.commit(p, label);
   }
 
   /** Post a pending nudge now (a later action, focus loss or the end of the coalescing window). */

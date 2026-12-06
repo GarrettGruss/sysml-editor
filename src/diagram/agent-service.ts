@@ -19,6 +19,8 @@ const encoder = new TextEncoder();
 
 const sourceMapperFor = (uri: vscode.Uri): SourceMapper => makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString(), uri.toString());
 
+import { withoutLayout } from "./visibility.js";
+
 export class VsCodeDiagramService implements DiagramService {
   /** Writes are serialised so that two tool calls on one diagram never interleave. */
   private queue: Promise<unknown> = Promise.resolve();
@@ -224,11 +226,7 @@ export class VsCodeDiagramService implements DiagramService {
         }
         const { text, doc: cur } = await this.loadText(uri, path);
         const dirDoc = (direction ? applyDiagramStyle(cur, { layoutDirection: direction }) : undefined) ?? cur;
-        const cleared: DiagramDocument = {
-          ...dirDoc,
-          nodes: cur.nodes.map(({ x: _x, y: _y, w: _w, h: _h, ...n }) => n),
-          edges: cur.edges.map(({ points: _p, ...e }) => e),
-        };
+        const cleared = withoutLayout(cur, dirDoc);
         if (JSON.stringify(cleared) === JSON.stringify(cur)) return { applied: "none", doc: cur, sourceOf, path };
         if (await this.write(uri, text, cleared)) return { applied: "file", doc: cleared, sourceOf, path };
       }

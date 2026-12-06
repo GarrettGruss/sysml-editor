@@ -99,6 +99,120 @@
         "enablement": "sysml.diagramActive"
       },
       {
+        "command": "sysml.diagram.styleNodes",
+        "title": "Style Selected Nodes…",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.setFrame",
+        "title": "Set Diagram Frame…",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.setBanner",
+        "title": "Set Diagram Banner…",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.hideNodes",
+        "title": "Hide Nodes",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.fadeNodes",
+        "title": "Fade Nodes",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.unfadeNodes",
+        "title": "Unfade Nodes",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.pinNodes",
+        "title": "Pin Nodes",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.unpinNodes",
+        "title": "Unpin Nodes",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.showHiddenNodes",
+        "title": "Show Hidden Nodes",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.hideContent",
+        "title": "Hide All Content",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.showValuedContent",
+        "title": "Show Valued Content",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.resetContent",
+        "title": "Reset Content",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.filterNodes",
+        "title": "Filter Nodes…",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.exposePackage",
+        "title": "Expose Package…",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.displayPaths",
+        "title": "Display Paths Between Selected Nodes",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.toggleIcons",
+        "title": "Toggle Node Icons",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.toggleInherited",
+        "title": "Toggle Inherited Members",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.selectSameKind",
+        "title": "Select Nodes of the Same Kind",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.selectSameOwner",
+        "title": "Select Nodes of the Same Owner",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
         "command": "sysml.diagram.copyNodes",
         "title": "Copy Nodes",
         "category": "SysML",
@@ -113,6 +227,11 @@
       {
         "command": "sysml.tree.addChild",
         "title": "Add Child…",
+        "category": "SysML"
+      },
+      {
+        "command": "sysml.tree.openRelated",
+        "title": "Go to Source",
         "category": "SysML"
       },
       {
@@ -304,6 +423,54 @@
         "enablement": "sysml.diagramActive && sysml.diagramSelection >= 3"
       },
       {
+        "command": "sysml.diagram.arrangeRow",
+        "title": "Arrange in Row",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive && sysml.diagramSelection >= 2"
+      },
+      {
+        "command": "sysml.diagram.arrangeColumn",
+        "title": "Arrange in Column",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive && sysml.diagramSelection >= 2"
+      },
+      {
+        "command": "sysml.diagram.arrangeGrid",
+        "title": "Arrange in Grid",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive && sysml.diagramSelection >= 2"
+      },
+      {
+        "command": "sysml.diagram.sameWidth",
+        "title": "Same Width",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive && sysml.diagramSelection >= 2"
+      },
+      {
+        "command": "sysml.diagram.sameHeight",
+        "title": "Same Height",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive && sysml.diagramSelection >= 2"
+      },
+      {
+        "command": "sysml.diagram.sameSize",
+        "title": "Same Size",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive && sysml.diagramSelection >= 2"
+      },
+      {
+        "command": "sysml.diagram.toggleSnap",
+        "title": "Toggle Snap to Grid",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
+        "command": "sysml.diagram.toggleHelperLines",
+        "title": "Toggle Helper Lines",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
+      },
+      {
         "command": "sysml.diagram.toggleLegend",
         "title": "Toggle Legend",
         "category": "SysML",
@@ -487,6 +654,10 @@
       ],
       "commandPalette": [
         {
+          "command": "sysml.tree.openRelated",
+          "when": "false"
+        },
+        {
           "command": "sysml.goToDefinition",
           "when": "false"
         },
@@ -508,6 +679,82 @@
         },
         {
           "command": "sysml.diagram.displayRelated",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.styleNodes",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.setFrame",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.setBanner",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.hideNodes",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.fadeNodes",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.unfadeNodes",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.pinNodes",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.unpinNodes",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.showHiddenNodes",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.hideContent",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.showValuedContent",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.resetContent",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.filterNodes",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.exposePackage",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.displayPaths",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.toggleIcons",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.toggleInherited",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.selectSameKind",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.selectSameOwner",
           "when": "sysml.diagramActive"
         },
         {
@@ -616,6 +863,38 @@
         },
         {
           "command": "sysml.diagram.distributeVertically",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.arrangeRow",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.arrangeColumn",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.arrangeGrid",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.sameWidth",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.sameHeight",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.sameSize",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.toggleSnap",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.toggleHelperLines",
           "when": "sysml.diagramActive"
         },
         {
@@ -764,6 +1043,11 @@
           "type": "boolean",
           "default": false,
           "description": "Add a Relations branch to each element that declares relationships (types, specializations, subsettings, redefinitions, references, connection ends)."
+        },
+        "sysml.tree.structure": {
+          "type": "boolean",
+          "default": false,
+          "description": "Add structure branches to each element in the model tree: specializations and usages of a definition, the type chain and inherited features of a usage, and the elements that reference it or that it references. Selecting an entry opens its source. The branches refresh when files change."
         },
         "sysml.tree.selectInDiagrams": {
           "type": "boolean",
@@ -1296,6 +1580,172 @@
         }
       },
       {
+        "name": "sysml_diagram_view",
+        "displayName": "SysML: Diagram View",
+        "modelDescription": "Change what a diagram shows and how prominently, without touching the model: hide or show nodes, fade or unfade them, pin or unpin them (a pinned node keeps its place on auto layout), turn the node icons and the inherited members on or off, set a frame, a banner and node style (fill, line, font colour, bold), and expose a package (the diagram then draws the package's members, those of nested packages too with `recursive`). Node ids come from sysml_read_diagram; every edit is stored in the diagram's view state. A layout edit: the model is never changed, and the diagram stays unsaved until the user saves it; applied as an undoable edit when the diagram is open in an editor, written to the file otherwise. Returns JSON with `applied`, `edit: \"layout\"`, `added` (nodes drawn by expose) and the diagram. Not available in an untrusted workspace.",
+        "toolReferenceName": "sysmlDiagramView",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "full": {
+              "type": "boolean",
+              "description": "Return the full node and edge list in `diagram` instead of the default summary (counts)."
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams."
+            },
+            "hide": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "description": "Node ids to hide (they and what they contain are not drawn)."
+            },
+            "show": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "description": "Node ids to show again."
+            },
+            "fade": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "description": "Node ids to draw faded."
+            },
+            "unfade": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "description": "Node ids to draw normally again."
+            },
+            "pin": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "description": "Node ids to pin."
+            },
+            "unpin": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "description": "Node ids to unpin."
+            },
+            "showAllHidden": {
+              "type": "boolean",
+              "description": "Show every hidden node."
+            },
+            "icons": {
+              "type": "boolean",
+              "description": "Draw (true) or do not draw (false) a SysML icon on each node."
+            },
+            "inheritedMembers": {
+              "type": "boolean",
+              "description": "Show (true) or hide (false) inherited members, including those of standard libraries."
+            },
+            "expose": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "description": "Qualified name of a package to expose; its members are drawn."
+            },
+            "recursive": {
+              "type": "boolean",
+              "description": "With `expose`: also draw the members of nested packages."
+            },
+            "stopExposing": {
+              "type": "boolean",
+              "description": "Stop exposing the package (the nodes drawn stay)."
+            },
+            "frame": {
+              "type": "object",
+              "description": "Draw a frame round the diagram with this `title` and optional `kind` (such as bdd or ibd); an empty title removes the frame.",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "kind": {
+                  "type": "string",
+                  "maxLength": 50
+                }
+              },
+              "additionalProperties": false
+            },
+            "banner": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Text drawn above and below the diagram, such as a classification marking; an empty string removes it."
+            },
+            "style": {
+              "type": "object",
+              "description": "Style nodes: `nodes` (ids) and any of `fill`, `line`, `fontColor` (a colour: #rgb, #rrggbb or a CSS colour name; an empty string clears it) and `bold`; `reset: true` clears the style of those nodes.",
+              "properties": {
+                "nodes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "fill": {
+                  "type": "string",
+                  "maxLength": 20
+                },
+                "line": {
+                  "type": "string",
+                  "maxLength": 20
+                },
+                "fontColor": {
+                  "type": "string",
+                  "maxLength": 20
+                },
+                "bold": {
+                  "type": "boolean"
+                },
+                "reset": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "nodes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
         "name": "sysml_get_editor_context",
         "displayName": "SysML: Get Editor Context",
         "modelDescription": "Read what the user is looking at in the diagram editor right now: the active diagram, the node or line under the pointer, the selected elements and the other open diagrams. `focused` says whether that diagram is in the active tab; when the user is elsewhere (for example in the chat) it is the diagram they last used that is still visible. Use it to resolve \"this\", \"here\" or \"the selected part\" in the user's request. Returns JSON { activeDiagram: { path, kind, root, focused } | null, hovered: item | null, selected: item[], openDiagrams: string[] }. `activeDiagram` is null when no diagram is visible (then `hovered` is null and `selected` is empty). Each item is { id, type: node | edge, element?, resolved } as in sysml_read_diagram (a line the view derives from the model, such as typing or composition, has `derived: true` with its relationship and end node ids instead of an element): `id` is the diagram node or edge id; `element` has the qualified name (or, for an unnamed statement such as a succession, a locator) to use with the other tools. `hovered` is cleared when the pointer leaves the diagram or the diagram is hidden. `openDiagrams` lists the other diagrams open in editors. It also reports the other places the user selects: `tree` (the elements selected in the Model tree, { qualifiedName, kind }), `requirements` (the requirement or section selected in the requirements editor), `text` ({ file, cursor, selection } for a .sysml text editor: the element at the cursor and the elements of the selected text; null when none) and `lastSurface` (diagram, tree, requirements or text: where the user selected last, so when the places disagree \"the selected X\" means the one named there; null when nothing was selected yet). Read-only.",
@@ -1315,7 +1765,7 @@
       {
         "name": "sysml_create_element",
         "displayName": "SysML: Create Element",
-        "modelDescription": "Create a new element in the model by inserting its declaration into the owner's .sysml source, exactly as the diagram palette and the tree's Add Child do (minimal text edit, indentation copied, a body created when the owner ends in `;`). `owner` is the qualified name of the package, definition or usage to add it to (a feature a usage only inherits cannot be the owner; add to the usage itself). `kind` is one of: package, part def, port def, attribute def, item def, action def, state def, requirement def, verification def, part, port, attribute, item, action, state, requirement, verification, fork, join, decide, merge. `state` and `state def` add states (inside a state or state definition they are nested states); `fork`, `join`, `decide` and `merge` add control nodes and are only allowed inside an action or action definition: give them a name, because successions refer to nodes by name. Optional `value` for an attribute (`attribute id = \"NENA-i3\";`), `type` (qualified name or name of a definition of the matching kind; an import is added when needed; a bare scalar name such as `String`, `Integer`, `Real` or `Boolean` resolves to `ScalarValues::String` etc. when nothing else has that name, with the import added), `multiplicity` (e.g. 0..1 or *), `shortName` and `documentation`. `ref: true` adds a reference usage (`ref item standard : Standards::IetfSip;`) that cites an element instead of owning one: give `type` as the cited element's definition. `metadata` adds metadata usages in the same edit (`#Capability` prefixes and `@Vision { text = \"...\"; }` annotations). With `diagram`, a node for the new element is also placed on that diagram. The edit is applied directly, the file is saved, and the user can undo it in one step. Returns JSON with the new element's qualifiedName, the files changed and (with `diagram`) the placement. Refused for files with syntax errors, in an untrusted workspace and for names that already exist in the owner. Not for deleting (sysml_delete_element) or changing (sysml_set_element_properties).",
+        "modelDescription": "Create a new element in the model by inserting its declaration into the owner's .sysml source, exactly as the diagram palette and the tree's Add Child do (minimal text edit, indentation copied, a body created when the owner ends in `;`). `owner` is the qualified name of the package, definition or usage to add it to (a feature a usage only inherits cannot be the owner; add to the usage itself). `kind` is one of: package, part def, port def, attribute def, item def, action def, state def, requirement def, verification def, use case def, part, port, attribute, item, action, state, requirement, verification, use case, fork, join, decide, merge, start, done, actor, subject. `state` and `state def` add states (inside a state or state definition they are nested states); `fork`, `join`, `decide` and `merge` add control nodes and are only allowed inside an action or action definition: give them a name, because successions refer to nodes by name. `start` and `done` add the action's start node (`first start;`, first in the body) and done node (`then done;`, last; it needs a node to follow), once each, only inside an action or action definition, and take no `name`. Optional `value` for an attribute (`attribute id = \"NENA-i3\";`), `type` (qualified name or name of a definition of the matching kind; an import is added when needed; a bare scalar name such as `String`, `Integer`, `Real` or `Boolean` resolves to `ScalarValues::String` etc. when nothing else has that name, with the import added), `multiplicity` (e.g. 0..1 or *), `shortName` and `documentation`. `ref: true` adds a reference usage (`ref item standard : Standards::IetfSip;`) that cites an element instead of owning one: give `type` as the cited element's definition. `metadata` adds metadata usages in the same edit (`#Capability` prefixes and `@Vision { text = \"...\"; }` annotations). With `diagram`, a node for the new element is also placed on that diagram. The edit is applied directly, the file is saved, and the user can undo it in one step. Returns JSON with the new element's qualifiedName, the files changed and (with `diagram`) the placement. Refused for files with syntax errors, in an untrusted workspace and for names that already exist in the owner. Not for deleting (sysml_delete_element) or changing (sysml_set_element_properties).",
         "toolReferenceName": "sysmlCreateElement",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1343,6 +1793,7 @@
                 "state def",
                 "requirement def",
                 "verification def",
+                "use case def",
                 "part",
                 "port",
                 "attribute",
@@ -1351,10 +1802,15 @@
                 "state",
                 "requirement",
                 "verification",
+                "use case",
                 "fork",
                 "join",
                 "decide",
-                "merge"
+                "merge",
+                "start",
+                "done",
+                "actor",
+                "subject"
               ],
               "description": "What to create."
             },
@@ -1370,6 +1826,15 @@
             "multiplicity": {
               "type": "string",
               "description": "Multiplicity of a usage, e.g. 4, 0..1 or *."
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "in",
+                "out",
+                "inout"
+              ],
+              "description": "Direction of a port, item or attribute usage, written before the kind (`in item parcel : Parcel;`)."
             },
             "shortName": {
               "type": "string",
@@ -1417,8 +1882,7 @@
           },
           "required": [
             "owner",
-            "kind",
-            "name"
+            "kind"
           ],
           "additionalProperties": false
         }
@@ -1601,7 +2065,7 @@
       {
         "name": "sysml_create_relationship",
         "displayName": "SysML: Create Relationship",
-        "modelDescription": "Create a relationship statement in the model. `kind: \"connection\"` adds `connect <source> to <target>;` to `owner` (the element that contains both ends, e.g. the part def or usage that owns the two parts); `source` and `target` are qualified names of the connected parts or ports, written as feature chains relative to the owner. `kind: \"specialization\"` writes `:> <target>` on the declaration of the definition `source` (`part def Frigate :> Ship`); `source` and `target` are qualified names of two definitions of the same kind; a different kind, itself, an existing specialization, a cycle and an inherited or library source are refused with the reason. `kind: \"dependency\"` adds `dependency from <source> to <target>;` to `owner` (default: the package that holds `source`); `source` is the client and `target` the supplier, both qualified names. `kind: \"satisfy\"` adds `satisfy <requirement> by <by>;` to `owner` (default: the package that holds `by`); `requirement` and `by` are qualified names. Names are written so they resolve from the owner; an import is added when needed. `kind: \"verify\"` adds `verify <requirement>;` to the objective of a verification case (SysML v2 allows verify only there): give `verificationCase` (qualified name of an existing verification case; its objective is created when missing) or `newVerificationCase` (a name; a new `verification` containing the objective is created in `owner`, default the package of the requirement). `kind: \"derivation\"` adds `#derivation connection { end #original ::> <original>; end #derive ::> <derived>; ... }` (derivation is not a keyword) to `owner` (default: the package of the first derived requirement) and `private import RequirementDerivation::*;` when missing; `original` and `derived` (a list) are qualified names of requirements. `kind: \"succession\"` adds `first <source> then <target>;` (with `guard`: `first <source> if <guard> then <target>;`) to `owner`, an action or action definition, after the two nodes; `source` and `target` are member names or qualified names of its actions or control nodes, or `start` and `done`; a succession that already exists is refused. `kind: \"transition\"` adds `transition first <source> [accept <trigger>] [if <guard>] [do <effect>] then <target>;` to `owner`, a state or state definition; `source` and `target` are its states (`trigger`, `guard` and `effect` are source text, parsed before anything is changed and refused with the syntax error when invalid). `kind: \"message\"` adds `message [name] [of <itemType>] from <from> to <to>;` to `owner`, an occurrence, part or interaction, written as `then message ...;` right after its last message so it comes last in time order; `from` and `to` are names of the parts taking part. `kind: \"allocate\"` adds `allocate <source> to <target>;` to `owner` (default: the package that holds `source`, which for a package-level action is that package itself, and for a nested element the package enclosing it); `source` and `target` are qualified names of the allocated and the allocated-to elements. Direction for DoDAF: the source is the system function and the target the operational activity or the system that performs it (function to activity, function to system), never activity to function; the result carries a `warning` when an @OperationalActivity is allocated to an @SystemFunction. `kind: \"flow\"` adds `flow [name] [of <itemType>] from <from> to <to> [{ doc }];` to `owner`, a part, action or package-level usage (`owner` is required for a flow, there is no default; for a flow between two package-level actions pass their package, and write `from` and `to` as paths from it, e.g. `answer.out`); `from` and `to` are written into the statement as given (only syntax-checked when created: not empty, no `;`, braces or newline) and resolved by SysML name scoping from owner: a feature path (`dispatcher.orders`, `answer.out`) or the name or qualified name of an element in scope, such as an action def or action (`ReceiveCall`, `Pkg::RecordIncident`); SV-4 draws both forms, `itemType` the item definition carried, `name` and `documentation` optional. With `diagram`, the new edge is also placed on that diagram when both ends are shown; a specialization is a derived edge, drawn automatically when both definitions are on the diagram (the result reports `placed: true, derivedEdge: true`). Applied directly, saved, one undo step. Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed.",
+        "modelDescription": "Create a relationship statement in the model. `kind: \"connection\"` adds `connect <source> to <target>;` to `owner` (the element that contains both ends, e.g. the part def or usage that owns the two parts); `source` and `target` are qualified names of the connected parts or ports, written as feature chains relative to the owner. `kind: \"specialization\"` writes `:> <target>` on the declaration of the definition `source` (`part def Frigate :> Ship`); `source` and `target` are qualified names of two definitions of the same kind; a different kind, itself, an existing specialization, a cycle and an inherited or library source are refused with the reason. `kind: \"dependency\"` adds `dependency from <source> to <target>;` to `owner` (default: the package that holds `source`); `source` is the client and `target` the supplier, both qualified names. `kind: \"satisfy\"` adds `satisfy <requirement> by <by>;` to `owner` (default: the package that holds `by`); `requirement` and `by` are qualified names. Names are written so they resolve from the owner; an import is added when needed. `kind: \"include\"` adds `include use case <name> : <target>;` to the use case `source` (a `use case` or `use case def`); `target` is a use case definition; the name defaults to the target's name in lower camel case; anything else is refused with the reason. `kind: \"verify\"` adds `verify <requirement>;` to the objective of a verification case (SysML v2 allows verify only there): give `verificationCase` (qualified name of an existing verification case; its objective is created when missing) or `newVerificationCase` (a name; a new `verification` containing the objective is created in `owner`, default the package of the requirement). `kind: \"derivation\"` adds `#derivation connection { end #original ::> <original>; end #derive ::> <derived>; ... }` (derivation is not a keyword) to `owner` (default: the package of the first derived requirement) and `private import RequirementDerivation::*;` when missing; `original` and `derived` (a list) are qualified names of requirements. `kind: \"succession\"` adds `first <source> then <target>;` (with `guard`: `first <source> if <guard> then <target>;`) to `owner`, an action or action definition, after the two nodes; `source` and `target` are member names or qualified names of its actions or control nodes, or `start` and `done`; a succession that already exists is refused. `kind: \"transition\"` adds `transition first <source> [accept <trigger>] [if <guard>] [do <effect>] then <target>;` to `owner`, a state or state definition; `source` and `target` are its states (`trigger`, `guard` and `effect` are source text, parsed before anything is changed and refused with the syntax error when invalid). `kind: \"message\"` adds `message [name] [of <itemType>] from <from> to <to>;` to `owner`, an occurrence, part or interaction, written as `then message ...;` right after its last message so it comes last in time order; `from` and `to` are names of the parts taking part. `kind: \"allocate\"` adds `allocate <source> to <target>;` to `owner` (default: the package that holds `source`, which for a package-level action is that package itself, and for a nested element the package enclosing it); `source` and `target` are qualified names of the allocated and the allocated-to elements. Direction for DoDAF: the source is the system function and the target the operational activity or the system that performs it (function to activity, function to system), never activity to function; the result carries a `warning` when an @OperationalActivity is allocated to an @SystemFunction. `kind: \"flow\"` adds `flow [name] [of <itemType>] from <from> to <to> [{ doc }];` to `owner`, a part, action or package-level usage (`owner` is required for a flow, there is no default; for a flow between two package-level actions pass their package, and write `from` and `to` as paths from it, e.g. `answer.out`); `from` and `to` are written into the statement as given (only syntax-checked when created: not empty, no `;`, braces or newline) and resolved by SysML name scoping from owner: a feature path (`dispatcher.orders`, `answer.out`) or the name or qualified name of an element in scope, such as an action def or action (`ReceiveCall`, `Pkg::RecordIncident`); SV-4 draws both forms, `itemType` the item definition carried, `name` and `documentation` optional. With `diagram`, the new edge is also placed on that diagram when both ends are shown; a specialization is a derived edge, drawn automatically when both definitions are on the diagram (the result reports `placed: true, derivedEdge: true`). Applied directly, saved, one undo step. Refused for files with syntax errors and in an untrusted workspace. Returns JSON with the files changed.",
         "toolReferenceName": "sysmlCreateRelationship",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1625,9 +2089,10 @@
                 "transition",
                 "message",
                 "allocate",
-                "flow"
+                "flow",
+                "include"
               ],
-              "description": "connection, specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate or flow."
+              "description": "connection, specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate, flow or include."
             },
             "owner": {
               "type": "string",
@@ -2036,6 +2501,52 @@
         }
       },
       {
+        "name": "sysml_add_case_member",
+        "displayName": "SysML: Add Case Member",
+        "modelDescription": "Add an actor or the subject to a use case: `use case def U { subject s : S; actor a : A; }`. `owner` is the qualified name of a `use case` or `use case def`, `kind` is `actor` or `subject`, `name` the new member's name and `type` optionally the qualified name or name of the definition that types it (an import is added when needed). A use case has at most one subject. Include another use case with sysml_create_relationship `kind: \"include\"`; create the use case itself with sysml_create_element kinds `use case def` and `use case`. Saved at once, one undo step. Refused, with nothing changed, for an owner that is not a use case, a second subject, a name that exists, a type that is not a definition, library or read-only files, a feature a usage only inherits, files with syntax errors and an untrusted workspace. Returns JSON with the created qualifiedName and the usual edit result.",
+        "toolReferenceName": "sysmlAddCaseMember",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the use case or use case definition."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "actor",
+                "subject"
+              ],
+              "description": "What to add."
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the actor or subject."
+            },
+            "type": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Definition that types it, e.g. Driver or Model::Vehicle."
+            }
+          },
+          "required": [
+            "owner",
+            "kind",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
         "name": "sysml_delete_impact",
         "displayName": "SysML: Delete Impact",
         "modelDescription": "Preview what deleting an element would change, without changing anything: the direct effects (the elements it owns that go with it, the references elsewhere that would no longer resolve) and the indirect ones (diagram nodes of saved diagram files that show it or what it owns, relationship statements that connect it, requirements that stop being satisfied). Call it before sysml_delete_element. Returns JSON with `target`, `direct` (`ownedMembers`, `danglingReferences`, `locations`, `unjudged`), `indirect` (`diagramNodes`, `relationships`, `satisfied`) and a readable `text`.",
@@ -2356,7 +2867,7 @@
       {
         "name": "sysml_relationship_kinds",
         "displayName": "SysML: Relationship Kinds",
-        "modelDescription": "List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connect, flow, succession, transition. Each kind is reported valid or refused, with the reason for a refused one (\"A satisfy cannot go from A to B: ...\"). Read-only; it is the same table the diagram's and the tree's Create Relationship use. Create the relationship with sysml_create_relationship. Returns JSON: { source, target, valid: [kind], kinds: [{ kind, valid, reason? }] }.",
+        "modelDescription": "List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connect, flow, succession, transition, include. Each kind is reported valid or refused, with the reason for a refused one (\"A satisfy cannot go from A to B: ...\"). Read-only; it is the same table the diagram's and the tree's Create Relationship use. Create the relationship with sysml_create_relationship. Returns JSON: { source, target, valid: [kind], kinds: [{ kind, valid, reason? }] }.",
         "toolReferenceName": "sysmlRelationshipKinds",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -2494,7 +3005,7 @@
       {
         "name": "sysml_ui_diagram",
         "displayName": "SysML: Ui Diagram",
-        "modelDescription": "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?, alt?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes, Alt+Delete shows the deletion impact first), rubber {x0, y0, x1, y1}, lasso {points (flat x, y pairs), alt?, shift?, hold?} (a freehand loop that selects what it touches), lassoMode {on}, contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+        "modelDescription": "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?, alt?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes, Alt+Delete shows the deletion impact first), rubber {x0, y0, x1, y1}, lasso {points (flat x, y pairs), alt?, shift?, hold?} (a freehand loop that selects what it touches), lassoMode {on}, contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), toolbar {label} (clicks a toolbar button, e.g. \"View\", which opens a menu), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), paletteSearch {text} (filters the palette tools by name; empty clears), snap {on} and helperLines {on} (the toolbar toggles; the result's state is in sysml_ui_state metrics), dragHold {id, dx, dy} then dragEnd {release?} (drag with the button down so the drop feedback of valid and invalid containers can be observed), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
         "toolReferenceName": "sysmlUiDiagram",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",

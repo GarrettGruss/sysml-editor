@@ -4,10 +4,11 @@ import { isActionNode, isControlNode, isStateNode } from "../model/behavior.js";
 import { describeElement } from "./guard.js";
 import { planAllocate, planDependency, planSatisfy } from "./connect.js";
 import { planDerivation, planVerify } from "./requirements.js";
+import { includeProblem, planInclude } from "./use-case.js";
 import { planSpecialize } from "./specialize.js";
 import type { PlanResult } from "./types.js";
 
-export type RelationshipKind = "specialization" | "satisfy" | "verify" | "derivation" | "allocate" | "dependency" | "connect" | "flow" | "succession" | "transition";
+export type RelationshipKind = "specialization" | "satisfy" | "verify" | "derivation" | "allocate" | "dependency" | "connect" | "flow" | "succession" | "transition" | "include";
 
 export interface RelationshipKindEntry {
   kind: RelationshipKind;
@@ -69,5 +70,6 @@ export function relationshipKinds(index: ModelIndex, source: Element, target: El
   const behaviorNode = (e: Element) => isActionNode(e) || isControlNode(e);
   add("succession", same ?? (!behaviorNode(source) || !behaviorNode(target) ? "both ends must be actions or control nodes" : source.owner !== target.owner ? "both ends must be in the same action" : undefined));
   add("transition", same ?? (!isStateNode(source) || !isStateNode(target) ? "both ends must be states" : source.owner !== target.owner ? "both ends must be in the same state" : undefined));
+  add("include", same ?? includeProblem(source, target), () => planInclude(index, source, target));
   return out;
 }

@@ -251,3 +251,18 @@ describe("notation", () => {
     expect(countOverlaps(v2, absoluteBoxes(v2, layout.boxes))).toBe(0);
   });
 });
+
+describe("items compartment of an action", () => {
+  it("lists the item usages with their direction and type, and is hidden with the other compartments", () => {
+    const index = new ModelIndex();
+    index.setDocument("file:///w/m.sysml", "package P { item def Parcel; action def A { in item parcel : Parcel; out item box; action a; } }");
+    const doc = createDiagram(index, "P::A", "actionFlow");
+    const res = resolveDiagram(doc, index);
+    const vm = buildViewModel(doc, res, index);
+    const root = vm.nodes.find((n) => n.label === "A")!;
+    expect(root.compartmentTitles).toContain("items");
+    expect(root.compartments?.find((c) => c.title === "items")?.lines).toEqual(["in item parcel : Parcel", "out item box"]);
+    const hidden = buildViewModel({ ...doc, nodes: doc.nodes.map((n) => (n.id === root.id ? { ...n, style: { hiddenCompartments: ["items"] } } : n)) } as DiagramDocument, res, index);
+    expect(hidden.nodes.find((n) => n.id === root.id)?.compartments?.some((c) => c.title === "items") ?? false).toBe(false);
+  });
+});

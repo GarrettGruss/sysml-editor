@@ -83,3 +83,15 @@ svg, svg * { -webkit-user-select: none; user-select: none; }
 .find-box input { background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-input-border, transparent); padding: 2px 4px; font: inherit; }
 .find-box button { background: var(--vscode-button-secondaryBackground, transparent); color: var(--vscode-button-secondaryForeground, inherit); border: 1px solid var(--vscode-button-border, var(--vscode-contrastBorder, transparent)); cursor: pointer; font: inherit; }
 .find-status { min-width: 4.5em; opacity: 0.8; }
+
+.palette-search-row { display: flex; gap: 2px; }
+.palette-search { flex: 1; min-width: 0; box-sizing: border-box; background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-input-border, var(--vscode-contrastBorder, transparent)); padding: 2px 4px; font-family: inherit; font-size: inherit; }
+.palette-search:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: 1px; }
+.palette-search-clear { background: transparent; color: inherit; border: none; cursor: pointer; padding: 0 4px; font-size: inherit; }
+.palette-empty { opacity: 0.7; font-style: italic; padding: 2px 4px; }
+.toolbar button[aria-pressed="true"] { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+.diagram .drop-valid { fill: none; stroke: var(--vscode-charts-green, #3fb950); stroke-width: 3; stroke-dasharray: 6 3; }
+.diagram .drop-valid[data-hover="true"] { fill: var(--vscode-charts-green, #3fb950); fill-opacity: 0.12; stroke-dasharray: none; }
+.diagram .drop-fade { fill: var(--vscode-editor-background); fill-opacity: 0.6; stroke: var(--vscode-errorForeground, #f14c4c); stroke-width: 1; stroke-dasharray: 2 3; }
+.diagram .drop-fade[data-hover="true"] { fill-opacity: 0.75; stroke-width: 2; }
+.diagram .helper-line { stroke: var(--vscode-charts-purple, #b180d7); stroke-dasharray: 4 3; }
