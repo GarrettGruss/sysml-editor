@@ -1,6 +1,7 @@
 import * as assert from "node:assert";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import * as vscode from "vscode";
+import { pickItem, waitSettled, waitSettledText, saveDoc, type SettledWant } from "./settled.js";
 import { viaMcp } from "./diagram-agent.js";
 import type { Ctx } from "./diagram-interaction.js";
 import type { PickItem } from "./index.js";
@@ -13,6 +14,8 @@ export function useCaseTests(c: Ctx): Test[] {
   const { api, folder } = c;
   const uriOf = (name: string) => vscode.Uri.joinPath(folder, name);
   const onDisk = (name: string) => readFileSync(uriOf(name).fsPath, "utf8");
+  const settled = (name: string, want: SettledWant, ms: number, what: string, detail?: () => string) => waitSettled(uriOf(name), want, ms, what, detail);
+  const settledText = (name: string, where: (text: string) => boolean, ms: number, what: string, detail?: () => string) => waitSettledText(uriOf(name), where, ms, what, detail);
   const textDoc = (name: string) => vscode.workspace.textDocuments.find((d) => d.uri.fsPath === uriOf(name).fsPath);
   const waitFor = async (cond: () => boolean | Promise<boolean>, ms: number, what: string) => {
     const end = performance.now() + ms;
@@ -34,7 +37,7 @@ export function useCaseTests(c: Ctx): Test[] {
     script.pick = undefined;
     api.diagram.setUi({
       input: async () => script.input,
-      pick: async (items: PickItem[]) => items.find((i) => i.label === script.pick),
+      pick: async (items: PickItem[]) => pickItem(items, script.pick),
       confirm: async () => true,
       pickMany: async (items: PickItem[]) => items,
     });
@@ -75,21 +78,21 @@ export function useCaseTests(c: Ctx): Test[] {
       const m0 = await api.diagram.metrics(uriOf(diagram));
       for (const l of ["Use case def", "Use case", "Actor", "Include"]) assert.ok(m0.palette?.includes(l), `the palette offers ${l}`);
       await api.diagram.gesture(uriOf(diagram), { kind: "palette", item: "actor", id: "n2", x: 10, y: 10, name: "driver" });
-      await waitFor(() => onDisk(model).includes("actor driver;"), 15000, "the actor is on disk");
+      await settled(model, { present: ["actor driver;"] }, 15000, "the actor is on disk");
       await clean(model);
       await api.diagram.gesture(uriOf(diagram), { kind: "palette", item: "use case def", id: "n1", x: 300, y: 10, name: "Refuel" });
-      await waitFor(() => onDisk(model).includes("use case def Refuel;"), 15000, "the use case def is on disk");
+      await settled(model, { present: ["use case def Refuel;"] }, 15000, "the use case def is on disk");
       await clean(model);
       await api.diagram.gesture(uriOf(diagram), { kind: "connect", source: "n2", target: "n3", relation: "include" });
-      await waitFor(() => onDisk(model).includes("include use case park : Park;"), 15000, "the include is on disk");
+      await settled(model, { present: ["include use case park : Park;"] }, 15000, "the include is on disk");
       await clean(model);
       assert.deepStrictEqual(api.model.index.getDocument(uriOf(model).toString())?.errors, [], "the text parses");
       const doc = await vscode.workspace.openTextDocument(uriOf(model));
       await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Beside });
       for (let i = 0; i < 3; i++) await undo();
       await waitFor(() => doc.getText() === original, 5000, "three undos remove the three edits, one each");
-      await vscode.commands.executeCommand("workbench.action.files.save");
-      await waitFor(() => onDisk(model) === original, 15000, "the undone text is saved");
+      await saveDoc(doc);
+      await settled(model, { equals: original }, 15000, "the undone text is saved");
     })],
 
     ["Use cases: an actor is refused outside a use case, and sysml_add_case_member and the include relationship build a use case by agent", scenario("UcAgent", async ({ model }) => {
@@ -99,7 +102,7 @@ export function useCaseTests(c: Ctx): Test[] {
       assert.strictEqual(s.isError, false, s.text);
       const i = await viaMcp(api, "sysml_create_relationship", { kind: "include", source: "UcAgent::Drive", target: "UcAgent::Park" });
       assert.strictEqual(i.isError, false, i.text);
-      await waitFor(() => onDisk(model).includes("subject vehicle : Car;") && onDisk(model).includes("actor driver : Driver;") && onDisk(model).includes("include use case park : Park;"), 15000, "all three are written");
+      await settled(model, { present: ["subject vehicle : Car;", "actor driver : Driver;", "include use case park : Park;"] }, 15000, "all three are written");
       await clean(model);
       const text = onDisk(model);
       const bad = await viaMcp(api, "sysml_add_case_member", { owner: "UcAgent::Car", kind: "actor", name: "x" });

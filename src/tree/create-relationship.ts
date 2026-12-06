@@ -7,7 +7,7 @@ export type Pick = <T extends { label: string }>(items: readonly T[], options: {
 
 const LABELS: Record<RelationshipKind, string> = {
   specialization: "Specialization", satisfy: "Satisfy", verify: "Verify", derivation: "Derivation", allocate: "Allocate",
-  dependency: "Dependency", connect: "Connection", flow: "Flow", succession: "Succession", transition: "Transition", include: "Include",
+  dependency: "Dependency", connect: "Connection", interface: "Interface usage", binding: "Binding connector", subsetting: "Subsetting", flow: "Flow", succession: "Succession", transition: "Transition", include: "Include",
 };
 
 const name = (e: Element): string => e.qualifiedName ?? e.name ?? e.kind;

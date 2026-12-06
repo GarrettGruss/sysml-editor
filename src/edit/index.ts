@@ -10,8 +10,9 @@ export { planRename, type LoadedDiagram, type RenameOptions } from "./rename.js"
 export { planSetType, planSetMultiplicity, planSetShortName, planSetDocumentation, planSetVisibility } from "./props.js";
 export * from "./comment.js";
 export * from "./requirements.js";
-export { planConnect, planFlow, planAllocate, type FlowSpec, planSatisfy, planDependency } from "./connect.js";
-export { planSpecialize } from "./specialize.js";
+export { type ConnectorForm, planConnect, planFlow, planAllocate, type FlowSpec, planSatisfy, planDependency } from "./connect.js";
+export { planSpecialize, planSubset, subsettingProblem } from "./specialize.js";
+export { planSetDirection, canHaveDirection } from "./direction.js";
 export { writeReference, referenceText, enclosingPackage, type WrittenReference } from "./refs.js";
 export { checkDocument, checkElement } from "./guard.js";
 export * from "./behavior.js";

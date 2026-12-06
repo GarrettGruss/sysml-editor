@@ -19,7 +19,9 @@ export type ShapeKind =
   | "action" | "state" | "start" | "done" | "fork" | "decision"
   /** An oval (General View) and a lifeline column (Sequence View). */
   | "usecase" | "lifeline";
-export type EdgeStyle = "composition" | "specialization" | "typing" | "connection" | "satisfy" | "verify" | "derivation" | "generic" | "succession" | "flow" | "transition" | "message" | "include" | "association" | "dependency";
+export type EdgeStyle = "composition" | "specialization" | "typing" | "connection" | "satisfy" | "verify" | "derivation" | "generic" | "succession" | "flow" | "transition" | "message" | "include" | "association" | "dependency"
+  /** D113: an interface usage, a binding connector, an allocation, a subsetting and a redefinition each have their own line. */
+  | "interface" | "binding" | "allocation" | "subsetting" | "redefinition";
 
 export interface Compartment {
   /** Empty: no title row (state actions). */
@@ -64,6 +66,8 @@ export interface VmNode {
   variant?: string;
   /** A timeslice or snapshot: drawn with a dashed border. */
   dashed?: boolean;
+  /** A state: which of its entry, do and exit actions it has (the node menu offers to add, edit and remove them, D115). */
+  stateActions?: string[];
   /** Drawn faded and pinned (D111): a pinned node keeps its place on auto layout. */
   faded?: boolean;
   pinned?: boolean;
@@ -245,7 +249,7 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelIndex, with
 const EDGE_STYLES: Record<string, EdgeStyle> = {
   succession: "succession", transition: "transition", flow: "flow", message: "message",
   connect: "connection", connection: "connection", satisfy: "satisfy", "satisfy requirement": "satisfy",
-  verify: "verify", "verify requirement": "verify", dependency: "dependency", interface: "connection",
+  verify: "verify", "verify requirement": "verify", dependency: "dependency", interface: "interface", bind: "binding", allocation: "allocation", allocate: "allocation",
 };
 
 function edgeStyleOf(kind: string): EdgeStyle {
@@ -445,6 +449,19 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       if (!hidden.includes("doc")) out.doc = docText;
     }
     const fromName = inheritedOf(n);
+    // A state lists its entry, do and exit actions (kept for the menu) and its transitions in a transitions compartment (D115).
+    if (shape === "state") {
+      const acts = stateActions(index, el);
+      out.stateActions = acts.map((a) => a.kind);
+      const trs = analyze(index, el).transitions;
+      if (trs.length) {
+        titles.push("transitions");
+        if (!hidden.includes("transitions")) {
+          const lines = trs.map((t) => `${t.source.name ?? t.source.kind} \u2192 ${t.target.name ?? t.target.kind}${transitionLabel(undefined, t) ? `: ${transitionLabel(undefined, t)}` : ""}`);
+          out.compartments = [...(out.compartments ?? []), { title: "transitions", lines }];
+        }
+      }
+    }
     // An action lists its item usages (`in item parcel : Parcel`), own and inherited, in an items compartment (D113).
     if (shape === "action" && !general) {
       const own = el.members.filter((m) => m.isUsage && m.kind === "item" && m.name !== undefined);
@@ -537,6 +554,8 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
         if (rel.kind === "derivation") { style = "derivation"; label = "«derive»"; }
       }
       if (style === "satisfy" || style === "verify") label = `«${style}»`;
+      else if (style === "allocation") label = "«allocate»";
+      else if (style === "binding" && !el.name) label = "=";
       else if ((style === "generic" || el.kind === "interface") && el.name) label = el.name;
     }
     const out: VmEdge = { id: e.id, source, target, style, derived: false, resolved: !!el };
@@ -626,6 +645,14 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
           if (tid !== undefined) add("specialization", id, tid);
         }
       } else if (el.isUsage) {
+        // D113: subsetting and redefinition lines between usages that are both drawn.
+        for (const [list, style, label] of [[el.subsets, "subsetting", "«subsets»"], [el.redefines, "redefinition", "«redefines»"]] as const) {
+          for (const r of list) {
+            const t = index.resolve(r, el) ?? (el.owner ? index.resolve(r, el.owner) : undefined);
+            const tid = t && t !== el ? nodeOfElement.get(t) : undefined;
+            if (tid !== undefined) add(style, id, tid, label);
+          }
+        }
         for (const ty of el.typeNames) {
           const t = index.resolve(ty, el);
           const tid = t ? nodeOfElement.get(t) : undefined;

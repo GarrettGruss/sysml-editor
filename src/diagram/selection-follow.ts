@@ -29,3 +29,38 @@ export function selectionForOpenDiagrams(
   }
   return out;
 }
+
+/**
+ * A tree selection that a diagram selection itself caused must not bounce back into the diagram. Each reveal the diagram asks
+ * for is remembered until its echo arrives (or `windowMs` passes); any other tree selection (a click, a reveal from elsewhere)
+ * follows at once. Several reveals can be in flight: Tab, Shift+Tab and Ctrl+A in quick succession each reveal a node, and the
+ * echo of an earlier one can arrive after a later one was asked for. Remembering only the newest let that late echo through,
+ * which re-selected one node in the diagram after Ctrl+A had selected all, or after Escape had cleared it.
+ */
+export class DiagramDrivenGuard {
+  private readonly pending = new Map<string, number>();
+  constructor(private readonly now: () => number = Date.now, private readonly windowMs = 1500) {}
+
+  /** The diagram is revealing the tree node `id` (undefined: the element has no tree node, nothing to expect). */
+  mark(id: string | undefined): void {
+    if (id !== undefined) this.pending.set(id, this.now() + this.windowMs);
+  }
+
+  /** True when the tree selection is exactly one node the diagram asked to reveal and whose echo has not arrived yet. */
+  isEcho(selection: readonly { id: string }[]): boolean {
+    this.expire();
+    return selection.length === 1 && this.pending.has(selection[0]!.id);
+  }
+
+  /** Like isEcho, and the echo is used up: a later selection of the same node is the user's. */
+  consume(selection: readonly { id: string }[]): boolean {
+    if (!this.isEcho(selection)) return false;
+    this.pending.delete(selection[0]!.id);
+    return true;
+  }
+
+  private expire(): void {
+    const t = this.now();
+    for (const [id, until] of this.pending) if (t >= until) this.pending.delete(id);
+  }
+}

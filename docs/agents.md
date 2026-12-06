@@ -11,7 +11,7 @@ VS Code is open on that workspace.
 | `sysml_list_files` | List the workspace `.sysml` files, their root packages and whether each has syntax errors. |
 | `sysml_get_element_tree` | Browse the element hierarchy (default depth limit; request a subtree by qualified name). |
 | `sysml_get_element` | Details of one element: kind, type, multiplicity, documentation, members, relationships, file and lines. |
-| `sysml_validate` | Syntax errors and unresolved names, with file and line, for one file or the whole workspace. |
+| `sysml_validate` | Syntax errors, unresolved names and nine core SysML v2 specification rules (see below), with file and line, for one file or the whole workspace. A rule problem also carries `rule` and `element`. |
 | `sysml_list_diagrams` | List the `.sysmld` diagram files with kind, root element, node count, whether each parses and whether it is open in an editor. |
 | `sysml_read_diagram` | One diagram as JSON (kind, root, nodes and edges with resolved names, kinds and types, containment, positions, unresolved references). `includeImage: true` adds a PNG. |
 | `sysml_create_diagram` | Create a diagram of a given kind for a root element (optionally only some members) and return its path and description. |
@@ -26,6 +26,7 @@ VS Code is open on that workspace.
 | `sysml_rename_element` | Rename an element, every reference to it, and the diagram files that refer to it. |
 | `sysml_delete_impact` | Preview what deleting an element changes, without changing anything: direct effects (owned elements deleted with it, references that would no longer resolve) and indirect ones (diagram nodes, relationships that lose an end, requirements no longer satisfied). Call it before `sysml_delete_element`. |
 | `sysml_set_visibility` | Set `public`, `private` or `protected` in front of a member's declaration (`none` removes it). Saved at once, one undo step; refused for a top-level element or an inherited feature. |
+| `sysml_state_action` | Add, change or remove the `entry`, `do` or `exit` action of a state, state definition or exhibit state (`state`, `kind`, `op` add, set or remove, `action`), as the state node's menu does. One of each kind per state; saved at once, one undo step. Start and done states are `sysml_create_element` kinds `start` (optional `target`) and `done`. |
 | `sysml_duplicate_element` | Duplicate one or more elements (`elements`, or `element`) under a unique name (`Name_copy`, `Name_copy2`) into the same owner or into `owner`. Copies owned members and the copy's own outgoing references by default (`withContents: false`, `withReferences: false` leave them out); connections to elements outside the copy are not duplicated. One edit and one undo step; returns `created`. Refused, with nothing changed, for a forbidden owner, a clashing explicit `name`, and read-only content. |
 | `sysml_create_variation` | Variability: create a `variation <kind> [def]` with `variants` in an `owner`, add variants to a `variation`, or turn an `element` into a variation (`asVariation`) or a variant (`asVariant`). Saved at once, one undo step; refused for names that exist, library files and elements that are not variations. |
 | `sysml_set_variant` | Choose the variant of a variation point in a usage (`usage`, `point`, `variant`): writes `part :>> engine = engine::four;` or replaces the value already there; without `variant` the choice is cleared. Never edits the definition that declares the point. |
@@ -33,8 +34,8 @@ VS Code is open on that workspace.
 | `sysml_set_expression` | Set or create the expression text of an attribute value, a constraint body, or a succession or transition guard (`element`, or `statement` for an unnamed one); only that slice of text changes. `sysml_get_element` returns the text as `expression`. The edited file is parsed again: text that does not parse or names that do not resolve is refused with the reason and nothing is saved. |
 | `sysml_find_replace` | Find and replace across the model. Names only by default (each match is renamed with its references and diagram entries); `scope: documentation` or `both` also changes `doc` text. Previews by default (`items`, `count`); `apply: true` applies everything as one edit and one undo step. Refused, with the clashes listed, when a new name would collide. |
 | `sysml_set_element_properties` | Change name, short name, type, multiplicity, documentation or the `value` of an attribute (`attribute id = "x";`, a string, number, boolean or `{ raw }`) of an element, or add (`addMetadata`) and remove (`removeMetadata`) metadata usages: `#Tag` prefixes and `@Annotation { attr = value; }` members. |
-| `sysml_create_relationship` | Add a `connect` (connection), `satisfy`, `verify` or `derivation` (a `#derivation connection`) statement, a `succession` (`first a then b;`, optional guard), a `transition` (`transition first a accept T if g do e then b;`) a `message` (`message [name] [of T] from a to b;`, ordered after the last message), an `allocate` (`allocate a to b;`) or a `flow` (`flow [name] [of T] from a to b { doc ... }`, with item type, name and documentation). `metadata` (same shape as in `sysml_create_element`) tags a new `flow`, `allocate` or `connect` statement in the same edit (`#OperationalExchange flow ...`). |
-| `sysml_relationship_kinds` | Which relationship kinds (specialization, satisfy, verify, derivation, allocate, dependency, connect, flow, succession, transition) can go from `source` to `target`, with the reason for each refused kind. Read-only; the same table the diagram and the tree use for Create Relationship. |
+| `sysml_create_relationship` | Add a `connect` (connection), an `interface` (`interface a to b;`, two ports) or a `binding` (`bind a = b;`, two features), a `subsetting` (`:>` on a usage), `satisfy`, `verify` or `derivation` (a `#derivation connection`) statement, a `succession` (`first a then b;`, optional guard), a `transition` (`transition first a accept T if g do e then b;`) a `message` (`message [name] [of T] from a to b;`, ordered after the last message), an `allocate` (`allocate a to b;`) or a `flow` (`flow [name] [of T] from a to b { doc ... }`, with item type, name and documentation). `metadata` (same shape as in `sysml_create_element`) tags a new `flow`, `allocate` or `connect` statement in the same edit (`#OperationalExchange flow ...`). |
+| `sysml_relationship_kinds` | Which relationship kinds (specialization, satisfy, verify, derivation, allocate, dependency, connect, interface, binding, subsetting, flow, succession, transition) can go from `source` to `target`, with the reason for each refused kind. Read-only; the same table the diagram and the tree use for Create Relationship. |
 | `sysml_redefine_feature` | Redefine a feature a usage inherits: inserts `attribute :>> mass;` (kind and direction copied; optional `type`, `multiplicity`, `value`) into the usage's body and never edits the definition. Usages only; refused with a reason for an already redefined, library, read-only or non-redefinable feature. `sysml_get_element` lists a usage's `inheritedFeatures`. |
 | `sysml_set_transition` | Change the trigger, guard and effect of an existing transition; the text is parsed before anything changes. |
 | `sysml_repair_element` | Convert an element kind (part def to item def), replace a referenced element, or reverse a relationship; one text edit, refused with a reason when not allowed. |
@@ -47,6 +48,24 @@ Results are JSON text. The read-only tools (`sysml_list_files`, `sysml_get_eleme
 files. The diagram write tools (`sysml_create_diagram`, `sysml_add_to_diagram`, `sysml_remove_from_diagram`,
 `sysml_layout_diagram`, `sysml_diagram_view`) change only `.sysmld` files, never the model or any `.sysml` file; they are marked as not read-only
 (`readOnlyHint: false` over MCP, the `edits-diagram` tag in the manifest).
+
+## Specification rules
+
+`sysml_validate` and the Problems panel check a file that parses against a first set of SysML v2 validation constraints (`src/diagnostics/spec-rules.ts`). Each problem names the rule id (also its diagnostic code and a `[rule]` suffix in the message) and the qualified element:
+
+| Rule | Reports |
+|---|---|
+| `validateFeatureTypingType` | a usage typed by another usage instead of a definition |
+| `validateRedefinitionDirectionConformance` | a redefining feature whose direction differs from the redefined one |
+| `validateRedefinitionFeaturingTypes` | a redefinition (by qualified name) of a feature of a definition the owner does not specialize |
+| `validateRedefinitionMultiplicityConformance` | a redefining multiplicity outside the redefined one |
+| `validateSubsettingMultiplicityConformance` | a subsetting feature whose upper bound exceeds the subsetted feature's |
+| `validateMultiplicityBounds` | a lower bound above the upper bound |
+| `validateFeatureDirectionConjugation` | a conjugated typing (`~T`) on something that is not a port |
+| `validateConnectorEnds` | a `connect` or `bind` with one end |
+| `validateRedefinitionComplete` | one error for a redefinition whose target is declared nowhere; the other redefinition and subsetting rules skip that element until it is fixed |
+
+The rules are conservative: the standard library and the release examples produce no problems. In the Problems panel they run when edits go idle (about two seconds), off the open path; `sysml_validate` always runs them.
 
 ## DoDAF generation: safety
 
@@ -92,7 +111,7 @@ and the model read tools) keep working.
 
 ## Model edits
 
-`sysml_create_element` (which also creates `timeslice` and `snapshot` members of an occurrence, item or part), `sysml_add_case_member`, `sysml_create_variation`, `sysml_set_variant`, `sysml_delete_element`, `sysml_rename_element`, `sysml_duplicate_element`, `sysml_set_visibility`, `sysml_find_replace`, `sysml_set_element_properties`,
+`sysml_create_element` (which also creates `timeslice` and `snapshot` members of an occurrence, item or part), `sysml_add_case_member`, `sysml_create_variation`, `sysml_set_variant`, `sysml_delete_element`, `sysml_rename_element`, `sysml_duplicate_element`, `sysml_state_action`, `sysml_set_visibility`, `sysml_find_replace`, `sysml_set_element_properties`,
 `sysml_create_relationship`, `sysml_redefine_feature`, `sysml_set_expression` and `sysml_set_transition` change the SysML text, the source of truth. They go through the same operations as the tree
 (Add Child, Rename, Delete) and the diagram editor (palette, connection tool, Delete from Model, inline rename, properties panel), so an agent and a
 person making the same edit produce byte-identical text (a parity test runs each operation both ways).

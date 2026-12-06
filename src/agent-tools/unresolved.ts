@@ -111,7 +111,7 @@ const unquote = (n: string) => (n.startsWith("'") ? n.slice(1, -1).replace(/\\(.
 const declaredCache = new WeakMap<ModelIndex, { revision: number; names: Set<string> }>();
 
 /** Every name and short name declared in any indexed document (cached per index revision). */
-function declaredNames(index: ModelIndex): Set<string> {
+export function declaredNames(index: ModelIndex): Set<string> {
   const c = declaredCache.get(index);
   if (c && c.revision === index.revision) return c.names;
   const names = new Set<string>();

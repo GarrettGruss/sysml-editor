@@ -81,6 +81,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_rename_element: { element: "P::Engine", newName: "Motor" },
   sysml_add_case_member: { owner: "P::Drive", kind: "actor", name: "driver", type: "Engine" },
   sysml_duplicate_element: { element: "P::Car::engine" },
+  sysml_state_action: { state: "P::S", kind: "entry", op: "add", action: "init" },
   sysml_create_variation: { owner: "P", name: "Choices", definition: true, variants: ["a", "b"] },
   sysml_set_variant: { usage: "P::cfg", point: "gear", variant: "low" },
   sysml_set_expression: { element: "P::Car::n", text: "2 + 3" },

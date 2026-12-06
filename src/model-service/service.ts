@@ -7,11 +7,11 @@
 import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
 import {
   buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planRedefine, type RedefineSpec, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
-  planSetMultiplicity, planSetShortName, planSetType, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, planSetExpression, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
+  planSetMultiplicity, planSetShortName, planSetType, planSubset, planSetDirection, type ConnectorForm, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, planSetExpression, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
   isPlanCurrent, sourceMatches, sourceOf,
   detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
-  freeNodeName, planAddConnectedNode, planAddPseudoNode, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
+  freeNodeName, planAddConnectedNode, planAddPseudoNode, planAddStateAction, planSetStateAction, planRemoveStateAction, type StateActionKind, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
   planInclude, planFindReplace, previewFindReplace, planDuplicate, planSetVisibility, planRedefinePath, planSetSubsetting, planSetRedefinition, resolveRedefinePath, parseShorthand, planDeleteImpact, type DeleteImpactReport, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
   planAddVariant, planCreateVariation, planMarkVariant, planSetVariant, planSetVariation, type VariationSpec,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
@@ -147,6 +147,8 @@ export interface AddSpec {
   multiplicity?: string;
   /** `in`, `out` or `inout` for a port, item or attribute usage. */
   direction?: "in" | "out" | "inout";
+  /** The start of a state: the name of the state it leads into (default: the only or first state). */
+  target?: string;
   documentation?: string;
   /** Add a `ref` usage (`ref part x : T;`) instead of an owned one. */
   ref?: boolean;
@@ -162,6 +164,8 @@ export interface Properties {
   /** Qualified name or name; `null` removes the type. */
   type?: string | null;
   multiplicity?: string | null;
+  /** `in`, `out` or `inout` of a port, item or attribute usage; `null` removes it. */
+  direction?: "in" | "out" | "inout" | null;
   /** `public`, `private` or `protected`; `null` removes the keyword. */
   visibility?: "public" | "private" | "protected" | null;
   /** `:>` subsetting, a feature or several separated by commas; `null` is not supported (nothing is removed). */
@@ -476,7 +480,11 @@ export class ModelService {
           if (!ownerNow) return fail(gone("The element to add to", owner));
           const kindWrong = kindProblem(ownerNow, spec.kind);
           if (kindWrong) return fail(kindWrong);
-          if (spec.kind === "start" || spec.kind === "done") return planAddPseudoNode(this.index, ownerNow, spec.kind);
+          if (spec.kind === "start" || spec.kind === "done") {
+            const into = spec.target !== undefined && spec.kind === "start" ? ownerNow.members.find((m) => m.name === spec.target) : undefined;
+            if (spec.target !== undefined && spec.kind === "start" && !into) return fail(`${ownerNow.name ?? ownerNow.kind} has no member named '${spec.target}' for the start to lead into.`);
+            return planAddPseudoNode(this.index, ownerNow, spec.kind, into);
+          }
           pre.clear();
           for (const m of ownerNow.members) pre.set(sig(m), (pre.get(sig(m)) ?? 0) + 1);
           let type: Element | string | undefined;
@@ -670,6 +678,10 @@ export class ModelService {
             const norm = m === undefined ? undefined : "[" + m.trim().replace(/^\[|\]$/g, "").replace(/\s+/g, "") + "]";
             if (norm !== cur) plans.push(planSetMultiplicity(this.index, el, m));
           }
+          if (props.direction !== undefined) {
+            const d = props.direction === null ? undefined : props.direction;
+            if (d !== el.direction) plans.push(planSetDirection(this.index, el, d));
+          }
           if (props.visibility !== undefined) {
             const v = props.visibility === null ? undefined : props.visibility;
             if (v !== el.visibility) plans.push(planSetVisibility(this.index, el, v));
@@ -735,7 +747,8 @@ export class ModelService {
     return validatePlan(this.index, merged);
   }
 
-  connect(owner: Element, source: Target | string, target: Target | string, opts: Origin & { metadata?: MetadataSpec[]; placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
+  connect(owner: Element, source: Target | string, target: Target | string, opts: Origin & { metadata?: MetadataSpec[]; /** `connect a to b;` (default), `interface a to b;` or `bind a = b;`. */ form?: ConnectorForm; placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
+    const form = opts.form ?? "connect";
     return this.serial(async () => {
       let created: Element | undefined;
       const sig = (m: Element) => `${m.kind}\0${m.name ?? ""}\0${m.ends.join("|")}`;
@@ -752,15 +765,15 @@ export class ModelService {
           const b = typeof target === "string" ? target : this.freshEnd(target, o);
           if (typeof a !== "string" && !a) return fail(gone("The source of the connection", source));
           if (typeof b !== "string" && !b) return fail(gone("The target of the connection", target));
-          return planWithMetadata(this.index, o, planConnect(this.index, o, a as Element | string, b as Element | string), "connect", opts.metadata ?? []);
+          return planWithMetadata(this.index, o, planConnect(this.index, o, a as Element | string, b as Element | string, form), form, opts.metadata ?? []);
         },
         () => ({
           element: () => {
-            created = findOwner()?.members.find((m) => m.kind === "connect" && !((pre.get(sig(m)) ?? 0) > 0));
+            created = findOwner()?.members.find((m) => m.kind === form && !((pre.get(sig(m)) ?? 0) > 0));
             return created;
           },
           ...(opts.placement?.diagram
-            ? { change: () => placeElementChange(this.index, () => created, { diagram: opts.placement!.diagram!, ...(opts.placement!.parentNode !== undefined ? { parentNode: opts.placement!.parentNode } : {}) }, "Connect") }
+            ? { change: () => placeElementChange(this.index, () => created, { diagram: opts.placement!.diagram!, ...(opts.placement!.parentNode !== undefined ? { parentNode: opts.placement!.parentNode } : {}) }, form === "bind" ? "Bind" : form === "interface" ? "Interface" : "Connect") }
             : {}),
         }),
         opts.diagram ? { diagram: opts.diagram } : undefined,
@@ -1100,6 +1113,34 @@ export class ModelService {
     );
   }
 
+  /**
+   * The entry, do or exit action of a state (D115): `add` writes `entry action a;`, `set` replaces the text of the action, `remove` deletes it.
+   * A model edit saved at once, one undo step. A state a usage only inherits is not changed from the usage.
+   */
+  stateAction(t: Target, op: "add" | "set" | "remove", kind: StateActionKind, text?: string, origin?: Origin): Promise<OpResult> {
+    return this.serial(async () => {
+      const refusal = this.inheritedRefusal(t, "given another entry, do or exit action");
+      if (refusal) return refusal;
+      return this.run(
+        () => {
+          const st = this.fresh(t.element);
+          if (!st) return fail(gone("The state", t.element));
+          if (op === "remove") return planRemoveStateAction(this.index, st, kind);
+          if (text === undefined) return fail(`Give the ${kind} action to write.`);
+          return op === "add" ? planAddStateAction(this.index, st, kind, text) : planSetStateAction(this.index, st, kind, text);
+        },
+        () => ({}),
+        origin,
+        () => [t.element.uri],
+      );
+    });
+  }
+
+  /** `:> target` on the usage `source` (D114): a model edit, saved at once. The source must be declared here, not inherited. */
+  subset(source: Element, target: Element, origin?: Origin): Promise<OpResult> {
+    return this.plain([source, target], ([s, t]) => planSubset(this.index, s!, t!), () => [source.uri], origin);
+  }
+
   /** `:> target` on the definition `source`: a model edit, saved at once. The source must be declared here, not inherited. */
   specialize(source: Element, target: Element, origin?: Origin): Promise<OpResult> {
     return this.plain([source, target], ([s, t]) => planSpecialize(this.index, s!, t!), () => [source.uri], origin);
@@ -1109,7 +1150,7 @@ export class ModelService {
    * Create a relationship of `kind` from `source` to `target` as one model edit, saved at once (D96, D97). The table in the edit
    * layer decides whether the pair is valid; connect, flow, succession and transition go in the nearest common owner.
    */
-  relate(source: Element, target: Element, kind: RelationshipKind, origin?: Origin): Promise<OpResult> {
+  relate(source: Element, target: Element, kind: RelationshipKind, origin?: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } }): Promise<OpResult> {
     const entry = relationshipKinds(this.index, source, target, { deep: true }).find((k) => k.kind === kind);
     if (!entry) return Promise.resolve({ ok: false, reason: `Unknown relationship kind ${kind}.` });
     if (!entry.valid) return Promise.resolve({ ok: false, reason: entry.reason ?? `A ${kind} is not valid for this pair.` });
@@ -1121,12 +1162,15 @@ export class ModelService {
       case "derivation": return this.derive(source, [target], undefined, origin);
       case "allocate": return this.allocate(source, target, undefined, origin);
       case "dependency": return this.dependency(source, target, undefined, origin);
+      case "subsetting": return this.subset(source, target, origin);
       case "include": return this.plain([source, target], ([s, t]) => planInclude(this.index, s!, t!), () => [source.uri], origin);
       default: break;
     }
     const owner = kind === "succession" || kind === "transition" ? source.owner : commonOwner(source, target);
     if (!owner) return Promise.resolve({ ok: false, reason: `There is nowhere to put the ${kind}: the two elements have no common owner.` });
     if (kind === "connect") return this.connect(owner, { element: source }, { element: target }, origin ?? {});
+    if (kind === "interface") return this.connect(owner, { element: source }, { element: target }, { ...(origin ?? {}), form: "interface" });
+    if (kind === "binding") return this.connect(owner, { element: source }, { element: target }, { ...(origin ?? {}), form: "bind" });
     if (kind === "succession") return this.addSuccession(owner, source, target, origin ?? {});
     if (kind === "transition") return this.addTransition(owner, source, target, {}, origin ?? {});
     const path = (e: Element): string | undefined => {
