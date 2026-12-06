@@ -32,6 +32,7 @@ export interface TestApi {
     getParent(n: ModelNode): ModelNode | undefined;
     /** Whether the node is an object getChildren handed out (VS Code only refreshes such objects). */
     isHanded(n: ModelNode): boolean;
+    viewKnows(id: string): boolean;
     readonly filter: "elements" | "diagrams" | "all";
     setFilter(filter: "elements" | "diagrams" | "all"): Promise<void>;
     getTreeItem(n: ModelNode): vscode.TreeItem;
