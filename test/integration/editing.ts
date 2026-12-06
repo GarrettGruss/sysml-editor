@@ -512,8 +512,13 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdLib")), 10000, "the tree has the package");
       const diskBefore = onDisk(diagram);
       const vehicle = api.provider.getChildren(rootNode).find((x) => label(x) === "Vehicle")!;
+      (globalThis as any).__t = [`${Date.now()} reveal sel0=${api.view.selection.map((x) => x.id)} handed=${api.provider.isHanded(vehicle)}`];
       await api.view.reveal(vehicle, { select: true, focus: false });
-      await waitFor(async () => (await metrics(diagram)).selected.includes("n2"), 10000, "the diagram selects the Vehicle node");
+      (globalThis as any).__t.push(`${Date.now()} revealed sel=${api.view.selection.map((x) => x.id)}`);
+      await waitFor(async () => (await metrics(diagram)).selected.includes("n2"), 10000, "the diagram selects the Vehicle node").catch(async (e) => {
+        console.log("TRACET " + JSON.stringify((globalThis as any).__t) + " sel=" + api.view.selection.map((x) => x.id) + " diag=" + JSON.stringify((await metrics(diagram)).selected));
+        throw e;
+      });
       assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
       assert.strictEqual(onDisk(diagram), diskBefore, "nor save it");
       // library folder: the command records it in the workspace setting; edits are refused
