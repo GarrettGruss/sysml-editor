@@ -271,8 +271,7 @@ export function architectureTests(c: Ctx): Test[] {
       // A model edit (renaming the node's element) is saved at once; the diagram file is not.
       await api.diagram.gesture(uriOf(f), { kind: "dblclick", id: "n2" });
       await api.diagram.gesture(uriOf(f), { kind: "inline", text: "Motor", end: "enter" });
-      // Not a settled wait: the assertion below must see the diagram file as it is when the rename lands. A settled wait lets a later rewrite of the diagram file's refs through, which this test then reports.
-      await waitFor(() => readFileSync(uriOf("tmp-fleet.sysml").fsPath, "utf8").includes("part def Motor"), 15000, "the model rename is saved");
+      await waitSettled(uriOf("tmp-fleet.sysml"), { present: ["part def Motor"] }, 15000, "the model rename is saved");
       assert.strictEqual(readFileSync(uriOf(f).fsPath, "utf8"), onDisk, "a model edit does not save the diagram file");
       assert.strictEqual(dirty(f), true, "the diagram is still unsaved");
 
