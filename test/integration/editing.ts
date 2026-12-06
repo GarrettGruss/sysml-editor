@@ -741,6 +741,8 @@ export function editingTests(c: Ctx): Test[] {
       const original = onDisk(model);
       await gesture(diagram, { kind: "inlineRename", id: "n5", text: "engine <e1> [2] :> spare", commit: true });
       await waitFor(() => onDisk(model).includes("part <e1> engine : Engine[2] :> spare;"), 15000, "the parts of the label are written");
+      // The save and re-parse must be finished, or the undo races them.
+      await clean(model);
       await undoActive();
       await waitFor(() => onDisk(model) === original, 15000, "one undo restores the declaration");
       await gesture(diagram, { kind: "select", id: "n5" });
