@@ -40,6 +40,7 @@ export function parseIntent(x: unknown): { ok: true; intent: Intent } | { ok: fa
       if (x.part !== "require" && x.part !== "assume" && x.part !== "stakeholder" && x.part !== "frame") return bad("part must be require, assume, stakeholder or frame");
       return need(["qn"]) || !optStr("partUsage") || !optStr("expression", MAX_TEXT) ? bad("qn must be text, partUsage and expression text when given") : ok();
     case "removeRequirementPart": return need(["qn"]) ? bad("qn must be text") : ok();
+    case "setVariant": return need(["rootQn", "point"]) || !optStr("variant") ? bad("rootQn and point must be text, variant text when given") : ok();
     case "exportMatrix": return x.format === "csv" || x.format === "markdown" ? ok() : bad("format must be csv or markdown");
     case "addSection": if (x.afterQn !== undefined && x.beforeQn !== undefined) return bad("give afterQn or beforeQn, not both"); return need(["parentQn", "name"]) || !optStr("afterQn") || !optStr("beforeQn") || !optBool("appendix") ? bad("parentQn and name must be text, appendix a boolean, afterQn text when given") : ok();
     case "addParagraph": return str("pkgQn") === undefined || !text("text") ? bad("pkgQn and text must be text") : ok();

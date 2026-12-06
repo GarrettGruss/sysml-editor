@@ -1,0 +1,69 @@
+/**
+ * Variability read from the source (D116): the model drops the `variation` and `variant` modifiers, so they are read from
+ * the declaration's leading words. No `vscode`, no DOM.
+ */
+import type { Element } from "./types.js";
+import type { ModelIndex } from "./index.js";
+import { inheritedMembers, supertypesOf } from "./inherited.js";
+
+const PREFIX = /^(?:(?:public|private|protected|abstract|variation|variant|ref|readonly|derived|end|individual|in|out|inout)\s+)*/;
+
+/** The modifier words written before the declaration's kind (`variation`, `variant`, `abstract`, ...). */
+export function leadingWords(index: ModelIndex, el: Element): string[] {
+  const text = index.getDocument(el.uri)?.text;
+  if (text === undefined) return [];
+  const s = el.range.start.offset;
+  // `variant` (and `abstract`) may be written before the element's own range starts.
+  const before = /(?:\b(?:variant|variation|abstract)\s+)+$/.exec(text.slice(Math.max(0, s - 60), s));
+  const m = PREFIX.exec(text.slice(s, s + 200));
+  return [before?.[0], m?.[0]].flatMap((x) => (x && x.trim() !== "" ? x.trim().split(/\s+/) : []));
+}
+
+/** A `variation part def V { ... }` or `variation part x { ... }`: its variants are the choices. */
+export const isVariation = (index: ModelIndex, el: Element): boolean => leadingWords(index, el).includes("variation");
+
+/** The name of a variant: a `variant part a;` is named `a`, a `variant a;` (a reference to an existing usage) by what it refers to. */
+export const variantName = (el: Element): string | undefined => el.name ?? (el.kind === "variant" ? el.ends[0]?.replace(/^'(.*)'$/, "$1") : undefined);
+
+/** A `variant part a;` or `variant a;` member of a variation. */
+export const isVariant = (index: ModelIndex, el: Element): boolean => el.kind === "variant" || leadingWords(index, el).includes("variant");
+
+/** The variants a variation point offers: its own `variant` members, or those of the variation definition that types it. */
+export function variantsOf(index: ModelIndex, variation: Element, seen = new Set<Element>()): Element[] {
+  if (seen.has(variation)) return [];
+  seen.add(variation);
+  const own = variation.members.filter((m) => isVariant(index, m));
+  if (own.length) return own;
+  for (const n of [...variation.typeNames, ...variation.specializes]) {
+    const def = index.resolve(n, variation.owner ?? variation);
+    if (def && isVariation(index, def)) {
+      const r = variantsOf(index, def, seen);
+      if (r.length) return r;
+    }
+  }
+  return [];
+}
+
+/**
+ * The variation point called `name` that `usage` can choose in: a feature it inherits, or one a supertype declares that the usage
+ * already redefines (its own redefinition hides the inherited one). Nearest declaration first.
+ */
+export function findVariationPoint(index: ModelIndex, usage: Element, name: string): Element | undefined {
+  const hit = (m: Element) => m.name === name && variantsOf(index, m).length > 0;
+  const inherited = inheritedMembers(index, usage).map((i) => i.member).find(hit);
+  if (inherited) return inherited;
+  const seen = new Set<Element>([usage]);
+  let level = supertypesOf(index, usage);
+  for (let depth = 0; level.length && depth < 32; depth++) {
+    const next: Element[] = [];
+    for (const s of level) {
+      if (seen.has(s)) continue;
+      seen.add(s);
+      const m = s.members.find(hit);
+      if (m) return m;
+      next.push(...supertypesOf(index, s));
+    }
+    level = next;
+  }
+  return undefined;
+}

@@ -103,3 +103,19 @@ describe("removal", () => {
     expect(planAddRequirementConstraint(lib, lib.findByQualifiedName("L::R")[0]!, "require").ok).toBe(false);
   });
 });
+
+describe("deleting members whose keyword the model range leaves out (merged declStart)", () => {
+  test("variant part, a variant reference, require constraint, assume constraint and frame concern are deleted whole", async () => {
+    const { planDeleteElement } = await import("./delete.js");
+    const text = "package P {\n  part a;\n  variation part def V {\n    variant part x;\n    variant a;\n  }\n  requirement r {\n    require constraint c { true }\n    assume constraint d { }\n    private frame concern f;\n  }\n}\n";
+    for (const qn of ["P::V", "P::r"]) {
+      const ix = new ModelIndex();
+      ix.setDocument(URI, text);
+      for (const el of ix.findByQualifiedName(qn)[0]!.members) {
+        const out = after(planDeleteElement(ix, el), text);
+        for (const word of ["variant", "require", "assume", "frame"]) expect(out.split(word).length - 1, `${word} after deleting ${el.kind}`).toBeLessThanOrEqual(text.split(word).length - 1);
+        expect(out.split("\n").length).toBe(text.split("\n").length - 1);
+      }
+    }
+  });
+});

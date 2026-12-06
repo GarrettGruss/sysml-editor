@@ -3,7 +3,7 @@
  * Questions to the user and navigation are interfaces (`RequirementsUi`, `Navigation`), so this is testable without
  * VS Code. No `vscode`, no DOM.
  */
-import type { Element, ModelIndex } from "../model/index.js";
+import { findVariationPoint, variantName, variantsOf, type Element, type ModelIndex } from "../model/index.js";
 import type { ModelService, OpResult } from "../model-service/service.js";
 import { allowedChildKinds } from "../model-service/kinds.js";
 import type { Intent } from "./protocol.js";
@@ -215,6 +215,15 @@ export class RequirementsController {
         const el = this.index.findByQualifiedName(intent.qn).find((e) => requirementPartKind(e) !== undefined && e.owner !== undefined && isRequirement(e.owner));
         if (!el) return gone("The requirement part");
         return this.run(this.service.deleteElement({ element: el }), `Removed ${intent.qn}`);
+      }
+      case "setVariant": {
+        const root = this.index.findByQualifiedName(intent.rootQn).find((e) => e.isUsage);
+        if (!root) return gone("The usage");
+        const point = findVariationPoint(this.index, root, intent.point);
+        if (!point) return { ok: false, message: `${intent.point} is not a variation point of ${intent.rootQn}.` };
+        const variant = intent.variant === undefined ? undefined : variantsOf(this.index, point).find((v) => variantName(v) === intent.variant);
+        if (intent.variant !== undefined && !variant) return { ok: false, message: `'${intent.variant}' is not a variant of ${intent.point}.` };
+        return this.run(this.service.setVariant(root, point, variant), intent.variant === undefined ? `Cleared the choice of ${intent.point}` : `Chose ${intent.variant} for ${intent.point}`);
       }
       case "deleteRequirement": {
         const el = this.requirement(intent.qn);
