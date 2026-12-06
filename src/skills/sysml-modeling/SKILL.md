@@ -33,7 +33,7 @@ The tools only work while VS Code is open on the workspace with the SysML Editor
 
 The Properties view in the SysML sidebar shows and edits the selected element (name, type, multiplicity, documentation, relationships; inherited features are read-only with a Redefine button); there is no tool for the panel, because `sysml_set_element_properties` edits the same fields.
 
-Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_duplicate_element`, `sysml_add_case_member`, `sysml_set_visibility`, `sysml_set_element_properties`, `sysml_create_relationship`, `sysml_set_transition`, `sysml_repair_element`, `sysml_create_requirement`, `sysml_find_replace`.
+Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_duplicate_element`, `sysml_export_package`, `sysml_add_case_member`, `sysml_set_visibility`, `sysml_set_element_properties`, `sysml_create_relationship`, `sysml_set_transition`, `sysml_repair_element`, `sysml_create_requirement`, `sysml_find_replace`.
 
 - Bulk text changes: `sysml_find_replace` previews by default (names only; `scope: documentation` or `both` is opt-in) and applies as one edit with `apply: true`. Preview first; a name clash refuses the whole replace.
 
