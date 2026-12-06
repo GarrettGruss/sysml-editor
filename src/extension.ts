@@ -115,10 +115,12 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const markDriven = (el: Parameters<NonNullable<typeof diagrams.revealInTree>>[0]) => {
     const node = nodeForElement(model.index, el);
     diagramDriven.mark(node?.id);
+    ((globalThis as any).__t ??= []).push(`${Date.now()} mark ${node?.id?.replace(/^.*[/]/, "")} vis=${view.visible} sel=${view.selection.map((x) => x.id.replace(/^.*[/]/, ""))}`);
   };
   diagrams.revealInTree = (...a) => { markDriven(a[0]); diagramRevealOf?.(...a); };
   diagrams.followInTree = (...a) => { markDriven(a[0]); diagramFollowOf?.(...a); };
   const followTreeSelection = (nodes: readonly ModelNode[]): void => {
+    ((globalThis as any).__t ??= []).push(`${Date.now()} treeSel ${nodes.map((x) => x.id.replace(/^.*[/]/, ""))} echo=${diagramDriven.isEcho(nodes)} restored=${restored.isEcho(nodes)} open=${JSON.stringify([...diagrams.openSelections()].map(([u, i]) => [u.replace(/^.*[/]/, ""), i]))}`);
     if (diagramDriven.isEcho(nodes) || restored.isEcho(nodes) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
     const hits: { uri: string; itemId: string }[] = [];
     for (const n of nodes) {
@@ -127,7 +129,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
       hits.push(...files.index.showing(el, model.index, sourceOf, diagrams.openDocuments()));
     }
-    for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) diagrams.selectIfOpen(uri, ids);
+    for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) { ((globalThis as any).__t ??= []).push(`${Date.now()} selectIfOpen ${uri.replace(/^.*[/]/, "")} ${ids}`); diagrams.selectIfOpen(uri, ids); }
   };
   requirements.revealInTree = diagrams.revealInTree;
   requirements.followInTree = diagrams.followInTree;
@@ -176,7 +178,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     uiDriver,
     provider,
     view,
-    keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m), (n) => restored.mark(n.id)),
+    keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m), (n) => { ((globalThis as any).__t ??= []).push(`${Date.now()} restore ${n.id.replace(/^.*[/]/, "")}`); restored.mark(n.id); }),
     view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
     ...registerLibraryCommands(),
     view.onDidExpandElement((e) => provider.setExpanded(e.element, true)),
