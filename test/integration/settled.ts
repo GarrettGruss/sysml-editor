@@ -72,3 +72,20 @@ export function pickItem<T extends { label: string; detail?: string }>(items: re
   assert.ok(byLabel.length <= 1, `the picker offers ${byLabel.length} items labelled "${want}": pick by qualified name (${byLabel.map((i) => i.detail ?? "?").join(", ")})`);
   return byLabel[0];
 }
+
+/**
+ * Bound an await that has no limit of its own (a command that may wait on a prompt, a tool call that may wait in the model service queue).
+ * On timeout the failure names what was awaited and whatever `pending` reports, instead of the test hanging until the whole run is killed.
+ */
+export async function bounded<T>(work: Promise<T>, ms: number, what: string, pending?: () => string): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const t0 = performance.now();
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new assert.AssertionError({ message: `timed out waiting for: ${what} (still pending after ${Math.round(performance.now() - t0)} ms, limit ${ms} ms${pending ? `; ${pending()}` : ""})` })), ms);
+  });
+  try {
+    return await Promise.race([work, limit]);
+  } finally {
+    clearTimeout(timer);
+  }
+}

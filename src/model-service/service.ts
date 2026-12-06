@@ -235,9 +235,22 @@ export class ModelService {
     return this.host.index;
   }
 
+  /** Operations that were queued or are running, by the method that queued them (for hang diagnostics). */
+  private readonly pending = new Map<number, { name: string; since: number }>();
+  private opSeq = 0;
+
+  /** What is queued or running now, oldest first, for a test or log that waits on the queue and must say what it waits for. */
+  pendingOperations(): string[] {
+    const now = Date.now();
+    return [...this.pending.values()].map((p) => `${p.name} (${now - p.since} ms)`);
+  }
+
   private serial<T>(fn: () => Promise<T>): Promise<T> {
+    const id = ++this.opSeq;
+    const name = /at (?:async )?(?:ModelService\.)?([\w$.]+)/.exec(new Error().stack?.split("\n")[2] ?? "")?.[1] ?? "operation";
+    this.pending.set(id, { name, since: Date.now() });
     const r = this.queue.then(fn, fn);
-    this.queue = r.catch(() => undefined);
+    this.queue = r.then(() => undefined, () => undefined).finally(() => this.pending.delete(id));
     return r;
   }
 

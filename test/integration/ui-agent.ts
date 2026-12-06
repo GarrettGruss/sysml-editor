@@ -237,24 +237,47 @@ export function uiAgentTests(c: Ctx): Test[] {
       "tmp-ui-a.sysmld": { kind: "general", root: "UiFleet", nodes: nodes3 },
       "tmp-ui-b.sysmld": { kind: "general", root: "UiFleet", nodes: [{ id: "n1", ref: "UiFleet::Engine", x: 40, y: 40, w: 160, h: 60 }] },
     }, async () => {
+      // Navigation history outlives the editors: the entries of earlier tests (same file names, files now deleted) sit below a and b, and
+      // Back from b then lands on one of them instead of a (CI: "timed out waiting for: back shows a"). Start from an empty history.
+      await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+      await vscode.commands.executeCommand("workbench.action.clearEditorHistory");
       await vscode.commands.executeCommand("vscode.openWith", uriOf("tmp-ui-a.sysmld"), "sysml.diagram");
+      // a must be the active editor before b opens, so the history records a and b in this order.
+      await waitFor(async () => (await state()).activeEditor?.path === rel("tmp-ui-a.sysmld"), 10000, "a is active");
       await vscode.commands.executeCommand("vscode.openWith", uriOf("tmp-ui-b.sysmld"), "sysml.diagram");
       await waitFor(async () => (await state()).activeEditor?.path === rel("tmp-ui-b.sysmld"), 10000, "b is active");
       // VS Code records an editor in its navigation history asynchronously, so a Back issued right after the open can do nothing,
       // and a slow one can still be pending when the next is issued. Issuing Back blindly then overshoots past a into editors of
       // earlier tests (CI reopened their deleted files). History is linear, so steer: Back while on b, Forward when past a.
       const activeIs = async (f: string) => (await state()).activeEditor?.path === rel(f);
-      const steer = (target: string, other: string, what: string) => waitFor(async () => {
-        if (await activeIs(target)) return true;
-        const before = (await state()).activeEditor?.path;
-        const toward = (await activeIs(other)) === (target === "tmp-ui-a.sysmld") ? "workbench.action.navigateBack" : "workbench.action.navigateForward";
-        const r = ok(await call("sysml_ui_command", { command: toward }), what);
-        assert.strictEqual(r.json.completed, true);
-        // Let this step land before deciding the next one.
-        const end = Date.now() + 1500;
-        while (Date.now() < end && (await state()).activeEditor?.path === before) await new Promise((res) => setTimeout(res, 50));
-        return activeIs(target);
-      }, 30000, what);
+      const trail: string[] = [];
+      const tabNow = () => {
+        const t = vscode.window.tabGroups.activeTabGroup.activeTab;
+        const input = t?.input as { uri?: vscode.Uri } | undefined;
+        return `active tab "${t?.label ?? "none"}" ${input?.uri?.toString() ?? "(no uri)"}; tabs: ${vscode.window.tabGroups.all.flatMap((g) => g.tabs.map((x) => x.label)).join(", ")}`;
+      };
+      // Back is the step from b to a: a window that has not focused the editor group may not record the editor in its history.
+      await vscode.commands.executeCommand("workbench.action.focusActiveEditorGroup");
+      const steer = async (target: string, other: string, what: string) => {
+        try {
+          await waitFor(async () => {
+            if (await activeIs(target)) return true;
+            const before = (await state()).activeEditor?.path;
+            // History is linear: Back while on b, Forward once past a (an editor that is neither counts as past).
+            const towardTarget = (target === "tmp-ui-a.sysmld") === (await activeIs(other));
+            const toward = towardTarget ? "workbench.action.navigateBack" : "workbench.action.navigateForward";
+            const r = ok(await call("sysml_ui_command", { command: toward }), what);
+            assert.strictEqual(r.json.completed, true);
+            // Let this step land before deciding the next one.
+            const end = Date.now() + 1500;
+            while (Date.now() < end && (await state()).activeEditor?.path === before) await new Promise((res) => setTimeout(res, 50));
+            trail.push(`${toward.replace("workbench.action.", "")} from ${before ?? "none"} -> ${(await state()).activeEditor?.path ?? "none"}`);
+            return activeIs(target);
+          }, 30000, what);
+        } catch (e) {
+          throw new Error(`${String(e)}\nsteps: ${trail.join(" | ") || "none"}\nafter the last step: ${tabNow()}`);
+        }
+      };
       await steer("tmp-ui-a.sysmld", "tmp-ui-b.sysmld", "back shows a");
       await steer("tmp-ui-b.sysmld", "tmp-ui-a.sysmld", "forward shows b");
     })],

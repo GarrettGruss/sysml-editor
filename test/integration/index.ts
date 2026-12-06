@@ -66,6 +66,7 @@ export interface TestApi {
   /** Deliver a text selection event to the editor-context tracker, as VS Code does (`kind` 1 keyboard, 2 mouse, 3 command). */
   surfaces: { noteTree(nodes: readonly ModelNode[]): void; noteText(e: { textEditor: vscode.TextEditor; selections: readonly vscode.Selection[]; kind?: vscode.TextEditorSelectionChangeKind }): Promise<void> };
   view: vscode.TreeView<ModelNode>;
+  edit: { pendingOperations(): string[] };
   ui: { auditCount(): number; auditSince(mark: number): string[] };
   agent: {
     apply(): Promise<void>;
