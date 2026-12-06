@@ -358,7 +358,7 @@ describe("connector kinds and direction through the agent tools", () => {
     expect(host.buffers.get(ROOT + "c.sysml")).toContain("in port a : Pw;");
     const r2 = await call(ctx, "sysml_set_element_properties", { element: "C::Hub::a", direction: "" });
     expect(r2.isError, r2.text).toBeUndefined();
-    expect(host.buffers.get(ROOT + "c.sysml")).toContain("    port a : Pw;");
+    expect(host.buffers.get(ROOT + "c.sysml")).toContain("{ port a : Pw; port b");
   });
 });
 

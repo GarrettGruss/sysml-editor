@@ -356,7 +356,15 @@ export function behaviorTests(c: Ctx): Test[] {
 
     ["Add a control node and draw succession from start: decide/merge/fork/join are placed without an input (named fork1), `first start then pack2;` is accepted", scenario("BhCtl", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id }) => {
       const root = id("deliverOrder");
-      await gesture(diagram, { kind: "palette", item: "fork", id: root, x: 30, y: 60 });
+      // A free spot in the owner (the layout depends on the sizes of the nodes, so the place is read, not assumed).
+      const m0 = await metrics(diagram);
+      const owner = nodeOf(m0, root);
+      const kids = m0.nodes.filter((n) => n.parent === root);
+      const free = (x: number, y: number) => kids.every((k) => x + 80 <= k.x || k.x + k.w <= x || y + 30 <= k.y || k.y + k.h <= y);
+      let spot: { x: number; y: number } | undefined;
+      for (let y = 40; y + 40 < owner.h && !spot; y += 10) for (let x = 10; x + 90 < owner.w && !spot; x += 10) if (free(owner.x + x, owner.y + y)) spot = { x, y };
+      assert.ok(spot, "the owner has a free spot for a fork");
+      await gesture(diagram, { kind: "palette", item: "fork", id: root, ...spot! });
       assert.strictEqual((await metrics(diagram)).inlineEditor, false, "a control node is placed without the inline input");
       await waitFor(() => onDisk(model).includes("fork fork1;"), 15000, "the fork is on disk");
       await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "fork")), "the fork bar is drawn");

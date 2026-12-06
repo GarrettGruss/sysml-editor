@@ -338,7 +338,7 @@ describe("view model: derived edges (D72, D73)", () => {
 describe("connector edge styles (D113)", () => {
   const ix = new ModelIndex();
   ix.setDocument("file:///m.sysml", `package P {
-  part def Hub { port a; port b; attribute x; attribute y; part base; part kid :> base; part mod :>> base; bind x = y; interface i connect a to b; allocate base to kid; }
+  part def Hub { port a; port b; attribute x; attribute y; part base; part kid :> base; part mod :>> base; bind x = y; interface a to b; allocate base to kid; }
 }`);
   it("draws an interface usage, a binding, an allocation, a subsetting and a redefinition each with its own style", () => {
     const doc: DiagramDocument = { version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: [

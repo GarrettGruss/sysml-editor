@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DiagramEdit } from "../../diagram/protocol.js";
 import type { Box } from "./geometry.js";
-import { GRID, Interaction, dropTargetAt, Scene, handleAt, hitTest, describeMove, planMove, planResize, rubberBand, snap, tabOrder, type InteractionHost, type PointerInput, type SceneItem } from "./interaction.js";
+import { GRID, Interaction, dropFeedbackAt, dropTargetAt, Scene, handleAt, hitTest, describeMove, planMove, planResize, rubberBand, snap, tabOrder, type InteractionHost, type PointerInput, type SceneItem } from "./interaction.js";
 
 /** A container (parent) with a child and a port, plus a free node. Absolute origin of the container is (100, 100). */
 function scene(): Scene {
@@ -350,5 +350,94 @@ describe("nesting by dropping", () => {
     expect(r.targets.filter((t) => t !== undefined)).toEqual([]);
     expect(r.nests).toEqual([]);
     expect(r.edits).toHaveLength(1);
+  });
+});
+
+describe("drop feedback while dragging (D111)", () => {
+  const item = (id: string, abs: Box, extra: Partial<SceneItem> = {}): SceneItem => ({ id, rel: abs, abs, min: { w: 60, h: 40 }, headerH: 30, ...extra });
+  const world = () =>
+    new Scene([
+      item("big", { x: 100, y: 100, w: 300, h: 200 }, { nest: "state", movable: true }),
+      item("inner", { x: 120, y: 140, w: 80, h: 40 }, { parent: "big", nest: "state", movable: true }),
+      item("test", { x: 500, y: 100, w: 80, h: 40 }, { nest: "state", movable: true }),
+      item("pkg", { x: 500, y: 300, w: 200, h: 150 }, { nest: "package", movable: true }),
+      item("part", { x: 100, y: 400, w: 200, h: 100 }, { nest: "part", movable: true }),
+      item("req", { x: 800, y: 100, w: 80, h: 40 }),
+    ]);
+  it("lists containers of its family and packages as valid, other containers as invalid; the owner and itself are left alone", () => {
+    const f = dropFeedbackAt(world(), "test", { x: 540, y: 120 })!;
+    expect(f.valid.sort()).toEqual(["big", "inner", "pkg"]);
+    expect(f.invalid).toEqual(["part"]);
+    const inner = dropFeedbackAt(world(), "inner", { x: 150, y: 150 })!;
+    expect(inner.valid.sort()).toEqual(["pkg", "test"]);
+    expect(inner.invalid).toEqual(["part"]);
+  });
+  it("reports what lies under the pointer, only when well inside", () => {
+    expect(dropFeedbackAt(world(), "test", { x: 300, y: 250 })!.hover).toBe("valid");
+    expect(dropFeedbackAt(world(), "test", { x: 200, y: 450 })!.hover).toBe("invalid");
+    expect(dropFeedbackAt(world(), "test", { x: 102, y: 450 })!.hover).toBeUndefined();
+    expect(dropFeedbackAt(world(), "inner", { x: 300, y: 250 })!.hover).toBeUndefined(); // its own owner
+  });
+  it("shows nothing for a node that cannot nest", () => {
+    expect(dropFeedbackAt(world(), "req", { x: 300, y: 250 })).toBeUndefined();
+  });
+  function run(release: { x: number; y: number }, helpers = false) {
+    const edits: DiagramEdit[] = [], fb: (string | undefined)[] = [], nests: unknown[] = [], previews: (Map<string, Box> | undefined)[] = [];
+    const ia = new Interaction({
+      onSelection: () => {}, onPreview: (b) => previews.push(b), onEdit: (e) => edits.push(e), onPan: () => {}, onPanEnd: () => {}, onMenu: () => {}, zoom: () => 1,
+      setTimer: () => 0, clearTimer: () => {},
+      onDropFeedback: (f) => fb.push(f ? `${f.valid.length}/${f.invalid.length}/${f.hover ?? ""}` : undefined), onNest: (...a) => nests.push(a),
+    });
+    ia.setScene(world());
+    ia.setHelperLines(helpers);
+    const p = (x: number, y: number): PointerInput => ({ x, y, sx: x, sy: y, button: 0, shift: false, mod: false, space: false });
+    ia.pointerDown(p(540, 120));
+    ia.pointerMove(p(release.x, release.y));
+    ia.pointerUp(p(release.x, release.y));
+    return { edits, fb, nests, previews };
+  }
+  it("shows feedback during the drag, clears it on release, and a release on an invalid container changes nothing", () => {
+    const r = run({ x: 200, y: 450 });
+    expect(r.fb[0]).toBe("3/1/invalid");
+    expect(r.fb[r.fb.length - 1]).toBeUndefined();
+    expect(r.edits).toEqual([]);
+    expect(r.nests).toEqual([]);
+    expect(r.previews[r.previews.length - 1]).toBeUndefined();
+  });
+  it("a release on empty canvas is still a layout move", () => {
+    const r = run({ x: 900, y: 600 });
+    expect(r.edits).toHaveLength(1);
+  });
+});
+
+describe("snap and helper lines in a move", () => {
+  const item = (id: string, abs: Box): SceneItem => ({ id, rel: abs, abs, min: { w: 10, h: 10 }, headerH: 20 });
+  function move(snapOn: boolean, helpers: boolean, dx = 197) {
+    const edits: DiagramEdit[] = [];
+    let guides = 0;
+    const ia = new Interaction({
+      onSelection: () => {}, onPreview: () => {}, onEdit: (e) => edits.push(e), onPan: () => {}, onPanEnd: () => {}, onMenu: () => {}, zoom: () => 1,
+      setTimer: () => 0, clearTimer: () => {}, onGuides: (g) => { guides = g?.length ?? 0; },
+    });
+    ia.setScene(new Scene([item("a", { x: 0, y: 0, w: 40, h: 40 }), item("b", { x: 203, y: 100, w: 40, h: 40 })]));
+    ia.setSnap(snapOn);
+    ia.setHelperLines(helpers);
+    const p = (x: number, y: number): PointerInput => ({ x, y, sx: x, sy: y, button: 0, shift: false, mod: false, space: false });
+    ia.pointerDown(p(20, 20));
+    ia.pointerMove(p(20 + dx, 20 + 53));
+    const during = guides;
+    ia.pointerUp(p(20 + dx, 20 + 53));
+    const box = (edits[0] as { boxes: { x: number; y: number }[] }).boxes[0]!;
+    return { x: box.x, y: box.y, during, after: guides };
+  }
+  it("snap on rounds to the 8 px grid, off keeps the exact position", () => {
+    expect(move(true, false)).toMatchObject({ x: 200, y: 56 });
+    expect(move(false, false)).toMatchObject({ x: 197, y: 53 });
+  });
+  it("helper lines pull the node onto the neighbour's edge, show a line while dragging and none after", () => {
+    const r = move(false, true, 199);
+    expect(r.x).toBe(203);
+    expect(r.during).toBeGreaterThan(0);
+    expect(r.after).toBe(0);
   });
 });

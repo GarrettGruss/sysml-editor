@@ -85,7 +85,7 @@ describe("connectors through the service (D113, D114)", () => {
     ok(await svc.setProperties({ element: q("P::Hub::a") }, { direction: "inout" }));
     expect(host.disk.get(U)).toContain("inout port a : Pw;");
     ok(await svc.setProperties({ element: q("P::Hub::a") }, { direction: null }));
-    expect(host.disk.get(U)).toContain("    port a : Pw;");
+    expect(host.disk.get(U)).toContain("{ port a : Pw; port b");
     expect((await svc.setProperties({ element: q("P::Hub::base") }, { direction: "in" })).ok).toBe(false);
   });
 });
