@@ -6,6 +6,7 @@
 import type { VisibilityCommand } from "../../ui-gestures.js";
 import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel } from "../../diagram/view-model.js";
+import { CULL_MIN_NODES, culledIds } from "./cull.js";
 import { absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, type Box, type Measure, type Pt } from "./geometry.js";
 import { planAlign, planDistribute, type AlignMode, type DistributeMode } from "./align.js";
 import { planArrange, planSameSize, type ArrangeMode, type SameSizeMode } from "./arrange.js";
@@ -194,9 +195,9 @@ export class SvgRenderer implements DiagramRenderer {
     return m;
   }
 
-  private viewMetrics(): Pick<Metrics, "view" | "canvas" | "highlights" | "staleDraws" | "focusOutline"> {
+  private viewMetrics(): Pick<Metrics, "view" | "canvas" | "highlights" | "culled" | "staleDraws" | "focusOutline"> {
     return {
-      view: { ...this.view }, canvas: this.canvasSize(), highlights: this.world.querySelectorAll("[data-highlight]").length, staleDraws: this.staleDraws,
+      view: { ...this.view }, canvas: this.canvasSize(), highlights: this.world.querySelectorAll("[data-highlight]").length, culled: this.hiddenNodes.size, staleDraws: this.staleDraws,
       focusOutline: document.activeElement === this.svg && getComputedStyle(this.svg).outlineStyle !== "none",
     };
   }
@@ -211,6 +212,8 @@ export class SvgRenderer implements DiagramRenderer {
       if (!now || now.length !== pts.length || now.some((q, i) => Math.abs(q.x - pts[i]!.x) > 0.5 || Math.abs(q.y - pts[i]!.y) > 0.5)) this.staleDraws++;
     }
     this.world.innerHTML = r.content;
+    this.nodeEls = undefined;
+    this.hiddenNodes = new Set();
     this.applyView();
     this.repaintOverlay();
   }
@@ -534,7 +537,24 @@ export class SvgRenderer implements DiagramRenderer {
     const t = `translate(${x} ${y}) scale(${k})`;
     this.world.setAttribute("transform", t);
     this.overlay.setAttribute("transform", t);
+    this.cull();
     this.placeEditor();
+  }
+
+  private nodeEls: Map<string, Element> | undefined;
+  private hiddenNodes = new Set<string>();
+
+  /** A diagram with many nodes draws only those near the visible area; pan and zoom update the set. Hit testing uses the scene, not the DOM. */
+  private cull(): void {
+    const vm = this.vm;
+    if (!vm || vm.nodes.length < CULL_MIN_NODES) return;
+    this.nodeEls ??= new Map([...this.world.querySelectorAll("[data-node]")].map((e) => [e.getAttribute("data-node")!, e] as const));
+    const parents = new Set(vm.nodes.flatMap((n) => (n.parent !== undefined ? [n.parent] : [])));
+    const boxes = new Map([...absoluteBoxes(vm, this.currentRel())].filter(([id]) => !parents.has(id)));
+    const next = culledIds(boxes, this.view, this.canvasSize());
+    for (const id of this.hiddenNodes) if (!next.has(id)) this.nodeEls.get(id)?.removeAttribute("display");
+    for (const id of next) if (!this.hiddenNodes.has(id)) this.nodeEls.get(id)?.setAttribute("display", "none");
+    this.hiddenNodes = next;
   }
 
   /** Put the inline input back on its anchor after a pan, a zoom or a redraw; close it when what it is on has gone. */

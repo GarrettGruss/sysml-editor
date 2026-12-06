@@ -142,6 +142,8 @@ flowchart LR
 
 ![Generated DoDAF SV-1 Structure view](docs/images/dodaf-output.png)
 
+**Large models.** A model of about 10 MB and 150,000 elements, a diagram of 1,000 elements and a workspace of 2,000 diagrams are covered by tests; diagrams of 300 nodes or more draw only what is near the visible area. Budgets and recorded times are in [docs/performance.md](docs/performance.md).
+
 Other details: the diagram linter reports oversized diagrams in the Problems panel, `schemas/mcp-tools.schema.json` publishes the MCP tool schemas, and "Developer: Set Log Level..." set to SysML enables debug logging.
 
 ## License
