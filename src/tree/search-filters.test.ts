@@ -59,3 +59,15 @@ describe("workspaceSymbols", () => {
     expect(workspaceSymbols(ix, "", 2)).toHaveLength(2);
   });
 });
+
+describe("under: scope", () => {
+  it("parses and limits a search to an element and its contents", () => {
+    expect(parseSearchQuery('gear under:P::Inner')).toMatchObject({ text: "gear", under: "P::Inner" });
+    expect(parseSearchQuery('under:"P::\'Big Pkg\'"').under).toBe("P::'Big Pkg'");
+    const ix = setup();
+    expect(buildElementFilter(ix, "under:P::Inner").matches).toBe(2); // Inner and Gear
+    expect(buildElementFilter(ix, "engine under:P").matches).toBe(2);
+    expect(buildElementFilter(ix, "engine under:P::Inner").matches).toBe(0);
+    expect(buildElementFilter(ix, "engine under:Q").matches).toBe(1);
+  });
+});

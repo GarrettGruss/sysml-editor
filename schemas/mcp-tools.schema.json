@@ -3031,6 +3031,94 @@
         ]
       }
     },
+    "sysml_related_elements": {
+      "description": "List the elements related to an element, the same lists as the tree's Related elements: `references` (what its declaration refers to: type, supertypes, subsetted, redefined and referenced features, connector ends, alias and import targets) and `referencedBy` (the elements whose declarations refer to it). Each entry has qualifiedName, kind and `via` (type, specializes, subsets, redefines, references, end, alias, import). Files with syntax errors and library files are not searched for `referencedBy`. Read-only.",
+      "readOnly": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "element": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Qualified name of the element."
+          }
+        },
+        "required": [
+          "element"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "element": {
+            "type": "string"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "referencedBy": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "element",
+          "references",
+          "referencedBy"
+        ]
+      }
+    },
+    "sysml_shown_in": {
+      "description": "List the diagrams and tables that show an element, the same list as the tree's Shown In...: `diagrams` (workspace-relative .sysmld path and the node id that shows it; the content of a diagram open in the editor is used) and `tables` (for a requirement, the requirements table of its package: `scope` is the package to pass to the requirements tools). Read-only.",
+      "readOnly": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "element": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Qualified name of the element."
+          }
+        },
+        "required": [
+          "element"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "element": {
+            "type": "string"
+          },
+          "diagrams": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "element",
+          "diagrams",
+          "tables"
+        ]
+      }
+    },
     "sysml_set_expression": {
       "description": "Set (or create) the expression text of an element: the value of an attribute (`attribute mass = 1000;`), the body of a constraint (`constraint c { speed < 100 }`), the guard of a succession (`first a if g then b;`) or of a transition. Only that slice of the text is replaced; the rest of the declaration is kept. Identify the element by `element` (qualified name) or, for an unnamed succession, transition or constraint, by `statement` (the locator sysml_read_diagram lists: { owner, kind, ends, index?, fingerprint? }). `sysml_get_element` returns the current text as `expression`. An empty `text` removes a guard; a value or a constraint body is not removed this way. The edited file is parsed again: text that does not parse, or names that do not resolve, is refused with the reason and nothing is saved. Applied directly, saved at once, one undo step. Refused in an untrusted workspace, for read-only content, a feature a usage only inherits, and files with syntax errors.",
       "readOnly": false,
@@ -4043,7 +4131,7 @@
       }
     },
     "sysml_ui_tree": {
-      "description": "Use the SysML Model tree. `op`: list {parent?, depth? (1 to 4, default 1), limit?} lists the visible nodes with id, label, context value, depth and selection; select {nodes: [one id]} selects and reveals one node (ids from list; the tree API cannot select several, so more than one is refused); command {command, node?} runs a command the tree offers: the view title commands (sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.tree.clearSearch, sysml.search.previous, sysml.search.next; no node) or a node's context commands (sysml.tree.rename, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.addChild, sysml.newDiagram, sysml.showInDiagram, sysml.openRequirementsEditor, sysml.goToDefinition, sysml.addToActiveDiagram, sysml.tree.newFile and newFolder on folders). A command not offered for that node is refused. The result lists the prompts the command opened, which sysml_ui_answer answers. collapseAll collapses the tree. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+      "description": "Use the SysML Model tree. `op`: list {parent?, depth? (1 to 4, default 1), limit?} lists the visible nodes with id, label, context value, depth and selection; select {nodes: [one id]} selects and reveals one node (ids from list; the tree API cannot select several, so more than one is refused); command {command, node?} runs a command the tree offers: the view title commands (sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.tree.clearSearch, sysml.search.previous, sysml.search.next; no node) or a node's context commands (sysml.tree.rename, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.addChild, sysml.newDiagram, sysml.showInDiagram, sysml.shownIn, sysml.searchUnder, sysml.openRequirementsEditor, sysml.goToDefinition, sysml.addToActiveDiagram, sysml.tree.newFile and newFolder on folders). A command not offered for that node is refused. The result lists the prompts the command opened, which sysml_ui_answer answers. collapseAll collapses the tree. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
       "readOnly": false,
       "inputSchema": {
         "type": "object",

@@ -28,7 +28,7 @@ import { RequirementsEditor, type RequirementsTestApi } from "./requirements/edi
 import { registerRequirementsCommands } from "./requirements/commands.js";
 import { registerDiagnostics } from "./diagnostics/publisher.js";
 import { registerDiagramDiagnostics } from "./diagnostics/diagram-publisher.js";
-import { showError } from "./ui-messages.js";
+import { showError, showInfo } from "./ui-messages.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
 export interface TestApi {
@@ -199,6 +199,13 @@ export function activate(context: vscode.ExtensionContext): TestApi {
         filter = (await diagrams.ui.pick(items, { placeHolder: "Show in the SysML Model view", title: "Show in the SysML Model view" }))?.filter;
       }
       if (filter) await provider.setFilter(filter);
+    }),
+    registerCommand("sysml.searchUnder", (node?: ModelNode) => {
+      const el = node ? resolveNode(model.index, node) : undefined;
+      if (!el?.qualifiedName) return void showInfo("Select an element in the Model view to search within it.");
+      const text = `under:${/[\s"]/.test(el.qualifiedName) ? `"${el.qualifiedName}"` : el.qualifiedName} `;
+      provider.setQuery(text);
+      search.setText(text);
     }),
     registerCommand("sysml.search.next", () => provider.stepMatch(view, 1, (m) => log.warn(m))),
     registerCommand("sysml.search.previous", () => provider.stepMatch(view, -1, (m) => log.warn(m))),

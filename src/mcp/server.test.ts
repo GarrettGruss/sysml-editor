@@ -83,6 +83,8 @@ const INPUTS: Record<string, unknown> = {
   sysml_duplicate_element: { element: "P::Car::engine" },
   sysml_set_expression: { element: "P::Car::n", text: "2 + 3" },
   sysml_delete_impact: { element: "P::Car::engine" },
+  sysml_related_elements: { element: "P::Car::engine" },
+  sysml_shown_in: { element: "P::Car::engine" },
   sysml_set_visibility: { element: "P::Car::engine", visibility: "private" },
   sysml_find_replace: { find: "Engine", replace: "Motor" },
   sysml_set_element_properties: { element: "P::Car::engine", multiplicity: "2" },

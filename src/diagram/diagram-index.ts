@@ -5,6 +5,7 @@
 import type { Element, ModelIndex } from "../model/index.js";
 import { parseDiagram, type DiagramDocument } from "./format.js";
 import { resolveDiagram, type SourceMapper } from "./resolve.js";
+import type { DiagramEntry } from "./shown-in.js";
 
 export interface DiagramHit {
   /** URI string of the diagram file. */
@@ -48,6 +49,15 @@ export class DiagramFileIndex {
 
   isUnparsed(uri: string): boolean {
     return this.unparsed.has(uri);
+  }
+
+  /** Every parsed diagram (open documents replace the file's content), for `shownIn`. */
+  entries(sourceOf: (diagramUri: string) => SourceMapper, overrides: ReadonlyMap<string, DiagramDocument> = new Map()): DiagramEntry[] {
+    const uris = new Set([...this.docs.keys(), ...overrides.keys()]);
+    return [...uris].flatMap((uri) => {
+      const doc = overrides.get(uri) ?? this.docs.get(uri);
+      return doc ? [{ key: uri, doc, sourceOf: sourceOf(uri) }] : [];
+    });
   }
 
   get(uri: string): DiagramDocument | undefined {

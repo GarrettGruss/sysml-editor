@@ -142,6 +142,8 @@ flowchart LR
 
 ![Generated DoDAF SV-1 Structure view](docs/images/dodaf-output.png)
 
+**Search and Shown In.** The search box accepts `kind:`, `in:`, `doc:` and `under:Pkg::element`, which limits a search to an element and everything inside it (a quoted name is allowed, `under:"A::'My Pkg'"`). **Search Within** on a tree element fills in `under:` for you. **Shown In...** on an element lists the diagrams (and, for a requirement, the requirements table) that show it; pick one to open it, or delete a diagram after a confirmation (only the `.sysmld` file is removed, never the model). Agents get the same from `sysml_shown_in` and `sysml_related_elements`.
+
 Other details: the diagram linter reports oversized diagrams in the Problems panel, `schemas/mcp-tools.schema.json` publishes the MCP tool schemas, and "Developer: Set Log Level..." set to SysML enables debug logging.
 
 ## License

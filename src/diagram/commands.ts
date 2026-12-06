@@ -17,7 +17,8 @@ import { KIND_LABELS, defaultDiagramFileName, fileRoots, listElements, uniqueFil
 import { uriKey } from "../workspace/uri-key.js";
 import { makeSourceMapper } from "./resolve.js";
 import { makeIndexFilter } from "../workspace/exclude.js";
-import { showInfo, showWarning } from "../ui-messages.js";
+import { showError, showInfo, showWarning } from "../ui-messages.js";
+import { shownIn } from "./shown-in.js";
 
 const decoder = new TextDecoder();
 const exists = async (uri: vscode.Uri) => vscode.workspace.fs.stat(uri).then(() => true, () => false);
@@ -188,6 +189,42 @@ export async function showInDiagram(deps: DiagramCommandDeps, node?: ModelNode):
   await deps.diagrams.openAndSelect(vscode.Uri.parse(chosen.hit.uri), [chosen.hit.itemId]);
 }
 
+/**
+ * "Shown In...": the diagrams and requirements tables that show the element; open one, or delete a diagram
+ * (after confirming; only the .sysmld file is removed, never the model).
+ */
+export async function shownInList(deps: DiagramCommandDeps, node?: ModelNode): Promise<void> {
+  await Promise.all([deps.model.ready, deps.files.ready]);
+  const element = node ? resolveNode(deps.model.index, node) : await pickElement(deps, "Shown In");
+  if (!element) return;
+  const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
+  const hits = shownIn(deps.model.index, element, deps.files.index.entries(sourceOf, deps.diagrams.openDocuments()));
+  const name = element.qualifiedName ?? element.name ?? "this element";
+  if (!hits.length) return void showInfo(`No diagram or table shows ${name}.`);
+  const items = hits.map((h) => ({ label: h.kind === "diagram" ? vscode.workspace.asRelativePath(vscode.Uri.parse(h.key)) : `Requirements table of ${h.scope}`, description: h.kind, hit: h }));
+  const chosen = await deps.diagrams.ui.pick(items, { title: `Shown In: ${name}`, placeHolder: "Choose a diagram or table" });
+  if (!chosen) return;
+  const h = chosen.hit;
+  const action = h.kind === "table" ? "Open" : (await deps.diagrams.ui.pick([{ label: "Open" }, { label: "Delete" }], { title: chosen.label, placeHolder: "Open or delete this diagram" }))?.label;
+  if (!action) return;
+  if (h.kind === "table") return void (await vscode.commands.executeCommand("sysml.openRequirementsEditor", { kind: "package", qualifiedName: h.scope }));
+  const uri = vscode.Uri.parse(h.key);
+  if (action === "Open") return void (await deps.diagrams.openAndSelect(uri, [h.itemId]));
+  if (!vscode.workspace.isTrusted) return void showWarning("Deleting a diagram is not available in an untrusted workspace.");
+  if (!(await deps.diagrams.ui.confirm(`Delete diagram ${chosen.label}?`, "Only the diagram file is deleted; the model is not changed.", "Delete"))) return;
+  const tabs = vscode.window.tabGroups.all.flatMap((g) => g.tabs).filter((t) => t.input instanceof vscode.TabInputCustom && t.input.uri.toString() === uri.toString());
+  if (tabs.length) await vscode.window.tabGroups.close(tabs);
+  try {
+    await vscode.workspace.fs.delete(uri, { useTrash: true });
+  } catch {
+    try {
+      await vscode.workspace.fs.delete(uri, { useTrash: false });
+    } catch (e) {
+      void showError(`Could not delete the diagram: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+}
+
 /** "Add to Diagram": the elements become nodes of the diagram in the active editor. */
 export function addToActiveDiagram(deps: DiagramCommandDeps, clicked?: ModelNode, selected?: readonly ModelNode[]): void {
   const doc = deps.diagrams.activeDocument();
@@ -204,6 +241,7 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
   return [
     registerCommand("sysml.newDiagram", (node?: ModelNode | vscode.Uri) => newDiagram(deps, node)),
     registerCommand("sysml.showInDiagram", (node?: ModelNode) => showInDiagram(deps, node)),
+    registerCommand("sysml.shownIn", (node?: ModelNode) => shownInList(deps, node)),
     registerCommand("sysml.addToActiveDiagram", (node?: ModelNode, selected?: ModelNode[]) => addToActiveDiagram(deps, node, selected)),
     registerCommand("sysml.diagram.autoLayout", () => {
       if (!deps.diagrams.runCommand(active(), "autoLayout")) void showInfo("Open a diagram first: Auto-layout needs a diagram editor to be active.");

@@ -735,6 +735,47 @@ export function interactionTests(c: Ctx): Test[] {
       }
     }],
 
+    ["Shown In lists the diagrams that show the element, opens one, and deletes a diagram file only after confirmation; Search Within sets an under: query", async () => {
+      const power = childOf(await rootOf("Ports"), "Power");
+      const f = "tmp-shownin.sysmld";
+      copy("ports-general.sysmld", f);
+      const modelBefore = readFileSync(uriOf("ports.sysml").fsPath, "utf8");
+      let offered: string[] = [];
+      let confirmed = 0;
+      let answer: string | undefined;
+      try {
+        api.diagram.setUi({ pick: async (items: PickItem[]) => { offered = items.map((i) => i.label); return undefined; } });
+        await c.eventually(async () => { offered = []; await vscode.commands.executeCommand("sysml.shownIn", power); assert.ok(offered.includes(f), `offered ${offered}`); }, "the copy is indexed", 60000);
+        api.diagram.setUi({
+          pick: async (items: PickItem[]) => { if (items.some((i) => i.label === "Open")) return items.find((i) => i.label === answer); offered = items.map((i) => i.label); return items.find((i) => i.label === f); },
+          confirm: async () => (confirmed++, confirmed > 1),
+        });
+        // open
+        answer = "Open";
+        await vscode.commands.executeCommand("sysml.shownIn", power);
+        assert.ok(offered.includes(f) && offered.includes("ports-general.sysmld"), `offered ${offered}`);
+        assert.ok(!offered.includes("drivetrain-interconnection.sysmld"));
+        assert.strictEqual(api.diagram.activeUri(), uriOf(f).toString(), "it opened");
+        await close();
+        // delete: the first confirmation is refused, nothing is removed; the second removes only the diagram file
+        answer = "Delete";
+        await vscode.commands.executeCommand("sysml.shownIn", power);
+        assert.ok(existsSync(uriOf(f).fsPath), "kept after a refused confirmation");
+        await vscode.commands.executeCommand("sysml.shownIn", power);
+        await c.eventually(async () => assert.ok(!existsSync(uriOf(f).fsPath)), "the diagram file is deleted", 30000);
+        assert.strictEqual(readFileSync(uriOf("ports.sysml").fsPath, "utf8"), modelBefore, "the model file is unchanged");
+        assert.strictEqual(confirmed, 2);
+        // search within
+        await vscode.commands.executeCommand("sysml.searchUnder", childOf(await rootOf("Ports"), "Battery"));
+        assert.strictEqual(api.provider.query, "under:Ports::Battery");
+        api.search.post({ type: "query", text: "" });
+      } finally {
+        api.diagram.setUi(undefined);
+        await close();
+        rm(f);
+      }
+    }],
+
     // ---- F: selection sync -----------------------------------------------------------------
     ["selecting a node in a diagram reveals and selects the tree item, unless sysml.tree.followCursor is off", async () => {
       const f = "ports-general.sysmld";
