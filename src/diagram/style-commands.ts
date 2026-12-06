@@ -70,7 +70,9 @@ export async function styleCommand(h: StyleHost, command: StyleCommand): Promise
   let patch: NodeStylePatch;
   if (prop.label === "Reset style") patch = { fill: null, line: null, fontColor: null, bold: null };
   else if (prop.label === "Bold") {
-    const bold = h.selected.every((id) => { const n = cur.nodes.find((x) => x.id === id); return n && nodeStyleOf(n).bold === true; });
+    // Read the state the edit is applied to (the document now, after the picker closed), not the one before it.
+    const live = h.now() ?? cur;
+    const bold = h.selected.every((id) => { const n = live.nodes.find((x) => x.id === id); return n && nodeStyleOf(n).bold === true; });
     patch = { bold: !bold };
   } else {
     const c = await askColor(h, `Node Style: ${prop.label}`);
