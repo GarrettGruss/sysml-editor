@@ -168,20 +168,22 @@ export type RenameFollow =
   | { kind: "write"; text: string };
 
 /**
- * Reference updates found by rename detection are model-forced: they go to the file at once, on
- * top of its last saved (or externally changed) state, and into memory without dirtying or an undo
- * entry. Pending in-memory layout is not written.
+ * Reference updates found by rename detection go into memory without an undo entry. A clean diagram
+ * has them written to its file at once; a dirty one keeps them in memory with its other unsaved
+ * changes, and the file stays untouched until the user saves.
  */
 export function followRename(state: DiagramState, updates: readonly ReferenceUpdate[], diskText: string | undefined): RenameFollow {
   if (!state.doc || !updates.length) return { kind: "none" };
-  let base = state.disk;
+  if (state.dirty) {
+    // An unsaved diagram keeps its changes in memory: the new references join them and reach the file with the user's save.
+    state.doc = applyUpdates(state.doc, updates);
+    state.follows.push([...updates]);
+    return { kind: "none" };
+  }
+  const base = state.disk;
   if (diskText !== undefined && diskText !== state.disk) {
-    if (!state.dirty) {
-      state.load(diskText);
-      return { kind: "reloaded" };
-    }
-    state.conflicted = true;
-    base = diskText;
+    state.load(diskText);
+    return { kind: "reloaded" };
   }
   state.doc = applyUpdates(state.doc, updates);
   state.follows.push([...updates]);

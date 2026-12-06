@@ -231,7 +231,7 @@ describe("session", () => {
     // clean document: reload and detect again
     expect(followRename(s, r.updates!, external).kind).toBe("reloaded");
     expect(s.disk).toBe(external);
-    // dirty document: apply on top of the external text and flag the conflict
+    // dirty document: the references join the unsaved changes in memory; nothing is written and the save decides about the external change
     const d = new DiagramState(read("ports-general.sysmld"));
     refresh(d, ix);
     d.apply({ ...d.doc!, nodes: d.doc!.nodes.map((n) => (n.id === "n1" ? { ...n, x: 9 } : n)) });
@@ -240,9 +240,24 @@ describe("session", () => {
     rename(ix2);
     const r2 = refresh(d, ix2)!;
     const f = followRename(d, r2.updates!, external);
-    expect(f.kind).toBe("write");
-    expect(d.conflicted).toBe(true);
+    expect(f.kind).toBe("none");
     expect(d.dirty).toBe(true);
+    expect(d.doc!.nodes.find((n) => n.id === "n2")?.ref).toBe("Ports::Accumulator");
+    expect(d.disk).toBe(read("ports-general.sysmld"));
+  });
+  it("rename follow leaves the file of an unsaved diagram untouched and keeps the new references in memory", () => {
+    const ix = renamedIndex();
+    const s = new DiagramState(read("ports-general-auto.sysmld"));
+    refresh(s, ix);
+    s.apply({ ...s.doc!, nodes: s.doc!.nodes.map((n) => (n.id === "n1" ? { ...n, x: 9 } : n)) });
+    rename(ix);
+    const r = refresh(s, ix)!;
+    const f = followRename(s, r.updates!, s.disk);
+    expect(f.kind).toBe("none");
+    expect(s.disk).toBe(read("ports-general-auto.sysmld"));
+    expect(s.dirty).toBe(true);
+    expect(s.doc!.nodes.find((n) => n.id === "n2")?.ref).toBe("Ports::Accumulator");
+    expect(s.doc!.nodes.find((n) => n.id === "n1")).toMatchObject({ x: 9 });
   });
   it("external changes: reload when clean, conflict once when dirty", () => {
     const s = new DiagramState(read("ports-general.sysmld"));

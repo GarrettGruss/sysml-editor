@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import type { DiagramDoc, PickItem } from "./index.js";
+import { waitSettled } from "./settled.js";
 import type { Ctx } from "./diagram-interaction.js";
 
 type Test = [name: string, fn: () => Promise<void>];
@@ -270,7 +271,7 @@ export function architectureTests(c: Ctx): Test[] {
       // A model edit (renaming the node's element) is saved at once; the diagram file is not.
       await api.diagram.gesture(uriOf(f), { kind: "dblclick", id: "n2" });
       await api.diagram.gesture(uriOf(f), { kind: "inline", text: "Motor", end: "enter" });
-      await waitFor(() => readFileSync(uriOf("tmp-fleet.sysml").fsPath, "utf8").includes("part def Motor"), 15000, "the model rename is saved");
+      await waitSettled(uriOf("tmp-fleet.sysml"), { present: ["part def Motor"] }, 15000, "the model rename is saved");
       assert.strictEqual(readFileSync(uriOf(f).fsPath, "utf8"), onDisk, "a model edit does not save the diagram file");
       assert.strictEqual(dirty(f), true, "the diagram is still unsaved");
 
