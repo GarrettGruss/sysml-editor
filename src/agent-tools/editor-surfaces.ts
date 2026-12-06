@@ -22,6 +22,9 @@ export interface SurfaceSnapshot {
 }
 
 export class SurfaceTracker {
+  /** `exists` tells whether a qualified name still resolves; names that do not are left out of a snapshot. */
+  constructor(private readonly exists: (qualifiedName: string) => boolean = () => true) {}
+
   private tree: string[] = [];
   private requirements: string[] = [];
   private text: TextSelectionState | undefined;
@@ -43,12 +46,25 @@ export class SurfaceTracker {
     if (state) this.last = "text";
   }
 
+  /** The text editor of `uri` closed or the file was deleted. */
+  clearText(uri: string): void {
+    if (this.text?.uri === uri) this.text = undefined;
+  }
+
   noteDiagram(): void {
     this.last = "diagram";
   }
 
   snapshot(): SurfaceSnapshot {
-    return { tree: [...this.tree], requirements: [...this.requirements], ...(this.text ? { text: { ...this.text, selection: [...this.text.selection] } } : {}), ...(this.last ? { lastSurface: this.last } : {}) };
+    const live = (qns: readonly string[]) => qns.filter((q) => this.exists(q));
+    const t = this.text;
+    const cursor = t?.cursor !== undefined && this.exists(t.cursor) ? t.cursor : undefined;
+    return {
+      tree: live(this.tree),
+      requirements: live(this.requirements),
+      ...(t ? { text: { uri: t.uri, ...(cursor !== undefined ? { cursor } : {}), selection: live(t.selection) } } : {}),
+      ...(this.last ? { lastSurface: this.last } : {}),
+    };
   }
 }
 

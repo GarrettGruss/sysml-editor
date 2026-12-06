@@ -39,6 +39,26 @@ describe("SurfaceTracker", () => {
   });
 });
 
+describe("SurfaceTracker, stale state", () => {
+  it("leaves out names that no longer resolve and forgets a closed text editor", () => {
+    const live = new Set(["P::Car", "P::R", "P::Car::wheel"]);
+    const t = new SurfaceTracker((q) => live.has(q));
+    t.setTree(["P::Car", "P::Gone"]);
+    t.setRequirements("P::R");
+    t.setText({ uri: URI, cursor: "P::Car::wheel", selection: ["P::Car", "P::Gone"] });
+    expect(t.snapshot()).toMatchObject({ tree: ["P::Car"], requirements: ["P::R"], text: { cursor: "P::Car::wheel", selection: ["P::Car"] } });
+    live.delete("P::R");
+    live.delete("P::Car::wheel");
+    const s = t.snapshot();
+    expect(s.requirements).toEqual([]);
+    expect(s.text?.cursor).toBeUndefined();
+    t.clearText("file:///w/other.sysml");
+    expect(t.snapshot().text).toBeDefined();
+    t.clearText(URI);
+    expect(t.snapshot().text).toBeUndefined();
+  });
+});
+
 describe("textSelectionOf", () => {
   const { index } = setup();
   it("names the element at the cursor and the elements of a selected range", () => {

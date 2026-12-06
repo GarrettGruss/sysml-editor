@@ -42,6 +42,8 @@ export interface TestApi {
   dnd: ModelTreeDragAndDrop;
   /** The model-changing operations shared by the tree, the diagrams and the agent tools. */
   edit: ModelService;
+  /** Deliver a text selection event to the editor-context tracker, as VS Code does. */
+  surfaces: { noteText(e: { textEditor: vscode.TextEditor; selections: readonly vscode.Selection[]; kind?: vscode.TextEditorSelectionChangeKind }): Promise<void> };
   /** The requirements editor (table and document views). */
   requirements: RequirementsTestApi;
   /** The search box: `post` delivers a message as the webview would. */
@@ -80,7 +82,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   diagrams.modelActions = actions;
   const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger);
   const folders = () => (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
-  const surfaces = new SurfaceTracker();
+  const surfaces = new SurfaceTracker((qn) => model.index.findByQualifiedName(qn).length > 0);
   const diagramService = new VsCodeDiagramService(diagrams, files, folders, surfaces);
   diagrams.onUserSelection = () => surfaces.noteDiagram();
   requirements.onSelection = (qn) => surfaces.setRequirements(qn);
@@ -88,12 +90,24 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const qns = nodes.flatMap((n) => resolveNode(model.index, n)?.qualifiedName ?? []);
     surfaces.setTree(qns, !programmatic);
   };
-  const noteTextSelection = (e: vscode.TextEditorSelectionChangeEvent) => {
+  /** A text selection the user made (mouse or keyboard); moves made by commands and by the extension are not theirs. */
+  const noteTextSelection = async (e: { textEditor: vscode.TextEditor; selections: readonly vscode.Selection[]; kind?: vscode.TextEditorSelectionChangeKind | undefined }): Promise<void> => {
+    if (e.kind !== vscode.TextEditorSelectionChangeKind.Mouse && e.kind !== vscode.TextEditorSelectionChangeKind.Keyboard) return;
     const d = e.textEditor.document;
     if (d.uri.scheme !== "file" || !d.uri.path.toLowerCase().endsWith(".sysml")) return;
     const sel = e.selections[0];
     if (!sel) return;
-    const st = textSelectionOf(model.index, uriKey(d.uri), d.offsetAt(sel.active), d.offsetAt(sel.start), d.offsetAt(sel.end));
+    const key = uriKey(d.uri);
+    const version = d.version;
+    // Offsets are mapped only once the index holds the text the editor shows.
+    await model.ready;
+    if (model.index.getDocument(key)?.text !== d.getText()) {
+      if (!model.index.getDocument(key)) return;
+      model.index.setDocument(key, d.getText());
+    }
+    await model.index.settled();
+    if (d.isClosed || d.version !== version) return;
+    const st = textSelectionOf(model.index, key, d.offsetAt(sel.active), d.offsetAt(sel.start), d.offsetAt(sel.end));
     if (st) surfaces.setText(st);
   };
   const agent = new AgentIntegration(model, (m) => log.info(m), String(context.extension.packageJSON.version ?? "0.0.1"), diagramService, {
@@ -187,8 +201,10 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     view,
     keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m)),
     view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
-    view.onDidChangeSelection((e) => { const sel = [...e.selection]; const programmatic = provider.takeProgrammatic(sel); setImmediate(() => noteTreeSelection(sel, programmatic)); }),
-    vscode.window.onDidChangeTextEditorSelection(noteTextSelection),
+    view.onDidChangeSelection((e) => noteTreeSelection(e.selection, provider.takeProgrammatic(e.selection))),
+    vscode.window.onDidChangeTextEditorSelection((e) => void noteTextSelection(e)),
+    vscode.workspace.onDidCloseTextDocument((d) => surfaces.clearText(uriKey(d.uri))),
+    vscode.workspace.onDidDeleteFiles((e) => { for (const f of e.files) surfaces.clearText(uriKey(f)); }),
     ...registerLibraryCommands(),
     view.onDidExpandElement((e) => provider.setExpanded(e.element, true)),
     view.onDidCollapseElement((e) => provider.setExpanded(e.element, false)),
@@ -271,7 +287,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     },
     setExpanded: (n: ModelNode, e: boolean) => provider.setExpanded(n, e),
   };
-  return { model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver };
+  return { model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}
