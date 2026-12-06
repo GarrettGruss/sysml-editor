@@ -1,3 +1,4 @@
+import { isLibraryUri } from "./library-uri.js";
 import { splitQualified } from "./names.js";
 import type { DocumentModel, Element } from "./types.js";
 
@@ -23,9 +24,12 @@ export interface ResolveContext {
  * (an import without a visibility keyword is private by default); private members are not
  * visible through imports or qualified access.
  *
- * Not covered (out of scope for now): members inherited through specialization or typing (so
- * `a::x` where `x` is declared in the type of `a` does not resolve), feature chains through typed
- * usages, redefinition-based scoping, import filters, and `$::` beyond "start from the roots".
+ * Members inherited through typing, specialization and subsetting are found when a namespace's own
+ * members and imports yield nothing: `Pkg::a::x` and `x` inside `a` resolve to `x` declared in the
+ * type of `a` (nearest supertype level wins; library supertypes are not walked, as in `inheritedMembers`).
+ *
+ * Not covered (out of scope for now): redefinition-based scoping, import filters, and `$::` beyond
+ * "start from the roots".
  */
 interface Deps {
   uris: Set<string>;
@@ -48,6 +52,10 @@ export class Resolver {
   private readonly exportedMemo = new Map<Element, Map<string, Memo>>();
   /** Memoized `viaImport` results per import and segment. */
   private readonly viaMemo = new Map<Element, Map<string, Memo>>();
+  /** Memoized supertypes (typing, specialization, subsetting) per element; same invalidation as `targetMemo`. */
+  private readonly superMemo = new Map<Element, Memo>();
+  /** Elements whose supertypes are being resolved now (cycle guard). */
+  private readonly superBusy = new Set<Element>();
   /** Dependencies recorded for the memoized computation currently running. */
   private frame: Deps | undefined;
   /** Bumped whenever a cycle guard cuts a path; results computed across a cut are not memoized. */
@@ -100,6 +108,7 @@ export class Resolver {
       return false;
     };
     for (const [k, m] of this.targetMemo) if (stale(m.deps)) this.targetMemo.delete(k);
+    for (const [k, m] of this.superMemo) if (stale(m.deps)) this.superMemo.delete(k);
     for (const map of [this.exportedMemo, this.viaMemo]) {
       for (const [k, inner] of map) {
         for (const [k2, m] of inner) if (stale(m.deps)) inner.delete(k2);
@@ -111,6 +120,7 @@ export class Resolver {
   /** Drop memoized import targets (call when documents change). */
   clear(): void {
     this.targetMemo.clear();
+    this.superMemo.clear();
     this.exportedMemo.clear();
     this.viaMemo.clear();
   }
@@ -155,6 +165,10 @@ export class Resolver {
       for (const s of eqs) this.touch(s.uri);
       const r = this.inScope(eqs.flatMap((s) => s.members), seg, guard, scope === noImportsAt);
       if (r.length) return r;
+      if (scope !== noImportsAt) {
+        const inh = this.inheritedLookup(scope, seg, false);
+        if (inh.length) return inh;
+      }
     }
     const doc = this.ctx.modelOf(from.uri);
     if (doc) {
@@ -228,7 +242,64 @@ export class Resolver {
       if (imp.kind !== "import" || !imp.importInfo || (!all && imp.visibility !== "public")) continue;
       for (const r of this.viaImport(imp, seg, g2)) pushUnique(out, r);
     }
-    return out;
+    if (out.length) return out;
+    return this.inheritedLookup(ns, seg, all);
+  }
+
+  /** What `el` is typed by or specializes, resolved from `el`; memoized, empty while `el` is being resolved. */
+  private supertypes(el: Element): readonly Element[] {
+    if (el.typeNames.length + el.specializes.length + el.subsets.length === 0) return [];
+    const memo = this.superMemo.get(el);
+    if (memo) return this.hit(memo);
+    if (this.superBusy.has(el)) {
+      this.cuts++;
+      return [];
+    }
+    const before = this.cuts;
+    this.superBusy.add(el);
+    try {
+      const { result, deps } = this.track(() => {
+        this.touch(el.uri);
+        const out: Element[] = [];
+        for (const text of [...el.typeNames, ...el.specializes, ...el.subsets]) {
+          const t = this.resolveAll(text, el)[0];
+          if (t && t !== el) pushUnique(out, t);
+        }
+        return out;
+      });
+      if (this.cuts === before) this.superMemo.set(el, { result, deps });
+      return result;
+    } finally {
+      this.superBusy.delete(el);
+    }
+  }
+
+  /** Named members `ns` inherits through its supertypes; the nearest level with a match wins. */
+  private inheritedLookup(ns: Element, seg: string, all: boolean): Element[] {
+    let level = this.supertypes(ns);
+    if (level.length === 0) return [];
+    const seen = new Set<Element>([ns]);
+    for (let depth = 0; level.length && depth < 32; depth++) {
+      const out: Element[] = [];
+      const next: Element[] = [];
+      for (const t of level) {
+        if (seen.has(t)) continue;
+        seen.add(t);
+        if (isLibraryUri(t.uri)) continue;
+        for (const s of this.equivalents(t)) {
+          this.touch(s.uri);
+          for (const m of s.members) {
+            if (m.kind === "import" || m.kind === "expose" || m.kind === "alias" || (!all && m.visibility === "private")) continue;
+            if (m.nameImplicit || m.name !== seg && m.shortName !== seg) continue;
+            pushUnique(out, m);
+          }
+        }
+        for (const u of this.supertypes(t)) next.push(u);
+      }
+      if (out.length) return out;
+      level = next;
+    }
+    return [];
   }
 
   private viaImport(imp: Element, seg: string, guard: Set<Element>): Element[] {
