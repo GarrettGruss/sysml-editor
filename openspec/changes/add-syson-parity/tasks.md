@@ -114,8 +114,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 20. Queries and shown-in (#391)
 
-- [ ] 20.1 `under:` search scope; test; list diagrams and tables showing an element with open and delete; integration test
-- [ ] 20.2 Agent tools `sysml_related_elements`, `sysml_shown_in`; tool tests
+- [x] 20.1 `under:` search scope; test; list diagrams and tables showing an element with open and delete; integration test
+- [x] 20.2 Agent tools `sysml_related_elements`, `sysml_shown_in`; tool tests
 
 ## 21. Performance (#392)
 

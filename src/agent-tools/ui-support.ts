@@ -351,6 +351,8 @@ export const TREE_NODE_COMMANDS: readonly { command: string; contextValue: RegEx
   { command: "sysml.newDiagram", contextValue: /^sysmlElement/ },
   { command: "sysml.newDiagram", contextValue: /^sysml(Library)?File$/ },
   { command: "sysml.showInDiagram", contextValue: /^sysmlElement/ },
+  { command: "sysml.shownIn", contextValue: /^sysmlElement/ },
+  { command: "sysml.searchUnder", contextValue: /^sysmlElement/ },
   { command: "sysml.addToActiveDiagram", contextValue: /^sysmlElement/ },
   { command: "sysml.tree.addChild", contextValue: /^sysmlElement(Redefinable)?$/ },
   { command: "sysml.tree.rename", contextValue: /^sysmlElement(Redefinable)?$/ },
