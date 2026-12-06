@@ -19,7 +19,7 @@ const q = (qn: string) => index.findByQualifiedName(qn)[0]!;
 
 describe("palette", () => {
   it("lists the kinds valid for each diagram kind", () => {
-    expect(paletteFor("general").map((i) => i.kind)).toEqual(["part def", "port def", "attribute def", "item def", "action def", "use case def", "part", "port", "in port", "out port", "inout port", "attribute", "item", "action", "exhibit state", "use case", "actor", "include", "specialization", "dependency"]);
+    expect(paletteFor("general").map((i) => i.kind)).toEqual(["part def", "port def", "attribute def", "item def", "action def", "use case def", "part", "port", "in port", "out port", "inout port", "attribute", "item", "action", "use case", "exhibit state", "actor", "include", "specialization", "dependency"]);
     expect(paletteFor("interconnection").map((i) => i.kind)).toEqual(["part", "port", "in port", "out port", "inout port", "attribute", "connection"]);
     expect(paletteFor("requirements").map((i) => i.kind)).toEqual(["requirement def", "requirement", "satisfy", "verify", "derivation"]);
   });
