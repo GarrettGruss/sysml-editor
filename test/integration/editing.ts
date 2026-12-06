@@ -2,7 +2,7 @@ import * as assert from "node:assert";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
-import { pickItem, waitSettled, waitSettledText, saveDoc, type SettledWant } from "./settled.js";
+import { bounded, pickItem, waitSettled, waitSettledText, saveDoc, type SettledWant } from "./settled.js";
 import { viaLm, viaMcp } from "./diagram-agent.js";
 import type { Ctx } from "./diagram-interaction.js";
 import type { DiagramDoc, Failure, Gesture, Metrics, MNode, ModelNode, PickItem } from "./index.js";
@@ -77,13 +77,13 @@ export function editingTests(c: Ctx): Test[] {
 
   /** A UI that answers the questions instead of a person; records what was asked and shown. */
   interface Script { input?: string; /** Answers to successive inputs, used before `input`. */ inputs?: string[]; pick?: string; /** Answers to successive picks (the model browser asks level by level); used before `pick`. */ picks?: string[]; confirm?: boolean }
-  const rec = { confirms: [] as { message: string; detail: string }[], fails: [] as Failure[], inputs: [] as { validate?: string }[] };
+  const rec = { confirms: [] as { message: string; detail: string }[], fails: [] as Failure[], inputs: [] as { validate?: string }[], asked: [] as string[] };
   const script: Script = {};
   const installUi = () => {
-    rec.confirms = []; rec.fails = []; rec.inputs = [];
+    rec.confirms = []; rec.fails = []; rec.inputs = []; rec.asked = [];
     api.diagram.setUi({
-      input: async (o) => { if (script.inputs?.length) return script.inputs.shift(); rec.inputs.push({ ...(o.validateInput && script.input !== undefined ? { validate: o.validateInput(script.input) } : {}) } as never); return script.input; },
-      pick: async (items: PickItem[]) => { const want = script.picks?.length ? script.picks.shift() : script.pick; return pickItem(items, want); },
+      input: async (o) => { rec.asked.push("input"); if (script.inputs?.length) return script.inputs.shift(); rec.inputs.push({ ...(o.validateInput && script.input !== undefined ? { validate: o.validateInput(script.input) } : {}) } as never); return script.input; },
+      pick: async (items: PickItem[]) => { rec.asked.push(`pick ${items.length} items`); const want = script.picks?.length ? script.picks.shift() : script.pick; return pickItem(items, want); },
       confirm: async (message, detail) => { rec.confirms.push({ message, detail }); return script.confirm ?? true; },
       pickMany: async (items: PickItem[]) => items,
       fail: async (f) => { rec.fails.push(f); },
@@ -110,7 +110,7 @@ export function editingTests(c: Ctx): Test[] {
         throw e;
       }
       for (const n of opts.openAll ? names : [names[0]!]) {
-        await api.diagram.open(uriOf(n));
+        await bounded(Promise.resolve(api.diagram.open(uriOf(n))), 60000, `the diagram ${n} opens`);
         await c.eventually(async () => assert.ok((await metrics(n)).nodes.length > 0), `${n} rendered`);
       }
       await fn({ model, diagram: names[0]! });
@@ -120,7 +120,7 @@ export function editingTests(c: Ctx): Test[] {
       throw e;
     } finally {
       api.diagram.setUi(undefined);
-      await close();
+      await bounded(close(), 60000, `closing the editors of ${pkg}`, () => `model service operations: [${api.edit.pendingOperations().join(", ")}]`);
       rmSync(uriOf(model).fsPath, { force: true });
       for (const n of names) rmSync(uriOf(n).fsPath, { force: true });
       await sleep(150);
@@ -1101,13 +1101,17 @@ export function editingTests(c: Ctx): Test[] {
       let par: ModelNode | undefined;
       await waitFor(async () => !!(par = (await elementRoots(api)).find((r) => label(r) === "EdPar")), 10000, "tree");
       script.pick = "Port"; script.input = "px";
-      await vscode.commands.executeCommand("sysml.tree.addChild", child(par, "vehicle1"));
+      // Neither await has a limit of its own: the command waits on a prompt, the tool call on the model service queue (#410).
+      const pending = () => `scripted prompts answered: [${rec.asked.join(", ")}]; model service operations: [${api.edit.pendingOperations().join(", ")}]`;
+      const vehicle1 = child(par, "vehicle1");
+      assert.ok(vehicle1, "the tree has vehicle1");
+      await bounded(Promise.resolve(vscode.commands.executeCommand("sysml.tree.addChild", vehicle1)), 30000, "the tree command sysml.tree.addChild returns", pending);
       await settled(model, { present: ["port px;"] }, 15000, "GUI edit");
       const gui = onDisk(model);
       writeFileSync(uriOf(model).fsPath, original);
       await waitFor(() => !api.model.index.findByQualifiedName("EdPar::vehicle1::px").length, 15000, "reset");
       await sleep(400);
-      const r = await viaLm("sysml_create_element", { owner: "EdPar::vehicle1", kind: "port", name: "px" });
+      const r = await bounded(viaLm("sysml_create_element", { owner: "EdPar::vehicle1", kind: "port", name: "px" }), 30000, "the agent tool sysml_create_element returns", pending);
       assert.ok(!r.text.includes("Invalid"), r.text);
       assert.strictEqual(onDisk(model), gui, "byte-identical");
     })],
