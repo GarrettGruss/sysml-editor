@@ -42,10 +42,16 @@ describe("spec rules", () => {
     expect(d).toContain("validateRedefinitionMultiplicityConformance");
   });
   it("subsetting multiplicity conformance", () => {
-    expect(rules(`package P { part def A { part xs [0..2]; part ys :> xs [0..5]; } }`)).toEqual(["validateSubsettingMultiplicityConformance"]);
+    expect(rules(`package P { part def A { part xs [0..2]; } part def B :> A { part ys :> xs [0..5]; } }`)).toEqual(["validateSubsettingMultiplicityConformance"]);
   });
-  it("validatePortUsageNestedPorts and validateFeatureDirectionConjugation", () => {
-    expect(rules(`package P { part def Q; port def PD { part inner : Q; } }`)).toEqual(["validatePortUsageNestedPorts"]);
+  it("features nested in a port are valid (referential by default)", () => {
+    expect(rules(`package P { item def Fuel; port def FP { item fuel : Fuel; } part def Q { port p : FP { item more : Fuel; } } }`)).toEqual([]);
+  });
+  it("does not compare a subsetting with an unrelated feature of the same name or a sibling", () => {
+    expect(rules(`package P { part def A { part xs [0..2]; part ys :> xs [0..5]; } }`)).toEqual([]);
+    expect(rules(`package P { part def A { part xs [0..2]; } part def B { part xs [0..9]; part ys :> xs [0..5]; } }`)).toEqual([]);
+  });
+  it("validateFeatureDirectionConjugation", () => {
     expect(rules(`package P { port def PD; part def Q; part a : Q { part c : ~Q; } }`)).toEqual(["validateFeatureDirectionConjugation"]);
   });
   it("validateConnectorEnds", () => {

@@ -5,7 +5,7 @@
  *
  * Rules: validateFeatureTypingType, validateRedefinitionDirectionConformance,
  * validateRedefinitionFeaturingTypes, validateRedefinitionMultiplicityConformance,
- * validateSubsettingMultiplicityConformance, validateMultiplicityBounds, validatePortUsageNestedPorts,
+ * validateSubsettingMultiplicityConformance, validateMultiplicityBounds,
  * validateFeatureDirectionConjugation, validateConnectorEnds, and validateRedefinitionComplete (one error
  * for a redefinition with no target; the other redefinition and subsetting rules wait until it is fixed).
  */
@@ -20,7 +20,6 @@ export const SPEC_RULES = [
   "validateRedefinitionMultiplicityConformance",
   "validateSubsettingMultiplicityConformance",
   "validateMultiplicityBounds",
-  "validatePortUsageNestedPorts",
   "validateFeatureDirectionConjugation",
   "validateConnectorEnds",
   "validateRedefinitionComplete",
@@ -59,7 +58,6 @@ function bounds(m: string | undefined): Bounds | undefined {
 
 const FEATURE_KINDS_WITH_DEF = new Set(["part", "item", "attribute", "port", "action", "state", "calc", "constraint", "requirement", "connection", "interface", "allocation", "view", "viewpoint", "rendering", "metadata", "occurrence", "enum", "analysis", "verification", "use case", "concern", "flow"]);
 const NOT_PORT = new Set(["part", "item", "attribute", "action", "state", "calc", "constraint", "requirement"]);
-const COMPOSITE_IN_PORT = new Set(["part", "item", "action", "state", "occurrence", "calc", "constraint"]);
 
 /** The qualified name, or kind@line. */
 const label = (e: Element) => e.qualifiedName ?? `${e.kind}@${e.range.start.line + 1}`;
@@ -92,8 +90,6 @@ function target(index: ModelIndex, el: Element, name: string): Element | "none" 
     const inh = inheritedMembers(index, sup).find((m) => named(m.member));
     if (inh) return inh.member;
   }
-  const lexical = index.resolve(name, owner);
-  if (lexical && lexical !== el) return lexical;
   return closure(index, owner).complete ? "none" : "unknown";
 }
 
@@ -128,11 +124,6 @@ export function checkSpecRules(index: ModelIndex, uri: string): SpecDiagnostic[]
         const ty = index.resolve(el.typeNames[i]!, el.owner ?? el);
         if (NOT_PORT.has(el.kind) || (el.kind === "port" && ty && ty.kind !== "port def" && ty.kind !== "unknown")) report("validateFeatureDirectionConjugation", el, `Conjugated typing '~${el.typeNames[i]}' is only valid for a port typed by a port definition`);
       });
-
-    // validatePortUsageNestedPorts
-    if ((el.kind === "port def" || el.kind === "port") && !el.isReference)
-      for (const m of el.members)
-        if (COMPOSITE_IN_PORT.has(m.kind) && !m.isReference && m.direction === undefined) report("validatePortUsageNestedPorts", m, `'${m.name ?? m.kind}' is a composite ${m.kind} nested in a port; the features of a port are references or ports`);
 
     // validateConnectorEnds
     if ((el.kind === "connect" || el.kind === "bind" || el.kind === "binding") && el.ends.length === 1) report("validateConnectorEnds", el, `A ${el.kind} connector needs two ends, it has one`);

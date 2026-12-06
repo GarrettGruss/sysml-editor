@@ -11,7 +11,7 @@ VS Code is open on that workspace.
 | `sysml_list_files` | List the workspace `.sysml` files, their root packages and whether each has syntax errors. |
 | `sysml_get_element_tree` | Browse the element hierarchy (default depth limit; request a subtree by qualified name). |
 | `sysml_get_element` | Details of one element: kind, type, multiplicity, documentation, members, relationships, file and lines. |
-| `sysml_validate` | Syntax errors, unresolved names and about ten core SysML v2 specification rules (see below), with file and line, for one file or the whole workspace. A rule problem also carries `rule` and `element`. |
+| `sysml_validate` | Syntax errors, unresolved names and nine core SysML v2 specification rules (see below), with file and line, for one file or the whole workspace. A rule problem also carries `rule` and `element`. |
 | `sysml_list_diagrams` | List the `.sysmld` diagram files with kind, root element, node count, whether each parses and whether it is open in an editor. |
 | `sysml_read_diagram` | One diagram as JSON (kind, root, nodes and edges with resolved names, kinds and types, containment, positions, unresolved references). `includeImage: true` adds a PNG. |
 | `sysml_create_diagram` | Create a diagram of a given kind for a root element (optionally only some members) and return its path and description. |
@@ -58,7 +58,6 @@ files. The diagram write tools (`sysml_create_diagram`, `sysml_add_to_diagram`, 
 | `validateRedefinitionMultiplicityConformance` | a redefining multiplicity outside the redefined one |
 | `validateSubsettingMultiplicityConformance` | a subsetting feature whose upper bound exceeds the subsetted feature's |
 | `validateMultiplicityBounds` | a lower bound above the upper bound |
-| `validatePortUsageNestedPorts` | a composite part, item or action nested in a port (its features are references or ports) |
 | `validateFeatureDirectionConjugation` | a conjugated typing (`~T`) on something that is not a port |
 | `validateConnectorEnds` | a `connect` or `bind` with one end |
 | `validateRedefinitionComplete` | one error for a redefinition whose target is declared nowhere; the other redefinition and subsetting rules skip that element until it is fixed |

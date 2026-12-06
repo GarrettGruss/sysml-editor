@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import { isLibraryUri, type ModelIndex } from "../model/index.js";
-import { computeFileProblems, computeSpecProblems, type FileProblem } from "./problems.js";
+import { computeFileProblems, computeSpecProblems } from "./problems.js";
+import { SpecCache } from "./spec-cache.js";
 
 const DELAY_MS = 200;
 const IDLE_MS = 2000;
@@ -12,18 +13,19 @@ export function registerDiagnostics(index: ModelIndex): vscode.Disposable {
   let slow: NodeJS.Timeout | undefined;
 
   // Specification rules run only when edits go idle (off the hot path); between idle runs the last result is shown.
-  const spec = new Map<string, FileProblem[]>();
+  const spec = new SpecCache();
   const publish = (uri: string, withSpec = false): boolean => {
     const target = vscode.Uri.parse(uri);
     if (!index.getDocument(uri)) {
       collection.delete(target);
+      spec.delete(uri);
       return true;
     }
     const { problems, detailsPending } = computeFileProblems(index, uri, { spec: false });
     // Provisional syntax errors are not shown; the file is published again once details arrive.
     if (detailsPending) return false;
-    if (withSpec) spec.set(uri, computeSpecProblems(index, uri));
-    if (index.getDocument(uri)!.errors.length === 0) problems.push(...(spec.get(uri) ?? []));
+    const doc = index.getDocument(uri)!;
+    if (doc.errors.length === 0) problems.push(...(withSpec ? spec.refresh(uri, doc.text, index.revision, () => computeSpecProblems(index, uri)) : spec.current(uri, doc.text)));
     collection.set(
       target,
       problems.map((p) => {
