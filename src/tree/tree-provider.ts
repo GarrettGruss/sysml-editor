@@ -1,6 +1,5 @@
 /** VS Code adapter for the model tree: renders what tree-model.ts computes. */
 import * as vscode from "vscode";
-import { t as trace } from "../debug-trace.js";
 import { readTreeOptions, TREE_OPTION_KEYS, type TreeOptions } from "./options.js";
 import {
   DEFAULT_TREE_FILTERS, LIBRARIES_ID, TREE_FILTER_KEYS, hideLibraryNodes, isLibrariesNode, libraryFolderUris, librariesChildren, librariesContent, librariesLabel, librariesParent, librariesRoot, readTreeFilters, type TreeFilters,
@@ -746,7 +745,6 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     logEvent(this.logger, "debug", "tree.reveal", { cause, node: node.id, file: file ?? (node.uri ? node.uri.split("/").pop() : undefined) }, corr);
     if (!follow) this.lastExplicitReveal = Date.now();
     const say = log ?? ((m: string) => console.warn(m));
-    trace(`revealNode ${node.id.split("|")[1]} cause=${cause}`);
     if (!this.isShown(node)) {
       say(`SysML tree: ${node.id} is hidden by the filter "${this.queryValue}"`);
       return;

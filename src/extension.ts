@@ -13,7 +13,6 @@ import { SEARCH_VIEW_ID, SearchViewProvider } from "./tree/search-view.js";
 import { PROPERTIES_VIEW_ID, PropertiesViewProvider, wirePropertiesView } from "./tree/properties-view.js";
 import { registerLibraryCommands } from "./tree/library-commands.js";
 import { makeSourceMapper } from "./diagram/resolve.js";
-import { t as trace, trace as traceLog } from "./debug-trace.js";
 import { isFolderNode, nodeForElement, resolveNode, type ModelNode } from "./tree/tree-model.js";
 import { DiagramFiles, registerDiagramCommands } from "./diagram/commands.js";
 import { VsCodeDiagramService } from "./diagram/agent-service.js";
@@ -41,7 +40,6 @@ export interface TestApi {
   dnd: ModelTreeDragAndDrop;
   /** The model-changing operations shared by the tree, the diagrams and the agent tools. */
   edit: ModelService;
-  trace: string[];
   /** The requirements editor (table and document views). */
   requirements: RequirementsTestApi;
   /** The search box: `post` delivers a message as the webview would. */
@@ -115,20 +113,18 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const node = nodeForElement(model.index, el);
     diagramDriven = node ? { id: node.id, until: Date.now() + 1500 } : undefined;
   };
-  diagrams.revealInTree = (...a) => { trace(`diagram->tree reveal ${a[0].qualifiedName} ${a[1]}`); markDriven(a[0]); diagramRevealOf?.(...a); };
-  diagrams.followInTree = (...a) => { trace(`diagram->tree follow ${a[0].qualifiedName} ${a[1]}`); markDriven(a[0]); diagramFollowOf?.(...a); };
+  diagrams.revealInTree = (...a) => { markDriven(a[0]); diagramRevealOf?.(...a); };
+  diagrams.followInTree = (...a) => { markDriven(a[0]); diagramFollowOf?.(...a); };
   const followTreeSelection = (nodes: readonly ModelNode[]): void => {
     if ((diagramDriven && Date.now() < diagramDriven.until && nodes.length === 1 && nodes[0]!.id === diagramDriven.id) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
     const hits: { uri: string; itemId: string }[] = [];
-    trace(`follow ${nodes.map((n) => n.id.split("|")[1]).join(",")} driven=${diagramDriven?.id.split("|")[1]}`);
     for (const n of nodes) {
       const el = resolveNode(model.index, n);
       if (!el) continue;
       const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
       hits.push(...files.index.showing(el, model.index, sourceOf, diagrams.openDocuments()));
     }
-    trace(`hits ${JSON.stringify(hits.map((h) => h.itemId))} open=${JSON.stringify([...diagrams.openSelections()])}`);
-    for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) { trace(`select ${ids}`); diagrams.selectIfOpen(uri, ids); }
+    for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) diagrams.selectIfOpen(uri, ids);
   };
   requirements.revealInTree = diagrams.revealInTree;
   requirements.followInTree = diagrams.followInTree;
@@ -178,8 +174,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     provider,
     view,
     keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m)),
-    view.onDidChangeSelection((e) => { trace(`treesel [${e.selection.map((n) => n.id.split("|")[1]).join(",")}] visible=${view.visible}`); followTreeSelection(e.selection); }),
-    provider.onDidChangeTreeData(() => trace("tree refresh")),
+    view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
     ...registerLibraryCommands(),
     view.onDidExpandElement((e) => provider.setExpanded(e.element, true)),
     view.onDidCollapseElement((e) => provider.setExpanded(e.element, false)),
@@ -263,7 +258,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     },
     setExpanded: (n: ModelNode, e: boolean) => provider.setExpanded(n, e),
   };
-  return { model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, trace: traceLog };
+  return { model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver };
 }
 
 export function deactivate(): void {}
