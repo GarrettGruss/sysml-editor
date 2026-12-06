@@ -9,7 +9,7 @@ import { uriKey } from "../workspace/uri-key.js";
 import type { ModelActions } from "./interactive.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 
-export function registerModelCommands(deps: { model: WorkspaceModel; actions: ModelActions; diagrams: DiagramEditorProvider; selection: () => readonly ModelNode[] }): vscode.Disposable[] {
+export function registerModelCommands(deps: { model: WorkspaceModel; actions: ModelActions; diagrams: DiagramEditorProvider; selection: () => readonly ModelNode[]; blockedReason?: (uri: string) => string | undefined }): vscode.Disposable[] {
   const elementOf = async (node?: ModelNode) => {
     const n = node ?? deps.selection()[0];
     if (!n) return undefined;
@@ -83,6 +83,8 @@ export function registerModelCommands(deps: { model: WorkspaceModel; actions: Mo
     registerCommand("sysml.tree.deleteFile", async (node?: ModelNode) => {
       const n = node ?? deps.selection()[0];
       if (!n || !isFileNode(n)) return;
+      const why = deps.blockedReason?.(n.uri);
+      if (why) return void showWarning(`Delete File: ${why}`);
       await deleteFile(deps, n.uri);
     }),
     registerCommand("sysml.diagram.duplicate", async () => {

@@ -319,6 +319,7 @@ export function uiAgentTests(c: Ctx): Test[] {
       await waitFor(async () => (await g(a, { kind: "flush" })).nodes.find((x) => x.id === "n1")!.x === moved.x, 10000, "redo moved it again");
       const disk = () => JSON.parse(readFileSync(abs(a), "utf8")).nodes.find((n: { id: string }) => n.id === "n1").x as number;
       assert.strictEqual(disk(), before.x, "nothing saved yet");
+      await vscode.commands.executeCommand("vscode.open", uriOf(a)); // focus the diagram tab first
       ok(await call("sysml_ui_command", { command: "workbench.action.files.save" }), "save");
       await waitFor(() => disk() === moved.x, 10000, "the save wrote the position");
       await waitFor(async () => (await state()).activeEditor?.dirty === false, 10000, "clean after save");

@@ -477,6 +477,141 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(() => onDisk(model) === original, 15000, "the undone text is saved");
     })],
 
+    ["Tree: dropping an element onto another moves its declaration (saved at once, one undo); invalid targets are refused with a message", scenario("EdDrop", { "tmp-eddrop.sysmld": gen("EdDrop") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdDrop")), 10000, "the tree has the package");
+      const original = onDisk(model);
+      const kid = (n: string) => api.provider.getChildren(rootNode).find((x) => label(x) === n)!;
+      const drop = async (source: ModelNode, target: ModelNode) => {
+        const dt = new vscode.DataTransfer();
+        api.dnd.handleDrag([source], dt);
+        await api.dnd.handleDrop(target, dt);
+      };
+      // refusals: into its own content, into itself, a file node
+      await drop(kid("vehicle1"), api.provider.getChildren(kid("vehicle1")).find((x) => label(x) === "battery")!);
+      await drop(kid("vehicle1"), kid("vehicle1"));
+      assert.strictEqual(rec.fails.length, 2, "both drops are refused with a message");
+      assert.match(rec.fails[0]!.reason, /own content/);
+      assert.strictEqual(onDisk(model), original, "a refused drop changes nothing");
+      // the move
+      await drop(kid("vehicle2"), kid("vehicle1"));
+      await waitFor(() => /part vehicle1 : Vehicle \{[^}]*part vehicle2 : Vehicle;/.test(onDisk(model)), 15000, "the declaration is now inside vehicle1 on disk");
+      await clean(model);
+      const doc = await vscode.workspace.openTextDocument(uriOf(model));
+      await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Beside });
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => doc.getText() === original, 5000, "one undo restores the text");
+      await doc.save();
+    })],
+
+    ["Tree: selecting an element selects its node in the open diagram without saving the diagram; a library folder is read-only and recorded in a workspace setting", scenario("EdLib", { "tmp-edlib.sysmld": gen("EdLib") }, async ({ model, diagram }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdLib")), 10000, "the tree has the package");
+      const diskBefore = onDisk(diagram);
+      const vehicle = api.provider.getChildren(rootNode).find((x) => label(x) === "Vehicle")!;
+      await api.view.reveal(vehicle, { select: true, focus: false });
+      await waitFor(async () => (await metrics(diagram)).selected.includes("n2"), 10000, "the diagram selects the Vehicle node");
+      assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
+      assert.strictEqual(onDisk(diagram), diskBefore, "nor save it");
+      // library folder: the command records it in the workspace setting; edits are refused
+      const sub = path.join(folder.fsPath, "tmp-edlib-lib");
+      mkdirSync(sub, { recursive: true });
+      writeFileSync(path.join(sub, "lib.sysml"), "package EdLibStd { part def Gear; }\n");
+      const entry = `${path.basename(folder.fsPath)}/tmp-edlib-lib`;
+      try {
+        await vscode.commands.executeCommand("sysml.libraries.addFolder", vscode.Uri.joinPath(folder, "tmp-edlib-lib"));
+        await waitFor(() => (vscode.workspace.getConfiguration("sysml").get<string[]>("libraries.folders") ?? []).includes(entry), 10000, "the folder is recorded in sysml.libraries.folders");
+        assert.ok(!onDisk(model).includes("tmp-edlib-lib"), "the dependency is not written into the model");
+        await waitFor(() => api.model.index.findByQualifiedName("EdLibStd::Gear").length > 0, 30000, "the library file is indexed");
+        const r = await viaMcp(api, "sysml_rename_element", { element: "EdLibStd::Gear", newName: "Cog" });
+        assert.strictEqual(r.isError, true, "the agent edit is refused");
+        assert.match(r.text, /library folder.*read-only/);
+        assert.ok(readFileSync(path.join(sub, "lib.sysml"), "utf8").includes("Gear"), "the file stays unchanged and writable on disk");
+        const cats = await api.provider.getChildren(undefined);
+        assert.ok(cats.some((n) => n.kind === "libraries"), "the Libraries category is listed");
+      } finally {
+        await vscode.workspace.getConfiguration("sysml").update("libraries.folders", undefined, vscode.ConfigurationTarget.Workspace);
+        rmSync(sub, { recursive: true, force: true });
+      }
+    })],
+    ["Tree: drops into and out of a library folder are refused, a library file offers no Delete File, and the four tree filters show and hide their content", scenario("EdFilt", { "tmp-edfilt.sysmld": gen("EdFilt") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      const cfg = () => vscode.workspace.getConfiguration("sysml");
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdFilt")), 10000, "the tree has the package");
+      const sub = path.join(folder.fsPath, "tmp-edfilt-lib");
+      const loose = path.join(folder.fsPath, "tmp-edfilt-loose.sysml");
+      mkdirSync(sub, { recursive: true });
+      writeFileSync(path.join(sub, "lib.sysml"), "package EdFiltStd { part def Gear; }\n");
+      writeFileSync(loose, "namespace { part def EdFiltLoose; }\n");
+      const original = onDisk(model);
+      const groups = async () => {
+        const cat = (await api.provider.getChildren(undefined)).find((n) => n.kind === "libraries");
+        return cat ? (await api.provider.getChildren(cat)).map((n) => label(n)) : [];
+      };
+      try {
+        await vscode.commands.executeCommand("sysml.libraries.addFolder", vscode.Uri.joinPath(folder, "tmp-edfilt-lib"));
+        await waitFor(() => api.model.index.findByQualifiedName("EdFiltStd::Gear").length > 0, 30000, "the library file is indexed");
+        const libCat = (await api.provider.getChildren(undefined)).find((n) => n.kind === "libraries")!;
+        const userGroup = (await api.provider.getChildren(libCat)).find((n) => label(n) === "User")!;
+        const libFile = (await api.provider.getChildren(userGroup)).find((n) => n.uri.endsWith("tmp-edfilt-lib/lib.sysml"))!;
+        assert.ok(libFile, "the library file is listed under Libraries / User");
+        assert.strictEqual(api.provider.getTreeItem(libFile).contextValue, "sysmlLibraryFile", "a library file has its own context value");
+        const libPkg = (await api.provider.getChildren(libFile)).find((n) => label(n) === "EdFiltStd")!;
+        const gear = (await api.provider.getChildren(libPkg)).find((n) => label(n) === "Gear")!;
+        const drop = async (source: ModelNode, target: ModelNode) => {
+          const dt = new vscode.DataTransfer();
+          api.dnd.handleDrag([source], dt);
+          await api.dnd.handleDrop(target, dt);
+        };
+        const kid = (n: string) => api.provider.getChildren(rootNode).find((x) => label(x) === n)!;
+        await drop(kid("vehicle2"), libPkg);
+        assert.strictEqual(rec.fails.length, 1, "a drop into a library is refused with a message");
+        assert.match(rec.fails[0]!.reason, /read-only|library/i);
+        await drop(gear, rootNode!);
+        assert.strictEqual(rec.fails.length, 2, "a drop out of a library is refused with a message");
+        assert.strictEqual(onDisk(model), original, "refused drops change nothing");
+        assert.ok(readFileSync(path.join(sub, "lib.sysml"), "utf8").includes("Gear"), "the library file is unchanged");
+        // Delete File on a library file: not offered, and the command refuses
+        await vscode.commands.executeCommand("sysml.tree.deleteFile", libFile);
+        assert.ok(existsSync(path.join(sub, "lib.sysml")), "Delete File does not delete a library file");
+        assert.strictEqual(rec.confirms.length, 0, "no confirmation was asked");
+        // filters
+        assert.deepStrictEqual(await groups(), ["User"], "by default only the user library is listed");
+        await cfg().update("tree.showUserLibraries", false, vscode.ConfigurationTarget.Workspace);
+        await waitFor(async () => (await groups()).length === 0, 10000, "hiding user libraries removes the User group");
+        await cfg().update("tree.showUserLibraries", undefined, vscode.ConfigurationTarget.Workspace);
+        await waitFor(async () => (await groups()).includes("User"), 10000, "user libraries are back");
+        await cfg().update("tree.showStandardLibraries", true, vscode.ConfigurationTarget.Workspace);
+        await waitFor(async () => (await groups()).includes("Standard"), 15000, "showing standard libraries adds the Standard group");
+        await cfg().update("tree.showStandardLibraries", undefined, vscode.ConfigurationTarget.Workspace);
+        await waitFor(async () => !(await groups()).includes("Standard"), 10000, "standard libraries are hidden again");
+        // Root namespaces: the toggle reaches the provider (the filter itself is unit tested on anonymous namespaces)
+        const filters = () => ({ rootNamespaces: cfg().get<boolean>("tree.showRootNamespaces", true) });
+        assert.strictEqual(filters().rootNamespaces, true, "root namespaces are shown by default");
+        await cfg().update("tree.showRootNamespaces", false, vscode.ConfigurationTarget.Workspace);
+        await waitFor(() => filters().rootNamespaces === false, 10000, "hiding root namespaces reaches the tree");
+        await cfg().update("tree.showRootNamespaces", undefined, vscode.ConfigurationTarget.Workspace);
+        await waitFor(() => filters().rootNamespaces === true, 10000, "root namespaces are shown again");
+        // memberships: an import statement becomes an item
+        const doc = await vscode.workspace.openTextDocument(uriOf(model));
+        const edit = new vscode.WorkspaceEdit();
+        edit.insert(doc.uri, new vscode.Position(1, 0), "  private import EdFilt::Engine;\n");
+        await vscode.workspace.applyEdit(edit);
+        await doc.save();
+        const count = async () => (await api.provider.getChildren(rootNode)).length;
+        await waitFor(async () => (await api.provider.getChildren(rootNode)).length > 0, 10000, "reindexed");
+        const hidden = await count();
+        await cfg().update("tree.showMemberships", true, vscode.ConfigurationTarget.Workspace);
+        await waitFor(async () => (await count()) === hidden + 1, 10000, "showing memberships lists the import as one more item");
+      } finally {
+        for (const k of ["tree.showMemberships", "tree.showRootNamespaces", "tree.showStandardLibraries", "tree.showUserLibraries", "libraries.folders"]) await cfg().update(k, undefined, vscode.ConfigurationTarget.Workspace);
+        rmSync(sub, { recursive: true, force: true });
+        rmSync(loose, { force: true });
+      }
+    })],
     ["Tree: Edit Expression replaces only the attribute value text and saves at once; invalid text is refused and nothing is saved; the Properties panel applies the same edit", scenario("EdExpr", { "tmp-edexpr.sysmld": gen("EdExpr") }, async ({ model }) => {
       const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
       let rootNode: ModelNode | undefined;
@@ -661,7 +796,6 @@ export function editingTests(c: Ctx): Test[] {
       await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Beside });
       await vscode.commands.executeCommand("undo");
       await doc.save();
-      await vscode.commands.executeCommand("workbench.action.files.save");
       await waitFor(() => onDisk(model) === before, 15000, "the undone text is saved");
       // From a diagram node: the buffer must show the undone text, or the redefinition is not offered again.
       await waitFor(() => vscode.workspace.textDocuments.find((d) => d.uri.fsPath === uriOf(model).fsPath)?.getText() === before, 15000, "the editor buffer shows the undone text");

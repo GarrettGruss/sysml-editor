@@ -349,7 +349,7 @@ export const TREE_TITLE_COMMANDS: readonly string[] = ["sysml.tree.newFile", "sy
 export const TREE_NODE_COMMANDS: readonly { command: string; contextValue: RegExp }[] = [
   { command: "sysml.goToDefinition", contextValue: /^sysmlElement/ },
   { command: "sysml.newDiagram", contextValue: /^sysmlElement/ },
-  { command: "sysml.newDiagram", contextValue: /^sysmlFile$/ },
+  { command: "sysml.newDiagram", contextValue: /^sysml(Library)?File$/ },
   { command: "sysml.showInDiagram", contextValue: /^sysmlElement/ },
   { command: "sysml.addToActiveDiagram", contextValue: /^sysmlElement/ },
   { command: "sysml.tree.addChild", contextValue: /^sysmlElement(Redefinable)?$/ },
@@ -365,6 +365,7 @@ export const TREE_NODE_COMMANDS: readonly { command: string; contextValue: RegEx
   { command: "sysml.tree.delete", contextValue: /^sysmlElement(Redefinable)?$/ },
   { command: "sysml.tree.deleteFile", contextValue: /^sysmlFile$/ },
   { command: "sysml.openRequirementsEditor", contextValue: /^sysmlElement/ },
+  { command: "sysml.libraries.addFolder", contextValue: /^sysmlFolder$/ },
   { command: "sysml.tree.newFile", contextValue: /^sysmlFolder/ },
   { command: "sysml.tree.newFolder", contextValue: /^sysmlFolder/ },
 ];

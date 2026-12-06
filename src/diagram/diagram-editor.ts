@@ -235,6 +235,19 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     return out;
   }
 
+  /** The current selection of each open diagram, by URI. */
+  openSelections(): Map<string, string[]> {
+    const out = new Map<string, string[]>();
+    for (const [uri, d] of this.docs) if (d.state.doc) out.set(uri, [...d.selection]);
+    return out;
+  }
+
+  /** The tree selection follows into an open diagram (D118): selects the nodes there. Selection only; no save, no layout change. */
+  selectIfOpen(uri: string, ids: string[]): void {
+    const doc = this.docs.get(uri);
+    if (doc) this.selectIds(doc, ids);
+  }
+
   /** The diagram document shown in the active editor group, if any. */
   activeDocument(): SysmlDiagramDocument | undefined {
     const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;

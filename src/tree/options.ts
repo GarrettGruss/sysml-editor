@@ -7,6 +7,8 @@ export interface TreeOptions {
   sort: TreeSort;
   qualifiedNames: boolean;
   relations: boolean;
+  /** Root namespaces filter (D118); absent means shown. */
+  rootNamespaces?: boolean;
   /** Show the names an expression mentions in the Relations branch (D110); hidden by default. */
   expressionInternals: boolean;
 }

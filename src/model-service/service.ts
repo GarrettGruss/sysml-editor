@@ -15,6 +15,7 @@ import {
   planFindReplace, previewFindReplace, planDuplicate, planSetVisibility, planRedefinePath, planSetSubsetting, planSetRedefinition, resolveRedefinePath, parseShorthand, planDeleteImpact, type DeleteImpactReport, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
+import { libraryRefusal } from "../tree/filters.js";
 import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { ALL_KINDS, DEFINITION_KINDS, USAGE_KINDS, allowedChildKinds, kindProblem } from "./kinds.js";
 import { planFlow, planNest, relationshipKinds, type RelationshipKind } from "../edit/index.js";
@@ -105,6 +106,8 @@ export interface ModelHost {
   forceDiagramChange(change: DiagramChange, mode: "apply" | "revert"): Promise<ForceOutcome>;
   /** Why a document must not be edited (outside every workspace folder, excluded by `sysml.exclude`, ...), or undefined. */
   editBlocker?(uri: string): string | undefined;
+  /** URIs of the user library folders (setting `sysml.libraries.folders`, D118); files below them are read-only. */
+  libraryFolders?(): string[];
   /** Show the user a warning, with an optional action (a VS Code command). */
   warn?(message: string, action?: { label: string; command: string }): void;
   /**
@@ -255,6 +258,8 @@ export class ModelService {
   blockedReason(uri: string): string | undefined {
     const n = nameOfUri(uri);
     if (isLibraryUri(uri)) return `${n} is standard library content, which is read-only.`;
+    const lib = libraryRefusal(uri, this.host.libraryFolders?.() ?? [], n);
+    if (lib) return lib;
     if (!uri.startsWith("file:")) return `${n} is not a file on disk, so it cannot be edited.`;
     return this.host.editBlocker?.(uri);
   }
@@ -265,6 +270,11 @@ export class ModelService {
       if (why) return fail(why);
     }
     return undefined;
+  }
+
+  private refuseUndo<T extends object>(what: string, reason: string, out: T): T & { warning: string } {
+    this.warn(`${what}: ${reason} Nothing was changed.`);
+    return { ...out, warning: reason };
   }
 
   private warn(message: string, action?: { label: string; command: string }): void {
@@ -1394,6 +1404,8 @@ export class ModelService {
   undo(result: OpOk): Promise<{ textReverted: boolean; warning?: string }> {
     return this.serial(async () => {
       await this.host.sync();
+      const blocked = this.guard([...result.record.after.keys()]);
+      if (blocked) return this.refuseUndo("Undo", blocked.reason, { textReverted: false });
       const current = new Map<string, string | undefined>();
       for (const uri of result.record.after.keys()) current.set(uri, await this.host.currentText(uri));
       const plan = planUndo(result.record, current);
@@ -1417,6 +1429,8 @@ export class ModelService {
   redo(result: OpOk): Promise<{ textApplied: boolean; warning?: string }> {
     return this.serial(async () => {
       await this.host.sync();
+      const blocked = this.guard([...result.record.before.keys()]);
+      if (blocked) return this.refuseUndo("Redo", blocked.reason, { textApplied: false });
       const current = new Map<string, string | undefined>();
       for (const uri of result.record.before.keys()) current.set(uri, await this.host.currentText(uri));
       const plan = planRedo(result.record, current);

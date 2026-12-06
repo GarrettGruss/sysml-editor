@@ -86,6 +86,12 @@ export class FakeHost implements ModelHost {
     return unsaved.length ? { ok: true, unsaved } : { ok: true };
   }
 
+  libraries: string[] = [];
+
+  libraryFolders(): string[] {
+    return this.libraries;
+  }
+
   editBlocker(uri: string): string | undefined {
     return this.blocked.get(uri);
   }
