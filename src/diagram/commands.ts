@@ -212,6 +212,12 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
       registerCommand(`sysml.diagram.${name}`, () => {
         if (!deps.diagrams.runCommand(active(), command)) void showInfo("Open a diagram first.");
       })),
+    registerCommand("sysml.diagram.toggleSnap", () => {
+      if (!deps.diagrams.runCommand(active(), "toggleSnap")) void showInfo("Open a diagram first.");
+    }),
+    registerCommand("sysml.diagram.toggleHelperLines", () => {
+      if (!deps.diagrams.runCommand(active(), "toggleHelperLines")) void showInfo("Open a diagram first.");
+    }),
     registerCommand("sysml.diagram.back", () => deps.diagrams.navigate(-1)),
     registerCommand("sysml.diagram.forward", () => deps.diagrams.navigate(1)),
     registerCommand("sysml.diagram.saveImage", () => {
@@ -250,6 +256,22 @@ const NODE_COMMANDS: readonly (readonly [string, NodeCommand])[] = [
   ["styleNodes", "nodeStyle"],
   ["setFrame", "frame"],
   ["setBanner", "banner"],
+  ["hideNodes", "hide"],
+  ["fadeNodes", "fade"],
+  ["unfadeNodes", "unfade"],
+  ["pinNodes", "pin"],
+  ["unpinNodes", "unpin"],
+  ["showHiddenNodes", "showHidden"],
+  ["hideContent", "hideContent"],
+  ["showValuedContent", "showValuedContent"],
+  ["resetContent", "resetContent"],
+  ["filterNodes", "filter"],
+  ["exposePackage", "expose"],
+  ["displayPaths", "displayPaths"],
+  ["toggleIcons", "toggleIcons"],
+  ["toggleInherited", "toggleInherited"],
+  ["selectSameKind", "selectSameKind"],
+  ["selectSameOwner", "selectSameOwner"],
   ["copyNodes", "copy"],
   ["pasteNodes", "paste"],
 ];
@@ -258,6 +280,8 @@ const ALIGN_COMMANDS: readonly (readonly [string, AlignCommand])[] = [
   ["alignLeft", "alignLeft"], ["alignRight", "alignRight"], ["alignTop", "alignTop"], ["alignBottom", "alignBottom"],
   ["alignCenter", "alignCenter"], ["alignMiddle", "alignMiddle"],
   ["distributeHorizontally", "distributeHorizontal"], ["distributeVertically", "distributeVertical"],
+  ["arrangeRow", "arrangeRow"], ["arrangeColumn", "arrangeColumn"], ["arrangeGrid", "arrangeGrid"],
+  ["sameWidth", "sameWidth"], ["sameHeight", "sameHeight"], ["sameSize", "sameSize"],
 ];
 
 const ASPECT_COMMANDS: readonly (readonly [string, "save" | "apply" | "clear" | "delete"])[] = [

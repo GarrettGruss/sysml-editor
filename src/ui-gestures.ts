@@ -6,7 +6,14 @@
 export type ConnectRelation = "specialization" | "dependency" | "satisfy" | "verify" | "derivation" | "succession" | "transition" | "message" | "flow";
 
 /** Commands on the selected nodes that need the host (pickers, the shared clipboard). */
-export type NodeCommand = "showHideMembers" | "displayRelated" | "copy" | "paste" | StyleCommand;
+export type NodeCommand = "showHideMembers" | "displayRelated" | "copy" | "paste" | VisibilityCommand | StyleCommand;
+
+/** Visibility controls (D111): layout edits of the diagram file, never of the model. */
+export type VisibilityCommand =
+  | "hide" | "fade" | "unfade" | "pin" | "unpin" | "showHidden"
+  | "hideContent" | "showValuedContent" | "resetContent"
+  | "filter" | "expose" | "displayPaths" | "toggleIcons" | "toggleInherited"
+  | "selectSameKind" | "selectSameOwner";
 
 /** Frame, banner and node style (D112): layout edits of the diagram file, never of the model. */
 export type StyleCommand = "nodeStyle" | "frame" | "banner";
@@ -25,6 +32,14 @@ export interface DragReport {
 export type DiagramGesture =
   | { kind: "select"; id: string; shift?: boolean }
   | { kind: "drag"; id: string; dx: number; dy: number; steps?: number; /** Keep the pointer down this many ms before releasing (a nest needs the target highlighted for a while). */ hold?: number }
+  /** Press on a node and drag it, keeping the button down (drop feedback shows); `dragEnd` then releases it (or cancels with `release: false`). */
+  | { kind: "dragHold"; id: string; dx: number; dy: number; steps?: number }
+  | { kind: "dragEnd"; release?: boolean }
+  /** Type `text` into the palette search field (empty clears it). */
+  | { kind: "paletteSearch"; text: string }
+  /** Turn the toolbar's snap to grid or helper lines toggle on or off. */
+  | { kind: "snap"; on: boolean }
+  | { kind: "helperLines"; on: boolean }
   | { kind: "resize"; id: string; handle: string; dx: number; dy: number }
   | { kind: "key"; key: string; shift?: boolean; ctrl?: boolean; meta?: boolean; alt?: boolean }
   | { kind: "rubber"; x0: number; y0: number; x1: number; y1: number }
@@ -46,6 +61,8 @@ export type DiagramGesture =
   | { kind: "legend"; show: boolean }
   /** Click the item with this label in the context menu that is open. */
   | { kind: "menuItem"; label: string }
+  /** Click the toolbar button with this label (for example `View`, which opens a menu whose items `menuItem` clicks). */
+  | { kind: "toolbar"; label: string }
   /** Connection tool: click the source, then the target. */
   | { kind: "connect"; source: string; target: string; relation?: ConnectRelation }
   /**

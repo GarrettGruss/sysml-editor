@@ -3,14 +3,17 @@
  * this class so the drawing technology can be replaced. This implementation is hand-built SVG,
  * with the interaction logic in `interaction.ts` and the drawing in `svg.ts`.
  */
+import type { VisibilityCommand } from "../../ui-gestures.js";
 import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel } from "../../diagram/view-model.js";
 import { absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, type Box, type Measure, type Pt } from "./geometry.js";
 import { planAlign, planDistribute, type AlignMode, type DistributeMode } from "./align.js";
+import { planArrange, planSameSize, type ArrangeMode, type SameSizeMode } from "./arrange.js";
+import type { Guide } from "./guides.js";
 import { legendEntries } from "./legend.js";
 import { InlineInput } from "./inline-input.js";
 import { DOC_SHAPES, UNNAMED_KINDS, defaultStem, nextFreeName } from "../../diagram/authoring.js";
-import { DRAG_THRESHOLD, describeMove, handleBoxes, Interaction, snap, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
+import { DRAG_THRESHOLD, describeMove, handleBoxes, Interaction, snap, type DropFeedback, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
 import type { DragReport } from "../../ui-gestures.js";
 import type { LayoutResult } from "./layout.js";
 import { checkEdges } from "./metrics.js";
@@ -102,6 +105,12 @@ export class SvgRenderer implements DiagramRenderer {
   /** The node a dragged node would nest into (or leave, without an id) when released. */
   private dropTarget?: { id?: string };
   private dropFrom?: string;
+  /** While one node is dragged: the containers that could take it and those that cannot (D111). */
+  private dropFb?: DropFeedback;
+  /** Helper lines drawn while a drag lines up with neighbours (D111). */
+  private guides?: Guide[];
+  /** A pointer-down held by the `dragHold` test gesture, until `dragEnd`. */
+  private held?: { at: Pt };
 
   constructor(host: HTMLElement, private readonly measure: Measure, private readonly cb: RendererCallbacks) {
     this.svg = document.createElementNS(SVG_NS, "svg");
@@ -133,6 +142,8 @@ export class SvgRenderer implements DiagramRenderer {
       onPanEnd: () => { this.panStart = undefined; this.autoFit = false; cb.onView(this.getView()); },
       onMenu: (id) => this.openMenu(id),
       onDropTarget: (t, dragged) => { this.dropTarget = t; this.dropFrom = dragged; this.repaintOverlay(); },
+      onDropFeedback: (f) => { this.dropFb = f; this.repaintOverlay(); },
+      onGuides: (g) => { this.guides = g; this.repaintOverlay(); },
       onNest: (id, targetId) => { this.preview = undefined; this.repaint(); cb.onModel({ kind: "nest", id, ...(targetId !== undefined ? { targetId } : {}) }); },
       zoom: () => this.view.k,
       setTimer: (fn, ms) => setTimeout(fn, ms),
@@ -420,13 +431,33 @@ export class SvgRenderer implements DiagramRenderer {
 
   private repaintOverlay(): void {
     const { boxes, handles } = this.selectionBoxes();
-    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropHighlight();
+    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg();
     // The drawing's `selected` flags follow the selection.
     for (const g of this.world.querySelectorAll<SVGGElement>("g[data-node]")) {
       const on = this.ia.selection.includes(g.getAttribute("data-node") ?? "");
       if (on) { g.setAttribute("data-selected", "true"); g.setAttribute("aria-current", "true"); }
       else { g.removeAttribute("data-selected"); g.removeAttribute("aria-current"); }
     }
+  }
+
+  /** While a node is dragged: valid containers get an outline, invalid ones are faded (D111). */
+  private dropFeedbackSvg(): string {
+    const f = this.dropFb;
+    if (!f) return "";
+    const rect = (id: string, cls: string, extra: string) => {
+      const b = this.scene.get(id)?.abs;
+      return b ? `<rect class="${cls}" ${extra} x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" pointer-events="none"/>` : "";
+    };
+    return f.valid.map((id) => rect(id, "drop-valid", `data-drop-valid="${esc(id)}"${f.hover === "valid" ? ' data-hover="true"' : ""}`)).join("")
+      + f.invalid.map((id) => rect(id, "drop-fade", `data-drop-invalid="${esc(id)}"${f.hover === "invalid" ? ' data-hover="true"' : ""}`)).join("");
+  }
+
+  /** Alignment guides of the drag in progress (D111). */
+  private guidesSvg(): string {
+    const k = this.view.k;
+    return (this.guides ?? []).map((g) => g.axis === "x"
+      ? `<line class="helper-line" data-guide="x" x1="${g.at}" x2="${g.at}" y1="${g.from}" y2="${g.to}" stroke-width="${1 / k}" pointer-events="none"/>`
+      : `<line class="helper-line" data-guide="y" y1="${g.at}" y2="${g.at}" x1="${g.from}" x2="${g.to}" stroke-width="${1 / k}" pointer-events="none"/>`).join("");
   }
 
   /** The highlight of the nesting target: a filled outline round the node it would go into, or a dashed one round the parent it would leave. */
@@ -836,6 +867,15 @@ export class SvgRenderer implements DiagramRenderer {
       ...(editable ? [{ label: "Duplicate", action: "duplicate" as const }] : []),
       ...(n.resolved && editable ? [{ label: "Redefine Inherited Feature\u2026", action: "redefine" as const }] : []),
       ...(n.resolved ? [{ label: "Style\u2026", action: "nodeStyle" as const }] : []),
+      ...(n.resolved ? [
+      { label: n.faded ? "Unfade" : "Fade", action: n.faded ? "unfade" as const : "fade" as const },
+      { label: "Hide", action: "hide" as const },
+      { label: n.pinned ? "Unpin" : "Pin", action: n.pinned ? "unpin" as const : "pin" as const },
+      ...((n.compartmentTitles?.length ?? 0) > 0 ? [{ label: "Hide All Content", action: "hideContent" as const }, { label: "Show Valued Content", action: "showValuedContent" as const }, { label: "Reset Content", action: "resetContent" as const }] : []),
+      ...(several ? [{ label: "Display Paths", action: "displayPaths" as const }] : []),
+      { label: "Select Same Kind", action: "selectSameKind" as const },
+      { label: "Select Same Owner", action: "selectSameOwner" as const },
+      ] : []),
       { label: "Remove from Diagram", action: "remove" as const },
       ...(n.resolved ? [{ label: "Delete from Model…", action: "deleteModel" as const }] : []),
       ...(n.shape === "unresolved" ? [{ label: "Re-link…", action: "relink" as const }] : []),
@@ -857,7 +897,8 @@ export class SvgRenderer implements DiagramRenderer {
   /** Align or distribute the selected nodes (D48): one layout edit; distribute needs three nodes. */
   align(cmd: AlignCommand): void {
     const mode = ALIGN_BY_COMMAND[cmd];
-    this.ia.arrange((scene, ids) => (mode.align ? planAlign(scene, ids, mode.align) : planDistribute(scene, ids, mode.distribute!)));
+    if (mode.size) { this.ia.arrange((scene, ids) => planSameSize(scene, ids, mode.size!), "Resize"); return; }
+    this.ia.arrange((scene, ids) => (mode.arrange ? planArrange(scene, ids, mode.arrange) : mode.align ? planAlign(scene, ids, mode.align) : planDistribute(scene, ids, mode.distribute!)));
   }
 
   /** The action a menu item performs (also what the test gesture "menu" calls). */
@@ -883,8 +924,8 @@ export class SvgRenderer implements DiagramRenderer {
       if (pair) this.cb.onModel({ kind: "relate", ...pair });
       return;
     }
-    if (action === "showHideMembers" || action === "displayRelated" || action === "copy" || action === "paste" || action === "nodeStyle") {
-      this.cb.onNodeCommand(action, id, this.ia.selection.includes(id) ? [...this.ia.selection] : [id]);
+    if (action === "showHideMembers" || action === "displayRelated" || action === "copy" || action === "paste" || action === "nodeStyle" || VISIBILITY.has(action)) {
+      this.cb.onNodeCommand(action as NodeCommand, id, this.ia.selection.includes(id) ? [...this.ia.selection] : [id]);
       return;
     }
     if (action === "rename") this.openEditor(id);
@@ -1453,11 +1494,33 @@ export class SvgRenderer implements DiagramRenderer {
       case "select": this.click(this.pointOn(g.id), g.shift); break;
       case "drag": {
         const p = this.pointOn(g.id), steps = g.steps ?? 6;
-        const move = describeMove(this.scene, this.ia.selection.includes(g.id) ? this.ia.selection : [g.id], g.id, g.dx, g.dy);
+        const move = describeMove(this.scene, this.ia.selection.includes(g.id) ? this.ia.selection : [g.id], g.id, g.dx, g.dy, this.ia.snapping);
         if (!g.hold) { this.dragFrom(p, g.dx, g.dy, g.steps); return move ? { move } : undefined; }
         this.fire("pointerdown", p, { shift: false });
         for (let i = 1; i <= steps; i++) this.fire("pointermove", { x: p.x + (g.dx * i) / steps, y: p.y + (g.dy * i) / steps }, { shift: false });
         return new Promise<{ move: DragReport } | undefined>((r) => setTimeout(() => { this.fire("pointerup", { x: p.x + g.dx, y: p.y + g.dy }, { shift: false }); r(move ? { move } : undefined); }, g.hold));
+      }
+      case "dragHold": {
+        const p = this.pointOn(g.id), steps = g.steps ?? 6;
+        this.fire("pointerdown", p, { shift: false });
+        for (let i = 1; i <= steps; i++) this.fire("pointermove", { x: p.x + (g.dx * i) / steps, y: p.y + (g.dy * i) / steps }, { shift: false });
+        this.held = { at: { x: p.x + g.dx, y: p.y + g.dy } };
+        break;
+      }
+      case "dragEnd": {
+        const h = this.held;
+        this.held = undefined;
+        if (!h) throw new Error("no drag is held (use dragHold first)");
+        if (g.release === false) this.svg.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+        else this.fire("pointerup", h.at, { shift: false });
+        break;
+      }
+      case "paletteSearch": this.tools.search(g.text); break;
+      case "snap": case "helperLines": {
+        const b = document.querySelector<HTMLButtonElement>(`.toolbar button[data-toggle="${g.kind === "snap" ? "snap" : "helpers"}"]`);
+        if (!b) throw new Error("the toolbar has no such toggle");
+        if ((b.getAttribute("aria-pressed") === "true") !== g.on) b.click();
+        break;
       }
       case "resize": {
         if (!(this.ia.selection.length === 1 && this.ia.selection[0] === g.id)) this.click(this.pointOn(g.id));
@@ -1548,6 +1611,12 @@ export class SvgRenderer implements DiagramRenderer {
       case "legend": {
         const t = this.tools.legendToggle;
         if (t.checked !== g.show) t.click();
+        break;
+      }
+      case "toolbar": {
+        const b = [...document.querySelectorAll<HTMLButtonElement>(".toolbar button")].find((x) => x.textContent === g.label);
+        if (!b) throw new Error(`the toolbar has no "${g.label}" button`);
+        b.click();
         break;
       }
       case "menuItem": {
@@ -1696,7 +1765,7 @@ export class SvgRenderer implements DiagramRenderer {
     const vm = this.vm;
     const empty: Metrics = {
       nodes: [], edges: [], overlaps: 0, overflows: 0, outsideParent: 0, nodesOverCompartments: 0, diagonalSegments: 0, edgesThroughEndNodes: 0, labelsOverEndNodes: 0, labelsOnOwnEdge: 0, labelsOverNodes: 0, labelsOverLabels: 0, edgeOverlaps: 0, userLabelsOverNodes: 0, userLabelsOffCanvas: 0,
-      portsOffBorder: 0, descriptions: true, quickBar: [], connectHandles: 0, reconnectHandles: 0, selected: [], menu: [], selectedNamed: 0, handles: 0, routeHandles: 0, labelHandles: 0, inheritedNodes: 0, palette: [], properties: { visible: false, fields: {} }, inlineEditor: false, theme: themeOf(), focusable: this.svg.tabIndex >= 0, zoom: this.view.k, ...this.viewMetrics(),
+      portsOffBorder: 0, descriptions: true, quickBar: [], connectHandles: 0, reconnectHandles: 0, selected: [], menu: [], selectedNamed: 0, handles: 0, routeHandles: 0, labelHandles: 0, inheritedNodes: 0, palette: [], paletteSearch: "", properties: { visible: false, fields: {} }, inlineEditor: false, snap: this.ia.snapping, helperLines: this.ia.helperLines, guides: 0, theme: themeOf(), focusable: this.svg.tabIndex >= 0, zoom: this.view.k, ...this.viewMetrics(),
     };
     if (!vm) return empty;
     const abs = absoluteBoxes(vm, this.currentRel());
@@ -1721,9 +1790,19 @@ export class SvgRenderer implements DiagramRenderer {
       nodes, edges, overlaps: countOverlaps(vm, abs), overflows, outsideParent: countOutsideParent(vm, abs), nodesOverCompartments: countOverCompartments(vm, abs, this.measure),
       ...checkEdges(vm, abs, this.drawn.routes, this.drawn.labels, this.drawn.laidOut),
       selected, menu: [...document.querySelectorAll(".ctx-menu button")].map((b) => b.textContent ?? ""), selectedNamed: named, handles: this.overlay.querySelectorAll("[data-handle]").length, routeHandles: this.overlay.querySelectorAll("[data-route-handle]").length, labelHandles: this.overlay.querySelectorAll("[data-label-handle]").length, inheritedNodes: this.world.querySelectorAll('g[data-inherited="true"]').length,
-      focusable: this.svg.tabIndex >= 0, zoom: this.view.k, ...this.viewMetrics(), ...this.tools.state(), ...this.connectMetrics(), inlineEditor: this.editor !== undefined, ...this.inlineMetrics(), descriptions: this.vm?.descriptions !== false, ...(this.vm?.legend ? { legend: legendEntries(this.vm).nodes.map((n) => n.label).concat(legendEntries(this.vm).edges.map((e) => e.label)) } : {}), theme: themeOf(),
+      focusable: this.svg.tabIndex >= 0, zoom: this.view.k, ...this.viewMetrics(), ...this.tools.state(), ...this.connectMetrics(), inlineEditor: this.editor !== undefined, ...this.inlineMetrics(), snap: this.ia.snapping, helperLines: this.ia.helperLines, guides: this.overlay.querySelectorAll("[data-guide]").length, ...this.dropMetrics(), descriptions: this.vm?.descriptions !== false, ...(this.vm?.legend ? { legend: legendEntries(this.vm).nodes.map((n) => n.label).concat(legendEntries(this.vm).edges.map((e) => e.label)) } : {}), theme: themeOf(),
     };
   }
+
+  private dropMetrics(): Pick<Metrics, "dropFeedback"> | Record<string, never> {
+    const f = this.dropFb;
+    if (!f) return {};
+    return { dropFeedback: { valid: [...f.valid], invalid: [...f.invalid], ...(f.hover !== undefined ? { hover: f.hover } : {}) } };
+  }
+
+  /** The toolbar toggles (D111): kept by the host page with the view; the renderer applies them. */
+  setSnap(on: boolean): void { this.ia.setSnap(on); }
+  setHelperLines(on: boolean): void { this.ia.setHelperLines(on); if (!on) { this.guides = undefined; this.repaintOverlay(); } }
 
   private inlineMetrics(): Pick<Metrics, "inline" | "paletteGhost"> {
     const e = this.editor;
@@ -1787,15 +1866,21 @@ type LineGesture =
   | { kind: "bend"; id: string; k: number; start: Pt; base: Pt[]; src: Box; tgt: Box; moved: boolean; out?: Pt[] }
   | { kind: "lmove" | "lresize"; id: string; start: Pt; box: Box; pts: Pt[]; sized: boolean; cur?: LabelLayout; moved: boolean; out?: LabelLayout };
 
-const ALIGN_BY_COMMAND: Record<AlignCommand, { align?: AlignMode; distribute?: DistributeMode }> = {
+const ALIGN_BY_COMMAND: Record<AlignCommand, { align?: AlignMode; distribute?: DistributeMode; arrange?: ArrangeMode; size?: SameSizeMode }> = {
   alignLeft: { align: "left" }, alignRight: { align: "right" }, alignTop: { align: "top" }, alignBottom: { align: "bottom" },
   alignCenter: { align: "center" }, alignMiddle: { align: "middle" },
   distributeHorizontal: { distribute: "horizontal" }, distributeVertical: { distribute: "vertical" },
+  arrangeRow: { arrange: "row" }, arrangeColumn: { arrange: "column" }, arrangeGrid: { arrange: "grid" },
+  sameWidth: { size: "width" }, sameHeight: { size: "height" }, sameSize: { size: "both" },
 };
+const VISIBILITY: ReadonlySet<string> = new Set<VisibilityCommand>(["hide", "fade", "unfade", "pin", "unpin", "showHidden", "hideContent", "showValuedContent", "resetContent", "filter", "expose", "displayPaths", "toggleIcons", "toggleInherited", "selectSameKind", "selectSameOwner"]);
+
 const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
   { label: "Align Left", action: "alignLeft" }, { label: "Align Right", action: "alignRight" }, { label: "Align Top", action: "alignTop" },
   { label: "Align Bottom", action: "alignBottom" }, { label: "Align Center", action: "alignCenter" }, { label: "Align Middle", action: "alignMiddle" },
   { label: "Distribute Horizontally", action: "distributeHorizontal" }, { label: "Distribute Vertically", action: "distributeVertical" },
+  { label: "Arrange in Row", action: "arrangeRow" }, { label: "Arrange in Column", action: "arrangeColumn" }, { label: "Arrange in Grid", action: "arrangeGrid" },
+  { label: "Same Width", action: "sameWidth" }, { label: "Same Height", action: "sameHeight" }, { label: "Same Size", action: "sameSize" },
 ];
 const isAlign = (a: string): a is AlignCommand => a in ALIGN_BY_COMMAND;
 const FREE_DIAGRAMS = new Set(["general", "interconnection", "requirements"]);

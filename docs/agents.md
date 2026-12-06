@@ -19,6 +19,7 @@ VS Code is open on that workspace.
 | `sysml_add_to_diagram` | Add elements (qualified names) to a diagram. |
 | `sysml_remove_from_diagram` | Remove nodes or edges (ids from `sysml_read_diagram`) from a diagram. |
 | `sysml_layout_diagram` | Arrange a diagram again (automatic layout). |
+| `sysml_diagram_view` | Hide, show, fade or pin nodes, turn node icons and inherited members on or off, set a diagram frame, a banner and node style (fill, line, font colour, bold), and expose a package (optionally recursive); stored in the diagram, never the model. |
 | `sysml_get_editor_context` | What the user is looking at: the active diagram (path, kind, root), the node or line under the pointer, the selected elements (each identified by qualified name or locator plus the diagram node or edge id) and the other open diagrams. Read-only; `activeDiagram` is null when no diagram editor is active. |
 | `sysml_create_element` | Create an element (part, port, definition, ...) in an owner's `.sysml` source; optionally also place it on a diagram. |
 | `sysml_delete_element` | Delete an element from the model (its declaration and body, and its entries on every diagram). Not the same as removing it from a diagram. |
@@ -40,8 +41,8 @@ VS Code is open on that workspace.
 | `sysml_read_verification_matrix` | Read the requirements verification matrix of a package, the same rows, columns and status as the editor's Matrix view: one row per requirement, numbered by ownership, with satisfied by, verification method (from `VerificationMethod` metadata), verified by and status (`not satisfied`, `no verification`, `covered`). `format`: `json` (default), `markdown` or `csv`. Read-only; at most 1000 rows. |
 
 Results are JSON text. The read-only tools (`sysml_list_files`, `sysml_get_element_tree`, `sysml_get_element`, `sysml_validate`, `sysml_get_editor_context`, `sysml_read_verification_matrix`, `sysml_relationship_kinds`) never write
-files. The four diagram write tools (`sysml_create_diagram`, `sysml_add_to_diagram`, `sysml_remove_from_diagram`,
-`sysml_layout_diagram`) change only `.sysmld` files, never the model or any `.sysml` file; they are marked as not read-only
+files. The diagram write tools (`sysml_create_diagram`, `sysml_add_to_diagram`, `sysml_remove_from_diagram`,
+`sysml_layout_diagram`, `sysml_diagram_view`) change only `.sysmld` files, never the model or any `.sysml` file; they are marked as not read-only
 (`readOnlyHint: false` over MCP, the `edits-diagram` tag in the manifest).
 
 ## DoDAF generation: safety
@@ -149,7 +150,7 @@ off, every UI tool refuses and says which setting to change, and `sysml_ui_state
 | `sysml_ui_command` | Run an allowlisted command: any `sysml.*` command, undo, redo, save, save all, back, forward. Returns when it finishes or opens a prompt. |
 | `sysml_ui_answer` | Answer an open prompt (pick, picks, text, confirm, save path, cancel). Unanswered prompts time out as cancelled. |
 | `sysml_ui_state` | Active editor and dirty flag, diagram selections, open menus, undo and redo labels, user messages (drained on read), open prompts, navigation history, clipboard kind. |
-| `sysml_ui_diagram` | Replay a gesture in a diagram (the node menu action `nodeStyle`, and the commands `sysml.diagram.setFrame`, `sysml.diagram.setBanner` and `sysml.diagram.styleNodes` run through `sysml_ui_command`; select, drag, keys, context menu and click by label, palette, legend, connect, inline edit, ...) and observe nodes, menu, legend, clipboard. |
+| `sysml_ui_diagram` | Replay a gesture in a diagram (the node menu action `nodeStyle`, and the commands `sysml.diagram.setFrame`, `sysml.diagram.setBanner` and `sysml.diagram.styleNodes` run through `sysml_ui_command`; select, drag, keys, context menu and click by label, palette and palette search, legend, snap and helper-line toggles, drag with drop feedback, connect, inline edit, ...) and observe nodes, menu, legend, palette, drop feedback, clipboard. |
 | `sysml_ui_requirements` | Open a view (table, matrix, document), click, type, drag a section in the contents, export the matrix, observe. |
 | `sysml_ui_tree` | List, select one node, collapse all, and run the tree commands a node offers. Selecting several nodes is refused (the tree API cannot). |
 | `sysml_ui_screenshot` | A PNG of a diagram or requirements webview (only that webview, never the screen). |
