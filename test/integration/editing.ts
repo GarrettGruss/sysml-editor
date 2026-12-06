@@ -1355,7 +1355,7 @@ export function editingTests(c: Ctx): Test[] {
         edit.replace(doc.uri, new vscode.Range(2, 0, 2, 100), "  part a : A [1..3];");
         await vscode.workspace.applyEdit(edit);
         await doc.save();
-        await waitFor(() => !doc.isDirty && onDisk(file).includes("[1..3]"), 20000, "the fix is saved");
+        await settled(file, { present: ["[1..3]"] }, 20000, "the fix is saved");
         await waitFor(() => !diags().some((x) => x.code === "validateMultiplicityBounds"), 60000, "the diagnostic clears");
       } finally {
         await close();
