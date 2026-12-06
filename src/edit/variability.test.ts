@@ -157,3 +157,21 @@ describe("deleting a variant", () => {
     }
   });
 });
+
+describe("turning a variation off", () => {
+  test("changes only that element, never the previous one", () => {
+    const text = "package P {\n  variation part def A;\n  variation part def B;\n  variation part x;\n  variation part y;\n}\n";
+    const ix = new ModelIndex();
+    ix.setDocument(URI, text);
+    for (const [qn, keep] of [["P::B", "variation part def A;"], ["P::y", "variation part x;"], ["P::A", "variation part def B;"]] as const) {
+      const out = after(planSetVariation(ix, ix.findByQualifiedName(qn)[0]!, false), text);
+      expect(out).toContain(keep);
+      expect(out.split("variation").length - 1).toBe(3);
+    }
+  });
+  test("refuses abstract elements with a message", () => {
+    const ix = new ModelIndex();
+    ix.setDocument(URI, "package P { abstract part a; }");
+    expect(refusal(planSetVariation(ix, ix.findByQualifiedName("P::a")[0]!, true))).toMatch(/abstract/);
+  });
+});

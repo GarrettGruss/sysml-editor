@@ -2,7 +2,7 @@
  * Variability planners (D116): `variation` and `variant` declarations, marking an element a variation, and choosing a variant of
  * a variation point in a usage (`part :>> engine = engine::'4cylEngine';`). No `vscode`.
  */
-import { isVariant, isVariation, quoteName, splitQualified, variantName, variantsOf, type Element, type ModelIndex } from "../model/index.js";
+import { isVariant, isVariation, leadingWords, quoteName, splitQualified, variantName, variantsOf, type Element, type ModelIndex } from "../model/index.js";
 import { planDeleteElement } from "./delete.js";
 import { checkElement, describeElement } from "./guard.js";
 import { buildDeclaration, insertWithImports, nameClash, type MemberSpec } from "./insert.js";
@@ -110,18 +110,22 @@ export function planSetVariation(index: ModelIndex, el: Element, on: boolean): P
     if (p) return fail(p);
     if (isVar) return fail(`${describeElement(el)} is already a variation.`);
     if (isVariant(index, el)) return fail(`${describeElement(el)} is a variant; a variant is not also a variation here.`);
+    if (leadingWords(index, el).includes("abstract")) return fail(`${describeElement(el)} is abstract; remove abstract first, a variation is written without it here.`);
     const at = kindStart(index, el);
     return validatePlan(index, { ok: true, edits: [{ uri: el.uri, range: { start: at, end: at }, newText: "variation " }], description: `Make ${describeElement(el)} a variation` });
   }
   if (!isVar) return fail(`${describeElement(el)} is not a variation.`);
   if (el.members.some((m) => isVariant(index, m))) return fail(`${describeElement(el)} still has variants; delete them first.`);
+  // Only the element's own header: the keyword right before the range, or among the modifiers at its start (never an earlier element's).
   const text = c.state.text;
-  const from = Math.max(0, el.range.start.offset - 60);
-  const near = text.slice(from, el.range.start.offset + 200);
-  const at = from + near.indexOf("variation");
-  const m = /^variation\s+/.exec(text.slice(at, at + 40));
-  if (!m || near.indexOf("variation") < 0) return fail("The variation keyword was not found.");
-  return validatePlan(index, { ok: true, edits: [{ uri: el.uri, range: { start: at, end: at + m[0].length }, newText: "" }], description: `Make ${describeElement(el)} an ordinary ${el.kind}` });
+  const s0 = el.range.start.offset;
+  const back = /variation\s+$/.exec(text.slice(Math.max(0, s0 - 40), s0));
+  const fwd = /^(?:(?:public|private|protected|abstract)\s+)*?(variation\s+)/.exec(text.slice(s0, s0 + 200));
+  let at: number, len: number;
+  if (back) { at = s0 - back[0].length; len = back[0].length; }
+  else if (fwd) { at = s0 + fwd[0].length - fwd[1]!.length; len = fwd[1]!.length; }
+  else return fail("The variation keyword was not found.");
+  return validatePlan(index, { ok: true, edits: [{ uri: el.uri, range: { start: at, end: at + len }, newText: "" }], description: `Make ${describeElement(el)} an ordinary ${el.kind}` });
 }
 
 /** Mark an existing member of a variation as a variant (`variant part a;`). */
@@ -131,6 +135,7 @@ export function planMarkVariant(index: ModelIndex, el: Element): PlanResult {
   if (!el.owner || !isVariation(index, el.owner)) return fail(`${describeElement(el)} is not a member of a variation; only members of a variation are variants.`);
   if (isVariant(index, el)) return fail(`${describeElement(el)} is already a variant.`);
   if (!el.isUsage) return fail(`${describeElement(el)} is a ${el.kind}; a variant is a usage.`);
+  if (leadingWords(index, el).includes("abstract")) return fail(`${describeElement(el)} is abstract; remove abstract first, a variant is written without it here.`);
   const at = kindStart(index, el);
   return validatePlan(index, { ok: true, edits: [{ uri: el.uri, range: { start: at, end: at }, newText: "variant " }], description: `Make ${describeElement(el)} a variant` });
 }

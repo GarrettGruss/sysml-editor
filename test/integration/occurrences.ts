@@ -47,6 +47,7 @@ export function occurrencesTests(c: Ctx): Test[] {
   }
   variation part def Choices :> Engine { variant part four; variant part six; }
   abstract part family : Vehicle { variation part :>> engine : Choices; }
+  part def Fleet { variation part gear : Engine { variant part low; variant part high; } }
   part config :> family;
 }
 `;
@@ -142,10 +143,12 @@ export function occurrencesTests(c: Ctx): Test[] {
       await waitFor(() => onDisk(model) === original, 15000, "the undone text is saved");
       assert.deepStrictEqual(api.requirements.errors(), [], "no webview errors");
       // A definition lists its variation points but offers no choice.
-      const defScope: ReqScope = { kind: "configurations", qualifiedName: "OcCfg::family" };
+      const defScope: ReqScope = { kind: "configurations", qualifiedName: "OcCfg::Fleet" };
       await api.requirements.open(defScope, "configurations");
       const def = await api.requirements.metrics(defScope);
-      assert.ok(def.configurations.rows.some((r) => r.path === "engine" && r.variation), "family lists its variation point");
+      const gear = def.configurations.rows.find((r) => r.path === "gear");
+      assert.ok(gear?.variation && gear.variants.join() === "low,high", "Fleet lists its variation point");
+      assert.strictEqual(gear.canChoose, false, "a definition offers no choice");
       await api.requirements.close(scope);
       await api.requirements.close(defScope);
     })],
