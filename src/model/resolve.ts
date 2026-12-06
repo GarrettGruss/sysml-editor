@@ -1,3 +1,4 @@
+import { isLibraryUri } from "./library-uri.js";
 import { splitQualified } from "./names.js";
 import type { DocumentModel, Element } from "./types.js";
 
@@ -23,9 +24,12 @@ export interface ResolveContext {
  * (an import without a visibility keyword is private by default); private members are not
  * visible through imports or qualified access.
  *
- * Not covered (out of scope for now): members inherited through specialization or typing (so
- * `a::x` where `x` is declared in the type of `a` does not resolve), feature chains through typed
- * usages, redefinition-based scoping, import filters, and `$::` beyond "start from the roots".
+ * Members inherited through typing, specialization and subsetting are found when a namespace's own
+ * members and imports yield nothing: `Pkg::a::x` and `x` inside `a` resolve to `x` declared in the
+ * type of `a` (nearest supertype level wins; library supertypes are not walked, as in `inheritedMembers`).
+ *
+ * Not covered (out of scope for now): redefinition-based scoping, import filters, and `$::` beyond
+ * "start from the roots".
  */
 interface Deps {
   uris: Set<string>;
@@ -48,6 +52,10 @@ export class Resolver {
   private readonly exportedMemo = new Map<Element, Map<string, Memo>>();
   /** Memoized `viaImport` results per import and segment. */
   private readonly viaMemo = new Map<Element, Map<string, Memo>>();
+  /** Memoized supertypes (typing, specialization, subsetting) per element; same invalidation as `targetMemo`. */
+  private readonly superMemo = new Map<Element, Memo>();
+  /** Elements whose supertypes are being resolved now (cycle guard). */
+  private readonly superBusy = new Set<Element>();
   /** Dependencies recorded for the memoized computation currently running. */
   private frame: Deps | undefined;
   /** Bumped whenever a cycle guard cuts a path; results computed across a cut are not memoized. */
@@ -100,6 +108,7 @@ export class Resolver {
       return false;
     };
     for (const [k, m] of this.targetMemo) if (stale(m.deps)) this.targetMemo.delete(k);
+    for (const [k, m] of this.superMemo) if (stale(m.deps)) this.superMemo.delete(k);
     for (const map of [this.exportedMemo, this.viaMemo]) {
       for (const [k, inner] of map) {
         for (const [k2, m] of inner) if (stale(m.deps)) inner.delete(k2);
@@ -111,6 +120,7 @@ export class Resolver {
   /** Drop memoized import targets (call when documents change). */
   clear(): void {
     this.targetMemo.clear();
+    this.superMemo.clear();
     this.exportedMemo.clear();
     this.viaMemo.clear();
   }
@@ -153,8 +163,13 @@ export class Resolver {
     for (let scope: Element | undefined = from; scope; scope = scope.owner) {
       const eqs = this.equivalents(scope);
       for (const s of eqs) this.touch(s.uri);
-      const r = this.inScope(eqs.flatMap((s) => s.members), seg, guard, scope === noImportsAt);
+      // An implicitly named redefinition (`part :>> engine;`) is found by the name it redefines, but not by its own redefines clause.
+      const r = this.inScope(eqs.flatMap((s) => s.members), seg, guard, scope === noImportsAt).filter((e) => e !== from || !from.nameImplicit);
       if (r.length) return r;
+      if (scope !== noImportsAt && !this.superBusy.has(scope)) {
+        const inh = this.inheritedLookup(scope, seg, false, from);
+        if (inh.length) return inh;
+      }
     }
     const doc = this.ctx.modelOf(from.uri);
     if (doc) {
@@ -169,7 +184,7 @@ export class Resolver {
     const out: Element[] = [];
     for (const m of members) {
       if (m.kind === "import" || m.kind === "expose") continue;
-      if (m.nameImplicit || m.name !== seg && m.shortName !== seg) continue;
+      if (!matches(m, seg)) continue;
       if (m.kind === "alias") {
         const t = this.aliasTarget(m, guard);
         if (t) pushUnique(out, t);
@@ -217,7 +232,7 @@ export class Resolver {
     const members = eq.flatMap((s) => s.members);
     for (const m of members) {
       if (m.kind === "import" || m.kind === "expose" || (!all && m.visibility === "private")) continue;
-      if (m.nameImplicit || m.name !== seg && m.shortName !== seg) continue;
+      if (!matches(m, seg)) continue;
       if (m.kind === "alias") {
         const t = this.aliasTarget(m, guard);
         if (t) pushUnique(out, t);
@@ -228,7 +243,73 @@ export class Resolver {
       if (imp.kind !== "import" || !imp.importInfo || (!all && imp.visibility !== "public")) continue;
       for (const r of this.viaImport(imp, seg, g2)) pushUnique(out, r);
     }
-    return out;
+    if (out.length) return out;
+    return this.inheritedLookup(ns, seg, all);
+  }
+
+  /** What `el` is typed by or specializes, resolved from `el`; memoized, empty while `el` is being resolved. */
+  private supertypes(el: Element): readonly Element[] {
+    if (el.typeNames.length + el.specializes.length + el.subsets.length + el.redefines.length === 0) return [];
+    const memo = this.superMemo.get(el);
+    if (memo) return this.hit(memo);
+    if (this.superBusy.has(el)) {
+      this.cuts++;
+      return [];
+    }
+    const before = this.cuts;
+    this.superBusy.add(el);
+    try {
+      const { result, deps } = this.track(() => {
+        this.touch(el.uri);
+        const out: Element[] = [];
+        const ownerScope = el.owner ?? el;
+        // From the owner: the element's own scope (and what it inherits) is not where its type names are written. A redefinition
+        // inherits from what it redefines; an implicitly named one is found by that very name in its owner, so it resolves it from itself (which skips itself).
+        const named: [string, Element][] = [...el.typeNames, ...el.specializes, ...el.subsets].map((t) => [t, ownerScope]);
+        for (const t of el.redefines) named.push([t, el.nameImplicit ? el : ownerScope]);
+        for (const [text, scope] of named) {
+          const t = this.resolveAll(text, scope)[0];
+          if (t && t !== el) pushUnique(out, t);
+        }
+        return out;
+      });
+      if (this.cuts === before) this.superMemo.set(el, { result, deps });
+      return result;
+    } finally {
+      this.superBusy.delete(el);
+    }
+  }
+
+  /** Named members `ns` inherits through its supertypes; the nearest level with a match wins. */
+  private inheritedLookup(ns: Element, seg: string, all: boolean, from?: Element): Element[] {
+    let level = this.supertypes(ns);
+    if (level.length === 0) return [];
+    // A feature `ns` redefines is replaced by the redefinition, not inherited; so is one a nearer supertype redefines.
+    if (this.equivalents(ns).some((s) => s.members.some((m) => m !== from && redefinesName(m, seg)))) return [];
+    const seen = new Set<Element>([ns]);
+    for (let depth = 0; level.length && depth < 32; depth++) {
+      const out: Element[] = [];
+      const next: Element[] = [];
+      let hidden = false;
+      for (const t of level) {
+        if (seen.has(t)) continue;
+        seen.add(t);
+        if (isLibraryUri(t.uri)) continue;
+        for (const s of this.equivalents(t)) {
+          this.touch(s.uri);
+          for (const m of s.members) {
+            if (m.kind === "import" || m.kind === "expose" || m.kind === "alias" || (!all && m.visibility === "private")) continue;
+            if (matches(m, seg)) pushUnique(out, m);
+            else if (redefinesName(m, seg)) hidden = true;
+          }
+        }
+        for (const u of this.supertypes(t)) next.push(u);
+      }
+      if (out.length) return out;
+      if (hidden) return [];
+      level = next;
+    }
+    return [];
   }
 
   private viaImport(imp: Element, seg: string, guard: Set<Element>): Element[] {
@@ -351,6 +432,17 @@ export class Resolver {
     const all = this.ctx.withQualifiedName(e.qualifiedName); // records the root name as a dependency
     return all.length > 1 && all.includes(e) ? all : [e];
   }
+}
+
+/** Whether `m` is found by `seg`: by its name or short name; an implicitly named redefinition (`part :>> engine;`) by the name it redefines. */
+function matches(m: Element, seg: string): boolean {
+  if (!m.nameImplicit) return m.name === seg || m.shortName === seg;
+  return m.redefines.some((r) => splitQualified(r).at(-1) === seg);
+}
+
+/** Whether `m` redefines a feature called `seg` (an inherited feature of that name is hidden by it). */
+function redefinesName(m: Element, seg: string): boolean {
+  return m.redefines.some((r) => splitQualified(r).at(-1) === seg);
 }
 
 function pushUnique(arr: Element[], e: Element): void {

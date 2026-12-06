@@ -67,7 +67,8 @@ export class Inherit {
       const next: Element[] = [];
       for (const x of layer) {
         for (const text of [...x.typeNames, ...x.specializes, ...x.subsets, ...x.redefines]) {
-          const r = this.resolveAll(text, x.owner ?? x)[0];
+          // An implicitly named redefinition is found by its own redefines text from its owner: resolve from it, which skips itself.
+          const r = this.resolveAll(text, x.nameImplicit ? x : x.owner ?? x)[0];
           if (r && !seen.has(r)) {
             seen.add(r);
             out.push(r);
@@ -192,7 +193,7 @@ export function walkReferences(index: ModelIndex, visit: (v: RefVisit) => void, 
           const segs = splitQualified(r.text);
           const runs = findRuns(toks, r.text, r.allowFollow).filter((run) => !run.toks.some((t) => isOwnName(e, t)));
           if (!runs.length) continue;
-          const scope = e.owner ?? e;
+          const scope = e.nameImplicit ? e : e.owner ?? e; // an implicit redefinition is found by its own redefines text from its owner
           const resolved = resolvePrefixes(index, inh, segs, scope, opts.targets);
           for (const run of runs) {
             const names = nameTokens(run);

@@ -69,8 +69,12 @@ export function planDeleteImpact(index: ModelIndex, el: Element, diagrams: reado
       const find = (t: string) => index.resolve(t, e) ?? (e.owner ? index.resolve(t, e.owner) : undefined);
       // `car.engine` names a feature of `car`: resolve the first segment, then each next one through the members (own or inherited via typing).
       const path = (t: string): Element[] => {
-        const direct = find(t);
-        if (direct || !t.includes(".")) return direct ? [direct] : [];
+        // A dotted path is walked step by step even when the resolver reaches its last feature in one go: deleting `car`
+        // affects `car.engine` although the resolved `engine` is declared in the type of `car`.
+        if (!t.includes(".")) {
+          const direct = find(t);
+          return direct ? [direct] : [];
+        }
         const [first, ...rest] = t.split(".");
         let cur = find(first!);
         const steps: Element[] = cur ? [cur] : [];
