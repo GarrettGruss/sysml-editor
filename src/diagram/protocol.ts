@@ -229,6 +229,8 @@ export interface DiagramMetrics {
   canvas: { w: number; h: number };
   /** Selected-line highlight strokes drawn. */
   highlights: number;
+  /** Nodes not drawn because they are outside the visible area (diagrams of 300 nodes or more). */
+  culled: number;
   /** Times a line was drawn with its old route between the release of a drag and the host's answer (D22): 0. */
   staleDraws: number;
   /** A ghost line is on screen (its target when it snaps to one, and why it cannot connect to the node under it), the quick bar's items, the quick-connect and reconnect handles drawn. */
