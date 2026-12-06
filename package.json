@@ -141,6 +141,11 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.tree.setType",
+        "title": "Set Type…",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.tree.reverse",
         "title": "Reverse Relationship",
         "category": "SysML"
@@ -170,6 +175,12 @@
         "command": "sysml.tree.deleteFile",
         "title": "Delete File",
         "category": "SysML"
+      },
+      {
+        "command": "sysml.diagram.deleteImpact",
+        "title": "Show Deletion Impact and Delete…",
+        "category": "SysML",
+        "enablement": "sysml.diagramActive"
       },
       {
         "command": "sysml.diagram.deleteFromModel",
@@ -409,6 +420,11 @@
           "group": "edit@2.2"
         },
         {
+          "command": "sysml.tree.setType",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
+          "group": "edit@2.3"
+        },
+        {
           "command": "sysml.tree.reverse",
           "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@2.3"
@@ -503,6 +519,10 @@
           "when": "false"
         },
         {
+          "command": "sysml.tree.setType",
+          "when": "false"
+        },
+        {
           "command": "sysml.tree.reverse",
           "when": "false"
         },
@@ -524,6 +544,10 @@
         },
         {
           "command": "sysml.diagram.duplicate",
+          "when": "sysml.diagramActive"
+        },
+        {
+          "command": "sysml.diagram.deleteImpact",
           "when": "sysml.diagramActive"
         },
         {
@@ -1946,6 +1970,69 @@
         }
       },
       {
+        "name": "sysml_delete_impact",
+        "displayName": "SysML: Delete Impact",
+        "modelDescription": "Preview what deleting an element would change, without changing anything: the direct effects (the elements it owns that go with it, the references elsewhere that would no longer resolve) and the indirect ones (diagram nodes of saved diagram files that show it or what it owns, relationship statements that connect it, requirements that stop being satisfied). Call it before sysml_delete_element. Returns JSON with `target`, `direct` (`ownedMembers`, `danglingReferences`, `locations`, `unjudged`), `indirect` (`diagramNodes`, `relationships`, `satisfied`) and a readable `text`.",
+        "toolReferenceName": "sysmlDeleteImpact",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "read-only"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the element."
+            }
+          },
+          "required": [
+            "element"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_set_visibility",
+        "displayName": "SysML: Set Visibility",
+        "modelDescription": "Set the visibility of a member: `public`, `private` or `protected` is written in front of its declaration (`private part engine : Engine;`); `none` removes the keyword. Saved at once, one undo step. Refused, with nothing changed, for a top-level element, a feature a usage only inherits, library or read-only content, files with syntax errors and an untrusted workspace. Returns JSON with the files changed and the qualifiedName.",
+        "toolReferenceName": "sysmlSetVisibility",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "element": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the member."
+            },
+            "visibility": {
+              "type": "string",
+              "enum": [
+                "public",
+                "private",
+                "protected",
+                "none"
+              ],
+              "description": "The visibility keyword; `none` removes it."
+            }
+          },
+          "required": [
+            "element",
+            "visibility"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
         "name": "sysml_read_requirements_document",
         "displayName": "SysML: Read Requirements Document",
         "modelDescription": "Read a package as a specification document, the same projection the requirements editor's Document view shows, as Markdown: the title (from a @DocumentRoot annotation, else the package name), a table of contents, numbered sections (1, 1.1, ...; nested packages), their paragraphs (doc and comment text), requirement items (id, name, text, satisfied by / verified by / derived from) and appendices (packages annotated @Appendix, lettered A, B, ...). Section numbers are generated from the nesting and source order and are not stored in the model. Each heading and each requirement is followed by a marker such as `<!-- qn: VehicleSpec::Performance::accel -->` with the qualified name to pass to the edit tools (sysml_set_element_properties, sysml_create_requirement, sysml_create_relationship, ...). `package` is the qualified name of the root package (a nested package reads just that part). Output is limited to 60000 characters; the end then says it was truncated. Read-only.",
@@ -2277,7 +2364,7 @@
       {
         "name": "sysml_ui_diagram",
         "displayName": "SysML: Ui Diagram",
-        "modelDescription": "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes), rubber {x0, y0, x1, y1}, contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+        "modelDescription": "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?, alt?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes, Alt+Delete shows the deletion impact first), rubber {x0, y0, x1, y1}, contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
         "toolReferenceName": "sysmlUiDiagram",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -2650,6 +2737,11 @@
         "key": "ctrl+d",
         "mac": "cmd+d",
         "when": "focusedView == sysmlModel"
+      },
+      {
+        "command": "sysml.diagram.deleteImpact",
+        "key": "alt+delete",
+        "when": "sysml.diagramActive && activeCustomEditorId == sysml.diagram"
       }
     ],
     "walkthroughs": [

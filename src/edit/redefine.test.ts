@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { ModelIndex, defaultDocumentParser, inheritedMembers } from "../model/index.js";
-import { planRedefine } from "./redefine.js";
+import { planRedefine, planRedefinePath, resolveRedefinePath } from "./redefine.js";
 import { applyEdits, groupByUri } from "./text.js";
 import type { PlanResult } from "./types.js";
 
@@ -134,5 +134,57 @@ describe("planRedefine", () => {
     const mass = inh(ix, v, "mass");
     expect(reason(planRedefine(ix, v, mass, { multiplicity: "[a;b]" }))).toContain("multiplicity");
     expect(reason(planRedefine(ix, v, mass, { value: "1; part x" }))).toContain("value");
+  });
+});
+
+describe("planRedefinePath (nested)", () => {
+  const NESTED = `package N {
+    part def Engine { attribute power; part cyl; }
+    part def Car { part engine : Engine; }
+    part c : Car;
+    part d : Car { attribute :>> engine.power; }
+    part e;
+}
+`;
+  const nested = () => {
+    const ix = new ModelIndex();
+    ix.setDocument(URI, NESTED);
+    return { ix, q: (qn: string) => ix.findByQualifiedName(qn)[0]! };
+  };
+
+  test("resolves engine.power through the inherited members", () => {
+    const { ix, q } = nested();
+    const m = resolveRedefinePath(ix, q("N::c"), "engine.power");
+    expect(typeof m === "string" ? m : m.qualifiedName).toBe("N::Engine::power");
+  });
+
+  test("inserts :>> engine.power with the kind of the feature", () => {
+    const { ix, q } = nested();
+    const out = after(planRedefinePath(ix, q("N::c"), "engine.power", { value: "5" }), NESTED);
+    expect(out).toContain("part c : Car {");
+    expect(out).toContain("attribute :>> engine.power = 5;");
+  });
+
+  test("reports the segment that does not resolve", () => {
+    const { ix, q } = nested();
+    expect(reason(planRedefinePath(ix, q("N::c"), "engine.torque"))).toContain("no feature named 'torque'");
+    expect(reason(planRedefinePath(ix, q("N::c"), "gearbox.x"))).toContain("does not inherit a feature named 'gearbox'");
+    expect(reason(planRedefinePath(ix, q("N::c"), "engine..power"))).toContain("feature path");
+  });
+
+  test("refuses a path already redefined, a definition and a usage without that feature", () => {
+    const { ix, q } = nested();
+    expect(reason(planRedefinePath(ix, q("N::d"), "engine.power"))).toContain("already redefines");
+    expect(reason(planRedefinePath(ix, q("N::Car"), "engine.power"))).toContain("only be redefined in a usage");
+    expect(reason(planRedefinePath(ix, q("N::e"), "engine.power"))).toContain("does not inherit");
+  });
+
+  test("never changes the file that declares the nested feature", () => {
+    const ix = new ModelIndex();
+    ix.setDocument(DEF, "package D { part def Engine { attribute power; } part def Car { part engine : Engine; } }");
+    const use = "package U { part c : D::Car; }";
+    ix.setDocument(URI, use);
+    const out = after(planRedefinePath(ix, ix.findByQualifiedName("U::c")[0]!, "engine.power"), use);
+    expect(out).toContain(":>> engine.power;");
   });
 });
