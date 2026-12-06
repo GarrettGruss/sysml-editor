@@ -53,9 +53,10 @@ interface Panel {
   lastHash?: string;
 }
 
-export const scopeKey = (s: RequirementsScope): string => (s.kind === "package" ? `package:${s.qualifiedName}` : `file:${s.uri}`);
+export const scopeKey = (s: RequirementsScope): string => (s.kind === "file" ? `file:${s.uri}` : `${s.kind}:${s.qualifiedName}`);
 
 function titleOf(s: RequirementsScope): string {
+  if (s.kind === "configurations") return `Configurations: ${s.qualifiedName}`;
   return `Requirements: ${s.kind === "package" ? s.qualifiedName : decodeURIComponent(s.uri.split("/").pop() ?? s.uri)}`;
 }
 
@@ -264,7 +265,7 @@ export class RequirementsEditor implements vscode.Disposable {
     const text = format === "csv" ? matrixToCsv(matrix.rows) : matrixToMarkdown(matrix.rows);
     let path = target;
     if (path === undefined) {
-      const base = p.scope.kind === "package" ? p.scope.qualifiedName.replace(/[^A-Za-z0-9_.-]+/g, "-") : decodeURIComponent(p.scope.uri.split("/").pop() ?? "requirements").replace(/\.[^.]*$/, "");
+      const base = p.scope.kind !== "file" ? p.scope.qualifiedName.replace(/[^A-Za-z0-9_.-]+/g, "-") : decodeURIComponent(p.scope.uri.split("/").pop() ?? "requirements").replace(/\.[^.]*$/, "");
       const dest = await this.diagramUi().saveFile(vscode.workspace.workspaceFolders?.[0] ? vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, `${base}-matrix.${format === "csv" ? "csv" : "md"}`) : undefined, "Export Matrix", format === "csv" ? { CSV: ["csv"] } : { Markdown: ["md"] });
       if (!dest) return { ok: true, message: "cancelled" };
       path = dest.fsPath;

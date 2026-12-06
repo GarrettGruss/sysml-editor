@@ -350,6 +350,37 @@ describe("view model: derived edges (D72, D73)", () => {
   });
 });
 
+describe("view model: requirement parts (D117)", () => {
+  const text = "package P { part def U; part u : U; requirement def R { require constraint c1 { true } assume constraint a1 { } stakeholder s1 ::> u; frame concern fc; } }";
+  it("a requirement lists its parts in compartments", () => {
+    const ix = new ModelIndex();
+    ix.setDocument("file:///ws/m.sysml", text);
+    const doc: DiagramDocument = { version: 1, kind: "requirements", root: "P", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::R" }], edges: [] };
+    const n = buildViewModel(doc, resolveDiagram(doc, ix), ix).nodes[0]!;
+    expect(n.compartments!.map((c) => [c.title, c.lines])).toEqual([["require", ["c1"]], ["assume", ["a1"]], ["stakeholders", ["s1 ::> u"]], ["frames", ["fc"]]]);
+  });
+});
+
+describe("view model: occurrences and variability (D113, D116)", () => {
+  const text = "package P { part def Car { timeslice t1; snapshot s1 : Car; } variation part def Choices { variant part a; } part plain; }";
+  const vm = () => {
+    const ix = new ModelIndex();
+    ix.setDocument("file:///ws/m.sysml", text);
+    const doc: DiagramDocument = { version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: ["P::Car", "P::Car::t1", "P::Car::s1", "P::Choices", "P::Choices::a", "P::plain"].map((ref, i) => ({ id: `n${i + 1}`, ref })), edges: [] };
+    return buildViewModel(doc, resolveDiagram(doc, ix), ix);
+  };
+  it("draws a timeslice and a snapshot dashed with their keyword, and nothing else dashed", () => {
+    const nodes = vm().nodes;
+    expect(nodes.filter((n) => n.dashed).map((n) => n.keyword)).toEqual(["«timeslice»", "«snapshot»"]);
+  });
+  it("shows variation and variant in the keyword", () => {
+    const nodes = vm().nodes;
+    expect(nodes.find((n) => n.label === "Choices")!.keyword).toBe("«variation part def»");
+    expect(nodes.find((n) => n.label.startsWith("a"))!.keyword).toBe("«variant part»");
+    expect(nodes.find((n) => n.label.startsWith("plain"))!.keyword).toBe("«part»");
+  });
+});
+
 describe("connector edge styles (D113)", () => {
   const ix = new ModelIndex();
   ix.setDocument("file:///m.sysml", `package P {

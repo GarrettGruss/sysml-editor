@@ -2,9 +2,10 @@
 import type { Element, ModelIndex } from "../model/index.js";
 import { isLibraryUri } from "../model/index.js";
 import { buildDocumentModel, isAppendix, type RequirementItem, type Section, type SectionBlock } from "./document-model.js";
-import type { BlockVM, DocumentVM, ItemVM, RelationVM, RequirementRowVM, RequirementsScope, RequirementsState, SectionVM } from "./protocol.js";
+import type { BlockVM, DocumentVM, ItemVM, RelationVM, RequirementPartVM, RequirementRowVM, RequirementsScope, RequirementsState, SectionVM } from "./protocol.js";
 import { isRequirement } from "./relations.js";
 import { buildMatrix, traceLine, type MatrixRow } from "./matrix.js";
+import { buildConfigurations, hasConfigurations } from "./configurations.js";
 import { buildRelations, listRequirements, type RequirementInfo, type Relations } from "./queries.js";
 
 export const statementKey = (e: Element): string => `${e.uri}#${e.range.start.offset}`;
@@ -132,24 +133,32 @@ export function documentVM(index: ModelIndex, root: Element, editable: Editable,
 
 /** The package that is the root of the scope: the package itself, or the first package of the file. */
 export function scopeRoot(index: ModelIndex, scope: RequirementsScope): Element | undefined {
+  if (scope.kind === "configurations") return index.findByQualifiedName(scope.qualifiedName).find(hasConfigurations);
   if (scope.kind === "package") return index.findByQualifiedName(scope.qualifiedName).find((e) => isPkg(e) || isRequirement(e));
   return index.getDocument(scope.uri)?.model.roots.find(isPkg);
 }
 
 export function scopeName(index: ModelIndex, scope: RequirementsScope): string {
-  if (scope.kind === "package") return scope.qualifiedName;
+  if (scope.kind === "package" || scope.kind === "configurations") return scope.qualifiedName;
   return decodeURIComponent(scope.uri.split("/").pop() ?? scope.uri);
 }
 
 export function buildState(index: ModelIndex, scope: RequirementsScope, editable: Editable = (u) => !isLibraryUri(u)): RequirementsState {
   const root = scopeRoot(index, scope);
   const name = scopeName(index, scope);
+  if (scope.kind === "configurations") {
+    if (!root) return { scopeName: name, table: { rows: [] }, problem: `The element ${name} no longer exists.` };
+    return { scopeName: name, scopeQn: name, table: { rows: [] }, configurations: buildConfigurations(index, root, editable) };
+  }
   if (scope.kind === "package" && !root) return { scopeName: name, table: { rows: [] }, problem: `The package ${name} no longer exists.` };
   const rel = buildRelations(index);
   const infos = scope.kind === "package" ? listRequirements(index, root!, rel) : listRequirements(index, scope.uri, rel);
   const matrix = buildMatrix(index, scope.kind === "package" ? root! : scope.uri, editable, rel);
   const document = root ? documentVM(index, root, editable, rel) : undefined;
-  if (document) attachTraces(document, matrix.rows);
+  if (document) {
+    attachTraces(document, matrix.rows);
+    attachParts(index, document);
+  }
   return {
     scopeName: name,
     ...(root?.qualifiedName ? { scopeQn: root.qualifiedName } : {}),
@@ -157,6 +166,32 @@ export function buildState(index: ModelIndex, scope: RequirementsScope, editable
     matrix,
     ...(document ? { document } : {}),
   };
+}
+
+const PART_OF: Record<string, RequirementPartVM["part"]> = { "require constraint": "require", "assume constraint": "assume", stakeholder: "stakeholder", "frame concern": "frame" };
+
+/** Put the constraints, stakeholders and framed concerns of each requirement item (D117). */
+function attachParts(index: ModelIndex, d: DocumentVM): void {
+  const items = (list: BlockVM[]) => {
+    for (const b of list) {
+      if (b.kind !== "item") continue;
+      const el = index.findByQualifiedName(b.qn).find(isRequirement);
+      const parts = (el?.members ?? []).filter((m) => PART_OF[m.kind] !== undefined && m.qualifiedName !== undefined).map((m) => ({
+        qn: m.qualifiedName!,
+        part: PART_OF[m.kind]!,
+        label: `${m.name ?? m.kind}${m.references.length ? ` ::> ${m.references.join(", ")}` : ""}${m.types.length ? ` : ${m.types.join(", ")}` : ""}`,
+      }));
+      b.parts = parts;
+      items(b.children);
+    }
+  };
+  const section = (s: SectionVM) => {
+    items(s.blocks);
+    s.children.forEach(section);
+  };
+  items(d.blocks);
+  d.sections.forEach(section);
+  d.appendices.forEach(section);
 }
 
 /** Put the trace line (satisfied by, verified by) on every requirement item of the document. */

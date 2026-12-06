@@ -499,7 +499,7 @@ export function requirementsTests(c: Ctx): Test[] {
         await api.diagram.open(uriOf(diagram));
         const dm = () => api.diagram.metrics(uriOf(diagram));
         await c.eventually(async () => assert.ok((await dm()).nodes.length >= 5), "the diagram renders");
-        assert.deepStrictEqual((await dm()).palette, ["Requirement def", "Requirement", "Satisfy", "Verify", "Derivation"], "the Requirements View palette offers the relationship tools");
+        assert.deepStrictEqual((await dm()).palette, ["Requirement def", "Requirement", "Require constraint", "Assume constraint", "Frame concern", "Satisfy", "Verify", "Derivation"], "the Requirements View palette offers the relationship tools");
         // Draw derivation: from accel to brakeDistance
         await api.diagram.gesture(uriOf(diagram), { kind: "connect", source: "n2", target: "n3", relation: "derivation" });
         await settled(file, { present: [/#derivation connection \{\s+end #original ::> [^;]*accel;\s+end #derive ::> [^;]*brakeDistance;/] }, 90000, "the derivation connection is in the text");

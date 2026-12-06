@@ -124,6 +124,14 @@ The **Properties** view below the tree shows the selected element's name, kind, 
 
 ![Requirements editor with ids, names, text and satisfied-by links](docs/images/requirements-editor.png)
 
+### Constraints, stakeholders and concerns of a requirement
+
+In the Document view each requirement lists its parts under its text, with buttons to add them: **Add require** and **Add assume** (asks for the constraint expression), **Add stakeholder** (pick an existing part usage; it is written as `stakeholder s ::> usage;`) and **Add framed concern** (`frame concern c;`); the × button removes a part. In a Requirements diagram the **Require constraint**, **Assume constraint** and **Frame concern** palette items add the same members, and a requirement node lists them in `require`, `assume`, `stakeholders` and `frames` compartments. Agents use `sysml_requirement_part`. Each edit is saved at once and undone in one step; a stakeholder that is not a part usage is refused with a message.
+### Model occurrences and variants
+
+In a General diagram, the **Timeslice** and **Snapshot** palette tools add `timeslice t;` and `snapshot s;` members to an occurrence, item or part node (Add Child in the tree offers the same). They are drawn with a dashed border and a keyword. Variations are written in the text (`variation part def Engines { variant part four; variant part six; }`) or created by an agent (`sysml_create_variation`); a variation shows as `«variation part def»` and its variants as `«variant part»`.
+
+`SysML: Open Configurations Table` (right-click a part, item or definition in the Model view) lists one row per feature path of that element: its kind, type, attribute values, and, for each variation point, its variants. On a usage, a list per variation point chooses the variant: the choice is written as `part :>> engine = engine::four;` in the usage, saved at once, and undone in one step. The definition that declares the variation point is never edited. Constraint solving and temporal ordering of timeslices are not modelled.
 ### Build use cases
 
 In a General diagram the **Use case def**, **Use case** and **Actor** palette items add `use case def U;`, `use case u : U;` and `actor a;` (an actor goes into a use case node), and the **Include** tool draws `include use case i : U;` from the including use case to the included use case definition. The same elements are created from the tree's Add Child, and by agents with `sysml_create_element` (`use case def`, `use case`), `sysml_add_case_member` (actor, subject) and `sysml_create_relationship` with kind `include`. Each is saved at once and undone in one step.

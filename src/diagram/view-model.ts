@@ -2,7 +2,7 @@
  * What the diagram webview draws (design D7): a plain-JSON view model computed from a diagram
  * document, its resolution and the model. No `vscode` import and no DOM.
  */
-import { analyze, inheritedFrom, inheritedMembers, interactionOf, isLibraryUri, isSynthetic, stateActions, isStateKind, type Element, type ModelIndex } from "../model/index.js";
+import { analyze, inheritedFrom, inheritedMembers, interactionOf, isLibraryUri, isSynthetic, isVariant, isVariation, stateActions, isStateKind, type Element, type ModelIndex } from "../model/index.js";
 import { dodafTag, isRefUsage } from "../dodaf/library.js";
 import { dodafNames } from "../dodaf/tables/common.js";
 import type { DiagramDocument, DiagramKind, DiagramNode, ElementReference, LabelLayout, Point } from "./format.js";
@@ -64,6 +64,8 @@ export interface VmNode {
   tooltip?: string;
   /** The control node kind (`fork`, `join`, `decide`, `merge`) or pseudostate (`start`, `done`). */
   variant?: string;
+  /** A timeslice or snapshot: drawn with a dashed border. */
+  dashed?: boolean;
   /** A state: which of its entry, do and exit actions it has (the node menu offers to add, edit and remove them, D115). */
   stateActions?: string[];
   /** Drawn faded and pinned (D111): a pinned node keeps its place on auto layout. */
@@ -242,6 +244,17 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelIndex, with
     g.lines.push(directed(member) + member.name + typed(member));
   }
   return [...groups].map(([kind, g]) => ({ title: kind.endsWith("s") ? kind : kind + "s", lines: g.lines, ...(Object.keys(g.inherited).length ? { inherited: g.inherited } : {}) }));
+}
+
+const REQUIREMENT_PARTS: readonly [kind: string, title: string][] = [["require constraint", "require"], ["assume constraint", "assume"], ["stakeholder", "stakeholders"], ["frame concern", "frames"]];
+
+function requirementPartCompartments(e: Element, shown: Set<Element>): Compartment[] {
+  const out: Compartment[] = [];
+  for (const [kind, title] of REQUIREMENT_PARTS) {
+    const lines = e.members.filter((m) => m.kind === kind && !shown.has(m)).map((m) => `${m.name ?? kind}${m.references.length ? ` ::> ${m.references.join(", ")}` : ""}${m.types.length ? ` : ${m.types.join(", ")}` : ""}`);
+    if (lines.length) out.push({ title, lines });
+  }
+  return out;
 }
 
 const EDGE_STYLES: Record<string, EdgeStyle> = {
@@ -423,7 +436,9 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     out.shape = shape;
     out.label = labelOf(el, shape);
     if (shape === "lifeline" && out.label === "(unnamed)") out.label = participantLabel(el);
-    if (!isPackage(el)) out.keyword = `«${el.kind}»`;
+    if (!isPackage(el)) out.keyword = `«${isVariation(index, el) ? "variation " : isVariant(index, el) && el.kind !== "variant" ? "variant " : ""}${el.kind}»`;
+    // A timeslice or snapshot is drawn with a dashed border (D113).
+    if (el.kind === "timeslice" || el.kind === "snapshot") out.dashed = true;
     if (shape === "start" || shape === "done" || shape === "fork" || shape === "decision") { out.variant = el.kind; delete out.keyword; }
     if (shape === "lifeline") delete out.keyword;
     // A DoDAF diagram shows the DoDAF tag as the keyword; an untagged definition holding other nodes (scaffolding) shows none.
@@ -480,6 +495,13 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       for (const x of c) titles.push(x.title);
       const kept = c.filter((x) => !hidden.includes(x.title));
       if (kept.length) out.compartments = kept;
+    }
+    // A requirement lists its parts (D117): `require`, `assume`, stakeholders and framed concerns, unless they are nodes of their own.
+    if (shape === "requirement") {
+      const c = requirementPartCompartments(el, shown);
+      for (const x of c) titles.push(x.title);
+      const kept = c.filter((x) => !hidden.includes(x.title));
+      if (kept.length) out.compartments = [...(out.compartments ?? []), ...kept];
     }
     if (titles.length) {
       out.compartmentTitles = titles;

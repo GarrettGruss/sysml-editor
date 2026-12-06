@@ -5,6 +5,7 @@ import { createFileExclusive } from "../diagram/write-file.js";
 import { isLibraryUri } from "../model/index.js";
 import { resolveNode, type ModelNode } from "../tree/tree-model.js";
 import type { WorkspaceModel } from "../workspace/workspace-model.js";
+import { hasConfigurations } from "./configurations.js";
 import type { RequirementsEditor } from "./editor.js";
 import type { RequirementsScope } from "./protocol.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
@@ -46,6 +47,17 @@ export function registerRequirementsCommands(deps: { model: WorkspaceModel; edit
     registerCommand("sysml.openRequirementsEditor", async (arg?: unknown) => {
       const scope = await scopeFrom(arg);
       if (scope) await deps.editor.open(scope);
+    }),
+    registerCommand("sysml.openConfigurationsTable", async (arg?: unknown) => {
+      await deps.model.ready;
+      const node = (arg as ModelNode | undefined) ?? deps.selection()[0];
+      const el = node && typeof (node as ModelNode).id === "string" ? resolveNode(deps.model.index, node as ModelNode) : undefined;
+      if (!el || !hasConfigurations(el)) {
+        void showInfo("Select a part, item or other usage or definition in the Model view to open its configurations table.");
+        return undefined;
+      }
+      await deps.editor.open({ kind: "configurations", qualifiedName: el.qualifiedName! }, "configurations");
+      return el.qualifiedName;
     }),
     registerCommand("sysml.copyDocumentAnnotations", async () => {
       const folders = vscode.workspace.workspaceFolders ?? [];
