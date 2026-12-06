@@ -26,6 +26,7 @@ const exportPackage: ToolDefinition = {
     const t = locate(ctx, ed, input.package, "package");
     const refusal = ed.service.refuseIfInherited(t, "exported");
     if (refusal) throw new ToolError(refusal.reason + " No files were changed.");
+    if (/^([/\\]|[A-Za-z]:)/.test(input.file) || input.file.includes("\\") || input.file.split("/").some((seg) => seg === "..")) throw new ToolError("`file` must be a path inside the workspace: no `..` segments and not absolute. No files were changed.");
     const mode = input.mode === "copy" ? "copy" : "move";
     const uri = t.element.uri;
     const encode = (p: string) => p.split("/").map(encodeURIComponent).join("/");

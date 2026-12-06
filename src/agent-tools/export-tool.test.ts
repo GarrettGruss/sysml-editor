@@ -41,6 +41,16 @@ describe("sysml_export_package", () => {
     expect(host.disk.get(URI)).toBe(MODEL);
   });
 
+  it("rejects an absolute path or one with .. segments", async () => {
+    const { host, ctx } = setup();
+    for (const file of ["../x.sysml", "a/../../x.sysml", "/etc/x.sysml", "C:/x.sysml", "a\\b.sysml"]) {
+      const r = await call(ctx, { package: "Top::Sub", file });
+      expect(r.isError, file).toBe(true);
+      expect(r.text).toMatch(/inside the workspace/);
+    }
+    expect(host.disk.size).toBe(1);
+  });
+
   it("refuses without changing anything: a non-package, a bad extension, a top-level copy, an untrusted workspace", async () => {
     const { host, ctx } = setup();
     expect((await call(ctx, { package: "Top::c", file: "x.sysml" })).isError).toBe(true);

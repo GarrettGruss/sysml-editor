@@ -37,6 +37,14 @@ export function packageNameFor(fileName: string): string {
   return /^[0-9]/.test(base) ? `_${base}` : base;
 }
 
-export function templateText(t: FileTemplate, fileName: string): string {
-  return t.text.replace(/\{\{name\}\}/g, packageNameFor(fileName));
+/** The text of a template with `packageName` as the name of its package. */
+export function templateText(t: FileTemplate, packageName: string): string {
+  return t.text.replace(/\{\{name\}\}/g, packageName);
+}
+
+/** A package name from `base` that `taken` does not report as used: `Model`, `Model2`, `Model3`, ... */
+export function freePackageName(base: string, taken: (name: string) => boolean): string {
+  if (!taken(base)) return base;
+  for (let n = 2; n < 10000; n++) if (!taken(base + n)) return base + n;
+  return base;
 }

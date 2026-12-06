@@ -53,6 +53,7 @@ export function planExportPackage(index: ModelIndex, pkg: Element, opts: ExportP
   if (!c.ok) return c;
   if (pkg.name === undefined || pkg.qualifiedName === undefined) return fail(`${describeElement(pkg)} has no name, so it cannot be exported.`);
   if (!opts.targetUri.toLowerCase().endsWith(".sysml")) return fail("The new file must have the extension .sysml.");
+  if (isLibraryUri(opts.targetUri) || index.isReadOnly(opts.targetUri)) return fail("The new file would be standard library or read-only content, so a package cannot be exported there.");
   if (index.getDocument(opts.targetUri)) return fail(`${opts.targetUri.split("/").pop()} already exists; choose a new file name.`);
   const nested = pkg.owner !== undefined;
   if (!nested && mode === "copy") return fail(`A copy of the top-level package ${pkg.name} would declare it twice; move it instead.`);

@@ -56,8 +56,6 @@ export interface OpOk {
   element?: ElementInfo;
   /** Duplicate: the qualified names of the copies. */
   created?: string[];
-  /** Export: the files the operation created, with their text (undo deletes them while unchanged). */
-  createdFiles?: { uri: string; text: string }[];
   /** Rename: references updated (not counting the declaration) and references that could not be judged. */
   referencesUpdated?: number;
   unjudged?: UnjudgedReferences;
@@ -320,7 +318,7 @@ export class ModelService {
         if (t === undefined) return fail(`${nameOfUri(uri)} is not loaded, so it cannot be edited.`);
         base.set(uri, t);
       }
-      const record = makeRecord(p.edits, base);
+      const record = makeRecord(p.edits, base, p.newFiles);
       const hooks = after(p, { before: base });
       const made = p.newFiles ?? [];
       if (made.length) {
@@ -398,7 +396,6 @@ export class ModelService {
         ...(el ? { element: info(el) } : {}),
         ...(p.unjudged ? { unjudged: p.unjudged } : {}),
         ...(p.created ? { created: p.created } : {}),
-        ...(p.newFiles?.length ? { createdFiles: p.newFiles } : {}),
         ...(p.remainingReferences ? { remainingReferences: p.remainingReferences } : {}),
         ...(p.skippedDiagrams?.length ? { skippedDiagrams: p.skippedDiagrams } : {}),
         record,
@@ -1431,10 +1428,11 @@ export class ModelService {
   undo(result: OpOk): Promise<{ textReverted: boolean; warning?: string }> {
     return this.serial(async () => {
       await this.host.sync();
-      const blocked = this.guard([...result.record.after.keys()]);
+      const created = result.record.created ?? [];
+      const blocked = this.guard([...result.record.after.keys(), ...created.map((f) => f.uri)]);
       if (blocked) return this.refuseUndo("Undo", blocked.reason, { textReverted: false });
       const current = new Map<string, string | undefined>();
-      for (const uri of result.record.after.keys()) current.set(uri, await this.host.currentText(uri));
+      for (const uri of [...result.record.after.keys(), ...created.map((f) => f.uri)]) current.set(uri, await this.host.currentText(uri));
       const plan = planUndo(result.record, current);
       let warning: string | undefined;
       if (!plan.ok) warning = plan.reason;
@@ -1448,7 +1446,7 @@ export class ModelService {
         return { textReverted: false, warning };
       }
       await this.host.sync();
-      for (const f of result.createdFiles ?? []) if ((await this.host.currentText(f.uri)) === f.text) await this.host.removeFiles?.([f.uri]);
+      for (const f of created) if ((await this.host.currentText(f.uri)) === f.text) await this.host.removeFiles?.([f.uri]);
       if (result.diagramChange) await this.host.forceDiagramChange(result.diagramChange, "revert");
       return { textReverted: true };
     });
@@ -1457,18 +1455,32 @@ export class ModelService {
   redo(result: OpOk): Promise<{ textApplied: boolean; warning?: string }> {
     return this.serial(async () => {
       await this.host.sync();
-      const blocked = this.guard([...result.record.before.keys()]);
+      const created = result.record.created ?? [];
+      const blocked = this.guard([...result.record.before.keys(), ...created.map((f) => f.uri)]);
       if (blocked) return this.refuseUndo("Redo", blocked.reason, { textApplied: false });
       const current = new Map<string, string | undefined>();
-      for (const uri of result.record.before.keys()) current.set(uri, await this.host.currentText(uri));
-      for (const f of result.createdFiles ?? []) if ((await this.host.currentText(f.uri)) === undefined) await this.host.createFiles?.([f]);
+      for (const uri of [...result.record.before.keys(), ...created.map((f) => f.uri)]) current.set(uri, await this.host.currentText(uri));
       const plan = planRedo(result.record, current);
       let warning: string | undefined;
       if (!plan.ok) warning = plan.reason;
-      else if (plan.edits.length > 0) {
-        const o = await this.host.applyAndSave(plan.edits, [...result.record.before].map(([u, t]) => sourceOf(u, t)));
-        if (!o.ok) warning = o.stale ? "The text changed while redoing; the edit was not repeated in the text." : o.reason;
-        else this.noteUnsaved(o.unsaved ?? []);
+      else {
+        // The files are created only once the plan has passed, so a refused redo leaves nothing behind.
+        const missing = created.filter((f) => current.get(f.uri) === undefined);
+        let madeFiles = false;
+        if (missing.length) {
+          try {
+            await this.host.createFiles?.(missing);
+            madeFiles = true;
+          } catch (e) {
+            warning = `The new file could not be created: ${e instanceof Error ? e.message : String(e)}`;
+          }
+        }
+        if (!warning && plan.edits.length > 0) {
+          const o = await this.host.applyAndSave(plan.edits, [...result.record.before].map(([u, t]) => sourceOf(u, t)));
+          if (!o.ok) warning = o.stale ? "The text changed while redoing; the edit was not repeated in the text." : o.reason;
+          else this.noteUnsaved(o.unsaved ?? []);
+        }
+        if (warning && madeFiles) await this.host.removeFiles?.(missing.map((f) => f.uri));
       }
       if (warning) {
         this.warn(`Redo: ${warning} Nothing was redone.`);

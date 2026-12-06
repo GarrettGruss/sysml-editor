@@ -72,6 +72,7 @@ describe("planExportPackage", () => {
     expect(r("Top", { targetUri: B }).ok).toBe(false);
     expect(r("Top", { targetUri: "file:///w/x.txt" }).ok).toBe(false);
     expect(r("Top", { targetUri: NEW, mode: "copy" })).toMatchObject({ ok: false, reason: expect.stringContaining("twice") });
+    expect(r("Top", { targetUri: "sysml-library:///Lib.sysml" }).ok).toBe(false);
     expect(r("Top::Sub", { targetUri: NEW })).toMatchObject({ ok: false, reason: expect.stringContaining("clash") });
   });
 });

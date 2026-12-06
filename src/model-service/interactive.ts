@@ -11,7 +11,7 @@ import { type AddSpec, type ModelService, type Origin, type OpResult, type Targe
 import type { Placement } from "./diagram-changes.js";
 import { createRelationshipFromTree } from "../tree/create-relationship.js";
 import { showInfo, showWarning } from "../ui-messages.js";
-import { FILE_TEMPLATES, templateText } from "../tree/templates.js";
+import { FILE_TEMPLATES, freePackageName, packageNameFor, templateText } from "../tree/templates.js";
 
 export class ModelActions {
   constructor(
@@ -223,7 +223,10 @@ export class ModelActions {
     if (!t) return undefined;
     const name = await this.ui().input({ title: `New ${t.label} file`, prompt: "File name", value: "model.sysml", valueSelection: [0, 5], validateInput: (v) => (/^[^/\\:*?"<>|]+\.sysml$/i.test(v.trim()) ? undefined : "Give a file name ending in .sysml.") });
     if (!name) return undefined;
-    return { name: name.trim(), text: templateText(t.template, name.trim()) };
+    const taken = (n: string) => this.index.findByQualifiedName(n).length > 0;
+    const pkg = await this.ui().input({ title: `Package name of ${name.trim()}`, prompt: "Name of the package in the new file", value: freePackageName(packageNameFor(name.trim()), taken), validateInput: (v) => (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(v.trim()) ? "Use letters, digits and underscores, not starting with a digit." : taken(v.trim()) ? "A package with this name already exists." : undefined) });
+    if (!pkg) return undefined;
+    return { name: name.trim(), text: templateText(t.template, pkg.trim()) };
   }
 
   /** Edit Expression…: type the expression of an attribute value, constraint, succession or transition (creates it when there is none). Invalid text is refused with the reason and nothing is saved. */

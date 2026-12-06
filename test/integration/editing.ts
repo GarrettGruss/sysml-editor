@@ -73,13 +73,13 @@ export function editingTests(c: Ctx): Test[] {
   });
 
   /** A UI that answers the questions instead of a person; records what was asked and shown. */
-  interface Script { input?: string; pick?: string; /** Answers to successive picks (the model browser asks level by level); used before `pick`. */ picks?: string[]; confirm?: boolean }
+  interface Script { input?: string; /** Answers to successive inputs, used before `input`. */ inputs?: string[]; pick?: string; /** Answers to successive picks (the model browser asks level by level); used before `pick`. */ picks?: string[]; confirm?: boolean }
   const rec = { confirms: [] as { message: string; detail: string }[], fails: [] as Failure[], inputs: [] as { validate?: string }[] };
   const script: Script = {};
   const installUi = () => {
     rec.confirms = []; rec.fails = []; rec.inputs = [];
     api.diagram.setUi({
-      input: async (o) => { rec.inputs.push({ ...(o.validateInput && script.input !== undefined ? { validate: o.validateInput(script.input) } : {}) } as never); return script.input; },
+      input: async (o) => { if (script.inputs?.length) return script.inputs.shift(); rec.inputs.push({ ...(o.validateInput && script.input !== undefined ? { validate: o.validateInput(script.input) } : {}) } as never); return script.input; },
       pick: async (items: PickItem[]) => { const want = script.picks?.length ? script.picks.shift() : script.pick; return items.find((i) => i.label === want); },
       confirm: async (message, detail) => { rec.confirms.push({ message, detail }); return script.confirm ?? true; },
       pickMany: async (items: PickItem[]) => items,
@@ -94,7 +94,7 @@ export function editingTests(c: Ctx): Test[] {
     writeFileSync(uriOf(model).fsPath, opts.model ?? MODEL(pkg));
     for (const [n, d] of Object.entries(diagrams)) writeFileSync(uriOf(n).fsPath, JSON.stringify(d, null, 2) + "\n");
     installUi();
-    script.input = undefined; script.pick = undefined; script.picks = undefined; script.confirm = undefined;
+    script.input = undefined; script.inputs = undefined; script.pick = undefined; script.picks = undefined; script.confirm = undefined;
     try {
       await vscode.workspace.openTextDocument(uriOf(model));
       const started = performance.now();
@@ -1350,12 +1350,12 @@ export function editingTests(c: Ctx): Test[] {
         assert.deepStrictEqual(rec.fails, [], "no refusal");
         // New File from Template, into the workspace folder
         const folderNode = (await api.provider.getChildren(undefined))[0]!;
-        script.pick = "Requirements"; script.input = tpl;
+        script.pick = "Requirements"; script.inputs = [tpl, "EdExpTpl"];
         await vscode.commands.executeCommand("sysml.tree.newFromTemplate", folderNode);
         await waitFor(() => existsSync(uriOf(tpl).fsPath) && /requirement def Need/.test(onDisk(tpl)), 30000, "the template file is created");
         // Import Package: the template's package imports ExpParts
         let tplRoot: ModelNode | undefined;
-        await waitFor(async () => !!(tplRoot = (await elementRoots(api)).find((r) => label(r) === "tmp_edexp_tpl")), 30000, "the tree has the template package");
+        await waitFor(async () => !!(tplRoot = (await elementRoots(api)).find((r) => label(r) === "EdExpTpl")), 30000, "the tree has the template package");
         script.pick = "ExpParts";
         await vscode.commands.executeCommand("sysml.tree.importPackage", tplRoot);
         await waitFor(() => /private import ExpParts::\*;/.test(onDisk(tpl)), 30000, "the import is written and saved");

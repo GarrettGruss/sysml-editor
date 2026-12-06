@@ -38,4 +38,31 @@ describe("ModelService.exportPackage", () => {
     const again = await svc.exportPackage(q("Model::Engines"), { targetUri: NEW });
     expect(again.ok).toBe(false);
   });
+
+  test("undo is refused as a whole when the new file was edited", async () => {
+    const { host, svc, q } = setup();
+    const ok = (await svc.exportPackage(q("Model::Engines"), { targetUri: NEW })) as OpOk;
+    const edited = host.disk.get(NEW)! + "// mine\n";
+    host.disk.set(NEW, edited);
+    host.buffers.set(NEW, edited);
+    const u = await svc.undo(ok);
+    expect(u.textReverted).toBe(false);
+    expect(host.disk.get(NEW)).toBe(edited);
+    expect(host.disk.get(URI)).not.toContain("package Engines");
+  });
+
+  test("a redo refused because the source changed leaves no file behind", async () => {
+    const { host, svc, q } = setup();
+    const ok = (await svc.exportPackage(q("Model::Engines"), { targetUri: NEW })) as OpOk;
+    expect((await svc.undo(ok)).textReverted).toBe(true);
+    expect(host.disk.has(NEW)).toBe(false);
+    const changed = MODEL + "// changed\n";
+    host.disk.set(URI, changed);
+    host.buffers.set(URI, changed);
+    host.index.setDocument(URI, changed);
+    const r = await svc.redo(ok);
+    expect(r.textApplied).toBe(false);
+    expect(host.disk.has(NEW)).toBe(false);
+    expect(host.buffers.has(NEW)).toBe(false);
+  });
 });
