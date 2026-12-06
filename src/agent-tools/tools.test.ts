@@ -41,14 +41,14 @@ describe("tool definitions", () => {
     expect(toolDefinitions.map((t) => t.name)).toEqual([
       "sysml_list_files", "sysml_get_element_tree", "sysml_get_element", "sysml_validate", "sysml_guide",
       "sysml_list_diagrams", "sysml_read_diagram", "sysml_create_diagram", "sysml_add_to_diagram", "sysml_remove_from_diagram", "sysml_layout_diagram", "sysml_apply_diagram_aspect", "sysml_show_hide_diagram_members", "sysml_diagram_view", "sysml_get_editor_context",
-      "sysml_create_element", "sysml_delete_element", "sysml_rename_element", "sysml_set_element_properties", "sysml_create_relationship", "sysml_set_transition", "sysml_repair_element", "sysml_redefine_feature", "sysml_find_replace", "sysml_duplicate_element", "sysml_add_case_member", "sysml_delete_impact", "sysml_set_visibility", "sysml_set_expression",
+      "sysml_create_element", "sysml_delete_element", "sysml_rename_element", "sysml_set_element_properties", "sysml_create_relationship", "sysml_set_transition", "sysml_repair_element", "sysml_redefine_feature", "sysml_find_replace", "sysml_duplicate_element", "sysml_state_action", "sysml_add_case_member", "sysml_delete_impact", "sysml_set_visibility", "sysml_set_expression",
       "sysml_read_requirements_document", "sysml_create_requirement", "sysml_read_verification_matrix", "sysml_dodaf_generate",
       "sysml_relationship_kinds",
       "sysml_ui_command", "sysml_ui_answer", "sysml_ui_state", "sysml_ui_diagram", "sysml_ui_requirements", "sysml_ui_tree", "sysml_ui_screenshot", "sysml_ui_highlight", "sysml_ui_wait_for_user",
     ]);
     for (const t of toolDefinitions) {
       expect(t.name).toMatch(/^[a-z]+(_[a-z]+)*$/);
-      if (!/diagram|dodaf|requirements_document|verification_matrix|_create_|_delete_|_rename_|_set_|_repair_|_redefine_|_find_replace|_duplicate_|_add_|_ui_/.test(t.name)) expect(t.readOnly).toBe(true);
+      if (!/diagram|dodaf|requirements_document|verification_matrix|_create_|_delete_|_rename_|_set_|_repair_|_redefine_|_find_replace|_duplicate_|_state_action|_add_|_ui_/.test(t.name)) expect(t.readOnly).toBe(true);
       if (/_create_element|_delete_element|_rename_element|_set_element|_repair_element|_redefine_feature|_create_relationship/.test(t.name)) expect(t.readOnly).toBe(false);
       expect(t.description.length).toBeGreaterThan(80);
       expect(t.inputSchema.type).toBe("object");
@@ -178,6 +178,15 @@ describe("sysml_get_element", () => {
 });
 
 describe("sysml_validate", () => {
+  it("reports a specification rule with its id and the element, and one incomplete redefinition error", () => {
+    const c = setup({ "r.sysml": "package P {\n  part def A;\n  part a : A [3..1];\n  part def B { attribute y :>> nothere; }\n}\n" });
+    const { problems } = ok(run(c, "sysml_validate", { file: "r.sysml" }));
+    expect(problems.map((p: any) => [p.rule, p.element, p.line, p.severity])).toEqual([
+      ["validateMultiplicityBounds", "P::a", 3, "error"],
+      ["validateRedefinitionComplete", "P::B::y", 4, "error"],
+    ]);
+    expect(problems[1].message).toContain("[validateRedefinitionComplete]");
+  });
   it("Agent checks its own edit: reports the syntax error with its line", () => {
     const c = setup({ "e.sysml": "package P {\n  part def A {\n    part x;\n}\n" });
     const { problems } = ok(run(c, "sysml_validate", { file: "e.sysml" }));

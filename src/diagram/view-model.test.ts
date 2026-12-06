@@ -334,3 +334,28 @@ describe("view model: derived edges (D72, D73)", () => {
     expect(comp(reqDoc({ containment: true }, true))).toHaveLength(0);
   });
 });
+
+describe("connector edge styles (D113)", () => {
+  const ix = new ModelIndex();
+  ix.setDocument("file:///m.sysml", `package P {
+  part def Hub { port a; port b; attribute x; attribute y; part base; part kid :> base; part mod :>> base; bind x = y; interface a to b; allocate base to kid; }
+}`);
+  it("draws an interface usage, a binding, an allocation, a subsetting and a redefinition each with its own style", () => {
+    const doc: DiagramDocument = { version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: [
+      { id: "n1", ref: "P::Hub" }, { id: "n2", ref: "P::Hub::a", parent: "n1" }, { id: "n3", ref: "P::Hub::b", parent: "n1" }, { id: "n4", ref: "P::Hub::x", parent: "n1" }, { id: "n5", ref: "P::Hub::y", parent: "n1" },
+      { id: "n6", ref: "P::Hub::base", parent: "n1" }, { id: "n7", ref: "P::Hub::kid", parent: "n1" }, { id: "n8", ref: "P::Hub::mod", parent: "n1" },
+    ], edges: [
+      { id: "e1", locator: { owner: "P::Hub", kind: "bind", ends: ["x", "y"] }, source: "n4", target: "n5" },
+      { id: "e2", locator: { owner: "P::Hub", kind: "interface", ends: ["a", "b"] }, source: "n2", target: "n3" },
+      { id: "e3", locator: { owner: "P::Hub", kind: "allocation", ends: ["base", "kid"] }, source: "n6", target: "n7" },
+    ] };
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
+    const style = (id: string) => vm.edges.find((e) => e.id === id)?.style;
+    expect(style("e1")).toBe("binding");
+    expect(style("e2")).toBe("interface");
+    expect(style("e3")).toBe("allocation");
+    expect(vm.edges.find((e) => e.id === "e3")?.label).toBe("«allocate»");
+    const derived = vm.edges.filter((e) => e.derived).map((e) => `${e.style} ${e.source}->${e.target}`);
+    expect(derived).toEqual(expect.arrayContaining(["subsetting n7->n6", "redefinition n8->n6"]));
+  });
+});
