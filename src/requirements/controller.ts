@@ -8,6 +8,7 @@ import type { ModelService, OpResult } from "../model-service/service.js";
 import { allowedChildKinds } from "../model-service/kinds.js";
 import type { Intent } from "./protocol.js";
 import { isRequirement, isVerificationCase } from "./relations.js";
+import { requirementPartKind } from "../edit/requirement-parts.js";
 import { unescapeTerminator } from "../edit/comment.js";
 import { cellFieldKey } from "./protocol.js";
 import { statementKey } from "./view-model.js";
@@ -138,6 +139,17 @@ export class RequirementsController {
     return out;
   }
 
+  /** Part usages a stakeholder can refer to (D117): usages of kind part only. */
+  private partUsageCandidates(): PickItem[] {
+    const out: PickItem[] = [];
+    const walk = (e: Element) => {
+      if (e.kind === "part" && e.isUsage && e.qualifiedName !== undefined && e.name !== undefined) out.push({ id: e.qualifiedName, label: e.name, description: e.qualifiedName });
+      if (out.length < 2000) e.members.forEach(walk);
+    };
+    for (const u of this.index.uris()) if (!this.index.isReadOnly(u)) this.index.getDocument(u)?.model.roots.forEach(walk);
+    return out;
+  }
+
   private requirementCandidates(except: Element): PickItem[] {
     const out: PickItem[] = [];
     const walk = (e: Element) => {
@@ -181,6 +193,28 @@ export class RequirementsController {
         if (!allowedChildKinds(owner).includes(intent.kind)) return { ok: false, message: `A requirement cannot be added to ${owner.kind} ${owner.name ?? ""}.` };
         if (intent.name.trim() === "") return { ok: false, message: "A requirement needs a name." };
         return this.run(this.service.createRequirement(owner, { definition: intent.kind === "requirement def", name: intent.name.trim(), ...(intent.id.trim() ? { id: intent.id.trim() } : {}), ...(before ? { before } : {}) }), `Added requirement ${intent.name}`);
+      }
+      case "addRequirementPart": {
+        const req = this.requirement(intent.qn);
+        if (!req) return gone("The requirement");
+        if (intent.part === "stakeholder") {
+          let qn = intent.partUsage;
+          if (qn === undefined) qn = await this.ui.pickOne(this.partUsageCandidates(), `Stakeholder of ${req.name ?? intent.qn}: pick a part usage`);
+          if (!qn) return cancelled;
+          const usage = this.index.findByQualifiedName(qn)[0];
+          if (!usage) return gone("The part usage");
+          return this.run(this.service.addRequirementPart(req, { part: "stakeholder", partUsage: usage }), `Added stakeholder ${qn} to ${intent.qn}`);
+        }
+        if (intent.part === "frame") return this.run(this.service.addRequirementPart(req, { part: "frame" }), `Added a framed concern to ${intent.qn}`);
+        let expression = intent.expression;
+        if (expression === undefined) expression = await this.ui.inputName(`Expression of the ${intent.part} constraint (leave empty for none)`);
+        if (expression === undefined) return cancelled;
+        return this.run(this.service.addRequirementPart(req, { part: intent.part, expression }), `Added ${intent.part} constraint to ${intent.qn}`);
+      }
+      case "removeRequirementPart": {
+        const el = this.index.findByQualifiedName(intent.qn).find((e) => requirementPartKind(e) !== undefined && e.owner !== undefined && isRequirement(e.owner));
+        if (!el) return gone("The requirement part");
+        return this.run(this.service.deleteElement({ element: el }), `Removed ${intent.qn}`);
       }
       case "setVariant": {
         const root = this.index.findByQualifiedName(intent.rootQn).find((e) => e.isUsage);

@@ -118,6 +118,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_set_visibility: edit({ qualifiedName: str }),
   sysml_state_action: edit({ state: str, kind: str, op: str, action: str }),
   sysml_duplicate_element: edit({ duplicated: strings, created: strings }),
+  sysml_requirement_part: edit({ created: obj({ qualifiedName: str, part: str, name: str }, ["part"]), removed: str }),
   sysml_create_variation: edit({ qualifiedName: str, created: obj({ qualifiedName: str, kind: str, name: str, variants: strings }, ["qualifiedName", "kind", "name"]), added: strings, variation: bool, variant: bool }),
   sysml_set_variant: edit({ qualifiedName: str, point: str, variant: str, cleared: bool }),
   sysml_export_package: edit({ exported: str, mode: str, file: str }),
