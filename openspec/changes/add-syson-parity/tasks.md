@@ -119,8 +119,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 21. Performance (#392)
 
-- [ ] 21.1 Generated 10 MB model scale test with recorded times; `npm test`
-- [ ] 21.2 1,000-element diagram culling and 2,000-diagram lazy listing; tests; fix or file hot paths; document budgets
+- [x] 21.1 Generated 10 MB model scale test with recorded times; `npm test`
+- [x] 21.2 1,000-element diagram culling and 2,000-diagram lazy listing; tests; fix or file hot paths; document budgets
 
 ## 22. Markdown preview (#402)
 

@@ -146,6 +146,8 @@ flowchart LR
 
 **Validation.** Besides syntax errors and unresolved names, the Problems panel and `sysml_validate` report nine core SysML v2 specification rules (multiplicity bounds, feature typing, redefinition and subsetting conformance, connector ends, incomplete redefinition). Each problem names the rule and the element; the rules run when edits go idle, so opening a file is not slowed. The list is in [docs/agents.md](docs/agents.md#specification-rules).
 
+**Large models.** A model of about 10 MB and 150,000 elements, a diagram of 1,000 elements and a workspace of 2,000 diagrams are covered by tests; diagrams of 300 nodes or more draw only what is near the visible area. Budgets and recorded times are in [docs/performance.md](docs/performance.md).
+
 Other details: the diagram linter reports oversized diagrams in the Problems panel, `schemas/mcp-tools.schema.json` publishes the MCP tool schemas, and "Developer: Set Log Level..." set to SysML enables debug logging.
 
 ## License
