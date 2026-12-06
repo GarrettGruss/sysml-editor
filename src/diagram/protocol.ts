@@ -92,6 +92,12 @@ export type ModelIntent =
   | { kind: "redefine"; id: string }
   /** Add an item usage (`in item parcel : Parcel;`) to the action of node `id`, from its items compartment (D113). The host asks for the name, direction and type. */
   | { kind: "addItem"; id: string }
+  /** The entry, do or exit action of the state of node `id` (D115): `add` or `set` ask for the action, `remove` deletes it. */
+  | { kind: "stateAction"; id: string; op: "add" | "set" | "remove"; action: "entry" | "do" | "exit" }
+  /** Add a transition between the states of node `id` (D115): the host asks for the source, the target and the trigger. */
+  | { kind: "addTransition"; id: string }
+  /** Change the direction (in, out, inout or none) of the port, item or attribute usage of node `id` (D113). The host asks which. */
+  | { kind: "setDirection"; id: string }
   | { kind: "rename"; id: string; name: string }
   | { kind: "setProperties"; id: string; changes: PropertyChanges }
   | { kind: "goToDefinition"; id: string }
@@ -229,6 +235,8 @@ export interface DiagramMetrics {
   canvas: { w: number; h: number };
   /** Selected-line highlight strokes drawn. */
   highlights: number;
+  /** Nodes not drawn because they are outside the visible area (diagrams of 300 nodes or more). */
+  culled: number;
   /** Times a line was drawn with its old route between the release of a drag and the host's answer (D22): 0. */
   staleDraws: number;
   /** A ghost line is on screen (its target when it snaps to one, and why it cannot connect to the node under it), the quick bar's items, the quick-connect and reconnect handles drawn. */

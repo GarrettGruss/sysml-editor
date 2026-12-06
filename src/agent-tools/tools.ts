@@ -9,6 +9,7 @@ import { editToolDefinitions } from "./edit-tools.js";
 import { findReplaceToolDefinitions } from "./find-replace-tool.js";
 import { duplicateToolDefinitions } from "./duplicate-tool.js";
 import { exportToolDefinitions } from "./export-tool.js";
+import { stateToolDefinitions } from "./state-tools.js";
 import { useCaseToolDefinitions } from "./use-case-tool.js";
 import { expressionToolDefinitions } from "./expression-tool.js";
 import { impactToolDefinitions } from "./impact-tools.js";
@@ -275,9 +276,9 @@ const validate: ToolDefinition = {
   description:
     "Check SysML v2 files for problems and return them as a list; an empty list means clean. Call it after writing or editing a .sysml file. " +
     "Reports (1) syntax errors and (2) unresolved names, limited to what can be judged reliably: the type after ':' of a usage, supertypes (:>) of definitions, " +
-    "and import targets. It does NOT check redefinitions, subsetting, feature chains, expressions, or semantic rules. A file with syntax errors is not checked for unresolved names. " +
+    "and import targets. It also checks core SysML v2 specification rules (feature typing, redefinition and subsetting conformance, multiplicity bounds, connector ends, incomplete redefinition) in files that parse; other semantic rules are not checked. A file with syntax errors is not checked for unresolved names. " +
     "`file` is a workspace-relative path; without it the whole workspace is checked. Reflects unsaved editor content. Without `file` it also lints the .sysmld diagrams (warnings: too many elements, too large, sequence lifeline without messages). " +
-    "Returns JSON: { problems: [{ file, line, column, severity, message }] } with 1-based line and column. " +
+    "Returns JSON: { problems: [{ file, line, column, severity, message, rule?, element? }] } with 1-based line and column; a specification-rule problem names its `rule` (for example validateRedefinitionComplete) and the qualified `element`. " +
     "If `detailsPending` lists files, their syntax errors are still being computed: the problem shown for them is provisional (\"details pending\"); call again shortly for the precise errors.",
   inputSchema: {
     type: "object",
@@ -293,7 +294,7 @@ const validate: ToolDefinition = {
         throw new ToolError(`No SysML file "${input.file}" in the workspace. Use sysml_list_files for the available paths (relative to the workspace root).`);
       uris = [uri];
     } else uris = workspaceUris(ctx.index);
-    const problems: { file: string; line: number; column: number; severity: string; message: string }[] = [];
+    const problems: { file: string; line: number; column: number; severity: string; message: string; rule?: string; element?: string }[] = [];
     const detailsPending: string[] = [];
     for (const uri of uris) {
       const file = relPath(ctx, uri);
@@ -301,7 +302,7 @@ const validate: ToolDefinition = {
       if (!doc) continue;
       if (doc.detailsPending) detailsPending.push(file);
       for (const p of computeFileProblems(ctx.index, uri).problems)
-        problems.push({ file, line: p.line + 1, column: p.column + 1, severity: p.severity, message: p.message });
+        problems.push({ file, line: p.line + 1, column: p.column + 1, severity: p.severity, message: p.message, ...(p.rule ? { rule: p.rule, element: p.element } : {}) });
     }
     // Diagram warnings need the diagram files, which are read asynchronously; without diagrams the reply is synchronous.
     const finish = (): ToolResult => {
@@ -331,7 +332,7 @@ const validate: ToolDefinition = {
   },
 };
 
-export const toolDefinitions: readonly PublishedTool[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...findReplaceToolDefinitions, ...duplicateToolDefinitions, ...exportToolDefinitions, ...useCaseToolDefinitions, ...impactToolDefinitions, ...expressionToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...relationshipToolDefinitions, ...uiToolDefinitions].map((t) => {
+export const toolDefinitions: readonly PublishedTool[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...findReplaceToolDefinitions, ...duplicateToolDefinitions, ...exportToolDefinitions, ...stateToolDefinitions, ...useCaseToolDefinitions, ...impactToolDefinitions, ...expressionToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...relationshipToolDefinitions, ...uiToolDefinitions].map((t) => {
   const outputSchema = OUTPUT_SCHEMAS[t.name];
   if (!outputSchema) throw new Error(`Tool ${t.name} has no output schema (add it to output-schemas.ts)`);
   return { ...t, outputSchema };

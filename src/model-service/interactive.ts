@@ -47,7 +47,7 @@ export class ModelActions {
   }
 
   /** "Add Child": choose a kind, then a name; undefined when cancelled. */
-  async addChild(owner: Element, opts: { origin?: Origin; placement?: Omit<Placement, "diagram"> & { diagram?: string }; kind?: string; type?: string; /** The name, already chosen by the caller (the diagram's inline input): nothing is asked. */ name?: string } = {}): Promise<OpResult | undefined> {
+  async addChild(owner: Element, opts: { origin?: Origin; placement?: Omit<Placement, "diagram"> & { diagram?: string }; kind?: string; type?: string; /** `in`, `out` or `inout` for a port, item or attribute. */ direction?: "in" | "out" | "inout"; /** The name, already chosen by the caller (the diagram's inline input): nothing is asked. */ name?: string } = {}): Promise<OpResult | undefined> {
     let kind = opts.kind;
     if (!kind) {
       const allowed = new Set(allowedChildKinds(owner));
@@ -83,7 +83,7 @@ export class ModelActions {
       void showWarning(problem);
       return undefined;
     }
-    const spec: AddSpec = { kind, name, ...(opts.type ? { type: opts.type } : {}) };
+    const spec: AddSpec = { kind, name, ...(opts.type ? { type: opts.type } : {}), ...(opts.direction ? { direction: opts.direction } : {}) };
     const r = await this.service.addElement(owner, spec, { ...(opts.origin ?? {}), ...(opts.placement ? { placement: opts.placement } : {}) });
     return this.report(r, `Added ${kind} ${name}`);
   }

@@ -77,7 +77,7 @@ export class DiagramFiles implements vscode.Disposable {
     }
     if (this.latest.get(key) !== n) return; // a newer read or delete has been issued
     if (text === undefined) this.index.delete(key);
-    else this.index.set(key, text);
+    else this.index.setLazy(key, text);
   }
 
   private async scan(): Promise<void> {

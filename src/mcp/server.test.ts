@@ -82,6 +82,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_add_case_member: { owner: "P::Drive", kind: "actor", name: "driver", type: "Engine" },
   sysml_duplicate_element: { element: "P::Car::engine" },
   sysml_export_package: { package: "P", file: "x.sysml" },
+  sysml_state_action: { state: "P::S", kind: "entry", op: "add", action: "init" },
   sysml_set_expression: { element: "P::Car::n", text: "2 + 3" },
   sysml_delete_impact: { element: "P::Car::engine" },
   sysml_set_visibility: { element: "P::Car::engine", visibility: "private" },
