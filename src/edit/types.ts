@@ -76,6 +76,8 @@ export interface PlanOk {
   created?: string[];
   /** Duplicate: for each element asked for, in the order given, the qualified name of its copy, or null when it was copied inside another selected element. */
   createdFor?: (string | null)[];
+  /** Export: files the plan creates (the new text is complete); the edits change the existing ones. */
+  newFiles?: { uri: string; text: string }[];
   /** Planner input for `validatePlan`: documents read beyond the ones with edits. */
   reads?: string[];
 }

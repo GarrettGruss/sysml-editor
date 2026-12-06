@@ -110,6 +110,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   }, ["target", "direct", "indirect", "text"]),
   sysml_set_visibility: edit({ qualifiedName: str }),
   sysml_duplicate_element: edit({ duplicated: strings, created: strings }),
+  sysml_export_package: edit({ exported: str, mode: str, file: str }),
   sysml_find_replace: obj({ ...editFields, applied: bool, replaced: int, count: int, items: objs, truncated: bool, skippedReadOnly: int }, []),
   sysml_set_element_properties: edit({ qualifiedName: str }),
   sysml_repair_element: edit({ op: str }),

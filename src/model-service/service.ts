@@ -12,7 +12,7 @@ import {
   detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
   freeNodeName, planAddConnectedNode, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
-  planFindReplace, previewFindReplace, planDuplicate, planSetVisibility, planRedefinePath, planSetSubsetting, planSetRedefinition, resolveRedefinePath, parseShorthand, planDeleteImpact, type DeleteImpactReport, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
+  planFindReplace, previewFindReplace, planDuplicate, planExportPackage, planImportPackage, type ExportPackageOptions, planSetVisibility, planRedefinePath, planSetSubsetting, planSetRedefinition, resolveRedefinePath, parseShorthand, planDeleteImpact, type DeleteImpactReport, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
 import { libraryRefusal } from "../tree/filters.js";
@@ -56,6 +56,8 @@ export interface OpOk {
   element?: ElementInfo;
   /** Duplicate: the qualified names of the copies. */
   created?: string[];
+  /** Export: the files the operation created, with their text (undo deletes them while unchanged). */
+  createdFiles?: { uri: string; text: string }[];
   /** Rename: references updated (not counting the declaration) and references that could not be judged. */
   referencesUpdated?: number;
   unjudged?: UnjudgedReferences;
@@ -102,6 +104,10 @@ export interface ModelHost {
   /** In-memory state (unsaved changes included) of the diagrams open in editors; used by read-only reports. */
   openDiagrams?(): Promise<LoadedDiagram[]>;
   writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void>;
+  /** Create new `.sysml` files with this text (saved at once) and add them to the model; rejects when one exists. */
+  createFiles?(files: readonly { uri: string; text: string }[]): Promise<void>;
+  /** Delete files made by `createFiles` and drop them from the model. */
+  removeFiles?(uris: readonly string[]): Promise<void>;
   /** Apply or revert a forced change on the matching diagram files. */
   forceDiagramChange(change: DiagramChange, mode: "apply" | "revert"): Promise<ForceOutcome>;
   /** Why a document must not be edited (outside every workspace folder, excluded by `sysml.exclude`, ...), or undefined. */
@@ -295,7 +301,7 @@ export class ModelService {
       await this.host.sync();
       const p = await plan();
       if (!p.ok) return this.failure(p.reason, touched());
-      if (p.edits.length === 0) return fail("Nothing to change.");
+      if (p.edits.length === 0 && !p.newFiles?.length) return fail("Nothing to change.");
       const blocked = this.guard(p.edits.map((e) => e.uri));
       if (blocked) return blocked;
       // The one staleness check: everything the plan read or edits must still have the text it was computed from.
@@ -316,7 +322,17 @@ export class ModelService {
       }
       const record = makeRecord(p.edits, base);
       const hooks = after(p, { before: base });
-      const outcome = await this.host.applyAndSave(p.edits, sources);
+      const made = p.newFiles ?? [];
+      if (made.length) {
+        if (!this.host.createFiles) return fail("This host cannot create files.");
+        try {
+          await this.host.createFiles(made);
+        } catch (e) {
+          return fail(`The new file could not be created: ${e instanceof Error ? e.message : String(e)}`);
+        }
+      }
+      const outcome: ApplyOutcome = p.edits.length === 0 ? { ok: true } : await this.host.applyAndSave(p.edits, sources);
+      if (!outcome.ok && made.length) await this.host.removeFiles?.(made.map((f) => f.uri));
       if (!outcome.ok && outcome.stale) continue;
       if (!outcome.ok) return fail(outcome.reason);
       timer.end({ intent: p.description.slice(0, 80), files: [...base.keys()].map(nameOfUri), from: origin?.diagram ? nameOfUri(origin.diagram) : undefined });
@@ -374,7 +390,7 @@ export class ModelService {
         diagramFiles.push(...f.written);
         if (f.failed.length || f.skipped.length) diagramProblems = { failed: f.failed, skipped: f.skipped };
       }
-      const files = [...base.keys()];
+      const files = [...base.keys(), ...(p.newFiles ?? []).map((f) => f.uri)];
       const result: OpOk = {
         ok: true,
         description: p.description,
@@ -382,6 +398,7 @@ export class ModelService {
         ...(el ? { element: info(el) } : {}),
         ...(p.unjudged ? { unjudged: p.unjudged } : {}),
         ...(p.created ? { created: p.created } : {}),
+        ...(p.newFiles?.length ? { createdFiles: p.newFiles } : {}),
         ...(p.remainingReferences ? { remainingReferences: p.remainingReferences } : {}),
         ...(p.skippedDiagrams?.length ? { skippedDiagrams: p.skippedDiagrams } : {}),
         record,
@@ -1369,6 +1386,16 @@ export class ModelService {
     }));
   }
 
+  /** Export a package to its own new file (D118): moved or copied, with the references that go through it kept valid. */
+  exportPackage(pkg: Element, opts: ExportPackageOptions, origin?: Origin): Promise<OpResult> {
+    return this.plain([pkg], ([p]) => planExportPackage(this.index, p!, opts), () => [pkg.uri, opts.targetUri], origin);
+  }
+
+  /** Import wizard: `private import <target>::*;` into the package `owner`. */
+  importPackage(owner: Element, target: Element, origin?: Origin): Promise<OpResult> {
+    return this.plain([owner, target], ([o, t]) => planImportPackage(this.index, o!, t!), () => [owner.uri], origin);
+  }
+
   /** Replace the body of a `doc` or `comment` element (an empty text removes it). */
   setParagraph(comment: Element, text: string, origin?: Origin): Promise<OpResult> {
     return this.plain([comment], ([c]) => planSetCommentBody(this.index, c!, text), () => [comment.uri], origin);
@@ -1421,6 +1448,7 @@ export class ModelService {
         return { textReverted: false, warning };
       }
       await this.host.sync();
+      for (const f of result.createdFiles ?? []) if ((await this.host.currentText(f.uri)) === f.text) await this.host.removeFiles?.([f.uri]);
       if (result.diagramChange) await this.host.forceDiagramChange(result.diagramChange, "revert");
       return { textReverted: true };
     });
@@ -1433,6 +1461,7 @@ export class ModelService {
       if (blocked) return this.refuseUndo("Redo", blocked.reason, { textApplied: false });
       const current = new Map<string, string | undefined>();
       for (const uri of result.record.before.keys()) current.set(uri, await this.host.currentText(uri));
+      for (const f of result.createdFiles ?? []) if ((await this.host.currentText(f.uri)) === undefined) await this.host.createFiles?.([f]);
       const plan = planRedo(result.record, current);
       let warning: string | undefined;
       if (!plan.ok) warning = plan.reason;

@@ -1331,5 +1331,40 @@ export function editingTests(c: Ctx): Test[] {
       },
       { model: "package EdDoc {\n  // keep me\n  part def Engine {\n    doc /* The engine converts stored fuel into rotation for the drive train. It must run smoothly across the whole temperature range, start without hesitation, and stay within its emission limits for the full service life of the vehicle under any load. */\n  }\n  part def Vehicle {\n    part engine : Engine;\n    port drive;\n    part spare;\n  }\n  part vehicle1 : Vehicle {\n    part battery;\n  }\n  part vehicle2 : Vehicle;\n}\n" },
     )],
+    ["Tree: Export Package moves a nested package to its own file with references kept valid, New File from Template creates a file, Import Package adds the import", scenario("EdExp", { "tmp-edexp.sysmld": gen("EdExp") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      const parts = "tmp-edexp-parts.sysml";
+      const tpl = "tmp-edexp-tpl.sysml";
+      try {
+        let rootNode: ModelNode | undefined;
+        await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdExp")), 10000, "the tree has the package");
+        let node: ModelNode | undefined;
+        await waitFor(() => !!(node = api.provider.getChildren(rootNode).find((x) => label(x) === "ExpParts")), 10000, "the tree has the nested package");
+        // Export Package: move, answered like a user would
+        script.input = parts; script.pick = "Move";
+        await vscode.commands.executeCommand("sysml.tree.exportPackage", node);
+        await waitFor(() => existsSync(uriOf(parts).fsPath) && /package ExpParts/.test(onDisk(parts)) && !/package ExpParts/.test(onDisk(model)), 30000, "the new file holds the package and the source no longer does");
+        await clean(model);
+        assert.match(onDisk(model), /part w : ExpParts::Wheel;/, "the reference stays valid");
+        await waitFor(() => api.model.index.findByQualifiedName("ExpParts::Wheel").length === 1 && api.model.index.getDocument(uriOf(parts).toString())?.errors.length === 0, 30000, "ExpParts::Wheel is declared in the new file");
+        assert.deepStrictEqual(rec.fails, [], "no refusal");
+        // New File from Template, into the workspace folder
+        const folderNode = (await api.provider.getChildren(undefined))[0]!;
+        script.pick = "Requirements"; script.input = tpl;
+        await vscode.commands.executeCommand("sysml.tree.newFromTemplate", folderNode);
+        await waitFor(() => existsSync(uriOf(tpl).fsPath) && /requirement def Need/.test(onDisk(tpl)), 30000, "the template file is created");
+        // Import Package: the template's package imports ExpParts
+        let tplRoot: ModelNode | undefined;
+        await waitFor(async () => !!(tplRoot = (await elementRoots(api)).find((r) => label(r) === "tmp_edexp_tpl")), 30000, "the tree has the template package");
+        script.pick = "ExpParts";
+        await vscode.commands.executeCommand("sysml.tree.importPackage", tplRoot);
+        await waitFor(() => /private import ExpParts::\*;/.test(onDisk(tpl)), 30000, "the import is written and saved");
+        assert.deepStrictEqual(rec.fails, [], "no refusal");
+      } finally {
+        rmSync(uriOf(parts).fsPath, { force: true });
+        rmSync(uriOf(tpl).fsPath, { force: true });
+      }
+    }, { model: MODEL("EdExp").replace(/\}\s*$/, "  package ExpParts { part def Wheel; }\n  part w : ExpParts::Wheel;\n}\n") })],
+
   ];
 }

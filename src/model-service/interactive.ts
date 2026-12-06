@@ -11,6 +11,7 @@ import { type AddSpec, type ModelService, type Origin, type OpResult, type Targe
 import type { Placement } from "./diagram-changes.js";
 import { createRelationshipFromTree } from "../tree/create-relationship.js";
 import { showInfo, showWarning } from "../ui-messages.js";
+import { FILE_TEMPLATES, templateText } from "../tree/templates.js";
 
 export class ModelActions {
   constructor(
@@ -171,6 +172,58 @@ export class ModelActions {
     }
     const r = await this.service.duplicate(elements, { ...(owner ? { owner } : {}), withContents, withReferences }, opts.origin, opts.at);
     return this.report(r, `Duplicated ${elements.length === 1 ? elements[0]!.name ?? elements[0]!.kind : `${elements.length} elements`}`);
+  }
+
+  /**
+   * Export Package…: type the name of the new `.sysml` file (beside the package's file by default) and choose to move the
+   * package or copy it. References are kept valid or the export is refused with the reason.
+   */
+  async exportPackage(pkg: Element): Promise<OpResult | undefined> {
+    const name = pkg.name ?? "Package";
+    const dir = pkg.uri.slice(0, pkg.uri.lastIndexOf("/") + 1);
+    const file = await this.ui().input({
+      title: `Export ${name} to a new file`,
+      prompt: "File name",
+      value: `${name}.sysml`,
+      valueSelection: [0, name.length],
+      validateInput: (v) => (!/^[^/\\:*?"<>|]+\.sysml$/i.test(v.trim()) ? "Give a file name ending in .sysml." : this.index.getDocument(dir + encodeURIComponent(v.trim())) ? "A file with this name exists." : undefined),
+    });
+    if (!file) return undefined;
+    const items = [
+      { label: "Move", description: "the package leaves its file", mode: "move" as const },
+      ...(pkg.owner ? [{ label: "Copy", description: "the package stays where it is", mode: "copy" as const }] : []),
+    ];
+    const pick = items.length === 1 ? items[0] : await this.ui().pick(items, { title: `Export ${name}`, placeHolder: "Move or copy the package" });
+    if (!pick) return undefined;
+    const r = await this.service.exportPackage(pkg, { targetUri: dir + encodeURIComponent(file.trim()), mode: pick.mode });
+    return this.report(r, `${pick.label === "Move" ? "Moved" : "Copied"} ${name} to ${file.trim()}`);
+  }
+
+  /** Import Package…: choose a package from another file; `private import <it>::*;` is added to `owner`. */
+  async importPackage(owner: Element): Promise<OpResult | undefined> {
+    const items: { label: string; description: string; target: Element }[] = [];
+    for (const uri of this.index.uris()) {
+      if (uri === owner.uri || this.index.isReadOnly(uri)) continue;
+      for (const r of this.index.getDocument(uri)?.model.roots ?? []) {
+        if (r.kind === "package" && r.qualifiedName !== undefined) items.push({ label: r.qualifiedName, description: decodeURIComponent(uri.split("/").pop() ?? ""), target: r });
+      }
+    }
+    if (!items.length) {
+      void showInfo("There is no package in another file to import.");
+      return undefined;
+    }
+    const pick = await this.ui().pick(items, { title: `Import a package into ${owner.name ?? owner.kind}`, placeHolder: "Choose the package to import" });
+    if (!pick) return undefined;
+    return this.report(await this.service.importPackage(owner, pick.target), `Imported ${pick.label} into ${owner.name ?? owner.kind}`);
+  }
+
+  /** New from Template…: choose a template and a file name; the caller writes the file. */
+  async chooseTemplate(): Promise<{ name: string; text: string } | undefined> {
+    const t = await this.ui().pick(FILE_TEMPLATES.map((x) => ({ label: x.label, description: x.description, template: x })), { title: "New file from template", placeHolder: "Choose a template" });
+    if (!t) return undefined;
+    const name = await this.ui().input({ title: `New ${t.label} file`, prompt: "File name", value: "model.sysml", valueSelection: [0, 5], validateInput: (v) => (/^[^/\\:*?"<>|]+\.sysml$/i.test(v.trim()) ? undefined : "Give a file name ending in .sysml.") });
+    if (!name) return undefined;
+    return { name: name.trim(), text: templateText(t.template, name.trim()) };
   }
 
   /** Edit Expression…: type the expression of an attribute value, constraint, succession or transition (creates it when there is none). Invalid text is refused with the reason and nothing is saved. */

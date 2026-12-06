@@ -152,6 +152,34 @@ export class VsCodeModelHost implements ModelHost {
     }
   }
 
+  async createFiles(files: readonly { uri: string; text: string }[]): Promise<void> {
+    for (const f of files) {
+      const u = vscode.Uri.parse(f.uri);
+      let exists = true;
+      try {
+        await vscode.workspace.fs.stat(u);
+      } catch {
+        exists = false;
+      }
+      if (exists) throw new Error(`${nameOf(f.uri)} already exists`);
+    }
+    for (const f of files) {
+      await vscode.workspace.fs.writeFile(vscode.Uri.parse(f.uri), encoder.encode(f.text));
+      this.index.setDocument(f.uri, f.text);
+    }
+  }
+
+  async removeFiles(uris: readonly string[]): Promise<void> {
+    for (const uri of uris) {
+      try {
+        await vscode.workspace.fs.delete(vscode.Uri.parse(uri));
+      } catch (e) {
+        this.log(`removing ${uri} failed: ${String(e)}`);
+      }
+      this.index.removeDocument(uri);
+    }
+  }
+
   async forceDiagramChange(change: DiagramChange, mode: "apply" | "revert"): Promise<ForceOutcome> {
     await this.files.ready;
     const uris = change.target === "all" ? new Set([...this.files.index.allUris(), ...this.diagrams.openUris()]) : new Set([change.target.uri]);

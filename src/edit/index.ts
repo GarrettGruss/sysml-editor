@@ -24,3 +24,4 @@ export { planDuplicate, duplicateOwnerProblem, type DuplicateOptions } from "./d
 export { planSetExpression, expressionText, expressionSpan, expressionProblem, type ExpressionSpan, type ExpressionKind } from "./expression.js";
 export { planDeleteImpact, formatDeleteImpact, type DeleteImpactReport } from "./delete-impact.js";
 export { parseShorthand, looksLikeShorthand, planSetSubsetting, planSetRedefinition, type Shorthand, type ShorthandResult } from "./shorthand.js";
+export { planExportPackage, planImportPackage, type ExportPackageOptions } from "./export-package.js";
