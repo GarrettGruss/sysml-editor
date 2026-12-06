@@ -276,7 +276,7 @@ export function architectureTests(c: Ctx): Test[] {
       assert.strictEqual(dirty(f), true, "the diagram is still unsaved");
 
       await api.diagram.save(uriOf(f));
-      await waitFor(() => { const t = readFileSync(uriOf(f).fsPath, "utf8"); return t.includes("UNCLASSIFIED") && t.includes("Fleet overview") && t.includes("#64b5f6"); }, 15000, "the saved file carries frame, banner and style");
+      await waitSettled(uriOf(f), { present: ["UNCLASSIFIED", "Fleet overview", "#64b5f6"] }, 15000, "the saved file carries frame, banner and style");
       await close();
       await open(f);
       assert.deepStrictEqual([d().frame, d().banner, d().nodes.find((n) => n.id === "n1")!.style], [{ title: "Fleet overview", kind: "bdd" }, "UNCLASSIFIED", { fill: "#64b5f6", font: { color: "red" } }], "restored after reopen");
@@ -709,7 +709,7 @@ export function architectureTests(c: Ctx): Test[] {
       const messages: string[] = [];
       api.diagram.setUi({ notify: (m: string) => { messages.push(m); }, fail: async (x: { reason: string }) => { messages.push(x.reason); } });
       await api.diagram.gesture(uriOf(f), { kind: "connect", source: "n2", target: "n1", relation: "specialization" });
-      await waitFor(() => /part def Frigate :> Ship/.test(readFileSync(modelPath, "utf8")), 15000, "`:> Ship` is written and saved");
+      await waitSettled(vscode.Uri.file(modelPath), { present: [/part def Frigate :> Ship/] }, 15000, "`:> Ship` is written and saved");
       await c.eventually(async () => assert.ok((await api.diagram.metrics(uriOf(f))).edges.length >= 1, "a specialization line is drawn"), "specialization line");
       const written = readFileSync(modelPath, "utf8");
       await api.diagram.gesture(uriOf(f), { kind: "connect", source: "n1", target: "n2", relation: "specialization" });
@@ -731,7 +731,7 @@ export function architectureTests(c: Ctx): Test[] {
       const modelPath = uriOf("tmp-fleet.sysml").fsPath;
       await open(f);
       await api.diagram.gesture(uriOf(f), { kind: "connect", source: "n1", target: "n2", relation: "dependency" });
-      await waitFor(() => /dependency from Ship to Engine;/.test(readFileSync(modelPath, "utf8")), 15000, "the dependency is written and saved");
+      await waitSettled(vscode.Uri.file(modelPath), { present: [/dependency from Ship to Engine;/] }, 15000, "the dependency is written and saved");
       await c.eventually(async () => {
         assert.ok(doc(f).edges.length === 1, "the statement is placed on the diagram");
         assert.ok((await api.diagram.metrics(uriOf(f))).edges.length >= 1, "a line is drawn");
