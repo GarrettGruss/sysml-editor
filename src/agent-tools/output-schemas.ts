@@ -64,7 +64,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   ),
   sysml_validate: obj(
     {
-      problems: arr(obj({ file: str, line: int, column: int, severity: str, message: str }, ["file", "severity", "message"])),
+      problems: arr(obj({ file: str, line: int, column: int, severity: str, message: str, rule: str, element: str }, ["file", "severity", "message"])),
       note: str,
     },
     ["problems"],
@@ -112,6 +112,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_related_elements: obj({ element: str, references: objs, referencedBy: objs }, ["element", "references", "referencedBy"]),
   sysml_shown_in: obj({ element: str, diagrams: objs, tables: objs }, ["element", "diagrams", "tables"]),
   sysml_set_visibility: edit({ qualifiedName: str }),
+  sysml_state_action: edit({ state: str, kind: str, op: str, action: str }),
   sysml_duplicate_element: edit({ duplicated: strings, created: strings }),
   sysml_add_case_member: edit({ created: obj({ qualifiedName: str, kind: str, name: str }, ["kind", "name"]) }),
   sysml_find_replace: obj({ ...editFields, applied: bool, replaced: int, count: int, items: objs, truncated: bool, skippedReadOnly: int }, []),

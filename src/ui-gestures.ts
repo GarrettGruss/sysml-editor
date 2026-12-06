@@ -3,7 +3,7 @@
  * (design D56). Types only, no imports, so the test compile and `vscode`-free handlers can use it.
  */
 
-export type ConnectRelation = "specialization" | "dependency" | "satisfy" | "verify" | "derivation" | "succession" | "transition" | "message" | "flow" | "include";
+export type ConnectRelation = "specialization" | "dependency" | "satisfy" | "verify" | "derivation" | "succession" | "transition" | "message" | "flow" | "interface" | "binding" | "include";
 
 /** Commands on the selected nodes that need the host (pickers, the shared clipboard). */
 export type NodeCommand = "showHideMembers" | "displayRelated" | "copy" | "paste" | VisibilityCommand | StyleCommand;
@@ -43,7 +43,7 @@ export type DiagramGesture =
   | { kind: "resize"; id: string; handle: string; dx: number; dy: number }
   | { kind: "key"; key: string; shift?: boolean; ctrl?: boolean; meta?: boolean; alt?: boolean }
   | { kind: "rubber"; x0: number; y0: number; x1: number; y1: number }
-  | { kind: "menu"; id: string; action: "relate" | "redefine" | "addItem" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` }
+  | { kind: "menu"; id: string; action: "relate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${"add" | "set" | "remove"}:${"entry" | "do" | "exit"}` | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` }
   /** Open the context menu on a node, as a right click does. */
   | { kind: "contextmenu"; id: string }
   | { kind: "drop"; names: string[]; x?: number; y?: number }

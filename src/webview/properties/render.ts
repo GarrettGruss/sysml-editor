@@ -3,8 +3,8 @@ import type { FieldName, PropertiesState } from "../../model-service/properties.
 
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const LABELS: Record<FieldName, string> = { name: "Name", shortName: "Short name", type: "Type", multiplicity: "Multiplicity", visibility: "Visibility", documentation: "Documentation" };
-const ORDER: FieldName[] = ["name", "shortName", "type", "multiplicity", "visibility", "documentation"];
+const LABELS: Record<FieldName, string> = { name: "Name", shortName: "Short name", type: "Type", multiplicity: "Multiplicity", direction: "Direction", visibility: "Visibility", documentation: "Documentation" };
+const ORDER: FieldName[] = ["name", "shortName", "type", "multiplicity", "direction", "visibility", "documentation"];
 
 export function renderProperties(state: PropertiesState): string {
   if (state.kind === "none") return `<p class="empty" data-testid="props-empty">Select an element in the model tree, a diagram or the text.</p>`;
@@ -15,7 +15,9 @@ export function renderProperties(state: PropertiesState): string {
     const field = state.fields[f];
     const dis = field.disabled ? ` disabled title="${esc(field.disabled)}"` : "";
     const id = `f-${f}`;
-    const input = f === "visibility"
+    const input = f === "direction"
+      ? `<select id="${id}" data-field="${f}"${dis}>${["", "in", "out", "inout"].map((o) => `<option value="${o}"${o === field.value ? " selected" : ""}>${o === "" ? "(none)" : o}</option>`).join("")}</select>`
+      : f === "visibility"
       ? `<select id="${id}" data-field="${f}"${dis}>${["", "public", "private", "protected"].map((o) => `<option value="${o}"${o === field.value ? " selected" : ""}>${o === "" ? "(none)" : o}</option>`).join("")}</select>`
       : f === "documentation"
       ? `<textarea id="${id}" data-field="${f}" rows="4"${dis}>${esc(field.value)}</textarea>`
