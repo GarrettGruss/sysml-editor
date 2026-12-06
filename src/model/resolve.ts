@@ -163,10 +163,11 @@ export class Resolver {
     for (let scope: Element | undefined = from; scope; scope = scope.owner) {
       const eqs = this.equivalents(scope);
       for (const s of eqs) this.touch(s.uri);
-      const r = this.inScope(eqs.flatMap((s) => s.members), seg, guard, scope === noImportsAt);
+      // An implicitly named redefinition (`part :>> engine;`) is found by the name it redefines, but not by its own redefines clause.
+      const r = this.inScope(eqs.flatMap((s) => s.members), seg, guard, scope === noImportsAt).filter((e) => e !== from || !from.nameImplicit);
       if (r.length) return r;
-      if (scope !== noImportsAt) {
-        const inh = this.inheritedLookup(scope, seg, false);
+      if (scope !== noImportsAt && !this.superBusy.has(scope)) {
+        const inh = this.inheritedLookup(scope, seg, false, from);
         if (inh.length) return inh;
       }
     }
@@ -183,7 +184,7 @@ export class Resolver {
     const out: Element[] = [];
     for (const m of members) {
       if (m.kind === "import" || m.kind === "expose") continue;
-      if (m.nameImplicit || m.name !== seg && m.shortName !== seg) continue;
+      if (!matches(m, seg)) continue;
       if (m.kind === "alias") {
         const t = this.aliasTarget(m, guard);
         if (t) pushUnique(out, t);
@@ -231,7 +232,7 @@ export class Resolver {
     const members = eq.flatMap((s) => s.members);
     for (const m of members) {
       if (m.kind === "import" || m.kind === "expose" || (!all && m.visibility === "private")) continue;
-      if (m.nameImplicit || m.name !== seg && m.shortName !== seg) continue;
+      if (!matches(m, seg)) continue;
       if (m.kind === "alias") {
         const t = this.aliasTarget(m, guard);
         if (t) pushUnique(out, t);
@@ -248,7 +249,7 @@ export class Resolver {
 
   /** What `el` is typed by or specializes, resolved from `el`; memoized, empty while `el` is being resolved. */
   private supertypes(el: Element): readonly Element[] {
-    if (el.typeNames.length + el.specializes.length + el.subsets.length === 0) return [];
+    if (el.typeNames.length + el.specializes.length + el.subsets.length + el.redefines.length === 0) return [];
     const memo = this.superMemo.get(el);
     if (memo) return this.hit(memo);
     if (this.superBusy.has(el)) {
@@ -261,8 +262,13 @@ export class Resolver {
       const { result, deps } = this.track(() => {
         this.touch(el.uri);
         const out: Element[] = [];
-        for (const text of [...el.typeNames, ...el.specializes, ...el.subsets]) {
-          const t = this.resolveAll(text, el)[0];
+        const ownerScope = el.owner ?? el;
+        // From the owner: the element's own scope (and what it inherits) is not where its type names are written. A redefinition
+        // inherits from what it redefines; an implicitly named one is found by that very name in its owner, so it resolves it from itself (which skips itself).
+        const named: [string, Element][] = [...el.typeNames, ...el.specializes, ...el.subsets].map((t) => [t, ownerScope]);
+        for (const t of el.redefines) named.push([t, el.nameImplicit ? el : ownerScope]);
+        for (const [text, scope] of named) {
+          const t = this.resolveAll(text, scope)[0];
           if (t && t !== el) pushUnique(out, t);
         }
         return out;
@@ -275,13 +281,16 @@ export class Resolver {
   }
 
   /** Named members `ns` inherits through its supertypes; the nearest level with a match wins. */
-  private inheritedLookup(ns: Element, seg: string, all: boolean): Element[] {
+  private inheritedLookup(ns: Element, seg: string, all: boolean, from?: Element): Element[] {
     let level = this.supertypes(ns);
     if (level.length === 0) return [];
+    // A feature `ns` redefines is replaced by the redefinition, not inherited; so is one a nearer supertype redefines.
+    if (this.equivalents(ns).some((s) => s.members.some((m) => m !== from && redefinesName(m, seg)))) return [];
     const seen = new Set<Element>([ns]);
     for (let depth = 0; level.length && depth < 32; depth++) {
       const out: Element[] = [];
       const next: Element[] = [];
+      let hidden = false;
       for (const t of level) {
         if (seen.has(t)) continue;
         seen.add(t);
@@ -290,13 +299,14 @@ export class Resolver {
           this.touch(s.uri);
           for (const m of s.members) {
             if (m.kind === "import" || m.kind === "expose" || m.kind === "alias" || (!all && m.visibility === "private")) continue;
-            if (m.nameImplicit || m.name !== seg && m.shortName !== seg) continue;
-            pushUnique(out, m);
+            if (matches(m, seg)) pushUnique(out, m);
+            else if (redefinesName(m, seg)) hidden = true;
           }
         }
         for (const u of this.supertypes(t)) next.push(u);
       }
       if (out.length) return out;
+      if (hidden) return [];
       level = next;
     }
     return [];
@@ -422,6 +432,17 @@ export class Resolver {
     const all = this.ctx.withQualifiedName(e.qualifiedName); // records the root name as a dependency
     return all.length > 1 && all.includes(e) ? all : [e];
   }
+}
+
+/** Whether `m` is found by `seg`: by its name or short name; an implicitly named redefinition (`part :>> engine;`) by the name it redefines. */
+function matches(m: Element, seg: string): boolean {
+  if (!m.nameImplicit) return m.name === seg || m.shortName === seg;
+  return m.redefines.some((r) => splitQualified(r).at(-1) === seg);
+}
+
+/** Whether `m` redefines a feature called `seg` (an inherited feature of that name is hidden by it). */
+function redefinesName(m: Element, seg: string): boolean {
+  return m.redefines.some((r) => splitQualified(r).at(-1) === seg);
 }
 
 function pushUnique(arr: Element[], e: Element): void {

@@ -58,4 +58,34 @@ describe("members inherited through typing", () => {
     index.setDocument("file:///t.sysml", src.replace("part engine : Engine;", "part engine : Engine; part wheel;"));
     expect(index.resolve("myVehicle::wheel", one(index, "Pkg"))).toBeDefined();
   });
+  it("keeps supertype memos: repeated lookups populate superMemo and do not grow cuts", () => {
+    const index = build(src);
+    const pkg = one(index, "Pkg");
+    const resolver = (index as unknown as { resolver: { superMemo: Map<unknown, unknown>; cuts: number } }).resolver;
+    index.resolve("myCar::engine::piston", pkg);
+    expect(resolver.superMemo.size).toBeGreaterThan(0);
+    const cuts = resolver.cuts;
+    for (let i = 0; i < 20; i++) index.resolve("myCar::engine::piston", pkg);
+    expect(resolver.cuts).toBe(cuts);
+  });
+  it("a redefinition hides the redefined feature", () => {
+    const index = build(`package Q {
+      part def Vehicle { part engine; }
+      part def Car :> Vehicle { part e2 :>> engine; }
+      part def Car2 :> Vehicle { part :>> engine; }
+      part myCar : Car;
+      part myCar2 : Car2;
+    }`);
+    const q = one(index, "Q");
+    const vehicleEngine = one(index, "Q::Vehicle::engine");
+    expect(index.resolve("myCar::engine", q)).not.toBe(vehicleEngine);
+    expect(index.resolve("myCar::engine", q)).toBeUndefined();
+    const redef = index.findByQualifiedName("Q::Car2::engine")[0];
+    expect(redef).toBeDefined();
+    expect(redef).not.toBe(vehicleEngine);
+    expect(index.resolve("myCar2::engine", q)).toBe(redef);
+    expect(index.resolve("engine", one(index, "Q::Car2"))).toBe(redef);
+    // the redefinition's own redefines clause still reaches the inherited feature
+    expect(index.resolve("engine", redef!)).toBe(vehicleEngine);
+  });
 });
