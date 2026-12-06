@@ -11,7 +11,7 @@ import { endElement, relationOf } from "./relations.js";
 import { nestFamily } from "../edit/nest.js";
 import { unescapeTerminator } from "../edit/comment.js";
 import { DOC_SHAPES } from "./authoring.js";
-import { hiddenCompartments, layoutDirectionOf, showsContainment, showsLegend, visibleDocument } from "./style.js";
+import { exposedPackage, hidesInherited, isFlagged, showsIcons, hiddenCompartments, layoutDirectionOf, showsContainment, showsLegend, visibleDocument } from "./style.js";
 
 export type ShapeKind =
   | "definition" | "usage" | "package" | "requirement" | "port" | "unresolved"
@@ -62,6 +62,9 @@ export interface VmNode {
   tooltip?: string;
   /** The control node kind (`fork`, `join`, `decide`, `merge`) or pseudostate (`start`, `done`). */
   variant?: string;
+  /** Drawn faded and pinned (D111): a pinned node keeps its place on auto layout. */
+  faded?: boolean;
+  pinned?: boolean;
 }
 
 export interface NodeProps {
@@ -132,6 +135,11 @@ export interface ViewModel {
   layoutDirection?: "down" | "right";
   /** Sequence views: alternatives over message rows (D75). */
   fragments?: SeqFragment[];
+  /** View options kept in the diagram file (D111): SysML icons on the nodes, the exposed package, how many nodes are hidden. */
+  icons?: boolean;
+  hideInherited?: boolean;
+  expose?: { package: string; recursive: boolean };
+  hiddenCount?: number;
 }
 
 /** An `alt` frame: each branch is a guard and the ids of its message edges. */
@@ -383,7 +391,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     const el = resolution.get(n.id);
     const geometry: NonNullable<VmNode["geometry"]> = {};
     for (const k of ["x", "y", "w", "h"] as const) if (typeof n[k] === "number") geometry[k] = n[k];
-    const out: VmNode = { id: n.id, shape: "unresolved", label: "", resolved: !!el };
+    const out: VmNode = { id: n.id, shape: "unresolved", label: "", resolved: !!el, ...(isFlagged(n, "faded") ? { faded: true } : {}), ...(isFlagged(n, "pinned") ? { pinned: true } : {}) };
     if (Object.keys(geometry).length) out.geometry = geometry;
     if (!el) {
       out.unresolvedRef = referenceText(n);
@@ -593,5 +601,24 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     }
   }
   const fragments = doc.kind === "sequence" ? sequenceFragments(edges, resolution, doc) : [];
-  return { kind: doc.kind, root: doc.root, nodes, edges, descriptions: showsDescriptions(doc), ...(showsLegend(doc) ? { legend: true } : {}), ...(showsContainment(doc) ? { containment: true } : {}), ...(layoutDirectionOf(doc) ? { layoutDirection: layoutDirectionOf(doc)! } : {}), ...(fragments.length ? { fragments } : {}) };
+  const hiddenCount = fullDoc.nodes.filter((n) => isFlagged(n, "hidden")).length;
+  const options = { ...(showsIcons(doc) ? { icons: true } : {}), ...(hidesInherited(doc) ? { hideInherited: true } : {}), ...(exposedPackage(doc) ? { expose: exposedPackage(doc)! } : {}), ...(hiddenCount ? { hiddenCount } : {}) };
+  const vm: ViewModel = { kind: doc.kind, root: doc.root, nodes, edges, descriptions: showsDescriptions(doc), ...(showsLegend(doc) ? { legend: true } : {}), ...(showsContainment(doc) ? { containment: true } : {}), ...(layoutDirectionOf(doc) ? { layoutDirection: layoutDirectionOf(doc)! } : {}), ...(fragments.length ? { fragments } : {}), ...options };
+  return hidesInherited(doc) ? withoutInherited(vm) : vm;
+}
+
+/** The diagram without inherited members (D111): inherited nodes, what lies inside them, the lines at them and the inherited lines of compartments. */
+function withoutInherited(vm: ViewModel): ViewModel {
+  const gone = new Set(vm.nodes.filter((n) => n.inherited !== undefined).map((n) => n.id));
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const n of vm.nodes) if (!gone.has(n.id) && ((n.parent !== undefined && gone.has(n.parent)) || (n.attachedTo !== undefined && gone.has(n.attachedTo)))) { gone.add(n.id); grew = true; }
+  }
+  const nodes = vm.nodes.filter((n) => !gone.has(n.id)).map((n): VmNode => {
+    if (!n.compartments?.some((c) => c.inherited)) return n;
+    const compartments = n.compartments.map((c) => (c.inherited ? { title: c.title, lines: c.lines.filter((_, i) => c.inherited![i] === undefined) } : c)).filter((c) => c.lines.length || c.title === "");
+    const { compartments: _c, ...rest } = n;
+    return compartments.length ? { ...rest, compartments } : rest;
+  });
+  return { ...vm, nodes, edges: vm.edges.filter((e) => !gone.has(e.source) && !gone.has(e.target)) };
 }

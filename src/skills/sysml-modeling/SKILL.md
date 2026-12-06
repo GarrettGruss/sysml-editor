@@ -48,7 +48,7 @@ Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_eleme
 
 ## Diagrams
 
-- `sysml_list_diagrams`, `sysml_read_diagram` (add `includeImage: true` for a PNG), `sysml_create_diagram` (kinds: general, interconnection, requirements, actionFlow, stateTransition, sequence), `sysml_add_to_diagram`, `sysml_remove_from_diagram`, `sysml_layout_diagram` (optional `direction`: `down` or `right`).
+- `sysml_list_diagrams`, `sysml_read_diagram` (add `includeImage: true` for a PNG), `sysml_create_diagram` (kinds: general, interconnection, requirements, actionFlow, stateTransition, sequence), `sysml_add_to_diagram`, `sysml_remove_from_diagram`, `sysml_layout_diagram` (optional `direction`: `down` or `right`), `sysml_diagram_view` (hide, show, fade, pin nodes; icons; inherited members; expose a package, optionally recursive; view state only).
 - Diagram edits to an open diagram stay unsaved and undoable; a model edit never saves a diagram's layout.
 - Keep each diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) and name them consistently, e.g. `SV-4-<Function>`.
 - In a sequence diagram include only lifelines that send or receive a message.

@@ -3,6 +3,7 @@
  * this class so the drawing technology can be replaced. This implementation is hand-built SVG,
  * with the interaction logic in `interaction.ts` and the drawing in `svg.ts`.
  */
+import type { VisibilityCommand } from "../../ui-gestures.js";
 import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel } from "../../diagram/view-model.js";
 import { absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, type Box, type Measure, type Pt } from "./geometry.js";
@@ -835,6 +836,15 @@ export class SvgRenderer implements DiagramRenderer {
       ...(n.resolved ? [{ label: "Copy", action: "copy" as const }] : []),
       ...(editable ? [{ label: "Duplicate", action: "duplicate" as const }] : []),
       ...(n.resolved && editable ? [{ label: "Redefine Inherited Feature\u2026", action: "redefine" as const }] : []),
+      ...(n.resolved ? [
+      { label: n.faded ? "Unfade" : "Fade", action: n.faded ? "unfade" as const : "fade" as const },
+      { label: "Hide", action: "hide" as const },
+      { label: n.pinned ? "Unpin" : "Pin", action: n.pinned ? "unpin" as const : "pin" as const },
+      ...((n.compartmentTitles?.length ?? 0) > 0 ? [{ label: "Hide All Content", action: "hideContent" as const }, { label: "Show Valued Content", action: "showValuedContent" as const }, { label: "Reset Content", action: "resetContent" as const }] : []),
+      ...(several ? [{ label: "Display Paths", action: "displayPaths" as const }] : []),
+      { label: "Select Same Kind", action: "selectSameKind" as const },
+      { label: "Select Same Owner", action: "selectSameOwner" as const },
+      ] : []),
       { label: "Remove from Diagram", action: "remove" as const },
       ...(n.resolved ? [{ label: "Delete from Model…", action: "deleteModel" as const }] : []),
       ...(n.shape === "unresolved" ? [{ label: "Re-link…", action: "relink" as const }] : []),
@@ -882,8 +892,8 @@ export class SvgRenderer implements DiagramRenderer {
       if (pair) this.cb.onModel({ kind: "relate", ...pair });
       return;
     }
-    if (action === "showHideMembers" || action === "displayRelated" || action === "copy" || action === "paste") {
-      this.cb.onNodeCommand(action, id, this.ia.selection.includes(id) ? [...this.ia.selection] : [id]);
+    if (action === "showHideMembers" || action === "displayRelated" || action === "copy" || action === "paste" || VISIBILITY.has(action)) {
+      this.cb.onNodeCommand(action as NodeCommand, id, this.ia.selection.includes(id) ? [...this.ia.selection] : [id]);
       return;
     }
     if (action === "rename") this.openEditor(id);
@@ -1791,6 +1801,8 @@ const ALIGN_BY_COMMAND: Record<AlignCommand, { align?: AlignMode; distribute?: D
   alignCenter: { align: "center" }, alignMiddle: { align: "middle" },
   distributeHorizontal: { distribute: "horizontal" }, distributeVertical: { distribute: "vertical" },
 };
+const VISIBILITY: ReadonlySet<string> = new Set<VisibilityCommand>(["hide", "fade", "unfade", "pin", "unpin", "showHidden", "hideContent", "showValuedContent", "resetContent", "filter", "expose", "displayPaths", "toggleIcons", "toggleInherited", "selectSameKind", "selectSameOwner"]);
+
 const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
   { label: "Align Left", action: "alignLeft" }, { label: "Align Right", action: "alignRight" }, { label: "Align Top", action: "alignTop" },
   { label: "Align Bottom", action: "alignBottom" }, { label: "Align Center", action: "alignCenter" }, { label: "Align Middle", action: "alignMiddle" },

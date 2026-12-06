@@ -111,6 +111,90 @@ export function architectureTests(c: Ctx): Test[] {
       assert.strictEqual(api.model.index.findByQualifiedName("Fleet::Frigate::engine").length, 1, "engine stays in the model");
     })],
 
+    ["Visibility: Hide, Fade and Pin from the node menu, the filter menu, Show Hidden, icons and inherited toggles and Expose Package change only the diagram file's unsaved state; a pinned node keeps its place on Auto-layout", withFleet({
+      "tmp-fleet-vis.sysmld": { kind: "general", root: "Fleet", nodes: [
+        { id: "n1", ref: "Fleet::Ship", x: 40, y: 40, w: 160, h: 60 },
+        { id: "n2", ref: "Fleet::Frigate", x: 300, y: 40, w: 160, h: 80 },
+        { id: "n3", ref: "Fleet::Engine", x: 700, y: 500, w: 140, h: 60 },
+      ] },
+    }, async () => {
+      const f = "tmp-fleet-vis.sysmld";
+      const onDisk = readFileSync(uriOf(f).fsPath, "utf8");
+      await open(f);
+      const style = (id: string) => (doc(f).nodes.find((n) => n.id === id) as { style?: Record<string, unknown> }).style ?? {};
+      const messages: string[] = [];
+      api.diagram.setUi({ notify: (m: string) => { messages.push(m); } });
+
+      await api.diagram.gesture(uriOf(f), { kind: "select", id: "n2" });
+      await api.diagram.gesture(uriOf(f), { kind: "menu", id: "n2", action: "fade" });
+      await waitFor(() => style("n2").faded === true, 10000, "n2 is faded");
+      await api.diagram.gesture(uriOf(f), { kind: "select", id: "n3" });
+      await api.diagram.gesture(uriOf(f), { kind: "menu", id: "n3", action: "pin" });
+      await waitFor(() => style("n3").pinned === true, 10000, "n3 is pinned");
+      await api.diagram.gesture(uriOf(f), { kind: "select", id: "n1" });
+      await api.diagram.gesture(uriOf(f), { kind: "menu", id: "n1", action: "hide" });
+      await waitFor(() => style("n1").hidden === true, 10000, "n1 is hidden");
+      await c.eventually(async () => assert.ok(!(await api.diagram.metrics(uriOf(f))).nodes.some((n) => n.id === "n1"), "a hidden node is not drawn"), "n1 not drawn");
+      assert.strictEqual(dirty(f), true, "a view edit dirties the diagram");
+      assert.strictEqual(readFileSync(uriOf(f).fsPath, "utf8"), onDisk, "nothing is saved");
+
+      // Auto-layout keeps the pinned node where it is.
+      await vscode.commands.executeCommand("sysml.diagram.autoLayout");
+      await waitFor(() => doc(f).nodes.find((n) => n.id === "n2")!.x !== 300 || doc(f).nodes.find((n) => n.id === "n2")!.y !== 40, 10000, "the others are laid out again");
+      const n3 = doc(f).nodes.find((n) => n.id === "n3")!;
+      assert.deepStrictEqual([n3.x, n3.y], [700, 500], "the pinned node did not move");
+
+      // Show Hidden brings n1 back; Unpin and Unfade clear the flags.
+      await vscode.commands.executeCommand("sysml.diagram.showHiddenNodes");
+      await waitFor(() => style("n1").hidden === undefined, 10000, "n1 is shown");
+      await api.diagram.gesture(uriOf(f), { kind: "select", id: "n3" });
+      await api.diagram.gesture(uriOf(f), { kind: "menu", id: "n3", action: "unpin" });
+      await waitFor(() => style("n3").pinned === undefined, 10000, "n3 is unpinned");
+
+      // Filter menu: every "part def" node is faded.
+      api.diagram.setUi({ notify: (m: string) => { messages.push(m); }, pick: async (items: PickItem[]) => items.find((i) => i.label === "part def") ?? items.find((i) => i.label === "Fade") });
+      await vscode.commands.executeCommand("sysml.diagram.filterNodes");
+      await waitFor(() => style("n1").faded === true && style("n3").faded === true, 10000, "the filter faded every part def");
+
+      // Selection by kind.
+      await api.diagram.gesture(uriOf(f), { kind: "select", id: "n1" });
+      await api.diagram.gesture(uriOf(f), { kind: "menu", id: "n1", action: "selectSameKind" });
+      await c.eventually(async () => assert.strictEqual((await api.diagram.metrics(uriOf(f))).selected.length, 3, "all three part defs are selected"), "selected by kind");
+
+      // Icons and inherited members.
+      await vscode.commands.executeCommand("sysml.diagram.toggleIcons");
+      await waitFor(() => (doc(f) as { style?: Record<string, unknown> }).style?.icons === true, 10000, "icons on");
+      await vscode.commands.executeCommand("sysml.diagram.toggleInherited");
+      await waitFor(() => (doc(f) as { style?: Record<string, unknown> }).style?.hideInherited === true, 10000, "inherited hidden");
+      await vscode.commands.executeCommand("sysml.diagram.toggleIcons");
+      await waitFor(() => (doc(f) as { style?: Record<string, unknown> }).style?.icons === undefined, 10000, "icons off");
+
+      // Display Paths needs two selected nodes.
+      await api.diagram.gesture(uriOf(f), { kind: "select", id: "n1" });
+      await vscode.commands.executeCommand("sysml.diagram.displayPaths");
+      await waitFor(() => messages.some((m) => /two or more/.test(m)), 10000, "a message asks for two nodes");
+      assert.strictEqual(readFileSync(uriOf(f).fsPath, "utf8"), onDisk, "the diagram file on disk is still the original");
+    })],
+
+    ["Expose Package draws the package members, and recursive also the nested ones; the setting is stored in the diagram and the model is unchanged", withFleet({
+      "tmp-fleet-expose.sysmld": { kind: "general", root: "Fleet", nodes: [{ id: "n1", ref: "Fleet::Ship", x: 40, y: 40, w: 160, h: 60 }] },
+    }, async () => {
+      const f = "tmp-fleet-expose.sysmld";
+      await open(f);
+      const answers: string[] = ["Fleet::Sub", "Direct members only"];
+      const seen: string[] = [];
+      api.diagram.setUi({ notify: (m: string) => { seen.push("N:" + m); }, pick: async (items: PickItem[]) => { seen.push(items.map((i) => i.label).join("|")); const want = answers.shift(); return items.find((i) => i.label === want); } });
+      await vscode.commands.executeCommand("sysml.diagram.exposePackage");
+      await waitFor(() => has(f, "Fleet::Sub::p1") && has(f, "Fleet::Sub::Inner"), 10000, `the direct members are drawn (${seen.join(" // ")})`);
+      assert.ok(!has(f, "Fleet::Sub::Inner::p2"), "nested members are not drawn without recursive");
+      assert.deepStrictEqual((doc(f) as { style?: Record<string, unknown> }).style, { expose: "Fleet::Sub" });
+      answers.push("Fleet::Sub", "Recursive");
+      await vscode.commands.executeCommand("sysml.diagram.exposePackage");
+      await waitFor(() => has(f, "Fleet::Sub::Inner::p2"), 10000, "the nested members are drawn");
+      assert.deepStrictEqual((doc(f) as { style?: Record<string, unknown> }).style, { expose: "Fleet::Sub", recursive: true });
+      assert.strictEqual(dirty(f), true);
+    }, { model: FLEET.replace(/\}\n$/, "  package Sub { part p1 : Engine; package Inner { part p2 : Engine; } }\n}\n") })],
+
     ["Display Related Elements adds only the picked kind, and says so when everything related is already drawn", withFleet({
       "tmp-fleet-gen.sysmld": { kind: "general", root: "Fleet", nodes: [{ id: "n1", ref: "Fleet::Frigate", x: 40, y: 40, w: 160, h: 60 }] },
     }, async () => {
