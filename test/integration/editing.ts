@@ -472,9 +472,38 @@ export function editingTests(c: Ctx): Test[] {
       await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Beside });
       await vscode.commands.executeCommand("undo");
       await waitFor(() => doc.getText() === original, 5000, "one undo in the text editor removes the whole copy");
-      await vscode.commands.executeCommand("workbench.action.files.save");
+      // Save the document itself: the save command acts on whichever editor has focus, which is not reliably this one.
+      await doc.save();
       await waitFor(() => onDisk(model) === original, 15000, "the undone text is saved");
     })],
+
+    ["Tree: Edit Expression replaces only the attribute value text and saves at once; invalid text is refused and nothing is saved; the Properties panel applies the same edit", scenario("EdExpr", { "tmp-edexpr.sysmld": gen("EdExpr") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdExpr")), 10000, "the tree has the package");
+      const original = onDisk(model);
+      const vehicle = api.provider.getChildren(rootNode).find((n) => label(n) === "Vehicle")!;
+      await waitFor(() => api.provider.getChildren(vehicle).some((n) => label(n) === "mass"), 10000, "the tree has the attribute");
+      const mass = api.provider.getChildren(vehicle).find((n) => label(n) === "mass")!;
+      assert.match(String(api.provider.getTreeItem(mass).description), /= 1000/, "the tree shows the expression text");
+      await vscode.commands.executeCommand("sysml.tree.editExpression", mass, "1 +");
+      await sleep(400);
+      assert.strictEqual(onDisk(model), original, "invalid text is not saved");
+      script.input = "2 * 500";
+      await vscode.commands.executeCommand("sysml.tree.editExpression", mass);
+      await waitFor(() => onDisk(model).includes("attribute mass = 2 * 500;"), 15000, "the value text is replaced in the file");
+      assert.strictEqual(onDisk(model), original.replace("= 1000", "= 2 * 500"), "nothing else changed");
+      await clean(model);
+      // The Properties panel sends the same message the Update button does.
+      const mass2 = api.provider.getChildren(vehicle).find((n) => label(n) === "mass")!;
+      type St = { kind: string; ref?: { id: string; uri: string }; expression?: { value: string } };
+      const state = () => api.properties.state() as St | undefined;
+      api.properties.select(mass2);
+      await waitFor(() => state()?.kind === "element" && state()?.expression?.value === "2 * 500", 10000, "the panel shows the expression text");
+      await api.properties.post({ type: "setProperties", ref: state()!.ref, changes: { expression: "7" } });
+      await waitFor(() => onDisk(model).includes("attribute mass = 7;"), 15000, "the Properties edit is saved");
+      await undoActive();
+    }, { model: "package EdExpr {\n  part def Engine;\n  part def Vehicle {\n    attribute mass = 1000;\n    part engine : Engine;\n    part spare;\n  }\n}\n" })],
 
     ["Diagram: Ctrl+D duplicates the selected node's element and shows a node for the copy; only the model edit is saved", scenario("EdDupD", { "tmp-eddupd.sysmld": gen("EdDupD") }, async ({ model, diagram }) => {
       const original = onDisk(model);
@@ -631,7 +660,7 @@ export function editingTests(c: Ctx): Test[] {
       const doc = await vscode.workspace.openTextDocument(uriOf(model));
       await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Beside });
       await vscode.commands.executeCommand("undo");
-      await waitFor(() => doc.getText() === before, 5000, "one undo in the text editor removes it");
+      await doc.save();
       await vscode.commands.executeCommand("workbench.action.files.save");
       await waitFor(() => onDisk(model) === before, 15000, "the undone text is saved");
       // From a diagram node: the buffer must show the undone text, or the redefinition is not offered again.

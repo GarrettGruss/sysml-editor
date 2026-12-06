@@ -360,6 +360,7 @@ export const TREE_NODE_COMMANDS: readonly { command: string; contextValue: RegEx
   { command: "sysml.tree.setType", contextValue: /^sysmlElement(Redefinable)?$/ },
   { command: "sysml.tree.reverse", contextValue: /^sysmlElement(Redefinable)?$/ },
   { command: "sysml.tree.createRelationship", contextValue: /^sysmlElement(Redefinable)?$/ },
+  { command: "sysml.tree.editExpression", contextValue: /^sysmlElement(Redefinable)?$/ },
   { command: "sysml.tree.duplicate", contextValue: /^sysmlElement(Redefinable)?$/ },
   { command: "sysml.tree.delete", contextValue: /^sysmlElement(Redefinable)?$/ },
   { command: "sysml.tree.deleteFile", contextValue: /^sysmlFile$/ },

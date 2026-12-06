@@ -4,7 +4,7 @@ import type { Element, ModelIndex } from "../model/index.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
 import { ADD_KINDS, confirmationText, definitionKindFor, deleteImpact, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
 import { allowedChildKinds, kindProblem } from "./kinds.js";
-import { convertTargets, duplicateOwnerProblem, formatDeleteImpact, redefinePathProblem, resolveRedefinePath, redefineProblem, type FindReplaceItem, type FindReplaceOptions } from "../edit/index.js";
+import { convertTargets, duplicateOwnerProblem, expressionProblem, expressionSpan, formatDeleteImpact, redefinePathProblem, resolveRedefinePath, redefineProblem, type FindReplaceItem, type FindReplaceOptions } from "../edit/index.js";
 import { inheritedMembers, quoteName } from "../model/index.js";
 import { browseModel } from "./browser.js";
 import { type AddSpec, type ModelService, type Origin, type OpResult, type Target } from "./service.js";
@@ -171,6 +171,23 @@ export class ModelActions {
     }
     const r = await this.service.duplicate(elements, { ...(owner ? { owner } : {}), withContents, withReferences }, opts.origin, opts.at);
     return this.report(r, `Duplicated ${elements.length === 1 ? elements[0]!.name ?? elements[0]!.kind : `${elements.length} elements`}`);
+  }
+
+  /** Edit Expression…: type the expression of an attribute value, constraint, succession or transition (creates it when there is none). Invalid text is refused with the reason and nothing is saved. */
+  async editExpression(target: Target, opts: { text?: string } = {}): Promise<OpResult | undefined> {
+    const el = target.element;
+    const refusal = this.service.refuseIfInherited(target, "changed");
+    if (refusal) return this.report(refusal, "");
+    const span = expressionSpan(this.index, el);
+    if (typeof span === "string") {
+      void showWarning(span);
+      return undefined;
+    }
+    const text =
+      opts.text ??
+      (await this.ui().input({ title: `${span.exists ? "Edit" : "Create"} expression of ${el.name ?? el.kind}`, prompt: span.kind === "guard" ? "Guard (empty removes it)" : "Expression", value: span.text.replace(/\s*\r?\n\s*/g, " "), validateInput: (v) => (span.kind === "guard" && v.trim() === "" ? undefined : v.trim() === "" ? "Give an expression." : expressionProblem(span.kind, v)) }));
+    if (text === undefined) return undefined;
+    return this.report(await this.service.setProperties(target, { expression: text }), `Set the expression of ${el.name ?? el.kind}`);
   }
 
   /** Convert Kind…: choose the new keyword, then apply (refusals are shown by `report`). */

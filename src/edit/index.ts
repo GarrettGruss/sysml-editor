@@ -21,5 +21,6 @@ export { planAddMetadata, planWithMetadata, planSetValue, valueText, planRemoveM
 export { relationshipKinds, refusalText, type RelationshipKind, type RelationshipKindEntry } from "./relationship-kinds.js";
 export { planRedefine, planRedefinePath, redefinePathProblem, resolveRedefinePath, redefineProblem, type RedefineSpec } from "./redefine.js";
 export { planDuplicate, duplicateOwnerProblem, type DuplicateOptions } from "./duplicate.js";
+export { planSetExpression, expressionText, expressionSpan, expressionProblem, type ExpressionSpan, type ExpressionKind } from "./expression.js";
 export { planDeleteImpact, formatDeleteImpact, type DeleteImpactReport } from "./delete-impact.js";
 export { parseShorthand, looksLikeShorthand, planSetSubsetting, planSetRedefinition, type Shorthand, type ShorthandResult } from "./shorthand.js";
