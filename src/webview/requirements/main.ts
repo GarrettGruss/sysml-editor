@@ -17,6 +17,8 @@ interface SavedState {
   view?: ViewMode;
   selected?: string;
   collapsed?: string[];
+  hidden?: string[];
+  hierarchy?: boolean;
   filter?: MatrixFilter;
 }
 declare function acquireVsCodeApi(): VsCodeApi;
@@ -38,13 +40,16 @@ post({ type: "ready" });
 const saved = vscode.getState() ?? {};
 let view: ViewMode = saved.view ?? "document";
 let matrixFilter: MatrixFilter = saved.filter ?? "all";
+/** Table-only state: rows removed from the table and the hierarchy toggle. Kept in the webview, never the model. */
+const hiddenRows = new Set<string>(saved.hidden ?? []);
+let hierarchy: boolean = saved.hierarchy ?? true;
 let selected: string | undefined = saved.selected;
 let scope: RequirementsScope | undefined = saved.scope;
 let state: RequirementsState | undefined;
 let generation = 0;
 let notice: { level: "info" | "error"; message: string } | undefined;
 const collapsed = new Set<string>(saved.collapsed ?? []);
-const persist = () => vscode.setState({ ...(scope ? { scope } : {}), view, ...(selected ? { selected } : {}), collapsed: [...collapsed], filter: matrixFilter });
+const persist = () => vscode.setState({ ...(scope ? { scope } : {}), view, ...(selected ? { selected } : {}), collapsed: [...collapsed], filter: matrixFilter, hidden: [...hiddenRows], hierarchy });
 
 // ------------------------------------------------------------------ DOM helpers (text only, never innerHTML)
 
@@ -277,7 +282,11 @@ function tableView(s: RequirementsState): HTMLElement {
 
 function matrixSection(s: RequirementsState): HTMLElement {
   if (!s.matrix) return h("p", { class: "empty" }, "This scope has no verification matrix.");
-  return matrixView(s.matrix, { h, button, intent, filter: matrixFilter, setFilter: (f) => { matrixFilter = f; persist(); draw(); }, selected, select });
+  return matrixView(s.matrix, { h, button, intent, filter: matrixFilter, setFilter: (f) => { matrixFilter = f; persist(); draw(); }, selected, select, hidden: hiddenRows, hierarchy,
+    setHierarchy: (on) => { hierarchy = on; persist(); draw(); },
+    removeFromTable: (qn) => { hiddenRows.add(qn); persist(); draw(); },
+    addBack: (qn) => { if (qn) hiddenRows.delete(qn); else hiddenRows.clear(); persist(); draw(); },
+    ask: (anchor, label, testid, done) => ask(anchor, label, testid, done) });
 }
 
 function select(qn: string): void {

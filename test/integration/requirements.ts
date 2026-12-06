@@ -850,6 +850,46 @@ export function requirementsTests(c: Ctx): Test[] {
       assert.strictEqual((await viaLm("sysml_read_verification_matrix", { package: pkg, format: "csv" })).text, csv);
       rmSync(dir, { recursive: true, force: true });
     }, { text: readFileSync(MATRIX_FIXTURE, "utf8").replace(/MiningSpec/g, "ReqM3"), probe: "::Standalone", view: "matrix" })],
+    ["Matrix: Remove from table hides the row only in the table, it can be added back; Add sub-requirement writes a nested requirement at once; the hierarchy toggle flattens the table", scenario("ReqM4", async ({ file, scope, qn, m }) => {
+      const doc = () => textDoc(file)!;
+      await eventually(async () => assert.strictEqual((await m()).matrix.rows.length, 10), "the matrix is drawn", 60000);
+      const textBefore = doc().getText();
+      const row = (id: string) => `tr[data-qn="${qn(id)}"]`;
+      // remove from table: the row goes, the model text is unchanged
+      await gesture(scope, { kind: "click", selector: `${row("Standalone::lonely")} [data-testid=row-remove-from-table]` });
+      await eventually(async () => {
+        const x = await m();
+        assert.ok(!x.matrix.rows.some((r) => r.qn === qn("Standalone::lonely")), "the row is gone from the table");
+        assert.strictEqual(x.matrix.removed.length, 1);
+      }, "the row is removed", 60000);
+      assert.strictEqual(doc().getText(), textBefore, "the model is untouched");
+      assert.strictEqual(doc().isDirty, false);
+      // add it back
+      await gesture(scope, { kind: "click", selector: "[data-testid=add-back]" });
+      await eventually(async () => {
+        const x = await m();
+        assert.ok(x.matrix.rows.some((r) => r.qn === qn("Standalone::lonely")));
+        assert.strictEqual(x.matrix.removed.length, 0);
+      }, "the row is back", 60000);
+      // hierarchy toggle: flat table, no section rows, no indent
+      await gesture(scope, { kind: "click", selector: "[data-testid=toggle-hierarchy]" });
+      await eventually(async () => {
+        const x = (await m()).matrix;
+        assert.strictEqual(x.hierarchy, false);
+        assert.ok(x.rows.every((r) => r.kind === "requirement" && r.depth === 0));
+      }, "the table is flat", 60000);
+      await gesture(scope, { kind: "click", selector: "[data-testid=toggle-hierarchy]" });
+      await eventually(async () => assert.strictEqual((await m()).matrix.hierarchy, true), "the hierarchy is back", 60000);
+      // add sub-requirement: written at once, owned by the row's requirement
+      await gesture(scope, { kind: "click", selector: `${row("Standalone::lonely")} [data-testid=row-add-sub]` });
+      await gesture(scope, { kind: "input", selector: "[data-testid=ask-sub-input]", value: "childReq", event: "input" });
+      await gesture(scope, { kind: "click", selector: "[data-testid=ask-sub-ok]" });
+      await waitFor(() => /childReq/.test(onDisk(file)), 90000, "the sub-requirement is written");
+      await clean(file);
+      await parses(file);
+      await eventually(async () => assert.ok((await m()).matrix.rows.some((r) => r.qn === qn("Standalone::lonely::childReq"))), "the nested row is drawn", 60000);
+      assert.strictEqual(api.model.index.findByQualifiedName(qn("Standalone::lonely::childReq")).length, 1, "owned by the row requirement");
+    }, { text: readFileSync(MATRIX_FIXTURE, "utf8").replace(/MiningSpec/g, "ReqM4"), probe: "::Standalone", view: "matrix" })],
   ];
   return tests;
 }

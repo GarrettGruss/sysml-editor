@@ -105,7 +105,7 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 18. Requirements table rows (#386)
 
-- [ ] 18.1 Remove from table (table state only), add sub-requirement, hierarchy toggle; tests in `src/requirements/`
+- [x] 18.1 Remove from table (table state only), add sub-requirement, hierarchy toggle; tests in `src/requirements/`
 
 ## 19. Validation (#390)
 

@@ -207,3 +207,7 @@ table.matrix a.mx-link:hover { text-decoration: underline; }
 .status-partly-satisfied { color: var(--warn); border-color: var(--warn); }
 .trace-row { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 4px 0 0 28px; }
 .trace-row .trace { margin: 0; }
+
+.row-actions { display: inline-flex; gap: 4px; margin-left: 8px; }
+.matrix-hierarchy { display: inline-flex; align-items: center; gap: 4px; }
+.matrix-removed { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 8px; }
