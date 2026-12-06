@@ -113,7 +113,7 @@ export function editingTests(c: Ctx): Test[] {
       await fn({ model, diagram: names[0]! });
       assert.deepStrictEqual(api.diagram.errors(), [], "no webview errors");
     } catch (e) {
-      console.log(`  TRACE:\n${(api as unknown as { trace: string[] }).trace.slice(-60).join("\n")}`);
+      console.log(`  TRACE:\n${(api as unknown as { trace: string[] }).trace.slice(-400).join("\n")}`);
       console.log(`  diagnostics: refusals=${JSON.stringify(rec.fails)} confirms=${rec.confirms.length} webview errors=${JSON.stringify(api.diagram.errors())} model text on disk=${JSON.stringify(onDisk(model)).slice(0, 300)}`);
       throw e;
     } finally {
@@ -513,9 +513,12 @@ export function editingTests(c: Ctx): Test[] {
       const diskBefore = onDisk(diagram);
       const vehicle = api.provider.getChildren(rootNode).find((x) => label(x) === "Vehicle")!;
       // A selection the diagram itself just drove into the tree (Engine) opens a short window; a different tree selection inside it must still follow.
+      (api as unknown as { trace: string[] }).trace.push(`${Math.round(performance.now())} TEST `+"before select n3");
       await api.diagram.gesture(uriOf(diagram), { kind: "select", id: "n3" });
       await waitFor(async () => (await metrics(diagram)).selected.includes("n3"), 10000, "the diagram selects the Engine node");
+      (api as unknown as { trace: string[] }).trace.push(`${Math.round(performance.now())} TEST `+"before reveal vehicle visible=" + api.view.visible + " sel=" + api.view.selection.map((n) => n.id.split("|")[1]).join());
       await api.view.reveal(vehicle, { select: true, focus: false });
+      (api as unknown as { trace: string[] }).trace.push(`${Math.round(performance.now())} TEST `+"after reveal sel=" + api.view.selection.map((n) => n.id.split("|")[1]).join());
       await waitFor(async () => (await metrics(diagram)).selected.includes("n2"), 10000, "the diagram selects the Vehicle node");
       assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
       assert.strictEqual(onDisk(diagram), diskBefore, "nor save it");

@@ -569,7 +569,8 @@ export function behaviorTests(c: Ctx): Test[] {
       const eid = edge((e) => e.ref === "BhDel2::lamp::low_to_high".replace("low_to_high", "on_to_off"));
       await gesture(diagram, { kind: "selectEdge", id: eid });
       await gesture(diagram, { kind: "menu", id: eid, action: "deleteModel" });
-      await waitFor(() => !onDisk(model).includes("on_to_off"), 15000, "the transition is deleted");
+      // A half-written file also lacks "on_to_off": wait for the saved, settled text with the other transition present.
+      await waitFor(() => { const d = onDisk(model); return d.includes("off_to_on") && !d.includes("on_to_off") && textDoc(model)?.isDirty === false && textDoc(model)?.getText() === d; }, 15000, "the transition is deleted and the text is saved and settled");
       assert.ok(onDisk(model).includes("off_to_on"), "the other transition stays");
       await waitFor(() => !diskDiagram(diagram).edges.some((e) => e.id === eid), 15000, "its edge is gone from the diagram file");
       assert.strictEqual(rec.confirms.length, 1, "asked once");
@@ -578,7 +579,8 @@ export function behaviorTests(c: Ctx): Test[] {
     ["Delete from Model: a message edge, and refusal for an implied succession", scenario("BhDel3", "interaction.sysml", "sequence", "OrderInteraction", async ({ model, diagram, edge }) => {
       const eid = edge((e) => e.ref === "BhDel3::OrderInteraction::pickGoods");
       await gesture(diagram, { kind: "menu", id: eid, action: "deleteModel" });
-      await waitFor(() => !onDisk(model).includes("pickGoods"), 15000, "the message is deleted");
+      // A half-written file also lacks "pickGoods": wait for the saved, settled text with the following message present.
+      await waitFor(() => { const d = onDisk(model); return d.includes("then message sendReceipt") && !d.includes("pickGoods") && textDoc(model)?.isDirty === false && textDoc(model)?.getText() === d; }, 15000, "the message is deleted and the text is saved and settled");
       assert.ok(onDisk(model).includes("then message sendReceipt"), "the following message stays");
       await waitFor(() => !diskDiagram(diagram).edges.some((e) => e.id === eid), 15000, "its arrow is gone from the diagram file");
       await c.eventually(async () => assert.strictEqual((await metrics(diagram)).edges.length, 2), "two arrows remain");
