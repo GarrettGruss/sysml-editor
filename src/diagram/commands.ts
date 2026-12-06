@@ -78,7 +78,7 @@ export class DiagramFiles implements vscode.Disposable {
     }
     if (this.latest.get(key) !== n) return; // a newer read or delete has been issued
     if (text === undefined) this.index.delete(key);
-    else this.index.set(key, text);
+    else this.index.setLazy(key, text);
   }
 
   private async scan(): Promise<void> {
@@ -211,9 +211,11 @@ export async function shownInList(deps: DiagramCommandDeps, node?: ModelNode): P
   const uri = vscode.Uri.parse(h.key);
   if (action === "Open") return void (await deps.diagrams.openAndSelect(uri, [h.itemId]));
   if (!vscode.workspace.isTrusted) return void showWarning("Deleting a diagram is not available in an untrusted workspace.");
+  if (!vscode.workspace.getWorkspaceFolder(uri)) return void showWarning("Only a diagram inside a workspace folder can be deleted here.");
   if (!(await deps.diagrams.ui.confirm(`Delete diagram ${chosen.label}?`, "Only the diagram file is deleted; the model is not changed.", "Delete"))) return;
   const tabs = vscode.window.tabGroups.all.flatMap((g) => g.tabs).filter((t) => t.input instanceof vscode.TabInputCustom && t.input.uri.toString() === uri.toString());
-  if (tabs.length) await vscode.window.tabGroups.close(tabs);
+  // Closing asks to save a diagram with unsaved changes; cancelling stops the deletion.
+  if (tabs.length && !(await vscode.window.tabGroups.close(tabs))) return;
   try {
     await vscode.workspace.fs.delete(uri, { useTrash: true });
   } catch {

@@ -25,6 +25,15 @@ describe("sysml_shown_in", () => {
     expect(json.tables).toEqual([]);
     expect((await run(ctx, "sysml_shown_in", { element: "Spec::r1" })).json).toMatchObject({ diagrams: [], tables: [{ kind: "requirements", scope: "Spec" }] });
   });
+  it("lists the other diagrams when one cannot be read", async () => {
+    const ctx = setup();
+    const d = ctx.diagrams as FakeDiagrams;
+    const read = d.read.bind(d);
+    d.read = async (p: string) => { if (p === "ports-general.sysmld") throw new Error("gone"); return read(p); };
+    d.files.set("other.sysmld", fixtureDiagram("ports-general.sysmld"));
+    const { json } = await run(ctx, "sysml_shown_in", { element: "Ports::Power" });
+    expect(json.diagrams.map((x: { path: string }) => x.path).sort()).toEqual(["other.sysmld", "ports-general.sysmld"]);
+  });
   it("refuses an unknown element", async () => {
     expect((await run(setup(), "sysml_shown_in", { element: "No::Such" })).r.isError).toBe(true);
   });

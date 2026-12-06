@@ -203,7 +203,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     registerCommand("sysml.searchUnder", (node?: ModelNode) => {
       const el = node ? resolveNode(model.index, node) : undefined;
       if (!el?.qualifiedName) return void showInfo("Select an element in the Model view to search within it.");
-      const text = `under:${/[\s"]/.test(el.qualifiedName) ? `"${el.qualifiedName}"` : el.qualifiedName} `;
+      if (el.qualifiedName.includes('"')) return void showInfo("Search Within is not available for a name that contains a double quote.");
+      const text = `under:${/\s/.test(el.qualifiedName) ? `"${el.qualifiedName}"` : el.qualifiedName} `;
       provider.setQuery(text);
       search.setText(text);
     }),

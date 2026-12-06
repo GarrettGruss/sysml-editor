@@ -677,9 +677,8 @@ export function elementMatches(e: Element, q: ParsedQuery): boolean {
   if (q.kinds.length > 0 && !q.kinds.includes(e.kind.toLowerCase())) return false;
   if (!inScope(q, e.uri, e)) return false;
   if (q.under !== undefined) {
-    const qn = e.qualifiedName?.toLowerCase();
-    const u = q.under.toLowerCase();
-    if (qn === undefined || !(qn === u || qn.startsWith(u + "::"))) return false;
+    const qn = e.qualifiedName;
+    if (qn === undefined || !(qn === q.under || qn.startsWith(q.under + "::"))) return false;
   }
   if (q.text.length === 0) return true;
   return matchesQuery(e.name, q.text) || matchesQuery(e.shortName, q.text) || (q.docs && matchesQuery(e.documentation, q.text));

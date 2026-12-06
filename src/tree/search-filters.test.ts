@@ -69,5 +69,6 @@ describe("under: scope", () => {
     expect(buildElementFilter(ix, "engine under:P").matches).toBe(2);
     expect(buildElementFilter(ix, "engine under:P::Inner").matches).toBe(0);
     expect(buildElementFilter(ix, "engine under:Q").matches).toBe(1);
+    expect(buildElementFilter(ix, "engine under:p").matches).toBe(0); // qualified names are case-sensitive
   });
 });

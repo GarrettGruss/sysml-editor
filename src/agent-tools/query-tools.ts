@@ -1,6 +1,7 @@
 /** Query tools (D118): related elements and where an element is shown. Read-only, transport-free. */
 import { relatedElements } from "../edit/related.js";
 import { shownIn, type DiagramEntry } from "../diagram/shown-in.js";
+import { makeSourceMapper } from "../diagram/resolve.js";
 import { ToolError, type ToolDefinition } from "./types.js";
 
 const json = (v: unknown) => ({ text: JSON.stringify(v, null, 2) });
@@ -32,9 +33,20 @@ const shownInTool: ToolDefinition = {
     const el = ctx.index.findByQualifiedName(qn)[0];
     if (!el) throw new ToolError(`No element with qualified name "${qn}". Use sysml_get_element_tree to find qualified names.`);
     const entries: DiagramEntry[] = [];
+    // The workspace root, from any indexed file whose workspace-relative path is known: the diagrams' source mapper is built from it.
+    let root: string | undefined;
+    for (const u of ctx.index.uris()) {
+      const rel = ctx.uriToPath(u);
+      if (rel !== undefined && u.endsWith(rel)) { root = u.slice(0, u.length - rel.length); break; }
+    }
     if (ctx.diagrams) for (const d of await ctx.diagrams.list()) {
       if (!d.doc) continue;
-      entries.push({ key: d.path, doc: d.doc, sourceOf: (await ctx.diagrams.read(d.path)).sourceOf });
+      try {
+        const sourceOf = root !== undefined ? makeSourceMapper(root, root.replace(/\/+$/, "") + "/" + d.path) : (await ctx.diagrams.read(d.path)).sourceOf;
+        entries.push({ key: d.path, doc: d.doc, sourceOf });
+      } catch {
+        // A diagram that cannot be read shows nothing; the others are still listed.
+      }
     }
     const hits = shownIn(ctx.index, el, entries);
     return json({
