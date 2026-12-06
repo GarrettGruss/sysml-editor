@@ -90,6 +90,22 @@ describe("edit tools", () => {
     void service;
   });
 
+  it("Agent adds start and done nodes and a directed item to an action; a name is required for other kinds", async () => {
+    const { host, ctx } = setup();
+    host.addDocument(ROOT + "a.sysml", "package Flow { item def Parcel; action def Ship { action step; } }");
+    const start = await call(ctx, "sysml_create_element", { owner: "Flow::Ship", kind: "start" });
+    expect(start.isError, start.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "a.sysml")).toMatch(/\{\s*first start;\s*action step;/);
+    const done = await call(ctx, "sysml_create_element", { owner: "Flow::Ship", kind: "done" });
+    expect(done.isError, done.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "a.sysml")).toMatch(/then done;/);
+    const item = await call(ctx, "sysml_create_element", { owner: "Flow::Ship", kind: "item", name: "parcel", type: "Parcel", direction: "out" });
+    expect(item.isError, item.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "a.sysml")).toContain("out item parcel : Parcel;");
+    const nameless = await call(ctx, "sysml_create_element", { owner: "Flow::Ship", kind: "item" });
+    expect(nameless.isError).toBe(true);
+  });
+
   it("Create and place: the declaration is added and a node appears on the diagram file", async () => {
     const { host, ctx } = setup();
     const r = await call(ctx, "sysml_create_element", { owner: "VehicleModel::Vehicle", kind: "part", name: "battery", type: "Engine", diagram: "d.sysmld" });

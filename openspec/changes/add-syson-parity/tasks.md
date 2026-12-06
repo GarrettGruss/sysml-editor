@@ -48,24 +48,24 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 9. Canvas tools (#380)
 
-- [ ] 9.1 Palette search, snap toggle and helper lines in the webview; tests in `src/webview/diagram/`
-- [ ] 9.2 Drop-target feedback, row/column/grid arrange, same size; test; confirm no model edit or layout save
+- [x] 9.1 Palette search, snap toggle and helper lines in the webview; tests in `src/webview/diagram/`
+- [x] 9.2 Drop-target feedback, row/column/grid arrange, same size; test; confirm no model edit or layout save
 
 ## 10. Visibility controls (#381, #64)
 
-- [ ] 10.1 Hide, fade, pin, filter menu, icon and inherited toggles; view-model tests
-- [ ] 10.2 Expose and recursive on the diagram, stored in `.sysmld`; serialization test in `src/diagram/`
-- [ ] 10.3 Display paths and selection modes (#64); test
-- [ ] 10.4 Agent tool `sysml_diagram_view`; tool test
+- [x] 10.1 Hide, fade, pin, filter menu, icon and inherited toggles; view-model tests
+- [x] 10.2 Expose and recursive on the diagram, stored in `.sysmld`; serialization test in `src/diagram/`
+- [x] 10.3 Display paths and selection modes (#64); test
+- [x] 10.4 Agent tool `sysml_diagram_view`; tool test
 
 ## 11. Frames, banners, style (#63)
 
-- [ ] 11.1 Frame, banner and node style in the file format and webview; round-trip test; test that a model edit does not save the file
+- [x] 11.1 Frame, banner and node style in the file format and webview; round-trip test; test that a model edit does not save the file
 
 ## 12. Action flow authoring (#382)
 
-- [ ] 12.1 Start and done from the palette, items compartment with add item; planner tests and a diagram test
-- [ ] 12.2 Update `docs/editing-coverage.md`; agent tool coverage test
+- [x] 12.1 Start and done from the palette, items compartment with add item; planner tests and a diagram test
+- [x] 12.2 Update `docs/editing-coverage.md`; agent tool coverage test
 
 ## 13. Connectors (#384)
 

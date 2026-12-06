@@ -11,7 +11,7 @@ import {
   isPlanCurrent, sourceMatches, sourceOf,
   detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
-  freeNodeName, planAddConnectedNode, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
+  freeNodeName, planAddConnectedNode, planAddPseudoNode, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
   planFindReplace, previewFindReplace, planDuplicate, planSetVisibility, planRedefinePath, planSetSubsetting, planSetRedefinition, resolveRedefinePath, parseShorthand, planDeleteImpact, type DeleteImpactReport, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
@@ -144,6 +144,8 @@ export interface AddSpec {
   /** Qualified name or name of the type (usages only). */
   type?: string;
   multiplicity?: string;
+  /** `in`, `out` or `inout` for a port, item or attribute usage. */
+  direction?: "in" | "out" | "inout";
   documentation?: string;
   /** Add a `ref` usage (`ref part x : T;`) instead of an owned one. */
   ref?: boolean;
@@ -473,6 +475,7 @@ export class ModelService {
           if (!ownerNow) return fail(gone("The element to add to", owner));
           const kindWrong = kindProblem(ownerNow, spec.kind);
           if (kindWrong) return fail(kindWrong);
+          if (spec.kind === "start" || spec.kind === "done") return planAddPseudoNode(this.index, ownerNow, spec.kind);
           pre.clear();
           for (const m of ownerNow.members) pre.set(sig(m), (pre.get(sig(m)) ?? 0) + 1);
           let type: Element | string | undefined;
@@ -481,7 +484,7 @@ export class ModelService {
             if ("ok" in t) return t;
             type = t;
           }
-          const memberSpec = { kind: spec.ref ? `ref ${spec.kind}` : spec.kind, ...(spec.name !== undefined ? { name: spec.name } : {}), ...(spec.shortName ? { shortName: spec.shortName } : {}), ...(type !== undefined ? { type } : {}), ...(spec.multiplicity ? { multiplicity: spec.multiplicity } : {}) };
+          const memberSpec = { kind: spec.ref ? `ref ${spec.kind}` : spec.kind, ...(spec.name !== undefined ? { name: spec.name } : {}), ...(spec.shortName ? { shortName: spec.shortName } : {}), ...(type !== undefined ? { type } : {}), ...(spec.multiplicity ? { multiplicity: spec.multiplicity } : {}), ...(spec.direction ? { direction: spec.direction } : {}) };
           let at: import("../edit/body.js").InsertPosition = "end";
           if (opts.before) {
             const bef = this.fresh(opts.before);
@@ -515,12 +518,13 @@ export class ModelService {
         () => ({
           element: () => {
             const o = findOwner();
+            if (spec.kind === "start" || spec.kind === "done") return o ? virtualNode(o, spec.kind) : undefined;
             created = o ? o.members.find((m) => !((pre.get(sig(m)) ?? 0) > 0) && sig(m).startsWith(`${spec.kind}\0${spec.name ?? ""}\0`)) : undefined;
             if (!created && o && spec.name !== undefined) created = o.members.find((m) => m.name === spec.name);
             return created;
           },
           ...(opts.placement?.diagram
-            ? { change: () => placeElementChange(this.index, () => created ?? findOwner()?.members.find((m) => m.name === spec.name), { diagram: opts.placement!.diagram!, ...(opts.placement!.parentNode !== undefined ? { parentNode: opts.placement!.parentNode } : {}), ...(opts.placement!.x !== undefined ? { x: opts.placement!.x } : {}), ...(opts.placement!.y !== undefined ? { y: opts.placement!.y } : {}) }, `Add ${spec.name ?? spec.kind}`) }
+            ? { change: () => placeElementChange(this.index, () => (spec.kind === "start" || spec.kind === "done" ? (findOwner() ? virtualNode(findOwner()!, spec.kind) : undefined) : created ?? findOwner()?.members.find((m) => m.name === spec.name)), { diagram: opts.placement!.diagram!, ...(opts.placement!.parentNode !== undefined ? { parentNode: opts.placement!.parentNode } : {}), ...(opts.placement!.x !== undefined ? { x: opts.placement!.x } : {}), ...(opts.placement!.y !== undefined ? { y: opts.placement!.y } : {}) }, `Add ${spec.name ?? spec.kind}`) }
             : {}),
         }),
         opts.diagram ? { diagram: opts.diagram } : undefined,
