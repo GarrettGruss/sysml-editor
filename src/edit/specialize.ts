@@ -1,4 +1,4 @@
-import type { Element, ModelIndex } from "../model/index.js";
+import { inheritedMembers, quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { declarationTokens, findRuns } from "./decl.js";
 import { checkElement, describeElement } from "./guard.js";
 import { importEdits, referenceText } from "./refs.js";
@@ -56,6 +56,18 @@ export function planSpecialize(index: ModelIndex, source: Element, target: Eleme
 
 const baseKind = (e: Element): string => e.kind.split(/\s+/).pop() ?? e.kind;
 
+/** Every definition `e` is typed by, with what those specialize (the types its features conform to). */
+function typesOf(index: ModelIndex, e: Element): Set<Element> {
+  const out = new Set<Element>();
+  const walk = (d: Element | undefined, depth: number): void => {
+    if (!d || out.has(d) || depth > 20) return;
+    out.add(d);
+    for (const s of d.specializes) walk(index.resolve(s, d), depth + 1);
+  };
+  for (const t of e.typeNames) walk(index.resolve(t, e), 0);
+  return out;
+}
+
 /** Whether usage `start` already subsets `goal`, directly or through other usages (a cycle check). */
 function subsetsReach(index: ModelIndex, start: Element, goal: Element): boolean {
   const seen = new Set<Element>();
@@ -75,7 +87,12 @@ function subsetsReach(index: ModelIndex, start: Element, goal: Element): boolean
 export function subsettingProblem(index: ModelIndex, source: Element, target: Element): string | undefined {
   if (source === target) return "the two elements are the same";
   if (!source.isUsage || !target.isUsage) return "subsetting relates two usages";
-  if (baseKind(source) !== baseKind(target)) return `${describeElement(source)} is a ${source.kind} and can only subset another ${baseKind(source)} usage`;
+  // A usage can subset any usage its type conforms to (SysML): the same kind of usage, or one whose types the source's types specialize.
+  if (baseKind(source) !== baseKind(target)) {
+    const mine = typesOf(index, source);
+    const theirs = [...typesOf(index, target)];
+    if (!(theirs.length > 0 && theirs.some((t) => mine.has(t)))) return `${describeElement(source)} is a ${source.kind} and ${describeElement(target)} a ${target.kind}, and their types are not compatible`;
+  }
   if (target.name === undefined) return `${describeElement(target)} has no name`;
   if (subsetsReach(index, source, target)) return `${describeElement(source)} already subsets ${describeElement(target)}`;
   if (subsetsReach(index, target, source)) return `${describeElement(target)} already subsets ${describeElement(source)}; the reverse would be a cycle`;
@@ -88,9 +105,18 @@ export function planSubset(index: ModelIndex, source: Element, target: Element):
   if (!c.ok) return c;
   const problem = subsettingProblem(index, source, target);
   if (problem !== undefined) return fail(`A subsetting cannot go from ${describeElement(source)} to ${describeElement(target)}: ${problem}.`);
-  const r = referenceText(index, target, source.owner ?? source);
+  // A name the usage already sees (its own scope, or the features its owner inherits) is written as it is: no import.
+  const simple = quoteName(target.name!);
+  const seen = index.resolveAll(simple, source);
+  let visible = seen.length === 1 && seen[0] === target;
+  // Names resolve through inheritance: a feature of a supertype of an enclosing element is in scope too.
+  for (let o = source.owner; !visible && o; o = o.owner) {
+    if (o.members.some((m) => m !== source && (m.name === target.name))) break;
+    visible = inheritedMembers(index, o).filter((i) => i.member.name === target.name).every((i) => i.member === target) && inheritedMembers(index, o).some((i) => i.member === target);
+  }
+  const r = visible ? ({ ok: true, text: simple } as const) : referenceText(index, target, source.owner ?? source);
   if (!r.ok) return r;
-  const imp = importEdits(index, r.need ? [r.need] : []);
+  const imp = importEdits(index, "need" in r && r.need ? [r.need] : []);
   if (!imp.ok) return imp;
   const p = planSetSubsetting(index, source, [...source.subsets, r.text]);
   if (!p.ok) return p;

@@ -8,8 +8,10 @@ const DIRECTED = new Set(["port", "item", "attribute"]);
 const DIRECTIONS = new Set(["in", "out", "inout"]);
 
 /** Whether a usage can have a direction: a port, item or attribute usage. */
-export function canHaveDirection(el: Element): boolean {
-  return el.isUsage && DIRECTED.has(el.kind.split(/\s+/).pop() ?? "");
+export function canHaveDirection(el: Element, text?: string): boolean {
+  if (!el.isUsage || !DIRECTED.has(el.kind.split(/\s+/).pop() ?? "")) return false;
+  // An `end` feature (`end port e : Pw;`) takes no direction keyword.
+  return text === undefined || !/\bend\s*(?:(?:in|out|inout|public|private|protected)\s+)*$/.test(text.slice(Math.max(0, el.range.start.offset - 60), el.range.start.offset));
 }
 
 /**
@@ -19,7 +21,7 @@ export function canHaveDirection(el: Element): boolean {
 export function planSetDirection(index: ModelIndex, el: Element, direction: "in" | "out" | "inout" | undefined): PlanResult {
   const c = checkElement(index, el);
   if (!c.ok) return c;
-  if (!canHaveDirection(el)) return fail(`${describeElement(el)} is a ${el.kind}; only a port, item or attribute usage has a direction.`);
+  if (!canHaveDirection(el, c.state.text)) return fail(`${describeElement(el)} is a ${el.kind}${el.isUsage ? " (an end feature or not a port, item or attribute)" : ""}; only a port, item or attribute usage that is not an end feature has a direction.`);
   if (direction !== undefined && !DIRECTIONS.has(direction)) return fail("The direction must be in, out or inout.");
   if ((el.direction ?? undefined) === direction) return fail(direction === undefined ? `${describeElement(el)} has no direction.` : `${describeElement(el)} already has the direction ${direction}.`);
   const text = c.state.text;
