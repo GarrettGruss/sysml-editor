@@ -386,12 +386,18 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     return from;
   };
 
+  // Fading a container fades what is nested in it too (D111).
+  const fadedWithAncestors = (n: DiagramNode): boolean => {
+    for (let c: DiagramNode | undefined = n, i = 0; c && i < 100; c = c.parent !== undefined ? byNodeId.get(c.parent) : undefined, i++) if (isFlagged(c, "faded")) return true;
+    return false;
+  };
+
   const hiddenRoot = doc.kind === "sequence" ? doc.nodes.find((n) => n.ref === doc.root)?.id : undefined;
   const nodes: VmNode[] = doc.nodes.filter((n) => n.id !== hiddenRoot).map((n) => {
     const el = resolution.get(n.id);
     const geometry: NonNullable<VmNode["geometry"]> = {};
     for (const k of ["x", "y", "w", "h"] as const) if (typeof n[k] === "number") geometry[k] = n[k];
-    const out: VmNode = { id: n.id, shape: "unresolved", label: "", resolved: !!el, ...(isFlagged(n, "faded") ? { faded: true } : {}), ...(isFlagged(n, "pinned") ? { pinned: true } : {}) };
+    const out: VmNode = { id: n.id, shape: "unresolved", label: "", resolved: !!el, ...(fadedWithAncestors(n) ? { faded: true } : {}), ...(isFlagged(n, "pinned") ? { pinned: true } : {}) };
     if (Object.keys(geometry).length) out.geometry = geometry;
     if (!el) {
       out.unresolvedRef = referenceText(n);

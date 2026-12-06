@@ -3,7 +3,7 @@ import { ModelIndex } from "../model/index.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "./format.js";
 import { resolveDiagram } from "./resolve.js";
 import { buildViewModel } from "./view-model.js";
-import { applyContent, applyFilterAction, applyViewOptions, clearExpose, displayPaths, exposePackage, kindsDrawn, matchNodes, setNodeFlag, showAllHidden } from "./visibility.js";
+import { withoutLayout, applyContent, applyFilterAction, applyViewOptions, clearExpose, displayPaths, exposePackage, kindsDrawn, matchNodes, setNodeFlag, showAllHidden } from "./visibility.js";
 
 const MODEL = `package M {
   part def Vehicle { attribute mass = 5; attribute size; part engine; }
@@ -39,6 +39,11 @@ describe("hide, fade and pin", () => {
     expect(vm.nodes.map((n) => n.id)).toEqual(["n1", "n3"]);
     expect(vm.hiddenCount).toBe(1);
     expect(vm.nodes[0]).toMatchObject({ faded: true, pinned: true });
+  });
+  it("fading a container fades the nodes nested in it", () => {
+    const d: DiagramDocument = { ...doc, nodes: [{ id: "n1", ref: "M::Vehicle" }, { id: "n2", ref: "M::Vehicle::engine", parent: "n1" }, { id: "n3", ref: "M::Wheel" }] };
+    const vm = vmOf(setNodeFlag(d, ["n1"], "faded", true)!);
+    expect(vm.nodes.map((n) => !!n.faded)).toEqual([true, true, false]);
   });
   it("round trips through the diagram file", () => {
     const d = setNodeFlag(doc, ["n1"], "pinned", true)!;
@@ -106,5 +111,15 @@ describe("expose", () => {
 describe("display paths", () => {
   it("adds nothing when nothing relates the selected nodes", () => {
     expect(displayPaths(doc, ix, ["n1", "n2"]).added).toBe(0);
+  });
+});
+
+describe("the layout of a closed diagram", () => {
+  it("drops every box and route except a pinned node's", () => {
+    const d: DiagramDocument = { ...doc, nodes: [{ ...doc.nodes[0]!, w: 100, h: 50, style: { pinned: true } }, { ...doc.nodes[1]!, w: 90, h: 40 }, doc.nodes[2]!], edges: [{ id: "e1", ref: "M::r", source: "n1", target: "n2", points: [{ x: 0, y: 0 }, { x: 1, y: 1 }] }] };
+    const out = withoutLayout(d);
+    expect(out.nodes[0]).toMatchObject({ x: 0, y: 0, w: 100, h: 50 });
+    expect(out.nodes[1]).toEqual({ id: "n2", ref: "M::Wheel" });
+    expect(out.edges[0]!.points).toBeUndefined();
   });
 });

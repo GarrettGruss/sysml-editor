@@ -50,6 +50,8 @@ export type DiagramGesture =
   | { kind: "legend"; show: boolean }
   /** Click the item with this label in the context menu that is open. */
   | { kind: "menuItem"; label: string }
+  /** Click the toolbar button with this label (for example `View`, which opens a menu whose items `menuItem` clicks). */
+  | { kind: "toolbar"; label: string }
   /** Connection tool: click the source, then the target. */
   | { kind: "connect"; source: string; target: string; relation?: ConnectRelation }
   /**

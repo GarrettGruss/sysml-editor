@@ -1559,6 +1559,12 @@ export class SvgRenderer implements DiagramRenderer {
         if (t.checked !== g.show) t.click();
         break;
       }
+      case "toolbar": {
+        const b = [...document.querySelectorAll<HTMLButtonElement>(".toolbar button")].find((x) => x.textContent === g.label);
+        if (!b) throw new Error(`the toolbar has no "${g.label}" button`);
+        b.click();
+        break;
+      }
       case "menuItem": {
         const items = [...document.querySelectorAll<HTMLButtonElement>(".ctx-menu button")];
         const item = items.find((b) => b.textContent === g.label);

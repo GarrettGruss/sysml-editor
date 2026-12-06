@@ -114,9 +114,14 @@ export async function visibilityCommand(h: VisibilityHost, command: VisibilityCo
       if (!h.vm || !sel.length) { ui.notify("Select a node first."); return; }
       const byId = new Map(h.vm.nodes.map((n) => [n.id, n] as const));
       const picked = sel.map((s) => byId.get(s)).filter((n) => !!n);
+      // The owner is the model owner (the qualified name without its last segment), not the node the diagram nests it in.
+      const ownerOf = (n: { props?: { qualifiedName?: string }; parent?: string; attachedTo?: string; id: string }): string => {
+        const qn = n.props?.qualifiedName;
+        return qn !== undefined ? qn.split("::").slice(0, -1).join("::") : `node:${n.parent ?? n.attachedTo ?? ""}`;
+      };
       const ids = command === "selectSameKind"
         ? h.vm.nodes.filter((n) => picked.some((p) => kindOf(p!) === kindOf(n))).map((n) => n.id)
-        : h.vm.nodes.filter((n) => picked.some((p) => (p!.parent ?? p!.attachedTo) === (n.parent ?? n.attachedTo))).map((n) => n.id);
+        : h.vm.nodes.filter((n) => picked.some((p) => ownerOf(p!) === ownerOf(n))).map((n) => n.id);
       h.select(ids);
       return;
     }

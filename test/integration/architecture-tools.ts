@@ -176,6 +176,55 @@ export function architectureTests(c: Ctx): Test[] {
       assert.strictEqual(readFileSync(uriOf(f).fsPath, "utf8"), onDisk, "the diagram file on disk is still the original");
     })],
 
+    ["sysml_diagram_view and sysml_layout_diagram through the language-model tools: an open diagram is changed in memory, a closed one is written to its file, and a pinned node keeps its place; the toolbar View menu turns icons on", withFleet({
+      "tmp-fleet-viewtool.sysmld": { kind: "general", root: "Fleet", nodes: [
+        { id: "n1", ref: "Fleet::Ship", x: 40, y: 40, w: 160, h: 60 },
+        { id: "n2", ref: "Fleet::Frigate", x: 300, y: 40, w: 160, h: 80 },
+        { id: "n3", ref: "Fleet::Engine", x: 700, y: 500, w: 140, h: 60 },
+      ] },
+    }, async () => {
+      const f = "tmp-fleet-viewtool.sysmld";
+      const onDisk = () => readFileSync(uriOf(f).fsPath, "utf8");
+      const original = onDisk();
+      const tool = async (name: string, input: object) => {
+        const r = await vscode.lm.invokeTool(name, { toolInvocationToken: undefined, input });
+        const text = r.content.map((p) => (p instanceof vscode.LanguageModelTextPart ? p.value : "")).join("");
+        return JSON.parse(text) as { applied?: string; edit?: string };
+      };
+      const stored = () => JSON.parse(onDisk()) as { nodes: { id: string; x?: number; y?: number; style?: Record<string, unknown> }[]; style?: Record<string, unknown> };
+      const style = (id: string) => (doc(f).nodes.find((n) => n.id === id) as { style?: Record<string, unknown> }).style ?? {};
+
+      // Open: the tool is an undoable edit that stays in memory.
+      await open(f);
+      const r1 = await tool("sysml_diagram_view", { path: f, hide: ["n1"], fade: ["n2"], pin: ["n3"], icons: true });
+      assert.strictEqual(r1.applied, "editor");
+      await waitFor(() => style("n1").hidden === true && style("n2").faded === true && style("n3").pinned === true, 10000, "the view state is set in the editor");
+      assert.strictEqual(dirty(f), true);
+      assert.strictEqual(onDisk(), original, "an open diagram is not written");
+      assert.strictEqual(style("n1").hidden, true);
+
+      // The toolbar View menu: clicking View and then Icons turns icons off again.
+      await api.diagram.gesture(uriOf(f), { kind: "toolbar", label: "View" });
+      await api.diagram.gesture(uriOf(f), { kind: "menuItem", label: "Icons" });
+      await waitFor(() => (doc(f) as { style?: Record<string, unknown> }).style?.icons === undefined, 10000, "the View menu turned icons off");
+
+      // Save, close, then lay out the closed diagram: the pinned node keeps its place.
+      await api.diagram.save(uriOf(f));
+      await waitFor(() => stored().nodes.find((n) => n.id === "n3")?.style?.pinned === true, 15000, "the saved file carries the pin");
+      await close();
+      const r2 = await tool("sysml_layout_diagram", { path: f });
+      assert.strictEqual(r2.applied, "file");
+      const nodes = stored().nodes;
+      assert.deepStrictEqual([nodes.find((n) => n.id === "n3")!.x, nodes.find((n) => n.id === "n3")!.y], [700, 500], "the pinned node did not move");
+      assert.strictEqual(nodes.find((n) => n.id === "n2")!.x, undefined, "an unpinned node was laid out again");
+
+      // Closed: the view tool writes the file.
+      const r3 = await tool("sysml_diagram_view", { path: f, show: ["n1"], unpin: ["n3"], icons: true });
+      assert.strictEqual(r3.applied, "file");
+      await waitFor(() => stored().nodes.find((n) => n.id === "n1")?.style?.hidden === undefined && stored().style?.icons === true, 15000, "the closed diagram's file was written");
+      assert.strictEqual(stored().nodes.find((n) => n.id === "n3")!.style?.pinned, undefined);
+    })],
+
     ["Expose Package draws the package members, and recursive also the nested ones; the setting is stored in the diagram and the model is unchanged", withFleet({
       "tmp-fleet-expose.sysmld": { kind: "general", root: "Fleet", nodes: [{ id: "n1", ref: "Fleet::Ship", x: 40, y: 40, w: 160, h: 60 }] },
     }, async () => {

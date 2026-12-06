@@ -178,3 +178,15 @@ export function displayPaths(doc: DiagramDocument, index: ModelIndex, ids: reado
   }), opts);
   return { doc: r.doc, added: r.added.length };
 }
+
+/**
+ * The diagram with its layout dropped so it is laid out again when it opens (the layout of a closed diagram): every node loses its
+ * box and every line its route, except a pinned node, which keeps its place (D111). `base` carries the other changes (a direction).
+ */
+export function withoutLayout(doc: DiagramDocument, base: DiagramDocument = doc): DiagramDocument {
+  return {
+    ...base,
+    nodes: doc.nodes.map((n) => (isFlagged(n, "pinned") ? n : (({ x: _x, y: _y, w: _w, h: _h, ...rest }) => rest)(n))),
+    edges: doc.edges.map(({ points: _p, ...e }) => e),
+  };
+}
