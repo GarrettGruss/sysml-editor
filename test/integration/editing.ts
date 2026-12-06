@@ -539,13 +539,13 @@ export function editingTests(c: Ctx): Test[] {
 
     ["Deletion impact: Alt+Delete on a diagram node and the tree Delete show the direct and indirect report before deleting", scenario("EdImp", { "tmp-edimp.sysmld": gen("EdImp"), "tmp-edimp2.sysmld": gen("EdImp") }, async ({ model, diagram }) => {
       const original = onDisk(model);
-      // Alt+Delete on `engine` asks even though nothing needs confirming for a plain Delete from Model; the report counts the node in the other diagram file.
+      // Alt+Delete on `engine` asks even though nothing needs confirming for a plain Delete from Model; the report counts the node in the other diagram file and in the open diagram where it started.
       script.confirm = false;
       await gesture(diagram, { kind: "select", id: "n5" });
       await gesture(diagram, { kind: "key", key: "Delete", alt: true });
       await waitFor(() => rec.confirms.length === 1, 10000, "Alt+Delete asked for confirmation");
       assert.match(rec.confirms[0]!.detail, /Direct: owns nothing/);
-      assert.match(rec.confirms[0]!.detail, /Indirect: 1 diagram node in 1 diagram file/);
+      assert.match(rec.confirms[0]!.detail, /Indirect: 2 diagram nodes in 2 diagram files/);
       await sleep(300);
       assert.strictEqual(onDisk(model), original, "declined: nothing deleted");
       script.confirm = true;
@@ -634,7 +634,8 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(() => doc.getText() === before, 5000, "one undo in the text editor removes it");
       await vscode.commands.executeCommand("workbench.action.files.save");
       await waitFor(() => onDisk(model) === before, 15000, "the undone text is saved");
-      // From a diagram node.
+      // From a diagram node: the buffer must show the undone text, or the redefinition is not offered again.
+      await waitFor(() => vscode.workspace.textDocuments.find((d) => d.uri.fsPath === uriOf(model).fsPath)?.getText() === before, 15000, "the editor buffer shows the undone text");
       await gesture(diagram, { kind: "menu", id: "n2", action: "redefine" });
       await waitFor(() => onDisk(model).includes("attribute :>> engine.power;"), 15000, "the diagram node offers the same redefinition");
     }, { model: `package EdBr {

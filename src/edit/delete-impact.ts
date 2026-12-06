@@ -1,5 +1,5 @@
 import type { Element, ModelIndex } from "../model/index.js";
-import { splitQualified } from "../model/index.js";
+import { inheritedMembers, splitQualified } from "../model/index.js";
 import { describeDependents } from "./behavior.js";
 import { referencesAfterDelete } from "./delete.js";
 import { describeElement } from "./guard.js";
@@ -49,7 +49,7 @@ export function planDeleteImpact(index: ModelIndex, el: Element, diagrams: reado
   const owned: string[] = [];
   const walk = (e: Element) => {
     for (const m of e.members) {
-      if (m.kind === "import") continue;
+      if (m.kind === "import" || m.kind === "doc" || m.kind === "comment") continue;
       owned.push(m.qualifiedName ?? `${m.kind} \`${slice(index, m)}\``);
       walk(m);
     }
@@ -67,11 +67,26 @@ export function planDeleteImpact(index: ModelIndex, el: Element, diagrams: reado
   const visit = (e: Element) => {
     if (e.ends.length > 0 && !within(e, el) && e !== el) {
       const find = (t: string) => index.resolve(t, e) ?? (e.owner ? index.resolve(t, e.owner) : undefined);
-      // `car.engine` names a feature of `car`: the path's first segment is what the statement depends on.
-      const hit = e.ends.map((t) => find(t) ?? (t.includes(".") ? find(t.split(".")[0]!) : undefined));
-      if (hit.some((h) => h !== undefined && within(h, el))) {
+      // `car.engine` names a feature of `car`: resolve the first segment, then each next one through the members (own or inherited via typing).
+      const path = (t: string): Element[] => {
+        const direct = find(t);
+        if (direct || !t.includes(".")) return direct ? [direct] : [];
+        const [first, ...rest] = t.split(".");
+        let cur = find(first!);
+        const steps: Element[] = cur ? [cur] : [];
+        for (const name of rest) {
+          if (!cur) break;
+          const at: Element = cur;
+          cur = at.members.find((m) => m.name === name || m.shortName === name) ?? inheritedMembers(index, at).find((i) => i.member.name === name || i.member.shortName === name)?.member;
+          if (cur) steps.push(cur);
+        }
+        return steps;
+      };
+      const hit = e.ends.map(path);
+      const touches = (h: Element[]) => h.some((x) => within(x, el));
+      if (hit.some(touches)) {
         relationships.push(slice(index, e));
-        if (e.kind === "satisfy" && e.ends.length >= 2 && hit[1] !== undefined && within(hit[1], el)) satisfied.push(`${e.ends[0]} by ${e.ends[1]}`);
+        if (e.kind === "satisfy" && e.ends.length >= 2 && touches(hit[1]!)) satisfied.push(`${e.ends[0]} by ${e.ends[1]}`);
       }
     }
     e.members.forEach(visit);

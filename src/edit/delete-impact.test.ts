@@ -61,4 +61,18 @@ describe("planDeleteImpact", () => {
     expect(text).toContain("1 diagram node");
     expect(text).toContain("no longer satisfied");
   });
+
+  test("a connector end through a feature path resolves to the feature it names", () => {
+    const ix = new ModelIndex();
+    ix.setDocument(URI, "part def E { port p; } part def V { part e:E; part f:E; connect e.p to f.p; }");
+    const r = planDeleteImpact(ix, ix.findByQualifiedName("E::p")[0]!);
+    expect(r.indirect.relationships.length).toBe(1);
+    expect(r.indirect.relationships[0]).toContain("connect");
+  });
+
+  test("doc and comment members are not owned elements", () => {
+    const ix = new ModelIndex();
+    ix.setDocument(URI, "part def E { doc /* d */ comment /* c */ part x; }");
+    expect(planDeleteImpact(ix, ix.findByQualifiedName("E")[0]!).direct.ownedMembers).toEqual(["E::x"]);
+  });
 });

@@ -98,6 +98,10 @@ export class ModelActions {
   async redefine(usage: Element, opts: { member?: Element; origin?: Origin } = {}): Promise<OpResult | undefined> {
     let member = opts.member;
     if (!member) {
+      // The index may still show the text from before an undo or a save: settle it, and take the usage as it is now (a diagram
+      // hands over the element it resolved earlier), or the offer lists features that are already redefined.
+      await this.service.ready();
+      if (usage.qualifiedName !== undefined) usage = this.index.findByQualifiedName(usage.qualifiedName).find((x) => x.kind === usage.kind && x.uri === usage.uri) ?? usage;
       if (!usage.isUsage) {
         void showInfo(`${usage.name ?? usage.kind} is a ${usage.kind}; features are redefined in a usage.`);
         return undefined;

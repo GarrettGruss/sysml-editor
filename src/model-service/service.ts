@@ -98,6 +98,8 @@ export interface ModelHost {
   applyAndSave(edits: readonly TextEdit[], sources: readonly PlanSource[]): Promise<ApplyOutcome>;
   /** Saved state of the diagram files that are not open in an editor (open ones follow renames themselves). */
   closedDiagrams(): Promise<LoadedDiagram[]>;
+  /** In-memory state (unsaved changes included) of the diagrams open in editors; used by read-only reports. */
+  openDiagrams?(): Promise<LoadedDiagram[]>;
   writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void>;
   /** Apply or revert a forced change on the matching diagram files. */
   forceDiagramChange(change: DiagramChange, mode: "apply" | "revert"): Promise<ForceOutcome>;
@@ -564,11 +566,11 @@ export class ModelService {
     });
   }
 
-  /** The direct and indirect effects of deleting `el` (design D109); nothing is changed. Counts nodes in the diagram files that are closed. */
+  /** The direct and indirect effects of deleting `el` (design D109); nothing is changed. Counts nodes in closed diagram files (as saved) and open ones (as in memory). */
   async deleteImpact(el: Element): Promise<DeleteImpactReport> {
     await this.host.sync();
     const fresh = this.fresh(el) ?? el;
-    return planDeleteImpact(this.index, fresh, await this.host.closedDiagrams());
+    return planDeleteImpact(this.index, fresh, [...(await this.host.closedDiagrams()), ...((await this.host.openDiagrams?.()) ?? [])]);
   }
 
   /**

@@ -547,4 +547,13 @@ describe("closed diagrams are read inside the plan and checked before writing", 
     expect(reads).toBe(2);
     expect(host.diagramOnDisk("file:///w/c.sysmld").nodes[0]!.ref).toBe("Model::Vehicle::motor");
   });
+
+  test("deleteImpact counts nodes in open diagrams from memory too", async () => {
+    const host = new FakeHost();
+    host.addDocument(URI, MODEL);
+    host.addDiagram("file:///w/c.sysmld", DIAGRAM(`[{"id":"n1","ref":"Model::Vehicle::engine"}]`), true);
+    const svc = new ModelService(host);
+    const r = await svc.deleteImpact(host.index.findByQualifiedName("Model::Vehicle::engine")[0]!);
+    expect(r.indirect.diagramNodes).toEqual([{ uri: "file:///w/c.sysmld", count: 1 }]);
+  });
 });

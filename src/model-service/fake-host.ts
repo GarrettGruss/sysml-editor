@@ -104,6 +104,10 @@ export class FakeHost implements ModelHost {
     return out;
   }
 
+  async openDiagrams(): Promise<LoadedDiagram[]> {
+    return [...this.diagramMemory].map(([uri, doc]) => ({ uri, doc }));
+  }
+
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {
     for (const u of updates) this.diagramDisk.set(u.uri, u.text);
   }
