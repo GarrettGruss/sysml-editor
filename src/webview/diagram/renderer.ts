@@ -881,6 +881,7 @@ export class SvgRenderer implements DiagramRenderer {
       ...(editable && n.shape === "action" ? [{ label: "Add Item\u2026", action: "addItem" as const }] : []),
       ...(editable && n.props?.isUsage && /(^|\s)(port|item|attribute)$/.test(n.props.kind) ? [{ label: "Set Direction\u2026", action: "setDirection" as const }] : []),
       ...(editable && n.shape === "state" ? this.stateMenuItems(n) : []),
+      ...(n.resolved ? [{ label: "Style\u2026", action: "nodeStyle" as const }] : []),
       ...(n.resolved ? [
       { label: n.faded ? "Unfade" : "Fade", action: n.faded ? "unfade" as const : "fade" as const },
       { label: "Hide", action: "hide" as const },
@@ -938,7 +939,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (pair) this.cb.onModel({ kind: "relate", ...pair });
       return;
     }
-    if (action === "showHideMembers" || action === "displayRelated" || action === "copy" || action === "paste" || VISIBILITY.has(action)) {
+    if (action === "showHideMembers" || action === "displayRelated" || action === "copy" || action === "paste" || action === "nodeStyle" || VISIBILITY.has(action)) {
       this.cb.onNodeCommand(action as NodeCommand, id, this.ia.selection.includes(id) ? [...this.ia.selection] : [id]);
       return;
     }
