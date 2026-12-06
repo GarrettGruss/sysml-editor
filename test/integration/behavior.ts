@@ -549,7 +549,8 @@ export function behaviorTests(c: Ctx): Test[] {
       await gesture(diagram, { kind: "select", id: off });
       script.confirm = true;
       await gesture(diagram, { kind: "menu", id: off, action: "deleteModel" });
-      await waitFor(() => !onDisk(model).includes("state off;"), 15000, "the state is deleted");
+      // A half-written file (truncated by the save) also lacks "state off;": wait for the saved, settled text, not just for the absence.
+      await waitFor(() => { const d = onDisk(model); return d.includes("state operating") && !d.includes("state off;") && textDoc(model)?.isDirty === false && textDoc(model)?.getText() === d; }, 15000, "the state is deleted and the text is saved and equal to its buffer");
       assert.strictEqual(rec.confirms.length, 1);
       for (const t of ["off_to_on", "on_to_off", "first start then off"]) assert.ok(rec.confirms[0]!.detail.includes(t), `the confirmation lists ${t}: ${rec.confirms[0]!.detail}`);
       const t = onDisk(model);
