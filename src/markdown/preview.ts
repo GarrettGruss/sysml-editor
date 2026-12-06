@@ -21,6 +21,10 @@ export class MarkdownPreview implements vscode.Disposable {
     );
   }
   private cache = new DiagramCache();
+  /** Diagnostics for tests: refresh commands issued, and what each render embedded (index revision, nodes, compartment lines). */
+  private refreshes = 0;
+  private readonly renders: { revision: number; nodes: number; lines: number }[] = [];
+  stats(): string { return `refreshes=${this.refreshes}; renders=${JSON.stringify(this.renders.slice(-6))}`; }
   private isReady: () => boolean = () => false;
 
   /** Ask the preview script to report what it drew, as a click on a link to a scratch file (integration tests only). */
@@ -41,7 +45,9 @@ export class MarkdownPreview implements vscode.Disposable {
       const target = linkTarget(ctx.markdownPath, href, ctx.rootUri);
       let mtime = -1;
       try { if (target !== undefined) mtime = statSync(target).mtimeMs; } catch { /* missing: cached as -1 */ }
-      return this.cache.get(`${ctx.markdownPath}\0${href}`, mtime, this.model.index.revision + (ctx.modelReady ? 0.5 : 0), () => resolveLinkedDiagram(href, ctx));
+      const linked = this.cache.get(`${ctx.markdownPath}\0${href}`, mtime, this.model.index.revision + (ctx.modelReady ? 0.5 : 0), () => resolveLinkedDiagram(href, ctx));
+      if (linked.ok) this.renders.push({ revision: this.model.index.revision, nodes: linked.viewModel.nodes.length, lines: linked.viewModel.nodes.reduce((n, v) => n + (v.compartments ?? []).reduce((m, c) => m + c.lines.length, 0), 0) });
+      return linked;
     }, () => this.reporting);
     return md;
   }
@@ -52,7 +58,7 @@ export class MarkdownPreview implements vscode.Disposable {
     // revision is not trusted across a change signal: the cache only serves renders within one epoch (several links, a Markdown edit).
     this.cache = new DiagramCache();
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => { void vscode.commands.executeCommand("markdown.preview.refresh").then(undefined, () => {}); }, 150);
+    this.timer = setTimeout(() => { this.refreshes++; void vscode.commands.executeCommand("markdown.preview.refresh").then(undefined, () => {}); }, 150);
   }
 
   dispose(): void { clearTimeout(this.timer); for (const s of this.subs) s.dispose(); }

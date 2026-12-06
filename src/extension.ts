@@ -57,7 +57,7 @@ export interface TestApi {
   ui: VsCodeUiDriver;
   /** The Markdown preview (D120): `extendMarkdownIt` is called by VS Code; `setReporting` and `reports` are for tests. */
   extendMarkdownIt: MarkdownPreview["extendMarkdownIt"];
-  markdownPreview: Pick<MarkdownPreview, "setReporting">;
+  markdownPreview: Pick<MarkdownPreview, "setReporting" | "stats">;
 }
 
 export function activate(context: vscode.ExtensionContext): TestApi {
