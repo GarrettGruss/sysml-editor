@@ -35,7 +35,7 @@ import { showError } from "./ui-messages.js";
 /** Returned from `activate` so integration tests can reach the internals. */
 export interface TestApi {
   model: WorkspaceModel;
-  provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"] };
+  provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "viewKnows" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"] };
   view: vscode.TreeView<ModelNode>;
   agent: AgentIntegration;
   diagram: DiagramTestApi;
@@ -151,7 +151,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   diagrams.revealInTree = (...a) => { markDriven(a[0]); diagramRevealOf?.(...a); };
   diagrams.followInTree = (...a) => { markDriven(a[0]); diagramFollowOf?.(...a); };
   const followTreeSelection = (nodes: readonly ModelNode[]): void => {
-    if (diagramDriven.isEcho(nodes) || restored.isEcho(nodes) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
+    if (diagramDriven.consume(nodes) || restored.consume(nodes) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
     const hits: { uri: string; itemId: string }[] = [];
     for (const n of nodes) {
       const el = resolveNode(model.index, n);
@@ -279,6 +279,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     setFilter: (f: TreeFilter) => provider.setFilter(f),
     getTreeItem: (n: ModelNode) => provider.getTreeItem(n),
     isHanded: (n: ModelNode) => provider.isHanded(n),
+    viewKnows: (id: string) => provider.viewKnows(id),
     onDidChangeTreeData: provider.onDidChangeTreeData,
     get ioCalls() {
       return provider.ioCalls;

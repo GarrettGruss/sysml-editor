@@ -3,12 +3,12 @@
  * happen in the webview (design D7); this file only owns documents, messages and files.
  */
 import { badConnectIntent } from "./intent-check.js";
-import { looksLikeShorthand, relationshipKinds } from "../edit/index.js";
+import { looksLikeShorthand, relationshipKinds, stateActionOf } from "../edit/index.js";
 import { chooseKind } from "../tree/create-relationship.js";
 import { randomBytes } from "node:crypto";
 import { describeWebviewMessage, logEvent, newId, noopLogger, relPath, startTimer, type Logger } from "../logger.js";
 import * as vscode from "vscode";
-import { isInheritedIn, isLibraryUri, isSynthetic, participantName, type Element } from "../model/index.js";
+import { isInheritedIn, isLibraryUri, isStateKind, isStateNode, isSynthetic, participantName, virtualNode, type Element } from "../model/index.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import { showFailure } from "../model-service/vscode-host.js";
 import type { OpFailure, OpResult } from "../model-service/service.js";
@@ -26,6 +26,7 @@ import { STYLE_COMMANDS, styleCommand } from "./style-commands.js";
 import { VISIBILITY_COMMANDS, visibilityCommand } from "./visibility-commands.js";
 import { activeAspect, applyAspect, applyCompartments, aspectsOf, deleteAspect, saveAspect } from "./style.js";
 import { defaultNameFor } from "./naming.js";
+import { directedKind } from "./authoring.js";
 import { listElements, relinkCandidates } from "./new-diagram.js";
 import { NavHistory } from "./nav-history.js";
 import type { DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
@@ -866,7 +867,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (!owner) return this.notice(doc, "The element to add to could not be found; it may be unresolved.");
         if (intent.paletteKind === "start" || intent.paletteKind === "done") {
           // The start and done nodes of an action have no name: `first start;` and `then done;`, once each.
-          const r = await actions.service.addElement(owner, { kind: intent.paletteKind }, { ...origin, placement: { diagram: origin.diagram, ...(intent.ownerId !== undefined ? { parentNode: intent.ownerId } : {}), x: intent.x, y: intent.y } });
+          // The start of a state leads into one of its states: ask which when there is a choice.
+          let leadsInto: string | undefined;
+          if (intent.paletteKind === "start" && isStateKind(owner.kind)) {
+            const states = owner.members.filter((m) => isStateNode(m) && m.name !== undefined);
+            if (states.length > 1) {
+              const pick = await this.ui.pick(states.map((m) => ({ label: m.name!, description: m.kind })), { title: "The start leads into", placeHolder: "Choose the first state" });
+              if (!pick) return;
+              leadsInto = pick.label;
+            }
+          }
+          const r = await actions.service.addElement(owner, { kind: intent.paletteKind, ...(leadsInto !== undefined ? { target: leadsInto } : {}) }, { ...origin, placement: { diagram: origin.diagram, ...(intent.ownerId !== undefined ? { parentNode: intent.ownerId } : {}), x: intent.x, y: intent.y } });
           const shown = await actions.report(r, `Added ${intent.paletteKind} node`);
           if (!shown.ok) this.notice(doc, shown.reason);
           return;
@@ -875,7 +886,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const name = typeof intent.name === "string" ? intent.name : defaultNameFor(this.model.index, owner, intent.paletteKind);
         const problem = nameProblem(name, owner, undefined, this.model.index);
         if (problem) return this.notice(doc, problem);
-        const r = await actions.addChild(owner, { kind: intent.paletteKind, name, origin, placement: { diagram: origin.diagram, ...(intent.ownerId !== undefined ? { parentNode: intent.ownerId } : {}), x: intent.x, y: intent.y } });
+        // `in port`, `out port` and `inout port` create a port with that direction.
+        const directed = directedKind(intent.paletteKind);
+        const r = await actions.addChild(owner, { kind: directed.kind, ...(directed.direction ? { direction: directed.direction } : {}), name, origin, placement: { diagram: origin.diagram, ...(intent.ownerId !== undefined ? { parentNode: intent.ownerId } : {}), x: intent.x, y: intent.y } });
         if (r && !r.ok) this.notice(doc, r.reason);
         else if (r?.ok && r.element?.qualifiedName) {
           const id = doc.state.doc?.nodes.find((n) => n.ref === r.element!.qualifiedName)?.id;
@@ -905,7 +918,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           if (!shown.ok) this.notice(doc, shown.reason);
           return;
         }
-        if (intent.relation) {
+        if (intent.relation && intent.relation !== "interface" && intent.relation !== "binding") {
           const r = await this.drawRequirementRelation(actions, intent.relation, a.element, b.element, origin);
           const shown = await actions.report(r, `Added ${intent.relation}`);
           if (!shown.ok) this.notice(doc, shown.reason);
@@ -930,8 +943,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           }
         } else owner = commonOwner(a.element, b.element);
         if (!owner) return this.notice(doc, "These two elements have no common owner on this diagram, so there is nowhere to put the connection.");
-        const r = await actions.service.connect(owner, endA, endB, { ...origin, placement: { diagram: origin.diagram } });
-        const shown = await actions.report(r, "Added connection");
+        // An interface usage or a binding is written in the common owner like a connection: `interface a.o to b.i;`, `bind a.o = b.i;`.
+        const form = intent.relation === "interface" ? "interface" : intent.relation === "binding" ? "bind" : "connect";
+        const r = await actions.service.connect(owner, endA, endB, { ...origin, form, placement: { diagram: origin.diagram } });
+        const shown = await actions.report(r, form === "bind" ? "Added binding" : form === "interface" ? "Added interface usage" : "Added connection");
         if (!shown.ok) this.notice(doc, shown.reason);
         return;
       }
@@ -949,6 +964,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           const refusal = actions.service.refuseIfInherited(a, "allocated");
           const r = refusal ?? (await actions.service.allocate(a.element, b.element, undefined, { ...origin }));
           const shown = await actions.report(r, "Added allocate");
+          if (!shown.ok) this.notice(doc, shown.reason);
+          return;
+        }
+        // Interface usage and binding are written in the common owner by the connect gesture; a subsetting is a model edit on the source (a derived line).
+        if (chosen.kind === "subsetting") {
+          const refusal = actions.service.refuseIfInherited(a, "made to subset another feature");
+          const r = refusal ?? (await actions.service.relate(a.element, b.element, chosen.kind, { ...origin }));
+          const shown = await actions.report(r, "Added subsetting");
           if (!shown.ok) this.notice(doc, shown.reason);
           return;
         }
@@ -1012,6 +1035,55 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (refusal) return void (await actions.report(refusal, ""));
         const r = await actions.redefine(t.element, { origin });
         if (r && !r.ok) this.notice(doc, r.reason);
+        return;
+      }
+      case "stateAction": {
+        const t = this.targetOf(doc, intent.id);
+        if (!t) return;
+        const kind = intent.action;
+        if (kind !== "entry" && kind !== "do" && kind !== "exit") return;
+        const current = stateActionOf(this.model.index, t.element, kind);
+        let text: string | undefined;
+        if (intent.op !== "remove") {
+          text = await this.ui.input({ title: `${intent.op === "add" ? "Add" : "Edit"} ${kind} action`, prompt: `The ${kind} action of ${t.element.name ?? t.element.kind}: a name, or \`action name\``, ...(current !== undefined ? { value: current } : {}) });
+          if (text === undefined) return;
+        }
+        const r = await actions.service.stateAction(t, intent.op, kind, text, origin);
+        const shown = await actions.report(r, `${intent.op === "remove" ? "Removed" : intent.op === "add" ? "Added" : "Changed"} the ${kind} action`);
+        if (!shown.ok) this.notice(doc, shown.reason);
+        return;
+      }
+      case "addTransition": {
+        const t = this.targetOf(doc, intent.id);
+        if (!t) return;
+        const refusal = actions.service.refuseIfInherited(t, "extended");
+        if (refusal) return void (await actions.report(refusal, ""));
+        const state = t.element;
+        const nodes = state.members.filter((m) => isStateNode(m) && m.name !== undefined);
+        const from = await this.ui.pick([...nodes.map((m) => ({ label: m.name!, description: m.kind })), { label: "start", description: "the start of the state" }], { title: "Transition from", placeHolder: "Choose the source" });
+        if (!from) return;
+        const to = await this.ui.pick([...nodes.map((m) => ({ label: m.name!, description: m.kind })), { label: "done", description: "the end of the state" }], { title: "Transition to", placeHolder: "Choose the target" });
+        if (!to) return;
+        const find = (label: string): Element | undefined => (label === "start" || label === "done" ? virtualNode(state, label) : nodes.find((m) => m.name === label));
+        const a = find(from.label), b = find(to.label);
+        if (!a || !b) return;
+        const trigger = await this.ui.input({ title: "New transition", prompt: `Trigger of the transition from ${from.label} to ${to.label} (optional; leave empty for none; guard and effect are in the Properties)` });
+        if (trigger === undefined) return;
+        const r = await actions.service.addTransition(state, a, b, trigger.trim() === "" ? {} : { trigger: trigger.trim() }, { ...origin, placement: { diagram: origin.diagram } });
+        const shown = await actions.report(r, "Added transition");
+        if (!shown.ok) this.notice(doc, shown.reason);
+        return;
+      }
+      case "setDirection": {
+        const t = this.targetOf(doc, intent.id);
+        if (!t) return;
+        const refusal = actions.service.refuseIfInherited(t, "given another direction");
+        if (refusal) return void (await actions.report(refusal, ""));
+        const dir = await this.ui.pick([{ label: "in" }, { label: "out" }, { label: "inout" }, { label: "none", description: "remove the direction" }], { title: `Direction of ${t.element.name ?? t.element.kind}`, placeHolder: "in, out, inout or none" });
+        if (!dir) return;
+        const r = await actions.service.setProperties(t, { direction: dir.label === "none" ? null : (dir.label as "in" | "out" | "inout") }, origin);
+        const shown = await actions.report(r, `Set the direction of ${t.element.name ?? t.element.kind}`);
+        if (!shown.ok) this.notice(doc, shown.reason);
         return;
       }
       case "addItem": {

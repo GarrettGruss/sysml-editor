@@ -223,6 +223,11 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   private readonly handed = new Map<string, ModelNode>();
 
   /** Whether `node` is the object last handed out under its id (not one built afresh). */
+  /** Whether VS Code has been handed a node with this id: it can reveal into it. */
+  viewKnows(id: string): boolean {
+    return this.handed.has(id);
+  }
+
   isHanded(node: ModelNode): boolean {
     return this.handed.get(node.id) === node;
   }

@@ -69,14 +69,14 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 13. Connectors (#384)
 
-- [ ] 13.1 Port direction at creation and change; planner tests
-- [ ] 13.2 Interface usage, binding, allocation, subsetting, redefinition edge styles; planner and view-model tests; refused pairs
-- [ ] 13.3 Agent tool coverage and `docs/editing-coverage.md`
+- [x] 13.1 Port direction at creation and change; planner tests
+- [x] 13.2 Interface usage, binding, allocation, subsetting, redefinition edge styles; planner and view-model tests; refused pairs
+- [x] 13.3 Agent tool coverage and `docs/editing-coverage.md`
 
 ## 14. State authoring (#383)
 
-- [ ] 14.1 Start/done, entry/do/exit planners; tests
-- [ ] 14.2 Transition compartment and exhibit state; diagram and planner tests; agent tool test
+- [x] 14.1 Start/done, entry/do/exit planners; tests
+- [x] 14.2 Transition compartment and exhibit state; diagram and planner tests; agent tool test
 
 ## 15. Occurrences and variability (#393)
 
@@ -109,8 +109,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 19. Validation (#390)
 
-- [ ] 19.1 `src/diagnostics/spec-rules.ts`, single incomplete-redefinition error; unit tests including fixtures with no false positives
-- [ ] 19.2 Problems panel and `sysml_validate` report rule id and element; tool test
+- [x] 19.1 `src/diagnostics/spec-rules.ts`, single incomplete-redefinition error; unit tests including fixtures with no false positives
+- [x] 19.2 Problems panel and `sysml_validate` report rule id and element; tool test
 
 ## 20. Queries and shown-in (#391)
 
@@ -119,8 +119,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 21. Performance (#392)
 
-- [ ] 21.1 Generated 10 MB model scale test with recorded times; `npm test`
-- [ ] 21.2 1,000-element diagram culling and 2,000-diagram lazy listing; tests; fix or file hot paths; document budgets
+- [x] 21.1 Generated 10 MB model scale test with recorded times; `npm test`
+- [x] 21.2 1,000-element diagram culling and 2,000-diagram lazy listing; tests; fix or file hot paths; document budgets
 
 ## 22. Markdown preview (#402)
 
