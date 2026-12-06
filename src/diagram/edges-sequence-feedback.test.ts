@@ -28,10 +28,10 @@ const IFACES = "package P { part def Sys { part client { port output; } part ser
 const SEQ = "package P { part def RequestSequence { part a; part b; message req from a to b; message ok from b to a; message error from b to a; first req then ok; first req then error; } }";
 
 describe("interface edges (D74)", () => {
-  it("interfaces use the connection style and parallel ones get different routes and no overlapping labels", async () => {
+  it("interfaces use the interface style (D113; D74 had the connection style) and parallel ones get different routes and no overlapping labels", async () => {
     const r = await build(IFACES, "P::Sys", "interconnection");
     const ifs = r.vm.edges.filter((e) => e.elementKind === "interface");
-    expect(ifs.map((e) => e.style)).toEqual(["connection", "connection"]);
+    expect(ifs.map((e) => e.style)).toEqual(["interface", "interface"]);
     expect(ifs.map((e) => e.label).sort()).toEqual(["dataApi", "statusApi"]);
     const [a, b] = ifs.map((e) => JSON.stringify(r.svg.routes.get(e.id)));
     expect(a).not.toBe(b);
