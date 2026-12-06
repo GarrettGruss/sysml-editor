@@ -1,5 +1,5 @@
 /** The verification matrix of the requirements editor webview: rows, cells that link to declarations, summary, filters, export. */
-import { filterRows, usagesText, type MatrixFilter, type MatrixLink, type MatrixRow, type MatrixVM } from "../../requirements/matrix-shape.js";
+import { filterRows, tableRows, usagesText, type MatrixFilter, type MatrixLink, type MatrixRow, type MatrixVM } from "../../requirements/matrix-shape.js";
 import type { Intent } from "../../requirements/protocol.js";
 
 type Child = Node | string | undefined | false;
@@ -11,6 +11,14 @@ export interface MatrixContext {
   setFilter: (f: MatrixFilter) => void;
   selected: string | undefined;
   select: (qn: string) => void;
+  /** Table-only state (memory, never the model). */
+  hidden: ReadonlySet<string>;
+  hierarchy: boolean;
+  setHierarchy: (on: boolean) => void;
+  removeFromTable: (qn: string) => void;
+  addBack: (qn: string | undefined) => void;
+  /** Ask for a line of text next to `anchor`, then call `done`. */
+  ask: (anchor: HTMLElement, label: string, testid: string, done: (text: string) => void) => void;
 }
 
 export const FILTERS: readonly { id: MatrixFilter; label: string }[] = [
@@ -38,8 +46,18 @@ export function matrixView(m: MatrixVM, c: MatrixContext): HTMLElement {
     filters.append(b);
   }
   bar.append(filters, h("span", { class: "matrix-export" }, c.button("Export CSV", "export-csv", () => c.intent({ type: "exportMatrix", format: "csv" })), c.button("Export Markdown", "export-markdown", () => c.intent({ type: "exportMatrix", format: "markdown" }))));
+  const hier = h("label", { class: "matrix-hierarchy" }, h("input", { type: "checkbox", "data-testid": "toggle-hierarchy", ...(c.hierarchy ? { checked: true } : {}) }), " Hierarchy");
+  hier.querySelector("input")!.addEventListener("change", (ev) => c.setHierarchy((ev.target as HTMLInputElement).checked));
+  bar.append(hier);
   wrap.append(bar);
-  const rows = filterRows(m.rows, c.filter);
+  const removed = m.rows.filter((r) => r.kind === "requirement" && c.hidden.has(r.qn));
+  if (removed.length) {
+    const box = h("div", { class: "matrix-removed", "data-testid": "removed-rows" }, h("span", {}, `${removed.length} removed from the table: `));
+    for (const r of removed) box.append(c.button("Add back " + ([r.id, r.name].filter(Boolean).join(" ") || r.qn), "add-back", () => c.addBack(r.qn), { className: "icon" }));
+    box.append(c.button("Add all back", "add-back-all", () => c.addBack(undefined)));
+    wrap.append(box);
+  }
+  const rows = filterRows(tableRows(m.rows, { hidden: c.hidden, hierarchy: c.hierarchy }), c.filter);
   if (!m.rows.length) wrap.append(h("p", { class: "empty" }, "No requirements in this scope yet."));
   else if (!rows.length) wrap.append(h("p", { class: "empty", "data-testid": "matrix-none" }, "No requirement matches this filter."));
   const table = h("table", { class: "matrix", "data-testid": "matrix" });
@@ -83,6 +101,8 @@ function requirementRow(r: MatrixRow, c: MatrixContext): HTMLElement {
   });
   const first = h("td", { "data-cell": "requirement", "data-depth": String(r.depth) }, h("span", { class: "num" }, r.number + " "), name);
   indent(first, r.depth);
+  const addSub = c.button("Add sub-requirement", "row-add-sub", () => c.ask(addSub, `Name of the requirement inside ${r.name}`, "ask-sub", (t) => c.intent({ type: "addRequirement", kind: "requirement", id: "", name: t, ownerQn: r.qn })), { title: `Add a requirement owned by ${r.name}`, disabled: !r.editable, className: "icon" });
+  first.append(h("span", { class: "row-actions" }, addSub, c.button("Remove from table", "row-remove-from-table", () => c.removeFromTable(r.qn), { title: `Hide ${r.name} from the table; it stays in the model`, className: "icon" })));
   tr.append(first);
   const list = (links: MatrixLink[], testid: string, remove: (l: MatrixLink) => Intent, add: Intent, addLabel: string, note?: string) =>
     h("td", { "data-cell": testid }, h("div", { class: "mx-box" },
@@ -120,5 +140,5 @@ export function matrixMetrics(filter: MatrixFilter, selected: string | undefined
       selected: tr.classList.contains("selected") && tr.getAttribute("aria-selected") === "true" && tr.dataset.qn === selected,
     };
   });
-  return { rows, filter, summary: t(document.querySelector("[data-testid=matrix-summary]")), columns: [...document.querySelectorAll("table.matrix th[scope=col]")].map((x) => t(x)) };
+  return { rows, filter, hierarchy: !!document.querySelector("[data-testid=toggle-hierarchy]:checked"), removed: [...document.querySelectorAll("[data-testid=removed-rows] [data-testid=add-back]")].map((b) => t(b).replace(/^Add back /, "")), summary: t(document.querySelector("[data-testid=matrix-summary]")), columns: [...document.querySelectorAll("table.matrix th[scope=col]")].map((x) => t(x)) };
 }
