@@ -520,13 +520,10 @@ export function editingTests(c: Ctx): Test[] {
         const chain: string[] = []; for (let n: ModelNode | undefined = vehicle; n; n = api.provider.getParent(n) as ModelNode | undefined) chain.push(n.id.replace(/^.*workspace-basic/, "~"));
         return `TRACE414 vscode=${vscode.version} visible=${api.view.visible} sel=${api.view.selection.map((x) => x.id)} chain=${JSON.stringify(chain)}`;
       }).catch(async (e) => {
-        console.log("TRACE414 " + (e as Error).message);
         const roots = await api.provider.getChildren(undefined);
         const kids = roots[0] ? await api.provider.getChildren(roots[0]) : [];
         console.log("TRACE414 roots=" + JSON.stringify(roots.map((r) => r.id.replace(/^.*workspace-basic/, "~"))) + " rootKids=" + JSON.stringify(kids.map((r) => r.id.replace(/^.*workspace-basic/, "~"))));
-        const vk = async (n?: ModelNode): Promise<string[]> => (await api.provider.viewGetChildren(n)).map((r) => r.id.replace(/^.*workspace-basic/, "~"));
-        console.log("TRACE414 viewRoots=" + JSON.stringify(await vk()) + " viewRootKids=" + JSON.stringify(await vk((await api.provider.viewGetChildren())[0])));
-        await vscode.commands.executeCommand("sysml.tree.refresh");
+        await (api.provider as unknown as { refreshAll(): Promise<void> }).refreshAll();
         await api.view.reveal(vehicle, { select: true, focus: false });
         console.log("TRACE414 after refreshAll+reveal sel=" + api.view.selection.map((x) => x.id));
         throw e;
