@@ -540,14 +540,12 @@ export function architectureTests(c: Ctx): Test[] {
       const loose = await nodeBox(f, "n1"), group = await nodeBox(f, "n2"), act = await nodeBox(f, "n3");
       const at = (t: { x: number; y: number; w: number; h: number }) => ({ dx: Math.round(t.x + t.w / 2 - (loose.x + loose.w / 2)), dy: Math.round(t.y + t.h / 2 - (loose.y + loose.h / 2)) });
       // Over the part: valid (outlined), the action is invalid (faded).
-      (globalThis as any).__t = [`${Date.now()} before dragHold ${JSON.stringify(await metrics())}`];
       await api.diagram.gesture(uriOf(f), { kind: "dragHold", id: "n1", ...at(group) });
-      (globalThis as any).__t.push(`${Date.now()} after dragHold ${JSON.stringify(await metrics())}`);
       await c.eventually(async () => {
         const fb = (await metrics()).dropFeedback;
         assert.ok(fb, "feedback is shown while dragging");
         assert.deepStrictEqual([fb.valid, fb.invalid, fb.hover], [["n2"], ["n3"], "valid"]);
-      }, "valid and invalid containers shown").catch(async (e) => { console.log("TRACED " + JSON.stringify((globalThis as any).__t) + " NOW " + JSON.stringify(await metrics())); throw e; });
+      }, "valid and invalid containers shown");
       await api.diagram.gesture(uriOf(f), { kind: "dragEnd", release: false });
       await c.eventually(async () => assert.strictEqual((await metrics()).dropFeedback, undefined, "feedback is gone after cancelling"), "cancelled");
       assert.strictEqual((await nodeBox(f, "n1")).x, loose.x, "a cancelled drag moves nothing");
