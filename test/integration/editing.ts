@@ -1473,6 +1473,28 @@ export function editingTests(c: Ctx): Test[] {
       },
       { model: "package EdDoc {\n  // keep me\n  part def Engine {\n    doc /* The engine converts stored fuel into rotation for the drive train. It must run smoothly across the whole temperature range, start without hesitation, and stay within its emission limits for the full service life of the vehicle under any load. */\n  }\n  part def Vehicle {\n    part engine : Engine;\n    port drive;\n    part spare;\n  }\n  part vehicle1 : Vehicle {\n    part battery;\n  }\n  part vehicle2 : Vehicle;\n}\n" },
     )],
+    ["Validation: a specification rule shows in the Problems panel with its rule id and element, and clears when the text is fixed (saved with doc.save)", async () => {
+      const file = "tmp-specrules.sysml";
+      writeFileSync(uriOf(file).fsPath, "package SpecRules {\n  part def A;\n  part a : A [3..1];\n}\n");
+      try {
+        const doc = await vscode.workspace.openTextDocument(uriOf(file));
+        const diags = () => vscode.languages.getDiagnostics(uriOf(file)).filter((d) => d.source === "sysml");
+        await waitFor(() => diags().some((d) => d.code === "validateMultiplicityBounds"), 60000, "the rule diagnostic appears", () => JSON.stringify(diags().map((d) => d.message)));
+        const d = diags().find((x) => x.code === "validateMultiplicityBounds")!;
+        assert.strictEqual(d.severity, vscode.DiagnosticSeverity.Error);
+        assert.strictEqual(d.range.start.line, 2);
+        assert.ok(d.message.includes("[validateMultiplicityBounds]"));
+        const edit = new vscode.WorkspaceEdit();
+        edit.replace(doc.uri, new vscode.Range(2, 0, 2, 100), "  part a : A [1..3];");
+        await vscode.workspace.applyEdit(edit);
+        await doc.save();
+        await settled(file, { present: ["[1..3]"] }, 20000, "the fix is saved");
+        await waitFor(() => !diags().some((x) => x.code === "validateMultiplicityBounds"), 60000, "the diagnostic clears");
+      } finally {
+        await close();
+        rmSync(uriOf(file).fsPath, { force: true });
+      }
+    }],
     ["Tree: the structure setting lists usages and specializations under a definition, and an entry opens its source", scenario("EdStruct", { "tmp-edstruct.sysmld": gen("EdStruct") }, async ({ model }) => {
       const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
       let rootNode: ModelNode | undefined;

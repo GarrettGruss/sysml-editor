@@ -11,7 +11,7 @@ VS Code is open on that workspace.
 | `sysml_list_files` | List the workspace `.sysml` files, their root packages and whether each has syntax errors. |
 | `sysml_get_element_tree` | Browse the element hierarchy (default depth limit; request a subtree by qualified name). |
 | `sysml_get_element` | Details of one element: kind, type, multiplicity, documentation, members, relationships, file and lines. |
-| `sysml_validate` | Syntax errors and unresolved names, with file and line, for one file or the whole workspace. |
+| `sysml_validate` | Syntax errors, unresolved names and nine core SysML v2 specification rules (see below), with file and line, for one file or the whole workspace. A rule problem also carries `rule` and `element`. |
 | `sysml_list_diagrams` | List the `.sysmld` diagram files with kind, root element, node count, whether each parses and whether it is open in an editor. |
 | `sysml_read_diagram` | One diagram as JSON (kind, root, nodes and edges with resolved names, kinds and types, containment, positions, unresolved references). `includeImage: true` adds a PNG. |
 | `sysml_create_diagram` | Create a diagram of a given kind for a root element (optionally only some members) and return its path and description. |
@@ -46,6 +46,24 @@ Results are JSON text. The read-only tools (`sysml_list_files`, `sysml_get_eleme
 files. The diagram write tools (`sysml_create_diagram`, `sysml_add_to_diagram`, `sysml_remove_from_diagram`,
 `sysml_layout_diagram`, `sysml_diagram_view`) change only `.sysmld` files, never the model or any `.sysml` file; they are marked as not read-only
 (`readOnlyHint: false` over MCP, the `edits-diagram` tag in the manifest).
+
+## Specification rules
+
+`sysml_validate` and the Problems panel check a file that parses against a first set of SysML v2 validation constraints (`src/diagnostics/spec-rules.ts`). Each problem names the rule id (also its diagnostic code and a `[rule]` suffix in the message) and the qualified element:
+
+| Rule | Reports |
+|---|---|
+| `validateFeatureTypingType` | a usage typed by another usage instead of a definition |
+| `validateRedefinitionDirectionConformance` | a redefining feature whose direction differs from the redefined one |
+| `validateRedefinitionFeaturingTypes` | a redefinition (by qualified name) of a feature of a definition the owner does not specialize |
+| `validateRedefinitionMultiplicityConformance` | a redefining multiplicity outside the redefined one |
+| `validateSubsettingMultiplicityConformance` | a subsetting feature whose upper bound exceeds the subsetted feature's |
+| `validateMultiplicityBounds` | a lower bound above the upper bound |
+| `validateFeatureDirectionConjugation` | a conjugated typing (`~T`) on something that is not a port |
+| `validateConnectorEnds` | a `connect` or `bind` with one end |
+| `validateRedefinitionComplete` | one error for a redefinition whose target is declared nowhere; the other redefinition and subsetting rules skip that element until it is fixed |
+
+The rules are conservative: the standard library and the release examples produce no problems. In the Problems panel they run when edits go idle (about two seconds), off the open path; `sysml_validate` always runs them.
 
 ## DoDAF generation: safety
 
