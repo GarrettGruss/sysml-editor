@@ -22,6 +22,16 @@ The diagram editor SHALL let the user hide, fade and pin nodes, filter by kind o
 - **WHEN** a package is exposed with recursive set
 - **THEN** all nested members of the package are shown
 
+#### Scenario: Agent view or layout change
+- **WHEN** an agent changes the view (`sysml_diagram_view`) or the layout (`sysml_layout_diagram`) of a diagram that is closed
+- **THEN** the change is written to the diagram file, as the other agent layout tools do, and a pinned node keeps its position
+- **WHEN** the diagram is open in an editor
+- **THEN** the change is an undoable edit that stays in memory until the user saves the diagram
+
+#### Scenario: Select same owner
+- **WHEN** the user selects nodes of the same owner
+- **THEN** the nodes whose elements have the same model owner (the qualified name without its last segment) are selected, however the diagram nests them
+
 ### Requirement: Find in diagram
 The diagram editor SHALL provide a find box that matches node labels, highlights and centres a match, and moves between matches with next and previous, without changing text or layout.
 
