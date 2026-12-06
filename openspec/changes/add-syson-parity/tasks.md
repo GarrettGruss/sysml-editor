@@ -43,8 +43,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 8. Package export and templates (#65)
 
-- [ ] 8.1 `planExportPackage` rewriting imports so references resolve; test in `src/edit/export-package.test.ts`
-- [ ] 8.2 New-from-template and import wizard; integration test; agent tool `sysml_export_package` with a tool test
+- [x] 8.1 `planExportPackage` rewriting imports so references resolve; test in `src/edit/export-package.test.ts`
+- [x] 8.2 New-from-template and import wizard; integration test; agent tool `sysml_export_package` with a tool test
 
 ## 9. Canvas tools (#380)
 
