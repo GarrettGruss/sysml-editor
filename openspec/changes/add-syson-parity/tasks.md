@@ -53,10 +53,10 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 10. Visibility controls (#381, #64)
 
-- [ ] 10.1 Hide, fade, pin, filter menu, icon and inherited toggles; view-model tests
-- [ ] 10.2 Expose and recursive on the diagram, stored in `.sysmld`; serialization test in `src/diagram/`
-- [ ] 10.3 Display paths and selection modes (#64); test
-- [ ] 10.4 Agent tool `sysml_diagram_view`; tool test
+- [x] 10.1 Hide, fade, pin, filter menu, icon and inherited toggles; view-model tests
+- [x] 10.2 Expose and recursive on the diagram, stored in `.sysmld`; serialization test in `src/diagram/`
+- [x] 10.3 Display paths and selection modes (#64); test
+- [x] 10.4 Agent tool `sysml_diagram_view`; tool test
 
 ## 11. Frames, banners, style (#63)
 

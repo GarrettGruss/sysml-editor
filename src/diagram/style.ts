@@ -4,6 +4,15 @@
  */
 import type { DiagramDocument, DiagramNode } from "./format.js";
 
+export type NodeFlag = "hidden" | "faded" | "pinned";
+export const isFlagged = (n: Pick<DiagramNode, "style">, flag: NodeFlag): boolean => n.style?.[flag] === true;
+export const showsIcons = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.icons === true;
+export const hidesInherited = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.hideInherited === true;
+export const exposedPackage = (doc: Pick<DiagramDocument, "style">): { package: string; recursive: boolean } | undefined => {
+  const e = doc.style?.expose;
+  return typeof e === "string" && e !== "" ? { package: e, recursive: doc.style?.recursive === true } : undefined;
+};
+
 export const showsLegend = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.legend === true;
 
 export const showsContainment = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.containment === true;
@@ -122,10 +131,12 @@ export function keepNewNodesVisible(prev: DiagramDocument, next: DiagramDocument
  */
 export function visibleDocument(doc: DiagramDocument): DiagramDocument {
   const name = activeAspect(doc);
-  if (name === undefined) return doc;
-  const listed = new Set(aspectsOf(doc)[name]);
+  const anyHidden = doc.nodes.some((n) => n.style?.hidden === true);
+  if (name === undefined && !anyHidden) return doc;
+  const listed = name === undefined ? undefined : new Set(aspectsOf(doc)[name]);
   const byId = new Map(doc.nodes.map((n) => [n.id, n] as const));
-  const shown = (n: DiagramNode, depth = 0): boolean => listed.has(n.id) && (n.parent === undefined || (depth < 100 && byId.has(n.parent) && shown(byId.get(n.parent)!, depth + 1)));
+  // A hidden node (D111) and everything inside it are left out, like a node outside the applied aspect.
+  const shown = (n: DiagramNode, depth = 0): boolean => n.style?.hidden !== true && (listed === undefined || listed.has(n.id)) && (n.parent === undefined || (depth < 100 && byId.has(n.parent) && shown(byId.get(n.parent)!, depth + 1)));
   const nodes = doc.nodes.filter((n) => shown(n));
   const ids = new Set(nodes.map((n) => n.id));
   return { ...doc, nodes, edges: doc.edges.filter((e) => ids.has(e.source) && ids.has(e.target)) };

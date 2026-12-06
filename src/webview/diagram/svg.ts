@@ -35,6 +35,8 @@ export const exportBackground = (theme: "light" | "editor-dark" | "editor-light"
 export interface SvgOptions {
   /** Absent: live mode (CSS classes). Present: export mode (colours as attributes, background and margin). */
   palette?: Palette;
+  /** Draw a SysML icon on each node (the diagram's icon toggle, D111). */
+  icons?: boolean;
 }
 
 export interface SvgResult {
@@ -92,7 +94,31 @@ export function nodeTooltip(n: VmNode): string | undefined {
   return parts.length ? parts.join("\n\n") : undefined;
 }
 
+/** A node as the view options draw it (D111): faded, pinned, with its icon. */
 function drawNode(n: VmNode, b: Box, o: SvgOptions, measure: Measure, selected: boolean): string {
+  let g = drawNodeBody(n, b, o, measure, selected);
+  if (n.faded) g = g.replace(/^<g /, '<g data-faded="true" opacity="0.35" ');
+  const extra: string[] = [];
+  if (n.pinned && n.shape !== "port") extra.push(`<g data-pinned="true" pointer-events="none"><circle cx="${f(b.w - 8)}" cy="8" r="4"${paint(o, "text", "text")}/><line x1="${f(b.w - 8)}" y1="12" x2="${f(b.w - 8)}" y2="18"${paint(o, "none", "text")}/></g>`);
+  if (o.icons && n.shape !== "port" && n.shape !== "unresolved") extra.push(`<g data-icon="${n.shape}" pointer-events="none" transform="translate(4 4)">${iconOf(n, o)}</g>`);
+  return extra.length ? g.replace(/<\/g>$/, extra.join("") + "</g>") : g;
+}
+
+/** A small glyph per kind of node, 12 by 12. */
+function iconOf(n: VmNode, o: SvgOptions): string {
+  const def = (n.keyword ?? "").includes(" def");
+  const p = (d: string) => `<path d="${d}"${paint(o, "none", "subtext")}/>`;
+  switch (n.shape) {
+    case "package": return p("M0 3h5l1 2h6v7H0z");
+    case "requirement": return p("M1 1h10v10H1z M3 4h6 M3 7h6");
+    case "action": return p("M2 1h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z");
+    case "state": return p("M3 1h6a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3z");
+    case "usecase": return `<ellipse cx="6" cy="6" rx="6" ry="4"${paint(o, "none", "subtext")}/>`;
+    default: return def ? p("M0 1h12v10H0z M0 4h12") : p("M0 2h12v8H0z");
+  }
+}
+
+function drawNodeBody(n: VmNode, b: Box, o: SvgOptions, measure: Measure, selected: boolean): string {
   const c = describeBox(n, measure);
   const warn = n.shape === "unresolved";
   const inh = n.inherited !== undefined;
@@ -321,7 +347,8 @@ const ROUTE_BOUND = 40;
 const unionBox = (a: Box, b: Box): Box => { const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; };
 const grownBox = (b: Box, m: number): Box => ({ x: b.x - m, y: b.y - m, w: b.w + 2 * m, h: b.h + 2 * m });
 
-export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: Measure, o: SvgOptions = {}, extras: BuildExtras = {}): SvgResult {
+export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: Measure, o0: SvgOptions = {}, extras: BuildExtras = {}): SvgResult {
+  const o: SvgOptions = vm.icons ? { ...o0, icons: true } : o0;
   const abs = absoluteBoxes(vm, rel);
   const d = depth(vm);
   const order = [...vm.nodes].filter((n) => abs.has(n.id)).sort((a, b) => (d.get(a.id)! - d.get(b.id)!));
