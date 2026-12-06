@@ -2,6 +2,7 @@ import * as assert from "node:assert";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
+import { waitSettled, waitSettledText, saveDoc, type SettledWant } from "./settled.js";
 import { viaLm, viaMcp } from "./diagram-agent.js";
 import type { Ctx } from "./diagram-interaction.js";
 import type { DiagramDoc, Failure, Gesture, Metrics, MNode, ModelNode, PickItem } from "./index.js";
@@ -17,6 +18,8 @@ export function behaviorTests(c: Ctx): Test[] {
   const { api, folder } = c;
   const uriOf = (name: string) => vscode.Uri.joinPath(folder, name);
   const onDisk = (name: string) => readFileSync(uriOf(name).fsPath, "utf8");
+  const settled = (name: string, want: SettledWant, ms: number, what: string, detail?: () => string) => waitSettled(uriOf(name), want, ms, what, detail);
+  const settledText = (name: string, where: (text: string) => boolean, ms: number, what: string, detail?: () => string) => waitSettledText(uriOf(name), where, ms, what, detail);
   const diskDiagram = (name: string) => JSON.parse(onDisk(name)) as Omit<DiagramDoc, "edges"> & { edges: { id: string; source: string; target: string; ref?: string; locator?: { kind: string; ends: string[] } }[] };
   const mem = (name: string) => api.diagram.state(uriOf(name)).doc as unknown as Omit<DiagramDoc, "edges"> & { edges: { id: string; ref?: string; locator?: { kind: string; ends: string[] } }[] };
   const metrics = (name: string) => api.diagram.metrics(uriOf(name));
@@ -290,7 +293,7 @@ export function behaviorTests(c: Ctx): Test[] {
       const root = id("deliverOrder");
       script.input = "pack2";
       await gesture(diagram, { kind: "palette", item: "action", id: root, x: 30, y: 60 });
-      await waitFor(() => onDisk(model).includes("action pack2;"), 15000, "the action is on disk");
+      await settled(model, { present: ["action pack2;"] }, 15000, "the action is on disk");
       await savedAndClean(model);
       assert.strictEqual(onDisk(model).replace(/\n    action pack2;/, ""), original, "everything else is byte-identical");
       await waitFor(() => diskDiagram(diagram).nodes.some((n) => n.ref === "BhAct::deliverOrder::pack2" && n.parent === root), 15000, "a pack2 node inside deliverOrder, in the file on disk");
@@ -298,7 +301,7 @@ export function behaviorTests(c: Ctx): Test[] {
       // a succession from retry to ship
       const withAction = onDisk(model);
       await gesture(diagram, { kind: "connect", source: id("deliverOrder::retry"), target: id("deliverOrder::ship"), relation: "succession" });
-      await waitFor(() => onDisk(model).includes("first retry then ship;"), 15000, "the succession is on disk");
+      await settled(model, { present: ["first retry then ship;"] }, 15000, "the succession is on disk");
       await savedAndClean(model);
       assert.match(onDisk(model), /flow of Parcel from pack\.parcel to ship\.parcel;\n(.*\n)*?\s*first retry then ship;\n/, "after the nodes it connects, in the owning action");
       await waitFor(() => diskDiagram(diagram).edges.some((e) => e.locator?.kind === "succession" && e.locator.ends.join() === "retry,ship"), 15000, "the edge is in the diagram file");
@@ -314,22 +317,22 @@ export function behaviorTests(c: Ctx): Test[] {
       assert.strictEqual(onDisk(model), text, "nothing changed");
       // undo reverses the succession (text and edge), then the action
       await vscode.commands.executeCommand("undo");
-      await waitFor(() => onDisk(model) === withAction, 15000, "undo removes the succession");
+      await settled(model, { equals: withAction }, 15000, "undo removes the succession");
       await waitFor(() => !diskDiagram(diagram).edges.some((e) => e.locator?.ends.join() === "retry,ship"), 15000, "the edge is gone from the file");
       await vscode.commands.executeCommand("undo");
-      await waitFor(() => onDisk(model) === original, 15000, "undo removes the action");
+      await settled(model, { equals: original }, 15000, "undo removes the action");
     })],
 
     ["Start and Done from the palette: `first start;` first and `then done;` last, saved at once, one undo each, once only; Add Item on the action writes an in item and the items compartment lists it", scenario("BhPseudo", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
       const root = id("deliverOrder");
       assert.ok(!mem(diagram).nodes.some((n) => (n as { locator?: { kind: string } }).locator?.kind === "start"), "no start node yet");
       await gesture(diagram, { kind: "palette", item: "start", id: root, x: 30, y: 20 });
-      await waitFor(() => /deliverOrder \{\s*first start;/.test(onDisk(model)), 15000, "first start; is first in the body on disk");
+      await settled(model, { present: [/deliverOrder \{\s*first start;/] }, 15000, "first start; is first in the body on disk");
       await savedAndClean(model);
       await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "start")), "the start node is drawn");
       const withStart = onDisk(model);
       await gesture(diagram, { kind: "palette", item: "done", id: root, x: 30, y: 300 });
-      await waitFor(() => /\}\s*then done;\s*flow of Parcel/.test(onDisk(model)), 15000, "then done; follows the last node on disk");
+      await settled(model, { present: [/\}\s*then done;\s*flow of Parcel/] }, 15000, "then done; follows the last node on disk");
       await savedAndClean(model);
       await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "done")), "the done node is drawn");
       // a second start is refused with a message and nothing changes
@@ -342,15 +345,15 @@ export function behaviorTests(c: Ctx): Test[] {
       // Add Item: name, direction (the first choice, in) and no type
       script.input = "crate";
       await gesture(diagram, { kind: "menu", id: root, action: "addItem" });
-      await waitFor(() => /in item crate;/.test(onDisk(model)), 15000, "the item is on disk");
+      await settled(model, { present: [/in item crate;/] }, 15000, "the item is on disk");
       await savedAndClean(model);
       await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.text?.includes("crate"))), "the item is listed");
       await vscode.commands.executeCommand("undo");
-      await waitFor(() => !/in item crate;/.test(onDisk(model)) && onDisk(model).includes("then done;"), 15000, "undo removes the item");
+      await settled(model, { present: ["then done;"], absent: [/in item crate;/] }, 15000, "undo removes the item");
       await vscode.commands.executeCommand("undo");
-      await waitFor(() => !onDisk(model).includes("then done;"), 15000, "undo removes done");
+      await settled(model, { absent: ["then done;"] }, 15000, "undo removes done");
       await vscode.commands.executeCommand("undo");
-      await waitFor(() => onDisk(model) === original, 15000, "undo removes start");
+      await settled(model, { equals: original }, 15000, "undo removes start");
       void withStart;
     }, { text: (t) => t.replace("first start;\n    then action pack", "action pack").replace("    then done;\n", "") })],
 
@@ -366,17 +369,17 @@ export function behaviorTests(c: Ctx): Test[] {
       assert.ok(spot, "the owner has a free spot for a fork");
       await gesture(diagram, { kind: "palette", item: "fork", id: root, ...spot! });
       assert.strictEqual((await metrics(diagram)).inlineEditor, false, "a control node is placed without the inline input");
-      await waitFor(() => onDisk(model).includes("fork fork1;"), 15000, "the fork is on disk");
+      await settled(model, { present: ["fork fork1;"] }, 15000, "the fork is on disk");
       await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "fork")), "the fork bar is drawn");
       await gesture(diagram, { kind: "connect", source: id("deliverOrder::retry"), target: id("deliverOrder::fork1"), relation: "succession" });
-      await waitFor(() => onDisk(model).includes("first retry then fork1;"), 15000, "the succession to the fork is on disk");
+      await settled(model, { present: ["first retry then fork1;"] }, 15000, "the succession to the fork is on disk");
       await clearly(diagram, "after adding a fork");
     })],
 
     ["Draw a succession from an action to an unnamed fork: the fork is named fork1 in the same edit, the node keeps its place, one undo reverses both", scenario("BhFork", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
       const forkId = id("fork");
       await gesture(diagram, { kind: "connect", source: id("deliverOrder::retry"), target: forkId, relation: "succession" });
-      await waitFor(() => onDisk(model).includes("fork fork1;") && onDisk(model).includes("first retry then fork1;"), 15000, "the fork is named and the succession is on disk");
+      await settled(model, { present: ["fork fork1;", "first retry then fork1;"] }, 15000, "the fork is named and the succession is on disk");
       await waitFor(() => mem(diagram).nodes.some((n) => n.id === forkId && n.ref === "BhFork::deliverOrder::fork1"), 15000, "the diagram node refers to the new name");
       await c.eventually(async () => {
         const mm = await metrics(diagram);
@@ -387,7 +390,7 @@ export function behaviorTests(c: Ctx): Test[] {
       await savedAndClean(model);
       await api.model.ready;
       await vscode.commands.executeCommand("undo");
-      await waitFor(() => onDisk(model) === original, 15000, "one undo removes the naming and the succession", () => {
+      await settled(model, { equals: original }, 15000, "one undo removes the naming and the succession", () => {
         const d = textDoc(model);
         const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
         const input = tab?.input as { uri?: vscode.Uri; viewType?: string } | undefined;
@@ -407,12 +410,12 @@ export function behaviorTests(c: Ctx): Test[] {
       assert.deepStrictEqual(m0.palette, ["State", "Start", "Done", "Transition"], "the State Transition palette");
       script.input = "idle";
       await gesture(diagram, { kind: "palette", item: "state", id: id("lamp"), x: 30, y: 40 });
-      await waitFor(() => onDisk(model).includes("state idle;"), 15000, "the state is on disk");
+      await settled(model, { present: ["state idle;"] }, 15000, "the state is on disk");
       await savedAndClean(model);
       assert.strictEqual(onDisk(model).replace(/\n    state idle;/, ""), original, "everything else is byte-identical");
       await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "state" && n.text?.includes("idle"))), "an idle node is drawn");
       await gesture(diagram, { kind: "connect", source: id("lamp::off"), target: id("lamp::idle"), relation: "transition" });
-      await waitFor(() => onDisk(model).includes("transition first off then idle;"), 15000, "the transition is on disk");
+      await settled(model, { present: ["transition first off then idle;"] }, 15000, "the transition is on disk");
       await savedAndClean(model);
       const isNew = (e: { locator?: { kind: string; ends: string[] } }) => e.locator?.kind === "transition" && e.locator.ends.join() === "off,idle";
       await waitFor(() => mem(diagram).edges.some(isNew), 15000, "the edge is in the document");
@@ -424,7 +427,7 @@ export function behaviorTests(c: Ctx): Test[] {
         assert.ok(p.fields["trigger"] && p.fields["guard"] && p.fields["effect"], "the panel has trigger, guard and effect fields");
       }, "the properties panel shows the transition");
       await gesture(diagram, { kind: "property", field: "trigger", value: "TurnOn" });
-      await waitFor(() => onDisk(model).includes("transition first off accept TurnOn then idle;"), 15000, "the trigger is written");
+      await settled(model, { present: ["transition first off accept TurnOn then idle;"] }, 15000, "the trigger is written");
       await savedAndClean(model);
       await c.eventually(async () => {
         const es = (await metrics(diagram)).edges;
@@ -434,7 +437,7 @@ export function behaviorTests(c: Ctx): Test[] {
       await clearly(diagram, "after drawing a transition");
       // one undo per step
       await vscode.commands.executeCommand("undo");
-      await waitFor(() => onDisk(model).includes("transition first off then idle;") && !onDisk(model).includes("accept TurnOn then idle"), 15000, "undo reverts the trigger");
+      await settled(model, { present: ["transition first off then idle;"], absent: ["accept TurnOn then idle"] }, 15000, "undo reverts the trigger");
     })],
 
     ["State authoring: Start and Done from the palette, entry/do/exit from the state's menu, Add Transition from the transitions compartment; each saved at once and one undo step", scenario("BhStAuth", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, id, original }) => {
@@ -531,7 +534,7 @@ export function behaviorTests(c: Ctx): Test[] {
       assert.strictEqual(textDoc(model)?.isDirty, false);
       await gesture(diagram, { kind: "property", field: "guard", value: "powerAvailable and ready" });
       await gesture(diagram, { kind: "property", field: "effect", value: "action logEvent2" });
-      await waitFor(() => onDisk(model).includes("if powerAvailable and ready do action logEvent2 then operating;"), 15000, "the new guard and effect are written");
+      await settled(model, { present: ["if powerAvailable and ready do action logEvent2 then operating;"] }, 15000, "the new guard and effect are written");
       assert.match(onDisk(model), /transition off_to_on first off accept TurnOn if powerAvailable and ready do action logEvent2 then operating;/, "the whole statement, name kept");
       await c.eventually(async () => assert.ok((await metrics(diagram)).edges.some((e) => e.label === "off_to_on: TurnOn [powerAvailable and ready] / action logEvent2")), "the label follows");
     })],
@@ -559,7 +562,7 @@ export function behaviorTests(c: Ctx): Test[] {
       assert.deepStrictEqual(m0.palette, ["Message"]);
       script.input = "confirm";
       await gesture(diagram, { kind: "connect", source: id("OrderInteraction::customer"), target: id("OrderInteraction::warehouse"), relation: "message" });
-      await waitFor(() => onDisk(model).includes("then message confirm from customer to warehouse;"), 15000, "the message is on disk");
+      await settled(model, { present: ["then message confirm from customer to warehouse;"] }, 15000, "the message is on disk");
       await savedAndClean(model);
       assert.strictEqual(onDisk(model).replace(/\n    then message confirm from customer to warehouse;/, ""), original, "everything else is byte-identical");
       await c.eventually(async () => {
@@ -573,7 +576,7 @@ export function behaviorTests(c: Ctx): Test[] {
       await waitFor(() => diskDiagram(diagram).edges.some((e) => e.ref === "BhSeq::OrderInteraction::confirm"), 15000, "the edge is in the diagram file");
       await clearly(diagram, "after adding a message");
       await vscode.commands.executeCommand("undo");
-      await waitFor(() => onDisk(model) === original, 15000, "undo removes the message from the text");
+      await settled(model, { equals: original }, 15000, "undo removes the message from the text");
       await waitFor(() => !diskDiagram(diagram).edges.some((e) => e.ref === "BhSeq::OrderInteraction::confirm"), 15000, "and the edge from the diagram file");
     })],
 
@@ -604,18 +607,18 @@ export function behaviorTests(c: Ctx): Test[] {
         // 1. from the diagram
         if (kind === "actionFlow") {
           await gesture(diagram, { kind: "connect", source: id("deliverOrder::retry"), target: id("deliverOrder::ship"), relation: "succession" });
-          await waitFor(() => onDisk(model).includes("first retry then ship;"), 15000, "the diagram's succession is on disk");
+          await settled(model, { present: ["first retry then ship;"] }, 15000, "the diagram's succession is on disk");
         } else if (kind === "stateTransition") {
           script.input = "idle";
           await gesture(diagram, { kind: "palette", item: "state", id: id("lamp"), x: 30, y: 40 });
-          await waitFor(() => onDisk(model).includes("state idle;"), 15000, "the state is on disk");
+          await settled(model, { present: ["state idle;"] }, 15000, "the state is on disk");
           await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "state" && n.text?.includes("idle"))), "the idle node is drawn");
           await gesture(diagram, { kind: "connect", source: id("lamp::off"), target: id("lamp::idle"), relation: "transition" });
-          await waitFor(() => onDisk(model).includes("transition first off then idle;"), 15000, "the transition is on disk");
+          await settled(model, { present: ["transition first off then idle;"] }, 15000, "the transition is on disk");
         } else {
           script.input = "confirm";
           await gesture(diagram, { kind: "connect", source: id("OrderInteraction::customer"), target: id("OrderInteraction::warehouse"), relation: "message" });
-          await waitFor(() => onDisk(model).includes("then message confirm from customer to warehouse;"), 15000, "the diagram's message is on disk");
+          await settled(model, { present: ["then message confirm from customer to warehouse;"] }, 15000, "the diagram's message is on disk");
         }
         await savedAndClean(model);
         // 2. from an agent, placed on the same open diagram
@@ -625,7 +628,7 @@ export function behaviorTests(c: Ctx): Test[] {
         const made = await viaLm("sysml_create_relationship", call);
         assert.ok(JSON.parse(made.text).filesChanged.length === 1, made.text);
         const wanted = kind === "actionFlow" ? "first start then retry;" : kind === "stateTransition" ? "transition first idle accept Reset if ok then off;" : "then message deliver of Shipment from warehouse to customer;";
-        await waitFor(() => onDisk(model).includes(wanted), 15000, "the agent's statement is on disk");
+        await settled(model, { present: [wanted] }, 15000, "the agent's statement is on disk");
         await savedAndClean(model);
         assert.strictEqual(api.model.index.getDocument(vscode.Uri.file(uriOf(model).fsPath).toString())?.errors.length, 0, "the model parses");
         // 3. save the diagram, close, reopen
@@ -674,7 +677,7 @@ export function behaviorTests(c: Ctx): Test[] {
       script.confirm = true;
       await gesture(diagram, { kind: "menu", id: off, action: "deleteModel" });
       // A half-written file (truncated by the save) also lacks "state off;": wait for the saved, settled text, not just for the absence.
-      await waitFor(() => { const d = onDisk(model); return d.includes("state operating") && !d.includes("state off;") && textDoc(model)?.isDirty === false && textDoc(model)?.getText() === d; }, 15000, "the state is deleted and the text is saved and equal to its buffer");
+      await settled(model, { present: ["state operating"], absent: ["state off;"] }, 15000, "the state is deleted and the text is saved and equal to its buffer");
       assert.strictEqual(rec.confirms.length, 1);
       for (const t of ["off_to_on", "on_to_off", "first start then off"]) assert.ok(rec.confirms[0]!.detail.includes(t), `the confirmation lists ${t}: ${rec.confirms[0]!.detail}`);
       const t = onDisk(model);
@@ -683,10 +686,10 @@ export function behaviorTests(c: Ctx): Test[] {
       assert.strictEqual(api.model.index.getDocument(vscode.Uri.file(uriOf(model).fsPath).toString())?.errors.length, 0, "the model still parses");
       await waitFor(() => !diskDiagram(diagram).nodes.some((n) => n.id === off) && diskDiagram(diagram).edges.length === 1 /* low_to_high */, 15000, "the nodes and edges are gone from the diagram file");
       // Settle first, as the editing tests do: the delete's save and re-parse must be finished, or the undo races them.
-      await waitFor(() => textDoc(model)?.isDirty === false && textDoc(model)?.getText() === onDisk(model), 15000, "the deleted text is saved and equal to its buffer");
+      await settled(model, {}, 15000, "the deleted text is saved and equal to its buffer");
       await api.model.ready;
       await vscode.commands.executeCommand("undo");
-      await waitFor(() => onDisk(model) === original, 15000, "one undo restores the text exactly");
+      await settled(model, { equals: original }, 15000, "one undo restores the text exactly");
     })],
 
     ["Delete from Model: a transition edge and a message edge are found by locator and deleted; a succession written as `then` cannot be deleted on its own", scenario("BhDel2", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, edge }) => {
@@ -694,7 +697,7 @@ export function behaviorTests(c: Ctx): Test[] {
       await gesture(diagram, { kind: "selectEdge", id: eid });
       await gesture(diagram, { kind: "menu", id: eid, action: "deleteModel" });
       // A half-written file also lacks "on_to_off": wait for the saved, settled text with the other transition present.
-      await waitFor(() => { const d = onDisk(model); return d.includes("off_to_on") && !d.includes("on_to_off") && textDoc(model)?.isDirty === false && textDoc(model)?.getText() === d; }, 15000, "the transition is deleted and the text is saved and settled");
+      await settled(model, { present: ["off_to_on"], absent: ["on_to_off"] }, 15000, "the transition is deleted and the text is saved and settled");
       assert.ok(onDisk(model).includes("off_to_on"), "the other transition stays");
       await waitFor(() => !diskDiagram(diagram).edges.some((e) => e.id === eid), 15000, "its edge is gone from the diagram file");
       assert.strictEqual(rec.confirms.length, 1, "asked once");
@@ -704,7 +707,7 @@ export function behaviorTests(c: Ctx): Test[] {
       const eid = edge((e) => e.ref === "BhDel3::OrderInteraction::pickGoods");
       await gesture(diagram, { kind: "menu", id: eid, action: "deleteModel" });
       // A half-written file also lacks "pickGoods": wait for the saved, settled text with the following message present.
-      await waitFor(() => { const d = onDisk(model); return d.includes("then message sendReceipt") && !d.includes("pickGoods") && textDoc(model)?.isDirty === false && textDoc(model)?.getText() === d; }, 15000, "the message is deleted and the text is saved and settled");
+      await settled(model, { present: ["then message sendReceipt"], absent: ["pickGoods"] }, 15000, "the message is deleted and the text is saved and settled");
       assert.ok(onDisk(model).includes("then message sendReceipt"), "the following message stays");
       await waitFor(() => !diskDiagram(diagram).edges.some((e) => e.id === eid), 15000, "its arrow is gone from the diagram file");
       await c.eventually(async () => assert.strictEqual((await metrics(diagram)).edges.length, 2), "two arrows remain");
@@ -780,7 +783,7 @@ export function behaviorTests(c: Ctx): Test[] {
       await gesture(diagram, { kind: "hoverNode", id: id("lamp::off") });
       await c.eventually(async () => assert.strictEqual((await metrics(diagram)).connectHandles, 4), "four handles show on the hovered state");
       await gesture(diagram, { kind: "connectDrag", source: id("lamp::off"), side: "R", target: id("lamp::operating") });
-      await waitFor(() => onDisk(model).includes("transition first off then operating;"), 15000, "the transition is on disk");
+      await settled(model, { present: ["transition first off then operating;"] }, 15000, "the transition is on disk");
       await savedAndClean(model);
       const isNew = (e: { locator?: { kind: string; ends: string[] } }) => e.locator?.kind === "transition" && e.locator.ends.join() === "off,operating";
       await waitFor(() => mem(diagram).edges.some(isNew), 15000, "the edge is in the document");
@@ -808,12 +811,12 @@ export function behaviorTests(c: Ctx): Test[] {
       assert.strictEqual(onDisk(model), original, "a line without a target is never written");
       png("authoring-quick-bar.png", await api.diagram.pngWindow(uriOf(diagram), "editor-dark"));
       await gesture(diagram, { kind: "quickBar", item: "fork" });
-      await waitFor(() => onDisk(model).includes("fork fork1;") && onDisk(model).includes("first retry then fork1;"), 15000, "the fork and the succession are on disk");
+      await settled(model, { present: ["fork fork1;", "first retry then fork1;"] }, 15000, "the fork and the succession are on disk");
       await savedAndClean(model);
       await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "fork")), "the fork is drawn");
       await api.model.ready;
       await vscode.commands.executeCommand("undo");
-      await waitFor(() => onDisk(model) === original, 15000, "one undo removes both");
+      await settled(model, { equals: original }, 15000, "one undo removes both");
     })],
     ["Quick bar: Escape writes nothing", scenario("AuQuickEsc", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
       const m0 = await metrics(diagram);
@@ -835,7 +838,7 @@ export function behaviorTests(c: Ctx): Test[] {
       await c.eventually(async () => { const m = await metrics(diagram); assert.strictEqual(m.inline?.purpose, "quick", "the name is asked in the inline input"); assert.strictEqual(m.inline?.value, "state1"); }, "the quick bar's State opens the inline input with the default name");
       assert.ok(!onDisk(model).includes("state1"), "nothing is written before the name is confirmed");
       await gesture(diagram, { kind: "inline", end: "enter" });
-      await waitFor(() => onDisk(model).includes("state state1;") && onDisk(model).includes("transition first off then state1;"), 15000, "the state and the transition are on disk");
+      await settled(model, { present: ["state state1;", "transition first off then state1;"] }, 15000, "the state and the transition are on disk");
       await savedAndClean(model);
     })],
     ["Quick bar State then Escape in the inline input: nothing is written and the ghost line and node are gone; a typed name is the one written", scenario("AuQuickEsc2", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, id, original }) => {
@@ -853,13 +856,13 @@ export function behaviorTests(c: Ctx): Test[] {
       await c.eventually(async () => assert.deepStrictEqual((await metrics(diagram)).quickBar, ["state"]), "the quick bar shows again");
       await gesture(diagram, { kind: "quickBar", item: "state" });
       await gesture(diagram, { kind: "inline", text: "blinking", end: "enter" });
-      await waitFor(() => onDisk(model).includes("state blinking;") && onDisk(model).includes("transition first off then blinking;"), 15000, "the typed name is written with the transition");
+      await settled(model, { present: ["state blinking;", "transition first off then blinking;"] }, 15000, "the typed name is written with the transition");
       await savedAndClean(model);
     })],
     ["Retarget a succession: dragging the target end onto a fork rewrites the then target and keeps the rest", scenario("AuRetarget", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, edge }) => {
       const eid = edge((e) => e.locator?.kind === "succession" && e.locator.ends.join() === "extra,ship");
       await gesture(diagram, { kind: "reconnectDrag", id: eid, end: "target", target: id("deliverOrder::gate") });
-      await waitFor(() => onDisk(model).includes("first extra then gate;"), 15000, "the then target is rewritten");
+      await settled(model, { present: ["first extra then gate;"] }, 15000, "the then target is rewritten");
       assert.ok(!onDisk(model).includes("first extra then ship;"));
       await savedAndClean(model);
       await c.eventually(async () => assert.strictEqual((await metrics(diagram)).edges.find((e) => e.id === eid)?.target, id("deliverOrder::gate")), "the line ends at the fork");
@@ -896,7 +899,7 @@ export function behaviorTests(c: Ctx): Test[] {
       // an agent adds a transition: the same statement the diagram writes
       const r = await viaLm("sysml_create_relationship", { kind: "transition", owner: "BhAg::lamp", source: "operating", target: "off", trigger: "Reset", diagram });
       assert.ok(JSON.parse(r.text).filesChanged.length === 1, r.text);
-      await waitFor(() => onDisk(model).includes("transition first operating accept Reset then off;"), 15000, "the agent's transition is on disk");
+      await settled(model, { present: ["transition first operating accept Reset then off;"] }, 15000, "the agent's transition is on disk");
       await savedAndClean(model);
       await c.eventually(async () => assert.ok((await metrics(diagram)).edges.some((e) => e.label === "Reset")), "the open diagram shows it");
       await vscode.commands.executeCommand("undo");
@@ -908,7 +911,7 @@ export function behaviorTests(c: Ctx): Test[] {
       const m = await metrics(diagram);
       const off = nodeOf(m, id("lamp::off")), op = nodeOf(m, id("lamp::operating"));
       await gesture(diagram, { kind: "drag", id: off.id, dx: Math.round(op.x + op.w / 2 - (off.x + off.w / 2)), dy: Math.round(op.y + 20 - (off.y + off.h / 2)), hold: 700 });
-      await waitFor(() => /state operating \{[^}]*state off;/.test(onDisk(model)), 20000, "off is declared inside operating");
+      await settled(model, { present: [/state operating \{[^}]*state off;/] }, 20000, "off is declared inside operating");
       await savedAndClean(model);
       const text = onDisk(model);
       assert.ok(!/^ {4}state off;$/m.test(text), "the old declaration is gone");
@@ -916,18 +919,18 @@ export function behaviorTests(c: Ctx): Test[] {
       await c.eventually(async () => assert.strictEqual(nodeOf(await metrics(diagram), id("lamp::operating::off")).parent, id("lamp::operating")), "the node sits inside operating and follows it");
       assert.ok(!(await metrics(diagram)).nodes.some((n) => n.shape === "unresolved"), "every node still resolves");
       await vscode.commands.executeCommand("undo");
-      await waitFor(() => onDisk(model) === original, 20000, "one undo restores the text").catch((e: Error) => assert.fail(`${e.message}\n${onDisk(model)}`));
+      await settled(model, { equals: original }, 20000, "one undo restores the text").catch((e: Error) => assert.fail(`${e.message}\n${onDisk(model)}`));
     })],
 
     ["Drag a nested state out onto the diagram root: it is declared in the root again; a name clash is refused with a reason and nothing changes", scenario("AuOut", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, id, original }) => {
       const m = await metrics(diagram);
       const low = nodeOf(m, id("lamp::operating::low")), lamp = nodeOf(m, id("lamp"));
       await gesture(diagram, { kind: "drag", id: low.id, dx: Math.round(lamp.x + lamp.w - 30 - (low.x + low.w / 2)), dy: Math.round(lamp.y + lamp.h - 20 - (low.y + low.h / 2)), hold: 700 });
-      await waitFor(() => /^ {4}state low;$/m.test(onDisk(model)) && !/state operating \{[^}]*state low;/.test(onDisk(model)), 20000, "low is declared in lamp");
+      await settled(model, { present: [/^ {4}state low;$/m], absent: [/state operating \{[^}]*state low;/] }, 20000, "low is declared in lamp");
       await savedAndClean(model);
       await c.eventually(async () => assert.strictEqual((await metrics(diagram)).nodes.find((n) => n.id === low.id)?.parent, id("lamp")), "the node now sits in lamp");
       await vscode.commands.executeCommand("undo");
-      await waitFor(() => onDisk(model) === original, 20000, "undo moves it back").catch((e: Error) => assert.fail(`${e.message}\n${onDisk(model)}`));
+      await settled(model, { equals: original }, 20000, "undo moves it back").catch((e: Error) => assert.fail(`${e.message}\n${onDisk(model)}`));
     })],
 
     ["A drop on the edge of a sibling (pointer less than 12 px inside it) does not nest: the move is a layout edit and the .sysml is untouched", scenario("AuEdge", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, id, original }) => {
@@ -983,7 +986,7 @@ export function behaviorTests(c: Ctx): Test[] {
       const out = m.nodes.find((p) => p.shape === "port" && p.attachedTo === pack.id)!;
       const inp = m.nodes.find((p) => p.shape === "port" && p.attachedTo === ship.id)!;
       await gesture(diagram, { kind: "connect", source: out.id, target: inp.id, relation: "flow" });
-      await waitFor(() => onDisk(model).includes("flow from pack.parcel to ship.parcel;"), 20000, "the flow is on disk").catch(async (e: Error) => assert.fail(`${e.message}\nfails: ${JSON.stringify(rec.fails)}\nnote: ${(await metrics(diagram)).properties.note}\npins: ${JSON.stringify(out)} ${JSON.stringify(inp)}\n${onDisk(model)}`));
+      await settled(model, { present: ["flow from pack.parcel to ship.parcel;"] }, 20000, "the flow is on disk").catch(async (e: Error) => assert.fail(`${e.message}\nfails: ${JSON.stringify(rec.fails)}\nnote: ${(await metrics(diagram)).properties.note}\npins: ${JSON.stringify(out)} ${JSON.stringify(inp)}\n${onDisk(model)}`));
       await savedAndClean(model);
     })],
 
@@ -1035,7 +1038,7 @@ export function behaviorTests(c: Ctx): Test[] {
         await c.eventually(async () => assert.ok((await metrics(f)).nodes.length > 0), "it renders");
         const root = mem(f).nodes.find((n) => n.ref === "AuMach")!;
         await gesture(f, { kind: "palette", item: "state", id: root.id, x: 30, y: 40, name: "running" });
-        await waitFor(() => onDisk("tmp-au-new2.sysml").includes("state running;"), 20000, "the state is written to the .sysml at once");
+        await settled("tmp-au-new2.sysml", { present: ["state running;"] }, 20000, "the state is written to the .sysml at once");
         assert.ok(!existsSync(uriOf(f).fsPath), "the diagram file still does not exist");
         // the text is saved first and the diagram change follows it, so wait for the change
         await waitFor(() => dirty(f), 15000, "the new node is content only this unsaved diagram holds, so it becomes dirty");
