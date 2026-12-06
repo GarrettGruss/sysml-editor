@@ -64,8 +64,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 12. Action flow authoring (#382)
 
-- [ ] 12.1 Start and done from the palette, items compartment with add item; planner tests and a diagram test
-- [ ] 12.2 Update `docs/editing-coverage.md`; agent tool coverage test
+- [x] 12.1 Start and done from the palette, items compartment with add item; planner tests and a diagram test
+- [x] 12.2 Update `docs/editing-coverage.md`; agent tool coverage test
 
 ## 13. Connectors (#384)
 

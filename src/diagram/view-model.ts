@@ -445,6 +445,23 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       if (!hidden.includes("doc")) out.doc = docText;
     }
     const fromName = inheritedOf(n);
+    // An action lists its item usages (`in item parcel : Parcel`), own and inherited, in an items compartment (D113).
+    if (shape === "action" && !general) {
+      const own = el.members.filter((m) => m.isUsage && m.kind === "item" && m.name !== undefined);
+      const inh = inheritedMembers(index, el).filter((m) => m.member.kind === "item" && m.member.name !== undefined);
+      if (own.length || inh.length) {
+        titles.push("items");
+        if (!hidden.includes("items")) {
+          const inherited: Record<number, string> = {};
+          const lines = own.map((m) => directed(m) + "item " + m.name + typed(m));
+          for (const { member, declaredIn } of inh) {
+            inherited[lines.length] = declaredIn.qualifiedName ?? declaredIn.name ?? "";
+            lines.push(directed(member) + "item " + member.name + typed(member));
+          }
+          out.compartments = [...(out.compartments ?? []), { title: "items", lines, ...(Object.keys(inherited).length ? { inherited } : {}) }];
+        }
+      }
+    }
     if (general && (shape === "definition" || shape === "usage")) {
       const c = compartmentsOf(el, shown, index, shape === "definition", fromName, doc.dodaf === true);
       for (const x of c) titles.push(x.title);

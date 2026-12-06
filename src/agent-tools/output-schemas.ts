@@ -99,7 +99,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
     ["activeDiagram", "hovered", "selected", "openDiagrams"],
   ),
 
-  sysml_create_element: edit({ warning: str, created: element, diagram: obj({ path: str, placed: bool }) }),
+  sysml_create_element: edit({ warning: str, created: obj({ kind: str, name: str, qualifiedName: str }, ["kind"]), diagram: obj({ path: str, placed: bool }) }),
   sysml_delete_element: edit({ deleted: str, alsoDeleted: str, warning: str, remainingReferences: int, remainingReferenceLocations: strings }),
   sysml_rename_element: edit({ warning: str, oldQualifiedName: str, qualifiedName: str, referencesUpdated: int, couldNotJudge: int }),
   sysml_set_expression: edit({ expression: str }),

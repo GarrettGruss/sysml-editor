@@ -12,11 +12,13 @@ export const CONTROL_KINDS = ["fork", "join", "decide", "merge"];
 /** Timeslices and snapshots (grammar `portionUsage`): members of an occurrence, item or part, or of another portion (D113, D116). */
 export const PORTION_KINDS = ["timeslice", "snapshot"];
 const PORTION_OWNERS = new Set(["occurrence", "occurrence def", "item", "item def", "part", "part def", ...PORTION_KINDS]);
+/** The start and done nodes of an action: written as `first start;` and `then done;`, once each (design D113). */
+export const PSEUDO_KINDS = ["start", "done"];
 /** Every kind that can be added somewhere. */
 export const ALL_KINDS: readonly string[] = [...DEFINITION_KINDS, ...USAGE_KINDS];
 
 /** Every kind an agent can create (the control nodes only inside actions). */
-export const CREATABLE_KINDS: readonly string[] = [...ALL_KINDS, ...CONTROL_KINDS, ...PORTION_KINDS];
+export const CREATABLE_KINDS: readonly string[] = [...ALL_KINDS, ...CONTROL_KINDS, ...PSEUDO_KINDS, ...PORTION_KINDS];
 
 const isActionOwner = (e: Element): boolean => e.kind === "action" || e.kind === "action def";
 
@@ -26,7 +28,7 @@ export function allowedChildKinds(owner: Element): string[] {
   if (isPackage) return [...ALL_KINDS];
   if (!(owner.isDefinition || owner.isUsage)) return [];
   const portions = PORTION_OWNERS.has(owner.kind) ? PORTION_KINDS : [];
-  return isActionOwner(owner) ? [...USAGE_KINDS, ...CONTROL_KINDS] : [...USAGE_KINDS, ...portions];
+  return isActionOwner(owner) ? [...USAGE_KINDS, ...CONTROL_KINDS, ...PSEUDO_KINDS] : [...USAGE_KINDS, ...portions];
 }
 
 /** Why `kind` cannot be added to `owner`, or undefined when it can. The only check of a kind that comes from outside. */

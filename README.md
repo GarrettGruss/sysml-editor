@@ -98,7 +98,7 @@ Use the palette to create elements and connections, rename inline, and edit in t
 
 ### Model behaviour
 
-Action Flow, State Transition and Sequence views (the picture shows an Action Flow View) draw actions, states and messages from the model, and their palettes write the SysML statements (`first a then b;`, `transition ...`, `message ...`).
+Action Flow, State Transition and Sequence views (the picture shows an Action Flow View) draw actions, states and messages from the model, and their palettes write the SysML statements (`first start;`, `then done;`, `first a then b;`, `transition ...`, `message ...`). An action node lists its items in an items compartment and offers Add Item... in its menu.
 
 ![Action Flow View of HandleEmergency with four actions joined by succession flows](docs/images/behavior-diagrams.png)
 

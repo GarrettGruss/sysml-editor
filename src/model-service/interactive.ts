@@ -64,6 +64,11 @@ export class ModelActions {
       void showWarning(wrong);
       return { ok: false, reason: wrong };
     }
+    // The start and done nodes of an action have no name: `first start;` and `then done;`.
+    if (kind === "start" || kind === "done") {
+      const r = await this.service.addElement(owner, { kind }, { ...(opts.origin ?? {}), ...(opts.placement ? { placement: opts.placement } : {}) });
+      return this.report(r, `Added ${kind} node`);
+    }
     const name =
       opts.name ??
       (await this.ui().input({

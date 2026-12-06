@@ -19,4 +19,4 @@ export function nextFreeName(stem: string, taken: ReadonlySet<string>): string {
 export const DOC_SHAPES: ReadonlySet<string> = new Set(["definition", "usage", "package", "requirement", "action", "state", "usecase"]);
 
 /** Palette kinds placed without an inline input: control nodes have no name worth asking for. */
-export const UNNAMED_KINDS: ReadonlySet<string> = new Set(["fork", "join", "decide", "merge"]);
+export const UNNAMED_KINDS: ReadonlySet<string> = new Set(["fork", "join", "decide", "merge", "start", "done"]);
