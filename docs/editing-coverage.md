@@ -21,6 +21,8 @@ Columns: *Diagram* is any diagram view that offers the construct. *Tree* is the 
 | attribute | create (General, Interconnection), rename, delete, properties | create, rename, delete | — | create, rename, delete, set properties | Values: text only. Inherited: read-only from usage. |
 | item | create (General), rename, delete, properties | create, rename, delete | — | create, rename, delete, set properties | Item type of a flow or message: text only. |
 | connection (`connect a to b;`) | create (Interconnection, between two ends) | — | — | create (`sysml_create_relationship`) | Written in the nearest common owner. Agent delete does not take a connection. Diagram delete from model not verified. |
+| timeslice, snapshot | create (General palette, on an occurrence, item or part node; dashed border), rename, delete | create, rename, delete | — | create (`sysml_create_element`), rename, delete | `timeslice t;`, `snapshot s;`, optionally typed. `portion`, the Individual and Time roles and ordering of timeslices: text only. |
+| variation, variant | text only (drawn with `«variation»` and `«variant»` keywords) | text only; configurations table (Open Configurations Table) | configurations table: choose a variant | create variation and variants, mark, choose variant (`sysml_create_variation`, `sysml_set_variant`) | The choice is `part :>> point = point::variant;` in a usage. No constraint solving. |
 | interface | text only | text only | — | text only | No create kind. Drawing not verified. |
 
 ## Behaviour

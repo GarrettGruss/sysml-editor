@@ -80,9 +80,9 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 15. Occurrences and variability (#393)
 
-- [ ] 15.1 `timeslice` and `snapshot` planners, drawing and tree; tests
-- [ ] 15.2 `variation` and `variant` planners; tests; agent tool `sysml_create_variation`
-- [ ] 15.3 Configurations table with one row per feature path; test in `src/requirements/configurations.test.ts`
+- [x] 15.1 `timeslice` and `snapshot` planners, drawing and tree; tests
+- [x] 15.2 `variation` and `variant` planners; tests; agent tool `sysml_create_variation`
+- [x] 15.3 Configurations table with one row per feature path; test in `src/requirements/configurations.test.ts`
 
 ## 16a. Editor context and lasso select (#403, #404)
 

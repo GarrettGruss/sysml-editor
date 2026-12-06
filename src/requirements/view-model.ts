@@ -5,6 +5,7 @@ import { buildDocumentModel, isAppendix, type RequirementItem, type Section, typ
 import type { BlockVM, DocumentVM, ItemVM, RelationVM, RequirementRowVM, RequirementsScope, RequirementsState, SectionVM } from "./protocol.js";
 import { isRequirement } from "./relations.js";
 import { buildMatrix, traceLine, type MatrixRow } from "./matrix.js";
+import { buildConfigurations, hasConfigurations } from "./configurations.js";
 import { buildRelations, listRequirements, type RequirementInfo, type Relations } from "./queries.js";
 
 export const statementKey = (e: Element): string => `${e.uri}#${e.range.start.offset}`;
@@ -132,18 +133,23 @@ export function documentVM(index: ModelIndex, root: Element, editable: Editable,
 
 /** The package that is the root of the scope: the package itself, or the first package of the file. */
 export function scopeRoot(index: ModelIndex, scope: RequirementsScope): Element | undefined {
+  if (scope.kind === "configurations") return index.findByQualifiedName(scope.qualifiedName).find(hasConfigurations);
   if (scope.kind === "package") return index.findByQualifiedName(scope.qualifiedName).find((e) => isPkg(e) || isRequirement(e));
   return index.getDocument(scope.uri)?.model.roots.find(isPkg);
 }
 
 export function scopeName(index: ModelIndex, scope: RequirementsScope): string {
-  if (scope.kind === "package") return scope.qualifiedName;
+  if (scope.kind === "package" || scope.kind === "configurations") return scope.qualifiedName;
   return decodeURIComponent(scope.uri.split("/").pop() ?? scope.uri);
 }
 
 export function buildState(index: ModelIndex, scope: RequirementsScope, editable: Editable = (u) => !isLibraryUri(u)): RequirementsState {
   const root = scopeRoot(index, scope);
   const name = scopeName(index, scope);
+  if (scope.kind === "configurations") {
+    if (!root) return { scopeName: name, table: { rows: [] }, problem: `The element ${name} no longer exists.` };
+    return { scopeName: name, scopeQn: name, table: { rows: [] }, configurations: buildConfigurations(index, root, editable) };
+  }
   if (scope.kind === "package" && !root) return { scopeName: name, table: { rows: [] }, problem: `The package ${name} no longer exists.` };
   const rel = buildRelations(index);
   const infos = scope.kind === "package" ? listRequirements(index, root!, rel) : listRequirements(index, scope.uri, rel);

@@ -134,7 +134,7 @@ function drawNodeBody(n: VmNode, b: Box, o: SvgOptions, measure: Measure, select
   const inh = n.inherited !== undefined;
   const stroke: Role = warn ? "warn" : inh ? "subtext" : "line";
   const fill: Role = inh ? "inherited" : "node";
-  const dash = warn || inh ? ' stroke-dasharray="5 3"' : "";
+  const dash = warn || inh || n.dashed ? ' stroke-dasharray="5 3"' : "";
   const sw = n.shape === "requirement" ? ' stroke-width="1.5"' : "";
   let g = `<g data-node="${esc(n.id)}" data-shape="${n.shape}" role="img" aria-label="${esc(nodeName(n) + (inh ? " (inherited from " + n.inherited!.from + ")" : ""))}"${inh ? ' data-inherited="true"' : ""}${selected ? ' data-selected="true" aria-current="true"' : ""} transform="translate(${f(b.x)} ${f(b.y)})">`;
   if (n.shape === "port") {

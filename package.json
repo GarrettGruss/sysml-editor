@@ -323,6 +323,11 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.openConfigurationsTable",
+        "title": "Open Configurations Table",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.copyDocumentAnnotations",
         "title": "Copy Document Annotations Library to Workspace",
         "category": "SysML"
@@ -630,6 +635,11 @@
           "command": "sysml.openRequirementsEditor",
           "when": "view == sysmlModel && viewItem =~ /^sysmlElement/",
           "group": "requirements@1"
+        },
+        {
+          "command": "sysml.openConfigurationsTable",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement/",
+          "group": "requirements@2"
         },
         {
           "command": "sysml.tree.newFile",
@@ -1751,7 +1761,7 @@
       {
         "name": "sysml_create_element",
         "displayName": "SysML: Create Element",
-        "modelDescription": "Create a new element in the model by inserting its declaration into the owner's .sysml source, exactly as the diagram palette and the tree's Add Child do (minimal text edit, indentation copied, a body created when the owner ends in `;`). `owner` is the qualified name of the package, definition or usage to add it to (a feature a usage only inherits cannot be the owner; add to the usage itself). `kind` is one of: package, part def, port def, attribute def, item def, action def, state def, requirement def, verification def, part, port, attribute, item, action, state, requirement, verification, fork, join, decide, merge. `state` and `state def` add states (inside a state or state definition they are nested states); `fork`, `join`, `decide` and `merge` add control nodes and are only allowed inside an action or action definition: give them a name, because successions refer to nodes by name. Optional `value` for an attribute (`attribute id = \"NENA-i3\";`), `type` (qualified name or name of a definition of the matching kind; an import is added when needed; a bare scalar name such as `String`, `Integer`, `Real` or `Boolean` resolves to `ScalarValues::String` etc. when nothing else has that name, with the import added), `multiplicity` (e.g. 0..1 or *), `shortName` and `documentation`. `ref: true` adds a reference usage (`ref item standard : Standards::IetfSip;`) that cites an element instead of owning one: give `type` as the cited element's definition. `metadata` adds metadata usages in the same edit (`#Capability` prefixes and `@Vision { text = \"...\"; }` annotations). With `diagram`, a node for the new element is also placed on that diagram. The edit is applied directly, the file is saved, and the user can undo it in one step. Returns JSON with the new element's qualifiedName, the files changed and (with `diagram`) the placement. Refused for files with syntax errors, in an untrusted workspace and for names that already exist in the owner. Not for deleting (sysml_delete_element) or changing (sysml_set_element_properties).",
+        "modelDescription": "Create a new element in the model by inserting its declaration into the owner's .sysml source, exactly as the diagram palette and the tree's Add Child do (minimal text edit, indentation copied, a body created when the owner ends in `;`). `owner` is the qualified name of the package, definition or usage to add it to (a feature a usage only inherits cannot be the owner; add to the usage itself). `kind` is one of: package, part def, port def, attribute def, item def, action def, state def, requirement def, verification def, part, port, attribute, item, action, state, requirement, verification, fork, join, decide, merge, timeslice, snapshot. `state` and `state def` add states (inside a state or state definition they are nested states); `fork`, `join`, `decide` and `merge` add control nodes and are only allowed inside an action or action definition: give them a name, because successions refer to nodes by name. Optional `value` for an attribute (`attribute id = \"NENA-i3\";`), `type` (qualified name or name of a definition of the matching kind; an import is added when needed; a bare scalar name such as `String`, `Integer`, `Real` or `Boolean` resolves to `ScalarValues::String` etc. when nothing else has that name, with the import added), `multiplicity` (e.g. 0..1 or *), `shortName` and `documentation`. `ref: true` adds a reference usage (`ref item standard : Standards::IetfSip;`) that cites an element instead of owning one: give `type` as the cited element's definition. `metadata` adds metadata usages in the same edit (`#Capability` prefixes and `@Vision { text = \"...\"; }` annotations). With `diagram`, a node for the new element is also placed on that diagram. The edit is applied directly, the file is saved, and the user can undo it in one step. Returns JSON with the new element's qualifiedName, the files changed and (with `diagram`) the placement. Refused for files with syntax errors, in an untrusted workspace and for names that already exist in the owner. Not for deleting (sysml_delete_element) or changing (sysml_set_element_properties).",
         "toolReferenceName": "sysmlCreateElement",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1790,7 +1800,9 @@
                 "fork",
                 "join",
                 "decide",
-                "merge"
+                "merge",
+                "timeslice",
+                "snapshot"
               ],
               "description": "What to create."
             },
@@ -2468,6 +2480,140 @@
               "description": "Name of the copy, for a single element. Default `<name>_copy`."
             }
           },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_create_variation",
+        "displayName": "SysML: Create Variation",
+        "modelDescription": "Variability: create a variation, add variants to one, or change what is a variation. A variation is `variation part def V { variant part a; variant part b; }` or a usage `variation part x { variant part a; }`; a variant is one of its choices. Three modes. (1) Create: give `owner`, `name` and optionally `kind` (part, item, attribute, port, action, state or occurrence; default part), `definition: true` for a `variation <kind> def`, `type` (a variation usage's definition) and `variants` (names, or { name, type }). (2) Add variants: give `variation` (the qualified name of an existing variation) and `variants`. (3) Change: give `element` with `asVariation: true|false` (adds or removes the `variation` keyword; removing is refused while it has variants) or `asVariant: true` (marks a member of a variation `variant`). Saved at once, one undo step. Refused, with nothing changed, for a name that exists, an element that is not a variation, a library or read-only file, files with syntax errors and an untrusted workspace. Choosing a variant of a variation point is sysml_set_variant. Returns JSON with the qualifiedName of what was created or changed and the usual edit result.",
+        "toolReferenceName": "sysmlCreateVariation",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Create: qualified name of the package, definition or usage that gets the variation."
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Create: name of the variation."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "part",
+                "item",
+                "attribute",
+                "port",
+                "action",
+                "state",
+                "occurrence"
+              ],
+              "description": "Create: the kind of the variation. Default part."
+            },
+            "definition": {
+              "type": "boolean",
+              "description": "Create: a `variation <kind> def` instead of a usage."
+            },
+            "type": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Create: definition that types a variation usage."
+            },
+            "variants": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "description": "Create or add: the variants, each a name or { name, type }."
+            },
+            "variation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Add variants: qualified name of the variation."
+            },
+            "element": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Change: qualified name of the element to turn into a variation or variant."
+            },
+            "asVariation": {
+              "type": "boolean",
+              "description": "Change: true makes `element` a variation, false makes it an ordinary element again."
+            },
+            "asVariant": {
+              "type": "boolean",
+              "description": "Change: true marks `element`, a member of a variation, as a variant."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_set_variant",
+        "displayName": "SysML: Set Variant",
+        "modelDescription": "Choose the variant of a variation point in a usage (a configuration): `part :>> engine = engine::four;` is written in `usage`, or the value of the redefinition already there is replaced. `point` is the name of the variation point the usage inherits (or a qualified name), `variant` the name of one of its variants; without `variant` the choice is cleared. The definition that declares the variation point is never edited. Saved at once, one undo step. Refused for a definition (choose in a usage), a variant that is not one of the point's, library or read-only files, files with syntax errors and an untrusted workspace.",
+        "toolReferenceName": "sysmlSetVariant",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "usage": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the usage that makes the choice."
+            },
+            "point": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the variation point (a feature the usage inherits)."
+            },
+            "variant": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the variant to choose; omit to clear the choice."
+            }
+          },
+          "required": [
+            "usage",
+            "point"
+          ],
           "additionalProperties": false
         }
       },

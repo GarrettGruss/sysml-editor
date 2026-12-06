@@ -1,11 +1,12 @@
 /** Messages between the extension host and the requirements editor webview, and the view models. No `vscode`, no DOM. */
 import type { TocEntry } from "./document-model.js";
 import type { MatrixVM } from "./matrix-shape.js";
+import type { ConfigurationsVM } from "./configurations-shape.js";
 import type { RequirementsGesture } from "../ui-gestures.js";
 
-export type RequirementsScope = { kind: "package"; qualifiedName: string } | { kind: "file"; uri: string };
-/** "matrix" is the verification matrix, the tabular view; "table" is the older editing table, no longer offered as a tab. */
-export type ViewMode = "table" | "matrix" | "document";
+export type RequirementsScope = { kind: "package"; qualifiedName: string } | { kind: "file"; uri: string } | { kind: "configurations"; qualifiedName: string };
+/** "matrix" is the verification matrix, the tabular view; "table" is the older editing table, no longer offered as a tab; "configurations" is the table of a usage or definition's feature paths and variants (D116). */
+export type ViewMode = "table" | "matrix" | "document" | "configurations";
 
 export interface RelationVM {
   /** Opaque key of the statement (`uri#offset`), used to remove it. */
@@ -112,6 +113,8 @@ export interface RequirementsState {
   table: TableVM;
   matrix?: MatrixVM;
   document?: DocumentVM;
+  /** The configurations table of a `configurations` scope. */
+  configurations?: ConfigurationsVM;
   /** Why the scope cannot be shown (no such package, file without a package), when it cannot. */
   problem?: string;
 }
@@ -139,6 +142,8 @@ export type Intent =
   | { type: "addParagraph"; pkgQn: string; text: string }
   | { type: "moveSection"; qn: string; how: "up" | "down" | { beforeQn: string } | { afterQn: string } }
   | { type: "deleteSection"; qn: string }
+  /** Choose the variant of a variation point of the configurations table's root (a usage); without `variant` the choice is cleared. */
+  | { type: "setVariant"; rootQn: string; point: string; variant?: string }
   /** Write the matrix as CSV or Markdown to a file the user chooses. */
   | { type: "exportMatrix"; format: "csv" | "markdown" };
 
@@ -194,6 +199,7 @@ export interface RequirementsMetrics {
     summary: string;
     columns: string[];
   };
+  configurations: { root: string; variations: number; rows: { path: string; kind: string; type: string; variation: boolean; variants: string[]; choice: string; canChoose: boolean }[] };
   /** Controls being edited and not yet committed. */
   pendingEdits: string[];
   /** Fields whose edit conflicts with a newer model text (shown with Overwrite and Discard). */

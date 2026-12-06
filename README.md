@@ -120,6 +120,12 @@ The **Properties** view below the tree shows the selected element's name, kind, 
 
 ![Requirements editor with ids, names, text and satisfied-by links](docs/images/requirements-editor.png)
 
+### Model occurrences and variants
+
+In a General diagram, the **Timeslice** and **Snapshot** palette tools add `timeslice t;` and `snapshot s;` members to an occurrence, item or part node (Add Child in the tree offers the same). They are drawn with a dashed border and a keyword. Variations are written in the text (`variation part def Engines { variant part four; variant part six; }`) or created by an agent (`sysml_create_variation`); a variation shows as `«variation part def»` and its variants as `«variant part»`.
+
+`SysML: Open Configurations Table` (right-click a part, item or definition in the Model view) lists one row per feature path of that element: its kind, type, attribute values, and, for each variation point, its variants. On a usage, a list per variation point chooses the variant: the choice is written as `part :>> engine = engine::four;` in the usage, saved at once, and undone in one step. The definition that declares the variation point is never edited. Constraint solving and temporal ordering of timeslices are not modelled.
+
 ### Work with AI agents
 
 Agents read, validate and edit the model and diagrams through MCP tools (`sysml_*`) with the same operations as the UI, and can ask what you are looking at; the guides ship in the server via `sysml_guide`. See [docs/agents.md](docs/agents.md).

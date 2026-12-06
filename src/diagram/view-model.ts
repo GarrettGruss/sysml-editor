@@ -2,7 +2,7 @@
  * What the diagram webview draws (design D7): a plain-JSON view model computed from a diagram
  * document, its resolution and the model. No `vscode` import and no DOM.
  */
-import { analyze, inheritedFrom, inheritedMembers, interactionOf, isLibraryUri, isSynthetic, stateActions, isStateKind, type Element, type ModelIndex } from "../model/index.js";
+import { analyze, inheritedFrom, inheritedMembers, interactionOf, isLibraryUri, isSynthetic, isVariant, isVariation, stateActions, isStateKind, type Element, type ModelIndex } from "../model/index.js";
 import { dodafTag, isRefUsage } from "../dodaf/library.js";
 import { dodafNames } from "../dodaf/tables/common.js";
 import type { DiagramDocument, DiagramKind, DiagramNode, ElementReference, LabelLayout, Point } from "./format.js";
@@ -62,6 +62,8 @@ export interface VmNode {
   tooltip?: string;
   /** The control node kind (`fork`, `join`, `decide`, `merge`) or pseudostate (`start`, `done`). */
   variant?: string;
+  /** A timeslice or snapshot: drawn with a dashed border. */
+  dashed?: boolean;
   /** Drawn faded and pinned (D111): a pinned node keeps its place on auto layout. */
   faded?: boolean;
   pinned?: boolean;
@@ -419,7 +421,9 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     out.shape = shape;
     out.label = labelOf(el, shape);
     if (shape === "lifeline" && out.label === "(unnamed)") out.label = participantLabel(el);
-    if (!isPackage(el)) out.keyword = `«${el.kind}»`;
+    if (!isPackage(el)) out.keyword = `«${isVariation(index, el) ? "variation " : isVariant(index, el) && el.kind !== "variant" ? "variant " : ""}${el.kind}»`;
+    // A timeslice or snapshot is drawn with a dashed border (D113).
+    if (el.kind === "timeslice" || el.kind === "snapshot") out.dashed = true;
     if (shape === "start" || shape === "done" || shape === "fork" || shape === "decision") { out.variant = el.kind; delete out.keyword; }
     if (shape === "lifeline") delete out.keyword;
     // A DoDAF diagram shows the DoDAF tag as the keyword; an untagged definition holding other nodes (scaffolding) shows none.

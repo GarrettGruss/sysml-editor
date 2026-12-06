@@ -390,3 +390,4 @@ export { antlrDocumentParser, DETAILS_PENDING_MESSAGE } from "./antlr-parser.js"
 export { serializeModel, deserializeModel, type SerializedModel } from "./serialize.js";
 export { quoteName, unquoteName, splitQualified, processDocComment } from "./names.js";
 export { inheritedMembers, inheritedFrom, inheritedVia, isInheritedIn, supertypesOf, locate, type InheritedMember, type Located } from "./inherited.js";
+export { isVariation, isVariant, variantsOf, leadingWords, findVariationPoint, variantName } from "./variability.js";
