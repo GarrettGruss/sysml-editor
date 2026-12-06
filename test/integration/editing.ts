@@ -383,7 +383,7 @@ export function editingTests(c: Ctx): Test[] {
       const queue: string[] = [];
       const offered: string[][] = [];
       api.diagram.setUi({
-        pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.description ?? i.label)); const want = queue.shift(); return items.find((i) => i.label === want); },
+        pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.description ?? i.label)); const want = queue.shift(); return items.find((i) => i.label === want || (i as { detail?: string }).detail === want); },
         fail: async (f) => { rec.fails.push(f); },
       });
       const original = onDisk(model);
@@ -410,7 +410,8 @@ export function editingTests(c: Ctx): Test[] {
       const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
       await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdRel")), 10000, "the tree has the package");
       const vehicle2 = api.provider.getChildren(rootNode).find((n) => label(n) === "vehicle2")!;
-      queue.push("vehicle1", "Dependency");
+      // By qualified name: other tests' packages can also have a vehicle1.
+      queue.push("EdRel::vehicle1", "Dependency");
       await vscode.commands.executeCommand("sysml.tree.createRelationship", vehicle2);
       await waitFor(() => onDisk(model).includes("dependency from vehicle2 to vehicle1;"), 15000, "the tree action wrote the dependency");
       await clean(model);
