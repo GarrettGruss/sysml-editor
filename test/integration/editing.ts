@@ -523,7 +523,7 @@ export function editingTests(c: Ctx): Test[] {
         const roots = await api.provider.getChildren(undefined);
         const kids = roots[0] ? await api.provider.getChildren(roots[0]) : [];
         console.log("TRACE414 roots=" + JSON.stringify(roots.map((r) => r.id.replace(/^.*workspace-basic/, "~"))) + " rootKids=" + JSON.stringify(kids.map((r) => r.id.replace(/^.*workspace-basic/, "~"))));
-        await (api.provider as unknown as { refreshAll(): Promise<void> }).refreshAll();
+        await api.provider.refreshAll();
         await api.view.reveal(vehicle, { select: true, focus: false });
         console.log("TRACE414 after refreshAll+reveal sel=" + api.view.selection.map((x) => x.id));
         throw e;
