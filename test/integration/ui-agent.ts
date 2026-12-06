@@ -237,7 +237,13 @@ export function uiAgentTests(c: Ctx): Test[] {
       "tmp-ui-a.sysmld": { kind: "general", root: "UiFleet", nodes: nodes3 },
       "tmp-ui-b.sysmld": { kind: "general", root: "UiFleet", nodes: [{ id: "n1", ref: "UiFleet::Engine", x: 40, y: 40, w: 160, h: 60 }] },
     }, async () => {
+      // Navigation history outlives the editors: the entries of earlier tests (same file names, files now deleted) sit below a and b, and
+      // Back from b then lands on one of them instead of a (CI: "timed out waiting for: back shows a"). Start from an empty history.
+      await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+      await vscode.commands.executeCommand("workbench.action.clearEditorHistory");
       await vscode.commands.executeCommand("vscode.openWith", uriOf("tmp-ui-a.sysmld"), "sysml.diagram");
+      // a must be the active editor before b opens, so the history records a and b in this order.
+      await waitFor(async () => (await state()).activeEditor?.path === rel("tmp-ui-a.sysmld"), 10000, "a is active");
       await vscode.commands.executeCommand("vscode.openWith", uriOf("tmp-ui-b.sysmld"), "sysml.diagram");
       await waitFor(async () => (await state()).activeEditor?.path === rel("tmp-ui-b.sysmld"), 10000, "b is active");
       // VS Code records an editor in its navigation history asynchronously, so a Back issued right after the open can do nothing,

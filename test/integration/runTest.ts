@@ -12,6 +12,15 @@ import { acquireLock, vscodeVersion } from "./lock";
  * development path then points at a stub that contributes nothing.
  */
 
+/**
+ * Tests create, rewrite and delete tmp-* files within milliseconds. Local history copies a file on every save and fails with
+ * ENOENT when the file is gone by then (#158: a failed save left the document empty), so the test profile turns it off.
+ */
+function disableLocalHistory(userDataDir: string): void {
+  mkdirSync(path.join(userDataDir, "User"), { recursive: true });
+  writeFileSync(path.join(userDataDir, "User", "settings.json"), JSON.stringify({ "workbench.localHistory.enabled": false }, null, 2) + "\n");
+}
+
 async function main(): Promise<void> {
   const release = await acquireLock();
   try {
@@ -34,6 +43,7 @@ async function run(): Promise<void> {
   if (!vsix) {
     // A fresh user-data dir per run: the UI-control tests write a user setting that must not outlive the run.
     const userData = mkdtempSync(path.join(os.tmpdir(), "sysml-user-data-"));
+    disableLocalHistory(userData);
     await runTests({
       version,
       extensionDevelopmentPath: root,
@@ -51,6 +61,7 @@ async function run(): Promise<void> {
   mkdirSync(stub, { recursive: true });
   writeFileSync(path.join(stub, "package.json"), JSON.stringify({ name: "sysml-test-stub", version: "0.0.0", publisher: "test", engines: { vscode: "*" } }));
 
+  disableLocalHistory(userDataDir);
   const vscodeExecutablePath = await downloadAndUnzipVSCode(version);
   const [cli, ...cliArgs] = resolveCliArgsFromVSCodeExecutablePath(vscodeExecutablePath);
   const install = spawnSync(cli!, [...cliArgs, "--extensions-dir", extensionsDir, "--user-data-dir", userDataDir, "--install-extension", vsix], {
