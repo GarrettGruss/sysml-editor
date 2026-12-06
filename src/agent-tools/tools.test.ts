@@ -178,6 +178,15 @@ describe("sysml_get_element", () => {
 });
 
 describe("sysml_validate", () => {
+  it("reports a specification rule with its id and the element, and one incomplete redefinition error", () => {
+    const c = setup({ "r.sysml": "package P {\n  part def A;\n  part a : A [3..1];\n  part def B { attribute y :>> nothere; }\n}\n" });
+    const { problems } = ok(run(c, "sysml_validate", { file: "r.sysml" }));
+    expect(problems.map((p: any) => [p.rule, p.element, p.line, p.severity])).toEqual([
+      ["validateMultiplicityBounds", "P::a", 3, "error"],
+      ["validateRedefinitionComplete", "P::B::y", 4, "error"],
+    ]);
+    expect(problems[1].message).toContain("[validateRedefinitionComplete]");
+  });
   it("Agent checks its own edit: reports the syntax error with its line", () => {
     const c = setup({ "e.sysml": "package P {\n  part def A {\n    part x;\n}\n" });
     const { problems } = ok(run(c, "sysml_validate", { file: "e.sysml" }));

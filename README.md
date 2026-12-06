@@ -142,6 +142,8 @@ flowchart LR
 
 ![Generated DoDAF SV-1 Structure view](docs/images/dodaf-output.png)
 
+**Validation.** Besides syntax errors and unresolved names, the Problems panel and `sysml_validate` report about ten core SysML v2 specification rules (multiplicity bounds, feature typing, redefinition and subsetting conformance, port nesting, connector ends, incomplete redefinition). Each problem names the rule and the element; the rules run when edits go idle, so opening a file is not slowed. The list is in [docs/agents.md](docs/agents.md#specification-rules).
+
 Other details: the diagram linter reports oversized diagrams in the Problems panel, `schemas/mcp-tools.schema.json` publishes the MCP tool schemas, and "Developer: Set Log Level..." set to SysML enables debug logging.
 
 ## License

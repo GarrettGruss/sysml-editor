@@ -109,8 +109,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 19. Validation (#390)
 
-- [ ] 19.1 `src/diagnostics/spec-rules.ts`, single incomplete-redefinition error; unit tests including fixtures with no false positives
-- [ ] 19.2 Problems panel and `sysml_validate` report rule id and element; tool test
+- [x] 19.1 `src/diagnostics/spec-rules.ts`, single incomplete-redefinition error; unit tests including fixtures with no false positives
+- [x] 19.2 Problems panel and `sysml_validate` report rule id and element; tool test
 
 ## 20. Queries and shown-in (#391)
 

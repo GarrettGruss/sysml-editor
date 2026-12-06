@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { isLibraryUri, type ModelIndex } from "../model/index.js";
-import { computeFileProblems } from "./problems.js";
+import { computeFileProblems, computeSpecProblems, type FileProblem } from "./problems.js";
 
 const DELAY_MS = 200;
 const IDLE_MS = 2000;
@@ -11,15 +11,19 @@ export function registerDiagnostics(index: ModelIndex): vscode.Disposable {
   let fast: NodeJS.Timeout | undefined;
   let slow: NodeJS.Timeout | undefined;
 
-  const publish = (uri: string): boolean => {
+  // Specification rules run only when edits go idle (off the hot path); between idle runs the last result is shown.
+  const spec = new Map<string, FileProblem[]>();
+  const publish = (uri: string, withSpec = false): boolean => {
     const target = vscode.Uri.parse(uri);
     if (!index.getDocument(uri)) {
       collection.delete(target);
       return true;
     }
-    const { problems, detailsPending } = computeFileProblems(index, uri);
+    const { problems, detailsPending } = computeFileProblems(index, uri, { spec: false });
     // Provisional syntax errors are not shown; the file is published again once details arrive.
     if (detailsPending) return false;
+    if (withSpec) spec.set(uri, computeSpecProblems(index, uri));
+    if (index.getDocument(uri)!.errors.length === 0) problems.push(...(spec.get(uri) ?? []));
     collection.set(
       target,
       problems.map((p) => {
@@ -29,6 +33,7 @@ export function registerDiagnostics(index: ModelIndex): vscode.Disposable {
           p.severity === "error" ? vscode.DiagnosticSeverity.Error : vscode.DiagnosticSeverity.Warning,
         );
         d.source = "sysml";
+        if (p.rule) d.code = p.rule;
         return d;
       }),
     );
@@ -47,7 +52,7 @@ export function registerDiagnostics(index: ModelIndex): vscode.Disposable {
     slow = undefined;
     for (const u of index.uris()) {
       if (isLibraryUri(u)) continue;
-      publish(u);
+      publish(u, true);
     }
   };
   const sub = index.onDidChange((e) => {

@@ -64,7 +64,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   ),
   sysml_validate: obj(
     {
-      problems: arr(obj({ file: str, line: int, column: int, severity: str, message: str }, ["file", "severity", "message"])),
+      problems: arr(obj({ file: str, line: int, column: int, severity: str, message: str, rule: str, element: str }, ["file", "severity", "message"])),
       note: str,
     },
     ["problems"],
