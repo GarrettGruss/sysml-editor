@@ -684,12 +684,14 @@ export function matchesQuery(text: string | undefined, query: string): boolean {
 /**
  * A search query: free text plus optional filters written as tokens.
  * `kind:part` (or `kind:"part def"`, repeatable) limits to element kinds, `in:Pkg::Sub` or `in:file.sysml` limits to a package or file,
- * and `doc:` also searches documentation text.
+ * `under:Pkg::elem` limits to that element and its contents, and `doc:` also searches documentation text.
  */
 export interface ParsedQuery {
   text: string;
   kinds: string[];
   scope?: string;
+  /** `under:Pkg::elem`: the element with this qualified name and everything inside it. */
+  under?: string;
   docs: boolean;
 }
 
@@ -697,22 +699,25 @@ export function parseSearchQuery(raw: string): ParsedQuery {
   const kinds: string[] = [];
   let scope: string | undefined;
   let docs = false;
-  const rest = raw.replace(/(kind|in):(?:"([^"]*)"|(\S*))|\bdoc:/gi, (m, key: string | undefined, quoted: string | undefined, bare: string | undefined) => {
+  let under: string | undefined;
+  const rest = raw.replace(/(kind|in|under):(?:"([^"]*)"|(\S*))|\bdoc:/gi, (m, key: string | undefined, quoted: string | undefined, bare: string | undefined) => {
     if (!key) docs = true;
     else {
       const v = (quoted ?? bare ?? "").trim();
       if (key.toLowerCase() === "kind") {
         if (v) kinds.push(v.toLowerCase().replace(/_/g, " "));
+      } else if (key.toLowerCase() === "under") {
+        if (v) under = v;
       } else if (v) scope = v;
     }
     return " ";
   });
-  return { text: rest.replace(/\s+/g, " ").trim(), kinds, scope, docs };
+  return { text: rest.replace(/\s+/g, " ").trim(), kinds, scope, ...(under ? { under } : {}), docs };
 }
 
 /** Whether the parsed query filters at all. */
 export function isActiveQuery(q: ParsedQuery): boolean {
-  return q.text.length > 0 || q.kinds.length > 0 || q.scope !== undefined;
+  return q.text.length > 0 || q.kinds.length > 0 || q.scope !== undefined || q.under !== undefined;
 }
 
 function inScope(q: ParsedQuery, uri: string, e?: Element): boolean {
@@ -731,6 +736,10 @@ export function elementMatches(e: Element, q: ParsedQuery): boolean {
   if (!isActiveQuery(q)) return false;
   if (q.kinds.length > 0 && !q.kinds.includes(e.kind.toLowerCase())) return false;
   if (!inScope(q, e.uri, e)) return false;
+  if (q.under !== undefined) {
+    const qn = e.qualifiedName;
+    if (qn === undefined || !(qn === q.under || qn.startsWith(q.under + "::"))) return false;
+  }
   if (q.text.length === 0) return true;
   return matchesQuery(e.name, q.text) || matchesQuery(e.shortName, q.text) || (q.docs && matchesQuery(e.documentation, q.text));
 }
@@ -763,7 +772,7 @@ export function buildElementFilter(index: ModelIndex, query: string): ElementFil
   const contentFiles = new Set<string>();
   let matches = 0;
   for (const uri of workspaceUris(index)) {
-    if (pq.kinds.length === 0 && pq.text && inScope(pq, uri) && matchesQuery(fileName(uri), pq.text)) {
+    if (pq.kinds.length === 0 && pq.under === undefined && pq.text && inScope(pq, uri) && matchesQuery(fileName(uri), pq.text)) {
       files.add(uri);
       matches++;
     }
@@ -807,7 +816,7 @@ export interface DiagramFilter {
 export function buildDiagramFilter(diagrams: Iterable<string>, query: string): DiagramFilter {
   const files = new Set<string>();
   const pq = parseSearchQuery(query);
-  if (pq.kinds.length === 0) for (const u of diagrams) if (pq.text && inScope(pq, u) && matchesQuery(fileName(u), pq.text)) files.add(u);
+  if (pq.kinds.length === 0 && pq.under === undefined) for (const u of diagrams) if (pq.text && inScope(pq, u) && matchesQuery(fileName(u), pq.text)) files.add(u);
   return { files, folders: ancestorsOf(files) };
 }
 
@@ -827,7 +836,7 @@ export function buildAllFilter(index: ModelIndex, diagrams: Iterable<string>, qu
   const files = new Set(ef.files);
   let matches = ef.matches;
   const pq = parseSearchQuery(query);
-  for (const u of pq.kinds.length === 0 && pq.text ? diagrams : []) {
+  for (const u of pq.kinds.length === 0 && pq.under === undefined && pq.text ? diagrams : []) {
     if (inScope(pq, u) && matchesQuery(fileName(u), pq.text)) {
       files.add(u);
       matches++;
