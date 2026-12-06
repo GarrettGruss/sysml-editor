@@ -209,6 +209,10 @@ export interface RequirementsMetrics {
     /** The drawn rows: the requirement cell's id and name, and the texts of the other cells. */
     rows: { qn: string; kind: "section" | "requirement"; number: string; depth: number; id: string; satisfiedBy: string[]; usages: string; method: string; verifiedBy: string[]; status: string; links: string[]; selected: boolean }[];
     filter: string;
+    /** Rows nest by ownership (default) or the table is flat. */
+    hierarchy: boolean;
+    /** Rows removed from the table (table state only), as listed for adding back. */
+    removed: string[];
     summary: string;
     columns: string[];
   };
