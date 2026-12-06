@@ -147,12 +147,18 @@ const SIDES = ["L", "R", "U", "D"] as const;
 const DIAGRAM_GESTURES: Record<string, Record<string, Field>> = {
   select: { id: req("s"), shift: opt("b") },
   drag: { id: req("s"), dx: req("n"), dy: req("n"), steps: opt("n"), hold: opt("n") },
+  dragHold: { id: req("s"), dx: req("n"), dy: req("n"), steps: opt("n") },
+  dragEnd: { release: opt("b") },
+  paletteSearch: { text: req("s") },
+  snap: { on: req("b") },
+  helperLines: { on: req("b") },
   resize: { id: req("s"), handle: req("s"), dx: req("n"), dy: req("n") },
   key: { key: req("s"), shift: opt("b"), ctrl: opt("b"), meta: opt("b"), alt: opt("b") },
   rubber: { x0: req("n"), y0: req("n"), x1: req("n"), y1: req("n") },
   menu: { id: req("s"), action: req("s") },
   contextmenu: { id: req("s") },
   menuItem: { label: req("s") },
+  toolbar: { label: req("s") },
   drop: { names: req("ss"), x: opt("n"), y: opt("n") },
   palette: { item: req("s"), id: opt("s"), x: opt("n"), y: opt("n"), name: opt("s"), hold: opt("b") },
   ghostMove: { x: req("n"), y: req("n") },
@@ -184,7 +190,7 @@ const DIAGRAM_GESTURES: Record<string, Record<string, Field>> = {
 
 const MAX_TEXT = 500;
 const MAX_COORD = 1_000_000;
-const MENU_ACTION = /^(?:duplicate|redefine|remove|relink|deleteModel|rename|goto|description|showHideMembers|displayRelated|copy|paste|compartment:[A-Za-z0-9_.:-]{1,100}|align(?:Left|Right|Top|Bottom|Center|Middle)|distribute(?:Horizontal|Vertical))$/;
+const MENU_ACTION = /^(?:duplicate|redefine|remove|relink|deleteModel|rename|goto|description|showHideMembers|displayRelated|hide|fade|unfade|pin|unpin|showHidden|hideContent|showValuedContent|resetContent|filter|expose|displayPaths|toggleIcons|toggleInherited|selectSameKind|selectSameOwner|copy|paste|compartment:[A-Za-z0-9_.:-]{1,100}|align(?:Left|Right|Top|Bottom|Center|Middle)|distribute(?:Horizontal|Vertical)|arrange(?:Row|Column|Grid)|same(?:Width|Height|Size))$/;
 
 const text = (v: unknown, where: string, max = MAX_TEXT): string => {
   if (typeof v !== "string" || v.includes("\0")) throw new ToolError(`${where} must be a string.`);
@@ -241,7 +247,7 @@ const sysmlUiDiagram: ToolDefinition = {
   name: "sysml_ui_diagram",
   description:
     "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?, alt?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes, Alt+Delete shows the deletion impact first), rubber {x0, y0, x1, y1}, " +
-    "contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). " +
+    "contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), toolbar {label} (clicks a toolbar button, e.g. \"View\", which opens a menu), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), paletteSearch {text} (filters the palette tools by name; empty clears), snap {on} and helperLines {on} (the toolbar toggles; the result's state is in sysml_ui_state metrics), dragHold {id, dx, dy} then dragEnd {release?} (drag with the button down so the drop feedback of valid and invalid containers can be observed), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). " +
     "The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
   inputSchema: {
     type: "object",

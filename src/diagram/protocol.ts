@@ -105,8 +105,8 @@ import type { ConnectRelation, NodeCommand, DiagramGesture, DragReport } from ".
 export type { ConnectRelation, NodeCommand };
 
 
-export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBottom" | "alignCenter" | "alignMiddle" | "distributeHorizontal" | "distributeVertical";
-export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | AlignCommand;
+export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBottom" | "alignCenter" | "alignMiddle" | "distributeHorizontal" | "distributeVertical" | "arrangeRow" | "arrangeColumn" | "arrangeGrid" | "sameWidth" | "sameHeight" | "sameSize";
+export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | AlignCommand;
 
 export type TestGesture = DiagramGesture;
 
@@ -201,6 +201,8 @@ export interface DiagramMetrics {
   inheritedNodes: number;
   /** Labels of the palette items, the active tool, and what the properties panel shows. */
   palette: string[];
+  /** The text in the palette search field (the palette lists only the tools that match it). */
+  paletteSearch: string;
   tool?: string;
   properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string };
   /** An inline name editor is open. */
@@ -211,6 +213,12 @@ export interface DiagramMetrics {
   paletteGhost?: { kind: string; name: string; placed: boolean };
   /** The per-diagram description toggle. */
   descriptions: boolean;
+  /** The toolbar toggles: snap to grid and helper lines (kept with the open diagram view), and the helper lines drawn now. */
+  snap: boolean;
+  helperLines: boolean;
+  guides: number;
+  /** While a node is dragged: the containers that could take it, the ones that cannot (faded), and what lies under the pointer. */
+  dropFeedback?: { valid: string[]; invalid: string[]; hover?: "valid" | "invalid" };
   /** The legend is on: its entries (node and line kinds drawn). */
   legend?: string[];
   /** `light`, `dark` or `hc`, from the editor theme. */
