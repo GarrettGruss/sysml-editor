@@ -66,6 +66,7 @@ export interface PropertyChanges {
   shortName?: string | null;
   type?: string | null;
   multiplicity?: string | null;
+  visibility?: "public" | "private" | "protected" | null;
   documentation?: string | null;
 }
 
@@ -83,9 +84,12 @@ export type ModelIntent =
   | { kind: "reconnect"; id: string; end: "source" | "target"; nodeId: string }
   /** Trigger, guard and effect of the transition edge `id`, as text (a missing field is left as it is). */
   | { kind: "setTransition"; id: string; changes: { trigger?: string; guard?: string; effect?: string } }
-  | { kind: "deleteFromModel"; ids: string[] }
+  /** `impact`: Alt+Delete, always show the deletion impact report before deleting (D109). */
+  | { kind: "deleteFromModel"; ids: string[]; impact?: boolean }
   /** Duplicate the elements of the nodes (D108): copies next to the originals, each with a node near its original. */
   | { kind: "duplicate"; ids: string[] }
+  /** Redefine an inherited feature of the usage of node `id`, also a nested one such as `engine.power` (D109). */
+  | { kind: "redefine"; id: string }
   | { kind: "rename"; id: string; name: string }
   | { kind: "setProperties"; id: string; changes: PropertyChanges }
   | { kind: "goToDefinition"; id: string }

@@ -19,10 +19,10 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 4. Deletion impact, shorthand, visibility, browser (#389)
 
-- [ ] 4.1 `planDeleteImpact` and Alt+Delete binding; test in `src/edit/delete-impact.test.ts`
-- [ ] 4.2 `parseShorthand` and label editing; test in `src/edit/shorthand.test.ts`
-- [ ] 4.3 Visibility field, model browser picker, nested redefinition path; tests in `src/edit/redefine.test.ts`
-- [ ] 4.4 Agent tools `sysml_delete_impact`, `sysml_set_visibility`; tool tests
+- [x] 4.1 `planDeleteImpact` and Alt+Delete binding; test in `src/edit/delete-impact.test.ts`
+- [x] 4.2 `parseShorthand` and label editing; test in `src/edit/shorthand.test.ts`
+- [x] 4.3 Visibility field, model browser picker, nested redefinition path; tests in `src/edit/redefine.test.ts`
+- [x] 4.4 Agent tools `sysml_delete_impact`, `sysml_set_visibility`; tool tests
 
 ## 5. Expressions (#387)
 

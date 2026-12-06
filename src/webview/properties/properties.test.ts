@@ -5,7 +5,7 @@ import { renderProperties } from "./render.js";
 const ref = { id: "i", uri: "u" };
 const base = (over: Partial<Extract<PropertiesState, { kind: "element" }>> = {}): Extract<PropertiesState, { kind: "element" }> => ({
   kind: "element", ref, elementKind: "part", qualifiedName: "P::v",
-  fields: { name: { value: "v" }, shortName: { value: "" }, type: { value: "Vehicle" }, multiplicity: { value: "[1]" }, documentation: { value: "a <b> & \"c\"" } },
+  fields: { name: { value: "v" }, shortName: { value: "" }, type: { value: "Vehicle" }, multiplicity: { value: "[1]" }, visibility: { value: "private" }, documentation: { value: "a <b> & \"c\"" } },
   relationships: [], inherited: [], ...over,
 });
 
@@ -17,10 +17,16 @@ describe("renderProperties", () => {
 
   test("renders every field with escaped values", () => {
     const h = renderProperties(base());
-    for (const f of ["name", "shortName", "type", "multiplicity", "documentation"]) expect(h).toContain(`data-field="${f}"`);
+    for (const f of ["name", "shortName", "type", "multiplicity", "visibility", "documentation"]) expect(h).toContain(`data-field="${f}"`);
     expect(h).toContain('value="Vehicle"');
     expect(h).toContain("a &lt;b&gt; &amp; &quot;c&quot;");
     expect(h).not.toContain("<b>");
+  });
+
+  test("visibility is a choice of public, private and protected", () => {
+    const h = renderProperties(base());
+    expect(h).toContain('<option value="private" selected>private</option>');
+    expect(h).toContain('<option value="protected">protected</option>');
   });
 
   test("disabled inputs show their reason", () => {

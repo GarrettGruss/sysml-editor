@@ -73,14 +73,14 @@ export function editingTests(c: Ctx): Test[] {
   });
 
   /** A UI that answers the questions instead of a person; records what was asked and shown. */
-  interface Script { input?: string; pick?: string; confirm?: boolean }
+  interface Script { input?: string; pick?: string; /** Answers to successive picks (the model browser asks level by level); used before `pick`. */ picks?: string[]; confirm?: boolean }
   const rec = { confirms: [] as { message: string; detail: string }[], fails: [] as Failure[], inputs: [] as { validate?: string }[] };
   const script: Script = {};
   const installUi = () => {
     rec.confirms = []; rec.fails = []; rec.inputs = [];
     api.diagram.setUi({
       input: async (o) => { rec.inputs.push({ ...(o.validateInput && script.input !== undefined ? { validate: o.validateInput(script.input) } : {}) } as never); return script.input; },
-      pick: async (items: PickItem[]) => items.find((i) => i.label === script.pick),
+      pick: async (items: PickItem[]) => { const want = script.picks?.length ? script.picks.shift() : script.pick; return items.find((i) => i.label === want); },
       confirm: async (message, detail) => { rec.confirms.push({ message, detail }); return script.confirm ?? true; },
       pickMany: async (items: PickItem[]) => items,
       fail: async (f) => { rec.fails.push(f); },
@@ -94,7 +94,7 @@ export function editingTests(c: Ctx): Test[] {
     writeFileSync(uriOf(model).fsPath, opts.model ?? MODEL(pkg));
     for (const [n, d] of Object.entries(diagrams)) writeFileSync(uriOf(n).fsPath, JSON.stringify(d, null, 2) + "\n");
     installUi();
-    script.input = undefined; script.pick = undefined; script.confirm = undefined;
+    script.input = undefined; script.pick = undefined; script.picks = undefined; script.confirm = undefined;
     try {
       await vscode.workspace.openTextDocument(uriOf(model));
       const started = performance.now();
@@ -472,7 +472,8 @@ export function editingTests(c: Ctx): Test[] {
       await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Beside });
       await vscode.commands.executeCommand("undo");
       await waitFor(() => doc.getText() === original, 5000, "one undo in the text editor removes the whole copy");
-      await vscode.commands.executeCommand("workbench.action.files.save");
+      // Save the document itself: the save command acts on whichever editor has focus, which is not reliably this one.
+      await doc.save();
       await waitFor(() => onDisk(model) === original, 15000, "the undone text is saved");
     })],
 
@@ -564,6 +565,115 @@ export function editingTests(c: Ctx): Test[] {
       await sleep(300);
       assert.strictEqual(onDisk(model), after, "nothing is inserted twice");
     })],
+
+    ["Deletion impact: Alt+Delete on a diagram node and the tree Delete show the direct and indirect report before deleting", scenario("EdImp", { "tmp-edimp.sysmld": gen("EdImp"), "tmp-edimp2.sysmld": gen("EdImp") }, async ({ model, diagram }) => {
+      const original = onDisk(model);
+      // Alt+Delete on `engine` asks even though nothing needs confirming for a plain Delete from Model; the report counts the node in the other diagram file and in the open diagram where it started.
+      script.confirm = false;
+      await gesture(diagram, { kind: "select", id: "n5" });
+      await gesture(diagram, { kind: "key", key: "Delete", alt: true });
+      await waitFor(() => rec.confirms.length === 1, 10000, "Alt+Delete asked for confirmation");
+      assert.match(rec.confirms[0]!.detail, /Direct: owns nothing/);
+      assert.match(rec.confirms[0]!.detail, /Indirect: 2 diagram nodes in 2 diagram files/);
+      await sleep(300);
+      assert.strictEqual(onDisk(model), original, "declined: nothing deleted");
+      script.confirm = true;
+      await gesture(diagram, { kind: "key", key: "Delete", alt: true });
+      await waitFor(() => !onDisk(model).includes("part engine : Engine;"), 15000, "confirmed: the declaration is removed");
+      await clean(model);
+      // The tree Delete shows the same report.
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdImp")), 10000, "the tree has the package");
+      script.confirm = false;
+      rec.confirms = [];
+      await vscode.commands.executeCommand("sysml.tree.delete", api.provider.getChildren(rootNode).find((n) => label(n) === "Vehicle"));
+      await waitFor(() => rec.confirms.length === 1, 10000, "the tree asked");
+      assert.match(rec.confirms[0]!.detail, /Direct: deletes 2 owned elements/);
+      assert.match(rec.confirms[0]!.detail, /Indirect: /);
+      assert.ok(onDisk(model).includes("part def Vehicle"), "declined: nothing deleted");
+    })],
+
+    ["Shorthand label: renaming a node with `name <short> :> sub : Type [n]` sets the parts at once; a mistake names the token and changes nothing", scenario("EdSh", { "tmp-edsh.sysmld": gen("EdSh") }, async ({ model, diagram }) => {
+      const original = onDisk(model);
+      await gesture(diagram, { kind: "inlineRename", id: "n5", text: "engine <e1> [2] :> spare", commit: true });
+      await waitFor(() => onDisk(model).includes("part <e1> engine : Engine[2] :> spare;"), 15000, "the parts of the label are written");
+      await undoActive();
+      await waitFor(() => onDisk(model) === original, 15000, "one undo restores the declaration");
+      await gesture(diagram, { kind: "select", id: "n5" });
+      await gesture(diagram, { kind: "key", key: "F2" });
+      await c.eventually(async () => assert.strictEqual((await metrics(diagram)).inlineEditor, true), "F2 opens the inline editor");
+      await gesture(diagram, { kind: "inline", text: "engine : Engine [x]" });
+      await c.eventually(async () => assert.match(String((await metrics(diagram)).inline?.error ?? ""), /\[x\]/), "the editor names the offending token while typing");
+      await gesture(diagram, { kind: "key", key: "Escape" });
+      assert.strictEqual(onDisk(model), original, "nothing applied");
+    })],
+
+    ["Properties: visibility is a choice applied at once, and removing it restores the text", scenario("EdVis", { "tmp-edvis.sysmld": gen("EdVis") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      const child = (p: ModelNode | undefined, l: string) => api.provider.getChildren(p).find((n) => label(n) === l);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdVis")), 10000, "the tree has the package");
+      type St = { kind: string; ref?: { id: string; uri: string }; fields?: Record<string, { value: string }> };
+      const state = () => api.properties.state() as St | undefined;
+      const original = onDisk(model);
+      api.properties.select(child(child(rootNode, "Vehicle"), "spare")!);
+      await waitFor(() => state()?.kind === "element" && state()?.fields?.name?.value === "spare", 5000, "the panel shows spare");
+      assert.strictEqual(state()!.fields!.visibility!.value, "");
+      await api.properties.post({ type: "setProperties", ref: state()!.ref, changes: { visibility: "protected" } });
+      await waitFor(() => onDisk(model).includes("protected part spare;"), 15000, "saved at once");
+      await clean(model);
+      await waitFor(() => state()?.fields?.visibility?.value === "protected", 10000, "the panel shows the new value");
+      await api.properties.post({ type: "setProperties", ref: state()!.ref, changes: { visibility: null } });
+      await waitFor(() => onDisk(model) === original, 15000, "removing the keyword restores the text");
+    })],
+
+    ["Model browser and nested redefinition: Replace Reference and Set Type pick from a tree; Redefine offers engine.power from the tree and from a diagram node", scenario("EdBr", {
+      "tmp-edbr.sysmld": { version: 1, kind: "general", root: "EdBr", sources: ["tmp-edbr.sysml"], nodes: [{ id: "n1", ref: "EdBr" }, { id: "n2", ref: "EdBr::vehicle1", parent: "n1" }], edges: [] },
+    }, async ({ model, diagram }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      const child = (p: ModelNode | undefined, l: string) => api.provider.getChildren(p).find((n) => label(n) === l);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdBr")), 10000, "the tree has the package");
+      const vehicle = child(rootNode, "Vehicle");
+      // Replace Reference: the browser opens the package, then the Motor definition is chosen.
+      script.picks = ["$(chevron-right) EdBr", "Motor"];
+      await vscode.commands.executeCommand("sysml.tree.replaceReference", child(vehicle, "engine"));
+      await waitFor(() => onDisk(model).includes("part engine : Motor;"), 15000, "the reference was replaced through the browser");
+      await clean(model);
+      // Set Type: the untyped usage gets a definition of its kind.
+      script.picks = ["$(chevron-right) EdBr", "Engine"];
+      await vscode.commands.executeCommand("sysml.tree.setType", child(vehicle, "spare"));
+      await waitFor(() => onDisk(model).includes("part spare : Engine;"), 15000, "the type was set through the browser");
+      await clean(model);
+      // Nested redefinition from the tree: engine is typed Motor now, which has no features; give it a typed Engine first.
+      script.picks = ["$(chevron-right) EdBr", "Engine"];
+      await vscode.commands.executeCommand("sysml.tree.replaceReference", child(vehicle, "engine"));
+      await waitFor(() => onDisk(model).includes("part engine : Engine;"), 15000, "engine is an Engine again");
+      await clean(model);
+      const before = onDisk(model);
+      script.pick = "engine.power";
+      await vscode.commands.executeCommand("sysml.tree.redefine", child(rootNode, "vehicle1"));
+      await waitFor(() => onDisk(model).includes("attribute :>> engine.power;"), 15000, "the nested redefinition is written in the usage");
+      const definition = (t: string) => t.slice(t.indexOf("part def Engine"), t.indexOf("part vehicle1"));
+      assert.strictEqual(definition(onDisk(model)), definition(before), "the definitions are unchanged");
+      const doc = await vscode.workspace.openTextDocument(uriOf(model));
+      await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Beside });
+      await vscode.commands.executeCommand("undo");
+      await doc.save();
+      await vscode.commands.executeCommand("workbench.action.files.save");
+      await waitFor(() => onDisk(model) === before, 15000, "the undone text is saved");
+      // From a diagram node: the buffer must show the undone text, or the redefinition is not offered again.
+      await waitFor(() => vscode.workspace.textDocuments.find((d) => d.uri.fsPath === uriOf(model).fsPath)?.getText() === before, 15000, "the editor buffer shows the undone text");
+      await gesture(diagram, { kind: "menu", id: "n2", action: "redefine" });
+      await waitFor(() => onDisk(model).includes("attribute :>> engine.power;"), 15000, "the diagram node offers the same redefinition");
+    }, { model: `package EdBr {
+  part def Engine { attribute power; }
+  part def Motor;
+  part def Vehicle { part engine : Engine; part spare; }
+  part vehicle1 : Vehicle;
+}
+`, probe: "Vehicle" })],
 
     ["Properties panel: shows the selected usage with inherited features, edits are saved at once, Redefine inserts :>> and the definition is untouched", scenario("EdProps", { "tmp-edprops.sysmld": gen("EdProps") }, async ({ model }) => {
       const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);

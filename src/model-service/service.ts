@@ -12,7 +12,7 @@ import {
   detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
   freeNodeName, planAddConnectedNode, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
-  planFindReplace, previewFindReplace, planDuplicate, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
+  planFindReplace, previewFindReplace, planDuplicate, planSetVisibility, planRedefinePath, planSetSubsetting, planSetRedefinition, resolveRedefinePath, parseShorthand, planDeleteImpact, type DeleteImpactReport, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
 import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex } from "../model/index.js";
@@ -98,6 +98,8 @@ export interface ModelHost {
   applyAndSave(edits: readonly TextEdit[], sources: readonly PlanSource[]): Promise<ApplyOutcome>;
   /** Saved state of the diagram files that are not open in an editor (open ones follow renames themselves). */
   closedDiagrams(): Promise<LoadedDiagram[]>;
+  /** In-memory state (unsaved changes included) of the diagrams open in editors; used by read-only reports. */
+  openDiagrams?(): Promise<LoadedDiagram[]>;
   writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void>;
   /** Apply or revert a forced change on the matching diagram files. */
   forceDiagramChange(change: DiagramChange, mode: "apply" | "revert"): Promise<ForceOutcome>;
@@ -154,6 +156,12 @@ export interface Properties {
   /** Qualified name or name; `null` removes the type. */
   type?: string | null;
   multiplicity?: string | null;
+  /** `public`, `private` or `protected`; `null` removes the keyword. */
+  visibility?: "public" | "private" | "protected" | null;
+  /** `:>` subsetting, a feature or several separated by commas; `null` is not supported (nothing is removed). */
+  subsets?: string;
+  /** `:>>` redefinition, a feature or several separated by commas. */
+  redefines?: string;
   documentation?: string | null;
   /** Value of a usage; `null` removes it. */
   value?: MetadataValue | null;
@@ -174,6 +182,9 @@ export interface Target {
 import { dependentsOf } from "../edit/index.js";
 import { referenceKey as referenceKeyOf } from "../diagram/resolve.js";
 const dependentStatements = dependentsOf;
+
+/** Whether a dotted path such as `engine.power` names an inherited feature of `el` (design D109). */
+const inheritedPath = (index: ModelIndex, el: Element, path: string): boolean => typeof resolveRedefinePath(index, el, path) !== "string";
 
 const nameOfUri = (uri: string) => decodeURIComponent(uri.split(/[?#]/, 1)[0]!.split("/").pop() ?? uri);
 
@@ -557,6 +568,31 @@ export class ModelService {
     });
   }
 
+  /** The direct and indirect effects of deleting `el` (design D109); nothing is changed. Counts nodes in closed diagram files (as saved) and open ones (as in memory). */
+  async deleteImpact(el: Element): Promise<DeleteImpactReport> {
+    await this.host.sync();
+    const fresh = this.fresh(el) ?? el;
+    return planDeleteImpact(this.index, fresh, [...(await this.host.closedDiagrams()), ...((await this.host.openDiagrams?.()) ?? [])]);
+  }
+
+  /**
+   * A shorthand label such as `name <short> :> sub : Type [0..*]` or `:>> redefined` (design D109): the parts it gives are set
+   * through the property planners as one edit; a part that is absent is left as it is. A syntax error names the offending token and changes nothing.
+   */
+  applyShorthand(t: Target, label: string, origin?: Origin): Promise<OpResult> {
+    const p = parseShorthand(label);
+    if (!p.ok) return Promise.resolve(fail(`Cannot read the label: ${p.reason}${p.token ? ` (at \`${p.token}\`)` : ""} Nothing was changed.`));
+    const v = p.value;
+    return this.setProperties(t, {
+      ...(v.name !== undefined ? { name: v.name } : {}),
+      ...(v.shortName !== undefined ? { shortName: v.shortName } : {}),
+      ...(v.type !== undefined ? { type: v.type } : {}),
+      ...(v.multiplicity !== undefined ? { multiplicity: v.multiplicity } : {}),
+      ...(v.subsets ? { subsets: v.subsets.join(", ") } : {}),
+      ...(v.redefines ? { redefines: v.redefines.join(", ") } : {}),
+    }, origin);
+  }
+
   /** Find and Replace in Model: the list of planned changes (nothing is changed). */
   previewFindReplace(o: FindReplaceOptions): Promise<FindReplaceResult> {
     return this.serial(async () => {
@@ -618,6 +654,19 @@ export class ModelService {
             const cur = el.multiplicity;
             const norm = m === undefined ? undefined : "[" + m.trim().replace(/^\[|\]$/g, "").replace(/\s+/g, "") + "]";
             if (norm !== cur) plans.push(planSetMultiplicity(this.index, el, m));
+          }
+          if (props.visibility !== undefined) {
+            const v = props.visibility === null ? undefined : props.visibility;
+            if (v !== el.visibility) plans.push(planSetVisibility(this.index, el, v));
+          }
+          for (const [field, plan, cur] of [["subsets", planSetSubsetting, el.subsets], ["redefines", planSetRedefinition, el.redefines]] as const) {
+            const raw = props[field];
+            if (raw === undefined) continue;
+            const refs = raw.split(",").map((x) => x.trim()).filter((x) => x !== "");
+            if (refs.join(",") === cur.join(",")) continue;
+            const unresolved = refs.find((r) => this.index.resolve(r, el) === undefined && (el.owner ? this.index.resolve(r, el.owner) : undefined) === undefined && !inheritedPath(this.index, el, r));
+            if (unresolved !== undefined) return fail(`'${unresolved}' does not resolve to a feature; nothing was changed.`);
+            plans.push(plan(this.index, el, refs));
           }
           if (props.shortName !== undefined) {
             const s = props.shortName === null || props.shortName === "" ? undefined : props.shortName;
@@ -1083,6 +1132,11 @@ export class ModelService {
    */
   redefine(usage: Element, member: Element, spec: RedefineSpec = {}, origin?: Origin): Promise<OpResult> {
     return this.plain([usage, member], ([u, m]) => planRedefine(this.index, u!, m!, spec), () => [usage.uri], origin);
+  }
+
+  /** `attribute :>> engine.power;` in `usage` for a nested inherited feature (design D109). */
+  redefinePath(usage: Element, path: string, spec: RedefineSpec = {}, origin?: Origin): Promise<OpResult> {
+    return this.plain([usage], ([u]) => planRedefinePath(this.index, u!, path, spec), () => [usage.uri], origin);
   }
 
   /** Change the kind keyword (`part def` to `item def`): a model edit, saved at once. */
