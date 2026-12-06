@@ -1,7 +1,7 @@
 /** Shape checks for the model intents that come from the webview (untrusted input). No `vscode`. */
 import type { ModelIntent } from "./protocol.js";
 
-const RELATE_KINDS: readonly string[] = ["specialization", "satisfy", "verify", "derivation", "allocate", "dependency", "connect", "interface", "binding", "subsetting", "flow", "succession", "transition"];
+const RELATE_KINDS: readonly string[] = ["specialization", "satisfy", "verify", "derivation", "allocate", "dependency", "connect", "interface", "binding", "subsetting", "flow", "succession", "transition", "include"];
 const str = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 

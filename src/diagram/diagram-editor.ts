@@ -899,6 +899,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           if (!shown.ok) this.notice(doc, shown.reason);
           return;
         }
+        if (intent.relation === "include") {
+          // `include use case i : U;` in the including use case: a model edit saved at once; the include line is derived from it.
+          const refusal = actions.service.refuseIfInherited(a, "extended");
+          const r = refusal ?? (await actions.service.relate(a.element, b.element, "include", origin));
+          const shown = await actions.report(r, "Added include");
+          if (!shown.ok) this.notice(doc, shown.reason);
+          return;
+        }
         if (intent.relation && intent.relation !== "interface" && intent.relation !== "binding") {
           const r = await this.drawRequirementRelation(actions, intent.relation, a.element, b.element, origin);
           const shown = await actions.report(r, `Added ${intent.relation}`);

@@ -3,7 +3,7 @@
  * (design D56). Types only, no imports, so the test compile and `vscode`-free handlers can use it.
  */
 
-export type ConnectRelation = "specialization" | "dependency" | "satisfy" | "verify" | "derivation" | "succession" | "transition" | "message" | "flow" | "interface" | "binding";
+export type ConnectRelation = "specialization" | "dependency" | "satisfy" | "verify" | "derivation" | "succession" | "transition" | "message" | "flow" | "interface" | "binding" | "include";
 
 /** Commands on the selected nodes that need the host (pickers, the shared clipboard). */
 export type NodeCommand = "showHideMembers" | "displayRelated" | "copy" | "paste" | VisibilityCommand | StyleCommand;
