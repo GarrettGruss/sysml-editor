@@ -9,6 +9,8 @@ export interface TreeOptions {
   relations: boolean;
   /** Root namespaces filter (D118); absent means shown. */
   rootNamespaces?: boolean;
+  /** Structure branches under each element (D118): specializations, usages, type chain, inherited features, related elements. */
+  structure?: boolean;
   /** Show the names an expression mentions in the Relations branch (D110); hidden by default. */
   expressionInternals: boolean;
 }

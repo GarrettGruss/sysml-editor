@@ -4,7 +4,7 @@ import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
 import { registerCommand } from "./command-events.js";
-import { selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
+import { DiagramDrivenGuard, selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
@@ -104,14 +104,22 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     else if (!shouldFollowInTree({ enabled: true, treeVisible: true, selectedNodeId: view.selection[0]?.id, nodeId: node.id })) skip("already selected");
     else void provider.revealNode(view, node, (m) => log.warn(m), true, cause, corr, relPath(el.uri, roots));
   };
-  // The tree selection follows into the open diagrams that show it (D118). A tree selection caused by a diagram selection is ignored.
-  let diagramDrivenUntil = 0;
+  // The tree selection follows into the open diagrams that show it (D118). A tree selection that a diagram selection itself caused is
+  // ignored: only that one node, and only briefly. Any other tree selection (a click, a reveal from elsewhere) follows at once.
+  const diagramDriven = new DiagramDrivenGuard();
+  // A selection the tree restores after a refresh dropped it is not a user selection either: following it would undo a diagram
+  // selection made since (Escape, a click elsewhere).
+  const restored = new DiagramDrivenGuard();
   const diagramRevealOf = diagrams.revealInTree;
   const diagramFollowOf = diagrams.followInTree;
-  diagrams.revealInTree = (...a) => { diagramDrivenUntil = Date.now() + 1500; diagramRevealOf?.(...a); };
-  diagrams.followInTree = (...a) => { diagramDrivenUntil = Date.now() + 1500; diagramFollowOf?.(...a); };
+  const markDriven = (el: Parameters<NonNullable<typeof diagrams.revealInTree>>[0]) => {
+    const node = nodeForElement(model.index, el);
+    diagramDriven.mark(node?.id);
+  };
+  diagrams.revealInTree = (...a) => { markDriven(a[0]); diagramRevealOf?.(...a); };
+  diagrams.followInTree = (...a) => { markDriven(a[0]); diagramFollowOf?.(...a); };
   const followTreeSelection = (nodes: readonly ModelNode[]): void => {
-    if (Date.now() < diagramDrivenUntil || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
+    if (diagramDriven.isEcho(nodes) || restored.isEcho(nodes) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
     const hits: { uri: string; itemId: string }[] = [];
     for (const n of nodes) {
       const el = resolveNode(model.index, n);
@@ -168,7 +176,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     uiDriver,
     provider,
     view,
-    keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m)),
+    keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m), (n) => restored.mark(n.id)),
     view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
     ...registerLibraryCommands(),
     view.onDidExpandElement((e) => provider.setExpanded(e.element, true)),
@@ -186,6 +194,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       supportsMultipleEditorsPerDocument: true,
     }),
     registerDodafCommands(context.extensionUri, agent, () => model.index),
+    registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(model.index, node, logger, "sysml.tree.openRelated command")),
     registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(model.index, node, logger, "sysml.goToDefinition command")),
     registerCommand("sysml.tree.changeView", async (arg?: unknown) => {
       let filter: TreeFilter | undefined = arg === "elements" || arg === "diagrams" || arg === "all" ? arg : undefined;
