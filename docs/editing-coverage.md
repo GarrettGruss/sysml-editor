@@ -23,6 +23,9 @@ Columns: *Diagram* is any diagram view that offers the construct. *Tree* is the 
 | connection (`connect a to b;`) | create (Interconnection, between two ends) | — | — | create (`sysml_create_relationship`) | Written in the nearest common owner. Agent delete does not take a connection. Diagram delete from model not verified. |
 | timeslice, snapshot | create (General palette, on an occurrence, item or part node; dashed border), rename, delete | create, rename, delete | — | create (`sysml_create_element`), rename, delete | `timeslice t;`, `snapshot s;`, optionally typed. `portion`, the Individual and Time roles and ordering of timeslices: text only. |
 | variation, variant | text only (drawn with `«variation»` and `«variant»` keywords) | text only; configurations table (Open Configurations Table) | configurations table: choose a variant | create variation and variants, mark, choose variant (`sysml_create_variation`, `sysml_set_variant`) | The choice is `part :>> point = point::variant;` in a usage. No constraint solving. |
+| use case def, use case | create (General palette), rename, delete, properties | create, rename, delete | — | create (`sysml_create_element`), rename, delete | Drawn as an oval. |
+| actor, subject | create (General palette: Actor; in a use case node) | create, rename, delete | — | create (`sysml_add_case_member`) | One subject per use case. |
+| include use case | create (General palette: Include tool, use case to use case def) | — | — | create (`sysml_create_relationship` kind `include`) | `include use case i : U;` in the including use case. |
 | interface | text only | text only | — | text only | No create kind. Drawing not verified. |
 
 ## Behaviour

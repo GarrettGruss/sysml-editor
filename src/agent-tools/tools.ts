@@ -9,6 +9,7 @@ import { editToolDefinitions } from "./edit-tools.js";
 import { findReplaceToolDefinitions } from "./find-replace-tool.js";
 import { duplicateToolDefinitions } from "./duplicate-tool.js";
 import { variabilityToolDefinitions } from "./variability-tool.js";
+import { useCaseToolDefinitions } from "./use-case-tool.js";
 import { expressionToolDefinitions } from "./expression-tool.js";
 import { impactToolDefinitions } from "./impact-tools.js";
 import { requirementsToolDefinitions } from "./requirements-tools.js";
@@ -330,7 +331,7 @@ const validate: ToolDefinition = {
   },
 };
 
-export const toolDefinitions: readonly PublishedTool[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...findReplaceToolDefinitions, ...duplicateToolDefinitions, ...variabilityToolDefinitions, ...impactToolDefinitions, ...expressionToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...relationshipToolDefinitions, ...uiToolDefinitions].map((t) => {
+export const toolDefinitions: readonly PublishedTool[] = [listFiles, getElementTree, getElement, validate, guideTool, ...diagramToolDefinitions, ...editToolDefinitions, ...findReplaceToolDefinitions, ...duplicateToolDefinitions, ...useCaseToolDefinitions, ...variabilityToolDefinitions, ...impactToolDefinitions, ...expressionToolDefinitions, ...requirementsToolDefinitions, ...dodafToolDefinitions, ...relationshipToolDefinitions, ...uiToolDefinitions].map((t) => {
   const outputSchema = OUTPUT_SCHEMAS[t.name];
   if (!outputSchema) throw new Error(`Tool ${t.name} has no output schema (add it to output-schemas.ts)`);
   return { ...t, outputSchema };

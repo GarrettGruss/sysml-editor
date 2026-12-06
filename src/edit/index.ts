@@ -25,3 +25,4 @@ export { planSetExpression, expressionText, expressionSpan, expressionProblem, t
 export { planDeleteImpact, formatDeleteImpact, type DeleteImpactReport } from "./delete-impact.js";
 export { parseShorthand, looksLikeShorthand, planSetSubsetting, planSetRedefinition, type Shorthand, type ShorthandResult } from "./shorthand.js";
 export { planAddVariant, planCreateVariation, planSetVariation, planMarkVariant, planSetVariant, choiceMember, choiceText, chosenVariant, type VariantSpec, type VariationSpec } from "./variability.js";
+export { planInclude, includeProblem, isUseCase } from "./use-case.js";
