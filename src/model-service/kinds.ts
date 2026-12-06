@@ -9,11 +9,13 @@ export const DEFINITION_KINDS = ["package", "part def", "port def", "attribute d
 export const USAGE_KINDS = ["part", "port", "attribute", "item", "action", "state", "requirement", "verification"];
 /** Control nodes of an action: they are only offered inside an action or an action definition (design D20). */
 export const CONTROL_KINDS = ["fork", "join", "decide", "merge"];
+/** The start and done nodes of an action: written as `first start;` and `then done;`, once each (design D113). */
+export const PSEUDO_KINDS = ["start", "done"];
 /** Every kind that can be added somewhere. */
 export const ALL_KINDS: readonly string[] = [...DEFINITION_KINDS, ...USAGE_KINDS];
 
 /** Every kind an agent can create (the control nodes only inside actions). */
-export const CREATABLE_KINDS: readonly string[] = [...ALL_KINDS, ...CONTROL_KINDS];
+export const CREATABLE_KINDS: readonly string[] = [...ALL_KINDS, ...CONTROL_KINDS, ...PSEUDO_KINDS];
 
 const isActionOwner = (e: Element): boolean => e.kind === "action" || e.kind === "action def";
 
@@ -22,7 +24,7 @@ export function allowedChildKinds(owner: Element): string[] {
   const isPackage = owner.kind === "package" || owner.kind.endsWith(" package");
   if (isPackage) return [...ALL_KINDS];
   if (!(owner.isDefinition || owner.isUsage)) return [];
-  return isActionOwner(owner) ? [...USAGE_KINDS, ...CONTROL_KINDS] : [...USAGE_KINDS];
+  return isActionOwner(owner) ? [...USAGE_KINDS, ...CONTROL_KINDS, ...PSEUDO_KINDS] : [...USAGE_KINDS];
 }
 
 /** Why `kind` cannot be added to `owner`, or undefined when it can. The only check of a kind that comes from outside. */

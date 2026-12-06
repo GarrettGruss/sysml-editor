@@ -90,6 +90,8 @@ export type ModelIntent =
   | { kind: "duplicate"; ids: string[] }
   /** Redefine an inherited feature of the usage of node `id`, also a nested one such as `engine.power` (D109). */
   | { kind: "redefine"; id: string }
+  /** Add an item usage (`in item parcel : Parcel;`) to the action of node `id`, from its items compartment (D113). The host asks for the name, direction and type. */
+  | { kind: "addItem"; id: string }
   | { kind: "rename"; id: string; name: string }
   | { kind: "setProperties"; id: string; changes: PropertyChanges }
   | { kind: "goToDefinition"; id: string }

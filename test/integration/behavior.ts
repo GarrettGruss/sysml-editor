@@ -286,7 +286,7 @@ export function behaviorTests(c: Ctx): Test[] {
     // ---- editing: Action Flow ----------------------------------------------------------------
     ["Add action and Draw succession: the palette writes `action pack2;` and `first retry then ship;`, saved at once, one undo each; a duplicate succession is refused", scenario("BhAct", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
       const m0 = await metrics(diagram);
-      assert.deepStrictEqual(m0.palette, ["Action", "Fork", "Join", "Decide", "Merge", "Succession", "Flow"], "the Action Flow palette");
+      assert.deepStrictEqual(m0.palette, ["Action", "Start", "Done", "Fork", "Join", "Decide", "Merge", "Succession", "Flow"], "the Action Flow palette");
       const root = id("deliverOrder");
       script.input = "pack2";
       await gesture(diagram, { kind: "palette", item: "action", id: root, x: 30, y: 60 });
@@ -319,6 +319,40 @@ export function behaviorTests(c: Ctx): Test[] {
       await vscode.commands.executeCommand("undo");
       await waitFor(() => onDisk(model) === original, 15000, "undo removes the action");
     })],
+
+    ["Start and Done from the palette: `first start;` first and `then done;` last, saved at once, one undo each, once only; Add Item on the action writes an in item and the items compartment lists it", scenario("BhPseudo", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
+      const root = id("deliverOrder");
+      assert.ok(!mem(diagram).nodes.some((n) => (n as { locator?: { kind: string } }).locator?.kind === "start"), "no start node yet");
+      await gesture(diagram, { kind: "palette", item: "start", id: root, x: 30, y: 20 });
+      await waitFor(() => /deliverOrder \{\s*first start;/.test(onDisk(model)), 15000, "first start; is first in the body on disk");
+      await savedAndClean(model);
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "start")), "the start node is drawn");
+      const withStart = onDisk(model);
+      await gesture(diagram, { kind: "palette", item: "done", id: root, x: 30, y: 300 });
+      await waitFor(() => /\}\s*then done;\s*flow of Parcel/.test(onDisk(model)), 15000, "then done; follows the last node on disk");
+      await savedAndClean(model);
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "done")), "the done node is drawn");
+      // a second start is refused with a message and nothing changes
+      const text = onDisk(model);
+      rec.fails = [];
+      await gesture(diagram, { kind: "palette", item: "start", id: root, x: 60, y: 20 });
+      await waitFor(() => rec.fails.length > 0, 15000, "the second start is refused");
+      assert.match(rec.fails[0]!.reason, /already has a start node/);
+      assert.strictEqual(onDisk(model), text, "nothing changed");
+      // Add Item: name, direction (the first choice, in) and no type
+      script.input = "crate";
+      await gesture(diagram, { kind: "menu", id: root, action: "addItem" });
+      await waitFor(() => /in item crate;/.test(onDisk(model)), 15000, "the item is on disk");
+      await savedAndClean(model);
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.text?.includes("crate"))), "the item is listed");
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => !/in item crate;/.test(onDisk(model)) && onDisk(model).includes("then done;"), 15000, "undo removes the item");
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => !onDisk(model).includes("then done;"), 15000, "undo removes done");
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => onDisk(model) === original, 15000, "undo removes start");
+      void withStart;
+    }, { text: (t) => t.replace("first start;\n    then action pack", "action pack").replace("    then done;\n", "") })],
 
     ["Add a control node and draw succession from start: decide/merge/fork/join are placed without an input (named fork1), `first start then pack2;` is accepted", scenario("BhCtl", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id }) => {
       const root = id("deliverOrder");
