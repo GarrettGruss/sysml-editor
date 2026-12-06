@@ -58,3 +58,28 @@ export function filterRows(rows: readonly MatrixRow[], filter: MatrixFilter): Ma
 
 /** "1 of 2 usages": how many usages of a requirement definition are satisfied. */
 export const usagesText = (u: { satisfied: number; total: number }): string => `${u.satisfied} of ${u.total} usage${u.total === 1 ? "" : "s"}`;
+
+/** Table-only state of the matrix: which rows are removed from the table and whether rows nest by ownership. Never written to the model. */
+export interface TableState {
+  hidden: ReadonlySet<string>;
+  hierarchy: boolean;
+}
+
+/**
+ * The rows to draw: removed rows are dropped; with the hierarchy off the table is flat (no section rows, no indent).
+ * Removing a row does not remove the rows nested in it; they move up to the depth of the removed row.
+ */
+export function tableRows(rows: readonly MatrixRow[], st: TableState): MatrixRow[] {
+  if (!st.hierarchy) return rows.filter((r) => r.kind === "requirement" && !st.hidden.has(r.qn)).map((r) => ({ ...r, depth: 0 }));
+  const out: MatrixRow[] = [];
+  const hiddenDepths: number[] = [];
+  for (const r of rows) {
+    while (hiddenDepths.length && hiddenDepths[hiddenDepths.length - 1]! >= r.depth) hiddenDepths.pop();
+    if (st.hidden.has(r.qn)) {
+      hiddenDepths.push(r.depth);
+      continue;
+    }
+    out.push(hiddenDepths.length ? { ...r, depth: r.depth - hiddenDepths.length } : r);
+  }
+  return out;
+}
