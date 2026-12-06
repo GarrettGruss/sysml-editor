@@ -396,7 +396,7 @@ export function behaviorTests(c: Ctx): Test[] {
     // ---- editing: State Transition -----------------------------------------------------------
     ["Add state, Draw transition, then enter the trigger: `state idle;`, `transition first off then idle;`, `transition first off accept TurnOn then idle;` (saved at once; the edge keeps its place)", scenario("BhSt", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, id, original }) => {
       const m0 = await metrics(diagram);
-      assert.deepStrictEqual(m0.palette, ["State", "Transition"], "the State Transition palette");
+      assert.deepStrictEqual(m0.palette, ["State", "Start", "Done", "Transition"], "the State Transition palette");
       script.input = "idle";
       await gesture(diagram, { kind: "palette", item: "state", id: id("lamp"), x: 30, y: 40 });
       await waitFor(() => onDisk(model).includes("state idle;"), 15000, "the state is on disk");
@@ -428,6 +428,61 @@ export function behaviorTests(c: Ctx): Test[] {
       await vscode.commands.executeCommand("undo");
       await waitFor(() => onDisk(model).includes("transition first off then idle;") && !onDisk(model).includes("accept TurnOn then idle"), 15000, "undo reverts the trigger");
     })],
+
+    ["State authoring: Start and Done from the palette, entry/do/exit from the state's menu, Add Transition from the transitions compartment; each saved at once and one undo step", scenario("BhStAuth", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, id, original }) => {
+      const lamp = id("lamp");
+      // The start leads into a state: the first of the two is offered, and `entry; then off;` is written first in the body.
+      await gesture(diagram, { kind: "palette", item: "start", id: lamp, x: 30, y: 20 });
+      await waitFor(() => /lamp : LampStates \{\s*entry;\s*then off;/.test(onDisk(model)), 15000, "entry; then off; is first in the body on disk");
+      await savedAndClean(model);
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "start")), "the start node is drawn");
+      const text = onDisk(model);
+      rec.fails = [];
+      await gesture(diagram, { kind: "palette", item: "start", id: lamp, x: 60, y: 20 });
+      await waitFor(() => rec.fails.length > 0, 15000, "a second start is refused");
+      assert.match(rec.fails[0]!.reason, /already has a start/);
+      assert.strictEqual(onDisk(model), text, "nothing changed");
+      await gesture(diagram, { kind: "palette", item: "done", id: lamp, x: 30, y: 300 });
+      await waitFor(() => /then done;/.test(onDisk(model)), 15000, "then done; is on disk");
+      await savedAndClean(model);
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.shape === "done")), "the done node is drawn");
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => !onDisk(model).includes("then done;"), 15000, "undo removes done");
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => onDisk(model) === original, 15000, "undo removes start");
+      // Entry, do and exit from the menu of the state `off`: add, change, remove.
+      const off = id("lamp::off");
+      script.input = "warmUp";
+      await gesture(diagram, { kind: "menu", id: off, action: "stateAction:add:entry" });
+      await waitFor(() => /state off \{\s*entry action warmUp;\s*\}/.test(onDisk(model)), 15000, "the entry action is written in the state");
+      await savedAndClean(model);
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.text?.includes("warmUp"))), "the entry action is listed in the state");
+      script.input = "boot";
+      await gesture(diagram, { kind: "menu", id: off, action: "stateAction:set:entry" });
+      await waitFor(() => onDisk(model).includes("entry action boot;") && !onDisk(model).includes("warmUp"), 15000, "the entry action is changed");
+      await savedAndClean(model);
+      await gesture(diagram, { kind: "menu", id: off, action: "stateAction:remove:entry" });
+      await waitFor(() => !onDisk(model).includes("entry action"), 15000, "the entry action is removed");
+      await savedAndClean(model);
+      for (let i = 0; i < 3; i++) await vscode.commands.executeCommand("undo");
+      await waitFor(() => onDisk(model) === original, 15000, "three undo steps restore the text");
+      // Add Transition from the state's menu: source and target are picked, the trigger is typed.
+      const queue: string[] = [];
+      api.diagram.setUi({
+        input: async () => script.input,
+        pick: async (items: PickItem[]) => { const want = queue.shift(); return items.find((i) => i.label === want); },
+        confirm: async () => true,
+        fail: async (f) => { rec.fails.push(f); },
+      });
+      script.input = "Reset";
+      queue.push("off", "operating");
+      await gesture(diagram, { kind: "menu", id: lamp, action: "addTransition" });
+      await waitFor(() => /transition first off accept Reset then operating;/.test(onDisk(model)), 15000, "the transition is written with its trigger");
+      await savedAndClean(model);
+      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.text?.includes("Reset"))), "the transitions compartment lists it");
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => onDisk(model) === original, 15000, "undo removes the transition");
+    }, { text: (t) => t.replace("    first start then off;\n", "") })],
 
     ["Invalid guard text is refused with the syntax error and the text is unchanged; a valid guard and effect are re-planned into the statement", scenario("BhGuard", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, edge }) => {
       const eid = edge((e) => e.ref === "BhGuard::lamp::off_to_on");
@@ -497,7 +552,7 @@ export function behaviorTests(c: Ctx): Test[] {
         assert.strictEqual(p.id, edge.id);
         assert.deepStrictEqual([p.fields["trigger"]?.value, p.fields["guard"]?.value, p.fields["effect"]?.value], ["TurnOn", "powerAvailable", "action logEvent"], "the panel shows the transition's text");
       }, "the properties panel shows the selected transition");
-      assert.deepStrictEqual((await metrics(f)).palette, ["State", "Transition"]);
+      assert.deepStrictEqual((await metrics(f)).palette, ["State", "Start", "Done", "Transition"]);
       assert.strictEqual((await metrics(f)).theme, "dark", "the test window starts in a dark theme");
       png("editor-state-palette-dark.png", await api.diagram.pngWindow(uriOf(f), "editor-dark"));
     })],

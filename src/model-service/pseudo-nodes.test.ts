@@ -89,3 +89,33 @@ describe("connectors through the service (D113, D114)", () => {
     expect((await svc.setProperties({ element: q("P::Hub::base") }, { direction: "in" })).ok).toBe(false);
   });
 });
+
+describe("state authoring through the service (D113, D115)", () => {
+  const MODEL = "package P { part def Eng { } state def Lamp { state off; state on; } }";
+  test("start leads into the named state, done follows the last one; exhibit state goes into a part only", async () => {
+    const { host, svc, q } = setup(MODEL);
+    ok(await svc.addElement(q("P::Lamp"), { kind: "start", target: "on" }));
+    expect(host.disk.get(U)).toMatch(/entry;\s*then on;/);
+    ok(await svc.addElement(q("P::Lamp"), { kind: "done" }));
+    expect(host.disk.get(U)).toContain("then done;");
+    expect(host.applied).toHaveLength(2);
+    expect((await svc.addElement(q("P::Lamp"), { kind: "start", target: "nope" })).ok).toBe(false);
+    ok(await svc.addElement(q("P::Eng"), { kind: "exhibit state", name: "running" }));
+    expect(host.disk.get(U)).toContain("exhibit state running;");
+    expect((await svc.addElement(q("P::P"), { kind: "exhibit state", name: "x" })).ok).toBe(false);
+    expect((await svc.addElement(q("P::Lamp"), { kind: "exhibit state", name: "x" })).ok).toBe(false);
+  });
+  test("entry, do and exit are added, changed and removed as one saved edit each", async () => {
+    const { host, svc, q } = setup(MODEL);
+    const t = () => ({ element: q("P::Lamp") });
+    ok(await svc.stateAction(t(), "add", "entry", "warmUp"));
+    expect(host.disk.get(U)).toContain("entry action warmUp;");
+    ok(await svc.stateAction(t(), "set", "entry", "coolDown"));
+    expect(host.disk.get(U)).toContain("entry action coolDown;");
+    ok(await svc.stateAction(t(), "remove", "entry"));
+    expect(host.disk.get(U)).not.toContain("entry action");
+    expect(host.applied).toHaveLength(3);
+    expect((await svc.stateAction(t(), "remove", "exit")).ok).toBe(false);
+    expect(host.applied).toHaveLength(3);
+  });
+});

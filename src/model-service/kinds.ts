@@ -11,20 +11,26 @@ export const USAGE_KINDS = ["part", "port", "attribute", "item", "action", "stat
 export const CONTROL_KINDS = ["fork", "join", "decide", "merge"];
 /** The start and done nodes of an action: written as `first start;` and `then done;`, once each (design D113). */
 export const PSEUDO_KINDS = ["start", "done"];
+/** A state a part exhibits (`exhibit state s;`), only inside a part or a part definition (D113, D115). */
+export const EXHIBIT_KIND = "exhibit state";
 /** Every kind that can be added somewhere. */
-export const ALL_KINDS: readonly string[] = [...DEFINITION_KINDS, ...USAGE_KINDS];
+export const ALL_KINDS: readonly string[] = [...DEFINITION_KINDS, ...USAGE_KINDS, EXHIBIT_KIND];
 
 /** Every kind an agent can create (the control nodes only inside actions). */
 export const CREATABLE_KINDS: readonly string[] = [...ALL_KINDS, ...CONTROL_KINDS, ...PSEUDO_KINDS];
 
 const isActionOwner = (e: Element): boolean => e.kind === "action" || e.kind === "action def";
+const isStateOwner = (e: Element): boolean => e.kind === "state" || e.kind === "state def" || e.kind === "exhibit state";
+const isPartOwner = (e: Element): boolean => e.kind === "part" || e.kind === "part def";
 
 /** Declaration kinds that may be added under an element. */
 export function allowedChildKinds(owner: Element): string[] {
   const isPackage = owner.kind === "package" || owner.kind.endsWith(" package");
-  if (isPackage) return [...ALL_KINDS];
+  if (isPackage) return ALL_KINDS.filter((k) => k !== EXHIBIT_KIND);
   if (!(owner.isDefinition || owner.isUsage)) return [];
-  return isActionOwner(owner) ? [...USAGE_KINDS, ...CONTROL_KINDS, ...PSEUDO_KINDS] : [...USAGE_KINDS];
+  if (isActionOwner(owner)) return [...USAGE_KINDS, ...CONTROL_KINDS, ...PSEUDO_KINDS];
+  if (isStateOwner(owner)) return [...USAGE_KINDS, ...PSEUDO_KINDS];
+  return isPartOwner(owner) ? [...USAGE_KINDS, EXHIBIT_KIND] : [...USAGE_KINDS];
 }
 
 /** Why `kind` cannot be added to `owner`, or undefined when it can. The only check of a kind that comes from outside. */

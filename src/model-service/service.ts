@@ -11,7 +11,7 @@ import {
   isPlanCurrent, sourceMatches, sourceOf,
   detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
-  freeNodeName, planAddConnectedNode, planAddPseudoNode, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
+  freeNodeName, planAddConnectedNode, planAddPseudoNode, planAddStateAction, planSetStateAction, planRemoveStateAction, type StateActionKind, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
   planFindReplace, previewFindReplace, planDuplicate, planSetVisibility, planRedefinePath, planSetSubsetting, planSetRedefinition, resolveRedefinePath, parseShorthand, planDeleteImpact, type DeleteImpactReport, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
@@ -146,6 +146,8 @@ export interface AddSpec {
   multiplicity?: string;
   /** `in`, `out` or `inout` for a port, item or attribute usage. */
   direction?: "in" | "out" | "inout";
+  /** The start of a state: the name of the state it leads into (default: the only or first state). */
+  target?: string;
   documentation?: string;
   /** Add a `ref` usage (`ref part x : T;`) instead of an owned one. */
   ref?: boolean;
@@ -477,7 +479,11 @@ export class ModelService {
           if (!ownerNow) return fail(gone("The element to add to", owner));
           const kindWrong = kindProblem(ownerNow, spec.kind);
           if (kindWrong) return fail(kindWrong);
-          if (spec.kind === "start" || spec.kind === "done") return planAddPseudoNode(this.index, ownerNow, spec.kind);
+          if (spec.kind === "start" || spec.kind === "done") {
+            const into = spec.target !== undefined && spec.kind === "start" ? ownerNow.members.find((m) => m.name === spec.target) : undefined;
+            if (spec.target !== undefined && spec.kind === "start" && !into) return fail(`${ownerNow.name ?? ownerNow.kind} has no member named '${spec.target}' for the start to lead into.`);
+            return planAddPseudoNode(this.index, ownerNow, spec.kind, into);
+          }
           pre.clear();
           for (const m of ownerNow.members) pre.set(sig(m), (pre.get(sig(m)) ?? 0) + 1);
           let type: Element | string | undefined;
@@ -1104,6 +1110,29 @@ export class ModelService {
       origin,
       "Satisfy",
     );
+  }
+
+  /**
+   * The entry, do or exit action of a state (D115): `add` writes `entry action a;`, `set` replaces the text of the action, `remove` deletes it.
+   * A model edit saved at once, one undo step. A state a usage only inherits is not changed from the usage.
+   */
+  stateAction(t: Target, op: "add" | "set" | "remove", kind: StateActionKind, text?: string, origin?: Origin): Promise<OpResult> {
+    return this.serial(async () => {
+      const refusal = this.inheritedRefusal(t, "given another entry, do or exit action");
+      if (refusal) return refusal;
+      return this.run(
+        () => {
+          const st = this.fresh(t.element);
+          if (!st) return fail(gone("The state", t.element));
+          if (op === "remove") return planRemoveStateAction(this.index, st, kind);
+          if (text === undefined) return fail(`Give the ${kind} action to write.`);
+          return op === "add" ? planAddStateAction(this.index, st, kind, text) : planSetStateAction(this.index, st, kind, text);
+        },
+        () => ({}),
+        origin,
+        () => [t.element.uri],
+      );
+    });
   }
 
   /** `:> target` on the usage `source` (D114): a model edit, saved at once. The source must be declared here, not inherited. */

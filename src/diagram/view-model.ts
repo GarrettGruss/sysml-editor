@@ -64,6 +64,8 @@ export interface VmNode {
   tooltip?: string;
   /** The control node kind (`fork`, `join`, `decide`, `merge`) or pseudostate (`start`, `done`). */
   variant?: string;
+  /** A state: which of its entry, do and exit actions it has (the node menu offers to add, edit and remove them, D115). */
+  stateActions?: string[];
 }
 
 export interface NodeProps {
@@ -422,6 +424,19 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       if (!hidden.includes("doc")) out.doc = docText;
     }
     const fromName = inheritedOf(n);
+    // A state lists its entry, do and exit actions (kept for the menu) and its transitions in a transitions compartment (D115).
+    if (shape === "state") {
+      const acts = stateActions(index, el);
+      out.stateActions = acts.map((a) => a.kind);
+      const trs = analyze(index, el).transitions;
+      if (trs.length) {
+        titles.push("transitions");
+        if (!hidden.includes("transitions")) {
+          const lines = trs.map((t) => `${t.source.name ?? t.source.kind} \u2192 ${t.target.name ?? t.target.kind}${transitionLabel(undefined, t) ? `: ${transitionLabel(undefined, t)}` : ""}`);
+          out.compartments = [...(out.compartments ?? []), { title: "transitions", lines }];
+        }
+      }
+    }
     // An action lists its item usages (`in item parcel : Parcel`), own and inherited, in an items compartment (D113).
     if (shape === "action" && !general) {
       const own = el.members.filter((m) => m.isUsage && m.kind === "item" && m.name !== undefined);

@@ -75,8 +75,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 14. State authoring (#383)
 
-- [ ] 14.1 Start/done, entry/do/exit planners; tests
-- [ ] 14.2 Transition compartment and exhibit state; diagram and planner tests; agent tool test
+- [x] 14.1 Start/done, entry/do/exit planners; tests
+- [x] 14.2 Transition compartment and exhibit state; diagram and planner tests; agent tool test
 
 ## 15. Occurrences and variability (#393)
 

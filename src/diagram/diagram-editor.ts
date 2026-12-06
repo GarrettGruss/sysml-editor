@@ -3,12 +3,12 @@
  * happen in the webview (design D7); this file only owns documents, messages and files.
  */
 import { badConnectIntent } from "./intent-check.js";
-import { looksLikeShorthand, relationshipKinds } from "../edit/index.js";
+import { looksLikeShorthand, relationshipKinds, stateActionOf } from "../edit/index.js";
 import { chooseKind } from "../tree/create-relationship.js";
 import { randomBytes } from "node:crypto";
 import { describeWebviewMessage, logEvent, newId, noopLogger, relPath, startTimer, type Logger } from "../logger.js";
 import * as vscode from "vscode";
-import { isInheritedIn, isLibraryUri, isSynthetic, participantName, type Element } from "../model/index.js";
+import { isInheritedIn, isLibraryUri, isStateKind, isStateNode, isSynthetic, participantName, virtualNode, type Element } from "../model/index.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import { showFailure } from "../model-service/vscode-host.js";
 import type { OpFailure, OpResult } from "../model-service/service.js";
@@ -864,7 +864,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (!owner) return this.notice(doc, "The element to add to could not be found; it may be unresolved.");
         if (intent.paletteKind === "start" || intent.paletteKind === "done") {
           // The start and done nodes of an action have no name: `first start;` and `then done;`, once each.
-          const r = await actions.service.addElement(owner, { kind: intent.paletteKind }, { ...origin, placement: { diagram: origin.diagram, ...(intent.ownerId !== undefined ? { parentNode: intent.ownerId } : {}), x: intent.x, y: intent.y } });
+          // The start of a state leads into one of its states: ask which when there is a choice.
+          let leadsInto: string | undefined;
+          if (intent.paletteKind === "start" && isStateKind(owner.kind)) {
+            const states = owner.members.filter((m) => isStateNode(m) && m.name !== undefined);
+            if (states.length > 1) {
+              const pick = await this.ui.pick(states.map((m) => ({ label: m.name!, description: m.kind })), { title: "The start leads into", placeHolder: "Choose the first state" });
+              if (!pick) return;
+              leadsInto = pick.label;
+            }
+          }
+          const r = await actions.service.addElement(owner, { kind: intent.paletteKind, ...(leadsInto !== undefined ? { target: leadsInto } : {}) }, { ...origin, placement: { diagram: origin.diagram, ...(intent.ownerId !== undefined ? { parentNode: intent.ownerId } : {}), x: intent.x, y: intent.y } });
           const shown = await actions.report(r, `Added ${intent.paletteKind} node`);
           if (!shown.ok) this.notice(doc, shown.reason);
           return;
@@ -1013,6 +1023,43 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (refusal) return void (await actions.report(refusal, ""));
         const r = await actions.redefine(t.element, { origin });
         if (r && !r.ok) this.notice(doc, r.reason);
+        return;
+      }
+      case "stateAction": {
+        const t = this.targetOf(doc, intent.id);
+        if (!t) return;
+        const kind = intent.action;
+        if (kind !== "entry" && kind !== "do" && kind !== "exit") return;
+        const current = stateActionOf(this.model.index, t.element, kind);
+        let text: string | undefined;
+        if (intent.op !== "remove") {
+          text = await this.ui.input({ title: `${intent.op === "add" ? "Add" : "Edit"} ${kind} action`, prompt: `The ${kind} action of ${t.element.name ?? t.element.kind}: a name, or \`action name\``, ...(current !== undefined ? { value: current } : {}) });
+          if (text === undefined) return;
+        }
+        const r = await actions.service.stateAction(t, intent.op, kind, text, origin);
+        const shown = await actions.report(r, `${intent.op === "remove" ? "Removed" : intent.op === "add" ? "Added" : "Changed"} the ${kind} action`);
+        if (!shown.ok) this.notice(doc, shown.reason);
+        return;
+      }
+      case "addTransition": {
+        const t = this.targetOf(doc, intent.id);
+        if (!t) return;
+        const refusal = actions.service.refuseIfInherited(t, "extended");
+        if (refusal) return void (await actions.report(refusal, ""));
+        const state = t.element;
+        const nodes = state.members.filter((m) => isStateNode(m) && m.name !== undefined);
+        const from = await this.ui.pick([...nodes.map((m) => ({ label: m.name!, description: m.kind })), { label: "start", description: "the start of the state" }], { title: "Transition from", placeHolder: "Choose the source" });
+        if (!from) return;
+        const to = await this.ui.pick([...nodes.map((m) => ({ label: m.name!, description: m.kind })), { label: "done", description: "the end of the state" }], { title: "Transition to", placeHolder: "Choose the target" });
+        if (!to) return;
+        const find = (label: string): Element | undefined => (label === "start" || label === "done" ? virtualNode(state, label) : nodes.find((m) => m.name === label));
+        const a = find(from.label), b = find(to.label);
+        if (!a || !b) return;
+        const trigger = await this.ui.input({ title: "New transition", prompt: `Trigger of the transition from ${from.label} to ${to.label} (optional; leave empty for none; guard and effect are in the Properties)` });
+        if (trigger === undefined) return;
+        const r = await actions.service.addTransition(state, a, b, trigger.trim() === "" ? {} : { trigger: trigger.trim() }, { ...origin, placement: { diagram: origin.diagram } });
+        const shown = await actions.report(r, "Added transition");
+        if (!shown.ok) this.notice(doc, shown.reason);
         return;
       }
       case "setDirection": {

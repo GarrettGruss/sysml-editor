@@ -361,3 +361,33 @@ describe("connector kinds and direction through the agent tools", () => {
     expect(host.buffers.get(ROOT + "c.sysml")).toContain("    port a : Pw;");
   });
 });
+
+describe("state authoring through the agent tools", () => {
+  const ST = "package S { part def Eng; state def Lamp { state off; state on; } }";
+  it("adds start and done, an entry action, a transition-ready exhibit state; changes and removes the action; refuses repeats", async () => {
+    const { host, ctx } = setup();
+    host.addDocument(ROOT + "s.sysml", ST);
+    const buf = () => host.buffers.get(ROOT + "s.sysml")!;
+    const start = await call(ctx, "sysml_create_element", { owner: "S::Lamp", kind: "start", target: "on" });
+    expect(start.isError, start.text).toBeUndefined();
+    expect(buf()).toMatch(/entry;\s*then on;/);
+    const done = await call(ctx, "sysml_create_element", { owner: "S::Lamp", kind: "done" });
+    expect(done.isError, done.text).toBeUndefined();
+    expect(buf()).toContain("then done;");
+    expect((await call(ctx, "sysml_create_element", { owner: "S::Lamp", kind: "done" })).isError).toBe(true);
+    const ex = await call(ctx, "sysml_create_element", { owner: "S::Eng", kind: "exhibit state", name: "running" });
+    expect(ex.isError, ex.text).toBeUndefined();
+    expect(buf()).toContain("exhibit state running;");
+    const add = await call(ctx, "sysml_state_action", { state: "S::Lamp", kind: "entry", op: "add", action: "warmUp" });
+    expect(add.isError, add.text).toBeUndefined();
+    expect(buf()).toContain("entry action warmUp;");
+    const set = await call(ctx, "sysml_state_action", { state: "S::Lamp", kind: "entry", op: "set", action: "action boot" });
+    expect(set.isError, set.text).toBeUndefined();
+    expect(buf()).toContain("entry action boot;");
+    expect((await call(ctx, "sysml_state_action", { state: "S::Lamp", kind: "entry", op: "add", action: "again" })).isError).toBe(true);
+    const gone = await call(ctx, "sysml_state_action", { state: "S::Lamp", kind: "entry", op: "remove" });
+    expect(gone.isError, gone.text).toBeUndefined();
+    expect(buf()).not.toContain("entry action");
+    expect((await call(ctx, "sysml_state_action", { state: "S::Lamp", kind: "do", op: "add" })).isError).toBe(true);
+  });
+});

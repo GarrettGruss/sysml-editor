@@ -8,9 +8,9 @@
  *   message     `message [name] [of T] from a to b;`, written as `then message ...;` directly after the last
  *               message in time order when there is one, which orders it after that message
  */
-import { analyze, virtualNode, inheritedMembers, interactionOf, participantChain, isActionNode, isControlNode, isStateNode, isSynthetic, parseTransition, quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { analyze, virtualNode, stateActions, isStateKind, inheritedMembers, interactionOf, participantChain, isActionNode, isControlNode, isStateNode, isSynthetic, parseTransition, quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { insertDecls } from "./body.js";
-import { deleteEdit, refsAndImports } from "./delete.js";
+import { deleteEdit, planDeleteElement, refsAndImports } from "./delete.js";
 import { checkElement, describeElement } from "./guard.js";
 import { referenceText, type ImportNeed } from "./refs.js";
 import { referenceFor, referenceKey } from "../diagram/resolve.js";
@@ -503,10 +503,11 @@ export function planDeleteBehavior(index: ModelIndex, el: Element): PlanResult {
  * The start or done node of an action written on its own (design D113): `first start;` first in the body, `then done;` last.
  * Each exists once in an action. The result is read back, so a form the grammar would take for something else is refused.
  */
-export function planAddPseudoNode(index: ModelIndex, owner: Element, kind: "start" | "done"): PlanResult {
+export function planAddPseudoNode(index: ModelIndex, owner: Element, kind: "start" | "done", target?: Element): PlanResult {
   const c = checkElement(index, owner);
   if (!c.ok) return c;
-  if (owner.kind !== "action" && owner.kind !== "action def") return fail(`A ${kind} node belongs in an action or an action definition, not in ${describeElement(owner)}.`);
+  if (isStateKind(owner.kind)) return planAddStatePseudo(index, owner, kind, target);
+  if (owner.kind !== "action" && owner.kind !== "action def") return fail(`A ${kind} node belongs in an action, an action definition or a state, not in ${describeElement(owner)}.`);
   if (analyze(index, owner).nodes.some((n) => n.kind === kind)) return fail(`${describeElement(owner)} already has a ${kind} node.`);
   if (kind === "done" && !owner.members.some((m) => isActionNode(m) || isControlNode(m) || m.kind === "first")) return fail(`${describeElement(owner)} has no node for done to follow; add an action or the start node first.`);
   const decl = kind === "start" ? "first start;" : "then done;";
@@ -528,6 +529,124 @@ export function planAddPseudoNode(index: ModelIndex, owner: Element, kind: "star
 
 /** Whether the action has the node already (the palette hides nothing, the refusal says it). */
 export const hasPseudoNode = (index: ModelIndex, owner: Element, kind: "start" | "done"): boolean => analyze(index, owner).nodes.includes(virtualNode(owner, kind));
+
+
+// ------------------------------------------------------------------------------ states: start, done, entry, do and exit
+
+/**
+ * The start and done nodes of a state (D113, D115): start is the entry transition `entry; then s;` (first in the body, into `target`, or
+ * the only or first state), done is `then done;` right after the last state. Each exists once; the result is read back.
+ */
+function planAddStatePseudo(index: ModelIndex, owner: Element, kind: "start" | "done", target?: Element): PlanResult {
+  if (analyze(index, owner).nodes.some((n) => n.kind === kind)) return fail(`${describeElement(owner)} already has a ${kind} node.`);
+  const states = owner.members.filter((m) => isStateNode(m) && m.name !== undefined);
+  const edit = (decls: string[], positions: Position[]): PlanResult => {
+    let first: PlanResult | undefined;
+    for (const pos of positions) {
+      const ins = insertDecls(index, owner, decls, pos);
+      if (!ins.ok) return ins;
+      const v = checked(index, owner, { ok: true, edits: ins.edits, description: `Add the ${kind} state to ${describeElement(owner)}` });
+      if (!v.ok) { first ??= v; continue; }
+      const now = after(index, owner, ins.edits);
+      if (now && analyze(now.index, now.owner).nodes.some((n) => n.kind === kind)) return v;
+      first ??= fail(`The ${kind} state would not be read back as written; nothing was changed.`);
+    }
+    return first ?? fail("Nothing to insert.");
+  };
+  if (kind === "start") {
+    const to = target ?? states[0];
+    if (!to) return fail(`${describeElement(owner)} has no state for the start to lead into; add a state first.`);
+    if (!states.includes(to) && !(to.owner === owner && isStateNode(to) && to.name !== undefined)) return fail(`${describeElement(to)} is not a state of ${describeElement(owner)}, so the start cannot lead into it.`);
+    return edit(["entry;", `then ${quoteName(to.name!)};`], ["start"]);
+  }
+  const last = states[states.length - 1];
+  if (!last) return fail(`${describeElement(owner)} has no state for done to follow; add a state first.`);
+  const lastMember = owner.members[owner.members.length - 1];
+  return edit(["then done;"], lastMember && lastMember !== last ? ["end", { after: last }] : ["end"]);
+}
+
+/** The entry, do or exit action of a state (not the bare `entry;` that starts the state). */
+function stateActionMember(index: ModelIndex, state: Element, kind: "entry" | "do" | "exit"): Element | undefined {
+  const text = index.getDocument(state.uri)?.text ?? "";
+  return state.members.find((m) => m.kind === kind && !new RegExp(`^${kind}\\s*;`).test(text.slice(m.range.start.offset, m.range.end.offset)));
+}
+
+/** `action name` for a bare name, the text as typed when it starts with `action` or `perform`. */
+function stateActionText(text: string): string | undefined {
+  const t = text.trim().replace(/;$/, "").trim();
+  if (t === "" || partProblem("action", t)) return undefined;
+  return /^(action|perform)\b/.test(t) ? t : `action ${/^[A-Za-z_]\w*$/.test(t) ? t : quoteName(t)}`;
+}
+
+const STATE_ACTIONS = ["entry", "do", "exit"] as const;
+export type StateActionKind = (typeof STATE_ACTIONS)[number];
+
+function stateActionProblem(state: Element, kind: string): string | undefined {
+  if (!isStateKind(state.kind) || !state.isUsage && !state.isDefinition) return `${describeElement(state)} is not a state, so it has no entry, do or exit action.`;
+  if (!(STATE_ACTIONS as readonly string[]).includes(kind)) return "The kind must be entry, do or exit.";
+  return undefined;
+}
+
+/** `entry action a;`, `do action a;` or `exit action a;` in a state (D115): once of each kind; the action is read back by the state's compartment. */
+export function planAddStateAction(index: ModelIndex, state: Element, kind: StateActionKind, text: string): PlanResult {
+  const c = checkElement(index, state);
+  if (!c.ok) return c;
+  const bad = stateActionProblem(state, kind);
+  if (bad) return fail(bad);
+  const body = stateActionText(text);
+  if (body === undefined) return fail(`Give the ${kind} action as a name or as \`action name\`, on one line, without ';' or braces.`);
+  if (stateActionMember(index, state, kind)) return fail(`${describeElement(state)} already has a ${kind} action; edit or remove it.`);
+  const decl = `${kind} ${body};`;
+  const existing = STATE_ACTIONS.map((k) => stateActionMember(index, state, k)).filter((m): m is Element => m !== undefined).sort((a, b) => b.range.end.offset - a.range.end.offset);
+  const positions: Position[] = existing[0] ? [{ after: existing[0] }, "start"] : ["start"];
+  let first: PlanResult | undefined;
+  for (const pos of positions) {
+    const ins = insertDecls(index, state, [decl], pos);
+    if (!ins.ok) return ins;
+    const v = checked(index, state, { ok: true, edits: ins.edits, description: `Add the ${kind} action to ${describeElement(state)}` });
+    if (!v.ok) { first ??= v; continue; }
+    const now = after(index, state, ins.edits);
+    if (now && stateActions(now.index, now.owner).some((a) => a.kind === kind && a.text.replace(/\s+/g, " ").replace(/^action /, "") === body.replace(/^action /, ""))) return v;
+    first ??= fail(`The ${kind} action would not be read back as written; nothing was changed.`);
+  }
+  return first ?? fail("Nothing to insert.");
+}
+
+/** Replace the entry, do or exit action of a state with `text`; an action with a body is refused (edit the text). */
+export function planSetStateAction(index: ModelIndex, state: Element, kind: StateActionKind, text: string): PlanResult {
+  const c = checkElement(index, state);
+  if (!c.ok) return c;
+  const bad = stateActionProblem(state, kind);
+  if (bad) return fail(bad);
+  const member = stateActionMember(index, state, kind);
+  if (!member) return fail(`${describeElement(state)} has no ${kind} action to change.`);
+  const body = stateActionText(text);
+  if (body === undefined) return fail(`Give the ${kind} action as a name or as \`action name\`, on one line, without ';' or braces.`);
+  const old = c.state.text.slice(member.range.start.offset, member.range.end.offset);
+  if (member.bodyRange || !old.trimEnd().endsWith(";")) return fail(`The ${kind} action of ${describeElement(state)} has a body; edit the text.`);
+  const edit: TextEdit = { uri: state.uri, range: { start: member.range.start.offset, end: member.range.end.offset }, newText: `${kind} ${body};` };
+  const v = checked(index, state, { ok: true, edits: [edit], description: `Change the ${kind} action of ${describeElement(state)}` });
+  if (!v.ok) return v;
+  const now = after(index, state, [edit]);
+  return now && stateActions(now.index, now.owner).some((a) => a.kind === kind && a.text.replace(/^action /, "") === body.replace(/^action /, "")) ? v : fail(`The ${kind} action would not be read back as written; nothing was changed.`);
+}
+
+/** Remove the entry, do or exit action of a state. */
+export function planRemoveStateAction(index: ModelIndex, state: Element, kind: StateActionKind): PlanResult {
+  const c = checkElement(index, state);
+  if (!c.ok) return c;
+  const bad = stateActionProblem(state, kind);
+  if (bad) return fail(bad);
+  const member = stateActionMember(index, state, kind);
+  if (!member) return fail(`${describeElement(state)} has no ${kind} action to remove.`);
+  const p = planDeleteElement(index, member);
+  return p.ok ? { ...p, description: `Remove the ${kind} action of ${describeElement(state)}` } : p;
+}
+
+/** The entry, do or exit action text of a state, or undefined. */
+export function stateActionOf(index: ModelIndex, state: Element, kind: StateActionKind): string | undefined {
+  return stateActions(index, state).find((a) => a.kind === kind)?.text;
+}
 
 // ------------------------------------------------------------------------------ connecting from the diagram
 
