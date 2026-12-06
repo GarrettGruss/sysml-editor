@@ -8,8 +8,9 @@ describe("tableRows", () => {
   it("keeps everything in the hierarchy", () => {
     expect(tableRows(rows, { hidden: new Set(), hierarchy: true })).toEqual(rows);
   });
-  it("drops removed rows only, not the rows nested in them", () => {
-    expect(tableRows(rows, { hidden: new Set(["S::a"]), hierarchy: true }).map((r) => r.qn)).toEqual(["S", "S::a::b"]);
+  it("drops removed rows only, not the rows nested in them, which move up to the removed row's depth", () => {
+    expect(tableRows(rows, { hidden: new Set(["S::a"]), hierarchy: true }).map((r) => [r.qn, r.depth])).toEqual([["S", 0], ["S::a::b", 1]]);
+    expect(tableRows(rows, { hidden: new Set(["S::a", "S::a::b"]), hierarchy: true }).map((r) => r.qn)).toEqual(["S"]);
   });
   it("flattens: no sections, no indent", () => {
     expect(tableRows(rows, { hidden: new Set(), hierarchy: false }).map((r) => [r.qn, r.depth])).toEqual([["S::a", 0], ["S::a::b", 0]]);

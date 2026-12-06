@@ -282,6 +282,9 @@ function tableView(s: RequirementsState): HTMLElement {
 
 function matrixSection(s: RequirementsState): HTMLElement {
   if (!s.matrix) return h("p", { class: "empty" }, "This scope has no verification matrix.");
+  // A removed row whose requirement no longer exists is forgotten.
+  const known = new Set(s.matrix.rows.map((r) => r.qn));
+  for (const qn of [...hiddenRows]) if (!known.has(qn)) hiddenRows.delete(qn);
   return matrixView(s.matrix, { h, button, intent, filter: matrixFilter, setFilter: (f) => { matrixFilter = f; persist(); draw(); }, selected, select, hidden: hiddenRows, hierarchy,
     setHierarchy: (on) => { hierarchy = on; persist(); draw(); },
     removeFromTable: (qn) => { hiddenRows.add(qn); persist(); draw(); },

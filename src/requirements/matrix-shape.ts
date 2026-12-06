@@ -67,9 +67,19 @@ export interface TableState {
 
 /**
  * The rows to draw: removed rows are dropped; with the hierarchy off the table is flat (no section rows, no indent).
- * Removing a row does not remove the rows nested in it.
+ * Removing a row does not remove the rows nested in it; they move up to the depth of the removed row.
  */
 export function tableRows(rows: readonly MatrixRow[], st: TableState): MatrixRow[] {
-  const shown = rows.filter((r) => !st.hidden.has(r.qn));
-  return st.hierarchy ? shown : shown.filter((r) => r.kind === "requirement").map((r) => ({ ...r, depth: 0 }));
+  if (!st.hierarchy) return rows.filter((r) => r.kind === "requirement" && !st.hidden.has(r.qn)).map((r) => ({ ...r, depth: 0 }));
+  const out: MatrixRow[] = [];
+  const hiddenDepths: number[] = [];
+  for (const r of rows) {
+    while (hiddenDepths.length && hiddenDepths[hiddenDepths.length - 1]! >= r.depth) hiddenDepths.pop();
+    if (st.hidden.has(r.qn)) {
+      hiddenDepths.push(r.depth);
+      continue;
+    }
+    out.push(hiddenDepths.length ? { ...r, depth: r.depth - hiddenDepths.length } : r);
+  }
+  return out;
 }
