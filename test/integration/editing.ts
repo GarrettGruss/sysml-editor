@@ -511,9 +511,8 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdLib")), 10000, "the tree has the package");
       const diskBefore = onDisk(diagram);
       const vehicle = api.provider.getChildren(rootNode).find((x) => label(x) === "Vehicle")!;
-      (globalThis as any).__t414 = [`${Date.now()} test reveal ${vehicle.id} sel0=${api.view.selection.map((x) => x.id)}`];
       await api.view.reveal(vehicle, { select: true, focus: false });
-      (globalThis as any).__t414.push(`${Date.now()} reveal resolved`);
+      (globalThis as any).__t414 = [`${Date.now()} test reveal ${vehicle.id}`];
       try { await waitFor(async () => (await metrics(diagram)).selected.includes("n2"), 10000, "the diagram selects the Vehicle node"); }
       finally { console.log("TRACE414 " + JSON.stringify((globalThis as any).__t414) + " viewSel=" + api.view.selection.map((x) => x.id) + " visible=" + api.view.visible); }
       assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
