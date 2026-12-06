@@ -341,6 +341,48 @@ export function editingTests(c: Ctx): Test[] {
       { probe: "Sys", model: "package EdCn {\n  port def Pw;\n  part def A { port o : Pw; }\n  part def B { port i : Pw; }\n  part def Sys {\n    part a : A;\n    part b : B;\n  }\n}\n" },
     )],
 
+    ["Subsetting: Create Relationship on two usages writes `:> target` on the source, saved at once with no import added, one undo; a pair of other kinds is refused", scenario(
+      "EdSub",
+      {
+        "tmp-edsub.sysmld": {
+          version: 1, kind: "general", root: "EdSub", sources: ["tmp-edsub.sysml"],
+          nodes: [
+            { id: "n1", ref: "EdSub" },
+            { id: "n2", ref: "EdSub::fleet", parent: "n1" },
+            { id: "n3", ref: "EdSub::convoy", parent: "n1" },
+            { id: "n4", ref: "EdSub::Ship", parent: "n1" },
+          ],
+          edges: [],
+        },
+      },
+      async ({ model, diagram }) => {
+        const queue: string[] = [];
+        api.diagram.setUi({
+          pick: async (items: PickItem[]) => { const want = queue.shift(); return items.find((i) => i.label === want); },
+          fail: async (f) => { rec.fails.push(f); },
+        });
+        const original = onDisk(model);
+        await gesture(diagram, { kind: "select", id: "n3" });
+        await gesture(diagram, { kind: "select", id: "n2", shift: true });
+        queue.push("Subsetting");
+        await gesture(diagram, { kind: "menu", id: "n2", action: "relate" });
+        await waitFor(() => /part convoy : Ship :> fleet;/.test(onDisk(model)), 15000, "the subsetting is written on the source");
+        assert.ok(!onDisk(model).includes("import"), "no import was added");
+        await clean(model);
+        await undoActive();
+        await waitFor(() => onDisk(model) === original, 15000, "Undo removes the subsetting");
+        // A usage and a definition: no subsetting is offered.
+        const offered: string[][] = [];
+        api.diagram.setUi({ pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.label)); return items.find((i) => i.label === "Dependency"); }, fail: async (f) => { rec.fails.push(f); } });
+        await gesture(diagram, { kind: "select", id: "n2" });
+        await gesture(diagram, { kind: "select", id: "n4", shift: true });
+        await gesture(diagram, { kind: "menu", id: "n4", action: "relate" });
+        await waitFor(() => offered.length > 0, 15000, "the kinds are offered");
+        assert.ok(!offered[0]!.includes("Subsetting"), "a usage and a definition do not subset");
+      },
+      { probe: "Ship", model: "package EdSub {\n  part def Ship;\n  part fleet : Ship;\n  part convoy : Ship;\n}\n" },
+    )],
+
     ["Delete from model: confirmed, the declaration goes from the file and the node from every open diagram and from closed diagram files; Delete key removes from the diagram only", scenario(
       "EdDel",
       { "tmp-eddel.sysmld": gen("EdDel"), "tmp-eddel2.sysmld": gen("EdDel"), "tmp-eddel3.sysmld": gen("EdDel") },

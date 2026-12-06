@@ -103,7 +103,7 @@ export function buildProperties(index: ModelIndex, node: ModelNode | undefined, 
     shortName: { value: el.shortName ?? "", ...dis(el.name === undefined ? "This element has no name." : undefined) },
     type: { value: el.types.join(", "), ...dis(typeReason ?? (el.types.length > 1 ? "The element has several types; edit the text." : undefined)) },
     multiplicity: { value: el.multiplicity ?? "", ...dis(typeReason) },
-    direction: { value: el.direction ?? "", ...dis(canHaveDirection(el) ? undefined : "Only a port, item or attribute usage has a direction.") },
+    direction: { value: el.direction ?? "", ...dis(canHaveDirection(el, index.getDocument(el.uri)?.text) ? undefined : "Only a port, item or attribute usage that is not an end feature has a direction.") },
     visibility: { value: el.visibility ?? "", ...dis(el.owner === undefined ? "Only a member of another element has a visibility." : el.kind === "doc" || el.kind === "comment" ? "A comment has no visibility." : undefined) },
     documentation: { value: el.documentation !== undefined ? unescapeTerminator(el.documentation) : "", ...dis(isStatement ? "A statement has no documentation field." : undefined) },
   };

@@ -102,3 +102,26 @@ describe("relationship kinds for connectors", () => {
     expect(refused.find((k) => k.kind === "interface")!.reason).toMatch(/both ends must be port usages/);
   });
 });
+
+describe("subsetting details", () => {
+  test("a feature the usage already sees is written by its name, without an import", () => {
+    const { ix, q, text } = setup("package P { part a { part x; } part b :> a { part y; } }");
+    const r = apply(planSubset(ix, q("P::b::y"), q("P::a::x")), text);
+    expect(r).toContain("part y :> x;");
+    expect(r).not.toContain("import");
+    expect(reparse(r).q("P::b::y").subsets).toEqual(["x"]);
+  });
+  test("a usage can subset a usage of another kind when its type conforms to the other's", () => {
+    const { ix, q, text } = setup("package P { occurrence def O; part def Pt :> O; occurrence o : O; part p : Pt; part untyped; }");
+    expect(apply(planSubset(ix, q("P::p"), q("P::o")), text)).toContain("part p : Pt :> o;");
+    expect(planSubset(ix, q("P::untyped"), q("P::o"))).toMatchObject({ ok: false });
+  });
+});
+
+describe("end features", () => {
+  test("take no direction", () => {
+    const { ix, q } = setup("package P { port def Pw; part def A { end port e : Pw; port q; } }");
+    expect(planSetDirection(ix, q("P::A::e"), "out")).toMatchObject({ ok: false });
+    expect(planSetDirection(ix, q("P::A::q"), "out")).toMatchObject({ ok: true });
+  });
+});
