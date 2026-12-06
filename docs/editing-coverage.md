@@ -21,6 +21,9 @@ Columns: *Diagram* is any diagram view that offers the construct. *Tree* is the 
 | attribute | create (General, Interconnection), rename, delete, properties | create, rename, delete | — | create, rename, delete, set properties | Values: text only. Inherited: read-only from usage. |
 | item | create (General), rename, delete, properties | create, rename, delete | — | create, rename, delete, set properties | Item type of a flow or message: text only. |
 | connection (`connect a to b;`) | create (Interconnection, between two ends) | — | — | create (`sysml_create_relationship`) | Written in the nearest common owner. Agent delete does not take a connection. Diagram delete from model not verified. |
+| require constraint, assume constraint | create (Requirements palette; listed in a compartment), delete | create, rename, delete | create (Document view button asks for the expression), remove | create, remove (`sysml_requirement_part`) | The expression is edited as text. |
+| stakeholder (`stakeholder s ::> partUsage;`) | listed in a compartment | — | create (picks a part usage), remove | create, remove (`sysml_requirement_part`) | Only part usages are accepted. |
+| frame concern | create (Requirements palette; listed in the `frames` compartment), delete | create, rename, delete | create, remove | create, remove (`sysml_requirement_part`) | Typing by a concern definition: agent tool only. |
 | interface | text only | text only | — | text only | No create kind. Drawing not verified. |
 
 ## Behaviour

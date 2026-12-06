@@ -120,6 +120,10 @@ The **Properties** view below the tree shows the selected element's name, kind, 
 
 ![Requirements editor with ids, names, text and satisfied-by links](docs/images/requirements-editor.png)
 
+### Constraints, stakeholders and concerns of a requirement
+
+In the Document view each requirement lists its parts under its text, with buttons to add them: **Add require** and **Add assume** (asks for the constraint expression), **Add stakeholder** (pick an existing part usage; it is written as `stakeholder s ::> usage;`) and **Add framed concern** (`frame concern c;`); the × button removes a part. In a Requirements diagram the **Require constraint**, **Assume constraint** and **Frame concern** palette items add the same members, and a requirement node lists them in `require`, `assume`, `stakeholders` and `frames` compartments. Agents use `sysml_requirement_part`. Each edit is saved at once and undone in one step; a stakeholder that is not a part usage is refused with a message.
+
 ### Work with AI agents
 
 Agents read, validate and edit the model and diagrams through MCP tools (`sysml_*`) with the same operations as the UI, and can ask what you are looking at; the guides ship in the server via `sysml_guide`. See [docs/agents.md](docs/agents.md).

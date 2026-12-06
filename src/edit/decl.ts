@@ -26,11 +26,21 @@ function prevSignificant(toks: Tok[], off: number): number {
   return found;
 }
 
-/** Start of the declaration including a visibility keyword the model range leaves out. */
+/** The keyword the model range leaves out in front of a requirement part (`require constraint`, `assume constraint`, `frame concern`). */
+const PREFIX_WORD: Record<string, string> = { "require constraint": "require", "assume constraint": "assume", "frame concern": "frame" };
+
+/** Start of the declaration including a visibility keyword and the `require`, `assume` or `frame` keyword the model range leaves out. */
 export function declStart(text: string, el: Element): number {
-  const s = el.range.start.offset;
-  if (!el.visibility) return s;
+  let s = el.range.start.offset;
+  const word = PREFIX_WORD[el.kind];
+  if (!el.visibility && word === undefined) return s;
   const toks = tokenize(text);
+  if (word !== undefined) {
+    const i = prevSignificant(toks, s);
+    const t = i >= 0 ? toks[i]! : undefined;
+    if (t && t.text === word && !t.hidden) s = t.start;
+  }
+  if (!el.visibility) return s;
   const i = prevSignificant(toks, s);
   const t = i >= 0 ? toks[i]! : undefined;
   return t && VISIBILITY.has(t.text) && !t.hidden ? t.start : s;

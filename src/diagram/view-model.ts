@@ -240,6 +240,17 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelIndex, with
   return [...groups].map(([kind, g]) => ({ title: kind.endsWith("s") ? kind : kind + "s", lines: g.lines, ...(Object.keys(g.inherited).length ? { inherited: g.inherited } : {}) }));
 }
 
+const REQUIREMENT_PARTS: readonly [kind: string, title: string][] = [["require constraint", "require"], ["assume constraint", "assume"], ["stakeholder", "stakeholders"], ["frame concern", "frames"]];
+
+function requirementPartCompartments(e: Element, shown: Set<Element>): Compartment[] {
+  const out: Compartment[] = [];
+  for (const [kind, title] of REQUIREMENT_PARTS) {
+    const lines = e.members.filter((m) => m.kind === kind && !shown.has(m)).map((m) => `${m.name ?? kind}${m.references.length ? ` ::> ${m.references.join(", ")}` : ""}${m.types.length ? ` : ${m.types.join(", ")}` : ""}`);
+    if (lines.length) out.push({ title, lines });
+  }
+  return out;
+}
+
 const EDGE_STYLES: Record<string, EdgeStyle> = {
   succession: "succession", transition: "transition", flow: "flow", message: "message",
   connect: "connection", connection: "connection", satisfy: "satisfy", "satisfy requirement": "satisfy",
@@ -463,6 +474,13 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       for (const x of c) titles.push(x.title);
       const kept = c.filter((x) => !hidden.includes(x.title));
       if (kept.length) out.compartments = kept;
+    }
+    // A requirement lists its parts (D117): `require`, `assume`, stakeholders and framed concerns, unless they are nodes of their own.
+    if (shape === "requirement") {
+      const c = requirementPartCompartments(el, shown);
+      for (const x of c) titles.push(x.title);
+      const kept = c.filter((x) => !hidden.includes(x.title));
+      if (kept.length) out.compartments = [...(out.compartments ?? []), ...kept];
     }
     if (titles.length) {
       out.compartmentTitles = titles;

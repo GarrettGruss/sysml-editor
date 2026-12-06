@@ -12,7 +12,7 @@ import {
   detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
   freeNodeName, planAddConnectedNode, planAddPseudoNode, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
-  planFindReplace, previewFindReplace, planDuplicate, planSetVisibility, planRedefinePath, planSetSubsetting, planSetRedefinition, resolveRedefinePath, parseShorthand, planDeleteImpact, type DeleteImpactReport, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
+  planAddRequirementConstraint, planAddStakeholder, planAddFramedConcern, planFindReplace, previewFindReplace, planDuplicate, planSetVisibility, planRedefinePath, planSetSubsetting, planSetRedefinition, resolveRedefinePath, parseShorthand, planDeleteImpact, type DeleteImpactReport, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
 import { libraryRefusal } from "../tree/filters.js";
@@ -1146,6 +1146,19 @@ export class ModelService {
    */
   redefine(usage: Element, member: Element, spec: RedefineSpec = {}, origin?: Origin): Promise<OpResult> {
     return this.plain([usage, member], ([u, m]) => planRedefine(this.index, u!, m!, spec), () => [usage.uri], origin);
+  }
+
+  /**
+   * A part of a requirement (design D117): `require constraint`, `assume constraint`, `stakeholder s ::> partUsage;` or `frame concern`.
+   * One model edit, saved at once; remove a part with `deleteElement`.
+   */
+  addRequirementPart(owner: Element, spec: { part: "require" | "assume"; name?: string; expression?: string } | { part: "stakeholder"; partUsage: Element; name?: string } | { part: "frame"; name?: string; concern?: Element }, origin?: Origin): Promise<OpResult> {
+    const deps = spec.part === "stakeholder" ? [owner, spec.partUsage] : spec.part === "frame" && spec.concern ? [owner, spec.concern] : [owner];
+    return this.plain(deps, ([o, d]) => {
+      if (spec.part === "stakeholder") return planAddStakeholder(this.index, o!, d!, spec.name);
+      if (spec.part === "frame") return planAddFramedConcern(this.index, o!, { ...(spec.name ? { name: spec.name } : {}), ...(d ? { concern: d } : {}) });
+      return planAddRequirementConstraint(this.index, o!, spec.part, { ...(spec.name ? { name: spec.name } : {}), ...(spec.expression !== undefined ? { expression: spec.expression } : {}) });
+    }, () => [owner.uri], origin);
   }
 
   /** `attribute :>> engine.power;` in `usage` for a nested inherited feature (design D109). */

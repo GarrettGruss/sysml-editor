@@ -79,6 +79,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_create_element: { owner: "P::Car", kind: "part", name: "wheel", type: "Engine" },
   sysml_delete_element: { element: "P::Car::engine" },
   sysml_rename_element: { element: "P::Engine", newName: "Motor" },
+  sysml_requirement_part: { op: "add", requirement: "P::ua", part: "require", expression: "true" },
   sysml_duplicate_element: { element: "P::Car::engine" },
   sysml_set_expression: { element: "P::Car::n", text: "2 + 3" },
   sysml_delete_impact: { element: "P::Car::engine" },

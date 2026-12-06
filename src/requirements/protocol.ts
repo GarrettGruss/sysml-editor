@@ -41,6 +41,13 @@ export interface TableVM {
   rows: RequirementRowVM[];
 }
 
+/** A require or assume constraint, stakeholder or framed concern of a requirement. */
+export interface RequirementPartVM {
+  qn: string;
+  part: "require" | "assume" | "stakeholder" | "frame";
+  label: string;
+}
+
 export interface ItemVM {
   kind: "item";
   qn: string;
@@ -54,6 +61,8 @@ export interface ItemVM {
   /** The status of the matrix row of this requirement (inheritance-aware, from the same model as the matrix). */
   status?: import("./matrix-shape.js").MatrixStatus;
   editable: boolean;
+  /** Its constraints, stakeholders and framed concerns (D117). */
+  parts?: RequirementPartVM[];
   /** Computed numbering (`2`, `2.1`). */
   number: string;
   /** The package, section or requirement that owns it. */
@@ -139,6 +148,10 @@ export type Intent =
   | { type: "addParagraph"; pkgQn: string; text: string }
   | { type: "moveSection"; qn: string; how: "up" | "down" | { beforeQn: string } | { afterQn: string } }
   | { type: "deleteSection"; qn: string }
+  /** Add a part to a requirement (D117): a require or assume constraint (`expression` or asked), a stakeholder (`partUsage` or picked) or a framed concern. */
+  | { type: "addRequirementPart"; qn: string; part: RequirementPartVM["part"]; expression?: string; partUsage?: string }
+  /** Remove a part of a requirement (the member itself is deleted). */
+  | { type: "removeRequirementPart"; qn: string }
   /** Write the matrix as CSV or Markdown to a file the user chooses. */
   | { type: "exportMatrix"; format: "csv" | "markdown" };
 
@@ -179,7 +192,7 @@ export interface RequirementsMetrics {
     toc: { number: string; heading: string; level: number; kind: string; qn: string }[];
     appendixLetters: string[];
     paragraphs: { section: string; text: string; lists: number; links: number }[];
-    items: { section: string; id: string; name: string; text: string; number: string; owner: string; collapsed: boolean; visible: boolean; trace: string; status: string }[];
+    items: { section: string; id: string; name: string; text: string; number: string; owner: string; collapsed: boolean; visible: boolean; trace: string; status: string; parts: string[] }[];
     rootBlocks: number;
     /** Heading of the document (the owner) and whether it is editable. */
     heading: string;

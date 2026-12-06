@@ -16,6 +16,9 @@ const INTERCONNECTION: PaletteItem[] = [...USAGE_KINDS.filter((k) => k === "part
 // The relationship tools go through the same model operations as the requirements editor (click the source, then the target).
 const REQUIREMENTS: PaletteItem[] = [
   ...ALL_KINDS.filter((k) => k.startsWith("requirement")).map((k) => item(k)),
+  item("require constraint", "Require constraint"),
+  item("assume constraint", "Assume constraint"),
+  item("frame concern", "Frame concern"),
   item("satisfy", "Satisfy"),
   item("verify", "Verify"),
   item("derivation", "Derivation"),
