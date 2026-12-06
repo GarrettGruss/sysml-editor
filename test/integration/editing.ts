@@ -145,8 +145,7 @@ export function editingTests(c: Ctx): Test[] {
       const original = MODEL("EdAdd");
       script.input = "wheel";
       const m0 = await metrics(diagram);
-      assert.deepStrictEqual(m0.palette, ["Part def", "Port def", "Attribute def", "Item def", "Action def", "Part", "Port", "In Port", "Out Port", "Inout Port", "Attribute", "Item", "Action", "Specialization", "Dependency"], "General palette");
-      assert.deepStrictEqual(m0.palette, ["Part def", "Port def", "Attribute def", "Item def", "Action def", "Use case def", "Part", "Port", "Attribute", "Item", "Action", "Use case", "Actor", "Include", "Specialization", "Dependency"], "General palette");
+      assert.deepStrictEqual(m0.palette, ["Part def", "Port def", "Attribute def", "Item def", "Action def", "Use case def", "Part", "Port", "In Port", "Out Port", "Inout Port", "Attribute", "Item", "Action", "Use case", "Actor", "Include", "Specialization", "Dependency"], "General palette");
       await gesture(diagram, { kind: "palette", item: "part", id: "n2", x: 10, y: 10 });
       await settled(model, { present: ["part wheel;"] }, 15000, "the part is on disk without saving");
       assert.strictEqual(without(onDisk(model), /    part wheel;\n/), original, "unrelated text is byte-identical");
@@ -284,7 +283,7 @@ export function editingTests(c: Ctx): Test[] {
         const queue: string[] = [];
         const offered: string[][] = [];
         api.diagram.setUi({
-          pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.label)); const want = queue.shift(); return items.find((i) => i.label === want); },
+          pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.label)); const want = queue.shift(); return pickItem(items, want); },
           fail: async (f) => { rec.fails.push(f); },
         });
         const original = onDisk(model);
@@ -294,21 +293,21 @@ export function editingTests(c: Ctx): Test[] {
         await gesture(diagram, { kind: "select", id: "n4", shift: true });
         queue.push("Interface usage");
         await gesture(diagram, { kind: "menu", id: "n4", action: "relate" });
-        await waitFor(() => /interface a\.o to b\.i;/.test(onDisk(model)), 15000, "the interface usage is written");
+        await settled(model, { present: [/interface a\.o to b\.i;/] }, 15000, "the interface usage is written");
         assert.ok(["Connection", "Interface usage", "Binding connector"].every((l) => offered[0]!.includes(l)), `the three connector kinds are offered: ${offered[0]!.join(", ")}`);
         await clean(model);
         await waitFor(() => diskDiagram(diagram).edges.some((e) => e.locator?.kind === "interface"), 15000, "the line is on disk");
         await c.eventually(async () => assert.ok((await metrics(diagram)).edges.some((e) => e.style === "interface")), "an interface line is drawn");
         await undoActive();
-        await waitFor(() => onDisk(model) === original, 15000, "Undo removes the interface usage");
+        await settled(model, { equals: original }, 15000, "Undo removes the interface usage");
         queue.push("Binding connector");
         await gesture(diagram, { kind: "menu", id: "n4", action: "relate" });
-        await waitFor(() => /bind a\.o = b\.i;/.test(onDisk(model)), 15000, "the binding is written as bind a = b");
+        await settled(model, { present: [/bind a\.o = b\.i;/] }, 15000, "the binding is written as bind a = b");
         assert.ok(!/connect a\.o = /.test(onDisk(model)), "connect a = b is never written");
         await clean(model);
         await c.eventually(async () => assert.ok((await metrics(diagram)).edges.some((e) => e.style === "binding")), "a binding line is drawn");
         await undoActive();
-        await waitFor(() => onDisk(model) === original, 15000, "Undo removes the binding");
+        await settled(model, { equals: original }, 15000, "Undo removes the binding");
         // Two parts: no interface usage and no binding.
         await gesture(diagram, { kind: "select", id: "n1" });
         await gesture(diagram, { kind: "select", id: "n2", shift: true });
@@ -317,22 +316,22 @@ export function editingTests(c: Ctx): Test[] {
         await gesture(diagram, { kind: "menu", id: "n2", action: "relate" });
         await waitFor(() => offered.length > 0, 15000, "the kinds are offered");
         assert.ok(!offered[0]!.includes("Interface usage"), "an interface usage is not offered for two parts");
-        await waitFor(() => /dependency from a to b;/.test(onDisk(model)), 15000, "the dependency is written");
+        await settled(model, { present: [/dependency from a to b;/] }, 15000, "the dependency is written");
         await undoActive();
-        await waitFor(() => onDisk(model) === original, 15000, "Undo removes the dependency");
+        await settled(model, { equals: original }, 15000, "Undo removes the dependency");
         // A directed port from the palette, then Set Direction on that port (a port the owner declares itself; one it only inherits is refused), then none.
         await gesture(diagram, { kind: "palette", item: "in port", id: "n0", x: 30, y: 30, name: "feed" });
-        await waitFor(() => /in port feed;/.test(onDisk(model)), 15000, "an in port is written");
+        await settled(model, { present: [/in port feed;/] }, 15000, "an in port is written");
         await clean(model);
         const feed = () => mem(diagram).nodes.find((n) => n.ref === "EdCn::Sys::feed")?.id;
         await waitFor(() => feed() !== undefined, 15000, "the port is on the diagram");
         queue.push("out");
         await gesture(diagram, { kind: "menu", id: feed()!, action: "setDirection" });
-        await waitFor(() => /out port feed;/.test(onDisk(model)), 15000, "the port is out");
+        await settled(model, { present: [/out port feed;/] }, 15000, "the port is out");
         await clean(model);
         queue.push("none");
         await gesture(diagram, { kind: "menu", id: feed()!, action: "setDirection" });
-        await waitFor(() => /\n\s+port feed;/.test(onDisk(model)), 15000, "the direction is removed again");
+        await settled(model, { present: [/\n\s+port feed;/] }, 15000, "the direction is removed again");
         await clean(model);
         // A port a usage only inherits cannot be changed from the usage.
         rec.fails = [];
@@ -341,7 +340,7 @@ export function editingTests(c: Ctx): Test[] {
         await waitFor(() => rec.fails.length > 0, 15000, "the inherited port is refused");
         assert.ok(!/out port o/.test(onDisk(model)), "the definition of the port is unchanged");
         for (let i = 0; i < 3; i++) await undoActive();
-        await waitFor(() => onDisk(model) === original, 15000, "three undo steps restore the text");
+        await settled(model, { equals: original }, 15000, "three undo steps restore the text");
         assert.strictEqual(JSON.stringify(diskDiagram(diagram).nodes), nodesBefore, "the model edits saved no layout: the nodes in the diagram file are as they were");
       },
       { probe: "Sys", model: "package EdCn {\n  port def Pw;\n  part def A { port o : Pw; }\n  part def B { port i : Pw; }\n  part def Sys {\n    part a : A;\n    part b : B;\n  }\n}\n" },
@@ -364,7 +363,7 @@ export function editingTests(c: Ctx): Test[] {
       async ({ model, diagram }) => {
         const queue: string[] = [];
         api.diagram.setUi({
-          pick: async (items: PickItem[]) => { const want = queue.shift(); return items.find((i) => i.label === want); },
+          pick: async (items: PickItem[]) => { const want = queue.shift(); return pickItem(items, want); },
           fail: async (f) => { rec.fails.push(f); },
         });
         const original = onDisk(model);
@@ -372,11 +371,11 @@ export function editingTests(c: Ctx): Test[] {
         await gesture(diagram, { kind: "select", id: "n2", shift: true });
         queue.push("Subsetting");
         await gesture(diagram, { kind: "menu", id: "n2", action: "relate" });
-        await waitFor(() => /part convoy : Ship :> fleet;/.test(onDisk(model)), 15000, "the subsetting is written on the source");
+        await settled(model, { present: [/part convoy : Ship :> fleet;/] }, 15000, "the subsetting is written on the source");
         assert.ok(!onDisk(model).includes("import"), "no import was added");
         await clean(model);
         await undoActive();
-        await waitFor(() => onDisk(model) === original, 15000, "Undo removes the subsetting");
+        await settled(model, { equals: original }, 15000, "Undo removes the subsetting");
         // A usage and a definition: no subsetting is offered.
         const offered: string[][] = [];
         api.diagram.setUi({ pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.label)); return items.find((i) => i.label === "Dependency"); }, fail: async (f) => { rec.fails.push(f); } });
