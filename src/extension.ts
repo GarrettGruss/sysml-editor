@@ -30,6 +30,7 @@ import { RequirementsEditor, type RequirementsTestApi } from "./requirements/edi
 import { registerRequirementsCommands } from "./requirements/commands.js";
 import { registerDiagnostics } from "./diagnostics/publisher.js";
 import { registerDiagramDiagnostics } from "./diagnostics/diagram-publisher.js";
+import { MarkdownPreview } from "./markdown/preview.js";
 import { showError, showInfo } from "./ui-messages.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
@@ -54,6 +55,9 @@ export interface TestApi {
   newEntry: NewEntryTestApi;
   /** The UI-control driver; tests read its audit lines. */
   ui: VsCodeUiDriver;
+  /** The Markdown preview (D120): `extendMarkdownIt` is called by VS Code; `setReporting` and `reports` are for tests. */
+  extendMarkdownIt: MarkdownPreview["extendMarkdownIt"];
+  markdownPreview: Pick<MarkdownPreview, "setReporting">;
 }
 
 export function activate(context: vscode.ExtensionContext): TestApi {
@@ -306,7 +310,9 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     },
     setExpanded: (n: ModelNode, e: boolean) => provider.setExpanded(n, e),
   };
-  return { model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  const markdown = new MarkdownPreview(model);
+  context.subscriptions.push(markdown);
+  return { extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}

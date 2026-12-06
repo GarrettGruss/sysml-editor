@@ -18,6 +18,7 @@ import { requirementsAuthoringTests } from "./requirements-authoring.js";
 import { requirementPartTests } from "./requirement-parts.js";
 import { occurrencesTests } from "./occurrences.js";
 import { useCaseTests } from "./use-case.js";
+import { markdownPreviewTests } from "./markdown-preview.js";
 import { elementRoots } from "./tree-util.js";
 import type { DiagramGesture as Gesture, RequirementsGesture as ReqGesture } from "../../src/ui-gestures.js";
 export type { Gesture, ReqGesture };
@@ -25,6 +26,8 @@ export type { Gesture, ReqGesture };
 // Structural copies of the extension's test API (importing src/ would pull the whole bundle into this compile).
 export interface ModelNode { id: string; uri: string; kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" | "group" | "link" }
 export interface TestApi {
+  /** The Markdown preview: reports from the preview script when `setReporting(true)` (a click on a link to a scratch file). */
+  markdownPreview: { setReporting(on: boolean): void };
   model: { ready: Promise<void>; index: { uris(): string[]; isReadOnly(u: string): boolean; getDocument(u: string): { errors: unknown[]; detailsPending?: boolean } | undefined; findByQualifiedName(qn: string): readonly unknown[]; pendingDetails(): string[] } };
   provider: {
     /** An array below a file node (the elements); the folder levels, and the Diagrams view, answer with a promise (await it). */
@@ -678,6 +681,7 @@ export async function run(): Promise<void> {
     ...requirementPartTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...occurrencesTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...useCaseTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...markdownPreviewTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...behaviorTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...foldersTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...dodafTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
