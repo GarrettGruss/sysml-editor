@@ -15,6 +15,7 @@ import { dodafTests } from "./dodaf.js";
 import { editingTests } from "./editing.js";
 import { requirementsTests } from "./requirements.js";
 import { requirementsAuthoringTests } from "./requirements-authoring.js";
+import { occurrencesTests } from "./occurrences.js";
 import { useCaseTests } from "./use-case.js";
 import { elementRoots } from "./tree-util.js";
 import type { DiagramGesture as Gesture, RequirementsGesture as ReqGesture } from "../../src/ui-gestures.js";
@@ -88,14 +89,14 @@ export interface TestApi {
   };
   dnd: { handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void; handleDrop(target: ModelNode | undefined, data: vscode.DataTransfer): Promise<void> };
   requirements: {
-    open(scope: ReqScope, view?: "table" | "matrix" | "document"): Promise<void>;
+    open(scope: ReqScope, view?: "table" | "matrix" | "document" | "configurations"): Promise<void>;
     close(scope: ReqScope): Promise<void>;
     metrics(scope: ReqScope): Promise<ReqMetrics>;
     png(scope: ReqScope): Promise<string>;
     gesture(scope: ReqScope, g: ReqGesture): Promise<void>;
     setWidth(scope: ReqScope, width: number | null): Promise<void>;
     intent(scope: ReqScope, intent: Record<string, unknown>): Promise<{ ok: boolean; message?: string }>;
-    setView(scope: ReqScope, view: "table" | "matrix" | "document"): Promise<void>;
+    setView(scope: ReqScope, view: "table" | "matrix" | "document" | "configurations"): Promise<void>;
     exportMatrix(scope: ReqScope, format: "csv" | "markdown", path: string): Promise<string>;
     setUi(ui: { confirm?: (m: string, d: string, a: string) => Promise<boolean>; pickOne?: (items: { id: string; label: string }[], title: string) => Promise<string | undefined>; pickMany?: (items: { id: string; label: string }[], title: string) => Promise<string[] | undefined>; pickVerification?: (cases: { id: string; label: string }[], title: string) => Promise<{ existing: string } | { create: string } | undefined>; inputName?: (p: string) => Promise<string | undefined> } | undefined): void;
     navigation(): string[];
@@ -103,13 +104,14 @@ export interface TestApi {
     settled(scope: ReqScope): Promise<void>;
   };
 }
-export type ReqScope = { kind: "package"; qualifiedName: string } | { kind: "file"; uri: string };
+export type ReqScope = { kind: "package"; qualifiedName: string } | { kind: "file"; uri: string } | { kind: "configurations"; qualifiedName: string };
 export interface ReqMetrics {
   highlight?: string;
-  view: "table" | "matrix" | "document"; theme: "light" | "dark"; generation: number; scopeName: string;
+  view: "table" | "matrix" | "document" | "configurations"; theme: "light" | "dark"; generation: number; scopeName: string;
   table: { rows: { qn: string; cells: { id: string; name: string; text: string; owner: string; satisfy: string; verify: string }; selected: boolean; unsatisfied: boolean; unverified: boolean }[]; selected?: string; counts: { total: number; unsatisfied: number; unverified: number }; detail?: { qn: string; satisfiedBy: string[]; verifiedBy: string[]; derivedFrom: string[]; derives: string[] } };
   document: { title: string; version?: string; outline: { number: string; heading: string; level: number; appendix: boolean; paragraphs: number; items: number; elements: number }[]; toc: { number: string; heading: string; level: number; kind: string; qn: string }[]; appendixLetters: string[]; paragraphs: { section: string; text: string; lists: number; links: number }[]; items: { section: string; id: string; name: string; text: string; number: string; owner: string; collapsed: boolean; visible: boolean; trace: string; status: string }[]; rootBlocks: number; heading: string; gapCount: number; authoring: { mode: string; what?: string; ghost: boolean; activeGap?: { owner: string; before?: string; level: number; target: string }; visibleGaps: number; inputs: boolean; nestTarget?: string } };
   matrix: { rows: { qn: string; kind: "section" | "requirement"; number: string; depth: number; id: string; satisfiedBy: string[]; usages: string; method: string; verifiedBy: string[]; status: string; links: string[]; selected: boolean }[]; filter: string; hierarchy: boolean; removed: string[]; summary: string; columns: string[] };
+  configurations: { root: string; variations: number; rows: { path: string; kind: string; type: string; variation: boolean; variants: string[]; choice: string; canChoose: boolean }[] };
   pendingEdits: string[]; conflicts: string[]; overflow: { count: number; horizontalScroll: boolean; samples: string[] }; notice?: { level: string; message: string }; errors: string[]; size: { width: number; height: number };
   layout: { width: number; mode: "table" | "card"; detail: "beside" | "below"; textWidths: number[]; rowWidths: number[] };
 }
@@ -672,6 +674,7 @@ export async function run(): Promise<void> {
     ...editingTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...requirementsTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...requirementsAuthoringTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...occurrencesTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...useCaseTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...behaviorTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...foldersTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),

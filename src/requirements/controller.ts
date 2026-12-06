@@ -3,7 +3,7 @@
  * Questions to the user and navigation are interfaces (`RequirementsUi`, `Navigation`), so this is testable without
  * VS Code. No `vscode`, no DOM.
  */
-import type { Element, ModelIndex } from "../model/index.js";
+import { findVariationPoint, variantName, variantsOf, type Element, type ModelIndex } from "../model/index.js";
 import type { ModelService, OpResult } from "../model-service/service.js";
 import { allowedChildKinds } from "../model-service/kinds.js";
 import type { Intent } from "./protocol.js";
@@ -181,6 +181,15 @@ export class RequirementsController {
         if (!allowedChildKinds(owner).includes(intent.kind)) return { ok: false, message: `A requirement cannot be added to ${owner.kind} ${owner.name ?? ""}.` };
         if (intent.name.trim() === "") return { ok: false, message: "A requirement needs a name." };
         return this.run(this.service.createRequirement(owner, { definition: intent.kind === "requirement def", name: intent.name.trim(), ...(intent.id.trim() ? { id: intent.id.trim() } : {}), ...(before ? { before } : {}) }), `Added requirement ${intent.name}`);
+      }
+      case "setVariant": {
+        const root = this.index.findByQualifiedName(intent.rootQn).find((e) => e.isUsage);
+        if (!root) return gone("The usage");
+        const point = findVariationPoint(this.index, root, intent.point);
+        if (!point) return { ok: false, message: `${intent.point} is not a variation point of ${intent.rootQn}.` };
+        const variant = intent.variant === undefined ? undefined : variantsOf(this.index, point).find((v) => variantName(v) === intent.variant);
+        if (intent.variant !== undefined && !variant) return { ok: false, message: `'${intent.variant}' is not a variant of ${intent.point}.` };
+        return this.run(this.service.setVariant(root, point, variant), intent.variant === undefined ? `Cleared the choice of ${intent.point}` : `Chose ${intent.variant} for ${intent.point}`);
       }
       case "deleteRequirement": {
         const el = this.requirement(intent.qn);
