@@ -68,14 +68,21 @@ export interface BuildExtras {
 export const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const f = (n: number): string => String(Math.round(n * 100) / 100);
 
+/** The style the user set on the node being drawn (D112): its fill and line colours and its text colour. */
+let nodeStyle: VmNode["style"] | undefined;
+
 function paint(o: SvgOptions, fill: Role | "none", stroke: Role | "none"): string {
-  if (o.palette) return ` fill="${fill === "none" ? "none" : o.palette[fill]}" stroke="${stroke === "none" ? "none" : o.palette[stroke]}"`;
-  return ` class="${fill === "none" ? "f-none" : "f-" + fill} ${stroke === "none" ? "s-none" : "s-" + stroke}"`;
+  const ns = nodeStyle;
+  const fillC = ns && fill !== "none" ? (fill === "node" || fill === "inherited" ? ns.fill : fill === "text" ? ns.fontColor : undefined) : undefined;
+  const lineC = ns && stroke === "line" ? ns.line : undefined;
+  if (o.palette) return ` fill="${fill === "none" ? "none" : esc(fillC ?? o.palette[fill])}" stroke="${stroke === "none" ? "none" : esc(lineC ?? o.palette[stroke])}"`;
+  const style = fillC || lineC ? ` style="${fillC ? `fill:${esc(fillC)};` : ""}${lineC ? `stroke:${esc(lineC)};` : ""}"` : "";
+  return ` class="${fill === "none" ? "f-none" : "f-" + fill} ${stroke === "none" ? "s-none" : "s-" + stroke}"${style}`;
 }
 
 function text(o: SvgOptions, x: number, y: number, s: string, style: TextStyle, role: Role, anchor: "start" | "middle" | "end" = "start"): string {
   const size = style === "small" ? SMALL_SIZE : FONT_SIZE;
-  const weight = style === "bold" ? ' font-weight="bold"' : "";
+  const weight = style === "bold" || nodeStyle?.bold ? ' font-weight="bold"' : "";
   const slant = style === "italic" ? ' font-style="italic"' : "";
   return `<text x="${f(x)}" y="${f(y)}" font-size="${size}"${weight}${slant} text-anchor="${anchor}"${paint(o, role, "none")}>${esc(s)}</text>`;
 }
@@ -96,7 +103,10 @@ export function nodeTooltip(n: VmNode): string | undefined {
 
 /** A node as the view options draw it (D111): faded, pinned, with its icon. */
 function drawNode(n: VmNode, b: Box, o: SvgOptions, measure: Measure, selected: boolean): string {
-  let g = drawNodeBody(n, b, o, measure, selected);
+  // The user's node style colours the node itself; the marks drawn over it (pin, icon, fade) keep the editor's colours.
+  nodeStyle = n.style;
+  let g: string;
+  try { g = drawNodeBody(n, b, o, measure, selected); } finally { nodeStyle = undefined; }
   if (n.faded) g = g.replace(/^<g /, '<g data-faded="true" opacity="0.35" ');
   const extra: string[] = [];
   if (n.pinned && n.shape !== "port") extra.push(`<g data-pinned="true" pointer-events="none"><circle cx="${f(b.w - 8)}" cy="8" r="4"${paint(o, "text", "text")}/><line x1="${f(b.w - 8)}" y1="12" x2="${f(b.w - 8)}" y2="18"${paint(o, "none", "text")}/></g>`);
@@ -685,7 +695,45 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     if (legend) { out += legend.svg; shapes.push(legend.box); }
   }
   const hitRoutes = new Map([...routes].map(([id, p]) => [id, branches.get(id) ?? p] as const));
+  if ((vm.frame || vm.banner) && shapes.length) {
+    // The frame round the drawing and the banner above and below it are part of the content, so exports carry them (D112).
+    const inner = boundsOf(shapes, 0);
+    const framed = drawFrameAndBanner(vm, inner, o, measure);
+    out = framed.before + out + framed.after;
+    shapes.push(...framed.boxes);
+  }
   return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes };
+}
+
+const FRAME_PAD = 16;
+const FRAME_HEAD = 22;
+const BANNER_H = 20;
+
+/** The frame (a rectangle with a `kind title` tab) and the banner text above and below, round `inner`. */
+function drawFrameAndBanner(vm: ViewModel, inner: Box, o: SvgOptions, measure: Measure): { before: string; after: string; boxes: Box[] } {
+  const boxes: Box[] = [];
+  let before = "";
+  let after = "";
+  let area = inner;
+  if (vm.frame) {
+    const label = [vm.frame.kind, vm.frame.title].filter(Boolean).join(" ");
+    const x = inner.x - FRAME_PAD, y = inner.y - FRAME_PAD - FRAME_HEAD;
+    const w = Math.max(inner.w + 2 * FRAME_PAD, Math.ceil(measure(label, "bold")) + 2 * FRAME_PAD), h = inner.h + 2 * FRAME_PAD + FRAME_HEAD;
+    const tab = Math.min(w, Math.ceil(measure(label, "bold")) + 2 * TAB_PAD + 8);
+    before += `<g data-frame="true" pointer-events="none"><rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"${paint(o, "none", "line")}/>`
+      + `<path d="M${f(x)} ${f(y)}h${f(tab)}v${f(FRAME_HEAD - 8)}l-8 8H${f(x)}z"${paint(o, "node", "line")}/>${text(o, x + TAB_PAD, y + 15, label, "bold", "text")}</g>`;
+    area = { x, y, w, h };
+    boxes.push(area);
+  }
+  if (vm.banner) {
+    const bw = Math.ceil(measure(vm.banner, "bold"));
+    const w = Math.max(area.w, bw);
+    const cx = area.x + area.w / 2;
+    before += `<g data-banner="top" pointer-events="none">${text(o, cx, area.y - 6, vm.banner, "bold", "text", "middle")}</g>`;
+    after += `<g data-banner="bottom" pointer-events="none">${text(o, cx, area.y + area.h + BANNER_H - 6, vm.banner, "bold", "text", "middle")}</g>`;
+    boxes.push({ x: cx - w / 2, y: area.y - BANNER_H, w, h: area.h + 2 * BANNER_H });
+  }
+  return { before, after, boxes };
 }
 
 /** Selection outlines and resize handles (single selected non-port node), and the rubber band. */

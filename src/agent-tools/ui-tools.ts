@@ -190,7 +190,7 @@ const DIAGRAM_GESTURES: Record<string, Record<string, Field>> = {
 
 const MAX_TEXT = 500;
 const MAX_COORD = 1_000_000;
-const MENU_ACTION = /^(?:duplicate|redefine|remove|relink|deleteModel|rename|goto|description|showHideMembers|displayRelated|hide|fade|unfade|pin|unpin|showHidden|hideContent|showValuedContent|resetContent|filter|expose|displayPaths|toggleIcons|toggleInherited|selectSameKind|selectSameOwner|copy|paste|compartment:[A-Za-z0-9_.:-]{1,100}|align(?:Left|Right|Top|Bottom|Center|Middle)|distribute(?:Horizontal|Vertical)|arrange(?:Row|Column|Grid)|same(?:Width|Height|Size))$/;
+const MENU_ACTION = /^(?:duplicate|redefine|remove|relink|deleteModel|rename|goto|description|showHideMembers|displayRelated|nodeStyle|frame|banner|hide|fade|unfade|pin|unpin|showHidden|hideContent|showValuedContent|resetContent|filter|expose|displayPaths|toggleIcons|toggleInherited|selectSameKind|selectSameOwner|copy|paste|compartment:[A-Za-z0-9_.:-]{1,100}|align(?:Left|Right|Top|Bottom|Center|Middle)|distribute(?:Horizontal|Vertical)|arrange(?:Row|Column|Grid)|same(?:Width|Height|Size))$/;
 
 const text = (v: unknown, where: string, max = MAX_TEXT): string => {
   if (typeof v !== "string" || v.includes("\0")) throw new ToolError(`${where} must be a string.`);

@@ -75,6 +75,10 @@ export interface DiagramDocument {
   nodes: DiagramNode[];
   edges: DiagramEdge[];
   style?: Record<string, unknown>;
+  /** The frame drawn round the diagram (D112): a title and the kind of diagram it shows. */
+  frame?: { title?: string; kind?: string };
+  /** A banner line drawn above and below the diagram (D112), such as a classification marking. */
+  banner?: string;
   [extra: string]: unknown;
 }
 
@@ -113,6 +117,11 @@ export function parseDiagram(text: string): ParseResult {
   if (raw.sources === undefined) bad("$.sources", "Missing required field");
   else if (!Array.isArray(raw.sources) || raw.sources.some((s) => typeof s !== "string")) bad("$.sources", "Must be an array of strings");
   if (raw.style !== undefined && !isObj(raw.style)) bad("$.style", "Must be an object");
+  if (raw.frame !== undefined) {
+    if (!isObj(raw.frame)) bad("$.frame", "Must be an object");
+    else for (const k of ["title", "kind"]) if (raw.frame[k] !== undefined && typeof raw.frame[k] !== "string") bad(`$.frame.${k}`, "Must be a string");
+  }
+  if (raw.banner !== undefined && typeof raw.banner !== "string") bad("$.banner", "Must be a string");
 
   const nodeIds = new Set<string>();
   const allIds = new Set<string>();
@@ -277,7 +286,7 @@ const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id 
 
 /** Canonical text: UTF-8, 2-space indent, fixed key order, items sorted by id, trailing newline. */
 export function serializeDiagram(doc: DiagramDocument): string {
-  const out = ordered(doc, ["version", "kind", "root", "sources", "nodes", "edges", "style"], (k, v) => {
+  const out = ordered(doc, ["version", "kind", "root", "sources", "nodes", "edges", "frame", "banner", "style"], (k, v) => {
     if (k === "sources") return [...new Set(v as string[])].sort();
     if (k === "nodes") return [...(v as DiagramNode[])].sort(byId).map((n) => canonicalItem(n, ["id", "ref", "locator", "x", "y", "w", "h"]));
     if (k === "edges") return [...(v as DiagramEdge[])].sort(byId).map((e) => canonicalItem(e, ["id", "ref", "locator", "source", "target", "points"]));

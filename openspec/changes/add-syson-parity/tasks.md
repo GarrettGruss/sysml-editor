@@ -60,7 +60,7 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 11. Frames, banners, style (#63)
 
-- [ ] 11.1 Frame, banner and node style in the file format and webview; round-trip test; test that a model edit does not save the file
+- [x] 11.1 Frame, banner and node style in the file format and webview; round-trip test; test that a model edit does not save the file
 
 ## 12. Action flow authoring (#382)
 
