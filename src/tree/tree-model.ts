@@ -5,6 +5,7 @@
 import { inheritedMembers, isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
 import { redefineProblem } from "../edit/redefine.js";
 import { expressionText } from "../edit/expression.js";
+import { relatedGroups } from "./related.js";
 import { DEFAULT_TREE_OPTIONS, labelWith, relationLines, sortSiblings, type TreeOptions } from "./options.js";
 
 /** A lightweight handle: the element is looked up again from the index, so nodes survive re-parses. */
@@ -13,7 +14,7 @@ export interface ModelNode {
   id: string;
   uri: string;
   /** Absent for element nodes (everything below a file in the Elements view). */
-  kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries";
+  kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" | "group" | "link";
 }
 
 /** A path created or deleted in the workspace: `parent` is the folder URI key above `path`. */
@@ -129,13 +130,57 @@ export function rootNodes(index: ModelIndex, options: TreeOptions = DEFAULT_TREE
 export function childNodes(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
   if (isErrorNode(node)) return [];
   if (isRelationsNode(node)) return relationNodes(index, node, options);
+  if (isLinkNode(node)) return [];
+  if (isGroupNode(node)) return groupChildren(index, node);
   const el = resolveNode(index, node);
   if (!el) return [];
   const kids = visibleChildren(el);
   const segs = segments(kids);
   const out: ModelNode[] = sortSiblings(kids, options.sort).map((k) => ({ id: node.id + "/" + segs.get(k)!, uri: node.uri }));
   if ((options.relations || options.expressionInternals) && relationLines(el, options).length > 0) out.unshift({ id: node.id + RELATIONS_SUFFIX, uri: node.uri, kind: "relations" });
+  if (options.structure) for (const g of relatedGroups(index, el)) out.push({ id: `${node.id}/${GROUP_PREFIX}${g.key}`, uri: node.uri, kind: "group" });
   return out;
+}
+
+const GROUP_PREFIX = "!grp:";
+const LINK_PREFIX = "!lnk:";
+
+export function isGroupNode(n: ModelNode): boolean {
+  return n.kind === "group";
+}
+
+export function isLinkNode(n: ModelNode): boolean {
+  return n.kind === "link";
+}
+
+/** The element a structure group belongs to, and which group it is. */
+function groupOwner(index: ModelIndex, node: ModelNode): { owner: Element; key: string } | undefined {
+  const i = node.id.lastIndexOf("/" + GROUP_PREFIX);
+  if (i < 0) return undefined;
+  const owner = resolveNode(index, { id: node.id.slice(0, i), uri: node.uri });
+  return owner ? { owner, key: node.id.slice(i + 1 + GROUP_PREFIX.length) } : undefined;
+}
+
+function groupItems(index: ModelIndex, node: ModelNode) {
+  const g = groupOwner(index, node);
+  return g ? relatedGroups(index, g.owner).find((x) => x.key === g.key) : undefined;
+}
+
+function groupChildren(index: ModelIndex, node: ModelNode): ModelNode[] {
+  return (groupItems(index, node)?.items ?? []).map((it, i) => ({
+    id: `${node.id}/${LINK_PREFIX}${i}:${(it.element.qualifiedName ?? it.element.name ?? it.element.kind).replace(/\//g, "\u2215")}`,
+    uri: node.uri,
+    kind: "link" as const,
+  }));
+}
+
+/** The element a link node (an entry of a structure group) stands for, with how it relates. */
+export function linkTarget(index: ModelIndex, node: ModelNode): { element: Element; note?: string } | undefined {
+  const i = node.id.lastIndexOf("/" + LINK_PREFIX);
+  if (i < 0) return undefined;
+  const n = Number(node.id.slice(i + 1 + LINK_PREFIX.length).split(":", 1)[0]);
+  const item = groupItems(index, { id: node.id.slice(0, i), uri: node.uri, kind: "group" })?.items[n];
+  return item ? { element: item.element, note: item.note } : undefined;
 }
 
 const RELATIONS_SUFFIX = "/!relations";
@@ -261,6 +306,14 @@ export function expressionLabel(index: ModelIndex, e: Element): string | undefin
 }
 
 export function nodeInfo(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): NodeInfo | undefined {
+  if (isGroupNode(node)) {
+    const g = groupItems(index, node);
+    return g ? { label: g.label, description: String(g.items.length), icon: "element", isRoot: false, hasChildren: true } : undefined;
+  }
+  if (isLinkNode(node)) {
+    const t = linkTarget(index, node);
+    return t ? { label: labelWith(t.element, options), description: t.note ? `${t.note} (${descriptionOf(t.element) ?? t.element.kind})` : descriptionOf(t.element), icon: iconKeyOf(t.element), isRoot: false, hasChildren: false } : undefined;
+  }
   if (isRelationsNode(node)) return relationsOwner(index, node) ? { label: "Relations", icon: "element", isRoot: false, hasChildren: true } : undefined;
   if (isErrorNode(node)) {
     if (!firstErrorText(index, node.uri)) return undefined;
@@ -276,7 +329,7 @@ export function nodeInfo(index: ModelIndex, node: ModelNode, options: TreeOption
   }
   const expr = isRoot ? undefined : expressionLabel(index, e);
   if (expr) description = description ? `${description}  ${expr}` : expr;
-  const hasChildren = visibleChildren(e).length > 0 || ((options.relations || options.expressionInternals) && relationLines(e, options).length > 0);
+  const hasChildren = visibleChildren(e).length > 0 || (!!options.structure && relatedGroups(index, e).length > 0) || ((options.relations || options.expressionInternals) && relationLines(e, options).length > 0);
   return { label: labelWith(e, options), description, icon: iconKeyOf(e), isRoot, hasChildren };
 }
 

@@ -16,7 +16,7 @@ import {
   folderNode,
   NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath,
   affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, elementNames, fileChildren, fileName, firstErrorPosition, firstErrorText,
-  diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isRelationsNode, nodeAtOffset, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible,
+  diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible,
   type DiagramFilter, type ElementFilter, type FolderChange, type FolderEnv, type ModelNode,
 } from "./tree-model.js";
 
@@ -138,7 +138,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     this.filters = readTreeFilters((key, fallback) => cfg.get(key, fallback));
     setMembershipsVisible(this.filters.memberships);
     this.libEntries = cfg.get<string[]>("libraries.folders", []);
-    return { ...readTreeOptions((key, fallback) => cfg.get(key, fallback)), rootNamespaces: this.filters.rootNamespaces };
+    return { ...readTreeOptions((key, fallback) => cfg.get(key, fallback)), rootNamespaces: this.filters.rootNamespaces, structure: cfg.get<boolean>("tree.structure", false) === true };
   }
 
   /** The files under the Libraries category, by group. */
@@ -174,7 +174,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       vscode.workspace.onDidChangeWorkspaceFolders(() => this.rescanAll()),
       vscode.workspace.onDidChangeConfiguration((e) => {
         if (["sysml.exclude", "files.exclude"].some((k) => e.affectsConfiguration(k))) this.rescanAll();
-        if ([...TREE_OPTION_KEYS, ...TREE_FILTER_KEYS].some((k) => e.affectsConfiguration("sysml." + k))) {
+        if ([...TREE_OPTION_KEYS, ...TREE_FILTER_KEYS, "tree.structure"].some((k) => e.affectsConfiguration("sysml." + k))) {
           this.options = this.loadOptions();
           this.elementFilterCache = undefined;
           this.allFilterCache = undefined;
@@ -548,7 +548,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
           const roots = folderRoots(this.index, this.env);
           return track(f ? this.withTooMany(keepFolderNodes(roots, f)) : roots);
         }
-        if (isMessageNode(node) || isDiagramNode(node)) return [];
+        if (isMessageNode(node) || isDiagramNode(node) || isLinkNode(node)) return [];
         if (isFolderNode(node)) {
           let kids = await allChildren(this.index, this.diagrams, this.env, node);
           this.noteSubfolders(node, kids);
@@ -556,7 +556,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
           await Promise.all(kids.filter(isDiagramNode).map((k) => this.loadKind(k.uri)));
           return track(f ? kids : this.withNewEntry(node, kids));
         }
-        const kids = isFileNode(node) ? fileChildren(this.index, node, this.options) : childNodes(this.index, node, f ? { ...this.options, relations: false } : this.options);
+        const kids = isFileNode(node) ? fileChildren(this.index, node, this.options) : childNodes(this.index, node, f ? { ...this.options, relations: false, structure: false } : this.options);
         return track(f ? keepElementNodes(kids, f) : kids);
       });
     }
@@ -567,14 +567,14 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       const kept = keepFolderNodes(roots, f);
       return track(this.withTooMany(kept));
     }
-    if (isMessageNode(node)) return [];
+    if (isMessageNode(node) || isLinkNode(node)) return [];
     if (isFolderNode(node)) {
       return folderChildren(this.index, this.env, node).then((k) => {
         this.noteSubfolders(node, k);
         return track(f ? keepFolderNodes(k, f) : this.withNewEntry(node, k));
       });
     }
-    const kids = isFileNode(node) ? fileChildren(this.index, node, this.options) : childNodes(this.index, node, f ? { ...this.options, relations: false } : this.options);
+    const kids = isFileNode(node) ? fileChildren(this.index, node, this.options) : childNodes(this.index, node, f ? { ...this.options, relations: false, structure: false } : this.options);
     return track(f ? keepElementNodes(kids, f) : kids);
   }
 
@@ -854,6 +854,18 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     if (!info) return item;
     item.collapsibleState = info.hasChildren ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None;
     item.description = info.description;
+    if (isGroupNode(node)) {
+      item.iconPath = new vscode.ThemeIcon("type-hierarchy");
+      item.contextValue = "sysmlStructureGroup";
+      return item;
+    }
+    if (isLinkNode(node)) {
+      const t = linkTarget(this.index, node);
+      item.iconPath = new vscode.ThemeIcon(ICONS[info.icon] ?? ICONS.element!);
+      item.contextValue = "sysmlRelatedLink";
+      if (t) item.command = { command: "sysml.tree.openRelated", title: "Go to Source", arguments: [node] };
+      return item;
+    }
     if (isRelationsNode(node)) {
       item.iconPath = new vscode.ThemeIcon("references");
       item.contextValue = "sysmlRelations";
@@ -949,6 +961,14 @@ export async function goToDefinition(index: ModelIndex, node: ModelNode | undefi
     return;
   }
   if (isFolderNode(node)) return;
+  if (isLinkNode(node)) {
+    const t = linkTarget(index, node)?.element;
+    if (!t) return;
+    const r = t.nameRange ?? t.range;
+    const doc = await vscode.workspace.openTextDocument(vscode.Uri.parse(t.uri));
+    await vscode.window.showTextDocument(doc, { selection: new vscode.Range(r.start.line, r.start.column, r.end.line, r.end.column), preserveFocus: false });
+    return;
+  }
   if (isErrorNode(node)) {
     const pos = firstErrorPosition(index, node.uri);
     if (!pos) return;

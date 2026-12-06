@@ -1331,5 +1331,28 @@ export function editingTests(c: Ctx): Test[] {
       },
       { model: "package EdDoc {\n  // keep me\n  part def Engine {\n    doc /* The engine converts stored fuel into rotation for the drive train. It must run smoothly across the whole temperature range, start without hesitation, and stay within its emission limits for the full service life of the vehicle under any load. */\n  }\n  part def Vehicle {\n    part engine : Engine;\n    port drive;\n    part spare;\n  }\n  part vehicle1 : Vehicle {\n    part battery;\n  }\n  part vehicle2 : Vehicle;\n}\n" },
     )],
+    ["Tree: the structure setting lists usages and specializations under a definition, and an entry opens its source", scenario("EdStruct", { "tmp-edstruct.sysmld": gen("EdStruct") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdStruct")), 10000, "the tree has the package");
+      const cfg = vscode.workspace.getConfiguration("sysml");
+      try {
+        await cfg.update("tree.structure", true, vscode.ConfigurationTarget.Workspace);
+        const vehicle = api.provider.getChildren(rootNode).find((x) => label(x) === "Vehicle")!;
+        let usages: ModelNode | undefined;
+        await waitFor(() => !!(usages = api.provider.getChildren(vehicle).find((x) => label(x) === "Usages")), 10000, "the Vehicle node has a Usages branch");
+        const entries = api.provider.getChildren(usages);
+        assert.deepStrictEqual(entries.map(label).sort(), ["vehicle1", "vehicle2"]);
+        const target = entries.find((e) => label(e) === "vehicle2")!;
+        assert.strictEqual(api.provider.getTreeItem(target).command?.command, "sysml.tree.openRelated");
+        await vscode.commands.executeCommand("sysml.tree.openRelated", target);
+        const ed = vscode.window.activeTextEditor;
+        await waitFor(() => vscode.window.activeTextEditor?.document.uri.fsPath === uriOf(model).fsPath && vscode.window.activeTextEditor.document.getText(vscode.window.activeTextEditor.selection) === "vehicle2", 10000, "the entry opens the source with vehicle2 selected");
+        assert.ok(ed);
+      } finally {
+        await cfg.update("tree.structure", undefined, vscode.ConfigurationTarget.Workspace);
+      }
+    })],
+
   ];
 }

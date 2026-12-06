@@ -116,6 +116,11 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.tree.openRelated",
+        "title": "Go to Source",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.tree.rename",
         "title": "Rename…",
         "category": "SysML"
@@ -487,6 +492,10 @@
       ],
       "commandPalette": [
         {
+          "command": "sysml.tree.openRelated",
+          "when": "false"
+        },
+        {
           "command": "sysml.goToDefinition",
           "when": "false"
         },
@@ -764,6 +773,11 @@
           "type": "boolean",
           "default": false,
           "description": "Add a Relations branch to each element that declares relationships (types, specializations, subsettings, redefinitions, references, connection ends)."
+        },
+        "sysml.tree.structure": {
+          "type": "boolean",
+          "default": false,
+          "description": "Add structure branches to each element in the model tree: specializations and usages of a definition, the type chain and inherited features of a usage, and the elements that reference it or that it references. Selecting an entry opens its source. The branches refresh when files change."
         },
         "sysml.tree.selectInDiagrams": {
           "type": "boolean",
