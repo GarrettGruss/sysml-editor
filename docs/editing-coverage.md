@@ -24,6 +24,9 @@ Columns: *Diagram* is any diagram view that offers the construct. *Tree* is the 
 | require constraint, assume constraint | create (Requirements palette; listed in a compartment), delete | create, rename, delete | create (Document view button asks for the expression), remove | create, remove (`sysml_requirement_part`) | The expression is edited as text. |
 | stakeholder (`stakeholder s ::> partUsage;`) | listed in a compartment | — | create (picks a part usage), remove | create, remove (`sysml_requirement_part`) | Only part usages are accepted. |
 | frame concern | create (Requirements palette; listed in the `frames` compartment), delete | create, rename, delete | create, remove | create, remove (`sysml_requirement_part`) | Typing by a concern definition: agent tool only. |
+| use case def, use case | create (General palette), rename, delete, properties | create, rename, delete | — | create (`sysml_create_element`), rename, delete | Drawn as an oval. |
+| actor, subject | create (General palette: Actor; in a use case node) | create, rename, delete | — | create (`sysml_add_case_member`) | One subject per use case. |
+| include use case | create (General palette: Include tool, use case to use case def) | — | — | create (`sysml_create_relationship` kind `include`) | `include use case i : U;` in the including use case. |
 | interface | text only | text only | — | text only | No create kind. Drawing not verified. |
 
 ## Behaviour

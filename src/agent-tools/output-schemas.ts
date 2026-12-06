@@ -112,6 +112,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_set_visibility: edit({ qualifiedName: str }),
   sysml_duplicate_element: edit({ duplicated: strings, created: strings }),
   sysml_requirement_part: edit({ created: obj({ qualifiedName: str, part: str, name: str }, ["part"]), removed: str }),
+  sysml_add_case_member: edit({ created: obj({ qualifiedName: str, kind: str, name: str }, ["kind", "name"]) }),
   sysml_find_replace: obj({ ...editFields, applied: bool, replaced: int, count: int, items: objs, truncated: bool, skippedReadOnly: int }, []),
   sysml_set_element_properties: edit({ qualifiedName: str }),
   sysml_repair_element: edit({ op: str }),
