@@ -57,6 +57,31 @@ export function openBudgetTests(c: Ctx): Test[] {
         console.log(`open diagnostic run ${i}: ${JSON.stringify(api.diagram.openTiming(uri))}`);
       }
     }] as Test] : []),
+    ["a 1,000-node diagram opens, culls the nodes outside the view when zoomed in, and draws them again when zoomed out", async () => {
+      const N = 1000, model = "tmp-big.sysml", diagram = "tmp-big.sysmld";
+      writeFileSync(file(model), `package BigDiagram {\n${Array.from({ length: N }, (_, i) => `  part def P${i};`).join("\n")}\n}\n`);
+      writeFileSync(file(diagram), JSON.stringify({ version: 1, kind: "general", root: "BigDiagram", sources: [model], nodes: Array.from({ length: N }, (_, i) => ({ id: `n${i}`, ref: `BigDiagram::P${i}`, x: (i % 40) * 220, y: Math.floor(i / 40) * 120 })), edges: [] }));
+      const uri = vscode.Uri.joinPath(folder, diagram);
+      try {
+        await c.eventually(async () => assert.ok(api.model.index.findByQualifiedName(`BigDiagram::P${N - 1}`).length > 0), "the model is indexed", 60_000);
+        await api.diagram.open(uri);
+        await c.eventually(async () => assert.ok(api.diagram.openTiming(uri)?.rendered), "drawn", 60_000);
+        const t = api.diagram.openTiming(uri)!;
+        console.log(`open 1000 nodes: ${JSON.stringify(t)}`);
+        assert.ok(t.rendered!.total_ms < 10_000, `1,000 nodes drawn in ${t.rendered!.total_ms} ms`);
+        for (let i = 0; i < 12; i++) await api.diagram.gesture(uri, { kind: "wheel", deltaY: -400, ctrl: true });
+        await c.eventually(async () => {
+          const m = await api.diagram.metrics(uri);
+          assert.ok(m.culled > 900, `culled ${m.culled} at zoom ${m.zoom}`);
+        }, "nodes outside the view are not drawn", 30_000);
+        for (let i = 0; i < 40; i++) await api.diagram.gesture(uri, { kind: "wheel", deltaY: 400, ctrl: true });
+        await c.eventually(async () => assert.ok((await api.diagram.metrics(uri)).culled < 100, "zoomed out, they are drawn again"), "drawn again", 30_000);
+      } finally {
+        await api.diagram.closeAll();
+        rmSync(file(model), { force: true });
+        rmSync(file(diagram), { force: true });
+      }
+    }],
     ["open budget: 20 nodes, no stored positions", () => run(20)],
     ["open budget: 100 nodes, no stored positions", () => run(100)],
   ];

@@ -4,6 +4,7 @@
  */
 import { inheritedMembers, isLibraryUri, quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { redefineProblem } from "../edit/redefine.js";
+import { canHaveDirection } from "../edit/direction.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
 import { unescapeTerminator } from "../edit/comment.js";
 import { expressionSpan } from "../edit/expression.js";
@@ -19,13 +20,15 @@ export interface ElementRef {
 /** Identifies the declaration, so an edit aimed at a stale id is refused. */
 export const fingerprint = (el: Element): string => `${el.kind}|${el.name ?? ""}|${el.range.start.offset}`;
 
-export type FieldName = "name" | "shortName" | "type" | "multiplicity" | "visibility" | "documentation";
-export const FIELD_NAMES: readonly FieldName[] = ["name", "shortName", "type", "multiplicity", "visibility", "documentation"];
+export type FieldName = "name" | "shortName" | "type" | "multiplicity" | "direction" | "visibility" | "documentation";
+export const FIELD_NAMES: readonly FieldName[] = ["name", "shortName", "type", "multiplicity", "direction", "visibility", "documentation"];
+/** The values of the direction field; the empty string is no direction. */
+export const DIRECTIONS: readonly string[] = ["", "in", "out", "inout"];
 /** The values of the visibility field; the empty string is no keyword. */
 export const VISIBILITIES: readonly string[] = ["", "public", "private", "protected"];
 
 /** `null` removes a value; the name cannot be removed. */
-export type FieldChanges = { name?: string; visibility?: "public" | "private" | "protected" | null; /** The expression text (D110); applied with Update or Ctrl+Enter. */ expression?: string } & Partial<Record<Exclude<FieldName, "name" | "visibility">, string | null>>;
+export type FieldChanges = { name?: string; visibility?: "public" | "private" | "protected" | null; direction?: "in" | "out" | "inout" | null; /** The expression text (D110); applied with Update or Ctrl+Enter. */ expression?: string } & Partial<Record<Exclude<FieldName, "name" | "visibility" | "direction">, string | null>>;
 
 export interface PanelField {
   value: string;
@@ -100,6 +103,7 @@ export function buildProperties(index: ModelIndex, node: ModelNode | undefined, 
     shortName: { value: el.shortName ?? "", ...dis(el.name === undefined ? "This element has no name." : undefined) },
     type: { value: el.types.join(", "), ...dis(typeReason ?? (el.types.length > 1 ? "The element has several types; edit the text." : undefined)) },
     multiplicity: { value: el.multiplicity ?? "", ...dis(typeReason) },
+    direction: { value: el.direction ?? "", ...dis(canHaveDirection(el, index.getDocument(el.uri)?.text) ? undefined : "Only a port, item or attribute usage that is not an end feature has a direction.") },
     visibility: { value: el.visibility ?? "", ...dis(el.owner === undefined ? "Only a member of another element has a visibility." : el.kind === "doc" || el.kind === "comment" ? "A comment has no visibility." : undefined) },
     documentation: { value: el.documentation !== undefined ? unescapeTerminator(el.documentation) : "", ...dis(isStatement ? "A statement has no documentation field." : undefined) },
   };
@@ -164,6 +168,7 @@ export function parsePropertiesMessage(m: unknown): PropertiesToHost | undefined
     for (const f of FIELD_NAMES) {
       const v = (x.changes as Record<string, unknown>)[f];
       if (f === "visibility" && typeof v === "string" && !VISIBILITIES.includes(v)) continue;
+      if (f === "direction" && typeof v === "string" && !DIRECTIONS.includes(v)) continue;
       if (typeof v === "string" || (v === null && f !== "name")) changes[f] = v;
     }
     const expr = (x.changes as Record<string, unknown>).expression;

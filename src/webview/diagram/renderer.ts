@@ -5,7 +5,8 @@
  */
 import type { VisibilityCommand } from "../../ui-gestures.js";
 import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type TestGesture } from "../../diagram/protocol.js";
-import type { ViewModel } from "../../diagram/view-model.js";
+import type { ViewModel, VmNode } from "../../diagram/view-model.js";
+import { CULL_MIN_NODES, culledIds } from "./cull.js";
 import { absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, type Box, type Measure, type Pt } from "./geometry.js";
 import { planAlign, planDistribute, type AlignMode, type DistributeMode } from "./align.js";
 import { planArrange, planSameSize, type ArrangeMode, type SameSizeMode } from "./arrange.js";
@@ -194,9 +195,9 @@ export class SvgRenderer implements DiagramRenderer {
     return m;
   }
 
-  private viewMetrics(): Pick<Metrics, "view" | "canvas" | "highlights" | "staleDraws" | "focusOutline"> {
+  private viewMetrics(): Pick<Metrics, "view" | "canvas" | "highlights" | "culled" | "staleDraws" | "focusOutline"> {
     return {
-      view: { ...this.view }, canvas: this.canvasSize(), highlights: this.world.querySelectorAll("[data-highlight]").length, staleDraws: this.staleDraws,
+      view: { ...this.view }, canvas: this.canvasSize(), highlights: this.world.querySelectorAll("[data-highlight]").length, culled: this.hiddenNodes.size, staleDraws: this.staleDraws,
       focusOutline: document.activeElement === this.svg && getComputedStyle(this.svg).outlineStyle !== "none",
     };
   }
@@ -211,6 +212,8 @@ export class SvgRenderer implements DiagramRenderer {
       if (!now || now.length !== pts.length || now.some((q, i) => Math.abs(q.x - pts[i]!.x) > 0.5 || Math.abs(q.y - pts[i]!.y) > 0.5)) this.staleDraws++;
     }
     this.world.innerHTML = r.content;
+    this.nodeEls = undefined;
+    this.hiddenNodes = new Set();
     this.applyView();
     this.repaintOverlay();
   }
@@ -534,7 +537,24 @@ export class SvgRenderer implements DiagramRenderer {
     const t = `translate(${x} ${y}) scale(${k})`;
     this.world.setAttribute("transform", t);
     this.overlay.setAttribute("transform", t);
+    this.cull();
     this.placeEditor();
+  }
+
+  private nodeEls: Map<string, Element> | undefined;
+  private hiddenNodes = new Set<string>();
+
+  /** A diagram with many nodes draws only those near the visible area; pan and zoom update the set. Hit testing uses the scene, not the DOM. */
+  private cull(): void {
+    const vm = this.vm;
+    if (!vm || vm.nodes.length < CULL_MIN_NODES) return;
+    this.nodeEls ??= new Map([...this.world.querySelectorAll("[data-node]")].map((e) => [e.getAttribute("data-node")!, e] as const));
+    const parents = new Set(vm.nodes.flatMap((n) => (n.parent !== undefined ? [n.parent] : [])));
+    const boxes = new Map([...absoluteBoxes(vm, this.currentRel())].filter(([id]) => !parents.has(id)));
+    const next = culledIds(boxes, this.view, this.canvasSize());
+    for (const id of this.hiddenNodes) if (!next.has(id)) this.nodeEls.get(id)?.removeAttribute("display");
+    for (const id of next) if (!this.hiddenNodes.has(id)) this.nodeEls.get(id)?.setAttribute("display", "none");
+    this.hiddenNodes = next;
   }
 
   /** Put the inline input back on its anchor after a pan, a zoom or a redraw; close it when what it is on has gone. */
@@ -845,6 +865,18 @@ export class SvgRenderer implements DiagramRenderer {
 
   // ---- context menu ----------------------------------------------------------------------
 
+  /** The entry, do and exit action items of a state node's menu, and Add Transition (D115). */
+  private stateMenuItems(n: VmNode): { label: string; action: MenuAction }[] {
+    const out: { label: string; action: MenuAction }[] = [];
+    for (const k of ["entry", "do", "exit"] as const) {
+      const name = `${k[0]!.toUpperCase()}${k.slice(1)}`;
+      if ((n.stateActions ?? []).includes(k)) out.push({ label: `Edit ${name} Action\u2026`, action: `stateAction:set:${k}` }, { label: `Remove ${name} Action`, action: `stateAction:remove:${k}` });
+      else out.push({ label: `Add ${name} Action\u2026`, action: `stateAction:add:${k}` });
+    }
+    out.push({ label: "Add Transition\u2026", action: "addTransition" });
+    return out;
+  }
+
   private openMenu(id: string, cx?: number, cy?: number): void {
     const n = this.vm?.nodes.find((x) => x.id === id);
     if (!n) return;
@@ -867,6 +899,8 @@ export class SvgRenderer implements DiagramRenderer {
       ...(editable ? [{ label: "Duplicate", action: "duplicate" as const }] : []),
       ...(n.resolved && editable ? [{ label: "Redefine Inherited Feature\u2026", action: "redefine" as const }] : []),
       ...(editable && n.shape === "action" ? [{ label: "Add Item\u2026", action: "addItem" as const }] : []),
+      ...(editable && n.props?.isUsage && /(^|\s)(port|item|attribute)$/.test(n.props.kind) ? [{ label: "Set Direction\u2026", action: "setDirection" as const }] : []),
+      ...(editable && n.shape === "state" ? this.stateMenuItems(n) : []),
       ...(n.resolved ? [{ label: "Style\u2026", action: "nodeStyle" as const }] : []),
       ...(n.resolved ? [
       { label: n.faded ? "Unfade" : "Fade", action: n.faded ? "unfade" as const : "fade" as const },
@@ -934,6 +968,12 @@ export class SvgRenderer implements DiagramRenderer {
     else if (action === "goto") this.cb.onModel({ kind: "goToDefinition", id });
     else if (action === "redefine") this.cb.onModel({ kind: "redefine", id });
     else if (action === "addItem") this.cb.onModel({ kind: "addItem", id });
+    else if (action === "setDirection") this.cb.onModel({ kind: "setDirection", id });
+    else if (action === "addTransition") this.cb.onModel({ kind: "addTransition", id });
+    else if (action.startsWith("stateAction:")) {
+      const [, op, which] = action.split(":") as [string, "add" | "set" | "remove", "entry" | "do" | "exit"];
+      this.cb.onModel({ kind: "stateAction", id, op, action: which });
+    }
     else if (action === "duplicate") this.cb.onModel({ kind: "duplicate", ids: this.ia.selection.includes(id) ? [...this.ia.selection] : [id] });
     else if (action === "deleteModel") this.cb.onModel({ kind: "deleteFromModel", ids: this.ia.selection.includes(id) ? [...this.ia.selection] : [id] });
     else if (action === "remove") {
@@ -1886,7 +1926,7 @@ const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
 ];
 const isAlign = (a: string): a is AlignCommand => a in ALIGN_BY_COMMAND;
 const FREE_DIAGRAMS = new Set(["general", "interconnection", "requirements"]);
-type MenuAction = "duplicate" | "redefine" | "addItem" | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
+type MenuAction = "duplicate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${string}` | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
 
 /** `light`, `dark` or `hc`, from the classes VS Code puts on the webview body. */
 function themeOf(): string {

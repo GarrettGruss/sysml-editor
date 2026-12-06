@@ -45,12 +45,13 @@ describe("DiagramDrivenGuard", () => {
     t += 1501;
     expect(g.isEcho([{ id: "engine" }])).toBe(false);
   });
-  it("a newer reveal replaces the older one, and an element without a tree node clears it", () => {
+  it("several reveals in flight: each echo is ignored once, in any order, and a later selection of the node follows", () => {
     const g = new DiagramDrivenGuard(() => 0, 1500);
-    g.mark("a");
-    g.mark("b");
-    expect(g.isEcho([{ id: "a" }])).toBe(false);
-    expect(g.isEcho([{ id: "b" }])).toBe(true);
+    g.mark("a"); // Shift+Tab
+    g.mark("b"); // Ctrl+A, last node
+    expect(g.consume([{ id: "b" }])).toBe(true);
+    expect(g.consume([{ id: "a" }])).toBe(true); // the late echo of the earlier reveal
+    expect(g.consume([{ id: "a" }])).toBe(false);
     g.mark(undefined);
     expect(g.isEcho([{ id: "b" }])).toBe(false);
   });

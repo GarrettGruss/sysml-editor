@@ -94,13 +94,13 @@ Press Ctrl+F (or the Find button) in a diagram to search the labels of the nodes
 
 ### Edit the model from a diagram
 
-Use the palette to create elements and connections, rename inline, and edit in the properties panel; model edits are saved at once, while moves and resizes wait until you save the diagram.
+Use the palette to create elements and connections (In Port, Out Port and Inout Port give a port its direction; Create Relationship offers connection, interface usage, binding connector, allocation and subsetting for a valid pair, each drawn with its own line), rename inline, and edit in the properties panel; model edits are saved at once, while moves and resizes wait until you save the diagram.
 
 ![Diagram editor with the palette listing the kinds that can be created, beside two capability nodes](docs/images/diagram-palette.png)
 
 ### Model behaviour
 
-Action Flow, State Transition and Sequence views (the picture shows an Action Flow View) draw actions, states and messages from the model, and their palettes write the SysML statements (`first start;`, `then done;`, `first a then b;`, `transition ...`, `message ...`). An action node lists its items in an items compartment and offers Add Item... in its menu.
+Action Flow, State Transition and Sequence views (the picture shows an Action Flow View) draw actions, states and messages from the model, and their palettes write the SysML statements (`first start;`, `then done;`, `entry; then s;`, `first a then b;`, `transition ...`, `message ...`). An action node lists its items in an items compartment and offers Add Item... in its menu. A state node lists its transitions in a transitions compartment and offers Add Transition... and Add, Edit and Remove for its entry, do and exit actions; `exhibit state` can be created in a part.
 
 ![Action Flow View of HandleEmergency with four actions joined by succession flows](docs/images/behavior-diagrams.png)
 
@@ -145,6 +145,10 @@ flowchart LR
 `sysml_dodaf_generate` builds the DoDAF views, such as SV-1, from annotated elements. See [docs/dodaf.md](docs/dodaf.md).
 
 ![Generated DoDAF SV-1 Structure view](docs/images/dodaf-output.png)
+
+**Validation.** Besides syntax errors and unresolved names, the Problems panel and `sysml_validate` report nine core SysML v2 specification rules (multiplicity bounds, feature typing, redefinition and subsetting conformance, connector ends, incomplete redefinition). Each problem names the rule and the element; the rules run when edits go idle, so opening a file is not slowed. The list is in [docs/agents.md](docs/agents.md#specification-rules).
+
+**Large models.** A model of about 10 MB and 150,000 elements, a diagram of 1,000 elements and a workspace of 2,000 diagrams are covered by tests; diagrams of 300 nodes or more draw only what is near the visible area. Budgets and recorded times are in [docs/performance.md](docs/performance.md).
 
 Other details: the diagram linter reports oversized diagrams in the Problems panel, `schemas/mcp-tools.schema.json` publishes the MCP tool schemas, and "Developer: Set Log Level..." set to SysML enables debug logging.
 

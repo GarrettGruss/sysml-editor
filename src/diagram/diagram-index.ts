@@ -18,8 +18,35 @@ export class DiagramFileIndex {
   /** Files that exist but do not parse: kept (flagged), so they can be listed, but they show no element. */
   private readonly unparsed = new Set<string>();
 
+  /** Texts stored by `setLazy` and not parsed yet: a workspace with thousands of diagrams is listed without parsing any of them. */
+  private readonly pending = new Map<string, string>();
+
+  /** Store a file's text; it is parsed when something needs its content (`get`, `showing`, `uris`, `isUnparsed`). */
+  setLazy(uri: string, text: string): void {
+    this.docs.delete(uri);
+    this.unparsed.delete(uri);
+    this.pending.set(uri, text);
+  }
+
+  /** How many files are stored and not parsed yet. */
+  get pendingCount(): number {
+    return this.pending.size;
+  }
+
+  private settle(uri?: string): void {
+    if (uri === undefined) {
+      for (const u of [...this.pending.keys()]) this.settle(u);
+      return;
+    }
+    const text = this.pending.get(uri);
+    if (text === undefined) return;
+    this.pending.delete(uri);
+    this.set(uri, text);
+  }
+
   /** Parse and store a file's text. A file that does not parse is remembered as unparsed and returns false. */
   set(uri: string, text: string): boolean {
+    this.pending.delete(uri);
     const r = parseDiagram(text);
     if (!r.ok) {
       this.docs.delete(uri);
@@ -32,25 +59,29 @@ export class DiagramFileIndex {
   }
 
   delete(uri: string): void {
+    this.pending.delete(uri);
     this.docs.delete(uri);
     this.unparsed.delete(uri);
   }
 
   /** URIs of the files that parse. */
   uris(): string[] {
+    this.settle();
     return [...this.docs.keys()].sort();
   }
 
   /** URIs of every indexed file, parsed or not. */
   allUris(): string[] {
-    return [...this.docs.keys(), ...this.unparsed].sort();
+    return [...this.docs.keys(), ...this.pending.keys(), ...this.unparsed].sort();
   }
 
   isUnparsed(uri: string): boolean {
+    this.settle(uri);
     return this.unparsed.has(uri);
   }
 
   get(uri: string): DiagramDocument | undefined {
+    this.settle(uri);
     return this.docs.get(uri);
   }
 
@@ -60,6 +91,7 @@ export class DiagramFileIndex {
    */
   showing(element: Element, index: ModelIndex, sourceOf: (diagramUri: string) => SourceMapper, overrides: ReadonlyMap<string, DiagramDocument> = new Map()): DiagramHit[] {
     const out: DiagramHit[] = [];
+    this.settle();
     const uris = new Set([...this.docs.keys(), ...overrides.keys()]);
     for (const uri of [...uris].sort()) {
       const doc = overrides.get(uri) ?? this.docs.get(uri);
