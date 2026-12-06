@@ -113,6 +113,8 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
     indirect: obj({ diagramNodes: objs, relationships: strings, satisfied: strings }, ["diagramNodes", "relationships", "satisfied"]),
     text: str,
   }, ["target", "direct", "indirect", "text"]),
+  sysml_related_elements: obj({ element: str, references: objs, referencedBy: objs }, ["element", "references", "referencedBy"]),
+  sysml_shown_in: obj({ element: str, diagrams: objs, tables: objs }, ["element", "diagrams", "tables"]),
   sysml_set_visibility: edit({ qualifiedName: str }),
   sysml_state_action: edit({ state: str, kind: str, op: str, action: str }),
   sysml_duplicate_element: edit({ duplicated: strings, created: strings }),

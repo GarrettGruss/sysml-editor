@@ -31,6 +31,8 @@ export function registerRequirementsCommands(deps: { model: WorkspaceModel; edit
   const scopeFrom = async (arg: unknown): Promise<RequirementsScope | undefined> => {
     await deps.model.ready;
     if (arg instanceof vscode.Uri) return { kind: "file", uri: arg.toString() };
+    const given = arg as { kind?: unknown; qualifiedName?: unknown } | undefined;
+    if (given && given.kind === "package" && typeof given.qualifiedName === "string") return { kind: "package", qualifiedName: given.qualifiedName };
     const node = (arg as ModelNode | undefined) ?? deps.selection()[0];
     if (node && typeof (node as ModelNode).id === "string") {
       const el = resolveNode(deps.model.index, node as ModelNode);
