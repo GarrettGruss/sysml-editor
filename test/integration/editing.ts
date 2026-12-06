@@ -113,6 +113,7 @@ export function editingTests(c: Ctx): Test[] {
       await fn({ model, diagram: names[0]! });
       assert.deepStrictEqual(api.diagram.errors(), [], "no webview errors");
     } catch (e) {
+      console.log(`  TRACE:\n${(api as unknown as { trace: string[] }).trace.slice(-60).join("\n")}`);
       console.log(`  diagnostics: refusals=${JSON.stringify(rec.fails)} confirms=${rec.confirms.length} webview errors=${JSON.stringify(api.diagram.errors())} model text on disk=${JSON.stringify(onDisk(model)).slice(0, 300)}`);
       throw e;
     } finally {
