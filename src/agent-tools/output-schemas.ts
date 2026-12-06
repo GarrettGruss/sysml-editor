@@ -114,6 +114,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_duplicate_element: edit({ duplicated: strings, created: strings }),
   sysml_create_variation: edit({ qualifiedName: str, created: obj({ qualifiedName: str, kind: str, name: str, variants: strings }, ["qualifiedName", "kind", "name"]), added: strings, variation: bool, variant: bool }),
   sysml_set_variant: edit({ qualifiedName: str, point: str, variant: str, cleared: bool }),
+  sysml_export_package: edit({ exported: str, mode: str, file: str }),
   sysml_add_case_member: edit({ created: obj({ qualifiedName: str, kind: str, name: str }, ["kind", "name"]) }),
   sysml_find_replace: obj({ ...editFields, applied: bool, replaced: int, count: int, items: objs, truncated: bool, skippedReadOnly: int }, []),
   sysml_set_element_properties: edit({ qualifiedName: str }),

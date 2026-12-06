@@ -622,6 +622,21 @@
           "group": "edit@2.9"
         },
         {
+          "command": "sysml.tree.exportPackage",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
+          "group": "edit@2.95"
+        },
+        {
+          "command": "sysml.tree.importPackage",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
+          "group": "edit@2.96"
+        },
+        {
+          "command": "sysml.tree.newFromTemplate",
+          "when": "view == sysmlModel && viewItem =~ /^sysmlFolder/ && sysml.treeFilter != diagrams",
+          "group": "edit@1.5"
+        },
+        {
           "command": "sysml.libraries.addFolder",
           "when": "view == sysmlModel && viewItem == sysmlFolder",
           "group": "library@1"
@@ -2531,6 +2546,46 @@
         }
       },
       {
+        "name": "sysml_export_package",
+        "displayName": "SysML: Export Package",
+        "modelDescription": "Export a package to its own new .sysml file. `mode: \"move\"` (default) removes the declaration from its file; `mode: \"copy\"` leaves it (only for a nested package: a copy of a top-level package would declare it twice). A nested package becomes a top-level package of the new file; references elsewhere that were written through its old owner (`Top::Sub::Car`) are rewritten to `Sub::Car`, and `private import <old owner>::*;` is added to the new file when the package uses names of its old owner. Refused, with nothing changed, when a reference could not be kept valid, for library or read-only content, a package that is not a package, a new file that exists or does not end in .sysml, a nested package whose name is already a top-level package, files with syntax errors and an untrusted workspace. `file` is the workspace-relative path of the new file (a bare name goes beside the package's file). Saved at once; one undo step removes the new file again. Returns JSON with `filesChanged` (the new file included).",
+        "toolReferenceName": "sysmlExportPackage",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "package": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qualified name of the package to export."
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Path of the new .sysml file, workspace-relative; a bare name is created beside the package's file."
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "move",
+                "copy"
+              ],
+              "description": "move (default) or copy."
+            }
+          },
+          "required": [
+            "package",
+            "file"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
         "name": "sysml_state_action",
         "displayName": "SysML: State Action",
         "modelDescription": "Add, change or remove the entry, do or exit action of a state, state definition or `exhibit state`, as the state node's menu in a State Transition View does. `op: \"add\"` writes `entry action <name>;` (or `do action ...;`, `exit action ...;`) first in the body, `op: \"set\"` replaces the text of the existing action, `op: \"remove\"` deletes it. `action` is a name (`initialize`, written as `action initialize`) or the text `action name` / `perform name`, on one line without `;` or braces. A state has at most one action of each kind; one with a body is changed in the text. A state a usage only inherits is not changed from the usage (the error names the declaring definition). Saved at once, one undo step. Refused for files with syntax errors and in an untrusted workspace. To add the start or done state use `sysml_create_element` with kind `start` (optional `target`, the state it leads into) or `done`; to add a transition use `sysml_create_relationship` with kind `transition`.",
@@ -3382,7 +3437,7 @@
       {
         "name": "sysml_ui_tree",
         "displayName": "SysML: Ui Tree",
-        "modelDescription": "Use the SysML Model tree. `op`: list {parent?, depth? (1 to 4, default 1), limit?} lists the visible nodes with id, label, context value, depth and selection; select {nodes: [one id]} selects and reveals one node (ids from list; the tree API cannot select several, so more than one is refused); command {command, node?} runs a command the tree offers: the view title commands (sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.tree.clearSearch, sysml.search.previous, sysml.search.next; no node) or a node's context commands (sysml.tree.rename, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.addChild, sysml.newDiagram, sysml.showInDiagram, sysml.openRequirementsEditor, sysml.goToDefinition, sysml.addToActiveDiagram, sysml.tree.newFile and newFolder on folders). A command not offered for that node is refused. The result lists the prompts the command opened, which sysml_ui_answer answers. collapseAll collapses the tree. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+        "modelDescription": "Use the SysML Model tree. `op`: list {parent?, depth? (1 to 4, default 1), limit?} lists the visible nodes with id, label, context value, depth and selection; select {nodes: [one id]} selects and reveals one node (ids from list; the tree API cannot select several, so more than one is refused); command {command, node?} runs a command the tree offers: the view title commands (sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.tree.clearSearch, sysml.search.previous, sysml.search.next; no node) or a node's context commands (sysml.tree.rename, sysml.tree.delete, sysml.tree.deleteFile, sysml.tree.addChild, sysml.tree.exportPackage, sysml.tree.importPackage, sysml.newDiagram, sysml.showInDiagram, sysml.openRequirementsEditor, sysml.goToDefinition, sysml.addToActiveDiagram, sysml.tree.newFile, newFolder and newFromTemplate on folders). A command not offered for that node is refused. The result lists the prompts the command opened, which sysml_ui_answer answers. collapseAll collapses the tree. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
         "toolReferenceName": "sysmlUiTree",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",

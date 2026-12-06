@@ -75,6 +75,36 @@ export function registerModelCommands(deps: { model: WorkspaceModel; actions: Mo
       if (!els.length) return noElement();
       await deps.actions.duplicate(els, { ask: true });
     }),
+    registerCommand("sysml.tree.exportPackage", async (node?: ModelNode) => {
+      const el = await elementOf(node);
+      if (!el) return noElement();
+      await deps.actions.exportPackage(el);
+    }),
+    registerCommand("sysml.tree.importPackage", async (node?: ModelNode) => {
+      const el = await elementOf(node);
+      if (!el) return noElement();
+      await deps.actions.importPackage(el);
+    }),
+    registerCommand("sysml.tree.newFromTemplate", async (node?: ModelNode) => {
+      await deps.model.ready;
+      const n = node ?? deps.selection()[0];
+      const folders = vscode.workspace.workspaceFolders;
+      const dir = n && (n.kind === "folder" || n.kind === "file") ? (n.kind === "file" ? vscode.Uri.joinPath(vscode.Uri.parse(n.uri), "..") : vscode.Uri.parse(n.uri)) : folders?.[0]?.uri;
+      if (!dir) return void showInfo("Open a folder first.");
+      const why = deps.blockedReason?.(uriKey(dir));
+      if (why) return void showWarning(`New from Template: ${why}`);
+      const chosen = await deps.actions.chooseTemplate();
+      if (!chosen) return;
+      const uri = vscode.Uri.joinPath(dir, chosen.name);
+      try {
+        await vscode.workspace.fs.stat(uri);
+        return void showWarning(`${chosen.name} already exists.`);
+      } catch {
+        // free name
+      }
+      await vscode.workspace.fs.writeFile(uri, new TextEncoder().encode(chosen.text));
+      await vscode.commands.executeCommand("vscode.open", uri);
+    }),
     registerCommand("sysml.tree.delete", async (node?: ModelNode) => {
       const el = await elementOf(node);
       if (!el) return noElement();
