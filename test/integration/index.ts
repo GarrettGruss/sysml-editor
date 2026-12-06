@@ -20,7 +20,7 @@ import type { DiagramGesture as Gesture, RequirementsGesture as ReqGesture } fro
 export type { Gesture, ReqGesture };
 
 // Structural copies of the extension's test API (importing src/ would pull the whole bundle into this compile).
-export interface ModelNode { id: string; uri: string; kind?: "folder" | "file" | "diagram" | "message" | "placeholder" }
+export interface ModelNode { id: string; uri: string; kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" }
 export interface TestApi {
   model: { ready: Promise<void>; index: { uris(): string[]; isReadOnly(u: string): boolean; getDocument(u: string): { errors: unknown[]; detailsPending?: boolean } | undefined; findByQualifiedName(qn: string): readonly unknown[]; pendingDetails(): string[] } };
   provider: {
@@ -82,7 +82,7 @@ export interface TestApi {
     activeUri(): string | undefined;
     hoverOf(uri: vscode.Uri): string | undefined;
   };
-  dnd: { handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void };
+  dnd: { handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void; handleDrop(target: ModelNode | undefined, data: vscode.DataTransfer): Promise<void> };
   requirements: {
     open(scope: ReqScope, view?: "table" | "matrix" | "document"): Promise<void>;
     close(scope: ReqScope): Promise<void>;

@@ -156,6 +156,11 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.libraries.addFolder",
+        "title": "Add Library Folder…",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.diagram.duplicate",
         "title": "Duplicate",
         "category": "SysML",
@@ -424,6 +429,11 @@
           "group": "edit@2.9"
         },
         {
+          "command": "sysml.libraries.addFolder",
+          "when": "view == sysmlModel && viewItem == sysmlFolder",
+          "group": "library@1"
+        },
+        {
           "command": "sysml.tree.delete",
           "when": "view == sysmlModel && viewItem =~ /^sysmlElement(Redefinable)?$/",
           "group": "edit@3"
@@ -513,6 +523,10 @@
         {
           "command": "sysml.tree.duplicate",
           "when": "false"
+        },
+        {
+          "command": "sysml.libraries.addFolder",
+          "when": "workspaceFolderCount > 0"
         },
         {
           "command": "sysml.tree.delete",
@@ -712,6 +726,39 @@
           "type": "boolean",
           "default": false,
           "description": "Add a Relations branch to each element that declares relationships (types, specializations, subsettings, redefinitions, references, connection ends)."
+        },
+        "sysml.tree.selectInDiagrams": {
+          "type": "boolean",
+          "default": true,
+          "description": "Selecting an element in the model tree also selects its node in every open diagram that shows it. Selection only: no diagram is changed or saved."
+        },
+        "sysml.tree.showMemberships": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show import and expose statements (memberships) as items in the model tree."
+        },
+        "sysml.tree.showStandardLibraries": {
+          "type": "boolean",
+          "default": false,
+          "description": "List the standard library under a read-only Libraries category in the model tree."
+        },
+        "sysml.tree.showUserLibraries": {
+          "type": "boolean",
+          "default": true,
+          "description": "List the folders of sysml.libraries.folders under the Libraries category. When off, they are hidden from the tree."
+        },
+        "sysml.tree.showRootNamespaces": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show anonymous root namespaces of a file in the model tree."
+        },
+        "sysml.libraries.folders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "User library folders: a workspace folder name, or <workspace folder>/<sub folder>. Their files are listed under Libraries and are read-only for editor commands and agent tools; the files stay writable on disk."
         },
         "sysml.tree.followCursor": {
           "type": "boolean",

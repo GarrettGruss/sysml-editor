@@ -7,6 +7,8 @@ export interface TreeOptions {
   sort: TreeSort;
   qualifiedNames: boolean;
   relations: boolean;
+  /** Root namespaces filter (D118); absent means shown. */
+  rootNamespaces?: boolean;
 }
 
 export const DEFAULT_TREE_OPTIONS: TreeOptions = { sort: "source", qualifiedNames: false, relations: false };

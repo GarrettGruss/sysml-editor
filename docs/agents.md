@@ -97,7 +97,7 @@ person making the same edit produce byte-identical text (a parity test runs each
   written so they resolve from where they are written: the short name when visible, otherwise an import is added, otherwise the
   qualified name. Names that need it are quoted.
 - **Refusals are errors with a reason, and nothing changes**: a file with a syntax error (the message gives the location), library
-  content, files outside the workspace or excluded by `sysml.exclude`, a kind that is not allowed for the owner (`kind` must be one that fits under it: packages take everything, definitions and usages take usages), a name that already exists in the owner, an untrusted workspace, and inherited features. A feature that a usage only
+  content (the standard library, and files in a user library folder listed in `sysml.libraries.folders`, which are read-only for every edit tool), files outside the workspace or excluded by `sysml.exclude`, a kind that is not allowed for the owner (`kind` must be one that fits under it: packages take everything, definitions and usages take usages), a name that already exists in the owner, an untrusted workspace, and inherited features. A feature that a usage only
   inherits from its definition (`Model::vehicle1::engine`, declared in `Vehicle`) cannot be deleted, renamed, retyped or extended from the
   usage, and neither can anything inside it (`Model::vehicle1::engine::piston`); the error names the declaring definition. Use the definition's own qualified name to change it for every usage.
   Creating an element inside a usage adds it to that usage only.

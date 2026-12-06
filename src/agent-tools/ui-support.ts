@@ -363,6 +363,7 @@ export const TREE_NODE_COMMANDS: readonly { command: string; contextValue: RegEx
   { command: "sysml.tree.delete", contextValue: /^sysmlElement(Redefinable)?$/ },
   { command: "sysml.tree.deleteFile", contextValue: /^sysmlFile$/ },
   { command: "sysml.openRequirementsEditor", contextValue: /^sysmlElement/ },
+  { command: "sysml.libraries.addFolder", contextValue: /^sysmlFolder$/ },
   { command: "sysml.tree.newFile", contextValue: /^sysmlFolder/ },
   { command: "sysml.tree.newFolder", contextValue: /^sysmlFolder/ },
 ];

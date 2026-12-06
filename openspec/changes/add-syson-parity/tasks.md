@@ -32,10 +32,10 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 6. Tree selection, filters, move, libraries (#388)
 
-- [ ] 6.1 Selection follows into open diagrams (selection only); test in `src/diagram/selection-follow.test.ts`
-- [ ] 6.2 Filter toggles and Libraries category; unit test in `src/tree/filters.test.ts`
-- [ ] 6.3 Drag and drop move with refusal messages; integration test of the drop
-- [ ] 6.4 Read-only library edits refused; test in `src/model-service/readonly-library.test.ts`
+- [x] 6.1 Selection follows into open diagrams (selection only); test in `src/diagram/selection-follow.test.ts`
+- [x] 6.2 Filter toggles and Libraries category; unit test in `src/tree/filters.test.ts`
+- [x] 6.3 Drag and drop move with refusal messages; integration test of the drop
+- [x] 6.4 Read-only library edits refused; test in `src/model-service/readonly-library.test.ts`
 
 ## 7. Inheritance, structure and related elements (#60)
 

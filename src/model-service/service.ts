@@ -15,6 +15,7 @@ import {
   planFindReplace, previewFindReplace, planDuplicate, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
+import { libraryRefusal } from "../tree/filters.js";
 import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { ALL_KINDS, DEFINITION_KINDS, USAGE_KINDS, allowedChildKinds, kindProblem } from "./kinds.js";
 import { planFlow, planNest, relationshipKinds, type RelationshipKind } from "../edit/index.js";
@@ -103,6 +104,8 @@ export interface ModelHost {
   forceDiagramChange(change: DiagramChange, mode: "apply" | "revert"): Promise<ForceOutcome>;
   /** Why a document must not be edited (outside every workspace folder, excluded by `sysml.exclude`, ...), or undefined. */
   editBlocker?(uri: string): string | undefined;
+  /** URIs of the user library folders (setting `sysml.libraries.folders`, D118); files below them are read-only. */
+  libraryFolders?(): string[];
   /** Show the user a warning, with an optional action (a VS Code command). */
   warn?(message: string, action?: { label: string; command: string }): void;
   /**
@@ -242,6 +245,8 @@ export class ModelService {
   blockedReason(uri: string): string | undefined {
     const n = nameOfUri(uri);
     if (isLibraryUri(uri)) return `${n} is standard library content, which is read-only.`;
+    const lib = libraryRefusal(uri, this.host.libraryFolders?.() ?? [], n);
+    if (lib) return lib;
     if (!uri.startsWith("file:")) return `${n} is not a file on disk, so it cannot be edited.`;
     return this.host.editBlocker?.(uri);
   }

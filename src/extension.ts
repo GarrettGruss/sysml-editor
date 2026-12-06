@@ -4,14 +4,16 @@ import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
 import { registerCommand } from "./command-events.js";
-import { shouldFollowInTree } from "./diagram/selection-follow.js";
+import { selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
 import { workspaceSymbols } from "./tree/symbols.js";
 import { SEARCH_VIEW_ID, SearchViewProvider } from "./tree/search-view.js";
 import { PROPERTIES_VIEW_ID, PropertiesViewProvider, wirePropertiesView } from "./tree/properties-view.js";
-import { isFolderNode, nodeForElement, type ModelNode } from "./tree/tree-model.js";
+import { registerLibraryCommands } from "./tree/library-commands.js";
+import { makeSourceMapper } from "./diagram/resolve.js";
+import { isFolderNode, nodeForElement, resolveNode, type ModelNode } from "./tree/tree-model.js";
 import { DiagramFiles, registerDiagramCommands } from "./diagram/commands.js";
 import { VsCodeDiagramService } from "./diagram/agent-service.js";
 import { AgentIntegration } from "./agent-integration.js";
@@ -68,6 +70,11 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   provider.editBlocker = (uri) => edit.blockedReason(uri);
   diagrams.editBlocker = (uri) => edit.blockedReason(uri);
   const actions = new ModelActions(edit, model.index, () => diagrams.ui);
+  dnd.drop = {
+    libraryFolders: () => modelHost.libraryFolders(),
+    move: async (element, owner) => actions.report(await edit.moveMember(element, { owner }), "Moved"),
+    refuse: (reason) => diagrams.ui.fail({ ok: false, reason }),
+  };
   diagrams.modelActions = actions;
   const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger);
   const folders = () => (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
@@ -96,6 +103,23 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     else if (!view.visible) skip("tree not visible");
     else if (!shouldFollowInTree({ enabled: true, treeVisible: true, selectedNodeId: view.selection[0]?.id, nodeId: node.id })) skip("already selected");
     else void provider.revealNode(view, node, (m) => log.warn(m), true, cause, corr, relPath(el.uri, roots));
+  };
+  // The tree selection follows into the open diagrams that show it (D118). A tree selection caused by a diagram selection is ignored.
+  let diagramDrivenUntil = 0;
+  const diagramRevealOf = diagrams.revealInTree;
+  const diagramFollowOf = diagrams.followInTree;
+  diagrams.revealInTree = (...a) => { diagramDrivenUntil = Date.now() + 1500; diagramRevealOf?.(...a); };
+  diagrams.followInTree = (...a) => { diagramDrivenUntil = Date.now() + 1500; diagramFollowOf?.(...a); };
+  const followTreeSelection = (nodes: readonly ModelNode[]): void => {
+    if (Date.now() < diagramDrivenUntil || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
+    const hits: { uri: string; itemId: string }[] = [];
+    for (const n of nodes) {
+      const el = resolveNode(model.index, n);
+      if (!el) continue;
+      const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
+      hits.push(...files.index.showing(el, model.index, sourceOf, diagrams.openDocuments()));
+    }
+    for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) diagrams.selectIfOpen(uri, ids);
   };
   requirements.revealInTree = diagrams.revealInTree;
   requirements.followInTree = diagrams.followInTree;
@@ -145,6 +169,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     provider,
     view,
     keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m)),
+    view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
+    ...registerLibraryCommands(),
     view.onDidExpandElement((e) => provider.setExpanded(e.element, true)),
     view.onDidCollapseElement((e) => provider.setExpanded(e.element, false)),
     vscode.window.registerWebviewViewProvider(SEARCH_VIEW_ID, search, { webviewOptions: { retainContextWhenHidden: true } }),

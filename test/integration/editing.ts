@@ -476,6 +476,66 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(() => onDisk(model) === original, 15000, "the undone text is saved");
     })],
 
+    ["Tree: dropping an element onto another moves its declaration (saved at once, one undo); invalid targets are refused with a message", scenario("EdDrop", { "tmp-eddrop.sysmld": gen("EdDrop") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdDrop")), 10000, "the tree has the package");
+      const original = onDisk(model);
+      const kid = (n: string) => api.provider.getChildren(rootNode).find((x) => label(x) === n)!;
+      const drop = async (source: ModelNode, target: ModelNode) => {
+        const dt = new vscode.DataTransfer();
+        api.dnd.handleDrag([source], dt);
+        await api.dnd.handleDrop(target, dt);
+      };
+      // refusals: into its own content, into itself, a file node
+      await drop(kid("vehicle1"), api.provider.getChildren(kid("vehicle1")).find((x) => label(x) === "battery")!);
+      await drop(kid("vehicle1"), kid("vehicle1"));
+      assert.strictEqual(rec.fails.length, 2, "both drops are refused with a message");
+      assert.match(rec.fails[0]!.reason, /own content/);
+      assert.strictEqual(onDisk(model), original, "a refused drop changes nothing");
+      // the move
+      await drop(kid("vehicle2"), kid("vehicle1"));
+      await waitFor(() => /part vehicle1 : Vehicle \{[^}]*part vehicle2 : Vehicle;/.test(onDisk(model)), 15000, "the declaration is now inside vehicle1 on disk");
+      await clean(model);
+      const doc = await vscode.workspace.openTextDocument(uriOf(model));
+      await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Beside });
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => doc.getText() === original, 5000, "one undo restores the text");
+      await vscode.commands.executeCommand("workbench.action.files.save");
+    })],
+
+    ["Tree: selecting an element selects its node in the open diagram without saving the diagram; a library folder is read-only and recorded in a workspace setting", scenario("EdLib", { "tmp-edlib.sysmld": gen("EdLib") }, async ({ model, diagram }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdLib")), 10000, "the tree has the package");
+      const diskBefore = onDisk(diagram);
+      const vehicle = api.provider.getChildren(rootNode).find((x) => label(x) === "Vehicle")!;
+      await api.view.reveal(vehicle, { select: true, focus: false });
+      await waitFor(async () => (await metrics(diagram)).selected.includes("n2"), 10000, "the diagram selects the Vehicle node");
+      assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
+      assert.strictEqual(onDisk(diagram), diskBefore, "nor save it");
+      // library folder: the command records it in the workspace setting; edits are refused
+      const sub = path.join(folder.fsPath, "tmp-edlib-lib");
+      mkdirSync(sub, { recursive: true });
+      writeFileSync(path.join(sub, "lib.sysml"), "package EdLibStd { part def Gear; }\n");
+      const entry = `${path.basename(folder.fsPath)}/tmp-edlib-lib`;
+      try {
+        await vscode.commands.executeCommand("sysml.libraries.addFolder", vscode.Uri.joinPath(folder, "tmp-edlib-lib"));
+        await waitFor(() => (vscode.workspace.getConfiguration("sysml").get<string[]>("libraries.folders") ?? []).includes(entry), 10000, "the folder is recorded in sysml.libraries.folders");
+        assert.ok(!onDisk(model).includes("tmp-edlib-lib"), "the dependency is not written into the model");
+        await waitFor(() => api.model.index.findByQualifiedName("EdLibStd::Gear").length > 0, 30000, "the library file is indexed");
+        const r = await viaMcp(api, "sysml_rename_element", { element: "EdLibStd::Gear", newName: "Cog" });
+        assert.strictEqual(r.isError, true, "the agent edit is refused");
+        assert.match(r.text, /library folder.*read-only/);
+        assert.ok(readFileSync(path.join(sub, "lib.sysml"), "utf8").includes("Gear"), "the file stays unchanged and writable on disk");
+        const cats = await api.provider.getChildren(undefined);
+        assert.ok(cats.some((n) => n.kind === "libraries"), "the Libraries category is listed");
+      } finally {
+        await vscode.workspace.getConfiguration("sysml").update("libraries.folders", undefined, vscode.ConfigurationTarget.Workspace);
+        rmSync(sub, { recursive: true, force: true });
+      }
+    })],
+
     ["Diagram: Ctrl+D duplicates the selected node's element and shows a node for the copy; only the model edit is saved", scenario("EdDupD", { "tmp-eddupd.sysmld": gen("EdDupD") }, async ({ model, diagram }) => {
       const original = onDisk(model);
       const diskBefore = onDisk(diagram);

@@ -12,7 +12,7 @@ export interface ModelNode {
   id: string;
   uri: string;
   /** Absent for element nodes (everything below a file in the Elements view). */
-  kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations";
+  kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries";
 }
 
 /** A path created or deleted in the workspace: `parent` is the folder URI key above `path`. */
@@ -47,11 +47,24 @@ export interface FolderEnv {
 
 /** Element kinds that are not shown in the tree. */
 const HIDDEN_KINDS = new Set(["import", "expose", "comment", "doc"]);
+const MEMBERSHIP_KINDS = new Set(["import", "expose"]);
+let membershipsVisible = false;
+
+/** The memberships filter (D118): import and expose statements are shown as items. Set by the tree provider from its setting. */
+export function setMembershipsVisible(on: boolean): void {
+  membershipsVisible = on;
+}
 
 const ID_SEP = "|";
 
 export function isVisible(e: Element): boolean {
-  return !HIDDEN_KINDS.has(e.kind);
+  return !HIDDEN_KINDS.has(e.kind) || (membershipsVisible && MEMBERSHIP_KINDS.has(e.kind));
+}
+
+/** Root elements shown for a file; `rootNamespaces: false` hides anonymous top-level namespaces. */
+function shownRoots(roots: readonly Element[], options: TreeOptions): Element[] {
+  const r = roots.filter(isVisible);
+  return options.rootNamespaces === false ? r.filter((e) => !(e.kind === "namespace" && !e.name)) : r;
 }
 
 export function visibleChildren(e: Element): Element[] {
@@ -96,9 +109,9 @@ export function firstErrorPosition(index: ModelIndex, uri: string): { line: numb
   return err ? { line: err.line, column: err.column } : undefined;
 }
 
-export function rootNodes(index: ModelIndex, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
+export function rootNodes(index: ModelIndex, options: TreeOptions = DEFAULT_TREE_OPTIONS, only?: string): ModelNode[] {
   const out: ModelNode[] = [];
-  for (const uri of workspaceUris(index)) {
+  for (const uri of only ? [only] : workspaceUris(index)) {
     const doc = index.getDocument(uri);
     if (!doc) continue;
     if (!doc.everParsedCleanly && doc.errors.length > 0) {
@@ -107,7 +120,7 @@ export function rootNodes(index: ModelIndex, options: TreeOptions = DEFAULT_TREE
     }
     const roots = doc.model.roots.filter(isVisible);
     const segs = segments(roots);
-    for (const r of sortSiblings(roots, options.sort)) out.push({ id: makeId(uri, [segs.get(r)!]), uri });
+    for (const r of sortSiblings(shownRoots(roots, options), options.sort)) out.push({ id: makeId(uri, [segs.get(r)!]), uri });
   }
   return out;
 }
@@ -436,7 +449,7 @@ export async function folderChildren(index: ModelIndex, env: FolderEnv, node: Mo
 
 /** The elements shown below a file: its top-level elements, or the error placeholder. */
 export function fileChildren(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
-  return rootNodes(index, options).filter((n) => n.uri === node.uri);
+  return rootNodes(index, options, node.uri);
 }
 
 export function folderInfo(index: ModelIndex, env: FolderEnv, node: ModelNode): { label: string; description?: string; empty: boolean } {
