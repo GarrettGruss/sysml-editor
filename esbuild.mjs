@@ -52,6 +52,13 @@ await build({
 });
 cpSync("src/webview/properties/properties.css", "dist/webview/properties.css");
 
+// The Markdown preview script and style (D120): a browser bundle that draws linked diagrams read-only.
+await build({
+  bundle: true, platform: "browser", format: "iife", target: "es2022", minify: true,
+  entryPoints: ["src/webview/markdown/preview.ts"], outfile: "dist/webview/markdown-preview.js",
+});
+cpSync("src/webview/markdown/preview.css", "dist/webview/markdown-preview.css");
+
 // Agent skills ship in the VSIX under dist/skills (src/ is never packaged).
 cpSync("src/skills", "dist/skills", { recursive: true, filter: (p) => !p.endsWith(".test.ts") });
 

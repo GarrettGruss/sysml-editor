@@ -94,6 +94,10 @@ Press Ctrl+F (or the Find button) in a diagram to search the labels of the nodes
 
 **Frame, banner and style.** **Set Diagram Frame...** draws a frame with a `kind title` tab round the diagram, **Set Diagram Banner...** draws a line of text (for example a classification marking) above and below it, and **Style...** in the node menu (or **Style Selected Nodes...**) sets the fill, line and font colour and bold of the selected nodes. They appear in exported images too. They are diagram state: they stay in memory until you save the diagram, are restored when it reopens, and a model edit never saves them.
 
+### Show diagrams in Markdown
+
+A link to a diagram file in a Markdown file, such as `[Logical architecture](diagrams/Model-SV-1.sysmld)`, draws that diagram below the link in VS Code's Markdown preview. It is read-only (no palette, selection or editing), uses the saved layout (or an automatic layout that is not saved), resolves against the workspace model like the diagram editor, and follows model and diagram changes while the preview is open. The link still opens the diagram editor, and relative links resolve from the Markdown file's folder. A missing file, an invalid diagram or a model with errors shows a short message under the link and the rest of the preview renders. Inline diagram source (a fenced block) is not supported. The preview never edits the model or the diagram file.
+
 ### Edit the model from a diagram
 
 Use the palette to create elements and connections (In Port, Out Port and Inout Port give a port its direction; Create Relationship offers connection, interface usage, binding connector, allocation and subsetting for a valid pair, each drawn with its own line), rename inline, and edit in the properties panel; model edits are saved at once, while moves and resizes wait until you save the diagram.
