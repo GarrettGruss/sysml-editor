@@ -103,7 +103,7 @@ export interface DiagramObservation {
 }
 
 export type RequirementsScopeArg = { kind: "package"; qualifiedName: string } | { kind: "file"; path: string };
-export type RequirementsView = "table" | "matrix" | "document";
+export type RequirementsView = "table" | "matrix" | "document" | "configurations";
 
 /** What the requirements editor shows, as the integration tests read it. */
 export interface RequirementsObservation {

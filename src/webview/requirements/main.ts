@@ -3,6 +3,7 @@ import type { BlockVM, Gesture, HostToWebview, Intent, ItemVM, RelationVM, Requi
 import { Highlighter, bindHighlighter, domEnv } from "../shared/highlight.js";
 import { layoutFor, parseTestWidth } from "../../requirements/layout.js";
 import { allowedForMove, allowedForNew, gapsOf, subtreeOf, type Gap, type GhostMode } from "../../requirements/gaps.js";
+import { configurationsView } from "./configurations-view.js";
 import { matrixMetrics, matrixView } from "./matrix-view.js";
 import type { MatrixFilter } from "../../requirements/matrix-shape.js";
 import { parseMarkdown, type Inline, type MdBlock } from "../../requirements/markdown.js";
@@ -723,7 +724,7 @@ function draw(): void {
   const focusKey = (document.activeElement as HTMLElement | null)?.getAttribute?.("data-key");
   root.replaceChildren();
   const tabs = h("div", { class: "tabs", role: "tablist", "aria-label": "View" });
-  for (const v of ["matrix", "document"] as const) {
+  for (const v of s?.configurations ? [] : (["matrix", "document"] as const)) {
     const t = h("button", { type: "button", role: "tab", "aria-selected": String(view === v), "data-testid": "tab-" + v, class: view === v ? "active" : "" }, v === "matrix" ? "Matrix" : "Document");
     t.addEventListener("click", () => {
       view = v;
@@ -737,6 +738,7 @@ function draw(): void {
   root.append(h("div", { id: "notice", class: "notice " + (notice?.level ?? ""), role: "status", "data-testid": "notice", hidden: !notice?.message }, notice?.message));
   if (!s) root.append(h("p", { class: "empty" }, "Loading..."));
   else if (s.problem) root.append(h("p", { class: "empty error" }, s.problem));
+  else if (s.configurations) root.append(configurationsView(s.configurations, { h, intent }));
   else root.append(view === "table" ? tableView(s) : view === "matrix" ? matrixSection(s) : documentView(s));
   applyLayout();
   if ((auth.mode === "naming" || auth.mode === "add" || auth.mode === "drag") && view === "document" && !(auth.mode === "naming" ? gapMap.has(auth.gap) : true)) auth = { mode: "none" };
@@ -877,6 +879,15 @@ function metrics(): RequirementsMetrics {
       rootBlocks: document.querySelectorAll(".document > [data-testid=paragraph], .document > [data-testid=item], .document > [data-testid=elements]").length,
     },
     matrix: matrixMetrics(matrixFilter, selected),
+    configurations: {
+      root: state?.configurations?.rootQn ?? "",
+      variations: state?.configurations?.variations ?? 0,
+      rows: [...document.querySelectorAll<HTMLElement>("[data-testid=config-row]")].map((tr) => {
+        const cell = (c: string) => tr.querySelector<HTMLElement>(`[data-cell=${c}]`);
+        const sel = tr.querySelector<HTMLSelectElement>("select");
+        return { path: tr.dataset.path ?? "", kind: text(cell("kind")), type: text(cell("type")), variation: tr.dataset.variation === "true", variants: sel ? [...sel.options].map((o) => o.value).filter(Boolean) : [], choice: sel?.value ?? "", canChoose: !!sel && !sel.disabled };
+      }),
+    },
     pendingEdits: [...pending.keys()],
     conflicts: [...conflicts.keys()],
     overflow: { count: over.length, horizontalScroll: (forcedWidth === undefined && sc.scrollWidth > sc.clientWidth + 1) || root.scrollWidth > root.clientWidth + 1, samples: over.slice(0, 5) },

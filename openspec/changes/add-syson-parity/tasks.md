@@ -80,9 +80,9 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 15. Occurrences and variability (#393)
 
-- [ ] 15.1 `timeslice` and `snapshot` planners, drawing and tree; tests
-- [ ] 15.2 `variation` and `variant` planners; tests; agent tool `sysml_create_variation`
-- [ ] 15.3 Configurations table with one row per feature path; test in `src/requirements/configurations.test.ts`
+- [x] 15.1 `timeslice` and `snapshot` planners, drawing and tree; tests
+- [x] 15.2 `variation` and `variant` planners; tests; agent tool `sysml_create_variation`
+- [x] 15.3 Configurations table with one row per feature path; test in `src/requirements/configurations.test.ts`
 
 ## 16a. Editor context and lasso select (#403, #404)
 
@@ -96,7 +96,7 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 - [x] 16.2 `use case def`, `use case`, actor, subject and `include` in `sysml_create_element`, `sysml_add_case_member`, `sysml_create_relationship`, `sysml_relationship_kinds`; handler tests in `src/agent-tools/use-case-tool.test.ts`
 - [x] 16.3 Use case, actor and include palette items; palette test; update the sysml-modeling guide
 
-- [ ] 16.1 `sysml_create_timeslice` and related handlers; handler tests; agent testability coverage test
+- [x] 16.1 `sysml_create_timeslice` and related handlers; handler tests; agent testability coverage test
 
 ## 17. Requirement parts (#385)
 

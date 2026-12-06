@@ -13,7 +13,7 @@ const item = (kind: string, label?: string): PaletteItem => ({ kind, label: labe
 // Every palette kind comes from the one list of kinds the model service accepts (`ALL_KINDS`).
 // Ports can be given a direction when they are created (D113): the palette kinds `in port`, `out port` and `inout port` create a `port` with that direction.
 const DIRECTED_PORTS: PaletteItem[] = [item("in port", "In Port"), item("out port", "Out Port"), item("inout port", "Inout Port")];
-const GENERAL: PaletteItem[] = ALL_KINDS.filter((k) => k !== "package" && !k.startsWith("requirement") && !k.startsWith("verification") && !k.startsWith("state")).flatMap((k) => (k === "port" ? [item(k), ...DIRECTED_PORTS] : [item(k)])).concat([item("actor", "Actor"), item("include", "Include"), item("specialization", "Specialization"), item("dependency", "Dependency")]);
+const GENERAL: PaletteItem[] = ALL_KINDS.filter((k) => k !== "package" && !k.startsWith("requirement") && !k.startsWith("verification") && !k.startsWith("state")).flatMap((k) => (k === "port" ? [item(k), ...DIRECTED_PORTS] : [item(k)])).concat([item("actor", "Actor"), item("include", "Include"), item("timeslice", "Timeslice"), item("snapshot", "Snapshot"), item("specialization", "Specialization"), item("dependency", "Dependency")]);
 const INTERCONNECTION: PaletteItem[] = [...USAGE_KINDS.filter((k) => k === "part" || k === "port" || k === "attribute").flatMap((k) => (k === "port" ? [item(k), ...DIRECTED_PORTS] : [item(k)])), item("connection", "Connection")];
 // The relationship tools go through the same model operations as the requirements editor (click the source, then the target).
 const REQUIREMENTS: PaletteItem[] = [
