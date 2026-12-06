@@ -366,7 +366,6 @@ export function interactionTests(c: Ctx): Test[] {
 
     ["keyboard: Tab selects nodes with an accessible name, Ctrl+A selects all, arrows nudge one grid step, Escape clears", withCopy("ports-general.sysmld", "tmp-keys.sysmld", async () => {
       const f = "tmp-keys.sysmld";
-      (globalThis as any).__t414 = [];
       assert.strictEqual((await metrics(f)).focusable, true, "the diagram is focusable");
       await gesture(f, { kind: "key", key: "Tab" });
       let m = await metrics(f);
@@ -382,7 +381,7 @@ export function interactionTests(c: Ctx): Test[] {
       m = await metrics(f);
       assert.strictEqual(m.selected.length, m.nodes.length, "Ctrl+A selects all");
       await gesture(f, { kind: "key", key: "Escape" });
-      { const sel = (await metrics(f)).selected; if (sel.length) console.log("TRACE414K " + Date.now() + " " + JSON.stringify((globalThis as any).__t414)); assert.deepStrictEqual(sel, [], "Escape clears the selection"); }
+      assert.deepStrictEqual((await metrics(f)).selected, [], "Escape clears the selection");
       // nudge: three presses within 500 ms are one edit of three grid steps
       await gesture(f, { kind: "select", id: "n1" });
       const x0 = node(f, "n1").x!;

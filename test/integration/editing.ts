@@ -512,9 +512,7 @@ export function editingTests(c: Ctx): Test[] {
       const diskBefore = onDisk(diagram);
       const vehicle = api.provider.getChildren(rootNode).find((x) => label(x) === "Vehicle")!;
       await api.view.reveal(vehicle, { select: true, focus: false });
-      (globalThis as any).__t414 = [`${Date.now()} test reveal ${vehicle.id}`];
-      try { await waitFor(async () => (await metrics(diagram)).selected.includes("n2"), 10000, "the diagram selects the Vehicle node"); }
-      finally { console.log("TRACE414 " + JSON.stringify((globalThis as any).__t414) + " viewSel=" + api.view.selection.map((x) => x.id) + " visible=" + api.view.visible); }
+      await waitFor(async () => (await metrics(diagram)).selected.includes("n2"), 10000, "the diagram selects the Vehicle node");
       assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
       assert.strictEqual(onDisk(diagram), diskBefore, "nor save it");
       // library folder: the command records it in the workspace setting; edits are refused

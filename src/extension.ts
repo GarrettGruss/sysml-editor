@@ -112,12 +112,10 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const markDriven = (el: Parameters<NonNullable<typeof diagrams.revealInTree>>[0]) => {
     const node = nodeForElement(model.index, el);
     diagramDriven.mark(node?.id);
-    ((globalThis as any).__t414 ??= []).push(`${Date.now()} mark ${node?.id} visible=${view.visible} sel=${view.selection.map((x) => x.id)}`);
   };
   diagrams.revealInTree = (...a) => { markDriven(a[0]); diagramRevealOf?.(...a); };
   diagrams.followInTree = (...a) => { markDriven(a[0]); diagramFollowOf?.(...a); };
   const followTreeSelection = (nodes: readonly ModelNode[]): void => {
-    ((globalThis as any).__t414 ??= []).push(`${Date.now()} treeSel ${nodes.map((x) => x.id)} echo=${diagramDriven.isEcho(nodes)} open=${JSON.stringify([...diagrams.openSelections()])}`);
     if (diagramDriven.isEcho(nodes) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
     const hits: { uri: string; itemId: string }[] = [];
     for (const n of nodes) {
@@ -126,8 +124,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
       hits.push(...files.index.showing(el, model.index, sourceOf, diagrams.openDocuments()));
     }
-    ((globalThis as any).__t414 ??= []).push(`${Date.now()} hits ${JSON.stringify(hits)}`);
-    for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) { ((globalThis as any).__t414 ??= []).push(`${Date.now()} selectIfOpen ${uri} ${ids}`); diagrams.selectIfOpen(uri, ids); }
+    for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) diagrams.selectIfOpen(uri, ids);
   };
   requirements.revealInTree = diagrams.revealInTree;
   requirements.followInTree = diagrams.followInTree;
