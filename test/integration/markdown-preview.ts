@@ -47,7 +47,14 @@ export function markdownPreviewTests(c: Ctx): Test[] {
         const first = Math.min(...drawnLines());
         // Live update: the model changes while the preview is open, so the drawing gets another line.
         writeFileSync(file(files[0]!), `package PrevPkg {\n  part def Engine { attribute mass; attribute torque; }\n}\n`);
-        await c.eventually(async () => assert.ok(Math.max(...drawnLines()) > first, `the drawing follows the model (opened: ${seen.join(", ")}; tabs: ${vscode.window.tabGroups.all.map((g) => `${g.viewColumn}[${g.tabs.map((t) => `${t.label}${t.isActive ? "*" : ""}`).join("|")}]`).join(" ")})`), "the preview draws the changed model", 30_000);
+        // A report opens a file in the preview's group, which hides the preview until the tab is closed, and a hidden preview drops
+        // the update. So wait until the preview is showing, and ask for a refresh on every poll while it is not drawn yet.
+        const showing = () => !vscode.window.tabGroups.all.flatMap((g) => g.tabs).some((t) => /^tmp-prev-.*\.txt$/.test(t.label));
+        await c.eventually(async () => assert.ok(showing(), "the report tabs are closed"), "the preview is showing", 10_000);
+        await c.eventually(async () => {
+          if (showing() && Math.max(...drawnLines()) <= first) void vscode.commands.executeCommand("markdown.preview.refresh");
+          assert.ok(Math.max(...drawnLines()) > first, `the drawing follows the model (opened: ${seen.join(", ")}; ${api.markdownPreview.stats()}; tabs: ${vscode.window.tabGroups.all.map((g) => `${g.viewColumn}[${g.tabs.map((t) => `${t.label}${t.isActive ? "*" : ""}`).join("|")}]`).join(" ")})`);
+        }, "the preview draws the changed model", 30_000);
         // Read-only: neither the Markdown nor the diagram file changed.
         await waitSettled(vscode.Uri.file(file(files[1]!)), { equals: before[1]! }, 10_000, "the diagram file is unchanged");
         await waitSettled(vscode.Uri.file(file(files[2]!)), { equals: before[2]! }, 10_000, "the Markdown file is unchanged");
