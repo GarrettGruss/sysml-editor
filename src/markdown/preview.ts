@@ -20,7 +20,7 @@ export class MarkdownPreview implements vscode.Disposable {
       watcher, watcher.onDidChange(() => this.refresh()), watcher.onDidCreate(() => this.refresh()), watcher.onDidDelete(() => this.refresh()),
     );
   }
-  private readonly cache = new DiagramCache();
+  private cache = new DiagramCache();
   private isReady: () => boolean = () => false;
 
   /** Ask the preview script to report what it drew, as a click on a link to a scratch file (integration tests only). */
@@ -48,6 +48,9 @@ export class MarkdownPreview implements vscode.Disposable {
 
   /** The open preview draws the links again (debounced). */
   private refresh(): void {
+    // The model may settle after its revision moved (derived data is invalidated after the change event), so a result cached at a
+    // revision is not trusted across a change signal: the cache only serves renders within one epoch (several links, a Markdown edit).
+    this.cache = new DiagramCache();
     clearTimeout(this.timer);
     this.timer = setTimeout(() => { void vscode.commands.executeCommand("markdown.preview.refresh").then(undefined, () => {}); }, 150);
   }
