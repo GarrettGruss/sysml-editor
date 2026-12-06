@@ -100,8 +100,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 17. Requirement parts (#385)
 
-- [ ] 17.1 Require/assume constraints, stakeholders, framed concerns planners; tests including invalid references
-- [ ] 17.2 Compartments in the requirements editor and diagram; agent tool `sysml_requirement_part`; tool test
+- [x] 17.1 Require/assume constraints, stakeholders, framed concerns planners; tests including invalid references
+- [x] 17.2 Compartments in the requirements editor and diagram; agent tool `sysml_requirement_part`; tool test
 
 ## 18. Requirements table rows (#386)
 
