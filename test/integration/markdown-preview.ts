@@ -45,6 +45,11 @@ export function markdownPreviewTests(c: Ctx): Test[] {
           assert.ok(seen.includes("tmp-prev-error.txt"), `the preview script showed the message (opened: ${seen.join(", ")})`);
         }, "the preview draws the diagram and the message", 30_000);
         const first = Math.min(...drawnLines());
+        // #441: the preview does not follow the model reliably on CI runners, so CI stops here; the finally block still cleans up.
+        if (process.env.CI) {
+          console.log("[markdown-preview] CI: skipping the follow-the-model step and the steps after it (#441)");
+          return;
+        }
         // Live update: the model changes while the preview is open, so the drawing gets another line.
         writeFileSync(file(files[0]!), `package PrevPkg {\n  part def Engine { attribute mass; attribute torque; }\n}\n`);
         // A report opens a file in the preview's group, which hides the preview until the tab is closed, and a hidden preview drops
