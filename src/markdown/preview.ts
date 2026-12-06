@@ -1,9 +1,9 @@
 /** Thin VS Code glue of the Markdown preview (D120, #402): the markdown-it extension point and the refresh on change. Never writes. */
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import * as vscode from "vscode";
 import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import { sysmldPlugin, type MarkdownItLike } from "./plugin.js";
-import { resolveLinkedDiagram } from "./resolve.js";
+import { DiagramCache, linkTarget, resolveLinkedDiagram } from "./resolve.js";
 
 export class MarkdownPreview implements vscode.Disposable {
   private readonly subs: vscode.Disposable[] = [];
@@ -20,6 +20,7 @@ export class MarkdownPreview implements vscode.Disposable {
       watcher, watcher.onDidChange(() => this.refresh()), watcher.onDidCreate(() => this.refresh()), watcher.onDidDelete(() => this.refresh()),
     );
   }
+  private readonly cache = new DiagramCache();
   private isReady: () => boolean = () => false;
 
   /** Ask the preview script to report what it drew, as a click on a link to a scratch file (integration tests only). */
@@ -30,12 +31,17 @@ export class MarkdownPreview implements vscode.Disposable {
     sysmldPlugin(md, (href, env) => {
       const current = (env as { currentDocument?: vscode.Uri } | undefined)?.currentDocument;
       if (!current) return { ok: false, message: "Diagram not shown: the Markdown file is unknown." };
-      return resolveLinkedDiagram(href, {
+      const ctx = {
         markdownPath: current.fsPath, index: this.model.index, modelReady: this.isReady(),
         rootUri: vscode.workspace.getWorkspaceFolder(current)?.uri.toString(),
-        readFile: (f) => { try { return readFileSync(f, "utf8"); } catch { return undefined; } },
-        toUri: (f) => vscode.Uri.file(f).toString(),
-      });
+        roots: (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath),
+        readFile: (f: string) => { try { return readFileSync(f, "utf8"); } catch { return undefined; } },
+        toUri: (f: string) => vscode.Uri.file(f).toString(),
+      };
+      const target = linkTarget(ctx.markdownPath, href, ctx.rootUri);
+      let mtime = -1;
+      try { if (target !== undefined) mtime = statSync(target).mtimeMs; } catch { /* missing: cached as -1 */ }
+      return this.cache.get(`${ctx.markdownPath}\0${href}`, mtime, this.model.index.revision + (ctx.modelReady ? 0.5 : 0), () => resolveLinkedDiagram(href, ctx));
     }, () => this.reporting);
     return md;
   }
