@@ -215,6 +215,168 @@ export function architectureTests(c: Ctx): Test[] {
       assert.match(pkg.find((x) => x.command === "sysml.diagram.alignTop")!.enablement!, /diagramSelection >= 2/);
     })],
 
+    ["Arrange in Row, Column and Grid and Same Width, Height and Size act on the selected nodes as layout edits only: the diagram stays unsaved on disk and the model text is unchanged", withFleet({
+      "tmp-fleet-arrange.sysmld": { kind: "general", root: "Fleet", nodes: [
+        { id: "n1", ref: "Fleet::Ship", x: 300, y: 40, w: 160, h: 60 },
+        { id: "n2", ref: "Fleet::Frigate", x: 40, y: 240, w: 200, h: 80 },
+        { id: "n3", ref: "Fleet::Destroyer", x: 600, y: 400, w: 120, h: 100 },
+        { id: "n4", ref: "Fleet::Engine", x: 20, y: 600, w: 140, h: 70 },
+      ] },
+    }, async () => {
+      const f = "tmp-fleet-arrange.sysmld";
+      const onDisk = readFileSync(uriOf(f).fsPath, "utf8");
+      await open(f);
+      const all = ["n1", "n2", "n3", "n4"];
+      const boxes = () => Object.fromEntries(doc(f).nodes.map((n) => [n.id, n]));
+      await selectNodes(f, all);
+      await c.eventually(async () => assert.strictEqual(await selectionKey(), 4, "four selected"), "four selected");
+      const before = boxes();
+      const top = Math.min(...all.map((id) => before[id]!.y!)), left = Math.min(...all.map((id) => before[id]!.x!));
+      await vscode.commands.executeCommand("sysml.diagram.arrangeRow");
+      await waitFor(() => all.every((id) => boxes()[id]!.y === top), 10000, "the tops are equal");
+      const row = [...all].sort((a, b) => boxes()[a]!.x! - boxes()[b]!.x!);
+      assert.deepStrictEqual(row, ["n4", "n2", "n1", "n3"], "the left-to-right order is the previous one");
+      assert.strictEqual(boxes()[row[0]!]!.x, left);
+      const drawn = async () => Object.fromEntries((await api.diagram.metrics(uriOf(f))).nodes.map((n) => [n.id, n]));
+      const d1 = await drawn();
+      for (let i = 1; i < row.length; i++) assert.strictEqual(boxes()[row[i]!]!.x, boxes()[row[i - 1]!]!.x! + d1[row[i - 1]!]!.w + 24, "a 24 px gap (drawn widths)");
+      assert.strictEqual(dirty(f), true, "a layout edit dirties the diagram");
+
+      await vscode.commands.executeCommand("sysml.diagram.arrangeColumn");
+      await waitFor(() => all.every((id) => boxes()[id]!.x === left), 10000, "the lefts are equal");
+      const col = [...all].sort((a, b) => boxes()[a]!.y! - boxes()[b]!.y!);
+      const d2 = await drawn();
+      for (let i = 1; i < col.length; i++) assert.strictEqual(boxes()[col[i]!]!.y, boxes()[col[i - 1]!]!.y! + d2[col[i - 1]!]!.h + 24, "a 24 px gap (drawn heights)");
+
+      await vscode.commands.executeCommand("sysml.diagram.arrangeGrid");
+      await waitFor(() => new Set(all.map((id) => boxes()[id]!.x)).size === 2 && new Set(all.map((id) => boxes()[id]!.y)).size === 2, 10000, "two columns and two rows");
+
+      // The same through the context menu of a node (the real menu handler).
+      await api.diagram.gesture(uriOf(f), { kind: "contextmenu", id: "n1" });
+      await c.eventually(async () => assert.ok((await api.diagram.metrics(uriOf(f))).menu.includes("Same Size"), "the menu offers Same Size"), "menu open");
+      const same = async (k: "w" | "h") => new Set(Object.values(await drawn()).map((n) => n[k])).size === 1;
+      await api.diagram.gesture(uriOf(f), { kind: "menuItem", label: "Same Width" });
+      await c.eventually(async () => assert.ok(await same("w"), "one drawn width"), "same width");
+      const w1 = (await drawn()).n1!.w;
+      assert.ok(w1 >= 200, "the widest");
+      await vscode.commands.executeCommand("sysml.diagram.sameHeight");
+      await c.eventually(async () => assert.ok(await same("h"), "one drawn height"), "same height");
+      assert.strictEqual((await drawn()).n1!.w, w1, "the width is kept");
+      await vscode.commands.executeCommand("sysml.diagram.sameSize");
+      await c.eventually(async () => assert.ok((await same("w")) && (await same("h")), "one size"), "same size");
+      assert.strictEqual(dirty(f), true);
+
+      // Two selected: arrange is available; one selected: it is not.
+      const pkg = vscode.extensions.all.map((e) => (e.packageJSON as { contributes?: { commands?: { command: string; enablement?: string }[] } }).contributes?.commands ?? []).find((cs) => cs.some((x) => x.command === "sysml.diagram.arrangeRow"))!;
+      assert.match(pkg.find((x) => x.command === "sysml.diagram.arrangeGrid")!.enablement!, /diagramSelection >= 2/);
+      assert.strictEqual(readFileSync(uriOf(f).fsPath, "utf8"), onDisk, "the diagram file was not saved by any of it");
+    })],
+
+    ["the palette search lists only the tools whose name matches, and clearing it lists all again, without touching the diagram", withFleet({
+      "tmp-fleet-search.sysmld": { kind: "general", root: "Fleet", nodes: [{ id: "n1", ref: "Fleet::Ship", x: 40, y: 40, w: 160, h: 60 }] },
+    }, async () => {
+      const f = "tmp-fleet-search.sysmld";
+      const onDisk = readFileSync(uriOf(f).fsPath, "utf8");
+      await open(f);
+      const palette = async () => (await api.diagram.metrics(uriOf(f))).palette;
+      const full = await palette();
+      assert.ok(full.length > 4, `the palette lists tools: ${full.join(", ")}`);
+      const word = full.find((l) => /^[A-Za-z]{4,}/.test(l))!.slice(0, 4).toLowerCase();
+      await api.diagram.gesture(uriOf(f), { kind: "paletteSearch", text: word.toUpperCase() });
+      await c.eventually(async () => {
+        const m = await api.diagram.metrics(uriOf(f));
+        assert.strictEqual(m.paletteSearch, word.toUpperCase());
+        assert.deepStrictEqual(m.palette, full.filter((l) => l.toLowerCase().includes(word)), "only the matching tools, whatever the case");
+        assert.ok(m.palette.length > 0 && m.palette.length < full.length);
+      }, "the palette is filtered");
+      await api.diagram.gesture(uriOf(f), { kind: "paletteSearch", text: "no such tool zzz" });
+      await c.eventually(async () => assert.deepStrictEqual(await palette(), []), "nothing matches");
+      await api.diagram.gesture(uriOf(f), { kind: "paletteSearch", text: "" });
+      await c.eventually(async () => assert.deepStrictEqual(await palette(), full), "clearing lists all tools");
+      assert.strictEqual(dirty(f), false, "searching edits nothing");
+      assert.strictEqual(readFileSync(uriOf(f).fsPath, "utf8"), onDisk);
+    })],
+
+    ["the Snap toggle turns grid snapping off and on, and the Guides toggle draws helper lines that pull a dragged node onto a neighbour; neither saves anything", withFleet({
+      "tmp-fleet-snap.sysmld": { kind: "general", root: "Fleet", nodes: [
+        { id: "n1", ref: "Fleet::Ship", x: 40, y: 40, w: 160, h: 60 },
+        { id: "n2", ref: "Fleet::Frigate", x: 403, y: 300, w: 160, h: 60 },
+      ] },
+    }, async () => {
+      const f = "tmp-fleet-snap.sysmld";
+      const onDisk = readFileSync(uriOf(f).fsPath, "utf8");
+      await open(f);
+      const metrics = () => api.diagram.metrics(uriOf(f));
+      assert.deepStrictEqual([(await metrics()).snap, (await metrics()).helperLines], [true, false], "snap on and guides off by default");
+      // Snap on: 40 + 13 is rounded to the 8 px grid.
+      await api.diagram.gesture(uriOf(f), { kind: "drag", id: "n1", dx: 13, dy: 0 });
+      await c.eventually(async () => assert.strictEqual((await nodeBox(f, "n1")).x, 56), "snapped to 56");
+      // The command turns it off; the next move is exact.
+      await vscode.commands.executeCommand("sysml.diagram.toggleSnap");
+      await c.eventually(async () => assert.strictEqual((await metrics()).snap, false), "snap is off");
+      await api.diagram.gesture(uriOf(f), { kind: "drag", id: "n1", dx: 13, dy: 0 });
+      await c.eventually(async () => assert.strictEqual((await nodeBox(f, "n1")).x, 69), "moved exactly");
+      // The toolbar toggle (the gesture clicks the button) turns it on again, and the state survives the layout edits above.
+      await api.diagram.gesture(uriOf(f), { kind: "snap", on: true });
+      await c.eventually(async () => assert.strictEqual((await metrics()).snap, true), "snap is on again");
+
+      // Helper lines: on, hold a drag whose left edge is 3 px short of n2's, and a line is drawn.
+      await api.diagram.gesture(uriOf(f), { kind: "helperLines", on: true });
+      await c.eventually(async () => assert.strictEqual((await metrics()).helperLines, true), "guides on");
+      const n1 = await nodeBox(f, "n1");
+      await api.diagram.gesture(uriOf(f), { kind: "dragHold", id: "n1", dx: 400 - n1.x, dy: 200 });
+      await c.eventually(async () => assert.ok((await metrics()).guides > 0, "a helper line is drawn while dragging"), "guide drawn");
+      await api.diagram.gesture(uriOf(f), { kind: "dragEnd" });
+      await c.eventually(async () => { const m = await metrics(); assert.strictEqual(m.guides, 0, "no line after the release"); assert.strictEqual((await nodeBox(f, "n1")).x, 403, "pulled onto n2's left edge"); }, "released and aligned");
+      await vscode.commands.executeCommand("sysml.diagram.toggleHelperLines");
+      await c.eventually(async () => assert.strictEqual((await metrics()).helperLines, false), "guides off through the command");
+      assert.strictEqual(dirty(f), true, "moves are layout edits");
+      assert.strictEqual(readFileSync(uriOf(f).fsPath, "utf8"), onDisk, "the diagram file was not saved");
+    })],
+
+    ["while a node is dragged the containers that can take it are outlined and the others faded; releasing over a faded one, or cancelling, changes neither the model nor the layout", withFleet({
+      "tmp-fleet-drop.sysmld": { kind: "general", root: "Fleet", nodes: [
+        { id: "n1", ref: "Fleet::loose", x: 40, y: 40, w: 160, h: 60 },
+        { id: "n2", ref: "Fleet::group", x: 300, y: 40, w: 260, h: 140 },
+        { id: "n3", ref: "Fleet::doIt", x: 300, y: 300, w: 260, h: 140 },
+      ] },
+    }, async () => {
+      const f = "tmp-fleet-drop.sysmld";
+      const onDisk = readFileSync(uriOf(f).fsPath, "utf8");
+      await open(f);
+      const metrics = () => api.diagram.metrics(uriOf(f));
+      const loose = await nodeBox(f, "n1"), group = await nodeBox(f, "n2"), act = await nodeBox(f, "n3");
+      const at = (t: { x: number; y: number; w: number; h: number }) => ({ dx: Math.round(t.x + t.w / 2 - (loose.x + loose.w / 2)), dy: Math.round(t.y + t.h / 2 - (loose.y + loose.h / 2)) });
+      // Over the part: valid (outlined), the action is invalid (faded).
+      await api.diagram.gesture(uriOf(f), { kind: "dragHold", id: "n1", ...at(group) });
+      await c.eventually(async () => {
+        const fb = (await metrics()).dropFeedback;
+        assert.ok(fb, "feedback is shown while dragging");
+        assert.deepStrictEqual([fb.valid, fb.invalid, fb.hover], [["n2"], ["n3"], "valid"]);
+      }, "valid and invalid containers shown");
+      await api.diagram.gesture(uriOf(f), { kind: "dragEnd", release: false });
+      await c.eventually(async () => assert.strictEqual((await metrics()).dropFeedback, undefined, "feedback is gone after cancelling"), "cancelled");
+      assert.strictEqual((await nodeBox(f, "n1")).x, loose.x, "a cancelled drag moves nothing");
+      // Over the action: invalid; releasing there changes nothing.
+      await api.diagram.gesture(uriOf(f), { kind: "dragHold", id: "n1", ...at(act) });
+      await c.eventually(async () => assert.strictEqual((await metrics()).dropFeedback?.hover, "invalid"), "the action under the pointer is invalid");
+      await api.diagram.gesture(uriOf(f), { kind: "dragEnd" });
+      await c.eventually(async () => assert.strictEqual((await metrics()).dropFeedback, undefined), "released");
+      await sleep(500);
+      assert.deepStrictEqual([(await nodeBox(f, "n1")).x, (await nodeBox(f, "n1")).y], [loose.x, loose.y], "the node did not move");
+      assert.strictEqual(dirty(f), false, "no layout edit was made");
+      assert.strictEqual(readFileSync(uriOf(f).fsPath, "utf8"), onDisk, "the diagram file is as it was");
+    }, { model: `package Fleet {
+  part def Ship;
+  part def Engine;
+  part def Frigate;
+  part def Destroyer;
+  part loose;
+  part group;
+  action doIt;
+}
+` })],
+
     ["hiding the attributes compartment shrinks the node, keeps the model text, survives save and reopen, and an old file loads with everything shown", withFleet({
       "tmp-fleet-comp.sysmld": { kind: "general", root: "Fleet", nodes: [{ id: "n1", ref: "Fleet::Frigate", x: 40, y: 40, w: 300, h: 260 }] },
     }, async () => {
