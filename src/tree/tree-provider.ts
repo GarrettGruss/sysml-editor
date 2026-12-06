@@ -216,7 +216,6 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
         }
       }
     }
-    ((globalThis as any).__tp ??= []).push(`${Date.now()} fireTargeted in=${nodes.map((n) => n.id.replace(/^.*workspace-basic/, "~"))} out=${[...out].map((n) => n.id.replace(/^.*workspace-basic/, "~"))}`);
     if (out.size) this.emitter.fire([...out]);
   }
 
@@ -510,13 +509,10 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     const seq = recordAsked ? (this.fetchSeq.get(key) ?? 0) + 1 : 0;
     if (recordAsked) this.fetchSeq.set(key, seq);
     const record = () => recordAsked && this.fetchSeq.get(key) === seq;
-    if (recordAsked) ((globalThis as any).__tp ??= []).push(`${Date.now()} getChildren ${key.replace(/^.*workspace-basic/, "~")} seq=${seq}`);
     const track = (kids: ModelNode[]) => {
-      if (recordAsked) ((globalThis as any).__tp ??= []).push(`${Date.now()} track ${key.replace(/^.*workspace-basic/, "~")} seq=${seq} rec=${record()} n=${kids.length}`);
       if (record()) for (const k of kids) this.handed.set(k.id, k);
       return kids;
     };
-    (globalThis as any).__handed = (id: string) => this.handed.has(id);
     if (node?.kind === "placeholder") return [];
     if (node && isLibrariesNode(node)) return track(librariesChildren(node, this.librariesContent()));
     if (this.filterValue !== "diagrams" && !this.queryValue && !node) {
@@ -535,7 +531,6 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     const hide = (kids: ModelNode[]) => hideLibraryNodes(kids, this.libFolders);
     const track = (kids: ModelNode[]) => {
       kids = hide(kids);
-      ((globalThis as any).__tp ??= []).push(`${Date.now()} trackOf ${node?.id.replace(/^.*workspace-basic/, "~")} rec=${record()} n=${kids.length} edlib=${kids.some((k) => k.id.includes("edlib"))}`);
       if (record()) for (const k of kids) this.handed.set(k.id, k);
       return kids;
     };
