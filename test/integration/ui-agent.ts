@@ -240,24 +240,23 @@ export function uiAgentTests(c: Ctx): Test[] {
       await vscode.commands.executeCommand("vscode.openWith", uriOf("tmp-ui-a.sysmld"), "sysml.diagram");
       await vscode.commands.executeCommand("vscode.openWith", uriOf("tmp-ui-b.sysmld"), "sysml.diagram");
       await waitFor(async () => (await state()).activeEditor?.path === rel("tmp-ui-b.sysmld"), 10000, "b is active");
-      // VS Code records an editor in its navigation history asynchronously, so a Back issued right after the
-      // open can find no entry and do nothing. Re-issue it only while b is still active (a no-op Back changes
-      // nothing, so repeating is safe) until a shows.
+      // VS Code records an editor in its navigation history asynchronously, so a Back issued right after the open can do nothing,
+      // and a slow one can still be pending when the next is issued. Issuing Back blindly then overshoots past a into editors of
+      // earlier tests (CI reopened their deleted files). History is linear, so steer: Back while on b, Forward when past a.
       const activeIs = async (f: string) => (await state()).activeEditor?.path === rel(f);
-      await waitFor(async () => {
-        const r = ok(await call("sysml_ui_command", { command: "workbench.action.navigateBack" }), "back");
+      const steer = (target: string, other: string, what: string) => waitFor(async () => {
+        if (await activeIs(target)) return true;
+        const before = (await state()).activeEditor?.path;
+        const toward = (await activeIs(other)) === (target === "tmp-ui-a.sysmld") ? "workbench.action.navigateBack" : "workbench.action.navigateForward";
+        const r = ok(await call("sysml_ui_command", { command: toward }), what);
         assert.strictEqual(r.json.completed, true);
+        // Let this step land before deciding the next one.
         const end = Date.now() + 1500;
-        while (Date.now() < end) { if (await activeIs("tmp-ui-a.sysmld")) return true; await new Promise((res) => setTimeout(res, 50)); }
-        return false;
-      }, 30000, "back shows a");
-      // Forward has the same asynchrony: a's history position is settled once a is active, but retry the same way.
-      await waitFor(async () => {
-        ok(await call("sysml_ui_command", { command: "workbench.action.navigateForward" }), "forward");
-        const end = Date.now() + 1500;
-        while (Date.now() < end) { if (await activeIs("tmp-ui-b.sysmld")) return true; await new Promise((res) => setTimeout(res, 50)); }
-        return false;
-      }, 30000, "forward shows b");
+        while (Date.now() < end && (await state()).activeEditor?.path === before) await new Promise((res) => setTimeout(res, 50));
+        return activeIs(target);
+      }, 30000, what);
+      await steer("tmp-ui-a.sysmld", "tmp-ui-b.sysmld", "back shows a");
+      await steer("tmp-ui-b.sysmld", "tmp-ui-a.sysmld", "forward shows b");
     })],
 
     ["Tree through the tools: list, select one node (several are refused), collapse all, refresh, create a diagram with its default name, then undo, dirty and save", withFleet({

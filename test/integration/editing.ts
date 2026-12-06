@@ -650,6 +650,10 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdLib")), 10000, "the tree has the package");
       const diskBefore = onDisk(diagram);
       const vehicle = api.provider.getChildren(rootNode).find((x) => label(x) === "Vehicle")!;
+      // VS Code applies a tree refresh after a debounce, and a reveal into a file node the view has not been handed yet does
+      // nothing. The scenario just created this file, so wait until the view has fetched it.
+      const fileNode = api.provider.getParent(api.provider.getParent(vehicle)!)!;
+      await waitFor(() => api.provider.viewKnows(fileNode.id), 10000, "the tree view has the new file");
       await api.view.reveal(vehicle, { select: true, focus: false });
       await waitFor(async () => (await metrics(diagram)).selected.includes("n2"), 10000, "the diagram selects the Vehicle node");
       assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
