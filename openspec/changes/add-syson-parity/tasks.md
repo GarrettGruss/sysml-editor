@@ -100,8 +100,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 17. Requirement parts (#385)
 
-- [ ] 17.1 Require/assume constraints, stakeholders, framed concerns planners; tests including invalid references
-- [ ] 17.2 Compartments in the requirements editor and diagram; agent tool `sysml_requirement_part`; tool test
+- [x] 17.1 Require/assume constraints, stakeholders, framed concerns planners; tests including invalid references
+- [x] 17.2 Compartments in the requirements editor and diagram; agent tool `sysml_requirement_part`; tool test
 
 ## 18. Requirements table rows (#386)
 
@@ -124,6 +124,6 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 22. Markdown preview (#402)
 
-- [ ] 22.1 markdown-it plugin marking `.sysmld` links; unit test in `src/markdown/plugin.test.ts`
-- [ ] 22.2 Host resolver sending diagram data or an error message (`vscode`-free core); test in `src/markdown/resolve.test.ts`
-- [ ] 22.3 Preview script with the read-only renderer; integration test for a working link, a missing file and a live update
+- [x] 22.1 markdown-it plugin marking `.sysmld` links; unit test in `src/markdown/plugin.test.ts`
+- [x] 22.2 Host resolver sending diagram data or an error message (`vscode`-free core); test in `src/markdown/resolve.test.ts`
+- [x] 22.3 Preview script with the read-only renderer; integration test for a working link, a missing file and a live update

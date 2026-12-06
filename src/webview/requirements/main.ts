@@ -1,5 +1,5 @@
 /** Entry point of the requirements editor webview (`dist/webview/requirements.js`): the Table and the Document view. */
-import type { BlockVM, Gesture, HostToWebview, Intent, ItemVM, RelationVM, RequirementRowVM, RequirementsMetrics, RequirementsScope, RequirementsState, SectionVM, ViewMode, WebviewToHost } from "../../requirements/protocol.js";
+import type { BlockVM, Gesture, HostToWebview, Intent, ItemVM, RelationVM, RequirementPartVM, RequirementRowVM, RequirementsMetrics, RequirementsScope, RequirementsState, SectionVM, ViewMode, WebviewToHost } from "../../requirements/protocol.js";
 import { Highlighter, bindHighlighter, domEnv } from "../shared/highlight.js";
 import { layoutFor, parseTestWidth } from "../../requirements/layout.js";
 import { allowedForMove, allowedForNew, gapsOf, subtreeOf, type Gap, type GhostMode } from "../../requirements/gaps.js";
@@ -564,8 +564,28 @@ function itemView(i: ItemVM): HTMLElement {
       i.trace ? h("span", { class: "trace", "data-testid": "trace" }, i.trace) : undefined,
     ),
     h("div", { class: "chips" }, sum("Derived from", i.summary.derivedFrom), sum("Derives", i.summary.derives)),
+    partsView(i),
     kids,
   );
+}
+
+/** The constraints, stakeholders and framed concerns of a requirement, with the buttons that add and remove them (D117). */
+const PART_LABELS: Record<RequirementPartVM["part"], string> = { require: "require", assume: "assume", stakeholder: "stakeholder", frame: "frames" };
+function partsView(i: ItemVM): HTMLElement {
+  const box = h("div", { class: "req-parts", "data-testid": "req-parts" });
+  for (const p of i.parts ?? []) {
+    box.append(h("div", { class: "req-part", "data-testid": "req-part", "data-part": p.part, "data-label": p.label, "data-qn": p.qn },
+      h("span", { class: "kind" }, PART_LABELS[p.part]),
+      h("span", { class: "part-label" }, p.label),
+      button("\u00D7", "remove-part", () => intent({ type: "removeRequirementPart", qn: p.qn }), { className: "icon danger", disabled: !i.editable, title: `Remove ${p.label}` }),
+    ));
+  }
+  const adders = h("div", { class: "part-adders" });
+  for (const [part, label] of [["require", "Add require"], ["assume", "Add assume"], ["stakeholder", "Add stakeholder"], ["frame", "Add framed concern"]] as const) {
+    adders.append(button(label, `add-part-${part}`, () => intent({ type: "addRequirementPart", qn: i.qn, part }), { disabled: !i.editable, className: "icon" }));
+  }
+  box.append(adders);
+  return box;
 }
 
 /** A drag starts without a redraw (the handle must stay in the DOM while the pointer is down). */
@@ -825,7 +845,7 @@ function metrics(): RequirementsMetrics {
     };
   });
   const paragraphs = [...document.querySelectorAll<HTMLElement>("[data-testid=paragraph]")].map((p) => ({ section: p.closest("section")?.getAttribute("data-qn") ?? "", text: p.querySelector("textarea") ? val(p.querySelector("textarea")) : text(p.querySelector(".md")), lists: p.querySelectorAll("ul,ol").length, links: p.querySelectorAll("a").length }));
-  const items = [...document.querySelectorAll<HTMLElement>("[data-testid=item]")].map((i) => ({ number: i.dataset.number ?? "", owner: i.dataset.owner ?? "", collapsed: i.classList.contains("collapsed"), visible: i.getClientRects().length > 0 && !i.closest("[hidden]"), section: i.closest("section")?.getAttribute("data-qn") ?? "", id: val(i.querySelector("input.id")), name: val(i.querySelector("input.name")), text: val(i.querySelector("textarea")), trace: text(i.querySelector(":scope > .trace-row [data-testid=trace]")), status: text(i.querySelector(":scope > .trace-row [data-testid=badge-status]")) }));
+  const items = [...document.querySelectorAll<HTMLElement>("[data-testid=item]")].map((i) => ({ number: i.dataset.number ?? "", owner: i.dataset.owner ?? "", collapsed: i.classList.contains("collapsed"), visible: i.getClientRects().length > 0 && !i.closest("[hidden]"), section: i.closest("section")?.getAttribute("data-qn") ?? "", id: val(i.querySelector("input.id")), name: val(i.querySelector("input.name")), text: val(i.querySelector("textarea")), trace: text(i.querySelector(":scope > .trace-row [data-testid=trace]")), status: text(i.querySelector(":scope > .trace-row [data-testid=badge-status]")), parts: [...i.querySelectorAll<HTMLElement>(":scope > .req-parts [data-testid=req-part]")].map((p) => `${p.dataset.part}: ${p.dataset.label}`) }));
   const over: string[] = [];
   for (const e of document.querySelectorAll<HTMLElement>("body *")) {
     if (e instanceof HTMLTextAreaElement || e instanceof HTMLInputElement || e.closest(".table-scroll") === e) continue;

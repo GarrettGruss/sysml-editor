@@ -94,6 +94,10 @@ Press Ctrl+F (or the Find button) in a diagram to search the labels of the nodes
 
 **Frame, banner and style.** **Set Diagram Frame...** draws a frame with a `kind title` tab round the diagram, **Set Diagram Banner...** draws a line of text (for example a classification marking) above and below it, and **Style...** in the node menu (or **Style Selected Nodes...**) sets the fill, line and font colour and bold of the selected nodes. They appear in exported images too. They are diagram state: they stay in memory until you save the diagram, are restored when it reopens, and a model edit never saves them.
 
+### Show diagrams in Markdown
+
+A link to a diagram file in a Markdown file, such as `[Logical architecture](diagrams/Model-SV-1.sysmld)`, draws that diagram below the link in VS Code's Markdown preview. It is read-only (no palette, selection or editing), uses the saved layout (or an automatic layout that is not saved), resolves against the workspace model like the diagram editor, and follows model and diagram changes while the preview is open. The link still opens the diagram editor, and relative links resolve from the Markdown file's folder. A missing file, an invalid diagram or a model with errors shows a short message under the link and the rest of the preview renders. Inline diagram source (a fenced block) is not supported. The preview never edits the model or the diagram file.
+
 ### Edit the model from a diagram
 
 Use the palette to create elements and connections (In Port, Out Port and Inout Port give a port its direction; Create Relationship offers connection, interface usage, binding connector, allocation and subsetting for a valid pair, each drawn with its own line), rename inline, and edit in the properties panel; model edits are saved at once, while moves and resizes wait until you save the diagram.
@@ -128,6 +132,9 @@ The **Properties** view below the tree shows the selected element's name, kind, 
 
 ![Requirements editor with ids, names, text and satisfied-by links](docs/images/requirements-editor.png)
 
+### Constraints, stakeholders and concerns of a requirement
+
+In the Document view each requirement lists its parts under its text, with buttons to add them: **Add require** and **Add assume** (asks for the constraint expression), **Add stakeholder** (pick an existing part usage; it is written as `stakeholder s ::> usage;`) and **Add framed concern** (`frame concern c;`); the × button removes a part. In a Requirements diagram the **Require constraint**, **Assume constraint** and **Frame concern** palette items add the same members, and a requirement node lists them in `require`, `assume`, `stakeholders` and `frames` compartments. Agents use `sysml_requirement_part`. Each edit is saved at once and undone in one step; a stakeholder that is not a part usage is refused with a message.
 ### Model occurrences and variants
 
 In a General diagram, the **Timeslice** and **Snapshot** palette tools add `timeslice t;` and `snapshot s;` members to an occurrence, item or part node (Add Child in the tree offers the same). They are drawn with a dashed border and a keyword. Variations are written in the text (`variation part def Engines { variant part four; variant part six; }`) or created by an agent (`sysml_create_variation`); a variation shows as `«variation part def»` and its variants as `«variant part»`.
