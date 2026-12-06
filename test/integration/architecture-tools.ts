@@ -223,6 +223,11 @@ export function architectureTests(c: Ctx): Test[] {
       assert.strictEqual(r3.applied, "file");
       await waitFor(() => stored().nodes.find((n) => n.id === "n1")?.style?.hidden === undefined && stored().style?.icons === true, 15000, "the closed diagram's file was written");
       assert.strictEqual(stored().nodes.find((n) => n.id === "n3")!.style?.pinned, undefined);
+
+      // Frame, banner and node style through the same tool; a style on a node does not touch the pin mark's colours (it is drawn apart).
+      const r4 = await tool("sysml_diagram_view", { path: f, frame: { title: "Fleet", kind: "bdd" }, banner: "UNCLASSIFIED", style: { nodes: ["n2"], fill: "#102030", bold: true } });
+      assert.strictEqual(r4.applied, "file");
+      await waitFor(() => { const t = JSON.parse(onDisk()) as { frame?: { title?: string }; banner?: string; nodes: { id: string; style?: { fill?: string } }[] }; return t.frame?.title === "Fleet" && t.banner === "UNCLASSIFIED" && t.nodes.find((n) => n.id === "n2")?.style?.fill === "#102030"; }, 15000, "the closed diagram's file carries the frame, banner and style");
     })],
 
     ["Frame, banner and node style are set from commands and the node menu, stay unsaved while the model is edited, and are restored after Save and reopen", withFleet({
