@@ -1,5 +1,5 @@
 import { describe, expect, it, test } from "vitest";
-import { selectionForOpenDiagrams, shouldFollowInTree } from "./selection-follow.js";
+import { DiagramDrivenGuard, selectionForOpenDiagrams, shouldFollowInTree } from "./selection-follow.js";
 
 describe("shouldFollowInTree", () => {
   const base = { enabled: true, treeVisible: true, selectedNodeId: "a", nodeId: "b" };
@@ -29,5 +29,30 @@ describe("selectionForOpenDiagrams", () => {
 
   test("leaves a diagram whose selection already matches", () => {
     expect(selectionForOpenDiagrams(hits, new Map([["file:///b.sysmld", ["n7"]]])).size).toBe(0);
+  });
+});
+
+describe("DiagramDrivenGuard", () => {
+  it("ignores only the node the diagram just revealed, and only within the window", () => {
+    let t = 1000;
+    const g = new DiagramDrivenGuard(() => t, 1500);
+    expect(g.isEcho([{ id: "a" }])).toBe(false);
+    g.mark("engine");
+    expect(g.isEcho([{ id: "engine" }])).toBe(true);
+    expect(g.isEcho([{ id: "vehicle" }])).toBe(false); // another node follows at once
+    expect(g.isEcho([{ id: "engine" }, { id: "vehicle" }])).toBe(false);
+    expect(g.isEcho([])).toBe(false);
+    t += 1501;
+    expect(g.isEcho([{ id: "engine" }])).toBe(false);
+  });
+  it("several reveals in flight: each echo is ignored once, in any order, and a later selection of the node follows", () => {
+    const g = new DiagramDrivenGuard(() => 0, 1500);
+    g.mark("a"); // Shift+Tab
+    g.mark("b"); // Ctrl+A, last node
+    expect(g.consume([{ id: "b" }])).toBe(true);
+    expect(g.consume([{ id: "a" }])).toBe(true); // the late echo of the earlier reveal
+    expect(g.consume([{ id: "a" }])).toBe(false);
+    g.mark(undefined);
+    expect(g.isEcho([{ id: "b" }])).toBe(false);
   });
 });

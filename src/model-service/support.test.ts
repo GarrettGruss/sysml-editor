@@ -19,8 +19,8 @@ const q = (qn: string) => index.findByQualifiedName(qn)[0]!;
 
 describe("palette", () => {
   it("lists the kinds valid for each diagram kind", () => {
-    expect(paletteFor("general").map((i) => i.kind)).toEqual(["part def", "port def", "attribute def", "item def", "action def", "use case def", "part", "port", "attribute", "item", "action", "use case", "actor", "include", "timeslice", "snapshot", "specialization", "dependency"]);
-    expect(paletteFor("interconnection").map((i) => i.kind)).toEqual(["part", "port", "attribute", "connection"]);
+    expect(paletteFor("general").map((i) => i.kind)).toEqual(["part def", "port def", "attribute def", "item def", "action def", "use case def", "part", "port", "in port", "out port", "inout port", "attribute", "item", "action", "use case", "exhibit state", "actor", "include", "timeslice", "snapshot", "specialization", "dependency"]);
+    expect(paletteFor("interconnection").map((i) => i.kind)).toEqual(["part", "port", "in port", "out port", "inout port", "attribute", "connection"]);
     expect(paletteFor("requirements").map((i) => i.kind)).toEqual(["requirement def", "requirement", "require constraint", "assume constraint", "frame concern", "satisfy", "verify", "derivation"]);
   });
 });
@@ -28,7 +28,7 @@ describe("palette", () => {
 describe("tree and dialog helpers", () => {
   it("offers package, definitions and usages under a package and usages under others", () => {
     expect(allowedChildKinds(q("P"))).toEqual(expect.arrayContaining(["package", "part def", "port def", "attribute def", "item def", "action def", "requirement def", "part", "port", "attribute", "item", "action", "requirement", "verification"]));
-    expect(allowedChildKinds(q("P::Vehicle"))).toEqual(["part", "port", "attribute", "item", "action", "state", "requirement", "verification", "use case", "timeslice", "snapshot"]);
+    expect(allowedChildKinds(q("P::Vehicle"))).toEqual(["part", "port", "attribute", "item", "action", "state", "requirement", "verification", "use case", "exhibit state", "timeslice", "snapshot"]);
     expect(allowedChildKinds(q("P::Vehicle"))).not.toContain("fork");
     // A timeslice or snapshot goes into an occurrence, item or part (or a portion), not into a port or an attribute.
     expect(allowedChildKinds(q("P::Engine"))).toContain("timeslice");

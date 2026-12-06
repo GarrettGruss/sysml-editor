@@ -2,6 +2,7 @@ import * as assert from "node:assert";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
+import { pickItem, waitSettled, waitSettledText, saveDoc, type SettledWant } from "./settled.js";
 import { viaLm, viaMcp } from "./diagram-agent.js";
 import type { Ctx } from "./diagram-interaction.js";
 import type { DiagramDoc, Failure, Gesture, Metrics, MNode, ModelNode, PickItem } from "./index.js";
@@ -15,6 +16,8 @@ export function editingTests(c: Ctx): Test[] {
   const { api, folder } = c;
   const uriOf = (name: string) => vscode.Uri.joinPath(folder, name);
   const onDisk = (name: string) => readFileSync(uriOf(name).fsPath, "utf8");
+  const settled = (name: string, want: SettledWant, ms: number, what: string, detail?: () => string) => waitSettled(uriOf(name), want, ms, what, detail);
+  const settledText = (name: string, where: (text: string) => boolean, ms: number, what: string, detail?: () => string) => waitSettledText(uriOf(name), where, ms, what, detail);
   const diskDiagram = (name: string) => JSON.parse(onDisk(name)) as DiagramDoc;
   const mem = (name: string) => api.diagram.state(uriOf(name)).doc as DiagramDoc;
   const metrics = (name: string) => api.diagram.metrics(uriOf(name));
@@ -80,7 +83,7 @@ export function editingTests(c: Ctx): Test[] {
     rec.confirms = []; rec.fails = []; rec.inputs = [];
     api.diagram.setUi({
       input: async (o) => { rec.inputs.push({ ...(o.validateInput && script.input !== undefined ? { validate: o.validateInput(script.input) } : {}) } as never); return script.input; },
-      pick: async (items: PickItem[]) => { const want = script.picks?.length ? script.picks.shift() : script.pick; return items.find((i) => i.label === want); },
+      pick: async (items: PickItem[]) => { const want = script.picks?.length ? script.picks.shift() : script.pick; return pickItem(items, want); },
       confirm: async (message, detail) => { rec.confirms.push({ message, detail }); return script.confirm ?? true; },
       pickMany: async (items: PickItem[]) => items,
       fail: async (f) => { rec.fails.push(f); },
@@ -142,9 +145,9 @@ export function editingTests(c: Ctx): Test[] {
       const original = MODEL("EdAdd");
       script.input = "wheel";
       const m0 = await metrics(diagram);
-      assert.deepStrictEqual(m0.palette, ["Part def", "Port def", "Attribute def", "Item def", "Action def", "Use case def", "Part", "Port", "Attribute", "Item", "Action", "Use case", "Actor", "Include", "Timeslice", "Snapshot", "Specialization", "Dependency"], "General palette");
+      assert.deepStrictEqual(m0.palette, ["Part def", "Port def", "Attribute def", "Item def", "Action def", "Use case def", "Part", "Port", "In Port", "Out Port", "Inout Port", "Attribute", "Item", "Action", "Use case", "Exhibit state", "Actor", "Include", "Timeslice", "Snapshot", "Specialization", "Dependency"], "General palette");
       await gesture(diagram, { kind: "palette", item: "part", id: "n2", x: 10, y: 10 });
-      await waitFor(() => onDisk(model).includes("part wheel;"), 15000, "the part is on disk without saving");
+      await settled(model, { present: ["part wheel;"] }, 15000, "the part is on disk without saving");
       assert.strictEqual(without(onDisk(model), /    part wheel;\n/), original, "unrelated text is byte-identical");
       assert.match(onDisk(model), /part spare;\n    part wheel;\n  \}/, "inserted after the last member with its indentation");
       await waitFor(() => textDoc(model)?.isDirty === false, 5000, "the text document is saved");
@@ -162,13 +165,14 @@ export function editingTests(c: Ctx): Test[] {
       console.log(`  info: tab dirty after the model edit (nothing else changed): ${String(c.tabDirty(uriOf(diagram)))}; document dirty: ${String(dirty(diagram))}`);
       // Undo from the diagram: one step
       await undoActive();
-      await waitFor(() => onDisk(model) === original, 15000, "the text on disk is back");
+      await settled(model, { equals: original }, 15000, "the text on disk is back");
       assert.strictEqual(textDoc(model)?.getText(), original, "the buffer is back too");
       await waitFor(() => !diskDiagram(diagram).nodes.some((n) => n.ref === "EdAdd::Vehicle::wheel"), 15000, "the node is gone from the file");
       assert.ok(!mem(diagram).nodes.some((n) => n.ref === "EdAdd::Vehicle::wheel"));
       // Redo repeats both
       await vscode.commands.executeCommand("redo");
-      await waitFor(() => onDisk(model).includes("part wheel;") && diskDiagram(diagram).nodes.some((n) => n.ref === "EdAdd::Vehicle::wheel"), 15000, "redo repeats text and node");
+      await settled(model, { present: ["part wheel;"] }, 15000, "redo repeats the text");
+      await waitFor(() => diskDiagram(diagram).nodes.some((n) => n.ref === "EdAdd::Vehicle::wheel"), 15000, "redo repeats the node");
     })],
 
     ["Diagram edit is on disk at once, and Pending layout is not saved by a model edit", scenario("EdLay", { "tmp-edlay.sysmld": gen("EdLay", []) }, async ({ model, diagram }) => {
@@ -180,7 +184,7 @@ export function editingTests(c: Ctx): Test[] {
       assert.strictEqual(dirty(diagram), true);
       script.input = "pad";
       await gesture(diagram, { kind: "palette", item: "port", id: "n2", x: 12, y: 12 });
-      await waitFor(() => onDisk(model).includes("port pad;"), 15000, ".sysml on disk has the new port");
+      await settled(model, { present: ["port pad;"] }, 15000, ".sysml on disk has the new port");
       await clean(model);
       await waitFor(() => diskDiagram(diagram).nodes.some((n) => n.ref === "EdLay::Vehicle::pad"), 15000, ".sysmld on disk lists the new node");
       const d = diskDiagram(diagram);
@@ -217,7 +221,8 @@ export function editingTests(c: Ctx): Test[] {
       api.diagram.edit(uriOf(diagram), [{ id: "n3", x: 700, y: 700 }]); // unsaved layout
       script.input = "wheel";
       await gesture(diagram, { kind: "palette", item: "part", id: "n2", x: 10, y: 10 });
-      await waitFor(() => onDisk(model).includes("part wheel;") && diskDiagram(diagram).nodes.some((n) => n.ref === "EdClose::Vehicle::wheel"), 15000, "both files have the element");
+      await settled(model, { present: ["part wheel;"] }, 15000, "the model has the element");
+      await waitFor(() => diskDiagram(diagram).nodes.some((n) => n.ref === "EdClose::Vehicle::wheel"), 15000, "the diagram has the element");
       await close(); // reverts and closes without saving anything
       assert.ok(onDisk(model).includes("part wheel;"), "the text has the element");
       const d = diskDiagram(diagram);
@@ -245,19 +250,152 @@ export function editingTests(c: Ctx): Test[] {
       },
       async ({ model, diagram }) => {
         const m0 = await metrics(diagram);
-        assert.deepStrictEqual(m0.palette, ["Part", "Port", "Attribute", "Connection"], "Interconnection palette");
+        assert.deepStrictEqual(m0.palette, ["Part", "Port", "In Port", "Out Port", "Inout Port", "Attribute", "Connection"], "Interconnection palette");
         await gesture(diagram, { kind: "connect", source: "n3", target: "n4" });
-        await waitFor(() => /connect a\.o to b\.i;/.test(onDisk(model)), 15000, "the connection is on disk");
+        await settled(model, { present: [/connect a\.o to b\.i;/] }, 15000, "the connection is on disk");
         assert.match(onDisk(model), /part b : B;\n    connect a\.o to b\.i;\n  \}/, "added to the common owner (Sys)");
         await clean(model);
         await c.eventually(async () => assert.strictEqual((await metrics(diagram)).edges.length, 1), "an edge is drawn");
         await waitFor(() => diskDiagram(diagram).edges.length === 1, 15000, "the edge is in the file on disk");
         await undoActive();
-        await waitFor(() => !onDisk(model).includes("connect a.o"), 15000, "undo removes the connect");
+        await settled(model, { absent: ["connect a.o"] }, 15000, "undo removes the connect");
         await c.eventually(async () => assert.strictEqual((await metrics(diagram)).edges.length, 0), "and the edge");
       },
       { probe: "Sys", model: "package EdConn {\n  port def Pw;\n  part def A { port o : Pw; }\n  part def B { port i : Pw; }\n  part def Sys {\n    part a : A;\n    part b : B;\n  }\n}\n" },
     )],
+
+    ["Connectors: Create Relationship offers interface usage and binding for two ports and writes them with their own lines; In Port and Set Direction give a port its direction; each is one undo step and the diagram is not saved by the model edit", scenario(
+      "EdCn",
+      {
+        "tmp-edcn.sysmld": {
+          version: 1, kind: "interconnection", root: "EdCn::Sys", sources: ["tmp-edcn.sysml"],
+          nodes: [
+            { id: "n0", ref: "EdCn::Sys" },
+            { id: "n1", ref: "EdCn::Sys::a", parent: "n0" },
+            { id: "n2", ref: "EdCn::Sys::b", parent: "n0" },
+            { id: "n3", ref: "EdCn::A::o", parent: "n1" },
+            { id: "n4", ref: "EdCn::B::i", parent: "n2" },
+          ],
+          edges: [],
+        },
+      },
+      async ({ model, diagram }) => {
+        const queue: string[] = [];
+        const offered: string[][] = [];
+        api.diagram.setUi({
+          pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.label)); const want = queue.shift(); return pickItem(items, want); },
+          fail: async (f) => { rec.fails.push(f); },
+        });
+        const original = onDisk(model);
+        const nodesBefore = JSON.stringify(diskDiagram(diagram).nodes);
+        // Two ports: connection, interface usage and binding are offered.
+        await gesture(diagram, { kind: "select", id: "n3" });
+        await gesture(diagram, { kind: "select", id: "n4", shift: true });
+        queue.push("Interface usage");
+        await gesture(diagram, { kind: "menu", id: "n4", action: "relate" });
+        await settled(model, { present: [/interface a\.o to b\.i;/] }, 15000, "the interface usage is written");
+        assert.ok(["Connection", "Interface usage", "Binding connector"].every((l) => offered[0]!.includes(l)), `the three connector kinds are offered: ${offered[0]!.join(", ")}`);
+        await clean(model);
+        await waitFor(() => diskDiagram(diagram).edges.some((e) => e.locator?.kind === "interface"), 15000, "the line is on disk");
+        await c.eventually(async () => assert.ok((await metrics(diagram)).edges.some((e) => e.style === "interface")), "an interface line is drawn");
+        await undoActive();
+        await settled(model, { equals: original }, 15000, "Undo removes the interface usage");
+        queue.push("Binding connector");
+        await gesture(diagram, { kind: "menu", id: "n4", action: "relate" });
+        await settled(model, { present: [/bind a\.o = b\.i;/] }, 15000, "the binding is written as bind a = b");
+        assert.ok(!/connect a\.o = /.test(onDisk(model)), "connect a = b is never written");
+        await clean(model);
+        await c.eventually(async () => assert.ok((await metrics(diagram)).edges.some((e) => e.style === "binding")), "a binding line is drawn");
+        await undoActive();
+        await settled(model, { equals: original }, 15000, "Undo removes the binding");
+        // Two parts: no interface usage and no binding.
+        await gesture(diagram, { kind: "select", id: "n1" });
+        await gesture(diagram, { kind: "select", id: "n2", shift: true });
+        queue.push("Dependency");
+        offered.length = 0;
+        await gesture(diagram, { kind: "menu", id: "n2", action: "relate" });
+        await waitFor(() => offered.length > 0, 15000, "the kinds are offered");
+        assert.ok(!offered[0]!.includes("Interface usage"), "an interface usage is not offered for two parts");
+        await settled(model, { present: [/dependency from a to b;/] }, 15000, "the dependency is written");
+        await undoActive();
+        await settled(model, { equals: original }, 15000, "Undo removes the dependency");
+        // A directed port from the palette, then Set Direction on that port (a port the owner declares itself; one it only inherits is refused), then none.
+        await gesture(diagram, { kind: "palette", item: "in port", id: "n0", x: 30, y: 30, name: "feed" });
+        await settled(model, { present: [/in port feed;/] }, 15000, "an in port is written");
+        await clean(model);
+        const feed = () => mem(diagram).nodes.find((n) => n.ref === "EdCn::Sys::feed")?.id;
+        await waitFor(() => feed() !== undefined, 15000, "the port is on the diagram");
+        queue.push("out");
+        await gesture(diagram, { kind: "menu", id: feed()!, action: "setDirection" });
+        await settled(model, { present: [/out port feed;/] }, 15000, "the port is out");
+        await clean(model);
+        queue.push("none");
+        await gesture(diagram, { kind: "menu", id: feed()!, action: "setDirection" });
+        await settled(model, { present: [/\n\s+port feed;/] }, 15000, "the direction is removed again");
+        await clean(model);
+        // A port a usage only inherits cannot be changed from the usage.
+        rec.fails = [];
+        queue.push("out");
+        await gesture(diagram, { kind: "menu", id: "n3", action: "setDirection" });
+        await waitFor(() => rec.fails.length > 0, 15000, "the inherited port is refused");
+        assert.ok(!/out port o/.test(onDisk(model)), "the definition of the port is unchanged");
+        for (let i = 0; i < 3; i++) await undoActive();
+        await settled(model, { equals: original }, 15000, "three undo steps restore the text");
+        assert.strictEqual(JSON.stringify(diskDiagram(diagram).nodes), nodesBefore, "the model edits saved no layout: the nodes in the diagram file are as they were");
+      },
+      { probe: "Sys", model: "package EdCn {\n  port def Pw;\n  part def A { port o : Pw; }\n  part def B { port i : Pw; }\n  part def Sys {\n    part a : A;\n    part b : B;\n  }\n}\n" },
+    )],
+
+    ["Subsetting: Create Relationship on two usages writes `:> target` on the source, saved at once with no import added, one undo; a pair of other kinds is refused", scenario(
+      "EdSub",
+      {
+        "tmp-edsub.sysmld": {
+          version: 1, kind: "general", root: "EdSub", sources: ["tmp-edsub.sysml"],
+          nodes: [
+            { id: "n1", ref: "EdSub" },
+            { id: "n2", ref: "EdSub::fleet", parent: "n1" },
+            { id: "n3", ref: "EdSub::convoy", parent: "n1" },
+            { id: "n4", ref: "EdSub::Ship", parent: "n1" },
+          ],
+          edges: [],
+        },
+      },
+      async ({ model, diagram }) => {
+        const queue: string[] = [];
+        api.diagram.setUi({
+          pick: async (items: PickItem[]) => { const want = queue.shift(); return pickItem(items, want); },
+          fail: async (f) => { rec.fails.push(f); },
+        });
+        const original = onDisk(model);
+        await gesture(diagram, { kind: "select", id: "n3" });
+        await gesture(diagram, { kind: "select", id: "n2", shift: true });
+        queue.push("Subsetting");
+        await gesture(diagram, { kind: "menu", id: "n2", action: "relate" });
+        await settled(model, { present: [/part convoy : Ship :> fleet;/] }, 15000, "the subsetting is written on the source");
+        assert.ok(!onDisk(model).includes("import"), "no import was added");
+        await clean(model);
+        await undoActive();
+        await settled(model, { equals: original }, 15000, "Undo removes the subsetting");
+        // A usage and a definition: no subsetting is offered.
+        const offered: string[][] = [];
+        api.diagram.setUi({ pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.label)); return items.find((i) => i.label === "Dependency"); }, fail: async (f) => { rec.fails.push(f); } });
+        await gesture(diagram, { kind: "select", id: "n2" });
+        await gesture(diagram, { kind: "select", id: "n4", shift: true });
+        await gesture(diagram, { kind: "menu", id: "n4", action: "relate" });
+        await waitFor(() => offered.length > 0, 15000, "the kinds are offered");
+        assert.ok(!offered[0]!.includes("Subsetting"), "a usage and a definition do not subset");
+      },
+      { probe: "Ship", model: "package EdSub {\n  part def Ship;\n  part fleet : Ship;\n  part convoy : Ship;\n}\n" },
+    )],
+
+    ["Exhibit state: the palette writes `exhibit state running;` in a part definition, saved at once, one undo", scenario("EdExh", { "tmp-edexh.sysmld": gen("EdExh") }, async ({ model, diagram }) => {
+      const original = onDisk(model);
+      await gesture(diagram, { kind: "palette", item: "exhibit state", id: "n2", x: 30, y: 30, name: "running" });
+      await settled(model, { present: [/part def Vehicle \{[^}]*exhibit state running;/] }, 15000, "exhibit state running; is in the part definition on disk");
+      await clean(model);
+      await undoActive();
+      await settled(model, { equals: original }, 15000, "Undo removes it");
+    })],
 
     ["Delete from model: confirmed, the declaration goes from the file and the node from every open diagram and from closed diagram files; Delete key removes from the diagram only", scenario(
       "EdDel",
@@ -277,7 +415,7 @@ export function editingTests(c: Ctx): Test[] {
         await api.diagram.open(uriOf(diagram));
         await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.length > 0), "rendered");
         await gesture(diagram, { kind: "menu", id: "n5", action: "deleteModel" });
-        await waitFor(() => !onDisk(model).includes("part engine : Engine;"), 15000, "the declaration is removed from the file");
+        await settled(model, { absent: ["part engine : Engine;"] }, 15000, "the declaration is removed from the file");
         assert.strictEqual(rec.confirms.length, 0, "no owned members or other references: no confirmation needed");
         assert.strictEqual(onDisk(model), original.replace("    part engine : Engine;\n", ""), "only that line is removed");
         await clean(model);
@@ -307,15 +445,15 @@ export function editingTests(c: Ctx): Test[] {
         assert.ok(Object.values(p.fields).every((f) => !f.disabled), "editable");
       }, "the properties panel shows the selection");
       await gesture(diagram, { kind: "property", field: "type", value: "Engine" });
-      await waitFor(() => onDisk(model).includes("part spare : Engine;"), 90000, "the declaration became `part spare : Engine;`");
+      await settled(model, { present: ["part spare : Engine;"] }, 90000, "the declaration became `part spare : Engine;`");
       assert.strictEqual(onDisk(model), MODEL("EdTyp").replace("part spare;", "part spare : Engine;"));
       await clean(model);
       await c.eventually(async () => assert.strictEqual((await metrics(diagram)).properties.fields.type!.value, "Engine"), "the panel shows the new type");
       await gesture(diagram, { kind: "property", field: "multiplicity", value: "2" });
-      await waitFor(() => /part spare : Engine ?\[2\];/.test(onDisk(model)), 90000, "multiplicity");
+      await settled(model, { present: [/part spare : Engine ?\[2\];/] }, 90000, "multiplicity");
       await c.eventually(async () => assert.strictEqual((await metrics(diagram)).properties.fields.multiplicity!.value, "[2]"), "the panel shows the multiplicity");
       await gesture(diagram, { kind: "property", field: "documentation", value: "A spare." });
-      await waitFor(() => onDisk(model).includes("A spare."), 90000, "documentation");
+      await settled(model, { present: ["A spare."] }, 90000, "documentation");
       // The panel never shows two selected elements, and a definition has no type field to edit
       await gesture(diagram, { kind: "select", id: "n3" });
       await c.eventually(async () => {
@@ -335,7 +473,7 @@ export function editingTests(c: Ctx): Test[] {
       await c.eventually(async () => assert.strictEqual((await metrics(diagram)).inlineEditor, true), "F2 opens the inline editor");
       await gesture(diagram, { kind: "key", key: "Escape" });
       await gesture(diagram, { kind: "inlineRename", id: "n3", text: "Motor", commit: true });
-      await waitFor(() => onDisk(model).includes("part def Motor;") && onDisk(model).includes("part engine : Motor;"), 15000, "declaration and references renamed");
+      await settled(model, { present: ["part def Motor;", "part engine : Motor;"] }, 15000, "declaration and references renamed");
       assert.strictEqual(onDisk(model), MODEL("EdRen").replace("part def Engine;", "part def Motor;").replace("part engine : Engine;", "part engine : Motor;"));
       await clean(model);
       await waitFor(() => diskDiagram(diagram).nodes.some((n) => n.ref === "EdRen::Motor") && diskDiagram("tmp-edren2.sysmld").nodes.some((n) => n.ref === "EdRen::Motor"), 15000, "diagram files follow the rename");
@@ -370,7 +508,7 @@ export function editingTests(c: Ctx): Test[] {
       // Add goes to the usage
       script.input = "battery2";
       await gesture(diagram, { kind: "palette", item: "part", id: "n0", x: 12, y: 12 });
-      await waitFor(() => onDisk(model).includes("part battery2;"), 15000, "added");
+      await settled(model, { present: ["part battery2;"] }, 15000, "added");
       const t = onDisk(model);
       assert.ok(t.indexOf("part battery2;") > t.indexOf("part vehicle1"), "inside vehicle1");
       assert.ok(t.indexOf("part battery2;") < t.indexOf("part vehicle2"));
@@ -383,7 +521,7 @@ export function editingTests(c: Ctx): Test[] {
       const queue: string[] = [];
       const offered: string[][] = [];
       api.diagram.setUi({
-        pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.description ?? i.label)); const want = queue.shift(); return items.find((i) => i.label === want); },
+        pick: async (items: PickItem[]) => { offered.push(items.map((i) => i.description ?? i.label)); const want = queue.shift(); return items.find((i) => i.label === want || (i as { detail?: string }).detail === want); },
         fail: async (f) => { rec.fails.push(f); },
       });
       const original = onDisk(model);
@@ -393,7 +531,7 @@ export function editingTests(c: Ctx): Test[] {
       await gesture(diagram, { kind: "select", id: "n3", shift: true });
       queue.push("Dependency");
       await gesture(diagram, { kind: "menu", id: "n3", action: "relate" });
-      await waitFor(() => onDisk(model).includes("dependency from Vehicle to Engine;"), 15000, "the dependency is written");
+      await settled(model, { present: ["dependency from Vehicle to Engine;"] }, 15000, "the dependency is written");
       assert.ok(offered[0]!.includes("dependency") && offered[0]!.includes("specialization"), "valid kinds are offered");
       assert.ok(!offered[0]!.includes("satisfy"), "invalid kinds are not offered");
       await clean(model);
@@ -404,15 +542,16 @@ export function editingTests(c: Ctx): Test[] {
       assert.deepStrictEqual(after.nodes, before.nodes, "the diagram's nodes and layout are not saved by a model edit");
       assert.strictEqual(after.edges.length, 1, "only the new line is added to the diagram file");
       await undoActive();
-      await waitFor(() => onDisk(model) === original, 15000, "Undo restores the text");
+      await settled(model, { equals: original }, 15000, "Undo restores the text");
       // The tree action: pick the other end, then the kind.
       let rootNode: ModelNode | undefined;
       const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
       await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdRel")), 10000, "the tree has the package");
       const vehicle2 = api.provider.getChildren(rootNode).find((n) => label(n) === "vehicle2")!;
-      queue.push("vehicle1", "Dependency");
+      // By qualified name: other tests' packages can also have a vehicle1.
+      queue.push("EdRel::vehicle1", "Dependency");
       await vscode.commands.executeCommand("sysml.tree.createRelationship", vehicle2);
-      await waitFor(() => onDisk(model).includes("dependency from vehicle2 to vehicle1;"), 15000, "the tree action wrote the dependency");
+      await settled(model, { present: ["dependency from vehicle2 to vehicle1;"] }, 15000, "the tree action wrote the dependency");
       await clean(model);
     })],
 
@@ -426,7 +565,7 @@ export function editingTests(c: Ctx): Test[] {
       // Add Child: pick "Part", then a name
       script.pick = "Part"; script.input = "treechild";
       await vscode.commands.executeCommand("sysml.tree.addChild", child(root(), "vehicle2"));
-      await waitFor(() => onDisk(model).includes("part treechild;"), 15000, "Add Child wrote the declaration");
+      await settled(model, { present: ["part treechild;"] }, 15000, "Add Child wrote the declaration");
       assert.ok(onDisk(model).includes("part vehicle2 : Vehicle {\n    part treechild;\n  }"), "a body was created under the usage");
       await waitFor(() => !!child(child(root(), "vehicle2"), "treechild"), 10000, "the tree shows it");
       // name validation
@@ -436,14 +575,14 @@ export function editingTests(c: Ctx): Test[] {
       // Rename
       script.input = "cell";
       await vscode.commands.executeCommand("sysml.tree.rename", child(child(root(), "vehicle1"), "battery"));
-      await waitFor(() => onDisk(model).includes("part cell;"), 15000, "renamed");
+      await settled(model, { present: ["part cell;"] }, 15000, "renamed");
       await clean(model);
       // Delete: confirmation, then gone from the text and the tree
       script.confirm = true;
       const before = onDisk(model);
       await vscode.commands.executeCommand("sysml.tree.delete", child(child(root(), "vehicle1"), "cell"));
       assert.strictEqual(rec.confirms.length, 1, "the tree asks for confirmation");
-      await waitFor(() => !onDisk(model).includes("part cell;"), 15000, "the declaration is removed from the file");
+      await settled(model, { absent: ["part cell;"] }, 15000, "the declaration is removed from the file");
       assert.strictEqual(before.replace("    part cell;\n", ""), onDisk(model));
       await clean(model);
       await waitFor(() => !child(child(root(), "vehicle1"), "cell"), 10000, "the node disappears from the tree");
@@ -464,7 +603,7 @@ export function editingTests(c: Ctx): Test[] {
       const vehicle = api.provider.getChildren(rootNode).find((n) => label(n) === "Vehicle")!;
       script.pick = "Same owner (EdDup)";
       await vscode.commands.executeCommand("sysml.tree.duplicate", vehicle);
-      await waitFor(() => onDisk(model).includes("part def Vehicle_copy {"), 15000, "the copy is written");
+      await settled(model, { present: ["part def Vehicle_copy {"] }, 15000, "the copy is written");
       assert.strictEqual(onDisk(model).match(/part engine : Engine;/g)!.length, 2, "the owned contents are copied");
       await clean(model);
       await waitFor(() => api.provider.getChildren(rootNode).some((n) => label(n) === "Vehicle_copy"), 10000, "the tree shows the copy");
@@ -474,7 +613,7 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(() => doc.getText() === original, 5000, "one undo in the text editor removes the whole copy");
       // Save the document itself: the save command acts on whichever editor has focus, which is not reliably this one.
       await doc.save();
-      await waitFor(() => onDisk(model) === original, 15000, "the undone text is saved");
+      await settled(model, { equals: original }, 15000, "the undone text is saved");
     })],
 
     ["Tree: dropping an element onto another moves its declaration (saved at once, one undo); invalid targets are refused with a message", scenario("EdDrop", { "tmp-eddrop.sysmld": gen("EdDrop") }, async ({ model }) => {
@@ -496,7 +635,7 @@ export function editingTests(c: Ctx): Test[] {
       assert.strictEqual(onDisk(model), original, "a refused drop changes nothing");
       // the move
       await drop(kid("vehicle2"), kid("vehicle1"));
-      await waitFor(() => /part vehicle1 : Vehicle \{[^}]*part vehicle2 : Vehicle;/.test(onDisk(model)), 15000, "the declaration is now inside vehicle1 on disk");
+      await settled(model, { present: [/part vehicle1 : Vehicle \{[^}]*part vehicle2 : Vehicle;/] }, 15000, "the declaration is now inside vehicle1 on disk");
       await clean(model);
       const doc = await vscode.workspace.openTextDocument(uriOf(model));
       await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Beside });
@@ -511,6 +650,10 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdLib")), 10000, "the tree has the package");
       const diskBefore = onDisk(diagram);
       const vehicle = api.provider.getChildren(rootNode).find((x) => label(x) === "Vehicle")!;
+      // VS Code applies a tree refresh after a debounce, and a reveal into a file node the view has not been handed yet does
+      // nothing. The scenario just created this file, so wait until the view has fetched it.
+      const fileNode = api.provider.getParent(api.provider.getParent(vehicle)!)!;
+      await waitFor(() => api.provider.viewKnows(fileNode.id), 10000, "the tree view has the new file");
       await api.view.reveal(vehicle, { select: true, focus: false });
       await waitFor(async () => (await metrics(diagram)).selected.includes("n2"), 10000, "the diagram selects the Vehicle node");
       assert.strictEqual(dirty(diagram), false, "following the tree selection does not dirty the diagram");
@@ -626,7 +769,7 @@ export function editingTests(c: Ctx): Test[] {
       assert.strictEqual(onDisk(model), original, "invalid text is not saved");
       script.input = "2 * 500";
       await vscode.commands.executeCommand("sysml.tree.editExpression", mass);
-      await waitFor(() => onDisk(model).includes("attribute mass = 2 * 500;"), 15000, "the value text is replaced in the file");
+      await settled(model, { present: ["attribute mass = 2 * 500;"] }, 15000, "the value text is replaced in the file");
       assert.strictEqual(onDisk(model), original.replace("= 1000", "= 2 * 500"), "nothing else changed");
       await clean(model);
       // The Properties panel sends the same message the Update button does.
@@ -636,7 +779,7 @@ export function editingTests(c: Ctx): Test[] {
       api.properties.select(mass2);
       await waitFor(() => state()?.kind === "element" && state()?.expression?.value === "2 * 500", 10000, "the panel shows the expression text");
       await api.properties.post({ type: "setProperties", ref: state()!.ref, changes: { expression: "7" } });
-      await waitFor(() => onDisk(model).includes("attribute mass = 7;"), 15000, "the Properties edit is saved");
+      await settled(model, { present: ["attribute mass = 7;"] }, 15000, "the Properties edit is saved");
       await undoActive();
     }, { model: "package EdExpr {\n  part def Engine;\n  part def Vehicle {\n    attribute mass = 1000;\n    part engine : Engine;\n    part spare;\n  }\n}\n" })],
 
@@ -647,13 +790,13 @@ export function editingTests(c: Ctx): Test[] {
       await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.length > 0), "rendered");
       await gesture(diagram, { kind: "select", id: "n2" });
       await gesture(diagram, { kind: "key", key: "d", ctrl: true });
-      await waitFor(() => onDisk(model).includes("part def Vehicle_copy {"), 15000, "the copy is written");
+      await settled(model, { present: ["part def Vehicle_copy {"] }, 15000, "the copy is written");
       await waitFor(() => mem(diagram).nodes.some((n) => n.ref === "EdDupD::Vehicle_copy"), 15000, "the diagram shows a node for the copy");
       // Like every element created from a diagram, the copy's node is written with the model edit; nothing else of the diagram is saved.
       const written = JSON.parse(onDisk(diagram)) as DiagramDoc;
       assert.deepStrictEqual(written.nodes.filter((n) => n.ref !== "EdDupD::Vehicle_copy"), (JSON.parse(diskBefore) as DiagramDoc).nodes, "the other nodes and the layout are not saved");
       await undoActive();
-      await waitFor(() => onDisk(model) === original, 15000, "undo removes the copy");
+      await settled(model, { equals: original }, 15000, "undo removes the copy");
     })],
 
     ["Diagram: Ctrl+D on two nodes with different owners puts each copy at its own original's position, in its own container", scenario("EdDupE", { "tmp-eddupe.sysmld": { version: 1, kind: "general", root: "EdDupE", sources: ["tmp-eddupe.sysml"], nodes: [
@@ -668,7 +811,7 @@ export function editingTests(c: Ctx): Test[] {
       await gesture(diagram, { kind: "select", id: "n3" });
       await gesture(diagram, { kind: "select", id: "n5", shift: true });
       await gesture(diagram, { kind: "key", key: "d", ctrl: true });
-      await waitFor(() => onDisk(model).includes("part def Engine_copy;") && onDisk(model).includes("part engine_copy : Engine;"), 15000, "both copies are written");
+      await settled(model, { present: ["part def Engine_copy;", "part engine_copy : Engine;"] }, 15000, "both copies are written");
       assert.strictEqual(onDisk(model).split("part def Vehicle_copy").length, 1, "nothing else is copied");
       await waitFor(() => mem(diagram).nodes.some((n) => n.ref === "EdDupE::Engine_copy") && mem(diagram).nodes.some((n) => n.ref === "EdDupE::Vehicle::engine_copy"), 15000, "both copies are drawn");
       const e = mem(diagram).nodes.find((n) => n.ref === "EdDupE::Engine_copy")!;
@@ -676,7 +819,7 @@ export function editingTests(c: Ctx): Test[] {
       assert.deepStrictEqual([e.parent, e.x, e.y], ["n1", 330, 80], "the package-level copy sits beside Engine in the package node");
       assert.deepStrictEqual([s.parent, s.x, s.y], ["n2", 50, 60], "the copy of the nested part sits beside engine in the Vehicle node");
       await undoActive();
-      await waitFor(() => onDisk(model) === original, 15000, "undo removes both copies in one step");
+      await settled(model, { equals: original }, 15000, "undo removes both copies in one step");
     })],
 
     ["Tree: Redefine Inherited Feature inserts :> > in the usage, leaves the definition unchanged and the tree shows it", scenario("EdRedef", { "tmp-edredef.sysmld": gen("EdRedef") }, async ({ model }) => {
@@ -688,7 +831,7 @@ export function editingTests(c: Ctx): Test[] {
       const definition = (t: string) => t.slice(t.indexOf("part def Vehicle"), t.indexOf("part vehicle1"));
       script.pick = "engine";
       await vscode.commands.executeCommand("sysml.tree.redefine", child(rootNode, "vehicle2"));
-      await waitFor(() => onDisk(model).includes("part :>> engine;"), 15000, "the redefinition is written");
+      await settled(model, { present: ["part :>> engine;"] }, 15000, "the redefinition is written");
       const after = onDisk(model);
       assert.ok(after.includes("part vehicle2 : Vehicle {\n    part :>> engine;\n  }"), "a body was created in the usage");
       assert.strictEqual(definition(after), definition(before), "the definition text is unchanged");
@@ -714,7 +857,7 @@ export function editingTests(c: Ctx): Test[] {
       assert.strictEqual(onDisk(model), original, "declined: nothing deleted");
       script.confirm = true;
       await gesture(diagram, { kind: "key", key: "Delete", alt: true });
-      await waitFor(() => !onDisk(model).includes("part engine : Engine;"), 15000, "confirmed: the declaration is removed");
+      await settled(model, { absent: ["part engine : Engine;"] }, 15000, "confirmed: the declaration is removed");
       await clean(model);
       // The tree Delete shows the same report.
       const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
@@ -732,9 +875,11 @@ export function editingTests(c: Ctx): Test[] {
     ["Shorthand label: renaming a node with `name <short> :> sub : Type [n]` sets the parts at once; a mistake names the token and changes nothing", scenario("EdSh", { "tmp-edsh.sysmld": gen("EdSh") }, async ({ model, diagram }) => {
       const original = onDisk(model);
       await gesture(diagram, { kind: "inlineRename", id: "n5", text: "engine <e1> [2] :> spare", commit: true });
-      await waitFor(() => onDisk(model).includes("part <e1> engine : Engine[2] :> spare;"), 15000, "the parts of the label are written");
+      await settled(model, { present: ["part <e1> engine : Engine[2] :> spare;"] }, 15000, "the parts of the label are written");
+      // The save and re-parse must be finished, or the undo races them.
+      await clean(model);
       await undoActive();
-      await waitFor(() => onDisk(model) === original, 15000, "one undo restores the declaration");
+      await settled(model, { equals: original }, 15000, "one undo restores the declaration");
       await gesture(diagram, { kind: "select", id: "n5" });
       await gesture(diagram, { kind: "key", key: "F2" });
       await c.eventually(async () => assert.strictEqual((await metrics(diagram)).inlineEditor, true), "F2 opens the inline editor");
@@ -756,11 +901,11 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(() => state()?.kind === "element" && state()?.fields?.name?.value === "spare", 5000, "the panel shows spare");
       assert.strictEqual(state()!.fields!.visibility!.value, "");
       await api.properties.post({ type: "setProperties", ref: state()!.ref, changes: { visibility: "protected" } });
-      await waitFor(() => onDisk(model).includes("protected part spare;"), 15000, "saved at once");
+      await settled(model, { present: ["protected part spare;"] }, 15000, "saved at once");
       await clean(model);
       await waitFor(() => state()?.fields?.visibility?.value === "protected", 10000, "the panel shows the new value");
       await api.properties.post({ type: "setProperties", ref: state()!.ref, changes: { visibility: null } });
-      await waitFor(() => onDisk(model) === original, 15000, "removing the keyword restores the text");
+      await settled(model, { equals: original }, 15000, "removing the keyword restores the text");
     })],
 
     ["Model browser and nested redefinition: Replace Reference and Set Type pick from a tree; Redefine offers engine.power from the tree and from a diagram node", scenario("EdBr", {
@@ -774,33 +919,33 @@ export function editingTests(c: Ctx): Test[] {
       // Replace Reference: the browser opens the package, then the Motor definition is chosen.
       script.picks = ["$(chevron-right) EdBr", "Motor"];
       await vscode.commands.executeCommand("sysml.tree.replaceReference", child(vehicle, "engine"));
-      await waitFor(() => onDisk(model).includes("part engine : Motor;"), 15000, "the reference was replaced through the browser");
+      await settled(model, { present: ["part engine : Motor;"] }, 15000, "the reference was replaced through the browser");
       await clean(model);
       // Set Type: the untyped usage gets a definition of its kind.
       script.picks = ["$(chevron-right) EdBr", "Engine"];
       await vscode.commands.executeCommand("sysml.tree.setType", child(vehicle, "spare"));
-      await waitFor(() => onDisk(model).includes("part spare : Engine;"), 15000, "the type was set through the browser");
+      await settled(model, { present: ["part spare : Engine;"] }, 15000, "the type was set through the browser");
       await clean(model);
       // Nested redefinition from the tree: engine is typed Motor now, which has no features; give it a typed Engine first.
       script.picks = ["$(chevron-right) EdBr", "Engine"];
       await vscode.commands.executeCommand("sysml.tree.replaceReference", child(vehicle, "engine"));
-      await waitFor(() => onDisk(model).includes("part engine : Engine;"), 15000, "engine is an Engine again");
+      await settled(model, { present: ["part engine : Engine;"] }, 15000, "engine is an Engine again");
       await clean(model);
       const before = onDisk(model);
       script.pick = "engine.power";
       await vscode.commands.executeCommand("sysml.tree.redefine", child(rootNode, "vehicle1"));
-      await waitFor(() => onDisk(model).includes("attribute :>> engine.power;"), 15000, "the nested redefinition is written in the usage");
+      await settled(model, { present: ["attribute :>> engine.power;"] }, 15000, "the nested redefinition is written in the usage");
       const definition = (t: string) => t.slice(t.indexOf("part def Engine"), t.indexOf("part vehicle1"));
       assert.strictEqual(definition(onDisk(model)), definition(before), "the definitions are unchanged");
       const doc = await vscode.workspace.openTextDocument(uriOf(model));
       await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Beside });
       await vscode.commands.executeCommand("undo");
       await doc.save();
-      await waitFor(() => onDisk(model) === before, 15000, "the undone text is saved");
+      await settled(model, { equals: before }, 15000, "the undone text is saved");
       // From a diagram node: the buffer must show the undone text, or the redefinition is not offered again.
       await waitFor(() => vscode.workspace.textDocuments.find((d) => d.uri.fsPath === uriOf(model).fsPath)?.getText() === before, 15000, "the editor buffer shows the undone text");
       await gesture(diagram, { kind: "menu", id: "n2", action: "redefine" });
-      await waitFor(() => onDisk(model).includes("attribute :>> engine.power;"), 15000, "the diagram node offers the same redefinition");
+      await settled(model, { present: ["attribute :>> engine.power;"] }, 15000, "the diagram node offers the same redefinition");
     }, { model: `package EdBr {
   part def Engine { attribute power; }
   part def Motor;
@@ -824,10 +969,10 @@ export function editingTests(c: Ctx): Test[] {
       const before = onDisk(model);
       const definition = (t: string) => t.slice(t.indexOf("part def Vehicle"), t.indexOf("part vehicle1"));
       await api.properties.post({ type: "setProperties", ref: state()!.ref, changes: { documentation: "Panel doc." } });
-      await waitFor(() => onDisk(model).includes("Panel doc."), 15000, "the documentation is saved at once");
+      await settled(model, { present: ["Panel doc."] }, 15000, "the documentation is saved at once");
       await clean(model);
       await api.properties.post({ type: "redefine", ref: state()!.ref, member: engine!.member });
-      await waitFor(() => onDisk(model).includes(":>> engine"), 15000, "the redefinition is written");
+      await settled(model, { present: [":>> engine"] }, 15000, "the redefinition is written");
       assert.strictEqual(definition(onDisk(model)), definition(before), "the definition text is unchanged");
       await waitFor(() => !state()?.inherited?.some((i) => i.name === "engine"), 10000, "the panel no longer offers the redefined feature");
     })],
@@ -844,11 +989,11 @@ export function editingTests(c: Ctx): Test[] {
         assert.match(String(api.provider.getTreeItem(await v1()).contextValue), /^sysmlElement(Redefinable)?$/);
         script.pick = "Part"; script.input = "foldchild";
         await vscode.commands.executeCommand("sysml.tree.addChild", await v1());
-        await waitFor(() => onDisk(model).includes("part foldchild;"), 15000, "Add Child wrote the declaration");
+        await settled(model, { present: ["part foldchild;"] }, 15000, "Add Child wrote the declaration");
         await clean(model);
         script.input = "cell";
         await vscode.commands.executeCommand("sysml.tree.rename", await find(await v1(), "battery"));
-        await waitFor(() => onDisk(model).includes("part cell;"), 15000, "renamed");
+        await settled(model, { present: ["part cell;"] }, 15000, "renamed");
         await clean(model);
       }
     })],
@@ -897,7 +1042,8 @@ export function editingTests(c: Ctx): Test[] {
       assert.ok(mem(diagram).nodes.some((n) => n.ref === "EdAg1::Vehicle::battery"), "node in the open diagram");
       await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.text?.includes("battery"))), "drawn");
       await undoActive();
-      await waitFor(() => onDisk(model) === original && !mem(diagram).nodes.some((n) => n.ref === "EdAg1::Vehicle::battery"), 15000, "one undo reverses text and node");
+      await settled(model, { equals: original }, 15000, "one undo reverses the text");
+      await waitFor(() => !mem(diagram).nodes.some((n) => n.ref === "EdAg1::Vehicle::battery"), 15000, "one undo reverses the node");
       await waitFor(() => !diskDiagram(diagram).nodes.some((n) => n.ref === "EdAg1::Vehicle::battery"), 15000, "and the file");
     })],
 
@@ -956,7 +1102,7 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(async () => !!(par = (await elementRoots(api)).find((r) => label(r) === "EdPar")), 10000, "tree");
       script.pick = "Port"; script.input = "px";
       await vscode.commands.executeCommand("sysml.tree.addChild", child(par, "vehicle1"));
-      await waitFor(() => onDisk(model).includes("port px;"), 15000, "GUI edit");
+      await settled(model, { present: ["port px;"] }, 15000, "GUI edit");
       const gui = onDisk(model);
       writeFileSync(uriOf(model).fsPath, original);
       await waitFor(() => !api.model.index.findByQualifiedName("EdPar::vehicle1::px").length, 15000, "reset");
@@ -1106,8 +1252,8 @@ export function editingTests(c: Ctx): Test[] {
         };
         const agree = async (parts: string[], connected: boolean, step: string) => {
           const expected = [...parts].sort();
-          await waitFor(() => JSON.stringify(textParts(onDisk(model))) === JSON.stringify(expected), 30000, `${step}: the text on disk has parts ${expected.join(",")}`);
-          await waitFor(() => /connect a\.o to b\.i;/.test(onDisk(model)) === connected, 30000, `${step}: the connection is ${connected ? "" : "not "}in the text`);
+          await settledText(model, (t) => JSON.stringify(textParts(t)) === JSON.stringify(expected), 30000, `${step}: the text on disk has parts ${expected.join(",")}`);
+          await settledText(model, (t) => /connect a\.o to b\.i;/.test(t) === connected, 30000, `${step}: the connection is ${connected ? "" : "not "}in the text`);
           await clean(model);
           await waitFor(async () => JSON.stringify(await treeParts()) === JSON.stringify(expected), 30000, `${step}: the tree shows ${expected.join(",")} (has ${(await treeParts()).join(",")})`);
           const shown = () => mem(diagram).nodes.map((n) => n.ref).filter((r): r is string => !!r && /^EdE2E::Sys::\w+$/.test(r)).map((r) => r.split("::")[2]!).sort();
@@ -1171,11 +1317,11 @@ export function editingTests(c: Ctx): Test[] {
       const snap = (tag: string) => log.push(`${tag}: .sysml on disk has w1=${String(onDisk(model).includes("w1"))} w2=${String(onDisk(model).includes("w2"))}; buffer w1=${String(textDoc(model)?.getText().includes("w1"))} w2=${String(textDoc(model)?.getText().includes("w2"))} dirty=${String(textDoc(model)?.isDirty)}; diagram (memory) w1=${String(mem(diagram).nodes.some((n) => n.ref?.endsWith("w1")))} w2=${String(mem(diagram).nodes.some((n) => n.ref?.endsWith("w2")))}; tab dirty=${String(c.tabDirty(uriOf(diagram)))}; active=${vscode.window.activeTextEditor ? "text editor" : "custom editor"}`);
       script.input = "w1";
       await gesture(diagram, { kind: "palette", item: "part", id: "n2", x: 10, y: 10 });
-      await waitFor(() => onDisk(model).includes("part w1;"), 15000, "edit 1");
+      await settled(model, { present: ["part w1;"] }, 15000, "edit 1");
       await sleep(500);
       script.input = "w2";
       await gesture(diagram, { kind: "palette", item: "part", id: "n2", x: 10, y: 10 });
-      await waitFor(() => onDisk(model).includes("part w2;"), 15000, "edit 2");
+      await settled(model, { present: ["part w2;"] }, 15000, "edit 2");
       await sleep(500);
       snap("after two edits from the diagram");
       await undoActive();
@@ -1210,7 +1356,7 @@ export function editingTests(c: Ctx): Test[] {
       mkdirSync(c.artifactDir, { recursive: true });
       writeFileSync(path.join(c.artifactDir, "authoring-palette-ghost-inline-input.png"), Buffer.from(await api.diagram.pngWindow(uriOf(diagram), "editor-dark"), "base64"));
       await gesture(diagram, { kind: "inline", end: "enter" });
-      await waitFor(() => onDisk(model).includes("part wheel;"), 15000, "the part is on disk");
+      await settled(model, { present: ["part wheel;"] }, 15000, "the part is on disk");
       assert.strictEqual(without(onDisk(model), /    part wheel;\n/), original, "only the new line was added");
       assert.strictEqual(rec.inputs.length, 0, "still no quick input");
       await clean(model);
@@ -1235,7 +1381,7 @@ export function editingTests(c: Ctx): Test[] {
       assert.strictEqual((await metrics(diagram)).inlineEditor, true, "the input stays open on an error");
       assert.strictEqual(onDisk(model), original, "a duplicate writes nothing");
       await gesture(diagram, { kind: "inline", text: "wheel", end: "blur" });
-      await waitFor(() => onDisk(model).includes("part wheel;"), 15000, "a click elsewhere saves the corrected name");
+      await settled(model, { present: ["part wheel;"] }, 15000, "a click elsewhere saves the corrected name");
     })],
 
     ["Palette ghost: a name with spaces is quoted; after a click outside with an error, Escape on the canvas cancels the input and the ghost", scenario("EdGhost3", { "tmp-edghost3.sysmld": gen("EdGhost3") }, async ({ model, diagram }) => {
@@ -1249,7 +1395,7 @@ export function editingTests(c: Ctx): Test[] {
       assert.strictEqual(onDisk(model), original);
       await gesture(diagram, { kind: "palette", item: "part", id: "n2", x: 10, y: 10, hold: true });
       await gesture(diagram, { kind: "inline", text: "my wheel", end: "enter" });
-      await waitFor(() => onDisk(model).includes("part 'my wheel';"), 15000, "the name is quoted");
+      await settled(model, { present: ["part 'my wheel';"] }, 15000, "the name is quoted");
     })],
 
     ["Inline rename: a click outside saves (references follow), Escape cancels, and an inherited element offers no input but has a tooltip saying why", scenario("EdRen2", { "tmp-edren2b.sysmld": gen("EdRen2") }, async ({ model, diagram }) => {
@@ -1261,7 +1407,7 @@ export function editingTests(c: Ctx): Test[] {
       assert.strictEqual(onDisk(model), MODEL("EdRen2"), "Escape cancels");
       await gesture(diagram, { kind: "dblclick", id: "n3" });
       await gesture(diagram, { kind: "inline", text: "Motor", end: "blur" });
-      await waitFor(() => onDisk(model).includes("part def Motor;") && onDisk(model).includes("part engine : Motor;"), 15000, "clicking outside saved the rename and the reference followed");
+      await settled(model, { present: ["part def Motor;", "part engine : Motor;"] }, 15000, "clicking outside saved the rename and the reference followed");
       await clean(model);
     })],
 
@@ -1289,7 +1435,7 @@ export function editingTests(c: Ctx): Test[] {
         await gesture(diagram, { kind: "dblclick", id: "n3", area: "doc" });
         assert.strictEqual((await metrics(diagram)).inline?.purpose, "doc");
         await gesture(diagram, { kind: "inline", text: "Burns fuel */ well.", end: "enter" });
-        await waitFor(() => onDisk(model).includes("doc /* Burns fuel *\\/ well. */"), 15000, "the doc has the new text, `*/` stored as `*\\/`");
+        await settled(model, { present: ["doc /* Burns fuel *\\/ well. */"] }, 15000, "the doc has the new text, `*/` stored as `*\\/`");
         await clean(model);
         await c.eventually(async () => assert.match(nodeOf(await metrics(diagram), "n3").text ?? "", /Burns fuel \*\/ well\./), "the node shows the new text with `*/`");
         // Shift+Enter adds a line and does not save
@@ -1297,7 +1443,7 @@ export function editingTests(c: Ctx): Test[] {
         await gesture(diagram, { kind: "inline", end: "shiftEnter" });
         assert.strictEqual((await metrics(diagram)).inlineEditor, true, "Shift+Enter does not save");
         await gesture(diagram, { kind: "inline", text: "Line one\nLine two", end: "enter" });
-        await waitFor(() => /doc \/\*[\s\S]*Line one[\s\S]*Line two[\s\S]*\*\//.test(onDisk(model)) && onDisk(model).split("\n").some((l) => l.includes("Line two")), 15000, "a multi-line doc");
+        await settled(model, { present: [/doc \/\*[\s\S]*Line one[\s\S]*Line two[\s\S]*\*\//] }, 15000, "a multi-line doc");
         await clean(model);
         // Escape cancels
         const before = onDisk(model);
@@ -1308,7 +1454,7 @@ export function editingTests(c: Ctx): Test[] {
         // empty removes
         await gesture(diagram, { kind: "dblclick", id: "n3", area: "doc" });
         await gesture(diagram, { kind: "inline", text: "", end: "enter" });
-        await waitFor(() => !onDisk(model).includes("doc "), 15000, "the doc is removed");
+        await settled(model, { absent: ["doc "] }, 15000, "the doc is removed");
         await clean(model);
         // Add Description from the context menu
         await gesture(diagram, { kind: "contextmenu", id: "n2" });
@@ -1316,7 +1462,7 @@ export function editingTests(c: Ctx): Test[] {
         await gesture(diagram, { kind: "menu", id: "n2", action: "description" });
         assert.strictEqual((await metrics(diagram)).inline?.purpose, "doc");
         await gesture(diagram, { kind: "inline", text: "A road vehicle.", end: "blur" });
-        await waitFor(() => /part def Vehicle \{\s*doc \/\* A road vehicle\. \*\//.test(onDisk(model)), 15000, "the doc was added to Vehicle (a click outside saves)");
+        await settled(model, { present: [/part def Vehicle \{\s*doc \/\* A road vehicle\. \*\//] }, 15000, "the doc was added to Vehicle (a click outside saves)");
         await clean(model);
         // the toggle is diagram style only
         const textBefore = onDisk(model);
@@ -1331,5 +1477,50 @@ export function editingTests(c: Ctx): Test[] {
       },
       { model: "package EdDoc {\n  // keep me\n  part def Engine {\n    doc /* The engine converts stored fuel into rotation for the drive train. It must run smoothly across the whole temperature range, start without hesitation, and stay within its emission limits for the full service life of the vehicle under any load. */\n  }\n  part def Vehicle {\n    part engine : Engine;\n    port drive;\n    part spare;\n  }\n  part vehicle1 : Vehicle {\n    part battery;\n  }\n  part vehicle2 : Vehicle;\n}\n" },
     )],
+    ["Validation: a specification rule shows in the Problems panel with its rule id and element, and clears when the text is fixed (saved with doc.save)", async () => {
+      const file = "tmp-specrules.sysml";
+      writeFileSync(uriOf(file).fsPath, "package SpecRules {\n  part def A;\n  part a : A [3..1];\n}\n");
+      try {
+        const doc = await vscode.workspace.openTextDocument(uriOf(file));
+        const diags = () => vscode.languages.getDiagnostics(uriOf(file)).filter((d) => d.source === "sysml");
+        await waitFor(() => diags().some((d) => d.code === "validateMultiplicityBounds"), 60000, "the rule diagnostic appears", () => JSON.stringify(diags().map((d) => d.message)));
+        const d = diags().find((x) => x.code === "validateMultiplicityBounds")!;
+        assert.strictEqual(d.severity, vscode.DiagnosticSeverity.Error);
+        assert.strictEqual(d.range.start.line, 2);
+        assert.ok(d.message.includes("[validateMultiplicityBounds]"));
+        const edit = new vscode.WorkspaceEdit();
+        edit.replace(doc.uri, new vscode.Range(2, 0, 2, 100), "  part a : A [1..3];");
+        await vscode.workspace.applyEdit(edit);
+        await doc.save();
+        await settled(file, { present: ["[1..3]"] }, 20000, "the fix is saved");
+        await waitFor(() => !diags().some((x) => x.code === "validateMultiplicityBounds"), 60000, "the diagnostic clears");
+      } finally {
+        await close();
+        rmSync(uriOf(file).fsPath, { force: true });
+      }
+    }],
+    ["Tree: the structure setting lists usages and specializations under a definition, and an entry opens its source", scenario("EdStruct", { "tmp-edstruct.sysmld": gen("EdStruct") }, async ({ model }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      let rootNode: ModelNode | undefined;
+      await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdStruct")), 10000, "the tree has the package");
+      const cfg = vscode.workspace.getConfiguration("sysml");
+      try {
+        await cfg.update("tree.structure", true, vscode.ConfigurationTarget.Workspace);
+        const vehicle = api.provider.getChildren(rootNode).find((x) => label(x) === "Vehicle")!;
+        let usages: ModelNode | undefined;
+        await waitFor(() => !!(usages = api.provider.getChildren(vehicle).find((x) => label(x) === "Usages")), 10000, "the Vehicle node has a Usages branch");
+        const entries = api.provider.getChildren(usages);
+        assert.deepStrictEqual(entries.map(label).sort(), ["vehicle1", "vehicle2"]);
+        const target = entries.find((e) => label(e) === "vehicle2")!;
+        assert.strictEqual(api.provider.getTreeItem(target).command?.command, "sysml.tree.openRelated");
+        await vscode.commands.executeCommand("sysml.tree.openRelated", target);
+        const ed = vscode.window.activeTextEditor;
+        await waitFor(() => vscode.window.activeTextEditor?.document.uri.fsPath === uriOf(model).fsPath && vscode.window.activeTextEditor.document.getText(vscode.window.activeTextEditor.selection) === "vehicle2", 10000, "the entry opens the source with vehicle2 selected");
+        assert.ok(ed);
+      } finally {
+        await cfg.update("tree.structure", undefined, vscode.ConfigurationTarget.Workspace);
+      }
+    })],
+
   ];
 }

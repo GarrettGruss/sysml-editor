@@ -64,7 +64,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   ),
   sysml_validate: obj(
     {
-      problems: arr(obj({ file: str, line: int, column: int, severity: str, message: str }, ["file", "severity", "message"])),
+      problems: arr(obj({ file: str, line: int, column: int, severity: str, message: str, rule: str, element: str }, ["file", "severity", "message"])),
       note: str,
     },
     ["problems"],
@@ -110,6 +110,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
     text: str,
   }, ["target", "direct", "indirect", "text"]),
   sysml_set_visibility: edit({ qualifiedName: str }),
+  sysml_state_action: edit({ state: str, kind: str, op: str, action: str }),
   sysml_duplicate_element: edit({ duplicated: strings, created: strings }),
   sysml_requirement_part: edit({ created: obj({ qualifiedName: str, part: str, name: str }, ["part"]), removed: str }),
   sysml_create_variation: edit({ qualifiedName: str, created: obj({ qualifiedName: str, kind: str, name: str, variants: strings }, ["qualifiedName", "kind", "name"]), added: strings, variation: bool, variant: bool }),
