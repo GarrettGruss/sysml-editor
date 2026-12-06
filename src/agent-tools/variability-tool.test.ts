@@ -90,3 +90,18 @@ describe("sysml_set_variant", () => {
     expect(host.applied).toHaveLength(0);
   });
 });
+
+describe("timeslice and snapshot through sysml_create_element", () => {
+  it("creates a timeslice and a snapshot in a part, typed or not, and refuses them in a port definition", async () => {
+    const { host, ctx } = setup();
+    expect((await call("sysml_create_element", ctx, { owner: "P::Vehicle", kind: "timeslice", name: "t1" })).isError).toBeUndefined();
+    expect((await call("sysml_create_element", ctx, { owner: "P::plain", kind: "snapshot", name: "s1", type: "Vehicle" })).isError).toBeUndefined();
+    expect(host.disk.get(URI)).toContain("timeslice t1;");
+    expect(host.disk.get(URI)).toContain("snapshot s1 : Vehicle;");
+    expect(host.applied).toHaveLength(2);
+    host.addDocument(ROOT + "n.sysml", "package Q { port def Pd; }");
+    const bad = await call("sysml_create_element", ctx, { owner: "Q::Pd", kind: "timeslice", name: "t" });
+    expect(bad.isError).toBe(true);
+    expect(host.applied).toHaveLength(2);
+  });
+});

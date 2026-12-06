@@ -144,3 +144,16 @@ describe("planSetVariant", () => {
     expect(refusal(planSetVariant(ix, q("P::config"), point, undefined))).toMatch(/not chosen/);
   });
 });
+
+describe("deleting a variant", () => {
+  test("removes the variant keyword with the member, for both forms", async () => {
+    const text = "package P {\n  part a;\n  variation part def V {\n    variant part x;\n    variant a;\n  }\n}\n";
+    const ix = new ModelIndex();
+    ix.setDocument(URI, text);
+    const { planDeleteElement } = await import("./delete.js");
+    for (const el of ix.findByQualifiedName("P::V")[0]!.members) {
+      const out = after(planDeleteElement(ix, el), text);
+      expect(out.split("variant").length - 1).toBe(1);
+    }
+  });
+});
