@@ -11,7 +11,7 @@ import { endElement, relationOf } from "./relations.js";
 import { nestFamily } from "../edit/nest.js";
 import { unescapeTerminator } from "../edit/comment.js";
 import { DOC_SHAPES } from "./authoring.js";
-import { hiddenCompartments, layoutDirectionOf, showsContainment, showsLegend, visibleDocument } from "./style.js";
+import { bannerOf, frameOf, nodeStyleOf, exposedPackage, hidesInherited, isFlagged, showsIcons, hiddenCompartments, layoutDirectionOf, showsContainment, showsLegend, visibleDocument } from "./style.js";
 
 export type ShapeKind =
   | "definition" | "usage" | "package" | "requirement" | "port" | "unresolved"
@@ -19,7 +19,9 @@ export type ShapeKind =
   | "action" | "state" | "start" | "done" | "fork" | "decision"
   /** An oval (General View) and a lifeline column (Sequence View). */
   | "usecase" | "lifeline";
-export type EdgeStyle = "composition" | "specialization" | "typing" | "connection" | "satisfy" | "verify" | "derivation" | "generic" | "succession" | "flow" | "transition" | "message" | "include" | "association" | "dependency";
+export type EdgeStyle = "composition" | "specialization" | "typing" | "connection" | "satisfy" | "verify" | "derivation" | "generic" | "succession" | "flow" | "transition" | "message" | "include" | "association" | "dependency"
+  /** D113: an interface usage, a binding connector, an allocation, a subsetting and a redefinition each have their own line. */
+  | "interface" | "binding" | "allocation" | "subsetting" | "redefinition";
 
 export interface Compartment {
   /** Empty: no title row (state actions). */
@@ -62,6 +64,13 @@ export interface VmNode {
   tooltip?: string;
   /** The control node kind (`fork`, `join`, `decide`, `merge`) or pseudostate (`start`, `done`). */
   variant?: string;
+  /** A state: which of its entry, do and exit actions it has (the node menu offers to add, edit and remove them, D115). */
+  stateActions?: string[];
+  /** Drawn faded and pinned (D111): a pinned node keeps its place on auto layout. */
+  faded?: boolean;
+  pinned?: boolean;
+  /** Fill, line and font the user set on the node (D112). */
+  style?: { fill?: string; line?: string; fontColor?: string; bold?: boolean };
 }
 
 export interface NodeProps {
@@ -132,6 +141,14 @@ export interface ViewModel {
   layoutDirection?: "down" | "right";
   /** Sequence views: alternatives over message rows (D75). */
   fragments?: SeqFragment[];
+  /** View options kept in the diagram file (D111): SysML icons on the nodes, the exposed package, how many nodes are hidden. */
+  icons?: boolean;
+  hideInherited?: boolean;
+  expose?: { package: string; recursive: boolean };
+  hiddenCount?: number;
+  /** The frame and the banner of the diagram (D112). */
+  frame?: { title?: string; kind?: string };
+  banner?: string;
 }
 
 /** An `alt` frame: each branch is a guard and the ids of its message edges. */
@@ -230,7 +247,7 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelIndex, with
 const EDGE_STYLES: Record<string, EdgeStyle> = {
   succession: "succession", transition: "transition", flow: "flow", message: "message",
   connect: "connection", connection: "connection", satisfy: "satisfy", "satisfy requirement": "satisfy",
-  verify: "verify", "verify requirement": "verify", dependency: "dependency", interface: "connection",
+  verify: "verify", "verify requirement": "verify", dependency: "dependency", interface: "interface", bind: "binding", allocation: "allocation", allocate: "allocation",
 };
 
 function edgeStyleOf(kind: string): EdgeStyle {
@@ -378,12 +395,20 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     return from;
   };
 
+  // Fading a container fades what is nested in it too (D111).
+  const fadedWithAncestors = (n: DiagramNode): boolean => {
+    for (let c: DiagramNode | undefined = n, i = 0; c && i < 100; c = c.parent !== undefined ? byNodeId.get(c.parent) : undefined, i++) if (isFlagged(c, "faded")) return true;
+    return false;
+  };
+
   const hiddenRoot = doc.kind === "sequence" ? doc.nodes.find((n) => n.ref === doc.root)?.id : undefined;
   const nodes: VmNode[] = doc.nodes.filter((n) => n.id !== hiddenRoot).map((n) => {
     const el = resolution.get(n.id);
     const geometry: NonNullable<VmNode["geometry"]> = {};
     for (const k of ["x", "y", "w", "h"] as const) if (typeof n[k] === "number") geometry[k] = n[k];
-    const out: VmNode = { id: n.id, shape: "unresolved", label: "", resolved: !!el };
+    const out: VmNode = { id: n.id, shape: "unresolved", label: "", resolved: !!el, ...(fadedWithAncestors(n) ? { faded: true } : {}), ...(isFlagged(n, "pinned") ? { pinned: true } : {}) };
+    const ns = nodeStyleOf(n);
+    if (Object.keys(ns).length) out.style = ns;
     if (Object.keys(geometry).length) out.geometry = geometry;
     if (!el) {
       out.unresolvedRef = referenceText(n);
@@ -420,6 +445,36 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       if (!hidden.includes("doc")) out.doc = docText;
     }
     const fromName = inheritedOf(n);
+    // A state lists its entry, do and exit actions (kept for the menu) and its transitions in a transitions compartment (D115).
+    if (shape === "state") {
+      const acts = stateActions(index, el);
+      out.stateActions = acts.map((a) => a.kind);
+      const trs = analyze(index, el).transitions;
+      if (trs.length) {
+        titles.push("transitions");
+        if (!hidden.includes("transitions")) {
+          const lines = trs.map((t) => `${t.source.name ?? t.source.kind} \u2192 ${t.target.name ?? t.target.kind}${transitionLabel(undefined, t) ? `: ${transitionLabel(undefined, t)}` : ""}`);
+          out.compartments = [...(out.compartments ?? []), { title: "transitions", lines }];
+        }
+      }
+    }
+    // An action lists its item usages (`in item parcel : Parcel`), own and inherited, in an items compartment (D113).
+    if (shape === "action" && !general) {
+      const own = el.members.filter((m) => m.isUsage && m.kind === "item" && m.name !== undefined);
+      const inh = inheritedMembers(index, el).filter((m) => m.member.kind === "item" && m.member.name !== undefined);
+      if (own.length || inh.length) {
+        titles.push("items");
+        if (!hidden.includes("items")) {
+          const inherited: Record<number, string> = {};
+          const lines = own.map((m) => directed(m) + "item " + m.name + typed(m));
+          for (const { member, declaredIn } of inh) {
+            inherited[lines.length] = declaredIn.qualifiedName ?? declaredIn.name ?? "";
+            lines.push(directed(member) + "item " + member.name + typed(member));
+          }
+          out.compartments = [...(out.compartments ?? []), { title: "items", lines, ...(Object.keys(inherited).length ? { inherited } : {}) }];
+        }
+      }
+    }
     if (general && (shape === "definition" || shape === "usage")) {
       const c = compartmentsOf(el, shown, index, shape === "definition", fromName, doc.dodaf === true);
       for (const x of c) titles.push(x.title);
@@ -495,6 +550,8 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
         if (rel.kind === "derivation") { style = "derivation"; label = "«derive»"; }
       }
       if (style === "satisfy" || style === "verify") label = `«${style}»`;
+      else if (style === "allocation") label = "«allocate»";
+      else if (style === "binding" && !el.name) label = "=";
       else if ((style === "generic" || el.kind === "interface") && el.name) label = el.name;
     }
     const out: VmEdge = { id: e.id, source, target, style, derived: false, resolved: !!el };
@@ -584,6 +641,14 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
           if (tid !== undefined) add("specialization", id, tid);
         }
       } else if (el.isUsage) {
+        // D113: subsetting and redefinition lines between usages that are both drawn.
+        for (const [list, style, label] of [[el.subsets, "subsetting", "«subsets»"], [el.redefines, "redefinition", "«redefines»"]] as const) {
+          for (const r of list) {
+            const t = index.resolve(r, el) ?? (el.owner ? index.resolve(r, el.owner) : undefined);
+            const tid = t && t !== el ? nodeOfElement.get(t) : undefined;
+            if (tid !== undefined) add(style, id, tid, label);
+          }
+        }
         for (const ty of el.typeNames) {
           const t = index.resolve(ty, el);
           const tid = t ? nodeOfElement.get(t) : undefined;
@@ -593,5 +658,24 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     }
   }
   const fragments = doc.kind === "sequence" ? sequenceFragments(edges, resolution, doc) : [];
-  return { kind: doc.kind, root: doc.root, nodes, edges, descriptions: showsDescriptions(doc), ...(showsLegend(doc) ? { legend: true } : {}), ...(showsContainment(doc) ? { containment: true } : {}), ...(layoutDirectionOf(doc) ? { layoutDirection: layoutDirectionOf(doc)! } : {}), ...(fragments.length ? { fragments } : {}) };
+  const hiddenCount = fullDoc.nodes.filter((n) => isFlagged(n, "hidden")).length;
+  const options = { ...(showsIcons(doc) ? { icons: true } : {}), ...(hidesInherited(doc) ? { hideInherited: true } : {}), ...(exposedPackage(doc) ? { expose: exposedPackage(doc)! } : {}), ...(hiddenCount ? { hiddenCount } : {}) };
+  const vm: ViewModel = { kind: doc.kind, root: doc.root, nodes, edges, descriptions: showsDescriptions(doc), ...(showsLegend(doc) ? { legend: true } : {}), ...(showsContainment(doc) ? { containment: true } : {}), ...(layoutDirectionOf(doc) ? { layoutDirection: layoutDirectionOf(doc)! } : {}), ...(fragments.length ? { fragments } : {}), ...(frameOf(doc) ? { frame: frameOf(doc)! } : {}), ...(bannerOf(doc) ? { banner: bannerOf(doc)! } : {}), ...options };
+  return hidesInherited(doc) ? withoutInherited(vm) : vm;
+}
+
+/** The diagram without inherited members (D111): inherited nodes, what lies inside them, the lines at them and the inherited lines of compartments. */
+function withoutInherited(vm: ViewModel): ViewModel {
+  const gone = new Set(vm.nodes.filter((n) => n.inherited !== undefined).map((n) => n.id));
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const n of vm.nodes) if (!gone.has(n.id) && ((n.parent !== undefined && gone.has(n.parent)) || (n.attachedTo !== undefined && gone.has(n.attachedTo)))) { gone.add(n.id); grew = true; }
+  }
+  const nodes = vm.nodes.filter((n) => !gone.has(n.id)).map((n): VmNode => {
+    if (!n.compartments?.some((c) => c.inherited)) return n;
+    const compartments = n.compartments.map((c) => (c.inherited ? { title: c.title, lines: c.lines.filter((_, i) => c.inherited![i] === undefined) } : c)).filter((c) => c.lines.length || c.title === "");
+    const { compartments: _c, ...rest } = n;
+    return compartments.length ? { ...rest, compartments } : rest;
+  });
+  return { ...vm, nodes, edges: vm.edges.filter((e) => !gone.has(e.source) && !gone.has(e.target)) };
 }

@@ -449,7 +449,7 @@ describe("kinds", () => {
     expect(ADD_KINDS.map((k) => k.kind)).toEqual([...CREATABLE_KINDS]);
     const { RELATIONSHIP_KINDS: relationships } = await import("../agent-tools/edit-tools.js");
     for (const dk of ["general", "interconnection", "requirements", "actionFlow", "stateTransition", "sequence"] as const)
-      for (const p of paletteFor(dk).filter((x) => x.kind !== "flow")) expect(relationships.includes(p.kind) ? relationships : CREATABLE_KINDS, p.kind).toContain(p.kind);
+      for (const p of paletteFor(dk).filter((x) => x.kind !== "flow" && !/^(in|out|inout) port$/.test(x.kind))) expect(relationships.includes(p.kind) ? relationships : CREATABLE_KINDS, p.kind).toContain(p.kind);
   });
 });
 
@@ -546,5 +546,14 @@ describe("closed diagrams are read inside the plan and checked before writing", 
     ok(await svc.rename({ element: host.index.findByQualifiedName("Model::Vehicle::engine")[0]! }, "motor"));
     expect(reads).toBe(2);
     expect(host.diagramOnDisk("file:///w/c.sysmld").nodes[0]!.ref).toBe("Model::Vehicle::motor");
+  });
+
+  test("deleteImpact counts nodes in open diagrams from memory too", async () => {
+    const host = new FakeHost();
+    host.addDocument(URI, MODEL);
+    host.addDiagram("file:///w/c.sysmld", DIAGRAM(`[{"id":"n1","ref":"Model::Vehicle::engine"}]`), true);
+    const svc = new ModelService(host);
+    const r = await svc.deleteImpact(host.index.findByQualifiedName("Model::Vehicle::engine")[0]!);
+    expect(r.indirect.diagramNodes).toEqual([{ uri: "file:///w/c.sysmld", count: 1 }]);
   });
 });

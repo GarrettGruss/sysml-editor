@@ -17,7 +17,7 @@ function setup() {
   const ctx: ToolContext = { index, uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams };
   return { ctx, diagrams };
 }
-const WRITE = ["sysml_create_diagram", "sysml_add_to_diagram", "sysml_remove_from_diagram", "sysml_layout_diagram", "sysml_apply_diagram_aspect", "sysml_show_hide_diagram_members"];
+const WRITE = ["sysml_create_diagram", "sysml_add_to_diagram", "sysml_remove_from_diagram", "sysml_layout_diagram", "sysml_apply_diagram_aspect", "sysml_show_hide_diagram_members", "sysml_diagram_view"];
 const ok = async (ctx: ToolContext, name: string, input: unknown = {}) => {
   const r = await callTool(name, WRITE.includes(name) ? { full: true, ...(input as object) } : input, ctx);
   expect(r.isError, r.text).toBeUndefined();
@@ -43,8 +43,8 @@ describe("diagram write tool replies", () => {
 describe("diagram tool definitions", () => {
   it("the write tools are marked not read-only, the others read-only", () => {
     const writes = toolDefinitions.filter((t) => !t.readOnly).map((t) => t.name).sort();
-    expect(writes).toEqual(["sysml_add_to_diagram", "sysml_apply_diagram_aspect", "sysml_create_diagram", "sysml_create_element", "sysml_create_relationship", "sysml_create_requirement", "sysml_delete_element", "sysml_dodaf_generate", "sysml_find_replace", "sysml_layout_diagram", "sysml_redefine_feature", "sysml_remove_from_diagram", "sysml_rename_element", "sysml_repair_element", "sysml_set_element_properties", "sysml_set_transition", "sysml_show_hide_diagram_members", "sysml_ui_answer", "sysml_ui_command", "sysml_ui_diagram", "sysml_ui_requirements", "sysml_ui_tree"]);
-    expect(toolDefinitions.filter((t) => t.readOnly).map((t) => t.name)).toEqual(["sysml_list_files", "sysml_get_element_tree", "sysml_get_element", "sysml_validate", "sysml_guide", "sysml_list_diagrams", "sysml_read_diagram", "sysml_get_editor_context", "sysml_read_requirements_document", "sysml_read_verification_matrix", "sysml_relationship_kinds", "sysml_ui_state", "sysml_ui_screenshot", "sysml_ui_highlight", "sysml_ui_wait_for_user"]);
+    expect(writes).toEqual(["sysml_add_case_member", "sysml_add_to_diagram", "sysml_apply_diagram_aspect", "sysml_create_diagram", "sysml_create_element", "sysml_create_relationship", "sysml_create_requirement", "sysml_delete_element", "sysml_diagram_view", "sysml_dodaf_generate", "sysml_duplicate_element", "sysml_find_replace", "sysml_layout_diagram", "sysml_redefine_feature", "sysml_remove_from_diagram", "sysml_rename_element", "sysml_repair_element", "sysml_set_element_properties", "sysml_set_expression", "sysml_set_transition", "sysml_set_visibility", "sysml_show_hide_diagram_members", "sysml_state_action", "sysml_ui_answer", "sysml_ui_command", "sysml_ui_diagram", "sysml_ui_requirements", "sysml_ui_tree"]);
+    expect(toolDefinitions.filter((t) => t.readOnly).map((t) => t.name)).toEqual(["sysml_list_files", "sysml_get_element_tree", "sysml_get_element", "sysml_validate", "sysml_guide", "sysml_list_diagrams", "sysml_read_diagram", "sysml_get_editor_context", "sysml_delete_impact", "sysml_read_requirements_document", "sysml_read_verification_matrix", "sysml_relationship_kinds", "sysml_ui_state", "sysml_ui_screenshot", "sysml_ui_highlight", "sysml_ui_wait_for_user"]);
     for (const t of toolDefinitions) expect(t.description.length).toBeGreaterThan(80);
   });
   it("validates paths", () => {
@@ -369,5 +369,47 @@ describe("sysml_read_diagram derived edges (#216)", () => {
     const ctx: ToolContext = { index, uriToPath: () => undefined, pathToUri: () => undefined, diagrams };
     const r = await ok(ctx, "sysml_read_diagram", { path: "d.sysmld" });
     expect(r.edges.some((e: { derived?: boolean; relationship?: string }) => e.derived === true && e.relationship === "specialization")).toBe(true);
+  });
+});
+
+describe("sysml_diagram_view", () => {
+  it("hides, fades and pins nodes and turns the options on as a layout edit", async () => {
+    const { ctx, diagrams } = setup();
+    diagrams.open.add("ports-general.sysmld");
+    const r = await ok(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", hide: ["n1"], fade: ["n2"], pin: ["n2"], icons: true, inheritedMembers: false });
+    expect(r).toMatchObject({ applied: "editor", edit: "layout" });
+    const d = diagrams.files.get("ports-general.sysmld") as DiagramDocument;
+    expect(d.nodes.find((n) => n.id === "n1")!.style).toMatchObject({ hidden: true });
+    expect(d.nodes.find((n) => n.id === "n2")!.style).toMatchObject({ faded: true, pinned: true });
+    expect(d.style).toMatchObject({ icons: true, hideInherited: true });
+  });
+  it("refuses an unknown node, an empty request and an unknown package", async () => {
+    const { ctx } = setup();
+    expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", hide: ["nope"] })).toContain("No node with id");
+    expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld" })).toContain("at least one change");
+    expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", expose: "No::Such" })).toContain("No package");
+  });
+});
+
+describe("sysml_diagram_view frame, banner and style", () => {
+  it("sets and clears a frame, a banner and node style as a layout edit", async () => {
+    const { ctx, diagrams } = setup();
+    diagrams.open.add("ports-general.sysmld");
+    const d = () => diagrams.files.get("ports-general.sysmld") as DiagramDocument;
+    const r = await ok(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", frame: { title: "Power", kind: "ibd" }, banner: "UNCLASSIFIED", style: { nodes: ["n1"], fill: "#aabbcc", fontColor: "red", bold: true } });
+    expect(r).toMatchObject({ applied: "editor", edit: "layout" });
+    expect(d().frame).toEqual({ title: "Power", kind: "ibd" });
+    expect(d().banner).toBe("UNCLASSIFIED");
+    expect(d().nodes.find((n) => n.id === "n1")!.style).toMatchObject({ fill: "#aabbcc", font: { color: "red", bold: true } });
+    await ok(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", frame: { title: "" }, banner: "", style: { nodes: ["n1"], reset: true } });
+    expect(d().frame).toBeUndefined();
+    expect(d().banner).toBeUndefined();
+    expect(d().nodes.find((n) => n.id === "n1")!.style).toBeUndefined();
+  });
+  it("refuses a bad colour, an unknown node and a malformed frame", async () => {
+    const { ctx } = setup();
+    expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", style: { nodes: ["n1"], fill: "red;x" } })).toContain("colour");
+    expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", style: { nodes: ["nope"], fill: "red" } })).toContain("No node with id");
+    expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", frame: { title: 3 } })).toBeTruthy();
   });
 });

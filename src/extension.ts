@@ -4,14 +4,16 @@ import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
 import { registerCommand } from "./command-events.js";
-import { shouldFollowInTree } from "./diagram/selection-follow.js";
+import { DiagramDrivenGuard, selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
 import { workspaceSymbols } from "./tree/symbols.js";
 import { SEARCH_VIEW_ID, SearchViewProvider } from "./tree/search-view.js";
 import { PROPERTIES_VIEW_ID, PropertiesViewProvider, wirePropertiesView } from "./tree/properties-view.js";
-import { isFolderNode, nodeForElement, type ModelNode } from "./tree/tree-model.js";
+import { registerLibraryCommands } from "./tree/library-commands.js";
+import { makeSourceMapper } from "./diagram/resolve.js";
+import { isFolderNode, nodeForElement, resolveNode, type ModelNode } from "./tree/tree-model.js";
 import { DiagramFiles, registerDiagramCommands } from "./diagram/commands.js";
 import { VsCodeDiagramService } from "./diagram/agent-service.js";
 import { AgentIntegration } from "./agent-integration.js";
@@ -31,7 +33,7 @@ import { showError } from "./ui-messages.js";
 /** Returned from `activate` so integration tests can reach the internals. */
 export interface TestApi {
   model: WorkspaceModel;
-  provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"] };
+  provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "viewKnows" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"] };
   view: vscode.TreeView<ModelNode>;
   agent: AgentIntegration;
   diagram: DiagramTestApi;
@@ -68,6 +70,11 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   provider.editBlocker = (uri) => edit.blockedReason(uri);
   diagrams.editBlocker = (uri) => edit.blockedReason(uri);
   const actions = new ModelActions(edit, model.index, () => diagrams.ui);
+  dnd.drop = {
+    libraryFolders: () => modelHost.libraryFolders(),
+    move: async (element, owner) => actions.report(await edit.moveMember(element, { owner }), "Moved"),
+    refuse: (reason) => diagrams.ui.fail({ ok: false, reason }),
+  };
   diagrams.modelActions = actions;
   const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger);
   const folders = () => (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
@@ -96,6 +103,31 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     else if (!view.visible) skip("tree not visible");
     else if (!shouldFollowInTree({ enabled: true, treeVisible: true, selectedNodeId: view.selection[0]?.id, nodeId: node.id })) skip("already selected");
     else void provider.revealNode(view, node, (m) => log.warn(m), true, cause, corr, relPath(el.uri, roots));
+  };
+  // The tree selection follows into the open diagrams that show it (D118). A tree selection that a diagram selection itself caused is
+  // ignored: only that one node, and only briefly. Any other tree selection (a click, a reveal from elsewhere) follows at once.
+  const diagramDriven = new DiagramDrivenGuard();
+  // A selection the tree restores after a refresh dropped it is not a user selection either: following it would undo a diagram
+  // selection made since (Escape, a click elsewhere).
+  const restored = new DiagramDrivenGuard();
+  const diagramRevealOf = diagrams.revealInTree;
+  const diagramFollowOf = diagrams.followInTree;
+  const markDriven = (el: Parameters<NonNullable<typeof diagrams.revealInTree>>[0]) => {
+    const node = nodeForElement(model.index, el);
+    diagramDriven.mark(node?.id);
+  };
+  diagrams.revealInTree = (...a) => { markDriven(a[0]); diagramRevealOf?.(...a); };
+  diagrams.followInTree = (...a) => { markDriven(a[0]); diagramFollowOf?.(...a); };
+  const followTreeSelection = (nodes: readonly ModelNode[]): void => {
+    if (diagramDriven.consume(nodes) || restored.consume(nodes) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
+    const hits: { uri: string; itemId: string }[] = [];
+    for (const n of nodes) {
+      const el = resolveNode(model.index, n);
+      if (!el) continue;
+      const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
+      hits.push(...files.index.showing(el, model.index, sourceOf, diagrams.openDocuments()));
+    }
+    for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) diagrams.selectIfOpen(uri, ids);
   };
   requirements.revealInTree = diagrams.revealInTree;
   requirements.followInTree = diagrams.followInTree;
@@ -144,7 +176,9 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     uiDriver,
     provider,
     view,
-    keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m)),
+    keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m), (n) => restored.mark(n.id)),
+    view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
+    ...registerLibraryCommands(),
     view.onDidExpandElement((e) => provider.setExpanded(e.element, true)),
     view.onDidCollapseElement((e) => provider.setExpanded(e.element, false)),
     vscode.window.registerWebviewViewProvider(SEARCH_VIEW_ID, search, { webviewOptions: { retainContextWhenHidden: true } }),
@@ -153,13 +187,14 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     requirements,
     files,
     ...registerDiagramCommands({ model, diagrams, files }),
-    ...registerModelCommands({ model, actions, diagrams, selection: () => view.selection }),
+    ...registerModelCommands({ model, actions, diagrams, selection: () => view.selection, blockedReason: (uri) => edit.blockedReason(uri) }),
     ...registerRequirementsCommands({ model, editor: requirements, extensionUri: context.extensionUri, selection: () => view.selection }),
     vscode.window.registerCustomEditorProvider(DIAGRAM_VIEW_TYPE, diagrams, {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: true,
     }),
     registerDodafCommands(context.extensionUri, agent, () => model.index),
+    registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(model.index, node, logger, "sysml.tree.openRelated command")),
     registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(model.index, node, logger, "sysml.goToDefinition command")),
     registerCommand("sysml.tree.changeView", async (arg?: unknown) => {
       let filter: TreeFilter | undefined = arg === "elements" || arg === "diagrams" || arg === "all" ? arg : undefined;
@@ -208,6 +243,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     setFilter: (f: TreeFilter) => provider.setFilter(f),
     getTreeItem: (n: ModelNode) => provider.getTreeItem(n),
     isHanded: (n: ModelNode) => provider.isHanded(n),
+    viewKnows: (id: string) => provider.viewKnows(id),
     onDidChangeTreeData: provider.onDidChangeTreeData,
     get ioCalls() {
       return provider.ioCalls;

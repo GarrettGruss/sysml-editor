@@ -86,6 +86,12 @@ export class FakeHost implements ModelHost {
     return unsaved.length ? { ok: true, unsaved } : { ok: true };
   }
 
+  libraries: string[] = [];
+
+  libraryFolders(): string[] {
+    return this.libraries;
+  }
+
   editBlocker(uri: string): string | undefined {
     return this.blocked.get(uri);
   }
@@ -102,6 +108,10 @@ export class FakeHost implements ModelHost {
       out.push(r.ok ? { uri, doc: r.doc, text } : { uri, text });
     }
     return out;
+  }
+
+  async openDiagrams(): Promise<LoadedDiagram[]> {
+    return [...this.diagramMemory].map(([uri, doc]) => ({ uri, doc }));
   }
 
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {

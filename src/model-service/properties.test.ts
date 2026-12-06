@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { nodeForElement } from "../tree/tree-model.js";
+import { childNodes, nodeForElement, nodeInfo } from "../tree/tree-model.js";
+import { DEFAULT_TREE_OPTIONS } from "../tree/options.js";
 import { FakeHost } from "./fake-host.js";
 import { ModelService } from "./service.js";
 import { buildProperties, fingerprint, handlePropertiesMessage, parsePropertiesMessage, type PropertiesEdits, type PropertiesState } from "./properties.js";
@@ -158,5 +159,40 @@ describe("edits from the panel (existing planners, saved at once)", () => {
     expect(before).toBe(1);
     expect(stale).toEqual([1]);
     expect(s.host.disk.get(U)).toBe("package P { part a; part b; }");
+  });
+});
+
+describe("expression field (D110)", () => {
+  const M = "package P { part def A { attribute mass = 1000; attribute n; constraint c { mass > 1 } } action def X { attribute mass; action a1; action a2; first a1 if mass > 1 then a2; } part v; }";
+  test("shows the expression text and offers none on an element without one", () => {
+    const { state } = setup(M);
+    expect(state("P::A::mass").expression).toEqual({ label: "Value expression", value: "1000", exists: true });
+    expect(state("P::A::n").expression).toEqual({ label: "Value expression", value: "", exists: false });
+    expect(state("P::A::c").expression).toEqual({ label: "Constraint expression", value: "mass > 1", exists: true });
+    expect(state("P::v").expression).toBeUndefined();
+    expect(state("P::A").expression).toBeUndefined();
+  });
+  test("a message carries the text; Update applies it at once and an invalid text is refused", async () => {
+    expect(parsePropertiesMessage({ type: "setProperties", ref: { id: "a", uri: "b" }, changes: { expression: "1 + 2" } })).toMatchObject({ changes: { expression: "1 + 2" } });
+    const s = setup(M);
+    const d: PropertiesEdits = { index: s.host.index, setProperties: (el, c) => s.svc.setProperties({ element: el }, c), redefine: (u, m) => s.svc.redefine(u, m), navigate: () => undefined, gone: () => undefined, stale: () => undefined, reselect: () => undefined };
+    await handlePropertiesMessage(d, { type: "setProperties", ref: s.node("P::A::mass"), changes: { expression: "2 * 500" } });
+    expect(s.host.disk.get(U)).toContain("attribute mass = 2 * 500;");
+    const before = s.host.disk.get(U);
+    const bad = await s.svc.setProperties({ element: s.q("P::A::mass") }, { expression: "1 +" });
+    expect(bad.ok).toBe(false);
+    expect(s.host.disk.get(U)).toBe(before);
+  });
+  test("the tree shows the text as a one-line label and Relations lists what it uses only with the filter", () => {
+    const { host, q } = setup(M);
+    const n = nodeForElement(host.index, q("P::A::mass"))!;
+    expect(nodeInfo(host.index, n)!.description).toContain("= 1000");
+    const c = nodeForElement(host.index, q("P::A::c"))!;
+    expect(nodeInfo(host.index, c)!.description).toContain("{ mass > 1 }");
+    expect(childNodes(host.index, c)).toEqual([]);
+    const on = { ...DEFAULT_TREE_OPTIONS, expressionInternals: true };
+    const kids = childNodes(host.index, c, on);
+    expect(kids).toHaveLength(1);
+    expect(childNodes(host.index, kids[0]!, on).map((k) => k.id)).toEqual([expect.stringContaining("expression uses: mass")]);
   });
 });

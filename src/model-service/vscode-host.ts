@@ -12,6 +12,7 @@ import { writeDiagramFile } from "../diagram/write-uri.js";
 import { uriKey } from "../workspace/uri-key.js";
 import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import type { DiagramChange } from "./diagram-changes.js";
+import { libraryFolderUris } from "../tree/filters.js";
 import { makeExcludeFilter } from "../workspace/exclude.js";
 import type { ApplyOutcome, ForceOutcome, ModelHost, ModelService, OpFailure, OpOk } from "./service.js";
 import { reportMessage } from "../ui-messages.js";
@@ -101,6 +102,11 @@ export class VsCodeModelHost implements ModelHost {
     return unsaved.length ? { ok: true, unsaved } : { ok: true };
   }
 
+  libraryFolders(): string[] {
+    const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, uri: uriKey(f.uri) }));
+    return libraryFolderUris(vscode.workspace.getConfiguration("sysml").get<string[]>("libraries.folders", []), roots);
+  }
+
   editBlocker(uri: string): string | undefined {
     const u = vscode.Uri.parse(uri);
     const folder = vscode.workspace.getWorkspaceFolder(u);
@@ -133,6 +139,10 @@ export class VsCodeModelHost implements ModelHost {
       }
     }
     return out;
+  }
+
+  async openDiagrams(): Promise<LoadedDiagram[]> {
+    return this.diagrams.openUris().map((uri) => ({ uri, doc: this.diagrams.openDocument(vscode.Uri.parse(uri))?.state.doc }));
   }
 
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {

@@ -33,7 +33,7 @@ The tools only work while VS Code is open on the workspace with the SysML Editor
 
 The Properties view in the SysML sidebar shows and edits the selected element (name, type, multiplicity, documentation, relationships; inherited features are read-only with a Redefine button); there is no tool for the panel, because `sysml_set_element_properties` edits the same fields.
 
-Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_set_element_properties`, `sysml_create_relationship`, `sysml_set_transition`, `sysml_repair_element`, `sysml_create_requirement`, `sysml_find_replace`.
+Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_duplicate_element`, `sysml_add_case_member`, `sysml_set_visibility`, `sysml_set_element_properties`, `sysml_create_relationship`, `sysml_set_transition`, `sysml_repair_element`, `sysml_create_requirement`, `sysml_find_replace`.
 
 - Bulk text changes: `sysml_find_replace` previews by default (names only; `scope: documentation` or `both` is opt-in) and applies as one edit with `apply: true`. Preview first; a name clash refuses the whole replace.
 
@@ -41,6 +41,7 @@ Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_eleme
 - A refusal is an error with a reason and nothing changed (syntax errors in the file, library content, a kind not allowed for the owner, a duplicate name, an untrusted workspace).
 - A feature a usage only inherits from its definition cannot be changed from the usage. The error names the declaring definition; use that definition's qualified name instead. A usage can instead redefine an inherited feature in its own body with `sysml_redefine_feature` (`usage`, `feature`, optional `type`, `multiplicity`, `value`): it inserts `:>> name;` into the usage and leaves the definition unchanged. `sysml_get_element` lists a usage's `inheritedFeatures`.
 - Tag and annotate with tools, not file edits: `metadata` on `sysml_create_element` and `addMetadata`/`removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `sysml_create_relationship` kinds `allocate` and `flow` (with `itemType`, `name`, `documentation`) write allocations and item flows (both, and `connect`, take `metadata` such as `[{ name: "OperationalExchange", hash: true }]`); `value` on `sysml_create_element` / `sysml_set_element_properties` sets an attribute value (`attribute id = "x";`); `ref: true` on `sysml_create_element` adds a ref usage citing an element.
+- Use cases: `sysml_create_element` kinds `use case def` and `use case`; `sysml_add_case_member` adds an `actor` or the one `subject` (`subject s : S;`, `actor a : A;`); `sysml_create_relationship` kind `include` writes `include use case i : U;` in the including use case (target a use case definition).
 - Pass `diagram` to a create tool to place the new node on a diagram in the same operation.
 - Before `sysml_create_relationship` on a pair you are unsure about, `sysml_relationship_kinds { source, target }` (read-only) lists the valid kinds and the reason for each refused one.
 - Unnamed statements (succession, transition, message, dependency, satisfy, derivation, connection; also for `sysml_delete_element`) are addressed by the `statement` locator and `fingerprint` from `sysml_read_diagram`.
@@ -48,7 +49,7 @@ Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_eleme
 
 ## Diagrams
 
-- `sysml_list_diagrams`, `sysml_read_diagram` (add `includeImage: true` for a PNG), `sysml_create_diagram` (kinds: general, interconnection, requirements, actionFlow, stateTransition, sequence), `sysml_add_to_diagram`, `sysml_remove_from_diagram`, `sysml_layout_diagram` (optional `direction`: `down` or `right`).
+- `sysml_list_diagrams`, `sysml_read_diagram` (add `includeImage: true` for a PNG), `sysml_create_diagram` (kinds: general, interconnection, requirements, actionFlow, stateTransition, sequence), `sysml_add_to_diagram`, `sysml_remove_from_diagram`, `sysml_layout_diagram` (optional `direction`: `down` or `right`), `sysml_diagram_view` (hide, show, fade, pin nodes; icons; inherited members; expose a package, optionally recursive; frame, banner and node style; view state only).
 - Diagram edits to an open diagram stay unsaved and undoable; a model edit never saves a diagram's layout.
 - Keep each diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) and name them consistently, e.g. `SV-4-<Function>`.
 - In a sequence diagram include only lifelines that send or receive a message.

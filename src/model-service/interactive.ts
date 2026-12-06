@@ -2,10 +2,11 @@
 import * as vscode from "vscode";
 import type { Element, ModelIndex } from "../model/index.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
-import { ADD_KINDS, confirmationText, deleteImpact, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
+import { ADD_KINDS, confirmationText, definitionKindFor, deleteImpact, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
 import { allowedChildKinds, kindProblem } from "./kinds.js";
-import { convertTargets, redefineProblem, type FindReplaceItem, type FindReplaceOptions } from "../edit/index.js";
-import { inheritedMembers } from "../model/index.js";
+import { convertTargets, duplicateOwnerProblem, expressionProblem, expressionSpan, formatDeleteImpact, redefinePathProblem, resolveRedefinePath, redefineProblem, type FindReplaceItem, type FindReplaceOptions } from "../edit/index.js";
+import { inheritedMembers, quoteName } from "../model/index.js";
+import { browseModel } from "./browser.js";
 import { type AddSpec, type ModelService, type Origin, type OpResult, type Target } from "./service.js";
 import type { Placement } from "./diagram-changes.js";
 import { createRelationshipFromTree } from "../tree/create-relationship.js";
@@ -45,7 +46,7 @@ export class ModelActions {
   }
 
   /** "Add Child": choose a kind, then a name; undefined when cancelled. */
-  async addChild(owner: Element, opts: { origin?: Origin; placement?: Omit<Placement, "diagram"> & { diagram?: string }; kind?: string; type?: string; /** The name, already chosen by the caller (the diagram's inline input): nothing is asked. */ name?: string } = {}): Promise<OpResult | undefined> {
+  async addChild(owner: Element, opts: { origin?: Origin; placement?: Omit<Placement, "diagram"> & { diagram?: string }; kind?: string; type?: string; /** `in`, `out` or `inout` for a port, item or attribute. */ direction?: "in" | "out" | "inout"; /** The name, already chosen by the caller (the diagram's inline input): nothing is asked. */ name?: string } = {}): Promise<OpResult | undefined> {
     let kind = opts.kind;
     if (!kind) {
       const allowed = new Set(allowedChildKinds(owner));
@@ -63,6 +64,11 @@ export class ModelActions {
       void showWarning(wrong);
       return { ok: false, reason: wrong };
     }
+    // The start and done nodes of an action have no name: `first start;` and `then done;`.
+    if (kind === "start" || kind === "done") {
+      const r = await this.service.addElement(owner, { kind }, { ...(opts.origin ?? {}), ...(opts.placement ? { placement: opts.placement } : {}) });
+      return this.report(r, `Added ${kind} node`);
+    }
     const name =
       opts.name ??
       (await this.ui().input({
@@ -76,7 +82,7 @@ export class ModelActions {
       void showWarning(problem);
       return undefined;
     }
-    const spec: AddSpec = { kind, name, ...(opts.type ? { type: opts.type } : {}) };
+    const spec: AddSpec = { kind, name, ...(opts.type ? { type: opts.type } : {}), ...(opts.direction ? { direction: opts.direction } : {}) };
     const r = await this.service.addElement(owner, spec, { ...(opts.origin ?? {}), ...(opts.placement ? { placement: opts.placement } : {}) });
     return this.report(r, `Added ${kind} ${name}`);
   }
@@ -97,21 +103,96 @@ export class ModelActions {
   async redefine(usage: Element, opts: { member?: Element; origin?: Origin } = {}): Promise<OpResult | undefined> {
     let member = opts.member;
     if (!member) {
+      // The index may still show the text from before an undo or a save: settle it, and take the usage as it is now (a diagram
+      // hands over the element it resolved earlier), or the offer lists features that are already redefined.
+      await this.service.ready();
+      if (usage.qualifiedName !== undefined) usage = this.index.findByQualifiedName(usage.qualifiedName).find((x) => x.kind === usage.kind && x.uri === usage.uri) ?? usage;
       if (!usage.isUsage) {
         void showInfo(`${usage.name ?? usage.kind} is a ${usage.kind}; features are redefined in a usage.`);
         return undefined;
       }
-      const items = inheritedMembers(this.index, usage)
+      const items: { label: string; description: string; element?: Element; path?: string }[] = inheritedMembers(this.index, usage)
         .filter((i) => redefineProblem(this.index, usage, i.member) === undefined)
         .map((i) => ({ label: i.member.name ?? i.member.kind, description: `${i.member.kind}, from ${i.declaredIn.name ?? i.declaredIn.kind}`, element: i.member }));
+      // Nested features (`engine.power`, D109): the features of an inherited feature that the usage can redefine through it.
+      for (const i of inheritedMembers(this.index, usage)) {
+        if (i.member.name === undefined || items.length >= 200) continue;
+        for (const inner of [...i.member.members, ...inheritedMembers(this.index, i.member).map((x) => x.member)]) {
+          const path = `${quoteName(i.member.name)}.${inner.name === undefined ? "" : quoteName(inner.name)}`;
+          if (inner.name === undefined || resolveRedefinePath(this.index, usage, path) !== inner || redefinePathProblem(this.index, usage, inner, path)) continue;
+          items.push({ label: path, description: `${inner.kind}, nested in ${i.member.name}`, path });
+        }
+      }
       if (!items.length) {
         void showInfo(`${usage.name ?? usage.kind} has no inherited feature that can be redefined.`);
         return undefined;
       }
-      member = (await this.ui().pick(items, { title: `Redefine in ${usage.name ?? usage.kind}`, placeHolder: "Choose the inherited feature" }))?.element;
+      const chosen = await this.ui().pick(items, { title: `Redefine in ${usage.name ?? usage.kind}`, placeHolder: "Choose the inherited feature (a nested one is written engine.power)" });
+      if (!chosen) return undefined;
+      if (chosen.path !== undefined) return this.report(await this.service.redefinePath(usage, chosen.path, {}, opts.origin), `Redefined ${chosen.path} in ${usage.name ?? usage.kind}`);
+      member = chosen.element;
       if (!member) return undefined;
     }
     return this.report(await this.service.redefine(usage, member, {}, opts.origin), `Redefined ${member.name ?? member.kind} in ${usage.name ?? usage.kind}`);
+  }
+
+  /**
+   * Duplicate…: with `ask`, choose the owner (default: the same one) and whether to copy the owned contents and the copy's own
+   * outgoing references (both on by default); without it the copies go next to the originals with the defaults. One edit, one undo.
+   */
+  async duplicate(elements: readonly Element[], opts: { origin?: Origin; ask?: boolean; at?: ReadonlyMap<Element, { x?: number; y?: number; parentNode?: string }> } = {}): Promise<OpResult | undefined> {
+    if (!elements.length) return undefined;
+    let owner: Element | undefined;
+    let withContents = true;
+    let withReferences = true;
+    if (opts.ask) {
+      const same = elements[0]!.owner;
+      const candidates: Element[] = [];
+      const walk = (e: Element) => {
+        if (candidates.length >= 200) return;
+        if (e.qualifiedName !== undefined && e !== same && elements.every((x) => duplicateOwnerProblem(x, e) === undefined)) candidates.push(e);
+        for (const m of e.members) walk(m);
+      };
+      for (const uri of this.index.uris()) if (!this.index.isReadOnly(uri)) for (const r of this.index.getDocument(uri)?.model.roots ?? []) walk(r);
+      const items = [
+        ...(same ? [{ label: `Same owner (${same.qualifiedName ?? same.name ?? same.kind})`, description: "default", target: same as Element | undefined }] : []),
+        ...candidates.map((c) => ({ label: c.qualifiedName!, description: c.kind, target: c as Element | undefined })),
+      ];
+      if (!items.length) {
+        void showInfo("There is no owner to copy into.");
+        return undefined;
+      }
+      const pick = await this.ui().pick(items, { title: `Duplicate ${elements.length === 1 ? elements[0]!.name ?? elements[0]!.kind : `${elements.length} elements`}`, placeHolder: "Choose the owner of the copy" });
+      if (!pick) return undefined;
+      owner = pick.target === same ? undefined : pick.target;
+      const options = [
+        { label: "Owned contents", description: "copy the members too", picked: true, key: "contents" },
+        { label: "Outgoing references", description: "keep the copy's own types and specializations", picked: true, key: "references" },
+      ];
+      const chosen = await this.ui().pickMany(options, { title: "Duplicate: options", placeHolder: "Untick what the copy should leave out" });
+      if (!chosen) return undefined;
+      withContents = chosen.some((c) => c.key === "contents");
+      withReferences = chosen.some((c) => c.key === "references");
+    }
+    const r = await this.service.duplicate(elements, { ...(owner ? { owner } : {}), withContents, withReferences }, opts.origin, opts.at);
+    return this.report(r, `Duplicated ${elements.length === 1 ? elements[0]!.name ?? elements[0]!.kind : `${elements.length} elements`}`);
+  }
+
+  /** Edit Expression…: type the expression of an attribute value, constraint, succession or transition (creates it when there is none). Invalid text is refused with the reason and nothing is saved. */
+  async editExpression(target: Target, opts: { text?: string } = {}): Promise<OpResult | undefined> {
+    const el = target.element;
+    const refusal = this.service.refuseIfInherited(target, "changed");
+    if (refusal) return this.report(refusal, "");
+    const span = expressionSpan(this.index, el);
+    if (typeof span === "string") {
+      void showWarning(span);
+      return undefined;
+    }
+    const text =
+      opts.text ??
+      (await this.ui().input({ title: `${span.exists ? "Edit" : "Create"} expression of ${el.name ?? el.kind}`, prompt: span.kind === "guard" ? "Guard (empty removes it)" : "Expression", value: span.text.replace(/\s*\r?\n\s*/g, " "), validateInput: (v) => (span.kind === "guard" && v.trim() === "" ? undefined : v.trim() === "" ? "Give an expression." : expressionProblem(span.kind, v)) }));
+    if (text === undefined) return undefined;
+    return this.report(await this.service.setProperties(target, { expression: text }), `Set the expression of ${el.name ?? el.kind}`);
   }
 
   /** Convert Kind…: choose the new keyword, then apply (refusals are shown by `report`). */
@@ -145,15 +226,34 @@ export class ModelActions {
     }
     const from = refs.size === 1 ? [...refs.keys()][0]! : (await this.ui().pick([...refs].map(([e, t]) => ({ label: t, description: e.kind, element: e })), { title: "Replace Reference", placeHolder: "Which reference?" }))?.element;
     if (!from) return undefined;
-    const items: { label: string; description: string; detail: string; element: Element }[] = [];
-    const walk = (e: Element) => {
-      if (e.kind === from.kind && e !== from && e.qualifiedName !== undefined) items.push({ label: e.name ?? "", description: e.kind, detail: e.qualifiedName, element: e });
-      e.members.forEach(walk);
-    };
-    for (const uri of this.index.uris()) if (!this.index.isReadOnly(uri)) this.index.getDocument(uri)?.model.roots.forEach(walk);
-    const to = (await this.ui().pick(items, { title: `Replace ${from.name ?? from.kind}`, placeHolder: `Choose the ${from.kind} to refer to instead`, matchOnDescription: true }))?.element;
+    // The model browser (D109): a quick-pick tree over the model, offering the elements of the same kind.
+    const to = await browseModel(this.index, (items, o) => this.ui().pick(items, o), {
+      title: `Replace ${from.name ?? from.kind}`,
+      placeHolder: `Choose the ${from.kind} to refer to instead`,
+      accept: (e) => e.kind === from.kind && e !== from && e.qualifiedName !== undefined && !this.index.isReadOnly(e.uri),
+    });
     if (!to) return undefined;
     return this.report(await this.service.replaceReference(holder, from, to), `Replaced ${from.name ?? from.kind} with ${to.name ?? to.kind}`);
+  }
+
+  /** Set Type…: browse the model for a definition that can type the usage (D109), then set it. */
+  async setType(target: Target): Promise<OpResult | undefined> {
+    const el = target.element;
+    const refusal = this.service.refuseIfInherited(target, "retyped");
+    if (refusal) return this.report(refusal, "");
+    const want = definitionKindFor(el.kind);
+    if (!el.isUsage || !want) {
+      void showInfo(`${el.name ?? el.kind} is a ${el.kind}; only a usage has a type.`);
+      return undefined;
+    }
+    const to = await browseModel(this.index, (items, o) => this.ui().pick(items, o), {
+      title: `Type of ${el.name ?? el.kind}`,
+      placeHolder: `Choose the ${want}`,
+      library: true,
+      accept: (e) => e.kind === want && e.qualifiedName !== undefined,
+    });
+    if (!to) return undefined;
+    return this.report(await this.service.setProperties(target, { type: to.qualifiedName! }), `Set the type of ${el.name ?? el.kind} to ${to.name}`);
   }
 
   /** Create Relationship... on a tree element (D97): pick the other end among the valid ones, then the kind. */
@@ -177,8 +277,11 @@ export class ModelActions {
     if (refusal) return this.report(refusal, "");
     await this.service.ready();
     const impact = deleteImpact(this.index, el);
+    const report = await this.service.deleteImpact(el);
     if (opts.alwaysConfirm || needsConfirmation(impact)) {
-      const { message, detail } = confirmationText(el, impact);
+      const { message, detail: base } = confirmationText(el, impact);
+      let detail = base;
+      detail += `\n\n${formatDeleteImpact(report)}`;
       if (!(await this.ui().confirm(message, detail, "Delete"))) return undefined;
     }
     const r = await this.service.deleteElement(target, opts.origin);

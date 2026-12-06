@@ -4,6 +4,9 @@
  */
 import { inheritedMembers, isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
 import { redefineProblem } from "../edit/redefine.js";
+import { expressionText } from "../edit/expression.js";
+import { relatedGroups } from "./related.js";
+import { DEFAULT_TREE_OPTIONS, labelWith, relationLines, sortSiblings, type TreeOptions } from "./options.js";
 
 /** A lightweight handle: the element is looked up again from the index, so nodes survive re-parses. */
 export interface ModelNode {
@@ -11,7 +14,7 @@ export interface ModelNode {
   id: string;
   uri: string;
   /** Absent for element nodes (everything below a file in the Elements view). */
-  kind?: "folder" | "file" | "diagram" | "message" | "placeholder";
+  kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" | "group" | "link";
 }
 
 /** A path created or deleted in the workspace: `parent` is the folder URI key above `path`. */
@@ -46,11 +49,24 @@ export interface FolderEnv {
 
 /** Element kinds that are not shown in the tree. */
 const HIDDEN_KINDS = new Set(["import", "expose", "comment", "doc"]);
+const MEMBERSHIP_KINDS = new Set(["import", "expose"]);
+let membershipsVisible = false;
+
+/** The memberships filter (D118): import and expose statements are shown as items. Set by the tree provider from its setting. */
+export function setMembershipsVisible(on: boolean): void {
+  membershipsVisible = on;
+}
 
 const ID_SEP = "|";
 
 export function isVisible(e: Element): boolean {
-  return !HIDDEN_KINDS.has(e.kind);
+  return !HIDDEN_KINDS.has(e.kind) || (membershipsVisible && MEMBERSHIP_KINDS.has(e.kind));
+}
+
+/** Root elements shown for a file; `rootNamespaces: false` hides anonymous top-level namespaces. */
+function shownRoots(roots: readonly Element[], options: TreeOptions): Element[] {
+  const r = roots.filter(isVisible);
+  return options.rootNamespaces === false ? r.filter((e) => !(e.kind === "namespace" && !e.name)) : r;
 }
 
 export function visibleChildren(e: Element): Element[] {
@@ -95,9 +111,9 @@ export function firstErrorPosition(index: ModelIndex, uri: string): { line: numb
   return err ? { line: err.line, column: err.column } : undefined;
 }
 
-export function rootNodes(index: ModelIndex): ModelNode[] {
+export function rootNodes(index: ModelIndex, options: TreeOptions = DEFAULT_TREE_OPTIONS, only?: string): ModelNode[] {
   const out: ModelNode[] = [];
-  for (const uri of workspaceUris(index)) {
+  for (const uri of only ? [only] : workspaceUris(index)) {
     const doc = index.getDocument(uri);
     if (!doc) continue;
     if (!doc.everParsedCleanly && doc.errors.length > 0) {
@@ -106,18 +122,91 @@ export function rootNodes(index: ModelIndex): ModelNode[] {
     }
     const roots = doc.model.roots.filter(isVisible);
     const segs = segments(roots);
-    for (const r of roots) out.push({ id: makeId(uri, [segs.get(r)!]), uri });
+    for (const r of sortSiblings(shownRoots(roots, options), options.sort)) out.push({ id: makeId(uri, [segs.get(r)!]), uri });
   }
   return out;
 }
 
-export function childNodes(index: ModelIndex, node: ModelNode): ModelNode[] {
+export function childNodes(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
   if (isErrorNode(node)) return [];
+  if (isRelationsNode(node)) return relationNodes(index, node, options);
+  if (isLinkNode(node)) return [];
+  if (isGroupNode(node)) return groupChildren(index, node);
   const el = resolveNode(index, node);
   if (!el) return [];
   const kids = visibleChildren(el);
   const segs = segments(kids);
-  return kids.map((k) => ({ id: node.id + "/" + segs.get(k)!, uri: node.uri }));
+  const out: ModelNode[] = sortSiblings(kids, options.sort).map((k) => ({ id: node.id + "/" + segs.get(k)!, uri: node.uri }));
+  if ((options.relations || options.expressionInternals) && relationLines(el, options).length > 0) out.unshift({ id: node.id + RELATIONS_SUFFIX, uri: node.uri, kind: "relations" });
+  if (options.structure) for (const g of relatedGroups(index, el)) out.push({ id: `${node.id}/${GROUP_PREFIX}${g.key}`, uri: node.uri, kind: "group" });
+  return out;
+}
+
+const GROUP_PREFIX = "!grp:";
+const LINK_PREFIX = "!lnk:";
+
+export function isGroupNode(n: ModelNode): boolean {
+  return n.kind === "group";
+}
+
+export function isLinkNode(n: ModelNode): boolean {
+  return n.kind === "link";
+}
+
+/** The element a structure group belongs to, and which group it is. */
+function groupOwner(index: ModelIndex, node: ModelNode): { owner: Element; key: string } | undefined {
+  const i = node.id.lastIndexOf("/" + GROUP_PREFIX);
+  if (i < 0) return undefined;
+  const owner = resolveNode(index, { id: node.id.slice(0, i), uri: node.uri });
+  return owner ? { owner, key: node.id.slice(i + 1 + GROUP_PREFIX.length) } : undefined;
+}
+
+function groupItems(index: ModelIndex, node: ModelNode) {
+  const g = groupOwner(index, node);
+  return g ? relatedGroups(index, g.owner).find((x) => x.key === g.key) : undefined;
+}
+
+function groupChildren(index: ModelIndex, node: ModelNode): ModelNode[] {
+  return (groupItems(index, node)?.items ?? []).map((it, i) => ({
+    id: `${node.id}/${LINK_PREFIX}${i}:${linkKey(it.element)}`,
+    uri: node.uri,
+    kind: "link" as const,
+  }));
+}
+
+/** The key a link node carries for its target: the qualified name (else the name or kind), `/` replaced so ids stay splittable. */
+const linkKey = (e: Element): string => (e.qualifiedName ?? e.name ?? e.kind).replace(/\//g, "\u2215");
+
+/** The element a link node (an entry of a structure group) stands for, with how it relates. Found by the name stored in the id, so a stale node never opens another element. */
+export function linkTarget(index: ModelIndex, node: ModelNode): { element: Element; note?: string } | undefined {
+  const i = node.id.lastIndexOf("/" + LINK_PREFIX);
+  if (i < 0) return undefined;
+  const rest = node.id.slice(i + 1 + LINK_PREFIX.length);
+  const colon = rest.indexOf(":");
+  const n = Number(rest.slice(0, colon));
+  const key = rest.slice(colon + 1);
+  const items = groupItems(index, { id: node.id.slice(0, i), uri: node.uri, kind: "group" })?.items ?? [];
+  const item = items[n] && linkKey(items[n]!.element) === key ? items[n] : items.find((x) => linkKey(x.element) === key);
+  return item ? { element: item.element, note: item.note } : undefined;
+}
+
+const RELATIONS_SUFFIX = "/!relations";
+const RELATION_PREFIX = "!rel:";
+
+export function isRelationsNode(n: ModelNode): boolean {
+  return n.kind === "relations";
+}
+
+/** The element a Relations branch belongs to. */
+function relationsOwner(index: ModelIndex, node: ModelNode): Element | undefined {
+  return resolveNode(index, { id: node.id.slice(0, -RELATIONS_SUFFIX.length), uri: node.uri });
+}
+
+/** The lines below a Relations branch, as message nodes carrying their text. */
+function relationNodes(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
+  const el = relationsOwner(index, node);
+  if (!el) return [];
+  return relationLines(el, options).map((line, i) => ({ id: `${node.id}/${RELATION_PREFIX}${i}:${line.replace(/\//g, "\u2215")}`, uri: node.uri, kind: "message" as const }));
 }
 
 /** Find the element a node id refers to in the current model, if it still exists. */
@@ -214,7 +303,25 @@ export function firstErrorText(index: ModelIndex, uri: string): string | undefin
   return err ? `line ${err.line + 1}, column ${err.column + 1}: ${err.message}` : undefined;
 }
 
-export function nodeInfo(index: ModelIndex, node: ModelNode): NodeInfo | undefined {
+/** The expression of an element as a one-line label (D110): `= 1000`, `{ speed < 100 }`, `if g`. */
+export function expressionLabel(index: ModelIndex, e: Element): string | undefined {
+  if (e.kind !== "attribute" && e.kind !== "succession" && e.kind !== "transition" && !e.kind.includes("constraint")) return undefined;
+  const t = expressionText(index, e);
+  if (!t) return undefined;
+  const one = t.length > 60 ? t.slice(0, 57) + "..." : t;
+  return e.kind === "attribute" ? `= ${one}` : e.kind.includes("constraint") ? `{ ${one} }` : `if ${one}`;
+}
+
+export function nodeInfo(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): NodeInfo | undefined {
+  if (isGroupNode(node)) {
+    const g = groupItems(index, node);
+    return g ? { label: g.label, description: String(g.items.length), icon: "element", isRoot: false, hasChildren: true } : undefined;
+  }
+  if (isLinkNode(node)) {
+    const t = linkTarget(index, node);
+    return t ? { label: labelWith(t.element, options), description: t.note ? `${t.note} (${descriptionOf(t.element) ?? t.element.kind})` : descriptionOf(t.element), icon: iconKeyOf(t.element), isRoot: false, hasChildren: false } : undefined;
+  }
+  if (isRelationsNode(node)) return relationsOwner(index, node) ? { label: "Relations", icon: "element", isRoot: false, hasChildren: true } : undefined;
   if (isErrorNode(node)) {
     if (!firstErrorText(index, node.uri)) return undefined;
     return { label: fileName(node.uri), description: "syntax error", icon: "error", isRoot: true, hasChildren: false };
@@ -227,7 +334,10 @@ export function nodeInfo(index: ModelIndex, node: ModelNode): NodeInfo | undefin
     const errors = index.getDocument(node.uri)?.errors.length ?? 0;
     description = fileName(node.uri) + (errors ? ` (${errors} syntax error${errors === 1 ? "" : "s"})` : "");
   }
-  return { label: labelOf(e), description, icon: iconKeyOf(e), isRoot, hasChildren: visibleChildren(e).length > 0 };
+  const expr = isRoot ? undefined : expressionLabel(index, e);
+  if (expr) description = description ? `${description}  ${expr}` : expr;
+  const hasChildren = visibleChildren(e).length > 0 || (!!options.structure && relatedGroups(index, e).length > 0) || ((options.relations || options.expressionInternals) && relationLines(e, options).length > 0);
+  return { label: labelWith(e, options), description, icon: iconKeyOf(e), isRoot, hasChildren };
 }
 
 /** True when the document of this root node currently has syntax errors. */
@@ -288,6 +398,8 @@ export function moreFoldersNode(parentUri: string, count: number): ModelNode {
 
 /** The text of a message node. */
 export function messageText(node: ModelNode): string {
+  const rel = node.id.lastIndexOf("/" + RELATION_PREFIX);
+  if (rel >= 0) return node.id.slice(node.id.indexOf(":", rel + 1 + RELATION_PREFIX.length) + 1);
   if (node.id.startsWith(TOO_MANY_PREFIX)) return `${node.id.slice(TOO_MANY_PREFIX.length)} matches, refine the search to expand`;
   if (node.id.startsWith(MORE_FOLDERS_PREFIX)) return `\u2026${node.id.slice(MORE_FOLDERS_PREFIX.length).split(":")[0]} more folders`;
   return "No matches";
@@ -408,8 +520,8 @@ export async function folderChildren(index: ModelIndex, env: FolderEnv, node: Mo
 }
 
 /** The elements shown below a file: its top-level elements, or the error placeholder. */
-export function fileChildren(index: ModelIndex, node: ModelNode): ModelNode[] {
-  return rootNodes(index).filter((n) => n.uri === node.uri);
+export function fileChildren(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
+  return rootNodes(index, options, node.uri);
 }
 
 export function folderInfo(index: ModelIndex, env: FolderEnv, node: ModelNode): { label: string; description?: string; empty: boolean } {

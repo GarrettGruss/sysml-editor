@@ -15,12 +15,13 @@ import { dodafTests } from "./dodaf.js";
 import { editingTests } from "./editing.js";
 import { requirementsTests } from "./requirements.js";
 import { requirementsAuthoringTests } from "./requirements-authoring.js";
+import { useCaseTests } from "./use-case.js";
 import { elementRoots } from "./tree-util.js";
 import type { DiagramGesture as Gesture, RequirementsGesture as ReqGesture } from "../../src/ui-gestures.js";
 export type { Gesture, ReqGesture };
 
 // Structural copies of the extension's test API (importing src/ would pull the whole bundle into this compile).
-export interface ModelNode { id: string; uri: string; kind?: "folder" | "file" | "diagram" | "message" | "placeholder" }
+export interface ModelNode { id: string; uri: string; kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" | "group" | "link" }
 export interface TestApi {
   model: { ready: Promise<void>; index: { uris(): string[]; isReadOnly(u: string): boolean; getDocument(u: string): { errors: unknown[]; detailsPending?: boolean } | undefined; findByQualifiedName(qn: string): readonly unknown[]; pendingDetails(): string[] } };
   provider: {
@@ -31,6 +32,7 @@ export interface TestApi {
     getParent(n: ModelNode): ModelNode | undefined;
     /** Whether the node is an object getChildren handed out (VS Code only refreshes such objects). */
     isHanded(n: ModelNode): boolean;
+    viewKnows(id: string): boolean;
     readonly filter: "elements" | "diagrams" | "all";
     setFilter(filter: "elements" | "diagrams" | "all"): Promise<void>;
     getTreeItem(n: ModelNode): vscode.TreeItem;
@@ -82,7 +84,7 @@ export interface TestApi {
     activeUri(): string | undefined;
     hoverOf(uri: vscode.Uri): string | undefined;
   };
-  dnd: { handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void };
+  dnd: { handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void; handleDrop(target: ModelNode | undefined, data: vscode.DataTransfer): Promise<void> };
   requirements: {
     open(scope: ReqScope, view?: "table" | "matrix" | "document"): Promise<void>;
     close(scope: ReqScope): Promise<void>;
@@ -105,7 +107,7 @@ export interface ReqMetrics {
   view: "table" | "matrix" | "document"; theme: "light" | "dark"; generation: number; scopeName: string;
   table: { rows: { qn: string; cells: { id: string; name: string; text: string; owner: string; satisfy: string; verify: string }; selected: boolean; unsatisfied: boolean; unverified: boolean }[]; selected?: string; counts: { total: number; unsatisfied: number; unverified: number }; detail?: { qn: string; satisfiedBy: string[]; verifiedBy: string[]; derivedFrom: string[]; derives: string[] } };
   document: { title: string; version?: string; outline: { number: string; heading: string; level: number; appendix: boolean; paragraphs: number; items: number; elements: number }[]; toc: { number: string; heading: string; level: number; kind: string; qn: string }[]; appendixLetters: string[]; paragraphs: { section: string; text: string; lists: number; links: number }[]; items: { section: string; id: string; name: string; text: string; number: string; owner: string; collapsed: boolean; visible: boolean; trace: string; status: string }[]; rootBlocks: number; heading: string; gapCount: number; authoring: { mode: string; what?: string; ghost: boolean; activeGap?: { owner: string; before?: string; level: number; target: string }; visibleGaps: number; inputs: boolean; nestTarget?: string } };
-  matrix: { rows: { qn: string; kind: "section" | "requirement"; number: string; depth: number; id: string; satisfiedBy: string[]; usages: string; method: string; verifiedBy: string[]; status: string; links: string[]; selected: boolean }[]; filter: string; summary: string; columns: string[] };
+  matrix: { rows: { qn: string; kind: "section" | "requirement"; number: string; depth: number; id: string; satisfiedBy: string[]; usages: string; method: string; verifiedBy: string[]; status: string; links: string[]; selected: boolean }[]; filter: string; hierarchy: boolean; removed: string[]; summary: string; columns: string[] };
   pendingEdits: string[]; conflicts: string[]; overflow: { count: number; horizontalScroll: boolean; samples: string[] }; notice?: { level: string; message: string }; errors: string[]; size: { width: number; height: number };
   layout: { width: number; mode: "table" | "card"; detail: "beside" | "below"; textWidths: number[]; rowWidths: number[] };
 }
@@ -123,9 +125,9 @@ export interface Metrics {
   nodes: MNode[]; edges: { id: string; source: string; target: string; points: { x: number; y: number }[]; style?: string; label?: string; order?: number; unordered?: boolean; labelBox?: { x: number; y: number; w: number; h: number }; labelLines?: string[]; labelLaidOut?: boolean }[];
   overlaps: number; overflows: number; outsideParent: number; nodesOverCompartments: number; diagonalSegments: number; edgesThroughEndNodes: number; labelsOverEndNodes: number; labelsOnOwnEdge: number; portsOffBorder: number; labelsOverNodes: number; labelsOverLabels: number; edgeOverlaps: number; userLabelsOverNodes: number; userLabelsOffCanvas: number;
   selected: string[]; menu: string[]; selectedNamed: number; handles: number; routeHandles: number; labelHandles: number; focusable: boolean; zoom: number;
-  view: { x: number; y: number; k: number }; canvas: { w: number; h: number }; highlights: number; staleDraws: number; focusOutline: boolean;
+  view: { x: number; y: number; k: number }; canvas: { w: number; h: number }; highlights: number; culled: number; staleDraws: number; focusOutline: boolean;
   ghost?: { target?: string; invalid?: string; points: number }; quickBar: string[]; quickAnchor?: { bar: { x: number; y: number }; ghostEnd: { x: number; y: number } }; connectHandles: number; reconnectHandles: number;
-  inheritedNodes: number; palette: string[]; tool?: string; inlineEditor: boolean; inline?: { value: string; error?: string; purpose: string }; paletteGhost?: { kind: string; name: string; placed: boolean }; descriptions: boolean; legend?: string[]; theme: string;
+  inheritedNodes: number; palette: string[]; paletteSearch: string; snap: boolean; helperLines: boolean; guides: number; dropFeedback?: { valid: string[]; invalid: string[]; hover?: "valid" | "invalid" }; tool?: string; inlineEditor: boolean; inline?: { value: string; error?: string; purpose: string }; paletteGhost?: { kind: string; name: string; placed: boolean }; descriptions: boolean; legend?: string[]; theme: string;
   properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string };
 }
 
@@ -259,7 +261,8 @@ export async function run(): Promise<void> {
       assert.strictEqual(st.dirty, false, "automatic layout is not an unsaved change");
       assert.strictEqual(tabDirty(uri), false, "the tab is not dirty");
       assert.ok(before.equals(bytesOf(file)), "the file on disk is unchanged");
-      await api.diagram.save(uri);
+      await vscode.commands.executeCommand("vscode.open", uri); // focus the diagram tab: the save command acts on the focused editor
+        await vscode.commands.executeCommand("workbench.action.files.save");
       const saved = JSON.parse(readFileSync(uri.fsPath, "utf8")) as { nodes: { x?: number; y?: number }[] };
       assert.ok(saved.nodes.every((n) => typeof n.x === "number" && typeof n.y === "number"), "an explicit save writes the positions");
       writeFileSync(uri.fsPath, before);
@@ -300,6 +303,7 @@ export async function run(): Promise<void> {
         api.diagram.edit(uri, [{ id: "n1", x: 600, y: 60 }]);
         await waitFor(() => tabDirty(uri) === true, 5000, "the edit dirties the tab");
         assert.strictEqual(onDisk(), 520, "nothing is written before save");
+        await vscode.commands.executeCommand("vscode.open", uri); // focus the diagram tab: the save command acts on the focused editor
         await vscode.commands.executeCommand("workbench.action.files.save");
         await waitFor(() => tabDirty(uri) === false, 5000, "save cleans the tab");
         assert.strictEqual(onDisk(), 600, "save wrote the move");
@@ -666,6 +670,7 @@ export async function run(): Promise<void> {
     ...editingTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...requirementsTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...requirementsAuthoringTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...useCaseTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...behaviorTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...foldersTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...dodafTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),

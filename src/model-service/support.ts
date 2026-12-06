@@ -4,7 +4,7 @@ import { nameClash } from "../edit/insert.js";
 import { describeDependents } from "../edit/behavior.js";
 import type { SourceLocation } from "../edit/types.js";
 import { isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
-import { ALL_KINDS, CONTROL_KINDS, USAGE_KINDS } from "./kinds.js";
+import { ALL_KINDS, CASE_MEMBER_KINDS, CONTROL_KINDS, PSEUDO_KINDS, USAGE_KINDS } from "./kinds.js";
 
 export interface KindChoice {
   kind: string;
@@ -122,4 +122,4 @@ export function typeCandidates(index: ModelIndex, el: Element, query: string, li
   return out.slice(0, limit);
 }
 
-export const ADD_KINDS: KindChoice[] = [...ALL_KINDS, ...CONTROL_KINDS].map((kind) => ({ kind, label: kindLabel(kind) }));
+export const ADD_KINDS: KindChoice[] = [...ALL_KINDS, ...CONTROL_KINDS, ...PSEUDO_KINDS, ...CASE_MEMBER_KINDS].map((kind) => ({ kind, label: kindLabel(kind) }));

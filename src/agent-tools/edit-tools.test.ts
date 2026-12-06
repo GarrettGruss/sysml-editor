@@ -90,6 +90,22 @@ describe("edit tools", () => {
     void service;
   });
 
+  it("Agent adds start and done nodes and a directed item to an action; a name is required for other kinds", async () => {
+    const { host, ctx } = setup();
+    host.addDocument(ROOT + "a.sysml", "package Flow { item def Parcel; action def Ship { action step; } }");
+    const start = await call(ctx, "sysml_create_element", { owner: "Flow::Ship", kind: "start" });
+    expect(start.isError, start.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "a.sysml")).toMatch(/\{\s*first start;\s*action step;/);
+    const done = await call(ctx, "sysml_create_element", { owner: "Flow::Ship", kind: "done" });
+    expect(done.isError, done.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "a.sysml")).toMatch(/then done;/);
+    const item = await call(ctx, "sysml_create_element", { owner: "Flow::Ship", kind: "item", name: "parcel", type: "Parcel", direction: "out" });
+    expect(item.isError, item.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "a.sysml")).toContain("out item parcel : Parcel;");
+    const nameless = await call(ctx, "sysml_create_element", { owner: "Flow::Ship", kind: "item" });
+    expect(nameless.isError).toBe(true);
+  });
+
   it("Create and place: the declaration is added and a node appears on the diagram file", async () => {
     const { host, ctx } = setup();
     const r = await call(ctx, "sysml_create_element", { owner: "VehicleModel::Vehicle", kind: "part", name: "battery", type: "Engine", diagram: "d.sysmld" });
@@ -313,5 +329,65 @@ describe("dottedPath", () => {
     expect(dottedPath("operating.high")).toEqual(["operating", "high"]);
     expect(dottedPath("'a.b'.c")).toEqual(["a.b", "c"]);
     expect(dottedPath("a..b")).toEqual([]);
+  });
+});
+
+describe("connector kinds and direction through the agent tools", () => {
+  const CONN = "package C { port def Pw; part def Hub { port a : Pw; port b : Pw; attribute x; attribute y; part base; part kid; action act; } }";
+  it("creates an interface, a binding and a subsetting, and refuses an invalid pair", async () => {
+    const { host, ctx } = setup();
+    host.addDocument(ROOT + "c.sysml", CONN);
+    const i = await call(ctx, "sysml_create_relationship", { kind: "interface", owner: "C::Hub", source: "C::Hub::a", target: "C::Hub::b" });
+    expect(i.isError, i.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "c.sysml")).toContain("interface a to b;");
+    const b = await call(ctx, "sysml_create_relationship", { kind: "binding", owner: "C::Hub", source: "C::Hub::x", target: "C::Hub::y" });
+    expect(b.isError, b.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "c.sysml")).toContain("bind x = y;");
+    const s = await call(ctx, "sysml_create_relationship", { kind: "subsetting", source: "C::Hub::kid", target: "C::Hub::base" });
+    expect(s.isError, s.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "c.sysml")).toContain("part kid :> base;");
+    const bad = await call(ctx, "sysml_create_relationship", { kind: "interface", owner: "C::Hub", source: "C::Hub::x", target: "C::Hub::y" });
+    expect(bad.isError).toBe(true);
+    expect(bad.text).toMatch(/port usages/);
+  });
+  it("sets and removes a direction", async () => {
+    const { host, ctx } = setup();
+    host.addDocument(ROOT + "c.sysml", CONN);
+    const r = await call(ctx, "sysml_set_element_properties", { element: "C::Hub::a", direction: "in" });
+    expect(r.isError, r.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "c.sysml")).toContain("in port a : Pw;");
+    const r2 = await call(ctx, "sysml_set_element_properties", { element: "C::Hub::a", direction: "" });
+    expect(r2.isError, r2.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "c.sysml")).toContain("{ port a : Pw; port b");
+  });
+});
+
+describe("state authoring through the agent tools", () => {
+  const ST = "package S { part def Eng; state def Lamp { state off; state on; } }";
+  it("adds start and done, an entry action, a transition-ready exhibit state; changes and removes the action; refuses repeats", async () => {
+    const { host, ctx } = setup();
+    host.addDocument(ROOT + "s.sysml", ST);
+    const buf = () => host.buffers.get(ROOT + "s.sysml")!;
+    const start = await call(ctx, "sysml_create_element", { owner: "S::Lamp", kind: "start", target: "on" });
+    expect(start.isError, start.text).toBeUndefined();
+    expect(buf()).toMatch(/entry;\s*then on;/);
+    const done = await call(ctx, "sysml_create_element", { owner: "S::Lamp", kind: "done" });
+    expect(done.isError, done.text).toBeUndefined();
+    expect(buf()).toContain("then done;");
+    expect((await call(ctx, "sysml_create_element", { owner: "S::Lamp", kind: "done" })).isError).toBe(true);
+    const ex = await call(ctx, "sysml_create_element", { owner: "S::Eng", kind: "exhibit state", name: "running" });
+    expect(ex.isError, ex.text).toBeUndefined();
+    expect(buf()).toContain("exhibit state running;");
+    const add = await call(ctx, "sysml_state_action", { state: "S::Lamp", kind: "entry", op: "add", action: "warmUp" });
+    expect(add.isError, add.text).toBeUndefined();
+    expect(buf()).toContain("entry action warmUp;");
+    const set = await call(ctx, "sysml_state_action", { state: "S::Lamp", kind: "entry", op: "set", action: "action boot" });
+    expect(set.isError, set.text).toBeUndefined();
+    expect(buf()).toContain("entry action boot;");
+    expect((await call(ctx, "sysml_state_action", { state: "S::Lamp", kind: "entry", op: "add", action: "again" })).isError).toBe(true);
+    const gone = await call(ctx, "sysml_state_action", { state: "S::Lamp", kind: "entry", op: "remove" });
+    expect(gone.isError, gone.text).toBeUndefined();
+    expect(buf()).not.toContain("entry action");
+    expect((await call(ctx, "sysml_state_action", { state: "S::Lamp", kind: "do", op: "add" })).isError).toBe(true);
   });
 });

@@ -2,6 +2,7 @@ import * as assert from "node:assert";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
+import { waitSettled, waitSettledText, saveDoc, type SettledWant } from "./settled.js";
 import { viaLm, viaMcp } from "./diagram-agent.js";
 import type { Ctx } from "./diagram-interaction.js";
 import type { DiagramDoc, Failure, Gesture, Metrics, ModelNode, PickItem, ReqMetrics, ReqScope } from "./index.js";
@@ -16,6 +17,8 @@ export function requirementsTests(c: Ctx): Test[] {
   const { api, folder } = c;
   const uriOf = (name: string) => vscode.Uri.joinPath(folder, name);
   const onDisk = (name: string) => readFileSync(uriOf(name).fsPath, "utf8");
+  const settled = (name: string, want: SettledWant, ms: number, what: string, detail?: () => string) => waitSettled(uriOf(name), want, ms, what, detail);
+  const settledText = (name: string, where: (text: string) => boolean, ms: number, what: string, detail?: () => string) => waitSettledText(uriOf(name), where, ms, what, detail);
   const textDoc = (name: string) => vscode.workspace.textDocuments.find((d) => d.uri.fsPath === uriOf(name).fsPath);
   const waitFor = async (cond: () => boolean | Promise<boolean>, ms: number, what: string) => {
     // Monotonic time: the clock of this machine can jump by an hour (WSL), and Date.now() is what would count that jump as a timeout.
@@ -197,11 +200,11 @@ export function requirementsTests(c: Ctx): Test[] {
     ["Requirements table: edit text, id and name inline; add and delete a requirement; only the edited text changes and the file is saved", scenario("ReqT2", async ({ file, scope, qn, m, before }) => {
       const sel = (id: string, f: string) => `[data-key="${qn(`${PR}::massLimit`)}|${f}"]`;
       await gesture(scope, { kind: "input", selector: sel("", "text"), value: "Vehicle mass shall not exceed 2000 kg" });
-      await waitFor(() => onDisk(file).includes("doc /* Vehicle mass shall not exceed 2000 kg */"), 90000, "the doc comment has the new text");
+      await settled(file, { present: ["doc /* Vehicle mass shall not exceed 2000 kg */"] }, 90000, "the doc comment has the new text");
       await clean(file);
       assert.strictEqual(onDisk(file).replace("doc /* Vehicle mass shall not exceed 2000 kg */", "doc /* The vehicle mass shall not exceed 2000 kg. */"), before, "nothing else changed");
       await gesture(scope, { kind: "input", selector: sel("", "id"), value: "R1a" });
-      await waitFor(() => onDisk(file).includes("requirement <'R1a'> massLimit"), 90000, "the short name changed");
+      await settled(file, { present: ["requirement <'R1a'> massLimit"] }, 90000, "the short name changed");
       await gesture(scope, { kind: "input", selector: sel("", "name"), value: "massLimit" });
       await clean(file);
       const afterId = onDisk(file);
@@ -215,7 +218,7 @@ export function requirementsTests(c: Ctx): Test[] {
       await gesture(scope, { kind: "input", selector: "[data-testid=new-id]", value: "R9", event: "input" });
       await gesture(scope, { kind: "input", selector: "[data-testid=new-name]", value: "rangeReq", event: "input" });
       await gesture(scope, { kind: "key", selector: "[data-testid=new-name]", key: "Enter" });
-      await waitFor(() => onDisk(file).includes("requirement <'R9'> rangeReq;"), 90000, "the requirement is inserted into the scope package");
+      await settled(file, { present: ["requirement <'R9'> rangeReq;"] }, 90000, "the requirement is inserted into the scope package");
       await clean(file);
       await parses(file);
       await api.requirements.setView(scope, "table");
@@ -228,7 +231,7 @@ export function requirementsTests(c: Ctx): Test[] {
       assert.ok(onDisk(file).includes("rangeReq"), "declined: nothing is deleted");
       script.confirm = true;
       await gesture(scope, { kind: "click", selector: "[data-testid=delete-req]" });
-      await waitFor(() => !onDisk(file).includes("rangeReq"), 90000, "deleted from the text");
+      await settled(file, { absent: ["rangeReq"] }, 90000, "deleted from the text");
       await clean(file);
       assert.strictEqual(onDisk(file), afterId, "byte-identical to the text before the add");
       assert.strictEqual(rec.confirms.length, 2);
@@ -241,7 +244,7 @@ export function requirementsTests(c: Ctx): Test[] {
       await select(qn("Safety::brakeDistance"));
       script.one = qn("Design::engine");
       await gesture(scope, { kind: "click", selector: "[data-testid=rel-satisfy-add]" });
-      await waitFor(() => /satisfy [^;]*brakeDistance by engine;/.test(onDisk(file)), 90000, "satisfy is in the text");
+      await settled(file, { present: [/satisfy [^;]*brakeDistance by engine;/] }, 90000, "satisfy is in the text");
       await clean(file);
       await parses(file);
       await eventually(async () => {
@@ -251,32 +254,32 @@ export function requirementsTests(c: Ctx): Test[] {
       // verify R4 in the existing case `spare`
       script.verification = { existing: qn("Verification::spare") };
       await gesture(scope, { kind: "click", selector: "[data-testid=rel-verify-add]" });
-      await waitFor(() => /verification def spare \{\s+objective \{\s+verify [^;]*brakeDistance;/.test(onDisk(file)), 90000, "verify is inside the objective of spare");
+      await settled(file, { present: [/verification def spare \{\s+objective \{\s+verify [^;]*brakeDistance;/] }, 90000, "verify is inside the objective of spare");
       await parses(file);
       // verify R3 in a NEW case
       await select(qn(`${PR}::Acceleration::accel`));
       script.verification = { create: "checkAccel" };
       await gesture(scope, { kind: "click", selector: "[data-testid=rel-verify-add]" });
-      await waitFor(() => /verification checkAccel \{\s+objective \{\s+verify [^;]*accel;/.test(onDisk(file)), 90000, "a new verification case with the verify statement");
+      await settled(file, { present: [/verification checkAccel \{\s+objective \{\s+verify [^;]*accel;/] }, 90000, "a new verification case with the verify statement");
       await clean(file);
       await parses(file);
       // derivation: R4 derived from R1
       await select(qn("Safety::brakeDistance"));
       script.one = qn(`${PR}::massLimit`);
       await gesture(scope, { kind: "click", selector: "[data-testid=rel-derived-from-add]" });
-      await waitFor(() => (onDisk(file).match(/#derivation connection/g) ?? []).length === 2, 90000, "a second derivation connection");
+      await settledText(file, (t) => (t.match(/#derivation connection/g) ?? []).length === 2, 90000, "a second derivation connection");
       assert.match(onDisk(file), /end #original ::> [^;]*massLimit;\s+end #derive ::> [^;]*brakeDistance;/);
       assert.strictEqual((onDisk(file).match(/RequirementDerivation::\*/g) ?? []).length, 1, "the import is not repeated");
       await parses(file);
       await eventually(async () => assert.deepStrictEqual((await detail()).derivedFrom, ["R1 massLimit"]), "derived-from shows the original");
       // remove all three again
       await gesture(scope, { kind: "click", selector: "[data-testid=rel-derived-from-remove]" });
-      await waitFor(() => (onDisk(file).match(/#derivation connection/g) ?? []).length === 1, 90000, "the derivation is removed");
+      await settledText(file, (t) => (t.match(/#derivation connection/g) ?? []).length === 1, 90000, "the derivation is removed");
       await eventually(async () => assert.deepStrictEqual((await detail()).derivedFrom, []), "and the view has refreshed (the next click uses its keys)");
       await parses(file);
       console.log(`  detail before the verify removal: ${JSON.stringify((await m()).table.detail)}`);
       await gesture(scope, { kind: "click", selector: "[data-testid=rel-verify-remove]" });
-      await waitFor(() => !/verify [^;]*brakeDistance/.test(onDisk(file)), 120000, "the verify is removed").catch(async (e) => {
+      await settled(file, { absent: [/verify [^;]*brakeDistance/] }, 120000, "the verify is removed").catch(async (e) => {
         const key = `${uriOf(file).toString()}#${onDisk(file).indexOf("verify brakeDistance;") + 7}`;
         console.log(`  the click did nothing; asking the controller directly: ${JSON.stringify(await api.requirements.intent(scope, { type: "removeVerify", key }))}; notice=${JSON.stringify((await m()).notice)}`);
         throw e;
@@ -284,7 +287,7 @@ export function requirementsTests(c: Ctx): Test[] {
       await eventually(async () => assert.strictEqual(row(await m(), "R4").cells.verify, "0"), "and the view has refreshed");
       await parses(file);
       await gesture(scope, { kind: "click", selector: "[data-testid=rel-satisfy-remove]" });
-      await waitFor(() => !/brakeDistance by engine/.test(onDisk(file)), 120000, "the satisfy is removed");
+      await settled(file, { absent: [/brakeDistance by engine/] }, 120000, "the satisfy is removed");
       await clean(file);
       await parses(file);
       await eventually(async () => assert.deepStrictEqual([row(await m(), "R4").cells.satisfy, row(await m(), "R4").cells.verify], ["0", "0"]), "counts back to zero");
@@ -295,7 +298,7 @@ export function requirementsTests(c: Ctx): Test[] {
       script.verification = { create: "weigh" };
       await gesture(scope, { kind: "click", selector: `tr[data-qn="${qn("rq")}"]` });
       await gesture(scope, { kind: "click", selector: "[data-testid=rel-verify-add]" });
-      await waitFor(() => /verification weigh \{\s+objective \{\s+verify rq;/.test(onDisk(file)), 90000, "the new case contains the verify statement");
+      await settled(file, { present: [/verification weigh \{\s+objective \{\s+verify rq;/] }, 90000, "the new case contains the verify statement");
       await parses(file);
     }, { text: "package ReqNoCase {\n  requirement <'R1'> rq;\n}\n", probe: "::rq" })],
 
@@ -362,7 +365,7 @@ export function requirementsTests(c: Ctx): Test[] {
       await gesture(scope, { kind: "click", selector: `${sec("Safety")} > .sec-body > .adds > [data-testid=add-section-after]` });
       await gesture(scope, { kind: "input", selector: "[data-testid=ask-section-after-input]", value: "Reliability", event: "input" });
       await gesture(scope, { kind: "click", selector: "[data-testid=ask-section-after-ok]" });
-      await waitFor(() => onDisk(file).includes("package Reliability;"), 90000, "the package is inserted");
+      await settled(file, { present: ["package Reliability;"] }, 90000, "the package is inserted");
       const t = onDisk(file);
       assert.ok(t.indexOf("package Safety") < t.indexOf("package Reliability;") && t.indexOf("package Reliability;") < t.indexOf("package Design"), "after the Safety package, before Design");
       assert.strictEqual(t.replace("    package Reliability;\n", ""), before, "nothing else changed");
@@ -371,7 +374,7 @@ export function requirementsTests(c: Ctx): Test[] {
       assert.ok(!/package\s+'?\d/.test(onDisk(file)), "no numbers are written into the text");
       // heading with spaces: rename Safety; the diagram file that refers to it follows
       await gesture(scope, { kind: "input", selector: `input[data-key="${qn("Safety")}|heading"]`, value: "Functional Safety" });
-      await waitFor(() => onDisk(file).includes("package 'Functional Safety' {"), 90000, "the declaration is quoted");
+      await settled(file, { present: ["package 'Functional Safety' {"] }, 90000, "the declaration is quoted");
       await waitFor(() => readFileSync(uriOf("tmp-reqd2.sysmld").fsPath, "utf8").includes("'Functional Safety'"), 90000, "the diagram file follows");
       await clean(file);
       await parses(file);
@@ -379,7 +382,7 @@ export function requirementsTests(c: Ctx): Test[] {
       // paragraph with a terminator
       await gesture(scope, { kind: "click", selector: `${sec("'Functional Safety'")} > .sec-body > .para [data-testid=edit-para]` });
       await gesture(scope, { kind: "input", selector: `${sec("'Functional Safety'")} textarea.para-edit`, value: "Comments end with */ and start with /*." });
-      await waitFor(() => onDisk(file).includes("Comments end with *\\/ and start with /*."), 90000, "stored as the escaped terminator");
+      await settled(file, { present: ["Comments end with *\\/ and start with /*."] }, 90000, "stored as the escaped terminator");
       await clean(file);
       await parses(file);
       await eventually(async () => {
@@ -391,7 +394,7 @@ export function requirementsTests(c: Ctx): Test[] {
       await gesture(scope, { kind: "click", selector: `${sec("'Functional Safety'")} > .sec-body > .adds > [data-testid=add-paragraph]` });
       await gesture(scope, { kind: "input", selector: "[data-testid=ask-paragraph-input]", value: "- first\n- second", event: "input" });
       await gesture(scope, { kind: "click", selector: "[data-testid=ask-paragraph-ok]" });
-      await waitFor(() => /comment \/\*\n\s+\* - first\n\s+\* - second\n\s+\*\//.test(onDisk(file)), 90000, "a multi-line comment with margins");
+      await settled(file, { present: [/comment \/\*\n\s+\* - first\n\s+\* - second\n\s+\*\//] }, 90000, "a multi-line comment with margins");
       await parses(file);
     }, { extra: { "tmp-reqd2.sysmld": JSON.stringify({ version: 1, kind: "general", root: "ReqD2", sources: ["tmp-reqd2.sysml"], nodes: [{ id: "n1", ref: "ReqD2" }, { id: "n2", ref: "ReqD2::Safety", parent: "n1" }], edges: [] }, null, 2) + "\n" }, view: "document" })],
 
@@ -401,7 +404,7 @@ export function requirementsTests(c: Ctx): Test[] {
       await gesture(scope, { kind: "click", selector: "[data-testid=add-appendix]" });
       await gesture(scope, { kind: "input", selector: "[data-testid=ask-appendix-input]", value: "Glossary", event: "input" });
       await gesture(scope, { kind: "click", selector: "[data-testid=ask-appendix-ok]" });
-      await waitFor(() => onDisk(file).includes("@Appendix;"), 90000, "the appendix is inserted");
+      await settled(file, { present: ["@Appendix;"] }, 90000, "the appendix is inserted");
       assert.match(onDisk(file), /private import DocumentAnnotations::\*;/, "with the library import");
       assert.match(onDisk(file), /package Glossary \{\n\s+@Appendix;\n\s+\}/);
       await clean(file);
@@ -409,10 +412,10 @@ export function requirementsTests(c: Ctx): Test[] {
       await eventually(async () => assert.deepStrictEqual((await m()).document.appendixLetters, ["A"]), "Appendix A");
       // move: Three up (button), then drag One after Three
       await gesture(scope, { kind: "click", selector: `${sec("Three")} > .sec-head [data-testid=move-up]` });
-      await waitFor(() => onDisk(file).indexOf("package Three") < onDisk(file).indexOf("package Two"), 90000, "Three now precedes Two");
+      await settledText(file, (t) => t.indexOf("package Three") < t.indexOf("package Two"), 90000, "Three now precedes Two");
       await eventually(async () => assert.deepStrictEqual((await m()).document.toc.filter((t) => t.kind === "section").map((t) => `${t.number} ${t.heading}`).slice(0, 3), ["1 One", "2 Three", "3 Two"]), "renumbered");
       await gesture(scope, { kind: "dragToc", fromQn: qn("One"), ontoQn: qn("Two"), position: "after" });
-      await waitFor(() => onDisk(file).indexOf("package Two") < onDisk(file).indexOf("package One"), 90000, "One was dragged after Two");
+      await settledText(file, (t) => t.indexOf("package Two") < t.indexOf("package One"), 90000, "One was dragged after Two");
       await eventually(async () => assert.deepStrictEqual((await m()).document.toc.filter((t) => t.kind === "section").map((t) => t.heading).slice(0, 3), ["Three", "Two", "One"]), "the table of contents follows");
       assert.ok(!/package\s+'?\d/.test(onDisk(file)), "no numbers in the text");
       await clean(file);
@@ -424,7 +427,7 @@ export function requirementsTests(c: Ctx): Test[] {
       assert.ok(onDisk(file).includes("package Two"));
       script.confirm = true;
       await gesture(scope, { kind: "click", selector: `${sec("Two")} > .sec-head [data-testid=delete-section]` });
-      await waitFor(() => !onDisk(file).includes("package Two"), 90000, "deleted");
+      await settled(file, { absent: ["package Two"] }, 90000, "deleted");
       assert.match(rec.confirms.at(-1)!.detail, /1 paragraph, 1 requirement/, "the confirmation names the contents");
       await eventually(async () => assert.deepStrictEqual((await m()).document.toc.filter((t) => t.kind === "section").map((t) => `${t.number} ${t.heading}`), ["1 Three", "2 One", "A Glossary"]), "following sections are renumbered");
       await clean(file);
@@ -499,17 +502,17 @@ export function requirementsTests(c: Ctx): Test[] {
         assert.deepStrictEqual((await dm()).palette, ["Requirement def", "Requirement", "Satisfy", "Verify", "Derivation"], "the Requirements View palette offers the relationship tools");
         // Draw derivation: from accel to brakeDistance
         await api.diagram.gesture(uriOf(diagram), { kind: "connect", source: "n2", target: "n3", relation: "derivation" });
-        await waitFor(() => /#derivation connection \{\s+end #original ::> [^;]*accel;\s+end #derive ::> [^;]*brakeDistance;/.test(onDisk(file)), 90000, "the derivation connection is in the text");
+        await settled(file, { present: [/#derivation connection \{\s+end #original ::> [^;]*accel;\s+end #derive ::> [^;]*brakeDistance;/] }, 90000, "the derivation connection is in the text");
         await clean(file);
         await parses(file);
         await c.eventually(async () => assert.ok((await dm()).edges.some((e) => e.style === "derivation"), "the derivation edge appears"), "derivation edge");
         // Satisfy: the element and the requirement, either order
         await api.diagram.gesture(uriOf(diagram), { kind: "connect", source: "n4", target: "n3", relation: "satisfy" });
-        await waitFor(() => /satisfy [^;]*brakeDistance by engine;/.test(onDisk(file)), 90000, "the satisfy statement is in the text");
+        await settled(file, { present: [/satisfy [^;]*brakeDistance by engine;/] }, 90000, "the satisfy statement is in the text");
         await c.eventually(async () => assert.ok((await dm()).edges.some((e) => e.style === "satisfy"), "the satisfy edge appears"), "satisfy edge");
         // Verify: requirement then verification case
         await api.diagram.gesture(uriOf(diagram), { kind: "connect", source: "n3", target: "n5", relation: "verify" });
-        await waitFor(() => /verification def spare \{\s+objective \{\s+verify [^;]*brakeDistance;/.test(onDisk(file)), 90000, "verify is inside the objective");
+        await settled(file, { present: [/verification def spare \{\s+objective \{\s+verify [^;]*brakeDistance;/] }, 90000, "verify is inside the objective");
         await parses(file);
         await clean(file);
         // the same statements, made by the requirements editor, give the same text
@@ -528,7 +531,7 @@ export function requirementsTests(c: Ctx): Test[] {
       const doc = () => textDoc(file)!;
       const agree = async (text: string, step: string) => {
         // 1. the text: the document on disk and in the editor
-        await waitFor(() => onDisk(file).includes(`/* ${text} */`) || onDisk(file).includes(`* ${text}\n`), 90000, `${step}: the text file has the new documentation`);
+        await settledText(file, (t) => t.includes(`/* ${text} */`) || t.includes(`* ${text}\n`), 90000, `${step}: the text file has the new documentation`);
         await clean(file);
         assert.ok(doc().getText().includes(text), `${step}: the open editor has it`);
         // 2. the table
@@ -786,14 +789,14 @@ export function requirementsTests(c: Ctx): Test[] {
       // add satisfy from the Satisfied by cell
       script.one = qn("Standalone::rig");
       await gesture(scope, { kind: "click", selector: cell("Standalone::lonely", "mx-satisfy-add") });
-      await waitFor(() => /satisfy\s+(?:\S+::)?lonely\s+by\s+\S*rig;/.test(onDisk(file)), 90000, "a satisfy statement is written");
+      await settled(file, { present: [/satisfy\s+(?:\S+::)?lonely\s+by\s+\S*rig;/] }, 90000, "a satisfy statement is written");
       await clean(file);
       await parses(file);
       await eventually(async () => assert.strictEqual((await m()).matrix.rows.find((r) => r.qn === qn("Standalone::lonely"))!.status, "no verification"), "S2 is satisfied now", 60000);
       // add verify from the Verified by cell
       script.verification = { existing: qn("OreExtractionTest") };
       await gesture(scope, { kind: "click", selector: cell("Standalone::lonely", "mx-verify-add") });
-      await waitFor(() => /verify\s+(?:\S+::)?lonely;/.test(onDisk(file)), 90000, "a verify statement is written");
+      await settled(file, { present: [/verify\s+(?:\S+::)?lonely;/] }, 90000, "a verify statement is written");
       await parses(file);
       await eventually(async () => {
         const r = (await m()).matrix.rows.find((x) => x.qn === qn("Standalone::lonely"))!;
@@ -803,9 +806,9 @@ export function requirementsTests(c: Ctx): Test[] {
       }, "S2 is covered with method test", 60000);
       // remove both again
       await gesture(scope, { kind: "click", selector: cell("Standalone::lonely", "mx-verify", " [data-testid=mx-remove]") });
-      await waitFor(() => !/verify\s+(?:\S+::)?lonely;/.test(onDisk(file)), 90000, "the verify statement is removed");
+      await settled(file, { absent: [/verify\s+(?:\S+::)?lonely;/] }, 90000, "the verify statement is removed");
       await gesture(scope, { kind: "click", selector: cell("Standalone::lonely", "mx-satisfy", " [data-testid=mx-remove]") });
-      await waitFor(() => !/satisfy\s+(?:\S+::)?lonely/.test(onDisk(file)), 90000, "the satisfy statement is removed");
+      await settled(file, { absent: [/satisfy\s+(?:\S+::)?lonely/] }, 90000, "the satisfy statement is removed");
       await clean(file);
       await parses(file);
       await eventually(async () => assert.strictEqual((await m()).matrix.rows.find((r) => r.qn === qn("Standalone::lonely"))!.status, "not satisfied"), "S2 is not satisfied again", 60000);
@@ -850,6 +853,46 @@ export function requirementsTests(c: Ctx): Test[] {
       assert.strictEqual((await viaLm("sysml_read_verification_matrix", { package: pkg, format: "csv" })).text, csv);
       rmSync(dir, { recursive: true, force: true });
     }, { text: readFileSync(MATRIX_FIXTURE, "utf8").replace(/MiningSpec/g, "ReqM3"), probe: "::Standalone", view: "matrix" })],
+    ["Matrix: Remove from table hides the row only in the table, it can be added back; Add sub-requirement writes a nested requirement at once; the hierarchy toggle flattens the table", scenario("ReqM4", async ({ file, scope, qn, m }) => {
+      const doc = () => textDoc(file)!;
+      await eventually(async () => assert.strictEqual((await m()).matrix.rows.length, 10), "the matrix is drawn", 60000);
+      const textBefore = doc().getText();
+      const row = (id: string) => `tr[data-qn="${qn(id)}"]`;
+      // remove from table: the row goes, the model text is unchanged
+      await gesture(scope, { kind: "click", selector: `${row("Standalone::lonely")} [data-testid=row-remove-from-table]` });
+      await eventually(async () => {
+        const x = await m();
+        assert.ok(!x.matrix.rows.some((r) => r.qn === qn("Standalone::lonely")), "the row is gone from the table");
+        assert.strictEqual(x.matrix.removed.length, 1);
+      }, "the row is removed", 60000);
+      assert.strictEqual(doc().getText(), textBefore, "the model is untouched");
+      assert.strictEqual(doc().isDirty, false);
+      // add it back
+      await gesture(scope, { kind: "click", selector: "[data-testid=add-back]" });
+      await eventually(async () => {
+        const x = await m();
+        assert.ok(x.matrix.rows.some((r) => r.qn === qn("Standalone::lonely")));
+        assert.strictEqual(x.matrix.removed.length, 0);
+      }, "the row is back", 60000);
+      // hierarchy toggle: flat table, no section rows, no indent
+      await gesture(scope, { kind: "click", selector: "[data-testid=toggle-hierarchy]" });
+      await eventually(async () => {
+        const x = (await m()).matrix;
+        assert.strictEqual(x.hierarchy, false);
+        assert.ok(x.rows.every((r) => r.kind === "requirement" && r.depth === 0));
+      }, "the table is flat", 60000);
+      await gesture(scope, { kind: "click", selector: "[data-testid=toggle-hierarchy]" });
+      await eventually(async () => assert.strictEqual((await m()).matrix.hierarchy, true), "the hierarchy is back", 60000);
+      // add sub-requirement: written at once, owned by the row's requirement
+      await gesture(scope, { kind: "click", selector: `${row("Standalone::lonely")} [data-testid=row-add-sub]` });
+      await gesture(scope, { kind: "input", selector: "[data-testid=ask-sub-input]", value: "childReq", event: "input" });
+      await gesture(scope, { kind: "click", selector: "[data-testid=ask-sub-ok]" });
+      await waitFor(() => /childReq/.test(onDisk(file)), 90000, "the sub-requirement is written");
+      await clean(file);
+      await parses(file);
+      await eventually(async () => assert.ok((await m()).matrix.rows.some((r) => r.qn === qn("Standalone::lonely::childReq"))), "the nested row is drawn", 60000);
+      assert.strictEqual(api.model.index.findByQualifiedName(qn("Standalone::lonely::childReq")).length, 1, "owned by the row requirement");
+    }, { text: readFileSync(MATRIX_FIXTURE, "utf8").replace(/MiningSpec/g, "ReqM4"), probe: "::Standalone", view: "matrix" })],
   ];
   return tests;
 }

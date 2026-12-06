@@ -5,7 +5,7 @@ import { renderProperties } from "./render.js";
 const ref = { id: "i", uri: "u" };
 const base = (over: Partial<Extract<PropertiesState, { kind: "element" }>> = {}): Extract<PropertiesState, { kind: "element" }> => ({
   kind: "element", ref, elementKind: "part", qualifiedName: "P::v",
-  fields: { name: { value: "v" }, shortName: { value: "" }, type: { value: "Vehicle" }, multiplicity: { value: "[1]" }, documentation: { value: "a <b> & \"c\"" } },
+  fields: { name: { value: "v" }, shortName: { value: "" }, type: { value: "Vehicle" }, multiplicity: { value: "[1]" }, direction: { value: "in" }, visibility: { value: "private" }, documentation: { value: "a <b> & \"c\"" } },
   relationships: [], inherited: [], ...over,
 });
 
@@ -17,10 +17,16 @@ describe("renderProperties", () => {
 
   test("renders every field with escaped values", () => {
     const h = renderProperties(base());
-    for (const f of ["name", "shortName", "type", "multiplicity", "documentation"]) expect(h).toContain(`data-field="${f}"`);
+    for (const f of ["name", "shortName", "type", "multiplicity", "direction", "visibility", "documentation"]) expect(h).toContain(`data-field="${f}"`);
     expect(h).toContain('value="Vehicle"');
     expect(h).toContain("a &lt;b&gt; &amp; &quot;c&quot;");
     expect(h).not.toContain("<b>");
+  });
+
+  test("visibility is a choice of public, private and protected", () => {
+    const h = renderProperties(base());
+    expect(h).toContain('<option value="private" selected>private</option>');
+    expect(h).toContain('<option value="protected">protected</option>');
   });
 
   test("disabled inputs show their reason", () => {
@@ -47,5 +53,14 @@ describe("renderProperties", () => {
     expect(section).toContain("from P::Vehicle");
     expect(section).toContain('<button type="button" data-redefine="0">Redefine</button>');
     expect(section).toContain('data-redefine="1" disabled title="Already redefined."');
+  });
+
+  test("an expression gets a textarea and an Update button; none, none", () => {
+    expect(renderProperties(base())).not.toContain("data-expression");
+    const h = renderProperties(base({ expression: { label: "Guard", value: "a < b & c", exists: true } }));
+    expect(h).toContain('data-expression="1"');
+    expect(h).toContain("a &lt; b &amp; c");
+    expect(h).toContain("data-update-expression");
+    expect(h).toContain("Ctrl+Enter");
   });
 });

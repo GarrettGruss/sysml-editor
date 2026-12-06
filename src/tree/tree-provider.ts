@@ -1,8 +1,13 @@
 /** VS Code adapter for the model tree: renders what tree-model.ts computes. */
 import * as vscode from "vscode";
+import { readTreeOptions, TREE_OPTION_KEYS, type TreeOptions } from "./options.js";
+import {
+  DEFAULT_TREE_FILTERS, LIBRARIES_ID, TREE_FILTER_KEYS, hideLibraryNodes, isLibrariesNode, libraryFolderUris, librariesChildren, librariesContent, librariesLabel, librariesParent, librariesRoot, readTreeFilters, type TreeFilters,
+} from "./filters.js";
 import { logEvent, noopLogger, type Logger } from "../logger.js";
 import { uriKey } from "../workspace/uri-key.js";
-import type { ModelIndex } from "../model/index.js";
+import type { Element, ModelIndex } from "../model/index.js";
+import { planTreeDrop } from "./drop.js";
 import { ELEMENT_MIME } from "../diagram/protocol.js";
 import { PLACEHOLDER_ID, effectiveName, placeholderNode, withPlaceholder, type NewEntryKind } from "./new-entry.js";
 import { RescanScheduler } from "./rescan-scheduler.js";
@@ -11,7 +16,7 @@ import {
   folderNode,
   NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath,
   affectedDiagramNodes, affectedFolderNodes, childNodes, diagramChildren, diagramFolderInfo, diagramKindLabel, elementNames, fileChildren, fileName, firstErrorPosition, firstErrorText,
-  diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, nodeAtOffset, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris,
+  diagramRoots, folderChildren, folderInfo, folderParent, folderRoots, isDiagramNode, isErrorNode, isFileNode, isFolderNode, isGroupNode, isLinkNode, isRelationsNode, linkTarget, nodeAtOffset, nodeInfo, resolveNode, elementContextValue, visibleDiagrams, workspaceUris, setMembershipsVisible,
   type DiagramFilter, type ElementFilter, type FolderChange, type FolderEnv, type ModelNode,
 } from "./tree-model.js";
 
@@ -116,6 +121,31 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   /** Why a document cannot be edited (workspace boundary, `sysml.exclude`, not a file); such nodes get no Add Child, Rename or Delete. */
   editBlocker?: (uri: string) => string | undefined;
 
+  /** The filter toggles (D118) and the `sysml.libraries.folders` entries, read from the settings with the options. */
+  filters: TreeFilters = DEFAULT_TREE_FILTERS;
+  private libEntries: string[] = [];
+
+  /** The user library folders (URIs). */
+  get libFolders(): string[] {
+    return libraryFolderUris(this.libEntries, this.env.roots);
+  }
+
+  /** The tree options (sort order, qualified names, relations branch); reloaded when a `sysml.tree.*` setting changes. */
+  private options: TreeOptions = this.loadOptions();
+
+  private loadOptions(): TreeOptions {
+    const cfg = vscode.workspace.getConfiguration("sysml");
+    this.filters = readTreeFilters((key, fallback) => cfg.get(key, fallback));
+    setMembershipsVisible(this.filters.memberships);
+    this.libEntries = cfg.get<string[]>("libraries.folders", []);
+    return { ...readTreeOptions((key, fallback) => cfg.get(key, fallback)), rootNamespaces: this.filters.rootNamespaces, structure: cfg.get<boolean>("tree.structure", false) === true };
+  }
+
+  /** The files under the Libraries category, by group. */
+  private librariesContent() {
+    return librariesContent(this.index.uris(), this.libFolders, this.filters);
+  }
+
   constructor(
     readonly index: ModelIndex,
     env: FolderEnv = workspaceFolderEnv(),
@@ -144,6 +174,12 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       vscode.workspace.onDidChangeWorkspaceFolders(() => this.rescanAll()),
       vscode.workspace.onDidChangeConfiguration((e) => {
         if (["sysml.exclude", "files.exclude"].some((k) => e.affectsConfiguration(k))) this.rescanAll();
+        if ([...TREE_OPTION_KEYS, ...TREE_FILTER_KEYS, "tree.structure"].some((k) => e.affectsConfiguration("sysml." + k))) {
+          this.options = this.loadOptions();
+          this.elementFilterCache = undefined;
+          this.allFilterCache = undefined;
+          this.fullRefresh();
+        }
       }),
     );
     if (folderChanges) this.subs.push(folderChanges((parent) => this.onFolderChange(parent)));
@@ -187,6 +223,11 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   private readonly handed = new Map<string, ModelNode>();
 
   /** Whether `node` is the object last handed out under its id (not one built afresh). */
+  /** Whether VS Code has been handed a node with this id: it can reveal into it. */
+  viewKnows(id: string): boolean {
+    return this.handed.has(id);
+  }
+
   isHanded(node: ModelNode): boolean {
     return this.handed.get(node.id) === node;
   }
@@ -465,12 +506,39 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   }
 
   /** The children of a node; `record` false for callers other than VS Code (tests), whose objects VS Code does not know. */
-  children(node: ModelNode | undefined, record: boolean): ModelNode[] | Promise<ModelNode[]> {
+  children(node: ModelNode | undefined, recordAsked: boolean): ModelNode[] | Promise<ModelNode[]> {
+    // VS Code drops a children fetch that a refresh of the same node overtook, and folder listings are async, so an older fetch can
+    // finish last. Only the newest fetch per node records: recording a dropped one would hand fireTargeted objects VS Code never
+    // registered, and it ignores a refresh of those, leaving that branch stale (a new file never shows, a reveal into it does nothing).
+    const key = node?.id ?? "";
+    const seq = recordAsked ? (this.fetchSeq.get(key) ?? 0) + 1 : 0;
+    if (recordAsked) this.fetchSeq.set(key, seq);
+    const record = () => recordAsked && this.fetchSeq.get(key) === seq;
     const track = (kids: ModelNode[]) => {
-      if (record) for (const k of kids) this.handed.set(k.id, k);
+      if (record()) for (const k of kids) this.handed.set(k.id, k);
       return kids;
     };
     if (node?.kind === "placeholder") return [];
+    if (node && isLibrariesNode(node)) return track(librariesChildren(node, this.librariesContent()));
+    if (this.filterValue !== "diagrams" && !this.queryValue && !node) {
+      const base = this.childrenOf(node, record);
+      const cat = librariesRoot(this.librariesContent());
+      if (!cat) return base;
+      return Promise.resolve(base).then((roots) => track([...roots, cat]));
+    }
+    return this.childrenOf(node, record);
+  }
+
+  /** The latest children fetch by VS Code, by parent id ("" for the roots). */
+  private readonly fetchSeq = new Map<string, number>();
+
+  private childrenOf(node: ModelNode | undefined, record: () => boolean): ModelNode[] | Promise<ModelNode[]> {
+    const hide = (kids: ModelNode[]) => hideLibraryNodes(kids, this.libFolders);
+    const track = (kids: ModelNode[]) => {
+      kids = hide(kids);
+      if (record()) for (const k of kids) this.handed.set(k.id, k);
+      return kids;
+    };
     if (this.filterValue === "diagrams") {
       return this.diagramsReady.then(async () => {
         const f = this.queryValue ? this.diagramFilterNow() : undefined;
@@ -495,7 +563,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
           const roots = folderRoots(this.index, this.env);
           return track(f ? this.withTooMany(keepFolderNodes(roots, f)) : roots);
         }
-        if (isMessageNode(node) || isDiagramNode(node)) return [];
+        if (isMessageNode(node) || isDiagramNode(node) || isLinkNode(node)) return [];
         if (isFolderNode(node)) {
           let kids = await allChildren(this.index, this.diagrams, this.env, node);
           this.noteSubfolders(node, kids);
@@ -503,7 +571,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
           await Promise.all(kids.filter(isDiagramNode).map((k) => this.loadKind(k.uri)));
           return track(f ? kids : this.withNewEntry(node, kids));
         }
-        const kids = isFileNode(node) ? fileChildren(this.index, node) : childNodes(this.index, node);
+        const kids = isFileNode(node) ? fileChildren(this.index, node, this.options) : childNodes(this.index, node, f ? { ...this.options, relations: false, structure: false } : this.options);
         return track(f ? keepElementNodes(kids, f) : kids);
       });
     }
@@ -514,14 +582,14 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       const kept = keepFolderNodes(roots, f);
       return track(this.withTooMany(kept));
     }
-    if (isMessageNode(node)) return [];
+    if (isMessageNode(node) || isLinkNode(node)) return [];
     if (isFolderNode(node)) {
       return folderChildren(this.index, this.env, node).then((k) => {
         this.noteSubfolders(node, k);
         return track(f ? keepFolderNodes(k, f) : this.withNewEntry(node, k));
       });
     }
-    const kids = isFileNode(node) ? fileChildren(this.index, node) : childNodes(this.index, node);
+    const kids = isFileNode(node) ? fileChildren(this.index, node, this.options) : childNodes(this.index, node, f ? { ...this.options, relations: false, structure: false } : this.options);
     return track(f ? keepElementNodes(kids, f) : kids);
   }
 
@@ -704,6 +772,11 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   }
 
   getParent(node: ModelNode): ModelNode | undefined {
+    if (isLibrariesNode(node)) return node.id === LIBRARIES_ID ? undefined : { id: LIBRARIES_ID, uri: "", kind: "libraries" };
+    if (isFileNode(node)) {
+      const lib = librariesParent(node.uri, this.libFolders);
+      if (lib) return lib;
+    }
     return folderParent(this.env, node);
   }
 
@@ -734,7 +807,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     const item = new vscode.TreeItem(fileName(node.uri), kids ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None);
     item.id = node.id;
     item.iconPath = new vscode.ThemeIcon("file-code");
-    item.contextValue = "sysmlFile";
+    item.contextValue = node.uri.startsWith("sysml-library:") || this.editBlocker?.(node.uri) ? "sysmlLibraryFile" : "sysmlFile";
     item.tooltip = vscode.Uri.parse(node.uri).fsPath;
     item.command = { command: "vscode.open", title: "Open File", arguments: [vscode.Uri.parse(node.uri)] };
     return item;
@@ -781,13 +854,38 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       item.contextValue = node === NO_MATCHES_NODE ? "sysmlNoMatches" : "sysmlMessage";
       return item;
     }
+    if (isLibrariesNode(node)) {
+      const item = new vscode.TreeItem(librariesLabel(node), vscode.TreeItemCollapsibleState.Collapsed);
+      item.id = node.id;
+      item.iconPath = new vscode.ThemeIcon("library");
+      item.contextValue = "sysmlLibraries";
+      item.tooltip = "Read-only libraries";
+      return item;
+    }
     if (isFolderNode(node) || isFileNode(node) || isDiagramNode(node)) return this.folderItem(node);
-    const info = nodeInfo(this.index, node);
+    const info = nodeInfo(this.index, node, this.options);
     const item = new vscode.TreeItem(info?.label ?? "<gone>");
     item.id = node.id;
     if (!info) return item;
     item.collapsibleState = info.hasChildren ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None;
     item.description = info.description;
+    if (isGroupNode(node)) {
+      item.iconPath = new vscode.ThemeIcon("type-hierarchy");
+      item.contextValue = "sysmlStructureGroup";
+      return item;
+    }
+    if (isLinkNode(node)) {
+      const t = linkTarget(this.index, node);
+      item.iconPath = new vscode.ThemeIcon(ICONS[info.icon] ?? ICONS.element!);
+      item.contextValue = "sysmlRelatedLink";
+      if (t) item.command = { command: "sysml.tree.openRelated", title: "Go to Source", arguments: [node] };
+      return item;
+    }
+    if (isRelationsNode(node)) {
+      item.iconPath = new vscode.ThemeIcon("references");
+      item.contextValue = "sysmlRelations";
+      return item;
+    }
     item.iconPath = new vscode.ThemeIcon(ICONS[info.icon] ?? ICONS.element!);
     const el = resolveNode(this.index, node);
     item.contextValue = el ? elementContextValue(this.index, el, !!this.editBlocker?.(node.uri)) : this.editBlocker?.(node.uri) ? "sysmlElementReadOnly" : "sysmlElement";
@@ -821,9 +919,45 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
  */
 export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<ModelNode> {
   readonly dragMimeTypes = [ELEMENT_MIME, "text/plain"];
-  readonly dropMimeTypes: string[] = [];
+  /** Dropping a tree element (or a diagram's) onto another element moves its declaration (D118). */
+  readonly dropMimeTypes: string[] = [ELEMENT_MIME];
+  /** Set by the extension: the user library folders, and how a move and a refusal reach the model service and the user. */
+  drop?: {
+    libraryFolders(): string[];
+    move(element: Element, owner: Element): Promise<{ ok: boolean }>;
+    refuse(reason: string): Promise<unknown>;
+  };
 
   constructor(private readonly index: ModelIndex) {}
+
+  async handleDrop(target: ModelNode | undefined, data: vscode.DataTransfer): Promise<void> {
+    const item = data.get(ELEMENT_MIME);
+    if (!item || !this.drop) return;
+    let names: string[] = [];
+    try {
+      const v: unknown = JSON.parse(String(await item.asString()));
+      if (Array.isArray(v)) names = v.filter((x): x is string => typeof x === "string");
+    } catch {
+      return;
+    }
+    await this.dropElements(target, names);
+  }
+
+  /** The drop itself: plan every move first (any refusal refuses all), then move one element after another, each saved at once. */
+  async dropElements(target: ModelNode | undefined, names: readonly string[]): Promise<{ ok: boolean; reason?: string }> {
+    const d = this.drop;
+    if (!d) return { ok: false, reason: "Drop is not available." };
+    const plan = planTreeDrop(this.index, names, target, d.libraryFolders());
+    if (!plan.ok) {
+      await d.refuse(plan.reason);
+      return plan;
+    }
+    for (const m of plan.moves) {
+      const r = await d.move(m.element, m.owner);
+      if (!r.ok) return { ok: false };
+    }
+    return { ok: true };
+  }
 
   handleDrag(source: readonly ModelNode[], data: vscode.DataTransfer): void {
     const names = elementNames(this.index, source);
@@ -842,6 +976,14 @@ export async function goToDefinition(index: ModelIndex, node: ModelNode | undefi
     return;
   }
   if (isFolderNode(node)) return;
+  if (isLinkNode(node)) {
+    const t = linkTarget(index, node)?.element;
+    if (!t) return;
+    const r = t.nameRange ?? t.range;
+    const doc = await vscode.workspace.openTextDocument(vscode.Uri.parse(t.uri));
+    await vscode.window.showTextDocument(doc, { selection: new vscode.Range(r.start.line, r.start.column, r.end.line, r.end.column), preserveFocus: false });
+    return;
+  }
   if (isErrorNode(node)) {
     const pos = firstErrorPosition(index, node.uri);
     if (!pos) return;
@@ -887,7 +1029,7 @@ export function registerCursorSync(index: ModelIndex, view: vscode.TreeView<Mode
  * A refresh replaces tree items, and VS Code then drops a selection on them although the elements still
  * exist (a re-index of an unchanged file, #77). Select them again when a refresh, not the user, cleared it.
  */
-export function keepSelectionAcrossRefresh(index: ModelIndex, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log: (m: string) => void): vscode.Disposable {
+export function keepSelectionAcrossRefresh(index: ModelIndex, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log: (m: string) => void, onRestore?: (node: ModelNode) => void): vscode.Disposable {
   let last: readonly ModelNode[] = [];
   let lost: readonly ModelNode[] = [];
   let refreshedAt = 0;
@@ -901,7 +1043,10 @@ export function keepSelectionAcrossRefresh(index: ModelIndex, view: vscode.TreeV
       if (!again.length || view.selection.length) { lost = []; return; }
       if (!view.visible) { lost = []; return; }
       void (async () => {
-        for (const n of again) await provider.revealNode(view, n, log, true, "selection restore after refresh");
+        for (const n of again) {
+          onRestore?.(n);
+          await provider.revealNode(view, n, log, true, "selection restore after refresh");
+        }
         if (!view.selection.length && Date.now() - refreshedAt < 1000) schedule();
         else lost = [];
       })();

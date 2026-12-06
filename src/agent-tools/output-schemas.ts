@@ -52,7 +52,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
       elements: arr(
         obj(
           {
-            kind: str, name: str, qualifiedName: str, owner: str, file: str, startLine: int, endLine: int, readOnly: bool, ref: bool, documentation: str, multiplicity: str,
+            kind: str, name: str, qualifiedName: str, owner: str, file: str, startLine: int, endLine: int, readOnly: bool, ref: bool, documentation: str, multiplicity: str, expression: str,
             types: strings, metadata: strings, specializes: strings, subsets: strings, redefines: strings, ownedMembers: objs, ownedMembersTotal: int, inheritedFeatures: objs, relationships: objs, note: str,
           },
           ["kind", "qualifiedName"],
@@ -64,7 +64,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   ),
   sysml_validate: obj(
     {
-      problems: arr(obj({ file: str, line: int, column: int, severity: str, message: str }, ["file", "severity", "message"])),
+      problems: arr(obj({ file: str, line: int, column: int, severity: str, message: str, rule: str, element: str }, ["file", "severity", "message"])),
       note: str,
     },
     ["problems"],
@@ -86,6 +86,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_add_to_diagram: diagramWrite({ added: int, notFound: strings, alreadyShownOrNotPlaceable: bool }),
   sysml_remove_from_diagram: diagramWrite({ removed: int, unknownIds: strings }),
   sysml_layout_diagram: diagramWrite(),
+  sysml_diagram_view: diagramWrite({ added: num, edit: str, layoutNote: str }),
   sysml_apply_diagram_aspect: diagramWrite({ activeAspect: nullable(str), aspects: strings, edit: str, layoutNote: str }),
   sysml_show_hide_diagram_members: diagramWrite({ added: int, removed: int, members: arr(obj({ name: str, kind: str, drawn: bool })), edit: str, layoutNote: str }),
   sysml_get_editor_context: obj(
@@ -98,9 +99,20 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
     ["activeDiagram", "hovered", "selected", "openDiagrams"],
   ),
 
-  sysml_create_element: edit({ warning: str, created: element, diagram: obj({ path: str, placed: bool }) }),
+  sysml_create_element: edit({ warning: str, created: obj({ kind: str, name: str, qualifiedName: str }, ["kind"]), diagram: obj({ path: str, placed: bool }) }),
   sysml_delete_element: edit({ deleted: str, alsoDeleted: str, warning: str, remainingReferences: int, remainingReferenceLocations: strings }),
   sysml_rename_element: edit({ warning: str, oldQualifiedName: str, qualifiedName: str, referencesUpdated: int, couldNotJudge: int }),
+  sysml_set_expression: edit({ expression: str }),
+  sysml_delete_impact: obj({
+    target: str,
+    direct: obj({ ownedMembers: strings, danglingReferences: int, locations: objs, unjudged: int }, ["ownedMembers", "danglingReferences", "locations", "unjudged"]),
+    indirect: obj({ diagramNodes: objs, relationships: strings, satisfied: strings }, ["diagramNodes", "relationships", "satisfied"]),
+    text: str,
+  }, ["target", "direct", "indirect", "text"]),
+  sysml_set_visibility: edit({ qualifiedName: str }),
+  sysml_state_action: edit({ state: str, kind: str, op: str, action: str }),
+  sysml_duplicate_element: edit({ duplicated: strings, created: strings }),
+  sysml_add_case_member: edit({ created: obj({ qualifiedName: str, kind: str, name: str }, ["kind", "name"]) }),
   sysml_find_replace: obj({ ...editFields, applied: bool, replaced: int, count: int, items: objs, truncated: bool, skippedReadOnly: int }, []),
   sysml_set_element_properties: edit({ qualifiedName: str }),
   sysml_repair_element: edit({ op: str }),
