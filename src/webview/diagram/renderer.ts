@@ -836,6 +836,7 @@ export class SvgRenderer implements DiagramRenderer {
       ...(editable ? [{ label: "Duplicate", action: "duplicate" as const }] : []),
       ...(n.resolved && editable ? [{ label: "Redefine Inherited Feature\u2026", action: "redefine" as const }] : []),
       ...(editable && n.shape === "action" ? [{ label: "Add Item\u2026", action: "addItem" as const }] : []),
+      ...(editable && n.props?.isUsage && /(^|\s)(port|item|attribute)$/.test(n.props.kind) ? [{ label: "Set Direction\u2026", action: "setDirection" as const }] : []),
       { label: "Remove from Diagram", action: "remove" as const },
       ...(n.resolved ? [{ label: "Delete from Model…", action: "deleteModel" as const }] : []),
       ...(n.shape === "unresolved" ? [{ label: "Re-link…", action: "relink" as const }] : []),
@@ -892,6 +893,7 @@ export class SvgRenderer implements DiagramRenderer {
     else if (action === "goto") this.cb.onModel({ kind: "goToDefinition", id });
     else if (action === "redefine") this.cb.onModel({ kind: "redefine", id });
     else if (action === "addItem") this.cb.onModel({ kind: "addItem", id });
+    else if (action === "setDirection") this.cb.onModel({ kind: "setDirection", id });
     else if (action === "duplicate") this.cb.onModel({ kind: "duplicate", ids: this.ia.selection.includes(id) ? [...this.ia.selection] : [id] });
     else if (action === "deleteModel") this.cb.onModel({ kind: "deleteFromModel", ids: this.ia.selection.includes(id) ? [...this.ia.selection] : [id] });
     else if (action === "remove") {
@@ -1800,7 +1802,7 @@ const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
 ];
 const isAlign = (a: string): a is AlignCommand => a in ALIGN_BY_COMMAND;
 const FREE_DIAGRAMS = new Set(["general", "interconnection", "requirements"]);
-type MenuAction = "duplicate" | "redefine" | "addItem" | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
+type MenuAction = "duplicate" | "redefine" | "addItem" | "setDirection" | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
 
 /** `light`, `dark` or `hc`, from the classes VS Code puts on the webview body. */
 function themeOf(): string {

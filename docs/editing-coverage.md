@@ -17,11 +17,14 @@ Columns: *Diagram* is any diagram view that offers the construct. *Tree* is the 
 | attribute def | create (General), rename, delete, properties | create, rename, delete | — | create, rename, delete, set properties | Values and constraints: text only. |
 | item def | create (General), rename, delete, properties | create, rename, delete | — | create, rename, delete, set properties | |
 | part | create (General, Interconnection), rename, delete, properties | create, rename, delete | — | create, rename, delete, set properties | Type and multiplicity in properties (usages only). Inherited: read-only from usage. |
-| port | create (General, Interconnection), rename, delete, properties | create, rename, delete | — | create, rename, delete, set properties | Drawn on the owner's border. Inherited: read-only from usage. |
+| port | create (General, Interconnection; In Port, Out Port and Inout Port give the direction), rename, delete, properties, Set Direction | create, rename, delete | direction in the Properties view | create (`direction`), rename, delete, set properties (`direction`) | Drawn on the owner's border. The direction keyword (`in`, `out`, `inout`) is written before `port` and can be changed or removed later. Inherited: read-only from usage. |
 | attribute | create (General, Interconnection), rename, delete, properties | create, rename, delete | — | create, rename, delete, set properties | Values: text only. Inherited: read-only from usage. |
 | item | create (General), rename, delete, properties | create, rename, delete | — | create, rename, delete, set properties | Item type of a flow or message: text only. |
 | connection (`connect a to b;`) | create (Interconnection, between two ends) | — | — | create (`sysml_create_relationship`) | Written in the nearest common owner. Agent delete does not take a connection. Diagram delete from model not verified. |
-| interface | text only | text only | — | text only | No create kind. Drawing not verified. |
+| interface usage (`interface a to b;`) | create (Create Relationship on two ports), drawn with square ends | — | — | create (`sysml_create_relationship` kind `interface`) | Both ends must be port usages; written in the nearest common owner. Typing to an interface definition: text only. |
+| binding connector (`bind a = b;`) | create (Create Relationship on two features), drawn with dotted ends | — | — | create (kind `binding`) | Written `bind a = b;`; `connect a = b` is never written. Both ends must be part, port, item or attribute usages. |
+| allocate (`allocate a to b;`) | create (Create Relationship), drawn dashed with an arrow and `«allocate»` | — | — | create (kind `allocate`) | |
+| subsetting (`:>` on a usage) | create (Create Relationship, source usage then target usage), drawn dotted with `«subsets»`, also by the shorthand label (`name :> base`) | shorthand rename | — | create (kind `subsetting`) | Same kind of usage on both ends; a cycle or a repeat is refused. Inherited: read-only from the usage. |
 
 ## Behaviour
 
@@ -64,7 +67,8 @@ Columns: *Diagram* is any diagram view that offers the construct. *Tree* is the 
 | multiplicities | properties (usages only) | — | — | create, set properties | For example `0..1`, `*`. |
 | doc comments | properties (any element) | — | edit, add paragraph (packages) | create, set properties | Paragraphs use `doc` or `comment` in the document view. |
 | imports | text only | text only | text only | text only | Added automatically when a reference needs one. |
-| specialization, redefinition | text only | text only | text only | text only | Shown as edges where drawn. Not created. |
+| specialization | create (Specialization tool), drawn as an edge | — | — | create | |
+| redefinition (`:>>`) | create (Redefine Inherited Feature), drawn dash-dot with `«redefines»` between usages that are both shown | Redefine Inherited Feature | — | `sysml_redefine_feature` | |
 | visibility | text only | text only | text only | text only | |
 | expressions (attribute value, constraint body, succession and transition guard) | properties (Expression field, Ctrl+Enter or Update); tree description; Edit Expression… | — | text only | create, set (`sysml_set_expression`; `sysml_get_element` reads it) | Only the expression text is replaced. Text that does not parse or names something that does not resolve is refused and not saved. The names an expression mentions are listed in the tree under Relations with `sysml.tree.expressionInternals` (off by default). |
 | other values | properties (`sysml_set_element_properties` `value`) | — | text only | create, set properties | |
@@ -87,5 +91,5 @@ These cells were written from the code without running the feature, and may unde
 
 - Deleting a connection, or a satisfy, verify or derivation relationship, from a diagram with Delete from Model. The agent delete tool cannot delete a connection (it takes qualified names or succession, transition and message locators).
 - Renaming and deleting use cases, flows and action-like nodes (perform, send, accept, assign, terminate, if, while, loop, for) from the tree. The tree's commands are generic, so these probably work; they are marked "text only" until tested.
-- Whether interfaces and state definitions are drawn by any view.
+- Whether state definitions are drawn by any view.
 - Whether a succession's guard is shown on the diagram (it can be set only by the agent tool).

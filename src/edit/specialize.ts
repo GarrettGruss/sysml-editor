@@ -4,6 +4,7 @@ import { checkElement, describeElement } from "./guard.js";
 import { importEdits, referenceText } from "./refs.js";
 import { fail, type PlanResult, type TextEdit } from "./types.js";
 import { validatePlan } from "./validate.js";
+import { planSetSubsetting } from "./shorthand.js";
 
 /** Whether `start` already specializes `goal`, directly or through other definitions (a cycle check). */
 function reaches(index: ModelIndex, start: Element, goal: Element): boolean {
@@ -51,4 +52,47 @@ export function planSpecialize(index: ModelIndex, source: Element, target: Eleme
   const imp = importEdits(index, r.need ? [r.need] : []);
   if (!imp.ok) return imp;
   return validatePlan(index, { ok: true, edits: [...imp.edits, edit], description: `${describeElement(source)} specializes ${describeElement(target)}` });
+}
+
+const baseKind = (e: Element): string => e.kind.split(/\s+/).pop() ?? e.kind;
+
+/** Whether usage `start` already subsets `goal`, directly or through other usages (a cycle check). */
+function subsetsReach(index: ModelIndex, start: Element, goal: Element): boolean {
+  const seen = new Set<Element>();
+  const walk = (e: Element): boolean => {
+    if (e === goal) return true;
+    if (seen.has(e)) return false;
+    seen.add(e);
+    return e.subsets.some((s) => {
+      const t = index.resolve(s, e);
+      return t !== undefined && walk(t);
+    });
+  };
+  return walk(start);
+}
+
+/** Why usage `source` cannot subset `target`, or undefined (also the check behind the relationship-kind table). */
+export function subsettingProblem(index: ModelIndex, source: Element, target: Element): string | undefined {
+  if (source === target) return "the two elements are the same";
+  if (!source.isUsage || !target.isUsage) return "subsetting relates two usages";
+  if (baseKind(source) !== baseKind(target)) return `${describeElement(source)} is a ${source.kind} and can only subset another ${baseKind(source)} usage`;
+  if (target.name === undefined) return `${describeElement(target)} has no name`;
+  if (subsetsReach(index, source, target)) return `${describeElement(source)} already subsets ${describeElement(target)}`;
+  if (subsetsReach(index, target, source)) return `${describeElement(target)} already subsets ${describeElement(source)}; the reverse would be a cycle`;
+  return undefined;
+}
+
+/** `:> target` on the declaration of usage `source` (added to the subsetting it already has). Refused: other kinds, itself, an existing subsetting, a cycle. */
+export function planSubset(index: ModelIndex, source: Element, target: Element): PlanResult {
+  const c = checkElement(index, source);
+  if (!c.ok) return c;
+  const problem = subsettingProblem(index, source, target);
+  if (problem !== undefined) return fail(`A subsetting cannot go from ${describeElement(source)} to ${describeElement(target)}: ${problem}.`);
+  const r = referenceText(index, target, source.owner ?? source);
+  if (!r.ok) return r;
+  const imp = importEdits(index, r.need ? [r.need] : []);
+  if (!imp.ok) return imp;
+  const p = planSetSubsetting(index, source, [...source.subsets, r.text]);
+  if (!p.ok) return p;
+  return validatePlan(index, { ok: true, edits: [...imp.edits, ...p.edits], description: `${describeElement(source)} subsets ${describeElement(target)}` });
 }

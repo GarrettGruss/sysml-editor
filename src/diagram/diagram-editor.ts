@@ -24,6 +24,7 @@ import { RELATED_LABELS, displayRelated, memberChoices, missingRelated, setMembe
 import { applyAutoLayout, applyBoxPatches, applyDiagramStyle, applyEdgeLayout, materializePins, removeItems } from "./edits.js";
 import { activeAspect, applyAspect, applyCompartments, aspectsOf, deleteAspect, saveAspect } from "./style.js";
 import { defaultNameFor } from "./naming.js";
+import { directedKind } from "./authoring.js";
 import { listElements, relinkCandidates } from "./new-diagram.js";
 import { NavHistory } from "./nav-history.js";
 import type { DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
@@ -872,7 +873,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const name = typeof intent.name === "string" ? intent.name : defaultNameFor(this.model.index, owner, intent.paletteKind);
         const problem = nameProblem(name, owner, undefined, this.model.index);
         if (problem) return this.notice(doc, problem);
-        const r = await actions.addChild(owner, { kind: intent.paletteKind, name, origin, placement: { diagram: origin.diagram, ...(intent.ownerId !== undefined ? { parentNode: intent.ownerId } : {}), x: intent.x, y: intent.y } });
+        // `in port`, `out port` and `inout port` create a port with that direction.
+        const directed = directedKind(intent.paletteKind);
+        const r = await actions.addChild(owner, { kind: directed.kind, ...(directed.direction ? { direction: directed.direction } : {}), name, origin, placement: { diagram: origin.diagram, ...(intent.ownerId !== undefined ? { parentNode: intent.ownerId } : {}), x: intent.x, y: intent.y } });
         if (r && !r.ok) this.notice(doc, r.reason);
         else if (r?.ok && r.element?.qualifiedName) {
           const id = doc.state.doc?.nodes.find((n) => n.ref === r.element!.qualifiedName)?.id;
@@ -941,6 +944,15 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           if (!shown.ok) this.notice(doc, shown.reason);
           return;
         }
+        // Interface usage, binding and subsetting are model edits too, placed on this diagram (the subsetting is a derived line).
+        if (chosen.kind === "interface" || chosen.kind === "binding" || chosen.kind === "subsetting") {
+          // An interface or a binding is written in the common owner, like a connection; only a subsetting changes the source itself.
+          const refusal = chosen.kind === "subsetting" ? actions.service.refuseIfInherited(a, "made to subset another feature") : undefined;
+          const r = refusal ?? (await actions.service.relate(a.element, b.element, chosen.kind, { ...origin, placement: { diagram: origin.diagram } }));
+          const shown = await actions.report(r, `Added ${chosen.kind}`);
+          if (!shown.ok) this.notice(doc, shown.reason);
+          return;
+        }
         const relation = chosen.kind === "connect" ? undefined : chosen.kind;
         return this.onModelIntent(doc, { kind: "connect", sourceId: intent.sourceId, targetId: intent.targetId, ...(relation ? { relation } : {}) });
       }
@@ -1001,6 +1013,18 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (refusal) return void (await actions.report(refusal, ""));
         const r = await actions.redefine(t.element, { origin });
         if (r && !r.ok) this.notice(doc, r.reason);
+        return;
+      }
+      case "setDirection": {
+        const t = this.targetOf(doc, intent.id);
+        if (!t) return;
+        const refusal = actions.service.refuseIfInherited(t, "given another direction");
+        if (refusal) return void (await actions.report(refusal, ""));
+        const dir = await this.ui.pick([{ label: "in" }, { label: "out" }, { label: "inout" }, { label: "none", description: "remove the direction" }], { title: `Direction of ${t.element.name ?? t.element.kind}`, placeHolder: "in, out, inout or none" });
+        if (!dir) return;
+        const r = await actions.service.setProperties(t, { direction: dir.label === "none" ? null : (dir.label as "in" | "out" | "inout") }, origin);
+        const shown = await actions.report(r, `Set the direction of ${t.element.name ?? t.element.kind}`);
+        if (!shown.ok) this.notice(doc, shown.reason);
         return;
       }
       case "addItem": {

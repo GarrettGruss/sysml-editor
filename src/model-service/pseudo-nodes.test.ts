@@ -52,3 +52,40 @@ describe("start and done nodes", () => {
     expect(bad.ok).toBe(false);
   });
 });
+
+describe("connectors through the service (D113, D114)", () => {
+  const MODEL = "package P { port def Pw; part def Hub { port a : Pw; port b : Pw; attribute x; attribute y; part base; part kid; action act; } }";
+  test("relate writes interface, bind and :> as one saved edit each; invalid pairs are refused and change nothing", async () => {
+    const { host, svc, q } = setup(MODEL);
+    ok(await svc.relate(q("P::Hub::a"), q("P::Hub::b"), "interface"));
+    expect(host.disk.get(U)).toContain("interface a to b;");
+    ok(await svc.relate(q("P::Hub::x"), q("P::Hub::y"), "binding"));
+    expect(host.disk.get(U)).toContain("bind x = y;");
+    ok(await svc.relate(q("P::Hub::kid"), q("P::Hub::base"), "subsetting"));
+    expect(host.disk.get(U)).toContain("part kid :> base;");
+    expect(host.applied).toHaveLength(3);
+    const before = host.disk.get(U);
+    for (const [a, b, k] of [["P::Hub::act", "P::Hub::x", "interface"], ["P::Hub::x", "P::Hub::a", "subsetting"], ["P::Hub::act", "P::Hub::x", "binding"]] as const) {
+      const r = await svc.relate(q(a), q(b), k);
+      expect(r.ok, k).toBe(false);
+    }
+    expect(host.disk.get(U)).toBe(before);
+    expect(host.applied).toHaveLength(3);
+  });
+  test("an interface is placed on the diagram", async () => {
+    const d = JSON.stringify({ version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::Hub" }, { id: "n2", ref: "P::Hub::a", parent: "n1" }, { id: "n3", ref: "P::Hub::b", parent: "n1" }], edges: [] });
+    const { host, svc, q } = setup(MODEL, d);
+    ok(await svc.relate(q("P::Hub::a"), q("P::Hub::b"), "interface", { diagram: D, placement: { diagram: D } }));
+    expect(host.diagramOnDisk(D).edges.some((e) => e.locator?.kind === "interface")).toBe(true);
+  });
+  test("the direction of a port is set, changed and removed by setProperties, one undo each; a part is refused", async () => {
+    const { host, svc, q } = setup(MODEL);
+    ok(await svc.setProperties({ element: q("P::Hub::a") }, { direction: "out" }));
+    expect(host.disk.get(U)).toContain("out port a : Pw;");
+    ok(await svc.setProperties({ element: q("P::Hub::a") }, { direction: "inout" }));
+    expect(host.disk.get(U)).toContain("inout port a : Pw;");
+    ok(await svc.setProperties({ element: q("P::Hub::a") }, { direction: null }));
+    expect(host.disk.get(U)).toContain("    port a : Pw;");
+    expect((await svc.setProperties({ element: q("P::Hub::base") }, { direction: "in" })).ok).toBe(false);
+  });
+});

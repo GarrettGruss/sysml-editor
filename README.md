@@ -86,7 +86,7 @@ Press Ctrl+F (or the Find button) in a diagram to search the labels of the nodes
 
 ### Edit the model from a diagram
 
-Use the palette to create elements and connections, rename inline, and edit in the properties panel; model edits are saved at once, while moves and resizes wait until you save the diagram.
+Use the palette to create elements and connections (In Port, Out Port and Inout Port give a port its direction; Create Relationship offers connection, interface usage, binding connector, allocation and subsetting for a valid pair, each drawn with its own line), rename inline, and edit in the properties panel; model edits are saved at once, while moves and resizes wait until you save the diagram.
 
 ![Diagram editor with the palette listing the kinds that can be created, beside two capability nodes](docs/images/diagram-palette.png)
 

@@ -9,7 +9,7 @@ import { isCode, tokenize } from "../edit/text.js";
 import { selectByMetadata } from "../dodaf/library.js";
 import { resolveReference, statementFingerprint } from "../diagram/resolve.js";
 import type { OpFailure, OpOk, OpResult, Properties, Target } from "../model-service/service.js";
-import type { MetadataSpec, MetadataValue } from "../edit/index.js";
+import { relationshipKinds, type MetadataSpec, type MetadataValue } from "../edit/index.js";
 import { CREATABLE_KINDS, USAGE_KINDS } from "../model-service/kinds.js";
 import { ToolError, type EditContext, type JsonSchema, type ToolContext, type ToolDefinition } from "./types.js";
 
@@ -33,7 +33,7 @@ export function dottedPath(text: string): string[] {
 const json = (v: unknown) => ({ text: JSON.stringify(v, null, 2) });
 
 /** The kinds `sysml_create_relationship` accepts (also the palette kinds that are not creatable elements). */
-export const RELATIONSHIP_KINDS = ["connection", "specialization", "dependency", "satisfy", "verify", "derivation", "succession", "transition", "message", "allocate", "flow"] as readonly string[];
+export const RELATIONSHIP_KINDS = ["connection", "interface", "binding", "subsetting", "specialization", "dependency", "satisfy", "verify", "derivation", "succession", "transition", "message", "allocate", "flow"] as readonly string[];
 
 export function editing(ctx: ToolContext): EditContext {
   if (!ctx.edits) throw new ToolError("Model editing is not available in this session.");
@@ -320,6 +320,7 @@ const setProperties: ToolDefinition = {
       shortName: { type: "string", description: "Short name; empty removes it." },
       type: { type: "string", description: "Type of a usage; empty removes it." },
       multiplicity: { type: "string", description: "Multiplicity, e.g. 4, 0..1 or *; empty removes it." },
+      direction: { type: "string", enum: ["in", "out", "inout", ""], description: "Direction of a port, item or attribute usage; empty removes it." },
       documentation: { type: "string", description: "Documentation text; empty removes it." },
       value: { ...valueProp, description: "Value of an attribute usage (string, number, boolean or { raw: \"source text\" }); a string is quoted by the tool, do not add quotes; an empty string removes it." },
       addMetadata: metadataProp,
@@ -335,11 +336,13 @@ const setProperties: ToolDefinition = {
     const props: Properties = {};
     if (typeof input.name === "string") props.name = input.name;
     for (const k of ["shortName", "type", "multiplicity", "documentation"] as const) if (typeof input[k] === "string") props[k] = input[k] === "" ? null : (input[k] as string);
+    if (input.direction === "in" || input.direction === "out" || input.direction === "inout") props.direction = input.direction;
+    else if (input.direction === "") props.direction = null;
     if (input.value !== undefined) props.value = input.value === "" ? null : valueInput(input.value)!;
     const add = metadataInput(input.addMetadata);
     if (add?.length) props.addMetadata = add;
     if (Array.isArray(input.removeMetadata) && input.removeMetadata.length) props.removeMetadata = input.removeMetadata.map(String);
-    if (Object.keys(props).length === 0) throw new ToolError("Give at least one property to change: name, shortName, type, multiplicity, documentation, value, addMetadata or removeMetadata.");
+    if (Object.keys(props).length === 0) throw new ToolError("Give at least one property to change: name, shortName, type, multiplicity, direction, documentation, value, addMetadata or removeMetadata.");
     const r = ok(await ed.service.setProperties(t, props));
     return summary(ctx, r, {
       qualifiedName: r.element?.qualifiedName,
@@ -420,6 +423,7 @@ const createRelationship: ToolDefinition = {
   name: "sysml_create_relationship",
   description:
     "Create a relationship statement in the model. `kind: \"connection\"` adds `connect <source> to <target>;` to `owner` (the element that contains both ends, e.g. the part def or usage that owns the two parts); `source` and `target` are qualified names of the connected parts or ports, written as feature chains relative to the owner. " +
+    "`kind: \"interface\"` adds `interface <source> to <target>;` and `kind: \"binding\"` adds `bind <source> = <target>;` to `owner` (`connect a = b` is not valid); an interface joins two port usages and a binding two part, port, item or attribute usages, other pairs are refused with the reason. `kind: \"subsetting\"` writes `:> <target>` on the usage `source` (both usages of the same kind, qualified names). " +
     "`kind: \"specialization\"` writes `:> <target>` on the declaration of the definition `source` (`part def Frigate :> Ship`); `source` and `target` are qualified names of two definitions of the same kind; a different kind, itself, an existing specialization, a cycle and an inherited or library source are refused with the reason. " +
     "`kind: \"dependency\"` adds `dependency from <source> to <target>;` to `owner` (default: the package that holds `source`); `source` is the client and `target` the supplier, both qualified names. " +
     "`kind: \"satisfy\"` adds `satisfy <requirement> by <by>;` to `owner` (default: the package that holds `by`); `requirement` and `by` are qualified names. Names are written so they resolve from the owner; an import is added when needed. " +
@@ -534,12 +538,27 @@ const createRelationship: ToolDefinition = {
       const r = ok(await ed.service.dependency(a.element, b.element, ownerEl, origin));
       return summary(ctx, r, { created: { kind: "dependency", source: input.source, target: input.target }, ...placementNote(ctx, r, target) });
     }
-    if (input.kind === "connection") {
+    if (input.kind === "connection" || input.kind === "interface" || input.kind === "binding") {
       const owner = locate(ctx, ed, need("owner"), "owner element");
       const a = relationshipEnd(ctx, ed, need("source"), "source", owner.element);
       const b = relationshipEnd(ctx, ed, need("target"), "target", owner.element);
-      const r = ok(await ed.service.connect(owner.element, a, b, { ...origin, ...(relMeta ? { metadata: relMeta } : {}) }));
-      return summary(ctx, r, { created: { kind: "connection", owner: input.owner, source: input.source, target: input.target }, ...placementNote(ctx, r, target) });
+      const form = input.kind === "interface" ? "interface" : input.kind === "binding" ? "bind" : "connect";
+      // The same pair rules as the diagram's Create Relationship (D114): an interface joins two ports, a binding two features.
+      if (form !== "connect") {
+        const entry = relationshipKinds(ctx.index, a.element, b.element).find((k) => (input.kind === "binding" ? "binding" : "interface") === k.kind);
+        if (entry && !entry.valid) throw new ToolError(entry.reason ?? `A ${String(input.kind)} is not valid for this pair.`);
+      }
+      const r = ok(await ed.service.connect(owner.element, a, b, { ...origin, form, ...(relMeta ? { metadata: relMeta } : {}) }));
+      return summary(ctx, r, { created: { kind: input.kind, owner: input.owner, source: input.source, target: input.target }, ...placementNote(ctx, r, target) });
+    }
+    if (input.kind === "subsetting") {
+      const a = relationshipEnd(ctx, ed, need("source"), "source");
+      const b = relationshipEnd(ctx, ed, need("target"), "target");
+      const refusal = ed.service.refuseIfInherited(a, "made to subset another feature");
+      if (refusal) throw refused(refusal);
+      const r = ok(await ed.service.subset(a.element, b.element, origin));
+      const derived = target ? { diagram: { path: target.path, placed: true, derivedEdge: true, note: "The subsetting is drawn automatically as a derived line when both usages are on this diagram; nothing is stored in the diagram file." } } : {};
+      return summary(ctx, r, { created: { kind: "subsetting", source: input.source, target: input.target }, ...derived });
     }
     if (input.kind === "verify") {
       const req = relationshipEnd(ctx, ed, need("requirement"), "requirement");

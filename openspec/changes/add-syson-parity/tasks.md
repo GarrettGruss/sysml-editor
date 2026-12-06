@@ -69,9 +69,9 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 13. Connectors (#384)
 
-- [ ] 13.1 Port direction at creation and change; planner tests
-- [ ] 13.2 Interface usage, binding, allocation, subsetting, redefinition edge styles; planner and view-model tests; refused pairs
-- [ ] 13.3 Agent tool coverage and `docs/editing-coverage.md`
+- [x] 13.1 Port direction at creation and change; planner tests
+- [x] 13.2 Interface usage, binding, allocation, subsetting, redefinition edge styles; planner and view-model tests; refused pairs
+- [x] 13.3 Agent tool coverage and `docs/editing-coverage.md`
 
 ## 14. State authoring (#383)
 

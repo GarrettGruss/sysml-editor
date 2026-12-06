@@ -331,3 +331,33 @@ describe("dottedPath", () => {
     expect(dottedPath("a..b")).toEqual([]);
   });
 });
+
+describe("connector kinds and direction through the agent tools", () => {
+  const CONN = "package C { port def Pw; part def Hub { port a : Pw; port b : Pw; attribute x; attribute y; part base; part kid; action act; } }";
+  it("creates an interface, a binding and a subsetting, and refuses an invalid pair", async () => {
+    const { host, ctx } = setup();
+    host.addDocument(ROOT + "c.sysml", CONN);
+    const i = await call(ctx, "sysml_create_relationship", { kind: "interface", owner: "C::Hub", source: "C::Hub::a", target: "C::Hub::b" });
+    expect(i.isError, i.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "c.sysml")).toContain("interface a to b;");
+    const b = await call(ctx, "sysml_create_relationship", { kind: "binding", owner: "C::Hub", source: "C::Hub::x", target: "C::Hub::y" });
+    expect(b.isError, b.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "c.sysml")).toContain("bind x = y;");
+    const s = await call(ctx, "sysml_create_relationship", { kind: "subsetting", source: "C::Hub::kid", target: "C::Hub::base" });
+    expect(s.isError, s.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "c.sysml")).toContain("part kid :> base;");
+    const bad = await call(ctx, "sysml_create_relationship", { kind: "interface", owner: "C::Hub", source: "C::Hub::x", target: "C::Hub::y" });
+    expect(bad.isError).toBe(true);
+    expect(bad.text).toMatch(/port usages/);
+  });
+  it("sets and removes a direction", async () => {
+    const { host, ctx } = setup();
+    host.addDocument(ROOT + "c.sysml", CONN);
+    const r = await call(ctx, "sysml_set_element_properties", { element: "C::Hub::a", direction: "in" });
+    expect(r.isError, r.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "c.sysml")).toContain("in port a : Pw;");
+    const r2 = await call(ctx, "sysml_set_element_properties", { element: "C::Hub::a", direction: "" });
+    expect(r2.isError, r2.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "c.sysml")).toContain("    port a : Pw;");
+  });
+});

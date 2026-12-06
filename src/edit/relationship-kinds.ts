@@ -4,10 +4,10 @@ import { isActionNode, isControlNode, isStateNode } from "../model/behavior.js";
 import { describeElement } from "./guard.js";
 import { planAllocate, planDependency, planSatisfy } from "./connect.js";
 import { planDerivation, planVerify } from "./requirements.js";
-import { planSpecialize } from "./specialize.js";
+import { planSpecialize, planSubset, subsettingProblem } from "./specialize.js";
 import type { PlanResult } from "./types.js";
 
-export type RelationshipKind = "specialization" | "satisfy" | "verify" | "derivation" | "allocate" | "dependency" | "connect" | "flow" | "succession" | "transition";
+export type RelationshipKind = "specialization" | "satisfy" | "verify" | "derivation" | "allocate" | "dependency" | "connect" | "interface" | "binding" | "subsetting" | "flow" | "succession" | "transition";
 
 export interface RelationshipKindEntry {
   kind: RelationshipKind;
@@ -65,6 +65,12 @@ export function relationshipKinds(index: ModelIndex, source: Element, target: El
   add("dependency", same ?? named(source) ?? named(target), () => planDependency(index, source, target));
   const owner = sharedOwner(source, target);
   add("connect", same ?? (!CONNECTABLE.test(source.kind) || source.isDefinition || !CONNECTABLE.test(target.kind) || target.isDefinition ? "both ends must be part, port or item usages" : owner ? undefined : "the two elements have no common owner to hold the connection"));
+  // D113, D114: an interface usage joins two ports, a binding two features; both are written in the common owner.
+  const isPortUsage = (e: Element): boolean => e.isUsage && /(^|\s)port$/.test(e.kind);
+  const isFeature = (e: Element): boolean => e.isUsage && /^(part|port|item|attribute|ref|reference)\b/.test(e.kind);
+  add("interface", same ?? (!isPortUsage(source) || !isPortUsage(target) ? "both ends must be port usages" : owner ? undefined : "the two ports have no common owner to hold the interface"));
+  add("binding", same ?? (!isFeature(source) || !isFeature(target) ? "both ends must be part, port, item or attribute usages" : owner ? undefined : "the two features have no common owner to hold the binding"));
+  add("subsetting", subsettingProblem(index, source, target), () => planSubset(index, source, target));
   add("flow", same ?? (!FLOWABLE.test(source.kind) || !FLOWABLE.test(target.kind) || source.isDefinition || target.isDefinition ? "both ends must be action, part, port or item usages" : owner ? undefined : "the two elements have no common owner to hold the flow"));
   const behaviorNode = (e: Element) => isActionNode(e) || isControlNode(e);
   add("succession", same ?? (!behaviorNode(source) || !behaviorNode(target) ? "both ends must be actions or control nodes" : source.owner !== target.owner ? "both ends must be in the same action" : undefined));
