@@ -3,6 +3,7 @@ import type { DiagramDocument, DiagramProblem } from "../diagram/format.js";
 import type { SourceMapper } from "../diagram/resolve.js";
 import type { ModelService } from "../model-service/service.js";
 import type { UiDriver } from "./ui-driver.js";
+import type { SurfaceSnapshot } from "./editor-surfaces.js";
 
 /** What a tool handler can use. Transport-free: adapters build one of these. */
 export interface ToolContext {
@@ -104,6 +105,8 @@ export interface DiagramService {
   edit(path: string, label: string, change: (doc: DiagramDocument, sourceOf: SourceMapper) => DiagramDocument | undefined): Promise<DiagramWriteResult>;
   /** The active diagram editor with the id under the pointer and the selected ids (diagram node and edge ids), and the paths of the other open diagrams. */
   editorState(): EditorState;
+  /** The selections made in the Model tree, the requirements editor and a text editor, and the surface used last (#403). */
+  surfaces?(): SurfaceSnapshot;
   /** Open diagram: the Auto-layout command (undoable, unsaved). Closed: stored positions are cleared in the file. */
   layout(path: string, direction?: "down" | "right"): Promise<DiagramWriteResult>;
   /** Open diagram without unsaved changes: reloads its editor from the file on disk (used after the file was recreated). False when not open, dirty or not reloaded. */

@@ -11,6 +11,7 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
 .diagram .overlay { pointer-events: none; }
 .toolbar { position: fixed; top: 8px; left: 8px; display: flex; gap: 4px; z-index: 2; }
 .toolbar button { background: var(--vscode-button-secondaryBackground, var(--vscode-editorWidget-background)); color: var(--vscode-button-secondaryForeground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-contrastBorder, var(--vscode-button-border, transparent)); padding: 3px 9px; cursor: pointer; font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.toolbar button[aria-pressed="true"] { background: var(--vscode-button-background, var(--vscode-focusBorder)); color: var(--vscode-button-foreground, var(--vscode-editor-background)); }
 .toolbar button:hover { background: var(--vscode-button-secondaryHoverBackground, var(--vscode-toolbar-hoverBackground)); }
 .toolbar button:focus-visible, .ctx-menu button:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: 1px; }
 .ctx-menu { position: fixed; z-index: 10; display: flex; flex-direction: column; min-width: 180px; padding: 4px 0; background: var(--vscode-menu-background, var(--vscode-editorWidget-background)); color: var(--vscode-menu-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-menu-border, var(--vscode-contrastBorder, var(--vscode-editorWidget-border, transparent))); box-shadow: 0 2px 8px var(--vscode-widget-shadow, transparent); }

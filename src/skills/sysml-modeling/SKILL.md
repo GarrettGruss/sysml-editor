@@ -27,7 +27,7 @@ The tools only work while VS Code is open on the workspace with the SysML Editor
 2. `sysml_get_element_tree` (subtree by qualified name) and `sysml_get_element` for details, relationships, file and lines.
 3. `sysml_validate` for syntax errors and unresolved names.
 4. Requirements: `sysml_read_requirements_document`, `sysml_read_verification_matrix`.
-5. What the user is looking at: `sysml_get_editor_context`.
+5. What the user is looking at: `sysml_get_editor_context` (the diagram selection, plus `tree`, `requirements` and `text` selections; `lastSurface` says which one the user used last, so "the selected X" means that one).
 
 ## Edit the model
 

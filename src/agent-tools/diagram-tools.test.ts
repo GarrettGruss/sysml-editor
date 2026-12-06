@@ -254,7 +254,7 @@ describe("sysml_get_editor_context", () => {
   it("is none when no diagram editor is active, and still lists open diagrams", async () => {
     const { ctx, diagrams } = setup();
     diagrams.editor = { open: ["b.sysmld"] };
-    expect(await ok(ctx, "sysml_get_editor_context")).toEqual({ activeDiagram: null, hovered: null, selected: [], openDiagrams: ["b.sysmld"] });
+    expect(await ok(ctx, "sysml_get_editor_context")).toEqual({ activeDiagram: null, hovered: null, selected: [], openDiagrams: ["b.sysmld"], tree: [], requirements: [], text: null, lastSurface: null });
   });
   it("identifies the hovered and selected items of the active diagram", async () => {
     const { ctx, diagrams } = setup();

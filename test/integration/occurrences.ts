@@ -5,7 +5,7 @@ import { viaMcp } from "./diagram-agent.js";
 import type { Ctx } from "./diagram-interaction.js";
 import type { DiagramDoc, ModelNode, PickItem, ReqScope } from "./index.js";
 import { elementRoots } from "./tree-util.js";
-import { waitSettled } from "./settled.js";
+import { saveDoc, waitSettled } from "./settled.js";
 
 type Test = [name: string, fn: () => Promise<void>];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -102,7 +102,7 @@ export function occurrencesTests(c: Ctx): Test[] {
       await waitFor(() => !doc.getText().includes("snapshot s1;") && doc.getText().includes("timeslice t1;"), 5000, "one undo removes the snapshot only");
       await undo();
       await waitFor(() => doc.getText() === original, 5000, "a second undo removes the timeslice");
-      await vscode.commands.executeCommand("workbench.action.files.save");
+      await saveDoc(doc);
       await settled(model, { equals: original }, 15000, "the undone text is saved");
       const disk = JSON.parse(onDisk(diagram)) as DiagramDoc;
       assert.ok(Array.isArray(disk.nodes), "the diagram file is still valid");
@@ -141,7 +141,7 @@ export function occurrencesTests(c: Ctx): Test[] {
       await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.Beside });
       await undo();
       await waitFor(() => doc.getText() === original, 5000, "one undo removes the choice");
-      await vscode.commands.executeCommand("workbench.action.files.save");
+      await saveDoc(doc);
       await settled(model, { equals: original }, 15000, "the undone text is saved");
       assert.deepStrictEqual(api.requirements.errors(), [], "no webview errors");
       // A definition lists its variation points but offers no choice.

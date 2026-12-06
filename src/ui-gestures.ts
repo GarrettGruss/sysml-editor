@@ -43,6 +43,13 @@ export type DiagramGesture =
   | { kind: "resize"; id: string; handle: string; dx: number; dy: number }
   | { kind: "key"; key: string; shift?: boolean; ctrl?: boolean; meta?: boolean; alt?: boolean }
   | { kind: "rubber"; x0: number; y0: number; x1: number; y1: number }
+  /**
+   * Draw a lasso loop through `points` (flat x, y pairs in canvas coordinates): with `alt`, as Alt-drag on empty canvas does,
+   * otherwise with the Lasso toggle on. `shift` adds to the selection; `hold` leaves the button down (Esc then cancels it).
+   */
+  | { kind: "lasso"; points: number[]; alt?: boolean; shift?: boolean; hold?: boolean }
+  /** Turn the toolbar's Lasso toggle on or off. */
+  | { kind: "lassoMode"; on: boolean }
   | { kind: "menu"; id: string; action: "relate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${"add" | "set" | "remove"}:${"entry" | "do" | "exit"}` | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` }
   /** Open the context menu on a node, as a right click does. */
   | { kind: "contextmenu"; id: string }

@@ -1551,6 +1551,10 @@ export function editingTests(c: Ctx): Test[] {
         const ed = vscode.window.activeTextEditor;
         await waitFor(() => vscode.window.activeTextEditor?.document.uri.fsPath === uriOf(model).fsPath && vscode.window.activeTextEditor.document.getText(vscode.window.activeTextEditor.selection) === "vehicle2", 10000, "the entry opens the source with vehicle2 selected");
         assert.ok(ed);
+        // Selecting a structure entry in the tree reports the element it links to in the editor context.
+        // (Delivered to the handler directly: a real tree selection can be overridden by a late diagram-driven reveal.)
+        api.surfaces.noteTree([target]);
+        await waitFor(async () => (JSON.parse((await viaMcp(api, "sysml_get_editor_context", {})).text) as { tree: { qualifiedName: string }[] }).tree.some((t) => t.qualifiedName === "EdStruct::vehicle2"), 10000, "the context reports the linked element as the tree selection");
       } finally {
         await cfg.update("tree.structure", undefined, vscode.ConfigurationTarget.Workspace);
       }
