@@ -14,6 +14,7 @@ import type { Guide } from "./guides.js";
 import { legendEntries } from "./legend.js";
 import { InlineInput } from "./inline-input.js";
 import { DOC_SHAPES, UNNAMED_KINDS, defaultStem, nextFreeName } from "../../diagram/authoring.js";
+import { addLoopPoint, lassoSelect, MIN_LASSO_POINTS } from "./lasso.js";
 import { DRAG_THRESHOLD, describeMove, handleBoxes, Interaction, snap, type DropFeedback, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
 import type { DragReport } from "../../ui-gestures.js";
 import type { LayoutResult } from "./layout.js";
@@ -98,6 +99,13 @@ export class SvgRenderer implements DiagramRenderer {
   private lastPoint: Pt = { x: 0, y: 0 };
   /** An edge (succession, transition, message) selected by a click on it; edges are not part of the node selection. */
   private selectedEdge?: string;
+  /** Lines selected by a lasso, besides `selectedEdge` (a click selects one line; a loop can select several). */
+  private lassoEdges = new Set<string>();
+  /** The Lasso toolbar toggle: a drag on empty canvas draws a loop (Alt-drag does it with the toggle off). */
+  private lassoMode = false;
+  /** The toolbar follows the mode (it also changes through a test gesture). */
+  onLassoModeChange?: (on: boolean) => void;
+  private lasso?: { pts: Pt[]; add: boolean; baseNodes: string[]; baseEdges: string[] };
   /** The view is still the automatic fit of the first open: a resize fits again, the first pan or zoom by the user ends it. */
   private autoFit = false;
   /** Routes released by the user and drawn until the host confirms; a drawing that differs from them counts as a stale draw (a test measure). */
@@ -131,7 +139,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.tip.setAttribute("role", "tooltip");
     host.append(this.tip);
     const ihost: InteractionHost = {
-      onSelection: (ids) => { this.selectedEdge = undefined; this.repaint(); this.tools.setSelection(this.vm, ids); cb.onSelection(ids); },
+      onSelection: (ids) => { this.selectedEdge = undefined; this.lassoEdges.clear(); this.repaint(); this.tools.setSelection(this.vm, ids); cb.onSelection(ids); },
       onPreview: (boxes, band) => { this.preview = boxes; this.band = band; this.repaint(); },
       onEdit: (edit) => cb.onEdit(this.withRoutes(edit)),
       onPan: (dx, dy) => {
@@ -181,6 +189,7 @@ export class SvgRenderer implements DiagramRenderer {
     if (ed && (ed.purpose === "add" || ed.purpose === "quick" ? false : !(this.editing !== undefined && viewModel.nodes.some((n) => n.id === this.editing)))) this.closeEditor();
     const edge = this.selectedEdge !== undefined ? viewModel.edges.find((e) => e.id === this.selectedEdge) : undefined;
     if (!edge) this.selectedEdge = undefined;
+    for (const id of [...this.lassoEdges]) if (!viewModel.edges.some((e) => e.id === id)) this.lassoEdges.delete(id);
     this.repaint();
     if (edge) this.tools.setEdgeSelection(edge);
     else this.tools.setSelection(viewModel, this.ia.selection);
@@ -219,7 +228,7 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   private selectedSet(): Set<string> {
-    return new Set([...this.ia.selection, ...(this.selectedEdge !== undefined ? [this.selectedEdge] : [])]);
+    return new Set([...this.ia.selection, ...this.lassoEdges, ...(this.selectedEdge !== undefined ? [this.selectedEdge] : [])]);
   }
 
   /** Distance from `p` to the nearest edge route within reach, if any. */
@@ -238,6 +247,7 @@ export class SvgRenderer implements DiagramRenderer {
 
   selectEdge(id: string): void {
     this.ia.setSelection([], false);
+    this.lassoEdges.clear();
     this.selectedEdge = id;
     this.repaint();
     this.tools.setEdgeSelection(this.vm?.edges.find((e) => e.id === id));
@@ -432,9 +442,83 @@ export class SvgRenderer implements DiagramRenderer {
     return { boxes: ids.map((id) => abs.get(id)!), ...(only && only.attachedTo === undefined ? { handles: abs.get(only.id)! } : {}) };
   }
 
+  /** The Lasso toggle of the toolbar. */
+  setLassoMode(on: boolean): void {
+    this.lassoMode = on;
+    this.onLassoModeChange?.(on);
+    if (!on) this.cancelLasso();
+  }
+
+  get lassoOn(): boolean {
+    return this.lassoMode;
+  }
+
+  /** A loop starts on empty canvas only: a node or line under the press keeps its own gestures. */
+  private beginLasso(p: Pt, add: boolean): boolean {
+    if (hit(this.scene, p) !== undefined || this.edgeHit(p) !== undefined || this.labelAtPoint(p) !== undefined) return false;
+    this.lasso = { pts: [p], add, baseNodes: add ? [...this.ia.selection] : [], baseEdges: add ? [...this.lassoEdges, ...(this.selectedEdge !== undefined ? [this.selectedEdge] : [])] : [] };
+    this.repaintOverlay();
+    return true;
+  }
+
+  private moveLasso(p: Pt): void {
+    if (this.lasso && addLoopPoint(this.lasso.pts, p, 2 / this.view.k)) this.repaintOverlay();
+  }
+
+  private cancelLasso(): void {
+    if (!this.lasso) return;
+    this.lasso = undefined;
+    this.repaintOverlay();
+  }
+
+  /** The loop is closed: everything it touches becomes the selection (selection only; nothing is edited or saved). */
+  private endLasso(): void {
+    const l = this.lasso;
+    this.lasso = undefined;
+    if (!l || !this.vm) { this.repaintOverlay(); return; }
+    if (l.pts.length < MIN_LASSO_POINTS) {
+      // Not a loop (a click): the press on empty canvas clears the selection, as a plain click there does, unless it adds.
+      if (!l.add) {
+        this.ia.setSelection([]);
+        if (this.selectedEdge !== undefined || this.lassoEdges.size > 0) {
+          this.selectedEdge = undefined;
+          this.lassoEdges.clear();
+          this.repaint();
+          this.tools.setSelection(this.vm, []);
+          this.cb.onSelection([]);
+        }
+      }
+      this.repaintOverlay();
+      return;
+    }
+    const nodes = this.scene.items.map((i) => ({ id: i.id, box: i.abs, shape: this.shapeOf(i.id) }));
+    const edges = [...this.drawn.hitRoutes].map(([id, points]) => ({ id, points }));
+    const hitIds = lassoSelect(l.pts, nodes, edges);
+    const nodeIds = [...new Set([...l.baseNodes, ...hitIds.nodes])];
+    const edgeIds = [...new Set([...l.baseEdges, ...hitIds.edges])];
+    this.ia.setSelection(nodeIds, false);
+    this.selectedEdge = undefined;
+    this.lassoEdges = new Set(edgeIds);
+    this.repaint();
+    this.tools.setSelection(this.vm, this.ia.selection);
+    this.cb.onSelection([...this.ia.selection, ...edgeIds]);
+  }
+
+  private shapeOf(id: string): "rect" | "ellipse" {
+    const s = this.vm?.nodes.find((n) => n.id === id)?.shape;
+    return s === "usecase" || s === "start" || s === "done" ? "ellipse" : "rect";
+  }
+
+  private lassoOverlay(): string {
+    const l = this.lasso;
+    if (!l || l.pts.length < 2) return "";
+    const pts = l.pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    return `<polygon data-testid="lasso" points="${pts}" class="band" fill-opacity="0.12" stroke-width="${(2 / this.view.k).toFixed(2)}" stroke-dasharray="${(6 / this.view.k).toFixed(1)} ${(3 / this.view.k).toFixed(1)}"/>`;
+  }
+
   private repaintOverlay(): void {
     const { boxes, handles } = this.selectionBoxes();
-    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg();
+    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay();
     // The drawing's `selected` flags follow the selection.
     for (const g of this.world.querySelectorAll<SVGGElement>("g[data-node]")) {
       const on = this.ia.selection.includes(g.getAttribute("data-node") ?? "");
@@ -713,6 +797,7 @@ export class SvgRenderer implements DiagramRenderer {
         return;
       }
       try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ }
+      if (e.button === 0 && (this.lassoMode || e.altKey) && this.beginLasso(this.toInput(e), e.shiftKey)) return;
       this.ia.pointerDown(this.toInput(e));
     });
     svg.addEventListener("dblclick", (e) => {
@@ -733,6 +818,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (this.pg && !this.pg.placed) { this.pg.at = this.toInput(e); this.repaintOverlay(); }
       if (e.buttons === 0 && !this.tool && !this.rg) this.hoverHandles(this.toInput(e));
       if (this.rg) this.moveLineGesture(this.toInput(e));
+      else if (this.lasso) this.moveLasso(this.toInput(e));
       else this.ia.pointerMove(this.toInput(e));
       this.setHover(e.buttons === 0 ? this.hoverAt(this.toInput(e)) : undefined);
     });
@@ -746,10 +832,10 @@ export class SvgRenderer implements DiagramRenderer {
     window.addEventListener("focus", () => this.resendHover());
     const end = (e: PointerEvent) => {
       if (this.cg) { this.releaseConnect(this.toInput(e)); return; }
-      if (this.rg) this.endLineGesture(); else this.ia.pointerUp(this.toInput(e));
+      if (this.lasso) this.endLasso(); else if (this.rg) this.endLineGesture(); else this.ia.pointerUp(this.toInput(e));
     };
     svg.addEventListener("pointerup", end);
-    svg.addEventListener("pointercancel", () => { if (this.cg) this.cancelConnect(); else if (!this.cancelLineGesture()) this.ia.cancel(); });
+    svg.addEventListener("pointercancel", () => { if (this.lasso) this.cancelLasso(); else if (this.cg) this.cancelConnect(); else if (!this.cancelLineGesture()) this.ia.cancel(); });
     svg.addEventListener("contextmenu", (e) => {
       e.preventDefault();
       if (this.cg || this.quick) { this.cancelConnect(); return; }
@@ -794,6 +880,7 @@ export class SvgRenderer implements DiagramRenderer {
     svg.addEventListener("keydown", (e) => {
       svg.removeAttribute("data-pointer");
       // An inline input that lost focus after an error is still open: Escape cancels it (and so the ghost and the tool behind it).
+      if (e.key === "Escape" && this.lasso) { this.cancelLasso(); e.preventDefault(); return; }
       if (e.key === "Escape" && this.editor) { this.editor.cancel(); e.preventDefault(); return; }
       if (e.key === "Escape" && (this.cg || this.quick)) { this.cancelConnect(); e.preventDefault(); return; }
       if (e.key === "Escape" && this.cancelLineGesture()) { e.preventDefault(); return; }
@@ -1508,8 +1595,8 @@ export class SvgRenderer implements DiagramRenderer {
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   }
 
-  private fire(type: "pointerdown" | "pointermove" | "pointerup", p: Pt, o: { shift?: boolean; buttons?: number } = {}): void {
-    this.svg.dispatchEvent(new PointerEvent(type, { ...this.toClient(p), button: 0, buttons: o.buttons ?? (type === "pointerup" ? 0 : 1), pointerId: 7, bubbles: true, cancelable: true, shiftKey: !!o.shift }));
+  private fire(type: "pointerdown" | "pointermove" | "pointerup", p: Pt, o: { shift?: boolean; alt?: boolean; buttons?: number } = {}): void {
+    this.svg.dispatchEvent(new PointerEvent(type, { ...this.toClient(p), button: 0, buttons: o.buttons ?? (type === "pointerup" ? 0 : 1), pointerId: 7, bubbles: true, cancelable: true, shiftKey: !!o.shift, altKey: !!o.alt }));
   }
 
   private click(p: Pt, shift = false): void {
@@ -1586,6 +1673,17 @@ export class SvgRenderer implements DiagramRenderer {
         this.svg.blur();
         this.svg.focus({ preventScroll: true });
         break;
+      case "lassoMode": this.setLassoMode(g.on); break;
+      case "lasso": {
+        const pts: Pt[] = [];
+        for (let i = 0; i + 1 < g.points.length; i += 2) pts.push({ x: g.points[i]!, y: g.points[i + 1]! });
+        if (pts.length === 0) throw new Error("a lasso needs points");
+        const o = { shift: !!g.shift, alt: !!g.alt };
+        this.fire("pointerdown", pts[0]!, o);
+        for (const p of pts.slice(1)) this.fire("pointermove", p, o);
+        if (!g.hold) this.fire("pointerup", pts[pts.length - 1]!, o);
+        break;
+      }
       case "rubber": this.dragFrom({ x: g.x0, y: g.y0 }, g.x1 - g.x0, g.y1 - g.y0, 4, true); break;
       case "key":
         this.svg.dispatchEvent(new KeyboardEvent("keydown", { key: g.key, shiftKey: !!g.shift, ctrlKey: !!g.ctrl, metaKey: !!g.meta, altKey: !!g.alt, bubbles: true, cancelable: true }));

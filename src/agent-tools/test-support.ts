@@ -5,6 +5,7 @@ import { parseDiagram, type DiagramDocument } from "../diagram/format.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { ToolError, type DiagramFileInfo, type DiagramImage, type DiagramService, type EditorState, type DiagramWriteResult } from "./types.js";
 
+import type { SurfaceSnapshot } from "./editor-surfaces.js";
 export const fixtures = resolve(__dirname, "../../test/fixtures/workspace-basic");
 export const fixtureText = (f: string) => readFileSync(resolve(fixtures, f), "utf8");
 export const fixtureDiagram = (f: string): DiagramDocument => {
@@ -27,6 +28,8 @@ export class FakeDiagrams implements DiagramService {
   laidOut: string[] = [];
   editor: EditorState = { open: [] };
   editorState() { return this.editor; }
+  surface: SurfaceSnapshot = { tree: [], requirements: [] };
+  surfaces() { return this.surface; }
   isTrusted() { return this.trusted; }
   async list(): Promise<DiagramFileInfo[]> {
     return [...this.files].map(([path, d]) => (d === "invalid" ? { path, open: this.open.has(path), problems: [{ path: "", message: "not valid" }] } : { path, open: this.open.has(path), ...(this.open.has(path) ? { unsaved: this.unsaved.has(path) } : {}), doc: d }));
