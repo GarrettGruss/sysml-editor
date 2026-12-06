@@ -33,7 +33,7 @@ class FakeDriver implements UiDriver {
   async diagramGesture(path: string, gesture: DiagramGesture): Promise<DiagramObservation> {
     this.gestures.push({ path, gesture });
     const drag = gesture.kind === "drag" ? { requested: { dx: gesture.dx, dy: gesture.dy }, applied: { dx: 0, dy: 8 }, snapped: true, clamped: true } : undefined;
-    return { path, selected: [], menu: ["Align Left"], ...(drag ? { drag } : {}), nodes: [], edgeCount: 0, descriptions: true, inlineEditor: false, quickBar: [], zoom: 1, clipboard: "none" };
+    return { path, selected: [], menu: ["Align Left"], ...(drag ? { drag } : {}), nodes: [], edgeCount: 0, descriptions: true, palette: [], paletteSearch: "", snap: true, helperLines: false, guides: 0, inlineEditor: false, quickBar: [], zoom: 1, clipboard: "none" };
   }
   reqCalls: { scope: RequirementsScopeArg; action: RequirementsAction }[] = [];
   async requirements(scope: RequirementsScopeArg, action: RequirementsAction): Promise<RequirementsObservation> {

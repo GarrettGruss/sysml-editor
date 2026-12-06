@@ -14,9 +14,11 @@ import { exportBackground, mergeCandidates } from "./svg.js";
 
 interface VsCodeApi {
   postMessage(m: WebviewToHost): void;
-  getState(): { view?: View } | undefined;
-  setState(s: { view?: View }): void;
+  getState(): PanelState | undefined;
+  setState(s: PanelState): void;
 }
+/** What the panel keeps with the open diagram view: the pan and zoom, and the snap and helper-line toggles (D111). */
+interface PanelState { view?: View; snap?: boolean; helpers?: boolean }
 declare function acquireVsCodeApi(): VsCodeApi;
 
 const vscode = acquireVsCodeApi();
@@ -41,7 +43,7 @@ const measure: Measure = (text: string, style: TextStyle) => {
 const elk = new ELK() as unknown as ElkLike;
 const saved = vscode.getState();
 const renderer = new SvgRenderer(document.body, measure, {
-  onView: (view) => vscode.setState({ view }),
+  onView: (view) => vscode.setState({ ...vscode.getState(), view }),
   onEdit: (edit: DiagramEdit) => post({ type: "edit", edit, ...(generation !== undefined ? { generation } : {}) }),
   onSelection: (ids) => post({ type: "selection", ids }),
   onHover: (id) => hoverReport(id),
@@ -174,6 +176,26 @@ function toolbar(): void {
     post({ type: "edit", edit: { kind: "style", layoutDirection: cur === "down" ? "right" : "down" } });
   });
   add("View", "View options: icons, inherited members, filter, expose a package, show hidden nodes", () => viewMenu(bar));
+  const toggle = (label: string, title: string, key: "snap" | "helpers", on: boolean, set: (on: boolean) => void) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.title = title;
+    b.setAttribute("aria-label", title);
+    b.dataset.toggle = key;
+    const show = (v: boolean) => b.setAttribute("aria-pressed", String(v));
+    show(on);
+    b.addEventListener("click", () => {
+      const next = b.getAttribute("aria-pressed") !== "true";
+      show(next);
+      set(next);
+      vscode.setState({ ...vscode.getState(), [key]: next });
+      renderer.svg.focus({ preventScroll: true });
+    });
+    bar.append(b);
+  };
+  toggle("Snap", "Snap to grid while moving and resizing (on by default; kept with this diagram view)", "snap", saved?.snap !== false, (v) => renderer.setSnap(v));
+  toggle("Guides", "Helper lines: show lines that align the dragged element with its neighbours (kept with this diagram view)", "helpers", saved?.helpers === true, (v) => renderer.setHelperLines(v));
   document.body.append(bar);
 }
 
@@ -190,7 +212,14 @@ function viewMenu(bar: HTMLElement): void {
   ];
   showMenu(document.body, r?.left ?? 0, (r?.bottom ?? 0) + 2, items, (a) => post({ type: "nodeCommand", command: a, ids: [...renderer.ia.selection] }), () => renderer.svg.focus({ preventScroll: true }));
 }
+renderer.setSnap(saved?.snap !== false);
+renderer.setHelperLines(saved?.helpers === true);
 toolbar();
+
+/** The command (or palette) form of a toolbar toggle: the same click the user makes. */
+function toggleButton(key: "snap" | "helpers"): void {
+  document.querySelector<HTMLButtonElement>(`.toolbar button[data-toggle="${key}"]`)?.click();
+}
 
 const MAX_SIDE = 16_000;
 const MAX_PIXELS = 16_000_000;
@@ -323,6 +352,8 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
         else if (m.name === "zoomIn") renderer.zoomBy(1.25);
         else if (m.name === "zoomOut") renderer.zoomBy(0.8);
         else if (m.name === "selectAll") renderer.selectAll();
+        else if (m.name === "toggleSnap") toggleButton("snap");
+        else if (m.name === "toggleHelperLines") toggleButton("helpers");
         else renderer.align(m.name);
       }).catch(fail);
       break;

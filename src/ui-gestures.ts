@@ -29,6 +29,14 @@ export interface DragReport {
 export type DiagramGesture =
   | { kind: "select"; id: string; shift?: boolean }
   | { kind: "drag"; id: string; dx: number; dy: number; steps?: number; /** Keep the pointer down this many ms before releasing (a nest needs the target highlighted for a while). */ hold?: number }
+  /** Press on a node and drag it, keeping the button down (drop feedback shows); `dragEnd` then releases it (or cancels with `release: false`). */
+  | { kind: "dragHold"; id: string; dx: number; dy: number; steps?: number }
+  | { kind: "dragEnd"; release?: boolean }
+  /** Type `text` into the palette search field (empty clears it). */
+  | { kind: "paletteSearch"; text: string }
+  /** Turn the toolbar's snap to grid or helper lines toggle on or off. */
+  | { kind: "snap"; on: boolean }
+  | { kind: "helperLines"; on: boolean }
   | { kind: "resize"; id: string; handle: string; dx: number; dy: number }
   | { kind: "key"; key: string; shift?: boolean; ctrl?: boolean; meta?: boolean; alt?: boolean }
   | { kind: "rubber"; x0: number; y0: number; x1: number; y1: number }
