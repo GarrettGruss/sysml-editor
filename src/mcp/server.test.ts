@@ -82,6 +82,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_requirement_part: { op: "add", requirement: "P::ua", part: "require", expression: "true" },
   sysml_add_case_member: { owner: "P::Drive", kind: "actor", name: "driver", type: "Engine" },
   sysml_duplicate_element: { element: "P::Car::engine" },
+  sysml_export_package: { package: "P", file: "x.sysml" },
   sysml_state_action: { state: "P::S", kind: "entry", op: "add", action: "init" },
   sysml_create_variation: { owner: "P", name: "Choices", definition: true, variants: ["a", "b"] },
   sysml_set_variant: { usage: "P::cfg", point: "gear", variant: "low" },
@@ -211,6 +212,9 @@ describe("MCP server over HTTP", () => {
         host.disk.set(ROOT + "m.sysml", M_TEXT);
         index.setDocument(ROOT + "m.sysml", M_TEXT);
         diagrams.files.delete("car.sysmld");
+        host.buffers.delete(ROOT + "x.sysml");
+        host.disk.delete(ROOT + "x.sysml");
+        index.removeDocument(ROOT + "x.sysml");
         diagrams.files.set("ports-general.sysmld", fixtureDiagram("ports-general.sysmld"));
       };
       reset();

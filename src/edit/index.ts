@@ -27,4 +27,5 @@ export { planDeleteImpact, formatDeleteImpact, type DeleteImpactReport } from ".
 export { parseShorthand, looksLikeShorthand, planSetSubsetting, planSetRedefinition, type Shorthand, type ShorthandResult } from "./shorthand.js";
 export { planAddRequirementConstraint, planAddStakeholder, planAddFramedConcern, requirementPartKind, stakeholderProblem, type RequirementPartKind } from "./requirement-parts.js";
 export { planAddVariant, planCreateVariation, planSetVariation, planMarkVariant, planSetVariant, choiceMember, choiceText, chosenVariant, type VariantSpec, type VariationSpec } from "./variability.js";
+export { planExportPackage, planImportPackage, type ExportPackageOptions } from "./export-package.js";
 export { planInclude, includeProblem, isUseCase } from "./use-case.js";

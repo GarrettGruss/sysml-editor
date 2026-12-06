@@ -43,8 +43,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 8. Package export and templates (#65)
 
-- [ ] 8.1 `planExportPackage` rewriting imports so references resolve; test in `src/edit/export-package.test.ts`
-- [ ] 8.2 New-from-template and import wizard; integration test; agent tool `sysml_export_package` with a tool test
+- [x] 8.1 `planExportPackage` rewriting imports so references resolve; test in `src/edit/export-package.test.ts`
+- [x] 8.2 New-from-template and import wizard; integration test; agent tool `sysml_export_package` with a tool test
 
 ## 9. Canvas tools (#380)
 
@@ -86,10 +86,10 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 16a. Editor context and lasso select (#403, #404)
 
-- [ ] 16a.1 Selection state for tree, requirements and text plus `lastSurface`; additive output schema; tests in `src/agent-tools/editor-context.test.ts`
-- [ ] 16a.2 Integration test: select in tree, requirements editor and text, and read the context
-- [ ] 16a.3 `src/webview/diagram/lasso.ts` polygon hit tests; unit tests in `src/webview/diagram/lasso.test.ts`
-- [ ] 16a.4 Lasso toggle and Alt-drag, Shift add, Esc cancel; integration test of the gesture and that `selected` reports it
+- [x] 16a.1 Selection state for tree, requirements and text plus `lastSurface`; additive output schema; tests in `src/agent-tools/editor-context.test.ts`
+- [x] 16a.2 Integration test: select in tree, requirements editor and text, and read the context
+- [x] 16a.3 `src/webview/diagram/lasso.ts` polygon hit tests; unit tests in `src/webview/diagram/lasso.test.ts`
+- [x] 16a.4 Lasso toggle and Alt-drag, Shift add, Esc cancel; integration test of the gesture and that `selected` reports it
 
 ## 16. Agent tools for new kinds and use cases (#378)
 

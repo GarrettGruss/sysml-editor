@@ -27,13 +27,13 @@ The tools only work while VS Code is open on the workspace with the SysML Editor
 2. `sysml_get_element_tree` (subtree by qualified name) and `sysml_get_element` for details, relationships, file and lines.
 3. `sysml_validate` for syntax errors and unresolved names.
 4. Requirements: `sysml_read_requirements_document`, `sysml_read_verification_matrix`.
-5. What the user is looking at: `sysml_get_editor_context`.
+5. What the user is looking at: `sysml_get_editor_context` (the diagram selection, plus `tree`, `requirements` and `text` selections; `lastSurface` says which one the user used last, so "the selected X" means that one).
 
 ## Edit the model
 
 The Properties view in the SysML sidebar shows and edits the selected element (name, type, multiplicity, documentation, relationships; inherited features are read-only with a Redefine button); there is no tool for the panel, because `sysml_set_element_properties` edits the same fields.
 
-Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_duplicate_element`, `sysml_add_case_member`, `sysml_create_variation`, `sysml_set_variant`, `sysml_requirement_part`, `sysml_set_visibility`, `sysml_set_element_properties`, `sysml_create_relationship`, `sysml_set_transition`, `sysml_repair_element`, `sysml_create_requirement`, `sysml_find_replace`.
+Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_duplicate_element`, `sysml_export_package`, `sysml_add_case_member`, `sysml_create_variation`, `sysml_set_variant`, `sysml_requirement_part`, `sysml_set_visibility`, `sysml_set_element_properties`, `sysml_create_relationship`, `sysml_set_transition`, `sysml_repair_element`, `sysml_create_requirement`, `sysml_find_replace`.
 
 - Bulk text changes: `sysml_find_replace` previews by default (names only; `scope: documentation` or `both` is opt-in) and applies as one edit with `apply: true`. Preview first; a name clash refuses the whole replace.
 

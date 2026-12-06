@@ -1,6 +1,7 @@
 /** The VS Code implementation of the diagram service the agent tools use (see `DiagramService`). */
 import * as vscode from "vscode";
 import { entryExists, fsPathToToolPath, resolveToolPath, type FolderInfo } from "../agent-paths.js";
+import { SurfaceTracker, type SurfaceSnapshot } from "../agent-tools/editor-surfaces.js";
 import { validateDiagramPath } from "../agent-tools/diagram-tools.js";
 import { ToolError, type DiagramContent, type EditorState, type DiagramFileInfo, type DiagramImage, type DiagramService, type DiagramWriteResult } from "../agent-tools/types.js";
 import { diagramTargetFolder, type DiagramFiles } from "./commands.js";
@@ -28,7 +29,12 @@ export class VsCodeDiagramService implements DiagramService {
     private readonly provider: DiagramEditorProvider,
     private readonly files: DiagramFiles,
     private readonly folders: () => FolderInfo[],
+    private readonly tracker: SurfaceTracker = new SurfaceTracker(),
   ) {}
+
+  surfaces(): SurfaceSnapshot {
+    return this.tracker.snapshot();
+  }
 
   isTrusted(): boolean {
     return vscode.workspace.isTrusted;
