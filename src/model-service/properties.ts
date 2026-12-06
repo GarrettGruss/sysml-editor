@@ -18,11 +18,13 @@ export interface ElementRef {
 /** Identifies the declaration, so an edit aimed at a stale id is refused. */
 export const fingerprint = (el: Element): string => `${el.kind}|${el.name ?? ""}|${el.range.start.offset}`;
 
-export type FieldName = "name" | "shortName" | "type" | "multiplicity" | "documentation";
-export const FIELD_NAMES: readonly FieldName[] = ["name", "shortName", "type", "multiplicity", "documentation"];
+export type FieldName = "name" | "shortName" | "type" | "multiplicity" | "visibility" | "documentation";
+export const FIELD_NAMES: readonly FieldName[] = ["name", "shortName", "type", "multiplicity", "visibility", "documentation"];
+/** The values of the visibility field; the empty string is no keyword. */
+export const VISIBILITIES: readonly string[] = ["", "public", "private", "protected"];
 
 /** `null` removes a value; the name cannot be removed. */
-export type FieldChanges = { name?: string } & Partial<Record<Exclude<FieldName, "name">, string | null>>;
+export type FieldChanges = { name?: string; visibility?: "public" | "private" | "protected" | null } & Partial<Record<Exclude<FieldName, "name" | "visibility">, string | null>>;
 
 export interface PanelField {
   value: string;
@@ -95,6 +97,7 @@ export function buildProperties(index: ModelIndex, node: ModelNode | undefined, 
     shortName: { value: el.shortName ?? "", ...dis(el.name === undefined ? "This element has no name." : undefined) },
     type: { value: el.types.join(", "), ...dis(typeReason ?? (el.types.length > 1 ? "The element has several types; edit the text." : undefined)) },
     multiplicity: { value: el.multiplicity ?? "", ...dis(typeReason) },
+    visibility: { value: el.visibility ?? "", ...dis(el.owner === undefined ? "Only a member of another element has a visibility." : el.kind === "doc" || el.kind === "comment" ? "A comment has no visibility." : undefined) },
     documentation: { value: el.documentation !== undefined ? unescapeTerminator(el.documentation) : "", ...dis(isStatement ? "A statement has no documentation field." : undefined) },
   };
 
@@ -155,6 +158,7 @@ export function parsePropertiesMessage(m: unknown): PropertiesToHost | undefined
     const changes: Record<string, string | null> = {};
     for (const f of FIELD_NAMES) {
       const v = (x.changes as Record<string, unknown>)[f];
+      if (f === "visibility" && typeof v === "string" && !VISIBILITIES.includes(v)) continue;
       if (typeof v === "string" || (v === null && f !== "name")) changes[f] = v;
     }
     return Object.keys(changes).length ? { type: "setProperties", ref: r, changes: changes as FieldChanges } : undefined;

@@ -1,0 +1,64 @@
+import { describe, expect, test } from "vitest";
+import { ModelIndex } from "../model/index.js";
+import { formatDeleteImpact, planDeleteImpact } from "./delete-impact.js";
+import type { LoadedDiagram } from "./rename.js";
+
+const URI = "file:///w/m.sysml";
+const TEXT = `package P {
+    requirement def R;
+    part def Engine { attribute power; part cyl; }
+    part def Car { part engine : Engine; }
+    part car : Car;
+    requirement r : R;
+    satisfy r by car;
+    part other : Engine;
+    connection link connect car.engine to other;
+    part def Alone;
+}
+`;
+function setup() {
+  const ix = new ModelIndex();
+  ix.setDocument(URI, TEXT);
+  return { ix, q: (qn: string) => ix.findByQualifiedName(qn)[0]! };
+}
+const diagram = (refs: string[]): LoadedDiagram => ({ uri: "file:///w/d.sysmld", doc: { nodes: refs.map((ref, i) => ({ id: `n${i}`, ref })), edges: [], root: "P" } as never });
+
+describe("planDeleteImpact", () => {
+  test("lists owned members and dangling references as the direct effects", () => {
+    const { ix, q } = setup();
+    const r = planDeleteImpact(ix, q("P::Engine"));
+    expect(r.direct.ownedMembers).toEqual(["P::Engine::power", "P::Engine::cyl"]);
+    expect(r.direct.danglingReferences).toBeGreaterThanOrEqual(2); // Car::engine : Engine and other : Engine
+    expect(r.direct.locations.length).toBeGreaterThan(0);
+  });
+
+  test("a requirement satisfied by the element and the relationships that lose an end are indirect", () => {
+    const { ix, q } = setup();
+    const r = planDeleteImpact(ix, q("P::car"));
+    expect(r.indirect.satisfied).toEqual(["r by car"]);
+    expect(r.indirect.relationships.some((s) => s.startsWith("satisfy"))).toBe(true);
+    expect(r.indirect.relationships.some((s) => s.includes("connect"))).toBe(true);
+  });
+
+  test("counts diagram nodes of the element and of what it owns, per file", () => {
+    const { ix, q } = setup();
+    const r = planDeleteImpact(ix, q("P::Engine"), [diagram(["P::Engine", "P::Engine::power", "P::Car", "P::EngineX"])]);
+    expect(r.indirect.diagramNodes).toEqual([{ uri: "file:///w/d.sysmld", count: 2 }]);
+  });
+
+  test("an unused element has no effects", () => {
+    const { ix, q } = setup();
+    const r = planDeleteImpact(ix, q("P::Alone"));
+    expect(r.direct).toMatchObject({ ownedMembers: [], danglingReferences: 0 });
+    expect(r.indirect).toEqual({ diagramNodes: [], relationships: [], satisfied: [] });
+    expect(formatDeleteImpact(r)).toContain("Indirect: none.");
+  });
+
+  test("formats direct and indirect lines", () => {
+    const { ix, q } = setup();
+    const text = formatDeleteImpact(planDeleteImpact(ix, q("P::car"), [diagram(["P::car"])]));
+    expect(text).toContain("Direct:");
+    expect(text).toContain("1 diagram node");
+    expect(text).toContain("no longer satisfied");
+  });
+});

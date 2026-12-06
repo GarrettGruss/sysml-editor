@@ -48,6 +48,11 @@ export function registerModelCommands(deps: { model: WorkspaceModel; actions: Mo
       if (!el) return noElement();
       await deps.actions.replaceReference({ element: el });
     }),
+    registerCommand("sysml.tree.setType", async (node?: ModelNode) => {
+      const el = await elementOf(node);
+      if (!el) return noElement();
+      await deps.actions.setType({ element: el });
+    }),
     registerCommand("sysml.tree.reverse", async (node?: ModelNode) => {
       const el = await elementOf(node);
       if (!el) return noElement();
@@ -79,6 +84,11 @@ export function registerModelCommands(deps: { model: WorkspaceModel; actions: Mo
       const doc = deps.diagrams.activeDocument();
       if (!doc) return void showInfo("Open a diagram first: Duplicate needs a diagram editor to be active.");
       await deps.diagrams.duplicateSelection(doc);
+    }),
+    registerCommand("sysml.diagram.deleteImpact", async () => {
+      const doc = deps.diagrams.activeDocument();
+      if (!doc) return void showInfo("Open a diagram first: Deletion Impact needs a diagram editor to be active.");
+      await deps.diagrams.deleteSelectionFromModel(doc, true);
     }),
     registerCommand("sysml.diagram.deleteFromModel", async () => {
       const doc = deps.diagrams.activeDocument();

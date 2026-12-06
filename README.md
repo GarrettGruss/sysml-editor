@@ -60,6 +60,12 @@ Add Child, Rename (F2), Delete, Redefine Inherited Feature and Create Relationsh
 
 **Duplicate...** (Ctrl+D in the tree) copies the selected elements, with their owned contents and their own types and specializations by default, under a unique name (`Name_copy`) in the same or a chosen owner. In a diagram, Ctrl+D or **Duplicate** in a node's menu does the same and adds a node for each copy beside its original (the node position stays in memory until you save the diagram). It is one edit and one Undo; a forbidden owner or a name clash is refused and nothing changes.
 
+**Deletion impact.** **Delete...** in the tree and **Delete from Model...** in a diagram show a report before they ask: the direct effects (the elements deleted with it and the references elsewhere that will no longer resolve) and the indirect ones (diagram nodes, relationships that lose an end, requirements that are no longer satisfied). **Alt+Delete** on a selected diagram node or line always opens that report first. Agents get the same report from `sysml_delete_impact` before deleting.
+
+**Shorthand labels.** Renaming a node in a diagram accepts `name <short> :> base : Type [0..*]` and `:>> redefined`: the name, short name, subsetting, type and multiplicity it gives are set as one edit, and a mistake is reported with the offending token and changes nothing. **Visibility** (public, private, protected) is a choice in the Properties view, applied at once (agents: `sysml_set_visibility`).
+
+**Model browser.** **Replace Reference...** and **Set Type...** pick the new element from a quick-pick tree over the model instead of a flat list. **Redefine Inherited Feature...** (tree, and **Redefine Inherited Feature...** in a diagram node's menu) also offers nested features such as `engine.power`, written as `:>> engine.power`; the definition that declares the feature is never changed.
+
 ### Find and replace across the model
 
 **Find and Replace in Model...** lists every planned rename in a checkable preview, follows references and diagram files, and applies the rest as one undoable edit.

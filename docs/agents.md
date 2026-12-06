@@ -23,6 +23,8 @@ VS Code is open on that workspace.
 | `sysml_create_element` | Create an element (part, port, definition, ...) in an owner's `.sysml` source; optionally also place it on a diagram. |
 | `sysml_delete_element` | Delete an element from the model (its declaration and body, and its entries on every diagram). Not the same as removing it from a diagram. |
 | `sysml_rename_element` | Rename an element, every reference to it, and the diagram files that refer to it. |
+| `sysml_delete_impact` | Preview what deleting an element changes, without changing anything: direct effects (owned elements deleted with it, references that would no longer resolve) and indirect ones (diagram nodes, relationships that lose an end, requirements no longer satisfied). Call it before `sysml_delete_element`. |
+| `sysml_set_visibility` | Set `public`, `private` or `protected` in front of a member's declaration (`none` removes it). Saved at once, one undo step; refused for a top-level element or an inherited feature. |
 | `sysml_duplicate_element` | Duplicate one or more elements (`elements`, or `element`) under a unique name (`Name_copy`, `Name_copy2`) into the same owner or into `owner`. Copies owned members and the copy's own outgoing references by default (`withContents: false`, `withReferences: false` leave them out); connections to elements outside the copy are not duplicated. One edit and one undo step; returns `created`. Refused, with nothing changed, for a forbidden owner, a clashing explicit `name`, and read-only content. |
 | `sysml_find_replace` | Find and replace across the model. Names only by default (each match is renamed with its references and diagram entries); `scope: documentation` or `both` also changes `doc` text. Previews by default (`items`, `count`); `apply: true` applies everything as one edit and one undo step. Refused, with the clashes listed, when a new name would collide. |
 | `sysml_set_element_properties` | Change name, short name, type, multiplicity, documentation or the `value` of an attribute (`attribute id = "x";`, a string, number, boolean or `{ raw }`) of an element, or add (`addMetadata`) and remove (`removeMetadata`) metadata usages: `#Tag` prefixes and `@Annotation { attr = value; }` members. |
@@ -85,7 +87,7 @@ and the model read tools) keep working.
 
 ## Model edits
 
-`sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_duplicate_element`, `sysml_find_replace`, `sysml_set_element_properties`,
+`sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_duplicate_element`, `sysml_set_visibility`, `sysml_find_replace`, `sysml_set_element_properties`,
 `sysml_create_relationship`, `sysml_redefine_feature` and `sysml_set_transition` change the SysML text, the source of truth. They go through the same operations as the tree
 (Add Child, Rename, Delete) and the diagram editor (palette, connection tool, Delete from Model, inline rename, properties panel), so an agent and a
 person making the same edit produce byte-identical text (a parity test runs each operation both ways).

@@ -79,6 +79,8 @@ const INPUTS: Record<string, unknown> = {
   sysml_delete_element: { element: "P::Car::engine" },
   sysml_rename_element: { element: "P::Engine", newName: "Motor" },
   sysml_duplicate_element: { element: "P::Car::engine" },
+  sysml_delete_impact: { element: "P::Car::engine" },
+  sysml_set_visibility: { element: "P::Car::engine", visibility: "private" },
   sysml_find_replace: { find: "Engine", replace: "Motor" },
   sysml_set_element_properties: { element: "P::Car::engine", multiplicity: "2" },
   sysml_create_relationship: { kind: "connection", owner: "P::Car", source: "P::Car::engine", target: "P::Car::gearbox" },

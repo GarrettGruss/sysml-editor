@@ -101,6 +101,13 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_create_element: edit({ warning: str, created: element, diagram: obj({ path: str, placed: bool }) }),
   sysml_delete_element: edit({ deleted: str, alsoDeleted: str, warning: str, remainingReferences: int, remainingReferenceLocations: strings }),
   sysml_rename_element: edit({ warning: str, oldQualifiedName: str, qualifiedName: str, referencesUpdated: int, couldNotJudge: int }),
+  sysml_delete_impact: obj({
+    target: str,
+    direct: obj({ ownedMembers: strings, danglingReferences: int, locations: objs, unjudged: int }, ["ownedMembers", "danglingReferences", "locations", "unjudged"]),
+    indirect: obj({ diagramNodes: objs, relationships: strings, satisfied: strings }, ["diagramNodes", "relationships", "satisfied"]),
+    text: str,
+  }, ["target", "direct", "indirect", "text"]),
+  sysml_set_visibility: edit({ qualifiedName: str }),
   sysml_duplicate_element: edit({ duplicated: strings, created: strings }),
   sysml_find_replace: obj({ ...editFields, applied: bool, replaced: int, count: int, items: objs, truncated: bool, skippedReadOnly: int }, []),
   sysml_set_element_properties: edit({ qualifiedName: str }),

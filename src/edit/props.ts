@@ -218,3 +218,25 @@ export function planSetDocumentation(index: ModelIndex, element: Element, docume
   return validatePlan(index, { ok: true, edits: r.edits, description: `Add documentation to ${label}` });
 }
 
+
+/** `public`, `private` or `protected` in front of a member declaration (design D109); `undefined` removes the keyword. */
+export function planSetVisibility(index: ModelIndex, element: Element, visibility: "public" | "private" | "protected" | undefined): PlanResult {
+  const c = checkElement(index, element);
+  if (!c.ok) return c;
+  if (visibility !== undefined && !["public", "private", "protected"].includes(visibility)) return fail(`'${visibility}' is not a visibility; use public, private or protected.`);
+  if (!element.owner) return fail(`${describeElement(element)} is not a member of another element; only a member has a visibility.`);
+  if (element.visibility === visibility) return fail(`${describeElement(element)} is already ${visibility ?? "without a visibility keyword"}.`);
+  const text = c.state.text;
+  const uri = element.uri;
+  let edit: TextEdit;
+  if (element.visibility) {
+    const ds = declStart(text, element);
+    const s = element.range.start.offset;
+    edit = visibility === undefined ? { uri, range: { start: ds, end: s }, newText: "" } : { uri, range: { start: ds, end: ds + element.visibility.length }, newText: visibility };
+  } else {
+    if (visibility === undefined) return fail(`${describeElement(element)} has no visibility keyword to remove.`);
+    const s = element.range.start.offset;
+    edit = { uri, range: { start: s, end: s }, newText: `${visibility} ` };
+  }
+  return validatePlan(index, { ok: true, edits: [edit], description: `Set the visibility of ${describeElement(element)}${visibility ? " to " + visibility : " (removed)"}` });
+}
