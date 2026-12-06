@@ -1014,7 +1014,7 @@ export function registerCursorSync(index: ModelIndex, view: vscode.TreeView<Mode
  * A refresh replaces tree items, and VS Code then drops a selection on them although the elements still
  * exist (a re-index of an unchanged file, #77). Select them again when a refresh, not the user, cleared it.
  */
-export function keepSelectionAcrossRefresh(index: ModelIndex, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log: (m: string) => void): vscode.Disposable {
+export function keepSelectionAcrossRefresh(index: ModelIndex, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log: (m: string) => void, onRestore?: (node: ModelNode) => void): vscode.Disposable {
   let last: readonly ModelNode[] = [];
   let lost: readonly ModelNode[] = [];
   let refreshedAt = 0;
@@ -1028,7 +1028,10 @@ export function keepSelectionAcrossRefresh(index: ModelIndex, view: vscode.TreeV
       if (!again.length || view.selection.length) { lost = []; return; }
       if (!view.visible) { lost = []; return; }
       void (async () => {
-        for (const n of again) await provider.revealNode(view, n, log, true, "selection restore after refresh");
+        for (const n of again) {
+          onRestore?.(n);
+          await provider.revealNode(view, n, log, true, "selection restore after refresh");
+        }
         if (!view.selection.length && Date.now() - refreshedAt < 1000) schedule();
         else lost = [];
       })();

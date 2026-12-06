@@ -107,6 +107,9 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   // The tree selection follows into the open diagrams that show it (D118). A tree selection that a diagram selection itself caused is
   // ignored: only that one node, and only briefly. Any other tree selection (a click, a reveal from elsewhere) follows at once.
   const diagramDriven = new DiagramDrivenGuard();
+  // A selection the tree restores after a refresh dropped it is not a user selection either: following it would undo a diagram
+  // selection made since (Escape, a click elsewhere).
+  const restored = new DiagramDrivenGuard();
   const diagramRevealOf = diagrams.revealInTree;
   const diagramFollowOf = diagrams.followInTree;
   const markDriven = (el: Parameters<NonNullable<typeof diagrams.revealInTree>>[0]) => {
@@ -116,7 +119,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   diagrams.revealInTree = (...a) => { markDriven(a[0]); diagramRevealOf?.(...a); };
   diagrams.followInTree = (...a) => { markDriven(a[0]); diagramFollowOf?.(...a); };
   const followTreeSelection = (nodes: readonly ModelNode[]): void => {
-    if (diagramDriven.isEcho(nodes) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
+    if (diagramDriven.isEcho(nodes) || restored.isEcho(nodes) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
     const hits: { uri: string; itemId: string }[] = [];
     for (const n of nodes) {
       const el = resolveNode(model.index, n);
@@ -173,7 +176,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     uiDriver,
     provider,
     view,
-    keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m)),
+    keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m), (n) => restored.mark(n.id)),
     view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
     ...registerLibraryCommands(),
     view.onDidExpandElement((e) => provider.setExpanded(e.element, true)),
