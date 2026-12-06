@@ -1825,7 +1825,7 @@
       {
         "name": "sysml_create_element",
         "displayName": "SysML: Create Element",
-        "modelDescription": "Create a new element in the model by inserting its declaration into the owner's .sysml source, exactly as the diagram palette and the tree's Add Child do (minimal text edit, indentation copied, a body created when the owner ends in `;`). `owner` is the qualified name of the package, definition or usage to add it to (a feature a usage only inherits cannot be the owner; add to the usage itself). `kind` is one of: package, part def, port def, attribute def, item def, action def, state def, requirement def, verification def, use case def, part, port, attribute, item, action, state, requirement, verification, use case, exhibit state, fork, join, decide, merge, start, done, actor, subject, timeslice, snapshot. `state` and `state def` add states (inside a state or state definition they are nested states); `fork`, `join`, `decide` and `merge` add control nodes and are only allowed inside an action or action definition: give them a name, because successions refer to nodes by name. `start` and `done` add the action's start node (`first start;`, first in the body) and done node (`then done;`, last; it needs a node to follow), once each, only inside an action or action definition, and take no `name`; inside a state or state definition, `start` writes `entry; then <target>;` (`target` is the state it leads into, default the only or first state) and `done` writes `then done;` after the last state. `exhibit state` adds `exhibit state <name>;` to a part or part definition (a State Transition View can be made from it); entry, do and exit actions of a state are changed with sysml_state_action. Optional `value` for an attribute (`attribute id = \"NENA-i3\";`), `type` (qualified name or name of a definition of the matching kind; an import is added when needed; a bare scalar name such as `String`, `Integer`, `Real` or `Boolean` resolves to `ScalarValues::String` etc. when nothing else has that name, with the import added), `multiplicity` (e.g. 0..1 or *), `shortName` and `documentation`. `ref: true` adds a reference usage (`ref item standard : Standards::IetfSip;`) that cites an element instead of owning one: give `type` as the cited element's definition. `metadata` adds metadata usages in the same edit (`#Capability` prefixes and `@Vision { text = \"...\"; }` annotations). With `diagram`, a node for the new element is also placed on that diagram. The edit is applied directly, the file is saved, and the user can undo it in one step. Returns JSON with the new element's qualifiedName, the files changed and (with `diagram`) the placement. Refused for files with syntax errors, in an untrusted workspace and for names that already exist in the owner. Not for deleting (sysml_delete_element) or changing (sysml_set_element_properties).",
+        "modelDescription": "Create a new element in the model by inserting its declaration into the owner's .sysml source, exactly as the diagram palette and the tree's Add Child do (minimal text edit, indentation copied, a body created when the owner ends in `;`). `owner` is the qualified name of the package, definition or usage to add it to (a feature a usage only inherits cannot be the owner; add to the usage itself). `kind` is one of: package, part def, port def, attribute def, item def, action def, state def, requirement def, verification def, use case def, part, port, attribute, item, action, state, requirement, verification, use case, exhibit state, fork, join, decide, merge, start, done, actor, subject, require constraint, assume constraint, frame concern, timeslice, snapshot. `state` and `state def` add states (inside a state or state definition they are nested states); `fork`, `join`, `decide` and `merge` add control nodes and are only allowed inside an action or action definition: give them a name, because successions refer to nodes by name. `start` and `done` add the action's start node (`first start;`, first in the body) and done node (`then done;`, last; it needs a node to follow), once each, only inside an action or action definition, and take no `name`; inside a state or state definition, `start` writes `entry; then <target>;` (`target` is the state it leads into, default the only or first state) and `done` writes `then done;` after the last state. `exhibit state` adds `exhibit state <name>;` to a part or part definition (a State Transition View can be made from it); entry, do and exit actions of a state are changed with sysml_state_action. Optional `value` for an attribute (`attribute id = \"NENA-i3\";`), `type` (qualified name or name of a definition of the matching kind; an import is added when needed; a bare scalar name such as `String`, `Integer`, `Real` or `Boolean` resolves to `ScalarValues::String` etc. when nothing else has that name, with the import added), `multiplicity` (e.g. 0..1 or *), `shortName` and `documentation`. `ref: true` adds a reference usage (`ref item standard : Standards::IetfSip;`) that cites an element instead of owning one: give `type` as the cited element's definition. `metadata` adds metadata usages in the same edit (`#Capability` prefixes and `@Vision { text = \"...\"; }` annotations). With `diagram`, a node for the new element is also placed on that diagram. The edit is applied directly, the file is saved, and the user can undo it in one step. Returns JSON with the new element's qualifiedName, the files changed and (with `diagram`) the placement. Refused for files with syntax errors, in an untrusted workspace and for names that already exist in the owner. Not for deleting (sysml_delete_element) or changing (sysml_set_element_properties).",
         "toolReferenceName": "sysmlCreateElement",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1872,6 +1872,9 @@
                 "done",
                 "actor",
                 "subject",
+                "require constraint",
+                "assume constraint",
+                "frame concern",
                 "timeslice",
                 "snapshot"
               ],
@@ -2846,6 +2849,73 @@
           "required": [
             "usage",
             "point"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_requirement_part",
+        "displayName": "SysML: Requirement Part",
+        "modelDescription": "Add or remove a part of a requirement: a `require constraint` or `assume constraint` (`require constraint required { x > 1 }`), a `stakeholder` that refers to an existing part usage (`stakeholder ownerRole ::> owner;`) or a framed concern (`frame concern framed;`). `op: \"add\"` needs `requirement` (a requirement or requirement definition; a stakeholder also goes into a concern) and `part`: `require`, `assume` (optional `expression`, written inside the braces), `stakeholder` (`partUsage`: the qualified name of a part usage; anything else is refused) or `concern` (optional `concernDefinition`). `name` is optional; the default is unique in the requirement. `op: \"remove\"` needs `element`, the qualified name of the part (returned by add, listed by sysml_get_element), and deletes that member. Saved at once, one undo step. Refused, with nothing changed, for an owner that is not a requirement, a stakeholder that is not a part usage, a name that exists, library or read-only files, files with syntax errors and an untrusted workspace. Returns JSON with the created qualifiedName.",
+        "toolReferenceName": "sysmlRequirementPart",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-diagram"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "add",
+                "remove"
+              ]
+            },
+            "requirement": {
+              "type": "string",
+              "minLength": 1,
+              "description": "add: qualified name of the requirement (or concern, for a stakeholder)."
+            },
+            "part": {
+              "type": "string",
+              "enum": [
+                "require",
+                "assume",
+                "stakeholder",
+                "concern"
+              ],
+              "description": "add: what to add."
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "add: name of the part."
+            },
+            "expression": {
+              "type": "string",
+              "description": "add require or assume: the constraint expression as source text, on one line."
+            },
+            "partUsage": {
+              "type": "string",
+              "minLength": 1,
+              "description": "add stakeholder: qualified name of an existing part usage."
+            },
+            "concernDefinition": {
+              "type": "string",
+              "minLength": 1,
+              "description": "add concern: qualified name of a concern definition that types the framed concern."
+            },
+            "element": {
+              "type": "string",
+              "minLength": 1,
+              "description": "remove: qualified name of the part."
+            }
+          },
+          "required": [
+            "op"
           ],
           "additionalProperties": false
         }

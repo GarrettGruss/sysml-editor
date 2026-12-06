@@ -350,6 +350,17 @@ describe("view model: derived edges (D72, D73)", () => {
   });
 });
 
+describe("view model: requirement parts (D117)", () => {
+  const text = "package P { part def U; part u : U; requirement def R { require constraint c1 { true } assume constraint a1 { } stakeholder s1 ::> u; frame concern fc; } }";
+  it("a requirement lists its parts in compartments", () => {
+    const ix = new ModelIndex();
+    ix.setDocument("file:///ws/m.sysml", text);
+    const doc: DiagramDocument = { version: 1, kind: "requirements", root: "P", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::R" }], edges: [] };
+    const n = buildViewModel(doc, resolveDiagram(doc, ix), ix).nodes[0]!;
+    expect(n.compartments!.map((c) => [c.title, c.lines])).toEqual([["require", ["c1"]], ["assume", ["a1"]], ["stakeholders", ["s1 ::> u"]], ["frames", ["fc"]]]);
+  });
+});
+
 describe("view model: occurrences and variability (D113, D116)", () => {
   const text = "package P { part def Car { timeslice t1; snapshot s1 : Car; } variation part def Choices { variant part a; } part plain; }";
   const vm = () => {

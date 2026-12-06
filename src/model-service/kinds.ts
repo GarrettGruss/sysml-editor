@@ -14,6 +14,9 @@ export const PORTION_KINDS = ["timeslice", "snapshot"];
 const PORTION_OWNERS = new Set(["occurrence", "occurrence def", "item", "item def", "part", "part def", ...PORTION_KINDS]);
 /** The start and done nodes of an action: written as `first start;` and `then done;`, once each (design D113). */
 export const PSEUDO_KINDS = ["start", "done"];
+/** Constraints and framed concerns of a requirement (D117); a stakeholder needs a part usage and is added by `sysml_requirement_part` and the requirements editor. */
+export const REQUIREMENT_PART_KINDS = ["require constraint", "assume constraint", "frame concern"];
+const isRequirementOwner = (e: Element): boolean => e.kind === "requirement" || e.kind === "requirement def";
 /** A state a part exhibits (`exhibit state s;`), only inside a part or a part definition (D113, D115). */
 export const EXHIBIT_KIND = "exhibit state";
 /** Actors and the subject of a use case (D121): members of a `use case` or `use case def`. */
@@ -23,7 +26,7 @@ const isUseCaseOwner = (e: Element): boolean => e.kind === "use case" || e.kind 
 export const ALL_KINDS: readonly string[] = [...DEFINITION_KINDS, ...USAGE_KINDS, EXHIBIT_KIND];
 
 /** Every kind an agent can create (the control nodes only inside actions). */
-export const CREATABLE_KINDS: readonly string[] = [...ALL_KINDS, ...CONTROL_KINDS, ...PSEUDO_KINDS, ...CASE_MEMBER_KINDS, ...PORTION_KINDS];
+export const CREATABLE_KINDS: readonly string[] = [...ALL_KINDS, ...CONTROL_KINDS, ...PSEUDO_KINDS, ...CASE_MEMBER_KINDS, ...REQUIREMENT_PART_KINDS, ...PORTION_KINDS];
 
 const isActionOwner = (e: Element): boolean => e.kind === "action" || e.kind === "action def";
 const isStateOwner = (e: Element): boolean => e.kind === "state" || e.kind === "state def" || e.kind === "exhibit state";
@@ -38,7 +41,7 @@ export function allowedChildKinds(owner: Element): string[] {
   if (isActionOwner(owner)) return [...USAGE_KINDS, ...CONTROL_KINDS, ...PSEUDO_KINDS];
   if (isStateOwner(owner)) return [...USAGE_KINDS, ...PSEUDO_KINDS];
   if (isUseCaseOwner(owner)) return [...USAGE_KINDS, ...CASE_MEMBER_KINDS, ...portions];
-  return [...USAGE_KINDS, ...(isPartOwner(owner) ? [EXHIBIT_KIND] : []), ...portions];
+  return [...USAGE_KINDS, ...(isPartOwner(owner) ? [EXHIBIT_KIND] : []), ...(isRequirementOwner(owner) ? REQUIREMENT_PART_KINDS : []), ...portions];
 }
 
 /** Why `kind` cannot be added to `owner`, or undefined when it can. The only check of a kind that comes from outside. */
