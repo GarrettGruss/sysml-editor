@@ -18,7 +18,7 @@ import { startMcpServer, tokenMatches, type RunningMcpServer } from "./server.js
 
 const ROOT = "file:///w/";
 const index = new ModelIndex();
-const M_TEXT = "package P { part def Engine; part def Car { part engine : Engine; part gearbox; attribute n = 1; } requirement def Req; requirement def Req2; requirement ua; requirement ub; state def S { state off; state on; transition t1 first off then on; } action def Act { action a1; action a2; } part def Pt { part x; part y; } part pt1 : Pt; }";
+const M_TEXT = "package P { part def Engine; part def Car { part engine : Engine; part gearbox; attribute n = 1; } requirement def Req; requirement def Req2; requirement ua; requirement ub; state def S { state off; state on; transition t1 first off then on; } action def Act { action a1; action a2; } part def Pt { part x; part y; } part pt1 : Pt; use case def Drive; use case def Park; }";
 index.setDocument(ROOT + "m.sysml", M_TEXT);
 index.setDocument(ROOT + "DoDAF.sysml", readFileSync(path.join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8")); // sysml_dodaf_generate needs the library
 index.setDocument(ROOT + "bad.sysml", "package Q { part x : Nope; }");
@@ -79,6 +79,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_create_element: { owner: "P::Car", kind: "part", name: "wheel", type: "Engine" },
   sysml_delete_element: { element: "P::Car::engine" },
   sysml_rename_element: { element: "P::Engine", newName: "Motor" },
+  sysml_add_case_member: { owner: "P::Drive", kind: "actor", name: "driver", type: "Engine" },
   sysml_duplicate_element: { element: "P::Car::engine" },
   sysml_set_expression: { element: "P::Car::n", text: "2 + 3" },
   sysml_delete_impact: { element: "P::Car::engine" },

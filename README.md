@@ -120,6 +120,10 @@ The **Properties** view below the tree shows the selected element's name, kind, 
 
 ![Requirements editor with ids, names, text and satisfied-by links](docs/images/requirements-editor.png)
 
+### Build use cases
+
+In a General diagram the **Use case def**, **Use case** and **Actor** palette items add `use case def U;`, `use case u : U;` and `actor a;` (an actor goes into a use case node), and the **Include** tool draws `include use case i : U;` from the including use case to the included use case definition. The same elements are created from the tree's Add Child, and by agents with `sysml_create_element` (`use case def`, `use case`), `sysml_add_case_member` (actor, subject) and `sysml_create_relationship` with kind `include`. Each is saved at once and undone in one step.
+
 ### Work with AI agents
 
 Agents read, validate and edit the model and diagrams through MCP tools (`sysml_*`) with the same operations as the UI, and can ask what you are looking at; the guides ship in the server via `sysml_guide`. See [docs/agents.md](docs/agents.md).

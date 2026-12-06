@@ -93,8 +93,8 @@ Order (performance 21 and markdown preview 22 last): small and independent first
 
 ## 16. Agent tools for new kinds and use cases (#378)
 
-- [ ] 16.2 `use case def`, `use case`, actor, subject and `include` in `sysml_create_element`, `sysml_add_case_member`, `sysml_create_relationship`, `sysml_relationship_kinds`; handler tests in `src/agent-tools/use-case-tool.test.ts`
-- [ ] 16.3 Use case, actor and include palette items; palette test; update the sysml-modeling guide
+- [x] 16.2 `use case def`, `use case`, actor, subject and `include` in `sysml_create_element`, `sysml_add_case_member`, `sysml_create_relationship`, `sysml_relationship_kinds`; handler tests in `src/agent-tools/use-case-tool.test.ts`
+- [x] 16.3 Use case, actor and include palette items; palette test; update the sysml-modeling guide
 
 - [ ] 16.1 `sysml_create_timeslice` and related handlers; handler tests; agent testability coverage test
 
