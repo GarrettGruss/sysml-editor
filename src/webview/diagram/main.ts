@@ -159,6 +159,16 @@ function toolbar(): void {
   add("Find", "Find a node by its label (Ctrl+F)", () => renderer.openFind());
   add("+", "Zoom in", () => renderer.zoomBy(1.25));
   add("\u2212", "Zoom out", () => renderer.zoomBy(0.8));
+  const lasso = document.createElement("button");
+  lasso.type = "button";
+  lasso.textContent = "Lasso";
+  lasso.title = "Lasso select: drag a loop on empty canvas to select every node and line it touches (Alt-drag does the same; Shift adds, Esc cancels)";
+  lasso.setAttribute("aria-label", lasso.title);
+  lasso.setAttribute("aria-pressed", "false");
+  lasso.setAttribute("data-testid", "tb-lasso");
+  lasso.addEventListener("click", () => { renderer.setLassoMode(!renderer.lassoOn); renderer.svg.focus({ preventScroll: true }); });
+  renderer.onLassoModeChange = (on) => { lasso.setAttribute("aria-pressed", String(on)); lasso.classList.toggle("active", on); };
+  bar.append(lasso);
   add("Auto-layout", "Auto-layout: arrange the selected elements again (all of them when none is selected)", () => void autoLayout().catch(fail));
   add("Direction", "Toggle the layout direction between down and right; use Auto-layout to apply it", () => {
     const k = current?.kind;

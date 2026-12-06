@@ -209,6 +209,7 @@ export interface RequirementsMetrics {
 
 export type WebviewToHost =
   | { type: "ready" }
+  | { type: "selected"; qn?: string }
   | { type: "intent"; intent: Intent }
   | { type: "viewChanged"; view: ViewMode }
   | { type: "error"; message: string }

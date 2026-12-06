@@ -395,6 +395,18 @@ const showHideMembers: ToolDefinition = {
 
 // ------------------------------------------------------------------ sysml_get_editor_context
 
+/** The additive fields of sysml_get_editor_context (D122): the selections outside the diagram editor and the surface used last. */
+function surfaceFields(ctx: ToolContext, svc: DiagramService): Record<string, unknown> {
+  const s = svc.surfaces?.();
+  const named = (qn: string) => ({ qualifiedName: qn, ...(ctx.index.findByQualifiedName(qn)[0] ? { kind: ctx.index.findByQualifiedName(qn)[0]!.kind } : {}) });
+  return {
+    tree: (s?.tree ?? []).map(named),
+    requirements: (s?.requirements ?? []).map(named),
+    text: s?.text ? { file: ctx.uriToPath(s.text.uri) ?? s.text.uri, cursor: s.text.cursor !== undefined ? named(s.text.cursor) : null, selection: s.text.selection.map(named) } : null,
+    lastSurface: s?.lastSurface ?? null,
+  };
+}
+
 const getEditorContext: ToolDefinition = {
   name: "sysml_get_editor_context",
   description:
@@ -402,14 +414,16 @@ const getEditorContext: ToolDefinition = {
     "`focused` says whether that diagram is in the active tab; when the user is elsewhere (for example in the chat) it is the diagram they last used that is still visible. Use it to resolve \"this\", \"here\" or \"the selected part\" in the user's request. Returns JSON { activeDiagram: { path, kind, root, focused } | null, hovered: item | null, selected: item[], openDiagrams: string[] }. " +
     "`activeDiagram` is null when no diagram is visible (then `hovered` is null and `selected` is empty). Each item is { id, type: node | edge, element?, resolved } as in sysml_read_diagram (a line the view derives from the model, such as typing or composition, has `derived: true` with its relationship and end node ids instead of an element): " +
     "`id` is the diagram node or edge id; `element` has the qualified name (or, for an unnamed statement such as a succession, a locator) to use with the other tools. " +
-    "`hovered` is cleared when the pointer leaves the diagram or the diagram is hidden. `openDiagrams` lists the other diagrams open in editors. Read-only.",
+    "`hovered` is cleared when the pointer leaves the diagram or the diagram is hidden. `openDiagrams` lists the other diagrams open in editors. " +
+    "It also reports the other places the user selects: `tree` (the elements selected in the Model tree, { qualifiedName, kind }), `requirements` (the requirement or section selected in the requirements editor), `text` ({ file, cursor, selection } for a .sysml text editor: the element at the cursor and the elements of the selected text; null when none) and `lastSurface` (diagram, tree, requirements or text: where the user selected last, so when the places disagree \"the selected X\" means the one named there; null when nothing was selected yet). Read-only.",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   readOnly: true,
   async handler(_input, ctx) {
     const svc = service(ctx);
     const st = svc.editorState();
     const openDiagrams = [...st.open].sort();
-    if (!st.active) return json({ activeDiagram: null, hovered: null, selected: [], openDiagrams });
+    const more = surfaceFields(ctx, svc);
+    if (!st.active) return json({ activeDiagram: null, hovered: null, selected: [], openDiagrams, ...more });
     const c = await svc.read(st.active.path);
     const d = describeDiagram(c.doc, ctx.index, { sourceOf: c.sourceOf });
     const items = new Map<string, Record<string, unknown>>();
@@ -427,6 +441,7 @@ const getEditorContext: ToolDefinition = {
       hovered: st.active.hover !== undefined ? item(st.active.hover) : null,
       selected: st.active.selection.map(item),
       openDiagrams,
+      ...more,
     });
   },
 };

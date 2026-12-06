@@ -14,6 +14,8 @@ import { PROPERTIES_VIEW_ID, PropertiesViewProvider, wirePropertiesView } from "
 import { registerLibraryCommands } from "./tree/library-commands.js";
 import { makeSourceMapper } from "./diagram/resolve.js";
 import { isFolderNode, nodeForElement, resolveNode, type ModelNode } from "./tree/tree-model.js";
+import { SurfaceTracker, textSelectionOf } from "./agent-tools/editor-surfaces.js";
+import { uriKey } from "./workspace/uri-key.js";
 import { DiagramFiles, registerDiagramCommands } from "./diagram/commands.js";
 import { VsCodeDiagramService } from "./diagram/agent-service.js";
 import { AgentIntegration } from "./agent-integration.js";
@@ -78,7 +80,22 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   diagrams.modelActions = actions;
   const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger);
   const folders = () => (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
-  const diagramService = new VsCodeDiagramService(diagrams, files, folders);
+  const surfaces = new SurfaceTracker();
+  const diagramService = new VsCodeDiagramService(diagrams, files, folders, surfaces);
+  diagrams.onUserSelection = () => surfaces.noteDiagram();
+  requirements.onSelection = (qn) => surfaces.setRequirements(qn);
+  const noteTreeSelection = (nodes: readonly ModelNode[], programmatic: boolean) => {
+    const qns = nodes.flatMap((n) => resolveNode(model.index, n)?.qualifiedName ?? []);
+    surfaces.setTree(qns, !programmatic);
+  };
+  const noteTextSelection = (e: vscode.TextEditorSelectionChangeEvent) => {
+    const d = e.textEditor.document;
+    if (d.uri.scheme !== "file" || !d.uri.path.toLowerCase().endsWith(".sysml")) return;
+    const sel = e.selections[0];
+    if (!sel) return;
+    const st = textSelectionOf(model.index, uriKey(d.uri), d.offsetAt(sel.active), d.offsetAt(sel.start), d.offsetAt(sel.end));
+    if (st) surfaces.setText(st);
+  };
   const agent = new AgentIntegration(model, (m) => log.info(m), String(context.extension.packageJSON.version ?? "0.0.1"), diagramService, {
     service: edit,
     isTrusted: () => vscode.workspace.isTrusted,
@@ -170,6 +187,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     view,
     keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m)),
     view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
+    view.onDidChangeSelection((e) => { const sel = [...e.selection]; const programmatic = provider.takeProgrammatic(sel); setImmediate(() => noteTreeSelection(sel, programmatic)); }),
+    vscode.window.onDidChangeTextEditorSelection(noteTextSelection),
     ...registerLibraryCommands(),
     view.onDidExpandElement((e) => provider.setExpanded(e.element, true)),
     view.onDidCollapseElement((e) => provider.setExpanded(e.element, false)),

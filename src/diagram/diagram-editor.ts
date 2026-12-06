@@ -570,6 +570,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         this.logSelect(doc, p);
         this.followSelection(doc, p.logId);
         this.onUserEvent?.("selection", doc.selection[0]);
+        if (p.panel.active) this.onUserSelection?.();
         break;
       case "model":
         if (m.generation !== undefined && m.generation !== doc.state.generation) {
@@ -1751,6 +1752,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   /** Called for each selection the webview reports (kinds and ids only); the UI driver uses it to tell user actions from agent ones. */
   onUserEvent?: (kind: "selection" | "gesture", id?: string) => void;
+  /** The user changed the selection in a diagram that is in the active tab (not a selection the extension made). */
+  onUserSelection?: () => void;
 
   /** The tutor (D63): bring the diagram to the front and spotlight a node or selector. Throws with the webview's reason. */
   async highlight(uri: vscode.Uri, spec: { node?: string; selector?: string }, text: string): Promise<void> {

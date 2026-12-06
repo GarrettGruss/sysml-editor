@@ -283,6 +283,7 @@ function matrixSection(s: RequirementsState): HTMLElement {
 function select(qn: string): void {
   if (selected === qn) return;
   selected = qn;
+  vscode.postMessage({ type: "selected", qn });
   persist();
   draw();
 }
@@ -962,7 +963,10 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
         scope = m.scope;
         generation = m.generation;
         if (m.view && !saved.view && generation <= 1) view = m.view;
-        if (selected && !state.table.rows.some((r) => r.qn === selected) && !state.matrix?.rows.some((r) => r.qn === selected)) selected = undefined;
+        if (selected && !state.table.rows.some((r) => r.qn === selected) && !state.matrix?.rows.some((r) => r.qn === selected)) {
+          selected = undefined;
+          vscode.postMessage({ type: "selected" });
+        }
         persist();
         draw();
         break;

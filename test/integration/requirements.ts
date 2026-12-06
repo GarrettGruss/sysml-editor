@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { viaLm, viaMcp } from "./diagram-agent.js";
+import { elementRoots } from "./tree-util.js";
 import type { Ctx } from "./diagram-interaction.js";
 import type { DiagramDoc, Failure, Gesture, Metrics, ModelNode, PickItem, ReqMetrics, ReqScope } from "./index.js";
 
@@ -850,6 +851,31 @@ export function requirementsTests(c: Ctx): Test[] {
       assert.strictEqual((await viaLm("sysml_read_verification_matrix", { package: pkg, format: "csv" })).text, csv);
       rmSync(dir, { recursive: true, force: true });
     }, { text: readFileSync(MATRIX_FIXTURE, "utf8").replace(/MiningSpec/g, "ReqM3"), probe: "::Standalone", view: "matrix" })],
+    ["Editor context: selections in the Model tree, the requirements editor and a text editor are reported, and lastSurface names the one used last", scenario("ReqCtx", async ({ file, scope, qn }) => {
+      const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
+      const ctxOf = async () => JSON.parse((await viaMcp(api, "sysml_get_editor_context", {})).text) as { tree: { qualifiedName: string }[]; requirements: { qualifiedName: string }[]; text: { file: string; cursor: { qualifiedName: string } | null; selection: { qualifiedName: string }[] } | null; lastSurface: string | null };
+      // the Model tree
+      let root: ModelNode | undefined;
+      await waitFor(async () => !!(root = (await elementRoots(api)).find((r) => label(r) === "ReqCtx")), 20000, "the tree has the package");
+      const safety = api.provider.getChildren(root).find((x) => label(x) === "Safety")!;
+      await api.view.reveal(safety, { select: true, focus: false });
+      await waitFor(async () => { const x = await ctxOf(); return x.tree[0]?.qualifiedName === qn("Safety") && x.lastSurface === "tree"; }, 10000, "the context reports the tree selection as the last surface");
+      // the requirements editor
+      await gesture(scope, { kind: "click", selector: `tr[data-qn="${qn("Safety::brakeDistance")}"]` });
+      await waitFor(async () => { const x = await ctxOf(); return x.requirements[0]?.qualifiedName === qn("Safety::brakeDistance") && x.lastSurface === "requirements" && x.tree[0]?.qualifiedName === qn("Safety"); }, 10000, "the context reports the selected requirement as the last surface and keeps the tree selection");
+      // a text editor: the cursor, then a selected range
+      const doc = await vscode.workspace.openTextDocument(uriOf(file));
+      const at = doc.getText().indexOf("brakeDistance") + 3;
+      const ed = await vscode.window.showTextDocument(doc, { selection: new vscode.Range(doc.positionAt(at), doc.positionAt(at)) });
+      await waitFor(async () => { const x = await ctxOf(); return x.text?.cursor?.qualifiedName === qn("Safety::brakeDistance") && x.lastSurface === "text" && x.text.file === file; }, 10000, "the context reports the element at the cursor as the last surface");
+      const decl = doc.getText().indexOf("brakeDistance");
+      ed.selection = new vscode.Selection(doc.positionAt(decl), doc.positionAt(decl + "brakeDistance".length));
+      await waitFor(async () => (await ctxOf()).text?.selection.map((e) => e.qualifiedName).join() === qn("Safety::brakeDistance"), 10000, "the selected text names its element");
+      // selecting in the tree again makes the tree the last surface
+      await api.view.reveal(safety, { select: true, focus: false });
+      await waitFor(async () => { const x = await ctxOf(); return x.lastSurface === "tree" && x.tree[0]?.qualifiedName === qn("Safety"); }, 10000, "the tree selection is the last surface again");
+    })],
+
   ];
   return tests;
 }
