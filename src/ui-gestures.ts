@@ -6,7 +6,14 @@
 export type ConnectRelation = "specialization" | "dependency" | "satisfy" | "verify" | "derivation" | "succession" | "transition" | "message" | "flow";
 
 /** Commands on the selected nodes that need the host (pickers, the shared clipboard). */
-export type NodeCommand = "showHideMembers" | "displayRelated" | "copy" | "paste";
+export type NodeCommand = "showHideMembers" | "displayRelated" | "copy" | "paste" | VisibilityCommand;
+
+/** Visibility controls (D111): layout edits of the diagram file, never of the model. */
+export type VisibilityCommand =
+  | "hide" | "fade" | "unfade" | "pin" | "unpin" | "showHidden"
+  | "hideContent" | "showValuedContent" | "resetContent"
+  | "filter" | "expose" | "displayPaths" | "toggleIcons" | "toggleInherited"
+  | "selectSameKind" | "selectSameOwner";
 
 /** What a drag did to the dragged item: the delta asked for, the delta applied, and whether grid snapping or the parent clamp changed it. */
 export interface DragReport {
@@ -51,6 +58,8 @@ export type DiagramGesture =
   | { kind: "legend"; show: boolean }
   /** Click the item with this label in the context menu that is open. */
   | { kind: "menuItem"; label: string }
+  /** Click the toolbar button with this label (for example `View`, which opens a menu whose items `menuItem` clicks). */
+  | { kind: "toolbar"; label: string }
   /** Connection tool: click the source, then the target. */
   | { kind: "connect"; source: string; target: string; relation?: ConnectRelation }
   /**

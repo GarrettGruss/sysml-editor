@@ -1188,6 +1188,191 @@
         ]
       }
     },
+    "sysml_diagram_view": {
+      "description": "Change what a diagram shows and how prominently, without touching the model: hide or show nodes, fade or unfade them, pin or unpin them (a pinned node keeps its place on auto layout), turn the node icons and the inherited members on or off, and expose a package (the diagram then draws the package's members, those of nested packages too with `recursive`). Node ids come from sysml_read_diagram; every edit is stored in the diagram's view state. A layout edit: the model is never changed, and the diagram stays unsaved until the user saves it; applied as an undoable edit when the diagram is open in an editor, written to the file otherwise. Returns JSON with `applied`, `edit: \"layout\"`, `added` (nodes drawn by expose) and the diagram. Not available in an untrusted workspace.",
+      "readOnly": false,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "full": {
+            "type": "boolean",
+            "description": "Return the full node and edge list in `diagram` instead of the default summary (counts)."
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams."
+          },
+          "hide": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "description": "Node ids to hide (they and what they contain are not drawn)."
+          },
+          "show": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "description": "Node ids to show again."
+          },
+          "fade": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "description": "Node ids to draw faded."
+          },
+          "unfade": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "description": "Node ids to draw normally again."
+          },
+          "pin": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "description": "Node ids to pin."
+          },
+          "unpin": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "description": "Node ids to unpin."
+          },
+          "showAllHidden": {
+            "type": "boolean",
+            "description": "Show every hidden node."
+          },
+          "icons": {
+            "type": "boolean",
+            "description": "Draw (true) or do not draw (false) a SysML icon on each node."
+          },
+          "inheritedMembers": {
+            "type": "boolean",
+            "description": "Show (true) or hide (false) inherited members, including those of standard libraries."
+          },
+          "expose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Qualified name of a package to expose; its members are drawn."
+          },
+          "recursive": {
+            "type": "boolean",
+            "description": "With `expose`: also draw the members of nested packages."
+          },
+          "stopExposing": {
+            "type": "boolean",
+            "description": "Stop exposing the package (the nodes drawn stay)."
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "applied": {
+            "type": "string",
+            "description": "editor, file or none."
+          },
+          "note": {
+            "type": "string"
+          },
+          "diagram": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "root": {
+                "type": "string"
+              },
+              "nodes": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unresolved": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "messages": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "nodeCount": {
+                "type": "integer"
+              },
+              "edgeCount": {
+                "type": "integer"
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "root"
+            ]
+          },
+          "added": {
+            "type": "number"
+          },
+          "edit": {
+            "type": "string"
+          },
+          "layoutNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "applied",
+          "diagram"
+        ]
+      }
+    },
     "sysml_get_editor_context": {
       "description": "Read what the user is looking at in the diagram editor right now: the active diagram, the node or line under the pointer, the selected elements and the other open diagrams. `focused` says whether that diagram is in the active tab; when the user is elsewhere (for example in the chat) it is the diagram they last used that is still visible. Use it to resolve \"this\", \"here\" or \"the selected part\" in the user's request. Returns JSON { activeDiagram: { path, kind, root, focused } | null, hovered: item | null, selected: item[], openDiagrams: string[] }. `activeDiagram` is null when no diagram is visible (then `hovered` is null and `selected` is empty). Each item is { id, type: node | edge, element?, resolved } as in sysml_read_diagram (a line the view derives from the model, such as typing or composition, has `derived: true` with its relationship and end node ids instead of an element): `id` is the diagram node or edge id; `element` has the qualified name (or, for an unnamed statement such as a succession, a locator) to use with the other tools. `hovered` is cleared when the pointer leaves the diagram or the diagram is hidden. `openDiagrams` lists the other diagrams open in editors. Read-only.",
       "readOnly": true,
@@ -3461,7 +3646,7 @@
       }
     },
     "sysml_ui_diagram": {
-      "description": "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?, alt?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes, Alt+Delete shows the deletion impact first), rubber {x0, y0, x1, y1}, contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), paletteSearch {text} (filters the palette tools by name; empty clears), snap {on} and helperLines {on} (the toolbar toggles; the result's state is in sysml_ui_state metrics), dragHold {id, dx, dy} then dragEnd {release?} (drag with the button down so the drop feedback of valid and invalid containers can be observed), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+      "description": "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?, alt?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes, Alt+Delete shows the deletion impact first), rubber {x0, y0, x1, y1}, contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), toolbar {label} (clicks a toolbar button, e.g. \"View\", which opens a menu), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), paletteSearch {text} (filters the palette tools by name; empty clears), snap {on} and helperLines {on} (the toolbar toggles; the result's state is in sysml_ui_state metrics), dragHold {id, dx, dy} then dragEnd {release?} (drag with the button down so the drop feedback of valid and invalid containers can be observed), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
       "readOnly": false,
       "inputSchema": {
         "type": "object",

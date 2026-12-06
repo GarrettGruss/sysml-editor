@@ -7,6 +7,8 @@ import type { ViewModel } from "../../diagram/view-model.js";
 import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { layoutSelection } from "./selection-layout.js";
+import { showMenu } from "./menu.js";
+import type { VisibilityCommand } from "../../ui-gestures.js";
 import { SvgRenderer, type View } from "./renderer.js";
 import { exportBackground, mergeCandidates } from "./svg.js";
 
@@ -126,7 +128,10 @@ async function autoLayout(whole = false): Promise<void> {
   const vm = current;
   if (!vm) return;
   const gen = generation;
-  const part = whole ? undefined : await layoutSelection(vm, renderer.ia.selection, lastBoxes, elk, measure);
+  // A pinned node keeps its place (D111): it is not laid out as part of a selection, and the whole layout puts it back.
+  const pinned = new Set(vm.nodes.filter((n) => n.pinned).map((n) => n.id));
+  const picked = renderer.ia.selection.filter((id) => !pinned.has(id));
+  const part = whole || (renderer.ia.selection.length > 0 && picked.length === 0) ? undefined : await layoutSelection(vm, picked, lastBoxes, elk, measure);
   if (part) {
     post({ type: "edit", edit: { kind: "autoLayout", boxes: part.boxes, edges: part.edges.filter((x) => !mergeCandidates(vm).has(x.id)) }, ...(gen !== undefined ? { generation: gen } : {}) });
     return;
@@ -137,9 +142,12 @@ async function autoLayout(whole = false): Promise<void> {
     edges: vm.edges.map(({ points: _p, ...e }) => e),
   };
   const layout = await layoutDiagram(stripped, elk, measure);
-  const boxes: NodeBox[] = vm.nodes.flatMap((n) => (layout.boxes.has(n.id) ? [{ id: n.id, ...layout.boxes.get(n.id)! }] : []));
+  const boxes: NodeBox[] = vm.nodes.flatMap((n) => {
+    const kept = pinned.has(n.id) ? lastBoxes.get(n.id) : undefined;
+    return kept ? [{ id: n.id, ...kept }] : layout.boxes.has(n.id) ? [{ id: n.id, ...layout.boxes.get(n.id)! }] : [];
+  });
   const merged = mergeCandidates(stripped);
-  const edges = vm.edges.filter((e) => !e.derived && !merged.has(e.id) && layout.routes.has(e.id)).map((e) => ({ id: e.id, points: layout.routes.get(e.id)! }));
+  const edges = vm.edges.filter((e) => !e.derived && !merged.has(e.id) && layout.routes.has(e.id) && !pinned.has(e.source) && !pinned.has(e.target)).map((e) => ({ id: e.id, points: layout.routes.get(e.id)! }));
   post({ type: "edit", edit: { kind: "autoLayout", boxes, edges }, ...(gen !== undefined ? { generation: gen } : {}) });
 }
 
@@ -154,7 +162,7 @@ function toolbar(): void {
     b.textContent = label;
     b.title = title;
     b.setAttribute("aria-label", title);
-    b.addEventListener("click", () => { fn(); if (label !== "Find") renderer.svg.focus({ preventScroll: true }); });
+    b.addEventListener("click", () => { fn(); if (label !== "Find" && label !== "View") renderer.svg.focus({ preventScroll: true }); });
     bar.append(b);
   };
   add("Fit", "Fit diagram to window", () => renderer.fit());
@@ -167,6 +175,7 @@ function toolbar(): void {
     const cur = current?.layoutDirection ?? (k === "actionFlow" || k === "stateTransition" ? "down" : "right");
     post({ type: "edit", edit: { kind: "style", layoutDirection: cur === "down" ? "right" : "down" } });
   });
+  add("View", "View options: icons, inherited members, filter, expose a package, show hidden nodes", () => viewMenu(bar));
   const toggle = (label: string, title: string, key: "snap" | "helpers", on: boolean, set: (on: boolean) => void) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -188,6 +197,20 @@ function toolbar(): void {
   toggle("Snap", "Snap to grid while moving and resizing (on by default; kept with this diagram view)", "snap", saved?.snap !== false, (v) => renderer.setSnap(v));
   toggle("Guides", "Helper lines: show lines that align the dragged element with its neighbours (kept with this diagram view)", "helpers", saved?.helpers === true, (v) => renderer.setHelperLines(v));
   document.body.append(bar);
+}
+
+/** The View menu of the toolbar (D111): the diagram-wide visibility controls. Each item is a host command. */
+function viewMenu(bar: HTMLElement): void {
+  const r = bar.querySelector<HTMLElement>('button[aria-label^="View options"]')?.getBoundingClientRect();
+  const vm = current;
+  const items: { label: string; action: VisibilityCommand; checked?: boolean }[] = [
+    { label: "Icons", action: "toggleIcons", checked: vm?.icons === true },
+    { label: "Inherited Members", action: "toggleInherited", checked: vm?.hideInherited !== true },
+    { label: "Filter\u2026", action: "filter" },
+    { label: "Expose Package\u2026", action: "expose" },
+    { label: vm?.hiddenCount ? `Show Hidden Nodes (${vm.hiddenCount})` : "Show Hidden Nodes", action: "showHidden" },
+  ];
+  showMenu(document.body, r?.left ?? 0, (r?.bottom ?? 0) + 2, items, (a) => post({ type: "nodeCommand", command: a, ids: [...renderer.ia.selection] }), () => renderer.svg.focus({ preventScroll: true }));
 }
 renderer.setSnap(saved?.snap !== false);
 renderer.setHelperLines(saved?.helpers === true);

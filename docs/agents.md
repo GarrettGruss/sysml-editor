@@ -19,6 +19,7 @@ VS Code is open on that workspace.
 | `sysml_add_to_diagram` | Add elements (qualified names) to a diagram. |
 | `sysml_remove_from_diagram` | Remove nodes or edges (ids from `sysml_read_diagram`) from a diagram. |
 | `sysml_layout_diagram` | Arrange a diagram again (automatic layout). |
+| `sysml_diagram_view` | Hide, show, fade or pin nodes, turn node icons and inherited members on or off, and expose a package (optionally recursive); stored in the diagram, never the model. |
 | `sysml_get_editor_context` | What the user is looking at: the active diagram (path, kind, root), the node or line under the pointer, the selected elements (each identified by qualified name or locator plus the diagram node or edge id) and the other open diagrams. Read-only; `activeDiagram` is null when no diagram editor is active. |
 | `sysml_create_element` | Create an element (part, port, definition, ...) in an owner's `.sysml` source; optionally also place it on a diagram. |
 | `sysml_delete_element` | Delete an element from the model (its declaration and body, and its entries on every diagram). Not the same as removing it from a diagram. |
@@ -40,8 +41,8 @@ VS Code is open on that workspace.
 | `sysml_read_verification_matrix` | Read the requirements verification matrix of a package, the same rows, columns and status as the editor's Matrix view: one row per requirement, numbered by ownership, with satisfied by, verification method (from `VerificationMethod` metadata), verified by and status (`not satisfied`, `no verification`, `covered`). `format`: `json` (default), `markdown` or `csv`. Read-only; at most 1000 rows. |
 
 Results are JSON text. The read-only tools (`sysml_list_files`, `sysml_get_element_tree`, `sysml_get_element`, `sysml_validate`, `sysml_get_editor_context`, `sysml_read_verification_matrix`, `sysml_relationship_kinds`) never write
-files. The four diagram write tools (`sysml_create_diagram`, `sysml_add_to_diagram`, `sysml_remove_from_diagram`,
-`sysml_layout_diagram`) change only `.sysmld` files, never the model or any `.sysml` file; they are marked as not read-only
+files. The diagram write tools (`sysml_create_diagram`, `sysml_add_to_diagram`, `sysml_remove_from_diagram`,
+`sysml_layout_diagram`, `sysml_diagram_view`) change only `.sysmld` files, never the model or any `.sysml` file; they are marked as not read-only
 (`readOnlyHint: false` over MCP, the `edits-diagram` tag in the manifest).
 
 ## DoDAF generation: safety
