@@ -4,7 +4,7 @@ import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
 import { registerCommand } from "./command-events.js";
-import { selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
+import { DiagramDrivenGuard, selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
@@ -106,17 +106,17 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   };
   // The tree selection follows into the open diagrams that show it (D118). A tree selection that a diagram selection itself caused is
   // ignored: only that one node, and only briefly. Any other tree selection (a click, a reveal from elsewhere) follows at once.
-  let diagramDriven: { id: string; until: number } | undefined;
+  const diagramDriven = new DiagramDrivenGuard();
   const diagramRevealOf = diagrams.revealInTree;
   const diagramFollowOf = diagrams.followInTree;
   const markDriven = (el: Parameters<NonNullable<typeof diagrams.revealInTree>>[0]) => {
     const node = nodeForElement(model.index, el);
-    diagramDriven = node ? { id: node.id, until: Date.now() + 1500 } : undefined;
+    diagramDriven.mark(node?.id);
   };
   diagrams.revealInTree = (...a) => { markDriven(a[0]); diagramRevealOf?.(...a); };
   diagrams.followInTree = (...a) => { markDriven(a[0]); diagramFollowOf?.(...a); };
   const followTreeSelection = (nodes: readonly ModelNode[]): void => {
-    if ((diagramDriven && Date.now() < diagramDriven.until && nodes.length === 1 && nodes[0]!.id === diagramDriven.id) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
+    if (diagramDriven.isEcho(nodes) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
     const hits: { uri: string; itemId: string }[] = [];
     for (const n of nodes) {
       const el = resolveNode(model.index, n);
