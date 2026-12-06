@@ -753,6 +753,14 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   /** Select a node; VS Code resolves it through getParent/getChildren. Failures are logged. */
   /** When an explicit reveal (Show in Tree, navigation) last ran; editor activation that follows it must not override it. */
   lastExplicitReveal = 0;
+  /** When the extension itself last selected a node (cursor sync, reveal); selection events right after it are not the user's. */
+  private revealTargets = new Map<string, number>();
+  /** True when this selection is the one the extension just made by revealing the node (one answer per reveal). */
+  takeProgrammatic(nodes: readonly { id: string }[]): boolean {
+    const now = Date.now();
+    for (const [id, at] of this.revealTargets) if (now - at > 2000) this.revealTargets.delete(id);
+    return nodes.length === 1 && this.revealTargets.delete(nodes[0]!.id);
+  }
   /** Debug log of reveals and opens; set by the extension. */
   logger: Logger = noopLogger;
 
@@ -764,9 +772,12 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       say(`SysML tree: ${node.id} is hidden by the filter "${this.queryValue}"`);
       return;
     }
+    this.revealTargets.set(node.id, Date.now());
     try {
       await view.reveal(node, { select: true, focus: false, expand: false });
+      setTimeout(() => this.revealTargets.delete(node.id), 300);
     } catch (e) {
+      this.revealTargets.delete(node.id);
       say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`);
     }
   }

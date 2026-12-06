@@ -51,6 +51,8 @@ interface Panel {
   view: ViewMode;
   generation: number;
   lastHash?: string;
+  /** The requirement or section selected in this panel. */
+  selected?: string;
 }
 
 export const scopeKey = (s: RequirementsScope): string => (s.kind === "package" ? `package:${s.qualifiedName}` : `file:${s.uri}`);
@@ -173,6 +175,10 @@ export class RequirementsEditor implements vscode.Disposable {
     this.panels.set(key, p);
     panel.onDidDispose(() => {
       if (this.panels.get(key) === p) this.panels.delete(key);
+      if (this.selectionOwner === p) {
+        this.selectionOwner = undefined;
+        this.onSelection?.(undefined);
+      }
     });
     panel.webview.options = { enableScripts: true, localResourceRoots: [root] };
     panel.webview.onDidReceiveMessage((m: WebviewToHost) => void this.onMessage(p, m));
@@ -220,6 +226,18 @@ export class RequirementsEditor implements vscode.Disposable {
       case "viewChanged":
         p.view = m.view;
         break;
+      case "selected": {
+        p.selected = typeof m.qn === "string" ? m.qn : undefined;
+        // Only the panel that owns the reported selection may clear it.
+        if (p.selected !== undefined) {
+          this.selectionOwner = p;
+          this.onSelection?.(p.selected);
+        } else if (this.selectionOwner === p) {
+          this.selectionOwner = undefined;
+          this.onSelection?.(undefined);
+        }
+        break;
+      }
       case "error":
         this.errorLog.push(m.message.slice(0, 400));
         break;
@@ -272,6 +290,11 @@ export class RequirementsEditor implements vscode.Disposable {
     await writeFile(path, text, "utf8");
     return { ok: true, text };
   }
+
+  /** Called when the user selects a requirement or section in a panel (qualified name), or the selection goes away. */
+  onSelection?: (qn: string | undefined) => void;
+  /** The panel whose selection the callback last reported. */
+  private selectionOwner?: Panel;
 
   /** Called when the webview sends an edit intent (kind only); the UI driver uses it to tell user actions from agent ones. */
   onUserEvent?: (kind: "gesture", id?: string) => void;
