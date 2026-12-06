@@ -71,4 +71,16 @@ describe("structure branches", () => {
     ix2.setDocument(A, SRC.replace("part def Truck :> Vehicle;", ""));
     expect(labels(ix2, specs())).toEqual(["Car"]);
   });
+
+  it("a link node finds its target by name, not by list position", () => {
+    const ix3 = new ModelIndex();
+    ix3.setDocument(A, SRC);
+    const v = nodeAt(ix3, "Vehicle");
+    const specs = childNodes(ix3, v, opts).find((k) => nodeInfo(ix3, k, opts)!.label === "Specializations")!;
+    const truck = childNodes(ix3, specs, opts).find((k) => nodeInfo(ix3, k, opts)!.label === "Truck")!;
+    ix3.setDocument(A, SRC.replace("  part def Car :> Vehicle;\n", ""));
+    expect(linkTarget(ix3, truck)!.element.name).toBe("Truck");
+    ix3.setDocument(A, SRC.replace("  part def Truck :> Vehicle;\n", ""));
+    expect(linkTarget(ix3, truck)).toBeUndefined();
+  });
 });

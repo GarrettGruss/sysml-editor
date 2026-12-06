@@ -168,18 +168,25 @@ function groupItems(index: ModelIndex, node: ModelNode) {
 
 function groupChildren(index: ModelIndex, node: ModelNode): ModelNode[] {
   return (groupItems(index, node)?.items ?? []).map((it, i) => ({
-    id: `${node.id}/${LINK_PREFIX}${i}:${(it.element.qualifiedName ?? it.element.name ?? it.element.kind).replace(/\//g, "\u2215")}`,
+    id: `${node.id}/${LINK_PREFIX}${i}:${linkKey(it.element)}`,
     uri: node.uri,
     kind: "link" as const,
   }));
 }
 
-/** The element a link node (an entry of a structure group) stands for, with how it relates. */
+/** The key a link node carries for its target: the qualified name (else the name or kind), `/` replaced so ids stay splittable. */
+const linkKey = (e: Element): string => (e.qualifiedName ?? e.name ?? e.kind).replace(/\//g, "\u2215");
+
+/** The element a link node (an entry of a structure group) stands for, with how it relates. Found by the name stored in the id, so a stale node never opens another element. */
 export function linkTarget(index: ModelIndex, node: ModelNode): { element: Element; note?: string } | undefined {
   const i = node.id.lastIndexOf("/" + LINK_PREFIX);
   if (i < 0) return undefined;
-  const n = Number(node.id.slice(i + 1 + LINK_PREFIX.length).split(":", 1)[0]);
-  const item = groupItems(index, { id: node.id.slice(0, i), uri: node.uri, kind: "group" })?.items[n];
+  const rest = node.id.slice(i + 1 + LINK_PREFIX.length);
+  const colon = rest.indexOf(":");
+  const n = Number(rest.slice(0, colon));
+  const key = rest.slice(colon + 1);
+  const items = groupItems(index, { id: node.id.slice(0, i), uri: node.uri, kind: "group" })?.items ?? [];
+  const item = items[n] && linkKey(items[n]!.element) === key ? items[n] : items.find((x) => linkKey(x.element) === key);
   return item ? { element: item.element, note: item.note } : undefined;
 }
 
