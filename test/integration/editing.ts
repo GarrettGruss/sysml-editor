@@ -511,6 +511,9 @@ export function editingTests(c: Ctx): Test[] {
       await waitFor(async () => !!(rootNode = (await elementRoots(api)).find((r) => label(r) === "EdLib")), 10000, "the tree has the package");
       const diskBefore = onDisk(diagram);
       const vehicle = api.provider.getChildren(rootNode).find((x) => label(x) === "Vehicle")!;
+      // Show the tree as CI has it, so the diagram's selection follows into it (a hidden tree is not followed).
+      await vscode.commands.executeCommand("sysmlModel.focus");
+      await waitFor(() => api.view.visible, 10000, "the Model tree is visible");
       // A selection the diagram itself just drove into the tree (Engine) opens a short window; a different tree selection inside it must still follow.
       await api.diagram.gesture(uriOf(diagram), { kind: "select", id: "n3" });
       await waitFor(async () => (await metrics(diagram)).selected.includes("n3"), 10000, "the diagram selects the Engine node");
