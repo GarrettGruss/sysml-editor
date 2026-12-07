@@ -8,6 +8,7 @@ import { insertDecls } from "./body.js";
 import { declStart } from "./decl.js";
 import { checkElement, describeElement } from "./guard.js";
 import { walkReferences } from "./refscan.js";
+import { joinQn, updateDiagrams, type LoadedDiagram } from "./rename.js";
 import { applyEdits, groupByUri, lineIndent, lineStart } from "./text.js";
 import { fail, type PlanOk, type PlanResult, type TextEdit } from "./types.js";
 import { validatePlan } from "./validate.js";
@@ -17,6 +18,8 @@ export interface ExportPackageOptions {
   targetUri: string;
   /** `move` removes the declaration from its file (default); `copy` leaves it. */
   mode?: "move" | "copy";
+  /** Diagram files to keep in step: a moved nested package changes the qualified names they refer to (as a rename does). */
+  diagrams?: readonly LoadedDiagram[];
 }
 
 const isPackage = (e: Element) => e.kind === "package" || e.kind === "library package";
@@ -59,7 +62,8 @@ export function planExportPackage(index: ModelIndex, pkg: Element, opts: ExportP
   if (!nested && mode === "copy") return fail(`A copy of the top-level package ${pkg.name} would declare it twice; move it instead.`);
   const oldQn = pkg.qualifiedName;
   const newQn = quoteName(pkg.name);
-  if (nested && index.findByQualifiedName(newQn).length > 0) return fail(`A top-level package named ${pkg.name} already exists, so the exported package would clash with it.`);
+  const clash = nested ? index.findByQualifiedName(newQn) : [];
+  if (clash.length > 0) return fail(`A top-level package named ${pkg.name} already exists${clash.every((x) => isLibraryUri(x.uri)) ? " in the standard library" : ""}, so the exported package would clash with it; export it under another name (rename it first).`);
   const text = c.state.text;
   const ds = declStart(text, pkg);
   const end = pkg.range.end.offset;
@@ -160,6 +164,21 @@ export function planExportPackage(index: ModelIndex, pkg: Element, opts: ExportP
     reads: [pkg.uri],
     description: `${mode === "move" ? "Move" : "Copy"} ${describeElement(pkg)} to ${decodeURIComponent(opts.targetUri.split("/").pop() ?? "")}`,
   };
+  if (mode === "move" && nested && opts.diagrams?.length) {
+    const skipped = opts.diagrams.filter((d) => !d.doc).map((d) => d.uri);
+    if (skipped.length) plan.skippedDiagrams = skipped;
+    const from = oldSegs;
+    const upd = updateDiagrams(opts.diagrams, (q) => {
+      const segs = splitQualified(q);
+      if (segs.length < from.length || !from.every((o, i) => segs[i] === o)) return undefined;
+      return joinQn([...newSegs, ...segs.slice(from.length)]);
+    }, []);
+    if ("ok" in upd) return upd;
+    if (upd.updates.length) {
+      plan.diagramUpdates = upd.updates;
+      plan.sources = upd.sources;
+    }
+  }
   return validatePlan(index, plan);
 }
 

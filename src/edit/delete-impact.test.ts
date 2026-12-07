@@ -76,3 +76,23 @@ describe("planDeleteImpact", () => {
     expect(planDeleteImpact(ix, ix.findByQualifiedName("E")[0]!).direct.ownedMembers).toEqual(["E::x"]);
   });
 });
+
+describe("references typed through flows and many locations (#451)", () => {
+  test("flows and messages typed by an item are references, and every dangling location is listed", () => {
+    const ix = new ModelIndex();
+    ix.setDocument(URI, `package P {
+  item def IR;
+  part def U;
+  action def B { action s; action t; flow f of IR from s to t; message m of IR from s to t; }
+  part a : U; part b : U; part c : U; part d : U; part e : U; part g : U; part h : U;
+}
+`);
+    const q = (qn: string) => ix.findByQualifiedName(qn)[0]!;
+    const r = planDeleteImpact(ix, q("P::IR"));
+    expect(r.direct.danglingReferences).toBe(2);
+    expect(r.direct.locations).toHaveLength(2);
+    const u = planDeleteImpact(ix, q("P::U"));
+    expect(u.direct.danglingReferences).toBe(7);
+    expect(u.direct.locations).toHaveLength(7);
+  });
+});

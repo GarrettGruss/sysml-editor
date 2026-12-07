@@ -45,7 +45,7 @@ const uiPrompts = arr(obj({ id: int, kind: str, title: str }, ["id", "kind"]));
 const text: Obj = obj({ text: d("The result text (markdown or CSV).", str) }, ["text"]);
 
 export const OUTPUT_SCHEMAS: Record<string, Obj> = {
-  sysml_list_files: obj({ files: arr(obj({ path: str, rootPackages: strings, hasSyntaxErrors: bool }, ["path"])), note: str }, ["files"]),
+  sysml_list_files: obj({ files: arr(obj({ path: str, rootPackages: strings, hasSyntaxErrors: bool, loading: bool }, ["path"])), note: str }, ["files"]),
   sysml_get_element_tree: obj({ nodes: objs, note: str }, ["nodes"]),
   sysml_get_element: obj(
     {
@@ -72,7 +72,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   sysml_guide: text,
 
   sysml_list_diagrams: obj(
-    { diagrams: arr(obj({ path: str, open: bool, parses: bool, kind: str, root: str, nodeCount: int, problems: strings }, ["path", "parses"])), note: str },
+    { diagrams: arr(obj({ path: str, open: bool, parses: bool, kind: str, root: str, nodeCount: int, unresolved: int, problems: strings }, ["path", "parses"])), note: str },
     ["diagrams"],
   ),
   sysml_read_diagram: obj(

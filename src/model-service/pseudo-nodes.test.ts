@@ -119,3 +119,29 @@ describe("state authoring through the service (D113, D115)", () => {
     expect(host.applied).toHaveLength(3);
   });
 });
+
+describe("done after control nodes (#452)", () => {
+  const add = async (body: string) => {
+    const { host, svc, q } = setup(`package P { action def A { ${body} } }`);
+    const r = await svc.addElement(q("P::A"), { kind: "done" });
+    return { r, text: host.disk.get(U)! };
+  };
+  test("a trailing join, merge or decide keeps its successions: done goes at the end of the body", async () => {
+    const j = await add("fork f; then a; then b; action a; then j; action b; then j; join j;");
+    expect(j.r.ok).toBe(true);
+    expect(j.text).toMatch(/join j;\s*then done;/);
+    const m = await add("action a; merge m; then a;");
+    expect(m.r.ok).toBe(true);
+    expect(m.text).toMatch(/then a;\s*then done;/);
+    const d = await add("action a; action b; then decide d;");
+    expect(d.r.ok).toBe(true);
+    expect(d.text).toMatch(/then decide d;\s*then done;/);
+    expect(d.text).toContain("action b;");
+  });
+  test("a body that ends with a guarded branch is refused, nothing changed", async () => {
+    const { r, text } = await add("action a; then decide d; if true then a;");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.reason).toMatch(/guarded branch/);
+    expect(text).not.toContain("done");
+  });
+});

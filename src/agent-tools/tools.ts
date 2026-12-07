@@ -63,21 +63,26 @@ const listFiles: ToolDefinition = {
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   readOnly: true,
   handler(_input, ctx) {
+    // A file whose quick parse failed (at start-up, or after an edit with errors) is flagged `loading` until its full check answers: its errors are not final yet. A check that never answers leaves `loading: true`; the note says to retry, and the other files stay accurate.
+    const pending = new Set(ctx.index.pendingDetails());
     const files = workspaceUris(ctx.index).map((uri) => {
       const doc = ctx.index.getDocument(uri)!;
+      const loading = pending.has(uri);
       return {
         path: relPath(ctx, uri),
         rootPackages: doc.model.roots.filter((r) => isVisible(r) && r.name !== undefined).map((r) => r.name),
-        hasSyntaxErrors: doc.errors.length > 0,
+        hasSyntaxErrors: doc.errors.length > 0 && !loading,
+        ...(loading ? { loading: true } : {}),
       };
     });
+    const loadingNote = files.some((f) => "loading" in f) ? "Some files are still being indexed (loading: true); their root packages and syntax errors are not known yet. Call again in a moment." : undefined;
     files.sort((a, b) => a.path.localeCompare(b.path));
     if (files.length > FILE_CAP)
       return json({
         files: files.slice(0, FILE_CAP),
-        note: `Showing the first ${FILE_CAP} of ${files.length} files (sorted by path). Use sysml_get_element_tree to browse packages instead.`,
+        note: `Showing the first ${FILE_CAP} of ${files.length} files (sorted by path). Use sysml_get_element_tree to browse packages instead.${loadingNote ? " " + loadingNote : ""}`,
       });
-    return json({ files });
+    return json({ files, ...(loadingNote ? { note: loadingNote } : {}) });
   },
 };
 

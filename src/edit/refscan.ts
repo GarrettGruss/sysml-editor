@@ -135,6 +135,7 @@ function refTexts(e: Element): { text: string; allowFollow: boolean; isEnd: bool
     for (const t of texts) if (t && !out.some((o) => o.text === t)) out.push({ text: t, allowFollow: false, isEnd });
   };
   add(e.typeNames);
+  add(e.payloadTypes ?? []);
   add(e.specializes);
   add(e.subsets);
   add(e.redefines);

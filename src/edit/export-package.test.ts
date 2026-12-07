@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ModelIndex } from "../model/index.js";
+import { LIBRARY_URI_SCHEME, ModelIndex } from "../model/index.js";
 import { applyEdits, groupByUri } from "./text.js";
 import { planExportPackage, planImportPackage } from "./export-package.js";
+import { parseDiagram } from "../diagram/format.js";
 import type { PlanOk } from "./types.js";
 
 const A = "file:///w/a.sysml";
@@ -89,5 +90,29 @@ describe("planImportPackage", () => {
     const again = planImportPackage(after, get(after, "P")!, get(after, "Lib")!);
     expect(again).toMatchObject({ ok: false, reason: expect.stringContaining("already imports") });
     expect(planImportPackage(ix, get(ix, "P")!, get(ix, "P")!).ok).toBe(false);
+  });
+
+  it("updates a diagram that shows the moved nested package's elements, as a rename does (#450)", () => {
+    const ix = setup("package Top {\n  package Sub { part def Car; }\n}\n");
+    const doc = { version: 1, kind: "general", root: "Top::Sub", sources: ["a.sysml"], nodes: [{ id: "n1", ref: "Top::Sub::Car" }], edges: [] };
+    const text = JSON.stringify(doc);
+    const parsed = parseDiagram(text);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const plan = planExportPackage(ix, get(ix, "Top::Sub")!, { targetUri: NEW, diagrams: [{ uri: "file:///w/d.sysmld", doc: parsed.doc, text }] });
+    expect(plan.ok ? "" : plan.reason).toBe("");
+    if (!plan.ok) return;
+    expect(plan.diagramUpdates).toHaveLength(1);
+    const out = plan.diagramUpdates![0]!.text;
+    expect(out).toContain('"Sub::Car"');
+    expect(out).not.toContain("Top::Sub");
+  });
+
+  it("refuses a name that clashes with a standard library package and says so (#450)", () => {
+    const ix = setup("package Top {\n  package UseCases { part def Car; }\n}\n");
+    ix.setDocument(`${LIBRARY_URI_SCHEME}:///UC.sysml`, "standard library package UseCases { part def Lib; }");
+    const plan = planExportPackage(ix, get(ix, "Top::UseCases")!, { targetUri: NEW });
+    expect(plan.ok).toBe(false);
+    if (!plan.ok) expect(plan.reason).toMatch(/in the standard library/);
   });
 });

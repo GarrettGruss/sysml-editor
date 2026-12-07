@@ -413,3 +413,14 @@ describe("sysml_diagram_view frame, banner and style", () => {
     expect(await fails(ctx, "sysml_diagram_view", { path: "ports-general.sysmld", frame: { title: 3 } })).toBeTruthy();
   });
 });
+
+describe("sysml_list_diagrams stale references (#450)", () => {
+  it("counts items whose element no longer exists", async () => {
+    const { ctx, diagrams } = setup();
+    const d = structuredClone(diagram("ports-general.sysmld"));
+    d.nodes = [...d.nodes, { id: "zz", ref: "Gone::Away" } as never];
+    diagrams.files.set("ports-general.sysmld", d);
+    const r = await ok(ctx, "sysml_list_diagrams");
+    expect(r.diagrams[0].unresolved).toBeGreaterThanOrEqual(1);
+  });
+});

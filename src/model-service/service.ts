@@ -1505,7 +1505,18 @@ export class ModelService {
 
   /** Export a package to its own new file (D118): moved or copied, with the references that go through it kept valid. */
   exportPackage(pkg: Element, opts: ExportPackageOptions, origin?: Origin): Promise<OpResult> {
-    return this.plain([pkg], ([p]) => planExportPackage(this.index, p!, opts), () => [pkg.uri, opts.targetUri], origin);
+    return this.serial(async () =>
+      this.run(
+        async () => {
+          const p = this.fresh(pkg);
+          if (!p) return fail(gone("An element", pkg));
+          return planExportPackage(this.index, p, { ...opts, diagrams: await this.host.closedDiagrams() });
+        },
+        () => ({}),
+        origin,
+        () => [pkg.uri, opts.targetUri],
+      ),
+    );
   }
 
   /** Import wizard: `private import <target>::*;` into the package `owner`. */

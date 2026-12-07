@@ -283,6 +283,7 @@ interface MutableElement {
   isUsage: boolean;
   name?: string;
   nameImplicit?: boolean;
+  payloadTypes?: string[];
   shortName?: string;
   qualifiedName?: string;
   owner?: MutableElement;
@@ -587,6 +588,13 @@ class Builder {
   private scanOwn(ctx: ParserRuleContext, el: MutableElement): void {
     for (const c of childCtxs(ctx)) {
       const rn = ruleName(c);
+      // `flow f of Payload from a to b`: the payload type is a reference of the flow, so renames and deletes see it.
+      if (rn === "payloadFeatureMember" || rn === "flowPayloadFeatureMember") {
+        const found: string[] = [];
+        this.collect(c, ["ownedFeatureTyping"], found);
+        if (found.length) el.payloadTypes = [...(el.payloadTypes ?? []), ...found];
+        continue;
+      }
       if (STOP_RULES.has(rn)) continue;
       if (isElementRule(rn)) continue;
       if (rn.endsWith("Body")) {

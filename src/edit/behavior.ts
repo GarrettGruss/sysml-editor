@@ -503,6 +503,12 @@ export function planDeleteBehavior(index: ModelIndex, el: Element): PlanResult {
  * The start or done node of an action written on its own (design D113): `first start;` first in the body, `then done;` last.
  * Each exists once in an action. The result is read back, so a form the grammar would take for something else is refused.
  */
+const isGuardedBranch = (index: ModelIndex, e: Element): boolean => {
+  if (e.kind !== "first" && e.kind !== "succession" && e.kind !== "then") return false;
+  const t = index.getDocument(e.uri)?.text.slice(e.range.start.offset, e.range.end.offset) ?? "";
+  return /^\s*if\b/.test(t);
+};
+
 export function planAddPseudoNode(index: ModelIndex, owner: Element, kind: "start" | "done", target?: Element): PlanResult {
   const c = checkElement(index, owner);
   if (!c.ok) return c;
@@ -513,6 +519,9 @@ export function planAddPseudoNode(index: ModelIndex, owner: Element, kind: "star
   const decl = kind === "start" ? "first start;" : "then done;";
   // `then done;` is not accepted straight after a flow or a succession statement: the end of the body first, then right after the last node.
   const lastNode = [...owner.members].reverse().find((m) => isActionNode(m) || isControlNode(m));
+  // `if g then x;` as the last statement is a guarded branch of a decide: a `then done;` after it would read as an unguarded succession from the decide.
+  const last = owner.members[owner.members.length - 1];
+  if (kind === "done" && last && isGuardedBranch(index, last)) return fail(`The last statement of ${describeElement(owner)} is a guarded branch (\`${last.kind}\`), so \`then done;\` after it would be an unguarded succession from the decision. Add the succession to done explicitly (kind succession, source the node that ends the flow, target done) instead.`);
   const positions: Position[] = kind === "start" ? ["start"] : lastNode && lastNode !== owner.members[owner.members.length - 1] ? ["end", { after: lastNode }] : ["end"];
   let first: PlanResult | undefined;
   for (const pos of positions) {
