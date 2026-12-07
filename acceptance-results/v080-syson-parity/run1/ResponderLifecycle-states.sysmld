@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "kind": "stateTransition",
+  "root": "Model::Behavior::ResponderLifecycle",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Behavior::ResponderLifecycle"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Behavior::ResponderLifecycle::available",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Behavior::ResponderLifecycle::enRoute",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Behavior::ResponderLifecycle::onScene",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "locator": {
+        "owner": "Model::Behavior::ResponderLifecycle",
+        "kind": "start",
+        "ends": []
+      },
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Behavior::ResponderLifecycle",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "available"
+        ]
+      },
+      "source": "n5",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Behavior::ResponderLifecycle",
+        "kind": "transition",
+        "ends": [
+          "available",
+          "enRoute"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Behavior::ResponderLifecycle",
+        "kind": "transition",
+        "ends": [
+          "onScene",
+          "available"
+        ]
+      },
+      "source": "n4",
+      "target": "n2"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Behavior::ResponderLifecycle",
+        "kind": "transition",
+        "ends": [
+          "enRoute",
+          "onScene"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    }
+  ]
+}

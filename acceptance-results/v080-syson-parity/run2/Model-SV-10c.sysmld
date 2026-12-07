@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Systems::EmergencyServices",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::EmergencyServices"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::EmergencyServices::callSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::EmergencyServices::dispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::EmergencyServices::responderUnits"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::EmergencyServices::incidentMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::EmergencyServices::unitOrderMsg",
+      "source": "n3",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

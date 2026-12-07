@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Behavior::RespondToDispatch",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Behavior::RespondToDispatch"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Behavior::RespondToDispatch::acceptOrder",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Behavior::RespondToDispatch::travelToScene",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Behavior::RespondToDispatch",
+        "kind": "succession",
+        "ends": [
+          "acceptOrder",
+          "travelToScene"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

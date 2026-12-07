@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems::Dispatcher",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::Dispatcher"
+    }
+  ],
+  "edges": []
+}

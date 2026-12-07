@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::DispatchUseCases",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::DispatchUseCases"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::DispatchUseCases::ReportEmergency",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::DispatchUseCases::LocateCaller",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::DispatchUseCases::ReportEmergency::caller"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::DispatchUseCases::ReportEmergency::dispatcher"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::DispatchUseCases::ReportEmergency::dispatchSystem"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::DispatchUseCases::ReportEmergency::locateCaller"
+    }
+  ],
+  "edges": []
+}

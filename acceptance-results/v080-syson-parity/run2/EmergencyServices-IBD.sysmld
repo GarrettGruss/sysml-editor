@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Systems::EmergencyServices",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::EmergencyServices",
+      "x": 20,
+      "y": 20,
+      "w": 840,
+      "h": 392
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::EmergencyServices::callSystem",
+      "x": 30,
+      "y": 259,
+      "w": 210,
+      "h": 68,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::EmergencyServices::dispatchSystem",
+      "x": 310,
+      "y": 204,
+      "w": 500,
+      "h": 178,
+      "parent": "n1",
+      "style": {
+        "pinned": true
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::EmergencyServices::responderUnits",
+      "x": 297,
+      "y": 90,
+      "w": 222,
+      "h": 94,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::EmergencyServices::ambulances",
+      "x": 30,
+      "y": 90,
+      "w": 247,
+      "h": 84,
+      "parent": "n1",
+      "style": {
+        "faded": true
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::DispatchSystem::console",
+      "x": 155,
+      "y": 74,
+      "w": 189,
+      "h": 94,
+      "parent": "n3"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::DispatchSystem::outsideRadio",
+      "x": -7,
+      "y": 114,
+      "w": 14,
+      "h": 14,
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::ResponderUnit::radio",
+      "x": -7,
+      "y": 72,
+      "w": 14,
+      "h": 14,
+      "parent": "n4"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Systems::DispatchConsole::radio",
+      "x": -7,
+      "y": 64,
+      "w": 14,
+      "h": 14,
+      "parent": "n6"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Systems::EmergencyServices",
+        "kind": "connect",
+        "ends": [
+          "callSystem",
+          "dispatchSystem"
+        ]
+      },
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 260,
+          "y": 313
+        },
+        {
+          "x": 330,
+          "y": 313
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Systems::EmergencyServices",
+        "kind": "connect",
+        "ends": [
+          "dispatchSystem.console.radio",
+          "responderUnits.radio"
+        ]
+      },
+      "source": "n9",
+      "target": "n8"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Systems::EmergencyServices::dispatchSystem",
+        "kind": "connect",
+        "ends": [
+          "console.radio",
+          "outsideRadio"
+        ]
+      },
+      "source": "n9",
+      "target": "n7"
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "title": "Emergency Services Interconnection"
+  },
+  "banner": "UNCLASSIFIED"
+}

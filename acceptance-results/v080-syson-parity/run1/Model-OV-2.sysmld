@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Systems::DispatchArchitecture",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::DispatchArchitecture"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::DispatchArchitecture::callHandling",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchArchitecture::dispatchSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::DispatchArchitecture::dispatchCentre",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::DispatchArchitecture::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::DispatchArchitecture::responderUnits",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::DispatchArchitecture::ambulances",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::DispatchArchitecture::dispatcher",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Systems::DispatchArchitecture",
+        "kind": "connect",
+        "ends": [
+          "caller",
+          "callHandling"
+        ]
+      },
+      "source": "n5",
+      "target": "n2"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Systems::DispatchArchitecture::callFlow",
+      "source": "n5",
+      "target": "n8"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Systems::DispatchArchitecture::orderFlow",
+      "source": "n8",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Systems::DispatchArchitecture::incidentReportFlow",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Systems::DispatchArchitecture::dispatchOrderFlow",
+      "source": "n3",
+      "target": "n6"
+    }
+  ],
+  "dodaf": true
+}

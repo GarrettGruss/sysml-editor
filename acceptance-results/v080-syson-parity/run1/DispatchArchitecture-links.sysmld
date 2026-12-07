@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Systems::DispatchArchitecture",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::DispatchArchitecture",
+      "x": 297,
+      "y": 20,
+      "w": 734,
+      "h": 736
+    },
+    {
+      "id": "n10",
+      "ref": "Model::Systems::DispatchCentre::outsideRadio",
+      "x": -7,
+      "y": 72,
+      "w": 14,
+      "h": 14,
+      "parent": "n4"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Systems::DispatchConsole::radio",
+      "x": -7,
+      "y": 72,
+      "w": 14,
+      "h": 14,
+      "parent": "n9"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Systems::ResponderUnit::radio",
+      "x": -7,
+      "y": 88,
+      "w": 14,
+      "h": 14,
+      "parent": "n6"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::DispatchArchitecture::callHandling",
+      "x": 449,
+      "y": 298,
+      "w": 255,
+      "h": 68,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchArchitecture::dispatchSystem",
+      "x": 456,
+      "y": 481,
+      "w": 233,
+      "h": 68,
+      "parent": "n1",
+      "style": {
+        "pinned": true
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::DispatchArchitecture::dispatchCentre",
+      "x": 297,
+      "y": 106,
+      "w": 261,
+      "h": 94,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::DispatchArchitecture::caller",
+      "x": 158,
+      "y": 234,
+      "w": 221,
+      "h": 68,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::DispatchArchitecture::responderUnits",
+      "x": 449,
+      "y": 616,
+      "w": 252,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::DispatchArchitecture::ambulances",
+      "x": 30,
+      "y": 106,
+      "w": 247,
+      "h": 84,
+      "parent": "n1",
+      "style": {
+        "faded": true
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::DispatchArchitecture::dispatcher",
+      "x": 120,
+      "y": 418,
+      "w": 259,
+      "h": 68,
+      "parent": "n1",
+      "style": {
+        "pinned": true
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Systems::DispatchCentre::console",
+      "x": 20,
+      "y": 341,
+      "w": 207,
+      "h": 94
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Systems::DispatchArchitecture",
+        "kind": "connect",
+        "ends": [
+          "callHandling",
+          "dispatchSystem"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e10",
+      "ref": "Model::Systems::DispatchArchitecture::dispatchOrderMsg",
+      "source": "n3",
+      "target": "n6"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "Model::Systems::DispatchArchitecture",
+        "kind": "interface",
+        "ends": [
+          "Model.Systems.DispatchCentre.console.Model.Systems.DispatchConsole.radio",
+          "responderUnits.Model.Systems.ResponderUnit.radio"
+        ]
+      },
+      "source": "n9",
+      "target": "n6"
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "Model::Systems::DispatchCentre",
+        "kind": "bind",
+        "ends": [
+          "console.Model.Systems.DispatchConsole.radio",
+          "outsideRadio"
+        ]
+      },
+      "source": "n9",
+      "target": "n10"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Systems::DispatchArchitecture",
+        "kind": "connect",
+        "ends": [
+          "dispatchSystem",
+          "responderUnits"
+        ]
+      },
+      "source": "n3",
+      "target": "n6"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Systems::DispatchArchitecture",
+        "kind": "connect",
+        "ends": [
+          "caller",
+          "callHandling"
+        ]
+      },
+      "source": "n5",
+      "target": "n2"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Systems::DispatchArchitecture::callFlow",
+      "source": "n5",
+      "target": "n8"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Systems::DispatchArchitecture::orderFlow",
+      "source": "n8",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Systems::DispatchArchitecture::incidentReportFlow",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Systems::DispatchArchitecture::dispatchOrderFlow",
+      "source": "n3",
+      "target": "n6"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::Systems::DispatchArchitecture::callMsg",
+      "source": "n5",
+      "target": "n8"
+    },
+    {
+      "id": "e9",
+      "ref": "Model::Systems::DispatchArchitecture::incidentReportMsg",
+      "source": "n2",
+      "target": "n3"
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "title": "Dispatch links"
+  },
+  "banner": "UNCLASSIFIED"
+}

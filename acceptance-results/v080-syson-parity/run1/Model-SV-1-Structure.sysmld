@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "Model::Systems::DispatchArchitecture"
+    },
+    {
+      "id": "n11",
+      "ref": "Model::Systems::Caller"
+    },
+    {
+      "id": "n12",
+      "ref": "Model::Systems::Ambulance"
+    },
+    {
+      "id": "n13",
+      "ref": "Model::Systems::ResponderConfiguration"
+    },
+    {
+      "id": "n14",
+      "ref": "Model::RuleCheck::Probe"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::EmergencySystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchConsole"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::CallHandlingSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::DispatchSystem"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::ResponderUnit"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::ResponderUnit_copy"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::DispatchCentre"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Systems::Dispatcher"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}

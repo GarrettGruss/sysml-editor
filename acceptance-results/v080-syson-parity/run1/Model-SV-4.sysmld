@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallHandlingSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::ResponderUnit"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Behavior::ReceiveEmergencyCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Behavior::RecordIncidentData",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Behavior::SelectResponderUnit",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Behavior::SendDispatchOrder",
+      "parent": "n3"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Behavior::ReceiveDispatchOrder",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e5",
+      "ref": "Model::Behavior::callToRecord",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Behavior::recordToSelect",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Behavior::selectToSend",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e9",
+      "ref": "Model::Behavior::sendToReceive",
+      "source": "n8",
+      "target": "n9"
+    }
+  ],
+  "dodaf": true
+}

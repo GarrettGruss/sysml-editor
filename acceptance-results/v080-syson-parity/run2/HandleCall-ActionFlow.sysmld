@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Behavior::HandleCall",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Behavior::HandleCall"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Behavior::HandleCall::receiveCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Behavior::HandleCall::assessIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Behavior::HandleCall::severityCheck",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Behavior::HandleCall::dispatchUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Behavior::HandleCall::logOnly",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Behavior::HandleCall::joinPaths",
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "locator": {
+        "owner": "Model::Behavior::HandleCall",
+        "kind": "start",
+        "ends": []
+      },
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "locator": {
+        "owner": "Model::Behavior::HandleCall",
+        "kind": "done",
+        "ends": []
+      },
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Behavior::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "receiveCall"
+        ]
+      },
+      "source": "n8",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Behavior::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "receiveCall",
+          "assessIncident"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Behavior::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "assessIncident",
+          "severityCheck"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Behavior::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "severityCheck",
+          "dispatchUnit"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::Behavior::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "severityCheck",
+          "logOnly"
+        ]
+      },
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "Model::Behavior::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "done"
+        ]
+      },
+      "source": "n7",
+      "target": "n9"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "Model::Behavior::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "dispatchUnit",
+          "joinPaths"
+        ]
+      },
+      "source": "n5",
+      "target": "n7"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "Model::Behavior::HandleCall",
+        "kind": "succession",
+        "ends": [
+          "logOnly",
+          "joinPaths"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e9",
+      "ref": "Model::Behavior::HandleCall::reportToDispatch",
+      "source": "n3",
+      "target": "n5"
+    }
+  ]
+}
