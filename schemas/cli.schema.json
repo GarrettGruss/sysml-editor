@@ -79,7 +79,7 @@
       ]
     },
     "Commands": {
-      "description": "Arguments and flags. Common flags on every command: --format text|json (default text), --workspace DIR (default cwd), -q/--quiet, -h/--help. Commands that reach a running server (query, create, rename, delete, set, relate, tool, validate, mcp) also accept --pid PID, --prefer-dev and the environment variable SYSML_SERVER_PID (D137); with no server they run headless on disk (D136). -V/--version prints the version.",
+      "description": "Arguments and flags. Common flags on every command: --format text|json (default text), --workspace DIR (default cwd), -q/--quiet, -h/--help (ends with two or three described examples, Azure CLI style). Commands that reach a running server (query, create, rename, delete, set, relate, tool, validate, mcp) also accept --pid PID, --prefer-dev and the environment variable SYSML_SERVER_PID (D137); with no server they run headless on disk (D136). -V/--version prints the version.",
       "type": "object",
       "properties": {
         "parse": { "const": "sysml parse [FILE...] [--tree] [--no-libraries]" },

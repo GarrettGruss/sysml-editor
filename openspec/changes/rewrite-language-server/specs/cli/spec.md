@@ -98,3 +98,14 @@ Commands that reach a server SHALL accept `--pid PID`, `--prefer-dev` and the en
 #### Scenario: Status
 - **WHEN** `sysml server status --format json` runs with two servers live
 - **THEN** `data.servers` holds both records
+
+### Requirement: Help with examples
+Every command and subcommand's `-h`/`--help` output SHALL end with an `Examples` section of two or three runnable examples, in the style of the Azure CLI. Each example has a one-line description followed by the command. Examples SHALL use only the documented flags and SHALL include at least one `--format json` example where the command produces data. The examples SHALL also be published in `schemas/cli.schema.json`, so agents can read them without running the CLI.
+
+#### Scenario: Help shows examples
+- **WHEN** a user runs `sysml query -h`
+- **THEN** the output ends with an `Examples` section holding two or three described, runnable `sysml query` commands, at least one with `--format json`
+
+#### Scenario: Examples stay valid
+- **WHEN** the CLI test suite runs
+- **THEN** every example in every help text is parsed against the command's flags and fails the build if it uses an unknown command or flag

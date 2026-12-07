@@ -44,6 +44,7 @@ Each phase ships something usable and is one or more PRs. The TypeScript core st
 - [ ] 5.2a CLI to server routing with headless fallback, ambiguity report and exit 4, `mcp status` listing (D136, D137); verify with two-server tests including the #453 scenario
 - [ ] 5.2b Contract test that CLI and MCP return the same result for each model operation (D136)
 - [ ] 5.2c Rewrite skills and `sysml_guide` topics to teach CLI first and MCP for UI and live-session tools (D136); verify with a skills test and an acceptance case
+- [ ] 5.2d `-h`/`--help` for every command ends with 2 or 3 described examples (Azure CLI style), mirrored in `schemas/cli.schema.json`; verify with a test that parses every example against the command's flags
 - [ ] 5.3 Release assets, npm shim, signing; verify `sysml --version` equals extension version
 - [ ] 5.4 Flip the default to `rust` once D131 criteria hold for two releases; verify acceptance cases
 
