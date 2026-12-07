@@ -27,8 +27,8 @@ export type { Gesture, ReqGesture };
 export interface ModelNode { id: string; uri: string; kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" | "group" | "link" }
 export interface TestApi {
   /** The Markdown preview: reports from the preview script when `setReporting(true)` (a click on a link to a scratch file). */
-  markdownPreview: { setReporting(on: boolean): void; stats(): string };
-  model: { ready: Promise<void>; index: { uris(): string[]; isReadOnly(u: string): boolean; getDocument(u: string): { errors: unknown[]; detailsPending?: boolean } | undefined; findByQualifiedName(qn: string): readonly unknown[]; pendingDetails(): string[] } };
+  markdownPreview: { setReporting(on: boolean): void; stats(): string; renderLog(): readonly { revision: number; lines: number }[] };
+  model: { ready: Promise<void>; index: { uris(): string[]; isReadOnly(u: string): boolean; getDocument(u: string): { errors: unknown[]; detailsPending?: boolean } | undefined; findByQualifiedName(qn: string): readonly unknown[]; pendingDetails(): string[]; readonly revision: number } };
   provider: {
     /** An array below a file node (the elements); the folder levels, and the Diagrams view, answer with a promise (await it). */
     getChildren(n?: ModelNode): ModelNode[];

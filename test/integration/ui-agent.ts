@@ -237,8 +237,6 @@ export function uiAgentTests(c: Ctx): Test[] {
       "tmp-ui-a.sysmld": { kind: "general", root: "UiFleet", nodes: nodes3 },
       "tmp-ui-b.sysmld": { kind: "general", root: "UiFleet", nodes: [{ id: "n1", ref: "UiFleet::Engine", x: 40, y: 40, w: 160, h: 60 }] },
     }, async () => {
-      // Skipped on CI only: VS Code's navigation history is not reliable there (#438). It still runs locally.
-      if (process.env.CI) { console.log("skipped on CI (#438): Back/Forward ui-agent test"); return; }
       // Navigation history outlives the editors: the entries of earlier tests (same file names, files now deleted) sit below a and b, and
       // Back from b then lands on one of them instead of a (CI: "timed out waiting for: back shows a"). Start from an empty history.
       await vscode.commands.executeCommand("workbench.action.closeAllEditors");

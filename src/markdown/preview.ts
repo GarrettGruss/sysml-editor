@@ -25,6 +25,8 @@ export class MarkdownPreview implements vscode.Disposable {
   private refreshes = 0;
   private readonly renders: { revision: number; nodes: number; lines: number }[] = [];
   stats(): string { return `refreshes=${this.refreshes}; renders=${JSON.stringify(this.renders.slice(-6))}`; }
+  /** Diagnostics for tests: what each render embedded, in order. */
+  renderLog(): readonly { revision: number; nodes: number; lines: number }[] { return this.renders; }
   private isReady: () => boolean = () => false;
 
   /** Ask the preview script to report what it drew, as a click on a link to a scratch file (integration tests only). */
