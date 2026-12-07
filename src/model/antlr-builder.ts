@@ -283,6 +283,7 @@ interface MutableElement {
   isUsage: boolean;
   name?: string;
   nameImplicit?: boolean;
+  payloadTypes?: string[];
   shortName?: string;
   qualifiedName?: string;
   owner?: MutableElement;
@@ -589,7 +590,9 @@ class Builder {
       const rn = ruleName(c);
       // `flow f of Payload from a to b`: the payload type is a reference of the flow, so renames and deletes see it.
       if (rn === "payloadFeatureMember" || rn === "flowPayloadFeatureMember") {
-        this.collect(c, ["ownedFeatureTyping"], el.types);
+        const found: string[] = [];
+        this.collect(c, ["ownedFeatureTyping"], found);
+        if (found.length) el.payloadTypes = [...(el.payloadTypes ?? []), ...found];
         continue;
       }
       if (STOP_RULES.has(rn)) continue;

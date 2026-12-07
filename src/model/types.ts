@@ -61,6 +61,8 @@ export interface Element {
   readonly types: readonly string[];
   /** `types` without a leading `~` (conjugated port typing `~P`), parallel to `types`; use for name resolution. */
   readonly typeNames: readonly string[];
+  /** Payload types of a flow or message (`flow f of Payload ...`): references for renames and deletes, not typings of the element. */
+  readonly payloadTypes?: readonly string[];
   /** Whether the type at the same index of `types` is conjugated (`port p : ~P;`). */
   readonly typeConjugated: readonly boolean[];
   /** `:>` on a definition, `specializes`; as written. */

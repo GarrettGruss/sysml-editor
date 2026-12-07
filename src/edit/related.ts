@@ -5,7 +5,7 @@ import { walkReferences } from "./refscan.js";
 export interface RelatedElement {
   qualifiedName: string;
   kind: string;
-  /** How the two are related: `type`, `specializes`, `subsets`, `redefines`, `references`, `end`, `alias` or `import`. */
+  /** How the two are related: `type`, `payload`, `specializes`, `subsets`, `redefines`, `references`, `end`, `alias` or `import`. */
   via: string;
 }
 
@@ -18,6 +18,7 @@ export interface Related {
 
 function viaOf(e: Element, text: string): string {
   if (e.typeNames.includes(text)) return "type";
+  if (e.payloadTypes?.includes(text)) return "payload";
   if (e.specializes.includes(text)) return "specializes";
   if (e.subsets.includes(text)) return "subsets";
   if (e.redefines.includes(text)) return "redefines";
@@ -32,7 +33,7 @@ const keyOf = (r: RelatedElement) => `${r.via}|${r.qualifiedName}`;
 export function relatedElements(index: ModelIndex, el: Element): Related {
   const references: RelatedElement[] = [];
   const seen = new Set<string>();
-  const texts = [...el.typeNames, ...el.specializes, ...el.subsets, ...el.redefines, ...el.references, ...el.ends, ...(el.aliasFor ? [el.aliasFor] : []), ...(el.importInfo ? [el.importInfo.target] : [])];
+  const texts = [...el.typeNames, ...(el.payloadTypes ?? []), ...el.specializes, ...el.subsets, ...el.redefines, ...el.references, ...el.ends, ...(el.aliasFor ? [el.aliasFor] : []), ...(el.importInfo ? [el.importInfo.target] : [])];
   for (const t of new Set(texts)) {
     const target = index.resolve(t, el.owner ?? el);
     if (!target?.qualifiedName || target === el) continue;

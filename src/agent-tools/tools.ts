@@ -63,7 +63,7 @@ const listFiles: ToolDefinition = {
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   readOnly: true,
   handler(_input, ctx) {
-    // Right after start-up a file's first quick parse can fail while its full check is still running: that is loading, not a syntax error.
+    // A file whose quick parse failed (at start-up, or after an edit with errors) is flagged `loading` until its full check answers: its errors are not final yet. A check that never answers leaves `loading: true`; the note says to retry, and the other files stay accurate.
     const pending = new Set(ctx.index.pendingDetails());
     const files = workspaceUris(ctx.index).map((uri) => {
       const doc = ctx.index.getDocument(uri)!;
