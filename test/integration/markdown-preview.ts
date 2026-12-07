@@ -45,13 +45,15 @@ export function markdownPreviewTests(c: Ctx): Test[] {
           assert.ok(seen.includes("tmp-prev-error.txt"), `the preview script showed the message (opened: ${seen.join(", ")})`);
         }, "the preview draws the diagram and the message", 30_000);
         const first = Math.min(...drawnLines());
-        // #441: the preview does not follow the model reliably on CI runners, so CI stops here; the finally block still cleans up.
-        if (process.env.CI) {
-          console.log("[markdown-preview] CI: skipping the follow-the-model step and the steps after it (#441)");
-          return;
-        }
         // Live update: the model changes while the preview is open, so the drawing gets another line.
+        const rev0 = api.model.index.revision;
         writeFileSync(file(files[0]!), `package PrevPkg {\n  part def Engine { attribute mass; attribute torque; }\n}\n`);
+        { // DIAG #441
+          const t0 = Date.now();
+          while (api.model.index.revision === rev0 && Date.now() - t0 < 8000) await new Promise((r) => setTimeout(r, 100));
+          const open = vscode.workspace.textDocuments.filter((d) => /tmp-prev/.test(d.uri.fsPath)).map((d) => `${path.basename(d.uri.fsPath)}:dirty=${d.isDirty}`);
+          console.log(`[DIAG441] rev ${rev0} -> ${api.model.index.revision} after ${Date.now() - t0}ms; open=${open.join(",")}`);
+        }
         // A report opens a file in the preview's group, which hides the preview until the tab is closed, and a hidden preview drops
         // the update. So wait until the preview is showing, and ask for a refresh on every poll while it is not drawn yet.
         const showing = () => !vscode.window.tabGroups.all.flatMap((g) => g.tabs).some((t) => /^tmp-prev-.*\.txt$/.test(t.label));
