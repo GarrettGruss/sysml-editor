@@ -415,4 +415,18 @@ describe("feature-chain ends of interface, binding and connection (#448)", () =>
       expect(host.buffers.get(ROOT + "c.sysml")).toContain(`${kw} centre.console.radio ${sep} units.radio;`);
     });
   }
+  it("keeps a qualified name outside the owner, and turns one through the owner's features into a chain", async () => {
+    const { host, ctx } = setup();
+    host.addDocument(ROOT + "c.sysml", CH + " package Q { part p; }");
+    const out = await call(ctx, "sysml_create_relationship", { kind: "connection", owner: "M::Sys", source: "M::Centre::outside", target: "Q::p" });
+    expect(out.isError, out.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "c.sysml")).not.toMatch(/connect M\.Centre/);
+    const bind = await call(ctx, "sysml_create_relationship", { kind: "connection", owner: "M::Sys", source: "M::Console::radio", target: "Q::p" });
+    expect(bind.isError, bind.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "c.sysml")).not.toMatch(/connect M\.Console/);
+    const good = await call(ctx, "sysml_create_relationship", { kind: "connection", owner: "M::Sys", source: "M::Sys::centre::outside", target: "Q::p" });
+    expect(good.isError, good.text).toBeUndefined();
+    expect(host.buffers.get(ROOT + "c.sysml")).toContain("connect centre.outside to ");
+  });
 });
+

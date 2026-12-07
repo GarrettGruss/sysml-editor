@@ -422,4 +422,19 @@ describe("derived allocation and subsetting edges (#449)", () => {
     const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
     expect(vm.edges.filter((e) => e.style === "subsetting").map((e) => `${e.source}->${e.target}`)).toEqual(["n3->n2"]);
   });
+  it("draws an allocate statement that sits in a separate allocations package", () => {
+    const ix2 = new ModelIndex();
+    ix2.setDocument("file:///b.sysml", "package Fns { action def Fn; } package Sys { part def S; } package Allocs { allocate Fns::Fn to Sys::S; }");
+    const doc: DiagramDocument = { version: 1, kind: "general", root: "Fns", sources: ["b.sysml"], nodes: [{ id: "n1", ref: "Fns::Fn" }, { id: "n2", ref: "Sys::S" }], edges: [] };
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix2), ix2);
+    expect(vm.edges.filter((e) => e.style === "allocation").map((e) => `${e.source}->${e.target}`)).toEqual(["n1->n2"]);
+  });
+  it("draws a line from a top-level function to a nested part", () => {
+    const ix2 = new ModelIndex();
+    ix2.setDocument("file:///c.sysml", "package P { action def Fn; part def Sys { part ctrl; } allocate Fn to Sys::ctrl; }");
+    const doc: DiagramDocument = { version: 1, kind: "general", root: "P", sources: ["c.sysml"], nodes: [{ id: "n1", ref: "P::Fn" }, { id: "n2", ref: "P::Sys" }, { id: "n3", ref: "P::Sys::ctrl", parent: "n2" }], edges: [] };
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix2), ix2);
+    expect(vm.edges.filter((e) => e.style === "allocation").map((e) => `${e.source}->${e.target}`)).toEqual(["n1->n3"]);
+  });
 });
+

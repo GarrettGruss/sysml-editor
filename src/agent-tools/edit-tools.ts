@@ -427,10 +427,24 @@ function relationshipEnd(ctx: ToolContext, ed: EditContext, qn: string, what: st
  */
 function chainEnd(ctx: ToolContext, owner: Element, text: string, found: Target): Target | string {
   const t = text.trim();
-  const ownerQn = owner.qualifiedName;
-  const rel = ownerQn && t.startsWith(ownerQn + "::") ? t.slice(ownerQn.length + 2) : t;
-  const chain = rel.replace(/::/g, ".");
-  if (!chain.includes(".") || /[;{}\s]/.test(chain)) return found;
+  if (/[;{}\s]/.test(t) || t === "") return found;
+  let chain: string;
+  if (!t.includes("::")) {
+    // Already written as a chain.
+    if (!t.includes(".")) return found;
+    chain = t;
+  } else {
+    // A qualified name becomes a chain only when it runs through the owner's own features.
+    const ownerQn = owner.qualifiedName;
+    if (!ownerQn || !t.startsWith(ownerQn + "::")) return found;
+    chain = t.slice(ownerQn.length + 2).split("::").join(".");
+    if (!chain.includes(".")) return found;
+  }
+  const segs = chain.split(".");
+  for (let i = 1; i <= segs.length; i++) {
+    const e = ctx.index.resolve(segs.slice(0, i).join("."), owner);
+    if (!e || !e.isUsage) return found;
+  }
   return ctx.index.resolve(chain, owner) === found.element ? chain : found;
 }
 

@@ -614,20 +614,26 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     }
     if (general) {
       // An `allocate a to b;` statement is drawn as an allocation line when both ends are nodes, wherever the statement sits (#449).
-      const scopes = new Set<Element>();
-      for (const el of nodeOfElement.keys()) for (let o: Element | undefined = el.owner ?? el; o; o = o.owner) scopes.add(o);
-      for (const o of scopes) {
-        for (const m of o.members) {
-          if (m.kind !== "allocation" || m.ends.length < 2) continue;
-          const at = (t: string): string | undefined => {
-            const x = index.resolve(t.replace(/\s+/g, ""), m) ?? index.resolve(t.replace(/\s+/g, ""), o);
-            return x ? nodeOfElement.get(x) : undefined;
-          };
-          const a = at(m.ends[0]!);
-          const b = at(m.ends[1]!);
-          // Only between top-level nodes: lines into a container's nested nodes would cross its frame and break the established SV-4 layout.
-          if (a !== undefined && b !== undefined && byId.get(a)?.parent === undefined && byId.get(b)?.parent === undefined) add("allocation", a, b, "«allocate»");
-        }
+      const allocations: Element[] = [];
+      const walk = (e: Element): void => {
+        if (e.kind === "allocation") allocations.push(e);
+        for (const m of e.members) walk(m);
+      };
+      for (const uri of index.uris()) if (!isLibraryUri(uri)) for (const r of index.getDocument(uri)?.model.roots ?? []) walk(r);
+      const inside = (child: string, ancestor: string): boolean => {
+        for (let p = byId.get(child)?.parent; p !== undefined; p = byId.get(p)?.parent) if (p === ancestor) return true;
+        return false;
+      };
+      for (const m of allocations) {
+        if (m.ends.length < 2) continue;
+        const at = (t: string): string | undefined => {
+          const x = index.resolve(t.replace(/\s+/g, ""), m) ?? (m.owner ? index.resolve(t.replace(/\s+/g, ""), m.owner) : undefined);
+          return x ? nodeOfElement.get(x) : undefined;
+        };
+        const a = at(m.ends[0]!);
+        const b = at(m.ends[1]!);
+        // A line into the container that already holds the source would run along its frame, so it is not drawn.
+        if (a !== undefined && b !== undefined && !inside(a, b) && !inside(b, a)) add("allocation", a, b, "«allocate»");
       }
     }
     for (const [el, id] of general ? nodeOfElement : []) {
