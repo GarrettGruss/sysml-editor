@@ -30,6 +30,9 @@
                 },
                 "hasSyntaxErrors": {
                   "type": "boolean"
+                },
+                "loading": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -306,7 +309,7 @@
       }
     },
     "sysml_list_diagrams": {
-      "description": "List the diagram files (.sysmld) of the workspace. A diagram is a view of the SysML model (general, interconnection, requirements, action flow, state transition or sequence view) that stores which elements are shown and where, never the model itself. Returns JSON: { diagrams: [{ path, kind, root, nodeCount, parses, open }] } with paths relative to the workspace root; `parses: false` marks a file that is not a valid diagram (it then has `problems` instead of kind, root and nodeCount). `open` is true when the diagram is open in an editor, in which case its in-memory content is listed. Use sysml_read_diagram to see one diagram's content.",
+      "description": "List the diagram files (.sysmld) of the workspace. A diagram is a view of the SysML model (general, interconnection, requirements, action flow, state transition or sequence view) that stores which elements are shown and where, never the model itself. Returns JSON: { diagrams: [{ path, kind, root, nodeCount, parses, open, unresolved? }] } with paths relative to the workspace root; `unresolved` (only when above 0) counts the diagram's items whose element no longer exists in the model (a stale reference: fix it with sysml_remove_from_diagram and sysml_add_to_diagram, or rename the element back); `parses: false` marks a file that is not a valid diagram (it then has `problems` instead of kind, root and nodeCount). `open` is true when the diagram is open in an editor, in which case its in-memory content is listed. Use sysml_read_diagram to see one diagram's content.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",
@@ -337,6 +340,9 @@
                   "type": "string"
                 },
                 "nodeCount": {
+                  "type": "integer"
+                },
+                "unresolved": {
                   "type": "integer"
                 },
                 "problems": {

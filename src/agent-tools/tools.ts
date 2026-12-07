@@ -63,21 +63,26 @@ const listFiles: ToolDefinition = {
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   readOnly: true,
   handler(_input, ctx) {
+    // Right after start-up a file's first quick parse can fail while its full check is still running: that is loading, not a syntax error.
+    const pending = new Set(ctx.index.pendingDetails());
     const files = workspaceUris(ctx.index).map((uri) => {
       const doc = ctx.index.getDocument(uri)!;
+      const loading = pending.has(uri);
       return {
         path: relPath(ctx, uri),
         rootPackages: doc.model.roots.filter((r) => isVisible(r) && r.name !== undefined).map((r) => r.name),
-        hasSyntaxErrors: doc.errors.length > 0,
+        hasSyntaxErrors: doc.errors.length > 0 && !loading,
+        ...(loading ? { loading: true } : {}),
       };
     });
+    const loadingNote = files.some((f) => "loading" in f) ? "Some files are still being indexed (loading: true); their root packages and syntax errors are not known yet. Call again in a moment." : undefined;
     files.sort((a, b) => a.path.localeCompare(b.path));
     if (files.length > FILE_CAP)
       return json({
         files: files.slice(0, FILE_CAP),
-        note: `Showing the first ${FILE_CAP} of ${files.length} files (sorted by path). Use sysml_get_element_tree to browse packages instead.`,
+        note: `Showing the first ${FILE_CAP} of ${files.length} files (sorted by path). Use sysml_get_element_tree to browse packages instead.${loadingNote ? " " + loadingNote : ""}`,
       });
-    return json({ files });
+    return json({ files, ...(loadingNote ? { note: loadingNote } : {}) });
   },
 };
 

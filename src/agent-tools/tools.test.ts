@@ -236,3 +236,14 @@ describe("sysml_validate", () => {
     expect(ok(run(c, "sysml_validate")).problems).toHaveLength(1);
   });
 });
+
+describe("sysml_list_files while the index loads (#452)", () => {
+  it("reports loading, not a syntax error, for a file whose full check is pending", () => {
+    const ctx = setup({ "a.sysml": "package A { part def X;" });
+    const uri = ctx.index.uris().find((u) => u.endsWith("a.sysml"))!;
+    ctx.index.pendingDetails = () => [uri];
+    const r = ok(run(ctx, "sysml_list_files"));
+    expect(r.files[0]).toMatchObject({ path: "a.sysml", hasSyntaxErrors: false, loading: true });
+    expect(r.note).toContain("indexed");
+  });
+});

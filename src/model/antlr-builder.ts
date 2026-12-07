@@ -587,6 +587,11 @@ class Builder {
   private scanOwn(ctx: ParserRuleContext, el: MutableElement): void {
     for (const c of childCtxs(ctx)) {
       const rn = ruleName(c);
+      // `flow f of Payload from a to b`: the payload type is a reference of the flow, so renames and deletes see it.
+      if (rn === "payloadFeatureMember" || rn === "flowPayloadFeatureMember") {
+        this.collect(c, ["ownedFeatureTyping"], el.types);
+        continue;
+      }
       if (STOP_RULES.has(rn)) continue;
       if (isElementRule(rn)) continue;
       if (rn.endsWith("Body")) {

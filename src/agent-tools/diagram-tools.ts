@@ -84,18 +84,24 @@ const listDiagrams: ToolDefinition = {
   name: "sysml_list_diagrams",
   description:
     "List the diagram files (.sysmld) of the workspace. A diagram is a view of the SysML model (general, interconnection, requirements, action flow, state transition or sequence view) " +
-    "that stores which elements are shown and where, never the model itself. Returns JSON: { diagrams: [{ path, kind, root, nodeCount, parses, open }] } with paths relative to the workspace root; " +
-    "`parses: false` marks a file that is not a valid diagram (it then has `problems` instead of kind, root and nodeCount). `open` is true when the diagram is open in an editor, " +
+    "that stores which elements are shown and where, never the model itself. Returns JSON: { diagrams: [{ path, kind, root, nodeCount, parses, open, unresolved? }] } with paths relative to the workspace root; " +
+    "`unresolved` (only when above 0) counts the diagram's items whose element no longer exists in the model (a stale reference: fix it with sysml_remove_from_diagram and sysml_add_to_diagram, or rename the element back); `parses: false` marks a file that is not a valid diagram (it then has `problems` instead of kind, root and nodeCount). `open` is true when the diagram is open in an editor, " +
     "in which case its in-memory content is listed. Use sysml_read_diagram to see one diagram's content.",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   readOnly: true,
   async handler(_input, ctx) {
     const infos = (await service(ctx).list()).sort((a, b) => a.path.localeCompare(b.path));
-    const diagrams = infos.slice(0, DIAGRAM_FILE_CAP).map((i) =>
-      i.doc
-        ? { path: i.path, kind: i.doc.kind, root: i.doc.root, nodeCount: i.doc.nodes.length, parses: true, open: i.open }
-        : { path: i.path, parses: false, open: i.open, problems: (i.problems ?? []).slice(0, 5).map((p) => `${p.path} ${p.message}`.trim()) },
-    );
+    const diagrams = infos.slice(0, DIAGRAM_FILE_CAP).map((i) => {
+      if (!i.doc) return { path: i.path, parses: false, open: i.open, problems: (i.problems ?? []).slice(0, 5).map((p) => `${p.path} ${p.message}`.trim()) };
+      // Items whose element is gone from the model (a stale reference after a move, rename or delete outside the editor).
+      let unresolved = 0;
+      try {
+        unresolved = describeDiagram(i.doc, ctx.index).unresolved.length;
+      } catch {
+        /* a hint */
+      }
+      return { path: i.path, kind: i.doc.kind, root: i.doc.root, nodeCount: i.doc.nodes.length, parses: true, open: i.open, ...(unresolved ? { unresolved } : {}) };
+    });
     return infos.length > DIAGRAM_FILE_CAP
       ? json({ diagrams, note: `Showing the first ${DIAGRAM_FILE_CAP} of ${infos.length} diagrams (sorted by path).` })
       : json({ diagrams });

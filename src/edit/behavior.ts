@@ -513,7 +513,10 @@ export function planAddPseudoNode(index: ModelIndex, owner: Element, kind: "star
   const decl = kind === "start" ? "first start;" : "then done;";
   // `then done;` is not accepted straight after a flow or a succession statement: the end of the body first, then right after the last node.
   const lastNode = [...owner.members].reverse().find((m) => isActionNode(m) || isControlNode(m));
-  const positions: Position[] = kind === "start" ? ["start"] : lastNode && lastNode !== owner.members[owner.members.length - 1] ? ["end", { after: lastNode }] : ["end"];
+  // After a decide, merge, fork or join a trailing `then done;` would be an unguarded succession from that node: follow the last action instead.
+  const lastAction = [...owner.members].reverse().find((m) => isActionNode(m) && !isControlNode(m));
+  const lastIsControl = lastNode !== undefined && isControlNode(lastNode) && lastNode === owner.members[owner.members.length - 1];
+  const positions: Position[] = kind === "start" ? ["start"] : lastIsControl && lastAction ? [{ after: lastAction }] : lastNode && lastNode !== owner.members[owner.members.length - 1] ? ["end", { after: lastNode }] : ["end"];
   let first: PlanResult | undefined;
   for (const pos of positions) {
     const ins = insertDecls(index, owner, [decl], pos);

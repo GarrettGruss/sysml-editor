@@ -119,3 +119,13 @@ describe("state authoring through the service (D113, D115)", () => {
     expect(host.applied).toHaveLength(3);
   });
 });
+
+describe("done after a decision (#452)", () => {
+  test("done follows the last action, not a trailing decide, so no unguarded decide-to-done succession is left", async () => {
+    const { host, svc, q } = setup("package P { action def A { action a; decide d; action b; } }");
+    ok(await svc.addElement(q("P::A"), { kind: "done" }));
+    const t = host.disk.get(U)!;
+    expect(t).toMatch(/action b;\s*then done;/);
+    expect(t).not.toMatch(/decide d;\s*then done;/);
+  });
+});
