@@ -30,7 +30,7 @@ The core (parser, model index, edit planner, diagram serialization, agent tool h
 
 - Adds a Rust workspace (`crates/sysml-core`, `crates/sysml-ls`, `crates/sysml-cli`), a thin `src/client/`, and CI jobs for `cargo test`, the parser gate and cross-platform builds. Eventually removes `src/parser`, `src/model`, `src/edit`, `src/workspace`, `src/agent-tools` logic and the `cli/` Node package.
 - Touches `package.json` (activation, settings, platform vsix targets), `schemas/`, `scripts/`, CI, and CLAUDE.md (proposed only).
-- Decisions D124 to D135. Phases are in tasks.md; each ships something usable.
+- Decisions D124 to D137. Phases are in tasks.md; each ships something usable.
 
 ## Out of scope
 

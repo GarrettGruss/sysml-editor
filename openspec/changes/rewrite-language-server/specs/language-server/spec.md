@@ -99,3 +99,18 @@ The extension SHALL ship the server binary for linux-x64, linux-arm64, darwin-x6
 #### Scenario: Version mismatch
 - **WHEN** `sysml.server.path` points to a binary of another version
 - **THEN** the extension reports the mismatch and does not start it
+
+### Requirement: Discovery record
+Each server SHALL write a discovery record (`.sysml/server.json`, or a per-user entry) holding pid, socket, extension version, server version, start time and an Extension Development Host flag, with user-only permissions. Clients SHALL ignore records whose process is dead and delete them.
+
+#### Scenario: Record fields
+- **WHEN** a server starts under an Extension Development Host
+- **THEN** its record has `devHost` true, its pid, versions and start time, and clients need no probe request to read them
+
+#### Scenario: Dead process
+- **WHEN** a record names a pid that no longer runs
+- **THEN** clients ignore it and remove the record
+
+#### Scenario: Two servers
+- **WHEN** two live records match one workspace
+- **THEN** clients treat the match as ambiguous (see the cli spec) and never choose by order
