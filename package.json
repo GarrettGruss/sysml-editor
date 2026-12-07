@@ -1064,7 +1064,7 @@
           "default": [
             "**/node_modules/**"
           ],
-          "description": "Glob patterns (relative to the workspace folder) of .sysml files that are not indexed. Applied together with files.exclude and search.exclude."
+          "description": "Glob patterns (relative to the workspace folder) of .sysml files that are not indexed. Hidden folders (any path segment starting with a dot, such as .git or .claude) are always skipped. Applied together with files.exclude and search.exclude."
         },
         "sysml.diagram.imageTheme": {
           "type": "string",

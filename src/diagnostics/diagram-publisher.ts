@@ -48,7 +48,7 @@ export function registerDiagramDiagnostics(index: ModelIndex): vscode.Disposable
   // One initial workspace pass, in small batches that yield so it never blocks opening a diagram.
   const initial = async () => {
     initTimer = undefined;
-    const files = await vscode.workspace.findFiles("**/*.sysmld", "**/node_modules/**");
+    const files = await vscode.workspace.findFiles("**/*.sysmld", "{**/node_modules/**,**/.*/**}");
     if (disposed) return;
     await runBatched(files.map((f) => f.toString()), BATCH, (u) => publish(vscode.Uri.parse(u)), () => new Promise<void>((r) => setImmediate(r)), () => disposed);
   };

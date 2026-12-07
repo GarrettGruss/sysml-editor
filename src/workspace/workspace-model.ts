@@ -10,7 +10,7 @@ import { ModelIndex, isLibraryUri } from "../model/index.js";
 import { loadLibraryCached } from "../model/library-cache.js";
 import { inBatches, yieldToEventLoop } from "./chunked.js";
 import { ParseWorkerClient } from "./parse-worker-client.js";
-import { makeIndexFilter } from "./exclude.js";
+import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "./exclude.js";
 import { ScanTracker } from "./scan-tracker.js";
 import { uriKey } from "./uri-key.js";
 import type { FolderChange } from "../tree/tree-model.js";
@@ -190,7 +190,7 @@ export class WorkspaceModel implements vscode.Disposable {
   private async scanWorkspace(startup = false): Promise<vscode.Uri[]> {
     const timer = startTimer(this.logger, startup ? "info" : "debug", startup ? "model.index workspace" : "model.index rescan");
     // Passing no exclude keeps the user's `files.exclude`; sysml.exclude and search.exclude are applied below.
-    const found = await vscode.workspace.findFiles(GLOB, undefined);
+    const found = await vscode.workspace.findFiles(GLOB, HIDDEN_FOLDERS_GLOB);
     const files = found.filter((u) => this.indexable(u));
     await inBatches(
       files,
