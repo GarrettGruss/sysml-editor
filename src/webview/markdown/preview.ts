@@ -13,11 +13,8 @@ const measure: Measure = (text: string, style: TextStyle) => {
 let elkInstance: ElkLike | undefined;
 const elk = (): ElkLike => (elkInstance ??= new ELK() as unknown as ElkLike);
 
-let dbgN = 0;
-const dbg = (el: HTMLElement, k: string): void => { if (dbgN < 15) report(el, `dbg-${k}-${++dbgN}`); };
 async function drawOne(el: HTMLElement): Promise<void> {
   const raw = el.dataset.sysmlVm;
-  dbg(el, `one-${el.dataset.drawn === raw ? "same" : "new"}`);
   if (raw === undefined || el.dataset.drawn === raw) return;
   el.dataset.drawn = raw;
   const vm = JSON.parse(raw) as ViewModel;
@@ -54,7 +51,6 @@ function report(el: HTMLElement, state: string): void {
 async function drawAll(): Promise<void> {
   for (const el of Array.from(document.querySelectorAll<HTMLElement>(".sysml-diagram"))) {
     try { await drawOne(el); } catch (e) {
-      dbg(el, "catch");
       el.textContent = `Diagram not shown: ${e instanceof Error ? e.message : String(e)}`;
       el.className = "sysml-diagram-error";
     }
