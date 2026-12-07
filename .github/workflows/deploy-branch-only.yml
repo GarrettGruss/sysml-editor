@@ -1,0 +1,23 @@
+name: deploy-branch-only
+
+# Pull requests into main must come from a deploy/* branch (see CONTRIBUTING.md).
+# Make this a required status check in the main ruleset.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  deploy-branch-only:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only deploy/* may target main
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          case "$HEAD_REF" in
+            deploy/*) echo "ok: $HEAD_REF";;
+            *) echo "::error::PRs into main must come from a deploy/* branch (got $HEAD_REF)"; exit 1;;
+          esac
