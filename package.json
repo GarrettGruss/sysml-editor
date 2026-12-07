@@ -297,6 +297,21 @@
         "category": "SysML"
       },
       {
+        "command": "sysml.tree.exportPackage",
+        "title": "Export Package to File…",
+        "category": "SysML"
+      },
+      {
+        "command": "sysml.tree.importPackage",
+        "title": "Import Package…",
+        "category": "SysML"
+      },
+      {
+        "command": "sysml.tree.newFromTemplate",
+        "title": "New File from Template…",
+        "category": "SysML"
+      },
+      {
         "command": "sysml.libraries.addFolder",
         "title": "Add Library Folder…",
         "category": "SysML"
