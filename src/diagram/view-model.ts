@@ -612,6 +612,24 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
         }
       }
     }
+    if (general) {
+      // An `allocate a to b;` statement is drawn as an allocation line when both ends are nodes, wherever the statement sits (#449).
+      const scopes = new Set<Element>();
+      for (const el of nodeOfElement.keys()) for (let o: Element | undefined = el.owner ?? el; o; o = o.owner) scopes.add(o);
+      for (const o of scopes) {
+        for (const m of o.members) {
+          if (m.kind !== "allocation" || m.ends.length < 2) continue;
+          const at = (t: string): string | undefined => {
+            const x = index.resolve(t.replace(/\s+/g, ""), m) ?? index.resolve(t.replace(/\s+/g, ""), o);
+            return x ? nodeOfElement.get(x) : undefined;
+          };
+          const a = at(m.ends[0]!);
+          const b = at(m.ends[1]!);
+          // Only between top-level nodes: lines into a container's nested nodes would cross its frame and break the established SV-4 layout.
+          if (a !== undefined && b !== undefined && byId.get(a)?.parent === undefined && byId.get(b)?.parent === undefined) add("allocation", a, b, "«allocate»");
+        }
+      }
+    }
     for (const [el, id] of general ? nodeOfElement : []) {
       const nodeParent = byId.get(id)?.parent;
       if (el.isUsage && el.owner?.isDefinition) {
@@ -676,6 +694,21 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
           const tid = t ? nodeOfElement.get(t) : undefined;
           if (tid !== undefined) add("typing", id, tid);
         }
+      }
+    }
+  }
+  if (doc.kind === "interconnection") {
+    // Subsetting between usages drawn on an interconnection diagram (#449).
+    const have = new Set(edges.map((e) => `${e.style}\u0000${e.source}\u0000${e.target}`));
+    for (const [el, id] of nodeOfElement) {
+      if (!el.isUsage) continue;
+      for (const r of el.subsets) {
+        const t = index.resolve(r, el) ?? (el.owner ? index.resolve(r, el.owner) : undefined);
+        const tid = t && t !== el ? nodeOfElement.get(t) : undefined;
+        const key = `subsetting\u0000${id}\u0000${tid}`;
+        if (tid === undefined || have.has(key)) continue;
+        have.add(key);
+        edges.push({ id: `d:subsetting:${id}:${tid}`, source: id, target: tid, style: "subsetting", derived: true, resolved: true, label: "«subsets»" });
       }
     }
   }

@@ -391,3 +391,28 @@ describe("state authoring through the agent tools", () => {
     expect((await call(ctx, "sysml_state_action", { state: "S::Lamp", kind: "do", op: "add" })).isError).toBe(true);
   });
 });
+
+describe("feature-chain ends of interface, binding and connection (#448)", () => {
+  const CH = "package M { port def Pw; part def Console { port radio : Pw; part inner { port deep : Pw; } } part def Centre { part console : Console; port outside : Pw; } part def Console2 { port radio : Pw; } part def Sys { part centre : Centre; part units : Console2; } }";
+  const KINDS = [
+    ["connection", "connect", "to"],
+    ["interface", "interface", "to"],
+    ["binding", "bind", "="],
+  ] as const;
+  for (const [kind, kw, sep] of KINDS) {
+    it(`${kind}: writes a two-segment end as written`, async () => {
+      const { host, ctx } = setup();
+      host.addDocument(ROOT + "c.sysml", CH);
+      const r = await call(ctx, "sysml_create_relationship", { kind, owner: "M::Centre", source: "console.radio", target: "outside" });
+      expect(r.isError, r.text).toBeUndefined();
+      expect(host.buffers.get(ROOT + "c.sysml")).toContain(`${kw} console.radio ${sep} outside;`);
+    });
+    it(`${kind}: writes a three-segment end as written`, async () => {
+      const { host, ctx } = setup();
+      host.addDocument(ROOT + "c.sysml", CH);
+      const r = await call(ctx, "sysml_create_relationship", { kind, owner: "M::Sys", source: "centre.console.radio", target: "units.radio" });
+      expect(r.isError, r.text).toBeUndefined();
+      expect(host.buffers.get(ROOT + "c.sysml")).toContain(`${kw} centre.console.radio ${sep} units.radio;`);
+    });
+  }
+});
