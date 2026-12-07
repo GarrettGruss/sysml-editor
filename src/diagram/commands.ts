@@ -16,7 +16,7 @@ import { serializeDiagram, type DiagramDocument, type DiagramKind } from "./form
 import { KIND_LABELS, defaultDiagramFileName, fileRoots, listElements, uniqueFileName } from "./new-diagram.js";
 import { uriKey } from "../workspace/uri-key.js";
 import { makeSourceMapper } from "./resolve.js";
-import { makeIndexFilter } from "../workspace/exclude.js";
+import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "../workspace/exclude.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 import { shownIn } from "./shown-in.js";
 
@@ -83,7 +83,7 @@ export class DiagramFiles implements vscode.Disposable {
 
   private async scan(): Promise<void> {
     // No exclude argument: VS Code's own `files.exclude` applies to the search; `sysml.exclude` is applied in `excluded`.
-    const found = await Promise.resolve(vscode.workspace.findFiles("**/*.sysmld", undefined));
+    const found = await Promise.resolve(vscode.workspace.findFiles("**/*.sysmld", HIDDEN_FOLDERS_GLOB));
     const wanted = new Set(found.filter((u) => !this.excluded(u)).map((u) => u.toString()));
     for (const known of this.index.allUris()) if (!wanted.has(known)) this.drop(vscode.Uri.parse(known));
     await Promise.all(found.filter((u) => wanted.has(u.toString())).map((u) => this.load(u)));

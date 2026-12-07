@@ -11,7 +11,7 @@ import { planTreeDrop } from "./drop.js";
 import { ELEMENT_MIME } from "../diagram/protocol.js";
 import { PLACEHOLDER_ID, effectiveName, placeholderNode, withPlaceholder, type NewEntryKind } from "./new-entry.js";
 import { RescanScheduler } from "./rescan-scheduler.js";
-import { makeExcludeFilter, patternsFromObject } from "../workspace/exclude.js";
+import { HIDDEN_FOLDERS_GLOB, makeExcludeFilter, patternsFromObject } from "../workspace/exclude.js";
 import {
   folderNode,
   NO_MATCHES_NODE, allChildren, allFolderInfo, buildAllFilter, MAX_AUTO_EXPAND, messageText, tooManyMatchesNode, buildDiagramFilter, buildElementFilter, isMessageNode, keepElementNodes, keepFolderNodes, isExcludedPath,
@@ -284,7 +284,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     let found: vscode.Uri[];
     this.io++;
     try {
-      found = await vscode.workspace.findFiles("**/*.sysmld", undefined);
+      found = await vscode.workspace.findFiles("**/*.sysmld", HIDDEN_FOLDERS_GLOB);
     } catch {
       return;
     }
