@@ -18,3 +18,27 @@ The MCP server SHALL be served by `sysml mcp` through the workspace language ser
 #### Scenario: Contract unchanged
 - **WHEN** the tool list is compared with `schemas/mcp-tools.schema.json`
 - **THEN** names, inputs and outputs are identical to the TypeScript implementation
+
+## ADDED Requirements
+
+### Requirement: CLI first for model work
+Skills and `sysml_guide` topics SHALL teach agents to read and edit the model through `sysml` CLI subcommands, and to use MCP tools for UI and live-session work (`sysml_ui_*`, screenshots, editor context, live-webview tools). `sysml mcp` SHALL keep serving the full tool contract.
+
+#### Scenario: Guide topic
+- **WHEN** an agent reads the `sysml-modeling` topic
+- **THEN** it shows `sysml query`, `create`, `validate` and the edit verbs with `--format json`, and states that MCP serves the same operations
+
+#### Scenario: Agent without a shell
+- **WHEN** an MCP-only client lists tools
+- **THEN** all model and UI tools are present and unchanged
+
+### Requirement: Discovery never guesses
+`sysml mcp` SHALL NOT silently choose between several live servers for a workspace; it SHALL report the clash and fail unless `--pid`, `--prefer-dev` or `SYSML_SERVER_PID` selects one.
+
+#### Scenario: Issue 453
+- **WHEN** an installed 0.6.0 window and a v0.8.0 development host are both open on the folder and the bridge starts without a selector
+- **THEN** it lists both servers and fails instead of connecting to the 0.6.0 window
+
+#### Scenario: Dev host chosen
+- **WHEN** `sysml mcp --prefer-dev` starts in the same situation
+- **THEN** it connects to the development host

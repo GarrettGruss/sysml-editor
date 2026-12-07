@@ -67,7 +67,7 @@
       "properties": {
         "schemaVersion": { "$ref": "#/$defs/SchemaVersion" },
         "cliVersion": { "type": "string" },
-        "command": { "enum": ["parse", "validate", "create", "format", "index", "query", "diagram", "server", "mcp", "skills"] },
+        "command": { "enum": ["parse", "validate", "create", "format", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "server", "mcp", "skills"] },
         "ok": { "type": "boolean" },
         "exitCode": { "$ref": "#/$defs/ExitCodes" },
         "data": { "type": "object" },
@@ -79,18 +79,23 @@
       ]
     },
     "Commands": {
-      "description": "Arguments and flags. Common flags on every command: --format text|json (default text), --workspace DIR (default cwd), -q/--quiet, -h/--help. -V/--version prints the version.",
+      "description": "Arguments and flags. Common flags on every command: --format text|json (default text), --workspace DIR (default cwd), -q/--quiet, -h/--help (ends with two or three described examples, Azure CLI style). Commands that reach a running server (query, create, rename, delete, set, relate, tool, validate, mcp) also accept --pid PID, --prefer-dev and the environment variable SYSML_SERVER_PID (D137); with no server they run headless on disk (D136). -V/--version prints the version.",
       "type": "object",
       "properties": {
         "parse": { "const": "sysml parse [FILE...] [--tree] [--no-libraries]" },
         "validate": { "const": "sysml validate [PATH...] [--fail-on error|warning|never] [--rule CODE]... [--max-diagnostics N]" },
         "create": { "const": "sysml create KIND NAME --in OWNER (--file FILE | --id ID) [--type TYPE] [--dry-run]" },
+        "rename": { "const": "sysml rename (--id ID | --qualified-name QN) NEW_NAME [--dry-run]" },
+        "delete": { "const": "sysml delete (--id ID | --qualified-name QN) [--force] [--dry-run]" },
+        "set": { "const": "sysml set (--id ID | --qualified-name QN) KEY=VALUE... [--dry-run]" },
+        "relate": { "const": "sysml relate KIND --from QN --to QN [--dry-run]" },
+        "tool": { "const": "sysml tool NAME [--args JSON | --args-file FILE]" },
         "format": { "const": "sysml format [FILE...] [--check | --write]" },
         "index": { "const": "sysml index [--check] [--rebuild-ids]" },
         "query": { "const": "sysml query (--name PATTERN | --kind KIND | --id ID | --qualified-name QN) [--limit N]" },
         "diagram": { "const": "sysml diagram migrate FILE..." },
-        "server": { "const": "sysml server [--stdio | --socket PATH] [--log-level LEVEL]" },
-        "mcp": { "const": "sysml mcp [install | status]" },
+        "server": { "const": "sysml server [--stdio | --socket PATH | status] [--log-level LEVEL]" },
+        "mcp": { "const": "sysml mcp [install | status] [--pid PID | --prefer-dev]" },
         "skills": { "const": "sysml skills [-p | -d DIR] [-f] [-n]" }
       }
     },
@@ -178,6 +183,25 @@
       "properties": { "matches": { "type": "array", "items": { "$ref": "#/$defs/Element" } }, "truncated": { "type": "boolean" } },
       "examples": [{ "matches": [], "truncated": false }]
     },
+    "ToolResult": {
+      "description": "data of `rename`, `delete`, `set`, `relate` and `tool`: the output object of the matching MCP tool in schemas/mcp-tools.schema.json, unchanged (D136).",
+      "type": "object",
+      "examples": [{ "renamed": "Vehicle::engine" }]
+    },
+    "ServerRecord": {
+      "description": "One live server from `.sysml/server.json` or the per-user entries (D137).",
+      "type": "object",
+      "required": ["pid", "extension", "serverVersion", "startedAt", "devHost"],
+      "additionalProperties": false,
+      "properties": {
+        "pid": { "type": "integer" },
+        "socket": { "type": "string" },
+        "extension": { "type": "string", "description": "Extension id and version, for example sysml-editor 0.6.0." },
+        "serverVersion": { "type": "string" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "devHost": { "type": "boolean", "description": "True for an Extension Development Host." }
+      }
+    },
     "DiagramResult": {
       "description": "data of `diagram migrate`.",
       "type": "object",
@@ -205,7 +229,7 @@
       "type": "object",
       "required": ["transport"],
       "additionalProperties": false,
-      "properties": { "transport": { "enum": ["stdio", "socket"] }, "socket": { "type": "string" }, "pid": { "type": "integer" } },
+      "properties": { "transport": { "enum": ["stdio", "socket"] }, "socket": { "type": "string" }, "pid": { "type": "integer" }, "servers": { "type": "array", "items": { "$ref": "#/$defs/ServerRecord" }, "description": "Only with `server status`: every live server." } },
       "examples": [{ "transport": "socket", "socket": ".sysml/server.sock", "pid": 4242 }]
     },
     "McpResult": {
@@ -213,7 +237,7 @@
       "type": "object",
       "required": ["registered"],
       "additionalProperties": false,
-      "properties": { "registered": { "type": "boolean" }, "serverRunning": { "type": "boolean" } },
+      "properties": { "registered": { "type": "boolean" }, "serverRunning": { "type": "boolean" }, "servers": { "type": "array", "items": { "$ref": "#/$defs/ServerRecord" }, "description": "With `mcp status`: every live server for the workspace." } },
       "examples": [{ "registered": true, "serverRunning": false }]
     },
     "SkillsResult": {
