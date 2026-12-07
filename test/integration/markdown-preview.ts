@@ -52,7 +52,7 @@ export function markdownPreviewTests(c: Ctx): Test[] {
           const t0 = Date.now();
           while (api.model.index.revision === rev0 && Date.now() - t0 < 8000) await new Promise((r) => setTimeout(r, 100));
           const open = vscode.workspace.textDocuments.filter((d) => /tmp-prev/.test(d.uri.fsPath)).map((d) => `${path.basename(d.uri.fsPath)}:dirty=${d.isDirty}`);
-          console.log(`[DIAG441] rev ${rev0} -> ${api.model.index.revision} after ${Date.now() - t0}ms; open=${open.join(",")}`);
+          console.log(`[DIAG441] rev ${rev0} -> ${api.model.index.revision} after ${Date.now() - t0}ms; torque=${api.model.index.findByQualifiedName("PrevPkg::Engine::torque").length}; pendingDetails=${api.model.index.pendingDetails().length}; open=${open.join(",")}`);
         }
         // A report opens a file in the preview's group, which hides the preview until the tab is closed, and a hidden preview drops
         // the update. So wait until the preview is showing, and ask for a refresh on every poll while it is not drawn yet.
