@@ -421,6 +421,33 @@ function relationshipEnd(ctx: ToolContext, ed: EditContext, qn: string, what: st
   return locate(ctx, ed, qn, what);
 }
 
+/**
+ * A connector end given as a feature chain (`console.radio`) is written as given when it resolves from the owner;
+ * the resolved element sits in the definition of `console`, so writing its qualified name would garble the chain (#448).
+ */
+function chainEnd(ctx: ToolContext, owner: Element, text: string, found: Target): Target | string {
+  const t = text.trim();
+  if (/[;{}\s]/.test(t) || t === "") return found;
+  let chain: string;
+  if (!t.includes("::")) {
+    // Already written as a chain.
+    if (!t.includes(".")) return found;
+    chain = t;
+  } else {
+    // A qualified name becomes a chain only when it runs through the owner's own features.
+    const ownerQn = owner.qualifiedName;
+    if (!ownerQn || !t.startsWith(ownerQn + "::")) return found;
+    chain = t.slice(ownerQn.length + 2).split("::").join(".");
+    if (!chain.includes(".")) return found;
+  }
+  const segs = chain.split(".");
+  for (let i = 1; i <= segs.length; i++) {
+    const e = ctx.index.resolve(segs.slice(0, i).join("."), owner);
+    if (!e || !e.isUsage) return found;
+  }
+  return ctx.index.resolve(chain, owner) === found.element ? chain : found;
+}
+
 const createRelationship: ToolDefinition = {
   name: "sysml_create_relationship",
   description:
@@ -559,7 +586,7 @@ const createRelationship: ToolDefinition = {
         const entry = relationshipKinds(ctx.index, a.element, b.element).find((k) => (input.kind === "binding" ? "binding" : "interface") === k.kind);
         if (entry && !entry.valid) throw new ToolError(entry.reason ?? `A ${String(input.kind)} is not valid for this pair.`);
       }
-      const r = ok(await ed.service.connect(owner.element, a, b, { ...origin, form, ...(relMeta ? { metadata: relMeta } : {}) }));
+      const r = ok(await ed.service.connect(owner.element, chainEnd(ctx, owner.element, need("source"), a), chainEnd(ctx, owner.element, need("target"), b), { ...origin, form, ...(relMeta ? { metadata: relMeta } : {}) }));
       return summary(ctx, r, { created: { kind: input.kind, owner: input.owner, source: input.source, target: input.target }, ...placementNote(ctx, r, target) });
     }
     if (input.kind === "subsetting") {

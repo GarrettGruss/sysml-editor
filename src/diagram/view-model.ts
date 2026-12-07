@@ -612,6 +612,30 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
         }
       }
     }
+    if (general) {
+      // An `allocate a to b;` statement is drawn as an allocation line when both ends are nodes, wherever the statement sits (#449).
+      const allocations: Element[] = [];
+      const walk = (e: Element): void => {
+        if (e.kind === "allocation") allocations.push(e);
+        for (const m of e.members) walk(m);
+      };
+      for (const uri of index.uris()) if (!isLibraryUri(uri)) for (const r of index.getDocument(uri)?.model.roots ?? []) walk(r);
+      const inside = (child: string, ancestor: string): boolean => {
+        for (let p = byId.get(child)?.parent; p !== undefined; p = byId.get(p)?.parent) if (p === ancestor) return true;
+        return false;
+      };
+      for (const m of allocations) {
+        if (m.ends.length < 2) continue;
+        const at = (t: string): string | undefined => {
+          const x = index.resolve(t.replace(/\s+/g, ""), m) ?? (m.owner ? index.resolve(t.replace(/\s+/g, ""), m.owner) : undefined);
+          return x ? nodeOfElement.get(x) : undefined;
+        };
+        const a = at(m.ends[0]!);
+        const b = at(m.ends[1]!);
+        // A line into the container that already holds the source would run along its frame, so it is not drawn.
+        if (a !== undefined && b !== undefined && !inside(a, b) && !inside(b, a)) add("allocation", a, b, "«allocate»");
+      }
+    }
     for (const [el, id] of general ? nodeOfElement : []) {
       const nodeParent = byId.get(id)?.parent;
       if (el.isUsage && el.owner?.isDefinition) {
@@ -676,6 +700,21 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
           const tid = t ? nodeOfElement.get(t) : undefined;
           if (tid !== undefined) add("typing", id, tid);
         }
+      }
+    }
+  }
+  if (doc.kind === "interconnection") {
+    // Subsetting between usages drawn on an interconnection diagram (#449).
+    const have = new Set(edges.map((e) => `${e.style}\u0000${e.source}\u0000${e.target}`));
+    for (const [el, id] of nodeOfElement) {
+      if (!el.isUsage) continue;
+      for (const r of el.subsets) {
+        const t = index.resolve(r, el) ?? (el.owner ? index.resolve(r, el.owner) : undefined);
+        const tid = t && t !== el ? nodeOfElement.get(t) : undefined;
+        const key = `subsetting\u0000${id}\u0000${tid}`;
+        if (tid === undefined || have.has(key)) continue;
+        have.add(key);
+        edges.push({ id: `d:subsetting:${id}:${tid}`, source: id, target: tid, style: "subsetting", derived: true, resolved: true, label: "«subsets»" });
       }
     }
   }
