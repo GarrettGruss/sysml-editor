@@ -22,6 +22,7 @@ export function markdownPreviewTests(c: Ctx): Test[] {
       // The preview script reports by clicking a link to a scratch file next to the Markdown file; the host opens it.
       const scratch: string[] = ["tmp-prev-error.txt"];
       for (let l = 1; l <= 40; l++) scratch.push(`tmp-prev-drawn-n1-l${l}.txt`);
+      for (let l = 1; l <= 15; l++) for (const k of ["one-same", "one-new", "catch"]) scratch.push(`tmp-prev-dbg-${k}-${l}.txt`);
       for (const f of scratch) writeFileSync(file(f), "");
       const before = files.map((f) => readFileSync(file(f), "utf8"));
       const seen: string[] = [];
