@@ -142,7 +142,9 @@ function setup() {
   const timers: { fn: () => void; ms: number; id: number }[] = [];
   let tid = 0;
   const menus: string[] = [];
+  const pinned: string[][] = [];
   const host: InteractionHost = {
+    onPin: (ids) => pinned.push(ids),
     onSelection: (ids) => selections.push(ids),
     onPreview: (b) => previews.push(b),
     onEdit: (e) => edits.push(e),
@@ -156,8 +158,31 @@ function setup() {
   const ia = new Interaction(host);
   ia.setScene(scene());
   const ptr = (x: number, y: number, o: Partial<PointerInput> = {}): PointerInput => ({ x, y, sx: x, sy: y, button: 0, shift: false, mod: false, space: false, ...o });
-  return { ia, edits, selections, previews, pans, timers, menus, ptr };
+  return { ia, edits, selections, previews, pans, timers, menus, pinned, ptr };
 }
+
+describe("Ctrl and Shift press (D140, D144)", () => {
+  it("a Ctrl drag moves the node and pins it; a plain drag does not pin", () => {
+    const t = setup();
+    t.ia.pointerDown(t.ptr(600, 120, { mod: true })); t.ia.pointerMove(t.ptr(680, 200, { mod: true })); t.ia.pointerUp(t.ptr(680, 200));
+    expect(t.edits.length).toBe(1);
+    expect(t.pinned).toEqual([["free"]]);
+    const u = setup();
+    u.ia.pointerDown(u.ptr(600, 120)); u.ia.pointerMove(u.ptr(680, 200)); u.ia.pointerUp(u.ptr(680, 200));
+    expect(u.edits.length).toBe(1);
+    expect(u.pinned).toEqual([]);
+  });
+  it("a Ctrl click toggles a node in and out of the selection, and a Ctrl drag of a selected node keeps the selection", () => {
+    const t = setup();
+    t.ia.pointerDown(t.ptr(600, 120)); t.ia.pointerUp(t.ptr(600, 120));
+    t.ia.pointerDown(t.ptr(150, 200, { mod: true })); t.ia.pointerUp(t.ptr(150, 200));
+    expect(t.ia.selection.sort()).toEqual(["free", "kid"]);
+    t.ia.pointerDown(t.ptr(150, 200, { mod: true })); t.ia.pointerUp(t.ptr(150, 200));
+    expect(t.ia.selection).toEqual(["free"]);
+    t.ia.pointerDown(t.ptr(600, 120, { mod: true })); t.ia.pointerMove(t.ptr(640, 160, { mod: true })); t.ia.pointerUp(t.ptr(640, 160));
+    expect(t.ia.selection).toEqual(["free"]);
+  });
+});
 
 describe("Interaction", () => {
   it("selects on click, multi-selects with shift and clears with Escape", () => {

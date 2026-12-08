@@ -210,6 +210,8 @@ export interface DiagramMetrics {
   tool?: string;
   properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string };
   /** An inline name editor is open. */
+  /** Lines selected with a modifier click or a lasso, besides the one a plain click selects (which is in `selected`). */
+  selectedLines?: string[];
   inlineEditor: boolean;
   /** With an inline input open: its text, the error shown under it, and what it edits (`rename`, `add`, `quick` or `doc`). */
   inline?: { value: string; error?: string; purpose: string };

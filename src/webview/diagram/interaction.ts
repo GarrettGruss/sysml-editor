@@ -319,6 +319,8 @@ export interface InteractionHost {
   onDropTarget?(t: DropTarget | undefined, dragged?: string): void;
   /** Drop feedback while one node is dragged (D111): the containers that could take it and those that cannot; undefined: the drag ended. */
   onDropFeedback?(f: DropFeedback | undefined): void;
+  /** A node dragged with Ctrl (Cmd) held was dropped: pin these nodes so auto layout leaves them (D144). */
+  onPin?(ids: string[]): void;
   /** Helper lines while a drag is aligned to neighbours; undefined: none (the drag ended). */
   onGuides?(g: Guide[] | undefined): void;
   /** A node was released on a target: a model edit (nesting), not a layout edit. */
@@ -330,7 +332,7 @@ export interface InteractionHost {
 }
 
 type Gesture =
-  | { kind: "move"; start: Pt; ids: string[]; moved: boolean; collapseTo?: string; plan?: Plan; drop?: DropTarget; dropKey?: string; armed?: boolean; timer?: unknown; /** Released over a container that cannot take the node: nothing changes. */ refused?: boolean; fb?: string }
+  | { kind: "move"; start: Pt; ids: string[]; moved: boolean; collapseTo?: string; /** A Ctrl press on a selected node: it leaves the selection on release unless the press became a drag. */ toggleOff?: string; /** Pressed with Ctrl (Cmd): the drop pins the nodes. */ pin?: boolean; plan?: Plan; drop?: DropTarget; dropKey?: string; armed?: boolean; timer?: unknown; /** Released over a container that cannot take the node: nothing changes. */ refused?: boolean; fb?: string }
   | { kind: "resize"; start: Pt; id: string; handle: Handle; plan?: Plan }
   | { kind: "band"; start: Pt; cur: Pt; add: boolean; base: string[] }
   | { kind: "pan"; sx: number; sy: number; moved: boolean; clear: boolean };
@@ -408,7 +410,9 @@ export class Interaction {
       else this.g = { kind: "pan", sx: e.sx, sy: e.sy, moved: false, clear: true };
       return;
     }
-    if (e.shift || e.mod) {
+    let toggleOff: string | undefined;
+    if (e.mod && !e.shift && this.sel.has(hit)) toggleOff = hit; // decided on release, so a Ctrl drag moves the selection
+    else if (e.shift || e.mod) {
       const next = new Set(this.sel);
       if (next.has(hit)) next.delete(hit);
       else next.add(hit);
@@ -417,7 +421,7 @@ export class Interaction {
     } else if (!this.sel.has(hit)) this.setSelection([hit]);
     // A plain click on a node of a multi-selection selects only it, unless the press turns into a drag of the group.
     const collapseTo = !e.shift && !e.mod && this.sel.size > 1 ? hit : undefined;
-    this.g = { kind: "move", start: e, ids: [...this.sel], moved: false, ...(collapseTo !== undefined ? { collapseTo } : {}) };
+    this.g = { kind: "move", start: e, ids: [...this.sel], moved: false, ...(collapseTo !== undefined ? { collapseTo } : {}), ...(toggleOff !== undefined ? { toggleOff } : {}), ...(e.mod && !e.shift ? { pin: true } : {}) };
   }
 
   pointerMove(e: PointerInput): void {
@@ -481,6 +485,7 @@ export class Interaction {
     }
     if (g.kind === "move" && g.timer !== undefined) this.host.clearTimer(g.timer);
     if (g.kind === "move" && !g.moved && g.collapseTo !== undefined) this.setSelection([g.collapseTo]);
+    if (g.kind === "move" && !g.moved && g.toggleOff !== undefined) { this.setSelection([...this.sel].filter((i) => i !== g.toggleOff)); return; }
     if (g.kind === "move") { this.host.onDropFeedback?.(undefined); this.host.onGuides?.(undefined); }
     if (g.kind === "move" && g.moved && g.refused) {
       // Released over a container that cannot take the node: the preview goes back and nothing is written.
@@ -503,6 +508,7 @@ export class Interaction {
       return;
     }
     if (g.plan?.size) this.commit(g.plan, g.kind === "move" ? "Move" : "Resize");
+    if (g.kind === "move" && g.moved && g.pin) this.host.onPin?.(g.ids);
   }
 
   cancel(): boolean {

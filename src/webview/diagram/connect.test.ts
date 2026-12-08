@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { quickBarItems } from "../../diagram/palette.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
-import { endProblem, freeRoute, facingSide, ghostRoute, handleBoxesOf, handleRelation, hasHandles, sideAt, sidePoint } from "./connect.js";
+import { endProblem, freeRoute, facingSide, ghostRoute, handleBoxesOf, handleRelation, hasHandles, inHandleZone, sideAt, sidePoint } from "./connect.js";
 import { isOrthogonal } from "./routing.js";
 
 const node = (id: string, shape: VmNode["shape"], extra: Partial<VmNode> = {}): VmNode => ({ id, shape, label: id, resolved: true, ...extra });
@@ -82,5 +82,22 @@ describe("free ghost route", () => {
       }
     }
     expect(freeRoute({ x: 0, y: 0 }, "R", { x: 100, y: 50 }).length).toBeGreaterThan(2);
+  });
+});
+
+describe("quick-connect hover zone (D141)", () => {
+  const box = { x: 100, y: 100, w: 80, h: 40 };
+  test("covers every point between the node and each handle square", () => {
+    const hb = handleBoxesOf(box, 10);
+    for (const side of ["R", "L", "U", "D"] as const) {
+      const b = hb[side];
+      // Walk from the node centre to the square: every step stays in the zone.
+      const from = { x: 140, y: 120 }, to = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+      for (let i = 0; i <= 50; i++) expect(inHandleZone(box, { x: from.x + ((to.x - from.x) * i) / 50, y: from.y + ((to.y - from.y) * i) / 50 }, 10)).toBe(true);
+    }
+  });
+  test("ends beyond the handle squares", () => {
+    expect(inHandleZone(box, { x: 100 + 80 + 21, y: 120 }, 10)).toBe(false);
+    expect(inHandleZone(box, { x: 140, y: 100 - 21 }, 10)).toBe(false);
   });
 });
