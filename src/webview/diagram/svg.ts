@@ -10,6 +10,7 @@ import {
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
+import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
 import { contains, edgeRoute, generalizationTree, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
@@ -377,12 +378,16 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const labels = new Map<string, Box>();
   const labelLines = new Map<string, string[]>();
   const laidOut = new Set<string>();
-  const endOf = (id: string) => {
+  const snapSides = planSnapSides(vm.nodes, vm.edges, abs, (id) => extras.overrides?.get(id)?.points ?? vm.edges.find((x) => x.id === id)?.points);
+  const edgeById = new Map(vm.edges.map((x) => [x.id, x] as const));
+  const endOf = (id: string, key?: string) => {
     const n = byId.get(id);
+    const side = key !== undefined && n ? snapSides.get(key) : undefined;
+    const ref = key !== undefined ? (key.endsWith(":s") ? edgeById.get(key.slice(0, -2))?.snap?.src : edgeById.get(key.slice(0, -2))?.snap?.tgt) : undefined;
     const box = abs.get(id)!;
     const owner = n?.attachedTo !== undefined ? abs.get(n.attachedTo) : undefined;
     const headerH = n && !owner && n.compartments?.length ? describeBox(n, measure).headerH : undefined;
-    return { box, ...(owner ? { owner } : {}), ...(headerH !== undefined ? { headerH } : {}) };
+    return { box, ...(owner ? { owner } : {}), ...(headerH !== undefined ? { headerH } : {}), ...(side && n ? { side, snapShape: n.shape } : {}), ...(ref ? { snapped: true } : {}) };
   };
   // Route every edge first, in document order: a later edge keeps off the lines of the earlier ones.
   const drawn: { e: VmEdge; pts: Pt[]; ends: Box[] }[] = [];
@@ -460,7 +465,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const frames = userRoute ? [] : [...ancestors].filter((id) => id !== e.source && id !== e.target && !portOwners.has(id) && abs.has(id)).map((id) => abs.get(id)!);
     // A computed route keeps within its end containers (the outermost ones) and a margin, when any route there exists (issue 292).
     const bound = userRoute || outermostId(e.source) === e.source || outermostId(e.target) === e.target ? undefined : grownBox(unionBox(outermost(e.source), outermost(e.target)), ROUTE_BOUND);
-    let pts = edgeRoute(endOf(e.source), endOf(e.target), kept ?? stored, obstacles, drawn.map((d) => d.pts), frames, bound);
+    let pts = edgeRoute(endOf(e.source, `${e.id}:s`), endOf(e.target, `${e.id}:t`), kept ?? stored, obstacles, drawn.map((d) => d.pts), frames, bound);
     // Edges between the same two ends are fanned: the n-th is offset 16 px sideways from the first one's route (D74, #215).
     const pair = [e.source, e.target].sort().join("\u0000");
     const twin = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && ((d.e.source === e.source && d.e.target === e.target) || (d.e.source === e.target && d.e.target === e.source))).length;
@@ -503,7 +508,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // An end on a compartment divider seems to attach to the compartment: it moves off it, into the header where it can (issue 253).
   const dividerEnd = (id: string) => {
     const n = byId.get(id);
-    if (!n || n.attachedTo !== undefined || n.shape === "port") return undefined;
+    if (!n || n.attachedTo !== undefined || n.shape === "port" || hasFixedSnaps(n.shape)) return undefined;
     const c = describeBox(n, measure);
     return c.dividers.length ? { box: abs.get(id)!, dividers: c.dividers, headerH: c.headerH } : undefined;
   };
@@ -564,6 +569,16 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   for (const [id, into] of mergedInto) {
     const e = vm.edges.find((x) => x.id === id)!, base = drawn.find((d) => d.e.id === into)!;
     drawn.push({ e, pts: base.pts.map((p) => ({ ...p })), ends: base.ends });
+  }
+  // A line end at a diamond, ellipse or circle meets one of its snap points exactly (D145): the passes above may have moved it.
+  for (const d of drawn) {
+    if (d.e.fixed || d.e.source === d.e.target || mergedInto.has(d.e.id) || extras.overrides?.get(d.e.id)?.points) continue;
+    for (const atStart of [true, false]) {
+      const id = atStart ? d.e.source : d.e.target, side = snapSides.get(`${d.e.id}:${atStart ? "s" : "t"}`), n = byId.get(id), box = abs.get(id);
+      if (!side || !n || !box || endOnSnap(d.pts, atStart, n.shape, box)) continue;
+      const next = putEnd(d.pts, atStart, middleSnap(n.shape, box, side).at, side);
+      if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
+    }
   }
   for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
@@ -632,7 +647,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     // A line between nested nodes is labelled inside its end containers (issue 292).
     const nestedEnds = outermostId(d.e.source) !== d.e.source && outermostId(d.e.target) !== d.e.target;
     const within = nestedEnds ? unionBox(outermost(d.e.source), outermost(d.e.target)) : undefined;
-    const ctx = { nodes: allNodes, containers, frame, routes: others, labels: placed, towardEnd: d.e.style === "composition", ...(within ? { within } : {}) };
+    const ctx = { nodes: allNodes, containers, frame, routes: others, labels: placed, towardEnd: d.e.style === "composition", ...(byId.get(d.e.source)?.shape === "decision" && d.e.style !== "composition" ? { towardStart: true } : {}), ...(within ? { within } : {}) };
     // An item flow drawn on a succession's line says so above its item, so the control flow can be told apart (issue 270).
     // Placed with room on each side for rounding and fallback fonts (issue 305); the room is taken off at the end.
     const tagged = (raw: ReturnType<typeof labelSize>): ReturnType<typeof labelSize> & { pad: number } => {

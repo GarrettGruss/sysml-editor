@@ -43,6 +43,10 @@ export interface LabelLayout {
   wrap?: boolean;
 }
 
+/** The snap points a line's ends are on (D145): the side of the node and the index along it. Layout, saved with the diagram. */
+export interface EdgeSnapRef { side: "L" | "R" | "U" | "D"; index: number }
+export interface EdgeSnaps { src?: EdgeSnapRef; tgt?: EdgeSnapRef }
+
 export interface DiagramNode extends ElementReference {
   id: string;
   x?: number;
@@ -63,6 +67,8 @@ export interface DiagramEdge extends ElementReference {
   target: string;
   points?: Point[];
   label?: LabelLayout;
+  /** The snap points the ends were moved to (D145); absent: routed automatically. */
+  snap?: EdgeSnaps;
   style?: Record<string, unknown>;
   [extra: string]: unknown;
 }
@@ -202,6 +208,15 @@ export function parseDiagram(text: string): ParseResult {
         if (l.wrap !== undefined && typeof l.wrap !== "boolean") bad(`${p}.label.wrap`, "Must be a boolean");
       }
     }
+    if (e.snap !== undefined) {
+      const sn = e.snap;
+      if (!isObj(sn)) bad(`${p}.snap`, "Must be an object");
+      else for (const k of Object.keys(sn)) {
+        const r = sn[k];
+        if (k !== "src" && k !== "tgt") bad(`${p}.snap.${k}`, "Unknown property");
+        else if (!isObj(r) || !["L", "R", "U", "D"].includes(r.side as string) || !Number.isInteger(r.index) || (r.index as number) < 0 || (r.index as number) > 100) bad(`${p}.snap.${k}`, "Must be an object with a side (L, R, U or D) and an index");
+      }
+    }
     if (e.style !== undefined && !isObj(e.style)) bad(`${p}.style`, "Must be an object");
   });
 
@@ -277,6 +292,7 @@ function canonicalItem(o: Obj, first: readonly string[]): Obj {
     if (k === "locator" && isObj(v)) return canonicalLocator(v as ElementLocator);
     if (GEOM.has(k) && typeof v === "number") return num(v);
     if (k === "label" && isObj(v)) return ordered(v, ["dx", "dy", "w", "h", "wrap"], (_k, x) => (typeof x === "number" ? num(x) : x));
+    if (k === "snap" && isObj(v)) return ordered(v, ["src", "tgt"], (_k, x) => (isObj(x) ? ordered(x, ["side", "index"]) : x));
     if (k === "points" && Array.isArray(v)) return v.map((p) => ordered(p as Obj, ["x", "y"], (_k, x) => (typeof x === "number" ? num(x) : x)));
     return canonicalValue(v);
   });

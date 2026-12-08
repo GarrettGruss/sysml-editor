@@ -14,11 +14,11 @@ Three independent workstreams, built in parallel. A is the pointer work, B is ro
 
 ## B. Routing
 
-- [ ] B1 Snap points (#471, D145): new `src/webview/diagram/snap.ts`, used by `routing.ts` and `connect.ts` in place of the per-shape anchor maths; line-end side and index in the layout types in `src/diagram/protocol.ts` and `src/diagram/format.ts` (saved only on user save); verified by `src/webview/diagram/snap.test.ts` per shape, a format round-trip test in `src/diagram/diagram.test.ts`, and updated route snapshots.
-- [ ] B2 Ellipse and circle anchors (#465): shapes in `snap.ts` for use cases and start/done; verified by a unit test that a line between side-by-side ellipses is horizontal at the centre line, and a render snapshot.
-- [ ] B3 Decide and merge branches, drag reroute (#470, #471, D146): `routing.ts`, `layout.ts`, `renderer.ts` drag path; guard labels near their vertex; verified by a layout unit test with a decide node and two targets (opposite vertices), a test that each end lies on the diamond outline after a drag, and a real-pointer drag test in `test/integration/behavior.ts`.
-- [ ] B4 Line-end drag snapping (D146): `route-edit.ts` shows snap points while dragging, Alt allows a free point; verified by a unit test of nearest-point choice and a real-pointer drag test.
-- [ ] B5 Reset Position on a transition (#462): `src/webview/diagram/menu.ts` and the layout message in `src/diagram/protocol.ts`; verified by a unit test that route, label and snap points are dropped, one undo step, diagram left unsaved.
+- [x] B1 Snap points (#471, D145): new `src/webview/diagram/snap.ts`, used by `routing.ts` and `connect.ts` in place of the per-shape anchor maths; line-end side and index in the layout types in `src/diagram/protocol.ts` and `src/diagram/format.ts` (saved only on user save); verified by `src/webview/diagram/snap.test.ts` per shape, a format round-trip test in `src/diagram/diagram.test.ts`, and updated route snapshots.
+- [x] B2 Ellipse and circle anchors (#465): shapes in `snap.ts` for use cases and start/done; verified by a unit test that a line between side-by-side ellipses is horizontal at the centre line, and a render snapshot.
+- [x] B3 Decide and merge branches, drag reroute (#470, #471, D146): `routing.ts`, `layout.ts`, `renderer.ts` drag path; guard labels near their vertex; verified by a layout unit test with a decide node and two targets (opposite vertices), a test that each end lies on the diamond outline after a drag, and a real-pointer drag test in `test/integration/behavior.ts`.
+- [x] B4 Line-end drag snapping (D146): `route-edit.ts` shows snap points while dragging, Alt allows a free point; verified by a unit test of nearest-point choice and a real-pointer drag test.
+- [x] B5 Reset Position on a transition (#462): `src/webview/diagram/menu.ts` and the layout message in `src/diagram/protocol.ts`; verified by a unit test that route, label and snap points are dropped, one undo step, diagram left unsaved.
 
 ## C. Crossings and layout
 
