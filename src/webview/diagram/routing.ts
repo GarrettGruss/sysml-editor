@@ -1,5 +1,6 @@
 /** Orthogonal edge routes and label placement. No DOM, so it is unit tested. */
 import type { Box, Pt } from "./geometry.js";
+import { endOnSnap, fractions } from "./snap.js";
 import { contains, onBorder, isOrthogonal, segmentThroughBox, routeThroughBox, routeFits } from "../../diagram/route-fit.js";
 
 export { contains, onBorder, isOrthogonal, segmentThroughBox, routeThroughBox, routeFits };
@@ -150,7 +151,8 @@ export function runsOnTop(r: readonly Pt[], others: readonly (readonly Pt[])[], 
 }
 
 /** Where along a side an end may attach: the middle first, then spread to the quarters. */
-const ALONG = [0.5, 0.25, 0.75];
+/** Where a free end may attach along a side: the snap points of a three-point side (snap.ts), the middle first. */
+const ALONG = ((m) => [m[1]!, m[0]!, m[2]!])(fractions(3));
 
 /**
  * An orthogonal route with one or two bends (more only when a port faces away from its target):
@@ -471,12 +473,12 @@ function routeFacing(a: Box, b: Box, aSide?: Side, bSide?: Side): Pt[] {
   return clean(path(anchor(a, sa, ya), sa, anchor(b, sb, yb), sb));
 }
 
-export interface EdgeEnd { box: Box; /** For a port: its owner's box. */ owner?: Box; /** Height of the node's header; a line that meets a side of a node with compartments is moved up to it. */ headerH?: number }
+export interface EdgeEnd { box: Box; /** For a port: its owner's box. */ owner?: Box; /** A node shape with a few fixed snap points (D145): the line ends on the middle snap point of `side`, and a kept route must already end on a snap point. */ snapShape?: string; side?: Side; /** Height of the node's header; a line that meets a side of a node with compartments is moved up to it. */ headerH?: number }
 
 /** Move an end that meets the left or right side below the header (on a compartment row) up to the middle of the header, keeping the route orthogonal. */
 export function attachToHeader(route: Pt[], end: EdgeEnd, atStart: boolean, shift = 0): Pt[] {
   const { box, headerH } = end;
-  if (headerH === undefined || end.owner || headerH >= box.h - 2 || route.length < 2) return route;
+  if (headerH === undefined || end.owner || end.side || headerH >= box.h - 2 || route.length < 2) return route;
   // Not nearer a corner than CORNER_CLEAR while the header leaves room below that (issue 289).
   const hy = Math.max(box.y + headerH / 2 + shift, Math.min(box.y + CORNER_CLEAR, box.y + headerH - 1));
   const r = route.map((p) => ({ x: p.x, y: p.y }));
@@ -514,12 +516,13 @@ export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], ob
   const nested = contains(src.box, tgt.box) || contains(tgt.box, src.box);
   const crossesEnds = (r: Pt[]) => !nested && !src.owner && !tgt.owner && (routeThroughBox(r, src.box) || routeThroughBox(r, tgt.box));
   // A stored or ELK route is kept only while it stays clear of other nodes (and so of their labels).
-  if (routeFits(stored as Pt[] | undefined, src.box, tgt.box) && !obstacles.some((o) => routeThroughBox(stored as Pt[], o))) {
+  const onSnaps = (r: readonly Pt[]) => (!src.snapShape || endOnSnap(r, true, src.snapShape, src.box)) && (!tgt.snapShape || endOnSnap(r, false, tgt.snapShape, tgt.box));
+  if (routeFits(stored as Pt[] | undefined, src.box, tgt.box) && onSnaps(stored!) && !obstacles.some((o) => routeThroughBox(stored as Pt[], o))) {
     const kept = header(clean(snapEnds(stored!, src.box, tgt.box)));
     if (!crossesEnds(kept) && !obstacles.some((o) => routeThroughBox(kept, o))) return kept;
   }
-  const sa = src.owner ? outwardSide(src.box, src.owner) : undefined;
-  const sb = tgt.owner ? outwardSide(tgt.box, tgt.owner) : undefined;
+  const sa = src.owner ? outwardSide(src.box, src.owner) : src.side;
+  const sb = tgt.owner ? outwardSide(tgt.box, tgt.owner) : tgt.side;
   const routed = routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others, frames, bound);
   const moved = header(routed);
   // The move into the header bends a straight line in the middle: not through a node that the straight line passes.
@@ -570,6 +573,8 @@ export interface LabelContext {
   frame?: Box;
   /** Prefer spots near the route's last point (a role name at the part end, issue 238). */
   towardEnd?: boolean;
+  /** Prefer spots near the route's first point (a guard beside the vertex of a decide node it leaves, issue 471). */
+  towardStart?: boolean;
   /** The end containers of a line between nested nodes: a spot inside them first (issue 292). */
   within?: Box;
   /** Room on each side of the label for rounding and fallback fonts: it keeps off nodes but is not measured against lines. */
@@ -700,9 +705,9 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
         else cands.push({ x: mx + SIDE_GAP - padX + (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? extra : -extra) : 0), w, h }, { x: mx - w - SIDE_GAP + padX - (ring ? sideGap : 0), y: my - h / 2 + (ring ? (ring % 2 ? -extra : extra) : 0), w, h });
       }
     }
-    if (ctx.towardEnd && pts.length > 1) {
+    if ((ctx.towardEnd || ctx.towardStart) && pts.length > 1) {
       // Spots right next to the end (clear of its arrowhead), on the last segment: a role label reads with its part (issue 244).
-      const end = pts[pts.length - 1]!, prev = pts[pts.length - 2]!, gap = 6 + extra;
+      const first = !ctx.towardEnd, end = first ? pts[0]! : pts[pts.length - 1]!, prev = first ? pts[1]! : pts[pts.length - 2]!, gap = 6 + extra;
       if (eq(prev.y, end.y) && Math.abs(end.x - prev.x) >= w + 2 * ARROW) {
         const x = end.x > prev.x ? end.x - ARROW - 2 - w : end.x + ARROW + 2;
         cands.push({ x, y: end.y - h - 3 - extra, w, h }, { x, y: end.y + 3 + extra, w, h });
@@ -711,8 +716,8 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
         cands.push({ x: end.x + gap - 2, y, w, h }, { x: end.x - w - gap + 2, y, w, h });
       }
     }
-    if (ctx.towardEnd) {
-      const end = pts[pts.length - 1]!, d = (c: Rect) => Math.hypot(c.x + c.w / 2 - end.x, c.y + c.h / 2 - end.y);
+    if (ctx.towardEnd || ctx.towardStart) {
+      const end = ctx.towardEnd ? pts[pts.length - 1]! : pts[0]!, d = (c: Rect) => Math.hypot(c.x + c.w / 2 - end.x, c.y + c.h / 2 - end.y);
       cands.splice(from, cands.length - from, ...cands.slice(from).sort((a, b) => d(a) - d(b)));
     }
   }

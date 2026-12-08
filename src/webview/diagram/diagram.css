@@ -95,3 +95,4 @@ svg, svg * { -webkit-user-select: none; user-select: none; }
 .diagram .drop-fade { fill: var(--vscode-editor-background); fill-opacity: 0.6; stroke: var(--vscode-errorForeground, #f14c4c); stroke-width: 1; stroke-dasharray: 2 3; }
 .diagram .drop-fade[data-hover="true"] { fill-opacity: 0.75; stroke-width: 2; }
 .diagram .helper-line { stroke: var(--vscode-charts-purple, #b180d7); stroke-dasharray: 4 3; }
+.diagram .snap-point { fill: var(--vscode-focusBorder, #007acc); fill-opacity: 0.8; }

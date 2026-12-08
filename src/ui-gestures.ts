@@ -99,6 +99,8 @@ export type DiagramGesture =
   | { kind: "labelResize"; id: string; dw: number; dh: number }
   /** Right-click the label handle and choose the item: Reset Position and Size, or Wrap Text. */
   | { kind: "labelMenu"; id: string; action: "reset" | "wrap" }
+  /** Right-click a line and pick an item of its menu (for example "Reset Position"). */
+  | { kind: "edgeMenu"; id: string; label: string }
   /** Double-click a node label: opens the inline editor; `text` types into it and Enter commits (or Escape cancels). */
   | { kind: "inlineRename"; id: string; text: string; commit: boolean }
   /** Edit a field of the properties panel as the user would: sets the value and fires `change`. */
