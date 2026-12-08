@@ -22,10 +22,10 @@ Three independent workstreams, built in parallel. A is the pointer work, B is ro
 
 ## C. Crossings and layout
 
-- [ ] C1 Crossing detection and hops (#472, D147): new `src/webview/diagram/crossings.ts`, hop drawing in `svg.ts`, View-menu "Line hops" option in `main.ts`; verified by `src/webview/diagram/crossings.test.ts` (perpendicular, oblique, overlapping, touching) and a render snapshot of two crossing lines.
-- [ ] C2 Crossing metrics and lint (#474, D148): `edgeCrossings` and pairs in `DiagramMetrics` (`src/diagram/protocol.ts`, `src/webview/diagram/metrics.ts`), `src/diagram/lint.ts`, `src/diagnostics/diagram-publisher.ts`, settings `sysml.diagram.lint.crossings` and `crossingsMin` in `package.json`; highlight on select; verified by a host test in `src/diagram/lint.test.ts` that metrics with crossings produce the warning, a publisher test, and a UI test on a diagram with a known crossing in `test/integration/diagram-interaction.ts`.
-- [ ] C3 Agent crossings output (D148): `sysml_validate` and `sysml_read_diagram` in `src/diagram/agent-service.ts`; verified by a tool test in `src/diagram/agent-guards.test.ts` style next to it.
-- [ ] C4 Row ports and target ordering (#473, D149): `src/webview/diagram/layout.ts` near line 492 (row ports with `FIXED_ORDER`, target model order by first row); verified by a layout test in `src/webview/diagram/layout.test.ts` asserting zero crossings for a part def with five or more composition lines to distinct types in shuffled order, using the C1 detector.
+- [x] C1 Crossing detection and hops (#472, D147): new `src/webview/diagram/crossings.ts`, hop drawing in `svg.ts`, View-menu "Line hops" option in `main.ts`; verified by `src/webview/diagram/crossings.test.ts` (perpendicular, oblique, overlapping, touching) and a render snapshot of two crossing lines.
+- [x] C2 Crossing metrics and lint (#474, D148): `edgeCrossings` and pairs in `DiagramMetrics` (`src/diagram/protocol.ts`, `src/webview/diagram/metrics.ts`), `src/diagram/lint.ts`, `src/diagnostics/diagram-publisher.ts`, settings `sysml.diagram.lint.crossings` and `crossingsMin` in `package.json`; highlight on select; verified by a host test in `src/diagram/lint.test.ts` that metrics with crossings produce the warning, a publisher test, and a UI test on a diagram with a known crossing in `test/integration/diagram-interaction.ts`.
+- [x] C3 Agent crossings output (D148): `sysml_validate` and `sysml_read_diagram` in `src/diagram/agent-service.ts`; verified by a tool test in `src/diagram/agent-guards.test.ts` style next to it.
+- [x] C4 Row ports and target ordering (#473, D149): `src/webview/diagram/layout.ts` near line 492 (row ports with `FIXED_ORDER`, target model order by first row); verified by a layout test in `src/webview/diagram/layout.test.ts` asserting zero crossings for a part def with five or more composition lines to distinct types in shuffled order, using the C1 detector.
 
 ## D. Close-out
 

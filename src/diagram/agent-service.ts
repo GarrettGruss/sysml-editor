@@ -4,6 +4,7 @@ import { entryExists, fsPathToToolPath, resolveToolPath, type FolderInfo } from 
 import { SurfaceTracker, type SurfaceSnapshot } from "../agent-tools/editor-surfaces.js";
 import { validateDiagramPath } from "../agent-tools/diagram-tools.js";
 import { ToolError, type DiagramContent, type EditorState, type DiagramFileInfo, type DiagramImage, type DiagramService, type DiagramWriteResult } from "../agent-tools/types.js";
+import { crossingStore } from "./crossing-store.js";
 import { diagramTargetFolder, type DiagramFiles } from "./commands.js";
 import type { DiagramEditorProvider } from "./diagram-editor.js";
 import { applyDiagramStyle } from "./edits.js";
@@ -110,15 +111,24 @@ export class VsCodeDiagramService implements DiagramService {
     return { text, doc: r.doc };
   }
 
+  /**
+   * The line crossings the webview last measured for an open diagram (D148). A closed diagram reports none to the tools: its
+   * last count would appear or change whenever a short-lived render editor measured it, so two reads could disagree.
+   */
+  private crossingsOf(uri: vscode.Uri, open: boolean): Pick<DiagramContent, "crossings"> {
+    const m = open ? crossingStore.get(uri.toString()) : undefined;
+    return m ? { crossings: { ...m, open } } : {};
+  }
+
   async read(path: string): Promise<DiagramContent> {
     const uri = await this.toUri(path);
     const open = this.provider.openDocument(uri);
     if (open) {
       const doc = open.state.doc;
       if (!doc) throw new ToolError(`"${path}" is open but is not a valid diagram file: ${(open.state.problems ?? []).slice(0, 5).map((p) => `${p.path} ${p.message}`.trim()).join("; ")}`);
-      return { path, open: true, unsaved: open.state.dirty, doc, sourceOf: sourceMapperFor(uri) };
+      return { path, open: true, unsaved: open.state.dirty, doc, sourceOf: sourceMapperFor(uri), ...this.crossingsOf(uri, true) };
     }
-    return { path, open: false, unsaved: false, doc: await this.load(uri, path), sourceOf: sourceMapperFor(uri) };
+    return { path, open: false, unsaved: false, doc: await this.load(uri, path), sourceOf: sourceMapperFor(uri), ...this.crossingsOf(uri, false) };
   }
 
   async reload(path: string): Promise<boolean> {

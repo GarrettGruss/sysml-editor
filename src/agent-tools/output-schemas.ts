@@ -77,7 +77,7 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
   ),
   sysml_read_diagram: obj(
     {
-      path: str, open: bool, unsaved: bool, kind: str, root: str, sources: strings, nodes: objs, edges: objs, unresolved: objs,
+      path: str, open: bool, unsaved: bool, kind: str, root: str, sources: strings, nodes: objs, edges: objs, unresolved: objs, crossings: anyObj,
       image: d("Present when an image was asked for: the SVG, or why none is available. A PNG is a separate image content item.", anyObj),
     },
     ["path", "kind", "root", "nodes", "edges"],

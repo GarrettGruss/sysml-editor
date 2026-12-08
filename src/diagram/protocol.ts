@@ -162,6 +162,9 @@ export interface MetricsEdge {
   labelLaidOut?: boolean;
 }
 
+/** Two lines that cross, as the webview measured them: edge ids, drawn names, and the point (canvas coordinates). */
+export interface CrossingPair { a: string; b: string; aId: string; bId: string; x: number; y: number }
+
 export interface DiagramMetrics {
   /** Absolute canvas coordinates. */
   nodes: MetricsNode[];
@@ -189,6 +192,9 @@ export interface DiagramMetrics {
   labelsOverLabels: number;
   /** Pairs of segments of different edges that are collinear and overlap by more than 4 px. */
   edgeOverlaps: number;
+  /** Places where two lines cross at an angle (a hop is drawn at each), and which lines they are. */
+  edgeCrossings: number;
+  crossingPairs: CrossingPair[];
   /** Labels the user placed: touching a node, or outside the canvas. */
   userLabelsOverNodes: number;
   userLabelsOffCanvas: number;
@@ -261,6 +267,8 @@ export type WebviewToHost =
   | { type: "rendered"; layoutMs: number; renderMs: number }
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */
   | { type: "layoutChanged"; nodes: NodeBox[]; edges: EdgePoints[] }
+  /** The line crossings of the drawing after a layout or render (D148): the lint reads them; the host routes nothing. */
+  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[] }
   /** `generation` is that of the last render the edit was made on. */
   | { type: "edit"; edit: DiagramEdit; generation?: number }
   | { type: "selection"; ids: string[] }

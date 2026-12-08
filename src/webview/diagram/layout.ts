@@ -474,7 +474,9 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     // The parts of a whole are kept in the whole's part order, so its composition diamonds run in that order (issue 263).
     const partsOf = new Map<string, string[]>();
     for (const ed of edges) {
-      if (flowsDown(vm) || tree || vm.edges.find((x) => x.id === ed.id)?.style !== "composition") continue;
+      // A row of a definition's compartment gives a composition line (a part) or an association (a reference): both order the blocks (#473, D149).
+      const style = vm.edges.find((x) => x.id === ed.id)?.style;
+      if (flowsDown(vm) || tree || (style !== "composition" && style !== "association")) continue;
       const f = flipped.has(ed.id), whole = f ? ed.targets[0]! : ed.sources[0]!, part = f ? ed.sources[0]! : ed.targets[0]!;
       partsOf.set(whole, [...(partsOf.get(whole) ?? []), part]);
     }
