@@ -29,4 +29,4 @@ Three independent workstreams, built in parallel. A is the pointer work, B is ro
 
 ## D. Close-out
 
-- [ ] D1 Update `docs/editing-coverage.md` and the `sysml-ui-testing` skill notes for the real-pointer helper and the Alt and Ctrl modifiers; verified by `npm run typecheck`, `npm test`, and one serial `npm run test:integration`.
+- [x] D1 Update `docs/editing-coverage.md` and the `sysml-ui-testing` skill notes for the real-pointer helper and the Alt and Ctrl modifiers; verified by `npm run typecheck`, `npm test`, and one serial `npm run test:integration`.
