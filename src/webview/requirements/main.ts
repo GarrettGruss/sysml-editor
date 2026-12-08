@@ -1,8 +1,9 @@
 /** Entry point of the requirements editor webview (`dist/webview/requirements.js`): the Table and the Document view. */
-import type { BlockVM, Gesture, HostToWebview, Intent, ItemVM, RelationVM, RequirementRowVM, RequirementsMetrics, RequirementsScope, RequirementsState, SectionVM, ViewMode, WebviewToHost } from "../../requirements/protocol.js";
+import type { BlockVM, Gesture, HostToWebview, Intent, ItemVM, RelationVM, RequirementPartVM, RequirementRowVM, RequirementsMetrics, RequirementsScope, RequirementsState, SectionVM, ViewMode, WebviewToHost } from "../../requirements/protocol.js";
 import { Highlighter, bindHighlighter, domEnv } from "../shared/highlight.js";
 import { layoutFor, parseTestWidth } from "../../requirements/layout.js";
 import { allowedForMove, allowedForNew, gapsOf, subtreeOf, type Gap, type GhostMode } from "../../requirements/gaps.js";
+import { configurationsView } from "./configurations-view.js";
 import { matrixMetrics, matrixView } from "./matrix-view.js";
 import type { MatrixFilter } from "../../requirements/matrix-shape.js";
 import { parseMarkdown, type Inline, type MdBlock } from "../../requirements/markdown.js";
@@ -17,6 +18,8 @@ interface SavedState {
   view?: ViewMode;
   selected?: string;
   collapsed?: string[];
+  hidden?: string[];
+  hierarchy?: boolean;
   filter?: MatrixFilter;
 }
 declare function acquireVsCodeApi(): VsCodeApi;
@@ -38,13 +41,16 @@ post({ type: "ready" });
 const saved = vscode.getState() ?? {};
 let view: ViewMode = saved.view ?? "document";
 let matrixFilter: MatrixFilter = saved.filter ?? "all";
+/** Table-only state: rows removed from the table and the hierarchy toggle. Kept in the webview, never the model. */
+const hiddenRows = new Set<string>(saved.hidden ?? []);
+let hierarchy: boolean = saved.hierarchy ?? true;
 let selected: string | undefined = saved.selected;
 let scope: RequirementsScope | undefined = saved.scope;
 let state: RequirementsState | undefined;
 let generation = 0;
 let notice: { level: "info" | "error"; message: string } | undefined;
 const collapsed = new Set<string>(saved.collapsed ?? []);
-const persist = () => vscode.setState({ ...(scope ? { scope } : {}), view, ...(selected ? { selected } : {}), collapsed: [...collapsed], filter: matrixFilter });
+const persist = () => vscode.setState({ ...(scope ? { scope } : {}), view, ...(selected ? { selected } : {}), collapsed: [...collapsed], filter: matrixFilter, hidden: [...hiddenRows], hierarchy });
 
 // ------------------------------------------------------------------ DOM helpers (text only, never innerHTML)
 
@@ -277,12 +283,20 @@ function tableView(s: RequirementsState): HTMLElement {
 
 function matrixSection(s: RequirementsState): HTMLElement {
   if (!s.matrix) return h("p", { class: "empty" }, "This scope has no verification matrix.");
-  return matrixView(s.matrix, { h, button, intent, filter: matrixFilter, setFilter: (f) => { matrixFilter = f; persist(); draw(); }, selected, select });
+  // A removed row whose requirement no longer exists is forgotten.
+  const known = new Set(s.matrix.rows.map((r) => r.qn));
+  for (const qn of [...hiddenRows]) if (!known.has(qn)) hiddenRows.delete(qn);
+  return matrixView(s.matrix, { h, button, intent, filter: matrixFilter, setFilter: (f) => { matrixFilter = f; persist(); draw(); }, selected, select, hidden: hiddenRows, hierarchy,
+    setHierarchy: (on) => { hierarchy = on; persist(); draw(); },
+    removeFromTable: (qn) => { hiddenRows.add(qn); persist(); draw(); },
+    addBack: (qn) => { if (qn) hiddenRows.delete(qn); else hiddenRows.clear(); persist(); draw(); },
+    ask: (anchor, label, testid, done) => ask(anchor, label, testid, done) });
 }
 
 function select(qn: string): void {
   if (selected === qn) return;
   selected = qn;
+  vscode.postMessage({ type: "selected", qn });
   persist();
   draw();
 }
@@ -550,8 +564,28 @@ function itemView(i: ItemVM): HTMLElement {
       i.trace ? h("span", { class: "trace", "data-testid": "trace" }, i.trace) : undefined,
     ),
     h("div", { class: "chips" }, sum("Derived from", i.summary.derivedFrom), sum("Derives", i.summary.derives)),
+    partsView(i),
     kids,
   );
+}
+
+/** The constraints, stakeholders and framed concerns of a requirement, with the buttons that add and remove them (D117). */
+const PART_LABELS: Record<RequirementPartVM["part"], string> = { require: "require", assume: "assume", stakeholder: "stakeholder", frame: "frames" };
+function partsView(i: ItemVM): HTMLElement {
+  const box = h("div", { class: "req-parts", "data-testid": "req-parts" });
+  for (const p of i.parts ?? []) {
+    box.append(h("div", { class: "req-part", "data-testid": "req-part", "data-part": p.part, "data-label": p.label, "data-qn": p.qn },
+      h("span", { class: "kind" }, PART_LABELS[p.part]),
+      h("span", { class: "part-label" }, p.label),
+      button("\u00D7", "remove-part", () => intent({ type: "removeRequirementPart", qn: p.qn }), { className: "icon danger", disabled: !i.editable, title: `Remove ${p.label}` }),
+    ));
+  }
+  const adders = h("div", { class: "part-adders" });
+  for (const [part, label] of [["require", "Add require"], ["assume", "Add assume"], ["stakeholder", "Add stakeholder"], ["frame", "Add framed concern"]] as const) {
+    adders.append(button(label, `add-part-${part}`, () => intent({ type: "addRequirementPart", qn: i.qn, part }), { disabled: !i.editable, className: "icon" }));
+  }
+  box.append(adders);
+  return box;
 }
 
 /** A drag starts without a redraw (the handle must stay in the DOM while the pointer is down). */
@@ -711,7 +745,7 @@ function draw(): void {
   const focusKey = (document.activeElement as HTMLElement | null)?.getAttribute?.("data-key");
   root.replaceChildren();
   const tabs = h("div", { class: "tabs", role: "tablist", "aria-label": "View" });
-  for (const v of ["matrix", "document"] as const) {
+  for (const v of s?.configurations ? [] : (["matrix", "document"] as const)) {
     const t = h("button", { type: "button", role: "tab", "aria-selected": String(view === v), "data-testid": "tab-" + v, class: view === v ? "active" : "" }, v === "matrix" ? "Matrix" : "Document");
     t.addEventListener("click", () => {
       view = v;
@@ -725,6 +759,7 @@ function draw(): void {
   root.append(h("div", { id: "notice", class: "notice " + (notice?.level ?? ""), role: "status", "data-testid": "notice", hidden: !notice?.message }, notice?.message));
   if (!s) root.append(h("p", { class: "empty" }, "Loading..."));
   else if (s.problem) root.append(h("p", { class: "empty error" }, s.problem));
+  else if (s.configurations) root.append(configurationsView(s.configurations, { h, intent }));
   else root.append(view === "table" ? tableView(s) : view === "matrix" ? matrixSection(s) : documentView(s));
   applyLayout();
   if ((auth.mode === "naming" || auth.mode === "add" || auth.mode === "drag") && view === "document" && !(auth.mode === "naming" ? gapMap.has(auth.gap) : true)) auth = { mode: "none" };
@@ -810,7 +845,7 @@ function metrics(): RequirementsMetrics {
     };
   });
   const paragraphs = [...document.querySelectorAll<HTMLElement>("[data-testid=paragraph]")].map((p) => ({ section: p.closest("section")?.getAttribute("data-qn") ?? "", text: p.querySelector("textarea") ? val(p.querySelector("textarea")) : text(p.querySelector(".md")), lists: p.querySelectorAll("ul,ol").length, links: p.querySelectorAll("a").length }));
-  const items = [...document.querySelectorAll<HTMLElement>("[data-testid=item]")].map((i) => ({ number: i.dataset.number ?? "", owner: i.dataset.owner ?? "", collapsed: i.classList.contains("collapsed"), visible: i.getClientRects().length > 0 && !i.closest("[hidden]"), section: i.closest("section")?.getAttribute("data-qn") ?? "", id: val(i.querySelector("input.id")), name: val(i.querySelector("input.name")), text: val(i.querySelector("textarea")), trace: text(i.querySelector(":scope > .trace-row [data-testid=trace]")), status: text(i.querySelector(":scope > .trace-row [data-testid=badge-status]")) }));
+  const items = [...document.querySelectorAll<HTMLElement>("[data-testid=item]")].map((i) => ({ number: i.dataset.number ?? "", owner: i.dataset.owner ?? "", collapsed: i.classList.contains("collapsed"), visible: i.getClientRects().length > 0 && !i.closest("[hidden]"), section: i.closest("section")?.getAttribute("data-qn") ?? "", id: val(i.querySelector("input.id")), name: val(i.querySelector("input.name")), text: val(i.querySelector("textarea")), trace: text(i.querySelector(":scope > .trace-row [data-testid=trace]")), status: text(i.querySelector(":scope > .trace-row [data-testid=badge-status]")), parts: [...i.querySelectorAll<HTMLElement>(":scope > .req-parts [data-testid=req-part]")].map((p) => `${p.dataset.part}: ${p.dataset.label}`) }));
   const over: string[] = [];
   for (const e of document.querySelectorAll<HTMLElement>("body *")) {
     if (e instanceof HTMLTextAreaElement || e instanceof HTMLInputElement || e.closest(".table-scroll") === e) continue;
@@ -865,6 +900,15 @@ function metrics(): RequirementsMetrics {
       rootBlocks: document.querySelectorAll(".document > [data-testid=paragraph], .document > [data-testid=item], .document > [data-testid=elements]").length,
     },
     matrix: matrixMetrics(matrixFilter, selected),
+    configurations: {
+      root: state?.configurations?.rootQn ?? "",
+      variations: state?.configurations?.variations ?? 0,
+      rows: [...document.querySelectorAll<HTMLElement>("[data-testid=config-row]")].map((tr) => {
+        const cell = (c: string) => tr.querySelector<HTMLElement>(`[data-cell=${c}]`);
+        const sel = tr.querySelector<HTMLSelectElement>("select");
+        return { path: tr.dataset.path ?? "", kind: text(cell("kind")), type: text(cell("type")), variation: tr.dataset.variation === "true", variants: sel ? [...sel.options].map((o) => o.value).filter(Boolean) : [], choice: sel?.value ?? "", canChoose: !!sel && !sel.disabled };
+      }),
+    },
     pendingEdits: [...pending.keys()],
     conflicts: [...conflicts.keys()],
     overflow: { count: over.length, horizontalScroll: (forcedWidth === undefined && sc.scrollWidth > sc.clientWidth + 1) || root.scrollWidth > root.clientWidth + 1, samples: over.slice(0, 5) },
@@ -962,7 +1006,10 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
         scope = m.scope;
         generation = m.generation;
         if (m.view && !saved.view && generation <= 1) view = m.view;
-        if (selected && !state.table.rows.some((r) => r.qn === selected) && !state.matrix?.rows.some((r) => r.qn === selected)) selected = undefined;
+        if (selected && !state.table.rows.some((r) => r.qn === selected) && !state.matrix?.rows.some((r) => r.qn === selected)) {
+          selected = undefined;
+          vscode.postMessage({ type: "selected" });
+        }
         persist();
         draw();
         break;

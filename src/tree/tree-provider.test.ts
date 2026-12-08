@@ -20,6 +20,7 @@ vi.mock("vscode", () => {
       createFileSystemWatcher: () => ({ dispose() {}, onDidCreate: ev(), onDidDelete: ev(), onDidChange: ev() }),
       onDidChangeWorkspaceFolders: ev(),
       onDidChangeConfiguration: ev(),
+      getConfiguration: () => ({ get: (_k: string, d: unknown) => d }),
       workspaceFolders: [],
     },
     window: {},
@@ -70,6 +71,41 @@ describe("ModelTreeProvider targeted refresh", () => {
     const batch = fired[0] as ModelNode[];
     expect(batch.length).toBeGreaterThan(0);
     for (const n of batch) expect(known.has(n)).toBe(true);
+    p.dispose();
+  });
+});
+
+describe("ModelTreeProvider overtaken fetches", () => {
+  it("records only the newest children fetch of a node, so a refresh is never fired with objects VS Code dropped", async () => {
+    const ix = new ModelIndex();
+    ix.setDocument(`${ROOT}/sub/a.sysml`, "package A;");
+    // The first listing of the folder is slow and finishes after the second, as an async disk read can.
+    const gates: (() => void)[] = [];
+    const env: FolderEnv = {
+      roots: [{ name: "w", uri: ROOT }],
+      list: async (f) => {
+        if (f === ROOT) return [{ name: "sub", isDir: true }];
+        await new Promise<void>((r) => gates.push(r));
+        return [{ name: "a.sysml", isDir: false }, { name: "b.sysml", isDir: false }];
+      },
+      child: (f, n) => `${f}/${n}`,
+      excluded: () => false,
+    };
+    const p = new ModelTreeProvider(ix, env);
+    const fired: unknown[] = [];
+    p.onDidChangeTreeData((e) => fired.push(e));
+    const roots = await p.getChildren();
+    const sub = (await p.getChildren(roots[0]))[0]!;
+    const dropped = Promise.resolve(p.getChildren(sub));
+    const kept = Promise.resolve(p.getChildren(sub));
+    while (gates.length < 2) await new Promise((r) => setTimeout(r, 0));
+    gates[1]!();
+    const keptKids = await kept;
+    gates[0]!();
+    const droppedKids = await dropped;
+    expect(droppedKids[0]).not.toBe(keptKids[0]);
+    expect(p.isHanded(keptKids[0]!)).toBe(true);
+    expect(p.isHanded(droppedKids[0]!)).toBe(false);
     p.dispose();
   });
 });

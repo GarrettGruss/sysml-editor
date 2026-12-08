@@ -7,14 +7,18 @@ import type { ViewModel } from "../../diagram/view-model.js";
 import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { layoutSelection } from "./selection-layout.js";
+import { showMenu } from "./menu.js";
+import type { VisibilityCommand } from "../../ui-gestures.js";
 import { SvgRenderer, type View } from "./renderer.js";
 import { exportBackground, mergeCandidates } from "./svg.js";
 
 interface VsCodeApi {
   postMessage(m: WebviewToHost): void;
-  getState(): { view?: View } | undefined;
-  setState(s: { view?: View }): void;
+  getState(): PanelState | undefined;
+  setState(s: PanelState): void;
 }
+/** What the panel keeps with the open diagram view: the pan and zoom, and the snap and helper-line toggles (D111). */
+interface PanelState { view?: View; snap?: boolean; helpers?: boolean }
 declare function acquireVsCodeApi(): VsCodeApi;
 
 const vscode = acquireVsCodeApi();
@@ -39,7 +43,7 @@ const measure: Measure = (text: string, style: TextStyle) => {
 const elk = new ELK() as unknown as ElkLike;
 const saved = vscode.getState();
 const renderer = new SvgRenderer(document.body, measure, {
-  onView: (view) => vscode.setState({ view }),
+  onView: (view) => vscode.setState({ ...vscode.getState(), view }),
   onEdit: (edit: DiagramEdit) => post({ type: "edit", edit, ...(generation !== undefined ? { generation } : {}) }),
   onSelection: (ids) => post({ type: "selection", ids }),
   onHover: (id) => hoverReport(id),
@@ -124,7 +128,10 @@ async function autoLayout(whole = false): Promise<void> {
   const vm = current;
   if (!vm) return;
   const gen = generation;
-  const part = whole ? undefined : await layoutSelection(vm, renderer.ia.selection, lastBoxes, elk, measure);
+  // A pinned node keeps its place (D111): it is not laid out as part of a selection, and the whole layout puts it back.
+  const pinned = new Set(vm.nodes.filter((n) => n.pinned).map((n) => n.id));
+  const picked = renderer.ia.selection.filter((id) => !pinned.has(id));
+  const part = whole || (renderer.ia.selection.length > 0 && picked.length === 0) ? undefined : await layoutSelection(vm, picked, lastBoxes, elk, measure);
   if (part) {
     post({ type: "edit", edit: { kind: "autoLayout", boxes: part.boxes, edges: part.edges.filter((x) => !mergeCandidates(vm).has(x.id)) }, ...(gen !== undefined ? { generation: gen } : {}) });
     return;
@@ -135,9 +142,12 @@ async function autoLayout(whole = false): Promise<void> {
     edges: vm.edges.map(({ points: _p, ...e }) => e),
   };
   const layout = await layoutDiagram(stripped, elk, measure);
-  const boxes: NodeBox[] = vm.nodes.flatMap((n) => (layout.boxes.has(n.id) ? [{ id: n.id, ...layout.boxes.get(n.id)! }] : []));
+  const boxes: NodeBox[] = vm.nodes.flatMap((n) => {
+    const kept = pinned.has(n.id) ? lastBoxes.get(n.id) : undefined;
+    return kept ? [{ id: n.id, ...kept }] : layout.boxes.has(n.id) ? [{ id: n.id, ...layout.boxes.get(n.id)! }] : [];
+  });
   const merged = mergeCandidates(stripped);
-  const edges = vm.edges.filter((e) => !e.derived && !merged.has(e.id) && layout.routes.has(e.id)).map((e) => ({ id: e.id, points: layout.routes.get(e.id)! }));
+  const edges = vm.edges.filter((e) => !e.derived && !merged.has(e.id) && layout.routes.has(e.id) && !pinned.has(e.source) && !pinned.has(e.target)).map((e) => ({ id: e.id, points: layout.routes.get(e.id)! }));
   post({ type: "edit", edit: { kind: "autoLayout", boxes, edges }, ...(gen !== undefined ? { generation: gen } : {}) });
 }
 
@@ -152,21 +162,74 @@ function toolbar(): void {
     b.textContent = label;
     b.title = title;
     b.setAttribute("aria-label", title);
-    b.addEventListener("click", () => { fn(); renderer.svg.focus({ preventScroll: true }); });
+    b.addEventListener("click", () => { fn(); if (label !== "Find" && label !== "View") renderer.svg.focus({ preventScroll: true }); });
     bar.append(b);
   };
   add("Fit", "Fit diagram to window", () => renderer.fit());
+  add("Find", "Find a node by its label (Ctrl+F)", () => renderer.openFind());
   add("+", "Zoom in", () => renderer.zoomBy(1.25));
   add("\u2212", "Zoom out", () => renderer.zoomBy(0.8));
+  const lasso = document.createElement("button");
+  lasso.type = "button";
+  lasso.textContent = "Lasso";
+  lasso.title = "Lasso select: drag a loop on empty canvas to select every node and line it touches (Alt-drag does the same; Shift adds, Esc cancels)";
+  lasso.setAttribute("aria-label", lasso.title);
+  lasso.setAttribute("aria-pressed", "false");
+  lasso.setAttribute("data-testid", "tb-lasso");
+  lasso.addEventListener("click", () => { renderer.setLassoMode(!renderer.lassoOn); renderer.svg.focus({ preventScroll: true }); });
+  renderer.onLassoModeChange = (on) => { lasso.setAttribute("aria-pressed", String(on)); lasso.classList.toggle("active", on); };
+  bar.append(lasso);
   add("Auto-layout", "Auto-layout: arrange the selected elements again (all of them when none is selected)", () => void autoLayout().catch(fail));
   add("Direction", "Toggle the layout direction between down and right; use Auto-layout to apply it", () => {
     const k = current?.kind;
     const cur = current?.layoutDirection ?? (k === "actionFlow" || k === "stateTransition" ? "down" : "right");
     post({ type: "edit", edit: { kind: "style", layoutDirection: cur === "down" ? "right" : "down" } });
   });
+  add("View", "View options: icons, inherited members, filter, expose a package, show hidden nodes", () => viewMenu(bar));
+  const toggle = (label: string, title: string, key: "snap" | "helpers", on: boolean, set: (on: boolean) => void) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.title = title;
+    b.setAttribute("aria-label", title);
+    b.dataset.toggle = key;
+    const show = (v: boolean) => b.setAttribute("aria-pressed", String(v));
+    show(on);
+    b.addEventListener("click", () => {
+      const next = b.getAttribute("aria-pressed") !== "true";
+      show(next);
+      set(next);
+      vscode.setState({ ...vscode.getState(), [key]: next });
+      renderer.svg.focus({ preventScroll: true });
+    });
+    bar.append(b);
+  };
+  toggle("Snap", "Snap to grid while moving and resizing (on by default; kept with this diagram view)", "snap", saved?.snap !== false, (v) => renderer.setSnap(v));
+  toggle("Guides", "Helper lines: show lines that align the dragged element with its neighbours (kept with this diagram view)", "helpers", saved?.helpers === true, (v) => renderer.setHelperLines(v));
   document.body.append(bar);
 }
+
+/** The View menu of the toolbar (D111): the diagram-wide visibility controls. Each item is a host command. */
+function viewMenu(bar: HTMLElement): void {
+  const r = bar.querySelector<HTMLElement>('button[aria-label^="View options"]')?.getBoundingClientRect();
+  const vm = current;
+  const items: { label: string; action: VisibilityCommand; checked?: boolean }[] = [
+    { label: "Icons", action: "toggleIcons", checked: vm?.icons === true },
+    { label: "Inherited Members", action: "toggleInherited", checked: vm?.hideInherited !== true },
+    { label: "Filter\u2026", action: "filter" },
+    { label: "Expose Package\u2026", action: "expose" },
+    { label: vm?.hiddenCount ? `Show Hidden Nodes (${vm.hiddenCount})` : "Show Hidden Nodes", action: "showHidden" },
+  ];
+  showMenu(document.body, r?.left ?? 0, (r?.bottom ?? 0) + 2, items, (a) => post({ type: "nodeCommand", command: a, ids: [...renderer.ia.selection] }), () => renderer.svg.focus({ preventScroll: true }));
+}
+renderer.setSnap(saved?.snap !== false);
+renderer.setHelperLines(saved?.helpers === true);
 toolbar();
+
+/** The command (or palette) form of a toolbar toggle: the same click the user makes. */
+function toggleButton(key: "snap" | "helpers"): void {
+  document.querySelector<HTMLButtonElement>(`.toolbar button[data-toggle="${key}"]`)?.click();
+}
 
 const MAX_SIDE = 16_000;
 const MAX_PIXELS = 16_000_000;
@@ -299,6 +362,8 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
         else if (m.name === "zoomIn") renderer.zoomBy(1.25);
         else if (m.name === "zoomOut") renderer.zoomBy(0.8);
         else if (m.name === "selectAll") renderer.selectAll();
+        else if (m.name === "toggleSnap") toggleButton("snap");
+        else if (m.name === "toggleHelperLines") toggleButton("helpers");
         else renderer.align(m.name);
       }).catch(fail);
       break;

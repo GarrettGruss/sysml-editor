@@ -7,14 +7,16 @@
 import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
 import {
   buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planRedefine, type RedefineSpec, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
-  planSetMultiplicity, planSetShortName, planSetType, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
+  planSetMultiplicity, planSetShortName, planSetType, planSubset, planSetDirection, type ConnectorForm, validatePlan, planAddMetadata, planRemoveMetadata, planWithMetadata, planSetValue, planSetExpression, valueText, type MetadataValue, metadataParts, planAllocate, nameClash, insertWithImports, type MetadataSpec, type FlowSpec,
   isPlanCurrent, sourceMatches, sourceOf,
   detectIndentUnit, enclosingPackage, escapeTerminator, newCommentDecl, planAddParagraph, planAddSection, planDerivation, planMoveMember, positionBefore, planRemoveDerivation, planRemoveSatisfy,
   planRemoveVerify, planSetCommentBody, planVerify, type MoveTarget,
-  freeNodeName, planAddConnectedNode, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
-  planFindReplace, previewFindReplace, type FindReplaceOptions, type FindReplaceResult,
+  freeNodeName, planAddConnectedNode, planAddPseudoNode, planAddStateAction, planSetStateAction, planRemoveStateAction, type StateActionKind, planAddMessage, planAddSuccession, planReconnect, planAddTransition, planDeleteBehavior, planSetTransition, type MessageSpec, type TransitionParts,
+  planAddVariant, planCreateVariation, planMarkVariant, planSetVariant, planSetVariation, type VariationSpec,
+  planInclude, planAddRequirementConstraint, planAddStakeholder, planAddFramedConcern, planFindReplace, previewFindReplace, planDuplicate, planExportPackage, planImportPackage, type ExportPackageOptions, planSetVisibility, planRedefinePath, planSetSubsetting, planSetRedefinition, resolveRedefinePath, parseShorthand, planDeleteImpact, type DeleteImpactReport, type DuplicateOptions, type FindReplaceOptions, type FindReplaceResult,
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
+import { libraryRefusal } from "../tree/filters.js";
 import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex } from "../model/index.js";
 import { ALL_KINDS, DEFINITION_KINDS, USAGE_KINDS, allowedChildKinds, kindProblem } from "./kinds.js";
 import { planFlow, planNest, relationshipKinds, type RelationshipKind } from "../edit/index.js";
@@ -53,6 +55,8 @@ export interface OpOk {
   files: string[];
   /** The element the operation created or changed, as it is after the edit. */
   element?: ElementInfo;
+  /** Duplicate: the qualified names of the copies. */
+  created?: string[];
   /** Rename: references updated (not counting the declaration) and references that could not be judged. */
   referencesUpdated?: number;
   unjudged?: UnjudgedReferences;
@@ -96,11 +100,19 @@ export interface ModelHost {
   applyAndSave(edits: readonly TextEdit[], sources: readonly PlanSource[]): Promise<ApplyOutcome>;
   /** Saved state of the diagram files that are not open in an editor (open ones follow renames themselves). */
   closedDiagrams(): Promise<LoadedDiagram[]>;
+  /** In-memory state (unsaved changes included) of the diagrams open in editors; used by read-only reports. */
+  openDiagrams?(): Promise<LoadedDiagram[]>;
   writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void>;
+  /** Create new `.sysml` files with this text (saved at once) and add them to the model; rejects when one exists. */
+  createFiles?(files: readonly { uri: string; text: string }[]): Promise<void>;
+  /** Delete files made by `createFiles` and drop them from the model. */
+  removeFiles?(uris: readonly string[]): Promise<void>;
   /** Apply or revert a forced change on the matching diagram files. */
   forceDiagramChange(change: DiagramChange, mode: "apply" | "revert"): Promise<ForceOutcome>;
   /** Why a document must not be edited (outside every workspace folder, excluded by `sysml.exclude`, ...), or undefined. */
   editBlocker?(uri: string): string | undefined;
+  /** URIs of the user library folders (setting `sysml.libraries.folders`, D118); files below them are read-only. */
+  libraryFolders?(): string[];
   /** Show the user a warning, with an optional action (a VS Code command). */
   warn?(message: string, action?: { label: string; command: string }): void;
   /**
@@ -137,6 +149,10 @@ export interface AddSpec {
   /** Qualified name or name of the type (usages only). */
   type?: string;
   multiplicity?: string;
+  /** `in`, `out` or `inout` for a port, item or attribute usage. */
+  direction?: "in" | "out" | "inout";
+  /** The start of a state: the name of the state it leads into (default: the only or first state). */
+  target?: string;
   documentation?: string;
   /** Add a `ref` usage (`ref part x : T;`) instead of an owned one. */
   ref?: boolean;
@@ -152,9 +168,19 @@ export interface Properties {
   /** Qualified name or name; `null` removes the type. */
   type?: string | null;
   multiplicity?: string | null;
+  /** `in`, `out` or `inout` of a port, item or attribute usage; `null` removes it. */
+  direction?: "in" | "out" | "inout" | null;
+  /** `public`, `private` or `protected`; `null` removes the keyword. */
+  visibility?: "public" | "private" | "protected" | null;
+  /** `:>` subsetting, a feature or several separated by commas; `null` is not supported (nothing is removed). */
+  subsets?: string;
+  /** `:>>` redefinition, a feature or several separated by commas. */
+  redefines?: string;
   documentation?: string | null;
   /** Value of a usage; `null` removes it. */
   value?: MetadataValue | null;
+  /** Expression text (D110): an attribute value, a constraint body, a succession or transition guard; empty removes a guard. */
+  expression?: string;
   /** Metadata usages (`#Tag` or `@Annotation { attr = value; }`) to add. */
   addMetadata?: MetadataSpec[];
   /** Names of metadata usages to remove. */
@@ -170,6 +196,9 @@ export interface Target {
 import { dependentsOf } from "../edit/index.js";
 import { referenceKey as referenceKeyOf } from "../diagram/resolve.js";
 const dependentStatements = dependentsOf;
+
+/** Whether a dotted path such as `engine.power` names an inherited feature of `el` (design D109). */
+const inheritedPath = (index: ModelIndex, el: Element, path: string): boolean => typeof resolveRedefinePath(index, el, path) !== "string";
 
 const nameOfUri = (uri: string) => decodeURIComponent(uri.split(/[?#]/, 1)[0]!.split("/").pop() ?? uri);
 
@@ -206,9 +235,22 @@ export class ModelService {
     return this.host.index;
   }
 
+  /** Operations that were queued or are running, by the method that queued them (for hang diagnostics). */
+  private readonly pending = new Map<number, { name: string; since: number }>();
+  private opSeq = 0;
+
+  /** What is queued or running now, oldest first, for a test or log that waits on the queue and must say what it waits for. */
+  pendingOperations(): string[] {
+    const now = Date.now();
+    return [...this.pending.values()].map((p) => `${p.name} (${now - p.since} ms)`);
+  }
+
   private serial<T>(fn: () => Promise<T>): Promise<T> {
+    const id = ++this.opSeq;
+    const name = /at (?:async )?(?:ModelService\.)?([\w$.]+)/.exec(new Error().stack?.split("\n")[2] ?? "")?.[1] ?? "operation";
+    this.pending.set(id, { name, since: Date.now() });
     const r = this.queue.then(fn, fn);
-    this.queue = r.catch(() => undefined);
+    this.queue = r.then(() => undefined, () => undefined).finally(() => this.pending.delete(id));
     return r;
   }
 
@@ -240,6 +282,8 @@ export class ModelService {
   blockedReason(uri: string): string | undefined {
     const n = nameOfUri(uri);
     if (isLibraryUri(uri)) return `${n} is standard library content, which is read-only.`;
+    const lib = libraryRefusal(uri, this.host.libraryFolders?.() ?? [], n);
+    if (lib) return lib;
     if (!uri.startsWith("file:")) return `${n} is not a file on disk, so it cannot be edited.`;
     return this.host.editBlocker?.(uri);
   }
@@ -250,6 +294,11 @@ export class ModelService {
       if (why) return fail(why);
     }
     return undefined;
+  }
+
+  private refuseUndo<T extends object>(what: string, reason: string, out: T): T & { warning: string } {
+    this.warn(`${what}: ${reason} Nothing was changed.`);
+    return { ...out, warning: reason };
   }
 
   private warn(message: string, action?: { label: string; command: string }): void {
@@ -270,7 +319,7 @@ export class ModelService {
       await this.host.sync();
       const p = await plan();
       if (!p.ok) return this.failure(p.reason, touched());
-      if (p.edits.length === 0) return fail("Nothing to change.");
+      if (p.edits.length === 0 && !p.newFiles?.length) return fail("Nothing to change.");
       const blocked = this.guard(p.edits.map((e) => e.uri));
       if (blocked) return blocked;
       // The one staleness check: everything the plan read or edits must still have the text it was computed from.
@@ -289,9 +338,19 @@ export class ModelService {
         if (t === undefined) return fail(`${nameOfUri(uri)} is not loaded, so it cannot be edited.`);
         base.set(uri, t);
       }
-      const record = makeRecord(p.edits, base);
+      const record = makeRecord(p.edits, base, p.newFiles);
       const hooks = after(p, { before: base });
-      const outcome = await this.host.applyAndSave(p.edits, sources);
+      const made = p.newFiles ?? [];
+      if (made.length) {
+        if (!this.host.createFiles) return fail("This host cannot create files.");
+        try {
+          await this.host.createFiles(made);
+        } catch (e) {
+          return fail(`The new file could not be created: ${e instanceof Error ? e.message : String(e)}`);
+        }
+      }
+      const outcome: ApplyOutcome = p.edits.length === 0 ? { ok: true } : await this.host.applyAndSave(p.edits, sources);
+      if (!outcome.ok && made.length) await this.host.removeFiles?.(made.map((f) => f.uri));
       if (!outcome.ok && outcome.stale) continue;
       if (!outcome.ok) return fail(outcome.reason);
       timer.end({ intent: p.description.slice(0, 80), files: [...base.keys()].map(nameOfUri), from: origin?.diagram ? nameOfUri(origin.diagram) : undefined });
@@ -349,13 +408,14 @@ export class ModelService {
         diagramFiles.push(...f.written);
         if (f.failed.length || f.skipped.length) diagramProblems = { failed: f.failed, skipped: f.skipped };
       }
-      const files = [...base.keys()];
+      const files = [...base.keys(), ...(p.newFiles ?? []).map((f) => f.uri)];
       const result: OpOk = {
         ok: true,
         description: p.description,
         files,
         ...(el ? { element: info(el) } : {}),
         ...(p.unjudged ? { unjudged: p.unjudged } : {}),
+        ...(p.created ? { created: p.created } : {}),
         ...(p.remainingReferences ? { remainingReferences: p.remainingReferences } : {}),
         ...(p.skippedDiagrams?.length ? { skippedDiagrams: p.skippedDiagrams } : {}),
         record,
@@ -447,6 +507,11 @@ export class ModelService {
           if (!ownerNow) return fail(gone("The element to add to", owner));
           const kindWrong = kindProblem(ownerNow, spec.kind);
           if (kindWrong) return fail(kindWrong);
+          if (spec.kind === "start" || spec.kind === "done") {
+            const into = spec.target !== undefined && spec.kind === "start" ? ownerNow.members.find((m) => m.name === spec.target) : undefined;
+            if (spec.target !== undefined && spec.kind === "start" && !into) return fail(`${ownerNow.name ?? ownerNow.kind} has no member named '${spec.target}' for the start to lead into.`);
+            return planAddPseudoNode(this.index, ownerNow, spec.kind, into);
+          }
           pre.clear();
           for (const m of ownerNow.members) pre.set(sig(m), (pre.get(sig(m)) ?? 0) + 1);
           let type: Element | string | undefined;
@@ -455,7 +520,7 @@ export class ModelService {
             if ("ok" in t) return t;
             type = t;
           }
-          const memberSpec = { kind: spec.ref ? `ref ${spec.kind}` : spec.kind, ...(spec.name !== undefined ? { name: spec.name } : {}), ...(spec.shortName ? { shortName: spec.shortName } : {}), ...(type !== undefined ? { type } : {}), ...(spec.multiplicity ? { multiplicity: spec.multiplicity } : {}) };
+          const memberSpec = { kind: spec.ref ? `ref ${spec.kind}` : spec.kind, ...(spec.name !== undefined ? { name: spec.name } : {}), ...(spec.shortName ? { shortName: spec.shortName } : {}), ...(type !== undefined ? { type } : {}), ...(spec.multiplicity ? { multiplicity: spec.multiplicity } : {}), ...(spec.direction ? { direction: spec.direction } : {}) };
           let at: import("../edit/body.js").InsertPosition = "end";
           if (opts.before) {
             const bef = this.fresh(opts.before);
@@ -489,12 +554,13 @@ export class ModelService {
         () => ({
           element: () => {
             const o = findOwner();
+            if (spec.kind === "start" || spec.kind === "done") return o ? virtualNode(o, spec.kind) : undefined;
             created = o ? o.members.find((m) => !((pre.get(sig(m)) ?? 0) > 0) && sig(m).startsWith(`${spec.kind}\0${spec.name ?? ""}\0`)) : undefined;
             if (!created && o && spec.name !== undefined) created = o.members.find((m) => m.name === spec.name);
             return created;
           },
           ...(opts.placement?.diagram
-            ? { change: () => placeElementChange(this.index, () => created ?? findOwner()?.members.find((m) => m.name === spec.name), { diagram: opts.placement!.diagram!, ...(opts.placement!.parentNode !== undefined ? { parentNode: opts.placement!.parentNode } : {}), ...(opts.placement!.x !== undefined ? { x: opts.placement!.x } : {}), ...(opts.placement!.y !== undefined ? { y: opts.placement!.y } : {}) }, `Add ${spec.name ?? spec.kind}`) }
+            ? { change: () => placeElementChange(this.index, () => (spec.kind === "start" || spec.kind === "done" ? (findOwner() ? virtualNode(findOwner()!, spec.kind) : undefined) : created ?? findOwner()?.members.find((m) => m.name === spec.name)), { diagram: opts.placement!.diagram!, ...(opts.placement!.parentNode !== undefined ? { parentNode: opts.placement!.parentNode } : {}), ...(opts.placement!.x !== undefined ? { x: opts.placement!.x } : {}), ...(opts.placement!.y !== undefined ? { y: opts.placement!.y } : {}) }, `Add ${spec.name ?? spec.kind}`) }
             : {}),
         }),
         opts.diagram ? { diagram: opts.diagram } : undefined,
@@ -550,6 +616,31 @@ export class ModelService {
         () => [t.element.uri],
       ).then((r) => (r.ok ? { ...r, referencesUpdated: updated } : r));
     });
+  }
+
+  /** The direct and indirect effects of deleting `el` (design D109); nothing is changed. Counts nodes in closed diagram files (as saved) and open ones (as in memory). */
+  async deleteImpact(el: Element): Promise<DeleteImpactReport> {
+    await this.host.sync();
+    const fresh = this.fresh(el) ?? el;
+    return planDeleteImpact(this.index, fresh, [...(await this.host.closedDiagrams()), ...((await this.host.openDiagrams?.()) ?? [])]);
+  }
+
+  /**
+   * A shorthand label such as `name <short> :> sub : Type [0..*]` or `:>> redefined` (design D109): the parts it gives are set
+   * through the property planners as one edit; a part that is absent is left as it is. A syntax error names the offending token and changes nothing.
+   */
+  applyShorthand(t: Target, label: string, origin?: Origin): Promise<OpResult> {
+    const p = parseShorthand(label);
+    if (!p.ok) return Promise.resolve(fail(`Cannot read the label: ${p.reason}${p.token ? ` (at \`${p.token}\`)` : ""} Nothing was changed.`));
+    const v = p.value;
+    return this.setProperties(t, {
+      ...(v.name !== undefined ? { name: v.name } : {}),
+      ...(v.shortName !== undefined ? { shortName: v.shortName } : {}),
+      ...(v.type !== undefined ? { type: v.type } : {}),
+      ...(v.multiplicity !== undefined ? { multiplicity: v.multiplicity } : {}),
+      ...(v.subsets ? { subsets: v.subsets.join(", ") } : {}),
+      ...(v.redefines ? { redefines: v.redefines.join(", ") } : {}),
+    }, origin);
   }
 
   /** Find and Replace in Model: the list of planned changes (nothing is changed). */
@@ -614,12 +705,30 @@ export class ModelService {
             const norm = m === undefined ? undefined : "[" + m.trim().replace(/^\[|\]$/g, "").replace(/\s+/g, "") + "]";
             if (norm !== cur) plans.push(planSetMultiplicity(this.index, el, m));
           }
+          if (props.direction !== undefined) {
+            const d = props.direction === null ? undefined : props.direction;
+            if (d !== el.direction) plans.push(planSetDirection(this.index, el, d));
+          }
+          if (props.visibility !== undefined) {
+            const v = props.visibility === null ? undefined : props.visibility;
+            if (v !== el.visibility) plans.push(planSetVisibility(this.index, el, v));
+          }
+          for (const [field, plan, cur] of [["subsets", planSetSubsetting, el.subsets], ["redefines", planSetRedefinition, el.redefines]] as const) {
+            const raw = props[field];
+            if (raw === undefined) continue;
+            const refs = raw.split(",").map((x) => x.trim()).filter((x) => x !== "");
+            if (refs.join(",") === cur.join(",")) continue;
+            const unresolved = refs.find((r) => this.index.resolve(r, el) === undefined && (el.owner ? this.index.resolve(r, el.owner) : undefined) === undefined && !inheritedPath(this.index, el, r));
+            if (unresolved !== undefined) return fail(`'${unresolved}' does not resolve to a feature; nothing was changed.`);
+            plans.push(plan(this.index, el, refs));
+          }
           if (props.shortName !== undefined) {
             const s = props.shortName === null || props.shortName === "" ? undefined : props.shortName;
             if (s !== el.shortName) plans.push(planSetShortName(this.index, el, s));
           }
           let leadingDoc: string[] = [];
           if (props.value !== undefined) plans.push(planSetValue(this.index, el, props.value === null ? undefined : props.value));
+          if (props.expression !== undefined) plans.push(planSetExpression(this.index, el, props.expression));
           if (props.documentation !== undefined) {
             const d = props.documentation === null || props.documentation === "" ? undefined : props.documentation;
             const hasDoc = el.members.some((m) => m.kind === "doc" && m.range.start.offset >= (el.bodyRange?.start.offset ?? Infinity));
@@ -665,7 +774,8 @@ export class ModelService {
     return validatePlan(this.index, merged);
   }
 
-  connect(owner: Element, source: Target | string, target: Target | string, opts: Origin & { metadata?: MetadataSpec[]; placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
+  connect(owner: Element, source: Target | string, target: Target | string, opts: Origin & { metadata?: MetadataSpec[]; /** `connect a to b;` (default), `interface a to b;` or `bind a = b;`. */ form?: ConnectorForm; placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
+    const form = opts.form ?? "connect";
     return this.serial(async () => {
       let created: Element | undefined;
       const sig = (m: Element) => `${m.kind}\0${m.name ?? ""}\0${m.ends.join("|")}`;
@@ -682,15 +792,15 @@ export class ModelService {
           const b = typeof target === "string" ? target : this.freshEnd(target, o);
           if (typeof a !== "string" && !a) return fail(gone("The source of the connection", source));
           if (typeof b !== "string" && !b) return fail(gone("The target of the connection", target));
-          return planWithMetadata(this.index, o, planConnect(this.index, o, a as Element | string, b as Element | string), "connect", opts.metadata ?? []);
+          return planWithMetadata(this.index, o, planConnect(this.index, o, a as Element | string, b as Element | string, form), form, opts.metadata ?? []);
         },
         () => ({
           element: () => {
-            created = findOwner()?.members.find((m) => m.kind === "connect" && !((pre.get(sig(m)) ?? 0) > 0));
+            created = findOwner()?.members.find((m) => m.kind === form && !((pre.get(sig(m)) ?? 0) > 0));
             return created;
           },
           ...(opts.placement?.diagram
-            ? { change: () => placeElementChange(this.index, () => created, { diagram: opts.placement!.diagram!, ...(opts.placement!.parentNode !== undefined ? { parentNode: opts.placement!.parentNode } : {}) }, "Connect") }
+            ? { change: () => placeElementChange(this.index, () => created, { diagram: opts.placement!.diagram!, ...(opts.placement!.parentNode !== undefined ? { parentNode: opts.placement!.parentNode } : {}) }, form === "bind" ? "Bind" : form === "interface" ? "Interface" : "Connect") }
             : {}),
         }),
         opts.diagram ? { diagram: opts.diagram } : undefined,
@@ -1030,6 +1140,34 @@ export class ModelService {
     );
   }
 
+  /**
+   * The entry, do or exit action of a state (D115): `add` writes `entry action a;`, `set` replaces the text of the action, `remove` deletes it.
+   * A model edit saved at once, one undo step. A state a usage only inherits is not changed from the usage.
+   */
+  stateAction(t: Target, op: "add" | "set" | "remove", kind: StateActionKind, text?: string, origin?: Origin): Promise<OpResult> {
+    return this.serial(async () => {
+      const refusal = this.inheritedRefusal(t, "given another entry, do or exit action");
+      if (refusal) return refusal;
+      return this.run(
+        () => {
+          const st = this.fresh(t.element);
+          if (!st) return fail(gone("The state", t.element));
+          if (op === "remove") return planRemoveStateAction(this.index, st, kind);
+          if (text === undefined) return fail(`Give the ${kind} action to write.`);
+          return op === "add" ? planAddStateAction(this.index, st, kind, text) : planSetStateAction(this.index, st, kind, text);
+        },
+        () => ({}),
+        origin,
+        () => [t.element.uri],
+      );
+    });
+  }
+
+  /** `:> target` on the usage `source` (D114): a model edit, saved at once. The source must be declared here, not inherited. */
+  subset(source: Element, target: Element, origin?: Origin): Promise<OpResult> {
+    return this.plain([source, target], ([s, t]) => planSubset(this.index, s!, t!), () => [source.uri], origin);
+  }
+
   /** `:> target` on the definition `source`: a model edit, saved at once. The source must be declared here, not inherited. */
   specialize(source: Element, target: Element, origin?: Origin): Promise<OpResult> {
     return this.plain([source, target], ([s, t]) => planSpecialize(this.index, s!, t!), () => [source.uri], origin);
@@ -1039,7 +1177,7 @@ export class ModelService {
    * Create a relationship of `kind` from `source` to `target` as one model edit, saved at once (D96, D97). The table in the edit
    * layer decides whether the pair is valid; connect, flow, succession and transition go in the nearest common owner.
    */
-  relate(source: Element, target: Element, kind: RelationshipKind, origin?: Origin): Promise<OpResult> {
+  relate(source: Element, target: Element, kind: RelationshipKind, origin?: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } }): Promise<OpResult> {
     const entry = relationshipKinds(this.index, source, target, { deep: true }).find((k) => k.kind === kind);
     if (!entry) return Promise.resolve({ ok: false, reason: `Unknown relationship kind ${kind}.` });
     if (!entry.valid) return Promise.resolve({ ok: false, reason: entry.reason ?? `A ${kind} is not valid for this pair.` });
@@ -1051,11 +1189,15 @@ export class ModelService {
       case "derivation": return this.derive(source, [target], undefined, origin);
       case "allocate": return this.allocate(source, target, undefined, origin);
       case "dependency": return this.dependency(source, target, undefined, origin);
+      case "subsetting": return this.subset(source, target, origin);
+      case "include": return this.plain([source, target], ([s, t]) => planInclude(this.index, s!, t!), () => [source.uri], origin);
       default: break;
     }
     const owner = kind === "succession" || kind === "transition" ? source.owner : commonOwner(source, target);
     if (!owner) return Promise.resolve({ ok: false, reason: `There is nowhere to put the ${kind}: the two elements have no common owner.` });
     if (kind === "connect") return this.connect(owner, { element: source }, { element: target }, origin ?? {});
+    if (kind === "interface") return this.connect(owner, { element: source }, { element: target }, { ...(origin ?? {}), form: "interface" });
+    if (kind === "binding") return this.connect(owner, { element: source }, { element: target }, { ...(origin ?? {}), form: "bind" });
     if (kind === "succession") return this.addSuccession(owner, source, target, origin ?? {});
     if (kind === "transition") return this.addTransition(owner, source, target, {}, origin ?? {});
     const path = (e: Element): string | undefined => {
@@ -1077,6 +1219,68 @@ export class ModelService {
    */
   redefine(usage: Element, member: Element, spec: RedefineSpec = {}, origin?: Origin): Promise<OpResult> {
     return this.plain([usage, member], ([u, m]) => planRedefine(this.index, u!, m!, spec), () => [usage.uri], origin);
+  }
+
+  /**
+   * A part of a requirement (design D117): `require constraint`, `assume constraint`, `stakeholder s ::> partUsage;` or `frame concern`.
+   * One model edit, saved at once; remove a part with `deleteElement`.
+   */
+  addRequirementPart(owner: Element, spec: { part: "require" | "assume"; name?: string; expression?: string } | { part: "stakeholder"; partUsage: Element; name?: string } | { part: "frame"; name?: string; concern?: Element }, origin?: Origin): Promise<OpResult> {
+    const deps = spec.part === "stakeholder" ? [owner, spec.partUsage] : spec.part === "frame" && spec.concern ? [owner, spec.concern] : [owner];
+    return this.plain(deps, ([o, d]) => {
+      if (spec.part === "stakeholder") return planAddStakeholder(this.index, o!, d!, spec.name);
+      if (spec.part === "frame") return planAddFramedConcern(this.index, o!, { ...(spec.name ? { name: spec.name } : {}), ...(d ? { concern: d } : {}) });
+      return planAddRequirementConstraint(this.index, o!, spec.part, { ...(spec.name ? { name: spec.name } : {}), ...(spec.expression !== undefined ? { expression: spec.expression } : {}) });
+    }, () => [owner.uri], origin);
+  }
+
+
+  /** `variation part def V { variant part a; }` (or a usage) in `owner` (design D116): a model edit, saved at once. Types are names or qualified names. */
+  createVariation(owner: Element, spec: Omit<VariationSpec, "type" | "variants"> & { type?: string; variants?: { name: string; type?: string }[] }, origin?: Origin): Promise<OpResult> {
+    return this.plain([owner], ([o]) => {
+      const t = this.optionalType(spec.type, o!);
+      if (t && "ok" in t) return t;
+      const variants: { name: string; type?: Element }[] = [];
+      for (const v of spec.variants ?? []) {
+        const vt = this.optionalType(v.type, o!);
+        if (vt && "ok" in vt) return vt;
+        variants.push({ name: v.name, ...(vt ? { type: vt } : {}) });
+      }
+      return planCreateVariation(this.index, o!, { kind: spec.kind, ...(spec.definition ? { definition: true } : {}), name: spec.name, ...(t ? { type: t } : {}), variants });
+    }, () => [owner.uri], origin);
+  }
+
+  private optionalType(type: string | undefined, from: Element): Element | OpFailure | undefined {
+    if (type === undefined || type.trim() === "") return undefined;
+    return this.resolveType(type.trim(), from);
+  }
+
+  /** `variant part a;` in a variation. */
+  addVariant(variation: Element, spec: { name: string; type?: string }, origin?: Origin): Promise<OpResult> {
+    return this.plain([variation], ([v]) => {
+      const t = this.optionalType(spec.type, v!);
+      if (t && "ok" in t) return t;
+      return planAddVariant(this.index, v!, { name: spec.name, ...(t ? { type: t } : {}) });
+    }, () => [variation.uri], origin);
+  }
+
+  /** Make an element a variation or an ordinary element again; or mark a member of a variation a variant. */
+  setVariation(element: Element, on: boolean, origin?: Origin): Promise<OpResult> {
+    return this.plain([element], ([e]) => planSetVariation(this.index, e!, on), () => [element.uri], origin);
+  }
+
+  markVariant(element: Element, origin?: Origin): Promise<OpResult> {
+    return this.plain([element], ([e]) => planMarkVariant(this.index, e!), () => [element.uri], origin);
+  }
+
+  /** Choose (or, without `variant`, clear) the variant of a variation point in a usage: `part :>> engine = engine::four;` (design D116). */
+  setVariant(usage: Element, point: Element, variant: Element | undefined, origin?: Origin): Promise<OpResult> {
+    return this.plain([usage, point, ...(variant ? [variant] : [])], ([u, p, v]) => planSetVariant(this.index, u!, p!, v), () => [usage.uri], origin);
+  }
+
+  /** `attribute :>> engine.power;` in `usage` for a nested inherited feature (design D109). */
+  redefinePath(usage: Element, path: string, spec: RedefineSpec = {}, origin?: Origin): Promise<OpResult> {
+    return this.plain([usage], ([u]) => planRedefinePath(this.index, u!, path, spec), () => [usage.uri], origin);
   }
 
   /** Change the kind keyword (`part def` to `item def`): a model edit, saved at once. */
@@ -1155,7 +1359,7 @@ export class ModelService {
   // ---- requirements and documents ------------------------------------------------------------
 
   /** Run a plan over fresh elements; `elements` are re-read from the current model right before planning. */
-  private plain(elements: readonly (Element | undefined)[], plan: (fresh: Element[]) => PlanResult, touched: () => string[], origin?: Origin): Promise<OpResult> {
+  private plain(elements: readonly (Element | undefined)[], plan: (fresh: Element[]) => PlanResult, touched: () => string[], origin?: Origin, after: () => { element?: () => Element | undefined; change?: () => DiagramChange | undefined } = () => ({})): Promise<OpResult> {
     return this.serial(async () =>
       this.run(
         () => {
@@ -1168,7 +1372,7 @@ export class ModelService {
           }
           return plan(fresh);
         },
-        () => ({}),
+        after,
         origin,
         touched,
       ),
@@ -1262,6 +1466,64 @@ export class ModelService {
     });
   }
 
+  /**
+   * Duplicate elements (design D108) as one edit and one undo step. With `origin.diagram`, each copy also gets a node in that
+   * diagram: at `at` (diagram coordinates, relative to `parentNode`) when given for its original, else where the diagram puts it.
+   */
+  duplicate(elements: readonly Element[], opts: DuplicateOptions = {}, origin?: Origin, at: ReadonlyMap<Element, { x?: number; y?: number; parentNode?: string }> = new Map()): Promise<OpResult> {
+    const slots: (Element | undefined)[] = [...elements, opts.owner];
+    let createdFor: (string | null)[] = [];
+    return this.plain(slots, (f) => {
+      const owner = opts.owner ? f[f.length - 1] : undefined;
+      const els = opts.owner ? f.slice(0, -1) : f;
+      const r = planDuplicate(this.index, els, { ...opts, ...(owner ? { owner } : {}) });
+      createdFor = r.ok ? r.createdFor ?? [] : [];
+      return r;
+    }, () => [...new Set([...elements.map((e) => e.uri), ...(opts.owner ? [opts.owner.uri] : [])])], origin, () => ({
+      element: () => {
+        const first = createdFor.find((n): n is string => n !== null);
+        return first ? this.index.findByQualifiedName(first)[0] : undefined;
+      },
+      ...(origin?.diagram
+        ? {
+            change: () => {
+              const diagram = origin.diagram!;
+              const seen = new Set<string>();
+              const changes: DiagramChange[] = [];
+              createdFor.forEach((qn, i) => {
+                if (qn === null || seen.has(qn)) return;
+                seen.add(qn);
+                const pos = at.get(elements[i]!);
+                changes.push(placeElementChange(this.index, () => this.index.findByQualifiedName(qn)[0], { diagram, ...(pos?.parentNode !== undefined ? { parentNode: pos.parentNode } : {}), ...(pos?.x !== undefined ? { x: pos.x } : {}), ...(pos?.y !== undefined ? { y: pos.y } : {}) }, "Duplicate"));
+              });
+              return changes.reduce<DiagramChange | undefined>((acc, c) => (acc ? composeChanges(acc, c, "Duplicate") : c), undefined);
+            },
+          }
+        : {}),
+    }));
+  }
+
+  /** Export a package to its own new file (D118): moved or copied, with the references that go through it kept valid. */
+  exportPackage(pkg: Element, opts: ExportPackageOptions, origin?: Origin): Promise<OpResult> {
+    return this.serial(async () =>
+      this.run(
+        async () => {
+          const p = this.fresh(pkg);
+          if (!p) return fail(gone("An element", pkg));
+          return planExportPackage(this.index, p, { ...opts, diagrams: await this.host.closedDiagrams() });
+        },
+        () => ({}),
+        origin,
+        () => [pkg.uri, opts.targetUri],
+      ),
+    );
+  }
+
+  /** Import wizard: `private import <target>::*;` into the package `owner`. */
+  importPackage(owner: Element, target: Element, origin?: Origin): Promise<OpResult> {
+    return this.plain([owner, target], ([o, t]) => planImportPackage(this.index, o!, t!), () => [owner.uri], origin);
+  }
+
   /** Replace the body of a `doc` or `comment` element (an empty text removes it). */
   setParagraph(comment: Element, text: string, origin?: Origin): Promise<OpResult> {
     return this.plain([comment], ([c]) => planSetCommentBody(this.index, c!, text), () => [comment.uri], origin);
@@ -1297,8 +1559,11 @@ export class ModelService {
   undo(result: OpOk): Promise<{ textReverted: boolean; warning?: string }> {
     return this.serial(async () => {
       await this.host.sync();
+      const created = result.record.created ?? [];
+      const blocked = this.guard([...result.record.after.keys(), ...created.map((f) => f.uri)]);
+      if (blocked) return this.refuseUndo("Undo", blocked.reason, { textReverted: false });
       const current = new Map<string, string | undefined>();
-      for (const uri of result.record.after.keys()) current.set(uri, await this.host.currentText(uri));
+      for (const uri of [...result.record.after.keys(), ...created.map((f) => f.uri)]) current.set(uri, await this.host.currentText(uri));
       const plan = planUndo(result.record, current);
       let warning: string | undefined;
       if (!plan.ok) warning = plan.reason;
@@ -1312,6 +1577,7 @@ export class ModelService {
         return { textReverted: false, warning };
       }
       await this.host.sync();
+      for (const f of created) if ((await this.host.currentText(f.uri)) === f.text) await this.host.removeFiles?.([f.uri]);
       if (result.diagramChange) await this.host.forceDiagramChange(result.diagramChange, "revert");
       return { textReverted: true };
     });
@@ -1320,15 +1586,32 @@ export class ModelService {
   redo(result: OpOk): Promise<{ textApplied: boolean; warning?: string }> {
     return this.serial(async () => {
       await this.host.sync();
+      const created = result.record.created ?? [];
+      const blocked = this.guard([...result.record.before.keys(), ...created.map((f) => f.uri)]);
+      if (blocked) return this.refuseUndo("Redo", blocked.reason, { textApplied: false });
       const current = new Map<string, string | undefined>();
-      for (const uri of result.record.before.keys()) current.set(uri, await this.host.currentText(uri));
+      for (const uri of [...result.record.before.keys(), ...created.map((f) => f.uri)]) current.set(uri, await this.host.currentText(uri));
       const plan = planRedo(result.record, current);
       let warning: string | undefined;
       if (!plan.ok) warning = plan.reason;
-      else if (plan.edits.length > 0) {
-        const o = await this.host.applyAndSave(plan.edits, [...result.record.before].map(([u, t]) => sourceOf(u, t)));
-        if (!o.ok) warning = o.stale ? "The text changed while redoing; the edit was not repeated in the text." : o.reason;
-        else this.noteUnsaved(o.unsaved ?? []);
+      else {
+        // The files are created only once the plan has passed, so a refused redo leaves nothing behind.
+        const missing = created.filter((f) => current.get(f.uri) === undefined);
+        let madeFiles = false;
+        if (missing.length) {
+          try {
+            await this.host.createFiles?.(missing);
+            madeFiles = true;
+          } catch (e) {
+            warning = `The new file could not be created: ${e instanceof Error ? e.message : String(e)}`;
+          }
+        }
+        if (!warning && plan.edits.length > 0) {
+          const o = await this.host.applyAndSave(plan.edits, [...result.record.before].map(([u, t]) => sourceOf(u, t)));
+          if (!o.ok) warning = o.stale ? "The text changed while redoing; the edit was not repeated in the text." : o.reason;
+          else this.noteUnsaved(o.unsaved ?? []);
+        }
+        if (warning && madeFiles) await this.host.removeFiles?.(missing.map((f) => f.uri));
       }
       if (warning) {
         this.warn(`Redo: ${warning} Nothing was redone.`);

@@ -4,14 +4,18 @@ import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
 import { registerCommand } from "./command-events.js";
-import { shouldFollowInTree } from "./diagram/selection-follow.js";
+import { DiagramDrivenGuard, selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
 import { workspaceSymbols } from "./tree/symbols.js";
 import { SEARCH_VIEW_ID, SearchViewProvider } from "./tree/search-view.js";
 import { PROPERTIES_VIEW_ID, PropertiesViewProvider, wirePropertiesView } from "./tree/properties-view.js";
-import { isFolderNode, nodeForElement, type ModelNode } from "./tree/tree-model.js";
+import { registerLibraryCommands } from "./tree/library-commands.js";
+import { makeSourceMapper } from "./diagram/resolve.js";
+import { isFolderNode, isLinkNode, linkTarget, nodeForElement, resolveNode, type ModelNode } from "./tree/tree-model.js";
+import { SurfaceTracker, textSelectionOf } from "./agent-tools/editor-surfaces.js";
+import { uriKey } from "./workspace/uri-key.js";
 import { DiagramFiles, registerDiagramCommands } from "./diagram/commands.js";
 import { VsCodeDiagramService } from "./diagram/agent-service.js";
 import { AgentIntegration } from "./agent-integration.js";
@@ -26,18 +30,21 @@ import { RequirementsEditor, type RequirementsTestApi } from "./requirements/edi
 import { registerRequirementsCommands } from "./requirements/commands.js";
 import { registerDiagnostics } from "./diagnostics/publisher.js";
 import { registerDiagramDiagnostics } from "./diagnostics/diagram-publisher.js";
-import { showError } from "./ui-messages.js";
+import { MarkdownPreview } from "./markdown/preview.js";
+import { showError, showInfo } from "./ui-messages.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
 export interface TestApi {
   model: WorkspaceModel;
-  provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"] };
+  provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "viewKnows" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"] };
   view: vscode.TreeView<ModelNode>;
   agent: AgentIntegration;
   diagram: DiagramTestApi;
   dnd: ModelTreeDragAndDrop;
   /** The model-changing operations shared by the tree, the diagrams and the agent tools. */
   edit: ModelService;
+  /** Deliver a text selection event to the editor-context tracker, as VS Code does. */
+  surfaces: { noteTree(nodes: readonly ModelNode[]): void; noteText(e: { textEditor: vscode.TextEditor; selections: readonly vscode.Selection[]; kind?: vscode.TextEditorSelectionChangeKind }): Promise<void> };
   /** The requirements editor (table and document views). */
   requirements: RequirementsTestApi;
   /** The search box: `post` delivers a message as the webview would. */
@@ -48,6 +55,9 @@ export interface TestApi {
   newEntry: NewEntryTestApi;
   /** The UI-control driver; tests read its audit lines. */
   ui: VsCodeUiDriver;
+  /** The Markdown preview (D120): `extendMarkdownIt` is called by VS Code; `setReporting` and `reports` are for tests. */
+  extendMarkdownIt: MarkdownPreview["extendMarkdownIt"];
+  markdownPreview: Pick<MarkdownPreview, "setReporting" | "stats">;
 }
 
 export function activate(context: vscode.ExtensionContext): TestApi {
@@ -68,10 +78,43 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   provider.editBlocker = (uri) => edit.blockedReason(uri);
   diagrams.editBlocker = (uri) => edit.blockedReason(uri);
   const actions = new ModelActions(edit, model.index, () => diagrams.ui);
+  dnd.drop = {
+    libraryFolders: () => modelHost.libraryFolders(),
+    move: async (element, owner) => actions.report(await edit.moveMember(element, { owner }), "Moved"),
+    refuse: (reason) => diagrams.ui.fail({ ok: false, reason }),
+  };
   diagrams.modelActions = actions;
   const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger);
   const folders = () => (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
-  const diagramService = new VsCodeDiagramService(diagrams, files, folders);
+  const surfaces = new SurfaceTracker((qn) => model.index.findByQualifiedName(qn).length > 0);
+  const diagramService = new VsCodeDiagramService(diagrams, files, folders, surfaces);
+  diagrams.onUserSelection = () => surfaces.noteDiagram();
+  requirements.onSelection = (qn) => surfaces.setRequirements(qn);
+  const noteTreeSelection = (nodes: readonly ModelNode[], programmatic: boolean) => {
+    // A structure-branch entry stands for the element it links to.
+    const qns = nodes.flatMap((n) => (isLinkNode(n) ? linkTarget(model.index, n)?.element : resolveNode(model.index, n))?.qualifiedName ?? []);
+    surfaces.setTree(qns, !programmatic);
+  };
+  /** A text selection the user made (mouse or keyboard); moves made by commands and by the extension are not theirs. */
+  const noteTextSelection = async (e: { textEditor: vscode.TextEditor; selections: readonly vscode.Selection[]; kind?: vscode.TextEditorSelectionChangeKind | undefined }): Promise<void> => {
+    if (e.kind !== vscode.TextEditorSelectionChangeKind.Mouse && e.kind !== vscode.TextEditorSelectionChangeKind.Keyboard) return;
+    const d = e.textEditor.document;
+    if (d.uri.scheme !== "file" || !d.uri.path.toLowerCase().endsWith(".sysml")) return;
+    const sel = e.selections[0];
+    if (!sel) return;
+    const key = uriKey(d.uri);
+    const version = d.version;
+    // Offsets are mapped only once the index holds the text the editor shows.
+    await model.ready;
+    if (model.index.getDocument(key)?.text !== d.getText()) {
+      if (!model.index.getDocument(key)) return;
+      model.index.setDocument(key, d.getText());
+    }
+    await model.index.settled();
+    if (d.isClosed || d.version !== version) return;
+    const st = textSelectionOf(model.index, key, d.offsetAt(sel.active), d.offsetAt(sel.start), d.offsetAt(sel.end));
+    if (st) surfaces.setText(st);
+  };
   const agent = new AgentIntegration(model, (m) => log.info(m), String(context.extension.packageJSON.version ?? "0.0.1"), diagramService, {
     service: edit,
     isTrusted: () => vscode.workspace.isTrusted,
@@ -96,6 +139,31 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     else if (!view.visible) skip("tree not visible");
     else if (!shouldFollowInTree({ enabled: true, treeVisible: true, selectedNodeId: view.selection[0]?.id, nodeId: node.id })) skip("already selected");
     else void provider.revealNode(view, node, (m) => log.warn(m), true, cause, corr, relPath(el.uri, roots));
+  };
+  // The tree selection follows into the open diagrams that show it (D118). A tree selection that a diagram selection itself caused is
+  // ignored: only that one node, and only briefly. Any other tree selection (a click, a reveal from elsewhere) follows at once.
+  const diagramDriven = new DiagramDrivenGuard();
+  // A selection the tree restores after a refresh dropped it is not a user selection either: following it would undo a diagram
+  // selection made since (Escape, a click elsewhere).
+  const restored = new DiagramDrivenGuard();
+  const diagramRevealOf = diagrams.revealInTree;
+  const diagramFollowOf = diagrams.followInTree;
+  const markDriven = (el: Parameters<NonNullable<typeof diagrams.revealInTree>>[0]) => {
+    const node = nodeForElement(model.index, el);
+    diagramDriven.mark(node?.id);
+  };
+  diagrams.revealInTree = (...a) => { markDriven(a[0]); diagramRevealOf?.(...a); };
+  diagrams.followInTree = (...a) => { markDriven(a[0]); diagramFollowOf?.(...a); };
+  const followTreeSelection = (nodes: readonly ModelNode[]): void => {
+    if (diagramDriven.consume(nodes) || restored.consume(nodes) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
+    const hits: { uri: string; itemId: string }[] = [];
+    for (const n of nodes) {
+      const el = resolveNode(model.index, n);
+      if (!el) continue;
+      const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
+      hits.push(...files.index.showing(el, model.index, sourceOf, diagrams.openDocuments()));
+    }
+    for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) diagrams.selectIfOpen(uri, ids);
   };
   requirements.revealInTree = diagrams.revealInTree;
   requirements.followInTree = diagrams.followInTree;
@@ -144,7 +212,13 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     uiDriver,
     provider,
     view,
-    keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m)),
+    keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m), (n) => restored.mark(n.id)),
+    view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
+    view.onDidChangeSelection((e) => noteTreeSelection(e.selection, provider.takeProgrammatic(e.selection))),
+    vscode.window.onDidChangeTextEditorSelection((e) => void noteTextSelection(e)),
+    vscode.workspace.onDidCloseTextDocument((d) => surfaces.clearText(uriKey(d.uri))),
+    vscode.workspace.onDidDeleteFiles((e) => { for (const f of e.files) surfaces.clearText(uriKey(f)); }),
+    ...registerLibraryCommands(),
     view.onDidExpandElement((e) => provider.setExpanded(e.element, true)),
     view.onDidCollapseElement((e) => provider.setExpanded(e.element, false)),
     vscode.window.registerWebviewViewProvider(SEARCH_VIEW_ID, search, { webviewOptions: { retainContextWhenHidden: true } }),
@@ -153,13 +227,14 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     requirements,
     files,
     ...registerDiagramCommands({ model, diagrams, files }),
-    ...registerModelCommands({ model, actions, diagrams, selection: () => view.selection }),
+    ...registerModelCommands({ model, actions, diagrams, selection: () => view.selection, blockedReason: (uri) => edit.blockedReason(uri) }),
     ...registerRequirementsCommands({ model, editor: requirements, extensionUri: context.extensionUri, selection: () => view.selection }),
     vscode.window.registerCustomEditorProvider(DIAGRAM_VIEW_TYPE, diagrams, {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: true,
     }),
     registerDodafCommands(context.extensionUri, agent, () => model.index),
+    registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(model.index, node, logger, "sysml.tree.openRelated command")),
     registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(model.index, node, logger, "sysml.goToDefinition command")),
     registerCommand("sysml.tree.changeView", async (arg?: unknown) => {
       let filter: TreeFilter | undefined = arg === "elements" || arg === "diagrams" || arg === "all" ? arg : undefined;
@@ -173,6 +248,14 @@ export function activate(context: vscode.ExtensionContext): TestApi {
         filter = (await diagrams.ui.pick(items, { placeHolder: "Show in the SysML Model view", title: "Show in the SysML Model view" }))?.filter;
       }
       if (filter) await provider.setFilter(filter);
+    }),
+    registerCommand("sysml.searchUnder", (node?: ModelNode) => {
+      const el = node ? resolveNode(model.index, node) : undefined;
+      if (!el?.qualifiedName) return void showInfo("Select an element in the Model view to search within it.");
+      if (el.qualifiedName.includes('"')) return void showInfo("Search Within is not available for a name that contains a double quote.");
+      const text = `under:${/\s/.test(el.qualifiedName) ? `"${el.qualifiedName}"` : el.qualifiedName} `;
+      provider.setQuery(text);
+      search.setText(text);
     }),
     registerCommand("sysml.search.next", () => provider.stepMatch(view, 1, (m) => log.warn(m))),
     registerCommand("sysml.search.previous", () => provider.stepMatch(view, -1, (m) => log.warn(m))),
@@ -208,6 +291,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     setFilter: (f: TreeFilter) => provider.setFilter(f),
     getTreeItem: (n: ModelNode) => provider.getTreeItem(n),
     isHanded: (n: ModelNode) => provider.isHanded(n),
+    viewKnows: (id: string) => provider.viewKnows(id),
     onDidChangeTreeData: provider.onDidChangeTreeData,
     get ioCalls() {
       return provider.ioCalls;
@@ -226,7 +310,9 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     },
     setExpanded: (n: ModelNode, e: boolean) => provider.setExpanded(n, e),
   };
-  return { model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver };
+  const markdown = new MarkdownPreview(model);
+  context.subscriptions.push(markdown);
+  return { extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}

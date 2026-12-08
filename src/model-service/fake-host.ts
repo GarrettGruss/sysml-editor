@@ -86,6 +86,12 @@ export class FakeHost implements ModelHost {
     return unsaved.length ? { ok: true, unsaved } : { ok: true };
   }
 
+  libraries: string[] = [];
+
+  libraryFolders(): string[] {
+    return this.libraries;
+  }
+
   editBlocker(uri: string): string | undefined {
     return this.blocked.get(uri);
   }
@@ -102,6 +108,27 @@ export class FakeHost implements ModelHost {
       out.push(r.ok ? { uri, doc: r.doc, text } : { uri, text });
     }
     return out;
+  }
+
+  async openDiagrams(): Promise<LoadedDiagram[]> {
+    return [...this.diagramMemory].map(([uri, doc]) => ({ uri, doc }));
+  }
+
+  async createFiles(files: readonly { uri: string; text: string }[]): Promise<void> {
+    for (const f of files) if (this.disk.has(f.uri) || this.buffers.has(f.uri)) throw new Error("already exists");
+    for (const f of files) {
+      this.buffers.set(f.uri, f.text);
+      this.disk.set(f.uri, f.text);
+      this.index.setDocument(f.uri, f.text);
+    }
+  }
+
+  async removeFiles(uris: readonly string[]): Promise<void> {
+    for (const u of uris) {
+      this.buffers.delete(u);
+      this.disk.delete(u);
+      this.index.removeDocument(u);
+    }
   }
 
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {

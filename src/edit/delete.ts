@@ -108,7 +108,7 @@ export function refsAndImports(index: ModelIndex, el: Element): { remaining: Rem
     seen.add(r.runStart);
     return true;
   });
-  const locations: SourceLocation[] = outside.slice(0, 5).map((r) => ({ uri: r.uri, ...positionOf(index.getDocument(r.uri)!.text, r.tok.start) }));
+  const locations: SourceLocation[] = outside.slice(0, 50).map((r) => ({ uri: r.uri, ...positionOf(index.getDocument(r.uri)!.text, r.tok.start) }));
   // Mentions of the names that could not be judged (references inside expressions, ...), outside the deleted element.
   const before = (a: { line: number; column: number }, b: { line: number; column: number }) => a.line < b.line || (a.line === b.line && a.column < b.column);
   const inside = (l: SourceLocation) => l.uri === el.uri && !before(l, el.range.start) && before(l, el.range.end);

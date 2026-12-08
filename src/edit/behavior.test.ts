@@ -226,3 +226,33 @@ describe("delete with dependents", () => {
     expect(el.kind).toBe("action");
   });
 });
+
+describe("start and done nodes", () => {
+  test("start is written first and done last, each once, and they read back", async () => {
+    const { planAddPseudoNode } = await import("./behavior.js");
+    const { index, q, text } = setup("package P { action def A { action a; action b; } }");
+    const s = apply(planAddPseudoNode(index, q("P::A"), "start"), text);
+    expect(s).toMatch(/\{\s*first start;\s*action a;/);
+    const i2 = reparse(s);
+    const d = apply(planAddPseudoNode(i2, i2.findByQualifiedName("P::A")[0]!, "done"), s);
+    expect(d).toMatch(/action b;\s*then done;\s*\}/);
+    const i3 = reparse(d);
+    const a = analyze(i3, i3.findByQualifiedName("P::A")[0]!);
+    expect(a.nodes.map((n) => n.kind)).toEqual(expect.arrayContaining(["start", "done"]));
+    const again = planAddPseudoNode(i3, i3.findByQualifiedName("P::A")[0]!, "done");
+    expect(again).toMatchObject({ ok: false });
+  });
+  test("an empty action gets a body for start, done needs a node to follow, and a part is refused", async () => {
+    const { planAddPseudoNode } = await import("./behavior.js");
+    const { index, q, text } = setup("package P { action def A; part p; }");
+    expect(apply(planAddPseudoNode(index, q("P::A"), "start"), text)).toMatch(/action def A \{\s*first start;\s*\}/);
+    expect(planAddPseudoNode(index, q("P::A"), "done")).toMatchObject({ ok: false });
+    expect(planAddPseudoNode(index, q("P::p"), "start")).toMatchObject({ ok: false });
+  });
+  test("the fixture action keeps its done and refuses a second start", async () => {
+    const { planAddPseudoNode } = await import("./behavior.js");
+    const { index, q } = setup(fx("actions"));
+    expect(planAddPseudoNode(index, q("Delivery::deliverOrder"), "done")).toMatchObject({ ok: false });
+    expect(planAddPseudoNode(index, q("Delivery::deliverOrder"), "start")).toMatchObject({ ok: false });
+  });
+});

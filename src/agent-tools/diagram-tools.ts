@@ -6,9 +6,10 @@ import { removeItems } from "../diagram/edits.js";
 import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../diagram/format.js";
 import { resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
 import { buildViewModel } from "../diagram/view-model.js";
-import { activeAspect, applyAspect, aspectsOf } from "../diagram/style.js";
+import { activeAspect, applyAspect, applyBanner, applyFrame, applyNodeStyle, aspectsOf, isColor, type NodeStylePatch } from "../diagram/style.js";
+import { applyViewOptions, clearExpose, exposePackage, setNodeFlag, showAllHidden, type NodeFlag } from "../diagram/visibility.js";
 import { FREE_KINDS, memberChoices, setMembers } from "../diagram/related.js";
-import { ToolError, type DiagramService, type DiagramWriteResult, type ToolContext, type ToolDefinition } from "./types.js";
+import { ToolError, type DiagramService, type DiagramWriteResult, type JsonSchema, type ToolContext, type ToolDefinition } from "./types.js";
 
 export const DIAGRAM_FILE_CAP = 500;
 export const DIAGRAM_ELEMENT_CAP = 200;
@@ -83,18 +84,24 @@ const listDiagrams: ToolDefinition = {
   name: "sysml_list_diagrams",
   description:
     "List the diagram files (.sysmld) of the workspace. A diagram is a view of the SysML model (general, interconnection, requirements, action flow, state transition or sequence view) " +
-    "that stores which elements are shown and where, never the model itself. Returns JSON: { diagrams: [{ path, kind, root, nodeCount, parses, open }] } with paths relative to the workspace root; " +
-    "`parses: false` marks a file that is not a valid diagram (it then has `problems` instead of kind, root and nodeCount). `open` is true when the diagram is open in an editor, " +
+    "that stores which elements are shown and where, never the model itself. Returns JSON: { diagrams: [{ path, kind, root, nodeCount, parses, open, unresolved? }] } with paths relative to the workspace root; " +
+    "`unresolved` (only when above 0) counts the diagram's items whose element no longer exists in the model (a stale reference: fix it with sysml_remove_from_diagram and sysml_add_to_diagram, or rename the element back); `parses: false` marks a file that is not a valid diagram (it then has `problems` instead of kind, root and nodeCount). `open` is true when the diagram is open in an editor, " +
     "in which case its in-memory content is listed. Use sysml_read_diagram to see one diagram's content.",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   readOnly: true,
   async handler(_input, ctx) {
     const infos = (await service(ctx).list()).sort((a, b) => a.path.localeCompare(b.path));
-    const diagrams = infos.slice(0, DIAGRAM_FILE_CAP).map((i) =>
-      i.doc
-        ? { path: i.path, kind: i.doc.kind, root: i.doc.root, nodeCount: i.doc.nodes.length, parses: true, open: i.open }
-        : { path: i.path, parses: false, open: i.open, problems: (i.problems ?? []).slice(0, 5).map((p) => `${p.path} ${p.message}`.trim()) },
-    );
+    const diagrams = infos.slice(0, DIAGRAM_FILE_CAP).map((i) => {
+      if (!i.doc) return { path: i.path, parses: false, open: i.open, problems: (i.problems ?? []).slice(0, 5).map((p) => `${p.path} ${p.message}`.trim()) };
+      // Items whose element is gone from the model (a stale reference after a move, rename or delete outside the editor).
+      let unresolved = 0;
+      try {
+        unresolved = describeDiagram(i.doc, ctx.index).unresolved.length;
+      } catch {
+        /* a hint */
+      }
+      return { path: i.path, kind: i.doc.kind, root: i.doc.root, nodeCount: i.doc.nodes.length, parses: true, open: i.open, ...(unresolved ? { unresolved } : {}) };
+    });
     return infos.length > DIAGRAM_FILE_CAP
       ? json({ diagrams, note: `Showing the first ${DIAGRAM_FILE_CAP} of ${infos.length} diagrams (sorted by path).` })
       : json({ diagrams });
@@ -393,7 +400,114 @@ const showHideMembers: ToolDefinition = {
   },
 };
 
+// ------------------------------------------------------------------ sysml_diagram_view
+
+const idsProp = (description: string): JsonSchema => ({ type: "array", items: { type: "string", minLength: 1, maxLength: 200 }, description });
+
+const diagramView: ToolDefinition = {
+  name: "sysml_diagram_view",
+  description:
+    "Change what a diagram shows and how prominently, without touching the model: hide or show nodes, fade or unfade them, pin or unpin them (a pinned node keeps its place on auto layout), turn the node icons and the inherited members on or off, " +
+    "set a frame, a banner and node style (fill, line, font colour, bold), and expose a package (the diagram then draws the package's members, those of nested packages too with `recursive`). Node ids come from sysml_read_diagram; every edit is stored in the diagram's view state. " +
+    "A layout edit: the model is never changed, and the diagram stays unsaved until the user saves it; applied as an undoable edit when the diagram is open in an editor, written to the file otherwise. " +
+    "Returns JSON with `applied`, `edit: \"layout\"`, `added` (nodes drawn by expose) and the diagram. Not available in an untrusted workspace.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      full: fullProp,
+      path: pathProp,
+      hide: idsProp("Node ids to hide (they and what they contain are not drawn)."),
+      show: idsProp("Node ids to show again."),
+      fade: idsProp("Node ids to draw faded."),
+      unfade: idsProp("Node ids to draw normally again."),
+      pin: idsProp("Node ids to pin."),
+      unpin: idsProp("Node ids to unpin."),
+      showAllHidden: { type: "boolean", description: "Show every hidden node." },
+      icons: { type: "boolean", description: "Draw (true) or do not draw (false) a SysML icon on each node." },
+      inheritedMembers: { type: "boolean", description: "Show (true) or hide (false) inherited members, including those of standard libraries." },
+      expose: { type: "string", minLength: 1, maxLength: 500, description: "Qualified name of a package to expose; its members are drawn." },
+      recursive: { type: "boolean", description: "With `expose`: also draw the members of nested packages." },
+      stopExposing: { type: "boolean", description: "Stop exposing the package (the nodes drawn stay)." },
+      frame: { type: "object", description: "Draw a frame round the diagram with this `title` and optional `kind` (such as bdd or ibd); an empty title removes the frame.", properties: { title: { type: "string", maxLength: 200 }, kind: { type: "string", maxLength: 50 } }, additionalProperties: false },
+      banner: { type: "string", maxLength: 200, description: "Text drawn above and below the diagram, such as a classification marking; an empty string removes it." },
+      style: { type: "object", description: "Style nodes: `nodes` (ids) and any of `fill`, `line`, `fontColor` (a colour: #rgb, #rrggbb or a CSS colour name; an empty string clears it) and `bold`; `reset: true` clears the style of those nodes.", properties: { nodes: { type: "array", items: { type: "string", minLength: 1, maxLength: 200 } }, fill: { type: "string", maxLength: 20 }, line: { type: "string", maxLength: 20 }, fontColor: { type: "string", maxLength: 20 }, bold: { type: "boolean" }, reset: { type: "boolean" } }, required: ["nodes"], additionalProperties: false },
+    },
+    required: ["path"],
+    additionalProperties: false,
+  },
+  readOnly: false,
+  async handler(input, ctx) {
+    const svc = writable(ctx);
+    const path = checkedPath(input);
+    const ids = (k: string): string[] => {
+      const v = input[k];
+      if (v === undefined) return [];
+      if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) throw new ToolError(`${k} must be an array of node ids.`);
+      if (v.length > DIAGRAM_ELEMENT_CAP) throw new ToolError(`At most ${DIAGRAM_ELEMENT_CAP} ids in ${k}.`);
+      return v as string[];
+    };
+    const steps: [string, NodeFlag, boolean][] = [["hide", "hidden", true], ["show", "hidden", false], ["fade", "faded", true], ["unfade", "faded", false], ["pin", "pinned", true], ["unpin", "pinned", false]];
+    const lists = steps.map(([k, flag, on]) => ({ ids: ids(k), flag, on }));
+    const icons = typeof input.icons === "boolean" ? input.icons : undefined;
+    const inherited = typeof input.inheritedMembers === "boolean" ? input.inheritedMembers : undefined;
+    const expose = typeof input.expose === "string" ? input.expose : undefined;
+    const frame = input.frame as { title?: unknown; kind?: unknown } | undefined;
+    const banner = typeof input.banner === "string" ? input.banner : undefined;
+    const styleIn = input.style as { nodes?: unknown; fill?: unknown; line?: unknown; fontColor?: unknown; bold?: unknown; reset?: unknown } | undefined;
+    if (frame !== undefined && (typeof frame !== "object" || frame === null || (frame.title !== undefined && typeof frame.title !== "string") || (frame.kind !== undefined && typeof frame.kind !== "string"))) throw new ToolError("frame must be { title, kind } with strings.");
+    if (styleIn !== undefined && (typeof styleIn !== "object" || styleIn === null || !Array.isArray(styleIn.nodes) || styleIn.nodes.some((x) => typeof x !== "string") || styleIn.nodes.length > DIAGRAM_ELEMENT_CAP)) throw new ToolError("style needs `nodes`, an array of node ids.");
+    if (expose === undefined && frame === undefined && banner === undefined && styleIn === undefined && !lists.some((l) => l.ids.length) && icons === undefined && inherited === undefined && input.showAllHidden !== true && input.stopExposing !== true) throw new ToolError("Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style.");
+    let added = 0;
+    const r = await svc.edit(path, "Diagram View", (doc, sourceOf) => {
+      const known = new Set(doc.nodes.map((n) => n.id));
+      const unknown = lists.flatMap((l) => l.ids).filter((i) => !known.has(i));
+      if (unknown.length) throw new ToolError(`No node with id ${unknown.slice(0, 10).join(", ")} in ${path}. Use sysml_read_diagram to see the ids.`);
+      let cur: typeof doc = doc;
+      for (const l of lists) cur = setNodeFlag(cur, l.ids, l.flag, l.on) ?? cur;
+      if (input.showAllHidden === true) cur = showAllHidden(cur) ?? cur;
+      cur = applyViewOptions(cur, { ...(icons !== undefined ? { icons } : {}), ...(inherited !== undefined ? { inherited } : {}) }) ?? cur;
+      if (input.stopExposing === true) cur = clearExpose(cur) ?? cur;
+      if (frame !== undefined) cur = applyFrame(cur, typeof frame.title === "string" && frame.title.trim() ? { title: frame.title, ...(typeof frame.kind === "string" && frame.kind.trim() ? { kind: frame.kind } : {}) } : null) ?? cur;
+      if (banner !== undefined) cur = applyBanner(cur, banner) ?? cur;
+      if (styleIn !== undefined) {
+        const nodes = styleIn.nodes as string[];
+        const missing = nodes.filter((i) => !known.has(i));
+        if (missing.length) throw new ToolError(`No node with id ${missing.slice(0, 10).join(", ")} in ${path}. Use sysml_read_diagram to see the ids.`);
+        const colour = (k: "fill" | "line" | "fontColor") => {
+          const v = styleIn[k];
+          if (v === undefined) return {};
+          if (v === "") return { [k]: null };
+          if (typeof v !== "string" || !isColor(v)) throw new ToolError(`${k} must be a colour: #rgb, #rrggbb or a CSS colour name.`);
+          return { [k]: v };
+        };
+        const patch: NodeStylePatch = styleIn.reset === true ? { fill: null, line: null, fontColor: null, bold: null } : { ...colour("fill"), ...colour("line"), ...colour("fontColor"), ...(typeof styleIn.bold === "boolean" ? { bold: styleIn.bold } : {}) };
+        cur = applyNodeStyle(cur, nodes, patch) ?? cur;
+      }
+      if (expose !== undefined) {
+        const e = exposePackage(cur, ctx.index, expose, input.recursive === true, { sourceOf });
+        if (e.problem) throw new ToolError(e.problem);
+        cur = e.doc;
+        added = e.added;
+      }
+      return cur === doc ? undefined : cur;
+    });
+    return wrote(ctx, r, { edit: "layout", layoutNote: LAYOUT_NOTE, added }, input.full === true);
+  },
+};
+
 // ------------------------------------------------------------------ sysml_get_editor_context
+
+/** The additive fields of sysml_get_editor_context (D122): the selections outside the diagram editor and the surface used last. */
+function surfaceFields(ctx: ToolContext, svc: DiagramService): Record<string, unknown> {
+  const s = svc.surfaces?.();
+  const named = (qn: string) => ({ qualifiedName: qn, ...(ctx.index.findByQualifiedName(qn)[0] ? { kind: ctx.index.findByQualifiedName(qn)[0]!.kind } : {}) });
+  return {
+    tree: (s?.tree ?? []).map(named),
+    requirements: (s?.requirements ?? []).map(named),
+    text: s?.text ? { file: ctx.uriToPath(s.text.uri) ?? s.text.uri, cursor: s.text.cursor !== undefined ? named(s.text.cursor) : null, selection: s.text.selection.map(named) } : null,
+    lastSurface: s?.lastSurface ?? null,
+  };
+}
 
 const getEditorContext: ToolDefinition = {
   name: "sysml_get_editor_context",
@@ -402,14 +516,16 @@ const getEditorContext: ToolDefinition = {
     "`focused` says whether that diagram is in the active tab; when the user is elsewhere (for example in the chat) it is the diagram they last used that is still visible. Use it to resolve \"this\", \"here\" or \"the selected part\" in the user's request. Returns JSON { activeDiagram: { path, kind, root, focused } | null, hovered: item | null, selected: item[], openDiagrams: string[] }. " +
     "`activeDiagram` is null when no diagram is visible (then `hovered` is null and `selected` is empty). Each item is { id, type: node | edge, element?, resolved } as in sysml_read_diagram (a line the view derives from the model, such as typing or composition, has `derived: true` with its relationship and end node ids instead of an element): " +
     "`id` is the diagram node or edge id; `element` has the qualified name (or, for an unnamed statement such as a succession, a locator) to use with the other tools. " +
-    "`hovered` is cleared when the pointer leaves the diagram or the diagram is hidden. `openDiagrams` lists the other diagrams open in editors. Read-only.",
+    "`hovered` is cleared when the pointer leaves the diagram or the diagram is hidden. `openDiagrams` lists the other diagrams open in editors. " +
+    "It also reports the other places the user selects: `tree` (the elements selected in the Model tree, { qualifiedName, kind }), `requirements` (the requirement or section selected in the requirements editor), `text` ({ file, cursor, selection } for a .sysml text editor: the element at the cursor and the elements of the selected text; null when none) and `lastSurface` (diagram, tree, requirements or text: where the user selected last, so when the places disagree \"the selected X\" means the one named there; null when nothing was selected yet). Read-only.",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   readOnly: true,
   async handler(_input, ctx) {
     const svc = service(ctx);
     const st = svc.editorState();
     const openDiagrams = [...st.open].sort();
-    if (!st.active) return json({ activeDiagram: null, hovered: null, selected: [], openDiagrams });
+    const more = surfaceFields(ctx, svc);
+    if (!st.active) return json({ activeDiagram: null, hovered: null, selected: [], openDiagrams, ...more });
     const c = await svc.read(st.active.path);
     const d = describeDiagram(c.doc, ctx.index, { sourceOf: c.sourceOf });
     const items = new Map<string, Record<string, unknown>>();
@@ -427,8 +543,9 @@ const getEditorContext: ToolDefinition = {
       hovered: st.active.hover !== undefined ? item(st.active.hover) : null,
       selected: st.active.selection.map(item),
       openDiagrams,
+      ...more,
     });
   },
 };
 
-export const diagramToolDefinitions: readonly ToolDefinition[] = [listDiagrams, readDiagram, createDiagramTool, addToDiagram, removeFromDiagram, layoutDiagram, applyDiagramAspect, showHideMembers, getEditorContext];
+export const diagramToolDefinitions: readonly ToolDefinition[] = [listDiagrams, readDiagram, createDiagramTool, addToDiagram, removeFromDiagram, layoutDiagram, applyDiagramAspect, showHideMembers, diagramView, getEditorContext];

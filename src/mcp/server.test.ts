@@ -18,7 +18,7 @@ import { startMcpServer, tokenMatches, type RunningMcpServer } from "./server.js
 
 const ROOT = "file:///w/";
 const index = new ModelIndex();
-const M_TEXT = "package P { part def Engine; part def Car { part engine : Engine; part gearbox; } requirement def Req; requirement def Req2; requirement ua; requirement ub; state def S { state off; state on; transition t1 first off then on; } action def Act { action a1; action a2; } part def Pt { part x; part y; } part pt1 : Pt; }";
+const M_TEXT = "package P { part def Engine; part def Car { part engine : Engine; part gearbox; attribute n = 1; } requirement def Req; requirement def Req2; requirement ua; requirement ub; state def S { state off; state on; transition t1 first off then on; } action def Act { action a1; action a2; } part def Pt { part x; part y; } part pt1 : Pt; part def Fam { variation part gear : Engine { variant part low; variant part high; } } part cfg : Fam; use case def Drive; use case def Park; }";
 index.setDocument(ROOT + "m.sysml", M_TEXT);
 index.setDocument(ROOT + "DoDAF.sysml", readFileSync(path.join(__dirname, "../../resources/dodaf/DoDAF.sysml"), "utf8")); // sysml_dodaf_generate needs the library
 index.setDocument(ROOT + "bad.sysml", "package Q { part x : Nope; }");
@@ -39,7 +39,7 @@ const uiDriver: UiDriver = {
   prompts: () => [],
   answer: async () => ({ ok: true, remaining: [] }),
   state: async () => ({ selection: [], menus: [], undo: [], messages: [], prompts: [], navigation: [], clipboard: "none" }),
-  diagramGesture: async (path) => ({ path, selected: [], menu: [], nodes: [], edgeCount: 0, descriptions: true, inlineEditor: false, quickBar: [], zoom: 1, clipboard: "none" }),
+  diagramGesture: async (path) => ({ path, selected: [], menu: [], nodes: [], edgeCount: 0, descriptions: true, palette: [], paletteSearch: "", snap: true, helperLines: false, guides: 0, inlineEditor: false, quickBar: [], zoom: 1, clipboard: "none" }),
   requirements: async () => ({ view: "document", scopeName: "P", outline: [], items: [], matrixRows: [], pendingEdits: [], errors: [] }),
   treeList: async () => [],
   treeNode: async () => undefined,
@@ -73,11 +73,24 @@ const INPUTS: Record<string, unknown> = {
   sysml_remove_from_diagram: { path: "ports-general.sysmld", ids: ["n3"] },
   sysml_layout_diagram: { path: "ports-general.sysmld" },
   sysml_apply_diagram_aspect: { path: "ports-general.sysmld", action: "clear" },
+  sysml_diagram_view: { path: "ports-general.sysmld", icons: true },
   sysml_show_hide_diagram_members: { path: "ports-general.sysmld", node: "n4", show: ["motor"] },
   sysml_get_editor_context: {},
   sysml_create_element: { owner: "P::Car", kind: "part", name: "wheel", type: "Engine" },
   sysml_delete_element: { element: "P::Car::engine" },
   sysml_rename_element: { element: "P::Engine", newName: "Motor" },
+  sysml_requirement_part: { op: "add", requirement: "P::ua", part: "require", expression: "true" },
+  sysml_add_case_member: { owner: "P::Drive", kind: "actor", name: "driver", type: "Engine" },
+  sysml_duplicate_element: { element: "P::Car::engine" },
+  sysml_export_package: { package: "P", file: "x.sysml" },
+  sysml_state_action: { state: "P::S", kind: "entry", op: "add", action: "init" },
+  sysml_create_variation: { owner: "P", name: "Choices", definition: true, variants: ["a", "b"] },
+  sysml_set_variant: { usage: "P::cfg", point: "gear", variant: "low" },
+  sysml_set_expression: { element: "P::Car::n", text: "2 + 3" },
+  sysml_delete_impact: { element: "P::Car::engine" },
+  sysml_related_elements: { element: "P::Car::engine" },
+  sysml_shown_in: { element: "P::Car::engine" },
+  sysml_set_visibility: { element: "P::Car::engine", visibility: "private" },
   sysml_find_replace: { find: "Engine", replace: "Motor" },
   sysml_set_element_properties: { element: "P::Car::engine", multiplicity: "2" },
   sysml_create_relationship: { kind: "connection", owner: "P::Car", source: "P::Car::engine", target: "P::Car::gearbox" },
@@ -201,6 +214,9 @@ describe("MCP server over HTTP", () => {
         host.disk.set(ROOT + "m.sysml", M_TEXT);
         index.setDocument(ROOT + "m.sysml", M_TEXT);
         diagrams.files.delete("car.sysmld");
+        host.buffers.delete(ROOT + "x.sysml");
+        host.disk.delete(ROOT + "x.sysml");
+        index.removeDocument(ROOT + "x.sysml");
         diagrams.files.set("ports-general.sysmld", fixtureDiagram("ports-general.sysmld"));
       };
       reset();

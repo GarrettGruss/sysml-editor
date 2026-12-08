@@ -419,7 +419,7 @@ export function interactionTests(c: Ctx): Test[] {
       await c.eventually(async () => assert.strictEqual((await metrics(f)).nodes.length, 6), "undo brings the nodes back");
       // the context menu performs the same action
       await gesture(f, { kind: "contextmenu", id: "n2" });
-      await c.eventually(async () => assert.deepStrictEqual((await metrics(f)).menu, ["Rename", "Add Description", "Go to Definition", "Show/Hide Parts and Ports…", "Display Related Elements…", "Copy", "Remove from Diagram", "Delete from Model…"]), "the menu of a resolved node offers rename, go to definition, remove from diagram and delete from model");
+      await c.eventually(async () => assert.deepStrictEqual((await metrics(f)).menu, ["Rename", "Add Description", "Go to Definition", "Show/Hide Parts and Ports…", "Display Related Elements…", "Copy", "Duplicate", "Redefine Inherited Feature…", "Style…", "Fade", "Hide", "Pin", "Select Same Kind", "Select Same Owner", "Remove from Diagram", "Delete from Model…"]), "the menu of a resolved node offers rename, go to definition, remove from diagram and delete from model");
       await gesture(f, { kind: "select", id: "n0" }); // a click elsewhere closes the menu
       assert.deepStrictEqual((await metrics(f)).menu, []);
       await gesture(f, { kind: "menu", id: "n2", action: "remove" });
@@ -732,6 +732,47 @@ export function interactionTests(c: Ctx): Test[] {
       } finally {
         api.diagram.setUi(undefined);
         await close();
+      }
+    }],
+
+    ["Shown In lists the diagrams that show the element, opens one, and deletes a diagram file only after confirmation; Search Within sets an under: query", async () => {
+      const power = childOf(await rootOf("Ports"), "Power");
+      const f = "tmp-shownin.sysmld";
+      copy("ports-general.sysmld", f);
+      const modelBefore = readFileSync(uriOf("ports.sysml").fsPath, "utf8");
+      let offered: string[] = [];
+      let confirmed = 0;
+      let answer: string | undefined;
+      try {
+        api.diagram.setUi({ pick: async (items: PickItem[]) => { offered = items.map((i) => i.label); return undefined; } });
+        await c.eventually(async () => { offered = []; await vscode.commands.executeCommand("sysml.shownIn", power); assert.ok(offered.includes(f), `offered ${offered}`); }, "the copy is indexed", 60000);
+        api.diagram.setUi({
+          pick: async (items: PickItem[]) => { if (items.some((i) => i.label === "Open")) return items.find((i) => i.label === answer); offered = items.map((i) => i.label); return items.find((i) => i.label === f); },
+          confirm: async () => (confirmed++, confirmed > 1),
+        });
+        // open
+        answer = "Open";
+        await vscode.commands.executeCommand("sysml.shownIn", power);
+        assert.ok(offered.includes(f) && offered.includes("ports-general.sysmld"), `offered ${offered}`);
+        assert.ok(!offered.includes("drivetrain-interconnection.sysmld"));
+        assert.strictEqual(api.diagram.activeUri(), uriOf(f).toString(), "it opened");
+        await close();
+        // delete: the first confirmation is refused, nothing is removed; the second removes only the diagram file
+        answer = "Delete";
+        await vscode.commands.executeCommand("sysml.shownIn", power);
+        assert.ok(existsSync(uriOf(f).fsPath), "kept after a refused confirmation");
+        await vscode.commands.executeCommand("sysml.shownIn", power);
+        await c.eventually(async () => assert.ok(!existsSync(uriOf(f).fsPath)), "the diagram file is deleted", 30000);
+        assert.strictEqual(readFileSync(uriOf("ports.sysml").fsPath, "utf8"), modelBefore, "the model file is unchanged");
+        assert.strictEqual(confirmed, 2);
+        // search within
+        await vscode.commands.executeCommand("sysml.searchUnder", childOf(await rootOf("Ports"), "Battery"));
+        assert.strictEqual(api.provider.query, "under:Ports::Battery");
+        api.search.post({ type: "query", text: "" });
+      } finally {
+        api.diagram.setUi(undefined);
+        await close();
+        rm(f);
       }
     }],
 
@@ -1069,6 +1110,55 @@ export function interactionTests(c: Ctx): Test[] {
       await close();
       assert.ok(existsSync(c.artifactDir));
     }],
+    ["lasso select: Alt-drag and the toolbar toggle select every node and line the loop touches, Shift adds, Esc cancels, and nothing is changed or saved", withCopy("ports-general.sysmld", "tmp-lasso.sysmld", async () => {
+      const f = "tmp-lasso.sysmld";
+      const m0 = await metrics(f);
+      const top = m0.nodes.filter((n) => n.parent === undefined && n.attachedTo === undefined);
+      assert.ok(top.length >= 3, "the fixture has several nodes");
+      const minX = Math.min(...top.map((n) => n.x)), minY = Math.min(...top.map((n) => n.y));
+      const centre = (n: { x: number; y: number; w: number; h: number }) => ({ x: n.x + n.w / 2, y: n.y + n.h / 2 });
+      // A rectangular loop from empty canvas above and left of everything to the centre of `n`: its area is that rectangle.
+      const loopTo = (n: { x: number; y: number; w: number; h: number }) => {
+        const c = centre(n), x0 = minX - 24, y0 = minY - 24;
+        return { rect: { x: x0, y: y0, w: c.x - x0, h: c.y - y0 }, points: [x0, y0, c.x, y0, c.x, c.y, x0, c.y, x0, y0 + 1] };
+      };
+      const touches = (r: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) => b.x <= r.x + r.w && b.x + b.w >= r.x && b.y <= r.y + r.h && b.y + b.h >= r.y;
+      const crosses = (r: { x: number; y: number; w: number; h: number }, pts: { x: number; y: number }[]) => pts.some((p) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) || pts.some((p, i) => i > 0 && touches(r, { x: Math.min(p.x, pts[i - 1]!.x), y: Math.min(p.y, pts[i - 1]!.y), w: Math.abs(p.x - pts[i - 1]!.x), h: Math.abs(p.y - pts[i - 1]!.y) }));
+      const nodeIdsIn = (r: { x: number; y: number; w: number; h: number }) => m0.nodes.filter((n) => touches(r, n)).map((n) => n.id);
+      const edgeIdsIn = (r: { x: number; y: number; w: number; h: number }) => m0.edges.filter((e) => crosses(r, e.points)).map((e) => e.id);
+      const sorted = [...top].sort((a, b) => a.x - b.x || a.y - b.y);
+      const first = loopTo(sorted[Math.floor(sorted.length / 2)]!);
+      const wantNodes = nodeIdsIn(first.rect);
+      assert.ok(wantNodes.length >= 1 && wantNodes.length < m0.nodes.length, "the loop touches some nodes, not all");
+      const ctxSelected = async () => (JSON.parse((await viaMcp(api, "sysml_get_editor_context", {})).text) as { selected: { id: string }[] }).selected.map((s) => s.id).sort();
+      // Alt-drag
+      await gesture(f, { kind: "lasso", points: first.points, alt: true });
+      await c.eventually(async () => assert.deepStrictEqual([...(await metrics(f)).selected].sort(), [...wantNodes].sort()), "the loop selects every node it touches (not only those inside)");
+      await c.eventually(async () => {
+        const got = await ctxSelected();
+        for (const id of [...wantNodes, ...edgeIdsIn(first.rect)]) assert.ok(got.includes(id), `the editor context reports ${id}`);
+      }, "the context reports the lasso selection at once");
+      assert.strictEqual(dirty(f), false, "selecting does not change the diagram");
+      // Esc cancels a loop in progress
+      const before = [...(await metrics(f)).selected].sort();
+      const all = loopTo(sorted[sorted.length - 1]!);
+      await gesture(f, { kind: "lasso", points: all.points, alt: true, hold: true });
+      await gesture(f, { kind: "key", key: "Escape" });
+      await sleep(150);
+      assert.deepStrictEqual([...(await metrics(f)).selected].sort(), before, "Escape cancelled the loop: the selection is unchanged");
+      // Shift adds
+      await gesture(f, { kind: "lasso", points: all.points, alt: true, shift: true });
+      const union = [...new Set([...wantNodes, ...nodeIdsIn(all.rect)])].sort();
+      await c.eventually(async () => assert.deepStrictEqual([...(await metrics(f)).selected].sort(), union), "Shift adds the second loop to the selection");
+      // The toggle: a plain drag draws the loop
+      await gesture(f, { kind: "select", id: sorted[0]!.id });
+      await gesture(f, { kind: "lassoMode", on: true });
+      await gesture(f, { kind: "lasso", points: first.points });
+      await c.eventually(async () => assert.deepStrictEqual([...(await metrics(f)).selected].sort(), [...wantNodes].sort()), "with the Lasso toggle on, a plain drag selects what it touches");
+      await gesture(f, { kind: "lassoMode", on: false });
+      assert.strictEqual(dirty(f), false, "no layout change, nothing to save");
+    })],
+
   ];
 }
 

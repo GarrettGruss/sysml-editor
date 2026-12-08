@@ -43,6 +43,9 @@ export function normalizeRelPath(p: string): string {
   return p.replace(/\\/g, "/").replace(/^\/+/, "");
 }
 
+/** Exclude glob for `findFiles`, so VS Code does not list files inside hidden folders. */
+export const HIDDEN_FOLDERS_GLOB = "**/.*/**";
+
 /**
  * A predicate telling whether a workspace-relative path is excluded. A path is excluded when the
  * path itself or any of its parent folders matches a pattern (like VS Code's folder exclusion).
@@ -57,8 +60,10 @@ export function makeExcludeFilter(patterns: readonly string[]): (relPath: string
     if (n.endsWith("/**") && n.length > 3) res.push(globToRegExp(n.slice(0, -3)));
   }
   return (relPath) => {
-    if (res.length === 0) return false;
     const parts = normalizeRelPath(relPath).split("/");
+    // Hidden folders (.git, .claude, .vscode-test, ...) are never indexed; hidden files in visible folders still are.
+    if (parts.slice(0, -1).some((s) => s.startsWith("."))) return true;
+    if (res.length === 0) return false;
     let prefix = "";
     for (const part of parts) {
       prefix = prefix ? prefix + "/" + part : part;

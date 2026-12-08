@@ -48,6 +48,14 @@ Test fixtures in `fixtures/` are git submodules: run `git submodule update --ini
 
 The **SysML Model** view in the activity bar is a tree of the elements in your workspace's `.sysml` files and `.sysmld` diagrams, with search (`kind:`, `in:`, `doc:`), new file and folder actions, and Go to Definition.
 
+Three settings tune the tree and apply at once: `sysml.tree.sort` (`source` or `alphabetical`), `sysml.tree.qualifiedNames` (show `A::B::c` labels) and `sysml.tree.relations` (a Relations branch under each element that declares types, specializations, subsettings, redefinitions, references or connection ends).
+
+**Structure branches.** With `sysml.tree.structure` on, each element gets branches below it: a definition lists its Specializations and Usages, a usage or definition its Type chain, a usage its Inherited features, and every element its Related elements (what it references and what references it). Selecting an entry opens its declaration in the text. The branches refresh when files change.
+
+Selecting an element in the tree also selects its node in every open diagram that shows it (selection only; no diagram is changed or saved; `sysml.tree.selectInDiagrams`). Toggles for what the tree lists: `sysml.tree.showMemberships` (imports and exposes), `sysml.tree.showStandardLibraries`, `sysml.tree.showUserLibraries` and `sysml.tree.showRootNamespaces`. A **Libraries** category lists the standard library and the user library folders, which are read-only. **SysML: Add Library Folder...** (also on a folder in the tree) records a workspace folder, or a folder inside one, in the workspace setting `sysml.libraries.folders`; nothing is written into the model. Editor commands and agent tools refuse to edit a file in a library folder with a message; the files themselves stay writable on disk.
+
+Drag an element in the tree onto another element to move its declaration there. It is saved at once and one Undo reverses it; a target that cannot own it, a move into the element itself or its own content, or a library is refused with a message and nothing changes.
+
 ![The SysML Model tree with the Properties panel below it](docs/images/model-tree.png)
 
 ### Edit the model from the tree
@@ -55,6 +63,18 @@ The **SysML Model** view in the activity bar is a tree of the elements in your w
 Add Child, Rename (F2), Delete, Redefine Inherited Feature and Create Relationship change the `.sysml` text with a minimal edit and save it at once; one Undo reverses it.
 
 ![Context menu on a part in the Model tree showing Add Child, Rename, Create Relationship and Delete](docs/images/tree-edit.png)
+
+**Duplicate...** (Ctrl+D in the tree) copies the selected elements, with their owned contents and their own types and specializations by default, under a unique name (`Name_copy`) in the same or a chosen owner. In a diagram, Ctrl+D or **Duplicate** in a node's menu does the same and adds a node for each copy beside its original (the node position stays in memory until you save the diagram). It is one edit and one Undo; a forbidden owner or a name clash is refused and nothing changes.
+
+**Packages and templates.** **Export Package...** (tree context menu on a package) moves or copies a package to its own new `.sysml` file. A nested package becomes a top-level package of the new file; references written through its old owner are rewritten and an import of the old owner is added when the package needs it, or the export is refused with the reason (one undo step also removes the new file). **Import Package...** adds `private import <package>::*;` to the selected package so the names of a package in another file resolve. **New File from Template...** (folder context menu or the Command Palette) creates a `.sysml` file from a bundled template (empty package, system structure, requirements, behavior). Agents use `sysml_export_package`.
+
+**Expressions.** The tree shows the text of an attribute value, a constraint or a succession or transition guard beside the element. The Properties view has an expression field for these elements: type the text and press Ctrl+Enter or click Update, and it is saved at once. **Edit Expression...** in the tree menu does the same from an input box and creates the expression when there is none. Text that does not parse, or names something that does not exist, is refused with the reason and nothing is saved. The setting `sysml.tree.expressionInternals` (off by default) lists the names an expression uses under the element's Relations branch.
+
+**Deletion impact.** **Delete...** in the tree and **Delete from Model...** in a diagram show a report before they ask: the direct effects (the elements deleted with it and the references elsewhere that will no longer resolve) and the indirect ones (diagram nodes, relationships that lose an end, requirements that are no longer satisfied). **Alt+Delete** on a selected diagram node or line always opens that report first. Agents get the same report from `sysml_delete_impact` before deleting.
+
+**Shorthand labels.** Renaming a node in a diagram accepts `name <short> :> base : Type [0..*]` and `:>> redefined`: the name, short name, subsetting, type and multiplicity it gives are set as one edit, and a mistake is reported with the offending token and changes nothing. **Visibility** (public, private, protected) is a choice in the Properties view, applied at once (agents: `sysml_set_visibility`).
+
+**Model browser.** **Replace Reference...** and **Set Type...** pick the new element from a quick-pick tree over the model instead of a flat list. **Redefine Inherited Feature...** (tree, and **Redefine Inherited Feature...** in a diagram node's menu) also offers nested features such as `engine.power`, written as `:>> engine.power`; the definition that declares the feature is never changed.
 
 ### Find and replace across the model
 
@@ -66,15 +86,29 @@ A `.sysmld` file opens as a graphical General, Interconnection or Requirements v
 
 ![Interconnection View of the EmergencyOperations performers with the palette on the left](docs/images/diagram-general.png)
 
+Press Ctrl+F (or the Find button) in a diagram to search the labels of the nodes shown: Enter and Shift+Enter step through the matches, and each match is selected and centred. Find changes neither the model text nor the layout.
+
+**Visibility controls.** The node menu hides, fades and pins the selected nodes (a pinned node keeps its place on Auto-layout), and hides all content, shows only valued content or resets it. The toolbar View menu turns node icons and inherited members (also those of standard libraries) on or off, filters nodes by kind or state and then selects, collapses, expands, shows, hides, fades or pins them, exposes a package (its members, and with Recursive those of nested packages) and shows hidden nodes. **Display Paths** draws the relationships between two or more selected nodes, and **Select Same Kind** and **Select Same Owner** extend the selection. These are diagram state: they stay in memory until you save the diagram and never change the model text.
+
+**Canvas tools.** The palette has a search field that lists only the tools whose name matches what you type (clear it with the x or Escape). The toolbar has **Snap** (snap to the 8 px grid while moving and resizing; on by default) and **Guides** (helper lines that line up the dragged element with its neighbours); both are kept with the open diagram view. While you drag a node, the containers that can take it (same nesting rules as nesting by dropping) are outlined and the others are faded; releasing over a faded one changes nothing. With two or more nodes selected, **Arrange in Row / Column / Grid** and **Same Width / Same Height / Same Size** are in the node menu and the command palette (`sysml.diagram.arrangeRow` and so on, `sysml.diagram.toggleSnap`, `sysml.diagram.toggleHelperLines`). These change the layout in memory only until you save the diagram; they never edit the model text.
+
+**Frame, banner and style.** **Set Diagram Frame...** draws a frame with a `kind title` tab round the diagram, **Set Diagram Banner...** draws a line of text (for example a classification marking) above and below it, and **Style...** in the node menu (or **Style Selected Nodes...**) sets the fill, line and font colour and bold of the selected nodes. They appear in exported images too. They are diagram state: they stay in memory until you save the diagram, are restored when it reopens, and a model edit never saves them.
+
+### Show diagrams in Markdown
+
+A link to a diagram file in a Markdown file, such as `[Logical architecture](diagrams/Model-SV-1.sysmld)`, draws that diagram below the link in VS Code's Markdown preview. It is read-only (no palette, selection or editing), uses the saved layout (or an automatic layout that is not saved), resolves against the workspace model like the diagram editor, and follows model and diagram changes while the preview is open. The link still opens the diagram editor, and relative links resolve from the Markdown file's folder. A missing file, an invalid diagram or a model with errors shows a short message under the link and the rest of the preview renders. Inline diagram source (a fenced block) is not supported. The preview never edits the model or the diagram file.
+
 ### Edit the model from a diagram
 
-Use the palette to create elements and connections, rename inline, and edit in the properties panel; model edits are saved at once, while moves and resizes wait until you save the diagram.
+Use the palette to create elements and connections (In Port, Out Port and Inout Port give a port its direction; Create Relationship offers connection, interface usage, binding connector, allocation and subsetting for a valid pair, each drawn with its own line), rename inline, and edit in the properties panel; model edits are saved at once, while moves and resizes wait until you save the diagram.
+
+**Lasso select.** The toolbar's **Lasso** toggle, or Alt-drag on empty canvas, draws a freehand loop that selects every node and line it touches (a node need not lie inside it). Shift adds to the selection and Esc cancels the loop. Selecting changes nothing in the model or the layout, and agents see the result in `sysml_get_editor_context`, which also reports what you selected in the Model tree, the requirements editor and a text editor, and which of them you used last.
 
 ![Diagram editor with the palette listing the kinds that can be created, beside two capability nodes](docs/images/diagram-palette.png)
 
 ### Model behaviour
 
-Action Flow, State Transition and Sequence views (the picture shows an Action Flow View) draw actions, states and messages from the model, and their palettes write the SysML statements (`first a then b;`, `transition ...`, `message ...`).
+Action Flow, State Transition and Sequence views (the picture shows an Action Flow View) draw actions, states and messages from the model, and their palettes write the SysML statements (`first start;`, `then done;`, `entry; then s;`, `first a then b;`, `transition ...`, `message ...`). An action node lists its items in an items compartment and offers Add Item... in its menu. A state node lists its transitions in a transitions compartment and offers Add Transition... and Add, Edit and Remove for its entry, do and exit actions; `exhibit state` can be created in a part.
 
 ![Action Flow View of HandleEmergency with four actions joined by succession flows](docs/images/behavior-diagrams.png)
 
@@ -94,7 +128,21 @@ The **Properties** view below the tree shows the selected element's name, kind, 
 
 `SysML: Open Requirements Editor` opens a table of requirements (with satisfy and verify counts) and a Document view that renders the package as a numbered specification ([details](docs/requirements-document.md)).
 
+**Row actions.** In the Matrix view each requirement row has **Add sub-requirement** (creates a requirement owned by that row, saved at once) and **Remove from table** (hides the row in the table only; the element stays in the model and the row can be added back from the list above the table). The **Hierarchy** checkbox switches between rows nested by ownership and a flat list. Removed rows and the toggle are view state, never written to the model. Deleting from the model keeps its confirmation.
+
 ![Requirements editor with ids, names, text and satisfied-by links](docs/images/requirements-editor.png)
+
+### Constraints, stakeholders and concerns of a requirement
+
+In the Document view each requirement lists its parts under its text, with buttons to add them: **Add require** and **Add assume** (asks for the constraint expression), **Add stakeholder** (pick an existing part usage; it is written as `stakeholder s ::> usage;`) and **Add framed concern** (`frame concern c;`); the × button removes a part. In a Requirements diagram the **Require constraint**, **Assume constraint** and **Frame concern** palette items add the same members, and a requirement node lists them in `require`, `assume`, `stakeholders` and `frames` compartments. Agents use `sysml_requirement_part`. Each edit is saved at once and undone in one step; a stakeholder that is not a part usage is refused with a message.
+### Model occurrences and variants
+
+In a General diagram, the **Timeslice** and **Snapshot** palette tools add `timeslice t;` and `snapshot s;` members to an occurrence, item or part node (Add Child in the tree offers the same). They are drawn with a dashed border and a keyword. Variations are written in the text (`variation part def Engines { variant part four; variant part six; }`) or created by an agent (`sysml_create_variation`); a variation shows as `«variation part def»` and its variants as `«variant part»`.
+
+`SysML: Open Configurations Table` (right-click a part, item or definition in the Model view) lists one row per feature path of that element: its kind, type, attribute values, and, for each variation point, its variants. On a usage, a list per variation point chooses the variant: the choice is written as `part :>> engine = engine::four;` in the usage, saved at once, and undone in one step. The definition that declares the variation point is never edited. Constraint solving and temporal ordering of timeslices are not modelled.
+### Build use cases
+
+In a General diagram the **Use case def**, **Use case** and **Actor** palette items add `use case def U;`, `use case u : U;` and `actor a;` (an actor goes into a use case node), and the **Include** tool draws `include use case i : U;` from the including use case to the included use case definition. The same elements are created from the tree's Add Child, and by agents with `sysml_create_element` (`use case def`, `use case`), `sysml_add_case_member` (actor, subject) and `sysml_create_relationship` with kind `include`. Each is saved at once and undone in one step.
 
 ### Work with AI agents
 
@@ -113,6 +161,12 @@ flowchart LR
 `sysml_dodaf_generate` builds the DoDAF views, such as SV-1, from annotated elements. See [docs/dodaf.md](docs/dodaf.md).
 
 ![Generated DoDAF SV-1 Structure view](docs/images/dodaf-output.png)
+
+**Search and Shown In.** The search box accepts `kind:`, `in:`, `doc:` and `under:Pkg::element`, which limits a search to an element and everything inside it (a quoted name is allowed, `under:"A::'My Pkg'"`). **Search Within** on a tree element fills in `under:` for you. **Shown In...** on an element lists the diagrams (and, for a requirement, the requirements table) that show it; pick one to open it, or delete a diagram after a confirmation (only the `.sysmld` file is removed, never the model). Agents get the same from `sysml_shown_in` and `sysml_related_elements`.
+
+**Validation.** Besides syntax errors and unresolved names, the Problems panel and `sysml_validate` report nine core SysML v2 specification rules (multiplicity bounds, feature typing, redefinition and subsetting conformance, connector ends, incomplete redefinition). Each problem names the rule and the element; the rules run when edits go idle, so opening a file is not slowed. The list is in [docs/agents.md](docs/agents.md#specification-rules).
+
+**Large models.** A model of about 10 MB and 150,000 elements, a diagram of 1,000 elements and a workspace of 2,000 diagrams are covered by tests; diagrams of 300 nodes or more draw only what is near the visible area. Budgets and recorded times are in [docs/performance.md](docs/performance.md).
 
 Other details: the diagram linter reports oversized diagrams in the Problems panel, `schemas/mcp-tools.schema.json` publishes the MCP tool schemas, and "Developer: Set Log Level..." set to SysML enables debug logging.
 

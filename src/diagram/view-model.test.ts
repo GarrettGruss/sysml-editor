@@ -231,7 +231,7 @@ describe("session", () => {
     // clean document: reload and detect again
     expect(followRename(s, r.updates!, external).kind).toBe("reloaded");
     expect(s.disk).toBe(external);
-    // dirty document: apply on top of the external text and flag the conflict
+    // dirty document: the references join the unsaved changes in memory; nothing is written and the save decides about the external change
     const d = new DiagramState(read("ports-general.sysmld"));
     refresh(d, ix);
     d.apply({ ...d.doc!, nodes: d.doc!.nodes.map((n) => (n.id === "n1" ? { ...n, x: 9 } : n)) });
@@ -240,9 +240,24 @@ describe("session", () => {
     rename(ix2);
     const r2 = refresh(d, ix2)!;
     const f = followRename(d, r2.updates!, external);
-    expect(f.kind).toBe("write");
-    expect(d.conflicted).toBe(true);
+    expect(f.kind).toBe("none");
     expect(d.dirty).toBe(true);
+    expect(d.doc!.nodes.find((n) => n.id === "n2")?.ref).toBe("Ports::Accumulator");
+    expect(d.disk).toBe(read("ports-general.sysmld"));
+  });
+  it("rename follow leaves the file of an unsaved diagram untouched and keeps the new references in memory", () => {
+    const ix = renamedIndex();
+    const s = new DiagramState(read("ports-general-auto.sysmld"));
+    refresh(s, ix);
+    s.apply({ ...s.doc!, nodes: s.doc!.nodes.map((n) => (n.id === "n1" ? { ...n, x: 9 } : n)) });
+    rename(ix);
+    const r = refresh(s, ix)!;
+    const f = followRename(s, r.updates!, s.disk);
+    expect(f.kind).toBe("none");
+    expect(s.disk).toBe(read("ports-general-auto.sysmld"));
+    expect(s.dirty).toBe(true);
+    expect(s.doc!.nodes.find((n) => n.id === "n2")?.ref).toBe("Ports::Accumulator");
+    expect(s.doc!.nodes.find((n) => n.id === "n1")).toMatchObject({ x: 9 });
   });
   it("external changes: reload when clean, conflict once when dirty", () => {
     const s = new DiagramState(read("ports-general.sysmld"));
@@ -334,3 +349,92 @@ describe("view model: derived edges (D72, D73)", () => {
     expect(comp(reqDoc({ containment: true }, true))).toHaveLength(0);
   });
 });
+
+describe("view model: requirement parts (D117)", () => {
+  const text = "package P { part def U; part u : U; requirement def R { require constraint c1 { true } assume constraint a1 { } stakeholder s1 ::> u; frame concern fc; } }";
+  it("a requirement lists its parts in compartments", () => {
+    const ix = new ModelIndex();
+    ix.setDocument("file:///ws/m.sysml", text);
+    const doc: DiagramDocument = { version: 1, kind: "requirements", root: "P", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::R" }], edges: [] };
+    const n = buildViewModel(doc, resolveDiagram(doc, ix), ix).nodes[0]!;
+    expect(n.compartments!.map((c) => [c.title, c.lines])).toEqual([["require", ["c1"]], ["assume", ["a1"]], ["stakeholders", ["s1 ::> u"]], ["frames", ["fc"]]]);
+  });
+});
+
+describe("view model: occurrences and variability (D113, D116)", () => {
+  const text = "package P { part def Car { timeslice t1; snapshot s1 : Car; } variation part def Choices { variant part a; } part plain; }";
+  const vm = () => {
+    const ix = new ModelIndex();
+    ix.setDocument("file:///ws/m.sysml", text);
+    const doc: DiagramDocument = { version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: ["P::Car", "P::Car::t1", "P::Car::s1", "P::Choices", "P::Choices::a", "P::plain"].map((ref, i) => ({ id: `n${i + 1}`, ref })), edges: [] };
+    return buildViewModel(doc, resolveDiagram(doc, ix), ix);
+  };
+  it("draws a timeslice and a snapshot dashed with their keyword, and nothing else dashed", () => {
+    const nodes = vm().nodes;
+    expect(nodes.filter((n) => n.dashed).map((n) => n.keyword)).toEqual(["«timeslice»", "«snapshot»"]);
+  });
+  it("shows variation and variant in the keyword", () => {
+    const nodes = vm().nodes;
+    expect(nodes.find((n) => n.label === "Choices")!.keyword).toBe("«variation part def»");
+    expect(nodes.find((n) => n.label.startsWith("a"))!.keyword).toBe("«variant part»");
+    expect(nodes.find((n) => n.label.startsWith("plain"))!.keyword).toBe("«part»");
+  });
+});
+
+describe("connector edge styles (D113)", () => {
+  const ix = new ModelIndex();
+  ix.setDocument("file:///m.sysml", `package P {
+  part def Hub { port a; port b; attribute x; attribute y; part base; part kid :> base; part mod :>> base; bind x = y; interface a to b; allocate base to kid; }
+}`);
+  it("draws an interface usage, a binding, an allocation, a subsetting and a redefinition each with its own style", () => {
+    const doc: DiagramDocument = { version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: [
+      { id: "n1", ref: "P::Hub" }, { id: "n2", ref: "P::Hub::a", parent: "n1" }, { id: "n3", ref: "P::Hub::b", parent: "n1" }, { id: "n4", ref: "P::Hub::x", parent: "n1" }, { id: "n5", ref: "P::Hub::y", parent: "n1" },
+      { id: "n6", ref: "P::Hub::base", parent: "n1" }, { id: "n7", ref: "P::Hub::kid", parent: "n1" }, { id: "n8", ref: "P::Hub::mod", parent: "n1" },
+    ], edges: [
+      { id: "e1", locator: { owner: "P::Hub", kind: "bind", ends: ["x", "y"] }, source: "n4", target: "n5" },
+      { id: "e2", locator: { owner: "P::Hub", kind: "interface", ends: ["a", "b"] }, source: "n2", target: "n3" },
+      { id: "e3", locator: { owner: "P::Hub", kind: "allocation", ends: ["base", "kid"] }, source: "n6", target: "n7" },
+    ] };
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
+    const style = (id: string) => vm.edges.find((e) => e.id === id)?.style;
+    expect(style("e1")).toBe("binding");
+    expect(style("e2")).toBe("interface");
+    expect(style("e3")).toBe("allocation");
+    expect(vm.edges.find((e) => e.id === "e3")?.label).toBe("«allocate»");
+    const derived = vm.edges.filter((e) => e.derived).map((e) => `${e.style} ${e.source}->${e.target}`);
+    expect(derived).toEqual(expect.arrayContaining(["subsetting n7->n6", "redefinition n8->n6"]));
+  });
+});
+
+describe("derived allocation and subsetting edges (#449)", () => {
+  const ix = new ModelIndex();
+  ix.setDocument("file:///a.sysml", `package P {
+  action def Fn; part def Sys; part def Hub { part base; part kid :> base; }
+  allocate Fn to Sys;
+}`);
+  it("draws an allocate statement as an allocation line on a general diagram", () => {
+    const doc: DiagramDocument = { version: 1, kind: "general", root: "P", sources: ["a.sysml"], nodes: [{ id: "n1", ref: "P::Fn" }, { id: "n2", ref: "P::Sys" }], edges: [] };
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
+    expect(vm.edges.filter((e) => e.style === "allocation").map((e) => `${e.source}->${e.target}`)).toEqual(["n1->n2"]);
+  });
+  it("draws subsetting between usages on an interconnection diagram", () => {
+    const doc: DiagramDocument = { version: 1, kind: "interconnection", root: "P::Hub", sources: ["a.sysml"], nodes: [{ id: "n1", ref: "P::Hub" }, { id: "n2", ref: "P::Hub::base", parent: "n1" }, { id: "n3", ref: "P::Hub::kid", parent: "n1" }], edges: [] };
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
+    expect(vm.edges.filter((e) => e.style === "subsetting").map((e) => `${e.source}->${e.target}`)).toEqual(["n3->n2"]);
+  });
+  it("draws an allocate statement that sits in a separate allocations package", () => {
+    const ix2 = new ModelIndex();
+    ix2.setDocument("file:///b.sysml", "package Fns { action def Fn; } package Sys { part def S; } package Allocs { allocate Fns::Fn to Sys::S; }");
+    const doc: DiagramDocument = { version: 1, kind: "general", root: "Fns", sources: ["b.sysml"], nodes: [{ id: "n1", ref: "Fns::Fn" }, { id: "n2", ref: "Sys::S" }], edges: [] };
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix2), ix2);
+    expect(vm.edges.filter((e) => e.style === "allocation").map((e) => `${e.source}->${e.target}`)).toEqual(["n1->n2"]);
+  });
+  it("draws a line from a top-level function to a nested part", () => {
+    const ix2 = new ModelIndex();
+    ix2.setDocument("file:///c.sysml", "package P { action def Fn; part def Sys { part ctrl; } allocate Fn to Sys::ctrl; }");
+    const doc: DiagramDocument = { version: 1, kind: "general", root: "P", sources: ["c.sysml"], nodes: [{ id: "n1", ref: "P::Fn" }, { id: "n2", ref: "P::Sys" }, { id: "n3", ref: "P::Sys::ctrl", parent: "n2" }], edges: [] };
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix2), ix2);
+    expect(vm.edges.filter((e) => e.style === "allocation").map((e) => `${e.source}->${e.target}`)).toEqual(["n1->n3"]);
+  });
+});
+

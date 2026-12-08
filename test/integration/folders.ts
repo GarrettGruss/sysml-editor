@@ -66,6 +66,33 @@ export function foldersTests(c: Ctx): Test[] {
   };
 
   return [
+    ["Tree options: sort order, qualified names and the Relations branch take effect at once when the settings change", withFolders(async () => {
+      const cfg = vscode.workspace.getConfiguration("sysml");
+      const set = async (k: string, v: unknown) => { await cfg.update(k, v, vscode.ConfigurationTarget.Global); };
+      try {
+        const root = (await kids())[0]!;
+        const file = await find(root, "vehicle.sysml");
+        const vehicle = await find(file, "Vehicle");
+        const source = (await kids(vehicle)).map(label);
+        assert.ok(source.length > 1, "Vehicle has members");
+        await set("tree.sort", "alphabetical");
+        await waitFor(async () => (await kids(vehicle)).map(label).join() !== source.join(), 3000, "sorted");
+        const sorted = (await kids(vehicle)).map(label);
+        assert.deepStrictEqual(sorted, [...sorted].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base", numeric: true })));
+        await set("tree.sort", "source");
+        await waitFor(async () => (await kids(vehicle)).map(label).join() === source.join(), 3000, "source order again");
+        await set("tree.qualifiedNames", true);
+        await waitFor(async () => label((await kids(vehicle))[0]!).startsWith("Vehicle::"), 3000, "qualified names");
+        await set("tree.qualifiedNames", false);
+        await set("tree.relations", true);
+        const engine = await find(await find(vehicle, "Car"), "engine");
+        await waitFor(async () => (await kids(engine)).some((k) => label(k) === "Relations"), 3000, "Relations branch on engine");
+        const rel = await find(engine, "Relations");
+        assert.deepStrictEqual((await kids(rel)).map(label), ["type: Engine"]);
+      } finally {
+        for (const k of ["tree.sort", "tree.qualifiedNames", "tree.relations"]) await set(k, undefined);
+      }
+    })],
     ["Elements view: workspace folder, folders before files sorted by name, excluded folders hidden, empty folders marked", withFolders(async () => {
       setup();
       try {
@@ -457,17 +484,29 @@ export function foldersTests(c: Ctx): Test[] {
       }
     })],
     ["Search: a query in the Diagrams view keeps the diagram files whose names match, with the folders leading to them", withFilter("diagrams", async () => {
+      // The diagram sits in a folder created a moment before, and VS Code's watcher can miss a file there: it reported no event for
+      // the file at all (#149, reproduced: file on disk, diagram set unchanged for 20 s). The event is not what this test checks, so
+      // once the folders are reported and the earlier re-reads are done, the Refresh command (a full scan of the workspace) makes the
+      // tree read the disk.
+      await waitFor(() => api.provider.pendingFolderRescans === 0, 30000, "earlier folder re-reads are done");
       setup();
       writeFileSync(dir("Nest", "deep", "state-one.sysmld"), JSON.stringify({ version: 1, kind: "stateTransition", root: "Deep", sources: ["m.sysml"], nodes: [], edges: [] }));
       try {
+        await waitFor(() => indexed("Nest/deep/m.sysml"), 20000, "m.sysml indexed");
+        await waitFor(() => api.provider.pendingFolderRescans === 0, 30000, "the folder re-reads of setup are done");
+        await vscode.commands.executeCommand("sysml.tree.refresh");
         const root = (await kids())[0]!;
-        await waitFor(async () => {
-          const t = (await kids(root)).find((n) => label(n) === "tmp-tree");
-          if (!t || api.provider.getTreeItem(t).description !== undefined) return false;
-          const nest = (await kids(t)).find((n) => label(n) === "Nest");
-          const deep = nest && (await kids(nest)).find((n) => label(n) === "deep");
-          return !!deep && (await kids(deep)).some((n) => label(n) === "state-one.sysmld");
-        }, 20000, "the new diagram is found under Nest/deep");
+        try {
+          await waitFor(async () => {
+            const t = (await kids(root)).find((n) => label(n) === "tmp-tree");
+            if (!t || api.provider.getTreeItem(t).description !== undefined) return false;
+            const nest = (await kids(t)).find((n) => label(n) === "Nest");
+            const deep = nest && (await kids(nest)).find((n) => label(n) === "deep");
+            return !!deep && (await kids(deep)).some((n) => label(n) === "state-one.sysmld");
+          }, 20000, "the new diagram is found under Nest/deep");
+        } catch (e) {
+          throw new Error(`${String(e)}\ndiagram set: ${JSON.stringify(api.provider.diagramUris.filter((u) => u.includes("/tmp-tree/")))}\nfile on disk: ${existsSync(dir("Nest", "deep", "state-one.sysmld"))}\ndiagram set changes:\n${api.provider.diagramLog.join("\n")}\npending folder re-reads: ${api.provider.pendingFolderRescans}`);
+        }
         api.search.post({ type: "query", text: "STATE-ONE" });
         try {
           assert.deepStrictEqual((await kids(root)).map(label), ["tmp-tree"]);

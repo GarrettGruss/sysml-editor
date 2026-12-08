@@ -251,3 +251,37 @@ describe("notation", () => {
     expect(countOverlaps(v2, absoluteBoxes(v2, layout.boxes))).toBe(0);
   });
 });
+
+describe("items compartment of an action", () => {
+  it("lists the item usages with their direction and type, and is hidden with the other compartments", () => {
+    const index = new ModelIndex();
+    index.setDocument("file:///w/m.sysml", "package P { item def Parcel; action def A { in item parcel : Parcel; out item box; action a; } }");
+    const doc = createDiagram(index, "P::A", "actionFlow");
+    const res = resolveDiagram(doc, index);
+    const vm = buildViewModel(doc, res, index);
+    const root = vm.nodes.find((n) => n.label === "A")!;
+    expect(root.compartmentTitles).toContain("items");
+    expect(root.compartments?.find((c) => c.title === "items")?.lines).toEqual(["in item parcel : Parcel", "out item box"]);
+    const hidden = buildViewModel({ ...doc, nodes: doc.nodes.map((n) => (n.id === root.id ? { ...n, style: { hiddenCompartments: ["items"] } } : n)) } as DiagramDocument, res, index);
+    expect(hidden.nodes.find((n) => n.id === root.id)?.compartments?.some((c) => c.title === "items") ?? false).toBe(false);
+  });
+});
+
+describe("transitions compartment and state actions of a state node", () => {
+  const index = new ModelIndex();
+  index.setDocument("file:///w/m.sysml", "package P { state def S { entry action init; state a; state b; transition t1 first a accept Go if ok then b; } }");
+  const doc = createDiagram(index, "P::S", "stateTransition");
+  const res = resolveDiagram(doc, index);
+  it("lists the transitions of the state with their trigger and guard, and records which actions it has", () => {
+    const vm = buildViewModel(doc, res, index);
+    const s = vm.nodes.find((n) => n.label === "S")!;
+    expect(s.compartments?.find((c) => c.title === "transitions")?.lines).toEqual(["a → b: Go [ok]"]);
+    expect(s.compartmentTitles).toContain("transitions");
+    expect(s.stateActions).toEqual(["entry"]);
+    expect(vm.nodes.find((n) => n.label === "a")?.compartments?.some((c) => c.title === "transitions") ?? false).toBe(false);
+  });
+  it("hides the compartment like the others", () => {
+    const hidden = buildViewModel({ ...doc, nodes: doc.nodes.map((n) => (n.id === doc.nodes[0]!.id ? { ...n, style: { hiddenCompartments: ["transitions"] } } : n)) } as DiagramDocument, res, index);
+    expect(hidden.nodes.find((n) => n.label === "S")?.compartments?.some((c) => c.title === "transitions") ?? false).toBe(false);
+  });
+});

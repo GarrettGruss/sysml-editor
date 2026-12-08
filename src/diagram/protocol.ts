@@ -66,6 +66,7 @@ export interface PropertyChanges {
   shortName?: string | null;
   type?: string | null;
   multiplicity?: string | null;
+  visibility?: "public" | "private" | "protected" | null;
   documentation?: string | null;
 }
 
@@ -83,7 +84,20 @@ export type ModelIntent =
   | { kind: "reconnect"; id: string; end: "source" | "target"; nodeId: string }
   /** Trigger, guard and effect of the transition edge `id`, as text (a missing field is left as it is). */
   | { kind: "setTransition"; id: string; changes: { trigger?: string; guard?: string; effect?: string } }
-  | { kind: "deleteFromModel"; ids: string[] }
+  /** `impact`: Alt+Delete, always show the deletion impact report before deleting (D109). */
+  | { kind: "deleteFromModel"; ids: string[]; impact?: boolean }
+  /** Duplicate the elements of the nodes (D108): copies next to the originals, each with a node near its original. */
+  | { kind: "duplicate"; ids: string[] }
+  /** Redefine an inherited feature of the usage of node `id`, also a nested one such as `engine.power` (D109). */
+  | { kind: "redefine"; id: string }
+  /** Add an item usage (`in item parcel : Parcel;`) to the action of node `id`, from its items compartment (D113). The host asks for the name, direction and type. */
+  | { kind: "addItem"; id: string }
+  /** The entry, do or exit action of the state of node `id` (D115): `add` or `set` ask for the action, `remove` deletes it. */
+  | { kind: "stateAction"; id: string; op: "add" | "set" | "remove"; action: "entry" | "do" | "exit" }
+  /** Add a transition between the states of node `id` (D115): the host asks for the source, the target and the trigger. */
+  | { kind: "addTransition"; id: string }
+  /** Change the direction (in, out, inout or none) of the port, item or attribute usage of node `id` (D113). The host asks which. */
+  | { kind: "setDirection"; id: string }
   | { kind: "rename"; id: string; name: string }
   | { kind: "setProperties"; id: string; changes: PropertyChanges }
   | { kind: "goToDefinition"; id: string }
@@ -95,8 +109,8 @@ import type { ConnectRelation, NodeCommand, DiagramGesture, DragReport } from ".
 export type { ConnectRelation, NodeCommand };
 
 
-export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBottom" | "alignCenter" | "alignMiddle" | "distributeHorizontal" | "distributeVertical";
-export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | AlignCommand;
+export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBottom" | "alignCenter" | "alignMiddle" | "distributeHorizontal" | "distributeVertical" | "arrangeRow" | "arrangeColumn" | "arrangeGrid" | "sameWidth" | "sameHeight" | "sameSize";
+export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | AlignCommand;
 
 export type TestGesture = DiagramGesture;
 
@@ -191,6 +205,8 @@ export interface DiagramMetrics {
   inheritedNodes: number;
   /** Labels of the palette items, the active tool, and what the properties panel shows. */
   palette: string[];
+  /** The text in the palette search field (the palette lists only the tools that match it). */
+  paletteSearch: string;
   tool?: string;
   properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string };
   /** An inline name editor is open. */
@@ -201,6 +217,12 @@ export interface DiagramMetrics {
   paletteGhost?: { kind: string; name: string; placed: boolean };
   /** The per-diagram description toggle. */
   descriptions: boolean;
+  /** The toolbar toggles: snap to grid and helper lines (kept with the open diagram view), and the helper lines drawn now. */
+  snap: boolean;
+  helperLines: boolean;
+  guides: number;
+  /** While a node is dragged: the containers that could take it, the ones that cannot (faded), and what lies under the pointer. */
+  dropFeedback?: { valid: string[]; invalid: string[]; hover?: "valid" | "invalid" };
   /** The legend is on: its entries (node and line kinds drawn). */
   legend?: string[];
   /** `light`, `dark` or `hc`, from the editor theme. */
@@ -213,6 +235,8 @@ export interface DiagramMetrics {
   canvas: { w: number; h: number };
   /** Selected-line highlight strokes drawn. */
   highlights: number;
+  /** Nodes not drawn because they are outside the visible area (diagrams of 300 nodes or more). */
+  culled: number;
   /** Times a line was drawn with its old route between the release of a drag and the host's answer (D22): 0. */
   staleDraws: number;
   /** A ghost line is on screen (its target when it snaps to one, and why it cannot connect to the node under it), the quick bar's items, the quick-connect and reconnect handles drawn. */

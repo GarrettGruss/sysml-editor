@@ -86,6 +86,14 @@ export interface DiagramObservation {
   /** Labels in the legend when it is shown. */
   legend?: string[];
   descriptions: boolean;
+  /** The palette tools listed (those matching the search text), the search text, and the toolbar's snap and helper-line toggles with the helper lines drawn now. */
+  palette: string[];
+  paletteSearch: string;
+  snap: boolean;
+  helperLines: boolean;
+  guides: number;
+  /** While a node is dragged with `dragHold`: the containers that could take it, the faded ones that cannot, and what the pointer is over. */
+  dropFeedback?: { valid: string[]; invalid: string[]; hover?: "valid" | "invalid" };
   inlineEditor: boolean;
   inline?: { value: string; error?: string; purpose: string };
   quickBar: string[];
@@ -95,7 +103,7 @@ export interface DiagramObservation {
 }
 
 export type RequirementsScopeArg = { kind: "package"; qualifiedName: string } | { kind: "file"; path: string };
-export type RequirementsView = "table" | "matrix" | "document";
+export type RequirementsView = "table" | "matrix" | "document" | "configurations";
 
 /** What the requirements editor shows, as the integration tests read it. */
 export interface RequirementsObservation {

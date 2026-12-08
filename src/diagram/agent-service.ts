@@ -1,6 +1,7 @@
 /** The VS Code implementation of the diagram service the agent tools use (see `DiagramService`). */
 import * as vscode from "vscode";
 import { entryExists, fsPathToToolPath, resolveToolPath, type FolderInfo } from "../agent-paths.js";
+import { SurfaceTracker, type SurfaceSnapshot } from "../agent-tools/editor-surfaces.js";
 import { validateDiagramPath } from "../agent-tools/diagram-tools.js";
 import { ToolError, type DiagramContent, type EditorState, type DiagramFileInfo, type DiagramImage, type DiagramService, type DiagramWriteResult } from "../agent-tools/types.js";
 import { diagramTargetFolder, type DiagramFiles } from "./commands.js";
@@ -18,6 +19,8 @@ const encoder = new TextEncoder();
 
 const sourceMapperFor = (uri: vscode.Uri): SourceMapper => makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString(), uri.toString());
 
+import { withoutLayout } from "./visibility.js";
+
 export class VsCodeDiagramService implements DiagramService {
   /** Writes are serialised so that two tool calls on one diagram never interleave. */
   private queue: Promise<unknown> = Promise.resolve();
@@ -26,7 +29,12 @@ export class VsCodeDiagramService implements DiagramService {
     private readonly provider: DiagramEditorProvider,
     private readonly files: DiagramFiles,
     private readonly folders: () => FolderInfo[],
+    private readonly tracker: SurfaceTracker = new SurfaceTracker(),
   ) {}
+
+  surfaces(): SurfaceSnapshot {
+    return this.tracker.snapshot();
+  }
 
   isTrusted(): boolean {
     return vscode.workspace.isTrusted;
@@ -218,11 +226,7 @@ export class VsCodeDiagramService implements DiagramService {
         }
         const { text, doc: cur } = await this.loadText(uri, path);
         const dirDoc = (direction ? applyDiagramStyle(cur, { layoutDirection: direction }) : undefined) ?? cur;
-        const cleared: DiagramDocument = {
-          ...dirDoc,
-          nodes: cur.nodes.map(({ x: _x, y: _y, w: _w, h: _h, ...n }) => n),
-          edges: cur.edges.map(({ points: _p, ...e }) => e),
-        };
+        const cleared = withoutLayout(cur, dirDoc);
         if (JSON.stringify(cleared) === JSON.stringify(cur)) return { applied: "none", doc: cur, sourceOf, path };
         if (await this.write(uri, text, cleared)) return { applied: "file", doc: cleared, sourceOf, path };
       }

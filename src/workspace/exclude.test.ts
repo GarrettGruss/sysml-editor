@@ -37,3 +37,16 @@ describe("exclude filter", () => {
     expect(makeExcludeFilter([])("a/b.sysml")).toBe(false);
   });
 });
+
+describe("hidden folders", () => {
+  for (const [name, f] of [["default", makeIndexFilter(["**/node_modules/**"], undefined)], ["empty sysml.exclude", makeIndexFilter([], undefined)]] as const) {
+    it(`skips hidden folders (${name})`, () => {
+      expect(f(".claude/worktrees/x/a.sysml")).toBe(true);
+      expect(f(".git/a.sysml")).toBe(true);
+      expect(f("a/.hidden/b.sysml")).toBe(true);
+      expect(f("a/b.sysml")).toBe(false);
+      expect(f("model/x.sysml")).toBe(false);
+      expect(f("model/.draft.sysml")).toBe(false);
+    });
+  }
+});

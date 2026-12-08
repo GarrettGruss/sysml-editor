@@ -9,7 +9,7 @@ import { uriKey } from "../workspace/uri-key.js";
 import type { ModelActions } from "./interactive.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 
-export function registerModelCommands(deps: { model: WorkspaceModel; actions: ModelActions; diagrams: DiagramEditorProvider; selection: () => readonly ModelNode[] }): vscode.Disposable[] {
+export function registerModelCommands(deps: { model: WorkspaceModel; actions: ModelActions; diagrams: DiagramEditorProvider; selection: () => readonly ModelNode[]; blockedReason?: (uri: string) => string | undefined }): vscode.Disposable[] {
   const elementOf = async (node?: ModelNode) => {
     const n = node ?? deps.selection()[0];
     if (!n) return undefined;
@@ -48,6 +48,11 @@ export function registerModelCommands(deps: { model: WorkspaceModel; actions: Mo
       if (!el) return noElement();
       await deps.actions.replaceReference({ element: el });
     }),
+    registerCommand("sysml.tree.setType", async (node?: ModelNode) => {
+      const el = await elementOf(node);
+      if (!el) return noElement();
+      await deps.actions.setType({ element: el });
+    }),
     registerCommand("sysml.tree.reverse", async (node?: ModelNode) => {
       const el = await elementOf(node);
       if (!el) return noElement();
@@ -58,6 +63,48 @@ export function registerModelCommands(deps: { model: WorkspaceModel; actions: Mo
       if (!el) return noElement();
       await deps.actions.createRelationship({ element: el });
     }),
+    registerCommand("sysml.tree.editExpression", async (node?: ModelNode, text?: string) => {
+      const el = await elementOf(node);
+      if (!el) return noElement();
+      await deps.actions.editExpression({ element: el }, typeof text === "string" ? { text } : {});
+    }),
+    registerCommand("sysml.tree.duplicate", async (node?: ModelNode, selected?: readonly ModelNode[]) => {
+      await deps.model.ready;
+      const nodes = selected && selected.length > 1 && node && selected.some((n) => n.id === node.id) ? selected : node ? [node] : deps.selection();
+      const els = nodes.map((n) => resolveNode(deps.model.index, n)).filter((e): e is NonNullable<typeof e> => e !== undefined);
+      if (!els.length) return noElement();
+      await deps.actions.duplicate(els, { ask: true });
+    }),
+    registerCommand("sysml.tree.exportPackage", async (node?: ModelNode) => {
+      const el = await elementOf(node);
+      if (!el) return noElement();
+      await deps.actions.exportPackage(el);
+    }),
+    registerCommand("sysml.tree.importPackage", async (node?: ModelNode) => {
+      const el = await elementOf(node);
+      if (!el) return noElement();
+      await deps.actions.importPackage(el);
+    }),
+    registerCommand("sysml.tree.newFromTemplate", async (node?: ModelNode) => {
+      await deps.model.ready;
+      const n = node ?? deps.selection()[0];
+      const folders = vscode.workspace.workspaceFolders;
+      const dir = n && (n.kind === "folder" || n.kind === "file") ? (n.kind === "file" ? vscode.Uri.joinPath(vscode.Uri.parse(n.uri), "..") : vscode.Uri.parse(n.uri)) : folders?.[0]?.uri;
+      if (!dir) return void showInfo("Open a folder first.");
+      const why = deps.blockedReason?.(uriKey(dir));
+      if (why) return void showWarning(`New from Template: ${why}`);
+      const chosen = await deps.actions.chooseTemplate();
+      if (!chosen) return;
+      const uri = vscode.Uri.joinPath(dir, chosen.name);
+      try {
+        await vscode.workspace.fs.stat(uri);
+        return void showWarning(`${chosen.name} already exists.`);
+      } catch {
+        // free name
+      }
+      await vscode.workspace.fs.writeFile(uri, new TextEncoder().encode(chosen.text));
+      await vscode.commands.executeCommand("vscode.open", uri);
+    }),
     registerCommand("sysml.tree.delete", async (node?: ModelNode) => {
       const el = await elementOf(node);
       if (!el) return noElement();
@@ -66,7 +113,19 @@ export function registerModelCommands(deps: { model: WorkspaceModel; actions: Mo
     registerCommand("sysml.tree.deleteFile", async (node?: ModelNode) => {
       const n = node ?? deps.selection()[0];
       if (!n || !isFileNode(n)) return;
+      const why = deps.blockedReason?.(n.uri);
+      if (why) return void showWarning(`Delete File: ${why}`);
       await deleteFile(deps, n.uri);
+    }),
+    registerCommand("sysml.diagram.duplicate", async () => {
+      const doc = deps.diagrams.activeDocument();
+      if (!doc) return void showInfo("Open a diagram first: Duplicate needs a diagram editor to be active.");
+      await deps.diagrams.duplicateSelection(doc);
+    }),
+    registerCommand("sysml.diagram.deleteImpact", async () => {
+      const doc = deps.diagrams.activeDocument();
+      if (!doc) return void showInfo("Open a diagram first: Deletion Impact needs a diagram editor to be active.");
+      await deps.diagrams.deleteSelectionFromModel(doc, true);
     }),
     registerCommand("sysml.diagram.deleteFromModel", async () => {
       const doc = deps.diagrams.activeDocument();
