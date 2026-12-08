@@ -1,6 +1,15 @@
 /** A small keyboard-accessible context menu. */
 export interface MenuItem<A extends string> { label: string; action: A; /** A check item: shown with a check mark while on. */ checked?: boolean }
 
+/** Where a menu of size w by h opens at (x, y) in a view of vw by vh: it flips upward or shifts left to stay visible, never past the top or left, and scrolls (maxHeight) when taller than the view (D143). */
+export function placeMenu(x: number, y: number, w: number, h: number, vw: number, vh: number): { left: number; top: number; maxHeight?: number } {
+  const left = Math.max(0, x + w > vw ? vw - w : x);
+  if (h >= vh) return { left, top: 0, maxHeight: vh };
+  let top = y;
+  if (top + h > vh) top = y - h >= 0 ? y - h : vh - h;
+  return { left, top: Math.max(0, top) };
+}
+
 export function showMenu<A extends string>(host: HTMLElement, x: number, y: number, items: MenuItem<A>[], onPick: (a: A) => void, onClose: () => void): void {
   host.querySelector(".ctx-menu")?.remove();
   const menu = document.createElement("div");
@@ -36,6 +45,10 @@ export function showMenu<A extends string>(host: HTMLElement, x: number, y: numb
     e.stopPropagation();
   });
   host.append(menu);
+  const at = placeMenu(Math.max(0, x), Math.max(0, y), menu.offsetWidth, menu.offsetHeight, window.innerWidth, window.innerHeight);
+  menu.style.left = `${at.left}px`;
+  menu.style.top = `${at.top}px`;
+  if (at.maxHeight !== undefined) { menu.style.maxHeight = `${at.maxHeight}px`; menu.style.overflowY = "auto"; }
   document.addEventListener("pointerdown", outside, true);
   buttons[0]?.focus();
 }

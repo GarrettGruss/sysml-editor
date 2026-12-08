@@ -4,13 +4,13 @@ Three independent workstreams, built in parallel. A is the pointer work, B is ro
 
 ## A. Pointer
 
-- [ ] A1 Real-pointer test helper (D138): `test/integration/pointer.ts` with click, doubleClick, modClick, hoverThenMove and drag over CDP `Input.dispatchMouseEvent`; verified by a smoke test in `test/integration/pointer-smoke.ts` that clicks a node and sees the selection.
-- [ ] A2 Double-click from pointer timing (#468, D139): `src/webview/diagram/renderer.ts` (pointerdown state, remove `dblclick` handler, driver gesture near line 1733) and `interaction.ts`; verified by a unit test of the timing rule in `src/webview/diagram/double-click.test.ts` and a real-pointer test in `test/integration/diagram-interaction.ts` (Lasso on and off, name and description).
-- [ ] A3 Ctrl/Shift multi-select on nodes and lines (#466, D140): `renderer.ts` (`beginHandle`, `beginLineGesture`) and `interaction.ts` near line 411; first a failing real-pointer test on a fresh diagram, then the fix; verified in `test/integration/diagram-interaction.ts` for Ctrl and Shift on nodes and on a transition.
-- [ ] A4 Quick-connect handles hover margin (#469, D141): `renderer.ts` `hoverHandles` and `connect.ts` `handleBoxesOf` and `sideAt`; verified by a unit test of the margin in `src/webview/diagram/connect.test.ts` and a real-pointer hover-then-drag test per square in `test/integration/behavior.ts`.
-- [ ] A5 Outside click confirms a transition (#461, D142): `renderer.ts` and `route-edit.ts`; verified by a real click outside the part def frame in `test/integration/behavior.ts`.
-- [ ] A6 Context menu clamping (#464, D143): `src/webview/diagram/menu.ts`; verified by a unit test of the placement function in `src/webview/diagram/menu.test.ts` (bottom, right, taller than view) and a real right-click near the lower edge.
-- [ ] A7 Ctrl+drag pins (#463, D144): `renderer.ts`, `interaction.ts`, pin badge in `svg.ts`; verified by a unit test that a Ctrl drag sets `style.pinned` and a plain drag does not, and a real-pointer test that auto layout keeps the node.
+- [x] A1 Real-pointer test helper (D138): `test/integration/pointer.ts` with click, doubleClick, modClick, hoverThenMove and drag over CDP `Input.dispatchMouseEvent`; verified by a smoke test in `test/integration/pointer-smoke.ts` that clicks a node and sees the selection.
+- [x] A2 Double-click from pointer timing (#468, D139): `src/webview/diagram/renderer.ts` (pointerdown state, remove `dblclick` handler, driver gesture near line 1733) and `interaction.ts`; verified by a unit test of the timing rule in `src/webview/diagram/double-click.test.ts` and a real-pointer test in `test/integration/diagram-interaction.ts` (Lasso on and off, name and description).
+- [x] A3 Ctrl/Shift multi-select on nodes and lines (#466, D140): `renderer.ts` (`beginHandle`, `beginLineGesture`) and `interaction.ts` near line 411; first a failing real-pointer test on a fresh diagram, then the fix; verified in `test/integration/diagram-interaction.ts` for Ctrl and Shift on nodes and on a transition.
+- [x] A4 Quick-connect handles hover margin (#469, D141): `renderer.ts` `hoverHandles` and `connect.ts` `handleBoxesOf` and `sideAt`; verified by a unit test of the margin in `src/webview/diagram/connect.test.ts` and a real-pointer hover-then-drag test per square in `test/integration/behavior.ts`.
+- [x] A5 Outside click confirms a transition (#461, D142): `renderer.ts` and `route-edit.ts`; verified by a real click outside the part def frame in `test/integration/behavior.ts`.
+- [x] A6 Context menu clamping (#464, D143): `src/webview/diagram/menu.ts`; verified by a unit test of the placement function in `src/webview/diagram/menu.test.ts` (bottom, right, taller than view) and a real right-click near the lower edge.
+- [x] A7 Ctrl+drag pins (#463, D144): `renderer.ts`, `interaction.ts`, pin badge in `svg.ts`; verified by a unit test that a Ctrl drag sets `style.pinned` and a plain drag does not, and a real-pointer test that auto layout keeps the node.
 
 ## B. Routing
 

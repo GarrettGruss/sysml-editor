@@ -25,7 +25,7 @@ import { compartmentLabel, relatePair, showMenu, type MenuItem } from "./menu.js
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
-import { endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleRelation, hasHandles, sideAt } from "./connect.js";
+import { endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleRelation, hasHandles, inHandleZone, sideAt } from "./connect.js";
 import { quickBarItems } from "../../diagram/palette.js";
 import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../edit/shorthand-parse.js";
@@ -799,6 +799,71 @@ export class SvgRenderer implements DiagramRenderer {
     return this.edgeHit(p) ?? hit(this.scene, p);
   }
 
+  /** Two presses on the same node or line within 500 ms and 4 px make a double-click (D139); kept by id, since a selection re-render replaces the elements. */
+  private lastDown?: { key: string; sx: number; sy: number; t: number };
+  private dbl?: { at: Pt; sx: number; sy: number };
+  private trackDoubleClick(p: PointerInput): void {
+    // Only the left button counts: another button clears both the pending first click and a pending double-click.
+    if (p.button !== 0) { this.lastDown = undefined; this.dbl = undefined; return; }
+    const key = this.edgeHit(p) ?? hit(this.scene, p) ?? "";
+    const now = performance.now(), last = this.lastDown;
+    if (key !== "" && last && last.key === key && now - last.t <= 500 && Math.hypot(p.sx - last.sx, p.sy - last.sy) <= 4) {
+      this.dbl = { at: p, sx: p.sx, sy: p.sy };
+      this.lastDown = undefined;
+    } else {
+      this.dbl = undefined;
+      this.lastDown = { key, sx: p.sx, sy: p.sy, t: now };
+    }
+  }
+
+  /** The release of a press: a drag beyond 4 px cancels a double-click, and a first press that became a drag is not a first click. */
+  private finishDoubleClick(up: PointerInput): void {
+    const d = this.dbl, first = this.lastDown;
+    this.dbl = undefined;
+    if (up.button !== 0) { this.lastDown = undefined; return; }
+    if (first && Math.hypot(up.sx - first.sx, up.sy - first.sy) > 4) this.lastDown = undefined;
+    if (d && Math.hypot(up.sx - d.sx, up.sy - d.sy) <= 4) this.doubleClick(d.at);
+  }
+
+  private doubleClick(at: Pt): void {
+    const line = this.edgeHit(at);
+    const id = hit(this.scene, at);
+    // A double-click on a line's label is not a rename of the node under it.
+    const lab = this.labelAtPoint(at);
+    if (lab !== undefined && lab !== this.selectedEdge) return;
+    if (lab !== undefined && id !== undefined) return;
+    // A node under the point is renamed; a line adds a bend where no node is, or inside a container only when the line is selected.
+    if (line !== undefined && (id === undefined || line === this.selectedEdge)) { this.bendAt(line, at); return; }
+    if (id !== undefined) { if (this.inDocArea(id, at)) this.openDocEditor(id); else this.openEditor(id); }
+  }
+
+  /** Shift, Ctrl or Cmd press (D140): toggles the line or node under it in the selection before any drag, handle or lasso starts. */
+  private modifierPress(p: PointerInput): boolean {
+    const line = this.edgeHit(p);
+    const node = hit(this.scene, p);
+    const lines = new Set([...this.lassoEdges, ...(this.selectedEdge !== undefined ? [this.selectedEdge] : [])]);
+    if (line !== undefined) {
+      if (lines.has(line)) lines.delete(line); else lines.add(line);
+      this.applyMixed(lines);
+      return true;
+    }
+    if (node !== undefined) {
+      this.keepLines = lines.size > 0 ? lines : undefined; // toggling a node keeps the selected lines (restored on release)
+      this.ia.pointerDown(p);
+      return true;
+    }
+    return false;
+  }
+
+  private keepLines?: Set<string>;
+  private applyMixed(lines: Set<string>): void {
+    this.selectedEdge = undefined;
+    this.lassoEdges = lines;
+    this.repaint();
+    this.tools.setSelection(this.vm, this.ia.selection);
+    this.cb.onSelection([...this.ia.selection, ...lines]);
+  }
+
   private wire(): void {
     const svg = this.svg;
     svg.addEventListener("pointerdown", (e) => {
@@ -820,29 +885,31 @@ export class SvgRenderer implements DiagramRenderer {
         this.toolClick(this.toInput(e));
         return;
       }
-      if (e.button === 0 && !e.shiftKey && this.beginHandle(this.toInput(e))) {
+      this.trackDoubleClick(this.toInput(e));
+      const mod = e.shiftKey || e.ctrlKey || e.metaKey;
+      if (e.button === 0 && mod && this.modifierPress(this.toInput(e))) {
         try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ }
         return;
       }
-      if (e.button === 0 && !e.shiftKey && this.beginLineGesture(this.toInput(e))) {
+      if (e.button === 0 && !mod && this.beginHandle(this.toInput(e))) {
+        try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ }
+        return;
+      }
+      if (e.button === 0 && !mod && this.beginLineGesture(this.toInput(e))) {
         if (this.rg || this.cg) { try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ } }
         return;
+      }
+      // A press on empty canvas confirms the dragged line and ends its selection, inside or outside an enclosing frame (D142).
+      if (e.button === 0 && !mod && (this.selectedEdge !== undefined || this.lassoEdges.size > 0) && hit(this.scene, this.toInput(e)) === undefined && this.edgeHit(this.toInput(e)) === undefined) {
+        this.selectedEdge = undefined;
+        this.lassoEdges.clear();
+        this.repaint();
+        this.tools.setSelection(this.vm, this.ia.selection);
+        this.cb.onSelection([...this.ia.selection]);
       }
       try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ }
       if (e.button === 0 && (this.lassoMode || e.altKey) && this.beginLasso(this.toInput(e), e.shiftKey)) return;
       this.ia.pointerDown(this.toInput(e));
-    });
-    svg.addEventListener("dblclick", (e) => {
-      const at = this.toInput(e, 0);
-      const line = this.edgeHit(at);
-      const id = hit(this.scene, at);
-      // A double-click on a line's label is not a rename of the node under it.
-      const lab = this.labelAtPoint(at);
-      if (lab !== undefined && lab !== this.selectedEdge) return;
-      if (lab !== undefined && id !== undefined) return;
-      // A node under the point is renamed; a line adds a bend where no node is, or inside a container only when the line is selected.
-      if (line !== undefined && (id === undefined || line === this.selectedEdge)) { this.bendAt(line, at); return; }
-      if (id !== undefined) { if (this.inDocArea(id, at)) this.openDocEditor(id); else this.openEditor(id); }
     });
     svg.addEventListener("pointermove", (e) => {
       this.lastPoint = this.toInput(e);
@@ -863,8 +930,11 @@ export class SvgRenderer implements DiagramRenderer {
     svg.addEventListener("lostpointercapture", () => { if (this.cg?.down && !this.quick) this.cancelConnect(); });
     window.addEventListener("focus", () => this.resendHover());
     const end = (e: PointerEvent) => {
-      if (this.cg) { this.releaseConnect(this.toInput(e)); return; }
-      if (this.lasso) this.endLasso(); else if (this.rg) this.endLineGesture(); else this.ia.pointerUp(this.toInput(e));
+      const up = this.toInput(e);
+      if (this.cg) this.releaseConnect(up);
+      else if (this.lasso) this.endLasso(); else if (this.rg) this.endLineGesture(); else this.ia.pointerUp(up);
+      if (this.keepLines) { const l = this.keepLines; this.keepLines = undefined; this.applyMixed(l); }
+      this.finishDoubleClick(up);
     };
     svg.addEventListener("pointerup", end);
     svg.addEventListener("pointercancel", () => { if (this.lasso) this.cancelLasso(); else if (this.cg) this.cancelConnect(); else if (!this.cancelLineGesture()) this.ia.cancel(); });
@@ -1342,21 +1412,29 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   /** Quick-connect handles: shown on the state or Action Flow node under the pointer. */
+  private handleGrace?: ReturnType<typeof setTimeout>;
   private hoverHandles(p: Pt): void {
     const vm = this.vm;
     if (!vm) return;
     let id = this.handleNode;
     const box = id !== undefined ? this.scene.get(id)?.abs : undefined;
-    const keep = id !== undefined && box !== undefined && (hit(this.scene, p) === id || sideAt(box, p, this.handleSize()) !== undefined);
-    if (!keep) {
-      const h = hit(this.scene, p);
-      const n = h !== undefined ? vm.nodes.find((x) => x.id === h) : undefined;
-      id = n && hasHandles(vm, n) ? n.id : undefined;
+    const keep = id !== undefined && box !== undefined && (hit(this.scene, p) === id || inHandleZone(box, p, this.handleSize()));
+    if (keep) {
+      if (this.handleGrace !== undefined) { clearTimeout(this.handleGrace); this.handleGrace = undefined; }
+      return;
     }
-    if (id !== this.handleNode) {
-      this.handleNode = id;
-      this.repaintOverlay();
+    const h = hit(this.scene, p);
+    const n = h !== undefined ? vm.nodes.find((x) => x.id === h) : undefined;
+    id = n && hasHandles(vm, n) ? n.id : undefined;
+    if (id === this.handleNode) return;
+    if (id === undefined && this.handleNode !== undefined) {
+      // A short grace before hiding covers a diagonal move towards a square.
+      this.handleGrace ??= setTimeout(() => { this.handleGrace = undefined; this.handleNode = undefined; this.repaintOverlay(); }, 200);
+      return;
     }
+    if (this.handleGrace !== undefined) { clearTimeout(this.handleGrace); this.handleGrace = undefined; }
+    this.handleNode = id;
+    this.repaintOverlay();
   }
 
   /** A press on a quick-connect handle starts a line that leaves from that side. */
@@ -1774,7 +1852,8 @@ export class SvgRenderer implements DiagramRenderer {
         const at: Pt = g.area === "doc"
           ? (c.docArea ? { x: box.x + box.w / 2, y: box.y + c.docArea.y + c.docArea.h / 2 } : (() => { throw new Error(`node ${g.id} shows no description`); })())
           : { x: box.x + box.w / 2, y: box.y + (label ? label.y - 5 : box.h / 2) };
-        this.svg.dispatchEvent(new MouseEvent("dblclick", { ...this.toClient(at), button: 0, detail: 2, bubbles: true, cancelable: true }));
+        this.click(at);
+        this.click(at);
         await this.editor?.ready;
         break;
       }
@@ -1881,7 +1960,6 @@ export class SvgRenderer implements DiagramRenderer {
         const p = this.pointOnEdge(g.id);
         this.click(p);
         this.click(p);
-        this.svg.dispatchEvent(new MouseEvent("dblclick", { ...this.toClient(p), button: 0, detail: 2, bubbles: true, cancelable: true }));
         break;
       }
       case "labelDrag":
@@ -1915,7 +1993,8 @@ export class SvgRenderer implements DiagramRenderer {
       }
       case "inlineRename": {
         const p = this.pointOn(g.id);
-        this.svg.dispatchEvent(new MouseEvent("dblclick", { ...this.toClient(p), button: 0, detail: 2, bubbles: true, cancelable: true }));
+        this.click(p);
+        this.click(p);
         const ed = this.editor;
         if (!ed) throw new Error(`the inline editor did not open for ${g.id}`);
         this.typeInto(ed, g.text);
@@ -1979,7 +2058,7 @@ export class SvgRenderer implements DiagramRenderer {
     return {
       nodes, edges, overlaps: countOverlaps(vm, abs), overflows, outsideParent: countOutsideParent(vm, abs), nodesOverCompartments: countOverCompartments(vm, abs, this.measure),
       ...checkEdges(vm, abs, this.drawn.routes, this.drawn.labels, this.drawn.laidOut),
-      selected, menu: [...document.querySelectorAll(".ctx-menu button")].map((b) => b.textContent ?? ""), selectedNamed: named, handles: this.overlay.querySelectorAll("[data-handle]").length, routeHandles: this.overlay.querySelectorAll("[data-route-handle]").length, labelHandles: this.overlay.querySelectorAll("[data-label-handle]").length, inheritedNodes: this.world.querySelectorAll('g[data-inherited="true"]').length,
+      selected, selectedLines: [...this.lassoEdges], menu: [...document.querySelectorAll(".ctx-menu button")].map((b) => b.textContent ?? ""), selectedNamed: named, handles: this.overlay.querySelectorAll("[data-handle]").length, routeHandles: this.overlay.querySelectorAll("[data-route-handle]").length, labelHandles: this.overlay.querySelectorAll("[data-label-handle]").length, inheritedNodes: this.world.querySelectorAll('g[data-inherited="true"]').length,
       focusable: this.svg.tabIndex >= 0, zoom: this.view.k, ...this.viewMetrics(), ...this.tools.state(), ...this.connectMetrics(), inlineEditor: this.editor !== undefined, ...this.inlineMetrics(), snap: this.ia.snapping, helperLines: this.ia.helperLines, guides: this.overlay.querySelectorAll("[data-guide]").length, ...this.dropMetrics(), descriptions: this.vm?.descriptions !== false, ...(this.vm?.legend ? { legend: legendEntries(this.vm).nodes.map((n) => n.label).concat(legendEntries(this.vm).edges.map((e) => e.label)) } : {}), theme: themeOf(),
     };
   }

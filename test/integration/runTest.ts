@@ -37,7 +37,10 @@ async function run(): Promise<void> {
   const artifacts = process.env.SYSML_TEST_ARTIFACTS ? path.resolve(process.env.SYSML_TEST_ARTIFACTS) : path.join(root, "out/test-artifacts");
   // Scratch files (tmp-*) a crashed run left behind would leak into the next run's model.
   for (const f of readdirSync(workspace)) if (f.startsWith("tmp-")) rmSync(path.join(workspace, f), { recursive: true, force: true });
-  const common = ["--disable-workspace-trust", "--no-sandbox", "--disable-gpu"];
+  // Real pointer input (D138) reaches the webview through the DevTools protocol. Port 0 lets Chromium pick a free port and
+  // write it to DevToolsActivePort in the user-data dir (SYSML_CDP_DIR tells the tests where); SYSML_CDP_PORT forces a port.
+  const cdpPort = process.env.SYSML_CDP_PORT || "0";
+  const common = ["--disable-workspace-trust", "--no-sandbox", "--disable-gpu", `--remote-debugging-port=${cdpPort}`];
   const vsix = process.env.SYSML_VSIX ? path.resolve(process.env.SYSML_VSIX) : undefined;
 
   if (!vsix) {
@@ -49,7 +52,7 @@ async function run(): Promise<void> {
       extensionDevelopmentPath: root,
       extensionTestsPath: path.resolve(__dirname, "index"),
       launchArgs: [workspace, "--disable-extensions", "--user-data-dir", userData, ...common],
-      extensionTestsEnv: { SYSML_EXPECT_EXTENSION_PATH: root, SYSML_TEST_ARTIFACTS: artifacts },
+      extensionTestsEnv: { SYSML_EXPECT_EXTENSION_PATH: root, SYSML_TEST_ARTIFACTS: artifacts, SYSML_USER_DATA: userData },
     });
     return;
   }
@@ -75,7 +78,7 @@ async function run(): Promise<void> {
   await runTests({
     vscodeExecutablePath,
     extensionDevelopmentPath: stub,
-    extensionTestsEnv: { SYSML_EXPECT_EXTENSIONS_DIR: extensionsDir, SYSML_TEST_ARTIFACTS: artifacts },
+    extensionTestsEnv: { SYSML_EXPECT_EXTENSIONS_DIR: extensionsDir, SYSML_TEST_ARTIFACTS: artifacts, SYSML_USER_DATA: userDataDir },
     extensionTestsPath: path.resolve(__dirname, "index"),
     launchArgs: [workspace, "--extensions-dir", extensionsDir, "--user-data-dir", userDataDir, ...common],
   });
