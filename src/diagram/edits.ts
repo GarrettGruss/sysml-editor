@@ -85,14 +85,14 @@ export function applyBoxPatches(doc: DiagramDocument, patches: readonly BoxPatch
   const dropped = new Set(extra?.drop ?? []);
   const edges = doc.edges.map((e) => {
     if (!e.points) return e;
-    if (dropped.has(e.id)) { const { points: _p, ...rest } = e; return rest as typeof e; }
+    if (dropped.has(e.id)) { const { points: _p, snap: _s, ...rest } = e; return rest as typeof e; }
     const p = sent.get(e.id);
     if (p) return { ...e, points: p.map((q) => ({ x: q.x, y: q.y })) };
     const os = absBox(doc.nodes, e.source, vm), ot = absBox(doc.nodes, e.target, vm), ns = absBox(nodes, e.source, vm), nt = absBox(nodes, e.target, vm);
     if (!os || !ot || !ns || !nt || (sameBox(os, ns) && sameBox(ot, nt))) return e;
     const r = adjustRoute(e.points, os, ot, ns, nt);
     if (r) return r.every((q, i) => q.x === e.points![i]?.x && q.y === e.points![i]?.y) && r.length === e.points.length ? e : { ...e, points: r };
-    const { points: _p, ...rest } = e;
+    const { points: _p, snap: _s, ...rest } = e;
     return rest as typeof e;
   });
   return { ...doc, nodes, edges };

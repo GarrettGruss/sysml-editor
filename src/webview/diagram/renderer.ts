@@ -392,6 +392,14 @@ export class SvgRenderer implements DiagramRenderer {
     if (g.kind === "seg" || g.kind === "bend") this.repaintOverlay();
   }
 
+  /** The snap points to store after a route drag: the snapped ends (over the stored ones), none when an end moved and stayed free. */
+  private snapPatch(g: Extract<LineGesture, { kind: "seg" | "bend" }>): { snap?: EdgeSnaps | null } {
+    if (g.snap && (g.snap.src || g.snap.tgt)) return { snap: { ...this.vm?.edges.find((x) => x.id === g.id)?.snap, ...g.snap } };
+    const a = g.base[0], b = g.base[g.base.length - 1], o = g.out;
+    const moved = o && a && b && (Math.hypot(o[0]!.x - a.x, o[0]!.y - a.y) > 0.01 || Math.hypot(o[o.length - 1]!.x - b.x, o[o.length - 1]!.y - b.y) > 0.01);
+    return moved ? { snap: null } : {};
+  }
+
   private endLineGesture(): void {
     const g = this.rg;
     this.rg = undefined;
@@ -403,7 +411,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (g.kind === "seg" || g.kind === "bend") {
         const points = g.out.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }));
         this.pendingRoutes.set(g.id, points);
-        this.emitEdge("Route", { id: g.id, points, ...(g.snap && (g.snap.src || g.snap.tgt) ? { snap: g.snap } : {}) });
+        this.emitEdge("Route", { id: g.id, points, ...this.snapPatch(g) });
       }
       else this.emitEdge("Label", { id: g.id, label: g.out });
     }
@@ -1890,7 +1898,7 @@ export class SvgRenderer implements DiagramRenderer {
         this.svg.dispatchEvent(new MouseEvent("contextmenu", { ...this.toClient(this.pointOnEdge(g.id)), button: 2, bubbles: true, cancelable: true }));
         const items = [...document.querySelectorAll<HTMLButtonElement>(".ctx-menu button")];
         const item = items.find((b) => b.textContent === g.label);
-        if (!item) throw new Error(`the line menu has no "${g.label}" (it shows: ${items.map((b) => b.textContent).join(", ") || "no menu"})`);
+        if (!item) throw new Error(`the line menu has no "${g.label}" (it shows: ${items.map((b) => b.textContent).join(", ") || "no menu"}); Reset Position is offered only for a line with a stored route, label layout or snap points`);
         item.click();
         break;
       }

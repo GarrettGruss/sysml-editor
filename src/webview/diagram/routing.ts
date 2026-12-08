@@ -1,6 +1,6 @@
 /** Orthogonal edge routes and label placement. No DOM, so it is unit tested. */
 import type { Box, Pt } from "./geometry.js";
-import { endOnSnap, fractions } from "./snap.js";
+import { endOnSnap, fractions, middleSnap, putEnd } from "./snap.js";
 import { contains, onBorder, isOrthogonal, segmentThroughBox, routeThroughBox, routeFits } from "../../diagram/route-fit.js";
 
 export { contains, onBorder, isOrthogonal, segmentThroughBox, routeThroughBox, routeFits };
@@ -473,12 +473,12 @@ function routeFacing(a: Box, b: Box, aSide?: Side, bSide?: Side): Pt[] {
   return clean(path(anchor(a, sa, ya), sa, anchor(b, sb, yb), sb));
 }
 
-export interface EdgeEnd { box: Box; /** For a port: its owner's box. */ owner?: Box; /** A node shape with a few fixed snap points (D145): the line ends on the middle snap point of `side`, and a kept route must already end on a snap point. */ snapShape?: string; side?: Side; /** Height of the node's header; a line that meets a side of a node with compartments is moved up to it. */ headerH?: number }
+export interface EdgeEnd { box: Box; /** For a port: its owner's box. */ owner?: Box; /** A node shape with a few fixed snap points (D145): the line ends on the middle snap point of `side`, and a kept route must already end on a snap point. */ snapShape?: string; side?: Side; /** The end's snap point is stored (a snapped rectangle end): it is not moved into the header. */ snapped?: boolean; /** Height of the node's header; a line that meets a side of a node with compartments is moved up to it. */ headerH?: number }
 
 /** Move an end that meets the left or right side below the header (on a compartment row) up to the middle of the header, keeping the route orthogonal. */
 export function attachToHeader(route: Pt[], end: EdgeEnd, atStart: boolean, shift = 0): Pt[] {
   const { box, headerH } = end;
-  if (headerH === undefined || end.owner || end.side || headerH >= box.h - 2 || route.length < 2) return route;
+  if (headerH === undefined || end.owner || end.side || end.snapped || headerH >= box.h - 2 || route.length < 2) return route;
   // Not nearer a corner than CORNER_CLEAR while the header leaves room below that (issue 289).
   const hy = Math.max(box.y + headerH / 2 + shift, Math.min(box.y + CORNER_CLEAR, box.y + headerH - 1));
   const r = route.map((p) => ({ x: p.x, y: p.y }));
@@ -516,9 +516,18 @@ export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], ob
   const nested = contains(src.box, tgt.box) || contains(tgt.box, src.box);
   const crossesEnds = (r: Pt[]) => !nested && !src.owner && !tgt.owner && (routeThroughBox(r, src.box) || routeThroughBox(r, tgt.box));
   // A stored or ELK route is kept only while it stays clear of other nodes (and so of their labels).
-  const onSnaps = (r: readonly Pt[]) => (!src.snapShape || endOnSnap(r, true, src.snapShape, src.box)) && (!tgt.snapShape || endOnSnap(r, false, tgt.snapShape, tgt.box));
-  if (routeFits(stored as Pt[] | undefined, src.box, tgt.box) && onSnaps(stored!) && !obstacles.some((o) => routeThroughBox(stored as Pt[], o))) {
-    const kept = header(clean(snapEnds(stored!, src.box, tgt.box)));
+  // A stored route is never dropped for ending off a snap point (a hand route of an older file): its end at a diamond or ellipse moves onto the snap point and the last segment follows.
+  const onSnapPoints = (r: Pt[] | undefined): Pt[] | undefined => {
+    if (!r || r.length < 2) return r;
+    let out = r;
+    for (const [e, atStart] of [[src, true], [tgt, false]] as const) {
+      if (e.snapShape && e.side && !endOnSnap(out, atStart, e.snapShape, e.box)) out = putEnd(out, atStart, middleSnap(e.snapShape, e.box, e.side).at, e.side);
+    }
+    return out;
+  };
+  const storedOnSnaps = onSnapPoints(stored as Pt[] | undefined);
+  if (routeFits(storedOnSnaps, src.box, tgt.box) && !obstacles.some((o) => routeThroughBox(storedOnSnaps, o))) {
+    const kept = header(clean(snapEnds(storedOnSnaps, src.box, tgt.box)));
     if (!crossesEnds(kept) && !obstacles.some((o) => routeThroughBox(kept, o))) return kept;
   }
   const sa = src.owner ? outwardSide(src.box, src.owner) : src.side;

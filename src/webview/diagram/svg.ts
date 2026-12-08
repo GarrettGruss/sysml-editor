@@ -379,13 +379,15 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const labelLines = new Map<string, string[]>();
   const laidOut = new Set<string>();
   const snapSides = planSnapSides(vm.nodes, vm.edges, abs, (id) => extras.overrides?.get(id)?.points ?? vm.edges.find((x) => x.id === id)?.points);
+  const edgeById = new Map(vm.edges.map((x) => [x.id, x] as const));
   const endOf = (id: string, key?: string) => {
     const n = byId.get(id);
     const side = key !== undefined && n ? snapSides.get(key) : undefined;
+    const ref = key !== undefined ? (key.endsWith(":s") ? edgeById.get(key.slice(0, -2))?.snap?.src : edgeById.get(key.slice(0, -2))?.snap?.tgt) : undefined;
     const box = abs.get(id)!;
     const owner = n?.attachedTo !== undefined ? abs.get(n.attachedTo) : undefined;
     const headerH = n && !owner && n.compartments?.length ? describeBox(n, measure).headerH : undefined;
-    return { box, ...(owner ? { owner } : {}), ...(headerH !== undefined ? { headerH } : {}), ...(side && n ? { side, snapShape: n.shape } : {}) };
+    return { box, ...(owner ? { owner } : {}), ...(headerH !== undefined ? { headerH } : {}), ...(side && n ? { side, snapShape: n.shape } : {}), ...(ref ? { snapped: true } : {}) };
   };
   // Route every edge first, in document order: a later edge keeps off the lines of the earlier ones.
   const drawn: { e: VmEdge; pts: Pt[]; ends: Box[] }[] = [];
