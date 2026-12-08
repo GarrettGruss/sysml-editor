@@ -19,9 +19,11 @@ import { DRAG_THRESHOLD, describeMove, handleBoxes, Interaction, snap, type Drop
 import type { DragReport } from "../../ui-gestures.js";
 import type { LayoutResult } from "./layout.js";
 import { checkEdges } from "./metrics.js";
+import { snapPointsOf } from "./snap.js";
+import type { EdgeSnaps } from "../../diagram/format.js";
 import { compartmentLabel, relatePair, showMenu, type MenuItem } from "./menu.js";
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
-import { addBend, adjustRoute, dragBend, dragSegment, isHorizontal, routeHandleAt, segmentAt } from "./route-edit.js";
+import { addBend, adjustRoute, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
 import { endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleRelation, hasHandles, sideAt } from "./connect.js";
 import { quickBarItems } from "../../diagram/palette.js";
@@ -72,6 +74,8 @@ export class SvgRenderer implements DiagramRenderer {
   private drawn = { routes: new Map<string, Pt[]>(), labels: new Map<string, Box>(), labelLines: new Map<string, string[]>(), laidOut: new Set<string>(), hitRoutes: new Map<string, Pt[]>() };
   /** A route or label gesture in progress, and what it draws instead of the stored layout. */
   private rg?: LineGesture;
+  /** Alt is held: a dragged line end is not snapped to a snap point of a rectangle (D146). */
+  private altDown = false;
   private overrides = new Map<string, { points?: Pt[]; label?: LabelLayout | null }>();
   private readonly world: SVGGElement;
   private readonly overlay: SVGGElement;
@@ -308,13 +312,15 @@ export class SvgRenderer implements DiagramRenderer {
       const os = old.get(e.source), ot = old.get(e.target), ns = now.get(e.source), nt = now.get(e.target);
       if (!os || !ot || !ns || !nt || (same(os, ns) && same(ot, nt))) continue;
       const r = adjustRoute(e.points, os, ot, ns, nt);
-      if (!r) drop.push(e.id);
-      else routes.push({ id: e.id, points: r.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 })) });
+      const sh = (id: string) => vm.nodes.find((n) => n.id === id)?.shape ?? "";
+      const kept = r ? keepSnapPoints(e.points, r, { shape: sh(e.source), box: ns, was: os }, { shape: sh(e.target), box: nt, was: ot }) : undefined;
+      if (!kept) drop.push(e.id);
+      else routes.push({ id: e.id, points: kept.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 })) });
     }
     return routes.length || drop.length ? { ...edit, ...(routes.length ? { routes } : {}), ...(drop.length ? { drop } : {}) } : edit;
   }
 
-  private emitEdge(label: "Route" | "Label", patch: EdgePatch): void {
+  private emitEdge(label: "Route" | "Label" | "Reset", patch: EdgePatch): void {
     this.cb.onEdit({ kind: "edgeLayout", label, edges: [patch] });
   }
 
@@ -370,7 +376,11 @@ export class SvgRenderer implements DiagramRenderer {
     g.moved = true;
     if (g.kind === "seg" || g.kind === "bend") {
       const cand = g.kind === "seg" ? dragSegment(g.base, g.i, isHorizontal(g.base[g.i]!, g.base[g.i + 1]!) ? dy : dx, g.src, g.tgt) : dragBend(g.base, g.k, dx, dy, g.src, g.tgt);
-      g.out = routeFits(cand, g.src, g.tgt) ? cand : undefined;
+      // An end that comes to rest on its node's border snaps to the nearest snap point (D146); Alt keeps it free.
+      const ed = this.vm?.edges.find((x) => x.id === g.id), sn = ed ? this.vm?.nodes.find((x) => x.id === ed.source) : undefined, tn = ed ? this.vm?.nodes.find((x) => x.id === ed.target) : undefined;
+      const snapped = sn && tn ? snapRouteEnds(cand, { shape: sn.shape, box: g.src }, { shape: tn.shape, box: g.tgt }, this.altDown, g.base) : undefined;
+      g.snap = snapped?.snap;
+      g.out = routeFits(snapped?.pts ?? cand, g.src, g.tgt) ? snapped?.pts ?? cand : undefined;
       if (g.out) this.overrides.set(g.id, { points: g.out });
       else this.overrides.delete(g.id);
     } else {
@@ -379,6 +389,15 @@ export class SvgRenderer implements DiagramRenderer {
       this.overrides.set(g.id, { label: g.out });
     }
     this.repaint();
+    if (g.kind === "seg" || g.kind === "bend") this.repaintOverlay();
+  }
+
+  /** The snap points to store after a route drag: the snapped ends (over the stored ones), none when an end moved and stayed free. */
+  private snapPatch(g: Extract<LineGesture, { kind: "seg" | "bend" }>): { snap?: EdgeSnaps | null } {
+    if (g.snap && (g.snap.src || g.snap.tgt)) return { snap: { ...this.vm?.edges.find((x) => x.id === g.id)?.snap, ...g.snap } };
+    const a = g.base[0], b = g.base[g.base.length - 1], o = g.out;
+    const moved = o && a && b && (Math.hypot(o[0]!.x - a.x, o[0]!.y - a.y) > 0.01 || Math.hypot(o[o.length - 1]!.x - b.x, o[o.length - 1]!.y - b.y) > 0.01);
+    return moved ? { snap: null } : {};
   }
 
   private endLineGesture(): void {
@@ -392,7 +411,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (g.kind === "seg" || g.kind === "bend") {
         const points = g.out.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }));
         this.pendingRoutes.set(g.id, points);
-        this.emitEdge("Route", { id: g.id, points });
+        this.emitEdge("Route", { id: g.id, points, ...this.snapPatch(g) });
       }
       else this.emitEdge("Label", { id: g.id, label: g.out });
     }
@@ -518,13 +537,26 @@ export class SvgRenderer implements DiagramRenderer {
 
   private repaintOverlay(): void {
     const { boxes, handles } = this.selectionBoxes();
-    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay();
+    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay() + this.snapPointsSvg();
     // The drawing's `selected` flags follow the selection.
     for (const g of this.world.querySelectorAll<SVGGElement>("g[data-node]")) {
       const on = this.ia.selection.includes(g.getAttribute("data-node") ?? "");
       if (on) { g.setAttribute("data-selected", "true"); g.setAttribute("aria-current", "true"); }
       else { g.removeAttribute("data-selected"); g.removeAttribute("aria-current"); }
     }
+  }
+
+  /** The snap points of the end nodes of a line whose route is being dragged (D146). */
+  private snapPointsSvg(): string {
+    const g = this.rg;
+    if (!g || !g.moved || (g.kind !== "seg" && g.kind !== "bend")) return "";
+    const e = this.vm?.edges.find((x) => x.id === g.id);
+    if (!e) return "";
+    const r = 3 / this.view.k;
+    return [e.source, e.target].map((id) => {
+      const n = this.vm?.nodes.find((x) => x.id === id), b = this.scene.get(id)?.abs;
+      return n && b ? snapPointsOf(n.shape, b).map((p) => `<circle class="snap-point" data-snap-point="${id}:${p.side}${p.index}" cx="${p.at.x}" cy="${p.at.y}" r="${r}" pointer-events="none"/>`).join("") : "";
+    }).join("");
   }
 
   /** While a node is dragged: valid containers get an outline, invalid ones are faded (D111). */
@@ -817,7 +849,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (this.cg) { this.moveConnect(this.toInput(e)); return; }
       if (this.pg && !this.pg.placed) { this.pg.at = this.toInput(e); this.repaintOverlay(); }
       if (e.buttons === 0 && !this.tool && !this.rg) this.hoverHandles(this.toInput(e));
-      if (this.rg) this.moveLineGesture(this.toInput(e));
+      if (this.rg) { this.altDown = e.altKey; this.moveLineGesture(this.toInput(e)); }
       else if (this.lasso) this.moveLasso(this.toInput(e));
       else this.ia.pointerMove(this.toInput(e));
       this.setHover(e.buttons === 0 ? this.hoverAt(this.toInput(e)) : undefined);
@@ -1009,7 +1041,9 @@ export class SvgRenderer implements DiagramRenderer {
     const e = this.vm?.edges.find((x) => x.id === id);
     if (!e) return;
     const modelEditable = e.resolved && !e.derived && !e.implied && e.locked === undefined;
+    const placed = !e.derived && !e.fixed && (!!e.points?.length || !!e.labelLayout || !!e.snap);
     const items: { label: string; action: MenuAction }[] = [
+      ...(placed ? [{ label: "Reset Position", action: "resetPosition" as const }] : []),
       ...(e.derived ? [] : [{ label: "Remove from Diagram", action: "remove" as const }]),
       ...(modelEditable ? [{ label: "Delete from Model\u2026", action: "deleteModel" as const }] : []),
     ];
@@ -1027,6 +1061,7 @@ export class SvgRenderer implements DiagramRenderer {
   invoke(action: MenuAction, id: string): void {
     if (this.vm?.edges.some((e) => e.id === id)) {
       if (action === "deleteModel") this.cb.onModel({ kind: "deleteFromModel", ids: [id] });
+      else if (action === "resetPosition") { this.pendingRoutes.delete(id); this.overrides.delete(id); this.cb.onEdit({ kind: "edgeLayout", label: "Reset", edges: [{ id, points: null, label: null, snap: null }] }); }
       else if (action === "remove") { this.selectedEdge = undefined; this.cb.onEdit({ kind: "remove", ids: [id] }); }
       return;
     }
@@ -1858,6 +1893,15 @@ export class SvgRenderer implements DiagramRenderer {
         else this.dragFrom({ x: l.box.x + l.box.w, y: l.box.y + l.box.h }, g.dw, g.dh, 6);
         break;
       }
+      case "edgeMenu": {
+        if (this.selectedEdge !== g.id) this.click(this.pointOnEdge(g.id));
+        this.svg.dispatchEvent(new MouseEvent("contextmenu", { ...this.toClient(this.pointOnEdge(g.id)), button: 2, bubbles: true, cancelable: true }));
+        const items = [...document.querySelectorAll<HTMLButtonElement>(".ctx-menu button")];
+        const item = items.find((b) => b.textContent === g.label);
+        if (!item) throw new Error(`the line menu has no "${g.label}" (it shows: ${items.map((b) => b.textContent).join(", ") || "no menu"}); Reset Position is offered only for a line with a stored route, label layout or snap points`);
+        item.click();
+        break;
+      }
       case "labelMenu": {
         if (this.selectedEdge !== g.id) this.click(this.pointOnEdge(g.id));
         const l = this.labelOf(g.id);
@@ -2002,8 +2046,8 @@ interface ConnGesture {
 }
 
 type LineGesture =
-  | { kind: "seg"; id: string; i: number; start: Pt; base: Pt[]; src: Box; tgt: Box; moved: boolean; out?: Pt[] }
-  | { kind: "bend"; id: string; k: number; start: Pt; base: Pt[]; src: Box; tgt: Box; moved: boolean; out?: Pt[] }
+  | { kind: "seg"; id: string; i: number; start: Pt; base: Pt[]; src: Box; tgt: Box; moved: boolean; out?: Pt[]; snap?: EdgeSnaps | undefined }
+  | { kind: "bend"; id: string; k: number; start: Pt; base: Pt[]; src: Box; tgt: Box; moved: boolean; out?: Pt[]; snap?: EdgeSnaps | undefined }
   | { kind: "lmove" | "lresize"; id: string; start: Pt; box: Box; pts: Pt[]; sized: boolean; cur?: LabelLayout; moved: boolean; out?: LabelLayout };
 
 const ALIGN_BY_COMMAND: Record<AlignCommand, { align?: AlignMode; distribute?: DistributeMode; arrange?: ArrangeMode; size?: SameSizeMode }> = {
@@ -2024,7 +2068,7 @@ const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
 ];
 const isAlign = (a: string): a is AlignCommand => a in ALIGN_BY_COMMAND;
 const FREE_DIAGRAMS = new Set(["general", "interconnection", "requirements"]);
-type MenuAction = "duplicate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${string}` | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
+type MenuAction = "resetPosition" | "duplicate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${string}` | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
 
 /** `light`, `dark` or `hc`, from the classes VS Code puts on the webview body. */
 function themeOf(): string {

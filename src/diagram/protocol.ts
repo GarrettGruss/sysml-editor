@@ -1,5 +1,5 @@
 /** Messages between the extension host and the diagram webview. No `vscode` import, no DOM. */
-import type { LabelLayout } from "./format.js";
+import type { EdgeSnaps, LabelLayout } from "./format.js";
 import type { ViewModel } from "./view-model.js";
 
 /** `light`: the fixed export theme. `editor-dark`: the editor appearance (selection handles included) in a fixed dark palette, for test artifacts. */
@@ -38,8 +38,11 @@ export interface MetricsNode extends NodeBox {
 /** What the user changed on a line: its whole route, and/or its label layout (`null`: back to the default placement). */
 export interface EdgePatch {
   id: string;
-  points?: { x: number; y: number }[];
+  /** `null`: back to the automatic route (Reset Position). */
+  points?: { x: number; y: number }[] | null;
   label?: LabelLayout | null;
+  /** The snap points the ends are on (D145); `null`: back to automatic. */
+  snap?: EdgeSnaps | null;
 }
 
 export interface EdgePoints {
@@ -57,7 +60,7 @@ export type DiagramEdit =
   /** Show or hide compartments of one node (D49); `hidden` lists the titles that are hidden. Diagram style only. */
   | { kind: "compartments"; id: string; hidden: string[] }
   /** A hand-edited route or label layout of lines. */
-  | { kind: "edgeLayout"; label: "Route" | "Label"; edges: EdgePatch[] }
+  | { kind: "edgeLayout"; label: "Route" | "Label" | "Reset"; edges: EdgePatch[] }
   | { kind: "remove"; ids: string[] };
 
 /** What the properties panel edits; `null` removes a value. */
