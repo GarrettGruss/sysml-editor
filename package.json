@@ -2,7 +2,7 @@
   "name": "sysml-editor",
   "displayName": "SysML Editor",
   "description": "Graphical and model-aware editor for SysML v2",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "publisher": "garrettgruss",
   "license": "MIT",
   "repository": {
