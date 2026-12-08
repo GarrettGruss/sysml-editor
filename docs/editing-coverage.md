@@ -85,6 +85,16 @@ Columns: *Diagram* is any diagram view that offers the construct. *Tree* is the 
 | expressions (attribute value, constraint body, succession and transition guard) | properties (Expression field, Ctrl+Enter or Update); tree description; Edit Expression… | — | text only | create, set (`sysml_set_expression`; `sysml_get_element` reads it) | Only the expression text is replaced. Text that does not parse or names something that does not resolve is refused and not saved. The names an expression mentions are listed in the tree under Relations with `sysml.tree.expressionInternals` (off by default). |
 | other values | properties (`sysml_set_element_properties` `value`) | — | text only | create, set properties | |
 
+## Diagram pointer and line routing (v0.8.1)
+
+- **Modifier keys.** Ctrl, Shift or Cmd+click toggles nodes and lines in the selection. Ctrl+drag pins a node (pin badge) in one undo step. Alt while dragging a line end leaves a rectangle or bar end free; diamond and ellipse ends always snap.
+- **Double-click** is detected from pointer timing (not the browser `dblclick` event), so it works with Lasso on and off.
+- **Snap points.** Line ends attach to snap points on a shape's outline (side and index); they are saved only when the diagram is saved. Dragging a line end shows them.
+- **Reset Position** on the line menu clears a line's manual route.
+- **Line hops.** Where two lines cross, one draws a small hop. **View > Line hops** turns this on or off.
+- **`edge-crossings` lint.** A diagram whose line crossings reach the minimum gets a warning. Settings: `sysml.diagram.lint.crossings` (on or off) and `sysml.diagram.lint.crossingsMin` (the count that triggers it).
+- **Testing.** `sysml_ui_diagram` gestures are synthetic and can miss real-mouse bugs; `test/integration/pointer.ts` drives real mouse input over CDP `Input.dispatchMouseEvent` (port from `DevToolsActivePort`).
+
 ## Not read by the diagrams
 
 From the header of `src/model/behavior.ts`. These are not drawn. They stay in the text and are not changed by the diagrams:

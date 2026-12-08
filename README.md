@@ -86,6 +86,8 @@ A `.sysmld` file opens as a graphical General, Interconnection or Requirements v
 
 ![Interconnection View of the EmergencyOperations performers with the palette on the left](docs/images/diagram-general.png)
 
+Lines attach to snap points on node outlines, and where lines cross they draw hops (**View > Line hops**). Ctrl+drag pins a node; Ctrl, Shift or Cmd+click toggles the selection. The `edge-crossings` lint warns about crossings (`sysml.diagram.lint.crossings`, `sysml.diagram.lint.crossingsMin`).
+
 Press Ctrl+F (or the Find button) in a diagram to search the labels of the nodes shown: Enter and Shift+Enter step through the matches, and each match is selected and centred. Find changes neither the model text nor the layout.
 
 **Visibility controls.** The node menu hides, fades and pins the selected nodes (a pinned node keeps its place on Auto-layout), and hides all content, shows only valued content or resets it. The toolbar View menu turns node icons and inherited members (also those of standard libraries) on or off, filters nodes by kind or state and then selects, collapses, expands, shows, hides, fades or pins them, exposes a package (its members, and with Recursive those of nested packages) and shows hidden nodes. **Display Paths** draws the relationships between two or more selected nodes, and **Select Same Kind** and **Select Same Owner** extend the selection. These are diagram state: they stay in memory until you save the diagram and never change the model text.
