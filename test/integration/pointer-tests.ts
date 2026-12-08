@@ -1,4 +1,5 @@
 import * as assert from "node:assert";
+import { readFileSync } from "node:fs";
 import type { Ctx } from "./diagram-interaction.js";
 import { pointerRig } from "./pointer-smoke.js";
 
@@ -65,6 +66,7 @@ export function pointerTests(c: Ctx): Test[] {
 
     ["#469 the quick-connect squares stay while the real pointer travels from the node to each of them", r.withPointer("lamp-state-transition.sysmld", "tmp-ptr-handles.sysmld", async (f, mouse) => {
       const n = (await states(f))[0]!;
+      const sysmlBefore = readFileSync(r.uriOf("states.sysml").fsPath);
       const from = await r.at(f, mouse, r.centre(n));
       await mouse.move(from);
       const sq = async (side: string) => mouse.eval<{ x: number; y: number } | null>(`(() => { const e = document.querySelector('[data-connect-handle="${side}"]'); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
@@ -76,12 +78,14 @@ export function pointerTests(c: Ctx): Test[] {
         const now = await sq(side);
         assert.ok(now, `the ${side} square is still there when the pointer reaches it`);
         await mouse.mouse("mousePressed", target, { buttons: 1, clicks: 1 });
-        await mouse.mouse("mouseMoved", { x: target.x + 30, y: target.y + 30 }, { buttons: 1 });
+        const away = { x: (await mouse.origin()).x + 4, y: (await mouse.origin()).y + 4 }; // empty canvas: releasing there writes nothing
+        await mouse.mouse("mouseMoved", away, { buttons: 1 });
         assert.ok(await mouse.eval(`!!document.querySelector('[data-ghost]')`), `pressing the ${side} square starts a line`);
-        await mouse.mouse("mouseReleased", { x: target.x + 30, y: target.y + 30 });
+        await mouse.mouse("mouseReleased", away);
         await r.gesture(f, { kind: "key", key: "Escape" });
         await mouse.move({ x: 2, y: 2 });
       }
+      assert.ok(readFileSync(r.uriOf("states.sysml").fsPath).equals(sysmlBefore), "the handle drags wrote nothing to the model");
     })],
 
     ["#461 a click on empty canvas outside the enclosing frame ends the selection of a transition", r.withPointer("lamp-state-transition.sysmld", "tmp-ptr-confirm.sysmld", async (f, mouse) => {
