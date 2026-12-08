@@ -218,7 +218,7 @@ export class SvgRenderer implements DiagramRenderer {
   private repaint(): void {
     if (!this.vm) return;
     const rel = this.currentRel();
-    const r = buildSvg(this.vm, rel, this.measure, {}, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides });
+    const r = buildSvg(this.vm, rel, this.measure, {}, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides, ...(this.preview ? { preview: true } : {}) });
     this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes };
     for (const [id, pts] of this.pendingRoutes) {
       const now = r.routes.get(id);

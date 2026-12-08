@@ -60,6 +60,8 @@ export interface SvgResult {
 }
 
 export interface BuildExtras {
+  /** A drag preview is drawn: line hops are left out until the gesture ends (they are recomputed on the next render). */
+  preview?: boolean;
   /** A gesture in progress: the route and label layout to draw instead of the stored ones (`null`: the default placement). */
   overrides?: ReadonlyMap<string, { points?: readonly Pt[]; label?: LabelLayout | null }>;
   /** Stored or ELK routes (absolute) tried before computing one. */
@@ -695,7 +697,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     out += "</g>";
   }
   // Where two lines cross at an angle, the one drawn later hops over the other (D147); only drawn, never stored.
-  const hops = hopsEnabled() ? hopsOf(drawnCrossings(routes, drawn.map((d) => d.e.id)), routes, [...labels.values()]) : new Map<string, Crossing[]>();
+  const hops = hopsEnabled() && !extras.preview ? hopsOf(drawnCrossings(routes, drawn.map((d) => d.e.id)), routes, [...labels.values()]) : new Map<string, Crossing[]>();
   for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id), branches.get(d.e.id), hops.get(d.e.id));
   for (const h of treeHeads) out += `<polygon data-tree-head="${esc(h.parent)}" pointer-events="none" points="${headPoints(h.end, h.join, 14, 7).map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, "bg", "edge")}/>`;
   for (const n of order) {

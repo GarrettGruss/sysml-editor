@@ -33,20 +33,56 @@ export function segmentCrossing(p1: Pt, p2: Pt, p3: Pt, p4: Pt): Pt | undefined 
   return { x: p1.x + t * d1x, y: p1.y + t * d1y };
 }
 
+const bbox = (pts: readonly Pt[]) => ({ x0: Math.min(...pts.map((p) => p.x)), x1: Math.max(...pts.map((p) => p.x)), y0: Math.min(...pts.map((p) => p.y)), y1: Math.max(...pts.map((p) => p.y)) });
+
+/** Where an interior bend of `a` lies on the inside of a segment of `b` and `a` passes through to the other side: a crossing the segment test (which skips segment ends) misses. */
+function bendCrossing(a: readonly Pt[], b: readonly Pt[]): { at: Pt; aSeg: number; bSeg: number } | undefined {
+  for (let i = 1; i < a.length - 1; i++) {
+    const v = a[i]!;
+    for (let j = 1; j < b.length; j++) {
+      const p = b[j - 1]!, q = b[j]!, dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy);
+      if (len === 0) continue;
+      const t = ((v.x - p.x) * dx + (v.y - p.y) * dy) / len;
+      if (t <= END_EPS || t >= len - END_EPS || Math.abs((v.x - p.x) * dy - (v.y - p.y) * dx) / len > 0.5) continue;
+      const side = (r: Pt) => dx * (r.y - p.y) - dy * (r.x - p.x);
+      if (side(a[i - 1]!) * side(a[i + 1]!) < 0) return { at: { x: v.x, y: v.y }, aSeg: i - 1, bSeg: j - 1 };
+    }
+  }
+  return undefined;
+}
+
 /**
  * Every crossing between the routes of different lines. `order` lists the line ids in draw order (a later line is above an
  * earlier one); ids it omits follow in the map's order. The line above hops, so a tie in z-order goes to the later one.
+ * A crossing exactly at a bend of one line counts once; one at a line's end point or a shared bend does not.
  */
 export function findCrossings(routes: ReadonlyMap<string, readonly Pt[]>, order: readonly string[] = []): Crossing[] {
   const ids = [...order.filter((id) => routes.has(id)), ...[...routes.keys()].filter((id) => !order.includes(id))];
+  const boxes = ids.map((id) => bbox(routes.get(id)!));
   const out: Crossing[] = [];
   for (let a = 0; a < ids.length; a++) {
-    const pa = routes.get(ids[a]!)!;
+    const pa = routes.get(ids[a]!)!, ba = boxes[a]!;
+    if (pa.length < 2) continue;
     for (let b = a + 1; b < ids.length; b++) {
+      const bb = boxes[b]!;
+      if (bb.x0 > ba.x1 + 1 || bb.x1 < ba.x0 - 1 || bb.y0 > ba.y1 + 1 || bb.y1 < ba.y0 - 1) continue;
       const pb = routes.get(ids[b]!)!;
-      for (let i = 1; i < pa.length; i++) for (let j = 1; j < pb.length; j++) {
-        const at = segmentCrossing(pa[i - 1]!, pa[i]!, pb[j - 1]!, pb[j]!);
-        if (at) out.push({ under: ids[a]!, over: ids[b]!, at, underSeg: i - 1, overSeg: j - 1 });
+      if (pb.length < 2) continue;
+      const before = out.length;
+      for (let i = 1; i < pa.length; i++) {
+        const a0 = pa[i - 1]!, a1 = pa[i]!;
+        const ax0 = Math.min(a0.x, a1.x) - 1, ax1 = Math.max(a0.x, a1.x) + 1, ay0 = Math.min(a0.y, a1.y) - 1, ay1 = Math.max(a0.y, a1.y) + 1;
+        for (let j = 1; j < pb.length; j++) {
+          const b0 = pb[j - 1]!, b1 = pb[j]!;
+          if (Math.max(b0.x, b1.x) < ax0 || Math.min(b0.x, b1.x) > ax1 || Math.max(b0.y, b1.y) < ay0 || Math.min(b0.y, b1.y) > ay1) continue;
+          const at = segmentCrossing(a0, a1, b0, b1);
+          if (at) out.push({ under: ids[a]!, over: ids[b]!, at, underSeg: i - 1, overSeg: j - 1 });
+        }
+      }
+      if (out.length === before) {
+        const u = bendCrossing(pa, pb);
+        if (u) out.push({ under: ids[a]!, over: ids[b]!, at: u.at, underSeg: u.aSeg, overSeg: u.bSeg });
+        else { const w = bendCrossing(pb, pa); if (w) out.push({ under: ids[a]!, over: ids[b]!, at: w.at, underSeg: w.bSeg, overSeg: w.aSeg }); }
       }
     }
   }
@@ -58,16 +94,23 @@ let hopsOn = true;
 export function setHopsEnabled(on: boolean): void { hopsOn = on; }
 export function hopsEnabled(): boolean { return hopsOn; }
 
-/** The crossings of drawn lines: a line merged onto another (the same points) is one line, not two. */
+const cache = new WeakMap<object, { key: string; list: Crossing[] }>();
+
+/** The crossings of drawn lines: a line merged onto another (the same points) is one line, not two. Computed once per routes map and order, so the hops, the metrics and the lint share one scan. */
 export function drawnCrossings(routes: ReadonlyMap<string, readonly Pt[]>, order: readonly string[] = []): Crossing[] {
+  const key = order.join("\u0000");
+  const hit = cache.get(routes);
+  if (hit && hit.key === key) return hit.list;
   const seen = new Set<string>(), unique = new Map<string, readonly Pt[]>();
   for (const id of [...order.filter((i) => routes.has(i)), ...[...routes.keys()].filter((i) => !order.includes(i))]) {
-    const pts = routes.get(id)!, key = pts.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).join(" ");
-    if (seen.has(key)) continue;
-    seen.add(key);
+    const pts = routes.get(id)!, k = pts.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).join(" ");
+    if (seen.has(k)) continue;
+    seen.add(k);
     unique.set(id, pts);
   }
-  return findCrossings(unique, order);
+  const list = findCrossings(unique, order);
+  cache.set(routes, { key, list });
+  return list;
 }
 
 /** The crossings of `list` that a hop can be drawn at: clear of the line's ends, of labels and of each other. */

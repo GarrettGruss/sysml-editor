@@ -39,4 +39,19 @@ describe("crossing detection (D147)", () => {
     expect(d).toContain("A3,3");
     expect(d.startsWith("M40,0")).toBe(true);
   });
+  it("counts a crossing at a bend once, but not at a line's end or a shared bend", () => {
+    const through = new Map([["h", [P(0, 50), P(100, 50)]], ["z", [P(40, 0), P(40, 50), P(60, 100)]]]);
+    expect(findCrossings(through)).toHaveLength(1);
+    const touch = new Map([["h", [P(0, 50), P(100, 50)]], ["z", [P(40, 0), P(40, 50), P(20, 0)]]]);
+    expect(findCrossings(touch)).toHaveLength(0);
+    const end = new Map([["h", [P(0, 50), P(100, 50)]], ["z", [P(40, 0), P(40, 50)]]]);
+    expect(findCrossings(end)).toHaveLength(0);
+  });
+  it("scans 500 lines of 4 segments quickly", () => {
+    const routes = new Map<string, { x: number; y: number }[]>();
+    for (let i = 0; i < 500; i++) { const x = (i % 25) * 200, y = Math.floor(i / 25) * 200; routes.set(`e${i}`, [P(x, y), P(x + 80, y), P(x + 80, y + 80), P(x + 150, y + 80), P(x + 150, y + 150)]); }
+    const t = performance.now();
+    findCrossings(routes);
+    expect(performance.now() - t).toBeLessThan(50);
+  });
 });

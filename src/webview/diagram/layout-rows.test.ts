@@ -54,3 +54,17 @@ describe("hops in a drawn diagram (#472)", () => {
     try { expect(buildSvg(vm, lay.boxes, measure, {}, { routes: lay.routes }).content).not.toContain("data-hops"); } finally { setHopsEnabled(true); }
   });
 });
+
+describe("stored positions stay put when rows order the rest (#473)", () => {
+  it("keeps a block with a stored position where it is", async () => {
+    const ix = new ModelIndex();
+    ix.setDocument("file:///ws/m.sysml", "package P { part def Owner { part a : T3; part b : T1; part c : T2; } part def T1; part def T2; part def T3; }");
+    const nodes = ["P::Owner", "P::T1", "P::T2", "P::T3"].map((ref, i) => ({ id: `n${i}`, ref, ...(ref === "P::T2" ? { x: 700, y: 500, w: 120, h: 50 } : {}) }));
+    const r = parseDiagram(JSON.stringify({ version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes, edges: [] }));
+    if (!r.ok) throw new Error("diagram does not parse");
+    const vm = buildViewModel(r.doc, resolveDiagram(r.doc, ix), ix);
+    const lay = await layoutDiagram(vm, elk, measure);
+    expect(lay.boxes.get("n2")).toMatchObject({ x: 700, y: 500 });
+    expect(lay.placed.has("n2")).toBe(false);
+  });
+});
