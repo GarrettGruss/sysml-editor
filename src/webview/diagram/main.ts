@@ -43,6 +43,7 @@ const measure: Measure = (text: string, style: TextStyle) => {
 
 const elk = new ELK() as unknown as ElkLike;
 const saved = vscode.getState();
+let lastCrossings: string | undefined;
 const renderer = new SvgRenderer(document.body, measure, {
   onView: (view) => vscode.setState({ ...vscode.getState(), view }),
   onEdit: (edit: DiagramEdit) => post({ type: "edit", edit, ...(generation !== undefined ? { generation } : {}) }),
@@ -108,7 +109,11 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
   const t1 = performance.now();
   renderer.render(vm, layout);
   generation = gen;
-  { const pairs = renderer.crossingPairs(); post({ type: "crossings", edgeCrossings: pairs.length, pairs }); }
+  {
+    // Posted only when the crossings changed, so a render that moves nothing sends the host nothing.
+    const pairs = renderer.crossingPairs(), key = pairs.map((p) => `${p.aId}|${p.bId}|${p.x}|${p.y}`).join(";");
+    if (key !== lastCrossings) { lastCrossings = key; post({ type: "crossings", edgeCrossings: pairs.length, pairs }); }
+  }
   lastBoxes = new Map([...layout.boxes].map(([id, b]) => [id, { x: b.x, y: b.y, w: b.w, h: b.h }]));
   if (first) {
     first = false;
