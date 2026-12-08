@@ -10,6 +10,7 @@ import {
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
+import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
 import { contains, edgeRoute, generalizationTree, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
@@ -225,16 +226,16 @@ const DASHED = new Set(["typing", "satisfy", "verify", "derivation", "flow", "in
 /** The dash pattern of the lines that are not plain dashed or solid: subsetting is dotted, redefinition dash-dot, binding a short dash (D113). */
 const PATTERNS: Readonly<Record<string, string>> = { subsetting: "2 4", redefinition: "10 3 2 3", binding: "3 3" };
 
-function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false, merged = false, headless = false, hl: Pt[] = pts): string {
+function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false, merged = false, headless = false, hl: Pt[] = pts, hops: readonly Crossing[] = []): string {
   const first = pts[0]!;
   const second = pts[1] ?? first;
   const last = pts[pts.length - 1]!;
   const before = pts[pts.length - 2] ?? first;
   const dashed = DASHED.has(e.style) || e.style in PATTERNS || !e.resolved || e.reply === true;
   const roleLine: Role = e.resolved ? "edge" : "warn";
-  let g = `<g data-edge="${esc(e.id)}" data-style="${e.style}"${e.order !== undefined ? ` data-order="${e.order}"` : ""}${e.unordered ? ' data-unordered="true"' : ""}${e.reply ? ' data-reply="true"' : ""}${selected ? ' data-selected="true"' : ""}${merged ? ' data-merged="true"' : ""}>${selected ? `<polyline data-highlight="true" points="${hl.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}" stroke-width="8" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${paint(o, "none", "sel")}/>` : ""}<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${dashed ? ` stroke-dasharray="${PATTERNS[e.style] ?? "6 4"}"` : ""}${paint(o, "none", roleLine)}/>`;
+  let g = `<g data-edge="${esc(e.id)}" data-style="${e.style}"${e.order !== undefined ? ` data-order="${e.order}"` : ""}${e.unordered ? ' data-unordered="true"' : ""}${e.reply ? ' data-reply="true"' : ""}${selected ? ' data-selected="true"' : ""}${merged ? ' data-merged="true"' : ""}>${selected ? `<polyline data-highlight="true" points="${hl.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}" stroke-width="8" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${paint(o, "none", "sel")}/>` : ""}${hops.length ? `<path data-hops="${hops.length}" d="${hoppedPath(pts, hops)}"` : `<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"`}${dashed ? ` stroke-dasharray="${PATTERNS[e.style] ?? "6 4"}"` : ""}${paint(o, "none", roleLine)}/>`;
   // Drawn on the line it is merged with: only its selection highlight is its own.
-  if (merged) return g.slice(0, g.lastIndexOf("<polyline points=")) + "</g>";
+  if (merged) return g.slice(0, Math.max(g.lastIndexOf("<polyline points="), g.lastIndexOf("<path data-hops="))) + "</g>";
   const poly = (ps: Pt[], fill: Role | "none") => `<polygon points="${ps.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, fill, roleLine)}/>`;
   switch (e.style) {
     case "composition": g += poly(diamondPoints(first, second, 16, 5), "edge"); break;
@@ -514,8 +515,9 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   };
   moveOffDividers(movable.map((d) => ({ pts: d.pts, src: dividerEnd(d.e.source), tgt: dividerEnd(d.e.target), ok: okFor(d) })));
   // A composition from a whole that lists the part starts level with the part's row, not at the whole's header (issue 270).
+  // A reference row of a definition (an association line) does the same (#473, D149): every line of the owner starts at its row.
   for (const d of movable) {
-    if (d.e.style !== "composition" || !d.e.label || d.pts.length < 2) continue;
+    if ((d.e.style !== "composition" && d.e.style !== "association") || !d.e.label || d.pts.length < 2) continue;
     const whole = byId.get(d.e.source);
     if (!whole || whole.attachedTo !== undefined || whole.shape === "port") continue;
     const row = describeBox(whole, measure).rows.find((r) => r.kind === "cline" && (r.text === d.e.label || r.text.startsWith(`${d.e.label} :`)));
@@ -692,7 +694,9 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     });
     out += "</g>";
   }
-  for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id), branches.get(d.e.id));
+  // Where two lines cross at an angle, the one drawn later hops over the other (D147); only drawn, never stored.
+  const hops = hopsEnabled() ? hopsOf(drawnCrossings(routes, drawn.map((d) => d.e.id)), routes, [...labels.values()]) : new Map<string, Crossing[]>();
+  for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id), branches.get(d.e.id), hops.get(d.e.id));
   for (const h of treeHeads) out += `<polygon data-tree-head="${esc(h.parent)}" pointer-events="none" points="${headPoints(h.end, h.join, 14, 7).map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, "bg", "edge")}/>`;
   for (const n of order) {
     if (n.shape !== "port") continue;

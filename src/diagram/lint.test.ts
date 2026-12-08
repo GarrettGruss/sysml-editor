@@ -53,3 +53,29 @@ describe("nested lifelines", () => {
     expect(codes(nested, index)).toEqual([]);
   });
 });
+
+describe("edge-crossings (D148)", () => {
+  const pair = (a: string, b: string) => ({ a, b, aId: a, bId: b, x: 0, y: 0 });
+  const measured = { count: 2, pairs: [pair("callFlow", "incidentReportFlow"), pair("«subsets»", "incidentReportFlow")], open: true };
+  it("warns, naming the crossing lines, when the webview measured crossings", () => {
+    const index = setup();
+    const doc = createDiagram(index, "P::S", "general");
+    const w = lintDiagram(doc, index, sourceOf, { crossings: measured });
+    expect(w.map((x) => x.code)).toEqual(["edge-crossings"]);
+    expect(w[0]!.message).toBe("2 line crossings: callFlow x incidentReportFlow, «subsets» x incidentReportFlow; rearrange nodes or run auto layout.");
+  });
+  it("says so when the diagram was measured while open earlier", () => {
+    const index = setup();
+    const w = lintDiagram(createDiagram(index, "P::S", "general"), index, sourceOf, { crossings: { ...measured, open: false } });
+    expect(w[0]!.message).toContain("Measured when the diagram was last open.");
+  });
+  it("follows the severity and minimum settings, and stays quiet without crossings", () => {
+    const index = setup();
+    const doc = createDiagram(index, "P::S", "general");
+    expect(lintDiagram(doc, index, sourceOf, { crossings: measured, crossingsSeverity: "off" })).toEqual([]);
+    expect(lintDiagram(doc, index, sourceOf, { crossings: measured, crossingsMin: 3 })).toEqual([]);
+    expect(lintDiagram(doc, index, sourceOf, { crossings: measured, crossingsSeverity: "info" })[0]!.severity).toBe("info");
+    expect(lintDiagram(doc, index, sourceOf, { crossings: { count: 0, pairs: [], open: true } })).toEqual([]);
+    expect(lintDiagram(doc, index, sourceOf)).toEqual([]);
+  });
+});

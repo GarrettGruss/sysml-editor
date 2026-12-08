@@ -18,7 +18,7 @@ import { addLoopPoint, lassoSelect, MIN_LASSO_POINTS } from "./lasso.js";
 import { DRAG_THRESHOLD, describeMove, handleBoxes, Interaction, snap, type DropFeedback, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
 import type { DragReport } from "../../ui-gestures.js";
 import type { LayoutResult } from "./layout.js";
-import { checkEdges } from "./metrics.js";
+import { checkEdges, crossingPairs } from "./metrics.js";
 import { snapPointsOf } from "./snap.js";
 import type { EdgeSnaps } from "../../diagram/format.js";
 import { compartmentLabel, relatePair, showMenu, type MenuItem } from "./menu.js";
@@ -1945,10 +1945,16 @@ export class SvgRenderer implements DiagramRenderer {
 
   // ---- metrics and export ----------------------------------------------------------------
 
+  /** Draws the scene again (a view option such as line hops changed). */
+  redraw(): void { this.repaint(); }
+
+  /** The line crossings of the current drawing, for the lint (D148). */
+  crossingPairs(): ReturnType<typeof crossingPairs> { return this.vm ? crossingPairs(this.vm, this.drawn.routes) : []; }
+
   getMetrics(): Metrics {
     const vm = this.vm;
     const empty: Metrics = {
-      nodes: [], edges: [], overlaps: 0, overflows: 0, outsideParent: 0, nodesOverCompartments: 0, diagonalSegments: 0, edgesThroughEndNodes: 0, labelsOverEndNodes: 0, labelsOnOwnEdge: 0, labelsOverNodes: 0, labelsOverLabels: 0, edgeOverlaps: 0, userLabelsOverNodes: 0, userLabelsOffCanvas: 0,
+      nodes: [], edges: [], overlaps: 0, overflows: 0, outsideParent: 0, nodesOverCompartments: 0, diagonalSegments: 0, edgesThroughEndNodes: 0, labelsOverEndNodes: 0, labelsOnOwnEdge: 0, labelsOverNodes: 0, labelsOverLabels: 0, edgeOverlaps: 0, edgeCrossings: 0, crossingPairs: [], userLabelsOverNodes: 0, userLabelsOffCanvas: 0,
       portsOffBorder: 0, descriptions: true, quickBar: [], connectHandles: 0, reconnectHandles: 0, selected: [], menu: [], selectedNamed: 0, handles: 0, routeHandles: 0, labelHandles: 0, inheritedNodes: 0, palette: [], paletteSearch: "", properties: { visible: false, fields: {} }, inlineEditor: false, snap: this.ia.snapping, helperLines: this.ia.helperLines, guides: 0, theme: themeOf(), focusable: this.svg.tabIndex >= 0, zoom: this.view.k, ...this.viewMetrics(),
     };
     if (!vm) return empty;

@@ -330,10 +330,11 @@ const validate: ToolDefinition = {
     return (async () => {
       for (const d of await diagrams.list()) {
         if (!d.doc) continue;
-        const sourceOf = (await diagrams.read(d.path)).sourceOf;
-        const maxElements = ctx.diagramMaxElements?.();
-        for (const w of lintDiagram(d.doc, ctx.index, sourceOf, maxElements === undefined ? {} : { maxElements }))
-          problems.push({ file: d.path, line: 1, column: 1, severity: "warning", message: `${w.message} [${w.code}]` });
+        const read = await diagrams.read(d.path), sourceOf = read.sourceOf;
+        const maxElements = ctx.diagramMaxElements?.(), lint = ctx.diagramCrossingLint?.();
+        const options = { ...(maxElements === undefined ? {} : { maxElements }), ...(lint ? { crossingsSeverity: lint.severity, crossingsMin: lint.min } : {}), ...(read.crossings ? { crossings: read.crossings } : {}) };
+        for (const w of lintDiagram(d.doc, ctx.index, sourceOf, options))
+          problems.push({ file: d.path, line: 1, column: 1, severity: w.severity ?? "warning", message: `${w.message} [${w.code}]` });
       }
       return finish();
     })();

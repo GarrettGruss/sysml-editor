@@ -10,6 +10,7 @@ import { layoutSelection } from "./selection-layout.js";
 import { showMenu } from "./menu.js";
 import type { VisibilityCommand } from "../../ui-gestures.js";
 import { SvgRenderer, type View } from "./renderer.js";
+import { hopsEnabled, setHopsEnabled } from "./crossings.js";
 import { exportBackground, mergeCandidates } from "./svg.js";
 
 interface VsCodeApi {
@@ -18,7 +19,7 @@ interface VsCodeApi {
   setState(s: PanelState): void;
 }
 /** What the panel keeps with the open diagram view: the pan and zoom, and the snap and helper-line toggles (D111). */
-interface PanelState { view?: View; snap?: boolean; helpers?: boolean }
+interface PanelState { view?: View; snap?: boolean; helpers?: boolean; hops?: boolean }
 declare function acquireVsCodeApi(): VsCodeApi;
 
 const vscode = acquireVsCodeApi();
@@ -107,6 +108,7 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
   const t1 = performance.now();
   renderer.render(vm, layout);
   generation = gen;
+  { const pairs = renderer.crossingPairs(); post({ type: "crossings", edgeCrossings: pairs.length, pairs }); }
   lastBoxes = new Map([...layout.boxes].map(([id, b]) => [id, { x: b.x, y: b.y, w: b.w, h: b.h }]));
   if (first) {
     first = false;
@@ -213,15 +215,21 @@ function toolbar(): void {
 function viewMenu(bar: HTMLElement): void {
   const r = bar.querySelector<HTMLElement>('button[aria-label^="View options"]')?.getBoundingClientRect();
   const vm = current;
-  const items: { label: string; action: VisibilityCommand; checked?: boolean }[] = [
+  const items: { label: string; action: VisibilityCommand | "toggleHops"; checked?: boolean }[] = [
     { label: "Icons", action: "toggleIcons", checked: vm?.icons === true },
+    { label: "Line hops", action: "toggleHops", checked: hopsEnabled() },
     { label: "Inherited Members", action: "toggleInherited", checked: vm?.hideInherited !== true },
     { label: "Filter\u2026", action: "filter" },
     { label: "Expose Package\u2026", action: "expose" },
     { label: vm?.hiddenCount ? `Show Hidden Nodes (${vm.hiddenCount})` : "Show Hidden Nodes", action: "showHidden" },
   ];
-  showMenu(document.body, r?.left ?? 0, (r?.bottom ?? 0) + 2, items, (a) => post({ type: "nodeCommand", command: a, ids: [...renderer.ia.selection] }), () => renderer.svg.focus({ preventScroll: true }));
+  showMenu(document.body, r?.left ?? 0, (r?.bottom ?? 0) + 2, items, (a) => {
+    // View state of this webview, kept with the view and never with the model or the diagram file (D147).
+    if (a === "toggleHops") { setHopsEnabled(!hopsEnabled()); vscode.setState({ ...vscode.getState(), hops: hopsEnabled() }); renderer.redraw(); return; }
+    post({ type: "nodeCommand", command: a, ids: [...renderer.ia.selection] });
+  }, () => renderer.svg.focus({ preventScroll: true }));
 }
+setHopsEnabled(saved?.hops !== false);
 renderer.setSnap(saved?.snap !== false);
 renderer.setHelperLines(saved?.helpers === true);
 toolbar();
