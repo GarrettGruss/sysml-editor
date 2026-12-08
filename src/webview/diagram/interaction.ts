@@ -319,8 +319,6 @@ export interface InteractionHost {
   onDropTarget?(t: DropTarget | undefined, dragged?: string): void;
   /** Drop feedback while one node is dragged (D111): the containers that could take it and those that cannot; undefined: the drag ended. */
   onDropFeedback?(f: DropFeedback | undefined): void;
-  /** A node dragged with Ctrl (Cmd) held was dropped: pin these nodes so auto layout leaves them (D144). */
-  onPin?(ids: string[]): void;
   /** Helper lines while a drag is aligned to neighbours; undefined: none (the drag ended). */
   onGuides?(g: Guide[] | undefined): void;
   /** A node was released on a target: a model edit (nesting), not a layout edit. */
@@ -507,8 +505,8 @@ export class Interaction {
       this.setSelection([...g.base, ...rubberBand(this.scene, r)]);
       return;
     }
-    if (g.plan?.size) this.commit(g.plan, g.kind === "move" ? "Move" : "Resize");
-    if (g.kind === "move" && g.moved && g.pin) this.host.onPin?.(g.ids);
+    // A Ctrl (Cmd) drag also pins the nodes, in the same edit, so one undo reverts both (D144).
+    if (g.plan?.size) this.commit(g.plan, g.kind === "move" ? "Move" : "Resize", g.kind === "move" && g.moved && g.pin ? g.ids : undefined);
   }
 
   cancel(): boolean {
@@ -526,7 +524,7 @@ export class Interaction {
     return true;
   }
 
-  private commit(plan: Plan, label: "Move" | "Resize" | "Nudge" | "Align"): void {
+  private commit(plan: Plan, label: "Move" | "Resize" | "Nudge" | "Align", pin?: string[]): void {
     const boxes: BoxPatch[] = [];
     for (const [id, p] of plan) {
       const it = this.scene.get(id);
@@ -534,7 +532,7 @@ export class Interaction {
       const same = p.x === it.rel.x && p.y === it.rel.y && (p.w === undefined || p.w === it.rel.w) && (p.h === undefined || p.h === it.rel.h);
       if (!same) boxes.push({ id, x: p.x, y: p.y, ...(p.w !== undefined ? { w: p.w } : {}), ...(p.h !== undefined ? { h: p.h } : {}) });
     }
-    if (boxes.length) this.host.onEdit({ kind: "layout", label, boxes });
+    if (boxes.length) this.host.onEdit({ kind: "layout", label, boxes, ...(pin ? { pin } : {}) });
   }
 
   /** Align or distribute the selection: one layout edit, so one undo step. */

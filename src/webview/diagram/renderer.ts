@@ -141,7 +141,6 @@ export class SvgRenderer implements DiagramRenderer {
     const ihost: InteractionHost = {
       onSelection: (ids) => { this.selectedEdge = undefined; this.lassoEdges.clear(); this.repaint(); this.tools.setSelection(this.vm, ids); cb.onSelection(ids); },
       onPreview: (boxes, band) => { this.preview = boxes; this.band = band; this.repaint(); },
-      onPin: (ids) => cb.onNodeCommand("pin", ids[0], ids),
       onEdit: (edit) => cb.onEdit(this.withRoutes(edit)),
       onPan: (dx, dy) => {
         this.closeQuick();
@@ -772,6 +771,8 @@ export class SvgRenderer implements DiagramRenderer {
   private lastDown?: { key: string; sx: number; sy: number; t: number };
   private dbl?: { at: Pt; sx: number; sy: number };
   private trackDoubleClick(p: PointerInput): void {
+    // Only the left button counts: another button clears both the pending first click and a pending double-click.
+    if (p.button !== 0) { this.lastDown = undefined; this.dbl = undefined; return; }
     const key = this.edgeHit(p) ?? hit(this.scene, p) ?? "";
     const now = performance.now(), last = this.lastDown;
     if (key !== "" && last && last.key === key && now - last.t <= 500 && Math.hypot(p.sx - last.sx, p.sy - last.sy) <= 4) {
@@ -783,10 +784,12 @@ export class SvgRenderer implements DiagramRenderer {
     }
   }
 
-  /** The release of a second press: a drag beyond 4 px cancels the double-click. */
+  /** The release of a press: a drag beyond 4 px cancels a double-click, and a first press that became a drag is not a first click. */
   private finishDoubleClick(up: PointerInput): void {
-    const d = this.dbl;
+    const d = this.dbl, first = this.lastDown;
     this.dbl = undefined;
+    if (up.button !== 0) { this.lastDown = undefined; return; }
+    if (first && Math.hypot(up.sx - first.sx, up.sy - first.sy) > 4) this.lastDown = undefined;
     if (d && Math.hypot(up.sx - d.sx, up.sy - d.sy) <= 4) this.doubleClick(d.at);
   }
 
@@ -852,7 +855,10 @@ export class SvgRenderer implements DiagramRenderer {
       }
       this.trackDoubleClick(this.toInput(e));
       const mod = e.shiftKey || e.ctrlKey || e.metaKey;
-      if (e.button === 0 && mod && this.modifierPress(this.toInput(e))) return;
+      if (e.button === 0 && mod && this.modifierPress(this.toInput(e))) {
+        try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ }
+        return;
+      }
       if (e.button === 0 && !mod && this.beginHandle(this.toInput(e))) {
         try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ }
         return;

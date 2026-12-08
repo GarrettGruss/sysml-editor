@@ -21,6 +21,19 @@ export function pointerTests(c: Ctx): Test[] {
       }
     })],
 
+    ["#468 two quick right-clicks, or a right-click then a left-click, on a node are not a double-click", r.withPointer("lamp-state-transition.sysmld", "tmp-ptr-rbtn.sysmld", async (f, mouse) => {
+      const n = (await states(f))[0]!;
+      const p = await r.at(f, mouse, { x: n.x + n.w / 2, y: n.y + 14 });
+      await mouse.click(p, { button: "right" });
+      await mouse.click(p, { button: "right" });
+      await r.sleep(300);
+      assert.strictEqual((await r.metrics(f)).inline, undefined, "no rename editor over the context menu");
+      await mouse.click(p, { button: "right" });
+      await mouse.click(p);
+      await r.sleep(300);
+      assert.strictEqual((await r.metrics(f)).inline, undefined, "a right-click then a left-click is not a double-click");
+    })],
+
     ["#466 Ctrl+click and Shift+click add to and remove from the selection on a freshly opened diagram, with Lasso mode off and on", r.withPointer("lamp-state-transition.sysmld", "tmp-ptr-multi.sysmld", async (f, mouse) => {
       const [a, b] = await states(f);
       for (const lasso of [false, true]) {

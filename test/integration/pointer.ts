@@ -5,11 +5,25 @@
  * If the webview target cannot be reached the helper throws; it never falls back to synthetic events.
  */
 
+import { readFileSync } from "node:fs";
+import * as path from "node:path";
+
 export interface Pt { x: number; y: number }
 export interface View { x: number; y: number; k: number }
 export type Mod = "ctrl" | "shift" | "alt" | "meta";
 
-const PORT = () => Number(process.env.SYSML_CDP_PORT || 0);
+/** The DevTools port: SYSML_CDP_PORT when set, else the one Chromium wrote to DevToolsActivePort in the user-data dir. */
+function debugPort(): number {
+  const forced = Number(process.env.SYSML_CDP_PORT || 0);
+  if (forced) return forced;
+  const dir = process.env.SYSML_USER_DATA;
+  if (!dir) throw new Error("no DevTools port: neither SYSML_CDP_PORT nor SYSML_USER_DATA is set (the test host was not started by runTest)");
+  let text: string;
+  try { text = readFileSync(path.join(dir, "DevToolsActivePort"), "utf8"); } catch { throw new Error(`no DevToolsActivePort in ${dir}: the test host did not open a debugging port (is --remote-debugging-port taken or blocked?)`); }
+  const port = Number(text.split("\n")[0]);
+  if (!port) throw new Error(`unreadable DevToolsActivePort in ${dir}`);
+  return port;
+}
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 class Cdp {
@@ -49,8 +63,7 @@ export class Pointer {
 
   /** Find the webview target that holds the diagram canvas. Throws when none can be reached. */
   static async connect(): Promise<Pointer> {
-    const port = PORT();
-    if (!port) throw new Error("SYSML_CDP_PORT is not set: the test host was not started with --remote-debugging-port");
+    const port = debugPort();
     const list = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as { type: string; url: string; webSocketDebuggerUrl?: string }[];
     const seen: string[] = [];
     for (const t of list) {
