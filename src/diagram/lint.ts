@@ -1,5 +1,6 @@
 /** A basic diagram linter: warnings about diagrams that are too big or have idle lifelines (#175). No `vscode` import. */
 import type { ModelIndex } from "../model/index.js";
+import type { CrossingMeasure } from "./crossing-store.js";
 import type { DiagramDocument } from "./format.js";
 import { resolveDiagram, type SourceMapper } from "./resolve.js";
 
@@ -8,15 +9,31 @@ export const DEFAULT_MAX_ELEMENTS = 20;
 /** A diagram whose stored positions span more than this many pixels, in width or height, is too large to read. */
 export const MAX_DIAGRAM_EXTENT = 2400;
 
-export type DiagramWarningCode = "too-many-elements" | "too-large" | "lifeline-without-messages";
+export type DiagramWarningCode = "too-many-elements" | "too-large" | "lifeline-without-messages" | "edge-crossings";
 
 export interface DiagramWarning {
   code: DiagramWarningCode;
   message: string;
+  /** Absent: a warning. */
+  severity?: "info" | "warning";
 }
+
+export type CrossingSeverity = "off" | "info" | "warning";
 
 export interface LintOptions {
   maxElements?: number;
+  /** The line crossings the webview measured (D148); the diagram is `open` when they are current. Routing happens only in the webview. */
+  crossings?: CrossingMeasure & { open: boolean };
+  /** `sysml.diagram.lint.crossings` (default warning) and `sysml.diagram.lint.crossingsMin` (default 1). */
+  crossingsSeverity?: CrossingSeverity;
+  crossingsMin?: number;
+}
+
+/** The text of the crossings warning: how many, which lines, and what to do. */
+export function crossingsMessage(c: CrossingMeasure & { open: boolean }): string {
+  const shown = c.pairs.slice(0, 5).map((p) => `${p.a} x ${p.b}`).join(", ");
+  const more = c.count > 5 ? `, and ${c.count - 5} more` : "";
+  return `${c.count} line crossing${c.count === 1 ? "" : "s"}: ${shown}${more}; rearrange nodes or run auto layout.${c.open ? "" : " Measured when the diagram was last open."}`;
 }
 
 /** Ids of the nodes that a message ends on, or that contain such a node (a message from `a.b` uses `a` too). */
@@ -58,5 +75,8 @@ export function lintDiagram(doc: DiagramDocument, index: ModelIndex, sourceOf: S
       out.push({ code: "lifeline-without-messages", message: `Lifeline "${el.name ?? n.id}" has no messages to or from it; remove it from the diagram or add a message.` });
     }
   }
+  const sev = options.crossingsSeverity ?? "warning";
+  if (sev !== "off" && options.crossings && options.crossings.count >= Math.max(1, options.crossingsMin ?? 1))
+    out.push({ code: "edge-crossings", message: crossingsMessage(options.crossings), severity: sev });
   return out;
 }

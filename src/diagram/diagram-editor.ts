@@ -2,6 +2,7 @@
  * The `.sysmld` custom editor: the VS Code adapter around `DiagramState`. Layout and drawing
  * happen in the webview (design D7); this file only owns documents, messages and files.
  */
+import { crossingStore } from "./crossing-store.js";
 import { badConnectIntent } from "./intent-check.js";
 import { looksLikeShorthand, relationshipKinds, stateActionOf } from "../edit/index.js";
 import { chooseKind } from "../tree/create-relationship.js";
@@ -540,7 +541,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   private onMessage(doc: SysmlDiagramDocument, p: Panel, m: WebviewToHost): void {
     logEvent(this.logger, m.type === "hover" || m.type === "layoutChanged" ? "trace" : "debug", "diagram.message", () => ({ msg: describeWebviewMessage(m) }), p.logId);
-    if (doc.renderOnly && !["ready", "layoutChanged", "pngResult", "copyResult", "metricsResult", "gestureResult", "error"].includes(m.type)) return;
+    if (doc.renderOnly && !["ready", "layoutChanged", "crossings", "pngResult", "copyResult", "metricsResult", "gestureResult", "error"].includes(m.type)) return;
     switch (m.type) {
       case "ready":
         p.ready = true;
@@ -551,6 +552,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "rendered":
         // The first drawing finished in the webview: its own layout and render time, measured from the open request.
         if (p.sinceOpen) { logEvent(this.logger, "debug", "diagram.open rendered", { file: this.rel(doc.uri.toString()), layout_ms: m.layoutMs, render_ms: m.renderMs, total_ms: p.sinceOpen.elapsed() }, p.logId); const t = this.openTimings.get(doc.uri.toString()); if (t) t.rendered = { layout_ms: m.layoutMs, render_ms: m.renderMs, total_ms: p.sinceOpen.elapsed() }; p.sinceOpen = undefined; }
+        break;
+      case "crossings":
+        // Measured by the webview from its routed paths; kept for the lint and the agent tools. Not an edit: nothing is saved.
+        if (typeof m.edgeCrossings === "number" && Array.isArray(m.pairs)) crossingStore.set(doc.uri.toString(), m.edgeCrossings, m.pairs);
         break;
       case "layoutChanged":
         // Held in memory until the next save: automatic layout is not an edit.

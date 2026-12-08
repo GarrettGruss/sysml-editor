@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
+import { crossingStore } from "../diagram/crossing-store.js";
 import { parseDiagram } from "../diagram/format.js";
-import { DEFAULT_MAX_ELEMENTS, lintDiagram } from "../diagram/lint.js";
+import { DEFAULT_MAX_ELEMENTS, lintDiagram, type CrossingSeverity } from "../diagram/lint.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import type { ModelIndex } from "../model/index.js";
 
@@ -24,8 +25,12 @@ export function registerDiagramDiagnostics(index: ModelIndex): vscode.Disposable
       const maxElements = vscode.workspace.getConfiguration("sysml.diagram").get<number>("maxElements", DEFAULT_MAX_ELEMENTS);
       const sourceOf = makeSourceMapper(vscode.workspace.getWorkspaceFolder(uri)?.uri.toString(), uri.toString());
       if (disposed) return;
-      collection.set(uri, lintDiagram(parsed.doc, index, sourceOf, { maxElements }).map((w) => {
-        const d = new vscode.Diagnostic(new vscode.Range(0, 0, 0, 1), w.message, vscode.DiagnosticSeverity.Warning);
+      const lint = vscode.workspace.getConfiguration("sysml.diagram.lint");
+      const measured = crossingStore.get(uri.toString());
+      const crossings = measured ? { ...measured, open: openDiagrams().includes(uri.toString()) } : undefined;
+      const options = { maxElements, crossingsSeverity: lint.get<CrossingSeverity>("crossings", "warning"), crossingsMin: lint.get<number>("crossingsMin", 1), ...(crossings ? { crossings } : {}) };
+      collection.set(uri, lintDiagram(parsed.doc, index, sourceOf, options).map((w) => {
+        const d = new vscode.Diagnostic(new vscode.Range(0, 0, 0, 1), w.message, w.severity === "info" ? vscode.DiagnosticSeverity.Information : vscode.DiagnosticSeverity.Warning);
         d.source = "sysml";
         d.code = w.code;
         return d;
@@ -79,9 +84,11 @@ export function registerDiagramDiagnostics(index: ModelIndex): vscode.Disposable
     watcher,
     watcher.onDidChange(onFile),
     watcher.onDidCreate(onFile),
-    watcher.onDidDelete((u) => collection.delete(u)),
+    watcher.onDidDelete((u) => { collection.delete(u); crossingStore.delete(u.toString()); }),
+    vscode.workspace.onDidRenameFiles((e) => { for (const f of e.files) { collection.delete(f.oldUri); crossingStore.delete(f.oldUri.toString()); } }),
     index.onDidChange(onIndex),
-    vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration("sysml.diagram.maxElements") && onIndex()),
+    { dispose: crossingStore.onDidChange((u) => onFile(vscode.Uri.parse(u))) },
+    vscode.workspace.onDidChangeConfiguration((e) => (e.affectsConfiguration("sysml.diagram.maxElements") || e.affectsConfiguration("sysml.diagram.lint")) && onIndex()),
     vscode.window.tabGroups.onDidChangeTabs((e) => e.opened.forEach((t) => { const u = isDiagramTab(t); if (u) onFile(u); })),
   ];
   initTimer = setTimeout(() => void initial(), DELAY_MS);
