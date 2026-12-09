@@ -607,10 +607,11 @@ impl Server {
                 self.client_uri.entry(key.clone()).or_insert(u);
             }
             self.paths.insert(key.clone(), f);
-            let known = self.engine.ws.slot_of(&key).is_some();
+            let before = self.engine.text(&key).map(str::to_string);
             let a = self.reload_disk(&key);
             self.touch.insert(key.clone());
-            if !a.is_empty() || !known {
+            // A new file, or new text, changes the model even when nothing refers to it.
+            if !a.is_empty() || before.as_deref() != self.engine.text(&key) {
                 changed.push(key);
                 affected.extend(a);
             }
@@ -676,11 +677,11 @@ impl Server {
                 self.client_uri.entry(key.clone()).or_insert(u);
             }
             self.paths.insert(key.clone(), p.clone());
-            let known = self.engine.ws.slot_of(&key).is_some();
+            let before = self.engine.text(&key).map(str::to_string);
             let a = self.reload_disk(&key);
             self.touch.insert(key.clone());
-            // A file that appeared or went away changes the model even when nothing refers to it.
-            if !a.is_empty() || known != self.engine.ws.slot_of(&key).is_some() {
+            // A file that appeared, went away or got new text changes the model even when nothing refers to it.
+            if !a.is_empty() || before.as_deref() != self.engine.text(&key) {
                 changed.push(key.clone());
             }
             affected.extend(a);

@@ -557,6 +557,24 @@ fn new_folder_with_file_is_loaded_and_announced() {
     c.stop();
 }
 
+/// A file read while still empty (created, then written) is announced again when its text arrives, though nothing
+/// refers to it: the client's mirror must not keep the empty model.
+#[test]
+fn new_text_of_an_unreferenced_file_is_announced() {
+    let dir = tmp("wf-text");
+    let mut c = Client::start(&dir);
+    std::thread::sleep(Duration::from_millis(300));
+    let f = dir.join("late.sysml");
+    std::fs::write(&f, "").unwrap();
+    let u = furi(&f);
+    c.until("empty file announced", |_, a| a.contains(&u));
+    c.announced.clear();
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::write(&f, GOOD).unwrap();
+    c.until("its text announced", |t, a| has(t, &u) && a.contains(&u));
+    c.stop();
+}
+
 #[test]
 fn deleted_folder_removes_and_announces() {
     let dir = tmp("wf-del");
