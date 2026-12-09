@@ -40,6 +40,21 @@
   "side": "rust"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml sysml_set_element_properties {\"direction\":\"in\",\"element\":\"Dynamics::StraightLineVehicleDynamics::Cd\",\"value\":\"v1\"}",
+  "reason": "`in attribute x` has direction `in`: the grammar allows featureDirection in refPrefix of every usage (SysMLv2Parser.g4 basicUsagePrefix); the TypeScript model drops it (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml sysml_set_element_properties {\"direction\":\"in\",\"element\":\"Dynamics::dyn1::Cd\",\"value\":\"v1\"}",
+  "reason": "`in attribute x` has direction `in`: the grammar allows featureDirection in refPrefix of every usage (SysMLv2Parser.g4 basicUsagePrefix); the TypeScript model drops it (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml sysml_duplicate_element {\"element\":\"AHFNorway::AHFNorway_LocalCloudDD::APISProducer::giveItems\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
+  "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
+  "side": "ts"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml sysml_related_elements {\"element\":\"AHFNorway::ResultGiveItems\"}",
   "reason": "reference scan counts differ by one or two for a mention inside an expression or a redefinition; the Rust and TypeScript reference scanners judge a few tokens differently",
   "side": "unresolved"
@@ -60,6 +75,26 @@
   "side": "unresolved"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml sysml_duplicate_element {\"element\":\"ProductSelection_UnownedEnds_SysML::SingleProductSelection::cart\"}",
+  "reason": "copy of an `end` feature: Rust keeps the `end` keyword in the copy (it is a copy of the declaration); TypeScript drops it and so changes what the copy is",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml sysml_duplicate_element {\"element\":\"ProductSelection_UnownedEnds_SysML::SingleProductSelection::selectedProduct\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
+  "reason": "copy of an `end` feature: Rust keeps the `end` keyword in the copy (it is a copy of the declaration); TypeScript drops it and so changes what the copy is",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml sysml_set_element_properties {\"documentation\":\"Both.\",\"element\":\"ProductSelection_UnownedEnds_SysML::SingleProductSelection\",\"name\":\"zzRen\"}",
+  "reason": "a new `doc` goes first in the body (before a `require`, `return` or `end` member); TypeScript inserts it where its own parser refuses the result, Rust writes valid text (same cause as the planner allowlist: it inserts at the wrong place and refuses on its own syntax error)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysml sysml_set_element_properties {\"element\":\"ExternalShapeRefExample::myBatteryUnit::envelopingBoxBatteryUnit\",\"multiplicity\":\"\",\"type\":\"\"}",
+  "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml sysml_rename_element {\"element\":\"AnalysisIndividualExample::FuelEconomyAnalysisModel::FuelEconomyAnalysis::fuelConsumption\",\"newName\":\"fuelConsumptionRenamed\"}",
   "reason": "planner difference: the edit is refused or reported differently than by the TypeScript planner (ANTLR error position / what the edit leaves, name resolution check); same as the planner parity gaps",
   "side": "unresolved"
@@ -75,6 +110,26 @@
   "side": "unresolved"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-3.sysml sysml_set_element_properties {\"element\":\"ServerSequenceOutsideRealization_3::Configuration::PublicationInterface::target\",\"multiplicity\":\"\",\"type\":\"\"}",
+  "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml sysml_create_relationship {\"kind\":\"subsetting\",\"source\":\"VehicleMasses::c::engine\",\"target\":\"VehicleMasses::c::transmission\"}",
+  "reason": "the new subsetting would capture `mass` at line 28 (it would resolve to c::transmission::mass); the new resolution check refuses, TypeScript has no such check",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysml sysml_duplicate_element {\"element\":\"HSUVRequirements::EcoFriendliness\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
+  "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
+  "side": "ts"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysml sysml_set_element_properties {\"documentation\":\"Both.\",\"element\":\"HSUVRequirements::HybridSUVSpec\",\"name\":\"zzRen\"}",
+  "reason": "a new `doc` goes first in the body (before a `require`, `return` or `end` member); TypeScript inserts it where its own parser refuses the result, Rust writes valid text (same cause as the planner allowlist: it inserts at the wrong place and refuses on its own syntax error)",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml sysml_delete_element {\"element\":\"ActionTest::S\"}",
   "reason": "reference scan counts differ by one or two for a mention inside an expression or a redefinition; the Rust and TypeScript reference scanners judge a few tokens differently",
   "side": "unresolved"
@@ -83,6 +138,26 @@
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml sysml_related_elements {\"element\":\"ActionTest::S\"}",
   "reason": "reference scan counts differ by one or two for a mention inside an expression or a redefinition; the Rust and TypeScript reference scanners judge a few tokens differently",
   "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationTest.sysml sysml_duplicate_element {\"element\":\"CalculationExample::vehicle\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
+  "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
+  "side": "ts"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysml sysml_duplicate_element {\"element\":\"ConstraintTest::massAnalysis3\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
+  "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
+  "side": "ts"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysml sysml_set_element_properties {\"element\":\"ConstraintTest::vehicle::engine\",\"multiplicity\":\"\",\"type\":\"\"}",
+  "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysml sysml_set_element_properties {\"element\":\"IndividualTest::IP2::p\",\"multiplicity\":\"3\",\"type\":\"IndividualTest::IP1\"}",
+  "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
+  "side": "rust"
  },
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysml sysml_set_visibility {\"element\":\"RequirementTest::R1::c1\",\"visibility\":\"private\"}",
@@ -115,6 +190,11 @@
   "side": "unresolved"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_set_element_properties {\"element\":\"VariabilityTest::v\",\"multiplicity\":\"\",\"type\":\"\"}",
+  "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_set_visibility {\"element\":\"VariabilityTest::V::x\",\"visibility\":\"private\"}",
   "reason": "planner difference: the edit is refused or reported differently than by the TypeScript planner (ANTLR error position / what the edit leaves, name resolution check); same as the planner parity gaps",
   "side": "unresolved"
@@ -130,9 +210,44 @@
   "side": "unresolved"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_set_element_properties {\"documentation\":\"Doc text.\",\"element\":\"EVSample::EfficiencyAnalysis\"}",
+  "reason": "a new `doc` goes first in the body (before a `require`, `return` or `end` member); TypeScript inserts it where its own parser refuses the result, Rust writes valid text (same cause as the planner allowlist: it inserts at the wrong place and refuses on its own syntax error)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_set_element_properties {\"element\":\"EVSample::vehicle::battery\",\"multiplicity\":\"3\",\"type\":\"EVSample::Vehicle\"}",
+  "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_set_element_properties {\"element\":\"EVSample::vehicle_compact\",\"multiplicity\":\"3\",\"type\":\"EVSample::Vehicle\"}",
+  "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_set_element_properties {\"element\":\"EVSample::vehicle_large\",\"multiplicity\":\"3\",\"type\":\"EVSample::Vehicle\"}",
+  "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_set_visibility {\"element\":\"EVSample::EfficiencyAnalysis::efficiencyAnalysisObjective\",\"visibility\":\"private\"}",
   "reason": "planner difference: the edit is refused or reported differently than by the TypeScript planner (ANTLR error position / what the edit leaves, name resolution check); same as the planner parity gaps",
   "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysml sysml_duplicate_element {\"element\":\"VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t1::axleAssembly1_t1::rightFrontWheel_t1\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
+  "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
+  "side": "ts"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysml sysml_duplicate_element {\"element\":\"VehicleIndividuals::IndividualSnapshots::vehicle1\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
+  "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
+  "side": "ts"
+ },
+ {
+  "case": "test/fixtures/dodaf-example sysml_set_element_properties {\"element\":\"Rescue::callSystem\",\"multiplicity\":\"\",\"type\":\"\"}",
+  "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
+  "side": "rust"
  },
  {
   "case": "test/fixtures/requirements sysml_get_element_tree {\"depth\":4}",
@@ -148,5 +263,30 @@
   "case": "test/fixtures/requirements sysml_validate {}",
   "reason": "specification rule or unresolved-name diagnostic present in the TypeScript validator only (validator port gap)",
   "side": "unresolved"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_duplicate_element {\"element\":\"Model::ResponderAgency::responder\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
+  "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
+  "side": "ts"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_duplicate_element {\"element\":\"Model::DispatchSystem::alertStandard\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
+  "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
+  "side": "ts"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_duplicate_element {\"element\":\"Model::ResponderAgency::responder\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
+  "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
+  "side": "ts"
+ },
+ {
+  "case": "test/fixtures/structure-basic sysml_set_element_properties {\"element\":\"Ports::Drivetrain::battery\",\"type\":\"Ports::Motor\"}",
+  "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/structure-basic sysml_set_element_properties {\"element\":\"Ports::Drivetrain::motor\",\"multiplicity\":\"3\",\"type\":\"Mobility::Vehicle\"}",
+  "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
+  "side": "rust"
  }
 ]

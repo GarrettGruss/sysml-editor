@@ -103,14 +103,29 @@ pub fn id_of(p: &Project, e: Eid) -> Result<String, String> {
         .ok_or_else(|| "That element cannot be edited.".to_string())
 }
 
-/// An unnamed statement by its locator: the `index`-th member of `owner` of `kind` whose written
-/// ends match `ends`. `allocate` is accepted for `allocation`; `A::x` and `A.x` match.
+/// How an operation refers to an element: its planner ID, or `qn:<qualified name>` for library
+/// content (which has no ID and can only be referred to).
+pub fn ref_id(p: &Project, e: Eid) -> Result<String, String> {
+    if let Some(id) = p.id_of(e) {
+        return Ok(id.to_string());
+    }
+    p.el(e)
+        .qualified_name
+        .as_ref()
+        .map(|q| format!("qn:{q}"))
+        .ok_or_else(|| "That element cannot be referred to.".to_string())
+}
+
+/// An unnamed statement by its locator: a member of `owner` of `kind` whose written ends match
+/// `ends` (port of `resolveReference` in `src/diagram/resolve.ts`). With no `index` the match must
+/// be unique; `allocate` is accepted for `allocation`; `A::x` and `A.x` match when nothing matches
+/// exactly. An `import` is found by its one end too.
 pub fn locate_statement(
     p: &Project,
     owner: &str,
     kind: &str,
     ends: &[String],
-    index: usize,
+    index: Option<usize>,
 ) -> Option<Eid> {
     let o = locate(p, owner)?.el;
     let kind = if kind == "allocate" {
@@ -118,15 +133,156 @@ pub fn locate_statement(
     } else {
         kind
     };
-    let norm = |s: &str| s.replace("::", ".");
-    p.ws.members(o)
-        .filter(|m| {
-            let e = p.ws.el(*m);
-            e.kind == kind
-                && e.ends.len() == ends.len()
-                && e.ends.iter().zip(ends).all(|(a, b)| norm(a) == norm(b))
+    let flat = |s: &str| s.split_whitespace().collect::<String>();
+    let key: Vec<String> = ends.iter().map(|e| flat(e)).collect();
+    let loose: Vec<String> = key.iter().map(|e| e.replace("::", ".")).collect();
+    let cands: Vec<Eid> =
+        p.ws.members(o)
+            .filter(|m| {
+                let e = p.ws.el(*m);
+                e.qualified_name.is_none() && e.kind == kind
+            })
+            .collect();
+    let exact = |c: &Eid| {
+        let e = p.ws.el(*c);
+        e.ends.iter().map(|x| flat(x)).collect::<Vec<_>>() == key
+            || (e.kind == "import"
+                && ends.len() == 1
+                && e.import_info.as_ref().is_some_and(|i| {
+                    let full = format!(
+                        "{}{}",
+                        i.target,
+                        match (i.wildcard, i.recursive) {
+                            (true, true) => "::*::**",
+                            (true, false) => "::*",
+                            (false, true) => "::**",
+                            _ => "",
+                        }
+                    );
+                    full == ends[0] || i.target == ends[0]
+                }))
+    };
+    let mut matches: Vec<Eid> = cands.iter().copied().filter(exact).collect();
+    if matches.is_empty() && kind == "allocation" {
+        matches = cands
+            .iter()
+            .copied()
+            .filter(|c| {
+                p.ws.el(*c)
+                    .ends
+                    .iter()
+                    .map(|x| flat(x).replace("::", "."))
+                    .collect::<Vec<_>>()
+                    == loose
+            })
+            .collect();
+    }
+    match index {
+        None if matches.len() == 1 => Some(matches[0]),
+        None => None,
+        Some(i) => matches.get(i).copied(),
+    }
+}
+
+/// `statementFingerprint` (`src/diagram/resolve.ts`): the first 12 hex digits of the SHA-1 of the
+/// statement's source text with whitespace collapsed, a NUL and its ordinal.
+pub fn statement_fingerprint(p: &Project, el: Eid, ordinal: usize) -> String {
+    let e = p.el(el);
+    let text = p
+        .doc_of(el)
+        .and_then(|d| d.text.get(e.span.start..e.span.end))
+        .unwrap_or("");
+    let norm = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let digest = sha1(format!("{norm}\u{0}{ordinal}").as_bytes());
+    digest
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect::<String>()[..12]
+        .to_string()
+}
+
+fn sha1(data: &[u8]) -> [u8; 20] {
+    let mut h: [u32; 5] = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0];
+    let mut msg = data.to_vec();
+    msg.push(0x80);
+    while msg.len() % 64 != 56 {
+        msg.push(0);
+    }
+    msg.extend_from_slice(&((data.len() as u64) * 8).to_be_bytes());
+    for chunk in msg.chunks(64) {
+        let mut w = [0u32; 80];
+        for (i, word) in chunk.chunks(4).enumerate() {
+            w[i] = u32::from_be_bytes([word[0], word[1], word[2], word[3]]);
+        }
+        for i in 16..80 {
+            w[i] = (w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]).rotate_left(1);
+        }
+        let [mut a, mut b, mut c, mut d, mut e] = h;
+        for (i, wi) in w.iter().enumerate() {
+            let (f, k) = match i {
+                0..=19 => ((b & c) | (!b & d), 0x5A827999u32),
+                20..=39 => (b ^ c ^ d, 0x6ED9EBA1),
+                40..=59 => ((b & c) | (b & d) | (c & d), 0x8F1BBCDC),
+                _ => (b ^ c ^ d, 0xCA62C1D6),
+            };
+            let t = a
+                .rotate_left(5)
+                .wrapping_add(f)
+                .wrapping_add(e)
+                .wrapping_add(k)
+                .wrapping_add(*wi);
+            e = d;
+            d = c;
+            c = b.rotate_left(30);
+            b = a;
+            a = t;
+        }
+        h = [
+            h[0].wrapping_add(a),
+            h[1].wrapping_add(b),
+            h[2].wrapping_add(c),
+            h[3].wrapping_add(d),
+            h[4].wrapping_add(e),
+        ];
+    }
+    let mut out = [0u8; 20];
+    for (i, v) in h.iter().enumerate() {
+        out[4 * i..4 * i + 4].copy_from_slice(&v.to_be_bytes());
+    }
+    out
+}
+
+/// The statement of a `statement` tool argument (`{ owner, kind, ends, index?, fingerprint? }`):
+/// `Ok(None)` when it names no statement. With `check_stale` a given `fingerprint` must still match
+/// (`staleCheck`).
+pub fn statement_arg(
+    ctx: &ToolContext,
+    s: &Value,
+    check_stale: bool,
+) -> Result<Option<Eid>, String> {
+    let p = ctx.project;
+    let owner = s["owner"].as_str().unwrap_or_default();
+    let kind = s["kind"].as_str().unwrap_or_default();
+    let ends: Vec<String> = s["ends"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| x.as_str().map(String::from))
+                .collect()
         })
-        .nth(index)
+        .unwrap_or_default();
+    let index = s["index"].as_u64().map(|i| i as usize);
+    let Some(el) = locate_statement(p, owner, kind, &ends, index) else {
+        return Ok(None);
+    };
+    if check_stale {
+        if let Some(f) = s["fingerprint"].as_str() {
+            if f != statement_fingerprint(p, el, index.unwrap_or(0)) {
+                return Err("That statement is no longer the one that was read (the model changed since the locator was listed). Read the diagram again with sysml_read_diagram and use the new locator and fingerprint. Nothing was changed.".into());
+            }
+        }
+    }
+    Ok(Some(el))
 }
 
 /// `ModelService.inheritedRefusal`: the refusal for an edit of a feature `t.context` only inherits.
@@ -200,7 +356,16 @@ pub fn resolve_type(p: &Project, text: &str, from: Eid) -> Result<Eid, String> {
 /// Plan one operation; a refusal becomes the tool sentence.
 pub fn planned(p: &Project, op: &Op) -> Result<Plan, String> {
     p.plan(op).map_err(|r| {
-        if r.refused.contains(" is already ") {
+        let same_visibility = r.refused.contains(" is already ")
+            && [
+                "public.",
+                "private.",
+                "protected.",
+                "without a visibility keyword.",
+            ]
+            .iter()
+            .any(|v| r.refused.ends_with(v));
+        if same_visibility {
             "Nothing to change: the element already has these values. No files were changed."
                 .to_string()
         } else {

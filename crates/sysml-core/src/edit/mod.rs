@@ -7,6 +7,7 @@
 //! content or KerML; the edited text must not parse with more errors than before; a rename must
 //! keep every resolvable reference resolving to the same declaration. Offsets are byte offsets.
 
+mod add_element;
 mod behavior;
 mod behavior_model;
 mod comment;
@@ -69,6 +70,7 @@ pub use diagrams::{
 pub use find_replace::{FindReplaceItem, FindReplaceOptions, FindReplacePreview, Scope};
 pub use kinds::{relationship_kinds, KindEntry};
 pub use shorthand::{looks_like_shorthand, parse_shorthand, Shorthand, ShorthandError};
+pub use tagging::{MetadataSpec, MetadataValue};
 pub use text::apply_edits;
 
 /// One text edit: replace `start..end` (byte offsets) of `uri` with `new_text`.
@@ -247,6 +249,26 @@ pub enum Op {
         direction: Option<String>,
         #[serde(default)]
         position: Position,
+    },
+    /// Create a member of `owner` the way the agent tool does: the type is an element (written
+    /// through the reference writer, adding an import), with optional documentation, metadata and
+    /// attribute value in the same edit.
+    AddElement {
+        owner: String,
+        kind: String,
+        name: Option<String>,
+        #[serde(rename = "shortName")]
+        short_name: Option<String>,
+        #[serde(rename = "typeId")]
+        type_id: Option<String>,
+        multiplicity: Option<String>,
+        direction: Option<String>,
+        #[serde(rename = "ref")]
+        is_ref: Option<bool>,
+        documentation: Option<String>,
+        #[serde(default)]
+        metadata: Vec<tagging::MetadataSpec>,
+        value: Option<tagging::MetadataValue>,
     },
     Rename {
         id: String,
@@ -764,7 +786,12 @@ impl Project {
         self.docs.iter().find(|d| d.slot == id.doc)
     }
 
+    /// The element of a planner ID, or of `qn:<qualified name>`, which also names library
+    /// elements (they have no planner ID; they can only be referred to, never edited).
     pub fn eid_of_id(&self, id: &str) -> Option<Eid> {
+        if let Some(qn) = id.strip_prefix("qn:") {
+            return self.ws.with_qualified_name(qn).first().copied();
+        }
         let &(d, el) = self.by_id.get(id)?;
         Some(Eid {
             doc: self.docs[d].slot,
@@ -843,6 +870,7 @@ impl Project {
         };
         match op {
             Op::Create { owner, .. } => insert::plan_create(self, by_id(owner)?, op),
+            Op::AddElement { owner, .. } => add_element::plan_add_element(self, by_id(owner)?, op),
             Op::Rename { id, new_name } => rename::plan_rename(self, by_id(id)?, new_name),
             Op::Delete { id } => delete::plan_delete(self, by_id(id)?),
             Op::SetShortName { id, short_name } => {
