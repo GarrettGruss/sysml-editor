@@ -21,33 +21,13 @@
  },
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/VehicleGeometryAndCoordinateFrames.sysml delete \"VehicleGeometryAndCoordinateFrames::vehicle::leftFrontWheel\" {}",
-  "reason": "names inherited from library types (e.g. `:>> elements` of Array, `redefines subcomponents`) are resolved by TypeScript but not by the Rust resolver (inherited_lookup skips library supertypes), so Rust reports more unjudged references",
-  "side": "typescript"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/VehicleGeometryAndCoordinateFrames.sysml delete \"VehicleGeometryAndCoordinateFrames::vehicle::leftRearWheel::coordinateFrame::transformation::source\" {}",
-  "reason": "names inherited from library types (e.g. `:>> elements` of Array, `redefines subcomponents`) are resolved by TypeScript but not by the Rust resolver (inherited_lookup skips library supertypes), so Rust reports more unjudged references",
-  "side": "typescript"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/VehicleGeometryAndCoordinateFrames.sysml delete \"VehicleGeometryAndCoordinateFrames::vehicle::plusXAxis\" {}",
-  "reason": "names inherited from library types (e.g. `:>> elements` of Array, `redefines subcomponents`) are resolved by TypeScript but not by the Rust resolver (inherited_lookup skips library supertypes), so Rust reports more unjudged references",
-  "side": "typescript"
+  "reason": "only the informational unjudged-reference count differs (Rust 4 and 3, TS 8 and 7): Rust now follows library supertypes and resolves more tokens (`:>> elements` of Array); the planned edits are identical, so neither side is wrong",
+  "side": "neither"
  },
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/VehicleGeometryAndCoordinateFrames.sysml delete \"VehicleGeometryAndCoordinateFrames::vehicle::rightFrontWheel::coordinateFrame::transformation\" {}",
-  "reason": "names inherited from library types (e.g. `:>> elements` of Array, `redefines subcomponents`) are resolved by TypeScript but not by the Rust resolver (inherited_lookup skips library supertypes), so Rust reports more unjudged references",
-  "side": "typescript"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml delete \"AnalysisIndividualExample::VehicleQuantities::DistancePerVolumeUnit::volumePF\" {}",
-  "reason": "names inherited from library types (e.g. `:>> elements` of Array, `redefines subcomponents`) are resolved by TypeScript but not by the Rust resolver (inherited_lookup skips library supertypes), so Rust reports more unjudged references",
-  "side": "typescript"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml delete \"VehicleMasses::CarPart\" {}",
-  "reason": "names inherited from library types (e.g. `:>> elements` of Array, `redefines subcomponents`) are resolved by TypeScript but not by the Rust resolver (inherited_lookup skips library supertypes), so Rust reports more unjudged references",
-  "side": "typescript"
+  "reason": "only the informational unjudged-reference count differs (Rust 4 and 3, TS 8 and 7): Rust now follows library supertypes and resolves more tokens (`:>> elements` of Array); the planned edits are identical, so neither side is wrong",
+  "side": "neither"
  },
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Metadata Examples/RequirementMetadataExample.sysml setVisibility \"RequirementMetadataExample::deliverPayload::payloadMassLimit\" {\"visibility\":\"private\"}",

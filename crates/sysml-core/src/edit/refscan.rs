@@ -88,7 +88,7 @@ fn resolve_prefixes(
             .map(|s| if s == "$" { s.clone() } else { quote_name(s) })
             .collect::<Vec<_>>()
             .join("::");
-        let cands = r.resolve_all(&prefix, scope);
+        let cands = r.resolve_all_for(&prefix, scope, holder);
         let mut found = cands
             .iter()
             .find(|c| targets.contains(c) && **c != holder)
