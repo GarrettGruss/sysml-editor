@@ -28,6 +28,8 @@ export type { Gesture, ReqGesture };
 // Structural copies of the extension's test API (importing src/ would pull the whole bundle into this compile).
 export interface ModelNode { id: string; uri: string; kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" | "group" | "link" }
 export interface TestApi {
+  rustClient?: unknown;
+  rustTree?: unknown;
   /** The Markdown preview: reports from the preview script when `setReporting(true)` (a click on a link to a scratch file). */
   markdownPreview: { setReporting(on: boolean): void; stats(): string; renderLog(): readonly { revision: number; lines: number }[] };
   model: { ready: Promise<void>; index: { uris(): string[]; isReadOnly(u: string): boolean; getDocument(u: string): { errors: unknown[]; detailsPending?: boolean } | undefined; findByQualifiedName(qn: string): readonly unknown[]; pendingDetails(): string[]; readonly revision: number } };
@@ -172,6 +174,7 @@ export async function run(): Promise<void> {
   await api.model.ready;
   // The Elements view is the default; the suites below read the top-level elements of the workspace files through it (see elementRoots).
   const defaultFilter = api.provider.filter;
+  if (process.env.SYSML_EXPECT_CORE === "rust") assert.ok(api.rustClient && api.rustTree, "this window runs with sysml.core rust");
 
   const ix = api.model.index;
   const labelOf = (n: ModelNode) => String(api.provider.getTreeItem(n).label);

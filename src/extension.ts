@@ -33,7 +33,7 @@ import { registerDiagramDiagnostics } from "./diagnostics/diagram-publisher.js";
 import { MarkdownPreview } from "./markdown/preview.js";
 import { showError, showInfo } from "./ui-messages.js";
 import { RustTreeProvider } from "./client/model-tree.js";
-import { RustModelTree, type TreeNodeDto } from "./client/model-requests.js";
+import { RustModelTree } from "./client/model-requests.js";
 import { startCompare, type CompareHandle } from "./client/compare-glue.js";
 import { configuredCore, promptReloadOnCoreChange, startRustClient, type RustClient } from "./client/index.js";
 
@@ -80,11 +80,11 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const provider = new ModelTreeProvider(model.index, undefined, context.workspaceState, model.onDidChangeFolders);
   provider.logger = logger;
   const dnd = new ModelTreeDragAndDrop(model.index);
-  // With sysml.core rust the Model view lists what the server's model/tree answers (refreshed on model/changed).
+  // With sysml.core rust the server's model/tree is still fetched (rustTree, the contract the server is tested through), but the
+  // Model view itself is the one presentation: folders, filters, sorting, diagrams, drag and drop and context actions live in
+  // ModelTreeProvider, over the workspace index the editing paths share (#536).
   const rustTree = rustClient && core === "rust" ? new RustTreeProvider(new RustModelTree(rustClient.requests)) : undefined;
-  const view = rustTree
-    ? (vscode.window.createTreeView<TreeNodeDto>(VIEW_ID, { treeDataProvider: rustTree, showCollapseAll: true }) as unknown as vscode.TreeView<ModelNode>)
-    : vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
+  const view = vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
 
   const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m), logger);
   const files = new DiagramFiles();
