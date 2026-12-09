@@ -75,6 +75,42 @@ fn edit_verbs_not_implemented() {
 }
 
 #[test]
+fn diagram_migrate_writes_v2_and_backup() {
+    let d = std::env::temp_dir().join(format!("sysml-cli-mig-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("m.sysml"), "package P { part def A; }").unwrap();
+    let v1 = r#"{"version":1,"kind":"general","root":"P","sources":["m.sysml"],"nodes":[{"id":"n1","ref":"P::A"},{"id":"n2","ref":"P::Gone"}],"edges":[]}"#;
+    std::fs::write(d.join("x.sysmld"), v1).unwrap();
+    let out = Command::cargo_bin("sysml")
+        .unwrap()
+        .args([
+            "diagram",
+            "migrate",
+            "x.sysmld",
+            "--format",
+            "json",
+            "--workspace",
+        ])
+        .arg(&d)
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(v["data"]["files"][0]["status"], "unresolved");
+    assert_eq!(v["data"]["files"][0]["unresolvedRefs"], 1);
+    assert_eq!(
+        std::fs::read_to_string(d.join("x.sysmld.v1.bak")).unwrap(),
+        v1
+    );
+    assert!(std::fs::read_to_string(d.join("x.sysmld"))
+        .unwrap()
+        .contains("\"version\": 2"));
+    assert!(d.join(".sysml/ids.json").exists());
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
 fn usage_errors_exit_2() {
     for args in [
         &["parse", "--bogus"][..],
