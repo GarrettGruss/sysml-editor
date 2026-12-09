@@ -1270,7 +1270,11 @@ impl Server {
                                 .or_insert_with(|| ev.uri.clone());
                             self.paths.insert(key.clone(), path);
                         }
+                        // A late delete notice of a file written again since (rm and re-create of the same path)
+                        // must not drop the new file: the disk decides.
+                        let on_disk = self.paths.get(&key).is_some_and(|p| p.is_file());
                         if ev.typ == FileChangeType::DELETED
+                            && !on_disk
                             && !(self.open.contains(&key) && self.dirty.contains(&key))
                         {
                             affected.extend(self.engine.remove(&key));
