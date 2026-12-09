@@ -59,11 +59,6 @@ pub struct DiagramRefs {
     pub refs: Vec<String>,
 }
 
-/// Statements of behavior that lose an end (replaced by `behavior::describe_dependents` once merged).
-fn describe_dependents(_p: &Project, _el: Eid) -> Vec<String> {
-    Vec::new()
-}
-
 fn within(p: &Project, e: Eid, root: Eid) -> bool {
     let mut x = Some(e);
     while let Some(y) = x {
@@ -237,7 +232,7 @@ pub(super) fn plan_delete_impact(
             }
         }
     }
-    for s in describe_dependents(p, el) {
+    for s in super::behavior::describe_dependents(p, el) {
         if !relationships.contains(&s) {
             relationships.push(s);
         }
