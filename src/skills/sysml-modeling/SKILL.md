@@ -14,12 +14,28 @@ The SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or
 3. Title it `fix(<area>): …` or `feat(<area>): …`. In the body give the editor version, the current behavior, the expected behavior, and a minimal example: a small `.sysml` file and, for diagrams, the `.sysmld` file, plus the steps to see it.
 4. File with `gh issue create --repo GarrettGruss/sysml-editor`, then give the user the issue link and carry on with the task.
 
-The tools only work while VS Code is open on the workspace with the SysML Editor extension. They see the same model as the editor, including unsaved edits.
+## CLI first, MCP for the live session
 
-## Connect
+Read and edit the model with the `sysml` command line (the release binary, installed with the installer; there is no npm package). It costs fewer tokens than the MCP tool schemas and works in a shell, in CI and in scripts. Each call goes to the running VS Code server of the workspace when there is one, so it sees unsaved edits; otherwise it runs on the files on disk. Learn a command from `sysml <command> -h`, which ends with examples. Add `--format json` to get data back; a refusal exits 1 with the reason and changes nothing.
 
-- Inside VS Code the tools are available directly (Language Model Tools or MCP).
-- From a harness outside VS Code, add the stdio bridge (`node <extension path>/dist/mcp-bridge.js`; optionally `--workspace <absolute folder>` to choose a window). It finds the running server through `~/.sysml-editor/servers/*.json`, preferring the window whose folder contains the current directory. If it prints `VS Code must be open on this workspace`, ask the user to open that folder.
+```
+sysml validate
+sysml query --name 'Engine*' --format json
+sysml query --qualified-name Vehicle::engine --format json
+sysml create part engine --in Vehicle --file model/vehicle.sysml --dry-run --format json
+sysml rename --qualified-name Vehicle::engine motor --dry-run --format json
+sysml delete --qualified-name Vehicle::engine --dry-run --format json
+sysml set --qualified-name Vehicle::engine type=Engine multiplicity=2
+sysml relate satisfy --from Vehicle --to Reqs::MaxMass --dry-run
+sysml tool sysml_relationship_kinds --args '{"source":"Vehicle::engine","target":"Vehicle::transmission"}' --format json
+```
+
+- `sysml tool NAME --args JSON` (or `--args-file FILE`) reaches every model tool named below, so any `sysml_*` tool in this skill has a CLI form. Pass `--format json` to get the tool output unchanged. The `sysml_ui_*` tools, `sysml_get_editor_context` and screenshots need the live editor and are MCP-only; `sysml tool NAME` refuses them with exit 2.
+- Preview with `--dry-run` (`create`, `rename`, `delete`, `set`, `relate`) before you write.
+- If two VS Code windows serve one folder the command fails with exit 4 and lists them; choose with `--pid PID`, `--prefer-dev` or `SYSML_SERVER_PID`. `sysml mcp status` lists the live servers.
+- Clients without a shell use the MCP server instead: `sysml mcp` (stdio; `sysml mcp install` registers it with Claude Code; `--workspace <absolute folder>` picks a workspace). If it prints `VS Code must be open on this workspace`, ask the user to open that folder.
+
+The sections below name the model tools; call each through `sysml tool NAME`, or directly over MCP.
 
 ## Read before you write
 
