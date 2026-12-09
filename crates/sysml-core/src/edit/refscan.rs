@@ -88,15 +88,6 @@ fn resolve_prefixes(
             .find(|c| targets.contains(c) && **c != holder)
             .or(cands.iter().find(|c| **c != holder))
             .copied();
-        if i == 0 && found.is_none() && r.workspace().el(holder).name_implicit {
-            // An implicitly named redefinition resolved to itself: look in what its owner inherits.
-            found = r.supertypes(holder).into_iter().find(|&m| {
-                let e = r.workspace().el(m);
-                m != holder
-                    && (e.name.as_deref() == Some(&segs[0])
-                        || e.short_name.as_deref() == Some(&segs[0]))
-            });
-        }
         if found.is_none() && i > 0 {
             if let Some(prev) = out[i - 1] {
                 found = r

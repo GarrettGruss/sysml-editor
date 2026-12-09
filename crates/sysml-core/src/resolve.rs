@@ -337,6 +337,10 @@ impl<'w> Resolver<'w> {
                         {
                             continue;
                         }
+                        // An implicitly named redefinition is not found through its own type.
+                        if Some(m) == from && e.name_implicit {
+                            continue;
+                        }
                         if matches(e, seg) {
                             push_unique(&mut out, m);
                         } else if redefines_name(e, seg) {
