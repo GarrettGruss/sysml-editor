@@ -33,6 +33,7 @@ sysml tool sysml_relationship_kinds --args '{"source":"Vehicle::engine","target"
 - `sysml tool NAME --args JSON` (or `--args-file FILE`) reaches every model tool named below, so any `sysml_*` tool in this skill has a CLI form. Pass `--format json` to get the tool output unchanged. The `sysml_ui_*` tools, `sysml_get_editor_context` and screenshots need the live editor and are MCP-only; `sysml tool NAME` refuses them with exit 2.
 - Preview with `--dry-run` (`create`, `rename`, `delete`, `set`, `relate`) before you write.
 - If two VS Code windows serve one folder the command fails with exit 4 and lists them; choose with `--pid PID`, `--prefer-dev` or `SYSML_SERVER_PID`. `sysml mcp status` lists the live servers.
+- `sysml skills -p` installs these skills into `./.claude/skills` (`-d DIR` for another folder, `-f` to overwrite, `-n` to preview).
 - Clients without a shell use the MCP server instead: `sysml mcp` (stdio; `sysml mcp install` registers it with Claude Code; `--workspace <absolute folder>` picks a workspace). If it prints `VS Code must be open on this workspace`, ask the user to open that folder.
 
 The sections below name the model tools; call each through `sysml tool NAME`, or directly over MCP.

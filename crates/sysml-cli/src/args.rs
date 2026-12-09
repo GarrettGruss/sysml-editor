@@ -217,6 +217,21 @@ pub enum Command {
         #[command(subcommand)]
         sub: Option<ServerSub>,
     },
+    /// Install the agent skills bundled in this binary
+    Skills {
+        /// Install into ./.claude/skills instead of ~/.claude/skills
+        #[arg(short = 'p', long, conflicts_with = "dir")]
+        project: bool,
+        /// Install into this folder
+        #[arg(short = 'd', long, value_name = "DIR")]
+        dir: Option<PathBuf>,
+        /// Overwrite skills that differ from the bundled version
+        #[arg(short = 'f', long)]
+        force: bool,
+        /// Show what would be installed without writing
+        #[arg(short = 'n', long)]
+        dry_run: bool,
+    },
     /// Run the MCP server on stdio for an agent
     Mcp {
         #[command(flatten)]
@@ -267,6 +282,7 @@ impl Command {
             Command::Tool { .. } => "tool",
             Command::Server { .. } => "server",
             Command::Mcp { .. } => "mcp",
+            Command::Skills { .. } => "skills",
         }
     }
 }
