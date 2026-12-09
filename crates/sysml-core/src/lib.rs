@@ -2,6 +2,7 @@
 
 pub mod assist;
 pub mod cst;
+pub mod ids;
 pub mod lexer;
 pub mod model;
 pub mod nav;
