@@ -62,6 +62,7 @@ const DIAGRAM_TOOLS: &[&str] = &[
     "sysml_create_diagram",
     "sysml_add_to_diagram",
     "sysml_shown_in",
+    "sysml_dodaf_generate",
 ];
 
 #[derive(Default)]

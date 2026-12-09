@@ -15,6 +15,8 @@ mod behavior_tools;
 mod diagram_model;
 mod diagram_tools;
 mod dodaf;
+mod dodaf_gen;
+mod dodaf_tables;
 mod edit_tools;
 mod guide_tool;
 mod package_tools;

@@ -132,7 +132,7 @@ fn derivation(ctx: &ToolContext, n: N) -> Option<Relation> {
     })
 }
 
-fn is_action_like(kind: &str) -> bool {
+pub(super) fn is_action_like(kind: &str) -> bool {
     matches!(kind, "action" | "action def" | "perform" | "perform action")
 }
 
@@ -675,7 +675,7 @@ fn visible_document(doc: &Value) -> Value {
     out
 }
 
-fn is_reference_usage(ctx: &ToolContext, e: Eid) -> bool {
+pub(super) fn is_reference_usage(ctx: &ToolContext, e: Eid) -> bool {
     let mut t = source_text(ctx, e).trim_start();
     loop {
         if let Some(rest) = t.strip_prefix('#') {
@@ -1488,7 +1488,7 @@ pub(super) fn set_members(
 // ---------------------------------------------------------------- create.ts (createDiagram)
 
 /// `isStructure`: a part, item, interface or connection definition or usage.
-fn is_structure(kind: &str) -> bool {
+pub(super) fn is_structure(kind: &str) -> bool {
     let words: Vec<&str> = kind.split(' ').collect();
     let n = words.len();
     let base = if words[n - 1] == "def" && n >= 2 {
@@ -1499,14 +1499,14 @@ fn is_structure(kind: &str) -> bool {
     matches!(base, "part" | "item" | "interface" | "connection")
 }
 
-fn owns_messages(ctx: &ToolContext, e: Eid) -> bool {
+pub(super) fn owns_messages(ctx: &ToolContext, e: Eid) -> bool {
     bm::members_of(ctx.project, e)
         .into_iter()
         .any(|m| bm::kind(ctx.project, N::El(m)) == "message")
 }
 
 /// `rootProblem`: why `root` cannot be the root of a diagram of `kind`.
-fn root_problem(ctx: &ToolContext, kind: &str, root: Eid) -> Option<String> {
+pub(super) fn root_problem(ctx: &ToolContext, kind: &str, root: Eid) -> Option<String> {
     let x = ctx.project.ws.el(root);
     let k = bm::eff_kind(x);
     let what = match &x.name {

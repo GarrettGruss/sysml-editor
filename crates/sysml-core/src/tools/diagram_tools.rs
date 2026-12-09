@@ -91,7 +91,7 @@ fn writable(ctx: &ToolContext) -> Result<(), String> {
 }
 
 /// The URI prefix that turns a workspace-relative path into a URI, from any workspace document.
-fn root_of(ctx: &ToolContext) -> Option<String> {
+pub(super) fn root_of(ctx: &ToolContext) -> Option<String> {
     ctx.project
         .docs
         .iter()
@@ -132,6 +132,11 @@ fn files(ctx: &ToolContext) -> Vec<File> {
         .collect();
     out.sort_by(|a, b| a.path.cmp(&b.path));
     out
+}
+
+/// Workspace-relative paths of the diagram files.
+pub(super) fn diagram_paths(ctx: &ToolContext) -> Vec<String> {
+    files(ctx).into_iter().map(|f| f.path).collect()
 }
 
 /// Why a file is not a readable diagram, as `$.path message`.

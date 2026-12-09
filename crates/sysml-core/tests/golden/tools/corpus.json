@@ -81,6 +81,18 @@
    "test/fixtures/workspace-basic/ports.sysml",
    "test/fixtures/workspace-basic/requirements.sysml"
   ],
+  "test/fixtures/dodaf-example+DoDAF": [
+   "test/fixtures/dodaf-example/Rescue.sysml",
+   "resources/dodaf/DoDAF.sysml"
+  ],
+  "test/fixtures/run12+DoDAF": [
+   "test/fixtures/run12/model.sysml",
+   "resources/dodaf/DoDAF.sysml"
+  ],
+  "test/fixtures/run13+DoDAF": [
+   "test/fixtures/run13/model.sysml",
+   "resources/dodaf/DoDAF.sysml"
+  ],
   "test/fixtures/workspace-basic": [
    "test/fixtures/workspace-basic/ports.sysml",
    "test/fixtures/workspace-basic/vehicle.sysml",
@@ -98,6 +110,19 @@
    "test/fixtures/run12/Model-SV-4.sysmld"
   ],
   "test/fixtures/run13": [
+   "test/fixtures/run13/Model-CV-2.sysmld",
+   "test/fixtures/run13/Model-OV-2.sysmld",
+   "test/fixtures/run13/Model-OV-5b.sysmld",
+   "test/fixtures/run13/Model-SV-1-Structure.sysmld",
+   "test/fixtures/run13/Model-SV-2.sysmld",
+   "test/fixtures/run13/Model-SV-4.sysmld"
+  ],
+  "test/fixtures/run12+DoDAF": [
+   "test/fixtures/run12/Model-OV-2.sysmld",
+   "test/fixtures/run12/Model-OV-5b.sysmld",
+   "test/fixtures/run12/Model-SV-4.sysmld"
+  ],
+  "test/fixtures/run13+DoDAF": [
    "test/fixtures/run13/Model-CV-2.sysmld",
    "test/fixtures/run13/Model-OV-2.sysmld",
    "test/fixtures/run13/Model-OV-5b.sysmld",
@@ -201113,6 +201138,1467 @@
    },
    "ok": false,
    "error": "\"Ports\" is standard library content, which is read-only."
+  },
+  {
+   "workspace": "test/fixtures/dodaf-example+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "addLibrary": true
+   },
+   "ok": true,
+   "result": {
+    "library": "copied",
+    "path": "DoDAF.sysml"
+   },
+   "texts": {
+    "DoDAF.sysml": "/*\n * DoDAF 2.02 annotation library (design D76, D85).\n *\n * Annotate model elements with these metadata definitions, for example\n *   #OperationalPerformer part soldier : Soldier;\n * The DoDAF generator selects elements only by these annotations; it never guesses roles from names.\n * The names follow UAF. Each definition below notes the DoDAF 2.02 term it stands for.\n */\npackage DoDAF {\n    private import ScalarValues::*;\n\n    /* AV-1 Overview and Summary Information. Put on the architecture root package. */\n    metadata def ArchitectureDescription {\n        doc /* DoDAF AV-1. */\n        attribute purpose : String;\n        attribute scope : String;\n        attribute viewpointName : String;\n        attribute dateCreated : String;\n        attribute dateModified : String;\n    }\n\n    /* CV-2 Capability Taxonomy element; the capability text is its documentation. */\n    metadata def Capability {\n        doc /* DoDAF Capability (CV-1, CV-2). */\n    }\n\n    /* CV-1 Vision text attached to a capability. */\n    metadata def Vision {\n        doc /* DoDAF CV-1 Vision. */\n        attribute text : String;\n    }\n\n    /* DoDAF Performer in OV-1 and OV-2. */\n    metadata def OperationalPerformer {\n        doc /* DoDAF Performer (operational). */\n    }\n\n    /* DoDAF Operational Activity in OV-5a and OV-5b. */\n    metadata def OperationalActivity {\n        doc /* DoDAF Operational Activity. */\n    }\n\n    /* DoDAF Resource Flow in OV-2 (an item flowing between performers). */\n    metadata def OperationalExchange {\n        doc /* DoDAF Operational Resource Flow. */\n    }\n\n    /* DoDAF Organization in OV-4. */\n    metadata def Organization {\n        doc /* DoDAF Organization. */\n    }\n\n    /* DoDAF System (resource performer) in SV-1 and SV-2. */\n    metadata def System {\n        doc /* DoDAF System. */\n    }\n\n    /* DoDAF System Function in SV-4 and SV-5a. */\n    metadata def SystemFunction {\n        doc /* DoDAF System Function (SV-4 function). */\n    }\n\n    /* DoDAF Standard in StdV-1. */\n    metadata def Standard {\n        doc /* DoDAF Standard. */\n    }\n\n    /* OV-1 graphic supplied by the author; copied into the output instead of drawing a diagram (D81). */\n    metadata def OV1Graphic {\n        doc /* DoDAF OV-1 graphic. */\n        attribute path : String;\n    }\n}\n"
+   }
+  },
+  {
+   "workspace": "test/fixtures/dodaf-example+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {},
+   "ok": false,
+   "error": "`root` is required unless `addLibrary` is true."
+  },
+  {
+   "workspace": "test/fixtures/dodaf-example+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Nope::X",
+    "plan": true
+   },
+   "ok": false,
+   "error": "No element with qualified name \"Nope::X\". Use sysml_get_element_tree to find qualified names."
+  },
+  {
+   "workspace": "test/fixtures/dodaf-example+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Rescue",
+    "folder": "../x",
+    "plan": true
+   },
+   "ok": false,
+   "error": "Invalid folder \"../x\": path must not contain empty, . or .. segments."
+  },
+  {
+   "workspace": "test/fixtures/dodaf-example+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Rescue"
+   },
+   "ok": true,
+   "result": {
+    "document": "docs/dodaf/Rescue.md",
+    "planOnly": false,
+    "views": [
+     {
+      "id": "AV-1",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "AV-2",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "CV-1",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "CV-2",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/dodaf-example/Rescue-CV-2.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "OV-1",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/dodaf-example/Rescue-OV-1.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "OV-2",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/dodaf-example/Rescue-OV-2.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "OV-4",
+      "form": "tree",
+      "status": "written"
+     },
+     {
+      "id": "OV-5a",
+      "form": "tree",
+      "status": "written"
+     },
+     {
+      "id": "OV-5b",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/dodaf-example/Rescue-OV-5b-HandleIncident.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "OV-6c",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/dodaf-example/Rescue-OV-6c.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-1",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/dodaf-example/Rescue-SV-1.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images; structure: test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld"
+     },
+     {
+      "id": "SV-1-Structure",
+      "form": "diagram",
+      "status": "skipped",
+      "diagram": "test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld",
+      "diagramCreated": true,
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-2",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/dodaf-example/Rescue-SV-2.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-4",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/dodaf-example/Rescue-SV-4.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-5a",
+      "form": "matrix",
+      "status": "written"
+     },
+     {
+      "id": "SV-10c",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/dodaf-example/Rescue-SV-10c.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "StdV-1",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "DIV-2",
+      "form": "table",
+      "status": "written"
+     }
+    ],
+    "gaps": [
+     {
+      "view": "CV-2",
+      "message": "CV-2 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "OV-1",
+      "message": "OV-1 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "OV-2",
+      "message": "OV-2 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "OV-5b",
+      "message": "OV-5b image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "OV-6c",
+      "message": "OV-6c image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-1",
+      "message": "SV-1 shows no interfaces: add `connect` statements (or interfaces) between the systems so it differs from SV-2."
+     },
+     {
+      "view": "SV-1",
+      "message": "SV-1 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-1-Structure",
+      "message": "SV-1 structure image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-2",
+      "message": "SV-2 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-4",
+      "message": "system functions are not performed by any system (RecordCall, ShowPosition): add `allocate <function> to <system>;` so each is drawn inside its system"
+     },
+     {
+      "view": "SV-4",
+      "message": "SV-4 shows system functions without flows to the others (RecordCall, ShowPosition): add `succession` or `flow` statements between the @SystemFunction actions"
+     },
+     {
+      "view": "SV-4",
+      "message": "SV-4 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-10c",
+      "message": "SV-10c image not exported: only the diagram view in VS Code draws diagram images"
+     }
+    ],
+    "missing": {}
+   },
+   "texts": {
+    "test/fixtures/dodaf-example/Rescue-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Rescue\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::RescueCapability\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Rescue::RescueCapability::DispatchCapability\",\n      \"parent\": \"n2\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Rescue::RescueCapability::LocateCapability\",\n      \"parent\": \"n2\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/dodaf-example/Rescue-OV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Rescue::dispatcher\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::dispatcher\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/dodaf-example/Rescue-OV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Rescue::dispatcher\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::dispatcher\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/dodaf-example/Rescue-OV-5b-HandleIncident.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Rescue::HandleIncident\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::HandleIncident\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::HandleIncident::receive\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Rescue::HandleIncident::dispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Rescue::HandleIncident::resolve\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Rescue::HandleIncident\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"receive\",\n          \"dispatch\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Rescue::HandleIncident\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"dispatch\",\n          \"resolve\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/dodaf-example/Rescue-OV-6c.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"sequence\",\n  \"root\": \"Rescue\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Rescue::dispatcher\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Rescue::responder\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Rescue::caller\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Rescue::reportIncident\",\n      \"source\": \"n6\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Rescue::sendTeam\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/dodaf-example/Rescue-SV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Rescue::callSystem\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::callSystem\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Rescue\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::CallSystem\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Rescue::MapSystem\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/dodaf-example/Rescue-SV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Rescue::callSystem\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::callSystem\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/dodaf-example/Rescue-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Rescue::RecordCall\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::RecordCall\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::ShowPosition\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/dodaf-example/Rescue-SV-10c.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"sequence\",\n  \"root\": \"Rescue\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Rescue::dispatcher\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Rescue::responder\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Rescue::caller\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Rescue::reportIncident\",\n      \"source\": \"n6\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Rescue::sendTeam\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "docs/dodaf/Rescue.md": "<!-- generated by sysml_dodaf_generate -->\n# Rescue DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Rescue |\n| Description | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |\n| Purpose | Show how an incident is received, dispatched and resolved |\n| Scope | One regional rescue service |\n| Viewpoint | Search and rescue |\n| Date created | 2026-01-10 |\n| Date modified | 2026-02-01 |\n\n## AV-2 Integrated Dictionary\n\n| Name | Kind | Definition |\n| --- | --- | --- |\n| caller | Performer | Person who reports the incident. |\n| CallSystem | Part |  |\n| callSystem | System (resource performer) | Records calls. |\n| DispatchCapability | Capability | Assign the nearest team. |\n| DispatchCenter | Organization | Takes calls and assigns teams. |\n| dispatcher | Performer | Person who assigns the team. |\n| FieldDivision | Organization | Teams that go out. |\n| HandleIncident | Operational Activity | Receive, dispatch and resolve an incident. |\n| IncidentReport | Data item |  |\n| incidentReport | Resource Flow (OV-2) | The report that moves between performers. |\n| iso22320 | Standard | Emergency management standard. |\n| LocateCapability | Capability | Find the position of the caller. |\n| MapSystem | Part |  |\n| mapSystem | System (resource performer) | Shows positions. |\n| RecordCall | System Function (SV-4) | Store the call details. |\n| Rescue | Architectural Description (AV-1) | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |\n| RescueCapability | Capability | Recover people in distress quickly. |\n| RescueService | Organization | The regional rescue service. |\n| responder | Performer | Person who reaches the incident. |\n| ShowPosition | System Function (SV-4) | Display the caller position. |\n| Team1 | Organization | First response team. |\n\n## CV-1 Vision\n\n| Capability | Description | Vision |\n| --- | --- | --- |\n| RescueCapability | Recover people in distress quickly. | Every call is answered within one minute. |\n| DispatchCapability | Assign the nearest team. | No call is left waiting. |\n| LocateCapability | Find the position of the caller. | Position known within 50 metres. |\n\n## CV-2 Capability Taxonomy\n\n_No capability specialises another; the taxonomy is flat._\n\n_The image for this view could not be produced._\n\n## OV-1 High-Level Operational Concept Graphic\n\nShow how an incident is received, dispatched and resolved\n\n_This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._\n\n_The image for this view could not be produced._\n\n## OV-2 Operational Resource Flow Description\n\n_The image for this view could not be produced._\n\n## OV-4 Organizational Relationships Chart\n\n| Level | Organization | Description |\n| --- | --- | --- |\n| 1 | RescueService | The regional rescue service. |\n| 2 | &nbsp;&nbsp;DispatchCenter | Takes calls and assigns teams. |\n| 2 | &nbsp;&nbsp;FieldDivision | Teams that go out. |\n| 3 | &nbsp;&nbsp;&nbsp;&nbsp;Team1 | First response team. |\n\n## OV-5a Operational Activity Decomposition Tree\n\n| Level | Activity | Description |\n| --- | --- | --- |\n| 1 | HandleIncident | Receive, dispatch and resolve an incident. |\n| 2 | &nbsp;&nbsp;receive | Take the call. |\n| 2 | &nbsp;&nbsp;dispatch | Send a team. |\n| 2 | &nbsp;&nbsp;resolve | Resolve the incident. |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n## OV-6c Event-Trace Description\n\n_The image for this view could not be produced._\n\n## SV-1 Systems Interface Description\n\n_No interfaces between systems are modelled._\n\n_The image for this view could not be produced._\n\n## SV-2 Systems Resource Flow Description\n\n_No resource flows between systems are modelled._\n\n_The image for this view could not be produced._\n\n## SV-4 Systems Functionality Description\n\nThe system functions and the functional flows between them. No system is recorded as performing them, so they are not drawn inside systems.\n\n_The image for this view could not be produced._\n\n## SV-5a Operational Activity to Systems Function Traceability Matrix\n\n| Activity / Function | RecordCall | ShowPosition |\n| --- | --- | --- |\n| HandleIncident | X | X |\n\nThe model has no requirements to trace.\n\n## SV-10c Systems Event-Trace Description\n\n_The image for this view could not be produced._\n\n## StdV-1 Standards Profile\n\n| Standard | Identifier | Title | Cited by |\n| --- | --- | --- | --- |\n| iso22320 | ISO 22320 | Emergency management | audit |\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| IncidentReport | id | String | \\[1\\] |\n| IncidentReport | location | String | \\[1\\] |\n| IncidentReport | notes | String | \\[0..1\\] |\n"
+   }
+  },
+  {
+   "workspace": "test/fixtures/dodaf-example+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Rescue",
+    "plan": true
+   },
+   "ok": true,
+   "result": {
+    "document": "docs/dodaf/Rescue.md",
+    "planOnly": true,
+    "views": [
+     {
+      "id": "AV-1",
+      "form": "table",
+      "status": "planned"
+     },
+     {
+      "id": "AV-2",
+      "form": "table",
+      "status": "planned"
+     },
+     {
+      "id": "CV-1",
+      "form": "table",
+      "status": "planned"
+     },
+     {
+      "id": "CV-2",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/dodaf-example/Rescue-CV-2.sysmld",
+      "diagramCreated": false,
+      "note": "No capability specialises another, so the taxonomy is flat; relate capabilities with `:>` (e.g. `part def Detailed :> Broad`) to show a hierarchy.",
+      "image": "docs/dodaf/images/CV-2.svg"
+     },
+     {
+      "id": "OV-1",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/dodaf-example/Rescue-OV-1.sysmld",
+      "diagramCreated": false,
+      "note": "OV-1 is drawn from the model (the performers and their connections, without the operational exchanges shown in OV-2) because there is no @OV1Graphic picture; add `@OV1Graphic { path = \"concept.png\"; }` to replace it.",
+      "image": "docs/dodaf/images/OV-1.svg"
+     },
+     {
+      "id": "OV-2",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/dodaf-example/Rescue-OV-2.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/OV-2.svg"
+     },
+     {
+      "id": "OV-4",
+      "form": "tree",
+      "status": "planned"
+     },
+     {
+      "id": "OV-5a",
+      "form": "tree",
+      "status": "planned"
+     },
+     {
+      "id": "OV-5b",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/dodaf-example/Rescue-OV-5b-HandleIncident.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/OV-5b-HandleIncident.svg"
+     },
+     {
+      "id": "OV-6c",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/dodaf-example/Rescue-OV-6c.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/OV-6c.svg"
+     },
+     {
+      "id": "SV-1",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/dodaf-example/Rescue-SV-1.sysmld",
+      "diagramCreated": false,
+      "note": "SV-1 shows no interfaces: add `connect` statements (or interfaces) between the systems so it differs from SV-2.; structure: test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld",
+      "image": "docs/dodaf/images/SV-1.svg"
+     },
+     {
+      "id": "SV-1-Structure",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld",
+      "diagramCreated": false,
+      "note": "SV-1 structure: Rescue",
+      "image": "docs/dodaf/images/SV-1-Structure.svg"
+     },
+     {
+      "id": "SV-2",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/dodaf-example/Rescue-SV-2.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/SV-2.svg"
+     },
+     {
+      "id": "SV-4",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/dodaf-example/Rescue-SV-4.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/SV-4.svg"
+     },
+     {
+      "id": "SV-5a",
+      "form": "matrix",
+      "status": "planned"
+     },
+     {
+      "id": "SV-10c",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/dodaf-example/Rescue-SV-10c.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/SV-10c.svg"
+     },
+     {
+      "id": "StdV-1",
+      "form": "table",
+      "status": "planned"
+     },
+     {
+      "id": "DIV-2",
+      "form": "table",
+      "status": "planned"
+     }
+    ],
+    "gaps": [
+     {
+      "view": "SV-1",
+      "message": "SV-1 shows no interfaces: add `connect` statements (or interfaces) between the systems so it differs from SV-2."
+     },
+     {
+      "view": "SV-4",
+      "message": "system functions are not performed by any system (RecordCall, ShowPosition): add `allocate <function> to <system>;` so each is drawn inside its system"
+     },
+     {
+      "view": "SV-4",
+      "message": "SV-4 shows system functions without flows to the others (RecordCall, ShowPosition): add `succession` or `flow` statements between the @SystemFunction actions"
+     }
+    ],
+    "missing": {}
+   }
+  },
+  {
+   "workspace": "test/fixtures/dodaf-example+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Rescue",
+    "views": [
+     "AV-1",
+     "OV-5b",
+     "SV-1",
+     "SV-4",
+     "DIV-2"
+    ],
+    "format": "png",
+    "folder": "out/arch/"
+   },
+   "ok": true,
+   "result": {
+    "document": "out/arch/Rescue.md",
+    "planOnly": false,
+    "views": [
+     {
+      "id": "AV-1",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "OV-5b",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/dodaf-example/Rescue-OV-5b-HandleIncident.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-1",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/dodaf-example/Rescue-SV-1.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images; structure: test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld"
+     },
+     {
+      "id": "SV-1-Structure",
+      "form": "diagram",
+      "status": "skipped",
+      "diagram": "test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld",
+      "diagramCreated": true,
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-4",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/dodaf-example/Rescue-SV-4.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "DIV-2",
+      "form": "table",
+      "status": "written"
+     }
+    ],
+    "gaps": [
+     {
+      "view": "OV-5b",
+      "message": "OV-5b image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-1",
+      "message": "SV-1 shows no interfaces: add `connect` statements (or interfaces) between the systems so it differs from SV-2."
+     },
+     {
+      "view": "SV-1",
+      "message": "SV-1 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-1-Structure",
+      "message": "SV-1 structure image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-4",
+      "message": "system functions are not performed by any system (RecordCall, ShowPosition): add `allocate <function> to <system>;` so each is drawn inside its system"
+     },
+     {
+      "view": "SV-4",
+      "message": "SV-4 shows system functions without flows to the others (RecordCall, ShowPosition): add `succession` or `flow` statements between the @SystemFunction actions"
+     },
+     {
+      "view": "SV-4",
+      "message": "SV-4 image not exported: only the diagram view in VS Code draws diagram images"
+     }
+    ],
+    "missing": {}
+   },
+   "texts": {
+    "test/fixtures/dodaf-example/Rescue-OV-5b-HandleIncident.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Rescue::HandleIncident\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::HandleIncident\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::HandleIncident::receive\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Rescue::HandleIncident::dispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Rescue::HandleIncident::resolve\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Rescue::HandleIncident\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"receive\",\n          \"dispatch\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Rescue::HandleIncident\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"dispatch\",\n          \"resolve\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/dodaf-example/Rescue-SV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Rescue::callSystem\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::callSystem\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/dodaf-example/Rescue-SV-1-Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Rescue\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::CallSystem\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Rescue::MapSystem\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/dodaf-example/Rescue-SV-4.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Rescue::RecordCall\",\n  \"sources\": [\n    \"test/fixtures/dodaf-example/Rescue.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Rescue::RecordCall\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Rescue::ShowPosition\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
+    "out/arch/Rescue.md": "<!-- generated by sysml_dodaf_generate -->\n# Rescue DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Rescue |\n| Description | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |\n| Purpose | Show how an incident is received, dispatched and resolved |\n| Scope | One regional rescue service |\n| Viewpoint | Search and rescue |\n| Date created | 2026-01-10 |\n| Date modified | 2026-02-01 |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n## SV-1 Systems Interface Description\n\n_No interfaces between systems are modelled._\n\n_The image for this view could not be produced._\n\n## SV-4 Systems Functionality Description\n\nThe system functions and the functional flows between them. No system is recorded as performing them, so they are not drawn inside systems.\n\n_The image for this view could not be produced._\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| IncidentReport | id | String | \\[1\\] |\n| IncidentReport | location | String | \\[1\\] |\n| IncidentReport | notes | String | \\[0..1\\] |\n"
+   }
+  },
+  {
+   "workspace": "test/fixtures/dodaf-example+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Rescue::Nope"
+   },
+   "ok": false,
+   "error": "No element with qualified name \"Rescue::Nope\". Use sysml_get_element_tree to find qualified names."
+  },
+  {
+   "workspace": "test/fixtures/run12+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "addLibrary": true
+   },
+   "ok": true,
+   "result": {
+    "library": "copied",
+    "path": "DoDAF.sysml"
+   },
+   "texts": {
+    "DoDAF.sysml": "/*\n * DoDAF 2.02 annotation library (design D76, D85).\n *\n * Annotate model elements with these metadata definitions, for example\n *   #OperationalPerformer part soldier : Soldier;\n * The DoDAF generator selects elements only by these annotations; it never guesses roles from names.\n * The names follow UAF. Each definition below notes the DoDAF 2.02 term it stands for.\n */\npackage DoDAF {\n    private import ScalarValues::*;\n\n    /* AV-1 Overview and Summary Information. Put on the architecture root package. */\n    metadata def ArchitectureDescription {\n        doc /* DoDAF AV-1. */\n        attribute purpose : String;\n        attribute scope : String;\n        attribute viewpointName : String;\n        attribute dateCreated : String;\n        attribute dateModified : String;\n    }\n\n    /* CV-2 Capability Taxonomy element; the capability text is its documentation. */\n    metadata def Capability {\n        doc /* DoDAF Capability (CV-1, CV-2). */\n    }\n\n    /* CV-1 Vision text attached to a capability. */\n    metadata def Vision {\n        doc /* DoDAF CV-1 Vision. */\n        attribute text : String;\n    }\n\n    /* DoDAF Performer in OV-1 and OV-2. */\n    metadata def OperationalPerformer {\n        doc /* DoDAF Performer (operational). */\n    }\n\n    /* DoDAF Operational Activity in OV-5a and OV-5b. */\n    metadata def OperationalActivity {\n        doc /* DoDAF Operational Activity. */\n    }\n\n    /* DoDAF Resource Flow in OV-2 (an item flowing between performers). */\n    metadata def OperationalExchange {\n        doc /* DoDAF Operational Resource Flow. */\n    }\n\n    /* DoDAF Organization in OV-4. */\n    metadata def Organization {\n        doc /* DoDAF Organization. */\n    }\n\n    /* DoDAF System (resource performer) in SV-1 and SV-2. */\n    metadata def System {\n        doc /* DoDAF System. */\n    }\n\n    /* DoDAF System Function in SV-4 and SV-5a. */\n    metadata def SystemFunction {\n        doc /* DoDAF System Function (SV-4 function). */\n    }\n\n    /* DoDAF Standard in StdV-1. */\n    metadata def Standard {\n        doc /* DoDAF Standard. */\n    }\n\n    /* OV-1 graphic supplied by the author; copied into the output instead of drawing a diagram (D81). */\n    metadata def OV1Graphic {\n        doc /* DoDAF OV-1 graphic. */\n        attribute path : String;\n    }\n}\n"
+   }
+  },
+  {
+   "workspace": "test/fixtures/run12+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {},
+   "ok": false,
+   "error": "`root` is required unless `addLibrary` is true."
+  },
+  {
+   "workspace": "test/fixtures/run12+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Nope::X",
+    "plan": true
+   },
+   "ok": false,
+   "error": "No element with qualified name \"Nope::X\". Use sysml_get_element_tree to find qualified names."
+  },
+  {
+   "workspace": "test/fixtures/run12+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Model",
+    "folder": "../x",
+    "plan": true
+   },
+   "ok": false,
+   "error": "Invalid folder \"../x\": path must not contain empty, . or .. segments."
+  },
+  {
+   "workspace": "test/fixtures/run12+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Model"
+   },
+   "ok": true,
+   "result": {
+    "document": "docs/dodaf/Model.md",
+    "planOnly": false,
+    "views": [
+     {
+      "id": "AV-1",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "AV-2",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "CV-1",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "CV-2",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run12/Model-CV-2.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "OV-1",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run12/Model-OV-1.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "OV-2",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run12/Model-OV-2.sysmld",
+      "diagramCreated": false,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "OV-4",
+      "form": "tree",
+      "status": "written"
+     },
+     {
+      "id": "OV-5a",
+      "form": "tree",
+      "status": "written"
+     },
+     {
+      "id": "OV-5b",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run12/Model-OV-5b-HandleEmergency.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "OV-6c",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run12/Model-OV-6c.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-1",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run12/Model-SV-1.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images; structure: test/fixtures/run12/Model-SV-1-Structure.sysmld"
+     },
+     {
+      "id": "SV-1-Structure",
+      "form": "diagram",
+      "status": "skipped",
+      "diagram": "test/fixtures/run12/Model-SV-1-Structure.sysmld",
+      "diagramCreated": true,
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-2",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run12/Model-SV-2.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-4",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run12/Model-SV-4.sysmld",
+      "diagramCreated": false,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-5a",
+      "form": "matrix",
+      "status": "written"
+     },
+     {
+      "id": "SV-10c",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run12/Model-SV-10c.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "StdV-1",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "DIV-2",
+      "form": "table",
+      "status": "written"
+     }
+    ],
+    "gaps": [
+     {
+      "view": "CV-2",
+      "message": "CV-2 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "OV-1",
+      "message": "OV-1 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "OV-2",
+      "message": "OV-2 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "OV-5b",
+      "message": "OV-5b image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "OV-6c",
+      "message": "OV-6c image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-1",
+      "message": "SV-1 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-1-Structure",
+      "message": "SV-1 structure shows no composition for 'dispatchSystems': its systems are parts of an untyped usage; add a system-of-systems `part def` that owns them (e.g. `part def DispatchSystems { part a : A; }`) and type 'dispatchSystems' by it"
+     },
+     {
+      "view": "SV-1-Structure",
+      "message": "SV-1 structure image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-2",
+      "message": "SV-2 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-4",
+      "message": "SV-4 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-10c",
+      "message": "SV-10c image not exported: only the diagram view in VS Code draws diagram images"
+     }
+    ],
+    "missing": {}
+   },
+   "texts": {
+    "test/fixtures/run12/Model-CV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::EmergencyResponse\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CallHandling\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::IncidentDispatch\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/run12/Model-OV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model::operations\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::operations\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::operations::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::operations::callTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::operations::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::operations::responder\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"caller\",\n          \"callTaker\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callTaker\",\n          \"dispatcher\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::operations\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatcher\",\n          \"responder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/run12/Model-OV-5b-HandleEmergency.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Model::HandleEmergency\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::HandleEmergency::answerCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::HandleEmergency::classifyIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::HandleEmergency::assignResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::HandleEmergency::sendResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::HandleEmergency::trackIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"start\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"done\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"start\",\n          \"answerCall\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"answerCall\",\n          \"classifyIncident\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"classifyIncident\",\n          \"assignResponder\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"assignResponder\",\n          \"sendResponder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"trackIncident\",\n          \"done\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"sendResponder\",\n          \"trackIncident\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/run12/Model-OV-6c.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"sequence\",\n  \"root\": \"Model::operations\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::operations\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::operations::caller\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::operations::callTaker\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::operations::dispatcher\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::operations::responder\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::operations::call911\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::operations::passIncident\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::operations::orderUnit\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::operations::statusUpdate\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/run12/Model-SV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::dispatchSystems\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::dispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::dispatchSystems::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::dispatchSystems::cadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::dispatchSystems::radioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::dispatchSystems::vehicleLocator\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::dispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callSystem\",\n          \"cadSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::dispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"cadSystem\",\n          \"radioSystem\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::dispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"vehicleLocator\",\n          \"cadSystem\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n3\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/run12/Model-SV-1-Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/run12/Model-SV-2.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::dispatchSystems\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::dispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::dispatchSystems::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::dispatchSystems::cadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::dispatchSystems::radioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::dispatchSystems::vehicleLocator\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::dispatchSystems::callData\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e5\",\n      \"ref\": \"Model::dispatchSystems::orderData\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e6\",\n      \"ref\": \"Model::dispatchSystems::positionData\",\n      \"source\": \"n5\",\n      \"target\": \"n3\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/run12/Model-SV-10c.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"sequence\",\n  \"root\": \"Model::dispatchSystems\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::dispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::dispatchSystems::callSystem\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::dispatchSystems::cadSystem\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::dispatchSystems::radioSystem\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::dispatchSystems::deliverCall\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::dispatchSystems::sendOrderMsg\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "docs/dodaf/Model.md": "<!-- generated by sysml_dodaf_generate -->\n# Model DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Model |\n| Description | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |\n| Purpose | Describe how the emergency dispatch enterprise receives 911 calls and dispatches responders to incidents. |\n| Scope | Public safety answering point, dispatch center and field responders for one county. |\n| Date modified | 2026-12-02 |\n\n## AV-2 Integrated Dictionary\n\n| Name | Kind | Definition |\n| --- | --- | --- |\n| AnswerCall | Operational Activity | Answer an incoming 911 call and obtain the caller location. |\n| AnswerWithinTenSeconds | Requirement | The system shall answer 90 percent of 911 calls within 10 seconds of arrival. |\n| AssignResponder | Operational Activity | Select the nearest suitable responder unit for the incident. |\n| CadSystem | System (resource performer) | Computer-aided dispatch system that records incidents and recommends responder assignments. |\n| Caller | Performer | Member of the public who dials 911 to report an emergency. |\n| CallHandling | Capability | Ability to answer, locate and triage 911 calls. |\n| CallSystem | System (resource performer) | Telephony system that receives 911 calls and provides caller location. |\n| CallTaker | Performer | Operator who answers 911 calls and records the incident. |\n| ClassifyIncident | Operational Activity | Determine the incident type and priority from the caller's report. |\n| Dispatcher | Performer | Operator who assigns responders to incidents and monitors their status. |\n| DispatchOrder | Data item | Instruction sending a responder unit to an incident. |\n| DispatchWithinSixtySeconds | Requirement | The system shall dispatch a responder within 60 seconds of call answer for high-priority incidents. |\n| EmergencyCall | Data item | A 911 call with the caller's voice and location. |\n| EmergencyResponse | Capability | Ability to get the right responders to an emergency quickly. |\n| HandleEmergency | Operational Activity | End-to-end handling of an emergency from 911 call to incident closure. |\n| handOffIncident | Resource Flow (OV-2) | Call taker hands the classified incident to the dispatcher. |\n| IncidentDispatch | Capability | Ability to assign and send responders to an incident and track them. |\n| IncidentReport | Data item | Record of the incident type, priority and location. |\n| Model | Architectural Description (AV-1) | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |\n| Nena_i3 | Standard | NENA i3 standard for next-generation 911 call delivery. |\n| P25Radio | Standard | APCO Project 25 standard for public safety land mobile radio. |\n| Psap | Organization | Public safety answering point that receives 911 calls and dispatches responders. |\n| RadioSystem | System (resource performer) | Radio network that carries dispatch messages to responder units. |\n| ReceiveCall | System Function (SV-4) | Accept and route an incoming 911 call and its location data. |\n| RecommendUnit | System Function (SV-4) | Recommend the nearest available responder unit for an incident. |\n| RecordIncident | System Function (SV-4) | Create and store the incident record with its type and priority. |\n| reportEmergency | Resource Flow (OV-2) | Caller reports the emergency by phone. |\n| reportStatus | Resource Flow (OV-2) | Responder reports its status to the dispatcher. |\n| ReportUnitPosition | System Function (SV-4) | Report responder unit positions and availability. |\n| Responder | Performer | Police, fire or medical unit sent to an incident. |\n| ResponderAgency | Organization | Police, fire and emergency medical agencies that field responders. |\n| sendOrder | Resource Flow (OV-2) | Dispatcher orders the responder to the incident. |\n| SendResponder | Operational Activity | Notify the assigned responder and send it to the incident scene. |\n| TrackIncident | Operational Activity | Monitor responder status until the incident is closed. |\n| TransmitOrder | System Function (SV-4) | Transmit a dispatch order to the responder unit over the radio network. |\n| UnitStatus | Data item | Position and availability of a responder unit. |\n| VehicleLocator | System (resource performer) | Automatic vehicle location service that reports responder unit positions. |\n\n## CV-1 Vision\n\n| Capability | Description | Vision |\n| --- | --- | --- |\n| EmergencyResponse | Ability to get the right responders to an emergency quickly. | Every 911 caller reaches help and the nearest suitable responder is on the way within minutes. |\n| CallHandling | Ability to answer, locate and triage 911 calls. | Every 911 call is answered and the caller and incident are located. |\n| IncidentDispatch | Ability to assign and send responders to an incident and track them. | The nearest suitable responder is assigned and dispatched within seconds of triage. |\n\n## CV-2 Capability Taxonomy\n\n_The image for this view could not be produced._\n\n## OV-1 High-Level Operational Concept Graphic\n\nDescribe how the emergency dispatch enterprise receives 911 calls and dispatches responders to incidents.\n\n_This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._\n\n_The image for this view could not be produced._\n\n## OV-2 Operational Resource Flow Description\n\n_The image for this view could not be produced._\n\n## OV-4 Organizational Relationships Chart\n\n| Level | Organization | Description |\n| --- | --- | --- |\n| 1 | Psap | Public safety answering point that receives 911 calls and dispatches responders. |\n| 2 | &nbsp;&nbsp;callTaker : CallTaker | Call takers staffed in the PSAP. |\n| 2 | &nbsp;&nbsp;dispatcher : Dispatcher | Dispatchers staffed in the PSAP. |\n| 1 | ResponderAgency | Police, fire and emergency medical agencies that field responders. |\n| 2 | &nbsp;&nbsp;responder : Responder | Responder units fielded by the agency. |\n\n## OV-5a Operational Activity Decomposition Tree\n\n| Level | Activity | Description |\n| --- | --- | --- |\n| 1 | HandleEmergency | End-to-end handling of an emergency from 911 call to incident closure. |\n| 2 | &nbsp;&nbsp;AnswerCall (answerCall) | Answer the incoming 911 call. |\n| 2 | &nbsp;&nbsp;ClassifyIncident (classifyIncident) | Classify the incident type and priority. |\n| 2 | &nbsp;&nbsp;AssignResponder (assignResponder) | Assign the nearest suitable responder. |\n| 2 | &nbsp;&nbsp;SendResponder (sendResponder) | Send the responder to the scene. |\n| 2 | &nbsp;&nbsp;TrackIncident (trackIncident) | Track the responder until the incident closes. |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n## OV-6c Event-Trace Description\n\n_The image for this view could not be produced._\n\n## SV-1 Systems Interface Description\n\n_The image for this view could not be produced._\n\n## SV-2 Systems Resource Flow Description\n\n_The image for this view could not be produced._\n\n## SV-4 Systems Functionality Description\n\nThe functions the systems perform, drawn inside the system that performs each one, with the functional flows between them.\n\n_The image for this view could not be produced._\n\n**Functions per system**\n\n| System | Functions |\n| --- | --- |\n| CadSystem | RecommendUnit, RecordIncident |\n| CallSystem | ReceiveCall |\n| RadioSystem | TransmitOrder |\n| VehicleLocator | ReportUnitPosition |\n\n## SV-5a Operational Activity to Systems Function Traceability Matrix\n\n| Activity / Function | ReceiveCall | RecommendUnit | RecordIncident | ReportUnitPosition | TransmitOrder |\n| --- | --- | --- | --- | --- | --- |\n| AnswerCall | X |  |  |  |  |\n| AssignResponder |  | X |  |  |  |\n| ClassifyIncident |  |  | X |  |  |\n| SendResponder |  |  |  |  | X |\n| TrackIncident |  |  |  | X |  |\n\n\n**Requirements traceability**\n\n| Id | Requirement | Text | Satisfied by |\n| --- | --- | --- | --- |\n| REQ-1 | AnswerWithinTenSeconds | The system shall answer 90 percent of 911 calls within 10 seconds of arrival. | CallSystem |\n| REQ-2 | DispatchWithinSixtySeconds | The system shall dispatch a responder within 60 seconds of call answer for high-priority incidents. | CadSystem |\n\n## SV-10c Systems Event-Trace Description\n\n_The image for this view could not be produced._\n\n## StdV-1 Standards Profile\n\n| Standard | Identifier | Title | Cited by |\n| --- | --- | --- | --- |\n| Nena_i3 | NENA-STA-010 | NENA i3 standard for next-generation 911 call delivery. | CallSystem |\n| P25Radio | TIA-102 | APCO Project 25 standard for public safety land mobile radio. | RadioSystem |\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| DispatchOrder | unitId | String | \\[1\\] |\n| DispatchOrder | destination | String | \\[1\\] |\n| EmergencyCall | callerNumber | String | \\[1\\] |\n| EmergencyCall | callerLocation | String | \\[1\\] |\n| IncidentReport | incidentType | String | \\[1\\] |\n| IncidentReport | priority | Integer | \\[1\\] |\n| UnitStatus | unitId | String | \\[1\\] |\n| UnitStatus | available | Boolean | \\[1\\] |\n"
+   }
+  },
+  {
+   "workspace": "test/fixtures/run12+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Model",
+    "plan": true
+   },
+   "ok": true,
+   "result": {
+    "document": "docs/dodaf/Model.md",
+    "planOnly": true,
+    "views": [
+     {
+      "id": "AV-1",
+      "form": "table",
+      "status": "planned"
+     },
+     {
+      "id": "AV-2",
+      "form": "table",
+      "status": "planned"
+     },
+     {
+      "id": "CV-1",
+      "form": "table",
+      "status": "planned"
+     },
+     {
+      "id": "CV-2",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run12/Model-CV-2.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/CV-2.svg"
+     },
+     {
+      "id": "OV-1",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run12/Model-OV-1.sysmld",
+      "diagramCreated": false,
+      "note": "OV-1 is drawn from the model (the performers and their connections, without the operational exchanges shown in OV-2) because there is no @OV1Graphic picture; add `@OV1Graphic { path = \"concept.png\"; }` to replace it.",
+      "image": "docs/dodaf/images/OV-1.svg"
+     },
+     {
+      "id": "OV-2",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run12/Model-OV-2.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/OV-2.svg"
+     },
+     {
+      "id": "OV-4",
+      "form": "tree",
+      "status": "planned"
+     },
+     {
+      "id": "OV-5a",
+      "form": "tree",
+      "status": "planned"
+     },
+     {
+      "id": "OV-5b",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run12/Model-OV-5b-HandleEmergency.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/OV-5b-HandleEmergency.svg"
+     },
+     {
+      "id": "OV-6c",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run12/Model-OV-6c.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/OV-6c.svg"
+     },
+     {
+      "id": "SV-1",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run12/Model-SV-1.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/SV-1.svg",
+      "note": "structure: test/fixtures/run12/Model-SV-1-Structure.sysmld"
+     },
+     {
+      "id": "SV-1-Structure",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run12/Model-SV-1-Structure.sysmld",
+      "diagramCreated": false,
+      "note": "SV-1 structure: Model",
+      "image": "docs/dodaf/images/SV-1-Structure.svg"
+     },
+     {
+      "id": "SV-2",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run12/Model-SV-2.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/SV-2.svg"
+     },
+     {
+      "id": "SV-4",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run12/Model-SV-4.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/SV-4.svg"
+     },
+     {
+      "id": "SV-5a",
+      "form": "matrix",
+      "status": "planned"
+     },
+     {
+      "id": "SV-10c",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run12/Model-SV-10c.sysmld",
+      "diagramCreated": false,
+      "note": "SV-10c shows only systems that exchange messages; vehicleLocator has flows but no message",
+      "image": "docs/dodaf/images/SV-10c.svg"
+     },
+     {
+      "id": "StdV-1",
+      "form": "table",
+      "status": "planned"
+     },
+     {
+      "id": "DIV-2",
+      "form": "table",
+      "status": "planned"
+     }
+    ],
+    "gaps": [
+     {
+      "view": "SV-1-Structure",
+      "message": "SV-1 structure shows no composition for 'dispatchSystems': its systems are parts of an untyped usage; add a system-of-systems `part def` that owns them (e.g. `part def DispatchSystems { part a : A; }`) and type 'dispatchSystems' by it"
+     }
+    ],
+    "missing": {}
+   }
+  },
+  {
+   "workspace": "test/fixtures/run12+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Model",
+    "views": [
+     "AV-1",
+     "OV-5b",
+     "SV-1",
+     "SV-4",
+     "DIV-2"
+    ],
+    "format": "png",
+    "folder": "out/arch/"
+   },
+   "ok": true,
+   "result": {
+    "document": "out/arch/Model.md",
+    "planOnly": false,
+    "views": [
+     {
+      "id": "AV-1",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "OV-5b",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run12/Model-OV-5b-HandleEmergency.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-1",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run12/Model-SV-1.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images; structure: test/fixtures/run12/Model-SV-1-Structure.sysmld"
+     },
+     {
+      "id": "SV-1-Structure",
+      "form": "diagram",
+      "status": "skipped",
+      "diagram": "test/fixtures/run12/Model-SV-1-Structure.sysmld",
+      "diagramCreated": true,
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-4",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run12/Model-SV-4.sysmld",
+      "diagramCreated": false,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "DIV-2",
+      "form": "table",
+      "status": "written"
+     }
+    ],
+    "gaps": [
+     {
+      "view": "OV-5b",
+      "message": "OV-5b image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-1",
+      "message": "SV-1 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-1-Structure",
+      "message": "SV-1 structure shows no composition for 'dispatchSystems': its systems are parts of an untyped usage; add a system-of-systems `part def` that owns them (e.g. `part def DispatchSystems { part a : A; }`) and type 'dispatchSystems' by it"
+     },
+     {
+      "view": "SV-1-Structure",
+      "message": "SV-1 structure image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-4",
+      "message": "SV-4 image not exported: only the diagram view in VS Code draws diagram images"
+     }
+    ],
+    "missing": {}
+   },
+   "texts": {
+    "test/fixtures/run12/Model-OV-5b-HandleEmergency.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Model::HandleEmergency\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::HandleEmergency::answerCall\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::HandleEmergency::classifyIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::HandleEmergency::assignResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::HandleEmergency::sendResponder\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::HandleEmergency::trackIncident\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"start\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"done\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"start\",\n          \"answerCall\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"answerCall\",\n          \"classifyIncident\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"classifyIncident\",\n          \"assignResponder\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"assignResponder\",\n          \"sendResponder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"trackIncident\",\n          \"done\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"sendResponder\",\n          \"trackIncident\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/run12/Model-SV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::dispatchSystems\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::dispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::dispatchSystems::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::dispatchSystems::cadSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::dispatchSystems::radioSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::dispatchSystems::vehicleLocator\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::dispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callSystem\",\n          \"cadSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::dispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"cadSystem\",\n          \"radioSystem\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::dispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"vehicleLocator\",\n          \"cadSystem\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n3\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/run12/Model-SV-1-Structure.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model\",\n  \"sources\": [\n    \"test/fixtures/run12/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::CallSystem\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::CadSystem\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::RadioSystem\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::VehicleLocator\"\n    }\n  ],\n  \"edges\": [],\n  \"dodaf\": true\n}\n",
+    "out/arch/Model.md": "<!-- generated by sysml_dodaf_generate -->\n# Model DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Model |\n| Description | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |\n| Purpose | Describe how the emergency dispatch enterprise receives 911 calls and dispatches responders to incidents. |\n| Scope | Public safety answering point, dispatch center and field responders for one county. |\n| Date modified | 2026-12-02 |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n## SV-1 Systems Interface Description\n\n_The image for this view could not be produced._\n\n## SV-4 Systems Functionality Description\n\nThe functions the systems perform, drawn inside the system that performs each one, with the functional flows between them.\n\n_The image for this view could not be produced._\n\n**Functions per system**\n\n| System | Functions |\n| --- | --- |\n| CadSystem | RecommendUnit, RecordIncident |\n| CallSystem | ReceiveCall |\n| RadioSystem | TransmitOrder |\n| VehicleLocator | ReportUnitPosition |\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| DispatchOrder | unitId | String | \\[1\\] |\n| DispatchOrder | destination | String | \\[1\\] |\n| EmergencyCall | callerNumber | String | \\[1\\] |\n| EmergencyCall | callerLocation | String | \\[1\\] |\n| IncidentReport | incidentType | String | \\[1\\] |\n| IncidentReport | priority | Integer | \\[1\\] |\n| UnitStatus | unitId | String | \\[1\\] |\n| UnitStatus | available | Boolean | \\[1\\] |\n"
+   }
+  },
+  {
+   "workspace": "test/fixtures/run12+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Model::Nope"
+   },
+   "ok": false,
+   "error": "No element with qualified name \"Model::Nope\". Use sysml_get_element_tree to find qualified names."
+  },
+  {
+   "workspace": "test/fixtures/run13+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "addLibrary": true
+   },
+   "ok": true,
+   "result": {
+    "library": "copied",
+    "path": "DoDAF.sysml"
+   },
+   "texts": {
+    "DoDAF.sysml": "/*\n * DoDAF 2.02 annotation library (design D76, D85).\n *\n * Annotate model elements with these metadata definitions, for example\n *   #OperationalPerformer part soldier : Soldier;\n * The DoDAF generator selects elements only by these annotations; it never guesses roles from names.\n * The names follow UAF. Each definition below notes the DoDAF 2.02 term it stands for.\n */\npackage DoDAF {\n    private import ScalarValues::*;\n\n    /* AV-1 Overview and Summary Information. Put on the architecture root package. */\n    metadata def ArchitectureDescription {\n        doc /* DoDAF AV-1. */\n        attribute purpose : String;\n        attribute scope : String;\n        attribute viewpointName : String;\n        attribute dateCreated : String;\n        attribute dateModified : String;\n    }\n\n    /* CV-2 Capability Taxonomy element; the capability text is its documentation. */\n    metadata def Capability {\n        doc /* DoDAF Capability (CV-1, CV-2). */\n    }\n\n    /* CV-1 Vision text attached to a capability. */\n    metadata def Vision {\n        doc /* DoDAF CV-1 Vision. */\n        attribute text : String;\n    }\n\n    /* DoDAF Performer in OV-1 and OV-2. */\n    metadata def OperationalPerformer {\n        doc /* DoDAF Performer (operational). */\n    }\n\n    /* DoDAF Operational Activity in OV-5a and OV-5b. */\n    metadata def OperationalActivity {\n        doc /* DoDAF Operational Activity. */\n    }\n\n    /* DoDAF Resource Flow in OV-2 (an item flowing between performers). */\n    metadata def OperationalExchange {\n        doc /* DoDAF Operational Resource Flow. */\n    }\n\n    /* DoDAF Organization in OV-4. */\n    metadata def Organization {\n        doc /* DoDAF Organization. */\n    }\n\n    /* DoDAF System (resource performer) in SV-1 and SV-2. */\n    metadata def System {\n        doc /* DoDAF System. */\n    }\n\n    /* DoDAF System Function in SV-4 and SV-5a. */\n    metadata def SystemFunction {\n        doc /* DoDAF System Function (SV-4 function). */\n    }\n\n    /* DoDAF Standard in StdV-1. */\n    metadata def Standard {\n        doc /* DoDAF Standard. */\n    }\n\n    /* OV-1 graphic supplied by the author; copied into the output instead of drawing a diagram (D81). */\n    metadata def OV1Graphic {\n        doc /* DoDAF OV-1 graphic. */\n        attribute path : String;\n    }\n}\n"
+   }
+  },
+  {
+   "workspace": "test/fixtures/run13+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {},
+   "ok": false,
+   "error": "`root` is required unless `addLibrary` is true."
+  },
+  {
+   "workspace": "test/fixtures/run13+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Nope::X",
+    "plan": true
+   },
+   "ok": false,
+   "error": "No element with qualified name \"Nope::X\". Use sysml_get_element_tree to find qualified names."
+  },
+  {
+   "workspace": "test/fixtures/run13+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Model",
+    "folder": "../x",
+    "plan": true
+   },
+   "ok": false,
+   "error": "Invalid folder \"../x\": path must not contain empty, . or .. segments."
+  },
+  {
+   "workspace": "test/fixtures/run13+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Model"
+   },
+   "ok": true,
+   "result": {
+    "document": "docs/dodaf/Model.md",
+    "planOnly": false,
+    "views": [
+     {
+      "id": "AV-1",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "AV-2",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "CV-1",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "CV-2",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run13/Model-CV-2.sysmld",
+      "diagramCreated": false,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "OV-1",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run13/Model-OV-1.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "OV-2",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run13/Model-OV-2.sysmld",
+      "diagramCreated": false,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "OV-4",
+      "form": "tree",
+      "status": "written"
+     },
+     {
+      "id": "OV-5a",
+      "form": "tree",
+      "status": "written"
+     },
+     {
+      "id": "OV-5b",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run13/Model-OV-5b-HandleEmergency.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "OV-6c",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run13/Model-OV-6c.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-1",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run13/Model-SV-1.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images; structure: test/fixtures/run13/Model-SV-1-Structure.sysmld"
+     },
+     {
+      "id": "SV-1-Structure",
+      "form": "diagram",
+      "status": "skipped",
+      "diagram": "test/fixtures/run13/Model-SV-1-Structure.sysmld",
+      "diagramCreated": false,
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-2",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run13/Model-SV-2.sysmld",
+      "diagramCreated": false,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-4",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run13/Model-SV-4.sysmld",
+      "diagramCreated": false,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-5a",
+      "form": "matrix",
+      "status": "written"
+     },
+     {
+      "id": "SV-10c",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run13/Model-SV-10c.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "StdV-1",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "DIV-2",
+      "form": "table",
+      "status": "written"
+     }
+    ],
+    "gaps": [
+     {
+      "view": "CV-2",
+      "message": "CV-2 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "OV-1",
+      "message": "OV-1 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "OV-2",
+      "message": "OV-2 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "OV-5b",
+      "message": "OV-5b image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "OV-6c",
+      "message": "OV-6c image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-1",
+      "message": "SV-1 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-1-Structure",
+      "message": "SV-1 structure image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-2",
+      "message": "SV-2 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-4",
+      "message": "SV-4 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-10c",
+      "message": "SV-10c image not exported: only the diagram view in VS Code draws diagram images"
+     }
+    ],
+    "missing": {}
+   },
+   "texts": {
+    "test/fixtures/run13/Model-OV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"general\",\n  \"root\": \"Model::OperationalNodes\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::OperationalNodes\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::OperationalNodes::caller\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::OperationalNodes::callTaker\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::OperationalNodes::dispatcher\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::OperationalNodes::responder\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"caller\",\n          \"callTaker\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callTaker\",\n          \"dispatcher\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::OperationalNodes\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatcher\",\n          \"responder\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/run13/Model-OV-5b-HandleEmergency.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Model::HandleEmergency\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::HandleEmergency::answer\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::HandleEmergency::capture\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::HandleEmergency::select\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::HandleEmergency::dispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::HandleEmergency::track\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"start\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"done\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"start\",\n          \"answer\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"answer\",\n          \"capture\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"capture\",\n          \"select\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"select\",\n          \"dispatch\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"track\",\n          \"done\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"dispatch\",\n          \"track\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/run13/Model-OV-6c.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"sequence\",\n  \"root\": \"Model::OperationalNodes\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::OperationalNodes\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::OperationalNodes::caller\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::OperationalNodes::callTaker\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::OperationalNodes::dispatcher\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::OperationalNodes::responder\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::OperationalNodes::report\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::OperationalNodes::handOff\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::OperationalNodes::order\",\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e4\",\n      \"ref\": \"Model::OperationalNodes::status\",\n      \"source\": \"n5\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/run13/Model-SV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::DispatchSystems\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::DispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystems::dispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::DispatchSystems::mobileTerminal\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::DispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callSystem\",\n          \"dispatchSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::DispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatchSystem\",\n          \"mobileTerminal\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/run13/Model-SV-10c.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"sequence\",\n  \"root\": \"Model::DispatchSystems\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::DispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems::callSystem\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystems::dispatchSystem\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::DispatchSystems::mobileTerminal\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"ref\": \"Model::DispatchSystems::callDataMsg\",\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"ref\": \"Model::DispatchSystems::orderMsg\",\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e3\",\n      \"ref\": \"Model::DispatchSystems::statusMsg\",\n      \"source\": \"n4\",\n      \"target\": \"n3\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "docs/dodaf/Model.md": "<!-- generated by sysml_dodaf_generate -->\n# Model DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Model |\n| Description | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |\n| Purpose | Describe how an emergency dispatch system takes 911 calls and sends responders to incidents. |\n| Scope | Public safety answering point, dispatch center and field responders for one jurisdiction. |\n| Viewpoint | Emergency Dispatch Architect |\n| Date created | 2026-12-02 |\n| Date modified | 2026-12-02 |\n\n## AV-2 Integrated Dictionary\n\n| Name | Kind | Definition |\n| --- | --- | --- |\n| AnswerCall | Operational Activity | Answer the incoming 911 call and greet the caller. |\n| AnswerWithinTenSeconds | Requirement | The call system shall deliver 90 percent of 911 calls to a call-taker within 10 seconds of arrival. |\n| Caller | Performer | A member of the public reporting an emergency by phone. |\n| CallHandling | Capability | Ability to answer 911 calls and capture the caller's location and emergency details. |\n| CallSystem | System (resource performer) | Next-generation 911 telephony system that terminates emergency calls. |\n| CallTaker | Performer | Answers 911 calls and records the incident details. |\n| CapCoding | Standard | OASIS Common Alerting Protocol for alert and incident messages. |\n| CaptureIncidentDetails | Operational Activity | Obtain location, nature and priority of the emergency from the caller. |\n| Dispatcher | Performer | Selects and sends responders to an incident and tracks them. |\n| DispatchOrder | Data item | Instruction sent to a responder to go to an incident. |\n| DispatchResponder | Operational Activity | Send the dispatch order to the chosen responder. |\n| DispatchSystem | System (resource performer) | Computer-aided dispatch system that holds incidents and recommends units. |\n| DispatchWithinSixtySeconds | Requirement | The dispatch system shall transmit a dispatch order within 60 seconds of the incident record being completed. |\n| EmergencyReport | Data item | Spoken or data report of an emergency from a caller. |\n| EmergencyResponse | Capability | Ability to receive an emergency report and deliver help to the scene. |\n| HandleEmergency | Operational Activity | End-to-end handling of an emergency from call to incident closure. |\n| handOffIncident | Resource Flow (OV-2) | Call-taker passes the incident record to the dispatcher. |\n| IncidentRecord | Data item | Structured record of an incident held by the dispatch center. |\n| MobileTerminal | System (resource performer) | Vehicle-mounted terminal that receives dispatch orders and sends unit status. |\n| Model | Architectural Description (AV-1) | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |\n| NenaI3 | Standard | NENA i3 standard for next-generation 911 call delivery. |\n| Psap | Organization | Public safety answering point that receives 911 calls and dispatches responders. |\n| ReceiveCallSignal | System Function (SV-4) | Terminate the incoming call and deliver caller location and audio. |\n| RecommendUnit | System Function (SV-4) | Rank available units by distance and capability for the incident. |\n| RecordIncident | System Function (SV-4) | Create and store the incident record. |\n| reportEmergency | Resource Flow (OV-2) | Caller reports the emergency to the call-taker. |\n| reportStatus | Resource Flow (OV-2) | Responder reports status back to the dispatcher. |\n| ReportUnitStatus | System Function (SV-4) | Capture and send the unit's status and position. |\n| Responder | Performer | Police, fire or medical crew that travels to and handles the incident. |\n| ResponderAgency | Organization | Police, fire and emergency medical agencies that supply field responders. |\n| ResponderDispatch | Capability | Ability to select, send and track responders for an incident. |\n| SelectResponder | Operational Activity | Choose the nearest suitable responder for the incident. |\n| sendOrder | Resource Flow (OV-2) | Dispatcher sends the dispatch order to the responder. |\n| StatusUpdate | Data item | Responder status and progress report. |\n| TrackResponse | Operational Activity | Monitor responder status until the incident is closed. |\n| TransmitOrder | System Function (SV-4) | Send the dispatch order to the unit's terminal. |\n\n## CV-1 Vision\n\n| Capability | Description | Vision |\n| --- | --- | --- |\n| EmergencyResponse | Ability to receive an emergency report and deliver help to the scene. | Every 911 caller gets timely, appropriate help. |\n| CallHandling | Ability to answer 911 calls and capture the caller's location and emergency details. | Answer every call within seconds and capture an accurate location. |\n| ResponderDispatch | Ability to select, send and track responders for an incident. | Send the nearest suitable responder to every incident. |\n\n## CV-2 Capability Taxonomy\n\n_The image for this view could not be produced._\n\n## OV-1 High-Level Operational Concept Graphic\n\nDescribe how an emergency dispatch system takes 911 calls and sends responders to incidents.\n\n_This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._\n\n_The image for this view could not be produced._\n\n## OV-2 Operational Resource Flow Description\n\n_The image for this view could not be produced._\n\n## OV-4 Organizational Relationships Chart\n\n| Level | Organization | Description |\n| --- | --- | --- |\n| 1 | Psap | Public safety answering point that receives 911 calls and dispatches responders. |\n| 2 | &nbsp;&nbsp;callTaker : CallTaker | The call-taker role staffed by the answering point. |\n| 2 | &nbsp;&nbsp;dispatcher : Dispatcher | The dispatcher role staffed by the answering point. |\n| 1 | ResponderAgency | Police, fire and emergency medical agencies that supply field responders. |\n| 2 | &nbsp;&nbsp;responder : Responder | The field responder role supplied by the agency. |\n\n## OV-5a Operational Activity Decomposition Tree\n\n| Level | Activity | Description |\n| --- | --- | --- |\n| 1 | HandleEmergency | End-to-end handling of an emergency from call to incident closure. |\n| 2 | &nbsp;&nbsp;AnswerCall (answer) | Step: answer the call. |\n| 2 | &nbsp;&nbsp;CaptureIncidentDetails (capture) | Step: capture incident details. |\n| 2 | &nbsp;&nbsp;SelectResponder (select) | Step: select a responder. |\n| 2 | &nbsp;&nbsp;DispatchResponder (dispatch) | Step: dispatch the responder. |\n| 2 | &nbsp;&nbsp;TrackResponse (track) | Step: track the response. |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n## OV-6c Event-Trace Description\n\n_The image for this view could not be produced._\n\n## SV-1 Systems Interface Description\n\n_The image for this view could not be produced._\n\n## SV-2 Systems Resource Flow Description\n\n_The image for this view could not be produced._\n\n## SV-4 Systems Functionality Description\n\nThe functions the systems perform, drawn inside the system that performs each one, with the functional flows between them.\n\n_The image for this view could not be produced._\n\n**Functions per system**\n\n| System | Functions |\n| --- | --- |\n| CallSystem | ReceiveCallSignal |\n| DispatchSystem | RecommendUnit, RecordIncident, TransmitOrder |\n| MobileTerminal | ReportUnitStatus |\n\n## SV-5a Operational Activity to Systems Function Traceability Matrix\n\n| Activity / Function | ReceiveCallSignal | RecommendUnit | RecordIncident | ReportUnitStatus | TransmitOrder |\n| --- | --- | --- | --- | --- | --- |\n| AnswerCall | X |  |  |  |  |\n| CaptureIncidentDetails |  |  | X |  |  |\n| DispatchResponder |  |  |  |  | X |\n| SelectResponder |  | X |  |  |  |\n| TrackResponse |  |  |  | X |  |\n\n\n**Requirements traceability**\n\n| Id | Requirement | Text | Satisfied by |\n| --- | --- | --- | --- |\n| R1 | AnswerWithinTenSeconds | The call system shall deliver 90 percent of 911 calls to a call-taker within 10 seconds of arrival. | CallSystem |\n| R2 | DispatchWithinSixtySeconds | The dispatch system shall transmit a dispatch order within 60 seconds of the incident record being completed. | DispatchSystem |\n\n## SV-10c Systems Event-Trace Description\n\n_The image for this view could not be produced._\n\n## StdV-1 Standards Profile\n\n| Standard | Identifier | Title | Cited by |\n| --- | --- | --- | --- |\n| CapCoding | OASIS-CAP-1.2 | OASIS Common Alerting Protocol for alert and incident messages. | DispatchSystem |\n| NenaI3 | NENA-STA-010 | NENA i3 standard for next-generation 911 call delivery. | CallSystem |\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| DispatchOrder | unitId | String | \\[1\\] |\n| EmergencyReport | callerNumber | String | \\[1\\] |\n| IncidentRecord | incidentId | String | \\[1\\] |\n| IncidentRecord | location | String | \\[1\\] |\n| IncidentRecord | priority | Integer | \\[1\\] |\n"
+   }
+  },
+  {
+   "workspace": "test/fixtures/run13+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Model",
+    "plan": true
+   },
+   "ok": true,
+   "result": {
+    "document": "docs/dodaf/Model.md",
+    "planOnly": true,
+    "views": [
+     {
+      "id": "AV-1",
+      "form": "table",
+      "status": "planned"
+     },
+     {
+      "id": "AV-2",
+      "form": "table",
+      "status": "planned"
+     },
+     {
+      "id": "CV-1",
+      "form": "table",
+      "status": "planned"
+     },
+     {
+      "id": "CV-2",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run13/Model-CV-2.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/CV-2.svg"
+     },
+     {
+      "id": "OV-1",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run13/Model-OV-1.sysmld",
+      "diagramCreated": false,
+      "note": "OV-1 is drawn from the model (the performers and their connections, without the operational exchanges shown in OV-2) because there is no @OV1Graphic picture; add `@OV1Graphic { path = \"concept.png\"; }` to replace it.",
+      "image": "docs/dodaf/images/OV-1.svg"
+     },
+     {
+      "id": "OV-2",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run13/Model-OV-2.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/OV-2.svg"
+     },
+     {
+      "id": "OV-4",
+      "form": "tree",
+      "status": "planned"
+     },
+     {
+      "id": "OV-5a",
+      "form": "tree",
+      "status": "planned"
+     },
+     {
+      "id": "OV-5b",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run13/Model-OV-5b-HandleEmergency.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/OV-5b-HandleEmergency.svg"
+     },
+     {
+      "id": "OV-6c",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run13/Model-OV-6c.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/OV-6c.svg"
+     },
+     {
+      "id": "SV-1",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run13/Model-SV-1.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/SV-1.svg",
+      "note": "structure: test/fixtures/run13/Model-SV-1-Structure.sysmld"
+     },
+     {
+      "id": "SV-1-Structure",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run13/Model-SV-1-Structure.sysmld",
+      "diagramCreated": false,
+      "note": "SV-1 structure: Model",
+      "image": "docs/dodaf/images/SV-1-Structure.svg"
+     },
+     {
+      "id": "SV-2",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run13/Model-SV-2.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/SV-2.svg"
+     },
+     {
+      "id": "SV-4",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run13/Model-SV-4.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/SV-4.svg"
+     },
+     {
+      "id": "SV-5a",
+      "form": "matrix",
+      "status": "planned"
+     },
+     {
+      "id": "SV-10c",
+      "form": "diagram",
+      "status": "planned",
+      "diagram": "test/fixtures/run13/Model-SV-10c.sysmld",
+      "diagramCreated": false,
+      "image": "docs/dodaf/images/SV-10c.svg"
+     },
+     {
+      "id": "StdV-1",
+      "form": "table",
+      "status": "planned"
+     },
+     {
+      "id": "DIV-2",
+      "form": "table",
+      "status": "planned"
+     }
+    ],
+    "gaps": [],
+    "missing": {}
+   }
+  },
+  {
+   "workspace": "test/fixtures/run13+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Model",
+    "views": [
+     "AV-1",
+     "OV-5b",
+     "SV-1",
+     "SV-4",
+     "DIV-2"
+    ],
+    "format": "png",
+    "folder": "out/arch/"
+   },
+   "ok": true,
+   "result": {
+    "document": "out/arch/Model.md",
+    "planOnly": false,
+    "views": [
+     {
+      "id": "AV-1",
+      "form": "table",
+      "status": "written"
+     },
+     {
+      "id": "OV-5b",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run13/Model-OV-5b-HandleEmergency.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-1",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run13/Model-SV-1.sysmld",
+      "diagramCreated": true,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images; structure: test/fixtures/run13/Model-SV-1-Structure.sysmld"
+     },
+     {
+      "id": "SV-1-Structure",
+      "form": "diagram",
+      "status": "skipped",
+      "diagram": "test/fixtures/run13/Model-SV-1-Structure.sysmld",
+      "diagramCreated": false,
+      "note": "SV-1-Structure; image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "SV-4",
+      "form": "diagram",
+      "status": "written",
+      "diagram": "test/fixtures/run13/Model-SV-4.sysmld",
+      "diagramCreated": false,
+      "note": "image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "id": "DIV-2",
+      "form": "table",
+      "status": "written"
+     }
+    ],
+    "gaps": [
+     {
+      "view": "OV-5b",
+      "message": "OV-5b image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-1",
+      "message": "SV-1 image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-1-Structure",
+      "message": "SV-1 structure image not exported: only the diagram view in VS Code draws diagram images"
+     },
+     {
+      "view": "SV-4",
+      "message": "SV-4 image not exported: only the diagram view in VS Code draws diagram images"
+     }
+    ],
+    "missing": {}
+   },
+   "texts": {
+    "test/fixtures/run13/Model-OV-5b-HandleEmergency.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"actionFlow\",\n  \"root\": \"Model::HandleEmergency\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::HandleEmergency\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::HandleEmergency::answer\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::HandleEmergency::capture\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::HandleEmergency::select\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n5\",\n      \"ref\": \"Model::HandleEmergency::dispatch\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n6\",\n      \"ref\": \"Model::HandleEmergency::track\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n7\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"start\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n8\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"done\",\n        \"ends\": []\n      },\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"start\",\n          \"answer\"\n        ]\n      },\n      \"source\": \"n7\",\n      \"target\": \"n2\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"answer\",\n          \"capture\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e3\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"capture\",\n          \"select\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    },\n    {\n      \"id\": \"e4\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"select\",\n          \"dispatch\"\n        ]\n      },\n      \"source\": \"n4\",\n      \"target\": \"n5\"\n    },\n    {\n      \"id\": \"e5\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"track\",\n          \"done\"\n        ]\n      },\n      \"source\": \"n6\",\n      \"target\": \"n8\"\n    },\n    {\n      \"id\": \"e6\",\n      \"locator\": {\n        \"owner\": \"Model::HandleEmergency\",\n        \"kind\": \"succession\",\n        \"ends\": [\n          \"dispatch\",\n          \"track\"\n        ]\n      },\n      \"source\": \"n5\",\n      \"target\": \"n6\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "test/fixtures/run13/Model-SV-1.sysmld": "{\n  \"version\": 1,\n  \"kind\": \"interconnection\",\n  \"root\": \"Model::DispatchSystems\",\n  \"sources\": [\n    \"test/fixtures/run13/model.sysml\"\n  ],\n  \"nodes\": [\n    {\n      \"id\": \"n1\",\n      \"ref\": \"Model::DispatchSystems\"\n    },\n    {\n      \"id\": \"n2\",\n      \"ref\": \"Model::DispatchSystems::callSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n3\",\n      \"ref\": \"Model::DispatchSystems::dispatchSystem\",\n      \"parent\": \"n1\"\n    },\n    {\n      \"id\": \"n4\",\n      \"ref\": \"Model::DispatchSystems::mobileTerminal\",\n      \"parent\": \"n1\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"id\": \"e1\",\n      \"locator\": {\n        \"owner\": \"Model::DispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"callSystem\",\n          \"dispatchSystem\"\n        ]\n      },\n      \"source\": \"n2\",\n      \"target\": \"n3\"\n    },\n    {\n      \"id\": \"e2\",\n      \"locator\": {\n        \"owner\": \"Model::DispatchSystems\",\n        \"kind\": \"connect\",\n        \"ends\": [\n          \"dispatchSystem\",\n          \"mobileTerminal\"\n        ]\n      },\n      \"source\": \"n3\",\n      \"target\": \"n4\"\n    }\n  ],\n  \"dodaf\": true\n}\n",
+    "out/arch/Model.md": "<!-- generated by sysml_dodaf_generate -->\n# Model DoDAF Architecture Description\n\n## AV-1 Overview and Summary Information\n\n| Field | Value |\n| --- | --- |\n| Architecture | Model |\n| Description | Emergency dispatch architecture: takes 911 calls and sends responders to incidents. |\n| Purpose | Describe how an emergency dispatch system takes 911 calls and sends responders to incidents. |\n| Scope | Public safety answering point, dispatch center and field responders for one jurisdiction. |\n| Viewpoint | Emergency Dispatch Architect |\n| Date created | 2026-12-02 |\n| Date modified | 2026-12-02 |\n\n## OV-5b Operational Activity Model\n\nEach diagram shows one operational activity: the activities it contains, the successions and item flows between them.\n\n_The image for this view could not be produced._\n\n## SV-1 Systems Interface Description\n\n_The image for this view could not be produced._\n\n## SV-4 Systems Functionality Description\n\nThe functions the systems perform, drawn inside the system that performs each one, with the functional flows between them.\n\n_The image for this view could not be produced._\n\n**Functions per system**\n\n| System | Functions |\n| --- | --- |\n| CallSystem | ReceiveCallSignal |\n| DispatchSystem | RecommendUnit, RecordIncident, TransmitOrder |\n| MobileTerminal | ReportUnitStatus |\n\n## DIV-2 Logical Data Model\n\n| Entity | Attribute | Type | Multiplicity |\n| --- | --- | --- | --- |\n| DispatchOrder | unitId | String | \\[1\\] |\n| EmergencyReport | callerNumber | String | \\[1\\] |\n| IncidentRecord | incidentId | String | \\[1\\] |\n| IncidentRecord | location | String | \\[1\\] |\n| IncidentRecord | priority | Integer | \\[1\\] |\n"
+   }
+  },
+  {
+   "workspace": "test/fixtures/run13+DoDAF",
+   "tool": "sysml_dodaf_generate",
+   "args": {
+    "root": "Model::Nope"
+   },
+   "ok": false,
+   "error": "No element with qualified name \"Model::Nope\". Use sysml_get_element_tree to find qualified names."
   },
   {
    "workspace": "test/fixtures/workspace-basic",

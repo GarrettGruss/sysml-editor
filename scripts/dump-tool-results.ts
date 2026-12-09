@@ -38,6 +38,8 @@ interface Workspace {
   files: string[];
   /** Only the diagram tools are recorded (the model tools are covered by the other workspaces). */
   diagramOnly?: boolean;
+  /** Only sysml_dodaf_generate runs: a DoDAF fixture with the DoDAF library beside it. */
+  dodafRoot?: string;
 }
 const workspaces: Workspace[] = [];
 const examples = sysmlFiles(join(root, "fixtures/sysml-v2-release/sysml/src/examples")).filter((f) => {
@@ -64,6 +66,13 @@ for (const w of workspaces) {
     const d = sysmldFiles(join(root, w.name)).slice(0, 6);
     if (d.length) diagramPaths[w.name] = d.map((f) => relative(root, f));
   }
+}
+// DoDAF generation: the fixture models with the DoDAF library, and their diagrams.
+for (const [d, r] of [["dodaf-example", "Rescue"], ["run12", "Model"], ["run13", "Model"]] as const) {
+  const name = `test/fixtures/${d}+DoDAF`;
+  workspaces.push({ name, files: [...sysmlFiles(join(root, "test/fixtures", d)), join(root, "resources/dodaf/DoDAF.sysml")], dodafRoot: r });
+  const dd = sysmldFiles(join(root, "test/fixtures", d));
+  if (dd.length) diagramPaths[name] = dd.map((f) => relative(root, f));
 }
 {
   const dir = join(root, "test/fixtures/workspace-basic");
@@ -101,7 +110,8 @@ function makeDiagrams(initial: Map<string, string>, modelPaths: string[] = []) {
       return { path, open: false, unsaved: false, doc: load(path), sourceOf: sourceOf(path) };
     },
     async renderImage() {
-      return { ok: false, reason: "not rendered in the dump" };
+      // Like the core server, which has no diagram view to draw with.
+      return { ok: false, reason: "only the diagram view in VS Code draws diagram images" };
     },
     // Like DiagramAgentService.create: an explicit path must not exist; by default beside the root's file, numbered when taken.
     async create(req) {
@@ -194,6 +204,7 @@ for (const ws of workspaces) {
   const record = async (tool: string, args: Record<string, unknown>, writes = false) => {
     // structure-basic exists for the structural write tools; its package names (Ports, Requirements) also name library packages, which the read tools resolve differently.
     if (ws.name === "test/fixtures/structure-basic" && !STRUCTURAL.has(tool)) return;
+    if (ws.dodafRoot !== undefined && tool !== "sysml_dodaf_generate") return;
     if (ws.diagramOnly && !/^sysml_(list_diagrams|read_diagram|layout_diagram|apply_diagram_aspect|remove_from_diagram|diagram_view|show_hide_diagram_members|create_diagram|add_to_diagram|shown_in|dodaf_generate)$/.test(tool)) return;
     const { host, ctx } = base;
     const r = await invokeTool(tool, args, ctx);
@@ -588,6 +599,13 @@ for (const ws of workspaces) {
   await record("sysml_dodaf_generate", {}, true);
   await record("sysml_dodaf_generate", { root: "Nope::X", plan: true });
   await record("sysml_dodaf_generate", { root: qn(named[0]!), folder: "../x", plan: true });
+  if (ws.dodafRoot !== undefined) {
+    const r = ws.dodafRoot;
+    await record("sysml_dodaf_generate", { root: r }, true);
+    await record("sysml_dodaf_generate", { root: r, plan: true });
+    await record("sysml_dodaf_generate", { root: r, views: ["AV-1", "OV-5b", "SV-1", "SV-4", "DIV-2"], format: "png", folder: "out/arch/" }, true);
+    await record("sysml_dodaf_generate", { root: `${r}::Nope` }, true);
+  }
   // Create a diagram of every kind whose root fits, and refusals.
   const roots: [string, Element | undefined][] = [
     ["general", named.find((e) => e.kind === "package")],

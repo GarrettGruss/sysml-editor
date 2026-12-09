@@ -648,70 +648,6 @@ fn requirement_part(ctx: &ToolContext, a: &Value) -> Handled {
 
 // ---- set_expression ---------------------------------------------------------------------
 
-fn sha1_hex(data: &[u8]) -> String {
-    let mut h: [u32; 5] = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0];
-    let mut msg = data.to_vec();
-    msg.push(0x80);
-    while msg.len() % 64 != 56 {
-        msg.push(0);
-    }
-    msg.extend(((data.len() as u64) * 8).to_be_bytes());
-    for chunk in msg.chunks(64) {
-        let mut w = [0u32; 80];
-        for i in 0..16 {
-            w[i] = u32::from_be_bytes([
-                chunk[4 * i],
-                chunk[4 * i + 1],
-                chunk[4 * i + 2],
-                chunk[4 * i + 3],
-            ]);
-        }
-        for i in 16..80 {
-            w[i] = (w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]).rotate_left(1);
-        }
-        let [mut a, mut b, mut c, mut d, mut e] = h;
-        for (i, wi) in w.iter().enumerate() {
-            let (f, k) = match i {
-                0..=19 => ((b & c) | (!b & d), 0x5A827999),
-                20..=39 => (b ^ c ^ d, 0x6ED9EBA1),
-                40..=59 => ((b & c) | (b & d) | (c & d), 0x8F1BBCDC),
-                _ => (b ^ c ^ d, 0xCA62C1D6u32),
-            };
-            let t = a
-                .rotate_left(5)
-                .wrapping_add(f)
-                .wrapping_add(e)
-                .wrapping_add(k)
-                .wrapping_add(*wi);
-            e = d;
-            d = c;
-            c = b.rotate_left(30);
-            b = a;
-            a = t;
-        }
-        for (x, y) in h.iter_mut().zip([a, b, c, d, e]) {
-            *x = x.wrapping_add(y);
-        }
-    }
-    h.iter().map(|x| format!("{x:08x}")).collect()
-}
-
-/// `statementFingerprint` of `src/diagram/resolve.ts`.
-fn fingerprint(p: &Project, e: Eid, ordinal: usize) -> String {
-    let el = p.el(e);
-    let text = p
-        .doc_by_uri(p.ws.uri(e.doc))
-        .map(|d| {
-            d.text
-                .get(el.span.start..el.span.end)
-                .unwrap_or("")
-                .to_string()
-        })
-        .unwrap_or_default();
-    let norm = text.split_whitespace().collect::<Vec<_>>().join(" ");
-    sha1_hex(format!("{norm}\0{ordinal}").as_bytes())[..12].to_string()
-}
-
 fn set_expression(ctx: &ToolContext, a: &Value) -> Handled {
     let p = ctx.project;
     let Some(text) = s(a, "text") else {
@@ -741,7 +677,7 @@ fn set_expression(ctx: &ToolContext, a: &Value) -> Handled {
             );
             if let Some(e) = found {
                 if let Some(fp) = s(st, "fingerprint") {
-                    if fp != fingerprint(p, e, index.unwrap_or(0)) {
+                    if fp != super::service::statement_fingerprint(p, e, index.unwrap_or(0)) {
                         return Err("That statement is no longer the one that was read (the model changed since the locator was listed). Read the diagram again with sysml_read_diagram and use the new locator and fingerprint. Nothing was changed.".into());
                     }
                 }
