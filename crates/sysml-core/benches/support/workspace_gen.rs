@@ -35,7 +35,11 @@ pub fn file_text(i: usize, defs: usize, pad: usize, seed: u64) -> String {
             let a = rng.below(i);
             if !imported.contains(&a) {
                 // Some imports re-export, so names flow through chains of files.
-                let vis = if rng.below(3) == 0 { "public " } else { "" };
+                let vis = if rng.below(3) == 0 {
+                    "public "
+                } else {
+                    "private "
+                };
                 imported.push(a);
                 s.push_str(&format!("    {vis}import P{a}::*;\n"));
             }

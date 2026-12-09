@@ -17,7 +17,7 @@ pub use sidecar::{Entry, Sidecar, Tombstone};
 const ALPHABET: &[u8; 32] = b"0123456789abcdefghjkmnpqrstvwxyz";
 const MASK60: u64 = (1u64 << 60) - 1;
 
-fn encode60(v: u64) -> String {
+pub(crate) fn encode60(v: u64) -> String {
     let v = v & MASK60;
     (0..12)
         .rev()

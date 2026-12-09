@@ -403,7 +403,11 @@ fn did_change_announces_model_changed_with_dependents() {
     let b = dir.join("b.sysml");
     let z = dir.join("z.sysml");
     std::fs::write(&a, "package Lib { part def Engine; }").unwrap();
-    std::fs::write(&b, "package App { import Lib::*; part e : Engine; }").unwrap();
+    std::fs::write(
+        &b,
+        "package App { private import Lib::*; part e : Engine; }",
+    )
+    .unwrap();
     std::fs::write(&z, "package Other { part def Q; }").unwrap();
     let uri = |p: &std::path::Path| format!("file://{}", p.display());
     let c = Client::start(&dir);
@@ -449,7 +453,7 @@ fn dependents_are_published_in_a_second_pass_and_converge() {
         let p = dir.join(format!("b{i:02}.sysml"));
         std::fs::write(
             &p,
-            format!("package B{i} {{ import Lib::*; part e : Engine; }}"),
+            format!("package B{i} {{ private import Lib::*; part e : Engine; }}"),
         )
         .unwrap();
         deps.push(format!("file://{}", p.display()));

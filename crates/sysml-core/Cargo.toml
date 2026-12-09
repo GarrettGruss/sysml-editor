@@ -8,11 +8,13 @@ publish.workspace = true
 
 [dependencies]
 getrandom = "0.3"
-serde_json = "1"
 rayon = "1.12.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 [dev-dependencies]
 criterion = { version = "0.8.2", default-features = false }
+jsonschema = { version = "0.65.0", default-features = false }
 serde_json = "1.0.157"
 
 [[bench]]
