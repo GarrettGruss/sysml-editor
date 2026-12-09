@@ -1,4 +1,4 @@
-This project is a VS Code extension. It hosts an MCP server for agents, The extension, webviews and tests run on Node 22 LTS; use the Node toolchain, not Bun. The core, language server and CLI are Rust, built with cargo. The VS Code extension is the only user interface. The CLI and language server run without VS Code but add no UI of their own; every feature must still be reachable from the extension.
+This project is a VS Code extension. It hosts an MCP server for agents. The extension, webviews and tests run on Node 22 LTS; use the Node toolchain, not Bun. The core, language server and CLI are Rust, built with cargo. The VS Code extension is the only user interface. The CLI and language server run without VS Code but add no UI of their own; every feature must still be reachable from the extension.
 
 - Runtime: Node 22 LTS for TypeScript code; Rust stable (pinned in `rust-toolchain.toml`) for `crates/`. Do not use Bun or any `Bun.*` API anywhere (extension, tests, or scripts).
 - Package manager: `npm install`, `npm run <script>`, `npx <package>`.
