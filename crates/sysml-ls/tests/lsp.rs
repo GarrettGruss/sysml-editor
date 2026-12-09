@@ -377,3 +377,105 @@ fn hover_and_completion() {
     assert!(labels(&colon).is_empty());
     c.stop();
 }
+
+impl Client {
+    /// The next `model/changed` notification.
+    fn model_changed(&self) -> Value {
+        loop {
+            let m = self
+                .conn
+                .receiver
+                .recv_timeout(Duration::from_secs(20))
+                .expect("no model/changed");
+            if let Message::Notification(n) = m {
+                if n.method == "model/changed" {
+                    return n.params;
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn did_change_announces_model_changed_with_dependents() {
+    let dir = tmp("mc");
+    let a = dir.join("a.sysml");
+    let b = dir.join("b.sysml");
+    let z = dir.join("z.sysml");
+    std::fs::write(&a, "package Lib { part def Engine; }").unwrap();
+    std::fs::write(
+        &b,
+        "package App { private import Lib::*; part e : Engine; }",
+    )
+    .unwrap();
+    std::fs::write(&z, "package Other { part def Q; }").unwrap();
+    let uri = |p: &std::path::Path| format!("file://{}", p.display());
+    let c = Client::start(&dir);
+    c.open(&uri(&a), "package Lib { part def Engine; }");
+    c.change(&uri(&a), "package Lib { part def Motor; }");
+    let mut seen = None;
+    for _ in 0..3 {
+        let p = c.model_changed();
+        if p["changed"] == json!([uri(&a)]) && p["affected"].as_array().unwrap().len() == 2 {
+            seen = Some(p);
+            break;
+        }
+    }
+    let p = seen.expect("model/changed for the edit");
+    assert_eq!(p["affected"], json!([uri(&a), uri(&b)]));
+    c.stop();
+}
+
+#[test]
+fn native_watcher_picks_up_disk_changes() {
+    let dir = tmp("nw");
+    let a = dir.join("a.sysml");
+    std::fs::write(&a, GOOD).unwrap();
+    let uri = format!("file://{}", a.display());
+    // The client does not watch files (no dynamic registration): only the server's own watcher
+    // can notice this write.
+    let c = Client::start(&dir);
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::write(&a, BAD).unwrap();
+    assert_eq!(codes(&c.diags(&uri)), ["unresolved-name"]);
+    std::fs::write(&a, GOOD).unwrap();
+    assert!(c.diags(&uri).is_empty());
+    c.stop();
+}
+
+#[test]
+fn dependents_are_published_in_a_second_pass_and_converge() {
+    let dir = tmp("pass2");
+    let a = dir.join("a.sysml");
+    std::fs::write(&a, "package Lib { part def Engine; }").unwrap();
+    let mut deps = Vec::new();
+    for i in 0..20 {
+        let p = dir.join(format!("b{i:02}.sysml"));
+        std::fs::write(
+            &p,
+            format!("package B{i} {{ private import Lib::*; part e : Engine; }}"),
+        )
+        .unwrap();
+        deps.push(format!("file://{}", p.display()));
+    }
+    let ua = format!("file://{}", a.display());
+    let c = Client::start(&dir);
+    c.open(&ua, "package Lib { part def Engine; }");
+    // Three quick edits: stale passes must not leave a dependent with an old answer.
+    c.change(&ua, "package Lib { part def Motor; }");
+    c.change(&ua, "package Lib { part def Engine; }");
+    c.change(&ua, "package Lib { part def Gear; }");
+    let mut last: std::collections::HashMap<String, usize> = Default::default();
+    while let Ok(m) = c.conn.receiver.recv_timeout(Duration::from_millis(1500)) {
+        if let Message::Notification(n) = m {
+            if n.method == "textDocument/publishDiagnostics" {
+                let uri = n.params["uri"].as_str().unwrap().to_string();
+                last.insert(uri, n.params["diagnostics"].as_array().unwrap().len());
+            }
+        }
+    }
+    for d in &deps {
+        assert_eq!(last.get(d), Some(&1), "{d} converges to the fresh result");
+    }
+    c.stop();
+}

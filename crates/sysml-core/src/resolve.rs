@@ -39,6 +39,25 @@ pub struct InheritedMember {
     pub declared_in: Eid,
 }
 
+/// The memo tables of a [`Resolver`], reusable while the workspace revision is unchanged.
+#[derive(Default)]
+pub struct ResolverMemo {
+    revision: u64,
+    target_memo: HashMap<Eid, Vec<Eid>>,
+    exported_memo: HashMap<(Eid, String, bool), Vec<Eid>>,
+    via_memo: HashMap<(Eid, String), Vec<Eid>>,
+    super_memo: HashMap<Eid, Vec<Eid>>,
+    inherited_memo: HashMap<Eid, Vec<InheritedMember>>,
+    /// The reference index of [`crate::nav::Nav`], built once per workspace revision.
+    pub(crate) sites: Option<Vec<crate::nav::Site>>,
+}
+
+impl ResolverMemo {
+    pub(crate) fn revision(&self) -> u64 {
+        self.revision
+    }
+}
+
 pub struct Resolver<'w> {
     ws: &'w Workspace,
     target_memo: RefCell<HashMap<Eid, Vec<Eid>>>,
@@ -69,6 +88,33 @@ impl<'w> Resolver<'w> {
             super_busy: RefCell::default(),
             inherited_memo: RefCell::default(),
             cuts: Cell::new(0),
+        }
+    }
+
+    /// A resolver that starts with the memos of an earlier one; the memo is ignored when the
+    /// workspace changed since it was taken.
+    pub fn with_memo(ws: &'w Workspace, memo: ResolverMemo) -> Resolver<'w> {
+        let r = Resolver::new(ws);
+        if memo.revision == ws.revision() {
+            *r.target_memo.borrow_mut() = memo.target_memo;
+            *r.exported_memo.borrow_mut() = memo.exported_memo;
+            *r.via_memo.borrow_mut() = memo.via_memo;
+            *r.super_memo.borrow_mut() = memo.super_memo;
+            *r.inherited_memo.borrow_mut() = memo.inherited_memo;
+        }
+        r
+    }
+
+    /// The memo tables, to keep for the current workspace revision.
+    pub fn into_memo(self) -> ResolverMemo {
+        ResolverMemo {
+            revision: self.ws.revision(),
+            target_memo: self.target_memo.into_inner(),
+            exported_memo: self.exported_memo.into_inner(),
+            via_memo: self.via_memo.into_inner(),
+            super_memo: self.super_memo.into_inner(),
+            inherited_memo: self.inherited_memo.into_inner(),
+            sites: None,
         }
     }
 

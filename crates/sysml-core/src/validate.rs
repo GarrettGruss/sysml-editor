@@ -81,6 +81,18 @@ pub fn validate_document(
     text: &str,
     errors: &[ParseError],
 ) -> Vec<Diagnostic> {
+    validate_document_with(ws, &Resolver::new(ws), uri, text, errors)
+}
+
+/// [`validate_document`] with a shared resolver, so several documents validated against one
+/// workspace revision reuse its memo tables.
+pub fn validate_document_with(
+    ws: &Workspace,
+    r: &Resolver<'_>,
+    uri: &str,
+    text: &str,
+    errors: &[ParseError],
+) -> Vec<Diagnostic> {
     let lines = Lines::new(text);
     let mut out = Vec::new();
     if !errors.is_empty() {
@@ -105,10 +117,9 @@ pub fn validate_document(
     };
     let v = Validator {
         ws,
-        r: Resolver::new(ws),
+        r,
         lines: &lines,
         text,
-        declared: declared_names(ws),
     };
     v.unresolved(doc, &mut out);
     if !ws.is_library_doc(doc) {
@@ -117,28 +128,11 @@ pub fn validate_document(
     out
 }
 
-/// Every name and short name declared in any document (library included).
-fn declared_names(ws: &Workspace) -> HashSet<String> {
-    let mut names: HashSet<String> = ws.library().declared_names().clone();
-    for (_, d) in ws.workspace_docs() {
-        for e in &d.tree.elements {
-            if let Some(n) = &e.name {
-                names.insert(n.clone());
-            }
-            if let Some(n) = &e.short_name {
-                names.insert(n.clone());
-            }
-        }
-    }
-    names
-}
-
 struct Validator<'a> {
     ws: &'a Workspace,
-    r: Resolver<'a>,
+    r: &'a Resolver<'a>,
     lines: &'a Lines<'a>,
     text: &'a str,
-    declared: HashSet<String>,
 }
 
 fn utf16_len(s: &str) -> u32 {
@@ -280,7 +274,7 @@ impl Validator<'_> {
                 .next()
                 .unwrap_or_default();
             let first = unquote_name(&first);
-            if self.declared.contains(&first) {
+            if self.ws.is_declared_name(&first) {
                 continue;
             }
             if self.in_scope_names(id, &first) {
@@ -549,7 +543,7 @@ impl Validator<'_> {
                         continue;
                     }
                     if matches!(self.target(id, r), Target::None)
-                        && !self.declared.contains(&unquote_name(r))
+                        && !self.ws.is_declared_name(&unquote_name(r))
                     {
                         incomplete = true;
                         self.report(
