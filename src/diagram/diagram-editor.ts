@@ -2,6 +2,7 @@
  * The `.sysmld` custom editor: the VS Code adapter around `DiagramState`. Layout and drawing
  * happen in the webview (design D7); this file only owns documents, messages and files.
  */
+import { crossingStore } from "./crossing-store.js";
 import { badConnectIntent } from "./intent-check.js";
 import { looksLikeShorthand, relationshipKinds, stateActionOf } from "../edit/index.js";
 import { chooseKind } from "../tree/create-relationship.js";
@@ -23,6 +24,7 @@ import { copyNodes, pasteNodes, type DiagramClip } from "./clipboard.js";
 import { RELATED_LABELS, displayRelated, memberChoices, missingRelated, setMembers, FREE_KINDS, type RelatedKind } from "./related.js";
 import { applyAutoLayout, applyBoxPatches, applyDiagramStyle, applyEdgeLayout, materializePins, removeItems } from "./edits.js";
 import { STYLE_COMMANDS, styleCommand } from "./style-commands.js";
+import { setNodeFlag } from "./visibility.js";
 import { VISIBILITY_COMMANDS, visibilityCommand } from "./visibility-commands.js";
 import { activeAspect, applyAspect, applyCompartments, aspectsOf, deleteAspect, saveAspect } from "./style.js";
 import { defaultNameFor } from "./naming.js";
@@ -539,7 +541,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   private onMessage(doc: SysmlDiagramDocument, p: Panel, m: WebviewToHost): void {
     logEvent(this.logger, m.type === "hover" || m.type === "layoutChanged" ? "trace" : "debug", "diagram.message", () => ({ msg: describeWebviewMessage(m) }), p.logId);
-    if (doc.renderOnly && !["ready", "layoutChanged", "pngResult", "copyResult", "metricsResult", "gestureResult", "error"].includes(m.type)) return;
+    if (doc.renderOnly && !["ready", "layoutChanged", "crossings", "pngResult", "copyResult", "metricsResult", "gestureResult", "error"].includes(m.type)) return;
     switch (m.type) {
       case "ready":
         p.ready = true;
@@ -550,6 +552,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "rendered":
         // The first drawing finished in the webview: its own layout and render time, measured from the open request.
         if (p.sinceOpen) { logEvent(this.logger, "debug", "diagram.open rendered", { file: this.rel(doc.uri.toString()), layout_ms: m.layoutMs, render_ms: m.renderMs, total_ms: p.sinceOpen.elapsed() }, p.logId); const t = this.openTimings.get(doc.uri.toString()); if (t) t.rendered = { layout_ms: m.layoutMs, render_ms: m.renderMs, total_ms: p.sinceOpen.elapsed() }; p.sinceOpen = undefined; }
+        break;
+      case "crossings":
+        // Measured by the webview from its routed paths; kept for the lint and the agent tools. Not an edit: nothing is saved.
+        if (typeof m.edgeCrossings === "number" && Array.isArray(m.pairs)) crossingStore.set(doc.uri.toString(), m.edgeCrossings, m.pairs);
         break;
       case "layoutChanged":
         // Held in memory until the next save: automatic layout is not an edit.
@@ -763,6 +769,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         }
         edit = { ...edit, boxes: boxes ?? [] };
         next = Array.isArray(edit.boxes) ? applyBoxPatches(base, edit.boxes, { routes: Array.isArray(edit.routes) ? edit.routes : [], drop: Array.isArray(edit.drop) ? edit.drop.filter((i) => typeof i === "string") : [] }, doc.state.viewModel) : undefined;
+        if (next && Array.isArray(edit.pin)) next = setNodeFlag(next, edit.pin.filter((i) => typeof i === "string"), "pinned", true) ?? next;
         label = edit.label === "Resize" ? "Resize" : edit.label === "Nudge" ? "Nudge" : edit.label === "Align" ? "Align" : "Move";
         break;
       }
@@ -780,7 +787,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "edgeLayout":
         next = Array.isArray(edit.edges) ? applyEdgeLayout(cur, edit.edges, doc.state.viewModel) : undefined;
-        label = edit.label === "Label" ? "Edit Label" : "Edit Route";
+        label = edit.label === "Label" ? "Edit Label" : edit.label === "Reset" ? "Reset Position" : "Edit Route";
         break;
       case "remove": {
         const ids = Array.isArray(edit.ids) ? edit.ids.filter((i) => typeof i === "string") : [];

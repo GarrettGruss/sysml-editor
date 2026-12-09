@@ -10,6 +10,8 @@ import {
 } from "./geometry.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
+import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
+import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
 import { contains, edgeRoute, generalizationTree, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
@@ -58,6 +60,8 @@ export interface SvgResult {
 }
 
 export interface BuildExtras {
+  /** A drag preview is drawn: line hops are left out until the gesture ends (they are recomputed on the next render). */
+  preview?: boolean;
   /** A gesture in progress: the route and label layout to draw instead of the stored ones (`null`: the default placement). */
   overrides?: ReadonlyMap<string, { points?: readonly Pt[]; label?: LabelLayout | null }>;
   /** Stored or ELK routes (absolute) tried before computing one. */
@@ -224,16 +228,16 @@ const DASHED = new Set(["typing", "satisfy", "verify", "derivation", "flow", "in
 /** The dash pattern of the lines that are not plain dashed or solid: subsetting is dotted, redefinition dash-dot, binding a short dash (D113). */
 const PATTERNS: Readonly<Record<string, string>> = { subsetting: "2 4", redefinition: "10 3 2 3", binding: "3 3" };
 
-function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false, merged = false, headless = false, hl: Pt[] = pts): string {
+function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false, merged = false, headless = false, hl: Pt[] = pts, hops: readonly Crossing[] = []): string {
   const first = pts[0]!;
   const second = pts[1] ?? first;
   const last = pts[pts.length - 1]!;
   const before = pts[pts.length - 2] ?? first;
   const dashed = DASHED.has(e.style) || e.style in PATTERNS || !e.resolved || e.reply === true;
   const roleLine: Role = e.resolved ? "edge" : "warn";
-  let g = `<g data-edge="${esc(e.id)}" data-style="${e.style}"${e.order !== undefined ? ` data-order="${e.order}"` : ""}${e.unordered ? ' data-unordered="true"' : ""}${e.reply ? ' data-reply="true"' : ""}${selected ? ' data-selected="true"' : ""}${merged ? ' data-merged="true"' : ""}>${selected ? `<polyline data-highlight="true" points="${hl.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}" stroke-width="8" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${paint(o, "none", "sel")}/>` : ""}<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${dashed ? ` stroke-dasharray="${PATTERNS[e.style] ?? "6 4"}"` : ""}${paint(o, "none", roleLine)}/>`;
+  let g = `<g data-edge="${esc(e.id)}" data-style="${e.style}"${e.order !== undefined ? ` data-order="${e.order}"` : ""}${e.unordered ? ' data-unordered="true"' : ""}${e.reply ? ' data-reply="true"' : ""}${selected ? ' data-selected="true"' : ""}${merged ? ' data-merged="true"' : ""}>${selected ? `<polyline data-highlight="true" points="${hl.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}" stroke-width="8" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${paint(o, "none", "sel")}/>` : ""}${hops.length ? `<path data-hops="${hops.length}" d="${hoppedPath(pts, hops)}"` : `<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"`}${dashed ? ` stroke-dasharray="${PATTERNS[e.style] ?? "6 4"}"` : ""}${paint(o, "none", roleLine)}/>`;
   // Drawn on the line it is merged with: only its selection highlight is its own.
-  if (merged) return g.slice(0, g.lastIndexOf("<polyline points=")) + "</g>";
+  if (merged) return g.slice(0, Math.max(g.lastIndexOf("<polyline points="), g.lastIndexOf("<path data-hops="))) + "</g>";
   const poly = (ps: Pt[], fill: Role | "none") => `<polygon points="${ps.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, fill, roleLine)}/>`;
   switch (e.style) {
     case "composition": g += poly(diamondPoints(first, second, 16, 5), "edge"); break;
@@ -377,12 +381,16 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const labels = new Map<string, Box>();
   const labelLines = new Map<string, string[]>();
   const laidOut = new Set<string>();
-  const endOf = (id: string) => {
+  const snapSides = planSnapSides(vm.nodes, vm.edges, abs, (id) => extras.overrides?.get(id)?.points ?? vm.edges.find((x) => x.id === id)?.points);
+  const edgeById = new Map(vm.edges.map((x) => [x.id, x] as const));
+  const endOf = (id: string, key?: string) => {
     const n = byId.get(id);
+    const side = key !== undefined && n ? snapSides.get(key) : undefined;
+    const ref = key !== undefined ? (key.endsWith(":s") ? edgeById.get(key.slice(0, -2))?.snap?.src : edgeById.get(key.slice(0, -2))?.snap?.tgt) : undefined;
     const box = abs.get(id)!;
     const owner = n?.attachedTo !== undefined ? abs.get(n.attachedTo) : undefined;
     const headerH = n && !owner && n.compartments?.length ? describeBox(n, measure).headerH : undefined;
-    return { box, ...(owner ? { owner } : {}), ...(headerH !== undefined ? { headerH } : {}) };
+    return { box, ...(owner ? { owner } : {}), ...(headerH !== undefined ? { headerH } : {}), ...(side && n ? { side, snapShape: n.shape } : {}), ...(ref ? { snapped: true } : {}) };
   };
   // Route every edge first, in document order: a later edge keeps off the lines of the earlier ones.
   const drawn: { e: VmEdge; pts: Pt[]; ends: Box[] }[] = [];
@@ -460,7 +468,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const frames = userRoute ? [] : [...ancestors].filter((id) => id !== e.source && id !== e.target && !portOwners.has(id) && abs.has(id)).map((id) => abs.get(id)!);
     // A computed route keeps within its end containers (the outermost ones) and a margin, when any route there exists (issue 292).
     const bound = userRoute || outermostId(e.source) === e.source || outermostId(e.target) === e.target ? undefined : grownBox(unionBox(outermost(e.source), outermost(e.target)), ROUTE_BOUND);
-    let pts = edgeRoute(endOf(e.source), endOf(e.target), kept ?? stored, obstacles, drawn.map((d) => d.pts), frames, bound);
+    let pts = edgeRoute(endOf(e.source, `${e.id}:s`), endOf(e.target, `${e.id}:t`), kept ?? stored, obstacles, drawn.map((d) => d.pts), frames, bound);
     // Edges between the same two ends are fanned: the n-th is offset 16 px sideways from the first one's route (D74, #215).
     const pair = [e.source, e.target].sort().join("\u0000");
     const twin = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && ((d.e.source === e.source && d.e.target === e.target) || (d.e.source === e.target && d.e.target === e.source))).length;
@@ -503,14 +511,15 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // An end on a compartment divider seems to attach to the compartment: it moves off it, into the header where it can (issue 253).
   const dividerEnd = (id: string) => {
     const n = byId.get(id);
-    if (!n || n.attachedTo !== undefined || n.shape === "port") return undefined;
+    if (!n || n.attachedTo !== undefined || n.shape === "port" || hasFixedSnaps(n.shape)) return undefined;
     const c = describeBox(n, measure);
     return c.dividers.length ? { box: abs.get(id)!, dividers: c.dividers, headerH: c.headerH } : undefined;
   };
   moveOffDividers(movable.map((d) => ({ pts: d.pts, src: dividerEnd(d.e.source), tgt: dividerEnd(d.e.target), ok: okFor(d) })));
   // A composition from a whole that lists the part starts level with the part's row, not at the whole's header (issue 270).
+  // A reference row of a definition (an association line) does the same (#473, D149): every line of the owner starts at its row.
   for (const d of movable) {
-    if (d.e.style !== "composition" || !d.e.label || d.pts.length < 2) continue;
+    if ((d.e.style !== "composition" && d.e.style !== "association") || !d.e.label || d.pts.length < 2) continue;
     const whole = byId.get(d.e.source);
     if (!whole || whole.attachedTo !== undefined || whole.shape === "port") continue;
     const row = describeBox(whole, measure).rows.find((r) => r.kind === "cline" && (r.text === d.e.label || r.text.startsWith(`${d.e.label} :`)));
@@ -564,6 +573,16 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   for (const [id, into] of mergedInto) {
     const e = vm.edges.find((x) => x.id === id)!, base = drawn.find((d) => d.e.id === into)!;
     drawn.push({ e, pts: base.pts.map((p) => ({ ...p })), ends: base.ends });
+  }
+  // A line end at a diamond, ellipse or circle meets one of its snap points exactly (D145): the passes above may have moved it.
+  for (const d of drawn) {
+    if (d.e.fixed || d.e.source === d.e.target || mergedInto.has(d.e.id) || extras.overrides?.get(d.e.id)?.points) continue;
+    for (const atStart of [true, false]) {
+      const id = atStart ? d.e.source : d.e.target, side = snapSides.get(`${d.e.id}:${atStart ? "s" : "t"}`), n = byId.get(id), box = abs.get(id);
+      if (!side || !n || !box || endOnSnap(d.pts, atStart, n.shape, box)) continue;
+      const next = putEnd(d.pts, atStart, middleSnap(n.shape, box, side).at, side);
+      if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
+    }
   }
   for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
@@ -632,7 +651,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     // A line between nested nodes is labelled inside its end containers (issue 292).
     const nestedEnds = outermostId(d.e.source) !== d.e.source && outermostId(d.e.target) !== d.e.target;
     const within = nestedEnds ? unionBox(outermost(d.e.source), outermost(d.e.target)) : undefined;
-    const ctx = { nodes: allNodes, containers, frame, routes: others, labels: placed, towardEnd: d.e.style === "composition", ...(within ? { within } : {}) };
+    const ctx = { nodes: allNodes, containers, frame, routes: others, labels: placed, towardEnd: d.e.style === "composition", ...(byId.get(d.e.source)?.shape === "decision" && d.e.style !== "composition" ? { towardStart: true } : {}), ...(within ? { within } : {}) };
     // An item flow drawn on a succession's line says so above its item, so the control flow can be told apart (issue 270).
     // Placed with room on each side for rounding and fallback fonts (issue 305); the room is taken off at the end.
     const tagged = (raw: ReturnType<typeof labelSize>): ReturnType<typeof labelSize> & { pad: number } => {
@@ -677,7 +696,9 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     });
     out += "</g>";
   }
-  for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id), branches.get(d.e.id));
+  // Where two lines cross at an angle, the one drawn later hops over the other (D147); only drawn, never stored.
+  const hops = hopsEnabled() && !extras.preview ? hopsOf(drawnCrossings(routes, drawn.map((d) => d.e.id)), routes, [...labels.values()]) : new Map<string, Crossing[]>();
+  for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id), branches.get(d.e.id), hops.get(d.e.id));
   for (const h of treeHeads) out += `<polygon data-tree-head="${esc(h.parent)}" pointer-events="none" points="${headPoints(h.end, h.join, 14, 7).map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, "bg", "edge")}/>`;
   for (const n of order) {
     if (n.shape !== "port") continue;

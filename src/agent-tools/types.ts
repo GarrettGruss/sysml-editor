@@ -1,5 +1,6 @@
 import type { Element, ModelIndex } from "../model/index.js";
 import type { DiagramDocument, DiagramProblem } from "../diagram/format.js";
+import type { CrossingMeasure } from "../diagram/crossing-store.js";
 import type { SourceMapper } from "../diagram/resolve.js";
 import type { ModelService } from "../model-service/service.js";
 import type { UiDriver } from "./ui-driver.js";
@@ -20,6 +21,8 @@ export interface ToolContext {
   ui?: UiDriver;
   /** Value of `sysml.diagram.maxElements`; absent: the linter default. */
   diagramMaxElements?(): number;
+  /** `sysml.diagram.lint.crossings` and `crossingsMin`; absent: warning and 1. */
+  diagramCrossingLint?(): { severity: "off" | "info" | "warning"; min: number };
   /** The workspace files the DoDAF generator writes; implemented by the VS Code layer. Absent when not available. */
   dodaf?: DodafFiles;
 }
@@ -67,6 +70,8 @@ export interface DiagramContent {
   unsaved: boolean;
   doc: DiagramDocument;
   sourceOf: SourceMapper;
+  /** The line crossings the diagram webview last measured (D148); `open` says they are current. Absent when it never measured. */
+  crossings?: CrossingMeasure & { open: boolean };
 }
 
 export type DiagramImage = { ok: true; png: Uint8Array; svg?: undefined } | { ok: true; svg: string; png?: undefined } | { ok: false; reason: string };

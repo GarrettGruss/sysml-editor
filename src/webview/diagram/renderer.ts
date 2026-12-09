@@ -18,12 +18,14 @@ import { addLoopPoint, lassoSelect, MIN_LASSO_POINTS } from "./lasso.js";
 import { DRAG_THRESHOLD, describeMove, handleBoxes, Interaction, snap, type DropFeedback, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
 import type { DragReport } from "../../ui-gestures.js";
 import type { LayoutResult } from "./layout.js";
-import { checkEdges } from "./metrics.js";
+import { checkEdges, crossingPairs } from "./metrics.js";
+import { snapPointsOf } from "./snap.js";
+import type { EdgeSnaps } from "../../diagram/format.js";
 import { compartmentLabel, relatePair, showMenu, type MenuItem } from "./menu.js";
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
-import { addBend, adjustRoute, dragBend, dragSegment, isHorizontal, routeHandleAt, segmentAt } from "./route-edit.js";
+import { addBend, adjustRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
-import { endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleRelation, hasHandles, sideAt } from "./connect.js";
+import { endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleRelation, hasHandles, inHandleZone, sideAt } from "./connect.js";
 import { quickBarItems } from "../../diagram/palette.js";
 import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../edit/shorthand-parse.js";
@@ -72,6 +74,8 @@ export class SvgRenderer implements DiagramRenderer {
   private drawn = { routes: new Map<string, Pt[]>(), labels: new Map<string, Box>(), labelLines: new Map<string, string[]>(), laidOut: new Set<string>(), hitRoutes: new Map<string, Pt[]>() };
   /** A route or label gesture in progress, and what it draws instead of the stored layout. */
   private rg?: LineGesture;
+  /** Alt is held: a dragged line end is not snapped to a snap point of a rectangle (D146). */
+  private altDown = false;
   private overrides = new Map<string, { points?: Pt[]; label?: LabelLayout | null }>();
   private readonly world: SVGGElement;
   private readonly overlay: SVGGElement;
@@ -214,7 +218,7 @@ export class SvgRenderer implements DiagramRenderer {
   private repaint(): void {
     if (!this.vm) return;
     const rel = this.currentRel();
-    const r = buildSvg(this.vm, rel, this.measure, {}, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides });
+    const r = buildSvg(this.vm, rel, this.measure, {}, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides, ...(this.preview ? { preview: true } : {}) });
     this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes };
     for (const [id, pts] of this.pendingRoutes) {
       const now = r.routes.get(id);
@@ -308,13 +312,15 @@ export class SvgRenderer implements DiagramRenderer {
       const os = old.get(e.source), ot = old.get(e.target), ns = now.get(e.source), nt = now.get(e.target);
       if (!os || !ot || !ns || !nt || (same(os, ns) && same(ot, nt))) continue;
       const r = adjustRoute(e.points, os, ot, ns, nt);
-      if (!r) drop.push(e.id);
-      else routes.push({ id: e.id, points: r.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 })) });
+      const sh = (id: string) => vm.nodes.find((n) => n.id === id)?.shape ?? "";
+      const kept = r ? keepSnapPoints(e.points, r, { shape: sh(e.source), box: ns, was: os }, { shape: sh(e.target), box: nt, was: ot }) : undefined;
+      if (!kept) drop.push(e.id);
+      else routes.push({ id: e.id, points: kept.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 })) });
     }
     return routes.length || drop.length ? { ...edit, ...(routes.length ? { routes } : {}), ...(drop.length ? { drop } : {}) } : edit;
   }
 
-  private emitEdge(label: "Route" | "Label", patch: EdgePatch): void {
+  private emitEdge(label: "Route" | "Label" | "Reset", patch: EdgePatch): void {
     this.cb.onEdit({ kind: "edgeLayout", label, edges: [patch] });
   }
 
@@ -370,7 +376,11 @@ export class SvgRenderer implements DiagramRenderer {
     g.moved = true;
     if (g.kind === "seg" || g.kind === "bend") {
       const cand = g.kind === "seg" ? dragSegment(g.base, g.i, isHorizontal(g.base[g.i]!, g.base[g.i + 1]!) ? dy : dx, g.src, g.tgt) : dragBend(g.base, g.k, dx, dy, g.src, g.tgt);
-      g.out = routeFits(cand, g.src, g.tgt) ? cand : undefined;
+      // An end that comes to rest on its node's border snaps to the nearest snap point (D146); Alt keeps it free.
+      const ed = this.vm?.edges.find((x) => x.id === g.id), sn = ed ? this.vm?.nodes.find((x) => x.id === ed.source) : undefined, tn = ed ? this.vm?.nodes.find((x) => x.id === ed.target) : undefined;
+      const snapped = sn && tn ? snapRouteEnds(cand, { shape: sn.shape, box: g.src }, { shape: tn.shape, box: g.tgt }, this.altDown, g.base) : undefined;
+      g.snap = snapped?.snap;
+      g.out = routeFits(snapped?.pts ?? cand, g.src, g.tgt) ? snapped?.pts ?? cand : undefined;
       if (g.out) this.overrides.set(g.id, { points: g.out });
       else this.overrides.delete(g.id);
     } else {
@@ -379,6 +389,15 @@ export class SvgRenderer implements DiagramRenderer {
       this.overrides.set(g.id, { label: g.out });
     }
     this.repaint();
+    if (g.kind === "seg" || g.kind === "bend") this.repaintOverlay();
+  }
+
+  /** The snap points to store after a route drag: the snapped ends (over the stored ones), none when an end moved and stayed free. */
+  private snapPatch(g: Extract<LineGesture, { kind: "seg" | "bend" }>): { snap?: EdgeSnaps | null } {
+    if (g.snap && (g.snap.src || g.snap.tgt)) return { snap: { ...this.vm?.edges.find((x) => x.id === g.id)?.snap, ...g.snap } };
+    const a = g.base[0], b = g.base[g.base.length - 1], o = g.out;
+    const moved = o && a && b && (Math.hypot(o[0]!.x - a.x, o[0]!.y - a.y) > 0.01 || Math.hypot(o[o.length - 1]!.x - b.x, o[o.length - 1]!.y - b.y) > 0.01);
+    return moved ? { snap: null } : {};
   }
 
   private endLineGesture(): void {
@@ -392,7 +411,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (g.kind === "seg" || g.kind === "bend") {
         const points = g.out.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }));
         this.pendingRoutes.set(g.id, points);
-        this.emitEdge("Route", { id: g.id, points });
+        this.emitEdge("Route", { id: g.id, points, ...this.snapPatch(g) });
       }
       else this.emitEdge("Label", { id: g.id, label: g.out });
     }
@@ -518,13 +537,26 @@ export class SvgRenderer implements DiagramRenderer {
 
   private repaintOverlay(): void {
     const { boxes, handles } = this.selectionBoxes();
-    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay();
+    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay() + this.snapPointsSvg();
     // The drawing's `selected` flags follow the selection.
     for (const g of this.world.querySelectorAll<SVGGElement>("g[data-node]")) {
       const on = this.ia.selection.includes(g.getAttribute("data-node") ?? "");
       if (on) { g.setAttribute("data-selected", "true"); g.setAttribute("aria-current", "true"); }
       else { g.removeAttribute("data-selected"); g.removeAttribute("aria-current"); }
     }
+  }
+
+  /** The snap points of the end nodes of a line whose route is being dragged (D146). */
+  private snapPointsSvg(): string {
+    const g = this.rg;
+    if (!g || !g.moved || (g.kind !== "seg" && g.kind !== "bend")) return "";
+    const e = this.vm?.edges.find((x) => x.id === g.id);
+    if (!e) return "";
+    const r = 3 / this.view.k;
+    return [e.source, e.target].map((id) => {
+      const n = this.vm?.nodes.find((x) => x.id === id), b = this.scene.get(id)?.abs;
+      return n && b ? snapPointsOf(n.shape, b).map((p) => `<circle class="snap-point" data-snap-point="${id}:${p.side}${p.index}" cx="${p.at.x}" cy="${p.at.y}" r="${r}" pointer-events="none"/>`).join("") : "";
+    }).join("");
   }
 
   /** While a node is dragged: valid containers get an outline, invalid ones are faded (D111). */
@@ -767,6 +799,71 @@ export class SvgRenderer implements DiagramRenderer {
     return this.edgeHit(p) ?? hit(this.scene, p);
   }
 
+  /** Two presses on the same node or line within 500 ms and 4 px make a double-click (D139); kept by id, since a selection re-render replaces the elements. */
+  private lastDown?: { key: string; sx: number; sy: number; t: number };
+  private dbl?: { at: Pt; sx: number; sy: number };
+  private trackDoubleClick(p: PointerInput): void {
+    // Only the left button counts: another button clears both the pending first click and a pending double-click.
+    if (p.button !== 0) { this.lastDown = undefined; this.dbl = undefined; return; }
+    const key = this.edgeHit(p) ?? hit(this.scene, p) ?? "";
+    const now = performance.now(), last = this.lastDown;
+    if (key !== "" && last && last.key === key && now - last.t <= 500 && Math.hypot(p.sx - last.sx, p.sy - last.sy) <= 4) {
+      this.dbl = { at: p, sx: p.sx, sy: p.sy };
+      this.lastDown = undefined;
+    } else {
+      this.dbl = undefined;
+      this.lastDown = { key, sx: p.sx, sy: p.sy, t: now };
+    }
+  }
+
+  /** The release of a press: a drag beyond 4 px cancels a double-click, and a first press that became a drag is not a first click. */
+  private finishDoubleClick(up: PointerInput): void {
+    const d = this.dbl, first = this.lastDown;
+    this.dbl = undefined;
+    if (up.button !== 0) { this.lastDown = undefined; return; }
+    if (first && Math.hypot(up.sx - first.sx, up.sy - first.sy) > 4) this.lastDown = undefined;
+    if (d && Math.hypot(up.sx - d.sx, up.sy - d.sy) <= 4) this.doubleClick(d.at);
+  }
+
+  private doubleClick(at: Pt): void {
+    const line = this.edgeHit(at);
+    const id = hit(this.scene, at);
+    // A double-click on a line's label is not a rename of the node under it.
+    const lab = this.labelAtPoint(at);
+    if (lab !== undefined && lab !== this.selectedEdge) return;
+    if (lab !== undefined && id !== undefined) return;
+    // A node under the point is renamed; a line adds a bend where no node is, or inside a container only when the line is selected.
+    if (line !== undefined && (id === undefined || line === this.selectedEdge)) { this.bendAt(line, at); return; }
+    if (id !== undefined) { if (this.inDocArea(id, at)) this.openDocEditor(id); else this.openEditor(id); }
+  }
+
+  /** Shift, Ctrl or Cmd press (D140): toggles the line or node under it in the selection before any drag, handle or lasso starts. */
+  private modifierPress(p: PointerInput): boolean {
+    const line = this.edgeHit(p);
+    const node = hit(this.scene, p);
+    const lines = new Set([...this.lassoEdges, ...(this.selectedEdge !== undefined ? [this.selectedEdge] : [])]);
+    if (line !== undefined) {
+      if (lines.has(line)) lines.delete(line); else lines.add(line);
+      this.applyMixed(lines);
+      return true;
+    }
+    if (node !== undefined) {
+      this.keepLines = lines.size > 0 ? lines : undefined; // toggling a node keeps the selected lines (restored on release)
+      this.ia.pointerDown(p);
+      return true;
+    }
+    return false;
+  }
+
+  private keepLines?: Set<string>;
+  private applyMixed(lines: Set<string>): void {
+    this.selectedEdge = undefined;
+    this.lassoEdges = lines;
+    this.repaint();
+    this.tools.setSelection(this.vm, this.ia.selection);
+    this.cb.onSelection([...this.ia.selection, ...lines]);
+  }
+
   private wire(): void {
     const svg = this.svg;
     svg.addEventListener("pointerdown", (e) => {
@@ -788,36 +885,38 @@ export class SvgRenderer implements DiagramRenderer {
         this.toolClick(this.toInput(e));
         return;
       }
-      if (e.button === 0 && !e.shiftKey && this.beginHandle(this.toInput(e))) {
+      this.trackDoubleClick(this.toInput(e));
+      const mod = e.shiftKey || e.ctrlKey || e.metaKey;
+      if (e.button === 0 && mod && this.modifierPress(this.toInput(e))) {
         try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ }
         return;
       }
-      if (e.button === 0 && !e.shiftKey && this.beginLineGesture(this.toInput(e))) {
+      if (e.button === 0 && !mod && this.beginHandle(this.toInput(e))) {
+        try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ }
+        return;
+      }
+      if (e.button === 0 && !mod && this.beginLineGesture(this.toInput(e))) {
         if (this.rg || this.cg) { try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ } }
         return;
+      }
+      // A press on empty canvas confirms the dragged line and ends its selection, inside or outside an enclosing frame (D142).
+      if (e.button === 0 && !mod && (this.selectedEdge !== undefined || this.lassoEdges.size > 0) && hit(this.scene, this.toInput(e)) === undefined && this.edgeHit(this.toInput(e)) === undefined) {
+        this.selectedEdge = undefined;
+        this.lassoEdges.clear();
+        this.repaint();
+        this.tools.setSelection(this.vm, this.ia.selection);
+        this.cb.onSelection([...this.ia.selection]);
       }
       try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ }
       if (e.button === 0 && (this.lassoMode || e.altKey) && this.beginLasso(this.toInput(e), e.shiftKey)) return;
       this.ia.pointerDown(this.toInput(e));
-    });
-    svg.addEventListener("dblclick", (e) => {
-      const at = this.toInput(e, 0);
-      const line = this.edgeHit(at);
-      const id = hit(this.scene, at);
-      // A double-click on a line's label is not a rename of the node under it.
-      const lab = this.labelAtPoint(at);
-      if (lab !== undefined && lab !== this.selectedEdge) return;
-      if (lab !== undefined && id !== undefined) return;
-      // A node under the point is renamed; a line adds a bend where no node is, or inside a container only when the line is selected.
-      if (line !== undefined && (id === undefined || line === this.selectedEdge)) { this.bendAt(line, at); return; }
-      if (id !== undefined) { if (this.inDocArea(id, at)) this.openDocEditor(id); else this.openEditor(id); }
     });
     svg.addEventListener("pointermove", (e) => {
       this.lastPoint = this.toInput(e);
       if (this.cg) { this.moveConnect(this.toInput(e)); return; }
       if (this.pg && !this.pg.placed) { this.pg.at = this.toInput(e); this.repaintOverlay(); }
       if (e.buttons === 0 && !this.tool && !this.rg) this.hoverHandles(this.toInput(e));
-      if (this.rg) this.moveLineGesture(this.toInput(e));
+      if (this.rg) { this.altDown = e.altKey; this.moveLineGesture(this.toInput(e)); }
       else if (this.lasso) this.moveLasso(this.toInput(e));
       else this.ia.pointerMove(this.toInput(e));
       this.setHover(e.buttons === 0 ? this.hoverAt(this.toInput(e)) : undefined);
@@ -831,8 +930,11 @@ export class SvgRenderer implements DiagramRenderer {
     svg.addEventListener("lostpointercapture", () => { if (this.cg?.down && !this.quick) this.cancelConnect(); });
     window.addEventListener("focus", () => this.resendHover());
     const end = (e: PointerEvent) => {
-      if (this.cg) { this.releaseConnect(this.toInput(e)); return; }
-      if (this.lasso) this.endLasso(); else if (this.rg) this.endLineGesture(); else this.ia.pointerUp(this.toInput(e));
+      const up = this.toInput(e);
+      if (this.cg) this.releaseConnect(up);
+      else if (this.lasso) this.endLasso(); else if (this.rg) this.endLineGesture(); else this.ia.pointerUp(up);
+      if (this.keepLines) { const l = this.keepLines; this.keepLines = undefined; this.applyMixed(l); }
+      this.finishDoubleClick(up);
     };
     svg.addEventListener("pointerup", end);
     svg.addEventListener("pointercancel", () => { if (this.lasso) this.cancelLasso(); else if (this.cg) this.cancelConnect(); else if (!this.cancelLineGesture()) this.ia.cancel(); });
@@ -1009,7 +1111,9 @@ export class SvgRenderer implements DiagramRenderer {
     const e = this.vm?.edges.find((x) => x.id === id);
     if (!e) return;
     const modelEditable = e.resolved && !e.derived && !e.implied && e.locked === undefined;
+    const placed = !e.derived && !e.fixed && (!!e.points?.length || !!e.labelLayout || !!e.snap);
     const items: { label: string; action: MenuAction }[] = [
+      ...(placed ? [{ label: "Reset Position", action: "resetPosition" as const }] : []),
       ...(e.derived ? [] : [{ label: "Remove from Diagram", action: "remove" as const }]),
       ...(modelEditable ? [{ label: "Delete from Model\u2026", action: "deleteModel" as const }] : []),
     ];
@@ -1027,6 +1131,7 @@ export class SvgRenderer implements DiagramRenderer {
   invoke(action: MenuAction, id: string): void {
     if (this.vm?.edges.some((e) => e.id === id)) {
       if (action === "deleteModel") this.cb.onModel({ kind: "deleteFromModel", ids: [id] });
+      else if (action === "resetPosition") { this.pendingRoutes.delete(id); this.overrides.delete(id); this.cb.onEdit({ kind: "edgeLayout", label: "Reset", edges: [{ id, points: null, label: null, snap: null }] }); }
       else if (action === "remove") { this.selectedEdge = undefined; this.cb.onEdit({ kind: "remove", ids: [id] }); }
       return;
     }
@@ -1174,6 +1279,21 @@ export class SvgRenderer implements DiagramRenderer {
     this.finishConnect(p);
   }
 
+  /** An end dropped on its own node moves to the snap point nearest the pointer and stores it. */
+  private moveEndSnap(id: string, end: "source" | "target", p: Pt): void {
+    const e = this.vm?.edges.find((x) => x.id === id), r = this.routeOf(id);
+    const n = e && this.vm?.nodes.find((x) => x.id === (end === "source" ? e.source : e.target));
+    if (!e || !r || !n) return;
+    const atStart = end === "source";
+    const here = atStart ? r.pts[0]! : r.pts[r.pts.length - 1]!;
+    if (Math.hypot(p.x - here.x, p.y - here.y) < 6) return;
+    const res = moveEndToSnap(r.pts, atStart, { shape: n.shape, box: atStart ? r.src : r.tgt }, atStart ? r.tgt : r.src, p);
+    if (!res) { this.tools.notice("That line cannot be drawn as a simple orthogonal route there; it keeps its computed route."); return; }
+    const points = res.pts.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }));
+    this.pendingRoutes.set(id, points);
+    this.emitEdge("Route", { id, points, snap: { ...e.snap, [atStart ? "src" : "tgt"]: res.snap } });
+  }
+
   /** The press of a second click while a line waits for its target. */
   private pressConnect(p: Pt): void {
     this.moveConnect(p);
@@ -1190,6 +1310,7 @@ export class SvgRenderer implements DiagramRenderer {
         const e = this.vm?.edges.find((x) => x.id === g.edge);
         const same = e !== undefined && (g.end === "source" ? e.source : e.target) === target;
         this.cancelConnect();
+        if (same && e) this.moveEndSnap(e.id, g.end!, p);
         if (!same) this.cb.onModel({ kind: "reconnect", id: g.edge!, end: g.end!, nodeId: target });
         return;
       }
@@ -1307,21 +1428,29 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   /** Quick-connect handles: shown on the state or Action Flow node under the pointer. */
+  private handleGrace?: ReturnType<typeof setTimeout>;
   private hoverHandles(p: Pt): void {
     const vm = this.vm;
     if (!vm) return;
     let id = this.handleNode;
     const box = id !== undefined ? this.scene.get(id)?.abs : undefined;
-    const keep = id !== undefined && box !== undefined && (hit(this.scene, p) === id || sideAt(box, p, this.handleSize()) !== undefined);
-    if (!keep) {
-      const h = hit(this.scene, p);
-      const n = h !== undefined ? vm.nodes.find((x) => x.id === h) : undefined;
-      id = n && hasHandles(vm, n) ? n.id : undefined;
+    const keep = id !== undefined && box !== undefined && (hit(this.scene, p) === id || inHandleZone(box, p, this.handleSize()));
+    if (keep) {
+      if (this.handleGrace !== undefined) { clearTimeout(this.handleGrace); this.handleGrace = undefined; }
+      return;
     }
-    if (id !== this.handleNode) {
-      this.handleNode = id;
-      this.repaintOverlay();
+    const h = hit(this.scene, p);
+    const n = h !== undefined ? vm.nodes.find((x) => x.id === h) : undefined;
+    id = n && hasHandles(vm, n) ? n.id : undefined;
+    if (id === this.handleNode) return;
+    if (id === undefined && this.handleNode !== undefined) {
+      // A short grace before hiding covers a diagonal move towards a square.
+      this.handleGrace ??= setTimeout(() => { this.handleGrace = undefined; this.handleNode = undefined; this.repaintOverlay(); }, 200);
+      return;
     }
+    if (this.handleGrace !== undefined) { clearTimeout(this.handleGrace); this.handleGrace = undefined; }
+    this.handleNode = id;
+    this.repaintOverlay();
   }
 
   /** A press on a quick-connect handle starts a line that leaves from that side. */
@@ -1739,7 +1868,8 @@ export class SvgRenderer implements DiagramRenderer {
         const at: Pt = g.area === "doc"
           ? (c.docArea ? { x: box.x + box.w / 2, y: box.y + c.docArea.y + c.docArea.h / 2 } : (() => { throw new Error(`node ${g.id} shows no description`); })())
           : { x: box.x + box.w / 2, y: box.y + (label ? label.y - 5 : box.h / 2) };
-        this.svg.dispatchEvent(new MouseEvent("dblclick", { ...this.toClient(at), button: 0, detail: 2, bubbles: true, cancelable: true }));
+        this.click(at);
+        this.click(at);
         await this.editor?.ready;
         break;
       }
@@ -1846,7 +1976,6 @@ export class SvgRenderer implements DiagramRenderer {
         const p = this.pointOnEdge(g.id);
         this.click(p);
         this.click(p);
-        this.svg.dispatchEvent(new MouseEvent("dblclick", { ...this.toClient(p), button: 0, detail: 2, bubbles: true, cancelable: true }));
         break;
       }
       case "labelDrag":
@@ -1856,6 +1985,15 @@ export class SvgRenderer implements DiagramRenderer {
         if (!l) throw new Error(`no adjustable label on ${g.id}`);
         if (g.kind === "labelDrag") this.dragFrom({ x: l.box.x, y: l.box.y }, g.dx, g.dy, 6);
         else this.dragFrom({ x: l.box.x + l.box.w, y: l.box.y + l.box.h }, g.dw, g.dh, 6);
+        break;
+      }
+      case "edgeMenu": {
+        if (this.selectedEdge !== g.id) this.click(this.pointOnEdge(g.id));
+        this.svg.dispatchEvent(new MouseEvent("contextmenu", { ...this.toClient(this.pointOnEdge(g.id)), button: 2, bubbles: true, cancelable: true }));
+        const items = [...document.querySelectorAll<HTMLButtonElement>(".ctx-menu button")];
+        const item = items.find((b) => b.textContent === g.label);
+        if (!item) throw new Error(`the line menu has no "${g.label}" (it shows: ${items.map((b) => b.textContent).join(", ") || "no menu"}); Reset Position is offered only for a line with a stored route, label layout or snap points`);
+        item.click();
         break;
       }
       case "labelMenu": {
@@ -1871,7 +2009,8 @@ export class SvgRenderer implements DiagramRenderer {
       }
       case "inlineRename": {
         const p = this.pointOn(g.id);
-        this.svg.dispatchEvent(new MouseEvent("dblclick", { ...this.toClient(p), button: 0, detail: 2, bubbles: true, cancelable: true }));
+        this.click(p);
+        this.click(p);
         const ed = this.editor;
         if (!ed) throw new Error(`the inline editor did not open for ${g.id}`);
         this.typeInto(ed, g.text);
@@ -1901,10 +2040,16 @@ export class SvgRenderer implements DiagramRenderer {
 
   // ---- metrics and export ----------------------------------------------------------------
 
+  /** Draws the scene again (a view option such as line hops changed). */
+  redraw(): void { this.repaint(); }
+
+  /** The line crossings of the current drawing, for the lint (D148). */
+  crossingPairs(): ReturnType<typeof crossingPairs> { return this.vm ? crossingPairs(this.vm, this.drawn.routes) : []; }
+
   getMetrics(): Metrics {
     const vm = this.vm;
     const empty: Metrics = {
-      nodes: [], edges: [], overlaps: 0, overflows: 0, outsideParent: 0, nodesOverCompartments: 0, diagonalSegments: 0, edgesThroughEndNodes: 0, labelsOverEndNodes: 0, labelsOnOwnEdge: 0, labelsOverNodes: 0, labelsOverLabels: 0, edgeOverlaps: 0, userLabelsOverNodes: 0, userLabelsOffCanvas: 0,
+      nodes: [], edges: [], overlaps: 0, overflows: 0, outsideParent: 0, nodesOverCompartments: 0, diagonalSegments: 0, edgesThroughEndNodes: 0, labelsOverEndNodes: 0, labelsOnOwnEdge: 0, labelsOverNodes: 0, labelsOverLabels: 0, edgeOverlaps: 0, edgeCrossings: 0, crossingPairs: [], userLabelsOverNodes: 0, userLabelsOffCanvas: 0,
       portsOffBorder: 0, descriptions: true, quickBar: [], connectHandles: 0, reconnectHandles: 0, selected: [], menu: [], selectedNamed: 0, handles: 0, routeHandles: 0, labelHandles: 0, inheritedNodes: 0, palette: [], paletteSearch: "", properties: { visible: false, fields: {} }, inlineEditor: false, snap: this.ia.snapping, helperLines: this.ia.helperLines, guides: 0, theme: themeOf(), focusable: this.svg.tabIndex >= 0, zoom: this.view.k, ...this.viewMetrics(),
     };
     if (!vm) return empty;
@@ -1929,7 +2074,7 @@ export class SvgRenderer implements DiagramRenderer {
     return {
       nodes, edges, overlaps: countOverlaps(vm, abs), overflows, outsideParent: countOutsideParent(vm, abs), nodesOverCompartments: countOverCompartments(vm, abs, this.measure),
       ...checkEdges(vm, abs, this.drawn.routes, this.drawn.labels, this.drawn.laidOut),
-      selected, menu: [...document.querySelectorAll(".ctx-menu button")].map((b) => b.textContent ?? ""), selectedNamed: named, handles: this.overlay.querySelectorAll("[data-handle]").length, routeHandles: this.overlay.querySelectorAll("[data-route-handle]").length, labelHandles: this.overlay.querySelectorAll("[data-label-handle]").length, inheritedNodes: this.world.querySelectorAll('g[data-inherited="true"]').length,
+      selected, selectedLines: [...this.lassoEdges], menu: [...document.querySelectorAll(".ctx-menu button")].map((b) => b.textContent ?? ""), selectedNamed: named, handles: this.overlay.querySelectorAll("[data-handle]").length, routeHandles: this.overlay.querySelectorAll("[data-route-handle]").length, labelHandles: this.overlay.querySelectorAll("[data-label-handle]").length, inheritedNodes: this.world.querySelectorAll('g[data-inherited="true"]').length,
       focusable: this.svg.tabIndex >= 0, zoom: this.view.k, ...this.viewMetrics(), ...this.tools.state(), ...this.connectMetrics(), inlineEditor: this.editor !== undefined, ...this.inlineMetrics(), snap: this.ia.snapping, helperLines: this.ia.helperLines, guides: this.overlay.querySelectorAll("[data-guide]").length, ...this.dropMetrics(), descriptions: this.vm?.descriptions !== false, ...(this.vm?.legend ? { legend: legendEntries(this.vm).nodes.map((n) => n.label).concat(legendEntries(this.vm).edges.map((e) => e.label)) } : {}), theme: themeOf(),
     };
   }
@@ -2002,8 +2147,8 @@ interface ConnGesture {
 }
 
 type LineGesture =
-  | { kind: "seg"; id: string; i: number; start: Pt; base: Pt[]; src: Box; tgt: Box; moved: boolean; out?: Pt[] }
-  | { kind: "bend"; id: string; k: number; start: Pt; base: Pt[]; src: Box; tgt: Box; moved: boolean; out?: Pt[] }
+  | { kind: "seg"; id: string; i: number; start: Pt; base: Pt[]; src: Box; tgt: Box; moved: boolean; out?: Pt[]; snap?: EdgeSnaps | undefined }
+  | { kind: "bend"; id: string; k: number; start: Pt; base: Pt[]; src: Box; tgt: Box; moved: boolean; out?: Pt[]; snap?: EdgeSnaps | undefined }
   | { kind: "lmove" | "lresize"; id: string; start: Pt; box: Box; pts: Pt[]; sized: boolean; cur?: LabelLayout; moved: boolean; out?: LabelLayout };
 
 const ALIGN_BY_COMMAND: Record<AlignCommand, { align?: AlignMode; distribute?: DistributeMode; arrange?: ArrangeMode; size?: SameSizeMode }> = {
@@ -2024,7 +2169,7 @@ const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
 ];
 const isAlign = (a: string): a is AlignCommand => a in ALIGN_BY_COMMAND;
 const FREE_DIAGRAMS = new Set(["general", "interconnection", "requirements"]);
-type MenuAction = "duplicate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${string}` | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
+type MenuAction = "resetPosition" | "duplicate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${string}` | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
 
 /** `light`, `dark` or `hc`, from the classes VS Code puts on the webview body. */
 function themeOf(): string {

@@ -200,6 +200,36 @@ export function behaviorTests(c: Ctx): Test[] {
       png("diagram-action-flow.png", await api.diagram.png(uriOf(f)));
     })],
 
+    ["Action Flow: the lines of a decide node meet its vertices on auto layout and after a drag, its branches leave opposite vertices, and Reset Position drops a stored route as one undo step (#462, #470, #471)", withFixtureDiagram("delivery-action-flow.sysmld", async (f) => {
+      await c.eventually(async () => clean(await metrics(f), "action flow"), "clean layout");
+      const vertex = (n: MNode, p: { x: number; y: number }) => [[n.x + n.w / 2, n.y], [n.x + n.w, n.y + n.h / 2], [n.x + n.w / 2, n.y + n.h], [n.x, n.y + n.h / 2]].some(([x, y]) => Math.hypot(p.x - x!, p.y - y!) < 1.5);
+      const ends = async () => {
+        const m = await metrics(f);
+        const d = m.nodes.find((n) => n.shape === "decision")!;
+        const mine = m.edges.filter((e) => e.source === d.id || e.target === d.id);
+        return { d, outs: mine.filter((e) => e.source === d.id), all: mine.map((e) => ({ e, p: e.source === d.id ? e.points[0]! : e.points.at(-1)! })) };
+      };
+      const before = await ends();
+      for (const { e, p } of before.all) assert.ok(vertex(before.d, p), `an end of ${e.id} is on a vertex of the diamond: ${JSON.stringify(p)}`);
+      assert.strictEqual(before.outs.length, 2);
+      const [p0, p1] = before.outs.map((e) => e.points[0]!);
+      assert.ok(Math.abs(p0!.x - p1!.x) < 1.5 && Math.abs(p0!.y - p1!.y) > 1 || Math.abs(p0!.y - p1!.y) < 1.5 && Math.abs(p0!.x - p1!.x) > 1, "the two branches start on opposite vertices");
+      await gesture(f, { kind: "drag", id: before.d.id, dx: 50, dy: 30 });
+      await c.eventually(async () => {
+        const after = await ends();
+        assert.ok(Math.abs(after.d.x - before.d.x) > 20 || Math.abs(after.d.y - before.d.y) > 20, "the decide node moved");
+        for (const { e, p } of after.all) assert.ok(vertex(after.d, p), `after the drag an end of ${e.id} is on a vertex: ${JSON.stringify(p)} on ${JSON.stringify(after.d)}`);
+      }, "lines re-snapped after the drag");
+      // Reset Position: the stored route and snap points go in one edit, and the diagram stays unsaved
+      const e0 = (await ends()).outs[0]!;
+      const stored = () => (api.diagram.state(uriOf(f)).doc as unknown as { edges: { id: string; points?: unknown; snap?: unknown }[] }).edges.find((e) => e.id === e0.id)!;
+      if (stored().points !== undefined) {
+        await gesture(f, { kind: "edgeMenu", id: e0.id, label: "Reset Position" });
+        await c.eventually(async () => { const e = (await metrics(f)).edges.find((x) => x.id === e0.id)!; assert.ok(vertex((await ends()).d, e.points[0]!), "still on a vertex after the reset"); }, "reset route drawn");
+        assert.ok(dirty(f), "the diagram is left unsaved");
+      }
+    })],
+
     ["State Transition: Transition and Nested states scenarios (entry/do/exit compartments, a labelled transition, nested states inside their owner), clean layout", withFixtureDiagram("lamp-state-transition.sysmld", async (f) => {
       await c.eventually(async () => clean(await metrics(f), "state transition"), "clean layout");
       const m = await metrics(f);

@@ -8,6 +8,8 @@ import * as vscode from "vscode";
 import { uiAgentTests } from "./ui-agent.js";
 import { agentTests, isPng, viaLm, viaMcp } from "./diagram-agent.js";
 import { behaviorTests } from "./behavior.js";
+import { pointerSmokeTests } from "./pointer-smoke.js";
+import { pointerTests } from "./pointer-tests.js";
 import { interactionTests } from "./diagram-interaction.js";
 import { architectureTests } from "./architecture-tools.js";
 import { foldersTests } from "./folders.js";
@@ -133,7 +135,7 @@ export interface Metrics {
   highlight?: string;
   nodes: MNode[]; edges: { id: string; source: string; target: string; points: { x: number; y: number }[]; style?: string; label?: string; order?: number; unordered?: boolean; labelBox?: { x: number; y: number; w: number; h: number }; labelLines?: string[]; labelLaidOut?: boolean }[];
   overlaps: number; overflows: number; outsideParent: number; nodesOverCompartments: number; diagonalSegments: number; edgesThroughEndNodes: number; labelsOverEndNodes: number; labelsOnOwnEdge: number; portsOffBorder: number; labelsOverNodes: number; labelsOverLabels: number; edgeOverlaps: number; userLabelsOverNodes: number; userLabelsOffCanvas: number;
-  selected: string[]; menu: string[]; selectedNamed: number; handles: number; routeHandles: number; labelHandles: number; focusable: boolean; zoom: number;
+  selected: string[]; selectedLines?: string[]; menu: string[]; selectedNamed: number; handles: number; routeHandles: number; labelHandles: number; focusable: boolean; zoom: number;
   view: { x: number; y: number; k: number }; canvas: { w: number; h: number }; highlights: number; culled: number; staleDraws: number; focusOutline: boolean;
   ghost?: { target?: string; invalid?: string; points: number }; quickBar: string[]; quickAnchor?: { bar: { x: number; y: number }; ghostEnd: { x: number; y: number } }; connectHandles: number; reconnectHandles: number;
   inheritedNodes: number; palette: string[]; paletteSearch: string; snap: boolean; helperLines: boolean; guides: number; dropFeedback?: { valid: string[]; invalid: string[]; hover?: "valid" | "invalid" }; tool?: string; inlineEditor: boolean; inline?: { value: string; error?: string; purpose: string }; paletteGhost?: { kind: string; name: string; placed: boolean }; descriptions: boolean; legend?: string[]; theme: string;
@@ -684,6 +686,8 @@ export async function run(): Promise<void> {
     ...useCaseTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...markdownPreviewTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...behaviorTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...pointerSmokeTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...pointerTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...foldersTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...dodafTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     // Last: it turns the user setting `sysml.agent.uiControl` on for each scenario and off again afterwards.

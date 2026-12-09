@@ -82,6 +82,23 @@ const canonical = (() => {
   return serializeDiagram(r.doc);
 })();
 
+describe("line-end snap points (D145)", () => {
+  const base = JSON.stringify({ version: 1, kind: "general", root: "P", sources: [], nodes: [{ id: "a", ref: "P::A" }, { id: "b", ref: "P::B" }], edges: [{ id: "e", ref: "P::e", source: "a", target: "b", snap: { tgt: { index: 1, side: "L" }, src: { side: "R", index: 0 } } }] });
+  it("round-trips the side and index of each end in a fixed key order", () => {
+    const r = parseDiagram(base);
+    if (!r.ok) throw new Error("does not parse");
+    expect(r.doc.edges[0]!.snap).toEqual({ src: { side: "R", index: 0 }, tgt: { side: "L", index: 1 } });
+    const text = serializeDiagram(r.doc);
+    expect(text.indexOf('"src"')).toBeLessThan(text.indexOf('"tgt"'));
+    expect(text.indexOf('"side"')).toBeLessThan(text.indexOf('"index"'));
+    const again = parseDiagram(text);
+    expect(again.ok && again.doc.edges[0]!.snap).toEqual(r.doc.edges[0]!.snap);
+  });
+  it("rejects a bad side", () => {
+    expect(parseDiagram(base.replace('"R"', '"X"')).ok).toBe(false);
+  });
+});
+
 describe("format", () => {
   it("serializes canonically and round-trips byte-identically", () => {
     expect(canonical.endsWith("}\n")).toBe(true);

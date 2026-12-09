@@ -85,14 +85,14 @@ export function applyBoxPatches(doc: DiagramDocument, patches: readonly BoxPatch
   const dropped = new Set(extra?.drop ?? []);
   const edges = doc.edges.map((e) => {
     if (!e.points) return e;
-    if (dropped.has(e.id)) { const { points: _p, ...rest } = e; return rest as typeof e; }
+    if (dropped.has(e.id)) { const { points: _p, snap: _s, ...rest } = e; return rest as typeof e; }
     const p = sent.get(e.id);
     if (p) return { ...e, points: p.map((q) => ({ x: q.x, y: q.y })) };
     const os = absBox(doc.nodes, e.source, vm), ot = absBox(doc.nodes, e.target, vm), ns = absBox(nodes, e.source, vm), nt = absBox(nodes, e.target, vm);
     if (!os || !ot || !ns || !nt || (sameBox(os, ns) && sameBox(ot, nt))) return e;
     const r = adjustRoute(e.points, os, ot, ns, nt);
     if (r) return r.every((q, i) => q.x === e.points![i]?.x && q.y === e.points![i]?.y) && r.length === e.points.length ? e : { ...e, points: r };
-    const { points: _p, ...rest } = e;
+    const { points: _p, snap: _s, ...rest } = e;
     return rest as typeof e;
   });
   return { ...doc, nodes, edges };
@@ -135,6 +135,13 @@ const validLabel = (l: unknown): l is NonNullable<EdgePatch["label"]> => {
   return finite(o.dx) && finite(o.dy) && (o.w === undefined || (finite(o.w) && o.w > 0)) && (o.h === undefined || (finite(o.h) && o.h > 0)) && (o.wrap === undefined || typeof o.wrap === "boolean");
 };
 
+const validSnap = (s: unknown): s is NonNullable<EdgePatch["snap"]> => {
+  if (typeof s !== "object" || s === null) return false;
+  const ok = (r: unknown) => r === undefined || (typeof r === "object" && r !== null && ["L", "R", "U", "D"].includes((r as { side?: string }).side as string) && Number.isInteger((r as { index?: number }).index) && (r as { index: number }).index >= 0 && (r as { index: number }).index <= 100);
+  const o = s as { src?: unknown; tgt?: unknown };
+  return ok(o.src) && ok(o.tgt) && (o.src !== undefined || o.tgt !== undefined);
+};
+
 /**
  * Hand-edited routes and label layouts of lines; layout only, so the edges' model references are untouched. Edges the model derives
  * and sequence messages are not adjustable (their patches are ignored). Undefined when nothing changes.
@@ -148,7 +155,10 @@ export function applyEdgeLayout(doc: DiagramDocument, patches: readonly EdgePatc
     const v = vm?.edges.find((x) => x.id === e.id);
     if (doc.kind === "sequence" || v?.derived || v?.fixed || e.locator?.kind === "message") return e;
     let next = e;
-    if (p.points !== undefined && Array.isArray(p.points) && p.points.length >= 2 && p.points.length <= MAX_POINTS && p.points.every((q) => finite(q?.x) && finite(q?.y))) {
+    if (p.points === null && next.points !== undefined) { const { points: _p, ...rest } = next; next = rest as typeof e; }
+    if (p.snap === null) { if (next.snap !== undefined) { const { snap: _s, ...rest } = next; next = rest as typeof e; } }
+    else if (validSnap(p.snap) && JSON.stringify(p.snap) !== JSON.stringify(next.snap)) next = { ...next, snap: { ...(p.snap.src ? { src: { side: p.snap.src.side, index: p.snap.src.index } } : {}), ...(p.snap.tgt ? { tgt: { side: p.snap.tgt.side, index: p.snap.tgt.index } } : {}) } };
+    if (p.points !== undefined && p.points !== null && Array.isArray(p.points) && p.points.length >= 2 && p.points.length <= MAX_POINTS && p.points.every((q) => finite(q?.x) && finite(q?.y))) {
       const pts = p.points.map((q) => ({ x: r2(q.x), y: r2(q.y) }));
       if (JSON.stringify(pts) !== JSON.stringify(e.points?.map((q) => ({ x: r2(q.x), y: r2(q.y) })))) next = { ...next, points: pts };
     }

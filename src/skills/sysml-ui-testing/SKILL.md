@@ -35,6 +35,18 @@ The seven UI tools are off by default. The user must set `sysml.agent.uiControl`
 3. Verify twice: UI side with `sysml_ui_state` and `sysml_ui_screenshot` (view each image), model side with `sysml_get_element` or `sysml_read_diagram`.
 4. Check the text of the SysML, not only the picture.
 
+## Real pointer versus synthetic gestures
+
+`sysml_ui_diagram` gestures are synthetic: they dispatch events straight to the page, so they can pass while a real mouse fails (hover margins, double-click timing, modifier keys, outside clicks). For a pointer bug, use the real-pointer helper `test/integration/pointer.ts` in an integration test. It drives the UI over CDP `Input.dispatchMouseEvent` (click, doubleClick, modClick, hoverThenMove, drag); the DevTools port is read from `DevToolsActivePort` in the user-data dir (or `SYSML_CDP_PORT`).
+
+Pointer behaviours to check with it:
+
+- Ctrl, Shift or Cmd+click toggles a node or a line in the selection.
+- Ctrl+drag pins a node (pin badge) in one undo step.
+- Alt while dragging a line end leaves a rectangle or bar end free; diamond and ellipse ends always snap to their snap points.
+- A double-click is detected from pointer timing, not the browser `dblclick` event.
+- The line menu has Reset Position. View > Line hops toggles the hops drawn where lines cross. A diagram with crossings gets the `edge-crossings` warning (settings `sysml.diagram.lint.crossings`, `sysml.diagram.lint.crossingsMin`).
+
 ## Record results
 
 Write a results file like `docs/reference/cameo-acceptance/diagramming-results-v0.3.0-agent.md`: method (VS Code version, settings, tools used), model used, a table of scenario, verdict (Pass, Fail, Not agent-testable) and evidence (the exact gesture or command and what was observed, screenshot name), counts, then numbered defects (D1, D2) with severity, repro steps and expected behaviour. Save screenshots in a `shots-...` folder beside it.

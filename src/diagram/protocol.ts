@@ -1,5 +1,5 @@
 /** Messages between the extension host and the diagram webview. No `vscode` import, no DOM. */
-import type { LabelLayout } from "./format.js";
+import type { EdgeSnaps, LabelLayout } from "./format.js";
 import type { ViewModel } from "./view-model.js";
 
 /** `light`: the fixed export theme. `editor-dark`: the editor appearance (selection handles included) in a fixed dark palette, for test artifacts. */
@@ -38,8 +38,11 @@ export interface MetricsNode extends NodeBox {
 /** What the user changed on a line: its whole route, and/or its label layout (`null`: back to the default placement). */
 export interface EdgePatch {
   id: string;
-  points?: { x: number; y: number }[];
+  /** `null`: back to the automatic route (Reset Position). */
+  points?: { x: number; y: number }[] | null;
   label?: LabelLayout | null;
+  /** The snap points the ends are on (D145); `null`: back to automatic. */
+  snap?: EdgeSnaps | null;
 }
 
 export interface EdgePoints {
@@ -50,14 +53,14 @@ export interface EdgePoints {
 /** User edits from the webview. Each one is a single undoable edit of the diagram file only. */
 export type DiagramEdit =
   /** `routes` and `drop`: the stored routes of lines at the moved or resized nodes, adjusted by the webview (or to be removed), in the same edit. */
-  | { kind: "layout"; label: "Move" | "Resize" | "Nudge" | "Align"; boxes: BoxPatch[]; routes?: EdgePoints[]; drop?: string[] }
+  | { kind: "layout"; label: "Move" | "Resize" | "Nudge" | "Align"; boxes: BoxPatch[]; routes?: EdgePoints[]; drop?: string[]; /** Nodes pinned in the same edit (a Ctrl drag, D144). */ pin?: string[] }
   | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[] }
   /** The per-diagram style (D35): show or hide the descriptions (first `doc`) on the nodes. Layout only; the `.sysml` text is untouched. */
   | { kind: "style"; descriptions?: boolean; /** The legend of the kinds drawn (D49). */ legend?: boolean; containment?: boolean; /** Layout direction (D71). */ layoutDirection?: "down" | "right" }
   /** Show or hide compartments of one node (D49); `hidden` lists the titles that are hidden. Diagram style only. */
   | { kind: "compartments"; id: string; hidden: string[] }
   /** A hand-edited route or label layout of lines. */
-  | { kind: "edgeLayout"; label: "Route" | "Label"; edges: EdgePatch[] }
+  | { kind: "edgeLayout"; label: "Route" | "Label" | "Reset"; edges: EdgePatch[] }
   | { kind: "remove"; ids: string[] };
 
 /** What the properties panel edits; `null` removes a value. */
@@ -159,6 +162,9 @@ export interface MetricsEdge {
   labelLaidOut?: boolean;
 }
 
+/** Two lines that cross, as the webview measured them: edge ids, drawn names, and the point (canvas coordinates). */
+export interface CrossingPair { a: string; b: string; aId: string; bId: string; x: number; y: number }
+
 export interface DiagramMetrics {
   /** Absolute canvas coordinates. */
   nodes: MetricsNode[];
@@ -186,6 +192,9 @@ export interface DiagramMetrics {
   labelsOverLabels: number;
   /** Pairs of segments of different edges that are collinear and overlap by more than 4 px. */
   edgeOverlaps: number;
+  /** Places where two lines cross at an angle (a hop is drawn at each), and which lines they are. */
+  edgeCrossings: number;
+  crossingPairs: CrossingPair[];
   /** Labels the user placed: touching a node, or outside the canvas. */
   userLabelsOverNodes: number;
   userLabelsOffCanvas: number;
@@ -209,6 +218,8 @@ export interface DiagramMetrics {
   paletteSearch: string;
   tool?: string;
   properties: { visible: boolean; id?: string; kind?: string; qualifiedName?: string; fields: Record<string, { value: string; disabled: boolean }>; note?: string };
+  /** Lines selected with a modifier click or a lasso, besides the one a plain click selects (which is in `selected`). */
+  selectedLines?: string[];
   /** An inline name editor is open. */
   inlineEditor: boolean;
   /** With an inline input open: its text, the error shown under it, and what it edits (`rename`, `add`, `quick` or `doc`). */
@@ -256,6 +267,8 @@ export type WebviewToHost =
   | { type: "rendered"; layoutMs: number; renderMs: number }
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */
   | { type: "layoutChanged"; nodes: NodeBox[]; edges: EdgePoints[] }
+  /** The line crossings of the drawing after a layout or render (D148): the lint reads them; the host routes nothing. */
+  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[] }
   /** `generation` is that of the last render the edit was made on. */
   | { type: "edit"; edit: DiagramEdit; generation?: number }
   | { type: "selection"; ids: string[] }

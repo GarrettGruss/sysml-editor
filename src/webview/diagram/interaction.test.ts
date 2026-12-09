@@ -159,6 +159,29 @@ function setup() {
   return { ia, edits, selections, previews, pans, timers, menus, ptr };
 }
 
+describe("Ctrl and Shift press (D140, D144)", () => {
+  it("a Ctrl drag moves the node and pins it; a plain drag does not pin", () => {
+    const t = setup();
+    t.ia.pointerDown(t.ptr(600, 120, { mod: true })); t.ia.pointerMove(t.ptr(680, 200, { mod: true })); t.ia.pointerUp(t.ptr(680, 200));
+    expect(t.edits.length).toBe(1);
+    expect(t.edits[0]).toMatchObject({ kind: "layout", label: "Move", pin: ["free"] }); // one edit, so one undo step
+    const u = setup();
+    u.ia.pointerDown(u.ptr(600, 120)); u.ia.pointerMove(u.ptr(680, 200)); u.ia.pointerUp(u.ptr(680, 200));
+    expect(u.edits.length).toBe(1);
+    expect(u.edits[0]).not.toHaveProperty("pin");
+  });
+  it("a Ctrl click toggles a node in and out of the selection, and a Ctrl drag of a selected node keeps the selection", () => {
+    const t = setup();
+    t.ia.pointerDown(t.ptr(600, 120)); t.ia.pointerUp(t.ptr(600, 120));
+    t.ia.pointerDown(t.ptr(150, 200, { mod: true })); t.ia.pointerUp(t.ptr(150, 200));
+    expect(t.ia.selection.sort()).toEqual(["free", "kid"]);
+    t.ia.pointerDown(t.ptr(150, 200, { mod: true })); t.ia.pointerUp(t.ptr(150, 200));
+    expect(t.ia.selection).toEqual(["free"]);
+    t.ia.pointerDown(t.ptr(600, 120, { mod: true })); t.ia.pointerMove(t.ptr(640, 160, { mod: true })); t.ia.pointerUp(t.ptr(640, 160));
+    expect(t.ia.selection).toEqual(["free"]);
+  });
+});
+
 describe("Interaction", () => {
   it("selects on click, multi-selects with shift and clears with Escape", () => {
     const t = setup();

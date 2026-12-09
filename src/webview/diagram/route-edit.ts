@@ -1,6 +1,7 @@
 /** Editing an orthogonal route by hand (draw.io conventions): segment and bend drags, new bends. No DOM, so it is unit tested. */
 import type { Box, Pt } from "./geometry.js";
 import { clean, onBorder, routeFits } from "./routing.js";
+import { hasFixedSnaps, nearestSnap, putEnd, snapPointAt, type SnapRef } from "./snap.js";
 
 /** Longest stub left at a node when an end segment is dragged past the node's edge. */
 export const STUB_MAX = 20;
@@ -243,4 +244,67 @@ export function adjustRoute(pts: readonly Pt[], oldSrc: Box, oldTgt: Box, src: B
   }
   if (routeFits(pts as Pt[], src, tgt)) return pts.map((p) => ({ ...p }));
   return repairRoute(pts, src, tgt);
+}
+
+/** A node shape and its box, for snapping the end of a route to it. */
+export interface SnapTarget { shape: string; box: Box }
+
+/**
+ * The route with each end that lies on the border of its node moved to the nearest snap point (D146), the neighbouring point following so
+ * the route stays orthogonal, and the snap points the ends are on. With `base` (the route before the drag) an end that did not move stays. With `free` (Alt held) an end on a rectangle or bar stays where it is;
+ * a diamond or ellipse only has its snap points, so its end snaps anyway.
+ */
+export function snapRouteEnds(pts: readonly Pt[], src: SnapTarget, tgt: SnapTarget, free = false, base?: readonly Pt[]): { pts: Pt[]; snap: { src?: SnapRef; tgt?: SnapRef } } {
+  let out = pts.map((p) => ({ x: p.x, y: p.y }));
+  const snap: { src?: SnapRef; tgt?: SnapRef } = {};
+  for (const atStart of [true, false]) {
+    const t = atStart ? src : tgt, p = atStart ? out[0] : out[out.length - 1];
+    if (!p || out.length < 2 || !onBorder(p, t.box, 1.5)) continue;
+    // Only an end the drag moved snaps: one that keeps its place keeps it.
+    const was = base && (atStart ? base[0] : base[base.length - 1]);
+    if (was && Math.abs(was.x - p.x) < 0.01 && Math.abs(was.y - p.y) < 0.01) continue;
+    const near = nearestSnap(t.shape, t.box, p);
+    if (!near) continue;
+    const here = Math.hypot(near.at.x - p.x, near.at.y - p.y) < 0.5;
+    if (!here && free && !hasFixedSnaps(t.shape)) continue;
+    if (!here) {
+      const next = putEnd(out, atStart, near.at, near.side);
+      if (!routeFits(next, src.box, tgt.box)) continue;
+      out = next;
+    }
+    snap[atStart ? "src" : "tgt"] = { side: near.side, index: near.index };
+  }
+  return { pts: out, snap };
+}
+
+/**
+ * The route with one end moved to the snap point of its own node nearest `p` (a drop of the end handle on the node it already leaves),
+ * and that snap point; undefined when the node has none or the result would not fit.
+ */
+export function moveEndToSnap(pts: readonly Pt[], atStart: boolean, t: SnapTarget, other: Box, p: Pt): { pts: Pt[]; snap: SnapRef } | undefined {
+  const near = nearestSnap(t.shape, t.box, p);
+  if (!near || pts.length < 2) return undefined;
+  const next = putEnd(pts, atStart, near.at, near.side);
+  if (!routeFits(next, atStart ? t.box : other, atStart ? other : t.box)) return undefined;
+  return { pts: next, snap: { side: near.side, index: near.index } };
+}
+
+/**
+ * A route adjusted to moved end nodes (`adjustRoute`) with each end at a diamond or ellipse back on the snap point it was on (D146), so
+ * dragging a decide node keeps its lines on its vertices. Unchanged where the end was not on a snap point or the result would not fit.
+ */
+export function keepSnapPoints(old: readonly Pt[], adjusted: readonly Pt[], src: SnapTarget & { was: Box }, tgt: SnapTarget & { was: Box }): Pt[] {
+  let out = adjusted.map((p) => ({ x: p.x, y: p.y }));
+  for (const atStart of [true, false]) {
+    const t = atStart ? src : tgt;
+    if (!hasFixedSnaps(t.shape)) continue;
+    const was = atStart ? old[0] : old[old.length - 1];
+    const ref = was ? nearestSnap(t.shape, t.was, was, 1.5) : undefined;
+    const to = ref ? snapPointAt(t.shape, t.box, ref)?.at : undefined;
+    const at = atStart ? out[0] : out[out.length - 1];
+    if (!ref || !to || !at || (Math.abs(at.x - to.x) < 0.01 && Math.abs(at.y - to.y) < 0.01)) continue;
+    const next = putEnd(out, atStart, to, ref.side);
+    if (routeFits(next, src.box, tgt.box)) out = next;
+  }
+  return out;
 }

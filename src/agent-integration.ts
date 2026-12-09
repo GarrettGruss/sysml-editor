@@ -79,6 +79,7 @@ export class AgentIntegration implements vscode.Disposable {
       ...(this.edits ? { edits: this.edits } : {}),
       ...(this.ui ? { ui: this.ui } : {}),
       diagramMaxElements: () => vscode.workspace.getConfiguration("sysml.diagram").get<number>("maxElements", 20),
+      diagramCrossingLint: () => { const c = vscode.workspace.getConfiguration("sysml.diagram.lint"); return { severity: c.get<"off" | "info" | "warning">("crossings", "warning"), min: c.get<number>("crossingsMin", 1) }; },
       dodaf: workspaceFiles(() => this.folders, () => vscode.workspace.isTrusted),
     };
   }
