@@ -7,17 +7,26 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 use sysml_core::Severity;
 
-struct Outcome {
-    exit: i32,
-    data: Value,
-    diagnostics: Vec<Value>,
-    error: Option<String>,
-    text: String,
+pub struct Outcome {
+    pub exit: i32,
+    pub data: Value,
+    pub diagnostics: Vec<Value>,
+    pub error: Option<String>,
+    pub text: String,
 }
 
 pub fn run(cli: &Cli) -> i32 {
     let ws = cli.workspace.clone().unwrap_or_else(|| PathBuf::from("."));
+    if let Command::Server {
+        stdio: true,
+        sub: None,
+        ..
+    } = &cli.command
+    {
+        return crate::server_cmd::serve_stdio(&ws);
+    }
     let out = match &cli.command {
+        Command::Server { sub: Some(_), .. } => crate::server_cmd::status(&ws),
         Command::Parse { files, tree, .. } => parse(&ws, files, *tree),
         Command::Format {
             files,

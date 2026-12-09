@@ -57,6 +57,13 @@ impl Workspace {
         &self.lib
     }
 
+    /// Root elements of the library documents.
+    pub fn library_roots(&self) -> Vec<Eid> {
+        (0..self.lib_len())
+            .flat_map(|d| self.doc_roots(d))
+            .collect()
+    }
+
     fn lib_len(&self) -> u32 {
         self.lib.docs.len() as u32
     }
