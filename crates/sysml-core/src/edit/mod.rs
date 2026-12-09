@@ -637,9 +637,9 @@ impl Project {
                 shorthand::plan_set_redefinition(self, by_id(id)?, refs)
             } // @batch3-structural-arms
 
-              // @batch3-requirements-arms
+            // @batch3-requirements-arms
 
-              // @batch3-behavior-arms
+            // @batch3-behavior-arms
             Op::AddSuccession {
                 owner,
                 source,

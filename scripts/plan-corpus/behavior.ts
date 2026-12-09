@@ -12,7 +12,19 @@ import type { Ctx, E, Ref } from "./ctx.js";
 type Node = { text: "start" | "done" } | { ref: Ref } | { member: { kind: string; index: number } };
 type MemberRef = { kind: string; index: number };
 
-export function behaviorCases(c: Ctx): void {
+export function behaviorCases(c0: Ctx): void {
+  // Spread the 14 cases of an operation over the workspaces: the behavior fixtures (added last) keep a share.
+  const mine = [...c0.texts.keys()].some((u) => /workspace-basic|self-transitions|run14|run18/.test(u));
+  const used = new Map<string, number>();
+  const c: Ctx = {
+    ...c0,
+    rec: (op, target, args, run) => {
+      const n = used.get(op) ?? 0;
+      if (n >= (mine ? 5 : 2) || c0.count(op) >= (mine ? 14 : 8)) return;
+      used.set(op, n + 1);
+      c0.rec(op, target, args, run);
+    },
+  };
   const { ix, wsi, all } = c;
   const refOf = (el: Element): Ref | undefined => all.find((x) => x.el === el)?.ref;
   const memberOf = (owner: Element, el: Element): MemberRef => ({ kind: el.kind, index: owner.members.filter((m) => m.kind === el.kind).indexOf(el) });

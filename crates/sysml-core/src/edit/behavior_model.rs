@@ -314,7 +314,8 @@ pub(super) fn chain_name(s: &str) -> String {
 }
 
 fn feature_of(p: &Project, r: &Resolver, el: Eid, name: &str, depth: u32) -> Option<Eid> {
-    let own = members_of(p, el).into_iter()
+    let own = members_of(p, el)
+        .into_iter()
         .find(|&m| p.el(m).name.as_deref() == Some(name));
     if own.is_some() || depth > 5 {
         return own;
@@ -350,7 +351,8 @@ pub(super) fn participant_chain(p: &Project, owner: Eid, name: &str) -> Option<E
     let mut it = name.split('.');
     let head = it.next().unwrap_or("");
     let r = Resolver::new(&p.ws);
-    let mut el = members_of(p, owner).into_iter()
+    let mut el = members_of(p, owner)
+        .into_iter()
         .find(|&m| is_occurrence(p, m) && participant_name(p, m).as_deref() == Some(head))
         .or_else(|| r.resolve(head, owner));
     for seg in it {
@@ -368,7 +370,12 @@ pub(super) fn preceded_by_then(doc: &Doc, start: usize) -> bool {
     while i >= 0 && !is_code(&toks[i as usize]) {
         i -= 1;
     }
-    while i >= 0 && matches!(toks[i as usize].text(text), "public" | "private" | "protected") {
+    while i >= 0
+        && matches!(
+            toks[i as usize].text(text),
+            "public" | "private" | "protected"
+        )
+    {
         i -= 1;
         while i >= 0 && !is_code(&toks[i as usize]) {
             i -= 1;
@@ -482,10 +489,12 @@ pub(super) fn parse_transition(p: &Project, el: Eid) -> TransitionParts {
 }
 
 fn named_member(p: &Project, owner: Eid, name: &str) -> Option<Eid> {
-    members_of(p, owner).into_iter()
+    members_of(p, owner)
+        .into_iter()
         .find(|&m| p.el(m).name.as_deref() == Some(name) && p.el(m).kind != "import")
         .or_else(|| {
-            members_of(p, owner).into_iter()
+            members_of(p, owner)
+                .into_iter()
                 .find(|&m| p.el(m).short_name.as_deref() == Some(name))
         })
 }
@@ -512,10 +521,14 @@ pub(super) fn analyze(p: &Project, owner: Eid) -> Analysis {
             if strict {
                 for part in segs.iter().skip(1) {
                     let name = unquote_name(part);
-                    cur = members_of(p, cur).into_iter()
-                        .find(|&x| p.el(x).name.as_deref() == Some(&name) && p.el(x).kind != "import")
+                    cur = members_of(p, cur)
+                        .into_iter()
+                        .find(|&x| {
+                            p.el(x).name.as_deref() == Some(&name) && p.el(x).kind != "import"
+                        })
                         .or_else(|| {
-                            members_of(p, cur).into_iter()
+                            members_of(p, cur)
+                                .into_iter()
                                 .find(|&x| p.el(x).short_name.as_deref() == Some(&name))
                         })?;
                 }
@@ -832,7 +845,13 @@ fn find_part<'a>(parts: &'a [Participant], name: &str) -> Option<&'a Participant
     parts.iter().find(|x| x.name == name)
 }
 
-fn resolve_chain(p: &Project, r: &Resolver, parts: &[Participant], owner: Eid, name: &str) -> Option<Eid> {
+fn resolve_chain(
+    p: &Project,
+    r: &Resolver,
+    parts: &[Participant],
+    owner: Eid,
+    name: &str,
+) -> Option<Eid> {
     let mut it = name.split('.');
     let head = it.next().unwrap_or("");
     let mut el = find_part(parts, head)
@@ -891,11 +910,7 @@ pub(super) fn interaction_of(p: &Project, owner: Eid) -> Interaction {
             return full;
         }
         match resolve_chain(p, &r, parts, owner, &full) {
-            Some(el)
-                if is_occurrence(p, el) && p.el(el).kind != "event occurrence" =>
-            {
-                full
-            }
+            Some(el) if is_occurrence(p, el) && p.el(el).kind != "event occurrence" => full,
             _ => full.split('.').next().unwrap_or("").to_string(),
         }
     };

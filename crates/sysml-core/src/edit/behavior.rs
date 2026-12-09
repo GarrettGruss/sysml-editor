@@ -17,8 +17,8 @@ use super::refscan::{scan_references, Within};
 use super::rename::check_resolution_preserved;
 use super::text::{apply_edits, is_code};
 use super::{
-    refuse, End, NamedNode, Plan, PlanResult, Position, Project, Refused, Remaining,
-    SidecarChange, TextEdit,
+    refuse, End, NamedNode, Plan, PlanResult, Position, Project, Refused, Remaining, SidecarChange,
+    TextEdit,
 };
 use crate::lexer::lex;
 use crate::model::names::quote_name;
@@ -134,8 +134,8 @@ fn node_name(
     let mut names = Vec::new();
     for (i, &x) in chain.iter().enumerate() {
         let xe = p.el(x);
-        if xe.name.is_none() && x == e && new_name.is_some() {
-            names.push(new_name.unwrap().to_string());
+        if let (None, true, Some(nn)) = (&xe.name, x == e, new_name) {
+            names.push(nn.to_string());
             continue;
         }
         if xe.name.is_none() {
@@ -198,7 +198,8 @@ fn name_ends(p: &Project, ends: &[N]) -> Result<Vec<Naming>, Refused> {
         }
         let taken = used.entry(owner).or_insert_with(|| {
             let mut s = HashSet::new();
-            let ms: Vec<Eid> = members_of(p, owner).into_iter()
+            let ms: Vec<Eid> = members_of(p, owner)
+                .into_iter()
                 .chain(r.inherited_members(owner).into_iter().map(|i| i.member))
                 .collect();
             for m in ms {
@@ -283,7 +284,9 @@ fn named_nodes(p: &Project, naming: &[Naming]) -> Vec<NamedNode> {
                     .into_iter()
                     .filter(|&c| {
                         let ce = p.el(c);
-                        ce.qualified_name.is_none() && ce.kind == el.kind && ends_key(&ce.ends) == key
+                        ce.qualified_name.is_none()
+                            && ce.kind == el.kind
+                            && ends_key(&ce.ends) == key
                     })
                     .collect();
                 let index = if twins.len() > 1 {
@@ -374,7 +377,12 @@ fn positions_after(p: &Project, anchors: &[N]) -> Vec<Pos> {
     }
 }
 
-fn insert_pos(p: &Project, owner: Eid, decls: &[String], pos: Pos) -> Result<Vec<TextEdit>, Refused> {
+fn insert_pos(
+    p: &Project,
+    owner: Eid,
+    decls: &[String],
+    pos: Pos,
+) -> Result<Vec<TextEdit>, Refused> {
     let doc = p.check_element(owner)?;
     let (position, after) = match pos {
         Pos::End => (Position::End, None),
@@ -527,8 +535,20 @@ pub(super) fn plan_add_succession(
         return refuse("A succession needs two different nodes.");
     }
     let nm = name_ends(p, &[source, target])?;
-    let a = node_name(p, source, "source", Some(owner), naming_of(&nm, source).map(|n| n.name.as_str()))?;
-    let b = node_name(p, target, "target", Some(owner), naming_of(&nm, target).map(|n| n.name.as_str()))?;
+    let a = node_name(
+        p,
+        source,
+        "source",
+        Some(owner),
+        naming_of(&nm, source).map(|n| n.name.as_str()),
+    )?;
+    let b = node_name(
+        p,
+        target,
+        "target",
+        Some(owner),
+        naming_of(&nm, target).map(|n| n.name.as_str()),
+    )?;
     let named = named_nodes(p, &nm);
     if kind(p, source) == "done" {
         return refuse("Nothing can follow the done node.");
@@ -604,7 +624,12 @@ pub(super) fn plan_add_succession(
 // ------------------------------------------------------------------------------ transitions
 
 /// The text of a transition: `transition [name] first a [accept T] [if g] [do e] then b;`.
-pub(super) fn transition_text(source: &str, target: &str, parts: &TParts, name: Option<&str>) -> String {
+pub(super) fn transition_text(
+    source: &str,
+    target: &str,
+    parts: &TParts,
+    name: Option<&str>,
+) -> String {
     let mut v: Vec<String> = vec!["transition".into()];
     if let Some(n) = name {
         v.push(quote_name(n));
@@ -683,8 +708,20 @@ pub(super) fn plan_add_transition(
         return refuse(bad);
     }
     let nm = name_ends(p, &[source, target])?;
-    let a = node_name(p, source, "source", Some(owner), naming_of(&nm, source).map(|n| n.name.as_str()))?;
-    let b = node_name(p, target, "target", Some(owner), naming_of(&nm, target).map(|n| n.name.as_str()))?;
+    let a = node_name(
+        p,
+        source,
+        "source",
+        Some(owner),
+        naming_of(&nm, source).map(|n| n.name.as_str()),
+    )?;
+    let b = node_name(
+        p,
+        target,
+        "target",
+        Some(owner),
+        naming_of(&nm, target).map(|n| n.name.as_str()),
+    )?;
     let named = named_nodes(p, &nm);
     let dup = analyze(p, owner).transitions.iter().any(|t| {
         t.source == source
@@ -754,8 +791,14 @@ pub(super) fn plan_set_transition(p: &Project, transition: Eid, parts: &TParts) 
     let a = node_name(p, info.source, "source", Some(owner), None)?;
     let b = node_name(p, info.target, "target", Some(owner), None)?;
     let written = parse_transition(p, transition);
-    let a2 = written.first.as_deref().map_or(a.clone(), |s| s.trim().to_string());
-    let b2 = written.then.as_deref().map_or(b.clone(), |s| s.trim().to_string());
+    let a2 = written
+        .first
+        .as_deref()
+        .map_or(a.clone(), |s| s.trim().to_string());
+    let b2 = written
+        .then
+        .as_deref()
+        .map_or(b.clone(), |s| s.trim().to_string());
     let now = TParts {
         trigger: parts.trigger.clone().or_else(|| info.trigger.clone()),
         guard: parts.guard.clone().or_else(|| info.guard.clone()),
@@ -820,7 +863,10 @@ fn is_qualified(s: &str) -> bool {
         match b.get(i)? {
             c if c.is_ascii_alphabetic() || *c == '_' => {
                 i += 1;
-                while b.get(i).is_some_and(|c| c.is_ascii_alphanumeric() || *c == '_') {
+                while b
+                    .get(i)
+                    .is_some_and(|c| c.is_ascii_alphanumeric() || *c == '_')
+                {
                     i += 1;
                 }
                 Some(i)
@@ -859,7 +905,8 @@ pub(super) struct MessageSpec {
 }
 
 fn src_msgs(p: &Project, o: Eid) -> Vec<Eid> {
-    members_of(p, o).into_iter()
+    members_of(p, o)
+        .into_iter()
         .filter(|&m| eff_kind(p.el(m)) == "message" && p.el(m).ends.len() >= 2)
         .collect()
 }
@@ -876,7 +923,9 @@ pub(super) fn plan_add_message(
     let inter = interaction_of(p, owner);
     let known: Vec<&str> = inter.participants.iter().map(|x| x.name.as_str()).collect();
     for (what, name) in [("sender", from), ("receiver", to)] {
-        if !known.contains(&name) && !(name.contains('.') && participant_chain(p, owner, name).is_some()) {
+        if !known.contains(&name)
+            && !(name.contains('.') && participant_chain(p, owner, name).is_some())
+        {
             return refuse(format!("'{name}' is not a participant of {} ({}); the {what} of a message must be one of its parts or a feature chain through one (`a.b`).", p.describe(owner), if known.is_empty() { "it has no parts".to_string() } else { known.join(", ") }));
         }
     }
@@ -884,7 +933,10 @@ pub(super) fn plan_add_message(
         if n.is_empty() || n.chars().any(|c| c.is_control()) {
             return refuse("The name must be a single line of text.");
         }
-        if members_of(p, owner).into_iter().any(|m| p.el(m).name.as_deref() == Some(n)) {
+        if members_of(p, owner)
+            .into_iter()
+            .any(|m| p.el(m).name.as_deref() == Some(n))
+        {
             return refuse(format!(
                 "{} already has a member named '{n}'.",
                 p.describe(owner)
@@ -927,19 +979,27 @@ pub(super) fn plan_add_message(
     let decl = words.join(" ");
     if let Some(l) = last {
         let ls = p.el(l.statement).span;
-        let next = members_of(p, owner).into_iter().find(|&m| p.el(m).span.start >= ls.end);
+        let next = members_of(p, owner)
+            .into_iter()
+            .find(|&m| p.el(m).span.start >= ls.end);
         if let Some(nx) = next {
             let gap = &doc.text[ls.end..p.el(nx).span.start];
             let t = gap.trim_end();
             if t.ends_with("then")
-                && !t[..t.len() - 4].chars().next_back().is_some_and(|c| c.is_ascii_alphanumeric() || c == '_')
+                && !t[..t.len() - 4]
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_')
             {
                 return refuse(format!("The statement after '{}' starts with then, so a new message cannot be put there without changing what it follows; add it by hand.", p.el(l.statement).name.as_deref().unwrap_or("the last message")));
             }
         }
     }
     let (position, after_el) = match last {
-        Some(l) => (Position::After(String::new()), Some(l.statement.el as usize)),
+        Some(l) => (
+            Position::After(String::new()),
+            Some(l.statement.el as usize),
+        ),
         None => (Position::End, None),
     };
     let edits = insert_with_imports(p, owner, &[decl], &needs, &position, after_el)?;
@@ -950,22 +1010,15 @@ pub(super) fn plan_add_message(
     };
     let i2 = interaction_of(&sp, so);
     if i2.messages.len() != inter.messages.len() + 1 {
-        if std::env::var_os("BEH_DEBUG").is_some() {
-            let doc = sp.doc_of(so).unwrap();
-            let e = sp.el(so);
-            eprintln!(
-                "DEBUG len {} vs {}: {}",
-                i2.messages.len(),
-                inter.messages.len(),
-                &doc.text[e.span.start..e.span.end]
-            );
-        }
         return bad();
     }
     let old_msgs = src_msgs(p, owner);
     let new_msgs = src_msgs(&sp, so);
     let pos = last.map_or(0, |l| {
-        old_msgs.iter().position(|&m| m == l.statement).map_or(0, |i| i + 1)
+        old_msgs
+            .iter()
+            .position(|&m| m == l.statement)
+            .map_or(0, |i| i + 1)
     });
     let find = |e: Option<&Eid>| e.and_then(|e| i2.messages.iter().find(|m| m.statement == *e));
     let mine = find(new_msgs.get(pos));
@@ -990,7 +1043,9 @@ pub(super) fn plan_add_message(
             && m.to_participant == to
             && match &ty {
                 None => m.item_type.is_none(),
-                Some(t) => m.item_type.as_deref() == Some(&t.split_whitespace().collect::<String>()),
+                Some(t) => {
+                    m.item_type.as_deref() == Some(&t.split_whitespace().collect::<String>())
+                }
             }
             && (last.is_none()
                 || prev_now.is_some_and(|pn| {
@@ -998,9 +1053,6 @@ pub(super) fn plan_add_message(
                 }))
     });
     if !ok {
-        if std::env::var_os("BEH_DEBUG").is_some() {
-            eprintln!("DEBUG mine={mine:?} prev={prev_now:?} n={} unchanged={} pos={pos} from={from} to={to}", i2.messages.len(), unchanged());
-        }
         return refuse("The new message would not be read back as written (and as the last message in time order); nothing was changed.");
     }
     let desc = format!(
@@ -1063,10 +1115,14 @@ pub(crate) fn dependents_of(p: &Project, el: Eid) -> Vec<Eid> {
 
 fn is_node_kind(p: &Project, e: Eid) -> bool {
     let n = N::El(e);
-    is_action_node(p, n) || is_state_node(p, n) || is_control_node(p, n) || eff_kind(p.el(e)) == "message"
+    is_action_node(p, n)
+        || is_state_node(p, n)
+        || is_control_node(p, n)
+        || eff_kind(p.el(e)) == "message"
 }
 
 /// What `plan_delete_behavior` removes besides the element itself, for the confirmation text.
+#[allow(dead_code)] // used by the delete-impact planner (merged separately)
 pub(super) fn describe_dependents(p: &Project, el: Eid) -> Vec<String> {
     if !is_node_kind(p, el) {
         return Vec::new();
@@ -1097,12 +1153,11 @@ struct Follower {
     real: Option<Eid>,
 }
 
-fn last_code_before<'a>(p: &'a Project, e: Eid, off: usize) -> Option<(&'a str, usize, usize)> {
+fn last_code_before(p: &Project, e: Eid, off: usize) -> Option<(&str, usize, usize)> {
     let doc = p.doc_of(e)?;
     doc.toks
         .iter()
-        .filter(|k| is_code(k) && k.end <= off)
-        .next_back()
+        .rfind(|k| is_code(k) && k.end <= off)
         .map(|k| (k.text(&doc.text), k.start, k.end))
 }
 
@@ -1138,7 +1193,8 @@ fn then_followers(p: &Project, el: Eid) -> Vec<Follower> {
     if eff_kind(p.el(next)) != "message" {
         return Vec::new();
     }
-    let has_then = |m: Eid| last_code_before(p, m, p.el(m).span.start).is_some_and(|(t, _, _)| t == "then");
+    let has_then =
+        |m: Eid| last_code_before(p, m, p.el(m).span.start).is_some_and(|(t, _, _)| t == "then");
     if !has_then(next) {
         return Vec::new();
     }
@@ -1187,7 +1243,13 @@ fn refs_and_imports(p: &Project, el: Eid) -> RefsImports {
         if p.el(e).name.is_some() {
             targets.push(e);
         }
-        stack.extend(members_of(p, e).into_iter().collect::<Vec<_>>().into_iter().rev());
+        stack.extend(
+            members_of(p, e)
+                .into_iter()
+                .collect::<Vec<_>>()
+                .into_iter()
+                .rev(),
+        );
     }
     if targets.is_empty() {
         return out;
@@ -1319,7 +1381,9 @@ pub(super) fn plan_delete_behavior(p: &Project, el: Eid) -> PlanResult {
     let mut edits: Vec<TextEdit> = Vec::new();
     for e in raw {
         match edits.last_mut() {
-            Some(last) if last.uri == e.uri && e.start <= last.end => last.end = last.end.max(e.end),
+            Some(last) if last.uri == e.uri && e.start <= last.end => {
+                last.end = last.end.max(e.end)
+            }
             _ => edits.push(e),
         }
     }
@@ -1346,7 +1410,11 @@ pub(super) fn plan_delete_behavior(p: &Project, el: Eid) -> PlanResult {
         let kept = ri
             .locations
             .iter()
-            .filter(|(u, off)| !gone.iter().any(|(gu, s, e)| u == gu && *off >= *s && *off <= *e))
+            .filter(|(u, off)| {
+                !gone
+                    .iter()
+                    .any(|(gu, s, e)| u == gu && *off >= *s && *off <= *e)
+            })
             .count();
         let count = ri.count.saturating_sub(ri.locations.len() - kept);
         if count > 0 || ri.unjudged > 0 {
@@ -1359,7 +1427,12 @@ pub(super) fn plan_delete_behavior(p: &Project, el: Eid) -> PlanResult {
     let mut affected = Vec::new();
     let mut sidecar = Vec::new();
     let mut roots: Vec<Eid> = targets.clone();
-    roots.extend(ri.imports.iter().copied().filter(|i| !targets.contains(i) && !p.ws.is_library(*i)));
+    roots.extend(
+        ri.imports
+            .iter()
+            .copied()
+            .filter(|i| !targets.contains(i) && !p.ws.is_library(*i)),
+    );
     for r in roots {
         let mut stack = vec![r];
         while let Some(e) = stack.pop() {
@@ -1369,7 +1442,13 @@ pub(super) fn plan_delete_behavior(p: &Project, el: Eid) -> PlanResult {
                     sidecar.push(SidecarChange::Remove { id: id.to_string() });
                 }
             }
-            stack.extend(members_of(p, e).into_iter().collect::<Vec<_>>().into_iter().rev());
+            stack.extend(
+                members_of(p, e)
+                    .into_iter()
+                    .collect::<Vec<_>>()
+                    .into_iter()
+                    .rev(),
+            );
         }
     }
     Ok(Plan {
@@ -1390,12 +1469,15 @@ fn is_guarded_branch(p: &Project, e: Eid) -> bool {
         return false;
     }
     let t = &doc_text(p, e)[x.span.start..x.span.end];
-    t.trim_start()
-        .strip_prefix("if")
-        .is_some_and(|r| !r.chars().next().is_some_and(|c| c.is_ascii_alphanumeric() || c == '_'))
+    t.trim_start().strip_prefix("if").is_some_and(|r| {
+        !r.chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_')
+    })
 }
 
 /// Try each position, reading the result back with `check` (a node of `kind` must exist).
+#[allow(clippy::too_many_arguments)]
 fn node_at(
     p: &Project,
     owner: Eid,
@@ -1414,7 +1496,10 @@ fn node_at(
             continue;
         }
         let read = after(p, owner, &ins).is_some_and(|(sp, so)| {
-            analyze(&sp, so).nodes.iter().any(|&n| kind(&sp, n) == node_kind)
+            analyze(&sp, so)
+                .nodes
+                .iter()
+                .any(|&n| kind(&sp, n) == node_kind)
         });
         if read {
             return Ok(mk_plan(
@@ -1427,7 +1512,9 @@ fn node_at(
             ));
         }
         first.get_or_insert(Refused {
-            refused: format!("The {node_kind} {what} would not be read back as written; nothing was changed."),
+            refused: format!(
+                "The {node_kind} {what} would not be read back as written; nothing was changed."
+            ),
         });
     }
     Err(first.unwrap_or_else(|| Refused {
@@ -1457,8 +1544,15 @@ pub(super) fn plan_add_pseudo_node(
             p.describe(owner)
         ));
     }
-    if analyze(p, owner).nodes.iter().any(|&n| kind(p, n) == node_kind) {
-        return refuse(format!("{} already has a {node_kind} node.", p.describe(owner)));
+    if analyze(p, owner)
+        .nodes
+        .iter()
+        .any(|&n| kind(p, n) == node_kind)
+    {
+        return refuse(format!(
+            "{} already has a {node_kind} node.",
+            p.describe(owner)
+        ));
     }
     let members: Vec<Eid> = members_of(p, owner).into_iter().collect();
     if node_kind == "done"
@@ -1503,21 +1597,40 @@ pub(super) fn plan_add_pseudo_node(
         node_kind,
         "node",
         format!("Add the {node_kind} node to {}", p.describe(owner)),
-        if node_kind == "start" { "first" } else { "then" },
+        if node_kind == "start" {
+            "first"
+        } else {
+            "then"
+        },
     )
 }
 
 /// Whether the action has the node already.
 #[allow(dead_code)]
 pub(crate) fn has_pseudo_node(p: &Project, owner: Eid, node_kind: &str) -> bool {
-    analyze(p, owner).nodes.iter().any(|&n| kind(p, n) == node_kind)
+    analyze(p, owner)
+        .nodes
+        .iter()
+        .any(|&n| kind(p, n) == node_kind)
 }
 
 /// The start and done nodes of a state (D113, D115): start is the entry transition `entry; then s;`,
 /// done is `then done;` right after the last state.
-fn plan_add_state_pseudo(p: &Project, owner: Eid, node_kind: &str, target: Option<Eid>) -> PlanResult {
-    if analyze(p, owner).nodes.iter().any(|&n| kind(p, n) == node_kind) {
-        return refuse(format!("{} already has a {node_kind} node.", p.describe(owner)));
+fn plan_add_state_pseudo(
+    p: &Project,
+    owner: Eid,
+    node_kind: &str,
+    target: Option<Eid>,
+) -> PlanResult {
+    if analyze(p, owner)
+        .nodes
+        .iter()
+        .any(|&n| kind(p, n) == node_kind)
+    {
+        return refuse(format!(
+            "{} already has a {node_kind} node.",
+            p.describe(owner)
+        ));
     }
     let members: Vec<Eid> = members_of(p, owner).into_iter().collect();
     let states: Vec<Eid> = members
@@ -1534,7 +1647,9 @@ fn plan_add_state_pseudo(p: &Project, owner: Eid, node_kind: &str, target: Optio
             ));
         };
         if !states.contains(&to)
-            && !(p.ws.owner(to) == Some(owner) && is_state_node(p, N::El(to)) && p.el(to).name.is_some())
+            && !(p.ws.owner(to) == Some(owner)
+                && is_state_node(p, N::El(to))
+                && p.el(to).name.is_some())
         {
             return refuse(format!(
                 "{} is not a state of {}, so the start cannot lead into it.",
@@ -1542,11 +1657,32 @@ fn plan_add_state_pseudo(p: &Project, owner: Eid, node_kind: &str, target: Optio
                 p.describe(owner)
             ));
         }
-        let then = format!("then {};", quote_name(p.el(to).name.as_deref().unwrap_or("")));
+        let then = format!(
+            "then {};",
+            quote_name(p.el(to).name.as_deref().unwrap_or(""))
+        );
         let entry = members.iter().copied().find(|&m| p.el(m).kind == "entry");
         return match entry {
-            Some(e) => node_at(p, owner, &[then], &[Pos::After(e)], node_kind, "state", desc, "then"),
-            None => node_at(p, owner, &["entry;".into(), then], &[Pos::Start], node_kind, "state", desc, "entry"),
+            Some(e) => node_at(
+                p,
+                owner,
+                &[then],
+                &[Pos::After(e)],
+                node_kind,
+                "state",
+                desc,
+                "then",
+            ),
+            None => node_at(
+                p,
+                owner,
+                &["entry;".into(), then],
+                &[Pos::Start],
+                node_kind,
+                "state",
+                desc,
+                "entry",
+            ),
         };
     }
     let Some(&last) = states.last() else {
@@ -1560,7 +1696,16 @@ fn plan_add_state_pseudo(p: &Project, owner: Eid, node_kind: &str, target: Optio
     } else {
         vec![Pos::End]
     };
-    node_at(p, owner, &["then done;".into()], &positions, node_kind, "state", desc, "then")
+    node_at(
+        p,
+        owner,
+        &["then done;".into()],
+        &positions,
+        node_kind,
+        "state",
+        desc,
+        "then",
+    )
 }
 
 // ------------------------------------------------------------------------------ states: entry, do and exit
@@ -1595,15 +1740,24 @@ fn state_action_text(text: &str) -> Option<String> {
         return None;
     }
     let word_start = |w: &str| {
-        t.strip_prefix(w)
-            .is_some_and(|r| !r.chars().next().is_some_and(|c| c.is_ascii_alphanumeric() || c == '_'))
+        t.strip_prefix(w).is_some_and(|r| {
+            !r.chars()
+                .next()
+                .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_')
+        })
     };
     if word_start("action") || word_start("perform") {
         return Some(t.to_string());
     }
-    let plain = t.chars().next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+    let plain = t
+        .chars()
+        .next()
+        .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
         && t.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
-    Some(format!("action {}", if plain { t.to_string() } else { quote_name(t) }))
+    Some(format!(
+        "action {}",
+        if plain { t.to_string() } else { quote_name(t) }
+    ))
 }
 
 const STATE_ACTIONS: [&str; 3] = ["entry", "do", "exit"];
@@ -1652,7 +1806,11 @@ pub(super) fn plan_add_state_action(p: &Project, state: Eid, k: &str, text: &str
     }
     let decl = format!("{k} {body};");
     let desc = format!("Add the {k} action to {}", p.describe(state));
-    let bare = if k == "entry" { bare_entry(p, state) } else { None };
+    let bare = if k == "entry" {
+        bare_entry(p, state)
+    } else {
+        None
+    };
     if let Some(b) = bare {
         let doc = p.doc_of(state).expect("loaded");
         let be = p.el(b);
@@ -1664,15 +1822,25 @@ pub(super) fn plan_add_state_action(p: &Project, state: Eid, k: &str, text: &str
         }];
         checked(p, state, &edits)?;
         let keeps_start = |sp: &Project, so: Eid| {
-            !followed_by_then(p, b) || analyze(sp, so).nodes.iter().any(|&n| kind(sp, n) == "start")
+            !followed_by_then(p, b)
+                || analyze(sp, so)
+                    .nodes
+                    .iter()
+                    .any(|&n| kind(sp, n) == "start")
         };
         let ok = after(p, state, &edits).is_some_and(|(sp, so)| {
             keeps_start(&sp, so)
                 && state_actions(&sp, so).iter().any(|(ak, _)| ak == "entry")
-                && members_of(&sp, so).into_iter().filter(|&m| sp.el(m).kind == "entry").count() == 1
+                && members_of(&sp, so)
+                    .into_iter()
+                    .filter(|&m| sp.el(m).kind == "entry")
+                    .count()
+                    == 1
         });
         if !ok {
-            return refuse("The entry action would not be read back as written; nothing was changed.");
+            return refuse(
+                "The entry action would not be read back as written; nothing was changed.",
+            );
         }
         return Ok(mk_plan(p, edits, desc, &[state], Vec::new(), Vec::new()));
     }
@@ -1703,7 +1871,9 @@ pub(super) fn plan_add_state_action(p: &Project, state: Eid, k: &str, text: &str
             ));
         }
         first.get_or_insert(Refused {
-            refused: format!("The {k} action would not be read back as written; nothing was changed."),
+            refused: format!(
+                "The {k} action would not be read back as written; nothing was changed."
+            ),
         });
     }
     Err(first.unwrap_or_else(|| Refused {
@@ -1718,7 +1888,10 @@ pub(super) fn plan_set_state_action(p: &Project, state: Eid, k: &str, text: &str
         return refuse(bad);
     }
     let Some(member) = state_action_member(p, state, k) else {
-        return refuse(format!("{} has no {k} action to change.", p.describe(state)));
+        return refuse(format!(
+            "{} has no {k} action to change.",
+            p.describe(state)
+        ));
     };
     let Some(body) = state_action_text(text) else {
         return refuse(format!(
@@ -1763,7 +1936,10 @@ pub(super) fn plan_remove_state_action(p: &Project, state: Eid, k: &str) -> Plan
         return refuse(bad);
     }
     let Some(member) = state_action_member(p, state, k) else {
-        return refuse(format!("{} has no {k} action to remove.", p.describe(state)));
+        return refuse(format!(
+            "{} has no {k} action to remove.",
+            p.describe(state)
+        ));
     };
     if k == "entry" && followed_by_then(p, member) {
         let me = p.el(member);
@@ -1775,11 +1951,16 @@ pub(super) fn plan_remove_state_action(p: &Project, state: Eid, k: &str) -> Plan
         }];
         checked(p, state, &edits)?;
         let ok = after(p, state, &edits).is_some_and(|(sp, so)| {
-            analyze(&sp, so).nodes.iter().any(|&n| kind(&sp, n) == "start")
+            analyze(&sp, so)
+                .nodes
+                .iter()
+                .any(|&n| kind(&sp, n) == "start")
                 && state_actions(&sp, so).iter().all(|(ak, _)| ak != "entry")
         });
         if !ok {
-            return refuse("Removing the entry action would not be read back as written; nothing was changed.");
+            return refuse(
+                "Removing the entry action would not be read back as written; nothing was changed.",
+            );
         }
         return Ok(mk_plan(
             p,
@@ -1808,7 +1989,8 @@ pub(crate) fn state_action_text_of(p: &Project, state: Eid, k: &str) -> Option<S
 pub(crate) fn free_node_name(p: &Project, owner: Eid, k: &str) -> String {
     let r = Resolver::new(&p.ws);
     let mut taken: HashSet<String> = HashSet::new();
-    for m in members_of(p, owner).into_iter()
+    for m in members_of(p, owner)
+        .into_iter()
         .chain(r.inherited_members(owner).into_iter().map(|i| i.member))
     {
         taken.extend(p.el(m).name.clone());
@@ -1852,16 +2034,22 @@ pub(super) fn plan_add_connected_node(
     if relation == "succession" && kind(p, source) == "done" {
         return refuse("Nothing can follow the done node.");
     }
-    if members_of(p, owner).into_iter()
-        .any(|m| p.el(m).name.as_deref() == Some(name) || p.el(m).short_name.as_deref() == Some(name))
-    {
+    if members_of(p, owner).into_iter().any(|m| {
+        p.el(m).name.as_deref() == Some(name) || p.el(m).short_name.as_deref() == Some(name)
+    }) {
         return refuse(format!(
             "{} already has a member named '{name}'.",
             p.describe(owner)
         ));
     }
     let nm = name_ends(p, &[source])?;
-    let a = node_name(p, source, "source", Some(owner), naming_of(&nm, source).map(|n| n.name.as_str()))?;
+    let a = node_name(
+        p,
+        source,
+        "source",
+        Some(owner),
+        naming_of(&nm, source).map(|n| n.name.as_str()),
+    )?;
     let named = named_nodes(p, &nm);
     let ks = key_with(p, &nm, source);
     let qn = quote_name(name);
@@ -1905,7 +2093,10 @@ pub(super) fn plan_add_connected_node(
             return Ok(mk_plan(
                 p,
                 edits,
-                format!("Add {node_kind} {name} and a {relation} to it in {}", p.describe(owner)),
+                format!(
+                    "Add {node_kind} {name} and a {relation} to it in {}",
+                    p.describe(owner)
+                ),
                 &aff,
                 vec![
                     create_of(p, owner, node_kind, Some(name)),
@@ -1915,7 +2106,9 @@ pub(super) fn plan_add_connected_node(
             ));
         }
         first.get_or_insert(Refused {
-            refused: format!("The new {relation} would not be read back as written; nothing was changed."),
+            refused: format!(
+                "The new {relation} would not be read back as written; nothing was changed."
+            ),
         });
     }
     Err(first.unwrap_or_else(|| Refused {
@@ -1990,7 +2183,10 @@ pub(super) fn plan_reconnect(p: &Project, statement: Eid, end: &str, node: N) ->
     let src_end = end == "source";
     let an = analyze(p, owner);
     let st = N::El(statement);
-    let succ = an.successions.iter().find(|x| x.statement == st && !x.implied);
+    let succ = an
+        .successions
+        .iter()
+        .find(|x| x.statement == st && !x.implied);
     let tr = an.transitions.iter().find(|x| x.statement == statement);
     let fl = an.flows.iter().find(|x| x.statement == statement);
     if succ.is_none() && tr.is_none() && fl.is_none() {
@@ -2050,15 +2246,23 @@ pub(super) fn plan_reconnect(p: &Project, statement: Eid, end: &str, node: N) ->
         return refuse("Nothing to change: the line already ends there.");
     }
     let nm = name_ends(p, &[node])?;
-    let name = node_name(p, node, role, Some(owner), naming_of(&nm, node).map(|n| n.name.as_str()))?;
+    let name = node_name(
+        p,
+        node,
+        role,
+        Some(owner),
+        naming_of(&nm, node).map(|n| n.name.as_str()),
+    )?;
     let named = named_nodes(p, &nm);
     let guard: Option<&str> = succ
         .and_then(|s| s.guard.as_deref())
         .or(tr.and_then(|t| t.guard.as_deref()));
-    let label = |n: Option<N>| n.map_or(String::new(), |n| match name_of(p, n) {
-        Some(x) => quote_name(x),
-        None => kind(p, n).to_string(),
-    });
+    let label = |n: Option<N>| {
+        n.map_or(String::new(), |n| match name_of(p, n) {
+            Some(x) => quote_name(x),
+            None => kind(p, n).to_string(),
+        })
+    };
     if let Some(sc) = succ {
         if an.successions.iter().any(|s| {
             !std::ptr::eq(s, sc)
@@ -2087,7 +2291,11 @@ pub(super) fn plan_reconnect(p: &Project, statement: Eid, end: &str, node: N) ->
         }
     }
     let kw = if what == "flow" {
-        if src_end { "from" } else { "to" }
+        if src_end {
+            "from"
+        } else {
+            "to"
+        }
     } else if src_end {
         "first"
     } else {
@@ -2113,7 +2321,13 @@ pub(super) fn plan_reconnect(p: &Project, statement: Eid, end: &str, node: N) ->
     checked(p, owner, &edits)?;
     let key_node = key_with(p, &nm, node);
     let key_of = |n: Option<N>| -> Option<String> {
-        n.map(|n| if n == node { key_node.clone() } else { node_key(p, n) })
+        n.map(|n| {
+            if n == node {
+                key_node.clone()
+            } else {
+                node_key(p, n)
+            }
+        })
     };
     let (ksrc, ktgt) = (key_of(new_source), key_of(new_target));
     let ok = after(p, owner, &edits).is_some_and(|(sp, so)| {
@@ -2155,7 +2369,10 @@ pub(super) fn plan_reconnect(p: &Project, statement: Eid, end: &str, node: N) ->
     Ok(mk_plan(
         p,
         edits,
-        format!("Move the {end} of the {what} to {name} in {}", p.describe(owner)),
+        format!(
+            "Move the {end} of the {what} to {name} in {}",
+            p.describe(owner)
+        ),
         &aff,
         Vec::new(),
         named,
