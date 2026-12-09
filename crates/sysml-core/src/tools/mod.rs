@@ -11,8 +11,10 @@
 //! editor context and the live webview tools. Tools that need diagram files or the DoDAF library
 //! text are reported as not yet available in the core; see [`CORE_TOOLS`].
 
-mod edit_tools;
 mod behavior_tools;
+mod diagram_tools;
+mod dodaf;
+mod edit_tools;
 mod guide_tool;
 mod package_tools;
 mod read;
@@ -129,6 +131,14 @@ pub const CORE_TOOLS: &[&str] = &[
     "sysml_export_package",
     "sysml_find_replace",
     "sysml_guide",
+    "sysml_list_diagrams",
+    "sysml_read_diagram",
+    "sysml_remove_from_diagram",
+    "sysml_layout_diagram",
+    "sysml_apply_diagram_aspect",
+    "sysml_diagram_view",
+    "sysml_shown_in",
+    "sysml_dodaf_generate",
 ];
 
 fn err(message: impl Into<String>) -> ToolOutcome {
@@ -195,6 +205,14 @@ pub fn call(ctx: &ToolContext, name: &str, input: &Value) -> ToolOutcome {
         | "sysml_read_verification_matrix" => requirements_tools::call(ctx, name, args),
         "sysml_export_package" | "sysml_find_replace" => package_tools::call(ctx, name, args),
         "sysml_guide" => guide_tool::call(ctx, args),
+        "sysml_list_diagrams"
+        | "sysml_read_diagram"
+        | "sysml_remove_from_diagram"
+        | "sysml_layout_diagram"
+        | "sysml_apply_diagram_aspect"
+        | "sysml_diagram_view"
+        | "sysml_shown_in"
+        | "sysml_dodaf_generate" => diagram_tools::call(ctx, name, args),
         _ => {
             return err(format!(
                 "{name} is not available in the core server yet; it needs the editor."
@@ -205,6 +223,10 @@ pub fn call(ctx: &ToolContext, name: &str, input: &Value) -> ToolOutcome {
         Ok((out, plan)) => ToolOutcome {
             result: ToolResult {
                 text: match out {
+                    // The aspect tool reports `activeAspect: null`.
+                    Out::Json(v) if name == "sysml_apply_diagram_aspect" => {
+                        serde_json::to_string_pretty(&v).unwrap_or_default()
+                    }
                     Out::Json(v) => {
                         serde_json::to_string_pretty(&strip_nulls(v)).unwrap_or_default()
                     }

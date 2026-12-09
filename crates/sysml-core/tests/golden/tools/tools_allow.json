@@ -290,6 +290,51 @@
   "side": "unresolved"
  },
  {
+  "case": "test/fixtures/run12 sysml_apply_diagram_aspect {\"action\":\"clear\",\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_diagram_view {\"banner\":\"\",\"frame\":{\"title\":\"\"},\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\",\"stopExposing\":true}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_diagram_view {\"banner\":\"SECRET\",\"frame\":{\"kind\":\"bdd\",\"title\":\"Frame\"},\"icons\":true,\"inheritedMembers\":false,\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_diagram_view {\"fade\":[\"n3\"],\"hide\":[\"n1\",\"n2\"],\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\",\"pin\":[\"n2\",\"n3\"]}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run12/Model-OV-2.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run12/Model-SV-4.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n10\"]}}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_diagram_view {\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\",\"show\":[\"n1\"],\"showAllHidden\":true}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_diagram_view {\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\",\"style\":{\"nodes\":[\"n1\",\"n2\"],\"reset\":true}}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
   "case": "test/fixtures/run12 sysml_duplicate_element {\"element\":\"Model::ResponderAgency::responder\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
   "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
   "side": "ts"
@@ -315,6 +360,106 @@
   "side": "ts"
  },
  {
+  "case": "test/fixtures/run12 sysml_layout_diagram {\"direction\":\"down\",\"full\":true,\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_layout_diagram {\"direction\":\"right\",\"full\":true,\"path\":\"test/fixtures/run12/Model-OV-2.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_layout_diagram {\"direction\":\"right\",\"full\":true,\"path\":\"test/fixtures/run12/Model-SV-4.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_layout_diagram {\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_list_diagrams {}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_read_diagram {\"path\":\"test/fixtures/run12/Model-OV-2.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_read_diagram {\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_read_diagram {\"path\":\"test/fixtures/run12/Model-SV-4.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_remove_from_diagram {\"ids\":[\"e1\",\"zz\"],\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run12 sysml_remove_from_diagram {\"ids\":[\"n8\"],\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_apply_diagram_aspect {\"action\":\"clear\",\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"banner\":\"\",\"frame\":{\"title\":\"\"},\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\",\"stopExposing\":true}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"banner\":\"SECRET\",\"frame\":{\"kind\":\"bdd\",\"title\":\"Frame\"},\"icons\":true,\"inheritedMembers\":false,\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"fade\":[\"n3\"],\"hide\":[\"n1\",\"n2\"],\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\",\"pin\":[\"n2\",\"n3\"]}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run13/Model-OV-2.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run13/Model-SV-2.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/run13/Model-SV-4.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\",\"show\":[\"n1\"],\"showAllHidden\":true}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_diagram_view {\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\",\"style\":{\"nodes\":[\"n1\",\"n2\"],\"reset\":true}}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
   "case": "test/fixtures/run13 sysml_duplicate_element {\"element\":\"Model::DispatchSystem::alertStandard\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
   "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
   "side": "ts"
@@ -330,6 +475,76 @@
   "side": "ts"
  },
  {
+  "case": "test/fixtures/run13 sysml_layout_diagram {\"direction\":\"down\",\"full\":true,\"path\":\"test/fixtures/run13/Model-OV-2.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_layout_diagram {\"direction\":\"down\",\"full\":true,\"path\":\"test/fixtures/run13/Model-SV-4.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_layout_diagram {\"direction\":\"right\",\"full\":true,\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_layout_diagram {\"direction\":\"right\",\"full\":true,\"path\":\"test/fixtures/run13/Model-SV-2.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_layout_diagram {\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_list_diagrams {}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-CV-2.sysmld\"}",
+  "side": "ts",
+  "reason": "The lines the diagram view derives from the model (typing, composition, flows) come from the TypeScript view model, which the core does not port; the TypeScript tool lists them in `edges`."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-OV-2.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-SV-1-Structure.sysmld\"}",
+  "side": "ts",
+  "reason": "The lines the diagram view derives from the model (typing, composition, flows) come from the TypeScript view model, which the core does not port; the TypeScript tool lists them in `edges`."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-SV-2.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-SV-4.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_remove_from_diagram {\"ids\":[\"e1\",\"zz\"],\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/run13 sysml_remove_from_diagram {\"ids\":[\"n8\"],\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
   "case": "test/fixtures/structure-basic sysml_set_element_properties {\"element\":\"Ports::Drivetrain::battery\",\"type\":\"Ports::Motor\"}",
   "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
   "side": "rust"
@@ -338,5 +553,165 @@
   "case": "test/fixtures/structure-basic sysml_set_element_properties {\"element\":\"Ports::Drivetrain::motor\",\"multiplicity\":\"3\",\"type\":\"Mobility::Vehicle\"}",
   "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
   "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_apply_diagram_aspect {\"action\":\"clear\",\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_apply_diagram_aspect {\"action\":\"clear\",\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"banner\":\"\",\"frame\":{\"title\":\"\"},\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\",\"stopExposing\":true}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"banner\":\"\",\"frame\":{\"title\":\"\"},\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\",\"stopExposing\":true}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"banner\":\"SECRET\",\"frame\":{\"kind\":\"bdd\",\"title\":\"Frame\"},\"icons\":true,\"inheritedMembers\":false,\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"banner\":\"SECRET\",\"frame\":{\"kind\":\"bdd\",\"title\":\"Frame\"},\"icons\":true,\"inheritedMembers\":false,\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"fade\":[\"n3\"],\"hide\":[\"n1\",\"n2\"],\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\",\"pin\":[\"n2\",\"n3\"]}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"fade\":[\"n3\"],\"hide\":[\"n1\",\"n2\"],\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\",\"pin\":[\"n2\",\"n3\"]}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"full\":true,\"path\":\"test/fixtures/workspace-basic/ordering-sequence.sysmld\",\"style\":{\"bold\":true,\"fill\":\"#ff0000\",\"fontColor\":\"white\",\"nodes\":[\"n1\",\"n2\"]}}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\",\"show\":[\"n1\"],\"showAllHidden\":true}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\",\"style\":{\"nodes\":[\"n1\",\"n2\"],\"reset\":true}}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\",\"show\":[\"n1\"],\"showAllHidden\":true}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_diagram_view {\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\",\"style\":{\"nodes\":[\"n1\",\"n2\"],\"reset\":true}}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_layout_diagram {\"direction\":\"right\",\"full\":true,\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_layout_diagram {\"direction\":\"right\",\"full\":true,\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_layout_diagram {\"direction\":\"right\",\"full\":true,\"path\":\"test/fixtures/workspace-basic/ordering-sequence.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_layout_diagram {\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_layout_diagram {\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_list_diagrams {}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/mobility-use-case.sysmld\"}",
+  "side": "ts",
+  "reason": "The lines the diagram view derives from the model (typing, composition, flows) come from the TypeScript view model, which the core does not port; the TypeScript tool lists them in `edges`."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/ordering-sequence.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/ports-general-auto.sysmld\"}",
+  "side": "ts",
+  "reason": "The lines the diagram view derives from the model (typing, composition, flows) come from the TypeScript view model, which the core does not port; the TypeScript tool lists them in `edges`."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/ports-general.sysmld\"}",
+  "side": "ts",
+  "reason": "The lines the diagram view derives from the model (typing, composition, flows) come from the TypeScript view model, which the core does not port; the TypeScript tool lists them in `edges`."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_remove_from_diagram {\"full\":true,\"ids\":[\"n1\"],\"path\":\"test/fixtures/workspace-basic/ordering-sequence.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_remove_from_diagram {\"ids\":[\"e1\",\"zz\"],\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_remove_from_diagram {\"ids\":[\"e1\",\"zz\"],\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_remove_from_diagram {\"ids\":[\"n6\"],\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
+  "side": "ts",
+  "reason": "TypeScript also removes the lines the view model draws between removed nodes, and has no node for the hidden root frame of a sequence diagram; the core has no view model."
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_remove_from_diagram {\"ids\":[\"n7\"],\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\"}",
+  "side": "ts",
+  "reason": "The Rust parse tree has no start/done nodes or successions implied by `then`, and the diagram description does not yet carry the behavior of lines (guard, trigger, flow, message); the TypeScript tool resolves and describes them."
  }
 ]

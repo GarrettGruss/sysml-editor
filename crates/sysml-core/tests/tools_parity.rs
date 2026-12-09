@@ -11,7 +11,7 @@
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use sysml_core::edit::{apply_edits, Project, SourceFile};
+use sysml_core::edit::{apply_edits, LoadedDiagram, Project, SourceFile};
 use sysml_core::ids::Sidecar;
 use sysml_core::tools::{call, ToolContext};
 
@@ -50,6 +50,17 @@ fn diff(a: &Value, b: &Value, path: &str) -> Option<String> {
     }
 }
 
+/// The tools that read or write diagram files.
+const DIAGRAM_TOOLS: &[&str] = &[
+    "sysml_list_diagrams",
+    "sysml_read_diagram",
+    "sysml_layout_diagram",
+    "sysml_apply_diagram_aspect",
+    "sysml_remove_from_diagram",
+    "sysml_diagram_view",
+    "sysml_shown_in",
+];
+
 #[derive(Default)]
 struct Stat {
     total: usize,
@@ -67,7 +78,9 @@ fn parity_with_typescript_tools() {
         .unwrap(),
     )
     .unwrap();
-    let mut projects: BTreeMap<String, Option<Project>> = BTreeMap::new();
+    // The project of each workspace, and one that also holds its diagram files (for the diagram tools:
+    // the TypeScript model tools of the dump do not see diagram files).
+    let mut projects: BTreeMap<String, Option<(Project, Project)>> = BTreeMap::new();
     for (name, files) in corpus["workspaces"].as_object().unwrap() {
         let mut list = Vec::new();
         let mut ok = true;
@@ -82,19 +95,43 @@ fn parity_with_typescript_tools() {
                 Err(_) => ok = false,
             }
         }
+        // The diagram files of the workspace (.sysmld), which the tools read and write.
+        let mut diagrams = Vec::new();
+        if let Some(ds) = corpus["diagrams"][name].as_array() {
+            for d in ds {
+                let rel = d.as_str().unwrap();
+                match std::fs::read_to_string(repo().join(rel)) {
+                    Ok(text) => {
+                        diagrams.push(LoadedDiagram::new(format!("file:///ws/{rel}"), text))
+                    }
+                    Err(_) => ok = false,
+                }
+            }
+        }
         projects.insert(
             name.clone(),
-            ok.then(|| Project::new(&list, &Sidecar::default())),
+            ok.then(|| {
+                (
+                    Project::new(&list, &Sidecar::default()),
+                    Project::new(&list, &Sidecar::default()).with_diagrams(diagrams),
+                )
+            }),
         );
     }
     let mut stats: BTreeMap<String, Stat> = BTreeMap::new();
     let mut skipped = 0;
     for c in corpus["cases"].as_array().unwrap() {
-        let Some(Some(p)) = projects.get(c["workspace"].as_str().unwrap()) else {
+        let Some(Some((plain, with_diagrams))) = projects.get(c["workspace"].as_str().unwrap())
+        else {
             skipped += 1;
             continue;
         };
         let tool = c["tool"].as_str().unwrap();
+        let p = if DIAGRAM_TOOLS.contains(&tool) {
+            with_diagrams
+        } else {
+            plain
+        };
         let label = format!("{} {tool} {}", c["workspace"].as_str().unwrap(), c["args"]);
         let s = stats.entry(tool.to_string()).or_default();
         s.total += 1;
@@ -138,6 +175,19 @@ fn parity_with_typescript_tools() {
                             got.insert(
                                 u.trim_start_matches("file:///ws/").to_string(),
                                 json!(text),
+                            );
+                        }
+                        // Diagram files and new files the plan carries, by their text.
+                        for u in &plan.diagram_updates {
+                            got.insert(
+                                u.uri.trim_start_matches("file:///ws/").to_string(),
+                                json!(u.text),
+                            );
+                        }
+                        for n in &plan.new_files {
+                            got.insert(
+                                n.uri.trim_start_matches("file:///ws/").to_string(),
+                                json!(n.text),
                             );
                         }
                     }
