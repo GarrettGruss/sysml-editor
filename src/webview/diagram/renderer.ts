@@ -23,7 +23,7 @@ import { snapPointsOf } from "./snap.js";
 import type { EdgeSnaps } from "../../diagram/format.js";
 import { compartmentLabel, relatePair, showMenu, type MenuItem } from "./menu.js";
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
-import { addBend, adjustRoute, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
+import { addBend, adjustRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
 import { endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleRelation, hasHandles, inHandleZone, sideAt } from "./connect.js";
 import { quickBarItems } from "../../diagram/palette.js";
@@ -1279,6 +1279,19 @@ export class SvgRenderer implements DiagramRenderer {
     this.finishConnect(p);
   }
 
+  /** An end dropped on its own node moves to the snap point nearest the pointer and stores it. */
+  private moveEndSnap(id: string, end: "source" | "target", p: Pt): void {
+    const e = this.vm?.edges.find((x) => x.id === id), r = this.routeOf(id);
+    const n = e && this.vm?.nodes.find((x) => x.id === (end === "source" ? e.source : e.target));
+    if (!e || !r || !n) return;
+    const atStart = end === "source";
+    const res = moveEndToSnap(r.pts, atStart, { shape: n.shape, box: atStart ? r.src : r.tgt }, atStart ? r.tgt : r.src, p);
+    if (!res) return;
+    const points = res.pts.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }));
+    this.pendingRoutes.set(id, points);
+    this.emitEdge("Route", { id, points, snap: { ...e.snap, [atStart ? "src" : "tgt"]: res.snap } });
+  }
+
   /** The press of a second click while a line waits for its target. */
   private pressConnect(p: Pt): void {
     this.moveConnect(p);
@@ -1295,6 +1308,7 @@ export class SvgRenderer implements DiagramRenderer {
         const e = this.vm?.edges.find((x) => x.id === g.edge);
         const same = e !== undefined && (g.end === "source" ? e.source : e.target) === target;
         this.cancelConnect();
+        if (same && e) this.moveEndSnap(e.id, g.end!, p);
         if (!same) this.cb.onModel({ kind: "reconnect", id: g.edge!, end: g.end!, nodeId: target });
         return;
       }

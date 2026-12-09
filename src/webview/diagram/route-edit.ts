@@ -278,6 +278,18 @@ export function snapRouteEnds(pts: readonly Pt[], src: SnapTarget, tgt: SnapTarg
 }
 
 /**
+ * The route with one end moved to the snap point of its own node nearest `p` (a drop of the end handle on the node it already leaves),
+ * and that snap point; undefined when the node has none or the result would not fit.
+ */
+export function moveEndToSnap(pts: readonly Pt[], atStart: boolean, t: SnapTarget, other: Box, p: Pt): { pts: Pt[]; snap: SnapRef } | undefined {
+  const near = nearestSnap(t.shape, t.box, p);
+  if (!near || pts.length < 2) return undefined;
+  const next = putEnd(pts, atStart, near.at, near.side);
+  if (!routeFits(next, atStart ? t.box : other, atStart ? other : t.box)) return undefined;
+  return { pts: next, snap: { side: near.side, index: near.index } };
+}
+
+/**
  * A route adjusted to moved end nodes (`adjustRoute`) with each end at a diamond or ellipse back on the snap point it was on (D146), so
  * dragging a decide node keeps its lines on its vertices. Unchanged where the end was not on a snap point or the result would not fit.
  */

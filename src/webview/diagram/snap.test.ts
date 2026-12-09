@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Box, Pt } from "./geometry.js";
 import { hasFixedSnaps, middleSnap, nearestSnap, onOutline, onSnap, pickSides, putEnd, snapPointsOf, snapShapeOf } from "./snap.js";
-import { keepSnapPoints, snapRouteEnds } from "./route-edit.js";
+import { keepSnapPoints, moveEndToSnap, snapRouteEnds } from "./route-edit.js";
 
 const box: Box = { x: 100, y: 100, w: 120, h: 80 };
 const orth = (pts: readonly Pt[]) => pts.every((p, i) => i === 0 || Math.abs(p.x - pts[i - 1]!.x) < 0.01 || Math.abs(p.y - pts[i - 1]!.y) < 0.01);
@@ -160,5 +160,20 @@ describe("a moved decide node keeps its lines on its vertices (D146)", () => {
     const r = keepSnapPoints(old, adjusted, { shape: "decision", box: now, was }, { shape: "action", box: tgt, was: tgt });
     expect(r[0]).toEqual({ x: 140, y: 200 });
     expect(orth(r)).toBe(true);
+  });
+});
+
+describe("dropping a line end on its own node (UAT)", () => {
+  const a: Box = { x: 0, y: 0, w: 200, h: 120 }, b: Box = { x: 300, y: 0, w: 120, h: 120 };
+  const route: Pt[] = [{ x: 200, y: 60 }, { x: 300, y: 60 }];
+
+  it("moves the end to the snap point nearest the pointer and reports it", () => {
+    const up = moveEndToSnap(route, true, { shape: "action", box: a }, b, { x: 198, y: 10 });
+    const down = moveEndToSnap(route, true, { shape: "action", box: a }, b, { x: 198, y: 110 });
+    expect(up && down).toBeTruthy();
+    expect(up!.pts[0]!.y).toBeLessThan(down!.pts[0]!.y);
+    expect(up!.snap.side).toBe("R");
+    expect(up!.snap.index).not.toBe(down!.snap.index);
+    expect(orth(up!.pts)).toBe(true);
   });
 });
