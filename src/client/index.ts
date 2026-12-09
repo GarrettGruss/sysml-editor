@@ -27,6 +27,17 @@ export interface RustClient extends vscode.Disposable {
   readonly requests: ModelRequests;
 }
 
+/** Middleware that drops the server's diagnostics and answers every provider request with nothing. */
+function quietMiddleware(): LanguageClientOptions["middleware"] {
+  return new Proxy({} as Record<string, unknown>, {
+    get: (_t, k) => {
+      if (k === "handleDiagnostics") return () => undefined;
+      if (typeof k === "string" && /^(provide|prepare|resolve)/.test(k)) return () => undefined;
+      return undefined;
+    },
+  }) as LanguageClientOptions["middleware"];
+}
+
 /** Asks for a reload when `sysml.core` changes, because the registered providers depend on it. */
 export function promptReloadOnCoreChange(active: Core): vscode.Disposable {
   return vscode.workspace.onDidChangeConfiguration((e) => {
@@ -41,7 +52,7 @@ export function promptReloadOnCoreChange(active: Core): vscode.Disposable {
  * Starts `sysml server --stdio` under supervision (D127): a crash restarts it with backoff (the new client re-sends the open
  * buffers), and the fourth crash within 60 s stops restarting, shows "Open log" and "Restart", and leaves plain text editing.
  */
-export function startRustClient(context: vscode.ExtensionContext, log: (m: string) => void): RustClient | undefined {
+export function startRustClient(context: vscode.ExtensionContext, log: (m: string) => void, compare = false): RustClient | undefined {
   // Loaded here, not at the top: in typescript mode the library must not be evaluated at activation (it slows it and raced the tree reveal tests).
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { LanguageClient, State } = require("vscode-languageclient/node") as typeof import("vscode-languageclient/node");
@@ -101,6 +112,9 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
       documentSelector: [{ scheme: "file", pattern: "**/*.{sysml,kerml}" }, { language: "sysml" }, { language: "kerml" }],
       synchronize: { fileEvents: watcher },
       outputChannel: channel,
+      // Compare mode (D131): the server only answers requests; the TypeScript core stays authoritative, so the server's
+      // diagnostics and every language feature it registers are swallowed here.
+      ...(compare ? { middleware: quietMiddleware() } : {}),
       errorHandler: {
         error: () => ({ action: ErrorAction.Continue }),
         closed: () => {

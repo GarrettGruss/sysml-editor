@@ -1,8 +1,8 @@
 /** The `sysml.core` setting: which implementation answers the language features (D131). Pure, no `vscode` import. */
-export type Core = "typescript" | "rust";
+export type Core = "typescript" | "rust" | "compare";
 
 export function parseCore(value: unknown): Core {
-  return value === "rust" ? "rust" : "typescript";
+  return value === "rust" || value === "compare" ? value : "typescript";
 }
 
 /**
