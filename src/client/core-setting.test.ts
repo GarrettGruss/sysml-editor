@@ -9,8 +9,9 @@ describe("core setting", () => {
     expect(parseCore("other")).toBe("typescript");
   });
   it("orders the setting before dev builds", () => {
-    expect(serverCandidates(" /x/sysml ", "/ext", join)).toEqual(["/x/sysml", "/ext/target/release/sysml", "/ext/target/debug/sysml"]);
-    expect(serverCandidates("", "/ext", join)).toHaveLength(2);
+    expect(serverCandidates(" /x/sysml ", "/ext", join)).toEqual(["/x/sysml", "/ext/bin/sysml", "/ext/target/release/sysml", "/ext/target/debug/sysml"]);
+    expect(serverCandidates("", "/ext", join)).toHaveLength(3);
+    expect(serverCandidates("", "/ext", join, ".exe", false)).toEqual(["/ext/bin/sysml.exe"]);
   });
   it("sets the discovery env", () => {
     expect(serverEnv({ A: "1" }, "0.9.0", true)).toMatchObject({ A: "1", SYSML_EXTENSION: "sysml-editor 0.9.0", SYSML_DEV_HOST: "1" });

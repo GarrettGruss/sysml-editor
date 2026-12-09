@@ -1087,7 +1087,7 @@
         "sysml.server.path": {
           "type": "string",
           "default": "",
-          "description": "Path to the sysml binary used when sysml.core is rust. Empty uses the binary built in this extension's target folder."
+          "description": "Path to the sysml binary used when sysml.core is rust. Empty uses the binary bundled with the platform build of this extension (bin/), or in a development host the cargo target folder."
         },
         "sysml.exclude": {
           "type": "array",
@@ -3964,6 +3964,7 @@
     "generate:skills": "tsx scripts/generate-skills.ts",
     "generate:manifest": "tsx scripts/generate-manifest.ts",
     "package": "npm run build && vsce package --no-dependencies",
+    "package:targets": "tsx scripts/package-targets.ts",
     "check:vsix": "tsx scripts/check-vsix.ts",
     "test:install": "sh scripts/test-install.sh"
   },
