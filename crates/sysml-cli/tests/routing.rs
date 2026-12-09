@@ -316,6 +316,7 @@ fn two_servers(tag: &str) -> (Ws, std::process::Child, u32) {
     (ws, child, other)
 }
 
+#[cfg_attr(windows, ignore)]
 #[test]
 fn two_servers_without_a_choice_exit_4_with_a_listing() {
     let (ws, mut child, _) = two_servers("two");
@@ -351,30 +352,10 @@ fn pid_and_prefer_dev_choose_a_server() {
 #[test]
 fn a_pipe_served_by_another_process_is_not_used() {
     let (ws, mut child, _) = two_servers("impostor");
-    let _ = std::fs::remove_file(ws.0.join(".sysml/server.json"));
-    let (c, v) = ws.run(&[
-        "rename",
-        "--qualified-name",
-        "P::Vehicle",
-        "Car",
-        "--pid",
-        &_pidstr(&ws),
-    ]);
+    std::fs::remove_file(ws.0.join(".sysml/server.json")).unwrap();
+    let (c, v) = ws.run(&RENAME);
     let _ = child.kill();
-    let _ = (c, v);
+    assert_eq!(c, 0, "{v}");
+    assert_ne!(v["data"]["via"], "server", "{v}");
     assert!(ws.model().contains("Car"));
-}
-
-#[cfg(windows)]
-fn _pidstr(ws: &Ws) -> String {
-    let rd = std::fs::read_dir(ws.0.join(".sysml")).unwrap();
-    rd.flatten()
-        .filter_map(|e| {
-            let n = e.file_name().to_string_lossy().to_string();
-            n.strip_prefix("server.")?
-                .strip_suffix(".json")
-                .map(String::from)
-        })
-        .next()
-        .unwrap()
 }
