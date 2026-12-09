@@ -1,0 +1,242 @@
+//! Reconciler: keeps element IDs stable across re-parses (D126).
+//!
+//! Matching order, applied level by level from the roots down so that an owner's ID is known
+//! before its members are matched. Within a level each rule runs over all still-unmatched new
+//! elements, against all still-unmatched old entries (live entries of the previous sidecar):
+//!
+//! 1. same owner ID, kind and name (unchanged, reordered, moved within a file). When a group
+//!    holds several elements (duplicates), they pair by equal `ordinal`; a group of one
+//!    against one pairs directly.
+//! 2. same owner ID, kind and content hash (rename). The hash ignores the element's own name.
+//! 3. same kind, name and content hash under a different owner, in any file (move).
+//! 4. positional mapping of didChange edit ranges: not applicable to a whole-workspace
+//!    reconcile (it needs edit ranges); the server may add it later in front of rule 1.
+//! 5. unmatched old entries become tombstones (kept 30 days); unmatched new elements are minted.
+//!
+//! Ambiguity (rules 2 and 3 with several candidates on either side) matches none and mints,
+//! and is reported. Tombstones are never matched, so delete and re-create gets a new ID (OQ2).
+
+use super::sidecar::{Entry, Sidecar, Tombstone, TOMBSTONE_TTL_SECS};
+use super::{hash64, mint_id};
+use crate::model::{Element, ElementTree};
+use std::collections::{BTreeMap, BTreeSet};
+
+pub struct FileInput<'a> {
+    /// Workspace-relative file path stored in the sidecar.
+    pub file: &'a str,
+    pub tree: &'a ElementTree,
+    pub source: &'a str,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Ambiguity {
+    pub rule: u8,
+    pub file: String,
+    pub kind: String,
+    pub name: String,
+    /// Old IDs that were candidates.
+    pub candidates: Vec<String>,
+}
+
+#[derive(Debug, Default)]
+pub struct Reconciled {
+    /// `ids[file_index][element_id]` is the stable ID of that element.
+    pub ids: Vec<Vec<String>>,
+    pub sidecar: Sidecar,
+    pub ambiguities: Vec<Ambiguity>,
+}
+
+struct New {
+    file: usize,
+    el: usize,
+    owner: Option<usize>,
+    kind: String,
+    name: String,
+    hash: String,
+    ordinal: u32,
+}
+
+/// Hash of an element's text with its own name removed and whitespace collapsed.
+fn content_hash(source: &str, e: &Element) -> String {
+    let (s, t) = (e.span.start, e.span.end);
+    let mut text = String::new();
+    match e.name_span {
+        Some(n) if n.start >= s && n.end <= t => {
+            text.push_str(source.get(s..n.start).unwrap_or(""));
+            text.push_str(source.get(n.end..t).unwrap_or(""));
+        }
+        _ => text.push_str(source.get(s..t).unwrap_or("")),
+    }
+    let norm = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let a = hash64(&[norm.as_bytes()], 0xcbf2_9ce4_8422_2325);
+    let b = hash64(&[norm.as_bytes()], 0x8422_2325_cbf2_9ce4);
+    format!("{a:016x}{b:016x}")
+}
+
+fn key(rule: u8, owner: Option<&str>, kind: &str, name: &str, hash: &str) -> Vec<String> {
+    let o = owner.unwrap_or("").to_string();
+    match rule {
+        1 => vec![o, kind.into(), name.into()],
+        2 => vec![o, kind.into(), hash.into()],
+        _ => vec![kind.into(), name.into(), hash.into()],
+    }
+}
+
+/// Reconcile `files` against the previous sidecar `prev`; `now` is seconds since the Unix epoch.
+pub fn reconcile(prev: &Sidecar, files: &[FileInput], now: u64) -> Reconciled {
+    // Flatten new elements; `base[f]` is the flat index of the first element of file `f`.
+    let mut news: Vec<New> = Vec::new();
+    let mut base = Vec::new();
+    for (fi, f) in files.iter().enumerate() {
+        base.push(news.len());
+        let mut counts: BTreeMap<(Option<usize>, String, String), u32> = BTreeMap::new();
+        for (ei, e) in f.tree.elements.iter().enumerate() {
+            let owner = e.owner.map(|o| base[fi] + o);
+            let name = e.name.clone().unwrap_or_default();
+            let c = counts
+                .entry((owner, e.kind.clone(), name.clone()))
+                .or_insert(0);
+            news.push(New {
+                file: fi,
+                el: ei,
+                owner,
+                kind: e.kind.clone(),
+                name,
+                hash: content_hash(f.source, e),
+                ordinal: *c,
+            });
+            *c += 1;
+        }
+    }
+    let depths: Vec<usize> = (0..news.len())
+        .map(|mut i| {
+            let mut d = 0;
+            while let Some(o) = news[i].owner {
+                d += 1;
+                i = o;
+            }
+            d
+        })
+        .collect();
+    let max_depth = depths.iter().copied().max().unwrap_or(0);
+
+    let mut assigned: Vec<Option<String>> = vec![None; news.len()];
+    let mut used: BTreeSet<String> = BTreeSet::new();
+    let mut ambiguities = Vec::new();
+
+    for level in 0..=max_depth {
+        let lvl: Vec<usize> = (0..news.len()).filter(|&i| depths[i] == level).collect();
+        for rule in 1..=3u8 {
+            let mut ng: BTreeMap<Vec<String>, Vec<usize>> = BTreeMap::new();
+            for &i in lvl.iter().filter(|&&i| assigned[i].is_none()) {
+                let owner = news[i].owner.and_then(|o| assigned[o].clone());
+                ng.entry(key(
+                    rule,
+                    owner.as_deref(),
+                    &news[i].kind,
+                    &news[i].name,
+                    &news[i].hash,
+                ))
+                .or_default()
+                .push(i);
+            }
+            let mut og: BTreeMap<Vec<String>, Vec<&String>> = BTreeMap::new();
+            for (id, e) in prev.elements.iter().filter(|(id, _)| !used.contains(*id)) {
+                og.entry(key(rule, e.owner(), &e.kind, e.name(), &e.content_hash))
+                    .or_default()
+                    .push(id);
+            }
+            for (k, nlist) in &ng {
+                let Some(olist) = og.get(k) else { continue };
+                let mut pairs: Vec<(usize, String)> = Vec::new();
+                if nlist.len() == 1 && olist.len() == 1 {
+                    pairs.push((nlist[0], olist[0].clone()));
+                } else if rule == 1 {
+                    for &i in nlist {
+                        if let Some(id) = olist
+                            .iter()
+                            .find(|id| prev.elements[**id].ordinal == news[i].ordinal)
+                        {
+                            pairs.push((i, (*id).clone()));
+                        }
+                    }
+                } else {
+                    let n = &news[nlist[0]];
+                    ambiguities.push(Ambiguity {
+                        rule,
+                        file: files[n.file].file.to_string(),
+                        kind: n.kind.clone(),
+                        name: n.name.clone(),
+                        candidates: olist.iter().map(|s| s.to_string()).collect(),
+                    });
+                }
+                for (i, id) in pairs {
+                    if used.insert(id.clone()) {
+                        assigned[i] = Some(id);
+                    }
+                }
+            }
+        }
+        for &i in &lvl {
+            if assigned[i].is_none() {
+                assigned[i] = Some(mint_id());
+            }
+        }
+    }
+
+    // New sidecar: live entries, carried tombstones (aged out after 30 days), new tombstones.
+    let mut sc = Sidecar::default();
+    let mut chains: Vec<Vec<String>> = vec![Vec::new(); news.len()];
+    let mut order: Vec<usize> = (0..news.len()).collect();
+    order.sort_by_key(|&i| depths[i]);
+    for i in order {
+        let n = &news[i];
+        let id = assigned[i].clone().unwrap();
+        let mut path = n.owner.map(|o| chains[o].clone()).unwrap_or_default();
+        chains[i] = path
+            .iter()
+            .cloned()
+            .chain(std::iter::once(id.clone()))
+            .collect();
+        path.push(n.name.clone());
+        sc.elements.insert(
+            id,
+            Entry {
+                file: files[n.file].file.to_string(),
+                path,
+                kind: n.kind.clone(),
+                ordinal: n.ordinal,
+                content_hash: n.hash.clone(),
+            },
+        );
+    }
+    for (id, t) in &prev.tombstones {
+        if now.saturating_sub(t.deleted_at) < TOMBSTONE_TTL_SECS && !sc.elements.contains_key(id) {
+            sc.tombstones.insert(id.clone(), t.clone());
+        }
+    }
+    for (id, e) in &prev.elements {
+        if !used.contains(id) {
+            sc.tombstones.insert(
+                id.clone(),
+                Tombstone {
+                    entry: e.clone(),
+                    deleted_at: now,
+                },
+            );
+        }
+    }
+
+    let mut ids: Vec<Vec<String>> = files
+        .iter()
+        .map(|f| vec![String::new(); f.tree.elements.len()])
+        .collect();
+    for (i, n) in news.iter().enumerate() {
+        ids[n.file][n.el] = assigned[i].clone().unwrap();
+    }
+    Reconciled {
+        ids,
+        sidecar: sc,
+        ambiguities,
+    }
+}
