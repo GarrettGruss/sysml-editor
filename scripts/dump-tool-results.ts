@@ -16,6 +16,7 @@ import { makeSourceMapper } from "../src/diagram/resolve.js";
 import { applyDiagramStyle } from "../src/diagram/edits.js";
 import { withoutLayout } from "../src/diagram/visibility.js";
 import { memberChoices } from "../src/diagram/related.js";
+import { defaultDiagramFileName, uniqueFileName } from "../src/diagram/new-diagram.js";
 import { ToolError, type DiagramService, type DodafFiles } from "../src/agent-tools/types.js";
 
 const root = join(import.meta.dirname, "..");
@@ -72,7 +73,7 @@ for (const w of workspaces) {
 }
 
 /** A file-mode diagram service like src/diagram/agent-service.ts for diagrams that are not open; `written` holds the changed texts. */
-function makeDiagrams(initial: Map<string, string>) {
+function makeDiagrams(initial: Map<string, string>, modelPaths: string[] = []) {
   const files = new Map(initial);
   const written = new Map<string, string>();
   const sourceOf = (path: string) => makeSourceMapper(ROOT, ROOT + path);
@@ -102,8 +103,21 @@ function makeDiagrams(initial: Map<string, string>) {
     async renderImage() {
       return { ok: false, reason: "not rendered in the dump" };
     },
-    async create() {
-      throw new ToolError("not dumped");
+    // Like DiagramAgentService.create: an explicit path must not exist; by default beside the root's file, numbered when taken.
+    async create(req) {
+      const exists = (p: string) => files.has(p) || modelPaths.includes(p);
+      let path: string;
+      if (req.path !== undefined) {
+        if (exists(req.path)) throw new ToolError(`"${req.path}" already exists; existing diagrams are never overwritten. Choose another path, or omit path.`);
+        path = req.path;
+      } else {
+        const rel = req.root.uri.startsWith(ROOT) ? req.root.uri.slice(ROOT.length) : "";
+        const dir = rel.includes("/") ? rel.slice(0, rel.lastIndexOf("/") + 1) : "";
+        path = dir + uniqueFileName(defaultDiagramFileName(req.root.name ?? "diagram"), (n) => exists(dir + n));
+      }
+      const doc = req.make(sourceOf(path));
+      put(path, doc);
+      return { applied: "file", doc, sourceOf: sourceOf(path), path };
     },
     async edit(path, _label, change) {
       const cur = load(path);
@@ -168,7 +182,7 @@ for (const ws of workspaces) {
   for (const f of ws.files) texts.set(ROOT + relative(root, f), readFileSync(f, "utf8"));
   const dtexts = new Map<string, string>();
   for (const f of diagramPaths[ws.name] ?? []) dtexts.set(f, readFileSync(join(root, f), "utf8"));
-  const dg = makeDiagrams(dtexts);
+  const dg = makeDiagrams(dtexts, ws.files.map((f) => relative(root, f)));
   const base = makeCtx(texts, dg);
   const ix: ModelIndex = base.host.index;
   if ([...texts.keys()].some((u) => ix.getDocument(u)!.errors.length > 0)) continue;
@@ -180,7 +194,7 @@ for (const ws of workspaces) {
   const record = async (tool: string, args: Record<string, unknown>, writes = false) => {
     // structure-basic exists for the structural write tools; its package names (Ports, Requirements) also name library packages, which the read tools resolve differently.
     if (ws.name === "test/fixtures/structure-basic" && !STRUCTURAL.has(tool)) return;
-    if (ws.diagramOnly && !/^sysml_(list_diagrams|read_diagram|layout_diagram|apply_diagram_aspect|remove_from_diagram|diagram_view|show_hide_diagram_members|shown_in|dodaf_generate)$/.test(tool)) return;
+    if (ws.diagramOnly && !/^sysml_(list_diagrams|read_diagram|layout_diagram|apply_diagram_aspect|remove_from_diagram|diagram_view|show_hide_diagram_members|create_diagram|add_to_diagram|shown_in|dodaf_generate)$/.test(tool)) return;
     const { host, ctx } = base;
     const r = await invokeTool(tool, args, ctx);
     const entry: Record<string, unknown> = { workspace: ws.name, tool, args };
@@ -574,6 +588,28 @@ for (const ws of workspaces) {
   await record("sysml_dodaf_generate", {}, true);
   await record("sysml_dodaf_generate", { root: "Nope::X", plan: true });
   await record("sysml_dodaf_generate", { root: qn(named[0]!), folder: "../x", plan: true });
+  // Create a diagram of every kind whose root fits, and refusals.
+  const roots: [string, Element | undefined][] = [
+    ["general", named.find((e) => e.kind === "package")],
+    ["general", named.find((e) => e.kind === "part def")],
+    ["interconnection", named.find((e) => e.kind === "part def" || e.kind === "part")],
+    ["requirements", named.find((e) => e.kind === "package")],
+    ["actionFlow", named.find((e) => e.kind === "action def" || e.kind === "action")],
+    ["stateTransition", named.find((e) => e.kind === "state def" || e.kind === "state")],
+    ["sequence", named.find((e) => e.members.some((m) => m.kind === "message"))],
+  ];
+  for (const [kind, e] of roots) if (e) await record("sysml_create_diagram", { root: qn(e), kind, full: true }, true);
+  const anyRoot = named.find((e) => e.kind === "package") ?? named[0];
+  if (anyRoot) {
+    await record("sysml_create_diagram", { root: qn(anyRoot), kind: "general", path: "new/one.sysmld" }, true);
+    await record("sysml_create_diagram", { root: qn(anyRoot), kind: "general", elements: [...pick(named, 3).map(qn), "Nope::X"] }, true);
+    await record("sysml_create_diagram", { root: qn(anyRoot), kind: "stateTransition" }, true);
+    await record("sysml_create_diagram", { root: qn(anyRoot), kind: "general", path: "../x.sysmld" }, true);
+    const taken = [...dtexts.keys()][0];
+    if (taken) await record("sysml_create_diagram", { root: qn(anyRoot), kind: "general", path: taken }, true);
+  }
+  await record("sysml_create_diagram", { root: "Nope::X", kind: "general" }, true);
+  await record("sysml_create_diagram", { root: "ScalarValues::Real", kind: "general" }, true);
   let di = 0;
   for (const [path, text] of dtexts) {
     const r = parseDiagram(text);
@@ -620,6 +656,14 @@ for (const ws of workspaces) {
     await record("sysml_show_hide_diagram_members", { path, node: nodes[0]!, show: ["zz"] }, w);
     await record("sysml_show_hide_diagram_members", { path, node: "zz", hide: ["a"] }, w);
     await record("sysml_show_hide_diagram_members", { path, node: nodes[0]! }, w);
+    const shown = new Set(d.nodes.map((n) => n.ref));
+    const fresh = named.filter((e) => !shown.has(e.qualifiedName));
+    await record("sysml_add_to_diagram", { path, elements: pick(fresh, 3, di).map(qn) }, w);
+    await record("sysml_add_to_diagram", { path, elements: [...pick(fresh, 2, di + 3).map(qn), "Nope::X"], full: true }, w);
+    const drawn = d.nodes.find((n) => n.ref !== undefined)?.ref;
+    if (drawn) await record("sysml_add_to_diagram", { path, elements: [drawn] }, w);
+    await record("sysml_add_to_diagram", { path, elements: ["Nope::X"] }, w);
+    await record("sysml_add_to_diagram", { path, elements: ["ScalarValues::Real"] }, w);
   }
 }
 }

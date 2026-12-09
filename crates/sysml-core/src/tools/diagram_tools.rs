@@ -1,5 +1,5 @@
 //! The diagram tools: ports of `src/agent-tools/diagram-tools.ts` (list, read, remove, layout,
-//! aspect, view, show/hide members) and of `sysml_shown_in` (`query-tools.ts`, `src/diagram/shown-in.ts`).
+//! aspect, view, show/hide members, create, add) and of `sysml_shown_in` (`query-tools.ts`, `src/diagram/shown-in.ts`).
 //!
 //! The core has no editor, so every diagram is "closed": a write tool reads the diagram file
 //! (`Project::diagrams`), changes it as the TypeScript service does for a file that is not open,
@@ -11,7 +11,7 @@
 
 use super::{json_out, Handled, Out, ToolContext};
 use crate::edit::behavior_model::{self as bm, N};
-use crate::edit::{serialize_v1, source_of, DiagramUpdate, Plan};
+use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
 use crate::workspace::Eid;
 use serde_json::{json, Map, Value};
 use std::collections::{HashMap, HashSet};
@@ -38,6 +38,8 @@ pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
         "sysml_apply_diagram_aspect" => aspect(ctx, a),
         "sysml_diagram_view" => view(ctx, a),
         "sysml_show_hide_diagram_members" => show_hide(ctx, a),
+        "sysml_create_diagram" => create(ctx, a),
+        "sysml_add_to_diagram" => add(ctx, a),
         "sysml_shown_in" => shown_in(ctx, a),
         "sysml_dodaf_generate" => super::dodaf::call(ctx, a),
         _ => Err(format!("Unknown tool \"{name}\".")),
@@ -1701,4 +1703,211 @@ fn show_hide(ctx: &ToolContext, a: &Value) -> Handled {
         a["full"] == true,
     )?;
     Ok(out)
+}
+
+// ---------------------------------------------------------------- create and add
+
+/// `workspaceElement`: the element named `qn`, refused when missing or in the standard library.
+fn workspace_element(ctx: &ToolContext, qn: &str) -> Result<Eid, String> {
+    let el = ctx.project.ws.with_qualified_name(qn).first().copied().ok_or_else(|| {
+        format!("No element with qualified name \"{qn}\". Use sysml_get_element_tree to find qualified names.")
+    })?;
+    if ctx.project.ws.is_library(el) {
+        return Err(format!("\"{qn}\" is standard library content, which cannot be a diagram root or be added to a diagram."));
+    }
+    Ok(el)
+}
+
+const RESERVED_STEMS: [&str; 4] = ["con", "prn", "aux", "nul"];
+
+/// `isReservedFileName`: a Windows device name.
+fn is_reserved(stem: &str) -> bool {
+    let s = stem
+        .split('.')
+        .next()
+        .unwrap_or("")
+        .trim_end()
+        .to_lowercase();
+    if RESERVED_STEMS.contains(&s.as_str()) {
+        return true;
+    }
+    let digit = |t: &str| {
+        let mut c = t.chars();
+        matches!(
+            (c.next(), c.next()),
+            (Some('0'..='9' | '\u{b9}' | '\u{b2}' | '\u{b3}'), None)
+        )
+    };
+    s.strip_prefix("com").is_some_and(digit) || s.strip_prefix("lpt").is_some_and(digit)
+}
+
+/// `defaultDiagramFileName`: `<name>.sysmld` with characters a file name cannot hold replaced.
+fn default_file_name(name: &str) -> String {
+    let replaced: String = name
+        .chars()
+        .map(|c| {
+            if "\\/:*?\"<>|".contains(c) || (c as u32) < 0x20 {
+                '_'
+            } else {
+                c
+            }
+        })
+        .collect();
+    let base = replaced
+        .trim_start_matches('.')
+        .trim_end_matches(['.', ' '])
+        .trim();
+    let mut base = if base.is_empty() {
+        "diagram".to_string()
+    } else {
+        base.to_string()
+    };
+    if is_reserved(&base) {
+        base = format!("_{base}");
+    }
+    format!("{base}.sysmld")
+}
+
+/// `uniqueFileName`: `name.sysmld`, else `name 2.sysmld`, `name 3.sysmld`...
+fn unique_file_name(name: &str, exists: impl Fn(&str) -> bool) -> String {
+    if !exists(name) {
+        return name.to_string();
+    }
+    let stem = name.strip_suffix(".sysmld").unwrap_or(name);
+    (2..)
+        .map(|i| format!("{stem} {i}.sysmld"))
+        .find(|c| !exists(c))
+        .unwrap_or_default()
+}
+
+fn create(ctx: &ToolContext, a: &Value) -> Handled {
+    writable(ctx)?;
+    let p = ctx.project;
+    let root_qn = a["root"].as_str().unwrap_or_default();
+    let root = workspace_element(ctx, root_qn)?;
+    let kind = a["kind"].as_str().unwrap_or_default();
+    let elements: Option<Vec<String>> = a.get("elements").map(strs);
+    if elements.as_ref().is_some_and(|e| e.len() > ELEMENT_CAP) {
+        return Err(format!("At most {ELEMENT_CAP} elements can be given; use fewer, or add more later with sysml_add_to_diagram."));
+    }
+    let given = if a["path"].is_string() {
+        Some(checked_path(a)?)
+    } else {
+        None
+    };
+    let not_found: Vec<&String> = elements
+        .iter()
+        .flatten()
+        .filter(|q| p.ws.with_qualified_name(q).is_empty())
+        .collect();
+    // The files the core knows of stand for what exists on disk.
+    let known: HashSet<String> = files(ctx)
+        .into_iter()
+        .map(|f| f.path)
+        .chain(p.docs.iter().map(|d| d.file.clone()))
+        .collect();
+    let path = match given {
+        Some(path) => {
+            if known.contains(&path) {
+                return Err(format!("\"{path}\" already exists; existing diagrams are never overwritten. Choose another path, or omit path."));
+            }
+            path
+        }
+        None => {
+            let file = p.doc_of(root).map(|d| d.file.clone()).unwrap_or_default();
+            let dir = file.rsplit_once('/').map_or("", |x| x.0);
+            let in_dir = |n: &str| {
+                if dir.is_empty() {
+                    n.to_string()
+                } else {
+                    format!("{dir}/{n}")
+                }
+            };
+            let name = default_file_name(p.ws.el(root).name.as_deref().unwrap_or("diagram"));
+            in_dir(&unique_file_name(&name, |n| known.contains(&in_dir(n))))
+        }
+    };
+    let base = root_of(ctx)
+        .ok_or("No workspace folder is open, so there is nowhere to create a diagram.")?;
+    let uri = format!("{base}{path}");
+    let doc = super::diagram_model::create_diagram(ctx, &uri, root_qn, kind, elements.as_deref())?;
+    let text = serialize_v1(&doc);
+    let f = File {
+        path: path.clone(),
+        uri: uri.clone(),
+        text: text.clone(),
+        doc: Ok(doc.clone()),
+    };
+    let mut extra = vec![("created", json!(true))];
+    if !not_found.is_empty() {
+        extra.push(("notFound", json!(not_found)));
+    }
+    let out = wrote(ctx, &f, &path, "file", &doc, extra, a["full"] == true);
+    let plan = Plan {
+        description: "Create Diagram".into(),
+        new_files: vec![NewFile {
+            uri: uri.clone(),
+            text,
+        }],
+        sources: vec![source_of(&uri, "")],
+        ..Plan::default()
+    };
+    Ok((Out::Json(Value::Object(out)), Some(plan)))
+}
+
+fn add(ctx: &ToolContext, a: &Value) -> Handled {
+    writable(ctx)?;
+    let path = checked_path(a)?;
+    let names = strs(&a["elements"]);
+    if names.len() > ELEMENT_CAP {
+        return Err(format!(
+            "At most {ELEMENT_CAP} elements per call; split the request."
+        ));
+    }
+    let p = ctx.project;
+    let not_found: Vec<&String> = names
+        .iter()
+        .filter(|q| p.ws.with_qualified_name(q).is_empty())
+        .collect();
+    let mut els = Vec::new();
+    for q in names
+        .iter()
+        .filter(|q| !p.ws.with_qualified_name(q).is_empty())
+    {
+        els.push(N::El(workspace_element(ctx, q)?));
+    }
+    if els.is_empty() {
+        return Err(format!(
+            "None of the elements exist: {}. Use sysml_get_element_tree to find qualified names.",
+            names
+                .iter()
+                .take(10)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
+    }
+    let r = crate::resolve::Resolver::new(&p.ws);
+    let added = std::cell::Cell::new(0usize);
+    edit(
+        ctx,
+        &path,
+        "Add to Diagram",
+        |f, doc| {
+            let res = super::diagram_model::add_elements(ctx, &r, &f.uri, doc, &els)?;
+            added.set(res.added.len());
+            Ok((!res.added.is_empty()).then_some(res.doc))
+        },
+        |_| {
+            let mut v = vec![("added", json!(added.get()))];
+            if added.get() == 0 {
+                v.push(("alreadyShownOrNotPlaceable", json!(true)));
+            }
+            if !not_found.is_empty() {
+                v.push(("notFound", json!(not_found)));
+            }
+            v
+        },
+        a["full"] == true,
+    )
 }

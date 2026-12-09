@@ -1484,3 +1484,244 @@ pub(super) fn set_members(
     }
     Ok((cur, added, removed))
 }
+
+// ---------------------------------------------------------------- create.ts (createDiagram)
+
+/// `isStructure`: a part, item, interface or connection definition or usage.
+fn is_structure(kind: &str) -> bool {
+    let words: Vec<&str> = kind.split(' ').collect();
+    let n = words.len();
+    let base = if words[n - 1] == "def" && n >= 2 {
+        words[n - 2]
+    } else {
+        words[n - 1]
+    };
+    matches!(base, "part" | "item" | "interface" | "connection")
+}
+
+fn owns_messages(ctx: &ToolContext, e: Eid) -> bool {
+    bm::members_of(ctx.project, e)
+        .into_iter()
+        .any(|m| bm::kind(ctx.project, N::El(m)) == "message")
+}
+
+/// `rootProblem`: why `root` cannot be the root of a diagram of `kind`.
+fn root_problem(ctx: &ToolContext, kind: &str, root: Eid) -> Option<String> {
+    let x = ctx.project.ws.el(root);
+    let k = bm::eff_kind(x);
+    let what = match &x.name {
+        Some(n) => format!("{k} '{n}'"),
+        None => k.to_string(),
+    };
+    match kind {
+        "interconnection" if !is_structure(k) => Some(format!("An Interconnection View needs a part, item, interface or connection definition or usage as its root; {what} is none of these.")),
+        "actionFlow" if !is_action_like(k) => Some(format!("An Action Flow View needs an action or an action definition as its root; {what} is neither.")),
+        "stateTransition" if !bm::is_state_kind(k) => Some(format!("A State Transition View needs a state or a state definition as its root; {what} is neither.")),
+        "sequence" if !owns_messages(ctx, root) => Some(format!("A Sequence View needs an occurrence, part or interaction that owns messages as its root; {what} owns no `message`.")),
+        _ => None,
+    }
+}
+
+/// `requirementsMembers`: the requirements and the elements relationships tie them to.
+fn requirements_members(ctx: &ToolContext, r: &Resolver, members: Vec<Eid>) -> Vec<Eid> {
+    let p = ctx.project;
+    let mut related: HashSet<N> = HashSet::new();
+    for &m in &members {
+        let Some(rel) = relation_of(ctx, N::El(m)) else {
+            continue;
+        };
+        for end in [&rel.source, &rel.target] {
+            if let Some(el) = end_element(ctx, r, end, &|x| {
+                x.el().is_some_and(|e| members.contains(&e))
+            }) {
+                related.insert(el);
+            }
+        }
+    }
+    members
+        .iter()
+        .copied()
+        .filter(|&m| {
+            bm::kind(p, N::El(m)).contains("requirement")
+                || related.contains(&N::El(m))
+                || relation_of(ctx, N::El(m)).is_some()
+        })
+        .collect()
+}
+
+fn first_node_id(doc: &Value) -> String {
+    items(doc, "nodes")
+        .first()
+        .map(|n| id_of(n).to_string())
+        .unwrap_or_default()
+}
+
+/// `createDiagram`: a new diagram document with the root and its visible direct members (behaviour
+/// views: what the root owns, nested, with the lines between). No positions are stored.
+pub(super) fn create_diagram(
+    ctx: &ToolContext,
+    uri: &str,
+    root_qn: &str,
+    kind: &str,
+    elements: Option<&[String]>,
+) -> Result<Value, String> {
+    let p = ctx.project;
+    let r = Resolver::new(&p.ws);
+    let root = if p.ws.with_qualified_name(root_qn).is_empty() {
+        None
+    } else {
+        resolve_item(ctx, &json!({ "ref": root_qn }), &[], uri).and_then(N::el)
+    }
+    .ok_or_else(|| format!("No element named {root_qn}"))?;
+    if let Some(problem) = root_problem(ctx, kind, root) {
+        return Err(problem);
+    }
+    let is_rel = |m: Eid| relation_of(ctx, N::El(m)).is_some();
+    let allow: Option<HashSet<&str>> = elements.map(|e| e.iter().map(String::as_str).collect());
+    let mut members: Vec<Eid> = bm::members_of(p, root)
+        .into_iter()
+        .filter(|&m| crate::model_api::visible(p.ws.el(m)))
+        .filter(|&m| match &allow {
+            None => true,
+            Some(a) => match &p.ws.el(m).qualified_name {
+                Some(q) => a.contains(q.as_str()),
+                None => is_rel(m),
+            },
+        })
+        .collect();
+    if kind == "requirements" && allow.is_none() {
+        members = requirements_members(ctx, &r, members);
+    }
+    let src = source_file(ctx, N::El(root));
+    let doc = json!({"version": 1, "kind": kind, "root": root_qn, "sources": [src], "nodes": [], "edges": []});
+    let mut doc = add_element(ctx, &r, uri, &doc, N::El(root), None, None)?.doc;
+    if kind == "actionFlow" || kind == "stateTransition" {
+        return create_behavior(ctx, &r, uri, doc, root, kind);
+    }
+    if kind == "sequence" {
+        let inter = bm::interaction_of(p, root);
+        for part in &inter.participants {
+            if let Some(e) = part.element {
+                doc = add_element(ctx, &r, uri, &doc, N::El(e), None, None)?.doc;
+            }
+        }
+        let res = resolve_doc(ctx, uri, &doc);
+        for m in &inter.messages {
+            doc = add_element(ctx, &r, uri, &doc, N::El(m.statement), None, Some(&res))?.doc;
+        }
+        return Ok(doc);
+    }
+    let root_id = first_node_id(&doc);
+    let root_kind = &p.ws.el(root).kind;
+    let beside = !(kind == "general" && (root_kind == "use case" || root_kind == "use case def"));
+    for &m in members.iter().filter(|&&m| !is_rel(m)) {
+        doc = add_element(
+            ctx,
+            &r,
+            uri,
+            &doc,
+            N::El(m),
+            beside.then_some(root_id.as_str()),
+            None,
+        )?
+        .doc;
+    }
+    if kind == "requirements" {
+        for &m in members.iter().filter(|&&m| is_rel(m)) {
+            let Some(rel) = relation_of(ctx, N::El(m)) else {
+                continue;
+            };
+            for end in [&rel.source, &rel.target] {
+                let el = end_element(ctx, &r, end, &|x| {
+                    let k = bm::kind(p, x);
+                    k.contains("requirement")
+                        && !k.contains("satisfy")
+                        && relation_of(ctx, x).is_none()
+                });
+                if let Some(el) = el.filter(|&e| !e.el().is_some_and(|e| p.ws.is_library(e))) {
+                    doc = add_element(ctx, &r, uri, &doc, el, Some(&root_id), None)?.doc;
+                }
+            }
+        }
+    }
+    let res = resolve_doc(ctx, uri, &doc);
+    for &m in members.iter().filter(|&&m| is_rel(m)) {
+        doc = add_element(ctx, &r, uri, &doc, N::El(m), None, Some(&res))?.doc;
+    }
+    Ok(doc)
+}
+
+/// `createBehavior`: the root and what it owns, nested, then the successions, flows or transitions.
+fn create_behavior(
+    ctx: &ToolContext,
+    r: &Resolver,
+    uri: &str,
+    doc0: Value,
+    root: Eid,
+    kind: &str,
+) -> Result<Value, String> {
+    let p = ctx.project;
+    let shown = |m: Eid| {
+        if kind == "stateTransition" {
+            bm::is_state_node(p, N::El(m))
+        } else {
+            bm::is_action_node(p, N::El(m))
+        }
+    };
+    let root_id = first_node_id(&doc0);
+    let mut doc = doc0;
+    let mut containers: Vec<Eid> = Vec::new();
+    #[allow(clippy::too_many_arguments)]
+    fn add_tree(
+        ctx: &ToolContext,
+        r: &Resolver,
+        uri: &str,
+        doc: &mut Value,
+        containers: &mut Vec<Eid>,
+        shown: &dyn Fn(Eid) -> bool,
+        el: Eid,
+        id: &str,
+        depth: u32,
+    ) -> Result<(), String> {
+        let p = ctx.project;
+        containers.push(el);
+        for m in bm::members_of(p, el).into_iter().filter(|&m| shown(m)) {
+            let a = add_element(ctx, r, uri, doc, N::El(m), Some(id), None)?;
+            *doc = a.doc;
+            if let Some(mid) = a.id {
+                if depth < 8 && bm::members_of(p, m).into_iter().any(shown) {
+                    add_tree(ctx, r, uri, doc, containers, shown, m, &mid, depth + 1)?;
+                } else {
+                    containers.push(m);
+                }
+            }
+        }
+        for (v, _) in bm::synthetic_members(p, el) {
+            if matches!(v, N::Start(_) | N::Done(_)) {
+                *doc = add_element(ctx, r, uri, doc, v, Some(id), None)?.doc;
+            }
+        }
+        Ok(())
+    }
+    add_tree(
+        ctx,
+        r,
+        uri,
+        &mut doc,
+        &mut containers,
+        &shown,
+        root,
+        &root_id,
+        0,
+    )?;
+    let res = resolve_doc(ctx, uri, &doc);
+    for c in containers {
+        for (cand, _) in owned(ctx, c) {
+            if relation_of(ctx, cand).is_none() {
+                continue;
+            }
+            doc = add_element(ctx, r, uri, &doc, cand, None, Some(&res))?.doc;
+        }
+    }
+    Ok(doc)
+}

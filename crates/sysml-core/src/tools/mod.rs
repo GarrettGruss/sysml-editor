@@ -139,6 +139,8 @@ pub const CORE_TOOLS: &[&str] = &[
     "sysml_apply_diagram_aspect",
     "sysml_diagram_view",
     "sysml_show_hide_diagram_members",
+    "sysml_create_diagram",
+    "sysml_add_to_diagram",
     "sysml_shown_in",
     "sysml_dodaf_generate",
 ];
@@ -214,6 +216,8 @@ pub fn call(ctx: &ToolContext, name: &str, input: &Value) -> ToolOutcome {
         | "sysml_apply_diagram_aspect"
         | "sysml_diagram_view"
         | "sysml_show_hide_diagram_members"
+        | "sysml_create_diagram"
+        | "sysml_add_to_diagram"
         | "sysml_shown_in"
         | "sysml_dodaf_generate" => diagram_tools::call(ctx, name, args),
         _ => {
