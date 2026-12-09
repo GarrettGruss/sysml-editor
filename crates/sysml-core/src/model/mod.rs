@@ -8,15 +8,17 @@ pub mod names;
 use crate::cst::{Cst, SyntaxElement, SyntaxNode, SyntaxToken};
 use crate::syntax_kind::SyntaxKind;
 use crate::syntax_kind::SyntaxKind::{
-    AbstractKw, AssumeKw, BlockComment, Body, BodyExpression, CompositeKw, ConjugatedPortTyping,
-    ConjugationPart, ConstKw, ConstantKw, DefKw, DerivedKw, EndKw, EnumerationDefinition,
-    ErrorNode, FeatureValue, FrameKw, Identification, Identifier, InKw, IndividualKw, InoutKw, Lt,
-    Name, ObjectiveKw, OutKw, OwnedFeatureTyping, OwnedMultiplicity, OwnedRedefinition,
+    AbstractKw, AllKw, AssumeKw, BlockComment, Body, BodyExpression, CompositeKw,
+    ConjugatedPortTyping, ConjugationPart, ConstKw, ConstantKw, DefKw, DerivedKw, EndKw,
+    EnumerationDefinition, ErrorNode, FeatureReferenceExpression, FeatureValue, FrameKw,
+    Identification, Identifier, InKw, IndividualKw, InoutKw, Lbrace, Lt, MembershipImport, Name,
+    NamespaceImport, ObjectiveKw, OutKw, OwnedFeatureTyping, OwnedMultiplicity, OwnedRedefinition,
     OwnedReferenceSubsetting, OwnedSpecialization, OwnedSubclassification, OwnedSubsetting,
     PayloadFeature, PortionKw, PrivateKw, ProtectedKw, PublicKw, QualifiedName, Redefinitions,
     RefKw, ReferenceSubsetting, RequireKw, ResultExpressionMember, ReturnKw, SnapshotKw,
-    SourceSuccessionMember, SpecializationPart, StandardKw, SubclassificationPart, Subsettings,
-    TimesliceKw, Typings, UnrestrictedName, VarKw, VariantKw, VariationKw, VerifyKw, Whitespace,
+    SourceSuccessionMember, SpecializationPart, StandardKw, StarStar, SubclassificationPart,
+    Subsettings, TimesliceKw, TypeReference, Typings, UnrestrictedName, VarKw, VariantKw,
+    VariationKw, VerifyKw, Whitespace,
 };
 use names::{quote_name, unquote_name};
 
@@ -70,6 +72,72 @@ pub struct Element {
     pub references: Vec<String>,
     /// For `alias` elements: the aliased qualified name as written.
     pub alias_for: Option<String>,
+    /// `types` without a leading `~`, parallel to `types`.
+    pub type_names: Vec<String>,
+    /// Whether the type at the same index of `types` is conjugated (`~P`).
+    pub type_conjugated: Vec<bool>,
+    /// Endpoint texts of relationship statements (connect, bind, ...).
+    pub ends: Vec<String>,
+    /// Multiplicity as written without whitespace, e.g. `[0..1]`.
+    pub multiplicity: Option<String>,
+    pub direction: Option<Direction>,
+    /// A usage written with the `ref` keyword.
+    pub is_reference: bool,
+    pub visibility: Option<Visibility>,
+    pub import_info: Option<ImportInfo>,
+    /// The name was derived from the redefined feature, not written.
+    pub name_implicit: bool,
+    /// From `{` to `}` inclusive.
+    pub body_span: Option<Span>,
+    pub expression_refs: Vec<ExpressionRef>,
+    /// Names declared in the header or parameters that are not elements themselves.
+    pub scope_names: Vec<String>,
+}
+
+/// `public`, `private` or `protected` as written.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Visibility {
+    Public,
+    Private,
+    Protected,
+}
+
+/// A feature direction keyword.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Direction {
+    In,
+    Out,
+    Inout,
+}
+
+impl Direction {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Direction::In => "in",
+            Direction::Out => "out",
+            Direction::Inout => "inout",
+        }
+    }
+}
+
+/// What an `import` or `expose` element imports.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ImportInfo {
+    /// The imported qualified name as written, without `::*` / `::**`.
+    pub target: String,
+    /// `A::*`: import the members of the target namespace.
+    pub wildcard: bool,
+    /// `::**`: also all nested members.
+    pub recursive: bool,
+    /// `import all`: also private members are imported.
+    pub all: bool,
+}
+
+/// A feature reference in an expression (guard, value, constraint body).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExpressionRef {
+    pub name: String,
+    pub span: Span,
 }
 
 /// All elements of one document, in source order of their declarations.
@@ -467,7 +535,17 @@ impl Builder<'_> {
 
     fn visit(&mut self, node: SyntaxNode, owner: Option<ElementId>) {
         let kind = node.kind();
-        if matches!(kind, FeatureValue | BodyExpression | ErrorNode) {
+        if matches!(kind, BodyExpression | ErrorNode) {
+            return;
+        }
+        if kind == FeatureValue
+            || (!is_element_kind(kind) && format!("{kind:?}").ends_with("Expression"))
+        {
+            if let Some(o) = owner {
+                let mut refs = Vec::new();
+                self.collect_refs(node, &mut refs);
+                self.tree.elements[o].expression_refs.extend(refs);
+            }
             return;
         }
         // The TypeScript model keeps metadata bodies opaque.
@@ -483,6 +561,59 @@ impl Builder<'_> {
         }
         for c in node.children() {
             self.visit(c, owner);
+        }
+    }
+
+    /// Feature references of an expression subtree: plain names and heads of chains, not
+    /// invocations, type references or anything inside a `{ }` body expression.
+    fn collect_refs(&self, node: SyntaxNode, out: &mut Vec<ExpressionRef>) {
+        match node.kind() {
+            BodyExpression | TypeReference | ErrorNode => return,
+            FeatureReferenceExpression
+                if node
+                    .parent()
+                    .is_some_and(|p| p.kind() == SyntaxKind::MetadataAccessExpression) =>
+            {
+                return
+            }
+            FeatureReferenceExpression => {
+                let qns: Vec<_> = node
+                    .children()
+                    .filter(|c| c.kind() == QualifiedName)
+                    .collect();
+                if qns.len() == 1 {
+                    if let (Some(f), Some(l)) = (first_token(qns[0]), last_token(qns[0])) {
+                        out.push(ExpressionRef {
+                            name: node_text(qns[0]),
+                            span: self.span(f.start, l.end),
+                        });
+                    }
+                    return;
+                }
+            }
+            _ => {}
+        }
+        for c in node.children() {
+            self.collect_refs(c, out);
+        }
+    }
+
+    /// Names in the identification of the header (and parameters) that are not elements.
+    fn collect_scope_names(&self, node: SyntaxNode, top: bool, out: &mut Vec<String>) {
+        let k = node.kind();
+        if !top && (matches!(k, FeatureValue | BodyExpression | ErrorNode) || is_element_kind(k)) {
+            return;
+        }
+        if k == Identification {
+            for c in node.children().filter(|c| c.kind() == Name) {
+                if let Some((t, _)) = self.name_of(c) {
+                    out.push(t);
+                }
+            }
+            return;
+        }
+        for c in node.children() {
+            self.collect_scope_names(c, false, out);
         }
     }
 
@@ -506,6 +637,43 @@ impl Builder<'_> {
         };
         self.apply_name(node, &rn, &mut el);
         self.scan_own(node, &mut el);
+        let mut scope = Vec::new();
+        self.collect_scope_names(node, true, &mut scope);
+        el.scope_names = scope;
+        for t in &el.types {
+            let conj = t.starts_with('~');
+            el.type_conjugated.push(conj);
+            el.type_names.push(if conj {
+                t[1..].trim().to_string()
+            } else {
+                t.clone()
+            });
+        }
+        for c in node.children_with_tokens() {
+            if let SyntaxElement::Token(t) = c {
+                match t.kind {
+                    PublicKw if el.visibility.is_none() => el.visibility = Some(Visibility::Public),
+                    PrivateKw if el.visibility.is_none() => {
+                        el.visibility = Some(Visibility::Private)
+                    }
+                    ProtectedKw if el.visibility.is_none() => {
+                        el.visibility = Some(Visibility::Protected)
+                    }
+                    InKw | OutKw | InoutKw if el.is_usage && el.direction.is_none() => {
+                        el.direction = Some(match t.kind {
+                            InKw => Direction::In,
+                            OutKw => Direction::Out,
+                            _ => Direction::Inout,
+                        })
+                    }
+                    RefKw if el.is_usage => el.is_reference = true,
+                    _ => {}
+                }
+            }
+        }
+        if matches!(rn.as_str(), "Import" | "Expose") {
+            el.import_info = self.import_info(node);
+        }
         // An unnamed usage that redefines a feature takes the redefined feature's name.
         if el.name.is_none()
             && el.is_usage
@@ -530,6 +698,7 @@ impl Builder<'_> {
                 && cs.all(|c| c.is_alphanumeric() || c == '_')
             {
                 el.name = Some(last.to_string());
+                el.name_implicit = true;
             }
         }
         if let Some(n) = &el.name {
@@ -699,6 +868,39 @@ impl Builder<'_> {
         }
     }
 
+    /// `{` to the end of the body.
+    fn body_span(&self, body: SyntaxNode) -> Option<Span> {
+        for c in body.children_with_tokens() {
+            match c {
+                SyntaxElement::Token(t) if t.kind == Lbrace => {
+                    let end = last_token(body)?.end;
+                    return Some(self.span(t.start, end));
+                }
+                SyntaxElement::Node(n) if n.kind() == Body => return self.body_span(n),
+                _ => {}
+            }
+        }
+        None
+    }
+
+    fn import_info(&self, node: SyntaxNode) -> Option<ImportInfo> {
+        let decl = node.children().find(|c| {
+            matches!(c.kind(), MembershipImport | NamespaceImport)
+                && c.child(QualifiedName).is_some()
+        })?;
+        let qn = decl.child(QualifiedName)?;
+        let has = |n: SyntaxNode, k: SyntaxKind| {
+            n.children_with_tokens()
+                .any(|c| matches!(c, SyntaxElement::Token(t) if t.kind == k))
+        };
+        Some(ImportInfo {
+            target: node_text(qn),
+            wildcard: decl.kind() != MembershipImport,
+            recursive: has(decl, StarStar),
+            all: has(node, AllKw) || has(decl, AllKw),
+        })
+    }
+
     fn name_of(&self, name: SyntaxNode) -> Option<(String, Span)> {
         let t = first_token(name)?;
         if t.text.is_empty() {
@@ -760,19 +962,47 @@ impl Builder<'_> {
     fn scan_own(&self, node: SyntaxNode, el: &mut Element) {
         for c in node.children() {
             let k = c.kind();
+            if k == Body {
+                if el.body_span.is_none() {
+                    el.body_span = self.body_span(c);
+                }
+                continue;
+            }
+            // The loop variable is not a typing of the loop itself.
+            if k == SyntaxKind::UsageDeclaration && node.kind() == SyntaxKind::ForLoopNode {
+                continue;
+            }
             if matches!(
                 k,
                 FeatureValue
                     | BodyExpression
                     | ErrorNode
-                    | Body
                     | PayloadFeature
                     | ResultExpressionMember
+                    | SyntaxKind::EffectBehavior
+                    | SyntaxKind::TriggerAction
+                    | SyntaxKind::GuardExpression
+                    | SyntaxKind::ActionBodyParameter
+                    | SyntaxKind::ConjugatedPortDefinition
             ) || is_element_kind(k)
             {
                 continue;
             }
             match k {
+                SyntaxKind::ConnectorEnd
+                | SyntaxKind::InterfaceEnd
+                | SyntaxKind::FlowEnd
+                | SyntaxKind::MessageEvent
+                | SyntaxKind::SatisfactionSubject
+                | OwnedReferenceSubsetting => el.ends.push(node_text(c)),
+                QualifiedName if matches!(el.kind.as_str(), "dependency" | "first") => {
+                    el.ends.push(node_text(c))
+                }
+                OwnedMultiplicity => {
+                    if el.multiplicity.is_none() {
+                        el.multiplicity = Some(node_text(c));
+                    }
+                }
                 Typings => collect(
                     c,
                     &[OwnedFeatureTyping, ConjugatedPortTyping],
@@ -786,7 +1016,7 @@ impl Builder<'_> {
                     &[OwnedSubclassification, OwnedSpecialization],
                     &mut el.specializes,
                 ),
-                ConjugationPart | OwnedMultiplicity => {}
+                ConjugationPart => {}
                 _ => self.scan_own(c, el),
             }
         }

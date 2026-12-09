@@ -1,0 +1,240 @@
+//! The workspace index (design D130): the element trees of the open documents plus the standard
+//! library, with a root-name index and a qualified-name index across all of them. Name
+//! resolution lives in [`crate::resolve`].
+
+use crate::model::{Element, ElementId, ElementTree};
+use crate::snapshot::Library;
+use std::collections::HashMap;
+use std::sync::Arc;
+
+/// An element of the workspace: a document slot and an element index within its tree. Slots
+/// below the library size are library documents.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Eid {
+    pub doc: u32,
+    pub el: u32,
+}
+
+/// A workspace document.
+#[derive(Debug, Clone)]
+pub struct Document {
+    pub uri: String,
+    pub tree: ElementTree,
+}
+
+/// Library packages a workspace document may redeclare; the workspace declaration then replaces
+/// the bundled one.
+const SHADOWABLE_LIBRARY_PACKAGES: &[&str] = &["DocumentAnnotations"];
+
+/// Library plus workspace documents and their indexes.
+#[derive(Debug, Clone)]
+pub struct Workspace {
+    lib: Arc<Library>,
+    docs: Vec<Option<Document>>,
+    by_uri: HashMap<String, u32>,
+    roots: HashMap<String, Vec<Eid>>,
+    by_qn: HashMap<String, Vec<Eid>>,
+}
+
+impl Workspace {
+    /// A workspace with no documents on top of `lib`.
+    pub fn new(lib: Arc<Library>) -> Workspace {
+        Workspace {
+            lib,
+            docs: Vec::new(),
+            by_uri: HashMap::new(),
+            roots: HashMap::new(),
+            by_qn: HashMap::new(),
+        }
+    }
+
+    /// A workspace on top of the embedded standard library.
+    pub fn with_embedded_library() -> Workspace {
+        Workspace::new(Library::embedded())
+    }
+
+    pub fn library(&self) -> &Arc<Library> {
+        &self.lib
+    }
+
+    fn lib_len(&self) -> u32 {
+        self.lib.docs.len() as u32
+    }
+
+    /// Add or replace the document `uri`. Returns its slot.
+    pub fn set_document(&mut self, uri: &str, tree: ElementTree) -> u32 {
+        let base = self.lib_len();
+        let doc = Document {
+            uri: uri.to_string(),
+            tree,
+        };
+        let slot = if let Some(&s) = self.by_uri.get(uri) {
+            self.docs[(s - base) as usize] = Some(doc);
+            s
+        } else {
+            self.docs.push(Some(doc));
+            let s = self.lib_len() + self.docs.len() as u32 - 1;
+            self.by_uri.insert(uri.to_string(), s);
+            s
+        };
+        self.reindex();
+        slot
+    }
+
+    /// Drop the document `uri` if present.
+    pub fn remove_document(&mut self, uri: &str) {
+        let base = self.lib_len();
+        if let Some(s) = self.by_uri.remove(uri) {
+            self.docs[(s - base) as usize] = None;
+            self.reindex();
+        }
+    }
+
+    /// The slot of a workspace document.
+    pub fn slot_of(&self, uri: &str) -> Option<u32> {
+        self.by_uri.get(uri).copied()
+    }
+
+    /// Slots and URIs of the workspace (non-library) documents.
+    pub fn workspace_docs(&self) -> impl Iterator<Item = (u32, &Document)> {
+        let base = self.lib_len();
+        self.docs
+            .iter()
+            .enumerate()
+            .filter_map(move |(i, d)| d.as_ref().map(|d| (base + i as u32, d)))
+    }
+
+    fn reindex(&mut self) {
+        self.roots.clear();
+        self.by_qn.clear();
+        let base = self.lib_len();
+        for (i, d) in self.docs.iter().enumerate() {
+            let Some(d) = d else { continue };
+            index_tree(base + i as u32, &d.tree, &mut self.roots, &mut self.by_qn);
+        }
+    }
+
+    pub fn tree(&self, doc: u32) -> &ElementTree {
+        let n = self.lib_len();
+        if doc < n {
+            &self.lib.docs[doc as usize].tree
+        } else {
+            &self.docs[(doc - n) as usize]
+                .as_ref()
+                .expect("removed document")
+                .tree
+        }
+    }
+
+    pub fn uri(&self, doc: u32) -> &str {
+        let n = self.lib_len();
+        if doc < n {
+            &self.lib.docs[doc as usize].uri
+        } else {
+            &self.docs[(doc - n) as usize]
+                .as_ref()
+                .expect("removed document")
+                .uri
+        }
+    }
+
+    pub fn is_library_doc(&self, doc: u32) -> bool {
+        doc < self.lib_len()
+    }
+
+    pub fn is_library(&self, id: Eid) -> bool {
+        self.is_library_doc(id.doc)
+    }
+
+    pub fn el(&self, id: Eid) -> &Element {
+        &self.tree(id.doc).elements[id.el as usize]
+    }
+
+    pub fn owner(&self, id: Eid) -> Option<Eid> {
+        self.el(id).owner.map(|o| Eid {
+            doc: id.doc,
+            el: o as u32,
+        })
+    }
+
+    pub fn members(&self, id: Eid) -> impl Iterator<Item = Eid> + '_ {
+        let doc = id.doc;
+        self.el(id)
+            .children
+            .iter()
+            .map(move |c| Eid { doc, el: *c as u32 })
+    }
+
+    pub fn doc_roots(&self, doc: u32) -> impl Iterator<Item = Eid> + '_ {
+        self.tree(doc)
+            .roots
+            .iter()
+            .map(move |r| Eid { doc, el: *r as u32 })
+    }
+
+    pub fn eid(&self, doc: u32, el: ElementId) -> Eid {
+        Eid { doc, el: el as u32 }
+    }
+
+    /// Root elements across all documents with this name or short name.
+    pub fn roots_named(&self, name: &str) -> Vec<Eid> {
+        let mut out: Vec<Eid> = self.lib.roots.get(name).cloned().unwrap_or_default();
+        if let Some(w) = self.roots.get(name) {
+            out.extend_from_slice(w);
+        }
+        self.unshadowed(name, out)
+    }
+
+    /// Elements with this qualified name across all documents (merged declarations).
+    pub fn with_qualified_name(&self, qn: &str) -> Vec<Eid> {
+        let mut out: Vec<Eid> = self.lib.by_qn.get(qn).cloned().unwrap_or_default();
+        if let Some(w) = self.by_qn.get(qn) {
+            out.extend_from_slice(w);
+        }
+        let root = qn.split("::").next().unwrap_or("");
+        self.unshadowed(root, out)
+    }
+
+    fn unshadowed(&self, root: &str, list: Vec<Eid>) -> Vec<Eid> {
+        if !SHADOWABLE_LIBRARY_PACKAGES.contains(&root)
+            || list.len() < 2
+            || !list.iter().any(|e| self.is_library(*e))
+        {
+            return list;
+        }
+        let ws_declares = self.roots.get(root).is_some_and(|v| !v.is_empty());
+        if !ws_declares {
+            return list;
+        }
+        list.into_iter().filter(|e| !self.is_library(*e)).collect()
+    }
+}
+
+/// Fill the root-name and qualified-name indexes of one document.
+pub(crate) fn index_tree(
+    doc: u32,
+    tree: &ElementTree,
+    roots: &mut HashMap<String, Vec<Eid>>,
+    by_qn: &mut HashMap<String, Vec<Eid>>,
+) {
+    for (i, e) in tree.elements.iter().enumerate() {
+        if let Some(qn) = &e.qualified_name {
+            by_qn
+                .entry(qn.clone())
+                .or_default()
+                .push(Eid { doc, el: i as u32 });
+        }
+    }
+    for r in &tree.roots {
+        let e = &tree.elements[*r];
+        let id = Eid { doc, el: *r as u32 };
+        if let Some(n) = &e.name {
+            roots.entry(n.clone()).or_default().push(id);
+        }
+        if let Some(s) = &e.short_name {
+            if e.name.as_ref() != Some(s) {
+                roots.entry(s.clone()).or_default().push(id);
+            }
+        }
+    }
+}
