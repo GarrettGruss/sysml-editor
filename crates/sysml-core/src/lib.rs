@@ -3,6 +3,7 @@
 pub mod cst;
 pub mod lexer;
 pub mod model;
+pub mod nav;
 pub mod parser;
 pub mod resolve;
 pub mod snapshot;

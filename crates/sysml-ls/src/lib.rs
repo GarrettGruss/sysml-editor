@@ -5,6 +5,7 @@
 //! re-resolves and republishes the diagnostics that changed (same codes and messages as
 //! `sysml validate`). Text sync is full-document.
 
+use lsp_server::ErrorCode;
 use lsp_server::{Connection, Message, Notification, Response};
 use lsp_types::notification::{
     DidChangeTextDocument, DidCloseTextDocument, DidOpenTextDocument, Notification as _,
@@ -15,10 +16,13 @@ use lsp_types::{
     PublishDiagnosticsParams, Range, ServerCapabilities, TextDocumentSyncCapability,
     TextDocumentSyncKind, Uri,
 };
+use lsp_types::{OneOf, RenameOptions};
+use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use sysml_core::model::ElementTree;
+use sysml_core::nav::{Loc, Nav, SymKind, SymbolNode};
 use sysml_core::parser::{parse_with, Dialect, ParseError};
 use sysml_core::validate::{validate_document, Severity};
 use sysml_core::workspace::Workspace;
@@ -43,6 +47,14 @@ pub fn run_stdio() -> Result<(), BoxError> {
 pub fn run(conn: &Connection) -> Result<(), BoxError> {
     let caps = ServerCapabilities {
         text_document_sync: Some(TextDocumentSyncCapability::Kind(TextDocumentSyncKind::FULL)),
+        definition_provider: Some(OneOf::Left(true)),
+        references_provider: Some(OneOf::Left(true)),
+        rename_provider: Some(OneOf::Right(RenameOptions {
+            prepare_provider: Some(true),
+            work_done_progress_options: Default::default(),
+        })),
+        document_symbol_provider: Some(OneOf::Left(true)),
+        workspace_symbol_provider: Some(OneOf::Left(true)),
         ..Default::default()
     };
     let init = conn.initialize(serde_json::to_value(caps)?)?;
@@ -64,11 +76,10 @@ pub fn run(conn: &Connection) -> Result<(), BoxError> {
                 if conn.handle_shutdown(&req)? {
                     return Ok(());
                 }
-                let resp = Response::new_err(
-                    req.id,
-                    lsp_server::ErrorCode::MethodNotFound as i32,
-                    format!("unsupported request {}", req.method),
-                );
+                let resp = match server.request(&req.method, req.params) {
+                    Ok(v) => Response::new_ok(req.id, v),
+                    Err((code, msg)) => Response::new_err(req.id, code as i32, msg),
+                };
                 conn.sender.send(Message::Response(resp))?;
             }
             Message::Notification(n) => server.notification(conn, n),
@@ -134,6 +145,170 @@ impl Server {
         let parsed = parse_with(&text, Dialect::from_extension(ext));
         self.ws.set_document(uri, ElementTree::build(&parsed.cst));
         self.errors.insert(uri.to_string(), parsed.errors);
+    }
+
+    fn lsp_uri(&self, key: &str) -> Option<Uri> {
+        self.client_uri
+            .get(key)
+            .cloned()
+            .or_else(|| Uri::from_str(key).ok())
+    }
+
+    fn offset(&self, uri: &str, p: Position) -> Option<usize> {
+        let text = self.text_of(uri)?;
+        let mut line_start = 0;
+        for _ in 0..p.line {
+            line_start += text[line_start..].find('\n')? + 1;
+        }
+        let line = &text[line_start..];
+        let line = &line[..line.find('\n').unwrap_or(line.len())];
+        let mut units = 0;
+        for (i, c) in line.char_indices() {
+            if units >= p.character {
+                return Some(line_start + i);
+            }
+            units += c.len_utf16() as u32;
+        }
+        Some(line_start + line.len())
+    }
+
+    fn position(&self, uri: &str, off: usize) -> Position {
+        let text = self.text_of(uri).map(String::as_str).unwrap_or("");
+        let off = off.min(text.len());
+        let before = &text[..off];
+        let line = before.matches('\n').count() as u32;
+        let start = before.rfind('\n').map_or(0, |i| i + 1);
+        Position::new(line, text[start..off].encode_utf16().count() as u32)
+    }
+
+    fn range(&self, uri: &str, s: usize, e: usize) -> Range {
+        Range::new(self.position(uri, s), self.position(uri, e))
+    }
+
+    fn location(&self, l: &Loc) -> Option<lsp_types::Location> {
+        Some(lsp_types::Location::new(
+            self.lsp_uri(&l.uri)?,
+            self.range(&l.uri, l.start, l.end),
+        ))
+    }
+
+    fn symbol(&self, uri: &str, n: &SymbolNode) -> lsp_types::DocumentSymbol {
+        #[allow(deprecated)]
+        lsp_types::DocumentSymbol {
+            name: n.name.clone(),
+            detail: Some(n.detail.clone()),
+            kind: lsp_kind(n.kind),
+            tags: None,
+            deprecated: None,
+            range: self.range(uri, n.start, n.end),
+            selection_range: self.range(uri, n.name_start, n.name_end),
+            children: Some(n.children.iter().map(|c| self.symbol(uri, c)).collect()),
+        }
+    }
+
+    fn request(&self, method: &str, params: Value) -> Result<Value, (ErrorCode, String)> {
+        let bad = |e: serde_json::Error| (ErrorCode::InvalidParams, e.to_string());
+        let get = |u: &str| self.text_of(u).map(String::as_str);
+        let nav = Nav::new(&self.ws, &get);
+        // The document and byte offset of a text document position request.
+        let at = |tdp: &lsp_types::TextDocumentPositionParams| {
+            let key = canonical(tdp.text_document.uri.as_str());
+            let off = self.offset(&key, tdp.position);
+            (key, off)
+        };
+        match method {
+            "textDocument/definition" => {
+                let p: lsp_types::GotoDefinitionParams =
+                    serde_json::from_value(params).map_err(bad)?;
+                let (key, off) = at(&p.text_document_position_params);
+                let loc = off
+                    .and_then(|o| nav.definition(&key, o))
+                    .and_then(|l| self.location(&l));
+                Ok(serde_json::to_value(loc).unwrap_or(Value::Null))
+            }
+            "textDocument/references" => {
+                let p: lsp_types::ReferenceParams = serde_json::from_value(params).map_err(bad)?;
+                let tdp = lsp_types::TextDocumentPositionParams::new(
+                    p.text_document_position.text_document,
+                    p.text_document_position.position,
+                );
+                let (key, off) = at(&tdp);
+                let locs: Vec<lsp_types::Location> = off
+                    .and_then(|o| nav.target_at(&key, o))
+                    .map(|t| {
+                        nav.references(t.element(), p.context.include_declaration)
+                            .iter()
+                            .filter_map(|l| self.location(l))
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                Ok(serde_json::to_value(locs).unwrap_or(Value::Null))
+            }
+            "textDocument/prepareRename" => {
+                let p: lsp_types::TextDocumentPositionParams =
+                    serde_json::from_value(params).map_err(bad)?;
+                let (key, off) = at(&p);
+                let off = off.ok_or((ErrorCode::InvalidParams, "bad position".to_string()))?;
+                let l = nav
+                    .prepare_rename(&key, off)
+                    .map_err(|m| (ErrorCode::RequestFailed, m))?;
+                Ok(serde_json::to_value(self.range(&key, l.start, l.end)).unwrap_or(Value::Null))
+            }
+            "textDocument/rename" => {
+                let p: lsp_types::RenameParams = serde_json::from_value(params).map_err(bad)?;
+                let (key, off) = at(&p.text_document_position);
+                let off = off.ok_or((ErrorCode::InvalidParams, "bad position".to_string()))?;
+                let edits = nav
+                    .rename(&key, off, &p.new_name)
+                    .map_err(|m| (ErrorCode::RequestFailed, m))?;
+                let mut changes: HashMap<Uri, Vec<lsp_types::TextEdit>> = HashMap::new();
+                for e in edits {
+                    if let Some(u) = self.lsp_uri(&e.uri) {
+                        changes.entry(u).or_default().push(lsp_types::TextEdit::new(
+                            self.range(&e.uri, e.start, e.end),
+                            e.new_text,
+                        ));
+                    }
+                }
+                let we = lsp_types::WorkspaceEdit {
+                    changes: Some(changes),
+                    ..Default::default()
+                };
+                Ok(serde_json::to_value(we).unwrap_or(Value::Null))
+            }
+            "textDocument/documentSymbol" => {
+                let p: lsp_types::DocumentSymbolParams =
+                    serde_json::from_value(params).map_err(bad)?;
+                let key = canonical(p.text_document.uri.as_str());
+                let syms: Vec<_> = nav
+                    .document_symbols(&key)
+                    .iter()
+                    .map(|n| self.symbol(&key, n))
+                    .collect();
+                Ok(serde_json::to_value(syms).unwrap_or(Value::Null))
+            }
+            "workspace/symbol" => {
+                let q = params["query"].as_str().unwrap_or("");
+                let out: Vec<Value> = nav
+                    .workspace_symbols(q, 200)
+                    .iter()
+                    .filter_map(|w| {
+                        let loc = self.location(&w.loc)?;
+                        Some(json!({
+                            "name": w.name,
+                            "kind": serde_json::to_value(lsp_kind(w.kind)).ok()?,
+                            "containerName": w.container,
+                            "location": loc,
+                        }))
+                    })
+                    .collect();
+                Ok(Value::Array(out))
+            }
+            _ => Err((
+                ErrorCode::MethodNotFound,
+                format!("unsupported request {method}"),
+            )),
+        }
     }
 
     fn notification(&mut self, conn: &Connection, n: Notification) {
@@ -228,6 +403,22 @@ impl Server {
             PublishDiagnostics::METHOD.to_string(),
             params,
         )));
+    }
+}
+
+fn lsp_kind(k: SymKind) -> lsp_types::SymbolKind {
+    use lsp_types::SymbolKind as K;
+    match k {
+        SymKind::Package => K::NAMESPACE,
+        SymKind::Definition => K::CLASS,
+        SymKind::EnumDefinition => K::ENUM,
+        SymKind::InterfaceDefinition => K::INTERFACE,
+        SymKind::Usage => K::FIELD,
+        SymKind::Attribute => K::PROPERTY,
+        SymKind::Action => K::FUNCTION,
+        SymKind::State => K::EVENT,
+        SymKind::Requirement => K::KEY,
+        SymKind::Other => K::OBJECT,
     }
 }
 
