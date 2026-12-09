@@ -7,10 +7,11 @@
 //! when nothing changed. Only version 1 files are read (as the TypeScript parser).
 //!
 //! Left out (see `tools::call`): create, add and show/hide members (they need the view model),
-//! `expose` of `sysml_diagram_view`, the image of `sysml_read_diagram`, and the derived lines and
-//! behaviour details of its description.
+//! `expose` of `sysml_diagram_view`, the image of `sysml_read_diagram`, and the lines the view
+//! model derives (typing, composition) in its description.
 
 use super::{json_out, Handled, Out, ToolContext};
+use crate::edit::behavior_model::{self as bm, N};
 use crate::edit::{serialize_v1, source_of, DiagramUpdate, Plan};
 use crate::workspace::Eid;
 use serde_json::{json, Map, Value};
@@ -205,19 +206,43 @@ fn prefer(ctx: &ToolContext, cands: Vec<Eid>, sources: &[String], diagram_uri: &
     v.into_iter().map(|x| x.1).collect()
 }
 
-/// Members of `owner`, looking through unnamed members.
-fn owned(ctx: &ToolContext, owner: Eid) -> Vec<Eid> {
-    let mut out = Vec::new();
-    fn walk(ctx: &ToolContext, e: Eid, out: &mut Vec<Eid>) {
-        for m in ctx.project.ws.members(e) {
-            out.push(m);
-            if ctx.project.ws.el(m).qualified_name.is_none() {
-                walk(ctx, m, out);
+/// Members of `owner` as the TypeScript model has them (`ownedCandidates`): its synthetic members
+/// (`start`, `done`, successions implied by `then`), then its members, looking through unnamed
+/// members. Each with the ends a locator compares.
+fn owned(ctx: &ToolContext, owner: Eid) -> Vec<(N, Vec<String>)> {
+    let p = ctx.project;
+    let mut out = bm::synthetic_members(p, owner);
+    fn walk(p: &crate::edit::Project, e: Eid, out: &mut Vec<(N, Vec<String>)>) {
+        for m in bm::members_of(p, e) {
+            out.push((N::El(m), p.ws.el(m).ends.clone()));
+            if p.ws.el(m).qualified_name.is_none() {
+                walk(p, m, out);
             }
         }
     }
-    walk(ctx, owner, &mut out);
+    walk(p, owner, &mut out);
     out
+}
+
+/// The qualified name of a resolved item (synthetic nodes have none).
+fn qn_of<'a>(ctx: &ToolContext<'a>, n: N) -> Option<&'a str> {
+    n.el()
+        .and_then(|e| ctx.project.ws.el(e).qualified_name.as_deref())
+}
+
+/// The ends of a resolved item as a locator names them.
+fn ends_of(ctx: &ToolContext, n: N) -> Vec<String> {
+    match n {
+        N::El(e) => ctx.project.ws.el(e).ends.clone(),
+        _ => bm::owner_of(ctx.project, n)
+            .and_then(|o| {
+                bm::synthetic_members(ctx.project, o)
+                    .into_iter()
+                    .find(|x| x.0 == n)
+            })
+            .map(|x| x.1)
+            .unwrap_or_default(),
+    }
 }
 
 fn import_end(e: &crate::model::Element) -> Option<String> {
@@ -248,12 +273,12 @@ fn resolve_item(
     item: &Value,
     sources: &[String],
     diagram_uri: &str,
-) -> Option<Eid> {
+) -> Option<N> {
     let p = ctx.project;
     if let Some(r) = item.get("ref").and_then(Value::as_str) {
         return prefer(ctx, p.ws.with_qualified_name(r), sources, diagram_uri)
             .first()
-            .copied();
+            .map(|&e| N::El(e));
     }
     let loc = item.get("locator")?;
     let ends = strs(&loc["ends"]);
@@ -270,32 +295,31 @@ fn resolve_item(
         diagram_uri,
     );
     for owner in owners {
-        let cands: Vec<Eid> = owned(ctx, owner)
+        let cands: Vec<(N, Vec<String>)> = owned(ctx, owner)
             .into_iter()
-            .filter(|c| {
-                let e = p.ws.el(*c);
-                e.qualified_name.is_none() && e.kind == kind
-            })
+            .filter(|(c, _)| qn_of(ctx, *c).is_none() && bm::kind(p, *c) == kind)
             .collect();
-        let mut matches: Vec<Eid> = cands
+        let mut matches: Vec<N> = cands
             .iter()
-            .copied()
-            .filter(|c| {
-                let e = p.ws.el(*c);
-                ends_key(&e.ends) == key
-                    || (e.kind == "import"
-                        && ends.len() == 1
-                        && (import_end(e).as_deref() == Some(ends[0].as_str())
-                            || e.import_info.as_ref().map(|i| i.target.as_str())
-                                == Some(ends[0].as_str())))
+            .filter(|(c, c_ends)| {
+                ends_key(c_ends) == key
+                    || c.el().is_some_and(|c| {
+                        let e = p.ws.el(c);
+                        e.kind == "import"
+                            && ends.len() == 1
+                            && (import_end(e).as_deref() == Some(ends[0].as_str())
+                                || e.import_info.as_ref().map(|i| i.target.as_str())
+                                    == Some(ends[0].as_str()))
+                    })
             })
+            .map(|x| x.0)
             .collect();
         if matches.is_empty() {
             if let Some(l) = &loose {
                 matches = cands
                     .iter()
-                    .copied()
-                    .filter(|c| &loose_key(&p.ws.el(*c).ends) == l)
+                    .filter(|(_, c_ends)| &loose_key(c_ends) == l)
+                    .map(|x| x.0)
                     .collect();
             }
         }
@@ -314,7 +338,7 @@ fn items<'a>(doc: &'a Value, key: &str) -> &'a [Value] {
 }
 
 /// Every node and edge id to its element.
-fn resolve_diagram(ctx: &ToolContext, f: &File, doc: &Value) -> HashMap<String, Option<Eid>> {
+fn resolve_diagram(ctx: &ToolContext, f: &File, doc: &Value) -> HashMap<String, Option<N>> {
     let sources = strs(&doc["sources"]);
     items(doc, "nodes")
         .iter()
@@ -379,13 +403,12 @@ fn sha1_hex12(data: &[u8]) -> String {
 }
 
 /// The reference that names an element: `ref` when named, else a locator (`referenceFor`).
-fn locator_of(ctx: &ToolContext, e: Eid) -> Option<Value> {
+fn locator_of(ctx: &ToolContext, n: N) -> Option<Value> {
     let p = ctx.project;
-    let el = p.ws.el(e);
-    if el.qualified_name.is_some() {
+    if qn_of(ctx, n).is_some() {
         return None;
     }
-    let mut o = p.ws.owner(e);
+    let mut o = bm::owner_of(p, n);
     while let Some(x) = o {
         if p.ws.el(x).qualified_name.is_some() {
             break;
@@ -393,60 +416,136 @@ fn locator_of(ctx: &ToolContext, e: Eid) -> Option<Value> {
         o = p.ws.owner(x);
     }
     let owner = o?;
-    let key = ends_key(&el.ends);
-    let twins: Vec<Eid> = owned(ctx, owner)
+    let kind = bm::kind(p, n);
+    let my_ends = ends_of(ctx, n);
+    let key = ends_key(&my_ends);
+    let twins: Vec<N> = owned(ctx, owner)
         .into_iter()
-        .filter(|c| {
-            let x = p.ws.el(*c);
-            x.qualified_name.is_none() && x.kind == el.kind && ends_key(&x.ends) == key
+        .filter(|(c, c_ends)| {
+            qn_of(ctx, *c).is_none() && bm::kind(p, *c) == kind && ends_key(c_ends) == key
         })
+        .map(|x| x.0)
         .collect();
-    let mut loc = json!({"owner": p.ws.el(owner).qualified_name, "kind": el.kind, "ends": el.ends});
+    let mut loc = json!({"owner": p.ws.el(owner).qualified_name, "kind": kind, "ends": my_ends});
     if twins.len() > 1 {
-        loc["index"] = json!(twins.iter().position(|t| *t == e).unwrap_or(0));
+        loc["index"] = json!(twins.iter().position(|t| *t == n).unwrap_or(0));
     }
     Some(loc)
 }
 
-fn fingerprint(ctx: &ToolContext, e: Eid, ordinal: u64) -> String {
+fn fingerprint(ctx: &ToolContext, n: N, ordinal: u64) -> String {
     let p = ctx.project;
-    let el = p.ws.el(e);
-    let text = p
-        .doc_of(e)
-        .and_then(|d| d.text.get(el.span.start..el.span.end))
+    let (s, e) = bm::range_of(p, n);
+    let at = n.el().or_else(|| bm::owner_of(p, n));
+    let text = at
+        .and_then(|x| p.doc_of(x))
+        .and_then(|d| d.text.get(s..e))
         .unwrap_or("");
     let norm = text.split_whitespace().collect::<Vec<_>>().join(" ");
     sha1_hex12(format!("{norm}\0{ordinal}").as_bytes())
 }
 
-fn describe_item(ctx: &ToolContext, id: &str, el: Option<Eid>) -> Map<String, Value> {
+fn describe_item(ctx: &ToolContext, id: &str, el: Option<N>) -> Map<String, Value> {
     let mut m = Map::new();
     m.insert("id".into(), json!(id));
-    let Some(e) = el else {
+    let Some(n) = el else {
         m.insert("resolved".into(), json!(false));
         return m;
     };
-    let x = ctx.project.ws.el(e);
+    let p = ctx.project;
     let mut d = Map::new();
-    d.insert("kind".into(), json!(x.kind));
-    d.insert("types".into(), json!(x.types));
-    if let Some(n) = &x.name {
-        d.insert("name".into(), json!(n));
+    d.insert("kind".into(), json!(bm::kind(p, n)));
+    match n.el() {
+        Some(e) => {
+            let x = p.ws.el(e);
+            d.insert("types".into(), json!(x.types));
+            if let Some(nm) = &x.name {
+                d.insert("name".into(), json!(nm));
+            }
+            if let Some(q) = &x.qualified_name {
+                d.insert("qualifiedName".into(), json!(q));
+            }
+        }
+        None => {
+            d.insert("types".into(), json!([]));
+        }
     }
-    if let Some(q) = &x.qualified_name {
-        d.insert("qualifiedName".into(), json!(q));
+    let ends = ends_of(ctx, n);
+    if !ends.is_empty() {
+        d.insert("ends".into(), json!(ends));
     }
-    if !x.ends.is_empty() {
-        d.insert("ends".into(), json!(x.ends));
+    if n.is_synthetic() {
+        d.insert("implied".into(), json!(true));
     }
-    if let Some(loc) = locator_of(ctx, e) {
+    if let Some(loc) = locator_of(ctx, n) {
         let ord = loc.get("index").and_then(Value::as_u64).unwrap_or(0);
-        d.insert("fingerprint".into(), json!(fingerprint(ctx, e, ord)));
+        d.insert("fingerprint".into(), json!(fingerprint(ctx, n, ord)));
         d.insert("locator".into(), loc);
     }
     m.insert("element".into(), Value::Object(d));
     m.insert("resolved".into(), json!(true));
     m
+}
+
+/// `behaviorOf`: guard, trigger, effect or order of a behaviour statement drawn as an edge.
+fn behavior_of(ctx: &ToolContext, n: N) -> Option<Value> {
+    let p = ctx.project;
+    let owner = bm::owner_of(p, n)?;
+    match bm::kind(p, n) {
+        "succession" => {
+            let a = bm::analyze(p, owner);
+            let s = a.successions.iter().find(|s| s.statement == n)?;
+            let mut o = json!({"type": "succession"});
+            if let Some(g) = &s.guard {
+                o["guard"] = json!(g);
+            }
+            if s.implied {
+                o["implied"] = json!(true);
+            }
+            Some(o)
+        }
+        "transition" => {
+            let a = bm::analyze(p, owner);
+            let t = a.transitions.iter().find(|t| Some(t.statement) == n.el())?;
+            let mut o = json!({"type": "transition"});
+            for (k, v) in [
+                ("trigger", &t.trigger),
+                ("guard", &t.guard),
+                ("effect", &t.effect),
+            ] {
+                if let Some(v) = v {
+                    o[k] = json!(v);
+                }
+            }
+            Some(o)
+        }
+        "flow" => {
+            let a = bm::analyze(p, owner);
+            let f = a.flows.iter().find(|f| Some(f.statement) == n.el())?;
+            let ends = &p.ws.el(f.statement).ends;
+            let mut o = json!({"type": "flow"});
+            if let Some(i) = &f.item {
+                o["item"] = json!(i);
+            }
+            o["from"] = json!(ends.first());
+            o["to"] = json!(ends.last());
+            Some(o)
+        }
+        "message" => {
+            let i = bm::interaction_of(p, owner);
+            let m = i.messages.iter().find(|m| Some(m.statement) == n.el())?;
+            let mut o = json!({"type": "message"});
+            if let Some(t) = &m.item_type {
+                o["itemType"] = json!(t);
+            }
+            o["from"] = json!(m.from_participant);
+            o["to"] = json!(m.to_participant);
+            o["order"] = json!(m.order);
+            o["unordered"] = json!(m.unordered);
+            Some(o)
+        }
+        _ => None,
+    }
 }
 
 // ---- route-fit.ts
@@ -571,6 +670,14 @@ fn describe(ctx: &ToolContext, f: &File, doc: &Value) -> Map<String, Value> {
             if let Some(l) = e.get("label") {
                 o.insert("label".into(), l.clone());
             }
+            if let Some(b) = res
+                .get(&id)
+                .copied()
+                .flatten()
+                .and_then(|n| behavior_of(ctx, n))
+            {
+                o.insert("behavior".into(), b);
+            }
             Value::Object(o)
         })
         .collect();
@@ -627,6 +734,53 @@ fn describe(ctx: &ToolContext, f: &File, doc: &Value) -> Map<String, Value> {
     out.insert("nodes".into(), Value::Array(nodes));
     out.insert("edges".into(), Value::Array(edges));
     out.insert("unresolved".into(), Value::Array(unresolved));
+    if doc["kind"] == "sequence" {
+        let root = doc["root"].as_str().unwrap_or_default();
+        let root_el = nodes_all
+            .iter()
+            .find(|n| n["ref"].as_str() == Some(root))
+            .and_then(|n| {
+                res.get(n["id"].as_str().unwrap_or_default())
+                    .copied()
+                    .flatten()
+            })
+            .and_then(N::el)
+            .or_else(|| ctx.project.ws.with_qualified_name(root).first().copied());
+        if let Some(r) = root_el {
+            let mut id_of: HashMap<N, &str> = HashMap::new();
+            for e in edges_all {
+                if let Some(x) = res
+                    .get(e["id"].as_str().unwrap_or_default())
+                    .copied()
+                    .flatten()
+                {
+                    id_of.insert(x, e["id"].as_str().unwrap_or_default());
+                }
+            }
+            let msgs: Vec<Value> = bm::interaction_of(ctx.project, r)
+                .messages
+                .iter()
+                .map(|m| {
+                    let mut o = Map::new();
+                    if let Some(id) = id_of.get(&N::El(m.statement)) {
+                        o.insert("id".into(), json!(id));
+                    }
+                    if let Some(n) = &m.name {
+                        o.insert("name".into(), json!(n));
+                    }
+                    if let Some(t) = &m.item_type {
+                        o.insert("itemType".into(), json!(t));
+                    }
+                    o.insert("from".into(), json!(m.from_participant));
+                    o.insert("to".into(), json!(m.to_participant));
+                    o.insert("order".into(), json!(m.order));
+                    o.insert("unordered".into(), json!(m.unordered));
+                    Value::Object(o)
+                })
+                .collect();
+            out.insert("messages".into(), Value::Array(msgs));
+        }
+    }
     if !cut.is_empty() {
         out.insert(
             "note".into(),
@@ -692,7 +846,7 @@ fn shown_in(ctx: &ToolContext, a: &Value) -> Handled {
             res.get(n["id"].as_str().unwrap_or_default())
                 .copied()
                 .flatten()
-                == Some(el)
+                == Some(N::El(el))
         });
         if let Some(n) = hit {
             diagrams.push(json!({"path": f.path, "itemId": n["id"]}));
@@ -1199,7 +1353,7 @@ fn remove(ctx: &ToolContext, a: &Value) -> Handled {
                     .get(id)
                     .copied()
                     .flatten()
-                    .and_then(|e| ctx.project.ws.el(e).qualified_name.clone())
+                    .and_then(|e| qn_of(ctx, e).map(str::to_string))
                 {
                     by_name.entry(q).or_insert_with(|| id.to_string());
                 }

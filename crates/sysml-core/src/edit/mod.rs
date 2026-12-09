@@ -10,7 +10,7 @@
 mod add_element;
 mod add_member;
 mod behavior;
-mod behavior_model;
+pub(crate) mod behavior_model;
 mod comment;
 mod connect;
 mod decl;
