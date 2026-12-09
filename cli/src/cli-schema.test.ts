@@ -30,7 +30,7 @@ describe.skipIf(!hasCargo)("sysml Rust CLI against schemas/cli.schema.json", () 
     ["parse", ["parse", "--tree"]],
     ["format", ["format", "--check"]],
     ["parse", ["parse", "missing.sysml"]],
-    ["rename", ["rename", "--qualified-name", "A", "B"]],
+    ["rename", ["rename", "--qualified-name", "A", "B", "--dry-run"]],
   ])("%s envelope validates", (command, args) => {
     const r = run(...args, "--format", "json", "--workspace", ws);
     const env = JSON.parse(r.stdout);
@@ -111,6 +111,63 @@ describe.skipIf(!hasCargo)("sysml Rust CLI against schemas/cli.schema.json", () 
       child.kill("SIGKILL");
       rmSync(sws, { recursive: true, force: true });
     }
+  });
+
+  describe("model verbs", () => {
+    let mws: string;
+    beforeAll(() => {
+      mws = mkdtempSync(join(tmpdir(), "sysml-cli-verbs-"));
+      writeFileSync(join(mws, "m.sysml"), "package P {\n  part def Vehicle;\n  part def Engine;\n}\n");
+    });
+    afterAll(() => mws && rmSync(mws, { recursive: true, force: true }));
+    const go = (def: string | null, ...args: string[]) => {
+      const r = run(...args, "--format", "json", "--workspace", mws);
+      const env = JSON.parse(r.stdout);
+      expect(validate(env), JSON.stringify(validate.errors)).toBe(true);
+      expect(env.exitCode).toBe(r.status);
+      if (def) {
+        const v = ajv.getSchema(`${schema.$id}#/$defs/${def}`)!;
+        expect(v(env.data), JSON.stringify(v.errors)).toBe(true);
+      }
+      return env;
+    };
+    it("index data matches IndexResult", () => {
+      const env = go("IndexResult", "index");
+      expect(env.command).toBe("index");
+      expect(env.data.elements).toBe(3);
+    });
+    it("query data matches QueryResult", () => {
+      const env = go("QueryResult", "query", "--name", "Eng*");
+      expect(env.command).toBe("query");
+      expect(env.data.matches[0].qualifiedName).toBe("P::Engine");
+    });
+    it("create data matches CreateResult, dry run and real", () => {
+      const dry = go("CreateResult", "create", "part", "engine", "--in", "P::Vehicle", "--dry-run");
+      expect(dry.data.dryRun).toBe(true);
+      expect(readFileSync(join(mws, "m.sysml"), "utf8")).not.toContain("part engine");
+      const env = go("CreateResult", "create", "part", "engine", "--in", "P::Vehicle");
+      expect(env.command).toBe("create");
+      expect(readFileSync(join(mws, "m.sysml"), "utf8")).toContain("part engine");
+    });
+    it("rename, set, relate, delete and tool envelopes validate", () => {
+      expect(go("ToolResult", "rename", "--qualified-name", "P::Vehicle::engine", "motor").command).toBe("rename");
+      expect(go("ToolResult", "set", "--qualified-name", "P::Vehicle::motor", "multiplicity=2").command).toBe("set");
+      expect(go("ToolResult", "relate", "specialization", "--from", "P::Engine", "--to", "P::Vehicle", "--dry-run").command).toBe("relate");
+      const refused = go(null, "delete", "--qualified-name", "P::Nope");
+      expect(refused.exitCode).toBe(1);
+      expect(refused.diagnostics[0].code).toBe("refused");
+      expect(go("ToolResult", "delete", "--qualified-name", "P::Engine", "--dry-run").command).toBe("delete");
+      const t = go("ToolResult", "tool", "sysml_get_element", "--args", '{"qualifiedName":"P::Vehicle"}');
+      expect(t.command).toBe("tool");
+      const ui = go(null, "tool", "sysml_ui_state");
+      expect(ui.exitCode).toBe(2);
+      expect(ui.error).toContain("sysml_get_element");
+    });
+    it.each(["create", "index", "query", "rename", "delete", "set", "relate", "tool"])("%s help has examples", (cmd) => {
+      const help = run(cmd, "--help").stdout;
+      expect(help).toContain("Examples:");
+      expect(help).toContain(`sysml ${cmd}`);
+    });
   });
 
   it("usage error envelope validates", () => {

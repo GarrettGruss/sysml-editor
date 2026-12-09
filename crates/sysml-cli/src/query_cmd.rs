@@ -1,0 +1,111 @@
+//! `sysml query`: find elements by name pattern, kind, ID or qualified name.
+
+use crate::commands::Outcome;
+use crate::envelope::{EXIT_IO, EXIT_OK};
+use crate::headless;
+use serde_json::{json, Value};
+use std::path::Path;
+
+/// `*` matches any run of characters, `?` one character.
+fn glob(pat: &[char], s: &[char]) -> bool {
+    match pat.split_first() {
+        None => s.is_empty(),
+        Some(('*', rest)) => (0..=s.len()).any(|i| glob(rest, &s[i..])),
+        Some(('?', rest)) => !s.is_empty() && glob(rest, &s[1..]),
+        Some((c, rest)) => s.first() == Some(c) && glob(rest, &s[1..]),
+    }
+}
+
+fn norm(s: &str) -> String {
+    s.chars()
+        .filter(|c| !c.is_whitespace())
+        .collect::<String>()
+        .to_lowercase()
+}
+
+pub fn run(
+    ws: &Path,
+    name: Option<&str>,
+    kind: Option<&str>,
+    id: Option<&str>,
+    qn: Option<&str>,
+    limit: usize,
+) -> Outcome {
+    let h = match headless::load(ws, false, true) {
+        Ok(h) => h,
+        Err(e) => {
+            return Outcome {
+                exit: EXIT_IO,
+                data: json!({}),
+                diagnostics: vec![],
+                error: Some(e),
+                text: String::new(),
+            }
+        }
+    };
+    let pat: Option<Vec<char>> = name.map(|n| n.chars().collect());
+    let want_kind = kind.map(norm);
+    let mut matches: Vec<Value> = Vec::new();
+    let mut total = 0;
+    for (di, d) in h.project.docs.iter().enumerate() {
+        for (ei, e) in d.tree.elements.iter().enumerate() {
+            let Some(eq) = &e.qualified_name else {
+                continue;
+            };
+            if let Some(i) = id {
+                if d.ids.get(ei).map(String::as_str) != Some(i) {
+                    continue;
+                }
+            }
+            if let Some(q) = qn {
+                if eq != q {
+                    continue;
+                }
+            }
+            if let Some(p) = &pat {
+                let n: Vec<char> = e.name.clone().unwrap_or_default().chars().collect();
+                if e.name.is_none() || !glob(p, &n) {
+                    continue;
+                }
+            }
+            if let Some(k) = &want_kind {
+                let pascal = norm(&headless::kind_name(e));
+                if *k != pascal && *k != norm(&e.kind) {
+                    continue;
+                }
+            }
+            total += 1;
+            if matches.len() < limit {
+                if let Some(v) = headless::element_json(&h, di, ei) {
+                    matches.push(v);
+                }
+            }
+        }
+    }
+    let truncated = total > matches.len();
+    let mut lines: Vec<String> = matches
+        .iter()
+        .map(|m| {
+            format!(
+                "{} {} {} {}:{}",
+                m["id"].as_str().unwrap_or(""),
+                m["kind"].as_str().unwrap_or(""),
+                m["qualifiedName"].as_str().unwrap_or(""),
+                m["file"].as_str().unwrap_or(""),
+                m["range"]["start"]["line"].as_u64().unwrap_or(0) + 1
+            )
+        })
+        .collect();
+    lines.push(format!(
+        "{} match(es){}",
+        matches.len(),
+        if truncated { " (truncated)" } else { "" }
+    ));
+    Outcome {
+        exit: EXIT_OK,
+        data: json!({"matches": matches, "truncated": truncated}),
+        diagnostics: vec![],
+        error: None,
+        text: lines.join("\n"),
+    }
+}
