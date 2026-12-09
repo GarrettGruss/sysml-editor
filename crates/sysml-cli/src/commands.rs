@@ -1,6 +1,6 @@
 //! Command behaviour. Only `parse` and `format` run; the edit verbs only parse their arguments.
 
-use crate::args::{Cli, Command, DiagramAction, Format};
+use crate::args::{Cli, Command, DiagramAction, FailOn, Format};
 use crate::envelope::{self, EXIT_FINDINGS, EXIT_IO, EXIT_OK};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -28,6 +28,13 @@ pub fn run(cli: &Cli) -> i32 {
     let out = match &cli.command {
         Command::Server { sub: Some(_), .. } => crate::server_cmd::status(&ws),
         Command::Parse { files, tree, .. } => parse(&ws, files, *tree),
+        Command::Validate {
+            paths,
+            fail_on,
+            rule,
+            max_diagnostics,
+            ..
+        } => validate(&ws, paths, *fail_on, rule, *max_diagnostics),
         Command::Format {
             files,
             check,
@@ -365,5 +372,117 @@ fn diagram_migrate(ws: &Path, files: &[PathBuf]) -> Outcome {
         data: json!({ "files": out }),
         diagnostics: vec![],
         error: None,
+    }
+}
+
+/// Files of the given paths: a directory is searched for `.sysml` and `.kerml` files.
+fn expand(ws: &Path, paths: &[PathBuf]) -> std::io::Result<Vec<PathBuf>> {
+    if paths.is_empty() {
+        return files_of(ws, &[]);
+    }
+    let mut out = Vec::new();
+    for f in files_of(ws, paths)? {
+        if f.is_dir() {
+            collect(&f, &mut out)?;
+        } else {
+            out.push(f);
+        }
+    }
+    Ok(out)
+}
+
+fn validate(
+    ws: &Path,
+    paths: &[PathBuf],
+    fail_on: FailOn,
+    rules: &[String],
+    max: Option<usize>,
+) -> Outcome {
+    use sysml_core::model::ElementTree;
+    use sysml_core::validate::{validate_document, Severity as Sev};
+    use sysml_core::workspace::Workspace;
+    let list = match expand(ws, paths) {
+        Ok(l) => l,
+        Err(e) => return io_error(e.to_string()),
+    };
+    let mut world = Workspace::with_embedded_library();
+    let mut docs = Vec::new();
+    for f in &list {
+        let text = match std::fs::read_to_string(f) {
+            Ok(t) => t,
+            Err(e) => return io_error(format!("{}: {e}", f.display())),
+        };
+        let dialect = sysml_core::parser::Dialect::from_extension(
+            f.extension().and_then(|e| e.to_str()).unwrap_or(""),
+        );
+        let parsed = sysml_core::parser::parse_with(&text, dialect);
+        let uri = rel(ws, f);
+        world.set_document(&uri, ElementTree::build(&parsed.cst));
+        docs.push((uri, text, parsed.errors));
+    }
+    let (mut errors, mut warnings) = (0, 0);
+    let mut all = Vec::new();
+    for (uri, text, errs) in &docs {
+        for d in validate_document(&world, uri, text, errs) {
+            if !rules.is_empty() && !rules.contains(&d.code) {
+                continue;
+            }
+            match d.severity {
+                Sev::Error => errors += 1,
+                Sev::Warning => warnings += 1,
+            }
+            all.push((uri.clone(), d));
+        }
+    }
+    let truncated = max.is_some_and(|m| all.len() > m);
+    if let Some(m) = max {
+        all.truncate(m);
+    }
+    let mut lines = Vec::new();
+    let mut diagnostics = Vec::new();
+    for (uri, d) in &all {
+        let sev = d.severity.as_str();
+        lines.push(format!(
+            "{uri}:{}:{}: {sev} {}: {}",
+            d.start.line + 1,
+            d.start.column + 1,
+            d.code,
+            d.message
+        ));
+        diagnostics.push(json!({
+            "file": uri,
+            "range": {
+                "start": {"line": d.start.line, "character": d.start.column},
+                "end": {"line": d.end.line, "character": d.end.column},
+            },
+            "severity": sev,
+            "code": d.code,
+            "message": d.message,
+        }));
+    }
+    lines.push(format!(
+        "{} files, {errors} errors, {warnings} warnings{}",
+        list.len(),
+        if truncated { " (output truncated)" } else { "" }
+    ));
+    let fail = match fail_on {
+        FailOn::Error => errors > 0,
+        FailOn::Warning => errors + warnings > 0,
+        FailOn::Never => false,
+    };
+    let mut data =
+        json!({"files": list.len(), "summary": {"errors": errors, "warnings": warnings}});
+    if truncated {
+        data["truncated"] = json!(true);
+    }
+    Outcome {
+        exit: if fail { EXIT_FINDINGS } else { EXIT_OK },
+        data,
+        diagnostics,
+        error: None,
+        text: lines.join(
+            "
+",
+        ),
     }
 }
