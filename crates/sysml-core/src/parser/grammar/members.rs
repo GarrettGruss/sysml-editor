@@ -2,6 +2,7 @@
 //! classifiers/features/connectors and the SysML definition/usage table.
 
 use super::{is_member_start, is_modifier};
+use crate::cst::Child;
 use crate::parser::Parser;
 use crate::syntax_kind::SyntaxKind::{self, *};
 
@@ -18,13 +19,16 @@ pub(crate) struct Mods {
 impl Parser<'_> {
     /// `;` or `{ members }` (also `parallel { ... }`).
     pub(crate) fn body(&mut self, calc: bool) {
+        let owner = self.nodes[self.top() as usize].kind;
         self.start(Body);
         match self.kind() {
             Semi => self.bump(),
             ParallelKw | Lbrace => {
                 self.eat(ParallelKw);
                 if self.expect(Lbrace, "`{`") {
+                    let saved = std::mem::replace(&mut self.ctx, Ctx::of(owner));
                     self.body_items(calc);
+                    self.ctx = saved;
                     self.expect(Rbrace, "`}`");
                 }
             }
@@ -60,6 +64,38 @@ impl Parser<'_> {
 
     /// Parse one body element. Returns false (consuming nothing) at `}` or end of input.
     pub(crate) fn member(&mut self, calc: bool) -> bool {
+        if self.depth >= MAX_DEPTH {
+            self.recover("nesting too deep");
+            return true;
+        }
+        self.depth += 1;
+        let cp = self.nodes[self.top() as usize].children.len();
+        let ok = self.member_inner(calc);
+        self.depth -= 1;
+        if ok && self.strict {
+            self.check_allowed(cp);
+        }
+        ok
+    }
+
+    /// Wrap the element just parsed in an `ErrorNode` when its body context forbids it.
+    fn check_allowed(&mut self, cp: usize) {
+        let t = self.top() as usize;
+        let Some(&Child::Node(id)) = self.nodes[t].children.last() else {
+            return;
+        };
+        if self.nodes[t].children.len() <= cp {
+            return;
+        }
+        let kind = self.nodes[id as usize].kind;
+        if !self.ctx.allows(kind) {
+            self.error(&format!("{kind:?} is not allowed in {:?}", self.ctx));
+            self.start_at(cp, ErrorNode);
+            self.finish();
+        }
+    }
+
+    fn member_inner(&mut self, calc: bool) -> bool {
         if self.pending_comment().is_some() {
             self.comment_element();
             return true;
@@ -147,6 +183,8 @@ impl Parser<'_> {
             ReferenceUsage
         } else if m.meta {
             ExtendedUsage
+        } else if self.ctx == Ctx::Enum {
+            EnumerationUsage
         } else {
             DefaultReferenceUsage
         };
@@ -250,10 +288,20 @@ impl Parser<'_> {
                 self.bump();
                 if self.at(FlowKw) {
                     self.bump();
-                    self.start_at(cp, SuccessionFlow);
+                    let kind = if self.strict {
+                        SuccessionFlowUsage
+                    } else {
+                        SuccessionFlow
+                    };
+                    self.start_at(cp, kind);
                     self.flow_head();
                 } else {
-                    self.start_at(cp, Succession);
+                    let kind = if self.strict {
+                        SuccessionAsUsage
+                    } else {
+                        Succession
+                    };
+                    self.start_at(cp, kind);
                     self.succession_head();
                 }
                 self.body(false);
@@ -731,5 +779,164 @@ impl Parser<'_> {
         }
         self.restore(snap);
         false
+    }
+}
+
+/// Maximum member/expression nesting before the parser gives up on a subtree.
+pub(crate) const MAX_DEPTH: usize = 256;
+
+/// The kind of body whose members are being parsed; decides which members the grammar allows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Ctx {
+    /// Package, namespace or file level.
+    Package,
+    /// Definition or usage body (`definitionBodyItem`, interface bodies).
+    Plain,
+    Action,
+    State,
+    Requirement,
+    /// Calculation or constraint body (action items plus a result expression).
+    Calc,
+    /// Case bodies: calc items plus subject, actor and objective.
+    Case,
+    View,
+    Enum,
+    /// KerML types and features, metadata bodies: no member checks.
+    Free,
+}
+
+impl Ctx {
+    pub(crate) fn of(owner: SyntaxKind) -> Ctx {
+        match owner {
+            Package | LibraryPackage | Namespace | Root => Ctx::Package,
+            ActionDefinition
+            | ActionUsage
+            | PerformActionUsage
+            | IfNode
+            | WhileLoopNode
+            | ForLoopNode
+            | SendNode
+            | AcceptNode
+            | AssignmentNode
+            | TerminateNode
+            | MergeNode
+            | DecisionNode
+            | JoinNode
+            | ForkNode
+            | EntryAction
+            | DoAction
+            | ExitAction
+            | EffectBehavior
+            | TransitionUsage
+            | TargetTransitionUsage
+            | GuardedTargetSuccession
+            | TargetSuccession
+            | DefaultTargetSuccession
+            | InitialNode => Ctx::Action,
+            StateDefinition | StateUsage | ExhibitStateUsage => Ctx::State,
+            RequirementDefinition
+            | RequirementUsage
+            | ConcernDefinition
+            | ConcernUsage
+            | ViewpointDefinition
+            | ViewpointUsage
+            | SatisfyRequirementUsage
+            | RequirementVerificationUsage
+            | FramedConcernUsage
+            | ObjectiveRequirementUsage => Ctx::Requirement,
+            CalculationDefinition
+            | CalculationUsage
+            | ConstraintDefinition
+            | ConstraintUsage
+            | AssertConstraintUsage
+            | RequirementConstraintUsage
+            | BodyExpression => Ctx::Calc,
+            CaseDefinition
+            | CaseUsage
+            | AnalysisCaseDefinition
+            | AnalysisCaseUsage
+            | VerificationCaseDefinition
+            | VerificationCaseUsage
+            | UseCaseDefinition
+            | UseCaseUsage
+            | IncludeUseCaseUsage => Ctx::Case,
+            ViewDefinition | ViewUsage => Ctx::View,
+            EnumerationDefinition => Ctx::Enum,
+            AttributeDefinition
+            | AttributeUsage
+            | EnumerationUsage
+            | OccurrenceDefinition
+            | OccurrenceUsage
+            | ItemDefinition
+            | ItemUsage
+            | PartDefinition
+            | PartUsage
+            | PortDefinition
+            | PortUsage
+            | ConnectionDefinition
+            | ConnectionUsage
+            | InterfaceDefinition
+            | InterfaceUsage
+            | AllocationDefinition
+            | AllocationUsage
+            | FlowDefinition
+            | FlowUsage
+            | SuccessionFlowUsage
+            | Message
+            | RenderingDefinition
+            | RenderingUsage
+            | ViewRenderingUsage
+            | ReferenceUsage
+            | DefaultReferenceUsage
+            | EndFeatureUsage
+            | ExtendedDefinition
+            | ExtendedUsage
+            | EventOccurrenceUsage
+            | IndividualDefinition
+            | IndividualUsage
+            | PortionUsage
+            | VariantUsage
+            | SubjectUsage
+            | ActorUsage
+            | StakeholderUsage
+            | MetadataDefinition
+            | BindingConnectorAsUsage
+            | SuccessionAsUsage
+            | GuardedSuccession => Ctx::Plain,
+            _ => Ctx::Free,
+        }
+    }
+
+    /// Whether a member of this node kind may appear in a body of this context.
+    pub(crate) fn allows(self, kind: SyntaxKind) -> bool {
+        use Ctx::*;
+        match kind {
+            EntryAction | DoAction | ExitAction | TransitionUsage | TargetTransitionUsage => {
+                matches!(self, State | Free)
+            }
+            InitialNode | GuardedSuccession | MergeNode | DecisionNode | JoinNode | ForkNode
+            | AcceptNode | SendNode | AssignmentNode | TerminateNode | IfNode | WhileLoopNode
+            | ForLoopNode => matches!(self, Action | Calc | Case | Free),
+            TargetSuccession | GuardedTargetSuccession | DefaultTargetSuccession => {
+                matches!(self, Action | State | Calc | Case | Free)
+            }
+            SubjectUsage | ActorUsage => matches!(self, Requirement | Case | Free),
+            StakeholderUsage => matches!(self, Requirement | Free),
+            ObjectiveRequirementUsage => matches!(self, Case | Free),
+            RequirementConstraintUsage | FramedConcernUsage | RequirementVerificationUsage => {
+                matches!(self, Requirement | Free)
+            }
+            ViewRenderingUsage | Expose => matches!(self, View | Free),
+            ElementFilterMember => matches!(self, Package | View | Free),
+            Type | Classifier | DataType | Class | Structure | Metaclass | Association
+            | AssociationStructure | Interaction | Behavior | Function | Predicate
+            | MultiplicityRange | Feature | Step | Expression | BooleanExpression | Invariant
+            | Connector | BindingConnector | Succession | Flow | SuccessionFlow
+            | Specialization | Conjugation | Subclassification | Disjoining | FeatureInverting
+            | FeatureTyping | Subsetting | Redefinition | TypeFeaturing => matches!(self, Free),
+            Comment | Documentation | TextualRepresentation | MetadataFeature | ErrorNode => true,
+            EnumerationUsage => true,
+            _ => self != Enum,
+        }
     }
 }

@@ -144,7 +144,7 @@ fn flows_and_connections() {
     assert_eq!(nodes_of(&p, NaryConnectorPart).len(), 1);
     assert_eq!(nodes_of(&p, InterfaceUsage).len(), 1);
     assert_eq!(nodes_of(&p, BindingConnectorAsUsage).len(), 1);
-    assert_eq!(nodes_of(&p, SuccessionFlow).len(), 1);
+    assert_eq!(nodes_of(&p, SuccessionFlowUsage).len(), 1);
 }
 
 #[test]
@@ -218,4 +218,60 @@ fn never_panics_on_truncated_or_garbage_input() {
         let p = parse(junk);
         assert_eq!(p.cst.text(), junk);
     }
+}
+
+fn has_error_node(src: &str, inside: SyntaxKind) -> bool {
+    let p = parse(src);
+    assert_eq!(p.cst.text(), src);
+    !p.errors.is_empty()
+        && nodes_of(&p, ErrorNode)
+            .iter()
+            .any(|n| n.children().any(|c| c.kind() == inside))
+}
+
+#[test]
+fn members_not_allowed_in_a_body_are_errors() {
+    assert!(has_error_node(
+        "part def P { require constraint { x } }",
+        RequirementConstraintUsage
+    ));
+    assert!(has_error_node(
+        "part def P { entry action a; }",
+        EntryAction
+    ));
+    assert!(has_error_node("package P { entry; }", EntryAction));
+    assert!(has_error_node("part def P { first a; }", InitialNode));
+    assert!(has_error_node("part def P { send x; }", SendNode));
+    assert!(has_error_node("part def P { subject s; }", SubjectUsage));
+    // The same members are fine where the grammar allows them.
+    clean("state s { entry action a; transition t first x then y; }");
+    clean("action a { first s; send x; then done; }");
+    clean("requirement r { subject s; require constraint { x } }");
+    clean("part p { first a then b; }");
+    // KerML files are not restricted.
+    assert!(parse_with("class C { feature f; }", Dialect::KerML).is_clean());
+}
+
+#[test]
+fn enum_values_are_enumeration_usages() {
+    let p = clean("enum def E { A; B = 1; enum C; }");
+    assert_eq!(nodes_of(&p, EnumerationUsage).len(), 3);
+}
+
+#[test]
+fn deep_nesting_does_not_overflow_the_stack() {
+    let handle = std::thread::spawn(|| {
+        let parens = format!("attribute a = {};", "(".repeat(100_000));
+        let p = parse(&parens);
+        assert_eq!(p.cst.text(), parens);
+        assert!(!p.is_clean());
+        let braces = format!("part p {}", "{ part q ".repeat(100_000));
+        let p = parse(&braces);
+        assert_eq!(p.cst.text(), braces);
+        assert!(!p.is_clean());
+        let minus = format!("attribute a = {}1;", "-".repeat(100_000));
+        let p = parse(&minus);
+        assert_eq!(p.cst.text(), minus);
+    });
+    handle.join().expect("no stack overflow");
 }

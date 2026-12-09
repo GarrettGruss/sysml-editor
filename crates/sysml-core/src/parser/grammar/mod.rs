@@ -4,6 +4,7 @@ mod behavior;
 mod declarations;
 mod expressions;
 mod members;
+pub(crate) use members::{Ctx, MAX_DEPTH};
 mod names;
 mod requirements;
 

@@ -145,6 +145,7 @@ pub fn parse(src: &str) -> Parse {
 /// Parse a source file in the given dialect.
 pub fn parse_with(src: &str, dialect: Dialect) -> Parse {
     let mut p = Parser::new(src);
+    p.strict = dialect == Dialect::SysML;
     if dialect == Dialect::KerML {
         for t in &mut p.toks {
             if SYSML_ONLY.contains(&t.kind) {
@@ -177,6 +178,12 @@ pub(crate) struct Parser<'a> {
     nodes: Vec<NodeData>,
     stack: Vec<NodeId>,
     errors: Vec<ParseError>,
+    /// Body context of the members being parsed (see `grammar::Ctx`).
+    ctx: grammar::Ctx,
+    /// Enforce the SysML grammar's per-body member rules (off for KerML files).
+    strict: bool,
+    /// Current member/expression nesting depth.
+    depth: usize,
 }
 
 impl<'a> Parser<'a> {
@@ -204,6 +211,9 @@ impl<'a> Parser<'a> {
             nodes: vec![root],
             stack: vec![0],
             errors: Vec::new(),
+            ctx: grammar::Ctx::Package,
+            strict: true,
+            depth: 0,
         }
     }
 

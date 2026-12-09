@@ -1,5 +1,6 @@
 //! Expressions with precedence climbing, following `ownedExpression` / `primaryExpression`.
 
+use super::Ctx;
 use crate::parser::Parser;
 use crate::syntax_kind::SyntaxKind::{self, *};
 
@@ -71,6 +72,21 @@ impl Parser<'_> {
     }
 
     fn expr_bp(&mut self, min: u8) {
+        if self.depth >= super::MAX_DEPTH {
+            self.start(ErrorNode);
+            self.error("expression nesting too deep");
+            if !matches!(self.kind(), Eof | Semi | Rbrace) {
+                self.bump();
+            }
+            self.finish();
+            return;
+        }
+        self.depth += 1;
+        self.expr_bp_inner(min);
+        self.depth -= 1;
+    }
+
+    fn expr_bp_inner(&mut self, min: u8) {
         let cp = self.checkpoint();
         match self.kind() {
             Plus | Minus | Tilde | NotKw => {
@@ -257,7 +273,9 @@ impl Parser<'_> {
     pub(crate) fn body_expression(&mut self) {
         self.start(BodyExpression);
         if self.expect(Lbrace, "`{`") {
+            let saved = std::mem::replace(&mut self.ctx, Ctx::Calc);
             self.body_items(true);
+            self.ctx = saved;
             self.expect(Rbrace, "`}`");
         }
         self.finish();
