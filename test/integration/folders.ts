@@ -34,6 +34,8 @@ export function foldersTests(c: Ctx): Test[] {
       await sleep(50);
     }
   };
+  /** The file is in the model (it may declare nothing yet). */
+  const listed = (...parts: string[]) => api.model.index.uris().some((u) => u.endsWith("/tmp-tree/" + parts.join("/")));
   /** The file is in the model with its elements (every file these tests write declares some): a file read while still empty is not. */
   const indexed = (...parts: string[]) =>
     api.model.index.uris().some((u) => u.endsWith("/tmp-tree/" + parts.join("/")) && (api.model.index.getDocument(u) as { model?: { roots: unknown[] } } | undefined)?.model?.roots.length !== 0);
@@ -413,7 +415,7 @@ export function foldersTests(c: Ctx): Test[] {
         await api.newEntry.accept();
         await waitFor(() => vscode.window.activeTextEditor?.document.uri.fsPath.endsWith(path.join("tmp-tree", "empty", "model.sysml")) === true, 10000, "model.sysml opens");
         assert.ok(vscode.window.activeTextEditor!.document.uri.fsPath.endsWith(path.join("tmp-tree", "empty", "model.sysml")));
-        await waitFor(() => indexed("empty/model.sysml"), 20000, "the new file is indexed");
+        await waitFor(() => listed("empty/model.sysml"), 20000, "the new file is indexed"); // a new file may be empty
         assert.strictEqual(api.provider.getTreeItem(await find(tmp, "empty")).description, undefined, "the folder is no longer empty");
         const pkg = JSON.parse(readFileSync(path.join(c.ext.extensionPath, "package.json"), "utf8")) as { contributes: { menus: { "view/title": { command: string }[] } } };
         assert.ok(pkg.contributes.menus["view/title"].some((m) => m.command === "sysml.tree.newFile"));
