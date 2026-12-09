@@ -54,6 +54,7 @@ async function run(): Promise<void> {
       launchArgs: [workspace, "--disable-extensions", "--user-data-dir", userData, ...common],
       extensionTestsEnv: { SYSML_EXPECT_EXTENSION_PATH: root, SYSML_TEST_ARTIFACTS: artifacts, SYSML_USER_DATA: userData },
     });
+    await runRustCore(version, root);
     return;
   }
 
@@ -81,6 +82,23 @@ async function run(): Promise<void> {
     extensionTestsEnv: { SYSML_EXPECT_EXTENSIONS_DIR: extensionsDir, SYSML_TEST_ARTIFACTS: artifacts, SYSML_USER_DATA: userDataDir },
     extensionTestsPath: path.resolve(__dirname, "index"),
     launchArgs: [workspace, "--extensions-dir", extensionsDir, "--user-data-dir", userDataDir, ...common],
+  });
+}
+
+/** A second window with `sysml.core: rust` (D131): the Rust server's diagnostic must appear. Needs target/release/sysml (cargo build --release). */
+async function runRustCore(version: string, root: string): Promise<void> {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "sysml-rust-core-"));
+  const workspace = path.join(tmp, "ws");
+  const userData = path.join(tmp, "user-data");
+  mkdirSync(workspace, { recursive: true });
+  writeFileSync(path.join(workspace, "unresolved.sysml"), "package P {\n  part def A :> Missing;\n}\n");
+  mkdirSync(path.join(userData, "User"), { recursive: true });
+  writeFileSync(path.join(userData, "User", "settings.json"), JSON.stringify({ "workbench.localHistory.enabled": false, "sysml.core": "rust" }, null, 2) + "\n");
+  await runTests({
+    version,
+    extensionDevelopmentPath: root,
+    extensionTestsPath: path.resolve(__dirname, "rust-core"),
+    launchArgs: [workspace, "--disable-extensions", "--user-data-dir", userData, "--disable-workspace-trust", "--no-sandbox", "--disable-gpu"],
   });
 }
 

@@ -1071,6 +1071,24 @@
     "configuration": {
       "title": "SysML",
       "properties": {
+        "sysml.core": {
+          "type": "string",
+          "enum": [
+            "typescript",
+            "rust"
+          ],
+          "default": "typescript",
+          "enumDescriptions": [
+            "Language features come from the TypeScript implementation in the extension.",
+            "Diagnostics, definition, references, rename, symbols, hover and completion come from the Rust language server (sysml server --stdio). Diagrams, MCP and the editors still use the TypeScript core. Changing this setting needs a window reload."
+          ],
+          "description": "Which implementation answers language features. Experimental: rust starts the Rust language server. Changing it asks to reload the window."
+        },
+        "sysml.server.path": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the sysml binary used when sysml.core is rust. Empty uses the binary built in this extension's target folder."
+        },
         "sysml.exclude": {
           "type": "array",
           "items": {
@@ -3966,6 +3984,7 @@
     "@modelcontextprotocol/sdk": "^1.32.2",
     "antlr4ng": "^3.0.16",
     "elkjs": "^0.12.1",
+    "vscode-languageclient": "^9.0.1",
     "zod": "^4.6.7"
   }
 }
