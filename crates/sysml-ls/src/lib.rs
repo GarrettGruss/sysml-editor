@@ -602,6 +602,7 @@ impl Server {
                 }
             }
             "model/plan" => self.plan_request(&params),
+            "model/preview" => self.preview_request(&params),
             "model/diagram" => self.diagram_request(&params),
             "textDocument/definition" => {
                 let p: lsp_types::GotoDefinitionParams =

@@ -55,6 +55,11 @@ async function everyGroupThroughTheServer(api: GroupApi, folder: string): Promis
     ["subsetting", () => svc.setProperties!({ element: q("G::w") }, { subsets: "v" })],
     ["value", () => svc.setProperties!({ element: q("G::Vehicle::mass") }, { value: 5 })],
     ["metadata-free add with documentation", () => svc.addElement!(q("G"), { kind: "part def", name: "Axle", documentation: "an axle" })],
+    ["typed member from another package (adds the import)", async () => {
+      const r = await svc.addElement!(q("G"), { kind: "part", name: "gear1", type: "T::Gear" });
+      assert.ok(doc.getText().includes("import T::Gear") || doc.getText().includes("import T::*"), `the import was added: ${doc.getText()}`);
+      return r;
+    }],
     ["start node", () => svc.addElement!(q("G::S"), { kind: "start" })],
     ["connect", () => svc.connect!(q("G"), { element: q("G::v") }, { element: q("G::w") })],
     ["succession", () => svc.addSuccession!(q("G::A"), q("G::A::a1"), q("G::A::a2"))],
@@ -79,6 +84,12 @@ async function everyGroupThroughTheServer(api: GroupApi, folder: string): Promis
     await sleep(700);
   }
   assert.ok(api.planCount() >= t0 + steps.length, "the server planned every step");
+  const beforePreviews = api.planCount();
+  const found = (await (svc.previewFindReplace as unknown as (o: unknown) => Promise<{ ok: boolean; items?: unknown[] }>)({ find: "Wheel", replace: "Tyre" }));
+  assert.ok(found.ok && (found.items?.length ?? 0) > 0, "the server lists the find and replace");
+  const impact = (await (svc.deleteImpact as unknown as (e: unknown) => Promise<{ direct: unknown }>)(q("G::Car")));
+  assert.ok(impact.direct, "the server reports the delete impact");
+  assert.strictEqual(api.planCount(), beforePreviews + 2, "both previews went to the server");
   assert.deepStrictEqual(api.localPlans(), [], "the TypeScript planner was never used");
   assert.ok(!doc.isDirty, "every edit was saved");
   console.log("ok - rust core: one intent per group is planned by the server and saved; no TypeScript planner");
@@ -181,7 +192,7 @@ export async function run(): Promise<void> {
     while (Date.now() < end && JSON.stringify(await roots()) !== JSON.stringify(want)) await new Promise((r) => setTimeout(r, 100));
     assert.deepStrictEqual(await roots(), want, what);
   };
-  await untilRoots("root packages", ["Ed", "G", "P", "Vehicle"]);
+  await untilRoots("root packages", ["Ed", "G", "P", "T", "Vehicle"]);
   const top = await tree.getChildren();
   const vehicle = top.find((n) => n.label === "Vehicle")!;
   assert.deepStrictEqual((await tree.getChildren(vehicle)).map((n) => n.label), ["Car", "Wheel"]);
@@ -192,7 +203,7 @@ export async function run(): Promise<void> {
   add.insert(vdoc.uri, vdoc.lineAt(vdoc.lineCount - 1).range.end, "package Extra { part def Z :> Missing3; }\n");
   assert.ok(await vscode.workspace.applyEdit(add), "edit applied");
   assert.ok(vdoc.isDirty, "the buffer is unsaved");
-  await untilRoots("root packages after an edit", ["Ed", "Extra", "G", "P", "Vehicle"]);
+  await untilRoots("root packages after an edit", ["Ed", "Extra", "G", "P", "T", "Vehicle"]);
   assert.ok(tree.refreshes > before, "the view refreshed on model/changed");
   await until("diagnostic of the unsaved buffer", () => vscode.languages.getDiagnostics(vdoc.uri).some((d) => d.code === "unresolved-name"));
   assert.ok(vdoc.isDirty, "still unsaved");

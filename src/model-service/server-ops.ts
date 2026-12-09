@@ -15,12 +15,5 @@ export const redefineArgs = (spec: { type?: Element | string; multiplicity?: str
   ...(spec.value !== undefined ? { value: spec.value } : {}),
 });
 
-const quote = (n: string): string => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(n) ? n : `'${n.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`);
-
-/** The declaration of a new member that has a body or a value, written as text for the planner's `decl`. */
-export function serverDecl(spec: { name?: string; shortName?: string; type?: string; multiplicity?: string; direction?: string; documentation?: string; value?: unknown }, keyword: string): string {
-  const value = spec.value === undefined ? "" : typeof spec.value === "object" && spec.value !== null && "raw" in spec.value ? ` = ${String((spec.value as { raw: string }).raw)}` : typeof spec.value === "string" ? ` = ${JSON.stringify(spec.value)}` : ` = ${String(spec.value)}`;
-  const head = `${spec.direction ? `${spec.direction} ` : ""}${keyword}${spec.shortName ? ` <${quote(spec.shortName)}>` : ""}${spec.name ? ` ${quote(spec.name)}` : ""}${spec.type?.trim() ? ` : ${spec.type.trim()}` : ""}${spec.multiplicity ? ` ${spec.multiplicity}` : ""}${value}`;
-  const doc = spec.documentation?.replace(/\r\n/g, "\n").trim().replace(/\*\//g, "* /");
-  return doc ? `${head} {\n  doc /* ${doc} */\n}` : `${head};`;
-}
+/** A value as the expression text written after `=`. */
+export const valueExpr = (v: unknown): string => (typeof v === "object" && v !== null && "raw" in v ? String((v as { raw: string }).raw) : typeof v === "string" ? JSON.stringify(v) : String(v));

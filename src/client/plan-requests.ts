@@ -67,6 +67,12 @@ export class ServerPlanner {
     return { ok: false, reason: last.refused ?? "The document kept changing while the edit was being planned; try again." };
   }
 
+  /** `model/preview`: a read-only report of the planner. */
+  preview(params: object): Promise<unknown> {
+    this.count++;
+    return this.request<unknown>("model/preview", params);
+  }
+
   diagram(uri: string): Promise<ModelDiagramResult> {
     return this.request<ModelDiagramResult>("model/diagram", { uri });
   }

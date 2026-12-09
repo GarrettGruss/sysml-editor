@@ -74,6 +74,18 @@ describe("rust core routing", () => {
     ]);
   });
 
+  test("previews are read from the server too", async () => {
+    const { host, svc, q } = setup();
+    const kinds: unknown[] = [];
+    host.serverPreview = async (p) => {
+      kinds.push((p as { kind: string }).kind);
+      return (p as { kind: string }).kind === "findReplace" ? { ok: true, items: [] } : { target: "t", direct: {}, indirect: {} };
+    };
+    await svc.previewFindReplace({ find: "a", replace: "b" });
+    await svc.deleteImpact(q("P::v"));
+    expect(kinds).toEqual(["findReplace", "deleteImpact"]);
+  });
+
   test("an element without a qualified name is addressed by where it starts", async () => {
     const { svc, sent, q } = setup();
     const succ = q("P::A").members.find((m) => m.kind === "succession")!;

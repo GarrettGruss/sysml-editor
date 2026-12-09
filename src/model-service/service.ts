@@ -5,7 +5,7 @@
  * saves the touched files, and forces the resulting changes onto diagram files (design D6, D11, D18).
  */
 import type { ServerIntent } from "../client/plan-requests.js";
-import { endOf, redefineArgs, ref, serverDecl } from "./server-ops.js";
+import { endOf, redefineArgs, ref, valueExpr } from "./server-ops.js";
 import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
 import {
   buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planRedefine, type RedefineSpec, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
@@ -125,6 +125,8 @@ export interface ModelHost {
   /** With `sysml.core` rust: plan an operation on the server (`model/plan`); the plan is applied by `applyAndSave` like any other. */
   serverPlan?(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[]): Promise<PlanResult>;
   /** How many plans the server has made, and a note that an edit was planned locally (it must not happen with the Rust core). */
+  /** With `sysml.core` rust: a read-only report of the planner (`model/preview`: find and replace list, delete impact). */
+  serverPreview?(params: object): Promise<unknown>;
   serverPlanCount?(): number | undefined;
   noteLocalPlan?(description: string): void;
 }
@@ -554,9 +556,7 @@ export class ModelService {
               position = i === 0 ? "start" : { after: ref(ownerNow.members[i - 1]!) };
             }
             const kw = spec.ref ? `ref ${spec.kind}` : spec.kind;
-            const base: ServerIntent = spec.documentation || spec.value !== undefined
-              ? { op: "create", owner: ref(ownerNow), decl: serverDecl(spec, kw), position }
-              : { op: "create", owner: ref(ownerNow), kind: kw, ...(spec.name !== undefined ? { name: spec.name } : {}), ...(spec.shortName ? { shortName: spec.shortName } : {}), ...(spec.type?.trim() ? { type: spec.type.trim() } : {}), ...(spec.multiplicity ? { multiplicity: spec.multiplicity } : {}), ...(spec.direction ? { direction: spec.direction } : {}), position };
+            const base: ServerIntent = { op: "create", owner: ref(ownerNow), kind: kw, ...(spec.name !== undefined ? { name: spec.name } : {}), ...(spec.shortName ? { shortName: spec.shortName } : {}), ...(spec.type?.trim() ? { type: spec.type.trim() } : {}), ...(spec.multiplicity ? { multiplicity: spec.multiplicity } : {}), ...(spec.direction ? { direction: spec.direction } : {}), ...(spec.documentation ? { documentation: spec.documentation } : {}), ...(spec.value !== undefined ? { value: valueExpr(spec.value) } : {}), position };
             return this.srv(spec.metadata?.length ? { op: "withMetadata", base, owner: ref(ownerNow), keyword: spec.kind, specs: spec.metadata } : base);
           }
           if (!spec.documentation && !spec.metadata?.length && spec.value === undefined) return planInsertMember(this.index, ownerNow, memberSpec, at);
@@ -653,6 +653,12 @@ export class ModelService {
   async deleteImpact(el: Element): Promise<DeleteImpactReport> {
     await this.host.sync();
     const fresh = this.fresh(el) ?? el;
+    if (this.host.serverPreview) {
+      const open = (await this.host.openDiagrams?.()) ?? [];
+      const r = (await this.host.serverPreview({ kind: "deleteImpact", id: ref(fresh), diagrams: (await this.host.closedDiagrams()).map((d) => ({ uri: d.uri, text: d.text })), refs: open.map((d) => ({ uri: d.uri, refs: (d.doc?.nodes ?? []).flatMap((n) => (n.ref !== undefined ? [n.ref] : [])) })) })) as DeleteImpactReport & { refused?: string };
+      if (r.refused !== undefined) throw new Error(r.refused);
+      return r;
+    }
     return planDeleteImpact(this.index, fresh, [...(await this.host.closedDiagrams()), ...((await this.host.openDiagrams?.()) ?? [])]);
   }
 
@@ -678,6 +684,7 @@ export class ModelService {
   previewFindReplace(o: FindReplaceOptions): Promise<FindReplaceResult> {
     return this.serial(async () => {
       await this.host.sync();
+      if (this.host.serverPreview) return (await this.host.serverPreview({ kind: "findReplace", options: o, diagrams: [] })) as FindReplaceResult;
       return previewFindReplace(this.index, o);
     });
   }

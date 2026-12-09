@@ -120,6 +120,11 @@ export class VsCodeModelHost implements ModelHost {
     return planner ? (intent, diagrams) => planner.plan(intent, diagrams) : undefined;
   }
 
+  get serverPreview(): ModelHost["serverPreview"] {
+    const planner = this.planner;
+    return planner ? (params) => planner.preview(params) : undefined;
+  }
+
   libraryFolders(): string[] {
     const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, uri: uriKey(f.uri) }));
     return libraryFolderUris(vscode.workspace.getConfiguration("sysml").get<string[]>("libraries.folders", []), roots);

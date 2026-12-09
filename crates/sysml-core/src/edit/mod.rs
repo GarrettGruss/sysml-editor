@@ -238,6 +238,12 @@ pub enum Op {
         multiplicity: Option<String>,
         visibility: Option<String>,
         direction: Option<String>,
+        /// A `doc` written in the new member's body.
+        #[serde(default)]
+        documentation: Option<String>,
+        /// A value expression, written after `=`.
+        #[serde(default)]
+        value: Option<String>,
         #[serde(default)]
         position: Position,
     },

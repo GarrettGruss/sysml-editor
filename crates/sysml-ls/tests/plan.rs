@@ -266,3 +266,42 @@ fn plan_merges_several_operations_and_addresses_elements_by_offset() {
     assert!(r["refused"].is_string(), "{r}");
     c.stop();
 }
+
+#[test]
+fn create_with_a_type_adds_the_import_and_previews_are_served() {
+    let dir = tmp("plantype");
+    std::fs::write(dir.join("a.sysml"), "package Lib {\n  part def Wheel;\n}\n").unwrap();
+    std::fs::write(dir.join("b.sysml"), "package App {\n  part def Car;\n}\n").unwrap();
+    let mut c = Client::start(&dir);
+    let r = c.request(
+        "model/plan",
+        json!({"intent": {"op": "create", "owner": "App::Car", "kind": "part", "name": "w", "type": "Lib::Wheel", "documentation": "front"}}),
+    );
+    assert!(r.get("refused").is_none(), "{r}");
+    let edits = r["plan"]["edits"].as_array().unwrap();
+    let all: String = edits
+        .iter()
+        .map(|e| e["newText"].as_str().unwrap().to_string())
+        .collect();
+    assert!(
+        all.contains("import Lib::Wheel") || all.contains("import Lib::*"),
+        "{r}"
+    );
+    assert!(all.contains("part w : "), "{r}");
+    assert!(all.contains("doc"), "{r}");
+    let p = c.request(
+        "model/preview",
+        json!({"kind": "findReplace", "options": {"find": "Wheel", "replace": "Tyre"}}),
+    );
+    assert_eq!(p["ok"], true, "{p}");
+    assert!(!p["items"].as_array().unwrap().is_empty());
+    let d = c.request(
+        "model/preview",
+        json!({"kind": "deleteImpact", "id": {"$el": "Lib::Wheel"}}),
+    );
+    assert!(d["direct"].is_object(), "{d}");
+    assert!(c
+        .try_request("model/preview", json!({"kind": "nope"}))
+        .is_err());
+    c.stop();
+}

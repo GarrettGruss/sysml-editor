@@ -414,6 +414,8 @@ pub(super) fn plan_create(p: &Project, owner: Eid, op: &Op) -> PlanResult {
         multiplicity,
         visibility,
         direction,
+        documentation,
+        value,
         position,
         ..
     } = op
@@ -421,6 +423,8 @@ pub(super) fn plan_create(p: &Project, owner: Eid, op: &Op) -> PlanResult {
         unreachable!()
     };
     let doc = p.check_element(owner)?;
+    let _ = doc;
+    let mut needs: Vec<super::refs::ImportNeed> = Vec::new();
     let (text, label, new_name, new_kind): (String, String, Option<String>, String) =
         match (decl, kind) {
             (Some(d), _) => {
@@ -444,15 +448,35 @@ pub(super) fn plan_create(p: &Project, owner: Eid, op: &Op) -> PlanResult {
                 ) {
                     return refuse(reason);
                 }
+                // A type given as text is resolved against the workspace and the library; the plan
+                // writes the reference as the model needs it and adds the import it requires.
+                let mut written = type_text.clone().filter(|t| !t.trim().is_empty());
+                if let Some(t) = written.clone() {
+                    let t = t.trim().to_string();
+                    let found =
+                        p.ws.with_qualified_name(&t)
+                            .first()
+                            .copied()
+                            .or_else(|| crate::resolve::Resolver::new(&p.ws).resolve(&t, owner));
+                    written = Some(match found {
+                        Some(e) => {
+                            let r = super::refs::reference_text(p, e, owner)?;
+                            needs.extend(r.need);
+                            r.text
+                        }
+                        None => t,
+                    });
+                }
                 let t = build_declaration(
                     k,
                     name.as_deref(),
                     short_name.as_deref(),
-                    type_text.as_deref(),
+                    written.as_deref(),
                     multiplicity.as_deref(),
                     visibility.as_deref(),
                     direction.as_deref(),
                 )?;
+                let t = with_body(t, value.as_deref(), documentation.as_deref());
                 let label = format!(
                     "{k}{}",
                     name.as_deref().map(|n| format!(" {n}")).unwrap_or_default()
@@ -468,7 +492,7 @@ pub(super) fn plan_create(p: &Project, owner: Eid, op: &Op) -> PlanResult {
         },
         _ => None,
     };
-    let edits = insert_decls(doc, owner.el as usize, &[text], position, after_el)?;
+    let edits = super::refs::insert_with_imports(p, owner, &[text], &needs, position, after_el)?;
     p.validate(&edits)?;
     let owner_id = p.id_of(owner).unwrap_or_default().to_string();
     Ok(Plan {
@@ -482,4 +506,24 @@ pub(super) fn plan_create(p: &Project, owner: Eid, op: &Op) -> PlanResult {
         }],
         ..Plan::default()
     })
+}
+
+/// The declaration with a value (`= v`) and a `doc` body when given.
+fn with_body(decl: String, value: Option<&str>, documentation: Option<&str>) -> String {
+    let mut t = decl.trim_end().trim_end_matches(';').to_string();
+    if let Some(v) = value.map(str::trim).filter(|v| !v.is_empty()) {
+        t.push_str(&format!(" = {v}"));
+    }
+    match documentation.map(str::trim).filter(|d| !d.is_empty()) {
+        Some(d) => format!(
+            "{t} {{\n{}\n}}",
+            super::comment::new_comment_decl(
+                "doc",
+                &super::comment::escape_terminator(d),
+                "\n",
+                "  "
+            )
+        ),
+        None => format!("{t};"),
+    }
 }

@@ -149,73 +149,41 @@ impl Server {
         Dir { by_qn, qn }
     }
 
-    /// `model/plan`: `{intent, docVersions?, diagrams?}` to `{edit, plan, selection, description}` or `{refused}`.
-    /// Nothing is changed: the client applies the edit.
-    pub(crate) fn plan_request(&self, params: &Value) -> Result<Value, (ErrorCode, String)> {
-        let mut intent = params
-            .get("intent")
-            .cloned()
-            .ok_or((ErrorCode::InvalidParams, "missing intent".to_string()))?;
-        // Documents the client planned against must still be at that version.
-        if let Some(Value::Object(vs)) = params.get("docVersions") {
-            for (uri, v) in vs {
-                let key = canonical(uri);
-                if let (Some(want), Some(have)) = (v.as_i64(), self.versions.get(&key)) {
-                    if i64::from(*have) != want {
-                        return Ok(json!({
-                            "refused": format!("{uri} changed since the edit was planned (version {have}, planned against {want})."),
-                            "stale": true
-                        }));
+    /// The stable ID a reference of an intent stands for.
+    fn find_ref(&self, dir: &Dir, r: &Value) -> Option<String> {
+        match r {
+            Value::String(q) => dir.by_qn.get(q).cloned(),
+            Value::Object(o) => {
+                let key = canonical(o.get("uri")?.as_str()?);
+                let units = o.get("offset")?.as_u64()? as usize;
+                let text = self.text_of(&key)?;
+                let mut u = 0;
+                let mut byte = text.len();
+                for (i, c) in text.char_indices() {
+                    if u >= units {
+                        byte = i;
+                        break;
                     }
+                    u += c.len_utf16();
                 }
+                let slot = self.engine.ws.slot_of(&key)?;
+                let best = self
+                    .engine
+                    .ws
+                    .tree(slot)
+                    .elements
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, e)| e.span.start == byte)
+                    .min_by_key(|(_, e)| e.span.end)?;
+                self.ids.id_of(&key, best.0).map(str::to_string)
             }
+            _ => None,
         }
-        let dir = self.directory();
-        let find = |r: &Value| -> Option<String> {
-            match r {
-                Value::String(q) => dir.by_qn.get(q).cloned(),
-                Value::Object(o) => {
-                    let key = canonical(o.get("uri")?.as_str()?);
-                    let units = o.get("offset")?.as_u64()? as usize;
-                    let text = self.text_of(&key)?;
-                    let mut u = 0;
-                    let mut byte = text.len();
-                    for (i, c) in text.char_indices() {
-                        if u >= units {
-                            byte = i;
-                            break;
-                        }
-                        u += c.len_utf16();
-                    }
-                    let slot = self.engine.ws.slot_of(&key)?;
-                    let best = self
-                        .engine
-                        .ws
-                        .tree(slot)
-                        .elements
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, e)| e.span.start == byte)
-                        .min_by_key(|(_, e)| e.span.end)?;
-                    self.ids.id_of(&key, best.0).map(str::to_string)
-                }
-                _ => None,
-            }
-        };
-        resolve_refs(&mut intent, &find);
-        // Several operations (changes of one element) are planned against the same text and merged.
-        let mut items = match intent {
-            Value::Array(a) => a,
-            one => vec![one],
-        };
-        for i in &mut items {
-            resolve_names(i, &dir.by_qn);
-        }
-        let ops: Vec<Op> = items
-            .into_iter()
-            .map(serde_json::from_value)
-            .collect::<Result<_, _>>()
-            .map_err(|e| (ErrorCode::InvalidParams, format!("invalid intent: {e}")))?;
+    }
+
+    /// The project the request works on: every document as the server holds it, and the closed diagram files the client sent.
+    fn project_of(&self, params: &Value) -> Project {
         let mut files = Vec::new();
         let mut keys = self.all_keys();
         keys.sort();
@@ -248,7 +216,108 @@ impl Server {
                     .collect()
             })
             .unwrap_or_default();
-        let project = Project::new(&files, self.ids.sidecar()).with_diagrams(diagrams);
+        Project::new(&files, self.ids.sidecar()).with_diagrams(diagrams)
+    }
+
+    /// `model/preview`: read-only reports of the planner. `{kind: "findReplace", options}` is the list of
+    /// planned changes; `{kind: "deleteImpact", id, diagrams?, refs?}` is what deleting an element affects.
+    pub(crate) fn preview_request(&self, params: &Value) -> Result<Value, (ErrorCode, String)> {
+        let project = self.project_of(params);
+        match params.get("kind").and_then(Value::as_str) {
+            Some("findReplace") => {
+                let o = params.get("options").cloned().unwrap_or(Value::Null);
+                let text = |k: &str| o.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+                let flag = |k: &str| o.get(k).and_then(Value::as_bool).unwrap_or(false);
+                let opts = sysml_core::edit::FindReplaceOptions {
+                    find: text("find"),
+                    replace: text("replace"),
+                    scope: sysml_core::edit::Scope::parse(o.get("scope").and_then(Value::as_str)),
+                    match_case: flag("matchCase"),
+                    whole_word: flag("wholeWord"),
+                };
+                serde_json::to_value(project.preview_find_replace(&opts))
+                    .map_err(|e| (ErrorCode::InternalError, e.to_string()))
+            }
+            Some("deleteImpact") => {
+                let dir = self.directory();
+                let mut id = params.get("id").cloned().unwrap_or(Value::Null);
+                if let Value::Object(_) = id {
+                    id = json!({"$el": id["$el"].clone()});
+                    resolve_refs(&mut id, &|r| self.find_ref(&dir, r));
+                } else if let Some(q) = id.as_str().and_then(|q| dir.by_qn.get(q)) {
+                    id = Value::String(q.clone());
+                }
+                let id = id
+                    .as_str()
+                    .ok_or((ErrorCode::InvalidParams, "missing id".to_string()))?
+                    .to_string();
+                let refs: Vec<sysml_core::edit::DiagramRefs> = params
+                    .get("refs")
+                    .and_then(Value::as_array)
+                    .map(|a| {
+                        a.iter()
+                            .filter_map(|d| {
+                                Some(sysml_core::edit::DiagramRefs {
+                                    uri: d.get("uri")?.as_str()?.to_string(),
+                                    refs: d
+                                        .get("refs")?
+                                        .as_array()?
+                                        .iter()
+                                        .filter_map(|r| r.as_str().map(str::to_string))
+                                        .collect(),
+                                })
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                match project.delete_impact(&id, &refs) {
+                    Ok(r) => serde_json::to_value(r)
+                        .map_err(|e| (ErrorCode::InternalError, e.to_string())),
+                    Err(r) => Ok(json!({"refused": r.refused})),
+                }
+            }
+            _ => Err((ErrorCode::InvalidParams, "unknown preview kind".to_string())),
+        }
+    }
+
+    /// `model/plan`: `{intent, docVersions?, diagrams?}` to `{edit, plan, selection, description}` or `{refused}`.
+    /// Nothing is changed: the client applies the edit.
+    pub(crate) fn plan_request(&self, params: &Value) -> Result<Value, (ErrorCode, String)> {
+        let mut intent = params
+            .get("intent")
+            .cloned()
+            .ok_or((ErrorCode::InvalidParams, "missing intent".to_string()))?;
+        // Documents the client planned against must still be at that version.
+        if let Some(Value::Object(vs)) = params.get("docVersions") {
+            for (uri, v) in vs {
+                let key = canonical(uri);
+                if let (Some(want), Some(have)) = (v.as_i64(), self.versions.get(&key)) {
+                    if i64::from(*have) != want {
+                        return Ok(json!({
+                            "refused": format!("{uri} changed since the edit was planned (version {have}, planned against {want})."),
+                            "stale": true
+                        }));
+                    }
+                }
+            }
+        }
+        let dir = self.directory();
+        let find = |r: &Value| self.find_ref(&dir, r);
+        resolve_refs(&mut intent, &find);
+        // Several operations (changes of one element) are planned against the same text and merged.
+        let mut items = match intent {
+            Value::Array(a) => a,
+            one => vec![one],
+        };
+        for i in &mut items {
+            resolve_names(i, &dir.by_qn);
+        }
+        let ops: Vec<Op> = items
+            .into_iter()
+            .map(serde_json::from_value)
+            .collect::<Result<_, _>>()
+            .map_err(|e| (ErrorCode::InvalidParams, format!("invalid intent: {e}")))?;
+        let project = self.project_of(params);
         match plan_all(&project, &ops) {
             Err(r) => Ok(json!({"refused": r.refused})),
             Ok(plan) => {
