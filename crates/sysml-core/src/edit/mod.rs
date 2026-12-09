@@ -280,6 +280,80 @@ pub enum Op {
     // (nest, convert, replaceReference, reverse, duplicate, variability, include, move, deleteImpact)
 
     // @batch3-requirements-ops
+    /// Add `#Tag` prefixes and `@Annotation { a = v; }` members to an element.
+    AddMetadata {
+        id: String,
+        specs: Vec<tagging::MetadataSpec>,
+    },
+    /// Plan `base` (a statement-creating operation), then write metadata on the new statement,
+    /// which starts with `keyword`; names resolve from `owner`.
+    WithMetadata {
+        base: Box<Op>,
+        owner: String,
+        keyword: String,
+        specs: Vec<tagging::MetadataSpec>,
+    },
+    RemoveMetadata {
+        id: String,
+        names: Vec<String>,
+    },
+    /// Set (or, with null, remove) the value of a usage.
+    SetValue {
+        id: String,
+        value: Option<tagging::MetadataValue>,
+    },
+    /// `require constraint` or `assume constraint` in a requirement.
+    AddRequirementConstraint {
+        id: String,
+        which: String,
+        name: Option<String>,
+        expression: Option<String>,
+    },
+    AddStakeholder {
+        id: String,
+        #[serde(rename = "partUsage")]
+        part_usage: String,
+        name: Option<String>,
+    },
+    AddFramedConcern {
+        id: String,
+        name: Option<String>,
+        concern: Option<String>,
+    },
+    /// Verify a requirement in the verification case `to`, or in a new case named `create`.
+    Verify {
+        requirement: String,
+        to: Option<String>,
+        create: Option<String>,
+        owner: Option<String>,
+    },
+    RemoveVerify {
+        id: String,
+    },
+    RemoveSatisfy {
+        id: String,
+    },
+    Derivation {
+        original: String,
+        derived: Vec<String>,
+        owner: Option<String>,
+    },
+    RemoveDerivation {
+        id: String,
+        derived: Option<String>,
+    },
+    AddSection {
+        parent: String,
+        name: String,
+        appendix: Option<bool>,
+        after: Option<String>,
+        before: Option<String>,
+    },
+    AddParagraph {
+        id: String,
+        body: String,
+        after: Option<String>,
+    },
     // (tagging, requirement parts, requirements editor)
 
     // @batch3-behavior-ops
@@ -557,9 +631,22 @@ impl Project {
                 shorthand::plan_set_redefinition(self, by_id(id)?, refs)
             } // @batch3-structural-arms
 
-              // @batch3-requirements-arms
-
-              // @batch3-behavior-arms
+            // @batch3-requirements-arms
+            Op::AddMetadata { .. }
+            | Op::WithMetadata { .. }
+            | Op::RemoveMetadata { .. }
+            | Op::SetValue { .. }
+            | Op::AddRequirementConstraint { .. }
+            | Op::AddStakeholder { .. }
+            | Op::AddFramedConcern { .. }
+            | Op::Verify { .. }
+            | Op::RemoveVerify { .. }
+            | Op::RemoveSatisfy { .. }
+            | Op::Derivation { .. }
+            | Op::RemoveDerivation { .. }
+            | Op::AddSection { .. }
+            | Op::AddParagraph { .. } => requirements::dispatch(self, op),
+            // @batch3-behavior-arms
         }
     }
 
