@@ -1,0 +1,109 @@
+{
+ "'Flashlight Example'": [
+  "8-28"
+ ],
+ "'Flashlight Example'::OnOffCmd": [
+  "124-132",
+  "48-56",
+  "928-936"
+ ],
+ "'Flashlight Example'::Light": [
+  "1094-1099",
+  "1226-1231",
+  "174-179",
+  "73-78"
+ ],
+ "'Flashlight Example'::OnOffCmdPort": [
+  "238-250",
+  "526-538",
+  "92-104"
+ ],
+ "'Flashlight Example'::OnOffCmdPort::onOffCmd": [
+  "113-121"
+ ],
+ "'Flashlight Example'::LightPort": [
+  "149-158",
+  "697-706",
+  "759-768"
+ ],
+ "'Flashlight Example'::LightPort::light": [
+  "167-172"
+ ],
+ "'Flashlight Example'::context": [
+  "192-199"
+ ],
+ "'Flashlight Example'::context::user": [
+  "209-213",
+  "386-390"
+ ],
+ "'Flashlight Example'::context::user::onOffCmdPort": [
+  "224-236",
+  "391-403"
+ ],
+ "'Flashlight Example'::context::userToFlashlight": [
+  "361-377"
+ ],
+ "'Flashlight Example'::context::flashlight": [
+  "407-417",
+  "490-500"
+ ],
+ "'Flashlight Example'::context::flashlight::onOffCmdPort": [
+  "418-430",
+  "511-523"
+ ],
+ "'Flashlight Example'::context::flashlight::lightPort": [
+  "686-695"
+ ],
+ "'Flashlight Example'::context::reflectingSource": [
+  "720-736"
+ ],
+ "'Flashlight Example'::context::reflectingSource::lightPort": [
+  "747-756"
+ ],
+ "'Flashlight Example'::illuminateRegion": [
+  "263-279",
+  "444-460",
+  "555-571",
+  "785-801",
+  "871-887"
+ ],
+ "'Flashlight Example'::illuminateRegion::sendOnOffCmd": [
+  "280-292",
+  "899-911",
+  "979-991"
+ ],
+ "'Flashlight Example'::illuminateRegion::sendOnOffCmd::onOffCmd": [
+  "918-926",
+  "992-1000"
+ ],
+ "'Flashlight Example'::illuminateRegion::onOffCmdFlow": [
+  "461-473",
+  "961-973"
+ ],
+ "'Flashlight Example'::illuminateRegion::produceDirectedLight": [
+  "1004-1024",
+  "1047-1067",
+  "1139-1159",
+  "572-592"
+ ],
+ "'Flashlight Example'::illuminateRegion::produceDirectedLight::onOffCmd": [
+  "1025-1033",
+  "1073-1081"
+ ],
+ "'Flashlight Example'::illuminateRegion::produceDirectedLight::light": [
+  "1087-1092",
+  "1160-1165"
+ ],
+ "'Flashlight Example'::illuminateRegion::lightFlow": [
+  "1124-1133"
+ ],
+ "'Flashlight Example'::illuminateRegion::reflectLight": [
+  "1169-1181",
+  "1201-1213",
+  "802-814"
+ ],
+ "'Flashlight Example'::illuminateRegion::reflectLight::light": [
+  "1182-1187",
+  "1219-1224"
+ ]
+}
