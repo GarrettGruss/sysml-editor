@@ -210,8 +210,27 @@ fn release_examples_validate_without_panics() {
         checked += 1;
     }
     assert!(checked > 50, "only {checked} files checked");
-    assert!(
-        errors < 20,
-        "{errors} specification errors in the release examples"
-    );
+    assert_eq!(errors, 3, "specification errors in the release examples");
+}
+
+/// Dense mutual wildcard imports must not make resolution exponential.
+#[test]
+fn dense_mutual_recursive_imports_resolve_fast() {
+    let n = 12;
+    let mut src = String::new();
+    for i in 0..n {
+        src.push_str(&format!("package P{i} {{\n  part def D{i};\n"));
+        for j in (0..n).filter(|j| *j != i) {
+            src.push_str(&format!(
+                "  public import P{j}::**;\n  public import P{j}::*;\n"
+            ));
+        }
+        src.push_str("}\n");
+    }
+    src.push_str("package U { import P0::*; part a : D11; part b : Missing; }\n");
+    let start = std::time::Instant::now();
+    let m = messages(&src);
+    let secs = start.elapsed().as_secs_f64();
+    assert_eq!(m.len(), 1, "{m:?}");
+    assert!(secs < 1.0, "took {secs:.2} s");
 }

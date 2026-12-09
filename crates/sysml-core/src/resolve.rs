@@ -43,6 +43,10 @@ pub struct Resolver<'w> {
     ws: &'w Workspace,
     target_memo: RefCell<HashMap<Eid, Vec<Eid>>>,
     exported_memo: RefCell<HashMap<(Eid, String, bool), Vec<Eid>>>,
+    /// Results computed across a cycle cut, valid only within one top-level query.
+    scratch_exp: RefCell<HashMap<(Eid, String, bool), Vec<Eid>>>,
+    scratch_via: RefCell<HashMap<(Eid, String), Vec<Eid>>>,
+    depth: Cell<u32>,
     via_memo: RefCell<HashMap<(Eid, String), Vec<Eid>>>,
     super_memo: RefCell<HashMap<Eid, Vec<Eid>>>,
     super_busy: RefCell<HashSet<Eid>>,
@@ -57,6 +61,9 @@ impl<'w> Resolver<'w> {
             ws,
             target_memo: RefCell::default(),
             exported_memo: RefCell::default(),
+            scratch_exp: RefCell::default(),
+            scratch_via: RefCell::default(),
+            depth: Cell::new(0),
             via_memo: RefCell::default(),
             super_memo: RefCell::default(),
             super_busy: RefCell::default(),
@@ -77,6 +84,17 @@ impl<'w> Resolver<'w> {
     /// All candidates for a name, in priority order: the innermost lexical scope that yields
     /// any match wins. More than one result means the name is ambiguous.
     pub fn resolve_all(&self, name: &str, from: Eid) -> Vec<Eid> {
+        self.depth.set(self.depth.get() + 1);
+        let r = self.resolve_all_inner(name, from);
+        self.depth.set(self.depth.get() - 1);
+        if self.depth.get() == 0 {
+            self.scratch_exp.borrow_mut().clear();
+            self.scratch_via.borrow_mut().clear();
+        }
+        r
+    }
+
+    fn resolve_all_inner(&self, name: &str, from: Eid) -> Vec<Eid> {
         let mut segs = split_qualified(name);
         if segs.is_empty() {
             return Vec::new();
@@ -177,6 +195,9 @@ impl<'w> Resolver<'w> {
         }
         let eq = self.equivalents(ns);
         let key = (eq[0], seg.to_string(), all);
+        if let Some(m) = self.scratch_exp.borrow().get(&key) {
+            return m.clone();
+        }
         if let Some(m) = self.exported_memo.borrow().get(&key) {
             return m.clone();
         }
@@ -184,6 +205,8 @@ impl<'w> Resolver<'w> {
         let result = self.exported_uncached(ns, &eq, seg, guard, all);
         if self.cuts.get() == before {
             self.exported_memo.borrow_mut().insert(key, result.clone());
+        } else {
+            self.scratch_exp.borrow_mut().insert(key, result.clone());
         }
         result
     }
@@ -340,6 +363,9 @@ impl<'w> Resolver<'w> {
             return Vec::new();
         }
         let key = (imp, seg.to_string());
+        if let Some(m) = self.scratch_via.borrow().get(&key) {
+            return m.clone();
+        }
         if let Some(m) = self.via_memo.borrow().get(&key) {
             return m.clone();
         }
@@ -347,6 +373,8 @@ impl<'w> Resolver<'w> {
         let result = self.via_import_uncached(imp, seg, guard);
         if self.cuts.get() == before {
             self.via_memo.borrow_mut().insert(key, result.clone());
+        } else {
+            self.scratch_via.borrow_mut().insert(key, result.clone());
         }
         result
     }

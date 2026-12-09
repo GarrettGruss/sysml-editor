@@ -95,8 +95,15 @@ impl Library {
     /// yields an empty library.
     pub fn embedded() -> Arc<Library> {
         static LIB: OnceLock<Arc<Library>> = OnceLock::new();
-        LIB.get_or_init(|| Arc::new(Library::load_embedded().unwrap_or_else(|_| Library::empty())))
-            .clone()
+        LIB.get_or_init(|| {
+            Arc::new(Library::load_embedded().unwrap_or_else(|e| {
+                eprintln!(
+                    "warning: embedded library snapshot is unusable ({e}); using an empty library"
+                );
+                Library::empty()
+            }))
+        })
+        .clone()
     }
 
     /// True when the snapshot holds no documents (the library sources were missing at build time).

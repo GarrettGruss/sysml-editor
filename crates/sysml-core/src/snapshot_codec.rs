@@ -269,23 +269,27 @@ pub fn decode(bytes: &[u8]) -> Result<(String, Vec<LibraryDoc>), String> {
     for _ in 0..n {
         let len = r.usize()?;
         let s = payload
-            .get(r.pos..r.pos + len)
+            .get(r.pos..r.pos.checked_add(len).ok_or("bad length")?)
             .ok_or("truncated snapshot")?;
         r.strings
             .push(std::str::from_utf8(s).map_err(|e| e.to_string())?);
         r.pos += len;
     }
     let ndocs = r.usize()?;
-    let mut docs = Vec::with_capacity(ndocs);
+    let mut docs = Vec::with_capacity(ndocs.min(payload.len() - r.pos));
     for _ in 0..ndocs {
         let path = r.str()?;
         let nel = r.usize()?;
         let nroots = r.usize()?;
-        let mut roots = Vec::with_capacity(nroots);
+        let mut roots = Vec::with_capacity(nroots.min(payload.len() - r.pos));
         for _ in 0..nroots {
-            roots.push(r.usize()?);
+            let x = r.usize()?;
+            if x >= nel {
+                return Err("root index out of range".into());
+            }
+            roots.push(x);
         }
-        let mut elements = Vec::with_capacity(nel);
+        let mut elements = Vec::with_capacity(nel.min(payload.len() - r.pos));
         for _ in 0..nel {
             let mut e = Element {
                 kind: r.str()?,
@@ -301,10 +305,14 @@ pub fn decode(bytes: &[u8]) -> Result<(String, Vec<LibraryDoc>), String> {
             e.qualified_name = r.opt_str()?;
             e.owner = match r.usize()? {
                 0 => None,
-                o => Some(o - 1),
+                o if o <= nel => Some(o - 1),
+                _ => return Err("owner index out of range".into()),
             };
             let nc = r.usize()?;
-            e.children = (0..nc).map(|_| r.usize()).collect::<R<_>>()?;
+            e.children = (0..nc).map(|_| r.usize()).collect::<R<Vec<_>>>()?;
+            if e.children.iter().any(|c| *c >= nel) {
+                return Err("child index out of range".into());
+            }
             e.span = r.span()?;
             e.name_span = r.opt_span()?;
             e.types = r.strs()?;

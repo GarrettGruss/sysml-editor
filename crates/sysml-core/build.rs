@@ -38,6 +38,21 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+fn collect_rs(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let mut entries: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
+    entries.sort();
+    for p in entries {
+        if p.is_dir() {
+            collect_rs(&p, out);
+        } else if p.extension().and_then(|e| e.to_str()) == Some("rs") {
+            out.push(p);
+        }
+    }
+}
+
 fn main() {
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let out_dir = PathBuf::from(std::env::var("OUT_DIR").unwrap());
@@ -76,6 +91,22 @@ fn main() {
             path: rel.clone(),
             tree: model::ElementTree::build(&parsed.cst),
         });
+    }
+    // Parser or model changes change the snapshot version.
+    for rel in [
+        "src/lexer.rs",
+        "src/cst.rs",
+        "src/syntax_kind.rs",
+        "src/snapshot_codec.rs",
+    ] {
+        hash_input.extend(std::fs::read(manifest.join(rel)).unwrap_or_default());
+    }
+    for sub in ["src/parser", "src/model"] {
+        let mut srcs = Vec::new();
+        collect_rs(&manifest.join(sub), &mut srcs);
+        for f in srcs {
+            hash_input.extend(std::fs::read(f).unwrap_or_default());
+        }
     }
     let bytes = if docs.is_empty() {
         println!(
