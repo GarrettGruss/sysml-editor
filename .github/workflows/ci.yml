@@ -18,6 +18,11 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
+      - name: sysml validate exit codes
+        run: |
+          cargo build -p sysml-cli
+          target/debug/sysml validate test/cli-validate/clean
+          if target/debug/sysml validate test/cli-validate/error; then echo "expected non-zero exit"; exit 1; fi
 
   # D125 parity gate: the Rust parser against the ANTLR reference (about 3 minutes with a warm cache).
   parser-parity:

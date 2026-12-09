@@ -160,7 +160,7 @@
       "type": "object",
       "required": ["files", "summary"],
       "additionalProperties": false,
-      "properties": { "files": { "type": "integer", "minimum": 0 }, "summary": { "$ref": "#/$defs/Summary" } },
+      "properties": { "files": { "type": "integer", "minimum": 0 }, "summary": { "$ref": "#/$defs/Summary", "description": "Counts after --rule filtering, before --max-diagnostics." }, "truncated": { "const": true, "description": "Present only when --max-diagnostics cut the diagnostics list." } },
       "examples": [{ "files": 12, "summary": { "errors": 1, "warnings": 2 } }]
     },
     "CreateResult": {

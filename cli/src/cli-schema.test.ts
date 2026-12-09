@@ -39,6 +39,31 @@ describe.skipIf(!hasCargo)("sysml Rust CLI against schemas/cli.schema.json", () 
     expect(env.exitCode).toBe(r.status);
   });
 
+  describe("validate", () => {
+    const fx = (d: string) => join(root, "test/cli-validate", d);
+    const vr = () => ajv.getSchema(`${schema.$id}#/$defs/ValidateResult`)!;
+    const go = (d: string, ...extra: string[]) => {
+      const r = run("validate", "--format", "json", "--workspace", fx(d), ...extra);
+      const env = JSON.parse(r.stdout);
+      expect(validate(env), JSON.stringify(validate.errors)).toBe(true);
+      expect(vr()(env.data), JSON.stringify(vr().errors)).toBe(true);
+      expect(env.exitCode).toBe(r.status);
+      return env;
+    };
+    it("clean fixture exits 0", () => expect(go("clean").exitCode).toBe(0));
+    it("warning-only fixture exits 0, or 1 with --fail-on warning", () => {
+      expect(go("warning").exitCode).toBe(0);
+      expect(go("warning", "--fail-on", "warning").exitCode).toBe(1);
+    });
+    it("error fixture exits 1", () => expect(go("error").exitCode).toBe(1));
+    it("--rule filters and --max-diagnostics flags truncation", () => {
+      expect(go("warning", "--rule", "nope").diagnostics).toHaveLength(0);
+      const env = go("warning", "--max-diagnostics", "1");
+      expect(env.diagnostics).toHaveLength(1);
+      expect(env.data.truncated).toBe(true);
+    });
+  });
+
   it("parse data matches ParseResult", () => {
     const env = JSON.parse(run("parse", "--format", "json", "--workspace", ws).stdout);
     const v = ajv.getSchema(`${schema.$id}#/$defs/ParseResult`)!;
