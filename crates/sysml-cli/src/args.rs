@@ -136,6 +136,11 @@ pub enum Command {
         #[command(flatten)]
         server: ServerSel,
     },
+    /// Work with diagram files
+    Diagram {
+        #[command(subcommand)]
+        action: DiagramAction,
+    },
     /// Run a model tool by name
     Tool {
         name: String,
@@ -170,6 +175,15 @@ pub enum ServerSub {
     Status,
 }
 
+#[derive(Subcommand, Debug)]
+pub enum DiagramAction {
+    /// Migrate diagram files to version 2 (stable IDs); the original is kept as FILE.v1.bak
+    Migrate {
+        #[arg(required = true)]
+        files: Vec<PathBuf>,
+    },
+}
+
 impl Command {
     /// The `command` value of the envelope.
     pub fn name(&self) -> &'static str {
@@ -181,6 +195,7 @@ impl Command {
             Command::Delete { .. } => "delete",
             Command::Set { .. } => "set",
             Command::Relate { .. } => "relate",
+            Command::Diagram { .. } => "diagram",
             Command::Tool { .. } => "tool",
             Command::Server { .. } => "server",
         }
