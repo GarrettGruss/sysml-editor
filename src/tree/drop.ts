@@ -1,5 +1,5 @@
 /** Moving an element by dropping it in the tree (D118). Pure: the move itself goes through the model service. */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { resolveNode, isFileNode, isFolderNode, isErrorNode, type ModelNode } from "./tree-model.js";
 import { inLibraryFolder } from "./filters.js";
 import { isLibraryUri } from "../model/index.js";
@@ -13,7 +13,7 @@ export interface DropMove {
 export type DropPlan = { ok: true; moves: DropMove[] } | { ok: false; reason: string };
 
 /** The elements named by the dragged qualified names, moved into the element the drop landed on; the first problem refuses the whole drop. */
-export function planTreeDrop(index: ModelIndex, names: readonly string[], target: ModelNode | undefined, libraryFolders: readonly string[] = []): DropPlan {
+export function planTreeDrop(index: ModelReader, names: readonly string[], target: ModelNode | undefined, libraryFolders: readonly string[] = []): DropPlan {
   if (!target) return { ok: false, reason: "Drop the element onto another element in the tree." };
   if (isFolderNode(target) || isFileNode(target) || isErrorNode(target) || target.kind) return { ok: false, reason: "Drop onto an element: a folder or file cannot own a moved declaration." };
   const owner = resolveNode(index, target);

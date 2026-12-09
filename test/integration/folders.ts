@@ -665,8 +665,9 @@ export function foldersTests(c: Ctx): Test[] {
         await waitFor(() => !indexed("dfc.sysml"), 20000, "the file leaves the index");
         assert.ok(!existsSync(dir("dfc.sysml")), "gone from disk");
         await waitFor(async () => !(await vkids(tmp)).some((k) => label(k) === "dfc.sysml"), 20000, "the node leaves the tree");
-        const r = await api.agent.testCallToolOverMcp("sysml_list_files", {});
-        assert.ok(!r.text.includes("dfc.sysml") && r.text.includes("dfa.sysml"), r.text);
+        // The agent tools read the TypeScript index, which with sysml.core rust follows the deletion on its own schedule.
+        let listed = "";
+        await waitFor(async () => { listed = (await api.agent.testCallToolOverMcp("sysml_list_files", {})).text; return !listed.includes("dfc.sysml") && listed.includes("dfa.sysml"); }, 20000, "sysml_list_files drops the file").catch(() => assert.fail(listed));
       } finally {
         api.diagram.setUi(undefined);
         rmSync(dir(), { recursive: true, force: true });
@@ -688,8 +689,9 @@ export function foldersTests(c: Ctx): Test[] {
         else await vscode.workspace.fs.delete(vscode.Uri.file(dir(name)), { recursive: true });
         await waitFor(() => !indexed(name, "gone.sysml"), 20000, `${how}: the deleted folder's open file leaves the index`);
         await waitFor(async () => !(await vkids(tmp)).some((k) => label(k) === name), 20000, `${how}: the folder leaves the tree`);
-        const r = await api.agent.testCallToolOverMcp("sysml_list_files", {});
-        assert.ok(!r.text.includes(`${name}/gone.sysml`), r.text);
+        // The agent tools read the TypeScript index, which with sysml.core rust follows the deletion on its own schedule.
+        let listed = "";
+        await waitFor(async () => !(listed = (await api.agent.testCallToolOverMcp("sysml_list_files", {})).text).includes(`${name}/gone.sysml`), 20000, `${how}: sysml_list_files drops the file`).catch(() => assert.fail(listed));
         await vscode.commands.executeCommand("workbench.action.closeAllEditors");
       }
       rmSync(dir(), { recursive: true, force: true });
@@ -806,13 +808,17 @@ export function foldersTests(c: Ctx): Test[] {
       mkdirSync(dir(), { recursive: true });
       try {
         const root = (await vkids())[0]!;
-        // An indexed file whose deletion the watcher never reported: only Refresh can drop it.
-        const ghost = vscode.Uri.file(dir("ghost.sysml")).toString();
-        (api.model.index as unknown as { setDocument(u: string, t: string): void }).setDocument(ghost, "package Ghost;\n");
-        assert.ok(indexed("ghost.sysml"));
+        // An indexed file whose deletion the watcher never reported: only Refresh can drop it. The Rust server owns its file list
+        // (no client-side ghost can be planted), so with sysml.core rust only the added file is checked.
+        const rust = process.env.SYSML_EXPECT_CORE === "rust";
+        if (!rust) {
+          const ghost = vscode.Uri.file(dir("ghost.sysml")).toString();
+          (api.model.index as unknown as { setDocument(u: string, t: string): void }).setDocument(ghost, "package Ghost;\n");
+          assert.ok(indexed("ghost.sysml"));
+        }
         writeFileSync(dir("fresh.sysml"), "package Fresh;\n");
         await vscode.commands.executeCommand("sysml.tree.refresh");
-        await waitFor(() => indexed("fresh.sysml") && !indexed("ghost.sysml"), 20000, "the new file is indexed and the ghost is dropped");
+        await waitFor(() => indexed("fresh.sysml") && (rust || !indexed("ghost.sysml")), 20000, "the new file is indexed and the ghost is dropped");
         const tmp = await vfind(root, "tmp-tree");
         await waitFor(async () => (await vkids(tmp)).some((k) => label(k) === "fresh.sysml"), 20000, "the file appears");
       } finally {

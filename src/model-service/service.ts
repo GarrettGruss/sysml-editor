@@ -134,6 +134,8 @@ export interface ModelHost {
   writeBlocker?(uri: string): string | undefined;
   /** With `sysml.core` rust: plan an operation on the server (`model/plan`); the plan is applied by `applyAndSave` like any other. */
   serverPlan?(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[]): Promise<PlanResult>;
+  /** With the Rust core: the text the server's model holds for a document (what a server plan was computed from). */
+  planText?(uri: string): string | undefined;
   /** How many plans the server has made, and a note that an edit was planned locally (it must not happen with the Rust core). */
   /** With `sysml.core` rust: a read-only report of the planner (`model/preview`: find and replace list, delete impact). */
   serverPreview?(params: object): Promise<unknown>;
@@ -280,8 +282,20 @@ export class ModelService {
     let root = el;
     while (root.owner) root = root.owner;
     if (state.model.roots.includes(root)) return el;
-    if (el.qualifiedName === undefined) return undefined;
-    return this.index.findByQualifiedName(el.qualifiedName).find((x) => x.kind === el.kind && x.uri === el.uri);
+    if (el.qualifiedName !== undefined) return this.index.findByQualifiedName(el.qualifiedName).find((x) => x.kind === el.kind && x.uri === el.uri);
+    // An unnamed element of another model of the same text (the Rust server's mirror, #536): the one declared at the same place.
+    if (state.text === undefined) return undefined;
+    const at = (list: readonly Element[]): Element | undefined => {
+      for (const x of list) {
+        if (x.kind === el.kind && x.range.start.offset === el.range.start.offset && x.range.end.offset === el.range.end.offset) return x;
+        if (x.range.start.offset <= el.range.start.offset && el.range.end.offset <= x.range.end.offset) {
+          const hit = at(x.members);
+          if (hit) return hit;
+        }
+      }
+      return undefined;
+    };
+    return at(state.model.roots);
   }
 
   private spot(uri: string): SourceSpot | undefined {
@@ -357,7 +371,7 @@ export class ModelService {
       const present = new Map<string, string | undefined>();
       const written = new Set([...p.edits.map((e) => e.uri), ...(p.diagramUpdates?.map((u) => u.uri) ?? [])]);
       for (const s of sources) if (written.has(s.uri)) present.set(s.uri, await this.host.currentText(s.uri));
-      if (!isPlanCurrent((u) => (present.has(u) ? present.get(u) : this.index.getDocument(u)?.text), p)) {
+      if (!isPlanCurrent((u) => (present.has(u) ? present.get(u) : (this.host.planText?.(u) ?? this.index.getDocument(u)?.text)), p)) {
         continue;
       }
       const base = new Map<string, string>();

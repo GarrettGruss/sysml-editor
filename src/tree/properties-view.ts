@@ -2,7 +2,7 @@
 import { randomBytes } from "node:crypto";
 import * as vscode from "vscode";
 import { logEvent, noopLogger, type Logger } from "../logger.js";
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { nodeAtOffset, nodeForElement, resolveNode, type ModelNode } from "./tree-model.js";
 import { uriKey } from "../workspace/uri-key.js";
 import { PropertiesModel, handlePropertiesMessage, parsePropertiesMessage, type PropertiesEdits, type PropertiesState } from "../model-service/properties.js";
@@ -64,7 +64,7 @@ export class PropertiesViewProvider implements vscode.WebviewViewProvider {
 }
 
 export interface PropertiesWiring {
-  index: ModelIndex;
+  index: ModelReader;
   provider: PropertiesViewProvider;
   treeView: vscode.TreeView<ModelNode>;
   blocker: (uri: string) => string | undefined;

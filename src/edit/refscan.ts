@@ -1,4 +1,4 @@
-import { quoteName, splitQualified, unquoteName, type Element, type ModelIndex } from "../model/index.js";
+import { quoteName, splitQualified, unquoteName, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { declarationTokens, findRuns, nameTokens, type Run } from "./decl.js";
 import { isName, positionOf, tokenize, type Tok } from "./text.js";
 import type { SourceLocation } from "./types.js";
@@ -45,7 +45,7 @@ const SUPER_DEPTH = 8;
 export class Inherit {
   private readonly memo = new Map<Element, Element[]>();
   private readonly resolved = new Map<Element, Map<string, Element[]>>();
-  constructor(private readonly index: ModelIndex) {}
+  constructor(private readonly index: ModelReader) {}
 
   /** `index.resolveAll`, remembered per scope and name for the lifetime of this object (one scan). */
   resolveAll(text: string, scope: Element): Element[] {
@@ -101,7 +101,7 @@ export class Inherit {
 }
 
 /** Resolve each segment prefix of a qualified name or feature chain; undefined where unjudgeable. */
-export function resolvePrefixes(index: ModelIndex, inh: Inherit, segs: string[], scope: Element, targets?: ReadonlySet<Element>): (Element | undefined)[] {
+export function resolvePrefixes(index: ModelReader, inh: Inherit, segs: string[], scope: Element, targets?: ReadonlySet<Element>): (Element | undefined)[] {
   const out: (Element | undefined)[] = [];
   for (let i = 0; i < segs.length; i++) {
     const seg = segs[i]!;
@@ -174,7 +174,7 @@ export interface WalkOptions {
  * element and locate the tokens in the declaration with the lexer. Documents with syntax errors
  * are returned as skipped.
  */
-export function walkReferences(index: ModelIndex, visit: (v: RefVisit) => void, opts: WalkOptions = {}): { skippedDocuments: string[] } {
+export function walkReferences(index: ModelReader, visit: (v: RefVisit) => void, opts: WalkOptions = {}): { skippedDocuments: string[] } {
   const inh = opts.inherit ?? new Inherit(index);
   const skippedDocuments: string[] = [];
   for (const uri of index.uris()) {

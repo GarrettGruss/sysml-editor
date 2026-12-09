@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { downloadAndUnzipVSCode, resolveCliArgsFromVSCodeExecutablePath, runTests } from "@vscode/test-electron";
@@ -45,6 +45,9 @@ async function run(): Promise<void> {
 
   if (!vsix) {
     if (process.env.SYSML_RUST_ONLY) return runRustCore(version, root);
+    // The Model view run below needs the pristine fixture: the main run edits the workspace.
+    const pristine = mkdtempSync(path.join(os.tmpdir(), "sysml-fixture-"));
+    cpSync(workspace, pristine, { recursive: true });
     // A fresh user-data dir per run: the UI-control tests write a user setting that must not outlive the run.
     const userData = mkdtempSync(path.join(os.tmpdir(), "sysml-user-data-"));
     disableLocalHistory(userData);
@@ -57,6 +60,7 @@ async function run(): Promise<void> {
     });
     await runRustCore(version, root);
     await runRustCore(version, root, "compare");
+    await runModelViewRust(version, root, pristine, artifacts);
     return;
   }
 
@@ -110,6 +114,26 @@ async function runRustCore(version: string, root: string, core: "rust" | "compar
     extensionDevelopmentPath: root,
     extensionTestsPath: path.resolve(__dirname, core === "rust" ? "rust-core" : "compare-core"),
     launchArgs: [workspace, "--disable-extensions", "--user-data-dir", userData, "--disable-workspace-trust", "--no-sandbox", "--disable-gpu"],
+  });
+}
+
+/** Names (prefixes) of the Model view integration tests that run in both modes (#536). */
+const MODEL_VIEW_TESTS = "^(the tree starts|the Model view and the Properties view|the top-level elements|files under sysml.exclude|a file that never parsed|children of a part def|unsaved edit adds|syntax error keeps|sysml.goToDefinition selects|cursor on a declaration|Tree options|Elements view|Filter|Diagrams view|Targeted refresh|New SysML File|Search|All view|Delete File|Deleting a folder|New File|Refresh)";
+
+/** The Model view tests again in a window with `sysml.core: rust`: the same tests must pass in both modes. */
+async function runModelViewRust(version: string, root: string, fixture: string, artifacts: string): Promise<void> {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "sysml-model-view-rust-"));
+  const workspace = path.join(tmp, "ws");
+  const userData = path.join(tmp, "user-data");
+  cpSync(fixture, workspace, { recursive: true });
+  mkdirSync(path.join(userData, "User"), { recursive: true });
+  writeFileSync(path.join(userData, "User", "settings.json"), JSON.stringify({ "workbench.localHistory.enabled": false, "sysml.core": "rust" }, null, 2) + "\n");
+  await runTests({
+    version,
+    extensionDevelopmentPath: root,
+    extensionTestsPath: path.resolve(__dirname, "index"),
+    launchArgs: [workspace, "--disable-extensions", "--user-data-dir", userData, "--disable-workspace-trust", "--no-sandbox", "--disable-gpu"],
+    extensionTestsEnv: { SYSML_EXPECT_EXTENSION_PATH: root, SYSML_TEST_ARTIFACTS: artifacts, SYSML_USER_DATA: userData, SYSML_TEST_GREP: MODEL_VIEW_TESTS, SYSML_EXPECT_CORE: "rust" },
   });
 }
 

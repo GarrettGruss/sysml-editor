@@ -38,6 +38,13 @@ export interface ModelChangeEvent {
   uris: string[];
 }
 
+/**
+ * The read side of a model that the Model view, the Properties view and the element-detail consumers (inherited
+ * members, related groups, expression labels) use. `ModelIndex` is one; with `sysml.core: rust` the client's mirror of
+ * the server's model (`ServerIndex`, src/client/server-index.ts) is the other, so those consumers never build the TS index.
+ */
+export type ModelReader = Pick<ModelIndex, "uris" | "getDocument" | "onDidChange" | "resolve" | "resolveAll" | "findByQualifiedName" | "isReadOnly" | "settled" | "pendingDetails"> & { readonly revision: number };
+
 export interface Disposable {
   dispose(): void;
 }

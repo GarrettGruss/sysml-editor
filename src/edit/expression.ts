@@ -4,7 +4,7 @@
  * span is read from the declaration's tokens; `planSetExpression` replaces only that slice, and the edited file is
  * parsed again, so text that does not parse (or names something that does not exist) is refused. Nothing here imports `vscode`.
  */
-import { type Element, type ModelIndex } from "../model/index.js";
+import { type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { checkElement, describeElement } from "./guard.js";
 import { applyEdits, detectIndentUnit, isCode, lineIndent, tokenize, type Tok } from "./text.js";
 import { fail, type PlanResult, type TextEdit } from "./types.js";
@@ -37,7 +37,7 @@ function headerTokens(text: string, el: Element): Tok[] {
 }
 
 /** A refusal (no expression can be read or created here) is a string. */
-export function expressionSpan(index: ModelIndex, el: Element): ExpressionSpan | string {
+export function expressionSpan(index: ModelReader, el: Element): ExpressionSpan | string {
   const state = index.getDocument(el.uri);
   if (!state) return "The element's file is not loaded.";
   const label = describeElement(el);
@@ -101,7 +101,7 @@ export function expressionSpan(index: ModelIndex, el: Element): ExpressionSpan |
 }
 
 /** The expression text of an element (undefined when it has none or cannot have one). */
-export function expressionText(index: ModelIndex, el: Element): string | undefined {
+export function expressionText(index: ModelReader, el: Element): string | undefined {
   const s = expressionSpan(index, el);
   return typeof s === "string" || !s.exists ? undefined : s.text.replace(/\s*\r?\n\s*/g, " ").trim();
 }

@@ -29,6 +29,11 @@ export class VsCodeModelHost implements ModelHost {
   service?: ModelService;
   /** With `sysml.core` rust: the server's edit planner (`model/plan`); the plans it returns are applied by `applyAndSave`. */
   planner?: ServerPlanner;
+  /** With `sysml.core` rust: the server's text of a document (the client's mirror of its model). */
+  serverText?: (uri: string) => string | undefined;
+  planText(uri: string): string | undefined {
+    return this.planner ? this.serverText?.(uri) : undefined;
+  }
   /** Plans made by the TypeScript planner while the Rust core is on (there must be none). */
   localPlans: string[] = [];
   serverPlanCount(): number | undefined {
