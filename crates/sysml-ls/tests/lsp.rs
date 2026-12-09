@@ -28,7 +28,11 @@ impl Client {
         c
     }
 
-    fn request(&mut self, method: &str, params: Value) {
+    fn request(&mut self, method: &str, params: Value) -> Value {
+        self.try_request(method, params).expect("request failed")
+    }
+
+    fn try_request(&mut self, method: &str, params: Value) -> Result<Value, Value> {
         let id = self.next;
         self.next += 1;
         self.conn
@@ -47,7 +51,7 @@ impl Client {
                 .unwrap()
             {
                 if r.id == id.into() {
-                    return;
+                    return r.response_result.map_err(|e| json!(e.message));
                 }
             }
         }
@@ -140,6 +144,56 @@ fn open_change_close() {
     c.stop();
 }
 
+fn watched(c: &Client, uri: &str, typ: u32) {
+    c.notify(
+        "workspace/didChangeWatchedFiles",
+        json!({"changes": [{"uri": uri, "type": typ}]}),
+    );
+}
+
+#[test]
+fn watched_files_reload_and_delete() {
+    let dir = tmp("watch");
+    let a = dir.join("a.sysml");
+    let b = dir.join("b.sysml");
+    std::fs::write(&b, "package App { import Lib::*; part e : Engine; }").unwrap();
+    let (ua, ub) = (
+        format!("file://{}", a.display()),
+        format!("file://{}", b.display()),
+    );
+    let c = Client::start(&dir);
+    assert!(!c.diags(&ub).is_empty());
+    std::fs::write(&a, "package Lib { part def Engine; }").unwrap();
+    watched(&c, &ua, 1);
+    assert!(c.diags(&ub).is_empty());
+    std::fs::remove_file(&a).unwrap();
+    watched(&c, &ua, 3);
+    assert!(!c.diags(&ub).is_empty());
+    std::fs::remove_file(&b).unwrap();
+    watched(&c, &ub, 3);
+    assert!(c.diags(&ub).is_empty());
+    c.stop();
+}
+
+#[test]
+fn exit_without_shutdown_is_code_1() {
+    let dir = tmp("exit");
+    let (server, conn) = Connection::memory();
+    let handle = std::thread::spawn(move || sysml_ls::run(&server).unwrap());
+    let mut c = Client {
+        conn,
+        handle: None,
+        next: 1,
+    };
+    c.request(
+        "initialize",
+        json!({"capabilities": {}, "workspaceFolders": [{"uri": format!("file://{}", dir.display()), "name": "w"}]}),
+    );
+    c.notify("initialized", json!({}));
+    c.notify("exit", Value::Null);
+    assert_eq!(handle.join().unwrap(), 1);
+}
+
 #[test]
 fn dependent_file_updates() {
     let dir = tmp("dep");
@@ -157,5 +211,91 @@ fn dependent_file_updates() {
     assert_eq!(codes(&c.diags(&ub)), ["unresolved-name"]);
     c.change(&ua, "package Lib { part def Engine; }");
     assert!(c.diags(&ub).is_empty());
+    c.stop();
+}
+
+fn pos_of(text: &str, needle: &str) -> Value {
+    let i = text.find(needle).unwrap() + 1;
+    let line = text[..i].matches('\n').count();
+    let col = i - text[..i].rfind('\n').map_or(0, |n| n + 1);
+    json!({"line": line, "character": col})
+}
+
+fn nav_setup(name: &str, a: &str, b: &str) -> (Client, String, String) {
+    let dir = tmp(name);
+    std::fs::write(dir.join("a.sysml"), a).unwrap();
+    std::fs::write(dir.join("b.sysml"), b).unwrap();
+    let c = Client::start(&dir);
+    (
+        c,
+        format!("file://{}/a.sysml", dir.display()),
+        format!("file://{}/b.sysml", dir.display()),
+    )
+}
+
+const A: &str = "package Lib {\n  part def Engine;\n  part def 'My Part';\n}\n";
+const B: &str = "package App {\n  import Lib::*;\n  part e : Engine;\n}\n";
+
+#[test]
+fn definition_references_rename() {
+    let (mut c, ua, ub) = nav_setup("nav", A, B);
+    let d = c.request(
+        "textDocument/definition",
+        json!({"textDocument": {"uri": ub}, "position": pos_of(B, "Engine")}),
+    );
+    assert_eq!(d["uri"], ua);
+    assert_eq!(d["range"]["start"], json!({"line": 1, "character": 11}));
+    let r = c.request(
+        "textDocument/references",
+        json!({"textDocument": {"uri": ua}, "position": pos_of(A, "Engine"),
+               "context": {"includeDeclaration": true}}),
+    );
+    assert_eq!(r.as_array().unwrap().len(), 2);
+    let pkg = c.request(
+        "textDocument/references",
+        json!({"textDocument": {"uri": ua}, "position": pos_of(A, "Lib"),
+               "context": {"includeDeclaration": false}}),
+    );
+    assert_eq!(pkg.as_array().unwrap().len(), 1);
+    let prep = c.request(
+        "textDocument/prepareRename",
+        json!({"textDocument": {"uri": ub}, "position": pos_of(B, "Engine")}),
+    );
+    assert_eq!(prep["start"]["line"], 2);
+    let ed = c.request(
+        "textDocument/rename",
+        json!({"textDocument": {"uri": ub}, "position": pos_of(B, "Engine"), "newName": "Big Motor"}),
+    );
+    assert_eq!(ed["changes"][&ua][0]["newText"], "'Big Motor'");
+    assert_eq!(ed["changes"][&ub][0]["newText"], "'Big Motor'");
+    c.stop();
+}
+
+#[test]
+fn library_rename_rejected_and_no_definition() {
+    let src = "package P {\n  part x : ScalarValues::Real;\n}\n";
+    let (mut c, ua, ub) = nav_setup("navlib", src, B);
+    let p = json!({"textDocument": {"uri": ua}, "position": pos_of(src, "Real")});
+    assert!(c
+        .try_request("textDocument/prepareRename", p.clone())
+        .is_err());
+    assert_eq!(c.request("textDocument/definition", p), Value::Null);
+    let _ = ub;
+    c.stop();
+}
+
+#[test]
+fn symbols() {
+    let (mut c, ua, _) = nav_setup("navsym", A, B);
+    let s = c.request(
+        "textDocument/documentSymbol",
+        json!({"textDocument": {"uri": ua}}),
+    );
+    assert_eq!(s[0]["name"], "Lib");
+    assert_eq!(s[0]["children"].as_array().unwrap().len(), 2);
+    assert_eq!(s[0]["children"][1]["name"], "My Part");
+    let w = c.request("workspace/symbol", json!({"query": "eng"}));
+    assert_eq!(w[0]["name"], "Engine");
+    assert_eq!(w[0]["containerName"], "Lib");
     c.stop();
 }
