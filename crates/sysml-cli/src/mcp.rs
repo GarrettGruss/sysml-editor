@@ -22,10 +22,10 @@ const CONTRACT: &str = include_str!("../../../schemas/mcp-tools.schema.json");
 const PROTOCOL: &str = "2025-06-18";
 
 /// What a tool call produced, in MCP terms.
-struct Reply {
-    text: String,
-    is_error: bool,
-    structured: Option<Value>,
+pub(crate) struct Reply {
+    pub(crate) text: String,
+    pub(crate) is_error: bool,
+    pub(crate) structured: Option<Value>,
     /// An image the editor returned (`{data: base64, mimeType}`).
     image: Option<Value>,
 }
@@ -164,16 +164,25 @@ impl Link {
     /// Send a request and wait for its response; notifications from the server are skipped and
     /// requests from it are answered with "method not found".
     fn request(&mut self, method: &str, params: Value) -> Result<Value, String> {
+        self.request_typed(method, params).map_err(|e| match e {
+            LinkError::Lost(m) => m,
+            LinkError::Rpc { message, .. } => message,
+        })
+    }
+
+    /// Like `request`, telling a lost connection (the outcome is unknown once the request was
+    /// sent) from an error the server answered with.
+    fn request_typed(&mut self, method: &str, params: Value) -> Result<Value, LinkError> {
         let id = self.conn.next_id;
         self.conn.next_id += 1;
         write_frame(
             &mut self.writer,
             &json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params }),
         )
-        .map_err(|e| format!("server connection lost: {e}"))?;
+        .map_err(|e| LinkError::Lost(format!("server connection lost: {e}")))?;
         loop {
             let msg = read_frame(&mut self.conn.reader)
-                .map_err(|e| format!("server connection lost: {e}"))?;
+                .map_err(|e| LinkError::Lost(format!("server connection lost: {e}")))?;
             if msg.get("method").is_some() {
                 if let Some(rid) = msg.get("id") {
                     let _ = write_frame(
@@ -186,12 +195,74 @@ impl Link {
             }
             if msg.get("id") == Some(&json!(id)) {
                 if let Some(e) = msg.get("error") {
-                    return Err(e["message"].as_str().unwrap_or("server error").to_string());
+                    return Err(LinkError::Rpc {
+                        code: e["code"].as_i64().unwrap_or(0),
+                        message: e["message"].as_str().unwrap_or("server error").to_string(),
+                    });
                 }
                 return Ok(msg.get("result").cloned().unwrap_or(Value::Null));
             }
         }
     }
+}
+
+enum LinkError {
+    /// The connection failed or closed while waiting.
+    Lost(String),
+    /// The server answered with a JSON-RPC error.
+    Rpc { code: i64, message: String },
+}
+
+/// Why a call to a server did not give a reply (the CLI verbs, #508).
+pub(crate) enum CallError {
+    /// Nothing was sent: the server could not be reached.
+    Unreachable(String),
+    /// The request was sent and the connection failed: the edit may or may not have happened.
+    OutcomeUnknown(String),
+    /// The server rejected the request as malformed (JSON-RPC invalid params).
+    InvalidInput(String),
+    /// The server answered with another error.
+    Server(String),
+}
+
+/// One call to the workspace server `rec` (the CLI verbs, #508): a fresh connection, `apply`
+/// false for a dry run so the server plans without writing.
+pub(crate) fn call_once(
+    rec: &discovery::Record,
+    ws: &Path,
+    name: &str,
+    args: Value,
+    apply: bool,
+) -> Result<(Reply, Option<Value>), CallError> {
+    let mut link = Link::open(rec, ws).map_err(|e| {
+        CallError::Unreachable(format!(
+            "SysML server (pid {}) not reachable from the CLI: {e}",
+            rec.pid
+        ))
+    })?;
+    let r = link
+        .request_typed(
+            "sysml/tool",
+            json!({ "name": name, "arguments": args, "apply": apply }),
+        )
+        .map_err(|e| match e {
+            LinkError::Lost(m) => CallError::OutcomeUnknown(format!(
+                "{m}; the outcome is unknown, check the model before retrying"
+            )),
+            LinkError::Rpc {
+                code: -32602,
+                message,
+            } => CallError::InvalidInput(message),
+            LinkError::Rpc { message, .. } => CallError::Server(message),
+        })?;
+    let plan = r.get("plan").filter(|s| !s.is_null()).cloned();
+    let reply = Reply {
+        text: r["text"].as_str().unwrap_or_default().to_string(),
+        is_error: r["isError"].as_bool().unwrap_or(false),
+        structured: r.get("structured").filter(|s| !s.is_null()).cloned(),
+        image: None,
+    };
+    Ok((reply, plan))
 }
 
 // ---- The bridge ----

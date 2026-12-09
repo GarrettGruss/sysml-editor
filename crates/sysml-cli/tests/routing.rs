@@ -1,0 +1,295 @@
+//! CLI verbs route through a live workspace server (#508), and run headless on disk when there is
+//! none or the record is stale.
+#![cfg(unix)]
+
+use assert_cmd::Command;
+use serde_json::{json, Value};
+use std::io::{BufRead, BufReader, Write};
+use std::os::unix::net::UnixListener;
+use std::path::PathBuf;
+
+const MODEL: &str = "package P {\n  part def Vehicle;\n  part def Engine;\n}\n";
+
+struct Ws(PathBuf);
+
+impl Ws {
+    fn new(tag: &str) -> Self {
+        let p = std::env::temp_dir().join(format!("sysml-route-{}-{tag}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&p);
+        std::fs::create_dir_all(&p).unwrap();
+        std::fs::write(p.join("m.sysml"), MODEL).unwrap();
+        Ws(std::fs::canonicalize(&p).unwrap())
+    }
+    fn run(&self, args: &[&str]) -> (i32, Value) {
+        let out = Command::cargo_bin("sysml")
+            .unwrap()
+            .args(args)
+            .args(["--format", "json", "--workspace"])
+            .arg(&self.0)
+            .env_remove("SYSML_SERVER_PID")
+            .output()
+            .unwrap();
+        let v = serde_json::from_slice(&out.stdout).unwrap_or(Value::Null);
+        (out.status.code().unwrap(), v)
+    }
+    fn run_in(&self, dir: &std::path::Path, args: &[&str]) -> (i32, Value) {
+        let out = Command::cargo_bin("sysml")
+            .unwrap()
+            .args(args)
+            .args(["--format", "json"])
+            .current_dir(dir)
+            .env_remove("SYSML_SERVER_PID")
+            .output()
+            .unwrap();
+        let v = serde_json::from_slice(&out.stdout).unwrap_or(Value::Null);
+        (out.status.code().unwrap(), v)
+    }
+    fn model(&self) -> String {
+        std::fs::read_to_string(self.0.join("m.sysml")).unwrap()
+    }
+}
+
+impl Drop for Ws {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn frame(r: &mut impl BufRead) -> Option<Value> {
+    let mut len = 0;
+    loop {
+        let mut l = String::new();
+        if r.read_line(&mut l).ok()? == 0 {
+            return None;
+        }
+        if l.trim().is_empty() {
+            break;
+        }
+        if let Some(v) = l.trim().strip_prefix("Content-Length:") {
+            len = v.trim().parse().ok()?;
+        }
+    }
+    let mut b = vec![0; len];
+    r.read_exact(&mut b).ok()?;
+    serde_json::from_slice(&b).ok()
+}
+
+/// A stand-in server that answers every `sysml/tool` and reports its params.
+fn serve(sock: &std::path::Path) -> std::sync::mpsc::Receiver<Value> {
+    serve_with(sock, None, false)
+}
+
+/// `plan` is returned with a dry run; `hang_up` closes the connection instead of answering.
+fn serve_with(
+    sock: &std::path::Path,
+    plan: Option<Value>,
+    hang_up: bool,
+) -> std::sync::mpsc::Receiver<Value> {
+    let l = UnixListener::bind(sock).unwrap();
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        for s in l.incoming() {
+            let Ok(s) = s else { return };
+            let tx = tx.clone();
+            let plan = plan.clone();
+            std::thread::spawn(move || {
+                let mut r = BufReader::new(s.try_clone().unwrap());
+                let mut w = s;
+                while let Some(m) = frame(&mut r) {
+                    let Some(id) = m.get("id") else { continue };
+                    let res = if m["method"] == "sysml/tool" {
+                        let _ = tx.send(m["params"].clone());
+                        if hang_up {
+                            return;
+                        }
+                        let mut r = json!({"text": "renamed in the editor", "isError": false,
+                               "structured": {"via": "server"}});
+                        if m["params"]["apply"] == false {
+                            r["plan"] = plan.clone().unwrap_or(Value::Null);
+                        }
+                        r
+                    } else {
+                        json!({"capabilities": {}})
+                    };
+                    let b = json!({"jsonrpc":"2.0","id":id,"result":res}).to_string();
+                    let _ = write!(w, "Content-Length: {}\r\n\r\n{b}", b.len());
+                }
+            });
+        }
+    });
+    rx
+}
+
+fn record(ws: &Ws, pid: u32, sock: &str) {
+    record_as(ws, "server.json", pid, sock, false);
+}
+
+fn record_as(ws: &Ws, file: &str, pid: u32, sock: &str, dev: bool) {
+    let dir = ws.0.join(".sysml");
+    std::fs::create_dir_all(&dir).unwrap();
+    let ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64;
+    let mut v = json!({"pid": pid, "extension": "t", "serverVersion": "0.9.0",
+        "startedAt": "2026-01-01T00:00:00.000Z", "startedMs": ms, "devHost": dev,
+        "workspace": ws.0.to_str().unwrap(), "transport": "socket", "socket": sock});
+    if sock.is_empty() {
+        v.as_object_mut().unwrap().remove("socket");
+    }
+    std::fs::write(dir.join(file), v.to_string()).unwrap();
+}
+
+const RENAME: [&str; 4] = ["rename", "--qualified-name", "P::Vehicle", "Car"];
+
+#[test]
+fn live_server_gets_the_call_and_disk_is_untouched() {
+    let ws = Ws::new("live");
+    let sock = ws.0.join("s.sock");
+    let rx = serve(&sock);
+    record(&ws, std::process::id(), sock.to_str().unwrap());
+    let (c, v) = ws.run(&RENAME);
+    assert_eq!(c, 0, "{v}");
+    assert_eq!(v["data"]["via"], "server");
+    let p = rx.recv().unwrap();
+    assert_eq!(p["name"], "sysml_rename_element");
+    assert_eq!(p["apply"], true);
+    assert_eq!(ws.model(), MODEL);
+    let mut a = RENAME.to_vec();
+    a.push("--dry-run");
+    assert_eq!(ws.run(&a).0, 0);
+    assert_eq!(rx.recv().unwrap()["apply"], false);
+}
+
+#[test]
+fn stale_record_is_ignored_and_runs_headless() {
+    let ws = Ws::new("stale");
+    record(&ws, 999_999_999, "/nonexistent/s.sock");
+    assert_eq!(ws.run(&RENAME).0, 0);
+    assert!(ws.model().contains("Car"));
+    assert!(!ws.0.join(".sysml/server.json").exists());
+}
+
+#[test]
+fn no_server_runs_headless() {
+    let ws = Ws::new("none");
+    assert_eq!(ws.run(&RENAME).0, 0);
+    assert!(ws.model().contains("Car"));
+}
+
+#[test]
+fn a_subfolder_of_the_workspace_reaches_its_server() {
+    let ws = Ws::new("sub");
+    let sub = ws.0.join("src/deep");
+    std::fs::create_dir_all(&sub).unwrap();
+    let sock = ws.0.join("s.sock");
+    let rx = serve(&sock);
+    record(&ws, std::process::id(), sock.to_str().unwrap());
+    let (c, v) = ws.run_in(&sub, &RENAME);
+    assert_eq!(c, 0, "{v}");
+    assert_eq!(v["data"]["via"], "server");
+    assert_eq!(rx.recv().unwrap()["name"], "sysml_rename_element");
+    assert_eq!(ws.model(), MODEL);
+}
+
+#[test]
+fn a_live_record_without_a_socket_is_not_run_headless() {
+    let ws = Ws::new("nosock");
+    record(&ws, std::process::id(), "");
+    let (c, v) = ws.run(&RENAME);
+    assert_eq!(c, 4, "{v}");
+    assert!(v["error"].to_string().contains("not reachable"), "{v}");
+    assert_eq!(ws.model(), MODEL);
+}
+
+#[test]
+fn a_connection_lost_after_the_request_is_outcome_unknown() {
+    let ws = Ws::new("lost");
+    let sock = ws.0.join("s.sock");
+    let rx = serve_with(&sock, None, true);
+    record(&ws, std::process::id(), sock.to_str().unwrap());
+    let (c, v) = ws.run(&RENAME);
+    assert_eq!(c, 4, "{v}");
+    assert!(v["error"].to_string().contains("outcome is unknown"), "{v}");
+    assert!(rx.recv().is_ok());
+}
+
+#[test]
+fn dry_run_through_the_server_matches_the_headless_format() {
+    let ws = Ws::new("dry");
+    let args = [
+        "rename",
+        "--qualified-name",
+        "P::Vehicle",
+        "Car",
+        "--dry-run",
+    ];
+    let (c, headless) = ws.run(&args);
+    assert_eq!(c, 0, "{headless}");
+    let start = MODEL.find("Vehicle").unwrap();
+    let plan = json!({"edits": [{"uri": format!("file://{}/m.sysml", ws.0.display()),
+        "start": start, "end": start + 7, "newText": "Car"}]});
+    let sock = ws.0.join("s.sock");
+    let _rx = serve_with(&sock, Some(plan), false);
+    record(&ws, std::process::id(), sock.to_str().unwrap());
+    let (c, via) = ws.run(&args);
+    assert_eq!(c, 0, "{via}");
+    assert_eq!(via["data"]["dryRun"], true);
+    assert_eq!(via["data"]["changes"], headless["data"]["changes"]);
+    assert_eq!(ws.model(), MODEL);
+}
+
+fn two_servers(tag: &str) -> (Ws, std::process::Child, u32) {
+    let ws = Ws::new(tag);
+    let child = std::process::Command::new("sleep")
+        .arg("60")
+        .spawn()
+        .unwrap();
+    let other = child.id();
+    let (s1, s2) = (ws.0.join("a.sock"), ws.0.join("b.sock"));
+    std::mem::forget(serve(&s1));
+    std::mem::forget(serve(&s2));
+    record_as(
+        &ws,
+        "server.json",
+        std::process::id(),
+        s1.to_str().unwrap(),
+        false,
+    );
+    record_as(
+        &ws,
+        &format!("server.{other}.json"),
+        other,
+        s2.to_str().unwrap(),
+        true,
+    );
+    (ws, child, other)
+}
+
+#[test]
+fn two_servers_without_a_choice_exit_4_with_a_listing() {
+    let (ws, mut child, _) = two_servers("two");
+    let (c, v) = ws.run(&RENAME);
+    let _ = child.kill();
+    assert_eq!(c, 4, "{v}");
+    let e = v["error"].to_string();
+    assert!(e.contains("dev host") && e.contains("installed"), "{e}");
+    assert_eq!(ws.model(), MODEL);
+}
+
+#[test]
+fn pid_and_prefer_dev_choose_a_server() {
+    let (ws, mut child, other) = two_servers("choose");
+    let mut a = RENAME.to_vec();
+    let pid = other.to_string();
+    a.extend(["--pid", &pid]);
+    let (c1, v1) = ws.run(&a);
+    let mut b = RENAME.to_vec();
+    b.push("--prefer-dev");
+    let (c2, v2) = ws.run(&b);
+    let _ = child.kill();
+    assert_eq!((c1, c2), (0, 0), "{v1} {v2}");
+    assert_eq!(v1["data"]["via"], "server");
+    assert_eq!(v2["data"]["via"], "server");
+    assert_eq!(ws.model(), MODEL);
+}

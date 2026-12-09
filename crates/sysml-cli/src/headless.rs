@@ -53,7 +53,7 @@ pub fn uri_of(p: &Path) -> String {
     format!("file://{}", p.to_string_lossy().replace('\\', "/"))
 }
 
-fn path_of(uri: &str) -> PathBuf {
+pub fn path_of(uri: &str) -> PathBuf {
     let raw = uri.strip_prefix("file://").unwrap_or(uri);
     let b = raw.as_bytes();
     let mut out = Vec::new();
