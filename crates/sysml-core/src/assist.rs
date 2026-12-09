@@ -154,16 +154,71 @@ fn reachable(r: &Resolver, ws: &Workspace, el: Eid) -> Vec<Eid> {
     out
 }
 
+/// Completion result: items (capped) and whether more matched than were returned.
+#[derive(Debug, Clone, Default)]
+pub struct Completions {
+    pub items: Vec<CompletionItem>,
+    pub incomplete: bool,
+}
+
+/// Most items returned for one request.
+pub const MAX_ITEMS: usize = 200;
+
+/// Whether `offset` is inside a comment or string literal.
+fn in_trivia(text: &str, offset: usize) -> bool {
+    use crate::syntax_kind::SyntaxKind as K;
+    for t in crate::lexer::lex(text) {
+        if t.start >= offset {
+            break;
+        }
+        let s = &text[t.start..t.end];
+        let inside = match t.kind {
+            K::BlockComment => offset < t.end || !s.ends_with("*/"),
+            K::LineComment => offset <= t.end,
+            K::String => offset < t.end || s.len() < 2 || !s.ends_with('"'),
+            _ => false,
+        };
+        if inside {
+            return true;
+        }
+    }
+    false
+}
+
+/// Resolve a qualifier such as `A::B`, `a.b` or `A::b.c`: the first part by scope rules, the
+/// rest feature by feature.
+fn resolve_chain(r: &Resolver, ws: &Workspace, qual: &str, from: Eid) -> Option<Eid> {
+    let mut parts = qual.split('.');
+    let mut cur = r.resolve(parts.next()?, from)?;
+    for seg in parts {
+        let name = seg.trim().trim_matches('\'');
+        cur = reachable(r, ws, cur).into_iter().find(|m| {
+            let e = ws.el(*m);
+            e.name.as_deref() == Some(name) || e.short_name.as_deref() == Some(name)
+        })?;
+    }
+    Some(cur)
+}
+
 /// Names and keywords valid at `offset` of `uri`. `text` is the current document text.
-pub fn complete(ws: &Workspace, uri: &str, offset: usize, text: &str) -> Vec<CompletionItem> {
-    let r = Resolver::new(ws);
+/// `manual`: completion was invoked by the user, not by a trigger character.
+pub fn complete(ws: &Workspace, uri: &str, offset: usize, text: &str, manual: bool) -> Completions {
     let b = text.as_bytes();
-    let mut start = offset.min(b.len());
+    let offset = offset.min(b.len());
+    if in_trivia(text, offset) {
+        return Completions::default();
+    }
+    let r = Resolver::new(ws);
+    let mut start = offset;
     while start > 0 && is_name_char(b[start - 1]) {
         start -= 1;
     }
+    let prefix = text.get(start..offset).unwrap_or("").to_lowercase();
+    // A single `:` trigger is not a qualifier.
+    if !manual && start >= 1 && b[start - 1] == b':' && !(start >= 2 && b[start - 2] == b':') {
+        return Completions::default();
+    }
     let scope = scope_at(ws, uri, start);
-    // A qualifier directly before the prefix: `X::` or `a.`.
     let sep = if start >= 2 && &b[start - 2..start] == b"::" {
         Some(2)
     } else if start >= 1 && b[start - 1] == b'.' {
@@ -173,8 +228,14 @@ pub fn complete(ws: &Workspace, uri: &str, offset: usize, text: &str) -> Vec<Com
     };
     let mut out: Vec<CompletionItem> = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
+    let mut capped = false;
     let mut push = |c: CompletionItem, out: &mut Vec<CompletionItem>| {
-        if seen.insert(c.label.clone()) {
+        if !c.label.to_lowercase().starts_with(&prefix) {
+            return;
+        }
+        if out.len() >= MAX_ITEMS {
+            capped = true;
+        } else if seen.insert(c.label.clone()) {
             out.push(c);
         }
     };
@@ -186,7 +247,7 @@ pub fn complete(ws: &Workspace, uri: &str, offset: usize, text: &str) -> Vec<Com
         let qual = &text[q..start - n];
         let from = scope.or_else(|| ws.doc_roots(ws.slot_of(uri)?).next());
         if let Some(from) = from {
-            if let Some(target) = r.resolve(qual, from) {
+            if let Some(target) = resolve_chain(&r, ws, qual, from) {
                 for m in reachable(&r, ws, target) {
                     if let Some(c) = item(ws, m, "") {
                         push(c, &mut out);
@@ -194,9 +255,11 @@ pub fn complete(ws: &Workspace, uri: &str, offset: usize, text: &str) -> Vec<Com
                 }
             }
         }
-        return out;
+        return Completions {
+            items: out,
+            incomplete: capped,
+        };
     }
-    // Lexical scopes outward, with wildcard imports and inherited members.
     let mut cur = scope;
     while let Some(c) = cur {
         for m in reachable(&r, ws, c) {
@@ -233,19 +296,24 @@ pub fn complete(ws: &Workspace, uri: &str, offset: usize, text: &str) -> Vec<Com
         }
     }
     for root in ws.library_roots() {
-        if let Some(it) = item(ws, root, "") {
-            push(it, &mut out);
-        }
-        // One level down as `Package::Member`, so library types complete by qualified name.
-        let pname = ws.el(root).name.clone().unwrap_or_default();
-        for m in ws.members(root) {
-            if let Some(it) = item(ws, m, &format!("{pname}::")) {
-                push(it, &mut out);
+        let Some(it) = item(ws, root, "") else {
+            continue;
+        };
+        let expand = !prefix.is_empty() && it.label.to_lowercase().starts_with(&prefix);
+        let pname = it.label.clone();
+        push(it, &mut out);
+        // `Package::Member` by qualified name, only once the typed word names the package.
+        if expand {
+            for m in ws.members(root) {
+                if let Some(it) = item(ws, m, &format!("{pname}::")) {
+                    push(it, &mut out);
+                }
             }
         }
     }
     let kind = scope.map(|s| ws.el(s).kind.as_str());
     for k in keywords(kind) {
+        let k = &k;
         push(
             CompletionItem {
                 label: (*k).to_string(),
@@ -256,7 +324,10 @@ pub fn complete(ws: &Workspace, uri: &str, offset: usize, text: &str) -> Vec<Com
             &mut out,
         );
     }
-    out
+    Completions {
+        items: out,
+        incomplete: capped,
+    }
 }
 
 const PACKAGE_KW: &[&str] = &[
@@ -301,6 +372,11 @@ const PACKAGE_KW: &[&str] = &[
     "verification def",
     "verification",
     "metadata def",
+    "flow def",
+    "flow",
+    "allocation def",
+    "allocation",
+    "dependency",
     "private",
     "public",
     "protected",
@@ -342,6 +418,26 @@ const STRUCTURE_KW: &[&str] = &[
     "protected",
     "abstract",
     "end",
+    "dependency",
+];
+
+/// Nested definitions, allowed in definition bodies.
+const NESTED_DEFS: &[&str] = &[
+    "part def",
+    "attribute def",
+    "item def",
+    "port def",
+    "action def",
+    "state def",
+    "connection def",
+    "interface def",
+    "requirement def",
+    "constraint def",
+    "calc def",
+    "flow def",
+    "allocation def",
+    "enum def",
+    "occurrence def",
 ];
 
 const ACTION_KW: &[&str] = &[
@@ -372,6 +468,23 @@ const ACTION_KW: &[&str] = &[
     "doc",
     "comment",
     "import",
+    "terminate",
+];
+
+const CALC_KW: &[&str] = &[
+    "calc",
+    "attribute",
+    "item",
+    "ref",
+    "in",
+    "out",
+    "inout",
+    "return",
+    "doc",
+    "comment",
+    "import",
+    "assert",
+    "constraint",
 ];
 
 const STATE_KW: &[&str] = &[
@@ -399,7 +512,8 @@ const REQUIREMENT_KW: &[&str] = &[
     "subject",
     "actor",
     "stakeholder",
-    "objective",
+    "concern",
+    "frame",
     "require",
     "assume",
     "constraint",
@@ -413,18 +527,60 @@ const REQUIREMENT_KW: &[&str] = &[
     "inout",
 ];
 
+const CASE_KW: &[&str] = &[
+    "subject",
+    "objective",
+    "actor",
+    "include",
+    "first",
+    "then",
+    "action",
+    "perform",
+    "attribute",
+    "item",
+    "ref",
+    "doc",
+    "comment",
+    "import",
+    "in",
+    "out",
+    "inout",
+    "return",
+];
+
+const EXPRESSION_ONLY_KW: &[&str] = &["doc", "comment"];
+const ENUM_KW: &[&str] = &["enum", "doc", "comment"];
+
 /// Keywords that can start a member in a body of the given element kind (`None`: top level).
-pub fn keywords(kind: Option<&str>) -> &'static [&'static str] {
-    match kind {
-        None => PACKAGE_KW,
-        Some("package" | "library package" | "namespace") => PACKAGE_KW,
-        Some(k) if k.starts_with("state") || k == "exhibit" => STATE_KW,
-        Some(k) if k.starts_with("action") || k.starts_with("perform") || k.starts_with("calc") => {
-            ACTION_KW
-        }
-        Some(k) if k.starts_with("requirement") || k.starts_with("constraint") => REQUIREMENT_KW,
-        Some(_) => STRUCTURE_KW,
+pub fn keywords(kind: Option<&str>) -> Vec<&'static str> {
+    let k = kind.unwrap_or("package");
+    let base: &[&str] = if matches!(k, "package" | "library package" | "namespace") {
+        PACKAGE_KW
+    } else if k.starts_with("constraint") {
+        EXPRESSION_ONLY_KW
+    } else if k == "enum def" {
+        ENUM_KW
+    } else if k.starts_with("use case")
+        || k.starts_with("analysis")
+        || k.starts_with("verification")
+    {
+        CASE_KW
+    } else if k.starts_with("requirement") {
+        REQUIREMENT_KW
+    } else if k.starts_with("state") || k == "exhibit" {
+        STATE_KW
+    } else if k.starts_with("calc") {
+        CALC_KW
+    } else if k.starts_with("action") || k.starts_with("perform") {
+        ACTION_KW
+    } else {
+        STRUCTURE_KW
+    };
+    let mut v: Vec<&'static str> = base.to_vec();
+    if k.ends_with(" def") && std::ptr::eq(base, STRUCTURE_KW) {
+        v.extend(NESTED_DEFS);
     }
+    v
 }
 
 #[cfg(test)]
@@ -470,16 +626,84 @@ mod tests {
         let ws = ws_with(src);
         let uri = "file:///a.sysml";
         let off = src.find("P::\n").unwrap() + 3;
-        let items = complete(&ws, uri, off, src);
+        let items = complete(&ws, uri, off, src, true).items;
         let labels: Vec<_> = items.iter().map(|i| i.label.as_str()).collect();
         assert!(labels.contains(&"Engine") && labels.contains(&"Car"));
         let off = src.find("part x; \n").unwrap() + 8;
-        let items = complete(&ws, uri, off, src);
+        let items = complete(&ws, uri, off, src, true).items;
         let kw: Vec<_> = items
             .iter()
             .filter(|i| i.kind == CompletionKind::Keyword)
             .map(|i| i.label.as_str())
             .collect();
         assert!(kw.contains(&"part") && kw.contains(&"attribute") && !kw.contains(&"entry"));
+    }
+
+    fn labels(src: &str, at: usize, manual: bool) -> Vec<String> {
+        let ws = ws_with(src);
+        complete(&ws, "file:///a.sysml", at, src, manual)
+            .items
+            .into_iter()
+            .map(|i| i.label)
+            .collect()
+    }
+
+    #[test]
+    fn no_completion_in_comments_or_strings() {
+        let src = "package P {\n  // part\n  doc /* par */\n  part def A;\n}\n";
+        assert!(labels(src, src.find("// part").unwrap() + 7, true).is_empty());
+        assert!(labels(src, src.find("par */").unwrap() + 3, true).is_empty());
+        assert!(!labels(src, src.find("  part def").unwrap() + 2, true).is_empty());
+    }
+
+    #[test]
+    fn single_colon_trigger_is_ignored() {
+        let src = "package P {\n  part def A;\n  part x :\n}\n";
+        let at = src.find(":\n").unwrap() + 1;
+        assert!(labels(src, at, false).is_empty());
+        assert!(!labels(src, at, true).is_empty());
+    }
+
+    #[test]
+    fn prefix_filter_and_cap() {
+        let src = "package P {\n  part def Apple; part def Berry;\n  part x : A\n}\n";
+        let l = labels(src, src.find("A\n").unwrap() + 1, true);
+        assert!(l.contains(&"Apple".to_string()) && !l.contains(&"Berry".to_string()));
+        let mut big = String::from("package P {\n");
+        for i in 0..300 {
+            big.push_str(&format!("part def N{i};\n"));
+        }
+        big.push_str("part x : N\n}\n");
+        let ws = ws_with(&big);
+        let c = complete(
+            &ws,
+            "file:///a.sysml",
+            big.find("N\n}").unwrap() + 1,
+            &big,
+            true,
+        );
+        assert_eq!(c.items.len(), MAX_ITEMS);
+        assert!(c.incomplete);
+    }
+
+    #[test]
+    fn feature_chain_qualifier() {
+        let src = "package P {\n  part def Wheel { attribute size; }\n  part def Car { part w : Wheel; }\n  part c : Car;\n  attribute q = c.w.\n}\n";
+        let l = labels(src, src.find("c.w.").unwrap() + 4, true);
+        assert!(l.contains(&"size".to_string()), "{l:?}");
+    }
+
+    #[test]
+    fn keywords_per_context() {
+        assert_eq!(keywords(Some("constraint def")), vec!["doc", "comment"]);
+        assert_eq!(keywords(Some("enum def")), vec!["enum", "doc", "comment"]);
+        assert!(keywords(Some("use case")).contains(&"objective"));
+        assert!(!keywords(Some("requirement def")).contains(&"objective"));
+        assert!(keywords(Some("requirement def")).contains(&"concern"));
+        assert!(keywords(Some("calc def")).contains(&"return"));
+        assert!(keywords(Some("action def")).contains(&"terminate"));
+        assert!(keywords(Some("part def")).contains(&"flow def"));
+        assert!(keywords(Some("package")).contains(&"allocation def"));
+        assert!(keywords(Some("package")).contains(&"dependency"));
     }
 }
