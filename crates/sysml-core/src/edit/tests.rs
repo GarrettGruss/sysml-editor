@@ -277,3 +277,458 @@ fn end_feature_multiplicity_ignores_cross_bracket() {
         .unwrap();
     assert_eq!(e.multiplicity.as_deref(), Some("[1]"));
 }
+
+fn json_plan(src: &str, build: impl FnOnce(&Project) -> String) -> Result<String, String> {
+    let p = project(&[("a.sysml", src)]);
+    let json = build(&p);
+    let op: Op = serde_json::from_str(&json).unwrap();
+    p.plan(&op)
+        .map(|plan| apply(&p, &plan).remove("a.sysml").unwrap())
+        .map_err(|r| r.refused)
+}
+
+fn id(p: &Project, qn: &str) -> String {
+    id_of(p, qn)
+}
+
+#[test]
+fn set_type_replaces_adds_removes_and_keeps_conjugation() {
+    let src = "package T {\n\tpart def A;\n\tpart def B;\n\tpart a : A;\n\tpart n;\n\tport def P;\n\tport q : ~P;\n}\n";
+    let set = |qn: &str, ty: &str| {
+        json_plan(src, |p| {
+            format!(r#"{{"op":"setType","id":"{}","type":"{ty}"}}"#, id(p, qn))
+        })
+    };
+    assert_eq!(set("T::a", "B").unwrap(), src.replace("a : A", "a : B"));
+    assert_eq!(
+        set("T::n", "A").unwrap(),
+        src.replace("part n;", "part n : A;")
+    );
+    assert_eq!(set("T::q", "Z").unwrap(), src.replace("q : ~P", "q : ~Z"));
+    let removed = json_plan(src, |p| {
+        format!(r#"{{"op":"setType","id":"{}"}}"#, id(p, "T::a"))
+    })
+    .unwrap();
+    assert_eq!(removed, src.replace("part a : A;", "part a;"));
+    let by_el = json_plan(src, |p| {
+        format!(
+            r#"{{"op":"setType","id":"{}","typeId":"{}"}}"#,
+            id(p, "T::n"),
+            id(p, "T::B")
+        )
+    })
+    .unwrap();
+    assert_eq!(by_el, src.replace("part n;", "part n : B;"));
+    let r = json_plan(src, |p| {
+        format!(r#"{{"op":"setType","id":"{}","type":"A"}}"#, id(p, "T::A"))
+    });
+    assert!(r.unwrap_err().contains("only usages"));
+}
+
+#[test]
+fn set_type_writes_an_import_for_an_element_in_another_package() {
+    let src = "package L { part def Engine; }\npackage T {\n\tpart e;\n}\n";
+    let out = json_plan(src, |p| {
+        format!(
+            r#"{{"op":"setType","id":"{}","typeId":"{}"}}"#,
+            id(p, "T::e"),
+            id(p, "L::Engine")
+        )
+    })
+    .unwrap();
+    assert!(out.contains("private import L::Engine;"), "{out}");
+    assert!(out.contains("part e : Engine;"), "{out}");
+}
+
+#[test]
+fn documentation_is_added_changed_and_removed() {
+    let src = "package T {\n\tpart def A;\n}\n";
+    let add = json_plan(src, |p| {
+        format!(
+            r#"{{"op":"setDocumentation","id":"{}","documentation":"Says hi"}}"#,
+            id(p, "T::A")
+        )
+    })
+    .unwrap();
+    assert_eq!(
+        add,
+        "package T {\n\tpart def A {\n\t\tdoc /* Says hi */\n\t}\n}\n"
+    );
+    let change = json_plan(&add, |p| {
+        format!(
+            r#"{{"op":"setDocumentation","id":"{}","documentation":"Other"}}"#,
+            id(p, "T::A")
+        )
+    })
+    .unwrap();
+    assert!(change.contains("doc /* Other */"), "{change}");
+    let remove = json_plan(&add, |p| {
+        format!(
+            r#"{{"op":"setDocumentation","id":"{}","documentation":null}}"#,
+            id(p, "T::A")
+        )
+    })
+    .unwrap();
+    assert!(!remove.contains("doc"), "{remove}");
+    let none = json_plan(src, |p| {
+        format!(
+            r#"{{"op":"setDocumentation","id":"{}","documentation":null}}"#,
+            id(p, "T::A")
+        )
+    });
+    assert!(none.unwrap_err().contains("no documentation"));
+    let esc = json_plan(src, |p| {
+        format!(
+            r#"{{"op":"setDocumentation","id":"{}","documentation":"a */ b"}}"#,
+            id(p, "T::A")
+        )
+    })
+    .unwrap();
+    assert!(esc.contains(r"a *\/ b"), "{esc}");
+}
+
+#[test]
+fn comment_body_is_replaced_or_removed() {
+    let src = "package T {\n\tcomment /* old */\n\tpart def A;\n}\n";
+    let p = project(&[("a.sysml", src)]);
+    let c = p.docs[0]
+        .tree
+        .elements
+        .iter()
+        .position(|e| e.kind == "comment")
+        .unwrap();
+    let cid = p.docs[0].ids[c].clone();
+    let out = p
+        .plan(&Op::SetCommentBody {
+            id: cid.clone(),
+            body: "new text".into(),
+        })
+        .map(|pl| apply(&p, &pl).remove("a.sysml").unwrap())
+        .unwrap();
+    assert!(out.contains("comment /* new text */"), "{out}");
+    let gone = p
+        .plan(&Op::SetCommentBody {
+            id: cid,
+            body: "  ".into(),
+        })
+        .map(|pl| apply(&p, &pl).remove("a.sysml").unwrap())
+        .unwrap();
+    assert!(!gone.contains("comment"), "{gone}");
+    let r = p.plan(&Op::SetCommentBody {
+        id: id_of(&p, "T::A"),
+        body: "x".into(),
+    });
+    assert!(r.unwrap_err().refused.contains("not a doc or comment"));
+}
+
+#[test]
+fn direction_is_set_changed_and_removed() {
+    let src = "package T {\n\tpart def A { in item x; attribute y; part z; }\n}\n";
+    let run = |qn: &str, d: &str| {
+        json_plan(src, |p| {
+            format!(
+                r#"{{"op":"setDirection","id":"{}","direction":{d}}}"#,
+                id(p, qn)
+            )
+        })
+    };
+    assert_eq!(
+        run("T::A::x", r#""out""#).unwrap(),
+        src.replace("in item x", "out item x")
+    );
+    assert_eq!(
+        run("T::A::x", "null").unwrap(),
+        src.replace("in item x", "item x")
+    );
+    assert_eq!(
+        run("T::A::y", r#""inout""#).unwrap(),
+        src.replace("attribute y", "inout attribute y")
+    );
+    assert!(run("T::A::z", r#""in""#)
+        .unwrap_err()
+        .contains("only a port"));
+    assert!(run("T::A::x", r#""in""#).unwrap_err().contains("already"));
+}
+
+#[test]
+fn expression_value_and_constraint() {
+    let src = "package T {\n\tpart def A {\n\t\tattribute n = 1;\n\t\tattribute m;\n\t\tconstraint c { n > 0 }\n\t}\n}\n";
+    let run = |qn: &str, e: &str| {
+        json_plan(src, |p| {
+            format!(
+                r#"{{"op":"setExpression","id":"{}","expression":"{e}"}}"#,
+                id(p, qn)
+            )
+        })
+    };
+    assert_eq!(
+        run("T::A::n", "2 + 3").unwrap(),
+        src.replace("n = 1", "n = 2 + 3")
+    );
+    assert_eq!(
+        run("T::A::m", "4").unwrap(),
+        src.replace("attribute m;", "attribute m = 4;")
+    );
+    assert_eq!(
+        run("T::A::c", "n < 10").unwrap(),
+        src.replace("{ n > 0 }", "{ n < 10 }")
+    );
+    assert!(run("T::A::n", "").unwrap_err().contains("Give the value"));
+    assert!(run("T::A::n", "1; 2")
+        .unwrap_err()
+        .contains("single expression"));
+    assert!(run("T::A::n", "nothere + 1")
+        .unwrap_err()
+        .contains("does not resolve"));
+    assert!(run("T::A", "1").unwrap_err().contains("expressions belong"));
+}
+
+#[test]
+fn guard_is_added_and_removed() {
+    let src = "package T {\n\taction def A {\n\t\taction a;\n\t\taction b;\n\t\tfirst a then b;\n\t}\n}\n";
+    let p = project(&[("a.sysml", src)]);
+    let s = p.docs[0]
+        .tree
+        .elements
+        .iter()
+        .position(|e| e.kind == "succession")
+        .unwrap();
+    let sid = p.docs[0].ids[s].clone();
+    let out = p
+        .plan(&Op::SetExpression {
+            id: sid,
+            expression: "true".into(),
+        })
+        .map(|pl| apply(&p, &pl).remove("a.sysml").unwrap())
+        .unwrap();
+    assert!(out.contains("first a if true then b;"), "{out}");
+}
+
+#[test]
+fn connectors_are_inserted_with_chains() {
+    let src = "package T {\n\tpart def P { port p; }\n\tpart def S {\n\t\tpart a : P;\n\t\tpart b : P;\n\t}\n}\n";
+    let run = |form: &str| {
+        json_plan(src, |p| {
+            format!(
+                r#"{{"op":"connect","owner":"{}","a":{{"id":"{}"}},"b":{{"text":"b.p"}},"form":"{form}"}}"#,
+                id(p, "T::S"),
+                id(p, "T::S::a")
+            )
+        })
+    };
+    assert!(run("connect").unwrap().contains("connect a to b.p;"));
+    assert!(run("bind").unwrap().contains("bind a = b.p;"));
+    assert!(run("interface").unwrap().contains("interface a to b.p;"));
+    assert!(run("zzz").unwrap_err().contains("form must be"));
+}
+
+#[test]
+fn flow_allocate_satisfy_dependency() {
+    let src = "package T {\n\tpart def A;\n\tpart def B;\n\trequirement def R;\n\tpart a : A;\n\tpart b : B;\n}\n";
+    let flow = json_plan(src, |p| {
+        format!(
+            r#"{{"op":"flow","owner":"{}","from":"a.x","to":"b.y","name":"f1","itemType":{{"id":"{}"}},"documentation":"Carries"}}"#,
+            id(p, "T"),
+            id(p, "T::A")
+        )
+    })
+    .unwrap();
+    assert!(flow.contains("flow f1 of A from a.x to b.y {"), "{flow}");
+    assert!(flow.contains("doc /* Carries */"), "{flow}");
+    let alloc = json_plan(src, |p| {
+        format!(
+            r#"{{"op":"allocate","source":"{}","target":"{}"}}"#,
+            id(p, "T::a"),
+            id(p, "T::b")
+        )
+    })
+    .unwrap();
+    assert!(alloc.contains("allocate a to b;"), "{alloc}");
+    let sat = json_plan(src, |p| {
+        format!(
+            r#"{{"op":"satisfy","requirement":"{}","by":"{}"}}"#,
+            id(p, "T::R"),
+            id(p, "T::a")
+        )
+    })
+    .unwrap();
+    assert!(sat.contains("satisfy R by a;"), "{sat}");
+    let dep = json_plan(src, |p| {
+        format!(
+            r#"{{"op":"dependency","client":"{}","supplier":"{}"}}"#,
+            id(p, "T::A"),
+            id(p, "T::B")
+        )
+    })
+    .unwrap();
+    assert!(dep.contains("dependency from A to B;"), "{dep}");
+    let same = json_plan(src, |p| {
+        format!(
+            r#"{{"op":"allocate","source":"{0}","target":"{0}"}}"#,
+            id(p, "T::a")
+        )
+    });
+    assert!(same.unwrap_err().contains("two different"));
+    let notreq = json_plan(src, |p| {
+        format!(
+            r#"{{"op":"satisfy","requirement":"{}","by":"{}"}}"#,
+            id(p, "T::A"),
+            id(p, "T::a")
+        )
+    });
+    assert!(notreq.unwrap_err().contains("not a requirement"));
+}
+
+#[test]
+fn specialize_and_subset() {
+    let src = "package T {\n\tpart def A;\n\tpart def B;\n\tpart def C :> B;\n\tpart def P { part x : A; }\n\tpart def Q :> P { part y : A; }\n}\n";
+    let spec = |s: &str, t: &str| {
+        json_plan(src, |p| {
+            format!(
+                r#"{{"op":"specialize","source":"{}","target":"{}"}}"#,
+                id(p, s),
+                id(p, t)
+            )
+        })
+    };
+    assert_eq!(
+        spec("T::A", "T::B").unwrap(),
+        src.replace("part def A;", "part def A :> B;")
+    );
+    assert_eq!(
+        spec("T::C", "T::A").unwrap(),
+        src.replace("C :> B;", "C :> B, A;")
+    );
+    assert!(spec("T::B", "T::C").unwrap_err().contains("cycle"));
+    assert!(spec("T::A", "T::A").unwrap_err().contains("itself"));
+    assert!(spec("T::A", "T::P::x")
+        .unwrap_err()
+        .contains("only specialize"));
+    let sub = json_plan(src, |p| {
+        format!(
+            r#"{{"op":"subset","source":"{}","target":"{}"}}"#,
+            id(p, "T::Q::y"),
+            id(p, "T::P::x")
+        )
+    })
+    .unwrap();
+    assert!(sub.contains("part y : A :> x;"), "{sub}");
+}
+
+#[test]
+fn redefine_inherited_feature() {
+    let src = "package T {\n\tpart def P { attribute mass; part e { attribute power; } part inner : P2; }\n\tpart def P2 { attribute k; }\n\tpart def Q :> P { }\n}\n";
+    let run = |json: String| json_plan(src, |_| json);
+    let out = json_plan(src, |p| {
+        format!(
+            r#"{{"op":"redefine","usage":"{}","member":"{}","multiplicity":"1"}}"#,
+            id(p, "T::Q"),
+            id(p, "T::P::mass")
+        )
+    });
+    // Q is a definition: only a usage can redefine.
+    assert!(out.unwrap_err().contains("only be redefined in a usage"));
+    let _ = run;
+    let src2 = "package T {\n\tpart def P { attribute mass; }\n\tpart p : P { }\n}\n";
+    let out = json_plan(src2, |p| {
+        format!(
+            r#"{{"op":"redefine","usage":"{}","member":"{}","value":"5"}}"#,
+            id(p, "T::p"),
+            id(p, "T::P::mass")
+        )
+    })
+    .unwrap();
+    assert!(out.contains("attribute :>> mass = 5;"), "{out}");
+    let own = json_plan(src2, |p| {
+        format!(
+            r#"{{"op":"redefine","usage":"{}","member":"{}"}}"#,
+            id(p, "T::p"),
+            id(p, "T::p")
+        )
+    });
+    assert!(own.unwrap_err().contains("not inherited"));
+    let path = json_plan(
+        "package T {\n\tpart def P { part e { attribute power; } }\n\tpart p : P { }\n}\n",
+        |p| {
+            format!(
+                r#"{{"op":"redefinePath","usage":"{}","path":"e.power"}}"#,
+                id(p, "T::p")
+            )
+        },
+    )
+    .unwrap();
+    assert!(path.contains("attribute :>> e.power;"), "{path}");
+}
+
+#[test]
+fn header_subsetting_and_redefinition() {
+    let src = "package T {\n\tpart def A;\n\tpart a : A;\n\tpart b :> a;\n}\n";
+    let run = |op: &str, qn: &str, refs: &str| {
+        json_plan(src, |p| {
+            format!(r#"{{"op":"{op}","id":"{}","refs":{refs}}}"#, id(p, qn))
+        })
+    };
+    assert_eq!(
+        run("setSubsetting", "T::b", r#"["x","y"]"#).unwrap(),
+        src.replace("b :> a;", "b :> x, y;")
+    );
+    assert_eq!(
+        run("setSubsetting", "T::a", r#"["z"]"#).unwrap(),
+        src.replace("a : A;", "a : A :> z;")
+    );
+    assert_eq!(
+        run("setRedefinition", "T::a", r#"["z"]"#).unwrap(),
+        src.replace("a : A;", "a : A :>> z;")
+    );
+    assert!(run("setSubsetting", "T::a", "[]")
+        .unwrap_err()
+        .contains("at least one"));
+    assert!(run("setSubsetting", "T::A", r#"["z"]"#)
+        .unwrap_err()
+        .contains("only a usage"));
+}
+
+#[test]
+fn shorthand_labels_parse() {
+    let s = parse_shorthand("engine <e1> :> base : Engine [0..1]").unwrap();
+    assert_eq!(s.name.as_deref(), Some("engine"));
+    assert_eq!(s.short_name.as_deref(), Some("e1"));
+    assert_eq!(s.subsets, Some(vec!["base".to_string()]));
+    assert_eq!(s.ty.as_deref(), Some("Engine"));
+    assert_eq!(s.multiplicity.as_deref(), Some("[0..1]"));
+    let r = parse_shorthand(":>> a::b, c").unwrap();
+    assert_eq!(r.redefines, Some(vec!["a::b".to_string(), "c".to_string()]));
+    assert!(parse_shorthand("x : A : B").is_err());
+    assert!(parse_shorthand("x [a]").is_err());
+    assert!(parse_shorthand("   ").is_err());
+    assert!(looks_like_shorthand("a : B"));
+    assert!(!looks_like_shorthand("plain"));
+}
+
+#[test]
+fn relationship_kinds_table() {
+    let p = project(&[(
+        "a.sysml",
+        "package T {\n\tpart def A;\n\tpart def B;\n\trequirement def R;\n\tpart def S { part a : A; part b : A; }\n}\n",
+    )]);
+    let eid = |qn: &str| p.eid_of_id(&id_of(&p, qn)).unwrap();
+    let kinds = relationship_kinds(&p, eid("T::A"), eid("T::B"), true);
+    let get = |k: &str| kinds.iter().find(|e| e.kind == k).unwrap();
+    assert!(get("specialization").valid);
+    assert!(!get("satisfy").valid);
+    assert!(get("allocate").valid);
+    assert!(get("connect")
+        .reason
+        .as_ref()
+        .unwrap()
+        .contains("part, port or item usages"));
+    let sub = relationship_kinds(&p, eid("T::S::a"), eid("T::S::b"), false);
+    assert!(sub.iter().find(|e| e.kind == "connect").unwrap().valid);
+    assert!(sub.iter().find(|e| e.kind == "subsetting").unwrap().valid);
+    assert!(
+        !sub.iter()
+            .find(|e| e.kind == "specialization")
+            .unwrap()
+            .valid
+    );
+}

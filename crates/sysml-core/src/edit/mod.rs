@@ -7,12 +7,22 @@
 //! content or KerML; the edited text must not parse with more errors than before; a rename must
 //! keep every resolvable reference resolving to the same declaration. Offsets are byte offsets.
 
+mod comment;
+mod connect;
 mod decl;
 mod delete;
+mod direction;
+mod expression;
 mod insert;
+mod kinds;
 mod props;
+mod redefine;
+mod refs;
 mod refscan;
 mod rename;
+mod settype;
+mod shorthand;
+mod specialize;
 #[cfg(test)]
 mod tests;
 mod text;
@@ -25,6 +35,8 @@ use crate::workspace::{Eid, Workspace};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+pub use kinds::{relationship_kinds, KindEntry};
+pub use shorthand::{looks_like_shorthand, parse_shorthand, Shorthand, ShorthandError};
 pub use text::apply_edits;
 
 /// One text edit: replace `start..end` (byte offsets) of `uri` with `new_text`.
@@ -156,6 +168,103 @@ pub enum Op {
         id: String,
         visibility: Option<String>,
     },
+    /// Set (text or element), keep (neither given: removes) the type of a usage.
+    SetType {
+        id: String,
+        #[serde(rename = "type")]
+        type_text: Option<String>,
+        #[serde(rename = "typeId")]
+        type_id: Option<String>,
+        conjugated: Option<bool>,
+    },
+    /// Add, replace or remove (null or empty) the `doc` of an element.
+    SetDocumentation {
+        id: String,
+        documentation: Option<String>,
+    },
+    /// Replace the text of an existing `doc` or `comment` element; empty removes it.
+    SetCommentBody {
+        id: String,
+        body: String,
+    },
+    SetDirection {
+        id: String,
+        direction: Option<String>,
+    },
+    SetExpression {
+        id: String,
+        expression: String,
+    },
+    /// `connect a to b;`, `interface a to b;` or `bind a = b;` in `owner`.
+    Connect {
+        owner: String,
+        a: End,
+        b: End,
+        form: Option<String>,
+    },
+    Flow {
+        owner: String,
+        from: String,
+        to: String,
+        name: Option<String>,
+        #[serde(rename = "itemType")]
+        item_type: Option<End>,
+        documentation: Option<String>,
+    },
+    Allocate {
+        source: String,
+        target: String,
+        owner: Option<String>,
+    },
+    Satisfy {
+        requirement: String,
+        by: String,
+        owner: Option<String>,
+    },
+    Dependency {
+        client: String,
+        supplier: String,
+        owner: Option<String>,
+    },
+    Specialize {
+        source: String,
+        target: String,
+    },
+    Subset {
+        source: String,
+        target: String,
+    },
+    Redefine {
+        usage: String,
+        member: String,
+        #[serde(rename = "type")]
+        type_end: Option<End>,
+        multiplicity: Option<String>,
+        value: Option<String>,
+    },
+    RedefinePath {
+        usage: String,
+        path: String,
+        #[serde(rename = "type")]
+        type_end: Option<End>,
+        multiplicity: Option<String>,
+        value: Option<String>,
+    },
+    SetSubsetting {
+        id: String,
+        refs: Vec<String>,
+    },
+    SetRedefinition {
+        id: String,
+        refs: Vec<String>,
+    },
+}
+
+/// An element (by ID) or text written as is, where an operation takes a reference.
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq, Default)]
+pub struct End {
+    pub id: Option<String>,
+    pub text: Option<String>,
 }
 
 /// One source file of a project.
@@ -297,7 +406,155 @@ impl Project {
             Op::SetVisibility { id, visibility } => {
                 props::plan_set_visibility(self, by_id(id)?, visibility.as_deref())
             }
+            Op::SetType {
+                id,
+                type_text,
+                type_id,
+                conjugated,
+            } => {
+                let ty = match (type_id, type_text) {
+                    (Some(t), _) => Some(settype::TypeArg::Element(by_id(t)?)),
+                    (None, Some(t)) => Some(settype::TypeArg::Text(t.clone())),
+                    _ => None,
+                };
+                settype::plan_set_type(self, by_id(id)?, ty, *conjugated)
+            }
+            Op::SetDocumentation { id, documentation } => {
+                comment::plan_set_documentation(self, by_id(id)?, documentation.as_deref())
+            }
+            Op::SetCommentBody { id, body } => {
+                comment::plan_set_comment_body(self, by_id(id)?, body)
+            }
+            Op::SetDirection { id, direction } => {
+                direction::plan_set_direction(self, by_id(id)?, direction.as_deref())
+            }
+            Op::SetExpression { id, expression } => {
+                expression::plan_set_expression(self, by_id(id)?, expression)
+            }
+            Op::Connect { owner, a, b, form } => connect::plan_connect(
+                self,
+                by_id(owner)?,
+                &end_arg(self, a)?,
+                &end_arg(self, b)?,
+                form.as_deref().unwrap_or("connect"),
+            ),
+            Op::Flow {
+                owner,
+                from,
+                to,
+                name,
+                item_type,
+                documentation,
+            } => connect::plan_flow(
+                self,
+                by_id(owner)?,
+                from,
+                to,
+                &connect::FlowSpec {
+                    name: name.clone(),
+                    item_type: item_type.as_ref().map(|e| end_arg(self, e)).transpose()?,
+                    documentation: documentation.clone(),
+                },
+            ),
+            Op::Allocate {
+                source,
+                target,
+                owner,
+            } => connect::plan_allocate(
+                self,
+                by_id(source)?,
+                by_id(target)?,
+                owner.as_deref().map(by_id).transpose()?,
+            ),
+            Op::Satisfy {
+                requirement,
+                by,
+                owner,
+            } => connect::plan_satisfy(
+                self,
+                by_id(requirement)?,
+                by_id(by)?,
+                owner.as_deref().map(by_id).transpose()?,
+            ),
+            Op::Dependency {
+                client,
+                supplier,
+                owner,
+            } => connect::plan_dependency(
+                self,
+                by_id(client)?,
+                by_id(supplier)?,
+                owner.as_deref().map(by_id).transpose()?,
+            ),
+            Op::Specialize { source, target } => {
+                specialize::plan_specialize(self, by_id(source)?, by_id(target)?)
+            }
+            Op::Subset { source, target } => {
+                specialize::plan_subset(self, by_id(source)?, by_id(target)?)
+            }
+            Op::Redefine {
+                usage,
+                member,
+                type_end,
+                multiplicity,
+                value,
+            } => redefine::plan_redefine(
+                self,
+                by_id(usage)?,
+                by_id(member)?,
+                &redefine::RedefineSpec {
+                    ty: type_end.as_ref().map(|e| end_arg(self, e)).transpose()?,
+                    multiplicity: multiplicity.clone(),
+                    value: value.clone(),
+                },
+            ),
+            Op::RedefinePath {
+                usage,
+                path,
+                type_end,
+                multiplicity,
+                value,
+            } => redefine::plan_redefine_path(
+                self,
+                by_id(usage)?,
+                path,
+                &redefine::RedefineSpec {
+                    ty: type_end.as_ref().map(|e| end_arg(self, e)).transpose()?,
+                    multiplicity: multiplicity.clone(),
+                    value: value.clone(),
+                },
+            ),
+            Op::SetSubsetting { id, refs } => {
+                shorthand::plan_set_subsetting(self, by_id(id)?, refs)
+            }
+            Op::SetRedefinition { id, refs } => {
+                shorthand::plan_set_redefinition(self, by_id(id)?, refs)
+            }
         }
+    }
+
+    /// Validate the edits and wrap them in a plan; `affected` are the elements the plan changes or reads.
+    pub(crate) fn finish(
+        &self,
+        edits: Vec<TextEdit>,
+        affected: &[Eid],
+        description: String,
+    ) -> PlanResult {
+        self.validate(&edits)?;
+        let mut ids: Vec<String> = Vec::new();
+        for &e in affected {
+            if let Some(id) = self.id_of(e) {
+                if !ids.iter().any(|i| i == id) {
+                    ids.push(id.to_string());
+                }
+            }
+        }
+        Ok(Plan {
+            edits,
+            description,
+            affected_ids: ids,
+            ..Plan::default()
+        })
     }
 
     /// Whether the document of `e` may be edited; returns it.
@@ -374,6 +631,19 @@ impl Project {
             texts.insert(uri.to_string(), new);
         }
         Ok(texts)
+    }
+}
+
+fn end_arg(p: &Project, e: &End) -> Result<connect::EndArg, Refused> {
+    match (&e.id, &e.text) {
+        (Some(id), _) => p
+            .eid_of_id(id)
+            .map(connect::EndArg::El)
+            .ok_or_else(|| Refused {
+                refused: format!("No element has the ID {id}; refresh and try again."),
+            }),
+        (None, Some(t)) => Ok(connect::EndArg::Text(t.clone())),
+        _ => refuse("A reference needs an element ID or text."),
     }
 }
 

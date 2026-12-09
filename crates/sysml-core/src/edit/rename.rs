@@ -1,6 +1,6 @@
 //! Rename (port of `src/edit/rename.ts` and the resolution check of `src/edit/validate.ts`).
 
-use super::refscan::{scan_references, snapshot};
+use super::refscan::{scan_references, snapshot, Within};
 use super::{file_name, refuse, Plan, PlanResult, Project, Refused, SidecarChange, TextEdit};
 use crate::model::names::quote_name;
 use crate::workspace::Eid;
@@ -67,14 +67,15 @@ fn map_offset(edits: &[&TextEdit], off: usize) -> Option<usize> {
 }
 
 /// Refuse when any reference would resolve to something else after the edits.
-fn check_resolution_preserved(
+pub(super) fn check_resolution_preserved(
     p: &Project,
     edits: &[TextEdit],
     texts: &HashMap<String, String>,
+    within: Option<&Within>,
 ) -> Result<(), Refused> {
-    let before = snapshot(p);
+    let before = snapshot(p, within);
     let scratch = p.with_texts(texts);
-    let after = snapshot(&scratch);
+    let after = snapshot(&scratch, within);
     let by_uri = |uri: &str| -> Vec<&TextEdit> { edits.iter().filter(|e| e.uri == uri).collect() };
     let min_key = |ds: &[(String, usize)]| {
         ds.iter()
@@ -212,7 +213,7 @@ pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResu
         String::new()
     };
     let texts = p.validate(&edits)?;
-    check_resolution_preserved(p, &edits, &texts)?;
+    check_resolution_preserved(p, &edits, &texts, None)?;
     let mut affected: Vec<String> = decls
         .iter()
         .filter_map(|&d| p.id_of(d).map(String::from))

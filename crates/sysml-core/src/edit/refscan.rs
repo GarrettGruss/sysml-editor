@@ -284,6 +284,13 @@ pub fn scan_references(p: &Project, targets: &[Eid], include_short_names: bool) 
     scan
 }
 
+/// Only references written inside this element (or a merged declaration of it) are recorded.
+pub struct Within {
+    pub eid: Eid,
+    pub qn: Option<String>,
+    pub kind: String,
+}
+
 /// A recorded resolution: what a reference segment resolves to, by declaration position.
 pub struct Seen {
     pub text: String,
@@ -311,13 +318,35 @@ fn decls_of(p: &Project, e: Eid) -> Vec<(String, usize)> {
 }
 
 /// What every reference the scanner can resolve resolves to, keyed by (uri, token start, segment).
-pub fn snapshot(p: &Project) -> HashMap<(String, usize, usize), Seen> {
+pub fn snapshot(p: &Project, within: Option<&Within>) -> HashMap<(String, usize, usize), Seen> {
     let mut out = HashMap::new();
     let none = HashSet::new();
     walk_references(
         p,
         &none,
         |v| {
+            if let Some(w) = within {
+                let tree = &v.doc.tree;
+                let mut x = Some(v.holder);
+                let mut inside = false;
+                while let Some(i) = x {
+                    let e = &tree.elements[i];
+                    inside |= match &w.qn {
+                        Some(qn) => e.qualified_name.as_ref() == Some(qn) && e.kind == w.kind,
+                        None => {
+                            w.eid
+                                == Eid {
+                                    doc: v.doc.slot,
+                                    el: i as u32,
+                                }
+                        }
+                    };
+                    x = e.owner;
+                }
+                if !inside {
+                    return;
+                }
+            }
             for (i, tok) in v.names.iter().enumerate() {
                 let Some(r) = v.resolved[i] else { continue };
                 let text = v.names[..=i]

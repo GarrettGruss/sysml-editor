@@ -32,6 +32,16 @@ fn element_id(p: &Project, uri: &str, qn: &str, nth: usize) -> Option<String> {
     None
 }
 
+/// The ID of an element argument given as `{uri, qn, nth}`.
+fn rid(p: &Project, r: &Value) -> Option<String> {
+    element_id(
+        p,
+        r["uri"].as_str()?,
+        r["qn"].as_str()?,
+        r["nth"].as_u64()? as usize,
+    )
+}
+
 fn build_op(p: &Project, c: &Value) -> Option<Op> {
     let t = &c["target"];
     let id = element_id(
@@ -53,6 +63,43 @@ fn build_op(p: &Project, c: &Value) -> Option<Op> {
             json!({"op": "setMultiplicity", "id": id, "multiplicity": a["multiplicity"]})
         }
         "setVisibility" => json!({"op": "setVisibility", "id": id, "visibility": a["visibility"]}),
+        "setType" => {
+            let type_id = match a.get("typeRef") {
+                Some(r) => Some(rid(p, r)?),
+                None => None,
+            };
+            json!({"op": "setType", "id": id, "type": a["type"], "typeId": type_id})
+        }
+        "setDocumentation" => {
+            json!({"op": "setDocumentation", "id": id, "documentation": a["documentation"]})
+        }
+        "setCommentBody" => json!({"op": "setCommentBody", "id": id, "body": a["body"]}),
+        "setDirection" => json!({"op": "setDirection", "id": id, "direction": a["direction"]}),
+        "setExpression" => json!({"op": "setExpression", "id": id, "expression": a["expression"]}),
+        "connect" => json!({
+            "op": "connect", "owner": id, "a": {"id": rid(p, &a["aRef"])?},
+            "b": {"id": rid(p, &a["bRef"])?}, "form": a["form"]
+        }),
+        "flow" => json!({
+            "op": "flow", "owner": id, "from": a["from"], "to": a["to"], "name": a["name"],
+            "documentation": a["documentation"]
+        }),
+        "allocate" => json!({"op": "allocate", "source": id, "target": rid(p, &a["targetRef"])?}),
+        "dependency" => {
+            json!({"op": "dependency", "client": id, "supplier": rid(p, &a["supplierRef"])?})
+        }
+        "satisfy" => json!({"op": "satisfy", "requirement": id, "by": rid(p, &a["byRef"])?}),
+        "specialize" => {
+            json!({"op": "specialize", "source": id, "target": rid(p, &a["targetRef"])?})
+        }
+        "subset" => json!({"op": "subset", "source": id, "target": rid(p, &a["targetRef"])?}),
+        "redefine" => json!({
+            "op": "redefine", "usage": id, "member": rid(p, &a["memberRef"])?,
+            "multiplicity": a["multiplicity"], "value": a["value"]
+        }),
+        "redefinePath" => json!({"op": "redefinePath", "usage": id, "path": a["path"]}),
+        "setSubsetting" => json!({"op": "setSubsetting", "id": id, "refs": a["refs"]}),
+        "setRedefinition" => json!({"op": "setRedefinition", "id": id, "refs": a["refs"]}),
         _ => return None,
     };
     serde_json::from_value(v).ok()
