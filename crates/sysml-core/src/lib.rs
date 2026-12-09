@@ -1,0 +1,14 @@
+//! SysML v2 core: parser, model index and edit planner. Must not depend on LSP or VS Code types.
+
+/// Crate name, used by the skeleton test.
+pub fn name() -> &'static str {
+    "sysml-core"
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn has_name() {
+        assert_eq!(super::name(), "sysml-core");
+    }
+}

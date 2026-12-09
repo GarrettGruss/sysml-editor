@@ -1,0 +1,7 @@
+[package]
+name = "sysml-core"
+description = "SysML v2 parser, model index and edit planner (no LSP or VS Code types)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
