@@ -808,7 +808,8 @@ mod tests {
     }
 
     const A: &str = "package Lib { part def Engine; part def 'My Part'; }";
-    const B: &str = "package App { import Lib::*; part e : Engine; part m : Lib::'My Part'; }";
+    const B: &str =
+        "package App { private import Lib::*; part e : Engine; part m : Lib::'My Part'; }";
 
     #[test]
     fn definition_and_references_across_files() {

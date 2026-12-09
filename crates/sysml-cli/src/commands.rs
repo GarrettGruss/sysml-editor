@@ -1,6 +1,6 @@
 //! Command behaviour. Only `parse` and `format` run; the edit verbs only parse their arguments.
 
-use crate::args::{Cli, Command, Format};
+use crate::args::{Cli, Command, DiagramAction, Format};
 use crate::envelope::{self, EXIT_FINDINGS, EXIT_IO, EXIT_OK};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -33,6 +33,9 @@ pub fn run(cli: &Cli) -> i32 {
             check,
             write,
         } => format(&ws, files, *check, *write),
+        Command::Diagram {
+            action: DiagramAction::Migrate { files },
+        } => diagram_migrate(&ws, files),
         other => Outcome {
             exit: EXIT_IO,
             data: json!({}),
@@ -121,6 +124,79 @@ fn rel(ws: &Path, p: &Path) -> String {
         .replace('\\', "/")
 }
 
+fn tree_json(t: &sysml_core::model::ElementTree, id: usize) -> serde_json::Value {
+    let e = t.get(id);
+    let mut v = json!({
+        "kind": e.kind,
+        "name": e.name,
+        "range": {
+            "start": {"line": e.span.start_pos.line, "character": e.span.start_pos.column},
+            "end": {"line": e.span.end_pos.line, "character": e.span.end_pos.column},
+        },
+        "children": e.children.iter().map(|c| tree_json(t, *c)).collect::<Vec<_>>(),
+    });
+    if let Some(q) = &e.qualified_name {
+        v["qualifiedName"] = json!(q);
+    }
+    if let Some(q) = &e.short_name {
+        v["shortName"] = json!(q);
+    }
+    v
+}
+
+/// 0-based line and UTF-16 column of a byte offset; `starts` are the byte offsets of the line starts.
+fn position_at(text: &str, starts: &[usize], offset: usize) -> sysml_core::Position {
+    let mut o = offset.min(text.len());
+    while !text.is_char_boundary(o) {
+        o -= 1;
+    }
+    let line = starts.partition_point(|&s| s <= o) - 1;
+    let character = text[starts[line]..o].encode_utf16().count() as u32;
+    sysml_core::Position {
+        line: line as u32,
+        character,
+    }
+}
+
+/// Error diagnostics of one parse: the parser's errors, plus the first error node or lexer error
+/// token when the parser recorded none, so a text is rejected exactly when `is_clean` is false.
+fn diagnostics_of(text: &str, parsed: &sysml_core::parser::Parse) -> Vec<sysml_core::Diagnostic> {
+    use sysml_core::syntax_kind::SyntaxKind;
+    let mut starts = vec![0];
+    starts.extend(text.match_indices('\n').map(|(i, _)| i + 1));
+    let mk = |s: usize, e: usize, m: String| sysml_core::Diagnostic {
+        start: position_at(text, &starts, s),
+        end: position_at(text, &starts, e.max(s)),
+        severity: Severity::Error,
+        code: "syntax".to_string(),
+        message: m,
+    };
+    let mut out: Vec<_> = parsed
+        .errors
+        .iter()
+        .map(|e| mk(e.offset, e.offset, e.message.clone()))
+        .collect();
+    if out.is_empty() && parsed.error_node_count() > 0 {
+        let node = parsed
+            .cst
+            .root()
+            .descendants()
+            .into_iter()
+            .find(|n| n.kind() == SyntaxKind::ErrorNode);
+        let (s, e) = match node {
+            Some(n) => (n.start(), n.end()),
+            None => parsed
+                .cst
+                .tokens()
+                .iter()
+                .find(|t| t.kind == SyntaxKind::Error)
+                .map_or((0, 0), |t| (t.start, t.end)),
+        };
+        out.push(mk(s, e, "unexpected input".to_string()));
+    }
+    out
+}
+
 fn severity(s: Severity) -> &'static str {
     match s {
         Severity::Error => "error",
@@ -138,14 +214,26 @@ fn parse(ws: &Path, files: &[PathBuf], tree: bool) -> Outcome {
     };
     let (mut elements, mut diagnostics, mut errors) = (0, Vec::new(), 0);
     let mut lines = Vec::new();
+    let mut trees: Vec<serde_json::Value> = Vec::new();
     for f in &list {
         let text = match std::fs::read_to_string(f) {
             Ok(t) => t,
             Err(e) => return io_error(format!("{}: {e}", f.display())),
         };
-        let r = sysml_core::parse_stub(&text);
-        elements += r.elements;
-        for d in r.diagnostics {
+        let dialect = sysml_core::parser::Dialect::from_extension(
+            f.extension().and_then(|e| e.to_str()).unwrap_or(""),
+        );
+        let parsed = sysml_core::parser::parse_with(&text, dialect);
+        let etree = sysml_core::model::ElementTree::build(&parsed.cst);
+        elements += etree.elements.len();
+        if tree {
+            for r in &etree.roots {
+                let mut n = tree_json(&etree, *r);
+                n["file"] = json!(rel(ws, f));
+                trees.push(n);
+            }
+        }
+        for d in diagnostics_of(&text, &parsed) {
             if d.severity == Severity::Error {
                 errors += 1;
             }
@@ -176,7 +264,7 @@ fn parse(ws: &Path, files: &[PathBuf], tree: bool) -> Outcome {
         "elapsedMs": start.elapsed().as_secs_f64() * 1000.0,
     });
     if tree {
-        data["tree"] = json!([]);
+        data["tree"] = json!(trees);
     }
     Outcome {
         exit: if errors > 0 { EXIT_FINDINGS } else { EXIT_OK },
@@ -222,6 +310,59 @@ fn format(ws: &Path, files: &[PathBuf], check: bool, write: bool) -> Outcome {
         },
         text: format!("{} checked, {} changed", list.len(), changed.len()),
         data: json!({"checked": list.len(), "changed": changed}),
+        diagnostics: vec![],
+        error: None,
+    }
+}
+
+fn diagram_migrate(ws: &Path, files: &[PathBuf]) -> Outcome {
+    use sysml_core::diagram::{migrate_file, FileStatus, Loaded};
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let loaded = match Loaded::load(ws, now) {
+        Ok(l) => l,
+        Err(e) => return io_error(e),
+    };
+    let dir = loaded.directory();
+    let (mut out, mut lines, mut worst) = (Vec::new(), Vec::new(), EXIT_OK);
+    let mut any_ok = false;
+    for f in files {
+        let path = if f.is_absolute() {
+            f.clone()
+        } else {
+            ws.join(f)
+        };
+        let o = migrate_file(&path, &dir, true);
+        let name = rel(ws, &path);
+        match o.status {
+            FileStatus::Error => worst = EXIT_IO,
+            FileStatus::Unresolved if worst == EXIT_OK => worst = EXIT_FINDINGS,
+            _ => {}
+        }
+        any_ok |= o.status != FileStatus::Error;
+        for u in &o.report.unresolved {
+            lines.push(format!("{name}: unresolved {} ({})", u.key, u.hint));
+        }
+        for r in &o.report.rebound {
+            lines.push(format!("{name}: rebound {} to {}", r.key, r.new_id));
+        }
+        if let Some(e) = &o.error {
+            lines.push(format!("{name}: error: {e}"));
+        }
+        lines.push(format!("{name}: {}", o.status.as_str()));
+        out.push(json!({"file": name, "status": o.status.as_str(),
+                        "unresolvedRefs": o.report.unresolved.len()}));
+    }
+    if any_ok {
+        if let Err(e) = loaded.save_sidecar(ws) {
+            return io_error(format!("{}: {e}", ws.display()));
+        }
+    }
+    Outcome {
+        exit: worst,
+        text: lines.join("\n"),
+        data: json!({ "files": out }),
         diagnostics: vec![],
         error: None,
     }

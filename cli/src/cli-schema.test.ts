@@ -45,6 +45,25 @@ describe.skipIf(!hasCargo)("sysml Rust CLI against schemas/cli.schema.json", () 
     expect(v(env.data), JSON.stringify(v.errors)).toBe(true);
   });
 
+  it("diagram migrate envelope and data validate, and help has examples", () => {
+    writeFileSync(join(ws, "m.sysml"), "package P { part def A; }\n");
+    writeFileSync(
+      join(ws, "d.sysmld"),
+      JSON.stringify({ version: 1, kind: "general", root: "P", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::A" }, { id: "n2", ref: "P::Gone" }], edges: [] }),
+    );
+    const r = run("diagram", "migrate", "d.sysmld", "--format", "json", "--workspace", ws);
+    const env = JSON.parse(r.stdout);
+    expect(validate(env), JSON.stringify(validate.errors)).toBe(true);
+    expect(env.command).toBe("diagram");
+    expect(env.exitCode).toBe(r.status);
+    const v = ajv.getSchema(`${schema.$id}#/$defs/DiagramResult`)!;
+    expect(v(env.data), JSON.stringify(v.errors)).toBe(true);
+    expect(env.data.files[0]).toMatchObject({ file: "d.sysmld", status: "unresolved", unresolvedRefs: 1 });
+    const help = run("diagram", "migrate", "--help").stdout;
+    expect(help).toContain("Examples:");
+    expect(help).toContain("sysml diagram migrate diagrams/vehicle.sysmld");
+  });
+
   it("server status validates when empty and with one live server", () => {
     const sws = mkdtempSync(join(tmpdir(), "sysml-cli-server-"));
     const status = () => JSON.parse(run("server", "status", "--format", "json", "--workspace", sws).stdout);

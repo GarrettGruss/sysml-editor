@@ -2,6 +2,8 @@
 
 pub mod assist;
 pub mod cst;
+pub mod diagram;
+pub mod ids;
 pub mod lexer;
 pub mod model;
 pub mod nav;
@@ -44,18 +46,6 @@ pub struct Diagnostic {
     pub message: String,
 }
 
-/// Result of parsing one text.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct ParseResult {
-    pub elements: usize,
-    pub diagnostics: Vec<Diagnostic>,
-}
-
-/// PLACEHOLDER: the real parser replaces this single function. Returns no elements and no diagnostics.
-pub fn parse_stub(_text: &str) -> ParseResult {
-    ParseResult::default()
-}
-
 /// PLACEHOLDER: the real formatter replaces this function. Returns the input unchanged.
 pub fn format_stub(text: &str) -> String {
     text.to_string()
@@ -69,8 +59,7 @@ mod tests {
     }
 
     #[test]
-    fn stubs_are_neutral() {
-        assert!(super::parse_stub("part a;").diagnostics.is_empty());
+    fn format_stub_is_neutral() {
         assert_eq!(super::format_stub("x"), "x");
     }
 }
