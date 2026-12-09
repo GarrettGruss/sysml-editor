@@ -50,7 +50,7 @@ impl Entry {
                 .map(|s| s.as_str().map(String::from))
                 .collect::<Option<_>>()?,
             kind: v.get("kind")?.as_str()?.to_string(),
-            ordinal: v.get("ordinal")?.as_u64()? as u32,
+            ordinal: u32::try_from(v.get("ordinal")?.as_u64()?).ok()?,
             content_hash: v.get("contentHash")?.as_str()?.to_string(),
         })
     }
@@ -114,7 +114,10 @@ impl Sidecar {
             for (id, e) in m {
                 let entry =
                     Entry::from_value(e).ok_or_else(|| format!("ids.json: bad tombstone {id}"))?;
-                let deleted_at = e.get("deletedAt").and_then(Value::as_u64).unwrap_or(0);
+                let deleted_at = e
+                    .get("deletedAt")
+                    .and_then(Value::as_u64)
+                    .unwrap_or_else(now_secs);
                 sc.tombstones
                     .insert(id.clone(), Tombstone { entry, deleted_at });
             }
@@ -123,23 +126,116 @@ impl Sidecar {
     }
 
     /// Load the sidecar. A missing file gives an empty sidecar (IDs are re-minted, D126).
-    pub fn load(path: &Path) -> Result<Sidecar, String> {
-        match std::fs::read_to_string(path) {
-            Ok(t) => Sidecar::from_text(&t),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Sidecar::default()),
-            Err(e) => Err(format!("{}: {e}", path.display())),
+    /// A corrupt file or one with git conflict markers is salvaged line by line (see
+    /// [`Sidecar::salvage`]); the problems come back as warnings and the load never fails for them.
+    /// `root` is the workspace root, used to prefer entries whose file still exists.
+    pub fn load(path: &Path, root: &Path) -> Result<(Sidecar, Vec<String>), String> {
+        let text = match std::fs::read_to_string(path) {
+            Ok(t) => t,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                return Ok((Sidecar::default(), vec![]))
+            }
+            Err(e) => return Err(format!("{}: {e}", path.display())),
+        };
+        if let Ok(sc) = Sidecar::from_text(&text) {
+            return Ok((sc, vec![]));
         }
+        let (sc, mut warnings) = Sidecar::salvage(&text, &|f| root.join(f).exists());
+        warnings.insert(
+            0,
+            format!(
+                "{}: unreadable or in conflict, salvaged {} entries",
+                path.display(),
+                sc.elements.len() + sc.tombstones.len()
+            ),
+        );
+        Ok((sc, warnings))
     }
 
-    /// Save atomically: write a temp file beside the target, then rename over it.
-    pub fn save(&self, path: &Path) -> std::io::Result<()> {
-        if let Some(dir) = path.parent() {
-            std::fs::create_dir_all(dir)?;
+    /// Recover every parseable entry line, ignoring conflict markers (union of both sides).
+    /// A duplicate ID keeps the entry whose file exists; otherwise the first seen.
+    pub fn salvage(text: &str, file_exists: &dyn Fn(&str) -> bool) -> (Sidecar, Vec<String>) {
+        let mut sc = Sidecar::default();
+        let mut warnings = Vec::new();
+        for (n, line) in text.lines().enumerate() {
+            let t = line.trim().trim_end_matches(',');
+            if !t.starts_with("\"e_") && !t.starts_with("\"lib_") {
+                continue;
+            }
+            let Ok(Value::Object(m)) = serde_json::from_str::<Value>(&format!("{{{t}}}")) else {
+                warnings.push(format!(
+                    "ids.json line {}: skipped unparseable entry",
+                    n + 1
+                ));
+                continue;
+            };
+            for (id, v) in m {
+                let Some(entry) = Entry::from_value(&v) else {
+                    warnings.push(format!("ids.json line {}: skipped bad entry {id}", n + 1));
+                    continue;
+                };
+                match v.get("deletedAt").and_then(Value::as_u64) {
+                    Some(deleted_at) => {
+                        sc.tombstones
+                            .entry(id)
+                            .or_insert(Tombstone { entry, deleted_at });
+                    }
+                    None => match sc.elements.get(&id) {
+                        Some(old) if file_exists(&old.file) || !file_exists(&entry.file) => {}
+                        _ => {
+                            sc.elements.insert(id, entry);
+                        }
+                    },
+                }
+            }
         }
-        let tmp = path.with_extension("json.tmp");
-        std::fs::write(&tmp, self.to_text())?;
-        std::fs::rename(&tmp, path)
+        let ids: Vec<String> = sc.elements.keys().cloned().collect();
+        for id in ids {
+            sc.tombstones.remove(&id);
+        }
+        (sc, warnings)
     }
+
+    /// Save atomically: write a unique temp file in the same directory, fsync it, then rename
+    /// over the target (retrying a few times on Windows sharing violations).
+    pub fn save(&self, path: &Path) -> std::io::Result<()> {
+        use std::io::Write;
+        let dir = path.parent().unwrap_or(Path::new("."));
+        std::fs::create_dir_all(dir)?;
+        let mut r = [0u8; 4];
+        let _ = getrandom::fill(&mut r);
+        let tmp = dir.join(format!(
+            ".ids.{}.{:08x}.tmp",
+            std::process::id(),
+            u32::from_le_bytes(r)
+        ));
+        let mut f = std::fs::File::create(&tmp)?;
+        f.write_all(self.to_text().as_bytes())?;
+        f.sync_all()?;
+        drop(f);
+        let mut last = None;
+        for attempt in 0..5u64 {
+            match std::fs::rename(&tmp, path) {
+                Ok(()) => return Ok(()),
+                Err(e) => {
+                    last = Some(e);
+                    if !cfg!(windows) {
+                        break;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(20 * (attempt + 1)));
+                }
+            }
+        }
+        let _ = std::fs::remove_file(&tmp);
+        Err(last.unwrap())
+    }
+}
+
+fn now_secs() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
 }
 
 fn push_block(out: &mut String, lines: &[String]) {

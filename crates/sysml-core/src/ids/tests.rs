@@ -20,7 +20,7 @@ fn run(prev: &Sidecar, files: &[(&str, &str)], now: u64) -> (Reconciled, Vec<Ele
             source: s,
         })
         .collect();
-    (reconcile(prev, &inputs, now), trees)
+    (reconcile(prev, &inputs, now).unwrap(), trees)
 }
 
 fn id_of(r: &Reconciled, trees: &[ElementTree], file: usize, name: &str) -> String {
@@ -35,11 +35,11 @@ fn id_of(r: &Reconciled, trees: &[ElementTree], file: usize, name: &str) -> Stri
 #[test]
 fn mint_format_and_uniqueness() {
     let re = |s: &str| is_valid_id(s);
-    let a = mint_id();
+    let a = mint_id().unwrap();
     assert!(a.starts_with("e_") && re(&a), "{a}");
-    assert_ne!(a, mint_id());
+    assert_ne!(a, mint_id().unwrap());
     for _ in 0..200 {
-        assert!(re(&mint_id()));
+        assert!(re(&mint_id().unwrap()));
     }
     assert!(
         !re("e_ABCDEFGHJKMN") && !re("e_abcdefghijkl") && !re("e_short") && !re("x_0123456789ab")
@@ -211,8 +211,9 @@ fn ambiguous_rename_mints_and_reports() {
 
 #[test]
 fn missing_sidecar_mints_all() {
-    let dir = std::env::temp_dir().join(format!("sysml-ids-{}", mint_id()));
-    let sc = Sidecar::load(&Sidecar::path_for(&dir)).unwrap();
+    let dir = std::env::temp_dir().join(format!("sysml-ids-{}", mint_id().unwrap()));
+    let (sc, w) = Sidecar::load(&Sidecar::path_for(&dir), &dir).unwrap();
+    assert!(w.is_empty());
     assert!(sc.elements.is_empty());
     let (r, t) = run(&sc, &[("a.sysml", "package P { part def A; }")], 0);
     assert_eq!(r.sidecar.elements.len(), t[0].elements.len());
@@ -261,7 +262,7 @@ fn sidecar_round_trip_is_byte_stable_sorted_one_per_line() {
 
 #[test]
 fn save_and_load_atomic() {
-    let dir = std::env::temp_dir().join(format!("sysml-ids-{}", mint_id()));
+    let dir = std::env::temp_dir().join(format!("sysml-ids-{}", mint_id().unwrap()));
     let (r, _) = run(
         &Sidecar::default(),
         &[("a.sysml", "package P { part def A; }")],
@@ -269,7 +270,53 @@ fn save_and_load_atomic() {
     );
     let p = Sidecar::path_for(&dir);
     r.sidecar.save(&p).unwrap();
-    assert!(!p.with_extension("json.tmp").exists());
-    assert_eq!(Sidecar::load(&p).unwrap(), r.sidecar);
+    let left = std::fs::read_dir(p.parent().unwrap()).unwrap().count();
+    assert_eq!(left, 1, "no temp files left behind");
+    assert_eq!(Sidecar::load(&p, &dir).unwrap().0, r.sidecar);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn same_top_level_name_in_two_files_never_swaps() {
+    let files = [
+        ("a.sysml", "package P { part def A; }"),
+        ("b.sysml", "package P { part def B; }"),
+    ];
+    let (r1, _) = run(&Sidecar::default(), &files, 0);
+    assert_ne!(r1.ids[0][0], r1.ids[1][0]);
+    let (r2, _) = run(&r1.sidecar, &files, 1);
+    assert_eq!(r1.ids, r2.ids);
+    let (r3, _) = run(&r2.sidecar, &files, 2);
+    assert_eq!(r1.ids, r3.ids);
+    // Reversed file order must not swap either.
+    let rev = [files[1], files[0]];
+    let (r4, _) = run(&r3.sidecar, &rev, 3);
+    assert_eq!(r4.ids[0], r1.ids[1]);
+    assert_eq!(r4.ids[1], r1.ids[0]);
+}
+
+#[test]
+fn conflict_marker_file_is_salvaged() {
+    let dir = std::env::temp_dir().join(format!("sysml-ids-{}", mint_id().unwrap()));
+    std::fs::write(dir.join("x"), "").ok();
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("a.sysml"), "").unwrap();
+    let ent = |f: &str, n: &str| {
+        format!("{{\"contentHash\":\"h\",\"file\":\"{f}\",\"kind\":\"part def\",\"ordinal\":0,\"path\":[\"{n}\"]}}")
+    };
+    let text = format!(
+        "{{\n  \"version\": 1,\n  \"elements\": {{\n<<<<<<< HEAD\n    \"e_00000000000a\": {},\n    \"e_00000000000b\": {},\n=======\n    \"e_00000000000b\": {},\n    \"e_00000000000c\": {}\n>>>>>>> other\n  }},\n  \"tombstones\": {{}}\n}}\n",
+        ent("a.sysml", "A"),
+        ent("gone.sysml", "B"),
+        ent("a.sysml", "B2"),
+        ent("a.sysml", "C")
+    );
+    let p = Sidecar::path_for(&dir);
+    std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+    std::fs::write(&p, text).unwrap();
+    let (sc, warnings) = Sidecar::load(&p, &dir).unwrap();
+    assert!(!warnings.is_empty());
+    assert_eq!(sc.elements.len(), 3);
+    assert_eq!(sc.elements["e_00000000000b"].file, "a.sysml");
     std::fs::remove_dir_all(&dir).unwrap();
 }

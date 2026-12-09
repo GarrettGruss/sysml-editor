@@ -73,8 +73,18 @@ fn content_hash(source: &str, e: &Element) -> String {
     format!("{a:016x}{b:016x}")
 }
 
-fn key(rule: u8, owner: Option<&str>, kind: &str, name: &str, hash: &str) -> Vec<String> {
-    let o = owner.unwrap_or("").to_string();
+fn key(
+    rule: u8,
+    file: &str,
+    owner: Option<&str>,
+    kind: &str,
+    name: &str,
+    hash: &str,
+) -> Vec<String> {
+    // Top-level elements are scoped to their file, so `package P` in two files never swaps IDs.
+    let o = owner
+        .map(String::from)
+        .unwrap_or_else(|| format!("\0file:{file}"));
     match rule {
         1 => vec![o, kind.into(), name.into()],
         2 => vec![o, kind.into(), hash.into()],
@@ -83,7 +93,7 @@ fn key(rule: u8, owner: Option<&str>, kind: &str, name: &str, hash: &str) -> Vec
 }
 
 /// Reconcile `files` against the previous sidecar `prev`; `now` is seconds since the Unix epoch.
-pub fn reconcile(prev: &Sidecar, files: &[FileInput], now: u64) -> Reconciled {
+pub fn reconcile(prev: &Sidecar, files: &[FileInput], now: u64) -> Result<Reconciled, String> {
     // Flatten new elements; `base[f]` is the flat index of the first element of file `f`.
     let mut news: Vec<New> = Vec::new();
     let mut base = Vec::new();
@@ -123,6 +133,7 @@ pub fn reconcile(prev: &Sidecar, files: &[FileInput], now: u64) -> Reconciled {
     let mut assigned: Vec<Option<String>> = vec![None; news.len()];
     let mut used: BTreeSet<String> = BTreeSet::new();
     let mut ambiguities = Vec::new();
+    let mut taken: BTreeSet<String> = BTreeSet::new();
 
     for level in 0..=max_depth {
         let lvl: Vec<usize> = (0..news.len()).filter(|&i| depths[i] == level).collect();
@@ -132,6 +143,7 @@ pub fn reconcile(prev: &Sidecar, files: &[FileInput], now: u64) -> Reconciled {
                 let owner = news[i].owner.and_then(|o| assigned[o].clone());
                 ng.entry(key(
                     rule,
+                    files[news[i].file].file,
                     owner.as_deref(),
                     &news[i].kind,
                     &news[i].name,
@@ -142,9 +154,16 @@ pub fn reconcile(prev: &Sidecar, files: &[FileInput], now: u64) -> Reconciled {
             }
             let mut og: BTreeMap<Vec<String>, Vec<&String>> = BTreeMap::new();
             for (id, e) in prev.elements.iter().filter(|(id, _)| !used.contains(*id)) {
-                og.entry(key(rule, e.owner(), &e.kind, e.name(), &e.content_hash))
-                    .or_default()
-                    .push(id);
+                og.entry(key(
+                    rule,
+                    &e.file,
+                    e.owner(),
+                    &e.kind,
+                    e.name(),
+                    &e.content_hash,
+                ))
+                .or_default()
+                .push(id);
             }
             for (k, nlist) in &ng {
                 let Some(olist) = og.get(k) else { continue };
@@ -179,7 +198,15 @@ pub fn reconcile(prev: &Sidecar, files: &[FileInput], now: u64) -> Reconciled {
         }
         for &i in &lvl {
             if assigned[i].is_none() {
-                assigned[i] = Some(mint_id());
+                let mut id = mint_id()?;
+                while prev.elements.contains_key(&id)
+                    || prev.tombstones.contains_key(&id)
+                    || taken.contains(&id)
+                {
+                    id = mint_id()?;
+                }
+                taken.insert(id.clone());
+                assigned[i] = Some(id);
             }
         }
     }
@@ -234,9 +261,9 @@ pub fn reconcile(prev: &Sidecar, files: &[FileInput], now: u64) -> Reconciled {
     for (i, n) in news.iter().enumerate() {
         ids[n.file][n.el] = assigned[i].clone().unwrap();
     }
-    Reconciled {
+    Ok(Reconciled {
         ids,
         sidecar: sc,
         ambiguities,
-    }
+    })
 }

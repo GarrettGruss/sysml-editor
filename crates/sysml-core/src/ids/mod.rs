@@ -24,10 +24,10 @@ fn encode60(v: u64) -> String {
 }
 
 /// Mint a new element ID from 60 random bits. Every ID creation goes through this one function.
-pub fn mint_id() -> String {
+pub fn mint_id() -> Result<String, String> {
     let mut b = [0u8; 8];
-    getrandom::fill(&mut b).expect("system random source unavailable");
-    format!("e_{}", encode60(u64::from_le_bytes(b)))
+    getrandom::fill(&mut b).map_err(|e| format!("random source unavailable: {e}"))?;
+    Ok(format!("e_{}", encode60(u64::from_le_bytes(b))))
 }
 
 /// Deterministic ID of a library element: `lib_` plus a hash of library version and qualified name.
