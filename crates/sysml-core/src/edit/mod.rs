@@ -111,6 +111,20 @@ pub struct Plan {
     /// Rename: references that read like the old name but could not be judged.
     #[serde(skip_serializing_if = "is_zero")]
     pub unjudged: usize,
+    /// Behavior plans that name an unnamed control node (`fork;` becomes `fork fork1;`): what a diagram needs to follow it.
+    #[serde(rename = "namedNodes", skip_serializing_if = "Vec::is_empty")]
+    pub named_nodes: Vec<NamedNode>,
+}
+
+/// An unnamed node that a behavior plan gives a name.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct NamedNode {
+    /// The diagram reference key of the node before (a locator key), when it has a named owner.
+    #[serde(rename = "oldKey")]
+    pub old_key: Option<String>,
+    /// The qualified reference after the edit (`Owner::fork1`).
+    #[serde(rename = "ref")]
+    pub new_ref: String,
 }
 
 fn is_zero(n: &usize) -> bool {
@@ -283,7 +297,73 @@ pub enum Op {
     // (tagging, requirement parts, requirements editor)
 
     // @batch3-behavior-ops
-    // (behavior: state actions, transitions, successions, messages, nodes, ...)
+    /// `first a then b;` in `owner` (an end may be `{"text": "start"}` or `done`).
+    AddSuccession {
+        owner: String,
+        source: End,
+        target: End,
+        guard: Option<String>,
+    },
+    AddTransition {
+        owner: String,
+        source: End,
+        target: End,
+        trigger: Option<String>,
+        guard: Option<String>,
+        effect: Option<String>,
+    },
+    /// Re-plan a transition from its parts (absent parts keep their text, empty ones clear it).
+    SetTransition {
+        id: String,
+        trigger: Option<String>,
+        guard: Option<String>,
+        effect: Option<String>,
+    },
+    AddMessage {
+        owner: String,
+        from: String,
+        to: String,
+        name: Option<String>,
+        #[serde(rename = "itemType")]
+        item_type: Option<End>,
+    },
+    /// Delete a node or message with the statements that connect it.
+    DeleteBehavior {
+        id: String,
+    },
+    /// The `start` or `done` node of an action or state.
+    AddPseudoNode {
+        owner: String,
+        kind: String,
+        target: Option<String>,
+    },
+    AddStateAction {
+        id: String,
+        kind: String,
+        text: String,
+    },
+    SetStateAction {
+        id: String,
+        kind: String,
+        text: String,
+    },
+    RemoveStateAction {
+        id: String,
+        kind: String,
+    },
+    AddConnectedNode {
+        owner: String,
+        source: End,
+        kind: String,
+        relation: String,
+        name: String,
+    },
+    /// Move one end (`source` or `target`) of a succession, transition or flow to `node`.
+    Reconnect {
+        id: String,
+        end: String,
+        node: End,
+    },
 }
 
 /// An element (by ID) or text written as is, where an operation takes a reference.
@@ -560,6 +640,114 @@ impl Project {
               // @batch3-requirements-arms
 
               // @batch3-behavior-arms
+            Op::AddSuccession {
+                owner,
+                source,
+                target,
+                guard,
+            } => {
+                let o = by_id(owner)?;
+                behavior::plan_add_succession(
+                    self,
+                    o,
+                    behavior::node_arg(self, o, source)?,
+                    behavior::node_arg(self, o, target)?,
+                    guard.as_deref(),
+                )
+            }
+            Op::AddTransition {
+                owner,
+                source,
+                target,
+                trigger,
+                guard,
+                effect,
+            } => {
+                let o = by_id(owner)?;
+                behavior::plan_add_transition(
+                    self,
+                    o,
+                    behavior::node_arg(self, o, source)?,
+                    behavior::node_arg(self, o, target)?,
+                    &behavior::TParts {
+                        trigger: trigger.clone(),
+                        guard: guard.clone(),
+                        effect: effect.clone(),
+                    },
+                )
+            }
+            Op::SetTransition {
+                id,
+                trigger,
+                guard,
+                effect,
+            } => behavior::plan_set_transition(
+                self,
+                by_id(id)?,
+                &behavior::TParts {
+                    trigger: trigger.clone(),
+                    guard: guard.clone(),
+                    effect: effect.clone(),
+                },
+            ),
+            Op::AddMessage {
+                owner,
+                from,
+                to,
+                name,
+                item_type,
+            } => behavior::plan_add_message(
+                self,
+                by_id(owner)?,
+                from,
+                to,
+                &behavior::MessageSpec {
+                    name: name.clone(),
+                    item_type: item_type.as_ref().map(|e| end_arg(self, e)).transpose()?,
+                },
+            ),
+            Op::DeleteBehavior { id } => behavior::plan_delete_behavior(self, by_id(id)?),
+            Op::AddPseudoNode {
+                owner,
+                kind,
+                target,
+            } => behavior::plan_add_pseudo_node(
+                self,
+                by_id(owner)?,
+                kind,
+                target.as_deref().map(by_id).transpose()?,
+            ),
+            Op::AddStateAction { id, kind, text } => {
+                behavior::plan_add_state_action(self, by_id(id)?, kind, text)
+            }
+            Op::SetStateAction { id, kind, text } => {
+                behavior::plan_set_state_action(self, by_id(id)?, kind, text)
+            }
+            Op::RemoveStateAction { id, kind } => {
+                behavior::plan_remove_state_action(self, by_id(id)?, kind)
+            }
+            Op::AddConnectedNode {
+                owner,
+                source,
+                kind,
+                relation,
+                name,
+            } => {
+                let o = by_id(owner)?;
+                behavior::plan_add_connected_node(
+                    self,
+                    o,
+                    behavior::node_arg(self, o, source)?,
+                    kind,
+                    relation,
+                    name,
+                )
+            }
+            Op::Reconnect { id, end, node } => {
+                let st = by_id(id)?;
+                let owner = self.ws.owner(st).unwrap_or(st);
+                behavior::plan_reconnect(self, st, end, behavior::node_arg(self, owner, node)?)
+            }
         }
     }
 

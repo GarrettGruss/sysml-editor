@@ -46,6 +46,10 @@ for (const d of ["requirements", "dodaf-example", "run12", "run13", "dodaf-run6"
   if (files.length) workspaces.push({ name: `test/fixtures/${d}`, files });
 }
 
+// Behavior fixtures (states, actions, interactions) used by the behavior operations.
+workspaces.push({ name: "test/fixtures/behavior-basic", files: ["actions", "states", "interaction"].map((n) => join(root, `test/fixtures/workspace-basic/${n}.sysml`)) });
+for (const f of ["self-transitions.sysml", "run14/model.sysml", "run18/model.sysml"]) workspaces.push({ name: `test/fixtures/${f}`, files: [join(root, "test/fixtures", f)] });
+
 const bytes = (text: string, off: number) => (/^[\x00-\x7f]*$/.test(text) ? off : Buffer.byteLength(text.slice(0, off)));
 
 function walk(e: Element, f: (e: Element) => void) {
