@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { ModelIndex, type Element } from "../src/model/index.js";
+import { loadLibrary } from "../src/model/library.js";
 import {
   planDeleteElement, planInsertMember, planRename, planSetMultiplicity, planSetShortName, planSetVisibility, type PlanResult,
 } from "../src/edit/index.js";
@@ -55,6 +56,7 @@ function pick<T>(xs: T[], n: number): T[] {
 const corpus: unknown[] = [];
 for (const ws of workspaces) {
   const ix = new ModelIndex();
+  loadLibrary(ix, join(root, "fixtures/sysml-v2-release/sysml.library")); // as the extension does
   const texts = new Map<string, string>();
   const uriOf = (f: string) => "file:///ws/" + relative(root, f);
   for (const f of ws.files) {
