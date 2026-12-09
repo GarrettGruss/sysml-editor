@@ -20,6 +20,14 @@ fn file_uri(p: &Path) -> String {
     }
 }
 
+/// Drop the `\\?\` verbatim prefix `canonicalize` adds on Windows.
+fn plain(p: PathBuf) -> PathBuf {
+    match p.to_string_lossy().strip_prefix(r"\\?\") {
+        Some(s) => PathBuf::from(s),
+        None => p,
+    }
+}
+
 struct Ws(PathBuf);
 
 impl Ws {
@@ -28,7 +36,7 @@ impl Ws {
         let _ = std::fs::remove_dir_all(&p);
         std::fs::create_dir_all(&p).unwrap();
         std::fs::write(p.join("a.sysml"), SRC).unwrap();
-        Ws(std::fs::canonicalize(&p).unwrap())
+        Ws(plain(std::fs::canonicalize(&p).unwrap()))
     }
     fn path(&self) -> &str {
         self.0.to_str().unwrap()

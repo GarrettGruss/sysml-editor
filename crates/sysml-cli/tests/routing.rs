@@ -8,6 +8,14 @@ use std::path::PathBuf;
 
 const MODEL: &str = "package P {\n  part def Vehicle;\n  part def Engine;\n}\n";
 
+/// Drop the `\\?\` verbatim prefix `canonicalize` adds on Windows.
+fn plain(p: PathBuf) -> PathBuf {
+    match p.to_string_lossy().strip_prefix(r"\\?\") {
+        Some(s) => PathBuf::from(s),
+        None => p,
+    }
+}
+
 struct Ws(PathBuf);
 
 impl Ws {
@@ -16,7 +24,7 @@ impl Ws {
         let _ = std::fs::remove_dir_all(&p);
         std::fs::create_dir_all(&p).unwrap();
         std::fs::write(p.join("m.sysml"), MODEL).unwrap();
-        Ws(std::fs::canonicalize(&p).unwrap())
+        Ws(plain(std::fs::canonicalize(&p).unwrap()))
     }
     /// A server address for `name`: a socket file here, or a named pipe on Windows.
     fn sock(&self, name: &str) -> PathBuf {
