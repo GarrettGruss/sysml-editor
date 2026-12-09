@@ -11,11 +11,19 @@ use std::path::{Path, PathBuf};
 use sysml_core::edit::{Op, Project, SourceFile};
 use sysml_core::ids::Sidecar;
 
+// Batch 3 operations: one module per group, each maps its corpus cases to an `Op` JSON value.
+#[path = "plan_parity/behavior.rs"]
+mod behavior;
+#[path = "plan_parity/requirements.rs"]
+mod requirements;
+#[path = "plan_parity/structural.rs"]
+mod structural;
+
 fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn element_id(p: &Project, uri: &str, qn: &str, nth: usize) -> Option<String> {
+pub(crate) fn element_id(p: &Project, uri: &str, qn: &str, nth: usize) -> Option<String> {
     let doc = p.doc_by_uri(uri)?;
     let mut found = 0;
     let mut stack: Vec<usize> = doc.tree.roots.iter().rev().copied().collect();
@@ -33,7 +41,7 @@ fn element_id(p: &Project, uri: &str, qn: &str, nth: usize) -> Option<String> {
 }
 
 /// The ID of an element argument given as `{uri, qn, nth}`.
-fn rid(p: &Project, r: &Value) -> Option<String> {
+pub(crate) fn rid(p: &Project, r: &Value) -> Option<String> {
     element_id(
         p,
         r["uri"].as_str()?,
@@ -100,7 +108,9 @@ fn build_op(p: &Project, c: &Value) -> Option<Op> {
         "redefinePath" => json!({"op": "redefinePath", "usage": id, "path": a["path"]}),
         "setSubsetting" => json!({"op": "setSubsetting", "id": id, "refs": a["refs"]}),
         "setRedefinition" => json!({"op": "setRedefinition", "id": id, "refs": a["refs"]}),
-        _ => return None,
+        other => structural::build(p, c, &id, other)
+            .or_else(|| requirements::build(p, c, &id, other))
+            .or_else(|| behavior::build(p, c, &id, other))?,
     };
     serde_json::from_value(v).ok()
 }
@@ -116,8 +126,11 @@ struct Stat {
 #[test]
 fn parity_with_typescript_planner() {
     let corpus: Value = serde_json::from_str(
-        &std::fs::read_to_string(repo().join("crates/sysml-core/tests/golden/plan/corpus.json"))
-            .unwrap(),
+        &std::fs::read_to_string(match std::env::var_os("PARITY_CORPUS") {
+            Some(p) => PathBuf::from(p),
+            None => repo().join("crates/sysml-core/tests/golden/plan/corpus.json"),
+        })
+        .unwrap(),
     )
     .unwrap();
     let mut projects: BTreeMap<String, Option<Project>> = BTreeMap::new();

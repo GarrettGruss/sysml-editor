@@ -2,7 +2,7 @@
 
 use super::*;
 
-fn project(files: &[(&str, &str)]) -> Project {
+pub(super) fn project(files: &[(&str, &str)]) -> Project {
     let list: Vec<SourceFile> = files
         .iter()
         .map(|(u, t)| SourceFile {
@@ -14,7 +14,7 @@ fn project(files: &[(&str, &str)]) -> Project {
     Project::new(&list, &Sidecar::default())
 }
 
-fn id_of(p: &Project, qn: &str) -> String {
+pub(super) fn id_of(p: &Project, qn: &str) -> String {
     for d in &p.docs {
         for (i, e) in d.tree.elements.iter().enumerate() {
             if e.qualified_name.as_deref() == Some(qn) {
@@ -25,7 +25,7 @@ fn id_of(p: &Project, qn: &str) -> String {
     panic!("missing {qn}");
 }
 
-fn apply(p: &Project, plan: &Plan) -> HashMap<String, String> {
+pub(super) fn apply(p: &Project, plan: &Plan) -> HashMap<String, String> {
     let mut out = HashMap::new();
     for d in &p.docs {
         let es: Vec<&TextEdit> = plan.edits.iter().filter(|e| e.uri == d.uri).collect();
@@ -36,7 +36,7 @@ fn apply(p: &Project, plan: &Plan) -> HashMap<String, String> {
     out
 }
 
-fn text_after(src: &str, op: impl FnOnce(&Project) -> Op) -> Result<String, String> {
+pub(super) fn text_after(src: &str, op: impl FnOnce(&Project) -> Op) -> Result<String, String> {
     let p = project(&[("a.sysml", src)]);
     let op = op(&p);
     p.plan(&op)

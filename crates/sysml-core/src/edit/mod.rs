@@ -7,25 +7,43 @@
 //! content or KerML; the edited text must not parse with more errors than before; a rename must
 //! keep every resolvable reference resolving to the same declaration. Offsets are byte offsets.
 
+mod behavior;
+mod behavior_model;
 mod comment;
 mod connect;
 mod decl;
 mod delete;
+mod delete_impact;
 mod direction;
+mod duplicate;
 mod expression;
 mod insert;
 mod kinds;
+mod move_member;
+mod nest;
 mod props;
 mod redefine;
 mod refs;
 mod refscan;
 mod rename;
+mod repair;
+mod requirement_parts;
+mod requirements;
 mod settype;
 mod shorthand;
 mod specialize;
+mod tagging;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_behavior;
+#[cfg(test)]
+mod tests_requirements;
+#[cfg(test)]
+mod tests_structural;
 mod text;
+mod use_case;
+mod variability;
 
 use crate::ids::{reconcile, FileInput, Sidecar};
 use crate::lexer::{lex, Token};
@@ -258,6 +276,14 @@ pub enum Op {
         id: String,
         refs: Vec<String>,
     },
+    // @batch3-structural-ops
+    // (nest, convert, replaceReference, reverse, duplicate, variability, include, move, deleteImpact)
+
+    // @batch3-requirements-ops
+    // (tagging, requirement parts, requirements editor)
+
+    // @batch3-behavior-ops
+    // (behavior: state actions, transitions, successions, messages, nodes, ...)
 }
 
 /// An element (by ID) or text written as is, where an operation takes a reference.
@@ -529,7 +555,11 @@ impl Project {
             }
             Op::SetRedefinition { id, refs } => {
                 shorthand::plan_set_redefinition(self, by_id(id)?, refs)
-            }
+            } // @batch3-structural-arms
+
+              // @batch3-requirements-arms
+
+              // @batch3-behavior-arms
         }
     }
 

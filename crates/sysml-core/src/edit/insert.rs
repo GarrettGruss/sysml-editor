@@ -1,6 +1,8 @@
 //! Create a member (port of `src/edit/insert.ts` and `src/edit/body.ts`).
 
+use super::connect::EndArg;
 use super::decl::decl_start;
+use super::refs::{reference_text, ImportNeed};
 use super::text::*;
 use super::{
     refuse, Doc, Op, Plan, PlanResult, Position, Project, Refused, SidecarChange, TextEdit,
@@ -292,6 +294,48 @@ pub(super) fn name_clash(
         }
     }
     None
+}
+
+/// A declaration built from parts (TypeScript `MemberSpec`): `part <s> 'name' : Type[0..1];`.
+#[derive(Default)]
+pub(super) struct MemberSpec {
+    /// Kind keywords, e.g. `part`, `part def`, `variant part`.
+    pub kind: String,
+    pub name: Option<String>,
+    pub short_name: Option<String>,
+    /// An element (written through the reference writer, possibly adding an import) or text as is.
+    pub ty: Option<EndArg>,
+    pub multiplicity: Option<String>,
+    pub visibility: Option<String>,
+    pub direction: Option<String>,
+}
+
+/// Build the declaration text of a spec and the imports its type needs (TypeScript `buildDeclaration`).
+pub(super) fn build_decl(
+    p: &Project,
+    owner: Eid,
+    spec: &MemberSpec,
+) -> Result<(String, Vec<ImportNeed>), Refused> {
+    let mut needs = Vec::new();
+    let type_text = match &spec.ty {
+        None => None,
+        Some(EndArg::Text(t)) => Some(t.clone()),
+        Some(EndArg::El(e)) => {
+            let r = reference_text(p, *e, owner)?;
+            needs.extend(r.need);
+            Some(r.text)
+        }
+    };
+    let text = build_declaration(
+        &spec.kind,
+        spec.name.as_deref(),
+        spec.short_name.as_deref(),
+        type_text.as_deref(),
+        spec.multiplicity.as_deref(),
+        spec.visibility.as_deref(),
+        spec.direction.as_deref(),
+    )?;
+    Ok((text, needs))
 }
 
 #[allow(clippy::too_many_arguments)]

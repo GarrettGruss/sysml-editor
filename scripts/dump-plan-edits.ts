@@ -11,6 +11,10 @@ import {
   planSetType, planSetDocumentation, planSetCommentBody, planSetDirection, planSetExpression, expressionText, planConnect, planFlow,
   planAllocate, planSatisfy, planDependency, planSpecialize, planSubset, planRedefine, planRedefinePath, planSetSubsetting, planSetRedefinition,
 } from "../src/edit/index.js";
+import type { Ctx } from "./plan-corpus/ctx.js";
+import { structuralCases } from "./plan-corpus/structural.js";
+import { requirementsCases } from "./plan-corpus/requirements.js";
+import { behaviorCases } from "./plan-corpus/behavior.js";
 
 const root = join(import.meta.dirname, "..");
 const out = process.argv[2] ?? join(root, "crates/sysml-core/tests/golden/plan/corpus.json");
@@ -250,6 +254,20 @@ for (const ws of workspaces) {
   for (const t of choose(usages, 3, wsi + 1)) rec2("setRedefinition", t, { refs: ["zzBase"] }, () => planSetRedefinition(ix, fresh(t), ["zzBase"]));
   for (const t of choose(usages.filter((x) => x.el.redefines.length > 0), 3, wsi)) rec2("setRedefinition", t, { refs: ["zzA"] }, () => planSetRedefinition(ix, fresh(t), ["zzA"]));
   for (const t of choose(defs, 1, wsi)) rec2("setSubsetting", t, { refs: ["zzBase"] }, () => planSetSubsetting(ix, fresh(t), ["zzBase"]));
+
+  // ---- batch 3: structural, requirements and behavior operations (one generator per group)
+  const ctx: Ctx = {
+    ix, wsi, texts, all, named, usages, defs, containers, members, lastWord, choose, pick, fresh, freshRef, count,
+    rec: (op, target, args, run) => rec2(op, target, args, run),
+    recResult: (op, target, args, result) => {
+      if ((taken.get(op) ?? 0) >= CAP) return;
+      taken.set(op, (taken.get(op) ?? 0) + 1);
+      corpus.push({ workspace: ws.name, op, target: target.ref, args, ok: true, result });
+    },
+  };
+  structuralCases(ctx);
+  requirementsCases(ctx);
+  behaviorCases(ctx);
 }
 
 const workspaceFiles: Record<string, string[]> = {};
