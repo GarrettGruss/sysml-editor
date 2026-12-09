@@ -18,6 +18,7 @@ use crate::syntax_kind::SyntaxKind::{
     SourceSuccessionMember, SpecializationPart, StandardKw, SubclassificationPart, Subsettings,
     TimesliceKw, Typings, UnrestrictedName, VarKw, VariantKw, VariationKw, VerifyKw, Whitespace,
 };
+use crate::syntax_kind::SyntaxKind::{EntryAction, LoopKw, RenderKw};
 use names::{quote_name, unquote_name};
 
 /// Index of an element in [`ElementTree::elements`].
@@ -374,7 +375,14 @@ fn kind_override(n: &str) -> Option<&'static str> {
         "EnumeratedValue" => "enum",
         "BindingConnectorAsUsage" => "bind",
         "SuccessionAsUsage" => "succession",
-        "TargetSuccession" | "GuardedSuccession" => "succession",
+        "TargetSuccession"
+        | "GuardedSuccession"
+        | "GuardedTargetSuccession"
+        | "DefaultTargetSuccession" => "succession",
+        "SendNode" => "send",
+        "TerminateNode" => "terminate",
+        "ForLoopNode" => "for",
+        "WhileLoopNode" => "while",
         "TargetTransitionUsage" | "TransitionUsage" => "transition",
         "SatisfyRequirementUsage" => "satisfy",
         "AcceptNode" => "accept",
@@ -541,6 +549,39 @@ impl Builder<'_> {
             ..Element::default()
         };
         self.apply_name(node, rn, &mut el);
+        // The TypeScript model leaves `for` and `loop` nodes and variant references unnamed.
+        if rn == "ForLoopNode"
+            || rn == "VariantReference"
+            || (rn == "WhileLoopNode" && has_token(node, LoopKw))
+        {
+            el.name = None;
+            el.short_name = None;
+            el.name_span = None;
+        }
+        if rn == "WhileLoopNode" && has_token(node, LoopKw) {
+            el.kind = "loop".to_string();
+        }
+        if rn == "TargetSuccession" {
+            // `entry; then s;` is part of the entry action, not an element; in a state body a
+            // lone `then s;` is a transition (as in the TypeScript model).
+            if node
+                .parent()
+                .and_then(|p| {
+                    let kids: Vec<_> = p.children().collect();
+                    let i = kids.iter().position(|k| k.start() == node.start())?;
+                    i.checked_sub(1).map(|j| kids[j].kind())
+                })
+                .is_some_and(|k| k == EntryAction)
+            {
+                return None;
+            }
+            if owner.is_some_and(|o| {
+                let k = &self.tree.elements[o].kind;
+                k == "state" || k == "state def" || k.ends_with(" state")
+            }) {
+                el.kind = "transition".to_string();
+            }
+        }
         self.scan_own(node, &mut el);
         // An unnamed usage that redefines a feature takes the redefined feature's name.
         if el.name.is_none()
@@ -592,7 +633,7 @@ impl Builder<'_> {
     /// Start of the declaration: the member prefix (visibility, requirement-member keywords)
     /// belongs to the owning membership, not to the element.
     fn start_of(&self, node: SyntaxNode, rn: &str) -> Option<usize> {
-        let keep_visibility = matches!(rn, "Import" | "Alias");
+        let keep_visibility = matches!(rn, "Import" | "Alias" | "InitialNode");
         let skip_member_kw = matches!(
             rn,
             "RequirementConstraintUsage"
@@ -616,7 +657,7 @@ impl Builder<'_> {
                     {
                         continue;
                     }
-                    if t.kind == ReturnKw {
+                    if matches!(t.kind, ReturnKw | VariantKw | RenderKw) {
                         continue;
                     }
                     if t.kind == EndKw && rn != "EndFeatureUsage" {
@@ -751,17 +792,19 @@ impl Builder<'_> {
     }
 
     fn find_identification<'a>(&self, node: SyntaxNode<'a>) -> Option<SyntaxNode<'a>> {
+        let mut found = None;
         for c in node.children() {
             if c.kind() == Identification {
                 return Some(c);
             }
-            if is_name_container(&format!("{:?}", c.kind())) {
+            if is_name_container(kind_name(c.kind())) {
                 if let Some(r) = self.find_identification(c) {
-                    return Some(r);
+                    // `end inCart[1] item cart: T`: the declared name is the last one.
+                    found = Some(r);
                 }
             }
         }
-        None
+        found
     }
 
     fn apply_name(&self, node: SyntaxNode, rn: &str, el: &mut Element) {

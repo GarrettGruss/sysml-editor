@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-09T05:32:38.325Z",
+  "date": "2026-12-09T05:40:51.981Z",
   "groups": {
     "release examples": {
       "files": 252,
@@ -43,39 +43,15 @@
   "tree": {
     "filesCompared": 337,
     "equal": 337,
-    "equalOnlyThroughAllowlist": 64,
+    "equalOnlyThroughAllowlist": 24,
     "kindDiff": {
-      "succession": {
-        "referenceOnly": 17,
-        "rustOnly": 22
-      },
-      "item": {
-        "referenceOnly": 9,
-        "rustOnly": 9
-      },
       "extended": {
-        "referenceOnly": 22,
+        "referenceOnly": 21,
         "rustOnly": 0
       },
       "end": {
         "referenceOnly": 37,
         "rustOnly": 58
-      },
-      "send": {
-        "referenceOnly": 12,
-        "rustOnly": 0
-      },
-      "action": {
-        "referenceOnly": 3,
-        "rustOnly": 18
-      },
-      "if": {
-        "referenceOnly": 0,
-        "rustOnly": 12
-      },
-      "else": {
-        "referenceOnly": 0,
-        "rustOnly": 5
       },
       "assume constraint": {
         "referenceOnly": 1,
@@ -93,10 +69,6 @@
         "referenceOnly": 0,
         "rustOnly": 6
       },
-      "transition": {
-        "referenceOnly": 6,
-        "rustOnly": 0
-      },
       "comment": {
         "referenceOnly": 1,
         "rustOnly": 2
@@ -106,80 +78,12 @@
         "rustOnly": 0
       },
       "port": {
-        "referenceOnly": 3,
-        "rustOnly": 15
-      },
-      "first": {
-        "referenceOnly": 1,
-        "rustOnly": 1
+        "referenceOnly": 0,
+        "rustOnly": 12
       },
       "enum": {
         "referenceOnly": 1,
         "rustOnly": 1
-      },
-      "ref": {
-        "referenceOnly": 14,
-        "rustOnly": 15
-      },
-      "while": {
-        "referenceOnly": 2,
-        "rustOnly": 0
-      },
-      "for": {
-        "referenceOnly": 3,
-        "rustOnly": 3
-      },
-      "part": {
-        "referenceOnly": 31,
-        "rustOnly": 31
-      },
-      "variant": {
-        "referenceOnly": 15,
-        "rustOnly": 15
-      },
-      "attribute": {
-        "referenceOnly": 8,
-        "rustOnly": 8
-      },
-      "use case": {
-        "referenceOnly": 2,
-        "rustOnly": 2
-      },
-      "requirement": {
-        "referenceOnly": 1,
-        "rustOnly": 1
-      },
-      "render rendering": {
-        "referenceOnly": 1,
-        "rustOnly": 1
-      },
-      "render": {
-        "referenceOnly": 11,
-        "rustOnly": 11
-      },
-      "loop": {
-        "referenceOnly": 1,
-        "rustOnly": 0
-      },
-      "loop action": {
-        "referenceOnly": 0,
-        "rustOnly": 1
-      },
-      "terminate": {
-        "referenceOnly": 1,
-        "rustOnly": 0
-      },
-      "perform": {
-        "referenceOnly": 4,
-        "rustOnly": 4
-      },
-      "occurrence": {
-        "referenceOnly": 2,
-        "rustOnly": 2
-      },
-      "connection": {
-        "referenceOnly": 3,
-        "rustOnly": 3
       }
     }
   },
@@ -196,13 +100,13 @@
   },
   "timing": {
     "sysmlFiles": 346,
-    "tsFastPathColdMs": 1126,
-    "tsFastPathWarmMs": 595,
-    "rustWallMs": 60,
-    "rustParseMs": 53,
-    "ratioRustToTs": 0.102,
+    "tsFastPathColdMs": 769,
+    "tsFastPathWarmMs": 555,
+    "rustWallMs": 62,
+    "rustParseMs": 52,
+    "ratioRustToTs": 0.112,
     "bigFileBytes": 10486574,
-    "bigFileMs": 465
+    "bigFileMs": 467
   },
   "problems": 0,
   "pass": true

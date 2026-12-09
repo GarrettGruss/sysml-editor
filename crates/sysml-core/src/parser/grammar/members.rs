@@ -134,6 +134,8 @@ impl Parser<'_> {
             } else if k == MemberKw && is_member_start(self.nth(1)) {
                 self.bump();
                 m.any = true;
+            } else if k == VarKw && !self.at_name_after_var() {
+                break;
             } else if is_modifier(k) {
                 if self.strict {
                     // Grammar: the visibility indicator comes first; no prefix keyword repeats.
@@ -194,11 +196,11 @@ impl Parser<'_> {
         let kind = if m.end {
             EndFeatureUsage
         } else if m.variant {
-            VariantUsage
-        } else if m.ref_ {
-            ReferenceUsage
+            VariantReference
         } else if m.meta {
             ExtendedUsage
+        } else if m.ref_ {
+            ReferenceUsage
         } else if self.ctx == Ctx::Enum {
             EnumerationUsage
         } else {
@@ -800,6 +802,14 @@ impl Parser<'_> {
 impl Parser<'_> {
     /// `end` cross-feature prefix: a declaration (name, multiplicity, specializations) that is
     /// followed by the feature's own keyword, e.g. `end x_cross [1..1] feature x : X;`.
+    /// `var` is a modifier unless the next token cannot continue a declaration (`ref var[0..1]`).
+    fn at_name_after_var(&self) -> bool {
+        !matches!(
+            self.nth(1),
+            Lbrack | Colon | ColonGt | ColonGtGt | Semi | Lbrace | Eq | ColonEq
+        )
+    }
+
     fn end_cross_decl(&mut self) -> bool {
         let snap = self.snapshot();
         self.declaration(UsageDeclaration, false);

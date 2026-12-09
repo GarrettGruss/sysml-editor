@@ -1,75 +1,5 @@
 [
  {
-  "file": "fixtures/sysml-v2-models/models/SE_Models/MPLEExample_DirectCleanApproach_Vehicle.sysml",
-  "side": "reference-only",
-  "kind": "part",
-  "count": 3,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-models/models/SE_Models/MPLEExample_DirectCleanApproach_Vehicle.sysml",
-  "side": "rust-only",
-  "kind": "part",
-  "count": 3,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-models/models/SE_Models/StopWatchStates.sysml",
-  "side": "rust-only",
-  "kind": "succession",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-models/models/SE_Models/lawnmowerPackage.sysml",
-  "side": "reference-only",
-  "kind": "part",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-models/models/SE_Models/lawnmowerPackage.sysml",
-  "side": "rust-only",
-  "kind": "part",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-models/models/example_EveOnlineMiningFrigate/DomainModel/MiningFrigate.sysml",
-  "side": "rust-only",
-  "kind": "succession",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-models/models/example_EveOnlineMiningFrigate/LogicalArchitecture/ActionsHull.sysml",
-  "side": "reference-only",
-  "kind": "succession",
-  "count": 2,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-models/models/example_EveOnlineMiningFrigate/LogicalArchitecture/ActionsHull.sysml",
-  "side": "rust-only",
-  "kind": "else",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand the kind `succession`; Rust uses `if` and `else`"
- },
- {
-  "file": "fixtures/sysml-v2-models/models/example_EveOnlineMiningFrigate/LogicalArchitecture/ActionsHull.sysml",
-  "side": "rust-only",
-  "kind": "if",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand the kind `succession`; Rust uses `if` and `else`"
- },
- {
-  "file": "fixtures/sysml-v2-models/models/example_family/family.sysml",
-  "side": "reference-only",
-  "kind": "connection",
-  "count": 3,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
   "file": "fixtures/sysml-v2-models/models/example_family/family.sysml",
   "side": "reference-only",
   "kind": "end",
@@ -78,80 +8,10 @@
  },
  {
   "file": "fixtures/sysml-v2-models/models/example_family/family.sysml",
-  "side": "reference-only",
-  "kind": "send",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-models/models/example_family/family.sysml",
-  "side": "rust-only",
-  "kind": "action",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-models/models/example_family/family.sysml",
-  "side": "rust-only",
-  "kind": "connection",
-  "count": 3,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-models/models/example_family/family.sysml",
   "side": "rust-only",
   "kind": "end",
   "count": 7,
   "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
- },
- {
-  "file": "fixtures/sysml-v2-models/models/example_family/family.sysml",
-  "side": "rust-only",
-  "kind": "succession",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml.library/Domain Libraries/Cause and Effect/CausationConnections.sysml",
-  "side": "reference-only",
-  "kind": "occurrence",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml.library/Domain Libraries/Cause and Effect/CausationConnections.sysml",
-  "side": "rust-only",
-  "kind": "occurrence",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml.library/Systems Library/Actions.sysml",
-  "side": "reference-only",
-  "kind": "ref",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml.library/Systems Library/Actions.sysml",
-  "side": "reference-only",
-  "kind": "while",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml.library/Systems Library/Actions.sysml",
-  "side": "rust-only",
-  "kind": "action",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml.library/Systems Library/Actions.sysml",
-  "side": "rust-only",
-  "kind": "ref",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
  },
  {
   "file": "fixtures/sysml-v2-release/sysml.library/Systems Library/Interfaces.sysml",
@@ -165,56 +25,7 @@
   "side": "rust-only",
   "kind": "port",
   "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml.library/Systems Library/Items.sysml",
-  "side": "reference-only",
-  "kind": "item",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml.library/Systems Library/Items.sysml",
-  "side": "rust-only",
-  "kind": "item",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml",
-  "side": "rust-only",
-  "kind": "succession",
-  "count": 4,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_N_ary.sysml",
-  "side": "reference-only",
-  "kind": "item",
-  "count": 3,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_N_ary.sysml",
-  "side": "rust-only",
-  "kind": "item",
-  "count": 3,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_OwnedEnds.sysml",
-  "side": "reference-only",
-  "kind": "item",
-  "count": 4,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_OwnedEnds.sysml",
-  "side": "rust-only",
-  "kind": "item",
-  "count": 4,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
+  "reason": "end features and interface ends: the TypeScript model emits kind `unknown` (or `extended`) where Rust emits `port` or `end` with the declared name"
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Cause and Effect Examples/CauseAndEffectExample.sysml",
@@ -253,52 +64,10 @@
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-2.sysml",
-  "side": "reference-only",
-  "kind": "send",
-  "count": 2,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-2.sysml",
-  "side": "rust-only",
-  "kind": "action",
-  "count": 2,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-2.sysml",
   "side": "rust-only",
   "kind": "end",
   "count": 6,
   "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-2.sysml",
-  "side": "rust-only",
-  "kind": "succession",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-3.sysml",
-  "side": "reference-only",
-  "kind": "succession",
-  "count": 2,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-3.sysml",
-  "side": "rust-only",
-  "kind": "else",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand the kind `succession`; Rust uses `if` and `else`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-3.sysml",
-  "side": "rust-only",
-  "kind": "if",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand the kind `succession`; Rust uses `if` and `else`"
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceRealization-2.sysml",
@@ -309,52 +78,10 @@
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceRealization-2.sysml",
-  "side": "reference-only",
-  "kind": "send",
-  "count": 2,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceRealization-2.sysml",
-  "side": "rust-only",
-  "kind": "action",
-  "count": 2,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceRealization-2.sysml",
   "side": "rust-only",
   "kind": "end",
   "count": 6,
   "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceRealization-2.sysml",
-  "side": "rust-only",
-  "kind": "succession",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceRealization-3.sysml",
-  "side": "reference-only",
-  "kind": "succession",
-  "count": 2,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceRealization-3.sysml",
-  "side": "rust-only",
-  "kind": "else",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand the kind `succession`; Rust uses `if` and `else`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceRealization-3.sysml",
-  "side": "rust-only",
-  "kind": "if",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand the kind `succession`; Rust uses `if` and `else`"
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Metadata Examples/RequirementMetadataExample.sysml",
@@ -420,41 +147,6 @@
   "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
  },
  {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml",
-  "side": "reference-only",
-  "kind": "send",
-  "count": 2,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml",
-  "side": "reference-only",
-  "kind": "succession",
-  "count": 2,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml",
-  "side": "rust-only",
-  "kind": "action",
-  "count": 2,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml",
-  "side": "rust-only",
-  "kind": "else",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand the kind `succession`; Rust uses `if` and `else`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml",
-  "side": "rust-only",
-  "kind": "if",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand the kind `succession`; Rust uses `if` and `else`"
- },
- {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/AliasTest.sysml",
   "side": "rust-only",
   "kind": "alias",
@@ -476,20 +168,6 @@
   "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
  },
  {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/AssignmentTest.sysml",
-  "side": "reference-only",
-  "kind": "transition",
-  "count": 2,
-  "reason": "shorthand transitions: the TypeScript model kind is `transition`, Rust emits `succession` for the same text"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/AssignmentTest.sysml",
-  "side": "rust-only",
-  "kind": "succession",
-  "count": 2,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CommentTest.sysml",
   "side": "reference-only",
   "kind": "comment",
@@ -515,7 +193,7 @@
   "side": "rust-only",
   "kind": "port",
   "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
+  "reason": "end features and interface ends: the TypeScript model emits kind `unknown` (or `extended`) where Rust emits `port` or `end` with the declared name"
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConnectionTest.sysml",
@@ -530,41 +208,6 @@
   "kind": "end",
   "count": 5,
   "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/DecisionTest.sysml",
-  "side": "reference-only",
-  "kind": "first",
-  "count": 1,
-  "reason": "`first` shorthand succession: kind differs between the models for the same text"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/DecisionTest.sysml",
-  "side": "reference-only",
-  "kind": "succession",
-  "count": 6,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/DecisionTest.sysml",
-  "side": "rust-only",
-  "kind": "else",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand the kind `succession`; Rust uses `if` and `else`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/DecisionTest.sysml",
-  "side": "rust-only",
-  "kind": "first",
-  "count": 1,
-  "reason": "`first` shorthand succession: kind differs between the models for the same text"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/DecisionTest.sysml",
-  "side": "rust-only",
-  "kind": "if",
-  "count": 5,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand the kind `succession`; Rust uses `if` and `else`"
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/InterfaceTest.sysml",
@@ -578,7 +221,7 @@
   "side": "rust-only",
   "kind": "port",
   "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
+  "reason": "end features and interface ends: the TypeScript model emits kind `unknown` (or `extended`) where Rust emits `port` or `end` with the declared name"
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/MetadataTest.sysml",
@@ -589,24 +232,10 @@
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/MetadataTest.sysml",
-  "side": "reference-only",
-  "kind": "extended",
-  "count": 1,
-  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/MetadataTest.sysml",
   "side": "rust-only",
   "kind": "enum",
   "count": 1,
   "reason": "enumeration value range: the TypeScript range starts after the `enum` keyword, Rust at the keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/MetadataTest.sysml",
-  "side": "rust-only",
-  "kind": "ref",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/PartTest.sysml",
@@ -616,221 +245,11 @@
   "reason": "alias members inside a usage or definition body: Rust emits an `alias` element the TypeScript model does not"
  },
  {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/StateTest.sysml",
-  "side": "rust-only",
-  "kind": "succession",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/StructuredControlTest.sysml",
-  "side": "reference-only",
-  "kind": "for",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/StructuredControlTest.sysml",
-  "side": "reference-only",
-  "kind": "while",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/StructuredControlTest.sysml",
-  "side": "rust-only",
-  "kind": "action",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/StructuredControlTest.sysml",
-  "side": "rust-only",
-  "kind": "for",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
-  "side": "reference-only",
-  "kind": "action",
-  "count": 2,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
-  "side": "reference-only",
-  "kind": "attribute",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
-  "side": "reference-only",
-  "kind": "part",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
-  "side": "reference-only",
-  "kind": "requirement",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
-  "side": "reference-only",
-  "kind": "use case",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
-  "side": "reference-only",
-  "kind": "variant",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
-  "side": "rust-only",
-  "kind": "action",
-  "count": 2,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
-  "side": "rust-only",
-  "kind": "attribute",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
-  "side": "rust-only",
-  "kind": "part",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
-  "side": "rust-only",
-  "kind": "requirement",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
-  "side": "rust-only",
-  "kind": "use case",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml",
-  "side": "rust-only",
-  "kind": "variant",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ViewTest.sysml",
-  "side": "reference-only",
-  "kind": "render",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ViewTest.sysml",
-  "side": "reference-only",
-  "kind": "render rendering",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ViewTest.sysml",
   "side": "rust-only",
   "kind": "alias",
   "count": 2,
   "reason": "alias members inside a usage or definition body: Rust emits an `alias` element the TypeScript model does not"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ViewTest.sysml",
-  "side": "rust-only",
-  "kind": "render",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ViewTest.sysml",
-  "side": "rust-only",
-  "kind": "render rendering",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Variability Examples/VehicleVariabilityModel.sysml",
-  "side": "reference-only",
-  "kind": "attribute",
-  "count": 3,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Variability Examples/VehicleVariabilityModel.sysml",
-  "side": "reference-only",
-  "kind": "part",
-  "count": 3,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Variability Examples/VehicleVariabilityModel.sysml",
-  "side": "reference-only",
-  "kind": "port",
-  "count": 3,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Variability Examples/VehicleVariabilityModel.sysml",
-  "side": "reference-only",
-  "kind": "variant",
-  "count": 8,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Variability Examples/VehicleVariabilityModel.sysml",
-  "side": "rust-only",
-  "kind": "attribute",
-  "count": 3,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Variability Examples/VehicleVariabilityModel.sysml",
-  "side": "rust-only",
-  "kind": "part",
-  "count": 3,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Variability Examples/VehicleVariabilityModel.sysml",
-  "side": "rust-only",
-  "kind": "port",
-  "count": 3,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Variability Examples/VehicleVariabilityModel.sysml",
-  "side": "rust-only",
-  "kind": "variant",
-  "count": 8,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/SysML v2 Spec Annex A SimpleVehicleModel.sysml",
-  "side": "reference-only",
-  "kind": "attribute",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/SysML v2 Spec Annex A SimpleVehicleModel.sysml",
@@ -841,59 +260,10 @@
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/SysML v2 Spec Annex A SimpleVehicleModel.sysml",
-  "side": "reference-only",
-  "kind": "part",
-  "count": 4,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/SysML v2 Spec Annex A SimpleVehicleModel.sysml",
-  "side": "reference-only",
-  "kind": "render",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/SysML v2 Spec Annex A SimpleVehicleModel.sysml",
-  "side": "reference-only",
-  "kind": "send",
-  "count": 2,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/SysML v2 Spec Annex A SimpleVehicleModel.sysml",
-  "side": "rust-only",
-  "kind": "action",
-  "count": 2,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/SysML v2 Spec Annex A SimpleVehicleModel.sysml",
-  "side": "rust-only",
-  "kind": "attribute",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/SysML v2 Spec Annex A SimpleVehicleModel.sysml",
   "side": "rust-only",
   "kind": "end",
   "count": 4,
   "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/SysML v2 Spec Annex A SimpleVehicleModel.sysml",
-  "side": "rust-only",
-  "kind": "part",
-  "count": 4,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/SysML v2 Spec Annex A SimpleVehicleModel.sysml",
-  "side": "rust-only",
-  "kind": "render",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/training/11. Interfaces/Interface Decomposition Example.sysml",
@@ -907,196 +277,7 @@
   "side": "rust-only",
   "kind": "port",
   "count": 6,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/16. Conditional Succession/Conditional Succession Example-2.sysml",
-  "side": "reference-only",
-  "kind": "succession",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/16. Conditional Succession/Conditional Succession Example-2.sysml",
-  "side": "rust-only",
-  "kind": "if",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand the kind `succession`; Rust uses `if` and `else`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/17. Control/Control Structures Example.sysml",
-  "side": "reference-only",
-  "kind": "action",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/17. Control/Control Structures Example.sysml",
-  "side": "reference-only",
-  "kind": "loop",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/17. Control/Control Structures Example.sysml",
-  "side": "reference-only",
-  "kind": "ref",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/17. Control/Control Structures Example.sysml",
-  "side": "rust-only",
-  "kind": "action",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/17. Control/Control Structures Example.sysml",
-  "side": "rust-only",
-  "kind": "loop action",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/17. Control/Control Structures Example.sysml",
-  "side": "rust-only",
-  "kind": "ref",
-  "count": 1,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/17. Control/Decision Example.sysml",
-  "side": "reference-only",
-  "kind": "succession",
-  "count": 2,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/17. Control/Decision Example.sysml",
-  "side": "rust-only",
-  "kind": "if",
-  "count": 2,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand the kind `succession`; Rust uses `if` and `else`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/19. Terminate Actions/Terminate Actions Example-1.sysml",
-  "side": "reference-only",
-  "kind": "terminate",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/19. Terminate Actions/Terminate Actions Example-1.sysml",
-  "side": "rust-only",
-  "kind": "action",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/20. Assignment Actions/Assignment Example.sysml",
-  "side": "reference-only",
-  "kind": "for",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/20. Assignment Actions/Assignment Example.sysml",
-  "side": "reference-only",
-  "kind": "perform",
-  "count": 1,
-  "reason": "perform action: the TypeScript range or owner path differs from Rust (member prefix or a nested unnamed element)"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/20. Assignment Actions/Assignment Example.sysml",
-  "side": "reference-only",
-  "kind": "ref",
-  "count": 7,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/20. Assignment Actions/Assignment Example.sysml",
-  "side": "rust-only",
-  "kind": "for",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/20. Assignment Actions/Assignment Example.sysml",
-  "side": "rust-only",
-  "kind": "perform",
-  "count": 1,
-  "reason": "perform action: the TypeScript range or owner path differs from Rust (member prefix or a nested unnamed element)"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/20. Assignment Actions/Assignment Example.sysml",
-  "side": "rust-only",
-  "kind": "ref",
-  "count": 7,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/27. Occurrences/Interaction Realization-1.sysml",
-  "side": "reference-only",
-  "kind": "send",
-  "count": 3,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/27. Occurrences/Interaction Realization-1.sysml",
-  "side": "rust-only",
-  "kind": "action",
-  "count": 3,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/31. Constraints/Time Constraints.sysml",
-  "side": "rust-only",
-  "kind": "succession",
-  "count": 1,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/36. Variability/Variation Definitions.sysml",
-  "side": "reference-only",
-  "kind": "attribute",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/36. Variability/Variation Definitions.sysml",
-  "side": "reference-only",
-  "kind": "variant",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/36. Variability/Variation Definitions.sysml",
-  "side": "rust-only",
-  "kind": "attribute",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/36. Variability/Variation Definitions.sysml",
-  "side": "rust-only",
-  "kind": "variant",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/36. Variability/Variation Usages.sysml",
-  "side": "reference-only",
-  "kind": "variant",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/36. Variability/Variation Usages.sysml",
-  "side": "rust-only",
-  "kind": "variant",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
+  "reason": "end features and interface ends: the TypeScript model emits kind `unknown` (or `extended`) where Rust emits `port` or `end` with the declared name"
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/training/38. Allocation/Allocation Definition Example.sysml",
@@ -1111,20 +292,6 @@
   "kind": "end",
   "count": 2,
   "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/42. Views/Views Example.sysml",
-  "side": "reference-only",
-  "kind": "render",
-  "count": 4,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/training/42. Views/Views Example.sysml",
-  "side": "rust-only",
-  "kind": "render",
-  "count": 4,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/validation/03-Function-based Behavior/3c-Function-based Behavior-structure mod-1.sysml",
@@ -1153,195 +320,6 @@
   "kind": "end",
   "count": 2,
   "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-2.sysml",
-  "side": "rust-only",
-  "kind": "succession",
-  "count": 3,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/06-Individual and Snapshots/6-Individual and Snapshots.sysml",
-  "side": "reference-only",
-  "kind": "transition",
-  "count": 1,
-  "reason": "shorthand transitions: the TypeScript model kind is `transition`, Rust emits `succession` for the same text"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/06-Individual and Snapshots/6-Individual and Snapshots.sysml",
-  "side": "rust-only",
-  "kind": "succession",
-  "count": 2,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/07-Variant Configuration/7a-Variant Configuration - General Concept.sysml",
-  "side": "reference-only",
-  "kind": "part",
-  "count": 4,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/07-Variant Configuration/7a-Variant Configuration - General Concept.sysml",
-  "side": "rust-only",
-  "kind": "part",
-  "count": 4,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/07-Variant Configuration/7a1-Variant Configuration - General Concept-a.sysml",
-  "side": "reference-only",
-  "kind": "part",
-  "count": 4,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/07-Variant Configuration/7a1-Variant Configuration - General Concept-a.sysml",
-  "side": "reference-only",
-  "kind": "perform",
-  "count": 2,
-  "reason": "perform action: the TypeScript range or owner path differs from Rust (member prefix or a nested unnamed element)"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/07-Variant Configuration/7a1-Variant Configuration - General Concept-a.sysml",
-  "side": "rust-only",
-  "kind": "part",
-  "count": 4,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/07-Variant Configuration/7a1-Variant Configuration - General Concept-a.sysml",
-  "side": "rust-only",
-  "kind": "perform",
-  "count": 2,
-  "reason": "perform action: the TypeScript range or owner path differs from Rust (member prefix or a nested unnamed element)"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/07-Variant Configuration/7b-Variant Configurations.sysml",
-  "side": "reference-only",
-  "kind": "part",
-  "count": 8,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/07-Variant Configuration/7b-Variant Configurations.sysml",
-  "side": "reference-only",
-  "kind": "variant",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/07-Variant Configuration/7b-Variant Configurations.sysml",
-  "side": "rust-only",
-  "kind": "part",
-  "count": 8,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/07-Variant Configuration/7b-Variant Configurations.sysml",
-  "side": "rust-only",
-  "kind": "variant",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/10-Analysis and Trades/10b-Trade-off Among Alternative Configurations.sysml",
-  "side": "reference-only",
-  "kind": "part",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/10-Analysis and Trades/10b-Trade-off Among Alternative Configurations.sysml",
-  "side": "rust-only",
-  "kind": "part",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/10-Analysis and Trades/10c-Fuel Economy Analysis.sysml",
-  "side": "reference-only",
-  "kind": "transition",
-  "count": 3,
-  "reason": "shorthand transitions: the TypeScript model kind is `transition`, Rust emits `succession` for the same text"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/10-Analysis and Trades/10c-Fuel Economy Analysis.sysml",
-  "side": "rust-only",
-  "kind": "succession",
-  "count": 4,
-  "reason": "guarded and conditional successions: the TypeScript model gives `if`/`else` shorthand and `transition`-like shorthand the kind `succession`; Rust names them `if`, `else` or `succession` by their keyword"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/10-Analysis and Trades/10d-Dynamics Analysis.sysml",
-  "side": "reference-only",
-  "kind": "for",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/10-Analysis and Trades/10d-Dynamics Analysis.sysml",
-  "side": "reference-only",
-  "kind": "perform",
-  "count": 1,
-  "reason": "perform action: the TypeScript range or owner path differs from Rust (member prefix or a nested unnamed element)"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/10-Analysis and Trades/10d-Dynamics Analysis.sysml",
-  "side": "reference-only",
-  "kind": "ref",
-  "count": 5,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/10-Analysis and Trades/10d-Dynamics Analysis.sysml",
-  "side": "rust-only",
-  "kind": "for",
-  "count": 1,
-  "reason": "action nodes: the TypeScript model uses the node keyword as kind (`send`, `terminate`, `while`, `for`, `loop`); Rust emits `action`, `for` with the loop variable, or `loop action`"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/10-Analysis and Trades/10d-Dynamics Analysis.sysml",
-  "side": "rust-only",
-  "kind": "perform",
-  "count": 1,
-  "reason": "perform action: the TypeScript range or owner path differs from Rust (member prefix or a nested unnamed element)"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/10-Analysis and Trades/10d-Dynamics Analysis.sysml",
-  "side": "rust-only",
-  "kind": "ref",
-  "count": 5,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/11-View and Viewpoint/11a-View-Viewpoint.sysml",
-  "side": "reference-only",
-  "kind": "render",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/11-View and Viewpoint/11a-View-Viewpoint.sysml",
-  "side": "rust-only",
-  "kind": "render",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/11-View and Viewpoint/11b-Safety and Security Feature Views.sysml",
-  "side": "reference-only",
-  "kind": "render",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/validation/11-View and Viewpoint/11b-Safety and Security Feature Views.sysml",
-  "side": "rust-only",
-  "kind": "render",
-  "count": 2,
-  "reason": "member prefix: for `variant`, `ref`, `abstract` and similar prefixes the TypeScript range starts after the prefix keyword or the element has a different name or owner; Rust starts at the prefix and names it as declared"
  },
  {
   "file": "fixtures/sysml-v2-release/sysml/src/validation/12-Dependency Relationships/12b-Allocation-1.sysml",

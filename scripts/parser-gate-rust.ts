@@ -60,7 +60,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 interface RustOut {
-  diagnostics: { file: string }[];
+  diagnostics: { file: string; severity: string }[];
   data: { elapsedMs: number; tree?: RustNode[] };
 }
 interface RustNode { kind: string; name: string | null; qualifiedName?: string; shortName?: string; range: { start: { line: number; character: number }; end: { line: number; character: number } }; file?: string; children: RustNode[] }
@@ -76,7 +76,7 @@ function runRust(dir: string, files: string[], tree: boolean): { out: RustOut; w
   if (env.error) throw new Error(`sysml parse: ${JSON.stringify(env.error)}`);
   return { out: { diagnostics: env.diagnostics, data: env.data }, wallMs };
 }
-const rejectedFiles = (o: RustOut): Set<string> => new Set(o.diagnostics.map((d) => d.file));
+const rejectedFiles = (o: RustOut): Set<string> => new Set(o.diagnostics.filter((d) => d.severity === "error").map((d) => d.file));
 
 // ---- element tree comparison ---------------------------------------------------------------------------------------
 const rustKey = (n: RustNode): string => `${n.kind}|${n.name ?? ""}|${n.qualifiedName ?? ""}|${n.range.start.line}:${n.range.start.character}-${n.range.end.line}:${n.range.end.character}`;
@@ -214,7 +214,7 @@ for (const [g, list] of files) {
       treeEqual++;
       allowedDiffs++;
     } else {
-      unallowed.push(`${f}: only in reference ${JSON.stringify(d.onlyA.slice(0, 3))}; only in Rust ${JSON.stringify(d.onlyB.slice(0, 3))} (${d.onlyA.length} / ${d.onlyB.length} in all)`);
+      unallowed.push(`${f}: only in reference ${JSON.stringify(d.onlyA.slice(0, 8))}; only in Rust ${JSON.stringify(d.onlyB.slice(0, 8))} (${d.onlyA.length} / ${d.onlyB.length} in all)`);
     }
   }
   const stat: GroupStat = {
@@ -326,7 +326,7 @@ console.log(JSON.stringify(result, null, 2));
 const shown = process.argv.includes("--all") ? Infinity : 40;
 const order = (p: string) => (p.startsWith("(3)") ? 1 : 0);
 const sorted = [...problems].sort((a, b) => order(a) - order(b));
-for (const p of sorted.slice(0, shown)) console.log(`  PROBLEM ${p.slice(0, 400)}`);
+for (const p of sorted.slice(0, shown)) console.log(`  PROBLEM ${p.slice(0, 1500)}`);
 if (sorted.length > shown) console.log(`  ... ${sorted.length - shown} more (--all lists them)`);
 console.log(pass ? "GATE: PASS" : "GATE: FAIL");
 process.exitCode = pass ? 0 : 1;
