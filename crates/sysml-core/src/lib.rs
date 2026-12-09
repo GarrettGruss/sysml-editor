@@ -1,5 +1,8 @@
 //! SysML v2 core: parser, model index and edit planner. Must not depend on LSP or VS Code types.
 
+pub mod lexer;
+pub mod syntax_kind;
+
 /// Crate name, used by the skeleton test.
 pub fn name() -> &'static str {
     "sysml-core"
