@@ -15,6 +15,7 @@ import type { Ctx } from "./plan-corpus/ctx.js";
 import { structuralCases } from "./plan-corpus/structural.js";
 import { requirementsCases } from "./plan-corpus/requirements.js";
 import { behaviorCases } from "./plan-corpus/behavior.js";
+import { packageCases } from "./plan-corpus/packages.js";
 
 const root = join(import.meta.dirname, "..");
 const out = process.argv[2] ?? join(root, "crates/sysml-core/tests/golden/plan/corpus.json");
@@ -54,6 +55,8 @@ for (const d of ["plan-corpus"]) {
 // Behavior fixtures (states, actions, interactions) used by the behavior operations.
 workspaces.push({ name: "test/fixtures/behavior-basic", files: ["actions", "states", "interaction"].map((n) => join(root, `test/fixtures/workspace-basic/${n}.sysml`)) });
 for (const f of ["self-transitions.sysml", "run14/model.sysml", "run18/model.sysml"]) workspaces.push({ name: `test/fixtures/${f}`, files: [join(root, "test/fixtures", f)] });
+// Two files with nested packages and references across them (export, import, find and replace).
+workspaces.push({ name: "test/fixtures/plan-packages", files: sysmlFiles(join(root, "test/fixtures/plan-packages")) });
 
 const bytes = (text: string, off: number) => (/^[\x00-\x7f]*$/.test(text) ? off : Buffer.byteLength(text.slice(0, off)));
 
@@ -112,6 +115,7 @@ for (const ws of workspaces) {
       entry.edits = r.edits
         .map((e) => ({ uri: e.uri, start: bytes(texts.get(e.uri)!, e.range.start), end: bytes(texts.get(e.uri)!, e.range.end), newText: e.newText }))
         .sort((a, b) => (a.uri < b.uri ? -1 : a.uri > b.uri ? 1 : a.start - b.start || a.end - b.end));
+      if (r.newFiles?.length) entry.newFiles = r.newFiles.map((f) => ({ uri: f.uri, text: f.text }));
       entry.unjudged = r.unjudged?.count ?? 0;
       entry.remaining = r.remainingReferences ? { count: r.remainingReferences.count, unjudged: r.remainingReferences.unjudged ?? 0 } : null;
     } else {
@@ -277,6 +281,7 @@ for (const ws of workspaces) {
   structuralCases(ctx);
   requirementsCases(ctx);
   behaviorCases(ctx);
+  packageCases(ctx);
 }
 
 const workspaceFiles: Record<string, string[]> = {};

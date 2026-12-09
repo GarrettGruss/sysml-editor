@@ -8,6 +8,17 @@ use std::collections::HashMap;
 
 /// Siblings that would collide with a new name (members of every declaration of the owner, or other roots).
 fn collides(p: &Project, el: Eid, decls: &[Eid], name: &str) -> Option<String> {
+    collides_with(p, el, decls, name).map(|x| location(p, x))
+}
+
+/// `file.sysml:line` of an element.
+pub(super) fn location(p: &Project, x: Eid) -> String {
+    let line = p.el(x).span.start_pos.line + 1;
+    format!("{}:{line}", file_name(p.ws.uri(x.doc)))
+}
+
+/// The sibling (or other root) that would collide with the new name, if any.
+pub(super) fn collides_with(p: &Project, el: Eid, decls: &[Eid], name: &str) -> Option<Eid> {
     let quoted = quote_name(name);
     let same = |x: Eid| {
         let e = p.el(x);
@@ -17,10 +28,7 @@ fn collides(p: &Project, el: Eid, decls: &[Eid], name: &str) -> Option<String> {
             && (e.name.as_deref() == Some(name) || e.short_name.as_deref() == Some(name))
     };
     let e = p.el(el);
-    let at = |x: Eid| {
-        let line = p.el(x).span.start_pos.line + 1;
-        format!("{}:{line}", file_name(p.ws.uri(x.doc)))
-    };
+    let at = |x: Eid| x;
     if let Some(o) = p.ws.owner(el) {
         let mut owners = e
             .owner

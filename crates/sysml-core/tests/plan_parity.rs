@@ -14,6 +14,8 @@ use sysml_core::ids::Sidecar;
 // Batch 3 operations: one module per group, each maps its corpus cases to an `Op` JSON value.
 #[path = "plan_parity/behavior.rs"]
 mod behavior;
+#[path = "plan_parity/packages.rs"]
+mod packages;
 #[path = "plan_parity/requirements.rs"]
 mod requirements;
 #[path = "plan_parity/structural.rs"]
@@ -110,7 +112,8 @@ fn build_op(p: &Project, c: &Value) -> Option<Op> {
         "setRedefinition" => json!({"op": "setRedefinition", "id": id, "refs": a["refs"]}),
         other => structural::build(p, c, &id, other)
             .or_else(|| requirements::build(p, c, &id, other))
-            .or_else(|| behavior::build(p, c, &id, other))?,
+            .or_else(|| behavior::build(p, c, &id, other))
+            .or_else(|| packages::build(p, c, &id, other))?,
     };
     serde_json::from_value(v).ok()
 }
@@ -170,6 +173,21 @@ fn parity_with_typescript_planner() {
             c["target"]["qn"],
             c["args"]
         );
+        if c["op"] == "previewFindReplace" {
+            let mine = serde_json::to_value(
+                p.preview_find_replace(&packages::preview_options(&c["args"])),
+            )
+            .unwrap();
+            if mine == c["result"] {
+                s.same_plan += 1;
+            } else {
+                s.diffs.push(format!(
+                    "{label}: preview differs\n  rust: {mine}\n  ts:   {}",
+                    c["result"]
+                ));
+            }
+            continue;
+        }
         let Some(op) = build_op(p, c) else {
             s.diffs
                 .push(format!("{label}: element not found in Rust model"));
@@ -212,6 +230,8 @@ fn parity_with_typescript_planner() {
                 sorted.sort_by(|a, b| (&a.uri, a.start, a.end).cmp(&(&b.uri, b.start, b.end)));
                 let mine = serde_json::to_value(&sorted).unwrap();
                 let theirs = &c["edits"];
+                let files = serde_json::to_value(&plan.new_files).unwrap();
+                let want_files = c.get("newFiles").cloned().unwrap_or_else(|| json!([]));
                 let rem = plan.remaining_references.as_ref().map_or(
                     Value::Null,
                     |r| json!({"count": r.count, "unjudged": r.unjudged}),
@@ -219,6 +239,10 @@ fn parity_with_typescript_planner() {
                 if mine != *theirs {
                     s.diffs.push(format!(
                         "{label}: edits differ\n  rust: {mine}\n  ts:   {theirs}"
+                    ));
+                } else if files != want_files {
+                    s.diffs.push(format!(
+                        "{label}: new files differ\n  rust: {files}\n  ts:   {want_files}"
                     ));
                 } else if rem != c["remaining"]
                     || plan.unjudged != c["unjudged"].as_u64().unwrap() as usize

@@ -16,7 +16,9 @@ mod delete;
 mod delete_impact;
 mod direction;
 mod duplicate;
+mod export_package;
 mod expression;
+mod find_replace;
 mod insert;
 mod kinds;
 mod move_member;
@@ -38,6 +40,8 @@ mod tests;
 #[cfg(test)]
 mod tests_behavior;
 #[cfg(test)]
+mod tests_packages;
+#[cfg(test)]
 mod tests_requirements;
 #[cfg(test)]
 mod tests_structural;
@@ -54,6 +58,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 pub use delete_impact::{format_delete_impact, DeleteImpactReport, DiagramRefs};
+pub use find_replace::{FindReplaceItem, FindReplaceOptions, FindReplacePreview, Scope};
 pub use kinds::{relationship_kinds, KindEntry};
 pub use shorthand::{looks_like_shorthand, parse_shorthand, Shorthand, ShorthandError};
 pub use text::apply_edits;
@@ -122,9 +127,19 @@ pub struct Plan {
     /// copied inside another selected element.
     #[serde(rename = "createdFor", skip_serializing_if = "Option::is_none")]
     pub created_for: Option<Vec<Option<String>>>,
+    /// Files the plan creates (export of a package).
+    #[serde(rename = "newFiles", skip_serializing_if = "Vec::is_empty")]
+    pub new_files: Vec<NewFile>,
     /// Behavior plans that name an unnamed control node (`fork;` becomes `fork fork1;`): what a diagram needs to follow it.
     #[serde(rename = "namedNodes", skip_serializing_if = "Vec::is_empty")]
     pub named_nodes: Vec<NamedNode>,
+}
+
+/// A file a plan creates.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct NewFile {
+    pub uri: String,
+    pub text: String,
 }
 
 /// An unnamed node that a behavior plan gives a name.
@@ -528,6 +543,29 @@ pub enum Op {
         relation: String,
         name: String,
     },
+    /// Move a package to its own new file (or copy it there); `mode` is `move` (default) or `copy`.
+    ExportPackage {
+        id: String,
+        #[serde(rename = "targetUri")]
+        target_uri: String,
+        mode: Option<String>,
+    },
+    /// `private import <target>::*;` at the start of the package `owner`.
+    ImportPackage {
+        owner: String,
+        target: String,
+    },
+    /// Find and replace over names and documentation; `only` lists the item IDs of the preview to apply.
+    FindReplace {
+        find: String,
+        replace: String,
+        scope: Option<String>,
+        #[serde(rename = "matchCase")]
+        match_case: Option<bool>,
+        #[serde(rename = "wholeWord")]
+        whole_word: Option<bool>,
+        only: Option<Vec<String>>,
+    },
     /// Move one end (`source` or `target`) of a succession, transition or flow to `node`.
     Reconnect {
         id: String,
@@ -631,7 +669,7 @@ impl Project {
 
     /// The same project with some documents replaced by new texts (used to check a plan).
     pub fn with_texts(&self, changes: &HashMap<String, String>) -> Project {
-        let files: Vec<SourceFile> = self
+        let mut files: Vec<SourceFile> = self
             .docs
             .iter()
             .map(|d| SourceFile {
@@ -643,6 +681,19 @@ impl Project {
                     .unwrap_or_else(|| d.text.clone()),
             })
             .collect();
+        // Texts for URIs the project does not hold yet are new files.
+        let mut added: Vec<(&String, &String)> = changes
+            .iter()
+            .filter(|(u, _)| !self.docs.iter().any(|d| &d.uri == *u))
+            .collect();
+        added.sort();
+        for (uri, text) in added {
+            files.push(SourceFile {
+                uri: uri.clone(),
+                file: file_name(uri),
+                text: text.clone(),
+            });
+        }
         Project::new(&files, &Sidecar::default())
     }
 
@@ -1041,6 +1092,41 @@ impl Project {
                     name,
                 )
             }
+            Op::ExportPackage {
+                id,
+                target_uri,
+                mode,
+            } => export_package::plan_export_package(
+                self,
+                by_id(id)?,
+                &export_package::ExportOptions {
+                    target_uri,
+                    copy: mode.as_deref() == Some("copy"),
+                },
+            ),
+            Op::ImportPackage { owner, target } => {
+                export_package::plan_import_package(self, by_id(owner)?, by_id(target)?)
+            }
+            Op::FindReplace {
+                find,
+                replace,
+                scope,
+                match_case,
+                whole_word,
+                only,
+            } => find_replace::plan_find_replace(
+                self,
+                &FindReplaceOptions {
+                    find: find.clone(),
+                    replace: replace.clone(),
+                    scope: Scope::parse(scope.as_deref()),
+                    match_case: match_case.unwrap_or(false),
+                    whole_word: whole_word.unwrap_or(false),
+                },
+                only.as_ref()
+                    .map(|v| v.iter().cloned().collect::<std::collections::HashSet<_>>())
+                    .as_ref(),
+            ),
             Op::Reconnect { id, end, node } => {
                 let st = by_id(id)?;
                 let owner = self.ws.owner(st).unwrap_or(st);

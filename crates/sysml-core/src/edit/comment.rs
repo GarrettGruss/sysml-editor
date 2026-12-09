@@ -36,6 +36,31 @@ pub(super) fn escape_terminator(s: &str) -> String {
     out
 }
 
+/// Text as it is shown: one backslash is removed from each run of backslashes between `*` and `/`.
+pub(super) fn unescape_terminator(s: &str) -> String {
+    let b: Vec<char> = s.chars().collect();
+    let mut out = String::new();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == '*' {
+            let mut j = i + 1;
+            while j < b.len() && b[j] == '\\' {
+                j += 1;
+            }
+            if j > i + 1 && j < b.len() && b[j] == '/' {
+                out.push('*');
+                out.extend(&b[i + 2..j]);
+                out.push('/');
+                i = j + 1;
+                continue;
+            }
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    out
+}
+
 pub(super) struct CommentStyle {
     pub multi: bool,
     pub margin: bool,
