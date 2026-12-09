@@ -8,6 +8,7 @@
 //! keep every resolvable reference resolving to the same declaration. Offsets are byte offsets.
 
 mod add_element;
+mod add_member;
 mod behavior;
 mod behavior_model;
 mod comment;
@@ -20,7 +21,10 @@ mod direction;
 mod duplicate;
 mod export_package;
 mod expression;
+pub(crate) use comment::unescape_terminator;
 pub(crate) use expression::expression_text;
+pub(crate) use requirement_parts::requirement_part_kind;
+pub(crate) use variability::{variant_name, variants_of};
 mod find_replace;
 mod insert;
 mod kinds;
@@ -621,6 +625,17 @@ pub enum Op {
         #[serde(rename = "wholeWord")]
         whole_word: Option<bool>,
         only: Option<Vec<String>>,
+    },
+    /// A member with a resolved type, an import where it needs one and an optional doc comment.
+    AddMember {
+        owner: String,
+        kind: String,
+        name: Option<String>,
+        #[serde(rename = "shortName")]
+        short_name: Option<String>,
+        #[serde(rename = "type")]
+        type_end: Option<End>,
+        documentation: Option<String>,
     },
     /// Move one end (`source` or `target`) of a succession, transition or flow to `node`.
     Reconnect {
@@ -1243,6 +1258,24 @@ impl Project {
                 &export_package::ExportOptions {
                     target_uri,
                     copy: mode.as_deref() == Some("copy"),
+                },
+            ),
+            Op::AddMember {
+                owner,
+                kind,
+                name,
+                short_name,
+                type_end,
+                documentation,
+            } => add_member::plan_add_member(
+                self,
+                by_id(owner)?,
+                &add_member::AddMember {
+                    kind: kind.clone(),
+                    name: name.clone(),
+                    short_name: short_name.clone(),
+                    ty: type_end.as_ref().map(|e| end_arg(self, e)).transpose()?,
+                    documentation: documentation.clone(),
                 },
             ),
             Op::ImportPackage { owner, target } => {

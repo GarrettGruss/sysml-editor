@@ -55,6 +55,11 @@
   "side": "ts"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml sysml_find_replace {\"apply\":true,\"find\":\"Return_AllItems\",\"replace\":\"Return_AllItemsX\"}",
+  "reason": "both sides refuse the replace with the same locations; the planner's check of untouched references words the cause differently (Rust: 'would no longer resolve', TypeScript: names the element the reference would resolve to)",
+  "side": "ts"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml sysml_related_elements {\"element\":\"AHFNorway::ResultGiveItems\"}",
   "reason": "reference scan counts differ by one or two for a mention inside an expression or a redefinition; the Rust and TypeScript reference scanners judge a few tokens differently",
   "side": "unresolved"
@@ -205,6 +210,11 @@
   "side": "unresolved"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_find_replace {\"apply\":true,\"find\":\"rangeRequirement\",\"replace\":\"rangeRequirementX\"}",
+  "reason": "both sides refuse the replace with the same locations; the planner's check of untouched references words the cause differently (Rust: 'would no longer resolve', TypeScript: names the element the reference would resolve to)",
+  "side": "ts"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_related_elements {\"element\":\"EVSample::vehicle::tire::radius\"}",
   "reason": "reference scan counts differ by one or two for a mention inside an expression or a redefinition; the Rust and TypeScript reference scanners judge a few tokens differently",
   "side": "unresolved"
@@ -245,6 +255,21 @@
   "side": "ts"
  },
  {
+  "case": "test/fixtures/behavior-basic sysml_find_replace {\"apply\":true,\"find\":\"Customer\",\"replace\":\"CustomerX\"}",
+  "reason": "both sides refuse the replace with the same locations; the planner's check of untouched references words the cause differently (Rust: 'would no longer resolve', TypeScript: names the element the reference would resolve to)",
+  "side": "ts"
+ },
+ {
+  "case": "test/fixtures/behavior-basic sysml_find_replace {\"apply\":true,\"find\":\"parcel\",\"replace\":\"parcelX\"}",
+  "reason": "both sides refuse the replace with the same locations; the planner's check of untouched references words the cause differently (Rust: 'would no longer resolve', TypeScript: names the element the reference would resolve to)",
+  "side": "ts"
+ },
+ {
+  "case": "test/fixtures/behavior-basic sysml_find_replace {\"apply\":true,\"find\":\"warehouse\",\"replace\":\"warehouseX\"}",
+  "reason": "both sides refuse the replace with the same locations; the planner's check of untouched references words the cause differently (Rust: 'would no longer resolve', TypeScript: names the element the reference would resolve to)",
+  "side": "ts"
+ },
+ {
   "case": "test/fixtures/dodaf-example sysml_set_element_properties {\"element\":\"Rescue::callSystem\",\"multiplicity\":\"\",\"type\":\"\"}",
   "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
   "side": "rust"
@@ -270,6 +295,26 @@
   "side": "ts"
  },
  {
+  "case": "test/fixtures/run12 sysml_find_replace {\"apply\":true,\"find\":\"Responder\",\"replace\":\"ResponderX\"}",
+  "reason": "both sides refuse the replace with the same locations; the planner's check of untouched references words the cause differently (Rust: 'would no longer resolve', TypeScript: names the element the reference would resolve to)",
+  "side": "ts"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_find_replace {\"apply\":true,\"find\":\"classifyIncident\",\"replace\":\"classifyIncidentX\"}",
+  "reason": "both sides refuse the replace with the same locations; the planner's check of untouched references words the cause differently (Rust: 'would no longer resolve', TypeScript: names the element the reference would resolve to)",
+  "side": "ts"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_find_replace {\"apply\":true,\"find\":\"dispatcher\",\"replace\":\"dispatcherX\"}",
+  "reason": "both sides refuse the replace with the same locations; the planner's check of untouched references words the cause differently (Rust: 'would no longer resolve', TypeScript: names the element the reference would resolve to)",
+  "side": "ts"
+ },
+ {
+  "case": "test/fixtures/run12 sysml_find_replace {\"apply\":true,\"find\":\"radioSystem\",\"replace\":\"radioSystemX\"}",
+  "reason": "both sides refuse the replace with the same locations; the planner's check of untouched references words the cause differently (Rust: 'would no longer resolve', TypeScript: names the element the reference would resolve to)",
+  "side": "ts"
+ },
+ {
   "case": "test/fixtures/run13 sysml_duplicate_element {\"element\":\"Model::DispatchSystem::alertStandard\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
   "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
   "side": "ts"
@@ -277,6 +322,11 @@
  {
   "case": "test/fixtures/run13 sysml_duplicate_element {\"element\":\"Model::ResponderAgency::responder\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
   "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
+  "side": "ts"
+ },
+ {
+  "case": "test/fixtures/run13 sysml_find_replace {\"apply\":true,\"find\":\"Responder\",\"replace\":\"ResponderX\"}",
+  "reason": "both sides refuse the replace with the same locations; the planner's check of untouched references words the cause differently (Rust: 'would no longer resolve', TypeScript: names the element the reference would resolve to)",
   "side": "ts"
  },
  {

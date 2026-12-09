@@ -142,12 +142,12 @@ fn prefix_len(s: &str) -> usize {
     }
 }
 
-pub(super) fn is_variation(p: &Project, e: Eid) -> bool {
+pub(crate) fn is_variation(p: &Project, e: Eid) -> bool {
     leading_words(p, e).iter().any(|w| w == "variation")
 }
 
 /// The name of a variant: a `variant part a;` is named `a`, a `variant a;` by what it refers to.
-pub(super) fn variant_name(p: &Project, e: Eid) -> Option<String> {
+pub(crate) fn variant_name(p: &Project, e: Eid) -> Option<String> {
     let el = p.el(e);
     el.name.clone().or_else(|| {
         if el.kind == "variant" {
@@ -170,7 +170,7 @@ pub(super) fn is_variant(p: &Project, e: Eid) -> bool {
 
 /// The variants a variation point offers: its own `variant` members, or those of the variation
 /// definition that types it.
-pub(super) fn variants_of(p: &Project, variation: Eid) -> Vec<Eid> {
+pub(crate) fn variants_of(p: &Project, variation: Eid) -> Vec<Eid> {
     fn go(p: &Project, r: &Resolver, v: Eid, seen: &mut HashSet<Eid>) -> Vec<Eid> {
         if !seen.insert(v) {
             return Vec::new();

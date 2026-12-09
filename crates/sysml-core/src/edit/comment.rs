@@ -37,7 +37,7 @@ pub(super) fn escape_terminator(s: &str) -> String {
 }
 
 /// Text as it is shown: one backslash is removed from each run of backslashes between `*` and `/`.
-pub(super) fn unescape_terminator(s: &str) -> String {
+pub(crate) fn unescape_terminator(s: &str) -> String {
     let b: Vec<char> = s.chars().collect();
     let mut out = String::new();
     let mut i = 0;

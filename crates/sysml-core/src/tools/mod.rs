@@ -12,7 +12,12 @@
 //! text are reported as not yet available in the core; see [`CORE_TOOLS`].
 
 mod edit_tools;
+mod behavior_tools;
+mod guide_tool;
+mod package_tools;
 mod read;
+mod requirements_model;
+mod requirements_tools;
 mod schema;
 pub mod service;
 mod write;
@@ -60,6 +65,8 @@ pub struct ToolOutcome {
 
 pub(crate) enum Out {
     Json(Value),
+    /// Markdown, CSV or other plain text.
+    Text(String),
 }
 
 /// A handler result: the output, and the plan to apply for a write tool.
@@ -110,6 +117,18 @@ pub const CORE_TOOLS: &[&str] = &[
     "sysml_repair_element",
     "sysml_redefine_feature",
     "sysml_duplicate_element",
+    "sysml_state_action",
+    "sysml_add_case_member",
+    "sysml_create_variation",
+    "sysml_set_variant",
+    "sysml_requirement_part",
+    "sysml_set_expression",
+    "sysml_read_requirements_document",
+    "sysml_create_requirement",
+    "sysml_read_verification_matrix",
+    "sysml_export_package",
+    "sysml_find_replace",
+    "sysml_guide",
 ];
 
 fn err(message: impl Into<String>) -> ToolOutcome {
@@ -165,6 +184,17 @@ pub fn call(ctx: &ToolContext, name: &str, input: &Value) -> ToolOutcome {
         | "sysml_repair_element"
         | "sysml_redefine_feature"
         | "sysml_duplicate_element" => edit_tools::call(ctx, name, args),
+        "sysml_state_action"
+        | "sysml_add_case_member"
+        | "sysml_create_variation"
+        | "sysml_set_variant"
+        | "sysml_requirement_part"
+        | "sysml_set_expression" => behavior_tools::call(ctx, name, args),
+        "sysml_read_requirements_document"
+        | "sysml_create_requirement"
+        | "sysml_read_verification_matrix" => requirements_tools::call(ctx, name, args),
+        "sysml_export_package" | "sysml_find_replace" => package_tools::call(ctx, name, args),
+        "sysml_guide" => guide_tool::call(ctx, args),
         _ => {
             return err(format!(
                 "{name} is not available in the core server yet; it needs the editor."
@@ -178,6 +208,7 @@ pub fn call(ctx: &ToolContext, name: &str, input: &Value) -> ToolOutcome {
                     Out::Json(v) => {
                         serde_json::to_string_pretty(&strip_nulls(v)).unwrap_or_default()
                     }
+                    Out::Text(t) => t,
                 },
                 is_error: false,
             },
@@ -192,7 +223,53 @@ pub(crate) fn rel_path(ctx: &ToolContext, uri: &str) -> String {
     ctx.project
         .doc_by_uri(uri)
         .map(|d| d.file.clone())
+        .or_else(|| new_file_path(ctx, uri))
         .unwrap_or_else(|| uri.to_string())
+}
+
+/// The workspace-relative path of a file that is not loaded yet (one a plan creates): the URI
+/// without the workspace root, which a loaded document shows (its URI ends with its path).
+fn new_file_path(ctx: &ToolContext, uri: &str) -> Option<String> {
+    for d in &ctx.project.docs {
+        for suffix in [d.file.clone(), encode_path(&d.file)] {
+            if let Some(root) = d.uri.strip_suffix(&suffix) {
+                if let Some(rest) = uri.strip_prefix(root) {
+                    return Some(decode_path(rest));
+                }
+            }
+        }
+    }
+    None
+}
+
+fn encode_path(p: &str) -> String {
+    let mut out = String::new();
+    for b in p.bytes() {
+        if b.is_ascii_alphanumeric() || b"-_.!~*'()/".contains(&b) {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+fn decode_path(p: &str) -> String {
+    let b = p.as_bytes();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' && i + 2 < b.len() {
+            if let Ok(v) = u8::from_str_radix(&p[i + 1..i + 3], 16) {
+                out.push(v);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    String::from_utf8(out).unwrap_or_else(|_| p.to_string())
 }
 
 /// JSON.stringify leaves out undefined members; the tools here have no other null.
