@@ -5,6 +5,7 @@ use serde_json::{json, Value};
 pub const EXIT_OK: i32 = 0;
 pub const EXIT_FINDINGS: i32 = 1;
 pub const EXIT_IO: i32 = 3;
+pub const EXIT_SERVER: i32 = 4;
 
 pub fn build(
     command: &str,

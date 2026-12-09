@@ -39,6 +39,40 @@ const WATCH_DEBOUNCE: Duration = Duration::from_millis(50);
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
+mod hub;
+pub mod socket;
+
+/// True when `path` lies inside one of `roots`. The nearest existing ancestor of `path` is
+/// resolved (symlinks, `..`), so neither a `../` path nor a symlinked folder can leave a root.
+pub fn contained(path: &Path, roots: &[PathBuf]) -> bool {
+    let mut probe = path.to_path_buf();
+    let mut rest = Vec::new();
+    let base = loop {
+        if let Ok(c) = std::fs::canonicalize(&probe) {
+            break c;
+        }
+        match (probe.file_name().map(|n| n.to_os_string()), probe.parent()) {
+            (Some(n), Some(p)) => {
+                rest.push(n);
+                probe = p.to_path_buf();
+            }
+            _ => return false,
+        }
+    };
+    // What does not exist yet must not climb out again.
+    if rest.iter().any(|n| n == ".." || n == ".") {
+        return false;
+    }
+    let full = rest.iter().rev().fold(base, |acc, n| acc.join(n));
+    roots
+        .iter()
+        .any(|r| std::fs::canonicalize(r).is_ok_and(|r| full.starts_with(&r)))
+}
+
+/// Called once the workspace roots are known and the socket listens (`None`: no socket on this
+/// platform); returns the discovery records written, which are removed when the server exits.
+pub type OnListen = Box<dyn FnOnce(&[PathBuf], Option<&str>) -> Vec<PathBuf>>;
+
 /// Name of the core crate this server builds on.
 pub fn core_name() -> &'static str {
     sysml_core::name()
@@ -46,8 +80,14 @@ pub fn core_name() -> &'static str {
 
 /// Run the server on stdio until the client exits; returns the process exit code.
 pub fn run_stdio() -> Result<i32, BoxError> {
+    run_stdio_with(None)
+}
+
+/// [`run_stdio`] that also listens on the local socket for `sysml mcp` (design D128) and
+/// reports it through `on_listen`, which writes the discovery records.
+pub fn run_stdio_with(on_listen: Option<OnListen>) -> Result<i32, BoxError> {
     let (conn, threads) = Connection::stdio();
-    let code = run(&conn)?;
+    let code = run_with(&conn, on_listen)?;
     drop(conn);
     threads.join()?;
     Ok(code)
@@ -56,6 +96,11 @@ pub fn run_stdio() -> Result<i32, BoxError> {
 /// Run the server on an established connection (tests use an in-memory one). Returns 0 after
 /// `shutdown` then `exit`, 1 when the client exits or disconnects without `shutdown`.
 pub fn run(conn: &Connection) -> Result<i32, BoxError> {
+    run_with(conn, None)
+}
+
+/// [`run`], listening on the local socket when `on_listen` is given.
+pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, BoxError> {
     let caps = ServerCapabilities {
         text_document_sync: Some(TextDocumentSyncCapability::Kind(TextDocumentSyncKind::FULL)),
         definition_provider: Some(OneOf::Left(true)),
@@ -92,9 +137,48 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
         .and_then(|d| d.dynamic_registration)
         .unwrap_or(false);
     let mut server = Server::new(roots.clone());
+    // Reverse requests and workspace trust as the client declares them (design D128).
+    let opts = params.initialization_options.clone().unwrap_or(Value::Null);
+    server.reverse = opts
+        .get("reverseRequests")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    server.client_trust = opts.get("trusted").and_then(Value::as_bool);
+    let (sock_tx, sock_rx) = crossbeam_channel::unbounded::<socket::SockEvent>();
+    let mut hub = hub::Hub::default();
+    let mut records = Vec::new();
+    let _listener = match on_listen {
+        Some(f) => {
+            let l = match socket::listen(sock_tx) {
+                Ok(l) => Some(l),
+                Err(e) => {
+                    eprintln!("sysml server: cannot listen on a local socket, `sysml mcp` will run headless: {e}");
+                    None
+                }
+            };
+            records = f(&roots, l.as_ref().map(|l| l.path.as_str()));
+            l
+        }
+        None => None,
+    };
+    let result = serve_loop(conn, &mut server, &mut hub, &sock_rx, &roots, can_watch);
+    for r in &records {
+        let _ = std::fs::remove_file(r);
+    }
+    result
+}
+
+fn serve_loop(
+    conn: &Connection,
+    server: &mut Server,
+    hub: &mut hub::Hub,
+    sock_rx: &crossbeam_channel::Receiver<socket::SockEvent>,
+    roots: &[PathBuf],
+    can_watch: bool,
+) -> Result<i32, BoxError> {
     server.publish(conn, &server.all_keys(), None);
     let (watch_tx, watch_rx) = crossbeam_channel::unbounded::<PathBuf>();
-    let _watcher = start_watcher(&roots, watch_tx);
+    let _watcher = start_watcher(roots, watch_tx);
     let mut pending: BTreeSet<PathBuf> = BTreeSet::new();
     let mut deadline: Option<Instant> = None;
     loop {
@@ -160,7 +244,12 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
                         }
                         server.notification(conn, n);
                     }
-                    Message::Response(_) => {}
+                    Message::Response(resp) => hub.response(server, resp),
+                }
+            }
+            recv(sock_rx) -> ev => {
+                if let Ok(ev) = ev {
+                    hub.event(server, conn, ev);
                 }
             }
             recv(watch_rx) -> path => {
@@ -255,8 +344,14 @@ struct Server {
     touch: BTreeSet<String>,
     /// The first workspace root: home of `.sysml/ids.json` and base of the paths stored in it.
     root: Option<PathBuf>,
+    /// Every workspace root: plans are never written outside them.
+    roots: Vec<PathBuf>,
     /// Since when the sidecar has unsaved changes (saved after a quiet moment).
     ids_dirty_since: Option<Instant>,
+    /// The client answers `sysml/applyPlan` and `sysml/uiTool` (it declared `reverseRequests`).
+    reverse: bool,
+    /// The client's workspace trust, when it told (initialization option, `sysml/trust`).
+    client_trust: Option<bool>,
     /// Version of each open document, as the client last sent it.
     versions: HashMap<String, i32>,
 }
@@ -282,7 +377,10 @@ impl Server {
             ids: Default::default(),
             touch: BTreeSet::new(),
             root: roots.first().cloned(),
+            roots: roots.clone(),
             ids_dirty_since: None,
+            reverse: false,
+            client_trust: None,
             versions: HashMap::new(),
         };
         let mut found = Vec::new();
@@ -564,6 +662,112 @@ impl Server {
         }
     }
 
+    /// Run an agent tool on the server's model (open buffers included). The IDs in plans are the
+    /// server's: the project reconciles against its sidecar.
+    fn tool(&self, name: &str, args: &Value, trusted: bool) -> sysml_core::tools::ToolOutcome {
+        let files: Vec<sysml_core::edit::SourceFile> = self
+            .engine
+            .ws
+            .workspace_docs()
+            .filter_map(|(_, d)| {
+                let text = self.engine.text(&d.uri)?.to_string();
+                Some(sysml_core::edit::SourceFile {
+                    uri: self
+                        .lsp_uri(&d.uri)
+                        .map_or_else(|| d.uri.clone(), |u| u.as_str().to_string()),
+                    file: self.rel_of(&d.uri),
+                    text,
+                })
+            })
+            .collect();
+        // Version 1 diagram files on disk, whose qualified-name references a plan keeps in step.
+        let mut diagrams = Vec::new();
+        for r in &self.roots {
+            collect_diagrams(r, &mut diagrams);
+        }
+        let diagrams = diagrams
+            .into_iter()
+            .filter_map(|p| {
+                let text = std::fs::read_to_string(&p).ok()?;
+                let uri = url::Url::from_file_path(&p).ok()?.to_string();
+                Some(sysml_core::edit::LoadedDiagram::new(uri, text))
+            })
+            .collect();
+        let project =
+            sysml_core::edit::Project::new(&files, self.ids.sidecar()).with_diagrams(diagrams);
+        let ctx = sysml_core::tools::ToolContext {
+            project: &project,
+            trusted,
+        };
+        sysml_core::tools::call(&ctx, name, args)
+    }
+
+    /// Apply a plan to disk, for a server no editor is attached to (design D128): text edits,
+    /// new files (`createOnly` honoured), version 1 diagram updates; then the changed files are
+    /// reloaded, which reconciles and saves the IDs. Nothing is written when a check fails.
+    fn apply_to_disk(
+        &mut self,
+        conn: &Connection,
+        plan: &sysml_core::edit::Plan,
+    ) -> Result<(), String> {
+        let mut by_uri: HashMap<&str, Vec<&sysml_core::edit::TextEdit>> = HashMap::new();
+        for e in &plan.edits {
+            by_uri.entry(e.uri.as_str()).or_default().push(e);
+        }
+        let path_of = |uri: &str| -> Result<PathBuf, String> {
+            let key = canonical(uri);
+            self.paths
+                .get(&key)
+                .cloned()
+                .or_else(|| uri_to_path(uri))
+                .ok_or_else(|| format!("{uri} is not a file"))
+        };
+        let roots = self.roots.clone();
+        let path_of = |uri: &str| -> Result<PathBuf, String> {
+            let p = path_of(uri)?;
+            if contained(&p, &roots) {
+                Ok(p)
+            } else {
+                Err(format!(
+                    "{} is outside the workspace and is not written.",
+                    p.display()
+                ))
+            }
+        };
+        let mut writes: Vec<(PathBuf, String)> = Vec::new();
+        for (uri, edits) in &by_uri {
+            let old = self
+                .text_of(&canonical(uri))
+                .ok_or_else(|| format!("the plan edits {uri}, which is not a workspace file"))?;
+            let new = sysml_core::edit::apply_edits(old, edits)?;
+            writes.push((path_of(uri)?, new));
+        }
+        for f in &plan.new_files {
+            let path = path_of(&f.uri)?;
+            if f.create_only && path.exists() {
+                return Err(format!(
+                    "{} already exists and is not overwritten.",
+                    path.display()
+                ));
+            }
+            writes.push((path, f.text.clone()));
+        }
+        for d in &plan.diagram_updates {
+            writes.push((path_of(&d.uri)?, d.text.clone()));
+        }
+        let mut changed = BTreeSet::new();
+        for (path, text) in &writes {
+            if let Some(dir) = path.parent() {
+                std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", path.display()))?;
+            }
+            std::fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))?;
+            changed.insert(path.clone());
+        }
+        self.watched(conn, changed);
+        self.save_ids(false);
+        Ok(())
+    }
+
     fn request(&self, method: &str, params: Value) -> Result<Value, (ErrorCode, String)> {
         let get = |u: &str| self.text_of(u).map(String::as_str);
         let skip = self.engine.error_keys().cloned().collect();
@@ -634,32 +838,11 @@ impl Server {
                     .and_then(Value::as_str)
                     .ok_or((ErrorCode::InvalidParams, "missing name".to_string()))?;
                 let args = params.get("arguments").cloned().unwrap_or(Value::Null);
-                let files: Vec<sysml_core::edit::SourceFile> = self
-                    .engine
-                    .ws
-                    .workspace_docs()
-                    .filter_map(|(_, d)| {
-                        let text = self.engine.text(&d.uri)?.to_string();
-                        Some(sysml_core::edit::SourceFile {
-                            uri: self
-                                .lsp_uri(&d.uri)
-                                .map_or_else(|| d.uri.clone(), |u| u.as_str().to_string()),
-                            file: self.rel_of(&d.uri),
-                            text,
-                        })
-                    })
-                    .collect();
                 let trusted = params
                     .get("trusted")
                     .and_then(Value::as_bool)
                     .unwrap_or(false);
-                // The IDs in plans are the server's: the project reconciles against its sidecar.
-                let project = sysml_core::edit::Project::new(&files, self.ids.sidecar());
-                let ctx = sysml_core::tools::ToolContext {
-                    project: &project,
-                    trusted,
-                };
-                let out = sysml_core::tools::call(&ctx, name, &args);
+                let out = self.tool(name, &args, trusted);
                 Ok(serde_json::json!({
                     "text": out.result.text,
                     "isError": out.result.is_error,
@@ -841,6 +1024,10 @@ impl Server {
         let mut changed = Vec::new();
         let mut affected = Vec::new();
         match n.method.as_str() {
+            "sysml/trust" => {
+                self.client_trust = n.params.get("trusted").and_then(Value::as_bool);
+                return;
+            }
             DidOpenTextDocument::METHOD => {
                 if let Ok(p) =
                     serde_json::from_value::<lsp_types::DidOpenTextDocumentParams>(n.params)
@@ -1056,6 +1243,24 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// A plain `file:` URI: no authority, query or fragment.
+/// Every `.sysmld` file under `dir` (hidden folders, node_modules and target skipped).
+fn collect_diagrams(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for e in rd.flatten() {
+        let p = e.path();
+        let name = e.file_name().to_string_lossy().to_string();
+        if p.is_dir() {
+            if !name.starts_with('.') && name != "node_modules" && name != "target" {
+                collect_diagrams(&p, out);
+            }
+        } else if p.extension().and_then(|x| x.to_str()) == Some("sysmld") {
+            out.push(p);
+        }
+    }
+}
+
 fn parse_file_uri(uri: &str) -> Option<url::Url> {
     let u = url::Url::parse(uri).ok()?;
     let plain = u.scheme() == "file"

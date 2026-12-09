@@ -1,5 +1,6 @@
 import * as assert from "node:assert";
-import { readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { readFileSync, readlinkSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 
@@ -8,6 +9,12 @@ interface Rc {
   pid(): number | undefined;
   state(): string;
   restarts(): number;
+}
+
+interface DiagramApi {
+  open(uri: vscode.Uri): Promise<void>;
+  edit(uri: vscode.Uri, moves: { id: string; x: number; y: number }[]): void;
+  state(uri: vscode.Uri): { dirty: boolean; doc?: { nodes: { id: string; ref?: string; x?: number; y?: number }[] } };
 }
 
 interface Tree {
@@ -162,7 +169,7 @@ async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Prom
 export async function run(): Promise<void> {
   const ext = vscode.extensions.all.find((e) => e.id.toLowerCase().includes("sysml"));
   assert.ok(ext, "extension found");
-  const api = (await ext.activate()) as { rustClient?: Rc; rustTree?: Tree };
+  const api = (await ext.activate()) as { rustClient?: Rc; rustTree?: Tree; diagram: DiagramApi };
   const rc = api.rustClient;
   assert.ok(rc, "rust client was started");
   // The client starts after an async version check; wait for it.
@@ -209,6 +216,55 @@ export async function run(): Promise<void> {
   assert.ok(vdoc.isDirty, "still unsaved");
   console.log("ok - rust core Model view shows the root packages and updates after an edit");
 
+  // `sysml mcp` as a separate process reaches this window's server over its socket (D128): the rename is planned on the
+  // server, applied by this editor through the reverse request `sysml/applyPlan`, and saved.
+  // An open diagram with an unsaved layout change: the rename must keep the layout and follow the reference.
+  const dUri = vscode.Uri.file(path.join(folder, "vehicle.sysmld"));
+  await api.diagram.open(dUri);
+  await until("the diagram is loaded", () => !!api.diagram.state(dUri).doc);
+  api.diagram.edit(dUri, [{ id: "n2", x: 333, y: 277 }]);
+  await until("the diagram layout is unsaved", () => api.diagram.state(dUri).dirty);
+  const exe = process.platform === "linux" ? readlinkSync(`/proc/${rc.pid()!}/exe`) : path.join(ext.extensionPath, "target", "release", "sysml");
+  const mcp = spawn(exe, ["mcp", "--workspace", folder], { stdio: ["pipe", "pipe", "inherit"] });
+  const lines: string[] = [];
+  let buf = "";
+  mcp.stdout.on("data", (b: Buffer) => {
+    buf += b.toString();
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      lines.push(buf.slice(0, i));
+      buf = buf.slice(i + 1);
+    }
+  });
+  const call = async (id: number, method: string, params: object): Promise<{ result?: { content?: { text: string }[]; isError?: boolean } }> => {
+    mcp.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
+    const end = Date.now() + 30000;
+    while (Date.now() < end) {
+      const hit = lines.find((l) => (JSON.parse(l) as { id?: number }).id === id);
+      if (hit) return JSON.parse(hit) as { result?: { content?: { text: string }[]; isError?: boolean } };
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    throw new Error(`no MCP answer to ${method}`);
+  };
+  try {
+    await call(1, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "it", version: "0" } });
+    const r = await call(2, "tools/call", { name: "sysml_rename_element", arguments: { element: "Vehicle::Wheel", newName: "Tire" } });
+    assert.ok(!r.result?.isError, `rename via sysml mcp: ${JSON.stringify(r)}`);
+  } finally {
+    mcp.kill();
+  }
+  await until("the renamed text in the open editor", () => vdoc.getText().includes("part def Tire;") && vdoc.getText().includes("part wheel : Tire[4];"));
+  await until("the rename saved", () => !vdoc.isDirty);
+  assert.ok(readFileSync(vdoc.uri.fsPath, "utf8").includes("part def Tire;"), "saved to disk");
+  console.log("ok - rust core: sysml mcp renames through the server and the open editor saves it");
+  const node = () => api.diagram.state(dUri).doc?.nodes.find((n) => n.id === "n2");
+  await until("the open diagram follows the rename", () => node()?.ref === "Vehicle::Tire").catch((e: unknown) => {
+    throw new Error(`${String(e)}; n2=${JSON.stringify(node())}`);
+  });
+  assert.ok(api.diagram.state(dUri).dirty, "the diagram keeps its unsaved layout");
+  assert.deepStrictEqual([node()?.x, node()?.y], [333, 277], "the moved node keeps its position");
+  assert.ok(readFileSync(dUri.fsPath, "utf8").includes("Vehicle::Wheel"), "the open diagram's file was not rewritten under the editor");
+  console.log("ok - rust core: an open diagram keeps its unsaved layout and follows an agent rename");
   await editsThroughTheServer(api as unknown as EditApi, folder, rc);
   await everyGroupThroughTheServer(api as unknown as GroupApi, folder);
 

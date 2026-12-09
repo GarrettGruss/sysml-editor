@@ -33,12 +33,13 @@ import { listElements, relinkCandidates } from "./new-diagram.js";
 import { NavHistory } from "./nav-history.js";
 import type { DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
 import type { DragReport } from "../ui-gestures.js";
-import { applyUpdates, relink } from "./reconcile.js";
+import { applyUpdates, relink, type ReferenceUpdate } from "./reconcile.js";
 import { OpenPhases } from "./open-phases.js";
 import { makeSourceMapper, referenceKey, resolveReference } from "./resolve.js";
 import { DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
-import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem } from "./format.js";
+import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "./format.js";
+import { parseDiagram } from "./format.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 import { runGestureReportingDrops } from "./gesture-drop.js";
 
@@ -1746,6 +1747,31 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** The document open in an editor for `uri`, if any. */
   openDocument(uri: vscode.Uri): SysmlDiagramDocument | undefined {
     return this.docs.get(uri.toString());
+  }
+
+  /**
+   * A planned version 1 update (`text`) of a diagram that is open: its reference changes are applied to the in-memory
+   * document through the rename-follow path (written at once when the document is clean, kept in memory with the
+   * unsaved layout otherwise). Nothing else of the planned text is taken. False when the diagram is not open.
+   */
+  async followPlannedUpdate(uri: vscode.Uri, text: string): Promise<boolean> {
+    const doc = this.openDocument(uri);
+    if (!doc) return false;
+    const cur = doc.state.doc;
+    const next = parseDiagram(text);
+    if (!cur || !next.ok) return true;
+    const refOf = (i: { ref?: string; locator?: unknown }): ElementReference => (i.ref !== undefined ? { ref: i.ref } : { locator: i.locator }) as ElementReference;
+    const updates: ReferenceUpdate[] = [];
+    const planned = new Map([...next.doc.nodes, ...next.doc.edges].map((i) => [i.id, i] as const));
+    for (const item of [...cur.nodes, ...cur.edges]) {
+      const p = planned.get(item.id);
+      if (!p) continue;
+      const from = refOf(item), to = refOf(p);
+      if (JSON.stringify(from) !== JSON.stringify(to)) updates.push({ itemId: item.id, from, to });
+    }
+    if (next.doc.root !== cur.root) updates.push({ itemId: "$root", from: cur.root, to: next.doc.root });
+    if (updates.length) await this.followRename(doc, updates);
+    return true;
   }
 
   /**

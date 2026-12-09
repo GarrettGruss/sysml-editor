@@ -7,6 +7,7 @@ mod envelope;
 mod headless;
 mod help;
 mod index_cmd;
+mod mcp;
 mod query_cmd;
 mod server_cmd;
 mod verbs;

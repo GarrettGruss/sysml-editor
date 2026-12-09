@@ -1,0 +1,421 @@
+//! End to end (design D128, D137): a real `sysml server --stdio` driven by a fake editor on stdio
+//! that answers the reverse requests, and `sysml mcp` reaching it over the discovery socket.
+#![cfg(unix)]
+
+use serde_json::{json, Value};
+use std::io::{BufRead, BufReader, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::{mpsc, Arc, Mutex};
+use std::time::{Duration, Instant};
+
+const SRC: &str = "package P {\n    part def A;\n}\n";
+
+struct Ws(PathBuf);
+
+impl Ws {
+    fn new(tag: &str) -> Ws {
+        let p = std::env::temp_dir().join(format!("sysml-mcpsrv-{}-{tag}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&p);
+        std::fs::create_dir_all(&p).unwrap();
+        std::fs::write(p.join("a.sysml"), SRC).unwrap();
+        Ws(std::fs::canonicalize(&p).unwrap())
+    }
+    fn path(&self) -> &str {
+        self.0.to_str().unwrap()
+    }
+    fn uri(&self) -> String {
+        format!("file://{}/a.sysml", self.path())
+    }
+}
+
+impl Drop for Ws {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn frame(r: &mut impl BufRead) -> Option<Value> {
+    let mut len = 0;
+    loop {
+        let mut l = String::new();
+        if r.read_line(&mut l).ok()? == 0 {
+            return None;
+        }
+        if l.trim().is_empty() {
+            break;
+        }
+        if let Some(v) = l.trim().strip_prefix("Content-Length:") {
+            len = v.trim().parse().unwrap();
+        }
+    }
+    let mut b = vec![0; len];
+    r.read_exact(&mut b).ok()?;
+    serde_json::from_slice(&b).ok()
+}
+
+fn send(w: &mut impl Write, v: &Value) {
+    let b = v.to_string();
+    write!(w, "Content-Length: {}\r\n\r\n{b}", b.len()).unwrap();
+    w.flush().unwrap();
+}
+
+/// Apply byte-offset edits of one document.
+fn apply(text: &str, edits: &[Value]) -> String {
+    let mut es: Vec<&Value> = edits.iter().collect();
+    es.sort_by_key(|e| std::cmp::Reverse(e["range"]["start"].as_u64().unwrap()));
+    let mut out = text.to_string();
+    for e in es {
+        let (s, t) = (
+            e["range"]["start"].as_u64().unwrap() as usize,
+            e["range"]["end"].as_u64().unwrap() as usize,
+        );
+        out.replace_range(s..t, e["newText"].as_str().unwrap());
+    }
+    out
+}
+
+/// A fake editor: the LSP client of a real server. With `reverse` it answers `sysml/applyPlan`
+/// (applies the plan to its buffer, saves it, tells the server) and `sysml/uiTool`.
+struct Editor {
+    child: Child,
+    stdin: Arc<Mutex<ChildStdin>>,
+    responses: mpsc::Receiver<Value>,
+    reverse_seen: Arc<Mutex<Vec<Value>>>,
+    next: i64,
+}
+
+impl Editor {
+    fn start(ws: &Ws, reverse: bool, buffer: Option<&str>) -> Editor {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_sysml"))
+            .args(["server", "--stdio"])
+            .current_dir(&ws.0)
+            .env("SYSML_NO_CACHE", "1")
+            .env_remove("SYSML_WORKSPACE_TRUSTED")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        let stdin = Arc::new(Mutex::new(child.stdin.take().unwrap()));
+        let mut out = BufReader::new(child.stdout.take().unwrap());
+        let (tx, rx) = mpsc::channel();
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let buf = Arc::new(Mutex::new(buffer.unwrap_or(SRC).to_string()));
+        {
+            let stdin = stdin.clone();
+            let seen = seen.clone();
+            let path = ws.0.join("a.sysml");
+            let uri = ws.uri();
+            std::thread::spawn(move || {
+                while let Some(m) = frame(&mut out) {
+                    let (Some(method), Some(id)) = (m["method"].as_str(), m.get("id")) else {
+                        if m.get("method").is_none() {
+                            let _ = tx.send(m);
+                        }
+                        continue;
+                    };
+                    seen.lock().unwrap().push(m.clone());
+                    let result = match method {
+                        "sysml/applyPlan" => {
+                            let edits = m["params"]["plan"]["edits"].as_array().unwrap().clone();
+                            let mut b = buf.lock().unwrap();
+                            *b = apply(&b, &edits);
+                            std::fs::write(&path, b.as_str()).unwrap();
+                            let mut w = stdin.lock().unwrap();
+                            send(
+                                &mut *w,
+                                &json!({ "jsonrpc": "2.0", "method": "textDocument/didChange",
+                                    "params": { "textDocument": { "uri": uri, "version": 2 },
+                                                "contentChanges": [{ "text": b.as_str() }] } }),
+                            );
+                            json!({ "ok": true })
+                        }
+                        "sysml/uiTool" => json!({
+                            "text": format!("ui from editor: {}", m["params"]["name"].as_str().unwrap()),
+                            "isError": false,
+                        }),
+                        _ => Value::Null,
+                    };
+                    let mut w = stdin.lock().unwrap();
+                    send(
+                        &mut *w,
+                        &json!({ "jsonrpc": "2.0", "id": id, "result": result }),
+                    );
+                }
+            });
+        }
+        let mut e = Editor {
+            child,
+            stdin,
+            responses: rx,
+            reverse_seen: seen,
+            next: 0,
+        };
+        let opts = if reverse {
+            json!({ "reverseRequests": true, "trusted": true })
+        } else {
+            json!({})
+        };
+        e.request(
+            "initialize",
+            json!({ "capabilities": {}, "initializationOptions": opts,
+                    "workspaceFolders": [{ "uri": format!("file://{}", ws.path()), "name": "w" }] }),
+        );
+        e.notify("initialized", json!({}));
+        if let Some(text) = buffer {
+            e.notify(
+                "textDocument/didOpen",
+                json!({ "textDocument": { "uri": ws.uri(), "languageId": "sysml",
+                                          "version": 1, "text": text } }),
+            );
+        }
+        e
+    }
+
+    fn notify(&mut self, method: &str, params: Value) {
+        let mut w = self.stdin.lock().unwrap();
+        send(
+            &mut *w,
+            &json!({ "jsonrpc": "2.0", "method": method, "params": params }),
+        );
+    }
+
+    fn request(&mut self, method: &str, params: Value) -> Value {
+        self.next += 1;
+        let id = self.next;
+        {
+            let mut w = self.stdin.lock().unwrap();
+            send(
+                &mut *w,
+                &json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params }),
+            );
+        }
+        loop {
+            let r = self
+                .responses
+                .recv_timeout(Duration::from_secs(60))
+                .expect("response");
+            if r["id"] == id {
+                return r;
+            }
+        }
+    }
+
+    fn pid(&self) -> u32 {
+        self.child.id()
+    }
+
+    fn stop(mut self) {
+        self.request("shutdown", Value::Null);
+        self.notify("exit", Value::Null);
+        let _ = self.child.wait();
+    }
+}
+
+impl Drop for Editor {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+/// Wait until the server of `pid` has written its discovery record with a socket.
+fn wait_record(ws: &Path, pid: u32) -> Value {
+    let start = Instant::now();
+    loop {
+        if let Ok(rd) = std::fs::read_dir(ws.join(".sysml")) {
+            for e in rd.flatten() {
+                let n = e.file_name().to_string_lossy().to_string();
+                if !n.starts_with("server") || !n.ends_with(".json") {
+                    continue;
+                }
+                if let Some(v) = std::fs::read_to_string(e.path())
+                    .ok()
+                    .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+                {
+                    if v["pid"] == pid && v["socket"].is_string() {
+                        return v;
+                    }
+                }
+            }
+        }
+        assert!(
+            start.elapsed() < Duration::from_secs(30),
+            "no discovery record"
+        );
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+struct Mcp {
+    child: Child,
+    stdin: ChildStdin,
+    out: BufReader<std::process::ChildStdout>,
+    id: i64,
+}
+
+impl Mcp {
+    fn start(ws: &Ws) -> Mcp {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_sysml"))
+            .args(["mcp", "--workspace", ws.path()])
+            .env_remove("SYSML_SERVER_PID")
+            .env_remove("SYSML_WORKSPACE_TRUSTED")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        let stdin = child.stdin.take().unwrap();
+        let out = BufReader::new(child.stdout.take().unwrap());
+        let mut m = Mcp {
+            child,
+            stdin,
+            out,
+            id: 0,
+        };
+        m.request("initialize", json!({ "protocolVersion": "2025-06-18" }));
+        m
+    }
+
+    fn request(&mut self, method: &str, params: Value) -> Value {
+        self.id += 1;
+        let msg = json!({ "jsonrpc": "2.0", "id": self.id, "method": method, "params": params });
+        writeln!(self.stdin, "{msg}").unwrap();
+        let mut line = String::new();
+        self.out.read_line(&mut line).unwrap();
+        serde_json::from_str(&line).expect("one JSON line")
+    }
+
+    fn tool(&mut self, name: &str, args: Value) -> Value {
+        self.request("tools/call", json!({ "name": name, "arguments": args }))["result"].clone()
+    }
+}
+
+impl Drop for Mcp {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+fn text(r: &Value) -> String {
+    r["content"][0]["text"].as_str().unwrap_or("").to_string()
+}
+
+#[test]
+fn editor_attached_unsaved_buffer_write_and_ui() {
+    let ws = Ws::new("attached");
+    let unsaved = "package P {\n    part def A;\n    part def Unsaved;\n}\n";
+    let ed = Editor::start(&ws, true, Some(unsaved));
+    let rec = wait_record(&ws.0, ed.pid());
+    let sock = rec["socket"].as_str().unwrap().to_string();
+    // The socket is the user's only.
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&sock).unwrap().permissions().mode();
+        assert_eq!(mode & 0o077, 0, "socket mode {mode:o}");
+        let dir = Path::new(&sock).parent().unwrap();
+        assert_eq!(
+            std::fs::metadata(dir).unwrap().permissions().mode() & 0o077,
+            0
+        );
+    }
+
+    // Two socket clients at once see the same state, unsaved buffer included.
+    let mut m = Mcp::start(&ws);
+    let mut m2 = Mcp::start(&ws);
+    let r = m.tool(
+        "sysml_get_element",
+        json!({ "qualifiedName": "P::Unsaved" }),
+    );
+    assert_ne!(r["isError"], true, "{r}");
+    let r = m2.tool(
+        "sysml_get_element",
+        json!({ "qualifiedName": "P::Unsaved" }),
+    );
+    assert_ne!(r["isError"], true, "{r}");
+
+    // A write tool goes back to the editor as `sysml/applyPlan`; the editor saved it.
+    let r = m.tool(
+        "sysml_rename_element",
+        json!({ "element": "P::A", "newName": "Body" }),
+    );
+    assert_ne!(r["isError"], true, "{r}");
+    let seen = ed.reverse_seen.lock().unwrap().clone();
+    assert!(
+        seen.iter()
+            .any(|s| s["method"] == "sysml/applyPlan"
+                && s["params"]["tool"] == "sysml_rename_element"),
+        "{seen:?}"
+    );
+    let disk = std::fs::read_to_string(ws.0.join("a.sysml")).unwrap();
+    assert!(
+        disk.contains("part def Body") && disk.contains("Unsaved"),
+        "{disk}"
+    );
+    // The next read (other client) sees the change.
+    let r = m2.tool("sysml_get_element", json!({ "qualifiedName": "P::Body" }));
+    assert_ne!(r["isError"], true, "{r}");
+
+    // UI tools are forwarded to the editor.
+    let r = m.tool("sysml_ui_state", json!({}));
+    assert_eq!(text(&r), "ui from editor: sysml_ui_state", "{r}");
+
+    drop(m);
+    drop(m2);
+    ed.stop();
+    // The record is cleaned on exit, the socket removed.
+    assert!(!ws.0.join(".sysml/server.json").exists());
+    assert!(!Path::new(&sock).exists());
+}
+
+#[test]
+fn no_editor_attached_refuses_ui_and_writes_to_disk() {
+    let ws = Ws::new("detached");
+    let ed = Editor::start(&ws, false, None);
+    wait_record(&ws.0, ed.pid());
+    let mut m = Mcp::start(&ws);
+    let r = m.tool("sysml_ui_state", json!({}));
+    assert_eq!(r["isError"], true, "{r}");
+    assert!(text(&r).contains("VS Code must be open"), "{}", text(&r));
+    // The server applies the plan to disk itself and keeps the IDs.
+    let r = m.tool(
+        "sysml_create_element",
+        json!({ "owner": "P", "kind": "part def", "name": "Wheel" }),
+    );
+    assert_ne!(r["isError"], true, "{r}");
+    assert!(std::fs::read_to_string(ws.0.join("a.sysml"))
+        .unwrap()
+        .contains("part def Wheel"));
+    let r = m.tool("sysml_get_element", json!({ "qualifiedName": "P::Wheel" }));
+    assert_ne!(r["isError"], true, "{r}");
+    assert!(ed.reverse_seen.lock().unwrap().is_empty());
+    drop(m);
+    ed.stop();
+    let ids = std::fs::read_to_string(ws.0.join(".sysml/ids.json")).unwrap();
+    assert!(ids.contains("Wheel"), "{ids}");
+}
+
+#[test]
+fn two_servers_on_one_workspace_exit_4() {
+    let ws = Ws::new("two");
+    let a = Editor::start(&ws, true, None);
+    wait_record(&ws.0, a.pid());
+    let b = Editor::start(&ws, true, None);
+    wait_record(&ws.0, b.pid());
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args(["mcp", "--workspace", ws.path()])
+        .env_remove("SYSML_SERVER_PID")
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(4));
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        err.contains(&format!("pid {}", a.pid())) && err.contains(&format!("pid {}", b.pid())),
+        "{err}"
+    );
+    a.stop();
+    b.stop();
+}

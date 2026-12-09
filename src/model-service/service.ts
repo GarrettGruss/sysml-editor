@@ -122,6 +122,16 @@ export interface ModelHost {
    * when the operation is complete (to a text-only result if it failed after the text was changed).
    */
   recordUndoEntry?(originDiagram: string, description: string, result: Promise<OpOk>): void;
+  /**
+   * A diagram open in the diagram editor takes the reference changes of a planned update into its in-memory document (its
+   * unsaved layout is kept) instead of having its file rewritten. True when the diagram was open and so handled.
+   */
+  followOpenDiagram?(uri: string, text: string): Promise<boolean>;
+  /**
+   * Why a file must not be written, checked only when an edit is applied (it may resolve symlinks on disk, so it is not
+   * part of `editBlocker`, which views ask on every render).
+   */
+  writeBlocker?(uri: string): string | undefined;
   /** With `sysml.core` rust: plan an operation on the server (`model/plan`); the plan is applied by `applyAndSave` like any other. */
   serverPlan?(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[]): Promise<PlanResult>;
   /** How many plans the server has made, and a note that an edit was planned locally (it must not happen with the Rust core). */
@@ -297,9 +307,9 @@ export class ModelService {
     return this.host.editBlocker?.(uri);
   }
 
-  private guard(uris: readonly string[]): OpFailure | undefined {
+  private guard(uris: readonly string[], writing = false): OpFailure | undefined {
     for (const u of new Set(uris)) {
-      const why = this.blockedReason(u);
+      const why = this.blockedReason(u) ?? (writing ? this.host.writeBlocker?.(u) : undefined);
       if (why) return fail(why);
     }
     return undefined;
@@ -335,9 +345,10 @@ export class ModelService {
       const planned = this.host.serverPlanCount?.();
       const p = await plan();
       if (!p.ok) return this.failure(p.reason, touched());
-      if (planned !== undefined && this.host.serverPlanCount!() === planned) this.host.noteLocalPlan?.(p.description);
+      if (planned !== undefined && !this.externalPlan && this.host.serverPlanCount!() === planned) this.host.noteLocalPlan?.(p.description);
       if (p.edits.length === 0 && !p.newFiles?.length) return fail("Nothing to change.");
-      const blocked = this.guard(p.edits.map((e) => e.uri));
+      // Every file the plan writes must be one the model may edit (inside the workspace, not excluded or a library).
+      const blocked = this.guard([...p.edits.map((e) => e.uri), ...(p.newFiles ?? []).map((f) => f.uri), ...(p.diagramUpdates ?? []).map((u) => u.uri)], true);
       if (blocked) return blocked;
       // The one staleness check: everything the plan read or edits must still have the text it was computed from.
       const sources = p.sources ?? [];
@@ -410,6 +421,7 @@ export class ModelService {
         // A closed diagram is only written when its file still has the text the update was computed from.
         const fresh: DiagramUpdate[] = [];
         for (const u of p.diagramUpdates) {
+          if (await this.host.followOpenDiagram?.(u.uri, u.text)) continue;
           const src = sources.find((x) => x.uri === u.uri);
           if (src && sourceMatches(src, await this.host.currentText(u.uri))) fresh.push(u);
           else changedMeanwhile.push(u.uri);
@@ -646,6 +658,35 @@ export class ModelService {
         origin,
         () => [t.element.uri],
       ).then((r) => (r.ok ? { ...r, referencesUpdated: updated } : r));
+    });
+  }
+
+  /** Set while a plan made elsewhere is applied: it was planned by the server, not locally. */
+  private externalPlan = false;
+
+  /**
+   * Applies a plan made elsewhere (the Rust server, for a tool call of `sysml mcp`: reverse request `sysml/applyPlan`) through
+   * the same path as every other edit: staleness check, new files (removed again if the edit fails), one saved workspace
+   * edit, diagram files. A plan that is stale is not re-planned here; the caller is told to call the tool again.
+   */
+  applyExternalPlan(plan: PlanOk): Promise<OpResult> {
+    return this.serial(async () => {
+      let first = true;
+      this.externalPlan = true;
+      try {
+        return await this.run(
+          () => {
+            if (!first) return fail("The document changed since the plan was made; nothing was changed. Call the tool again.");
+            first = false;
+            return plan;
+          },
+          () => ({ extra: {} }),
+          undefined,
+          () => [],
+        );
+      } finally {
+        this.externalPlan = false;
+      }
     });
   }
 

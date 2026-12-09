@@ -10,6 +10,25 @@ fn utf16_at(text: &str, byte: usize) -> usize {
     text[..byte.min(text.len())].encode_utf16().count()
 }
 
+/// A plan in the shape of the TypeScript planner: the same JSON, with edits as UTF-16 offset ranges
+/// into the text each document had when planned (`text_of`). Also the plan of `sysml/applyPlan`.
+pub(crate) fn ts_plan<'a>(
+    plan: &sysml_core::edit::Plan,
+    text_of: &dyn Fn(&str) -> Option<&'a str>,
+) -> Value {
+    let mut pj = serde_json::to_value(plan).unwrap_or(Value::Null);
+    pj["edits"] = Value::Array(
+        plan.edits
+            .iter()
+            .map(|e| {
+                let t = text_of(&e.uri).unwrap_or("");
+                json!({"uri": e.uri, "range": {"start": utf16_at(t, e.start), "end": utf16_at(t, e.end)}, "newText": e.new_text})
+            })
+            .collect(),
+    );
+    pj
+}
+
 fn lsp_pos(text: &str, byte: usize) -> Value {
     let b = byte.min(text.len());
     let before = &text[..b];
@@ -526,17 +545,7 @@ impl Server {
                         })
                     })
                     .collect();
-                let mut pj = serde_json::to_value(&plan).unwrap_or(Value::Null);
-                // The same edits as UTF-16 offset ranges (the shape of the TypeScript planner).
-                pj["edits"] = Value::Array(
-                    plan.edits
-                        .iter()
-                        .map(|e| {
-                            let t = text_of(&e.uri).unwrap_or("");
-                            json!({"uri": e.uri, "range": {"start": utf16_at(t, e.start), "end": utf16_at(t, e.end)}, "newText": e.new_text})
-                        })
-                        .collect(),
-                );
+                let pj = ts_plan(&plan, &text_of);
                 Ok(json!({
                     "edit": {"documentChanges": changes},
                     "plan": pj,

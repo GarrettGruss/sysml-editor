@@ -16,6 +16,7 @@ import { libraryFolderUris } from "../tree/filters.js";
 import { makeExcludeFilter } from "../workspace/exclude.js";
 import type { ApplyOutcome, ForceOutcome, ModelHost, ModelService, OpFailure, OpOk } from "./service.js";
 import { reportMessage } from "../ui-messages.js";
+import { isInside } from "../client/reverse-requests.js";
 import type { ServerPlanner } from "../client/plan-requests.js";
 
 const decoder = new TextDecoder();
@@ -130,6 +131,14 @@ export class VsCodeModelHost implements ModelHost {
     return libraryFolderUris(vscode.workspace.getConfiguration("sysml").get<string[]>("libraries.folders", []), roots);
   }
 
+  /** Only on the write path (it touches the disk): symlinks and `..` resolved, a link inside a folder must not lead out of it. */
+  writeBlocker(uri: string): string | undefined {
+    const u = vscode.Uri.parse(uri);
+    if (u.scheme === "file" && !isInside(u.fsPath, (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath)))
+      return `${nameOf(uri)} lies outside every workspace folder, so it is not edited.`;
+    return undefined;
+  }
+
   editBlocker(uri: string): string | undefined {
     const u = vscode.Uri.parse(uri);
     const folder = vscode.workspace.getWorkspaceFolder(u);
@@ -166,6 +175,10 @@ export class VsCodeModelHost implements ModelHost {
 
   async openDiagrams(): Promise<LoadedDiagram[]> {
     return this.diagrams.openUris().map((uri) => ({ uri, doc: this.diagrams.openDocument(vscode.Uri.parse(uri))?.state.doc }));
+  }
+
+  async followOpenDiagram(uri: string, text: string): Promise<boolean> {
+    return this.diagrams.followPlannedUpdate(vscode.Uri.parse(uri), text);
   }
 
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {

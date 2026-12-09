@@ -36,6 +36,7 @@ import { RustTreeProvider } from "./client/model-tree.js";
 import { RustModelTree, type TreeNodeDto } from "./client/model-requests.js";
 import { ServerPlanner } from "./client/plan-requests.js";
 import { startCompare, type CompareHandle } from "./client/compare-glue.js";
+import { runUiTool } from "./client/reverse-requests.js";
 import { configuredCore, promptReloadOnCoreChange, startRustClient, type RustClient } from "./client/index.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
@@ -145,6 +146,15 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     diagramUri: (path) => diagramService.uriForPath(path),
   });
   void agent.apply();
+  if (rustClient)
+    rustClient.reverse = {
+      // The same apply path as every model edit (`model/plan` plans included): staleness, new files, saved edit, diagrams.
+      applyPlan: async ({ plan }) => {
+        const r = await edit.applyExternalPlan({ ...plan, ok: true });
+        return r.ok ? { ok: true, ...(r.saveError?.unsaved.length ? { unsaved: r.saveError.unsaved } : {}) } : { ok: false, reason: r.reason };
+      },
+      uiTool: (p) => runUiTool(p, (name, input) => agent.call(name, input)),
+    };
   diagrams.revealInTree = (el, cause = "diagram selection", corr) => {
     const node = nodeForElement(model.index, el);
     const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.toString());
