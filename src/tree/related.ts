@@ -3,7 +3,7 @@
  * Pure: no `vscode`. For an element it lists the specializations and usages of a definition, the type chain and
  * inherited features of a usage, and the elements that reference it or that it references.
  */
-import { inheritedMembers, isLibraryUri, supertypesOf, type Element, type ModelIndex } from "../model/index.js";
+import { inheritedMembers, isLibraryUri, supertypesOf, type Element, type ModelReader } from "../model/index.js";
 
 export type RelatedGroupKey = "specializations" | "usages" | "typeChain" | "inherited" | "related";
 
@@ -30,7 +30,7 @@ interface Edges {
   outgoing: Map<Element, Edge[]>;
 }
 
-const caches = new WeakMap<ModelIndex, Edges>();
+const caches = new WeakMap<ModelReader, Edges>();
 
 function walk(e: Element, visit: (e: Element) => void): void {
   visit(e);
@@ -43,7 +43,7 @@ function referenceTexts(e: Element): string[] {
 }
 
 /** All resolved references of the workspace documents, rebuilt when the model revision changes. */
-function edgesOf(index: ModelIndex): Edges {
+function edgesOf(index: ModelReader): Edges {
   const old = caches.get(index);
   if (old && old.revision === index.revision) return old;
   const c: Edges = { revision: index.revision, incoming: new Map(), outgoing: new Map() };
@@ -75,7 +75,7 @@ function edgesOf(index: ModelIndex): Edges {
 }
 
 /** The supertypes and types of `el`, nearest first, transitively and without cycles. */
-function typeChain(index: ModelIndex, el: Element): Element[] {
+function typeChain(index: ModelReader, el: Element): Element[] {
   const out: Element[] = [];
   const seen = new Set<Element>([el]);
   let level = supertypesOf(index, el);
@@ -95,7 +95,7 @@ function typeChain(index: ModelIndex, el: Element): Element[] {
 const where = (e: Element): string => e.owner?.qualifiedName ?? e.kind;
 
 /** The branches below an element; empty groups are left out. */
-export function relatedGroups(index: ModelIndex, el: Element): RelatedGroup[] {
+export function relatedGroups(index: ModelReader, el: Element): RelatedGroup[] {
   if (el.kind === "import" || el.kind === "expose") return [];
   const groups: RelatedGroup[] = [];
   const edges = edgesOf(index);

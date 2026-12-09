@@ -4,7 +4,7 @@
  */
 import { splitQualified } from "./names.js";
 import type { Element } from "./types.js";
-import type { ModelIndex } from "./index.js";
+import type { ModelReader } from "./index.js";
 import { isLibraryUri } from "./library-uri.js";
 
 export interface InheritedMember {
@@ -17,7 +17,7 @@ export interface InheritedMember {
 const MAX_DEPTH = 32;
 
 /** The elements `el` is typed by or specializes (resolved from `el`), without duplicates. */
-export function supertypesOf(index: ModelIndex, el: Element): Element[] {
+export function supertypesOf(index: ModelReader, el: Element): Element[] {
   const out: Element[] = [];
   for (const text of [...el.typeNames, ...el.specializes, ...el.subsets]) {
     const t = index.resolve(text, el);
@@ -31,7 +31,7 @@ function isFeature(m: Element): boolean {
 }
 
 /** Names `el` redefines or declares itself: an inherited member of one of these names is not inherited. */
-function ownNames(index: ModelIndex, el: Element): Set<string> {
+function ownNames(index: ModelReader, el: Element): Set<string> {
   const names = new Set<string>();
   for (const m of el.members) {
     if (m.name !== undefined) names.add(m.name);
@@ -50,7 +50,7 @@ function ownNames(index: ModelIndex, el: Element): Set<string> {
  * supertypes, with cycle protection). A member that `element` itself declares or redefines, or that
  * a nearer supertype already provides under the same name, is not listed.
  */
-export function inheritedMembers(index: ModelIndex, element: Element): InheritedMember[] {
+export function inheritedMembers(index: ModelReader, element: Element): InheritedMember[] {
   let c = caches.get(index);
   if (!c || c.revision !== index.revision) caches.set(index, (c = { revision: index.revision, byElement: new Map() }));
   let r = c.byElement.get(element);
@@ -59,9 +59,9 @@ export function inheritedMembers(index: ModelIndex, element: Element): Inherited
 }
 
 /** Per index and revision: inherited members per element. A new revision (any document change) drops everything. */
-const caches = new WeakMap<ModelIndex, { revision: number; byElement: Map<Element, InheritedMember[]> }>();
+const caches = new WeakMap<ModelReader, { revision: number; byElement: Map<Element, InheritedMember[]> }>();
 
-function computeInherited(index: ModelIndex, element: Element): InheritedMember[] {
+function computeInherited(index: ModelReader, element: Element): InheritedMember[] {
   const taken = ownNames(index, element);
   const seen = new Set<Element>([element]);
   const out: InheritedMember[] = [];
@@ -98,12 +98,12 @@ function computeInherited(index: ModelIndex, element: Element): InheritedMember[
  * that lies BENEATH an inherited member (an own member of an inherited feature): the nearest owner that
  * `context` inherits decides.
  */
-export function inheritedFrom(index: ModelIndex, element: Element, context: Element): Element | undefined {
+export function inheritedFrom(index: ModelReader, element: Element, context: Element): Element | undefined {
   return inheritedVia(index, element, context)?.declaredIn;
 }
 
 /** Like `inheritedFrom`, also naming the inherited member the path goes through (`element` itself, or an owner of it). */
-export function inheritedVia(index: ModelIndex, element: Element, context: Element): InheritedMember | undefined {
+export function inheritedVia(index: ModelReader, element: Element, context: Element): InheritedMember | undefined {
   for (let e: Element | undefined = element, i = 0; e && e !== context && i < 200; e = e.owner, i++) {
     if (e.owner === context) return undefined;
     const hit = inheritedMembers(index, context).find((x) => x.member === e);
@@ -112,7 +112,7 @@ export function inheritedVia(index: ModelIndex, element: Element, context: Eleme
   return undefined;
 }
 
-export function isInheritedIn(index: ModelIndex, element: Element, context: Element): boolean {
+export function isInheritedIn(index: ModelReader, element: Element, context: Element): boolean {
   return inheritedFrom(index, element, context) !== undefined;
 }
 
@@ -126,7 +126,7 @@ export interface Located {
  * Find an element by qualified name, also through inheritance: `Model::vehicle1::engine` finds the
  * `engine` declared in `Vehicle` with `vehicle1` as its context.
  */
-export function locate(index: ModelIndex, qualifiedName: string): Located | undefined {
+export function locate(index: ModelReader, qualifiedName: string): Located | undefined {
   const direct = index.findByQualifiedName(qualifiedName)[0];
   if (direct) return { element: direct };
   const segs = splitQualified(qualifiedName);

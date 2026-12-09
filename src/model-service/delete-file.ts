@@ -1,6 +1,6 @@
 /** Pure helpers for "Delete File": the references from other files that stop resolving, and the confirmation text. `vscode`-free. */
 import { walkReferences } from "../edit/refscan.js";
-import { isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
+import { isLibraryUri, type Element, type ModelReader } from "../model/index.js";
 
 export interface FileReferences {
   /** References in other user files to elements declared in the file. */
@@ -19,7 +19,7 @@ const nameOf = (uri: string) => {
 };
 
 /** Count the references in other workspace files (not the file itself, not library files) to elements the file declares. */
-export function referencesToFile(index: ModelIndex, uri: string): FileReferences {
+export function referencesToFile(index: ModelReader, uri: string): FileReferences {
   const targets = new Set<Element>();
   const collect = (e: Element) => {
     targets.add(e);

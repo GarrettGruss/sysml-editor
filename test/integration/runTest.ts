@@ -114,7 +114,7 @@ async function runRustCore(version: string, root: string, core: "rust" | "compar
 }
 
 /** Names (prefixes) of the Model view integration tests that run in both modes (#536). */
-const MODEL_VIEW_TESTS = "^(the tree starts|the top-level elements|files under sysml.exclude|a file that never parsed|children of a part def|unsaved edit adds|syntax error keeps|sysml.goToDefinition selects|cursor on a declaration|Tree options|Elements view|Filter|Diagrams view|Targeted refresh|New SysML File|Search|All view|Delete File|Deleting a folder|New File|Refresh)";
+const MODEL_VIEW_TESTS = "^(the tree starts|the Model view and the Properties view|the top-level elements|files under sysml.exclude|a file that never parsed|children of a part def|unsaved edit adds|syntax error keeps|sysml.goToDefinition selects|cursor on a declaration|Tree options|Elements view|Filter|Diagrams view|Targeted refresh|New SysML File|Search|All view|Delete File|Deleting a folder|New File|Refresh)";
 
 /** The Model view tests again in a window with `sysml.core: rust`: the same tests must pass in both modes. */
 async function runModelViewRust(version: string, root: string, fixture: string, artifacts: string): Promise<void> {

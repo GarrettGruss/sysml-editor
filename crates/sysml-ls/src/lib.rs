@@ -589,6 +589,29 @@ impl Server {
             (key, off)
         };
         match method {
+            "model/documents" => {
+                let uri_of = |k: &str| {
+                    self.lsp_uri(k)
+                        .map_or_else(|| k.to_string(), |u| u.as_str().to_string())
+                };
+                let wanted: Option<Vec<(String, String)>> =
+                    params.get("uris").and_then(Value::as_array).map(|a| {
+                        a.iter()
+                            .filter_map(Value::as_str)
+                            .map(|u| (u.to_string(), canonical(u)))
+                            .collect()
+                    });
+                let library = params
+                    .get("library")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false);
+                Ok(sysml_core::model_api::documents(
+                    &self.engine,
+                    &uri_of,
+                    wanted.as_deref(),
+                    library,
+                ))
+            }
             "model/tree" | "model/element" | "model/validate" => {
                 let uri_of = |k: &str| {
                     self.lsp_uri(k)

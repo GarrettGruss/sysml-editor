@@ -360,3 +360,91 @@ fn move_split_over_two_watcher_events_keeps_id() {
     assert_eq!(moved["qualifiedName"], "B::Wheel");
     c.stop();
 }
+
+fn doc_of<'a>(v: &'a Value, suffix: &str) -> &'a Value {
+    v["documents"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["uri"].as_str().unwrap().ends_with(suffix))
+        .unwrap_or_else(|| panic!("no document {suffix}"))
+}
+
+fn el_named<'a>(d: &'a Value, name: &str) -> (usize, &'a Value) {
+    d["elements"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .enumerate()
+        .find(|(_, e)| e["name"] == name)
+        .unwrap_or_else(|| panic!("no element {name}"))
+}
+
+#[test]
+fn documents_mirror_the_model() {
+    let dir = tmp("mdocs");
+    // A non-ASCII name before an element: bytes and UTF-16 units differ.
+    std::fs::write(
+        dir.join("a.sysml"),
+        "package P {\n  part def 'Caf\u{e9}'; part <s1> car : Q::Wheel; attribute m : ScalarValues::Real;\n}\n",
+    )
+    .unwrap();
+    std::fs::write(dir.join("b.sysml"), "package Q { part def Wheel; }").unwrap();
+    std::fs::write(dir.join("bad.sysml"), "package Z {\n  part def ;\n").unwrap();
+    let mut c = Client::start(&dir);
+    let all = c.request("model/documents", json!({}));
+    assert_eq!(all["documents"].as_array().unwrap().len(), 3);
+    assert_eq!(all["missing"], json!([]));
+    let a = doc_of(&all, "a.sysml");
+    assert_eq!(a["library"], false);
+    assert!(a["text"].as_str().unwrap().contains("Caf\u{e9}"));
+    assert_eq!(a["errors"], json!([]));
+    let (pi, p) = el_named(a, "P");
+    assert_eq!(a["roots"], json!([pi]));
+    let (ci, car) = el_named(a, "car");
+    assert_eq!(car["owner"], pi);
+    assert!(p["members"].as_array().unwrap().contains(&json!(ci)));
+    let text = a["text"].as_str().unwrap();
+    let utf16 = |b: usize| text[..b].encode_utf16().count() as u64;
+    let byte = text.find("car").unwrap();
+    assert_eq!(car["nameRange"]["start"]["offset"], utf16(byte));
+    assert_eq!(car["nameRange"]["start"]["line"], 1);
+    assert_eq!(
+        car["nameRange"]["start"]["column"],
+        utf16(byte) - utf16(text.find('\n').unwrap() + 1)
+    );
+    assert_eq!(car["shortName"], "s1");
+    let sbyte = text.find("s1").unwrap();
+    assert_eq!(car["shortNameRange"]["start"]["offset"], utf16(sbyte));
+    assert_eq!(car["shortNameRange"]["end"]["offset"], utf16(sbyte + 2));
+    // A type in another file, and a library element.
+    let b = doc_of(&all, "b.sysml");
+    let (wi, _) = el_named(b, "Wheel");
+    assert_eq!(car["resolved"]["Q::Wheel"], json!([b["uri"], wi]));
+    let (_, m) = el_named(a, "m");
+    let target = &m["resolved"]["ScalarValues::Real"];
+    assert!(target[0].as_str().unwrap().starts_with("sysml-library:///"));
+    // Syntax errors.
+    let bad = doc_of(&all, "bad.sysml");
+    assert!(!bad["errors"].as_array().unwrap().is_empty());
+    assert!(bad["errors"][0]["message"].is_string());
+    assert!(bad["errors"][0]["line"].is_u64());
+    // The uris filter and missing; the library on request.
+    let ub = b["uri"].clone();
+    let one = c.request(
+        "model/documents",
+        json!({"uris": [ub, "file:///nowhere/x.sysml"]}),
+    );
+    assert_eq!(one["documents"].as_array().unwrap().len(), 1);
+    assert_eq!(one["missing"], json!(["file:///nowhere/x.sysml"]));
+    let t = std::time::Instant::now();
+    let lib = c.request("model/documents", json!({"library": true}));
+    eprintln!("model/documents library:true took {:?}", t.elapsed());
+    assert!(lib["documents"].as_array().unwrap().len() > 3);
+    assert!(lib["documents"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|d| d["library"] == true && d["text"].is_null()));
+    c.stop();
+}
