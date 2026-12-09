@@ -1,0 +1,424 @@
+//! CLI/MCP parity contract (D136, task 5.2b): every model tool gives the same result through
+//! `sysml tool` / the verbs and through `sysml mcp` (same data, same errors, same files on disk),
+//! and the two surfaces expose the same tool set. Adding a tool to one surface only fails here.
+
+use assert_cmd::Command;
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
+use std::io::{BufRead, BufReader, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Child, ChildStdin, ChildStdout, Stdio};
+use sysml_core::tools::{contract_tools, CORE_TOOLS};
+
+const MODEL: &str = "package P {\n  part def Vehicle {\n    part engine : Engine;\n  }\n  part def Engine;\n  part def Truck :> Vehicle;\n  requirement def R1 { doc /* shall go */ }\n  state def S {\n    state a;\n    state b;\n  }\n  action def Act;\n}\n";
+
+/// Contract tools that need the editor and have no CLI verb or `sysml tool` name.
+fn editor_only(name: &str) -> bool {
+    name.starts_with("sysml_ui_") || name == "sysml_get_editor_context"
+}
+
+fn ws(tag: &str) -> PathBuf {
+    let p = std::env::temp_dir().join(format!("sysml-parity-{}-{tag}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&p);
+    std::fs::create_dir_all(&p).unwrap();
+    std::fs::write(p.join("m.sysml"), MODEL).unwrap();
+    std::fs::canonicalize(&p).unwrap()
+}
+
+fn snapshot(root: &Path) -> BTreeMap<String, String> {
+    fn walk(root: &Path, dir: &Path, out: &mut BTreeMap<String, String>) {
+        for e in std::fs::read_dir(dir).unwrap().flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                walk(root, &p, out);
+            } else {
+                let rel = p.strip_prefix(root).unwrap().to_string_lossy().to_string();
+                // Minted IDs are random and the CLI mints on read; compare model files only.
+                if rel == ".sysml/ids.json" {
+                    continue;
+                }
+                out.insert(rel, std::fs::read_to_string(&p).unwrap_or_default());
+            }
+        }
+    }
+    let mut out = BTreeMap::new();
+    walk(root, root, &mut out);
+    out
+}
+
+struct Mcp {
+    child: Child,
+    stdin: ChildStdin,
+    out: BufReader<ChildStdout>,
+    id: i64,
+}
+
+impl Mcp {
+    fn spawn(ws: &Path) -> Mcp {
+        let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_sysml"))
+            .args(["mcp", "--workspace", ws.to_str().unwrap()])
+            .env("SYSML_WORKSPACE_TRUSTED", "1")
+            .env_remove("SYSML_SERVER_PID")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        let stdin = child.stdin.take().unwrap();
+        let out = BufReader::new(child.stdout.take().unwrap());
+        let mut m = Mcp {
+            child,
+            stdin,
+            out,
+            id: 0,
+        };
+        m.request(
+            "initialize",
+            json!({"protocolVersion": "2025-06-18", "capabilities": {},
+                   "clientInfo": {"name": "parity", "version": "0"}}),
+        );
+        let note = json!({"jsonrpc": "2.0", "method": "notifications/initialized"});
+        writeln!(m.stdin, "{note}").unwrap();
+        m
+    }
+    fn request(&mut self, method: &str, params: Value) -> Value {
+        self.id += 1;
+        let msg = json!({"jsonrpc": "2.0", "id": self.id, "method": method, "params": params});
+        writeln!(self.stdin, "{msg}").unwrap();
+        let mut line = String::new();
+        self.out.read_line(&mut line).unwrap();
+        serde_json::from_str::<Value>(&line).unwrap()["result"].clone()
+    }
+}
+
+impl Drop for Mcp {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+fn cli(ws: &Path, args: &[&str]) -> (i32, Value) {
+    let out = Command::cargo_bin("sysml")
+        .unwrap()
+        .args(args)
+        .args(["--format", "json", "--workspace"])
+        .arg(ws)
+        .env_remove("SYSML_SERVER_PID")
+        .output()
+        .unwrap();
+    (
+        out.status.code().unwrap(),
+        serde_json::from_slice(&out.stdout).unwrap_or(Value::Null),
+    )
+}
+
+/// What a surface answered: failure message (if any), data, and the files left behind.
+#[derive(Debug, PartialEq)]
+struct Answer {
+    error: Option<String>,
+    data: Value,
+    files: BTreeMap<String, String>,
+}
+
+fn via_cli_tool(ws: &Path, name: &str, args: &Value) -> Answer {
+    let a = args.to_string();
+    let (code, v) = cli(ws, &["tool", name, "--args", &a]);
+    let error = (code != 0).then(|| {
+        v["diagnostics"][0]["message"]
+            .as_str()
+            .or_else(|| v["error"].as_str())
+            .unwrap_or("")
+            .to_string()
+    });
+    Answer {
+        error,
+        data: if code == 0 {
+            v["data"].clone()
+        } else {
+            Value::Null
+        },
+        files: snapshot(ws),
+    }
+}
+
+fn via_mcp(m: &mut Mcp, ws: &Path, name: &str, args: &Value) -> Answer {
+    let r = m.request("tools/call", json!({"name": name, "arguments": args}));
+    let failed = r["isError"] == true;
+    Answer {
+        error: failed.then(|| r["content"][0]["text"].as_str().unwrap_or("").to_string()),
+        data: if failed {
+            Value::Null
+        } else {
+            r["structuredContent"].clone()
+        },
+        files: snapshot(ws),
+    }
+}
+
+/// One tool call per core tool, valid on `MODEL` (a refusal is fine too, it must then match).
+fn cases() -> Vec<(&'static str, Value)> {
+    vec![
+        ("sysml_list_files", json!({})),
+        ("sysml_get_element_tree", json!({})),
+        ("sysml_get_element", json!({"qualifiedName": "P::Vehicle"})),
+        ("sysml_validate", json!({})),
+        (
+            "sysml_relationship_kinds",
+            json!({"source": "P::Truck", "target": "P::Vehicle"}),
+        ),
+        ("sysml_delete_impact", json!({"element": "P::Engine"})),
+        ("sysml_related_elements", json!({"element": "P::Vehicle"})),
+        (
+            "sysml_set_visibility",
+            json!({"element": "P::Engine", "visibility": "private"}),
+        ),
+        (
+            "sysml_rename_element",
+            json!({"element": "P::Engine", "newName": "Motor"}),
+        ),
+        ("sysml_delete_element", json!({"element": "P::Truck"})),
+        (
+            "sysml_create_element",
+            json!({"owner": "P", "kind": "part def", "name": "Wheel"}),
+        ),
+        (
+            "sysml_set_element_properties",
+            json!({"element": "P::Vehicle::engine", "multiplicity": "2"}),
+        ),
+        (
+            "sysml_create_relationship",
+            json!({"kind": "specialization", "source": "P::Engine", "target": "P::Vehicle"}),
+        ),
+        (
+            "sysml_set_transition",
+            json!({"state": "P::S", "from": "a", "to": "b", "trigger": "go"}),
+        ),
+        (
+            "sysml_repair_element",
+            json!({"op": "fixName", "element": "P::Vehicle"}),
+        ),
+        (
+            "sysml_redefine_feature",
+            json!({"usage": "P::Truck", "feature": "engine"}),
+        ),
+        (
+            "sysml_duplicate_element",
+            json!({"element": "P::Vehicle", "newName": "Car"}),
+        ),
+        (
+            "sysml_state_action",
+            json!({"state": "P::S", "kind": "entry", "op": "set", "action": "P::Act"}),
+        ),
+        (
+            "sysml_add_case_member",
+            json!({"owner": "P", "kind": "objective", "name": "o"}),
+        ),
+        ("sysml_create_variation", json!({"element": "P::Vehicle"})),
+        (
+            "sysml_set_variant",
+            json!({"usage": "P::Vehicle::engine", "point": "P::Vehicle"}),
+        ),
+        (
+            "sysml_requirement_part",
+            json!({"op": "add", "requirement": "P::R1", "part": "assume", "text": "dry"}),
+        ),
+        (
+            "sysml_set_expression",
+            json!({"element": "P::Vehicle::engine", "text": "1 + 1"}),
+        ),
+        ("sysml_read_requirements_document", json!({"package": "P"})),
+        (
+            "sysml_create_requirement",
+            json!({"owner": "P", "name": "R2", "text": "shall stop"}),
+        ),
+        ("sysml_read_verification_matrix", json!({"package": "P"})),
+        (
+            "sysml_export_package",
+            json!({"package": "P", "file": "out.sysml"}),
+        ),
+        (
+            "sysml_find_replace",
+            json!({"find": "Engine", "replace": "Motor"}),
+        ),
+        ("sysml_guide", json!({})),
+        ("sysml_list_diagrams", json!({})),
+        ("sysml_read_diagram", json!({"path": "nope.sysmld"})),
+        (
+            "sysml_remove_from_diagram",
+            json!({"path": "nope.sysmld", "ids": ["x"]}),
+        ),
+        ("sysml_layout_diagram", json!({"path": "nope.sysmld"})),
+        (
+            "sysml_apply_diagram_aspect",
+            json!({"path": "nope.sysmld", "action": "show"}),
+        ),
+        ("sysml_diagram_view", json!({"path": "nope.sysmld"})),
+        (
+            "sysml_show_hide_diagram_members",
+            json!({"path": "nope.sysmld", "node": "x"}),
+        ),
+        ("sysml_create_diagram", json!({"root": "P", "kind": "bdd"})),
+        (
+            "sysml_add_to_diagram",
+            json!({"path": "nope.sysmld", "elements": ["P::Vehicle"]}),
+        ),
+        ("sysml_shown_in", json!({"element": "P::Vehicle"})),
+        ("sysml_dodaf_generate", json!({})),
+        // Error parity: unknown element, bad input.
+        ("sysml_get_element", json!({"qualifiedName": "P::Nope"})),
+        (
+            "sysml_rename_element",
+            json!({"element": "P::Nope", "newName": "X"}),
+        ),
+        ("sysml_get_element", json!({})),
+    ]
+}
+
+#[test]
+fn tool_sets_match_across_surfaces() {
+    let contract = contract_tools();
+    // The core serves exactly the contract minus the editor-only tools; a tool added to the
+    // contract (so to MCP) without a core handler and CLI name fails here, and vice versa.
+    let mut expected: Vec<&str> = contract
+        .iter()
+        .map(String::as_str)
+        .filter(|n| !editor_only(n))
+        .collect();
+    let mut core: Vec<&str> = CORE_TOOLS.to_vec();
+    expected.sort_unstable();
+    core.sort_unstable();
+    assert_eq!(
+        core, expected,
+        "CORE_TOOLS (CLI `tool`) and the MCP contract differ"
+    );
+    // The live MCP surface lists the whole contract.
+    let w = ws("list");
+    let mut m = Mcp::spawn(&w);
+    let list = m.request("tools/list", json!({}));
+    let mut listed: Vec<String> = list["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| t["name"].as_str().unwrap().to_string())
+        .collect();
+    let mut all = contract.clone();
+    listed.sort();
+    all.sort();
+    assert_eq!(listed, all);
+    // Every core tool has a parity case below.
+    for t in CORE_TOOLS {
+        assert!(
+            cases().iter().any(|(n, _)| n == t),
+            "no parity case for {t}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&w);
+}
+
+#[test]
+fn each_tool_gives_the_same_result_via_cli_and_mcp() {
+    let wm = ws("mcp-all");
+    let mut m = Mcp::spawn(&wm);
+    let mut succeeded = 0;
+    for (i, (name, args)) in cases().into_iter().enumerate() {
+        let wc = ws(&format!("cli{i}"));
+        // Fresh MCP workspace per case: reset the files to the starting model.
+        for f in std::fs::read_dir(&wm).unwrap().flatten() {
+            let p = f.path();
+            let _ = if p.is_dir() {
+                std::fs::remove_dir_all(&p)
+            } else {
+                std::fs::remove_file(&p)
+            };
+        }
+        std::fs::write(wm.join("m.sysml"), MODEL).unwrap();
+        let a = via_cli_tool(&wc, name, &args);
+        let b = via_mcp(&mut m, &wm, name, &args);
+        assert_eq!(a, b, "CLI and MCP differ for {name} {args}");
+        if a.error.is_none() {
+            succeeded += 1;
+        }
+        let _ = std::fs::remove_dir_all(&wc);
+    }
+    assert!(
+        succeeded >= 20,
+        "only {succeeded} cases succeeded; the cases are too weak"
+    );
+    let _ = std::fs::remove_dir_all(&wm);
+}
+
+#[test]
+fn verbs_write_what_the_mcp_tool_writes() {
+    let verbs: Vec<(Vec<&str>, &str, Value)> = vec![
+        (
+            vec!["create", "part", "wheel", "--in", "P::Vehicle"],
+            "sysml_create_element",
+            json!({"owner": "P::Vehicle", "kind": "part", "name": "wheel"}),
+        ),
+        (
+            vec!["rename", "--qualified-name", "P::Engine", "Motor"],
+            "sysml_rename_element",
+            json!({"element": "P::Engine", "newName": "Motor"}),
+        ),
+        (
+            vec!["delete", "--qualified-name", "P::Truck"],
+            "sysml_delete_element",
+            json!({"element": "P::Truck"}),
+        ),
+        (
+            vec![
+                "set",
+                "--qualified-name",
+                "P::Vehicle::engine",
+                "multiplicity=2",
+            ],
+            "sysml_set_element_properties",
+            json!({"element": "P::Vehicle::engine", "multiplicity": "2"}),
+        ),
+        (
+            vec!["set", "--qualified-name", "P::Engine", "visibility=private"],
+            "sysml_set_visibility",
+            json!({"element": "P::Engine", "visibility": "private"}),
+        ),
+        (
+            vec![
+                "relate",
+                "specialization",
+                "--from",
+                "P::Engine",
+                "--to",
+                "P::Vehicle",
+            ],
+            "sysml_create_relationship",
+            json!({"kind": "specialization", "source": "P::Engine", "target": "P::Vehicle"}),
+        ),
+        (
+            vec!["rename", "--qualified-name", "P::Nope", "X"],
+            "sysml_rename_element",
+            json!({"element": "P::Nope", "newName": "X"}),
+        ),
+    ];
+    for (i, (args, tool, input)) in verbs.into_iter().enumerate() {
+        let wc = ws(&format!("verb{i}"));
+        let wm = ws(&format!("vmcp{i}"));
+        let (code, v) = cli(&wc, &args);
+        let mut m = Mcp::spawn(&wm);
+        let b = via_mcp(&mut m, &wm, tool, &input);
+        assert_eq!(
+            snapshot(&wc),
+            b.files,
+            "verb {args:?} and {tool} wrote different files"
+        );
+        assert_eq!(
+            code != 0,
+            b.error.is_some(),
+            "verb {args:?} and {tool} disagree on failure"
+        );
+        if let Some(e) = &b.error {
+            assert_eq!(v["diagnostics"][0]["message"].as_str().unwrap_or(""), e);
+        }
+        let _ = std::fs::remove_dir_all(&wc);
+        let _ = std::fs::remove_dir_all(&wm);
+    }
+}
