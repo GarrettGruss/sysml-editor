@@ -207,3 +207,66 @@ fn files_resolve_in_workspace() {
     assert_eq!(code, 0);
     assert_eq!(v["data"]["files"], 1);
 }
+
+fn validate_fixture(dir: &str) -> String {
+    format!(
+        "{}/../../test/cli-validate/{dir}",
+        env!("CARGO_MANIFEST_DIR")
+    )
+}
+
+fn validate_json(dir: &str, extra: &[&str]) -> (i32, Value) {
+    let d = validate_fixture(dir);
+    let mut a = vec!["validate", "--format", "json", "--workspace", d.as_str()];
+    a.extend_from_slice(extra);
+    json_of(&a)
+}
+
+#[test]
+fn validate_clean_exits_zero() {
+    let (code, v) = validate_json("clean", &[]);
+    assert_eq!(code, 0);
+    assert_eq!(v["data"]["summary"]["errors"], 0);
+    assert_eq!(v["data"]["files"], 1);
+}
+
+#[test]
+fn validate_error_exits_one_unless_never() {
+    let (code, v) = validate_json("error", &[]);
+    assert_eq!(code, 1);
+    assert_eq!(v["diagnostics"][0]["severity"], "error");
+    assert_eq!(validate_json("error", &["--fail-on", "never"]).0, 0);
+}
+
+#[test]
+fn validate_warnings_follow_fail_on() {
+    let (code, v) = validate_json("warning", &[]);
+    assert_eq!(code, 0);
+    assert_eq!(v["data"]["summary"]["warnings"], 2);
+    assert_eq!(validate_json("warning", &["--fail-on", "warning"]).0, 1);
+}
+
+#[test]
+fn validate_rule_filters_and_max_truncates() {
+    let (_, v) = validate_json("warning", &["--rule", "no-such-rule"]);
+    assert_eq!(v["data"]["summary"]["warnings"], 0);
+    let (_, v) = validate_json(
+        "warning",
+        &["--rule", "unresolved-name", "--max-diagnostics", "1"],
+    );
+    assert_eq!(v["diagnostics"].as_array().unwrap().len(), 1);
+    assert_eq!(v["data"]["truncated"], true);
+    assert_eq!(v["data"]["summary"]["warnings"], 2);
+}
+
+#[test]
+fn validate_text_format() {
+    let d = validate_fixture("error");
+    let out = sysml()
+        .args(["validate", "--workspace", &d])
+        .output()
+        .unwrap();
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.starts_with("syntax.sysml:"), "{text}");
+    assert!(text.contains(": error syntax-error: "), "{text}");
+}
