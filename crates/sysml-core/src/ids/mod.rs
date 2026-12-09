@@ -5,9 +5,11 @@
 //! * [`sidecar`]: the committed `.sysml/ids.json` file (sorted, one element per line).
 //! * [`reconcile`]: keeps IDs across edits by matching new elements to the previous sidecar.
 
+pub mod live;
 pub mod reconcile;
 pub mod sidecar;
 
+pub use live::{IdTable, Input};
 pub use reconcile::{reconcile, Ambiguity, FileInput, Reconciled};
 pub use sidecar::{Entry, Sidecar, Tombstone};
 

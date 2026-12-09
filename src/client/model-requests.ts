@@ -66,6 +66,8 @@ export interface ElementDto {
   bodyRange: LspRange | null;
   description: string | null;
   icon: string;
+  /** Processed text of the element's `doc` comment (the TypeScript `documentation`). */
+  documentation: string | null;
 }
 
 export interface ValidateResult {

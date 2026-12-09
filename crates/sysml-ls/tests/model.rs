@@ -220,3 +220,101 @@ fn validate_workspace_and_file() {
     assert!(one["files"].as_array().unwrap().is_empty());
     c.stop();
 }
+
+fn id_of(c: &mut Client, parent: &Value, label: &str) -> String {
+    let kids = c.request("model/tree", json!({"parent": parent}));
+    kids["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|n| n["label"] == label)
+        .unwrap_or_else(|| panic!("no {label} in {kids}"))["id"]
+        .as_str()
+        .unwrap()
+        .to_string()
+}
+
+#[test]
+fn rename_and_move_keep_ids_and_restart_reads_the_sidecar() {
+    let dir = tmp("mids");
+    let (a, b) = (dir.join("a.sysml"), dir.join("b.sysml"));
+    std::fs::write(
+        &a,
+        "package A {\n  part def Car { part wheel : Wheel[4]; }\n  part def Wheel { attribute radius : Real; }\n}\n",
+    )
+    .unwrap();
+    std::fs::write(&b, "package B {\n}\n").unwrap();
+    let mut c = Client::start(&dir);
+    let roots = c.request("model/tree", json!({}));
+    let pa = roots["nodes"][0]["id"].clone();
+    let car = id_of(&mut c, &pa, "Car");
+    let wheel = id_of(&mut c, &pa, "Wheel");
+    // Rename through didChange keeps the ID.
+    let ua = format!("file://{}", a.display());
+    c.notify(
+        "textDocument/didOpen",
+        json!({"textDocument": {"uri": ua, "languageId": "sysml", "version": 1,
+            "text": "package A {\n  part def Auto { part wheel : Wheel[4]; }\n  part def Wheel { attribute radius : Real; }\n}\n"}}),
+    );
+    c.changed();
+    assert_eq!(id_of(&mut c, &pa, "Auto"), car);
+    // Moving Wheel from a.sysml to b.sysml in one revision keeps its ID. The disk catches up with
+    // the buffer first, so closing it changes nothing.
+    std::fs::write(
+        &a,
+        "package A {\n  part def Auto { part wheel : Wheel[4]; }\n  part def Wheel { attribute radius : Real; }\n}\n",
+    )
+    .unwrap();
+    c.notify(
+        "textDocument/didClose",
+        json!({"textDocument": {"uri": ua}}),
+    );
+    c.request("model/tree", json!({})); // the close is processed before the disk changes again
+    std::fs::write(
+        &a,
+        "package A {\n  part def Auto { part wheel : Wheel[4]; }\n}\n",
+    )
+    .unwrap();
+    std::fs::write(
+        &b,
+        "package B {\n  part def Wheel { attribute radius : Real; }\n}\n",
+    )
+    .unwrap();
+    let ub = format!("file://{}", b.display());
+    c.notify(
+        "workspace/didChangeWatchedFiles",
+        json!({"changes": [{"uri": ua, "type": 2}, {"uri": ub, "type": 2}]}),
+    );
+    c.changed();
+    let roots = c.request("model/tree", json!({}));
+    let pb = roots["nodes"][1]["id"].clone();
+    assert_eq!(id_of(&mut c, &pb, "Wheel"), wheel);
+    let moved = c.request("model/element", json!({"id": wheel}));
+    assert_eq!(moved["qualifiedName"], "B::Wheel");
+    c.stop();
+    // A new server reads the same IDs from .sysml/ids.json.
+    assert!(dir.join(".sysml").join("ids.json").is_file());
+    let mut c = Client::start(&dir);
+    let roots = c.request("model/tree", json!({}));
+    assert_eq!(roots["nodes"][0]["id"], pa);
+    assert_eq!(id_of(&mut c, &roots["nodes"][0]["id"], "Auto"), car);
+    let pb = roots["nodes"][1]["id"].clone();
+    assert_eq!(id_of(&mut c, &pb, "Wheel"), wheel);
+    c.stop();
+}
+
+#[test]
+fn element_has_documentation() {
+    let dir = tmp("mdoc");
+    std::fs::write(
+        dir.join("a.sysml"),
+        "package A {\n  part def Car {\n    doc /* The car.\n     * Two lines. */\n  }\n}\n",
+    )
+    .unwrap();
+    let mut c = Client::start(&dir);
+    let roots = c.request("model/tree", json!({}));
+    let car = id_of(&mut c, &roots["nodes"][0]["id"], "Car");
+    let el = c.request("model/element", json!({"id": car}));
+    assert_eq!(el["documentation"], "The car.\nTwo lines.");
+    c.stop();
+}

@@ -1,5 +1,4 @@
 import * as assert from "node:assert";
-import * as fs from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 
@@ -55,11 +54,16 @@ export async function run(): Promise<void> {
   const vehicle = top.find((n) => n.label === "Vehicle")!;
   assert.deepStrictEqual((await tree.getChildren(vehicle)).map((n) => n.label), ["Car", "Wheel"]);
   const before = tree.refreshes;
-  // The edit is a file save: no language is contributed for .sysml yet, so the client syncs no buffers (only files).
-  const vfile = path.join(folder, "vehicle.sysml");
-  fs.appendFileSync(vfile, "package Extra;\n");
+  // An unsaved buffer edit (no file write) reaches the server: the Model view and the diagnostics follow.
+  const vdoc = await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(folder, "vehicle.sysml")));
+  const add = new vscode.WorkspaceEdit();
+  add.insert(vdoc.uri, vdoc.lineAt(vdoc.lineCount - 1).range.end, "package Extra { part def Z :> Missing3; }\n");
+  assert.ok(await vscode.workspace.applyEdit(add), "edit applied");
+  assert.ok(vdoc.isDirty, "the buffer is unsaved");
   await untilRoots("root packages after an edit", ["Extra", "P", "Vehicle"]);
   assert.ok(tree.refreshes > before, "the view refreshed on model/changed");
+  await until("diagnostic of the unsaved buffer", () => vscode.languages.getDiagnostics(vdoc.uri).some((d) => d.code === "unresolved-name"));
+  assert.ok(vdoc.isDirty, "still unsaved");
   console.log("ok - rust core Model view shows the root packages and updates after an edit");
 
   // One crash: the server restarts, the open buffer is re-sent, diagnostics come back.

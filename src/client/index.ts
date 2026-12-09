@@ -94,7 +94,8 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
       return Promise.resolve(cp);
     };
     const clientOptions: LanguageClientOptions = {
-      documentSelector: [{ language: "sysml" }, { language: "kerml" }],
+      // No language is contributed for these files, so match them by path (open buffers sync even as plain text).
+      documentSelector: [{ scheme: "file", pattern: "**/*.{sysml,kerml}" }, { language: "sysml" }, { language: "kerml" }],
       synchronize: { fileEvents: watcher },
       outputChannel: channel,
       errorHandler: {

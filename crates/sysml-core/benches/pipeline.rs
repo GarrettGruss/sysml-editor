@@ -94,14 +94,56 @@ fn pipeline(c: &mut Criterion) {
         Duration::from_millis(100),
     );
 
-    // `model/tree` of the root (first call: every ID is minted), as the server computes it
-    // (the JSON value; serialization to the wire is linear in its size).
-    let book = sysml_core::model_api::IdBook::default();
+    // IDs: reconcile of the whole workspace (cold, no sidecar), then of a one-file edit, then
+    // `model/tree` of the root as the server computes it (the JSON value; serialization to the wire
+    // is linear in its size).
+    let mut table = sysml_core::ids::IdTable::default();
     let uri = |k: &str| k.to_string();
+    let keys: Vec<String> = warm_engine
+        .ws
+        .workspace_docs()
+        .map(|(_, d)| d.uri.clone())
+        .collect();
+    let inputs = |ks: &[String]| -> Vec<(String, String)> {
+        ks.iter().map(|k| (k.clone(), k.clone())).collect()
+    };
+    let run = |table: &mut sysml_core::ids::IdTable, ks: &[String], e: &Engine| {
+        let pairs = inputs(ks);
+        let ins: Vec<sysml_core::ids::Input> = pairs
+            .iter()
+            .map(|(k, r)| sysml_core::ids::Input {
+                key: k,
+                rel: r,
+                tree: e.ws.tree(e.ws.slot_of(k).unwrap()),
+                source: e.text(k).unwrap(),
+            })
+            .collect();
+        table.update(&ins, &[], &[], 0).unwrap();
+    };
     let t = Instant::now();
-    let root = sysml_core::model_api::tree(&warm_engine, &book, &uri, None).unwrap();
+    run(&mut table, &keys, &warm_engine);
+    println!(
+        "ids: cold reconcile of {elements} elements: {:?} (not asserted)",
+        t.elapsed()
+    );
+    let mut next_text = warm_engine.text(&key).unwrap().to_string();
+    next_text.push_str("\npackage Added;\n");
+    warm_engine.set_text(&key, next_text);
+    let t = Instant::now();
+    run(&mut table, std::slice::from_ref(&key), &warm_engine);
+    check(
+        "ids: 5,000-line edit reconcile",
+        t.elapsed(),
+        Duration::from_millis(100),
+    );
+    let t = Instant::now();
+    let root = sysml_core::model_api::tree(&warm_engine, &table, &uri, None).unwrap();
     let wire = root.to_string();
-    check("model/tree root", t.elapsed(), Duration::from_millis(30));
+    check(
+        "model/tree root (warm)",
+        t.elapsed(),
+        Duration::from_millis(30),
+    );
     std::hint::black_box(wire);
 
     let mut g = c.benchmark_group("pipeline");

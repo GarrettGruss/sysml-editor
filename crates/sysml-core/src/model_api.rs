@@ -2,18 +2,14 @@
 //! `model/element` and `model/validate`. They return JSON values and use no LSP types; the server maps
 //! file keys to client URIs through the `uri_of` argument.
 //!
-//! Elements are addressed by a stable ID in the format of [`crate::ids`]. The [`IdBook`] keeps an
-//! ID per (file, structural path) in memory: an ID survives edits that keep the element's kind,
-//! name and place, and an element that is renamed or moved gets a new one until the sidecar
-//! reconciler (D126) is wired into the server.
+//! Elements are addressed by the stable IDs of the [`IdTable`] (sidecar reconciler, D126): a
+//! rename or a move keeps the ID.
 
 use crate::engine::Engine;
-use crate::ids::mint_id;
+use crate::ids::IdTable;
 use crate::model::{Element, ElementId, ElementTree};
 use crate::validate::{Diagnostic, Severity};
 use serde_json::{json, Value};
-use std::cell::RefCell;
-use std::collections::HashMap;
 
 /// Kinds that the model tree does not list (as in the TypeScript tree).
 const HIDDEN_KINDS: &[&str] = &["import", "expose", "comment", "doc"];
@@ -22,89 +18,58 @@ fn visible(e: &Element) -> bool {
     !HIDDEN_KINDS.contains(&e.kind.as_str())
 }
 
-fn name_of(e: &Element) -> &str {
-    e.name.as_deref().or(e.short_name.as_deref()).unwrap_or("")
-}
-
-/// Segment of an element in its path: kind, name and the number of earlier siblings with both.
-fn segment(tree: &ElementTree, siblings: &[ElementId], at: usize) -> String {
-    let e = &tree.elements[siblings[at]];
-    let n = siblings[..at]
-        .iter()
-        .filter(|s| {
-            let o = &tree.elements[**s];
-            o.kind == e.kind && name_of(o) == name_of(e)
+/// The processed text of a `/* ... */` doc comment (the TypeScript `processDocComment`).
+pub fn process_doc_comment(raw: &str) -> String {
+    let mut s = raw;
+    s = s.strip_prefix("/*").unwrap_or(s);
+    s = s.strip_suffix("*/").unwrap_or(s);
+    let lines: Vec<String> = s
+        .split('\n')
+        .map(|l| l.strip_suffix('\r').unwrap_or(l))
+        .enumerate()
+        .map(|(i, l)| {
+            if i == 0 {
+                l.trim_start_matches([' ', '\t']).to_string()
+            } else {
+                let t = l.trim_start_matches([' ', '\t']);
+                match t.strip_prefix('*') {
+                    Some(r) => r.strip_prefix([' ', '\t']).unwrap_or(r).to_string(),
+                    None => t.to_string(),
+                }
+            }
         })
-        .count();
-    format!("{}:{}:{}", e.kind, name_of(e), n)
+        .collect();
+    let joined = lines.join("\n");
+    let mut rest = joined.as_str();
+    // Only blank lines at the start and whitespace at the end are dropped.
+    while let Some(nl) = rest.find('\n') {
+        if rest[..nl].trim_matches([' ', '\t']).is_empty() {
+            rest = &rest[nl + 1..];
+        } else {
+            break;
+        }
+    }
+    rest.trim_end().to_string()
 }
 
-/// Structural path of every element of a tree (`/seg/seg/...`), indexed by element.
-fn paths(tree: &ElementTree) -> Vec<String> {
-    let mut out = vec![String::new(); tree.elements.len()];
-    let mut stack: Vec<(Vec<ElementId>, String)> = vec![(tree.roots.clone(), String::new())];
-    while let Some((sibs, prefix)) = stack.pop() {
-        for i in 0..sibs.len() {
-            let p = format!("{prefix}/{}", segment(tree, &sibs, i));
-            let el = sibs[i];
-            out[el] = p.clone();
-            stack.push((tree.elements[el].children.clone(), p));
-        }
+/// Documentation of an element: its own text for `doc` and `comment` elements, else the text of
+/// its first owned `doc` member.
+fn documentation(tree: &ElementTree, source: &str, el: ElementId) -> Option<String> {
+    let of = |e: &Element| {
+        let text = source.get(e.span.start..e.span.end)?;
+        let a = text.find("/*")?;
+        let b = text.rfind("*/")? + 2;
+        (b > a).then(|| process_doc_comment(&text[a..b]))
+    };
+    let e = &tree.elements[el];
+    if e.kind == "doc" || e.kind == "comment" {
+        return of(e);
     }
-    out
-}
-
-#[derive(Default)]
-struct Book {
-    by_key: HashMap<(String, String), String>,
-    by_id: HashMap<String, (String, String)>,
-}
-
-/// Stable element IDs for the model requests; interior mutability so requests can be `&self`.
-#[derive(Default)]
-pub struct IdBook(RefCell<Book>);
-
-impl IdBook {
-    fn id_for(&self, file: &str, path: &str) -> String {
-        let mut b = self.0.borrow_mut();
-        let key = (file.to_string(), path.to_string());
-        if let Some(id) = b.by_key.get(&key) {
-            return id.clone();
-        }
-        let mut id = mint_id().unwrap_or_else(|_| format!("e_{:012x}", b.by_key.len()));
-        while b.by_id.contains_key(&id) {
-            id = mint_id().unwrap_or_else(|_| format!("e_{:012x}", b.by_id.len() + 1));
-        }
-        b.by_key.insert(key.clone(), id.clone());
-        b.by_id.insert(id.clone(), key);
-        id
-    }
-
-    /// The (file, path) an ID was given to.
-    fn locate(&self, id: &str) -> Option<(String, String)> {
-        self.0.borrow().by_id.get(id).cloned()
-    }
-
-    /// The ID of one element (computing the path of that element only).
-    fn id_of(&self, file: &str, tree: &ElementTree, el: ElementId) -> String {
-        let mut chain = Vec::new();
-        let mut cur = Some(el);
-        while let Some(c) = cur {
-            chain.push(c);
-            cur = tree.elements[c].owner;
-        }
-        let mut path = String::new();
-        for c in chain.iter().rev() {
-            let sibs: &[ElementId] = match tree.elements[*c].owner {
-                Some(o) => &tree.elements[o].children,
-                None => &tree.roots,
-            };
-            let at = sibs.iter().position(|s| s == c).unwrap_or(0);
-            path.push('/');
-            path.push_str(&segment(tree, sibs, at));
-        }
-        self.id_for(file, &path)
-    }
+    e.children
+        .iter()
+        .map(|c| &tree.elements[*c])
+        .find(|c| c.kind == "doc")
+        .and_then(of)
 }
 
 fn pos(p: crate::model::Position) -> Value {
@@ -167,7 +132,7 @@ fn file_name(uri: &str) -> &str {
 }
 
 fn node(
-    book: &IdBook,
+    ids: &IdTable,
     uri_of: &dyn Fn(&str) -> String,
     file: &str,
     tree: &ElementTree,
@@ -181,7 +146,7 @@ fn node(
         description(e)
     };
     json!({
-        "id": book.id_of(file, tree, el),
+        "id": ids.id_of(file, el).unwrap_or_default(),
         "kind": e.kind,
         "icon": icon_key(e),
         "label": e.name.as_deref().or(e.short_name.as_deref()).unwrap_or("<unnamed>"),
@@ -196,20 +161,17 @@ fn node(
 }
 
 /// Find the element an ID names: its file key, document slot and element index.
-fn find(engine: &Engine, book: &IdBook, id: &str) -> Option<(String, u32, ElementId)> {
-    let (file, path) = book.locate(id)?;
-    let slot = engine.ws.slot_of(&file)?;
-    let el = paths(engine.ws.tree(slot))
-        .iter()
-        .position(|p| *p == path)?;
-    Some((file, slot, el))
+fn find(engine: &Engine, ids: &IdTable, id: &str) -> Option<(String, u32, ElementId)> {
+    let (file, el) = ids.locate(id)?;
+    let slot = engine.ws.slot_of(file)?;
+    (el < engine.ws.tree(slot).elements.len()).then(|| (file.to_string(), slot, el))
 }
 
 /// `model/tree`: the visible root elements of every workspace file when `parent` is `None`,
 /// else the visible children of the element `parent`. Returns `None` for an unknown ID.
 pub fn tree(
     engine: &Engine,
-    book: &IdBook,
+    ids: &IdTable,
     uri_of: &dyn Fn(&str) -> String,
     parent: Option<&str>,
 ) -> Option<Value> {
@@ -222,17 +184,17 @@ pub fn tree(
                     .roots
                     .iter()
                     .filter(|r| visible(&d.tree.elements[**r]))
-                    .map(move |r| node(book, uri_of, &d.uri, &d.tree, *r))
+                    .map(move |r| node(ids, uri_of, &d.uri, &d.tree, *r))
             })
             .collect(),
         Some(id) => {
-            let (file, slot, el) = find(engine, book, id)?;
+            let (file, slot, el) = find(engine, ids, id)?;
             let t = engine.ws.tree(slot);
             t.elements[el]
                 .children
                 .iter()
                 .filter(|c| visible(&t.elements[**c]))
-                .map(|c| node(book, uri_of, &file, t, *c))
+                .map(|c| node(ids, uri_of, &file, t, *c))
                 .collect()
         }
     };
@@ -243,11 +205,11 @@ pub fn tree(
 /// `Element`), or `None` for an unknown ID.
 pub fn element(
     engine: &Engine,
-    book: &IdBook,
+    ids: &IdTable,
     uri_of: &dyn Fn(&str) -> String,
     id: &str,
 ) -> Option<Value> {
-    let (file, slot, el) = find(engine, book, id)?;
+    let (file, slot, el) = find(engine, ids, id)?;
     let t = engine.ws.tree(slot);
     let e = &t.elements[el];
     let visibility = e.visibility.map(|v| match v {
@@ -266,8 +228,8 @@ pub fn element(
         "shortName": e.short_name,
         "nameImplicit": e.name_implicit,
         "qualifiedName": e.qualified_name,
-        "owner": e.owner.map(|o| book.id_of(&file, t, o)),
-        "members": e.children.iter().filter(|c| visible(&t.elements[**c])).map(|c| book.id_of(&file, t, *c)).collect::<Vec<_>>(),
+        "owner": e.owner.map(|o| ids.id_of(&file, o).unwrap_or_default()),
+        "members": e.children.iter().filter(|c| visible(&t.elements[**c])).map(|c| ids.id_of(&file, *c).unwrap_or_default()).collect::<Vec<_>>(),
         "types": e.types,
         "typeNames": e.type_names,
         "typeConjugated": e.type_conjugated,
@@ -288,6 +250,7 @@ pub fn element(
         "bodyRange": e.body_span.as_ref().map(range),
         "description": description(e),
         "icon": icon_key(e),
+        "documentation": engine.text(&file).and_then(|src| documentation(t, src, el)),
     }))
 }
 
