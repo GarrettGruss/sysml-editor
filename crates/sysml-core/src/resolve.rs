@@ -48,6 +48,14 @@ pub struct ResolverMemo {
     via_memo: HashMap<(Eid, String), Vec<Eid>>,
     super_memo: HashMap<Eid, Vec<Eid>>,
     inherited_memo: HashMap<Eid, Vec<InheritedMember>>,
+    /// The reference index of [`crate::nav::Nav`], built once per workspace revision.
+    pub(crate) sites: Option<Vec<crate::nav::Site>>,
+}
+
+impl ResolverMemo {
+    pub(crate) fn revision(&self) -> u64 {
+        self.revision
+    }
 }
 
 pub struct Resolver<'w> {
@@ -106,6 +114,7 @@ impl<'w> Resolver<'w> {
             via_memo: self.via_memo.into_inner(),
             super_memo: self.super_memo.into_inner(),
             inherited_memo: self.inherited_memo.into_inner(),
+            sites: None,
         }
     }
 

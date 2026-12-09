@@ -34,9 +34,19 @@ pub fn file_text(i: usize, defs: usize, pad: usize, seed: u64) -> String {
         for _ in 0..2 {
             let a = rng.below(i);
             if !imported.contains(&a) {
+                // Some imports re-export, so names flow through chains of files.
+                let vis = if rng.below(3) == 0 { "public " } else { "" };
                 imported.push(a);
-                s.push_str(&format!("    import P{a}::*;\n"));
+                s.push_str(&format!("    {vis}import P{a}::*;\n"));
             }
+        }
+        // Aliases of imported definitions, used by later files.
+        for j in 0..defs.min(3) {
+            let a = imported[rng.below(imported.len())];
+            s.push_str(&format!(
+                "    alias A{i}_{j} for D{a}_{};\n",
+                rng.below(defs)
+            ));
         }
     }
     let filler = "x".repeat(pad.saturating_sub(4));
@@ -56,7 +66,12 @@ pub fn file_text(i: usize, defs: usize, pad: usize, seed: u64) -> String {
         s.push_str(&format!("        attribute a{j};\n"));
         let t = match imported.as_slice() {
             l if !l.is_empty() && rng.below(3) > 0 => {
-                format!("D{}_{}", l[rng.below(l.len())], rng.below(defs))
+                let f = l[rng.below(l.len())];
+                if f > 0 && rng.below(3) == 0 {
+                    format!("A{f}_{}", rng.below(defs.min(3)))
+                } else {
+                    format!("D{f}_{}", rng.below(defs))
+                }
             }
             _ => format!("D{i}_{}", rng.below(j + 1)),
         };
@@ -92,7 +107,16 @@ pub fn mutate(text: &str, rng: &mut Rng) -> String {
     let lines: Vec<&str> = text.lines().collect();
     let mut out: Vec<String> = lines.iter().map(|l| l.to_string()).collect();
     let n = out.len().max(1);
-    match rng.below(5) {
+    match rng.below(6) {
+        5 => {
+            // retarget an alias
+            if let Some(k) = (0..n)
+                .map(|o| (rng.below(n) + o) % n)
+                .find(|k| out[*k].contains("alias A"))
+            {
+                out[k] = out[k].replacen(" for D", " for Q", 1);
+            }
+        }
         0 => {
             // rename a definition (dependents lose the old name, maybe gain a new one)
             if let Some(k) = (0..n)

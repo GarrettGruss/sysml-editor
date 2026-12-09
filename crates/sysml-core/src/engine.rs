@@ -113,6 +113,24 @@ impl Engine {
 
     /// Diagnostics of the given documents (those without text are skipped).
     pub fn diagnostics(&self, keys: &[String]) -> Vec<(String, Vec<Diagnostic>)> {
+        if keys.len() > 4 {
+            // Many dependents: validate them on all cores, one resolver per worker (the memo
+            // tables are not shared across threads), in input order.
+            use rayon::prelude::*;
+            let (ws, texts, errors) = (&self.ws, &self.texts, &self.errors);
+            return keys
+                .par_iter()
+                .map_init(
+                    || Resolver::new(ws),
+                    |r, k| {
+                        let text = texts.get(k)?;
+                        let errs = errors.get(k).map(Vec::as_slice).unwrap_or(&[]);
+                        Some((k.clone(), validate_document_with(ws, r, k, text, errs)))
+                    },
+                )
+                .flatten()
+                .collect();
+        }
         self.with_resolver(|r| {
             keys.iter()
                 .filter_map(|k| {

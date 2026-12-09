@@ -2,7 +2,7 @@
 //! library, with a root-name index and a qualified-name index across all of them. Name
 //! resolution lives in [`crate::resolve`].
 
-use crate::model::{Element, ElementId, ElementTree};
+use crate::model::{element_referenced_names, Element, ElementId, ElementTree};
 use crate::snapshot::Library;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -23,6 +23,62 @@ pub struct Document {
     /// Names the tree declares and names it refers to (reverse-index inputs).
     declared: HashSet<String>,
     referenced: HashSet<String>,
+    /// Per declared name, a hash of everything resolution can depend on in the elements with
+    /// that name (no source positions); and the same for import elements.
+    prints: HashMap<String, u64>,
+    imports: u64,
+}
+
+/// Per-name structural fingerprints of a tree (see [`Document::prints`]).
+fn fingerprints(tree: &ElementTree) -> (HashMap<String, u64>, u64) {
+    use std::hash::{Hash, Hasher};
+    let mut prints: HashMap<String, u64> = HashMap::new();
+    let mut imports = 0u64;
+    for e in &tree.elements {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        e.kind.hash(&mut h);
+        (e.is_definition, e.is_usage, e.is_reference, e.name_implicit).hash(&mut h);
+        (&e.name, &e.short_name, &e.qualified_name).hash(&mut h);
+        e.owner
+            .and_then(|o| tree.elements[o].qualified_name.as_ref())
+            .hash(&mut h);
+        (&e.types, &e.specializes, &e.subsets, &e.redefines).hash(&mut h);
+        (
+            &e.references,
+            &e.alias_for,
+            &e.type_names,
+            &e.type_conjugated,
+        )
+            .hash(&mut h);
+        (&e.ends, &e.multiplicity, &e.scope_names).hash(&mut h);
+        format!("{:?}{:?}", e.direction, e.visibility).hash(&mut h);
+        if let Some(i) = &e.import_info {
+            (&i.target, i.wildcard, i.recursive, i.all).hash(&mut h);
+        }
+        let v = h.finish();
+        if e.import_info.is_some() {
+            imports = imports.wrapping_add(v);
+        }
+        for n in [&e.name, &e.short_name].into_iter().flatten() {
+            let slot = prints.entry(n.clone()).or_insert(0);
+            *slot = slot.wrapping_add(v);
+        }
+    }
+    (prints, imports)
+}
+
+impl Document {
+    fn new(uri: String, tree: ElementTree) -> Document {
+        let (prints, imports) = fingerprints(&tree);
+        Document {
+            uri,
+            declared: tree.declared_names(),
+            referenced: tree.referenced_names(),
+            tree,
+            prints,
+            imports,
+        }
+    }
 }
 
 /// Library packages a workspace document may redeclare; the workspace declaration then replaces
@@ -99,17 +155,22 @@ impl Workspace {
     /// version declares (the documents whose resolution may change).
     pub fn update_document(&mut self, uri: &str, tree: ElementTree) -> (u32, Vec<u32>) {
         let base = self.lib_len();
-        let doc = Document {
-            uri: uri.to_string(),
-            declared: tree.declared_names(),
-            referenced: tree.referenced_names(),
-            tree,
-        };
+        let doc = Document::new(uri.to_string(), tree);
         let mut names: HashSet<String> = doc.declared.clone();
+        let mut all = false;
         let slot = if let Some(&s) = self.by_uri.get(uri) {
             let old = self.docs[(s - base) as usize].take().expect("slot");
             self.unindex(s, &old);
-            names.extend(old.declared.iter().cloned());
+            // Only names whose elements changed structurally can change a dependent; a changed
+            // import can change what any name means, so then every document is a dependent.
+            names = old
+                .prints
+                .keys()
+                .chain(doc.prints.keys())
+                .filter(|n| old.prints.get(*n) != doc.prints.get(*n))
+                .cloned()
+                .collect();
+            all = old.imports != doc.imports;
             self.docs[(s - base) as usize] = Some(doc);
             s
         } else {
@@ -120,7 +181,15 @@ impl Workspace {
         };
         self.index_slot(slot);
         self.revision += 1;
-        (slot, self.dependents_of(&names, slot))
+        let deps = if all {
+            self.workspace_docs()
+                .map(|(s, _)| s)
+                .filter(|s| *s != slot)
+                .collect()
+        } else {
+            self.dependents_of(&names, slot)
+        };
+        (slot, deps)
     }
 
     /// Add many new documents at once (cold start); later duplicates of a URI replace earlier
@@ -128,12 +197,7 @@ impl Workspace {
     pub fn add_documents(&mut self, docs: Vec<(String, ElementTree)>) {
         for (uri, tree) in docs {
             let base = self.lib_len();
-            let doc = Document {
-                uri: uri.clone(),
-                declared: tree.declared_names(),
-                referenced: tree.referenced_names(),
-                tree,
-            };
+            let doc = Document::new(uri.clone(), tree);
             if let Some(&s) = self.by_uri.get(&uri) {
                 let old = self.docs[(s - base) as usize].take().expect("slot");
                 self.unindex(s, &old);
@@ -167,16 +231,47 @@ impl Workspace {
         self.dependents_of(&old.declared, s)
     }
 
+    /// Documents whose resolution may change when `names` change: the referrers of the names,
+    /// then, transitively, the referrers of the names that a referrer derives from them (an
+    /// element that specializes, types, subsets, redefines, aliases or imports one of the names
+    /// passes the change on under its own name). A visited set ends cycles.
     fn dependents_of(&self, names: &HashSet<String>, except: u32) -> Vec<u32> {
-        let mut out: Vec<u32> = names
-            .iter()
-            .filter_map(|n| self.referrers.get(n))
-            .flatten()
-            .copied()
-            .filter(|s| *s != except)
-            .collect();
+        let base = self.lib_len();
+        let mut docs: HashSet<u32> = HashSet::new();
+        let mut seen: HashSet<&str> = names.iter().map(String::as_str).collect();
+        let mut frontier: Vec<&str> = seen.iter().copied().collect();
+        let mut scratch = HashSet::new();
+        while !frontier.is_empty() {
+            let current: HashSet<&str> = frontier.drain(..).collect();
+            let mut hit: HashSet<u32> = HashSet::new();
+            for n in &current {
+                for s in self.referrers.get(*n).into_iter().flatten() {
+                    if *s != except {
+                        docs.insert(*s);
+                        hit.insert(*s);
+                    }
+                }
+            }
+            for s in hit {
+                let Some(d) = self.docs[(s - base) as usize].as_ref() else {
+                    continue;
+                };
+                for e in &d.tree.elements {
+                    scratch.clear();
+                    element_referenced_names(e, &mut scratch);
+                    if !scratch.iter().any(|r| current.contains(r.as_str())) {
+                        continue;
+                    }
+                    for n in [&e.name, &e.short_name].into_iter().flatten() {
+                        if seen.insert(n.as_str()) {
+                            frontier.push(n.as_str());
+                        }
+                    }
+                }
+            }
+        }
+        let mut out: Vec<u32> = docs.into_iter().collect();
         out.sort_unstable();
-        out.dedup();
         out
     }
 

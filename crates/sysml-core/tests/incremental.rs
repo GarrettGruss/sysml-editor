@@ -249,3 +249,100 @@ fn edit_cost_is_a_small_fraction_of_a_cold_index() {
     eprintln!("warm {warm:?}");
     assert!(warm < cold, "warm {warm:?} not faster than cold {cold:?}");
 }
+
+fn engine_of(docs: &[(&str, &str)]) -> Engine {
+    let mut e = Engine::new(Workspace::with_embedded_library());
+    for (k, t) in docs {
+        e.set_text(k, t.to_string());
+    }
+    e
+}
+
+fn codes_of(e: &Engine, key: &str) -> Vec<String> {
+    e.diagnostics(&[key.to_string()])[0]
+        .1
+        .iter()
+        .map(|d| d.code.clone())
+        .collect()
+}
+
+#[test]
+fn dependents_follow_public_reexports_and_aliases() {
+    let (a, b, c) = (
+        "file:///t/a.sysml",
+        "file:///t/b.sysml",
+        "file:///t/c.sysml",
+    );
+    let mut e = engine_of(&[
+        (a, "package A { import B::*; part e : Engine; }"),
+        (b, "package B { public import C::*; }"),
+        (c, "package C { part def Engine; }"),
+    ]);
+    assert!(codes_of(&e, a).is_empty());
+    let affected = e.set_text(c, "package C { part def Motor; }".into());
+    assert!(affected.contains(&a.to_string()), "{affected:?}");
+    assert_eq!(codes_of(&e, a), ["unresolved-name"]);
+
+    // An alias passes the change on under its own name: A never mentions C's name.
+    let mut e = engine_of(&[
+        (a, "package A { import B::*; part e : Al; }"),
+        (b, "package B { import C::*; alias Al for Engine; }"),
+        (c, "package C { part def Engine; }"),
+    ]);
+    assert!(codes_of(&e, a).is_empty());
+    let affected = e.set_text(c, "package C { part def Motor; }".into());
+    assert!(affected.contains(&a.to_string()), "{affected:?}");
+    assert_eq!(codes_of(&e, a), ["unresolved-name"]);
+}
+
+#[test]
+fn dependents_follow_a_three_hop_specialization_chain() {
+    let (a, b, c, d) = (
+        "file:///t/a.sysml",
+        "file:///t/b.sysml",
+        "file:///t/c.sysml",
+        "file:///t/d.sysml",
+    );
+    let mut e = engine_of(&[
+        (a, "package A { import B::*; part def Z :> T1; }"),
+        (b, "package B { import C::*; part def T1 :> T2; }"),
+        (c, "package C { import D::*; part def T2 :> T3; }"),
+        (d, "package D { part def T3; }"),
+    ]);
+    let affected = e.set_text(d, "package D { part def T4; }".into());
+    for k in [a, b, c] {
+        assert!(
+            affected.contains(&k.to_string()),
+            "{k} missing in {affected:?}"
+        );
+    }
+    let fresh = engine_of(&[
+        (a, "package A { import B::*; part def Z :> T1; }"),
+        (b, "package B { import C::*; part def T1 :> T2; }"),
+        (c, "package C { import D::*; part def T2 :> T3; }"),
+        (d, "package D { part def T4; }"),
+    ]);
+    assert_eq!(e.all_diagnostics(), fresh.all_diagnostics());
+}
+
+#[test]
+fn nav_reference_index_is_cached_per_revision() {
+    use sysml_core::nav::Nav;
+    let a = "file:///t/a.sysml";
+    let mut e = engine_of(&[(a, "package A { part def X; part y : X; }")]);
+    let refs = |e: &Engine| {
+        let get = |u: &str| e.text(u);
+        let nav = Nav::new(&e.ws, &get).with_memo(e.take_memo());
+        let t = nav.target_at(a, 21).unwrap();
+        let n = nav.references(t.element(), true).len();
+        e.put_memo(nav.into_memo());
+        n
+    };
+    let first = refs(&e);
+    assert_eq!(first, refs(&e), "a cached index answers the same");
+    e.set_text(
+        a,
+        "package A { part def X; part y : X; part z : X; }".into(),
+    );
+    assert_eq!(refs(&e), first + 1, "an edit invalidates the cached index");
+}
