@@ -19,3 +19,6 @@ test/fixtures/workspace-basic/tmp-*
 docs/reference/cameo-user-guide/
 fixtures/uaf/
 fixtures/dodaf/
+
+# Rust build output
+/target/

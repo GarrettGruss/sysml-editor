@@ -6,3 +6,9 @@
 !LICENSE*
 !LICENCE*
 !vendor/sysml-v2-grammar/LICENSE
+
+# Rust workspace, not part of the extension package
+crates/**
+target/**
+Cargo.*
+rust-toolchain.toml
