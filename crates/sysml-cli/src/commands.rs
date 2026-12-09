@@ -51,6 +51,12 @@ pub fn run(cli: &Cli) -> i32 {
         Command::Diagram {
             action: DiagramAction::Migrate { files },
         } => diagram_migrate(&ws, files),
+        Command::Skills {
+            project,
+            dir,
+            force,
+            dry_run,
+        } => crate::skills_cmd::run(*project, dir.as_deref(), *force, *dry_run),
         Command::Index { check, rebuild_ids } => crate::index_cmd::run(&ws, *check, *rebuild_ids),
         Command::Query {
             name,

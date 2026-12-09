@@ -14,7 +14,7 @@ The SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or
 3. Title it `fix(<area>): …` or `feat(<area>): …`. In the body give the editor version, the current behavior, the expected behavior, and a minimal example: a small `.sysml` file and, for diagrams, the `.sysmld` file, plus the steps to see it.
 4. File with `gh issue create --repo GarrettGruss/sysml-editor`, then give the user the issue link and carry on with the task.
 
-The tools only work while VS Code is open on the workspace with the SysML Editor extension. For modeling edits use the `sysml-modeling` skill.
+Read and edit the model with the `sysml` command line, as the `sysml-modeling` skill teaches. `sysml_dodaf_generate` is a model tool, so run it with `sysml tool sysml_dodaf_generate --args '{"root":"<package>","plan":true}' --format json` (or over MCP). `sysml_ui_command` needs the live VS Code session and is MCP-only.
 
 ## The idea
 

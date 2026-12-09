@@ -10,6 +10,9 @@ mod index_cmd;
 mod mcp;
 mod query_cmd;
 mod server_cmd;
+mod skills_cmd;
+#[cfg(test)]
+mod skills_test;
 mod verbs;
 
 use clap::error::ErrorKind;
