@@ -270,6 +270,9 @@ fn rename_and_move_keep_ids_and_restart_reads_the_sidecar() {
         json!({"textDocument": {"uri": ua}}),
     );
     c.request("model/tree", json!({})); // the close is processed before the disk changes again
+                                        // The file watcher has reported the first write (it reports after a quiet moment) before the next writes,
+                                        // so it cannot report the two files of the move as separate revisions.
+    std::thread::sleep(std::time::Duration::from_millis(400));
     std::fs::write(
         &a,
         "package A {\n  part def Auto { part wheel : Wheel[4]; }\n}\n",
