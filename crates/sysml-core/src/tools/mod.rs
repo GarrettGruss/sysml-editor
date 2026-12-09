@@ -11,6 +11,7 @@
 //! editor context and the live webview tools. Tools that need diagram files or the DoDAF library
 //! text are reported as not yet available in the core; see [`CORE_TOOLS`].
 
+mod edit_tools;
 mod read;
 mod schema;
 pub mod service;
@@ -102,6 +103,13 @@ pub const CORE_TOOLS: &[&str] = &[
     "sysml_set_visibility",
     "sysml_rename_element",
     "sysml_delete_element",
+    "sysml_create_element",
+    "sysml_set_element_properties",
+    "sysml_create_relationship",
+    "sysml_set_transition",
+    "sysml_repair_element",
+    "sysml_redefine_feature",
+    "sysml_duplicate_element",
 ];
 
 fn err(message: impl Into<String>) -> ToolOutcome {
@@ -150,6 +158,13 @@ pub fn call(ctx: &ToolContext, name: &str, input: &Value) -> ToolOutcome {
         "sysml_set_visibility" | "sysml_rename_element" | "sysml_delete_element" => {
             write::call(ctx, name, args)
         }
+        "sysml_create_element"
+        | "sysml_set_element_properties"
+        | "sysml_create_relationship"
+        | "sysml_set_transition"
+        | "sysml_repair_element"
+        | "sysml_redefine_feature"
+        | "sysml_duplicate_element" => edit_tools::call(ctx, name, args),
         _ => {
             return err(format!(
                 "{name} is not available in the core server yet; it needs the editor."

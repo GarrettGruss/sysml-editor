@@ -8,7 +8,8 @@ import { dirname, join, relative } from "node:path";
 import { FakeHost } from "../src/model-service/fake-host.js";
 import { ModelService } from "../src/model-service/service.js";
 import { loadLibrary } from "../src/model/library.js";
-import type { Element, ModelIndex } from "../src/model/index.js";
+import { inheritedMembers, type Element, type ModelIndex } from "../src/model/index.js";
+import { statementFingerprint } from "../src/diagram/resolve.js";
 import { invokeTool, type ToolContext } from "../src/agent-tools/index.js";
 
 const root = join(import.meta.dirname, "..");
@@ -41,6 +42,7 @@ for (const d of ["requirements", "dodaf-example", "run12", "run13", "plan-corpus
   if (files.length) workspaces.push({ name: `test/fixtures/${d}`, files });
 }
 workspaces.push({ name: "test/fixtures/behavior-basic", files: ["actions", "states", "interaction"].map((n) => join(root, `test/fixtures/workspace-basic/${n}.sysml`)) });
+workspaces.push({ name: "test/fixtures/structure-basic", files: ["usecases", "ports", "requirements"].map((n) => join(root, `test/fixtures/workspace-basic/${n}.sysml`)) });
 
 function walk(e: Element, f: (e: Element) => void) {
   f(e);
@@ -66,6 +68,7 @@ function makeCtx(texts: Map<string, string>) {
   return { host, ctx };
 }
 
+const STRUCTURAL = new Set(["sysml_create_element", "sysml_set_element_properties", "sysml_create_relationship", "sysml_set_transition", "sysml_repair_element", "sysml_redefine_feature", "sysml_duplicate_element", "sysml_delete_element"]);
 const corpus: unknown[] = [];
 const files: Record<string, string[]> = {};
 async function main() {
@@ -80,6 +83,8 @@ for (const ws of workspaces) {
   for (const u of texts.keys()) for (const r of ix.getDocument(u)!.model.roots) walk(r, (e) => { if (e.qualifiedName !== undefined && e.kind !== "import") named.push(e); });
   const qn = (e: Element) => e.qualifiedName!;
   const record = async (tool: string, args: Record<string, unknown>, writes = false) => {
+    // structure-basic exists for the structural write tools; its package names (Ports, Requirements) also name library packages, which the read tools resolve differently.
+    if (ws.name === "test/fixtures/structure-basic" && !STRUCTURAL.has(tool)) return;
     const { host, ctx } = base;
     const r = await invokeTool(tool, args, ctx);
     const entry: Record<string, unknown> = { workspace: ws.name, tool, args };
@@ -132,6 +137,237 @@ for (const ws of workspaces) {
   for (const e of pick(members, 6, 5)) await record("sysml_delete_element", { element: qn(e) }, true);
   await record("sysml_delete_element", { element: "Nope::x" }, true);
   await record("sysml_delete_element", {}, true);
+  // ---- structural write tools (create, properties, relationships, repair, redefine, duplicate)
+  const defs = named.filter((x) => x.isDefinition || x.kind === "package");
+  const partDefs = named.filter((x) => x.kind === "part def");
+  const usages = named.filter((x) => x.isUsage && x.name !== undefined && x.owner !== undefined);
+  for (const e of pick(defs, 4, 1)) await record("sysml_create_element", { owner: qn(e), kind: "part", name: "zzNew" }, true);
+  for (const e of pick(defs.filter((x) => x.isDefinition), 2, 2)) await record("sysml_create_element", { owner: qn(e), kind: "attribute", name: "zzAttr", value: "hello", documentation: "A doc.", multiplicity: "0..1" }, true);
+  if (partDefs[0]) for (const e of pick(defs, 2, 3)) await record("sysml_create_element", { owner: qn(e), kind: "part", name: "zzTyped", type: qn(partDefs[0]), multiplicity: "2" }, true);
+  if (partDefs[0]) await record("sysml_create_element", { owner: qn(defs[0]!), kind: "part", name: "zzRef", type: qn(partDefs[0]), ref: true, shortName: "zr" }, true);
+  await record("sysml_create_element", { owner: qn(defs[0]!), kind: "attribute", name: "zzReal", type: "Real" }, true);
+  await record("sysml_create_element", { owner: qn(defs[0]!), kind: "part" }, true);
+  await record("sysml_create_element", { owner: "Nope::X", kind: "part", name: "x" }, true);
+  await record("sysml_create_element", { owner: qn(defs[0]!), kind: "part", name: "part" }, true);
+  await record("sysml_create_element", { owner: qn(defs[0]!), kind: "part", name: "zzV", value: "1" }, true);
+  await record("sysml_create_element", { owner: qn(defs[0]!), kind: "part def", name: "zzD", ref: true }, true);
+  await record("sysml_create_element", { owner: qn(defs[0]!), kind: "fork", name: "zzFork" }, true);
+  await record("sysml_create_element", { owner: qn(defs[0]!), kind: "part", name: "zzMissingType", type: "NoSuchType" }, true);
+  await record("sysml_create_element", { owner: "ScalarValues::Real", kind: "part", name: "x" }, true);
+  if (members[0]) await record("sysml_create_element", { owner: qn(defs[0]!), kind: "part", name: members[0].name! }, true);
+  await record("sysml_create_element", { owner: qn(defs[0]!), kind: "start" }, true);
+  for (const e of pick(members, 4, 6)) await record("sysml_set_element_properties", { element: qn(e), shortName: "zsn" }, true);
+  for (const e of pick(usages, 3, 7)) await record("sysml_set_element_properties", { element: qn(e), multiplicity: "0..1" }, true);
+  for (const e of pick(members, 3, 8)) await record("sysml_set_element_properties", { element: qn(e), documentation: "Doc text." }, true);
+  for (const e of pick(members, 3, 9)) await record("sysml_set_element_properties", { element: qn(e), name: "zzRen", documentation: "Both." }, true);
+  if (partDefs[0]) for (const e of pick(usages.filter((x) => x.kind === "part"), 3, 1)) await record("sysml_set_element_properties", { element: qn(e), type: qn(partDefs[0]), multiplicity: "3" }, true);
+  for (const e of pick(usages, 2, 4)) await record("sysml_set_element_properties", { element: qn(e), type: "" , multiplicity: "" }, true);
+  for (const e of pick(usages.filter((x) => x.kind === "attribute"), 2, 2)) await record("sysml_set_element_properties", { element: qn(e), value: "v1", direction: "in" }, true);
+  await record("sysml_set_element_properties", { element: qn(named[0]!) }, true);
+  await record("sysml_set_element_properties", { element: "Nope::x", name: "y" }, true);
+  await record("sysml_set_element_properties", { element: qn(members[0] ?? named[0]!), type: "NoSuchType" }, true);
+  await record("sysml_set_element_properties", { element: "ScalarValues::Real", shortName: "q" }, true);
+  const mp = pick(named, 8, 5);
+  for (let i = 0; i + 1 < mp.length; i++) {
+    const [a, b] = [mp[i]!, mp[i + 1]!];
+    await record("sysml_create_relationship", { kind: "dependency", source: qn(a), target: qn(b) }, true);
+    await record("sysml_create_relationship", { kind: "allocate", source: qn(a), target: qn(b) }, true);
+    await record("sysml_create_relationship", { kind: "specialization", source: qn(a), target: qn(b) }, true);
+    await record("sysml_create_relationship", { kind: "subsetting", source: qn(a), target: qn(b) }, true);
+    await record("sysml_create_relationship", { kind: "satisfy", requirement: qn(a), by: qn(b) }, true);
+    await record("sysml_create_relationship", { kind: "include", source: qn(a), target: qn(b) }, true);
+    await record("sysml_create_relationship", { kind: "verify", requirement: qn(a), newVerificationCase: "zzCase" }, true);
+    await record("sysml_create_relationship", { kind: "derivation", original: qn(a), derived: [qn(b)] }, true);
+    if (a.owner) {
+      await record("sysml_create_relationship", { kind: "connection", owner: qn(a.owner), source: qn(a), target: qn(b) }, true);
+      await record("sysml_create_relationship", { kind: "interface", owner: qn(a.owner), source: qn(a), target: qn(b) }, true);
+      await record("sysml_create_relationship", { kind: "binding", owner: qn(a.owner), source: qn(a), target: qn(b) }, true);
+      await record("sysml_create_relationship", { kind: "flow", owner: qn(a.owner), from: a.name!, to: b.name! }, true);
+    }
+  }
+  const sameKind = named.filter((x) => x.isDefinition && x.kind === "part def");
+  if (sameKind.length >= 2) await record("sysml_create_relationship", { kind: "specialization", source: qn(sameKind[0]!), target: qn(sameKind[1]!) }, true);
+  const subsetPairs = usages.filter((x) => x.kind === "part");
+  if (subsetPairs.length >= 2) await record("sysml_create_relationship", { kind: "subsetting", source: qn(subsetPairs[0]!), target: qn(subsetPairs[1]!) }, true);
+  await record("sysml_create_relationship", { kind: "dependency", source: qn(named[0]!) }, true);
+  await record("sysml_create_relationship", { kind: "connection", source: qn(named[0]!), target: qn(named[0]!) }, true);
+  await record("sysml_create_relationship", { kind: "dependency", source: "Nope::a", target: qn(named[0]!) }, true);
+  await record("sysml_create_relationship", { kind: "verify", requirement: qn(named[0]!) }, true);
+  await record("sysml_create_relationship", { kind: "derivation", original: qn(named[0]!), derived: [] }, true);
+  await record("sysml_create_relationship", { kind: "dependency", source: qn(named[0]!), target: qn(named[0]!), metadata: [{ name: "X" }] }, true);
+  for (const e of pick(partDefs, 2, 0)) await record("sysml_repair_element", { op: "convert", element: qn(e), kind: "item def" }, true);
+  for (const e of pick(usages.filter((x) => x.kind === "part"), 2, 1)) await record("sysml_repair_element", { op: "convert", element: qn(e), kind: "item" }, true);
+  await record("sysml_repair_element", { op: "convert", element: qn(named[0]!), kind: "action" }, true);
+  await record("sysml_repair_element", { op: "convert", element: qn(named[0]!) }, true);
+  await record("sysml_repair_element", { op: "reverse", element: qn(named[0]!) }, true);
+  await record("sysml_repair_element", { op: "replace", element: qn(named[0]!), from: qn(named[0]!) }, true);
+  await record("sysml_repair_element", { op: "convert" }, true);
+  await record("sysml_repair_element", { op: "convert", element: "Nope", kind: "item" }, true);
+  if (partDefs.length >= 2) for (const e of usages.filter((x) => x.kind === "part" && x.typeNames.length === 1).slice(0, 2)) await record("sysml_repair_element", { op: "replace", element: qn(e), from: qn(partDefs.find((d) => ix.resolve(e.typeNames[0]!, e) === d) ?? partDefs[0]!), with: qn(partDefs[partDefs.length - 1]!) }, true);
+  for (const e of pick(usages.filter((x) => x.kind === "part" || x.kind === "item"), 5, 2)) {
+    const inh = inheritedMembers(ix, e).filter((i) => i.member.name !== undefined);
+    if (inh[0]) {
+      await record("sysml_redefine_feature", { usage: qn(e), feature: inh[0].member.name! }, true);
+      await record("sysml_redefine_feature", { usage: qn(e), feature: qn(inh[0].member), multiplicity: "1", value: "5" }, true);
+    }
+  }
+  await record("sysml_redefine_feature", { usage: qn(named[0]!), feature: "nothingHere" }, true);
+  await record("sysml_redefine_feature", { usage: "Nope", feature: "x" }, true);
+  for (const e of pick(members, 4, 10)) await record("sysml_duplicate_element", { element: qn(e) }, true);
+  for (const e of pick(members, 2, 11)) await record("sysml_duplicate_element", { element: qn(e), withContents: false, withReferences: false, name: "zzCopy" }, true);
+  if (members.length >= 2) await record("sysml_duplicate_element", { elements: [qn(members[0]!), qn(members[1]!)] }, true);
+  if (defs.length >= 2) await record("sysml_duplicate_element", { element: qn(members[0] ?? named[0]!), owner: qn(defs[defs.length - 1]!) }, true);
+  await record("sysml_duplicate_element", {}, true);
+  await record("sysml_duplicate_element", { element: "Nope" }, true);
+  await record("sysml_delete_element", { statement: { owner: qn(named[0]!), kind: "dependency", ends: ["a", "b"] } }, true);
+  await record("sysml_delete_element", { statement: { owner: qn(named[0]!), kind: "dependency", ends: ["a", "b"] }, element: qn(named[0]!) }, true);
+  // Unnamed statements of the workspace: delete, reverse and stale checks by locator.
+  const stmts: Element[] = [];
+  const stmtKinds = new Set(["dependency", "satisfy", "allocation", "connect", "bind", "succession", "transition", "message", "import", "interface", "verify", "derivation"]);
+  for (const u of texts.keys()) for (const r of ix.getDocument(u)!.model.roots) walk(r, (e) => { if (e.qualifiedName === undefined && stmtKinds.has(e.kind) && e.owner?.qualifiedName !== undefined) stmts.push(e); });
+  for (const st of pick(stmts, 5, 1)) {
+    const loc = { owner: qn(st.owner!), kind: st.kind, ends: [...st.ends] };
+    await record("sysml_delete_element", { statement: loc }, true);
+    await record("sysml_delete_element", { statement: { ...loc, fingerprint: statementFingerprint(ix, st, 0) } }, true);
+    await record("sysml_delete_element", { statement: { ...loc, fingerprint: "deadbeef0000" } }, true);
+    await record("sysml_repair_element", { op: "reverse", statement: { ...loc, fingerprint: statementFingerprint(ix, st, 0) } }, true);
+    await record("sysml_repair_element", { op: "reverse", statement: loc }, true);
+    await record("sysml_repair_element", { op: "reverse", statement: { ...loc, fingerprint: "deadbeef0000" } }, true);
+    await record("sysml_repair_element", { op: "reverse", statement: { ...loc, ends: ["zz"] } }, true);
+  }
+  if (ws.name === "test/fixtures/structure-basic") {
+    const PT = "Mobility::'Provide Transportation'";
+    const EV = "Mobility::'Enter Vehicle'";
+    await record("sysml_create_relationship", { kind: "include", source: PT, target: EV }, true);
+    await record("sysml_create_relationship", { kind: "include", source: EV, target: PT }, true);
+    await record("sysml_create_relationship", { kind: "include", source: "Mobility::Vehicle", target: EV }, true);
+    await record("sysml_create_element", { owner: "Mobility", kind: "use case def", name: "Park" }, true);
+    await record("sysml_create_relationship", { kind: "include", source: EV, target: "Mobility::Park" }, true);
+    await record("sysml_create_element", { owner: PT, kind: "actor", name: "passenger", type: "Mobility::Driver" }, true);
+    await record("sysml_create_element", { owner: EV, kind: "subject", name: "other", type: "Vehicle" }, true);
+    await record("sysml_create_element", { owner: PT, kind: "subject", name: "other", type: "Vehicle" }, true);
+    await record("sysml_create_relationship", { kind: "interface", owner: "Ports::Drivetrain", source: "battery.output", target: "motor.input" }, true);
+    await record("sysml_create_relationship", { kind: "interface", owner: "Ports::Drivetrain", source: "battery", target: "motor" }, true);
+    await record("sysml_create_relationship", { kind: "interface", owner: "Ports::Drivetrain", source: "Ports::Drivetrain::battery::output", target: "Ports::Drivetrain::supply" }, true);
+    await record("sysml_create_relationship", { kind: "binding", owner: "Ports::Drivetrain", source: "supply", target: "battery.output" }, true);
+    await record("sysml_create_relationship", { kind: "connection", owner: "Ports::Drivetrain", source: "battery.output", target: "supply" }, true);
+    await record("sysml_create_relationship", { kind: "connection", owner: "Ports::Drivetrain", source: "Ports::Drivetrain::motor::input", target: "Ports::Drivetrain::supply" }, true);
+    await record("sysml_create_relationship", { kind: "connection", owner: "Ports::Drivetrain", source: "battery", target: "motor", metadata: [{ name: "NoSuchMeta" }] }, true);
+    await record("sysml_create_relationship", { kind: "satisfy", requirement: "Requirements::EngineMass", by: "Design::Engine" }, true);
+    await record("sysml_create_relationship", { kind: "satisfy", requirement: "Requirements::EngineMass", by: "Design::vehicle", owner: "Design" }, true);
+    await record("sysml_create_relationship", { kind: "verify", requirement: "Requirements::EngineMass", verificationCase: "Design::MassTest" }, true);
+    await record("sysml_create_relationship", { kind: "verify", requirement: "Requirements::EngineMass", newVerificationCase: "EngineTest" }, true);
+    await record("sysml_create_relationship", { kind: "verify", requirement: "Requirements::EngineMass", newVerificationCase: "EngineTest", verificationCase: "Design::MassTest" }, true);
+    await record("sysml_create_relationship", { kind: "derivation", original: "Requirements::VehicleMass", derived: ["Requirements::EngineMass"] }, true);
+    await record("sysml_create_relationship", { kind: "dependency", source: "Design::vehicle", target: "Requirements::VehicleMass", owner: "Design" }, true);
+    await record("sysml_create_relationship", { kind: "allocate", source: "Design::vehicle", target: "Design::vehicle::engine", owner: "Design" }, true);
+    await record("sysml_create_relationship", { kind: "specialization", source: "Ports::Battery", target: "Ports::Motor" }, true);
+    await record("sysml_create_relationship", { kind: "specialization", source: "Design::Engine", target: "Design::Vehicle" }, true);
+    await record("sysml_create_relationship", { kind: "specialization", source: "Design::Engine", target: "Design::Engine" }, true);
+    await record("sysml_create_relationship", { kind: "subsetting", source: "Ports::Drivetrain::motor", target: "Ports::Drivetrain::battery" }, true);
+    await record("sysml_create_element", { owner: "Ports::Drivetrain", kind: "port", name: "zzIn", type: "Power", direction: "in" }, true);
+    await record("sysml_create_element", { owner: "Ports::Drivetrain", kind: "attribute", name: "zzRaw", value: { raw: "5" }, type: "Real" }, true);
+    await record("sysml_create_element", { owner: "Ports::Drivetrain", kind: "attribute", name: "zzBool", value: true, type: "Boolean", shortName: "zb" }, true);
+    await record("sysml_create_element", { owner: "Ports::Drivetrain", kind: "attribute", name: "zzMulti", type: "Integer", multiplicity: "1..*", documentation: "line one\nline two" }, true);
+    await record("sysml_create_element", { owner: "Design", kind: "part", name: "zzPart", type: "Mobility::Vehicle" }, true);
+    await record("sysml_create_element", { owner: "Design", kind: "part", name: "zzPart2", type: "Ports::Battery", ref: true }, true);
+    await record("sysml_create_element", { owner: "Design", kind: "part def", name: "Vehicle" }, true);
+    await record("sysml_create_element", { owner: "Design::vehicle", kind: "part", name: "zzNested", type: "Engine" }, true);
+    await record("sysml_create_element", { owner: "Requirements::VehicleMass", kind: "require constraint" }, true);
+    await record("sysml_create_element", { owner: "Requirements::VehicleMass", kind: "require constraint", name: "zzReq" }, true);
+    await record("sysml_create_element", { owner: "Requirements::VehicleMass", kind: "frame concern", name: "zzFrame" }, true);
+    await record("sysml_create_element", { owner: "Design", kind: "timeslice", name: "zz" }, true);
+    await record("sysml_create_element", { owner: "Design::Vehicle", kind: "timeslice", name: "zz" }, true);
+    await record("sysml_create_element", { owner: "Design::Vehicle", kind: "exhibit state", name: "zzState" }, true);
+    await record("sysml_set_element_properties", { element: "Design::vehicle", type: "Design::Engine", multiplicity: "2" }, true);
+    await record("sysml_set_element_properties", { element: "Ports::Drivetrain::battery", type: "Ports::Motor" }, true);
+    await record("sysml_set_element_properties", { element: "Design::Vehicle", name: "Auto", shortName: "au", documentation: "An auto." }, true);
+    await record("sysml_set_element_properties", { element: "Design::Vehicle", name: "Vehicle" }, true);
+    await record("sysml_set_element_properties", { element: "Design::Vehicle", shortName: "" }, true);
+    await record("sysml_set_element_properties", { element: "Requirements::VehicleMass", documentation: "" }, true);
+    await record("sysml_set_element_properties", { element: "Requirements::VehicleMass", documentation: "New text." }, true);
+    await record("sysml_set_element_properties", { element: "Design::Vehicle", documentation: "   " }, true);
+    await record("sysml_set_element_properties", { element: "Design::Vehicle", documentation: "Fresh doc.", addMetadata: [{ name: "NoSuch" }] }, true);
+    await record("sysml_set_element_properties", { element: "Design::Vehicle", multiplicity: "2" }, true);
+    await record("sysml_set_element_properties", { element: "Ports::Drivetrain::battery", direction: "in" }, true);
+    await record("sysml_set_element_properties", { element: "Ports::Drivetrain::supply", direction: "in", multiplicity: "[2]" }, true);
+    await record("sysml_set_element_properties", { element: "Ports::Drivetrain::supply", type: "Ports::Power" }, true);
+    await record("sysml_set_element_properties", { element: "Ports::Drivetrain::supply", type: "Power" }, true);
+    await record("sysml_set_element_properties", { element: "Ports::Drivetrain::supply", type: "Nonsense" }, true);
+    await record("sysml_set_element_properties", { element: "Design::vehicle::engine", name: "motor", documentation: "x" }, true);
+    await record("sysml_repair_element", { op: "replace", element: "Ports::Drivetrain::battery", from: "Ports::Battery", with: "Ports::Motor" }, true);
+    await record("sysml_repair_element", { op: "replace", element: "Ports::Drivetrain::battery", from: "Ports::Motor", with: "Ports::Battery" }, true);
+    await record("sysml_repair_element", { op: "convert", element: "Design::Engine", kind: "item def" }, true);
+    await record("sysml_repair_element", { op: "convert", element: "Design::vehicle", kind: "item" }, true);
+    await record("sysml_repair_element", { op: "convert", element: "Design::vehicle", kind: "part" }, true);
+    await record("sysml_repair_element", { op: "convert", element: "Design::Engine", kind: "bogus" }, true);
+    await record("sysml_repair_element", { op: "reverse", element: "Design::Engine" }, true);
+    await record("sysml_repair_element", { op: "reverse", element: "Design::vehicle::engine" }, true);
+    await record("sysml_redefine_feature", { usage: "Design::vehicle", feature: "engine" }, true);
+    await record("sysml_redefine_feature", { usage: "Design::vehicle::engine", feature: "engine", type: "Design::Engine", multiplicity: "2" }, true);
+    await record("sysml_duplicate_element", { element: "Ports::Drivetrain" }, true);
+    await record("sysml_duplicate_element", { element: "Ports::Drivetrain", withContents: false }, true);
+    await record("sysml_duplicate_element", { elements: ["Ports::Battery", "Ports::Motor"] }, true);
+    await record("sysml_duplicate_element", { elements: ["Ports::Drivetrain", "Ports::Drivetrain::battery"] }, true);
+    await record("sysml_duplicate_element", { element: "Ports::Battery", owner: "Design" }, true);
+    await record("sysml_duplicate_element", { element: "Ports::Battery", owner: "Ports::Power" }, true);
+    await record("sysml_duplicate_element", { element: "Ports" }, true);
+    await record("sysml_duplicate_element", { element: "Ports", owner: "Design" }, true);
+  }
+  if (ws.name === "test/fixtures/behavior-basic") {
+    await record("sysml_create_relationship", { kind: "succession", owner: "Delivery::deliverOrder", source: "retry", target: "ship" }, true);
+    await record("sysml_create_relationship", { kind: "succession", owner: "Delivery::deliverOrder", source: "start", target: "ship", guard: "x > 1" }, true);
+    await record("sysml_create_relationship", { kind: "succession", owner: "Delivery::deliverOrder", source: "ship", target: "pack" }, true);
+    await record("sysml_create_relationship", { kind: "succession", owner: "Delivery::deliverOrder", source: "ship", target: "done" }, true);
+    await record("sysml_create_relationship", { kind: "succession", owner: "Delivery::deliverOrder", source: "done", target: "ship" }, true);
+    await record("sysml_create_relationship", { kind: "succession", owner: "Delivery::deliverOrder", source: "ship", target: "NoSuch" }, true);
+    await record("sysml_create_relationship", { kind: "succession", source: "ship", target: "pack" }, true);
+    await record("sysml_create_relationship", { kind: "flow", owner: "Delivery::deliverOrder", from: "retry", to: "ship", name: "f1", itemType: "Delivery::Parcel", documentation: "d" }, true);
+    await record("sysml_create_relationship", { kind: "flow", owner: "Delivery::deliverOrder", from: "retry", to: "ship", metadata: [{ name: "X" }] }, true);
+    await record("sysml_create_relationship", { kind: "flow", from: "a", to: "b" }, true);
+    await record("sysml_create_relationship", { kind: "message", owner: "Ordering::OrderInteraction", from: "customer", to: "warehouse", name: "ping", itemType: "Order" }, true);
+    await record("sysml_create_relationship", { kind: "message", owner: "Ordering::OrderInteraction", from: "customer" }, true);
+    await record("sysml_create_relationship", { kind: "transition", owner: "Lamp::lamp", source: "low_nope", target: "off" }, true);
+    await record("sysml_create_relationship", { kind: "transition", owner: "Lamp::lamp", source: "off", target: "operating", trigger: "Overheat", guard: "powerAvailable", effect: "action logEvent" }, true);
+    await record("sysml_create_relationship", { kind: "transition", owner: "Lamp::lamp", source: "operating.low", target: "operating.high" }, true);
+    await record("sysml_create_relationship", { kind: "transition", owner: "Lamp::lamp", source: "off", target: "operating", trigger: "a b c ;" }, true);
+    await record("sysml_set_transition", { element: "Lamp::lamp::off_to_on", guard: "" }, true);
+    await record("sysml_set_transition", { element: "Lamp::lamp::off_to_on", trigger: "TurnOff", effect: "" }, true);
+    await record("sysml_set_transition", { element: "Lamp::lamp::off_to_on" }, true);
+    await record("sysml_set_transition", { element: "Lamp::lamp::off" , guard: "x"}, true);
+    await record("sysml_set_transition", { element: "Nope", guard: "x" }, true);
+    await record("sysml_set_transition", { guard: "x" }, true);
+    await record("sysml_set_transition", { element: "Lamp::lamp::off_to_on", guard: "a b ;" }, true);
+    for (const st of stmts.filter((x) => x.kind === "transition")) {
+      const loc = { owner: qn(st.owner!), kind: "transition", ends: [...st.ends] };
+      await record("sysml_set_transition", { statement: loc, trigger: "TurnOn" }, true);
+      await record("sysml_set_transition", { statement: { ...loc, fingerprint: statementFingerprint(ix, st, 0) }, guard: "ok" }, true);
+      await record("sysml_set_transition", { statement: { ...loc, fingerprint: "deadbeef0000" }, guard: "ok" }, true);
+    }
+    await record("sysml_create_element", { owner: "Delivery::deliverOrder", kind: "fork", name: "zzFork" }, true);
+    await record("sysml_create_element", { owner: "Delivery::deliverOrder", kind: "merge" }, true);
+    await record("sysml_create_element", { owner: "Delivery::deliverOrder", kind: "done" }, true);
+    await record("sysml_create_element", { owner: "Delivery::deliverOrder", kind: "start" }, true);
+    await record("sysml_create_element", { owner: "Lamp::lamp", kind: "start", target: "operating" }, true);
+    await record("sysml_create_element", { owner: "Lamp::lamp", kind: "start", target: "nope" }, true);
+    await record("sysml_create_element", { owner: "Lamp::lamp", kind: "state", name: "zzState" }, true);
+    await record("sysml_create_element", { owner: "Lamp::LampStates", kind: "exhibit state", name: "zz" }, true);
+    await record("sysml_create_element", { owner: "Delivery::deliverOrder", kind: "action", name: "zzAct", type: "Delivery::Pack", direction: "in" }, true);
+    await record("sysml_create_element", { owner: "Delivery::deliverOrder", kind: "item", name: "zzItem", type: "Parcel", direction: "in" }, true);
+    await record("sysml_create_element", { owner: "Delivery::Pack", kind: "item", name: "zzItem2", type: "Parcel", metadata: [{ name: "NoSuchMeta" }] }, true);
+    await record("sysml_set_element_properties", { element: "Delivery::deliverOrder::pack", name: "pack2", shortName: "pk", documentation: "Packs.", multiplicity: "1" }, true);
+    await record("sysml_set_element_properties", { element: "Delivery::deliverOrder::pack::parcel", direction: "inout" }, true);
+    await record("sysml_set_element_properties", { element: "Delivery::deliverOrder::pack", type: "Delivery::Ship" }, true);
+    await record("sysml_set_element_properties", { element: "Delivery::deliverOrder::pack", removeMetadata: ["Nope"] }, true);
+    await record("sysml_set_element_properties", { element: "Delivery::deliverOrder::pack", addMetadata: [{ name: "Nope" }] }, true);
+    await record("sysml_repair_element", { op: "convert", element: "Delivery::deliverOrder::retry", kind: "state" }, true);
+    await record("sysml_duplicate_element", { element: "Delivery::deliverOrder" }, true);
+    await record("sysml_duplicate_element", { element: "Delivery::deliverOrder::pack::parcel" }, true);
+    await record("sysml_duplicate_element", { element: "Delivery::Pack", owner: "Lamp::lamp" }, true);
+    await record("sysml_duplicate_element", { element: "Delivery::Pack", name: "Pack2" }, true);
+    await record("sysml_duplicate_element", { element: "Delivery::Pack", name: "Ship" }, true);
+    await record("sysml_redefine_feature", { usage: "Delivery::deliverOrder::pack", feature: "parcel" }, true);
+  }
 }
 }
 void main().then(() => {

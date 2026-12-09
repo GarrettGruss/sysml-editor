@@ -107,17 +107,44 @@ fn delete(ctx: &ToolContext, a: &Value) -> Handled {
     if a.get("statement").is_some() && a.get("element").is_some() {
         return Err("Give either `element` or `statement`, not both.".into());
     }
-    if a.get("statement").is_some() {
-        return Err(
-            "Deleting an unnamed statement by locator is not available in the core server yet."
-                .into(),
+    let (qn, id): (String, String) = if let Some(st) = a.get("statement").filter(|v| v.is_object())
+    {
+        let el = service::statement_arg(ctx, st, true)?;
+        let ends: Vec<String> = st["ends"]
+            .as_array()
+            .map(|l| {
+                l.iter()
+                    .filter_map(|x| x.as_str().map(String::from))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let (kind, owner) = (
+            st["kind"].as_str().unwrap_or_default(),
+            st["owner"].as_str().unwrap_or_default(),
         );
-    }
-    let qn = match a.get("element").and_then(Value::as_str) {
-        Some(q) if !q.is_empty() => q,
-        _ => return Err("Give `element` (a qualified name) or `statement` (the locator of an unnamed relationship).".into()),
+        let Some(el) = el else {
+            return Err(format!("No {kind} with ends [{}] in \"{owner}\". Use the locator from sysml_read_diagram exactly as listed (an allocate statement has kind \"allocation\", or \"allocate\", and ends such as [\"A::x\", \"B.y\"] as written) (add `index` when several are alike).", ends.join(", ")));
+        };
+        if p.ws.is_library(el) {
+            return Err("That statement is standard library content, which is read-only.".into());
+        }
+        (
+            format!("{kind} {} in {owner}", ends.join(" to ")),
+            service::id_of(p, el)?,
+        )
+    } else {
+        let qn = match a.get("element").and_then(Value::as_str) {
+            Some(q) if !q.is_empty() => q,
+            _ => return Err("Give `element` (a qualified name) or `statement` (the locator of an unnamed relationship).".into()),
+        };
+        let t = service::locate_edit(ctx, qn, "element")?;
+        if let Some(r) = service::inherited_refusal(p, &t, "deleted") {
+            return Err(r);
+        }
+        let (_, id) = locate(ctx, qn, "element")?;
+        (qn.to_string(), id)
     };
-    let (e, id) = locate(ctx, qn, "element")?;
+    let qn = qn.as_str();
     let plan = planned(p, &Op::DeleteBehavior { id: id.clone() })?;
     let mut extra: Vec<(&str, Value)> = vec![("deleted", json!(qn))];
     if plan.description.contains(" and ") && plan.description.contains("statement") {
@@ -145,6 +172,5 @@ fn delete(ctx: &ToolContext, a: &Value) -> Handled {
             extra.push(("warning", json!("References to the deleted element (or to elements it owned) remain and no longer resolve; fix or remove them (see sysml_validate).")));
         }
     }
-    let _ = e;
     Ok((super::Out::Json(summary(ctx, &plan, extra)), Some(plan)))
 }
