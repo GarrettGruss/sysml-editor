@@ -104,6 +104,8 @@ async function runRustCore(version: string, root: string): Promise<void> {
 }
 
 main().catch((err) => {
+  // A suite that throws before or between its tests prints no `not ok` itself; the gate counts those lines.
+  console.log(`not ok - integration suite failed: ${err instanceof Error ? err.message : String(err)}`);
   console.error(err);
   process.exit(1);
 });

@@ -44,7 +44,7 @@ export function promptReloadOnCoreChange(active: Core): vscode.Disposable {
 export function startRustClient(context: vscode.ExtensionContext, log: (m: string) => void): RustClient | undefined {
   const setting = vscode.workspace.getConfiguration("sysml").get<string>("server.path");
   const exe = process.platform === "win32" ? ".exe" : "";
-  const command = serverCandidates(setting, context.extensionPath, path.join, exe, context.extensionMode === vscode.ExtensionMode.Development).find((p) => existsSync(p));
+  const command = serverCandidates(setting, context.extensionPath, path.join, exe, context.extensionMode !== vscode.ExtensionMode.Production).find((p) => existsSync(p));
   if (!command) {
     void vscode.window.showErrorMessage("sysml.core is rust but no sysml binary was found. Set sysml.server.path, or install the platform build of the extension.");
     return undefined;

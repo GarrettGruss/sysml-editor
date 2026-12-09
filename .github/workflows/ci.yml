@@ -77,6 +77,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      # The rust-core integration suite starts the server from target/debug (Test mode falls back to the cargo build).
+      - run: cargo build -p sysml-cli
       - run: npm ci
       - run: npm run typecheck
       - run: npm test

@@ -176,17 +176,20 @@ pub fn tree(
     parent: Option<&str>,
 ) -> Option<Value> {
     let nodes: Vec<Value> = match parent {
-        None => engine
-            .ws
-            .workspace_docs()
-            .flat_map(|(_, d)| {
-                d.tree
-                    .roots
-                    .iter()
-                    .filter(|r| visible(&d.tree.elements[**r]))
-                    .map(move |r| node(ids, uri_of, &d.uri, &d.tree, *r))
-            })
-            .collect(),
+        None => {
+            // Files in path order, each file's elements in source order: independent of load order.
+            let mut docs: Vec<_> = engine.ws.workspace_docs().map(|(_, d)| d).collect();
+            docs.sort_by(|a, b| a.uri.cmp(&b.uri));
+            docs.into_iter()
+                .flat_map(|d| {
+                    d.tree
+                        .roots
+                        .iter()
+                        .filter(|r| visible(&d.tree.elements[**r]))
+                        .map(move |r| node(ids, uri_of, &d.uri, &d.tree, *r))
+                })
+                .collect()
+        }
         Some(id) => {
             let (file, slot, el) = find(engine, ids, id)?;
             let t = engine.ws.tree(slot);
