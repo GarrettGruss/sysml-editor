@@ -94,6 +94,15 @@ export class FakeHost implements ModelHost {
     return this.libraries;
   }
 
+  /** Files only the write path refuses (outside the workspace once symlinks are resolved), and how often it was asked. */
+  readonly writeBlocked = new Map<string, string>();
+  writeChecks = 0;
+
+  writeBlocker(uri: string): string | undefined {
+    this.writeChecks++;
+    return this.writeBlocked.get(uri);
+  }
+
   editBlocker(uri: string): string | undefined {
     return this.blocked.get(uri);
   }
@@ -131,6 +140,15 @@ export class FakeHost implements ModelHost {
       this.disk.delete(u);
       this.index.removeDocument(u);
     }
+  }
+
+  /** Planned updates an open diagram followed in memory. */
+  readonly followed: { uri: string; text: string }[] = [];
+
+  async followOpenDiagram(uri: string, text: string): Promise<boolean> {
+    if (!this.diagramMemory.has(uri)) return false;
+    this.followed.push({ uri, text });
+    return true;
   }
 
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {
