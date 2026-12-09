@@ -62,7 +62,7 @@ fn resolves_owned_imported_and_library_names() {
         return;
     }
     let src = "package P {
-  import ScalarValues::*;
+  private import ScalarValues::*;
   part def A { attribute n : Integer; attribute r : ScalarValues::Real; }
   part a : A;
   package Q { part b : A; part c : P::A; }
@@ -76,18 +76,18 @@ fn private_imports_are_not_re_exported() {
         return;
     }
     let src = "package L { private import ScalarValues::*; }
-package U { import L::*; attribute x : Integer; }";
+package U { private import L::*; attribute x : Integer; }";
     assert_eq!(messages(src).len(), 1);
     let src = "package L { public import ScalarValues::*; }
-package U { import L::*; attribute x : Integer; }";
+package U { private import L::*; attribute x : Integer; }";
     assert_eq!(messages(src), Vec::<String>::new());
 }
 
 #[test]
 fn recursive_import_and_alias() {
     let src = "package L { package In { part def D; } alias Short for In::D; }
-package U { import L::**; part d : D; }
-package V { import L::*; part s : Short; }";
+package U { private import L::**; part d : D; }
+package V { private import L::*; part s : Short; }";
     assert_eq!(messages(src), Vec::<String>::new());
 }
 
@@ -227,7 +227,7 @@ fn dense_mutual_recursive_imports_resolve_fast() {
         }
         src.push_str("}\n");
     }
-    src.push_str("package U { import P0::*; part a : D11; part b : Missing; }\n");
+    src.push_str("package U { private import P0::*; part a : D11; part b : Missing; }\n");
     let start = std::time::Instant::now();
     let m = messages(&src);
     let secs = start.elapsed().as_secs_f64();
