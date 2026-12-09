@@ -525,6 +525,12 @@ impl Server {
             self.remove_under(dir, changed, affected);
         } else if dir.is_dir() {
             self.scan_dir(dir, changed, affected);
+            // One rescan series per folder: a folder already queued, or one under a queued folder, is covered by it;
+            // a queued folder under this one is replaced by it.
+            if self.rescans.iter().any(|(_, p)| dir.starts_with(p)) {
+                return;
+            }
+            self.rescans.retain(|(_, p)| !p.starts_with(dir));
             let now = Instant::now();
             for s in [1, 2, 5] {
                 self.rescans

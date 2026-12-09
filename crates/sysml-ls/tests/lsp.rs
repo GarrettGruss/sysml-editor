@@ -6,6 +6,8 @@ struct Client {
     conn: Connection,
     handle: Option<std::thread::JoinHandle<()>>,
     next: i32,
+    /// Every `model/changed` `changed` URI seen while waiting for responses.
+    announced: Vec<String>,
 }
 
 impl Client {
@@ -18,6 +20,7 @@ impl Client {
             conn,
             handle: Some(handle),
             next: 1,
+            announced: Vec::new(),
         };
         let uri = format!("file://{}", root.display());
         c.request(
@@ -44,17 +47,67 @@ impl Client {
             )))
             .unwrap();
         loop {
-            if let Message::Response(r) = self
+            match self
                 .conn
                 .receiver
                 .recv_timeout(Duration::from_secs(20))
                 .unwrap()
             {
-                if r.id == id.into() {
+                Message::Response(r) if r.id == id.into() => {
                     return r.response_result.map_err(|e| json!(e.message));
                 }
+                Message::Notification(n) if n.method == "model/changed" => {
+                    self.note_changed(&n.params);
+                }
+                _ => {}
             }
         }
+    }
+
+    fn note_changed(&mut self, p: &Value) {
+        for u in p["changed"].as_array().into_iter().flatten() {
+            self.announced.push(u.as_str().unwrap().to_string());
+        }
+    }
+
+    /// Root nodes of `model/tree`: (uri, id) pairs.
+    fn tree(&mut self) -> Vec<(String, String)> {
+        let t = self.request("model/tree", json!({}));
+        t["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|n| {
+                (
+                    n["uri"].as_str().unwrap().to_string(),
+                    n["id"].as_str().unwrap().to_string(),
+                )
+            })
+            .collect()
+    }
+
+    /// Poll (up to ~6 s) until `cond` holds over the tree and the announcements.
+    fn until(&mut self, what: &str, cond: impl Fn(&[(String, String)], &[String]) -> bool) {
+        for _ in 0..60 {
+            let t = self.tree();
+            // Drain notifications too.
+            while let Ok(m) = self.conn.receiver.try_recv() {
+                if let Message::Notification(n) = m {
+                    if n.method == "model/changed" {
+                        self.note_changed(&n.params);
+                    }
+                }
+            }
+            if cond(&t, &self.announced) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        panic!(
+            "timed out: {what}; tree {:?}, announced {:?}",
+            self.tree(),
+            self.announced
+        );
     }
 
     fn notify(&self, method: &str, params: Value) {
@@ -188,6 +241,7 @@ fn exit_without_shutdown_is_code_1() {
         conn,
         handle: None,
         next: 1,
+        announced: Vec::new(),
     };
     c.request(
         "initialize",
@@ -477,5 +531,118 @@ fn dependents_are_published_in_a_second_pass_and_converge() {
     for d in &deps {
         assert_eq!(last.get(d), Some(&1), "{d} converges to the fresh result");
     }
+    c.stop();
+}
+
+fn furi(p: &std::path::Path) -> String {
+    format!("file://{}", p.display())
+}
+
+fn has(t: &[(String, String)], u: &str) -> bool {
+    t.iter().any(|(x, _)| x == u)
+}
+
+#[test]
+fn new_folder_with_file_is_loaded_and_announced() {
+    let dir = tmp("wf-new");
+    let mut c = Client::start(&dir);
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    let f = dir.join("sub/n.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    c.until("new file loaded and announced", |t, a| {
+        has(t, &u) && a.contains(&u)
+    });
+    c.stop();
+}
+
+#[test]
+fn deleted_folder_removes_and_announces() {
+    let dir = tmp("wf-del");
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    let f = dir.join("sub/n.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    let mut c = Client::start(&dir);
+    assert!(has(&c.tree(), &u));
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::remove_dir_all(dir.join("sub")).unwrap();
+    c.until("folder removed", |t, a| !has(t, &u) && a.contains(&u));
+    c.stop();
+}
+
+#[test]
+fn deleting_open_files_clean_removed_dirty_kept_saved_removed() {
+    let dir = tmp("wf-open");
+    let (a, b) = (dir.join("a.sysml"), dir.join("b.sysml"));
+    std::fs::write(&a, GOOD).unwrap();
+    std::fs::write(&b, "package Q { part def B; }").unwrap();
+    let (ua, ub) = (furi(&a), furi(&b));
+    let mut c = Client::start(&dir);
+    c.open(&ua, GOOD);
+    c.open(&ub, "package Q { part def B; }");
+    c.change(&ub, "package Q { part def B2; }");
+    assert!(has(&c.tree(), &ua) && has(&c.tree(), &ub));
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::remove_file(&a).unwrap();
+    std::fs::remove_file(&b).unwrap();
+    c.until("clean open file removed", |t, _| !has(t, &ua));
+    std::thread::sleep(Duration::from_millis(800));
+    assert!(has(&c.tree(), &ub), "unsaved edits stay");
+    c.notify("textDocument/didSave", json!({"textDocument": {"uri": ub}}));
+    std::fs::write(&b, "package Q { part def B2; }").unwrap();
+    std::fs::remove_file(&b).unwrap();
+    c.until("saved file removed", |t, _| !has(t, &ub));
+    c.stop();
+}
+
+#[test]
+fn open_clean_file_in_deleted_then_recreated_folder_is_reloaded() {
+    let dir = tmp("wf-recreate");
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    let f = dir.join("sub/n.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    let mut c = Client::start(&dir);
+    c.open(&u, GOOD);
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::remove_dir_all(dir.join("sub")).unwrap();
+    c.until("removed", |t, _| !has(t, &u));
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    std::fs::write(&f, GOOD).unwrap();
+    c.until("loaded again", |t, _| has(t, &u));
+    c.stop();
+}
+
+#[test]
+fn folder_rename_keeps_element_ids() {
+    let dir = tmp("wf-rename");
+    std::fs::create_dir_all(dir.join("old")).unwrap();
+    std::fs::write(
+        dir.join("old/n.sysml"),
+        "package P { part def A; part def B; }",
+    )
+    .unwrap();
+    let mut c = Client::start(&dir);
+    let before_u = furi(&dir.join("old/n.sysml"));
+    let before: Vec<String> = c
+        .tree()
+        .into_iter()
+        .filter(|(u, _)| *u == before_u)
+        .map(|(_, i)| i)
+        .collect();
+    assert!(!before.is_empty());
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::rename(dir.join("old"), dir.join("new")).unwrap();
+    let after_u = furi(&dir.join("new/n.sysml"));
+    c.until("renamed", |t, _| has(t, &after_u) && !has(t, &before_u));
+    let after: Vec<String> = c
+        .tree()
+        .into_iter()
+        .filter(|(u, _)| *u == after_u)
+        .map(|(_, i)| i)
+        .collect();
+    assert_eq!(before, after, "IDs survive a folder rename");
     c.stop();
 }

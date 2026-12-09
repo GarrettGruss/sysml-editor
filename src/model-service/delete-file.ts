@@ -20,6 +20,12 @@ const nameOf = (uri: string) => {
 
 /** Count the references in other workspace files (not the file itself, not library files) to elements the file declares. */
 export function referencesToFile(index: ModelReader, uri: string): FileReferences {
+  // With the Rust core: the server's resolutions, not the client's reference scan.
+  const server = (index as Partial<{ referencesInto(u: string): { uri: string; count: number }[] }>).referencesInto;
+  if (server) {
+    const files = server.call(index, uri);
+    return { count: files.reduce((n, f) => n + f.count, 0), files };
+  }
   const targets = new Set<Element>();
   const collect = (e: Element) => {
     targets.add(e);

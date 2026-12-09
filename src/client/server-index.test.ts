@@ -99,3 +99,70 @@ describe("ServerIndex", () => {
     expect(ix.getDocument("file:///w/a.sysml")!.everParsedCleanly).toBe(false);
   });
 });
+
+describe("ServerIndex resolution", () => {
+  const b = (target: [string, number] | undefined): ServerDocumentDto => ({ uri: "file:///w/b.sysml", library: false, text: "package B", errors: [], roots: [0], elements: [
+    el({ kind: "package", name: "B", qualifiedName: "B", members: [1] }),
+    el({ kind: "part", name: "p", qualifiedName: "B::p", owner: 0, types: ["A::Car"], typeNames: ["A::Car"], typeConjugated: [false], resolved: target ? { "A::Car": target, A: ["file:///w/a.sysml", 0] } : {} }),
+  ] });
+
+  it("answers only from the server's resolutions: no guess by qualified name, shadowing as the server decided", async () => {
+    const f = fake(() => [a(), b(["file:///w/a.sysml", 1])]);
+    const ix = new ServerIndex(f.source, opts);
+    await ix.ready;
+    const p = ix.findByQualifiedName("B::p")[0]!;
+    expect(ix.resolve("A::Car", p)?.qualifiedName).toBe("A::Car");
+    expect(ix.resolve("A", p)?.qualifiedName).toBe("A");
+    // Not in the server's table: nothing, although `A::c` exists.
+    expect(ix.resolve("A::c", p)).toBeUndefined();
+    // A member's names resolve from its owner (the reference scan's scope).
+    expect(ix.resolve("A::Car", p.owner!)?.qualifiedName).toBe("A::Car");
+    // Shadowing: whatever the server picked for the text is the answer.
+    const g = fake(() => [a(), b(["file:///w/a.sysml", 2])]);
+    const ix2 = new ServerIndex(g.source, opts);
+    await ix2.ready;
+    expect(ix2.resolve("A::Car", ix2.findByQualifiedName("B::p")[0]!)?.qualifiedName).toBe("A::c");
+  });
+
+  it("a document with syntax errors: resolutions into it give the server's current element or nothing, never a wrong one", async () => {
+    let cur = a();
+    let bt = b(["file:///w/a.sysml", 1]);
+    const f = fake(() => [cur, bt]);
+    const ix = new ServerIndex(f.source, opts);
+    await ix.ready;
+    // a.sysml breaks: the server's recovered parse differs (Car is now element 2).
+    cur = { ...a(" {"), errors: [{ line: 0, column: 1, message: "x" }], roots: [0], elements: [
+      el({ kind: "package", name: "A", qualifiedName: "A", members: [2] }),
+      el({ kind: "comment" }),
+      el({ kind: "part def", name: "Car", qualifiedName: "A::Car", owner: 0 }),
+    ] };
+    f.fire({ revision: 2, changed: ["file:///w/a.sysml"], affected: [] });
+    await ix.settled();
+    // Shown: the last good model; b's older table no longer answers into the rebuilt document.
+    expect(ix.getDocument("file:///w/a.sysml")!.model.roots[0]!.members).toHaveLength(2);
+    expect(ix.resolve("A::Car", ix.findByQualifiedName("B::p")[0]!)).toBeUndefined();
+    // b refetched against the new parse: its index is into the current parse and answers that element.
+    bt = b(["file:///w/a.sysml", 2]);
+    f.fire({ revision: 3, changed: [], affected: ["file:///w/b.sysml"] });
+    await ix.settled();
+    const t = ix.resolve("A::Car", ix.getDocument("file:///w/b.sysml")!.model.roots[0]!.members[0]!);
+    expect(t?.qualifiedName).toBe("A::Car");
+    expect(t?.kind).toBe("part def");
+  });
+
+  it("a refetch that changes only resolutions is announced; an identical one is not", async () => {
+    let bt = b(["file:///w/a.sysml", 1]);
+    const f = fake(() => [a(), bt]);
+    const ix = new ServerIndex(f.source, opts);
+    await ix.ready;
+    const seen: string[][] = [];
+    ix.onDidChange((e) => seen.push(e.uris));
+    f.fire({ revision: 2, changed: [], affected: ["file:///w/b.sysml"] });
+    await ix.settled();
+    expect(seen).toEqual([]);
+    bt = b(["file:///w/a.sysml", 2]);
+    f.fire({ revision: 3, changed: [], affected: ["file:///w/b.sysml"] });
+    await ix.settled();
+    expect(seen).toEqual([["file:///w/b.sysml"]]);
+  });
+});

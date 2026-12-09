@@ -96,6 +96,10 @@ export interface ServerIndexOptions {
 
 interface Doc {
   state: DocumentState;
+  /** The load that built `elements`; a resolution made before a later rebuild of its target is not used. */
+  gen: number;
+  /** The document's resolution tables as the server sent them, to tell a refetch that changed only resolutions. */
+  resolvedSig: string;
   /** Elements by server index (the current text's; the shown model may be an older, stale one). */
   elements: Element[];
 }
@@ -107,7 +111,9 @@ export class ServerIndex implements ModelReader {
   private readonly excluded = new Map<string, string>();
   private readonly listeners = new Set<(e: ModelChangeEvent) => void>();
   /** Per element: name text to `[key, element index]` as the server resolved it. */
-  private readonly resolved = new WeakMap<Element, Record<string, [string, number]>>();
+  private readonly resolved = new WeakMap<Element, Record<string, [string, number, number]>>();
+  /** Number of the current load; a document built by it carries it as `gen`. */
+  private gen = 0;
   private byQn: Map<string, Element[]> | undefined;
   private queue: Promise<void> = Promise.resolve();
   private readonly unsubscribe: () => void;
@@ -174,15 +180,49 @@ export class ServerIndex implements ModelReader {
     return this.byQn.get(qn) ?? [];
   }
 
+  /**
+   * The server's resolution of a name `from` writes, or that one of its direct members writes (the reference scan resolves
+   * a member's names from its owner). Nothing else is guessed: a name the server did not resolve resolves to nothing.
+   */
   resolve(nameText: string, from: Element): Element | undefined {
-    for (let e: Element | undefined = from; e; e = e.owner) {
-      const hit = this.resolved.get(e)?.[nameText];
-      if (hit) {
-        const t = this.docs.get(hit[0])?.elements[hit[1]];
-        if (t) return t;
+    const own = this.lookup(from, nameText);
+    if (own !== null) return own;
+    for (const m of from.members) {
+      const hit = this.lookup(m, nameText);
+      if (hit !== null) return hit;
+    }
+    return undefined;
+  }
+
+  /**
+   * References from other workspace documents into `uri`, counted from the server's resolutions only (one per element and
+   * name written): what Delete File reports with the Rust core.
+   */
+  referencesInto(uri: string): { uri: string; count: number }[] {
+    const per = new Map<string, number>();
+    for (const [key, d] of this.docs) {
+      if (key === uri || isLibraryUri(key)) continue;
+      for (const e of d.elements) {
+        const table = this.resolved.get(e);
+        if (!table) continue;
+        for (const [name, hit] of Object.entries(table)) {
+          // Only whole written names (not the `::` prefixes the table also holds for the reference scan).
+          if (hit[0] !== uri || !isWritten(e, name)) continue;
+          if (this.lookup(e, name)) per.set(key, (per.get(key) ?? 0) + 1);
+        }
       }
     }
-    return this.findByQualifiedName(nameText)[0];
+    return [...per].map(([u, count]) => ({ uri: u, count }));
+  }
+
+  /** `undefined` when the table has the name but its target changed since (never a wrong element); `null` when it lacks it. */
+  private lookup(e: Element, nameText: string): Element | undefined | null {
+    const hit = this.resolved.get(e)?.[nameText];
+    if (!hit) return null;
+    const doc = this.docs.get(hit[0]);
+    // The index points into the target document as the server held it when this table was made.
+    if (!doc || doc.gen > hit[2]) return undefined;
+    return doc.elements[hit[1]];
   }
 
   resolveAll(nameText: string, from: Element): Element[] {
@@ -220,6 +260,7 @@ export class ServerIndex implements ModelReader {
   private async load(params: { uris?: string[]; library?: boolean }, full: boolean, keepLibrary = false): Promise<void> {
     const res = await this.source.request<DocumentsResult>("model/documents", params);
     if (this.disposed) return;
+    this.gen++;
     const changed = new Set<string>();
     let quiet = false;
     const seen = new Set<string>();
@@ -232,11 +273,12 @@ export class ServerIndex implements ModelReader {
       }
       seen.add(key);
       const prev = this.docs.get(key);
-      // Same text and errors (a document refetched because another changed): its resolutions are taken over, but the
-      // views are not told, so a refresh does not drop their selection for nothing.
-      if (!prev || prev.state.text !== (d.text ?? prev.state.text) || JSON.stringify(prev.state.errors) !== JSON.stringify(d.errors)) changed.add(key);
+      const next = this.build(key, d, prev);
+      // Same text, errors and resolutions (a document refetched because another changed): the views are not told, so a
+      // refresh does not drop their selection for nothing.
+      if (!prev || prev.state.text !== next.state.text || JSON.stringify(prev.state.errors) !== JSON.stringify(d.errors) || prev.resolvedSig !== next.resolvedSig) changed.add(key);
       else quiet = true;
-      this.docs.set(key, this.build(key, d, prev));
+      this.docs.set(key, next);
     }
     const gone = full ? [...this.docs.keys()].filter((k) => !seen.has(k) && !(keepLibrary && isLibraryUri(k))) : res.missing.map((u) => this.opts.key(u));
     for (const k of gone) {
@@ -292,8 +334,8 @@ export class ServerIndex implements ModelReader {
       const e = els[i]!;
       if (x.owner !== null) e.owner = els[x.owner];
       e.members = x.members.map((m) => els[m]!);
-      const r: Record<string, [string, number]> = {};
-      for (const [name, [u, idx]] of Object.entries(x.resolved)) r[name] = [isLibraryUri(u) ? u : this.opts.key(u), idx];
+      const r: Record<string, [string, number, number]> = {};
+      for (const [name, [u, idx]] of Object.entries(x.resolved)) r[name] = [isLibraryUri(u) ? u : this.opts.key(u), idx, this.gen];
       this.resolved.set(e as unknown as Element, r);
     });
     const roots = d.roots.map((i) => els[i] as unknown as Element);
@@ -309,6 +351,14 @@ export class ServerIndex implements ModelReader {
       everParsedCleanly: clean || !!prev?.state.everParsedCleanly,
       detailsPending: false,
     };
-    return { state, elements: keep ? prev!.elements : (els as unknown as Element[]) };
+    // Shown: the last good model while the text has errors. Looked up by index (other documents' resolutions): always
+    // the elements of the server's current parse, which those indices refer to.
+    return { state, gen: this.gen, resolvedSig: JSON.stringify(d.elements.map((x) => x.resolved)), elements: els as unknown as Element[] };
   }
+}
+
+/** Whether `name` is written by `e` (rather than a prefix of a written name). */
+function isWritten(e: Element, name: string): boolean {
+  return [e.types, e.typeNames, e.specializes, e.subsets, e.redefines, e.references, e.ends, e.payloadTypes ?? []].some((l) => l.includes(name))
+    || e.aliasFor === name || e.importInfo?.target === name || (e.expressionRefs ?? []).some((r) => r.name === name);
 }

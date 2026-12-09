@@ -435,12 +435,28 @@ pub fn documents(
                         names.extend(e.alias_for.as_deref());
                         names.extend(e.import_info.as_ref().map(|i| i.target.as_str()));
                         names.extend(e.expression_refs.iter().map(|x| x.name.as_str()));
+                        // Every written name, and each `::` prefix of it in the form the client's reference
+                        // scan asks for (segments quoted as needed): the client resolves only through this table.
+                        let mut keys: Vec<String> = Vec::new();
                         for n in names {
-                            if resolved.contains_key(n) {
+                            let segs = crate::model::names::split_qualified(n);
+                            for i in 1..segs.len() {
+                                keys.push(
+                                    segs[..i]
+                                        .iter()
+                                        .map(|s| if s == "$" { s.clone() } else { crate::model::names::quote_name(s) })
+                                        .collect::<Vec<_>>()
+                                        .join("::"),
+                                );
+                            }
+                            keys.push(n.to_string());
+                        }
+                        for n in keys {
+                            if resolved.contains_key(&n) {
                                 continue;
                             }
-                            if let Some(t) = r.resolve(n, me) {
-                                resolved.insert(n.to_string(), json!([client_uri(t.doc), t.el]));
+                            if let Some(t) = r.resolve(&n, me) {
+                                resolved.insert(n, json!([client_uri(t.doc), t.el]));
                             }
                         }
                         let visibility = e.visibility.map(|v| match v {

@@ -424,6 +424,13 @@ fn documents_mirror_the_model() {
     let (_, m) = el_named(a, "m");
     let target = &m["resolved"]["ScalarValues::Real"];
     assert!(target[0].as_str().unwrap().starts_with("sysml-library:///"));
+    // Each `::` prefix of a written name is resolved too (the client's reference scan asks for them).
+    let (qi, _) = el_named(b, "Q");
+    assert_eq!(car["resolved"]["Q"], json!([b["uri"], qi]));
+    assert!(m["resolved"]["ScalarValues"][0]
+        .as_str()
+        .unwrap()
+        .starts_with("sysml-library:///"));
     // Syntax errors.
     let bad = doc_of(&all, "bad.sysml");
     assert!(!bad["errors"].as_array().unwrap().is_empty());
