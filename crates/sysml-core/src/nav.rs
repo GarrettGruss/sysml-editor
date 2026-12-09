@@ -97,7 +97,7 @@ struct RefOcc {
 
 /// One resolved segment of a written reference: the reference index entry.
 #[derive(Debug, Clone)]
-struct Site {
+pub(crate) struct Site {
     uri: String,
     start: usize,
     end: usize,
@@ -196,6 +196,26 @@ impl<'a> Nav<'a> {
             skip: HashSet::new(),
             index: OnceCell::new(),
         }
+    }
+
+    /// Start from the memo tables of an earlier resolver of the same workspace revision.
+    pub fn with_memo(mut self, memo: crate::resolve::ResolverMemo) -> Nav<'a> {
+        let mut memo = memo;
+        let valid = memo.revision() == self.ws.revision();
+        let sites = memo.sites.take();
+        self.r = Resolver::with_memo(self.ws, memo);
+        if let (true, Some(sites)) = (valid, sites) {
+            let _ = self.index.set(sites);
+        }
+        self
+    }
+
+    /// The resolver memo tables, to keep for the current workspace revision.
+    pub fn into_memo(self) -> crate::resolve::ResolverMemo {
+        let sites = self.index.into_inner();
+        let mut memo = self.r.into_memo();
+        memo.sites = sites;
+        memo
     }
 
     /// Documents whose references rename must leave alone (they have syntax errors).
