@@ -1,0 +1,251 @@
+//! The incremental pipeline against full recomputation (design D130): after random edit
+//! sequences the incrementally maintained diagnostics and name resolution equal those of a
+//! workspace built from scratch, the parse cache round-trips, and the proportional budgets
+//! (an edit costs a small fraction of a cold index) hold in debug builds too.
+
+#[path = "../benches/support/workspace_gen.rs"]
+mod gen;
+
+use gen::{mutate, write_workspace, Rng};
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::time::Instant;
+use sysml_core::cache::ParseCache;
+use sysml_core::engine::Engine;
+use sysml_core::pipeline::load_files;
+use sysml_core::validate::Diagnostic;
+use sysml_core::workspace::Workspace;
+
+fn tmp(name: &str) -> PathBuf {
+    let d = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("inc-{name}"));
+    let _ = std::fs::remove_dir_all(&d);
+    d
+}
+
+fn engine_from(files: &[(String, PathBuf)], cache: Option<&ParseCache>) -> Engine {
+    let mut e = Engine::new(Workspace::with_embedded_library());
+    e.add_loaded(load_files(files, cache));
+    e
+}
+
+/// Every (document, element, reference text) resolved to a stable (uri, element) pair.
+type Resolution = (String, usize, String, Option<(String, u32)>);
+
+fn resolutions(e: &Engine) -> Vec<Resolution> {
+    let mut out = Vec::new();
+    let mut docs: Vec<_> = e.ws.workspace_docs().collect();
+    docs.sort_by(|a, b| a.1.uri.cmp(&b.1.uri));
+    e.with_resolver(|r| {
+        for (slot, d) in docs {
+            for (i, el) in d.tree.elements.iter().enumerate() {
+                let from = e.ws.eid(slot, i);
+                for t in el.type_names.iter().chain(&el.specializes) {
+                    let hit = r
+                        .resolve(t, from)
+                        .map(|id| (e.ws.uri(id.doc).to_string(), id.el));
+                    out.push((d.uri.clone(), i, t.clone(), hit));
+                }
+            }
+        }
+    });
+    out
+}
+
+fn assert_same_as_fresh(
+    inc: &Engine,
+    published: &HashMap<String, Vec<Diagnostic>>,
+    files: &[(String, PathBuf)],
+    texts: &HashMap<String, String>,
+    context: &str,
+) {
+    let mut fresh = Engine::new(Workspace::with_embedded_library());
+    for (key, _) in files {
+        fresh.set_text(key, texts[key].clone());
+    }
+    for (key, diags) in fresh.all_diagnostics() {
+        assert_eq!(
+            published.get(&key),
+            Some(&diags),
+            "diagnostics of {key} differ {context}"
+        );
+    }
+    assert_eq!(
+        resolutions(inc),
+        resolutions(&fresh),
+        "resolution {context}"
+    );
+    // The indexes agree too.
+    for name in ["P0", "P1", "P3", "D0_0", "D1_2", "Z"] {
+        let a: Vec<_> = inc
+            .ws
+            .roots_named(name)
+            .into_iter()
+            .map(|i| (inc.ws.uri(i.doc).to_string(), i.el))
+            .collect();
+        let b: Vec<_> = fresh
+            .ws
+            .roots_named(name)
+            .into_iter()
+            .map(|i| (fresh.ws.uri(i.doc).to_string(), i.el))
+            .collect();
+        assert_eq!(a, b, "roots_named({name}) {context}");
+    }
+}
+
+#[test]
+fn incremental_equals_full_recompute_after_random_edits() {
+    let (mut multi, mut bad) = (0, 0);
+    for seed in [1u64, 7, 42] {
+        let dir = tmp(&format!("rand{seed}"));
+        let files = write_workspace(&dir, 24, 6, 0, seed);
+        let mut inc = engine_from(&files, None);
+        let mut texts: HashMap<String, String> = files
+            .iter()
+            .map(|(k, p)| (k.clone(), std::fs::read_to_string(p).unwrap()))
+            .collect();
+        let mut published: HashMap<String, Vec<Diagnostic>> =
+            inc.all_diagnostics().into_iter().collect();
+        let mut rng = Rng(seed.wrapping_mul(0x1234_5678_9ABC) | 1);
+        for step in 0..30 {
+            let key = files[rng.below(files.len())].0.clone();
+            if step % 11 == 10 {
+                // a deletion
+                let affected = inc.remove(&key);
+                texts.remove(&key);
+                published.remove(&key);
+                for (k, d) in inc.diagnostics(&affected) {
+                    published.insert(k, d);
+                }
+                // put it back so later steps and the comparison stay simple
+                let text =
+                    std::fs::read_to_string(&files.iter().find(|f| f.0 == key).unwrap().1).unwrap();
+                texts.insert(key.clone(), text.clone());
+                let affected = inc.set_text(&key, text);
+                for (k, d) in inc.diagnostics(&affected) {
+                    published.insert(k, d);
+                }
+            } else {
+                let next = mutate(&texts[&key], &mut rng);
+                texts.insert(key.clone(), next.clone());
+                let affected = inc.set_text(&key, next);
+                assert!(affected.contains(&key));
+                multi += (affected.len() > 1) as usize;
+                for (k, d) in inc.diagnostics(&affected) {
+                    published.insert(k, d);
+                }
+            }
+            bad += published.values().filter(|d| !d.is_empty()).count();
+            assert_same_as_fresh(
+                &inc,
+                &published,
+                &files,
+                &texts,
+                &format!("(seed {seed}, step {step})"),
+            );
+        }
+    }
+    assert!(
+        multi > 10 && bad > 10,
+        "the edits must exercise dependents and diagnostics ({multi}, {bad})"
+    );
+}
+
+#[test]
+fn parse_cache_round_trips_and_invalidates() {
+    let dir = tmp("cache");
+    let files = write_workspace(&dir.join("ws"), 12, 5, 20, 3);
+    let cache = ParseCache::at(dir.join("cache"));
+    let cold = load_files(&files, Some(&cache));
+    assert!(cold.iter().all(|f| !f.from_cache));
+    let warm = load_files(&files, Some(&cache));
+    assert!(
+        warm.iter().all(|f| f.from_cache),
+        "second load hits the cache"
+    );
+    for (a, b) in cold.iter().zip(&warm) {
+        assert_eq!(
+            a.parsed.tree.to_golden_json(),
+            b.parsed.tree.to_golden_json()
+        );
+        assert_eq!(a.parsed.errors, b.parsed.errors);
+    }
+    let from_cold = engine_from(&files, None).all_diagnostics();
+    let from_warm = engine_from(&files, Some(&cache)).all_diagnostics();
+    assert_eq!(from_cold, from_warm);
+    // A changed file (different size) misses; the others still hit.
+    std::fs::write(&files[0].1, "package Changed { part def X; }\n").unwrap();
+    let again = load_files(&files, Some(&cache));
+    assert!(!again[0].from_cache);
+    assert!(again[1..].iter().all(|f| f.from_cache));
+    // Corrupt entries are a miss, not an error.
+    for e in std::fs::read_dir(dir.join("cache")).unwrap() {
+        std::fs::write(e.unwrap().path(), b"garbage").unwrap();
+    }
+    assert!(load_files(&files, Some(&cache))
+        .iter()
+        .all(|f| !f.from_cache));
+}
+
+#[test]
+fn edit_cost_is_a_small_fraction_of_a_cold_index() {
+    let dir = tmp("budget");
+    // 150 small files plus one big file of about 5,000 lines in the middle.
+    let mut files = write_workspace(&dir, 150, 10, 60, 5);
+    let big = dir.join("f00075.sysml");
+    std::fs::write(&big, gen::file_text(75, 1000, 0, 5)).unwrap();
+    assert!(std::fs::read_to_string(&big).unwrap().lines().count() >= 4_900);
+    files.sort();
+
+    let t = Instant::now();
+    let mut e = engine_from(&files, None);
+    e.all_diagnostics();
+    let cold = t.elapsed();
+
+    let mut rng = Rng(99);
+    let mut worst_of = |e: &mut Engine, key: &str| {
+        let text = e.text(key).unwrap().to_string();
+        let mut worst = std::time::Duration::ZERO;
+        for _ in 0..5 {
+            let next = mutate(&text, &mut rng);
+            let t = Instant::now();
+            let affected = e.set_text(key, next);
+            e.diagnostics(&affected);
+            worst = worst.max(t.elapsed());
+        }
+        worst
+    };
+    // A typical file: an edit is a small fraction of a cold index.
+    let small = worst_of(&mut e, &files[10].0);
+    eprintln!("cold {cold:?}, worst small edit {small:?}");
+    assert!(
+        small * 10 < cold,
+        "an edit ({small:?}) must cost far less than a cold index ({cold:?})"
+    );
+    // The 5,000-line file: the edit costs about what parsing and validating that file alone
+    // costs, plus its dependents, not the workspace.
+    let key = files.iter().find(|f| f.1 == big).unwrap().0.clone();
+    let alone = {
+        let mut a = Engine::new(Workspace::with_embedded_library());
+        let text = e.text(&key).unwrap().to_string();
+        let t = Instant::now();
+        let aff = a.set_text(&key, text);
+        a.diagnostics(&aff);
+        t.elapsed()
+    };
+    let big_edit = worst_of(&mut e, &key);
+    eprintln!("big file alone {alone:?}, worst big edit {big_edit:?}");
+    assert!(
+        big_edit < alone * 4,
+        "big edit {big_edit:?} vs the file alone {alone:?}"
+    );
+
+    // Warm start from the cache is faster than a cold parse.
+    let cache = ParseCache::at(dir.join("cache"));
+    load_files(&files, Some(&cache));
+    let t = Instant::now();
+    let w = engine_from(&files, Some(&cache));
+    w.all_diagnostics();
+    let warm = t.elapsed();
+    eprintln!("warm {warm:?}");
+    assert!(warm < cold, "warm {warm:?} not faster than cold {cold:?}");
+}

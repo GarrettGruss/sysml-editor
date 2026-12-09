@@ -4,7 +4,7 @@
 
 use crate::model::{Element, ElementId, ElementTree};
 use crate::snapshot::Library;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 /// An element of the workspace: a document slot and an element index within its tree. Slots
@@ -20,6 +20,9 @@ pub struct Eid {
 pub struct Document {
     pub uri: String,
     pub tree: ElementTree,
+    /// Names the tree declares and names it refers to (reverse-index inputs).
+    declared: HashSet<String>,
+    referenced: HashSet<String>,
 }
 
 /// Library packages a workspace document may redeclare; the workspace declaration then replaces
@@ -34,6 +37,11 @@ pub struct Workspace {
     by_uri: HashMap<String, u32>,
     roots: HashMap<String, Vec<Eid>>,
     by_qn: HashMap<String, Vec<Eid>>,
+    /// Count of workspace declarations per name or short name.
+    declared: HashMap<String, u32>,
+    /// Name to the workspace slots that refer to it (the name-to-files reverse index).
+    referrers: HashMap<String, Vec<u32>>,
+    revision: u64,
 }
 
 impl Workspace {
@@ -45,7 +53,20 @@ impl Workspace {
             by_uri: HashMap::new(),
             roots: HashMap::new(),
             by_qn: HashMap::new(),
+            declared: HashMap::new(),
+            referrers: HashMap::new(),
+            revision: 0,
         }
+    }
+
+    /// Bumped on every change; caches built from the workspace are valid for one revision.
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+
+    /// Whether any document, library included, declares `name` (or a short name `name`).
+    pub fn is_declared_name(&self, name: &str) -> bool {
+        self.declared.contains_key(name) || self.lib.declared_names().contains(name)
     }
 
     /// A workspace on top of the embedded standard library.
@@ -70,30 +91,156 @@ impl Workspace {
 
     /// Add or replace the document `uri`. Returns its slot.
     pub fn set_document(&mut self, uri: &str, tree: ElementTree) -> u32 {
+        self.update_document(uri, tree).0
+    }
+
+    /// Add or replace the document `uri` and update only its share of the indexes. Returns its
+    /// slot and the slots of the other documents that refer to a name the old or the new
+    /// version declares (the documents whose resolution may change).
+    pub fn update_document(&mut self, uri: &str, tree: ElementTree) -> (u32, Vec<u32>) {
         let base = self.lib_len();
         let doc = Document {
             uri: uri.to_string(),
+            declared: tree.declared_names(),
+            referenced: tree.referenced_names(),
             tree,
         };
+        let mut names: HashSet<String> = doc.declared.clone();
         let slot = if let Some(&s) = self.by_uri.get(uri) {
+            let old = self.docs[(s - base) as usize].take().expect("slot");
+            self.unindex(s, &old);
+            names.extend(old.declared.iter().cloned());
             self.docs[(s - base) as usize] = Some(doc);
             s
         } else {
             self.docs.push(Some(doc));
-            let s = self.lib_len() + self.docs.len() as u32 - 1;
+            let s = base + self.docs.len() as u32 - 1;
             self.by_uri.insert(uri.to_string(), s);
             s
         };
-        self.reindex();
-        slot
+        self.index_slot(slot);
+        self.revision += 1;
+        (slot, self.dependents_of(&names, slot))
+    }
+
+    /// Add many new documents at once (cold start); later duplicates of a URI replace earlier
+    /// ones. The indexes are built once.
+    pub fn add_documents(&mut self, docs: Vec<(String, ElementTree)>) {
+        for (uri, tree) in docs {
+            let base = self.lib_len();
+            let doc = Document {
+                uri: uri.clone(),
+                declared: tree.declared_names(),
+                referenced: tree.referenced_names(),
+                tree,
+            };
+            if let Some(&s) = self.by_uri.get(&uri) {
+                let old = self.docs[(s - base) as usize].take().expect("slot");
+                self.unindex(s, &old);
+                self.docs[(s - base) as usize] = Some(doc);
+                self.index_slot(s);
+            } else {
+                self.docs.push(Some(doc));
+                let s = base + self.docs.len() as u32 - 1;
+                self.by_uri.insert(uri, s);
+                self.index_slot(s);
+            }
+        }
+        self.revision += 1;
     }
 
     /// Drop the document `uri` if present.
     pub fn remove_document(&mut self, uri: &str) {
+        self.take_document(uri);
+    }
+
+    /// Drop the document `uri`; returns the slots of the documents that referred to a name it
+    /// declared.
+    pub fn take_document(&mut self, uri: &str) -> Vec<u32> {
         let base = self.lib_len();
-        if let Some(s) = self.by_uri.remove(uri) {
-            self.docs[(s - base) as usize] = None;
-            self.reindex();
+        let Some(s) = self.by_uri.remove(uri) else {
+            return Vec::new();
+        };
+        let old = self.docs[(s - base) as usize].take().expect("slot");
+        self.unindex(s, &old);
+        self.revision += 1;
+        self.dependents_of(&old.declared, s)
+    }
+
+    fn dependents_of(&self, names: &HashSet<String>, except: u32) -> Vec<u32> {
+        let mut out: Vec<u32> = names
+            .iter()
+            .filter_map(|n| self.referrers.get(n))
+            .flatten()
+            .copied()
+            .filter(|s| *s != except)
+            .collect();
+        out.sort_unstable();
+        out.dedup();
+        out
+    }
+
+    /// Remove `slot`'s entries from every index (`old` is the document that was in it).
+    fn unindex(&mut self, slot: u32, old: &Document) {
+        let drop_slot = |m: &mut HashMap<String, Vec<Eid>>, key: &String| {
+            if let Some(v) = m.get_mut(key) {
+                v.retain(|e| e.doc != slot);
+                if v.is_empty() {
+                    m.remove(key);
+                }
+            }
+        };
+        for e in &old.tree.elements {
+            if let Some(qn) = &e.qualified_name {
+                drop_slot(&mut self.by_qn, qn);
+            }
+        }
+        for r in &old.tree.roots {
+            let e = &old.tree.elements[*r];
+            for n in [&e.name, &e.short_name].into_iter().flatten() {
+                drop_slot(&mut self.roots, n);
+            }
+        }
+        for n in &old.declared {
+            if let Some(c) = self.declared.get_mut(n) {
+                *c -= 1;
+                if *c == 0 {
+                    self.declared.remove(n);
+                }
+            }
+        }
+        for n in &old.referenced {
+            if let Some(v) = self.referrers.get_mut(n) {
+                v.retain(|s| *s != slot);
+                if v.is_empty() {
+                    self.referrers.remove(n);
+                }
+            }
+        }
+    }
+
+    /// Add `slot`'s document to every index, keeping each list ordered by slot.
+    fn index_slot(&mut self, slot: u32) {
+        let base = self.lib_len();
+        let d = self.docs[(slot - base) as usize].as_ref().expect("slot");
+        let mut roots = HashMap::new();
+        let mut by_qn = HashMap::new();
+        index_tree(slot, &d.tree, &mut roots, &mut by_qn);
+        for (k, v) in roots {
+            let list = self.roots.entry(k).or_default();
+            list.extend(v);
+            list.sort_by_key(|e| e.doc);
+        }
+        for (k, v) in by_qn {
+            let list = self.by_qn.entry(k).or_default();
+            list.extend(v);
+            list.sort_by_key(|e| e.doc);
+        }
+        for n in &d.declared {
+            *self.declared.entry(n.clone()).or_insert(0) += 1;
+        }
+        for n in &d.referenced {
+            self.referrers.entry(n.clone()).or_default().push(slot);
         }
     }
 
@@ -109,16 +256,6 @@ impl Workspace {
             .iter()
             .enumerate()
             .filter_map(move |(i, d)| d.as_ref().map(|d| (base + i as u32, d)))
-    }
-
-    fn reindex(&mut self) {
-        self.roots.clear();
-        self.by_qn.clear();
-        let base = self.lib_len();
-        for (i, d) in self.docs.iter().enumerate() {
-            let Some(d) = d else { continue };
-            index_tree(base + i as u32, &d.tree, &mut self.roots, &mut self.by_qn);
-        }
     }
 
     pub fn tree(&self, doc: u32) -> &ElementTree {

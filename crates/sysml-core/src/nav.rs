@@ -198,6 +198,17 @@ impl<'a> Nav<'a> {
         }
     }
 
+    /// Start from the memo tables of an earlier resolver of the same workspace revision.
+    pub fn with_memo(mut self, memo: crate::resolve::ResolverMemo) -> Nav<'a> {
+        self.r = Resolver::with_memo(self.ws, memo);
+        self
+    }
+
+    /// The resolver memo tables, to keep for the current workspace revision.
+    pub fn into_memo(self) -> crate::resolve::ResolverMemo {
+        self.r.into_memo()
+    }
+
     /// Documents whose references rename must leave alone (they have syntax errors).
     pub fn with_skipped(mut self, skip: HashSet<String>) -> Nav<'a> {
         self.skip = skip;

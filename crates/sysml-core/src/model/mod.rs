@@ -164,6 +164,64 @@ impl ElementTree {
         &self.elements[id]
     }
 
+    /// Every name and short name this tree declares.
+    pub fn declared_names(&self) -> std::collections::HashSet<String> {
+        let mut out = std::collections::HashSet::new();
+        for e in &self.elements {
+            if let Some(n) = &e.name {
+                out.insert(n.clone());
+            }
+            if let Some(n) = &e.short_name {
+                out.insert(n.clone());
+            }
+        }
+        out
+    }
+
+    /// A superset of the names this tree refers to: every `::` and `.` segment (unquoted) and
+    /// every identifier run of its type, specialization, redefinition, alias, end, import and
+    /// expression references. Used for the name-to-files reverse index (design D130).
+    pub fn referenced_names(&self) -> std::collections::HashSet<String> {
+        let mut out = std::collections::HashSet::new();
+        let mut add = |text: &str| {
+            for seg in text.split("::").flat_map(|s| s.split('.')) {
+                let u = unquote_name(seg.trim().trim_start_matches('~'));
+                if !u.is_empty() {
+                    out.insert(u);
+                }
+            }
+            for run in text.split(|c: char| !(c.is_alphanumeric() || c == '_')) {
+                if !run.is_empty() {
+                    out.insert(run.to_string());
+                }
+            }
+        };
+        for e in &self.elements {
+            for list in [
+                &e.types,
+                &e.specializes,
+                &e.subsets,
+                &e.redefines,
+                &e.references,
+                &e.ends,
+            ] {
+                for t in list {
+                    add(t);
+                }
+            }
+            if let Some(a) = &e.alias_for {
+                add(a);
+            }
+            if let Some(i) = &e.import_info {
+                add(&i.target);
+            }
+            for r in &e.expression_refs {
+                add(&r.name);
+            }
+        }
+        out
+    }
+
     /// Compact golden JSON, the same shape as `scripts/dump-element-tree.ts`.
     pub fn to_golden_json(&self) -> String {
         let mut out = String::from("[\n");
