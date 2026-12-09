@@ -1,9 +1,10 @@
 //! What deleting an element changes, before it is done (port of `src/edit/delete-impact.ts`,
 //! design D109). Read-only: nothing is planned or applied.
 
+use super::decl::{declaration_tokens, find_runs};
 use super::refscan::scan_references;
 use super::Project;
-use crate::model::names::split_qualified;
+use crate::model::names::{split_qualified, unquote_name};
 use crate::resolve::Resolver;
 use crate::workspace::Eid;
 use serde::Serialize;
@@ -143,6 +144,68 @@ fn references_after_delete(p: &Project, el: Eid) -> (usize, Vec<Location>, usize
                     line,
                     column,
                 });
+            }
+        }
+    }
+    // Redefinitions (`:>> mass`) in a specializing usage name a member inherited from the deleted
+    // element or its members: they dangle too, although the scanner resolves them elsewhere.
+    let r = Resolver::new(&p.ws);
+    for (di, d) in p.docs.iter().enumerate() {
+        if d.errors > 0 {
+            continue;
+        }
+        for (i, e) in d.tree.elements.iter().enumerate() {
+            let he = p.ws.eid(d.slot, i);
+            let Some(owner) = p.ws.owner(he) else {
+                continue;
+            };
+            if e.redefines.is_empty() || within(p, he, el) {
+                continue;
+            }
+            let mut inherited: Option<Vec<Eid>> = None;
+            for text in &e.redefines {
+                if text.contains("::") || text.contains('.') || text.is_empty() {
+                    continue;
+                }
+                let name = unquote_name(text);
+                let supers = inherited.get_or_insert_with(|| {
+                    let mut seen_t: HashSet<Eid> = HashSet::from([owner]);
+                    let mut queue = vec![owner];
+                    let mut out = Vec::new();
+                    while let Some(t) = queue.pop() {
+                        for s in r.supertypes_of(t) {
+                            if seen_t.insert(s) {
+                                out.push(s);
+                                queue.push(s);
+                            }
+                        }
+                    }
+                    out
+                });
+                let hit = supers.iter().any(|&t| {
+                    within(p, t, el)
+                        && p.ws.members(t).any(|m| {
+                            within(p, m, el) && p.el(m).name.as_deref() == Some(name.as_str())
+                        })
+                });
+                if !hit {
+                    continue;
+                }
+                let toks = declaration_tokens(d, e);
+                for run in find_runs(&d.text, &toks, text, false) {
+                    if !seen.insert((di, run.toks[0].start)) {
+                        continue;
+                    }
+                    count += 1;
+                    if locations.len() < 50 {
+                        let (line, column) = position(&d.text, run.toks[0].start);
+                        locations.push(Location {
+                            uri: d.uri.clone(),
+                            line,
+                            column,
+                        });
+                    }
+                }
             }
         }
     }

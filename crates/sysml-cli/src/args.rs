@@ -91,6 +91,56 @@ pub enum Command {
         #[arg(long)]
         write: bool,
     },
+    /// Create an element in an owner
+    Create {
+        /// Element kind, for example `part`, `part def`, `attribute`
+        kind: String,
+        name: String,
+        /// Qualified name of the owner
+        #[arg(long = "in", value_name = "OWNER")]
+        owner: String,
+        /// Check that the owner is declared in this file
+        #[arg(long, value_name = "FILE")]
+        file: Option<PathBuf>,
+        /// ID of the owner (instead of its qualified name)
+        #[arg(long)]
+        id: Option<String>,
+        /// Type of the new usage
+        #[arg(long = "type", value_name = "TYPE")]
+        ty: Option<String>,
+        #[arg(long)]
+        dry_run: bool,
+        #[command(flatten)]
+        server: ServerSel,
+    },
+    /// Build or refresh the element index and stable IDs
+    Index {
+        /// Do not write; exit 1 when IDs are ambiguous
+        #[arg(long)]
+        check: bool,
+        /// Mint all IDs again from the current text
+        #[arg(long)]
+        rebuild_ids: bool,
+    },
+    /// Find elements
+    #[command(group(ArgGroup::new("by").required(true).args(["name", "kind", "id", "qualified_name"]).multiple(true)))]
+    Query {
+        /// Name pattern; `*` and `?` match
+        #[arg(long, value_name = "PATTERN")]
+        name: Option<String>,
+        /// Element kind, for example `PartUsage`
+        #[arg(long)]
+        kind: Option<String>,
+        #[arg(long)]
+        id: Option<String>,
+        #[arg(long, value_name = "QN")]
+        qualified_name: Option<String>,
+        /// Report at most this many matches
+        #[arg(long, value_name = "N", default_value_t = 100)]
+        limit: usize,
+        #[command(flatten)]
+        server: ServerSel,
+    },
     /// Rename an element and its references
     Rename {
         #[command(flatten)]
@@ -167,6 +217,36 @@ pub enum Command {
         #[command(subcommand)]
         sub: Option<ServerSub>,
     },
+    /// Install the agent skills bundled in this binary
+    Skills {
+        /// Install into ./.claude/skills instead of ~/.claude/skills
+        #[arg(short = 'p', long, conflicts_with = "dir")]
+        project: bool,
+        /// Install into this folder
+        #[arg(short = 'd', long, value_name = "DIR")]
+        dir: Option<PathBuf>,
+        /// Overwrite skills that differ from the bundled version
+        #[arg(short = 'f', long)]
+        force: bool,
+        /// Show what would be installed without writing
+        #[arg(short = 'n', long)]
+        dry_run: bool,
+    },
+    /// Run the MCP server on stdio for an agent
+    Mcp {
+        #[command(flatten)]
+        server: ServerSel,
+        #[command(subcommand)]
+        sub: Option<McpSub>,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum McpSub {
+    /// Register the MCP server with the agent configuration
+    Install,
+    /// Show whether a server is live for the workspace
+    Status,
 }
 
 #[derive(Subcommand, Debug)]
@@ -191,6 +271,9 @@ impl Command {
             Command::Parse { .. } => "parse",
             Command::Validate { .. } => "validate",
             Command::Format { .. } => "format",
+            Command::Create { .. } => "create",
+            Command::Index { .. } => "index",
+            Command::Query { .. } => "query",
             Command::Rename { .. } => "rename",
             Command::Delete { .. } => "delete",
             Command::Set { .. } => "set",
@@ -198,6 +281,8 @@ impl Command {
             Command::Diagram { .. } => "diagram",
             Command::Tool { .. } => "tool",
             Command::Server { .. } => "server",
+            Command::Mcp { .. } => "mcp",
+            Command::Skills { .. } => "skills",
         }
     }
 }

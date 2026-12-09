@@ -270,6 +270,9 @@ fn rename_and_move_keep_ids_and_restart_reads_the_sidecar() {
         json!({"textDocument": {"uri": ua}}),
     );
     c.request("model/tree", json!({})); // the close is processed before the disk changes again
+                                        // The file watcher has reported the first write (it reports after a quiet moment) before the next writes,
+                                        // so it cannot report the two files of the move as separate revisions.
+    std::thread::sleep(std::time::Duration::from_millis(400));
     std::fs::write(
         &a,
         "package A {\n  part def Auto { part wheel : Wheel[4]; }\n}\n",
@@ -316,5 +319,139 @@ fn element_has_documentation() {
     let car = id_of(&mut c, &roots["nodes"][0]["id"], "Car");
     let el = c.request("model/element", json!({"id": car}));
     assert_eq!(el["documentation"], "The car.\nTwo lines.");
+    c.stop();
+}
+
+#[test]
+fn move_split_over_two_watcher_events_keeps_id() {
+    let dir = tmp("msplit");
+    let (a, b) = (dir.join("a.sysml"), dir.join("b.sysml"));
+    std::fs::write(
+        &a,
+        "package A {\n  part def Wheel { attribute radius : Real; }\n}\n",
+    )
+    .unwrap();
+    std::fs::write(&b, "package B {\n}\n").unwrap();
+    let mut c = Client::start(&dir);
+    let roots = c.request("model/tree", json!({}));
+    let wheel = id_of(&mut c, &roots["nodes"][0]["id"], "Wheel");
+    let (ua, ub) = (
+        format!("file://{}", a.display()),
+        format!("file://{}", b.display()),
+    );
+    std::fs::write(&a, "package A {\n}\n").unwrap();
+    c.notify(
+        "workspace/didChangeWatchedFiles",
+        json!({"changes": [{"uri": ua, "type": 2}]}),
+    );
+    c.changed();
+    std::thread::sleep(std::time::Duration::from_millis(1000));
+    std::fs::write(
+        &b,
+        "package B {\n  part def Wheel { attribute radius : Real; }\n}\n",
+    )
+    .unwrap();
+    c.notify(
+        "workspace/didChangeWatchedFiles",
+        json!({"changes": [{"uri": ub, "type": 2}]}),
+    );
+    c.changed();
+    let moved = c.request("model/element", json!({"id": wheel}));
+    assert_eq!(moved["qualifiedName"], "B::Wheel");
+    c.stop();
+}
+
+fn doc_of<'a>(v: &'a Value, suffix: &str) -> &'a Value {
+    v["documents"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["uri"].as_str().unwrap().ends_with(suffix))
+        .unwrap_or_else(|| panic!("no document {suffix}"))
+}
+
+fn el_named<'a>(d: &'a Value, name: &str) -> (usize, &'a Value) {
+    d["elements"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .enumerate()
+        .find(|(_, e)| e["name"] == name)
+        .unwrap_or_else(|| panic!("no element {name}"))
+}
+
+#[test]
+fn documents_mirror_the_model() {
+    let dir = tmp("mdocs");
+    // A non-ASCII name before an element: bytes and UTF-16 units differ.
+    std::fs::write(
+        dir.join("a.sysml"),
+        "package P {\n  part def 'Caf\u{e9}'; part <s1> car : Q::Wheel; attribute m : ScalarValues::Real;\n}\n",
+    )
+    .unwrap();
+    std::fs::write(dir.join("b.sysml"), "package Q { part def Wheel; }").unwrap();
+    std::fs::write(dir.join("bad.sysml"), "package Z {\n  part def ;\n").unwrap();
+    let mut c = Client::start(&dir);
+    let all = c.request("model/documents", json!({}));
+    assert_eq!(all["documents"].as_array().unwrap().len(), 3);
+    assert_eq!(all["missing"], json!([]));
+    let a = doc_of(&all, "a.sysml");
+    assert_eq!(a["library"], false);
+    assert!(a["text"].as_str().unwrap().contains("Caf\u{e9}"));
+    assert_eq!(a["errors"], json!([]));
+    let (pi, p) = el_named(a, "P");
+    assert_eq!(a["roots"], json!([pi]));
+    let (ci, car) = el_named(a, "car");
+    assert_eq!(car["owner"], pi);
+    assert!(p["members"].as_array().unwrap().contains(&json!(ci)));
+    let text = a["text"].as_str().unwrap();
+    let utf16 = |b: usize| text[..b].encode_utf16().count() as u64;
+    let byte = text.find("car").unwrap();
+    assert_eq!(car["nameRange"]["start"]["offset"], utf16(byte));
+    assert_eq!(car["nameRange"]["start"]["line"], 1);
+    assert_eq!(
+        car["nameRange"]["start"]["column"],
+        utf16(byte) - utf16(text.find('\n').unwrap() + 1)
+    );
+    assert_eq!(car["shortName"], "s1");
+    let sbyte = text.find("s1").unwrap();
+    assert_eq!(car["shortNameRange"]["start"]["offset"], utf16(sbyte));
+    assert_eq!(car["shortNameRange"]["end"]["offset"], utf16(sbyte + 2));
+    // A type in another file, and a library element.
+    let b = doc_of(&all, "b.sysml");
+    let (wi, _) = el_named(b, "Wheel");
+    assert_eq!(car["resolved"]["Q::Wheel"], json!([b["uri"], wi]));
+    let (_, m) = el_named(a, "m");
+    let target = &m["resolved"]["ScalarValues::Real"];
+    assert!(target[0].as_str().unwrap().starts_with("sysml-library:///"));
+    // Each `::` prefix of a written name is resolved too (the client's reference scan asks for them).
+    let (qi, _) = el_named(b, "Q");
+    assert_eq!(car["resolved"]["Q"], json!([b["uri"], qi]));
+    assert!(m["resolved"]["ScalarValues"][0]
+        .as_str()
+        .unwrap()
+        .starts_with("sysml-library:///"));
+    // Syntax errors.
+    let bad = doc_of(&all, "bad.sysml");
+    assert!(!bad["errors"].as_array().unwrap().is_empty());
+    assert!(bad["errors"][0]["message"].is_string());
+    assert!(bad["errors"][0]["line"].is_u64());
+    // The uris filter and missing; the library on request.
+    let ub = b["uri"].clone();
+    let one = c.request(
+        "model/documents",
+        json!({"uris": [ub, "file:///nowhere/x.sysml"]}),
+    );
+    assert_eq!(one["documents"].as_array().unwrap().len(), 1);
+    assert_eq!(one["missing"], json!(["file:///nowhere/x.sysml"]));
+    let t = std::time::Instant::now();
+    let lib = c.request("model/documents", json!({"library": true}));
+    eprintln!("model/documents library:true took {:?}", t.elapsed());
+    assert!(lib["documents"].as_array().unwrap().len() > 3);
+    assert!(lib["documents"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|d| d["library"] == true && d["text"].is_null()));
     c.stop();
 }

@@ -5,15 +5,22 @@ import type { DiagramEditorProvider } from "../diagram/diagram-editor.js";
 import { isFileNode, resolveNode, type ModelNode } from "../tree/tree-model.js";
 import { deleteFileConfirmation, referencesToFile } from "./delete-file.js";
 import type { WorkspaceModel } from "../workspace/workspace-model.js";
+import type { ModelReader } from "../model/index.js";
 import { uriKey } from "../workspace/uri-key.js";
 import type { ModelActions } from "./interactive.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 
-export function registerModelCommands(deps: { model: WorkspaceModel; actions: ModelActions; diagrams: DiagramEditorProvider; selection: () => readonly ModelNode[]; blockedReason?: (uri: string) => string | undefined }): vscode.Disposable[] {
+export function registerModelCommands(deps: { model: WorkspaceModel; reader?: { ready: Promise<void>; index: ModelReader }; actions: ModelActions; diagrams: DiagramEditorProvider; selection: () => readonly ModelNode[]; blockedReason?: (uri: string) => string | undefined }): vscode.Disposable[] {
   const elementOf = async (node?: ModelNode) => {
     const n = node ?? deps.selection()[0];
     if (!n) return undefined;
     await deps.model.ready;
+    // The node is the Model view's: resolve it in the model the view shows (the server's with sysml.core rust); the edit
+    // service looks the element up again in its own index.
+    if (deps.reader) {
+      await deps.reader.ready;
+      return resolveNode(deps.reader.index, n);
+    }
     return resolveNode(deps.model.index, n);
   };
   const noElement = () => void showInfo("Select an element in the SysML tree first.");
@@ -135,13 +142,14 @@ export function registerModelCommands(deps: { model: WorkspaceModel; actions: Mo
   ];
 }
 
-async function deleteFile(deps: { model: WorkspaceModel; diagrams: DiagramEditorProvider }, key: string): Promise<void> {
+async function deleteFile(deps: { model: WorkspaceModel; reader?: { ready: Promise<void>; index: ModelReader }; diagrams: DiagramEditorProvider }, key: string): Promise<void> {
   if (!vscode.workspace.isTrusted) return void showWarning("Delete File is not available in an untrusted workspace.");
   const uri = vscode.Uri.parse(key);
-  await deps.model.ready;
+  const reader = deps.reader ?? deps.model;
+  await reader.ready;
   const same = (u: vscode.Uri) => u.toString() === uri.toString() || uriKey(u) === key;
   const dirty = vscode.workspace.textDocuments.some((d) => same(d.uri) && d.isDirty);
-  const { message, detail } = deleteFileConfirmation(key, referencesToFile(deps.model.index, key), dirty);
+  const { message, detail } = deleteFileConfirmation(key, referencesToFile(reader.index, key), dirty);
   if (!(await deps.diagrams.ui.confirm(message, detail, "Delete"))) return;
   // Close the file's editors without saving: revert first so VS Code does not ask.
   for (const doc of vscode.workspace.textDocuments.filter((d) => same(d.uri) && d.isDirty)) {

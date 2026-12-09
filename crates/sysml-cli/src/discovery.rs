@@ -208,9 +208,42 @@ pub fn write_record(
     Ok(path)
 }
 
-/// Remove a record written by this process.
-pub fn remove_record(path: &Path) {
-    let _ = fs::remove_file(path);
+/// True when the record has no socket or its socket accepts a connection.
+fn socket_accepts(r: &Record) -> bool {
+    #[cfg(unix)]
+    if let Some(s) = &r.socket {
+        return std::os::unix::net::UnixStream::connect(s).is_ok();
+    }
+    #[cfg(windows)]
+    if let Some(s) = &r.socket {
+        return match sysml_ls::winpipe::connect(s, Some(r.pid)) {
+            Ok(_) => true,
+            Err(e) => sysml_ls::winpipe::is_busy(&e),
+        };
+    }
+    let _ = r;
+    true
+}
+
+/// The prefix of a Windows named-pipe path.
+const PIPE_PREFIX: &str = r"\\.\pipe\";
+
+/// Remove a dead server's socket and the private directory the server made for it.
+fn remove_socket(r: &Record) {
+    let Some(s) = &r.socket else { return };
+    if s.starts_with(PIPE_PREFIX) {
+        return; // a pipe vanishes with its server
+    }
+    let sock = Path::new(s);
+    let _ = fs::remove_file(sock);
+    if let Some(dir) = sock.parent() {
+        if dir
+            .file_name()
+            .is_some_and(|n| n.to_string_lossy().starts_with("sysml-"))
+        {
+            let _ = fs::remove_dir(dir);
+        }
+    }
 }
 
 /// Read every live record of a workspace; delete records of dead processes.
@@ -226,12 +259,74 @@ pub fn live_records(workspace: &Path) -> Vec<Record> {
         }
         let path = e.path();
         match fs::read_to_string(&path).ok().and_then(|t| parse(&t)) {
-            Some(r) if is_live(&r) => out.push(r),
-            _ => {
+            Some(r) if is_live(&r) && socket_accepts(&r) => out.push(r),
+            Some(r) => {
+                let _ = fs::remove_file(&path);
+                remove_socket(&r);
+            }
+            None => {
                 let _ = fs::remove_file(&path);
             }
         }
     }
     out.sort_by_key(|r| r.pid);
     out
+}
+
+/// The outcome of choosing a server for a workspace (D137: never guess).
+#[derive(Debug)]
+pub enum Selection {
+    /// No live server: run headless on disk.
+    None,
+    /// Exactly one server was chosen.
+    One(Record),
+    /// Several match and none was chosen, or the chosen pid is not live. The text lists them.
+    Unavailable(String),
+}
+
+/// One line per server for listings.
+pub fn describe(r: &Record) -> String {
+    format!(
+        "pid {}  extension {}  server {}  started {}  {}",
+        r.pid,
+        r.extension,
+        r.server_version,
+        r.started_at,
+        if r.dev_host { "dev host" } else { "installed" }
+    )
+}
+
+/// Choose among `records`: `pid` names one, `prefer_dev` picks the only development host,
+/// otherwise a single record is used and several are reported.
+pub fn select(records: Vec<Record>, pid: Option<u32>, prefer_dev: bool) -> Selection {
+    let listing = |rs: &[Record]| rs.iter().map(describe).collect::<Vec<_>>().join("\n");
+    if let Some(p) = pid {
+        return match records.iter().find(|r| r.pid == p) {
+            Some(r) => Selection::One(r.clone()),
+            None => Selection::Unavailable(format!(
+                "No live server has pid {p}.{}",
+                if records.is_empty() {
+                    String::new()
+                } else {
+                    format!(" Live servers:\n{}", listing(&records))
+                }
+            )),
+        };
+    }
+    match records.len() {
+        0 => Selection::None,
+        1 => Selection::One(records[0].clone()),
+        _ => {
+            if prefer_dev {
+                let dev: Vec<&Record> = records.iter().filter(|r| r.dev_host).collect();
+                if dev.len() == 1 {
+                    return Selection::One(dev[0].clone());
+                }
+            }
+            Selection::Unavailable(format!(
+                "Several live servers match this workspace; choose one with --pid, --prefer-dev or SYSML_SERVER_PID:\n{}",
+                listing(&records)
+            ))
+        }
+    }
 }

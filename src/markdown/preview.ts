@@ -12,7 +12,8 @@ export class MarkdownPreview implements vscode.Disposable {
 
   constructor(private readonly model: WorkspaceModel) {
     let ready = false;
-    void model.ready.then(() => { ready = true; this.refresh(); }, () => {});
+    // A lazy model (sysml.core rust) is not built for the preview's sake; a preview that resolves a diagram builds it.
+    model.whenBuilt(() => void model.ready.then(() => { ready = true; this.refresh(); }, () => {}));
     this.isReady = () => ready;
     const watcher = vscode.workspace.createFileSystemWatcher("**/*.sysmld");
     this.subs.push(

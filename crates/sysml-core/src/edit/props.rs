@@ -292,7 +292,13 @@ pub(super) fn plan_set_visibility(
         let Some(v) = visibility else {
             return refuse(format!("{label} has no visibility keyword to remove."));
         };
-        let at = decl_start(doc, el);
+        let mut at = decl_start(doc, el);
+        // The model range of an `objective` leaves the keyword out; the visibility goes in front of it.
+        if el.kind == "objective" {
+            if let Some(w) = doc.text[..at].trim_end().strip_suffix("objective") {
+                at = w.len();
+            }
+        }
         TextEdit {
             uri,
             start: at,

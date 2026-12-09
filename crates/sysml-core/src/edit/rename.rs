@@ -375,6 +375,18 @@ pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResu
             })
             .collect(),
         unjudged: scan.unjudged.len(),
+        unjudged_at: scan
+            .unjudged
+            .iter()
+            .take(5)
+            .map(|(u, off)| {
+                let (l, c) = p
+                    .doc_by_uri(u)
+                    .map_or((0, 0), |d| unjudged_position(&d.text, *off));
+                (u.clone(), l, c)
+            })
+            .collect(),
+        skipped_documents: scan.skipped.clone(),
         ..Plan::default()
     };
     if !p.diagrams.is_empty() {
@@ -393,4 +405,11 @@ pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResu
         }
     }
     Ok(plan)
+}
+
+fn unjudged_position(text: &str, off: usize) -> (usize, usize) {
+    let before = &text[..off.min(text.len())];
+    let line = before.matches('\n').count();
+    let start = before.rfind('\n').map_or(0, |i| i + 1);
+    (line, before[start..].encode_utf16().count())
 }

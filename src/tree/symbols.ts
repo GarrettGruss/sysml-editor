@@ -1,5 +1,5 @@
 /** Workspace symbols: the named elements of the workspace files, filtered by a quick-open query. No `vscode` import. */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { workspaceUris } from "./tree-model.js";
 
 export interface SymbolEntry {
@@ -25,7 +25,7 @@ export function symbolKindOf(kind: string): string {
 }
 
 /** Named elements whose name, short name or qualified name contains `query` (case-insensitive; empty matches all), up to `limit`. */
-export function workspaceSymbols(index: ModelIndex, query: string, limit = 200): SymbolEntry[] {
+export function workspaceSymbols(index: ModelReader, query: string, limit = 200): SymbolEntry[] {
   const q = query.trim().toLowerCase();
   const out: SymbolEntry[] = [];
   const visit = (e: Element): void => {

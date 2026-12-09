@@ -63,6 +63,8 @@ fn main() {
     println!("cargo:rerun-if-changed=../../fixtures/sysml-v2-release/sysml.library");
     println!("cargo:rerun-if-changed=../../src/requirements/DocumentAnnotations.sysml");
 
+    println!("cargo:rerun-if-env-changed=SYSML_ALLOW_EMPTY_LIBRARY");
+    let allow_empty = std::env::var("SYSML_ALLOW_EMPTY_LIBRARY").is_ok_and(|v| v == "1");
     let mut files = Vec::new();
     collect(&lib_dir, &mut files);
     let mut inputs: Vec<(String, PathBuf)> = files
@@ -80,8 +82,14 @@ fn main() {
     let mut hash_input = Vec::new();
     for (rel, path) in &inputs {
         let Ok(text) = std::fs::read_to_string(path) else {
-            println!("cargo:warning=cannot read library file {}", path.display());
-            continue;
+            if allow_empty {
+                println!("cargo:warning=cannot read library file {}", path.display());
+                continue;
+            }
+            panic!(
+                "cannot read library file {}; fix the file or set SYSML_ALLOW_EMPTY_LIBRARY=1 to build without it",
+                path.display()
+            );
         };
         hash_input.extend_from_slice(rel.as_bytes());
         hash_input.extend_from_slice(text.as_bytes());
@@ -109,6 +117,11 @@ fn main() {
         }
     }
     let bytes = if docs.is_empty() {
+        assert!(
+            allow_empty,
+            "standard library sources not found at {} (run `git submodule update --init`); set SYSML_ALLOW_EMPTY_LIBRARY=1 to build with an empty library",
+            lib_dir.display()
+        );
         println!(
             "cargo:warning=standard library sources not found at {}; the embedded library snapshot is empty (run `git submodule update --init`)",
             lib_dir.display()

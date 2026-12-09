@@ -17,6 +17,7 @@ pub mod resolve;
 pub mod snapshot;
 pub mod snapshot_codec;
 pub mod syntax_kind;
+pub mod tools;
 pub mod validate;
 pub mod workspace;
 

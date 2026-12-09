@@ -67,14 +67,6 @@ fn missing_file_exits_3() {
 }
 
 #[test]
-fn edit_verbs_not_implemented() {
-    let (code, v) = json_of(&["rename", "--id", "e_a1b2c3d4e5f6", "x", "--format", "json"]);
-    assert_eq!(code, 3);
-    assert_eq!(v["command"], "rename");
-    assert!(v["error"].as_str().unwrap().contains("not implemented"));
-}
-
-#[test]
 fn diagram_migrate_writes_v2_and_backup() {
     let d = std::env::temp_dir().join(format!("sysml-cli-mig-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);

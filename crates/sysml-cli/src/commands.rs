@@ -25,7 +25,15 @@ pub fn run(cli: &Cli) -> i32 {
     {
         return crate::server_cmd::serve_stdio(&ws);
     }
+    if let Command::Mcp { server, sub: None } = &cli.command {
+        // Headless `sysml mcp` is trusted, like the CLI edit verbs (D128);
+        // SYSML_WORKSPACE_TRUSTED=0 opts out.
+        let trust = std::env::var("SYSML_WORKSPACE_TRUSTED")
+            .map_or(true, |v| v != "0" && !v.eq_ignore_ascii_case("false"));
+        return crate::mcp::serve(&ws, server, trust);
+    }
     let out = match &cli.command {
+        Command::Mcp { sub: Some(sub), .. } => crate::mcp::sub_command(&ws, sub),
         Command::Server { sub: Some(_), .. } => crate::server_cmd::status(&ws),
         Command::Parse { files, tree, .. } => parse(&ws, files, *tree),
         Command::Validate {
@@ -43,13 +51,35 @@ pub fn run(cli: &Cli) -> i32 {
         Command::Diagram {
             action: DiagramAction::Migrate { files },
         } => diagram_migrate(&ws, files),
-        other => Outcome {
+        Command::Skills {
+            project,
+            dir,
+            force,
+            dry_run,
+        } => crate::skills_cmd::run(*project, dir.as_deref(), *force, *dry_run),
+        Command::Index { check, rebuild_ids } => crate::index_cmd::run(&ws, *check, *rebuild_ids),
+        Command::Query {
+            name,
+            kind,
+            id,
+            qualified_name,
+            limit,
+            ..
+        } => crate::query_cmd::run(
+            &ws,
+            name.as_deref(),
+            kind.as_deref(),
+            id.as_deref(),
+            qualified_name.as_deref(),
+            *limit,
+        ),
+        other => crate::verbs::run(&ws, other).unwrap_or_else(|| Outcome {
             exit: EXIT_IO,
             data: json!({}),
             diagnostics: vec![],
             error: Some(format!("sysml {} is not implemented yet", other.name())),
             text: String::new(),
-        },
+        }),
     };
     let name = cli.command.name();
     match cli.format {

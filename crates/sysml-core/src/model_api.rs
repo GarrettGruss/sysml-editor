@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 /// Kinds that the model tree does not list (as in the TypeScript tree).
 const HIDDEN_KINDS: &[&str] = &["import", "expose", "comment", "doc"];
 
-fn visible(e: &Element) -> bool {
+pub(crate) fn visible(e: &Element) -> bool {
     !HIDDEN_KINDS.contains(&e.kind.as_str())
 }
 
@@ -54,7 +54,7 @@ pub fn process_doc_comment(raw: &str) -> String {
 
 /// Documentation of an element: its own text for `doc` and `comment` elements, else the text of
 /// its first owned `doc` member.
-fn documentation(tree: &ElementTree, source: &str, el: ElementId) -> Option<String> {
+pub(crate) fn documentation(tree: &ElementTree, source: &str, el: ElementId) -> Option<String> {
     let of = |e: &Element| {
         let text = source.get(e.span.start..e.span.end)?;
         let a = text.find("/*")?;
@@ -179,7 +179,7 @@ pub fn tree(
         None => {
             // Files in path order, each file's elements in source order: independent of load order.
             let mut docs: Vec<_> = engine.ws.workspace_docs().map(|(_, d)| d).collect();
-            docs.sort_by(|a, b| a.uri.cmp(&b.uri));
+            docs.sort_by_cached_key(|a| uri_of(&a.uri));
             docs.into_iter()
                 .flat_map(|d| {
                     d.tree
@@ -292,4 +292,227 @@ pub fn validate(engine: &Engine, uri_of: &dyn Fn(&str) -> String, file: Option<&
         );
     }
     json!({"revision": engine.ws.revision(), "errors": errors, "warnings": warnings, "files": files})
+}
+
+/// Byte offset to UTF-16 offset/column conversion for one document text.
+struct Utf16 {
+    /// UTF-16 offset of every byte offset (length `len + 1`); empty means identity (no text).
+    off: Vec<u32>,
+    /// UTF-16 offset of the start of each line.
+    lines: Vec<u32>,
+}
+
+impl Utf16 {
+    fn new(text: Option<&str>) -> Utf16 {
+        let Some(text) = text else {
+            return Utf16 {
+                off: Vec::new(),
+                lines: Vec::new(),
+            };
+        };
+        let mut off = Vec::with_capacity(text.len() + 1);
+        let mut lines = vec![0u32];
+        let mut u = 0u32;
+        for ch in text.chars() {
+            for _ in 0..ch.len_utf8() {
+                off.push(u);
+            }
+            u += ch.len_utf16() as u32;
+            if ch == '\n' {
+                lines.push(u);
+            }
+        }
+        off.push(u);
+        Utf16 { off, lines }
+    }
+
+    fn at(&self, byte: usize) -> u32 {
+        if self.off.is_empty() {
+            byte as u32
+        } else {
+            self.off[byte.min(self.off.len() - 1)]
+        }
+    }
+
+    fn line_of(&self, u: u32) -> u32 {
+        self.lines.partition_point(|s| *s <= u).saturating_sub(1) as u32
+    }
+
+    fn range(&self, s: &crate::model::Span) -> Value {
+        let (a, b) = (self.at(s.start), self.at(s.end));
+        let (c1, c2) = if self.lines.is_empty() {
+            // No text (library documents): the parser's own columns.
+            (s.start_pos.column, s.end_pos.column)
+        } else {
+            (
+                a - self.lines[s.start_pos.line as usize],
+                b - self.lines[s.end_pos.line as usize],
+            )
+        };
+        json!({
+            "start": {"offset": a, "line": s.start_pos.line, "column": c1},
+            "end": {"offset": b, "line": s.end_pos.line, "column": c2},
+        })
+    }
+}
+
+/// `model/documents`: the whole element model of the requested documents. `wanted` are
+/// `(client uri, file key)` pairs, or `None` for every workspace document; those that are not
+/// workspace documents are listed in `missing`.
+pub fn documents(
+    engine: &Engine,
+    uri_of: &dyn Fn(&str) -> String,
+    wanted: Option<&[(String, String)]>,
+    library: bool,
+) -> Value {
+    use crate::workspace::Eid;
+    let ws = &engine.ws;
+    let mut slots: Vec<u32> = Vec::new();
+    let mut missing: Vec<String> = Vec::new();
+    match wanted {
+        None => slots.extend(ws.workspace_docs().map(|(s, _)| s)),
+        Some(w) => {
+            for (client, key) in w {
+                match ws.slot_of(key) {
+                    Some(s) => slots.push(s),
+                    None => missing.push(client.clone()),
+                }
+            }
+        }
+    }
+    if library {
+        slots.extend(0..ws.library().docs.len() as u32);
+    }
+    let client_uri = |slot: u32| {
+        if ws.is_library_doc(slot) {
+            ws.uri(slot).to_string()
+        } else {
+            uri_of(ws.uri(slot))
+        }
+    };
+    let docs: Vec<Value> = engine.with_resolver(|r| {
+        slots
+            .iter()
+            .map(|&slot| {
+                let t = ws.tree(slot);
+                let lib = ws.is_library_doc(slot);
+                let key = ws.uri(slot);
+                let text = if lib { None } else { engine.text(key) };
+                let u = Utf16::new(text);
+                let errors: Vec<Value> = if lib || text.is_none() {
+                    Vec::new()
+                } else {
+                    engine
+                        .errors(key)
+                        .iter()
+                        .map(|e| {
+                            let o = u.at(e.offset);
+                            let line = u.line_of(o);
+                            json!({"line": line, "column": o - u.lines[line as usize], "message": e.message})
+                        })
+                        .collect()
+                };
+                let els: Vec<Value> = t
+                    .elements
+                    .iter()
+                    .enumerate()
+                    .map(|(i, e)| {
+                        let me = Eid { doc: slot, el: i as u32 };
+                        let mut resolved = serde_json::Map::new();
+                        let mut names: Vec<&str> = Vec::new();
+                        for list in [
+                            &e.types,
+                            &e.type_names,
+                            &e.specializes,
+                            &e.subsets,
+                            &e.redefines,
+                            &e.references,
+                            &e.ends,
+                            &e.payload_types,
+                        ] {
+                            names.extend(list.iter().map(String::as_str));
+                        }
+                        names.extend(e.alias_for.as_deref());
+                        names.extend(e.import_info.as_ref().map(|i| i.target.as_str()));
+                        names.extend(e.expression_refs.iter().map(|x| x.name.as_str()));
+                        // Every written name, and each `::` prefix of it in the form the client's reference
+                        // scan asks for (segments quoted as needed): the client resolves only through this table.
+                        let mut keys: Vec<String> = Vec::new();
+                        for n in names {
+                            let segs = crate::model::names::split_qualified(n);
+                            for i in 1..segs.len() {
+                                keys.push(
+                                    segs[..i]
+                                        .iter()
+                                        .map(|s| if s == "$" { s.clone() } else { crate::model::names::quote_name(s) })
+                                        .collect::<Vec<_>>()
+                                        .join("::"),
+                                );
+                            }
+                            keys.push(n.to_string());
+                        }
+                        for n in keys {
+                            if resolved.contains_key(&n) {
+                                continue;
+                            }
+                            if let Some(t) = r.resolve(&n, me) {
+                                resolved.insert(n, json!([client_uri(t.doc), t.el]));
+                            }
+                        }
+                        let visibility = e.visibility.map(|v| match v {
+                            crate::model::Visibility::Public => "public",
+                            crate::model::Visibility::Private => "private",
+                            crate::model::Visibility::Protected => "protected",
+                        });
+                        json!({
+                            "kind": e.kind,
+                            "isDefinition": e.is_definition,
+                            "isUsage": e.is_usage,
+                            "isReference": e.is_reference,
+                            "name": e.name,
+                            "shortName": e.short_name,
+                            "nameImplicit": e.name_implicit,
+                            "qualifiedName": e.qualified_name,
+                            "owner": e.owner,
+                            "members": e.children,
+                            "types": e.types,
+                            "typeNames": e.type_names,
+                            "typeConjugated": e.type_conjugated,
+                            "payloadTypes": e.payload_types,
+                            "specializes": e.specializes,
+                            "subsets": e.subsets,
+                            "redefines": e.redefines,
+                            "references": e.references,
+                            "ends": e.ends,
+                            "multiplicity": e.multiplicity,
+                            "direction": e.direction.map(|d| d.as_str()),
+                            "visibility": visibility,
+                            "aliasFor": e.alias_for,
+                            "importInfo": e.import_info.as_ref().map(|i| json!({
+                                "target": i.target, "wildcard": i.wildcard,
+                                "recursive": i.recursive, "all": i.all,
+                            })),
+                            "documentation": text.and_then(|src| documentation(t, src, i)),
+                            "range": u.range(&e.span),
+                            "nameRange": e.name_span.as_ref().map(|s| u.range(s)),
+                            "shortNameRange": e.short_name_span.as_ref().map(|s| u.range(s)),
+                            "bodyRange": e.body_span.as_ref().map(|s| u.range(s)),
+                            "expressionRefs": e.expression_refs.iter().map(|x| json!({"name": x.name, "range": u.range(&x.span)})).collect::<Vec<_>>(),
+                            "scopeNames": e.scope_names,
+                            "resolved": resolved,
+                        })
+                    })
+                    .collect();
+                json!({
+                    "uri": client_uri(slot),
+                    "library": lib,
+                    "text": text,
+                    "errors": errors,
+                    "roots": t.roots,
+                    "elements": els,
+                })
+            })
+            .collect()
+    });
+    json!({"revision": ws.revision(), "documents": docs, "missing": missing})
 }

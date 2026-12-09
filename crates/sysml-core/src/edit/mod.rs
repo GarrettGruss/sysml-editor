@@ -7,8 +7,10 @@
 //! content or KerML; the edited text must not parse with more errors than before; a rename must
 //! keep every resolvable reference resolving to the same declaration. Offsets are byte offsets.
 
+mod add_element;
+mod add_member;
 mod behavior;
-mod behavior_model;
+pub(crate) mod behavior_model;
 mod comment;
 mod connect;
 mod decl;
@@ -19,6 +21,10 @@ mod direction;
 mod duplicate;
 mod export_package;
 mod expression;
+pub(crate) use comment::unescape_terminator;
+pub(crate) use expression::expression_text;
+pub(crate) use requirement_parts::requirement_part_kind;
+pub(crate) use variability::{variant_name, variants_of};
 mod find_replace;
 mod insert;
 mod kinds;
@@ -27,7 +33,7 @@ mod nest;
 mod props;
 mod redefine;
 mod refs;
-mod refscan;
+pub(crate) mod refscan;
 mod rename;
 mod repair;
 mod requirement_parts;
@@ -68,6 +74,7 @@ pub use diagrams::{
 pub use find_replace::{FindReplaceItem, FindReplaceOptions, FindReplacePreview, Scope};
 pub use kinds::{relationship_kinds, KindEntry};
 pub use shorthand::{looks_like_shorthand, parse_shorthand, Shorthand, ShorthandError};
+pub use tagging::{MetadataSpec, MetadataValue};
 pub use text::apply_edits;
 
 /// One text edit: replace `start..end` (byte offsets) of `uri` with `new_text`.
@@ -124,6 +131,12 @@ pub struct Plan {
     /// Rename: references that read like the old name but could not be judged.
     #[serde(skip_serializing_if = "is_zero")]
     pub unjudged: usize,
+    /// Rename: where the first references that could not be judged are (uri, 0-based line and column).
+    #[serde(skip)]
+    pub unjudged_at: Vec<(String, usize, usize)>,
+    /// Rename: documents that were not examined (syntax errors).
+    #[serde(skip)]
+    pub skipped_documents: Vec<String>,
     /// Nest: the qualified names before and after the move (for the diagram files).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub nest: Option<NestInfo>,
@@ -164,6 +177,9 @@ pub struct Plan {
 pub struct NewFile {
     pub uri: String,
     pub text: String,
+    /// Refuse to write when the file already exists (`true`); overwrite it otherwise.
+    #[serde(rename = "createOnly")]
+    pub create_only: bool,
 }
 
 /// An unnamed node that a behavior plan gives a name.
@@ -238,8 +254,38 @@ pub enum Op {
         multiplicity: Option<String>,
         visibility: Option<String>,
         direction: Option<String>,
+        /// A `doc` written in the new member's body.
+        #[serde(default)]
+        documentation: Option<String>,
+        /// A value expression, written after `=`.
+        #[serde(default)]
+        value: Option<String>,
+        /// Resolve `type` against the model and the library (an unresolved or ambiguous type is refused, the
+        /// import it needs is added); otherwise the text is written as given.
+        #[serde(default, rename = "resolveType")]
+        resolve_type: bool,
         #[serde(default)]
         position: Position,
+    },
+    /// Create a member of `owner` the way the agent tool does: the type is an element (written
+    /// through the reference writer, adding an import), with optional documentation, metadata and
+    /// attribute value in the same edit.
+    AddElement {
+        owner: String,
+        kind: String,
+        name: Option<String>,
+        #[serde(rename = "shortName")]
+        short_name: Option<String>,
+        #[serde(rename = "typeId")]
+        type_id: Option<String>,
+        multiplicity: Option<String>,
+        direction: Option<String>,
+        #[serde(rename = "ref")]
+        is_ref: Option<bool>,
+        documentation: Option<String>,
+        #[serde(default)]
+        metadata: Vec<tagging::MetadataSpec>,
+        value: Option<tagging::MetadataValue>,
     },
     Rename {
         id: String,
@@ -593,6 +639,17 @@ pub enum Op {
         whole_word: Option<bool>,
         only: Option<Vec<String>>,
     },
+    /// A member with a resolved type, an import where it needs one and an optional doc comment.
+    AddMember {
+        owner: String,
+        kind: String,
+        name: Option<String>,
+        #[serde(rename = "shortName")]
+        short_name: Option<String>,
+        #[serde(rename = "type")]
+        type_end: Option<End>,
+        documentation: Option<String>,
+    },
     /// Move one end (`source` or `target`) of a succession, transition or flow to `node`.
     Reconnect {
         id: String,
@@ -645,6 +702,8 @@ pub struct Project {
     /// Loaded diagram files whose references a plan keeps in step (see `with_diagrams`).
     pub diagrams: Vec<LoadedDiagram>,
     by_id: HashMap<String, (usize, ElementId)>,
+    /// The sidecar after reconciling, so `with_texts` keeps the IDs of unchanged elements.
+    sidecar: Sidecar,
 }
 
 fn dialect_of(uri: &str) -> Dialect {
@@ -682,8 +741,8 @@ impl Project {
                 source: &d.text,
             })
             .collect();
-        let ids = reconcile(prev, &inputs, 0)
-            .map(|r| r.ids)
+        let (ids, sidecar) = reconcile(prev, &inputs, 0)
+            .map(|r| (r.ids, r.sidecar))
             .unwrap_or_default();
         drop(inputs);
         let mut by_id = HashMap::new();
@@ -698,6 +757,7 @@ impl Project {
             docs,
             diagrams: Vec::new(),
             by_id,
+            sidecar,
         }
     }
 
@@ -746,7 +806,7 @@ impl Project {
                 text: text.clone(),
             });
         }
-        Project::new(&files, &Sidecar::default())
+        Project::new(&files, &self.sidecar)
     }
 
     pub fn doc_by_uri(&self, uri: &str) -> Option<&Doc> {
@@ -757,12 +817,22 @@ impl Project {
         self.docs.iter().find(|d| d.slot == id.doc)
     }
 
+    /// The element of a planner ID, or of `qn:<qualified name>`, which also names library
+    /// elements (they have no planner ID; they can only be referred to, never edited).
     pub fn eid_of_id(&self, id: &str) -> Option<Eid> {
+        if let Some(qn) = id.strip_prefix("qn:") {
+            return self.ws.with_qualified_name(qn).first().copied();
+        }
         let &(d, el) = self.by_id.get(id)?;
         Some(Eid {
             doc: self.docs[d].slot,
             el: el as u32,
         })
+    }
+
+    /// The sidecar after reconciling the documents against the previous one.
+    pub fn sidecar(&self) -> &Sidecar {
+        &self.sidecar
     }
 
     pub fn id_of(&self, e: Eid) -> Option<&str> {
@@ -836,6 +906,7 @@ impl Project {
         };
         match op {
             Op::Create { owner, .. } => insert::plan_create(self, by_id(owner)?, op),
+            Op::AddElement { owner, .. } => add_element::plan_add_element(self, by_id(owner)?, op),
             Op::Rename { id, new_name } => rename::plan_rename(self, by_id(id)?, new_name),
             Op::Delete { id } => delete::plan_delete(self, by_id(id)?),
             Op::SetShortName { id, short_name } => {
@@ -1208,6 +1279,24 @@ impl Project {
                 &export_package::ExportOptions {
                     target_uri,
                     copy: mode.as_deref() == Some("copy"),
+                },
+            ),
+            Op::AddMember {
+                owner,
+                kind,
+                name,
+                short_name,
+                type_end,
+                documentation,
+            } => add_member::plan_add_member(
+                self,
+                by_id(owner)?,
+                &add_member::AddMember {
+                    kind: kind.clone(),
+                    name: name.clone(),
+                    short_name: short_name.clone(),
+                    ty: type_end.as_ref().map(|e| end_arg(self, e)).transpose()?,
+                    documentation: documentation.clone(),
                 },
             ),
             Op::ImportPackage { owner, target } => {

@@ -53,6 +53,8 @@ pub struct Element {
     pub name: Option<String>,
     /// Short name (`<x>`), unquoted.
     pub short_name: Option<String>,
+    /// The short-name token including quotes, if there is one (without the angle brackets).
+    pub short_name_span: Option<Span>,
     /// `A::B::c`, segments needing quotes are quoted. `None` when this or an ancestor is unnamed.
     pub qualified_name: Option<String>,
     pub owner: Option<ElementId>,
@@ -1110,8 +1112,9 @@ impl Builder<'_> {
             } else {
                 (None, names.first())
             };
-            if let Some((t, _)) = short.and_then(|n| self.name_of(*n)) {
+            if let Some((t, s)) = short.and_then(|n| self.name_of(*n)) {
                 el.short_name = Some(t);
+                el.short_name_span = Some(s);
             }
             if let Some((t, s)) = name.and_then(|n| self.name_of(*n)) {
                 el.name = Some(t);
