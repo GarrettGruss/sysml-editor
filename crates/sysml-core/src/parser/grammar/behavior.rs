@@ -294,6 +294,8 @@ impl Parser<'_> {
             if matches!(self.kind(), AtKw | AfterKw | WhenKw) {
                 self.trigger();
             }
+        } else {
+            self.error("expected a payload or trigger after `accept`");
         }
         if self.at(ViaKw) {
             self.bump();

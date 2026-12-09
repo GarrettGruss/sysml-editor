@@ -3943,6 +3943,8 @@
     "check:dfa": "npm run generate:parser && tsx scripts/check-dfa-snapshot.ts",
     "gate:parser": "npm run generate:parser && tsx scripts/parser-gate.ts",
     "gate:parser:record": "npm run generate:parser && tsx scripts/parser-gate.ts --write",
+    "gate:parser:rust": "npm run generate:parser && cargo build --release -p sysml-cli && tsx scripts/parser-gate-rust.ts",
+    "gate:parser:rust:record": "npm run generate:parser && cargo build --release -p sysml-cli && tsx scripts/parser-gate-rust.ts --write",
     "generate:skills": "tsx scripts/generate-skills.ts",
     "generate:manifest": "tsx scripts/generate-manifest.ts",
     "package": "npm run build && vsce package --no-dependencies",
