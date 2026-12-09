@@ -244,6 +244,10 @@ pub enum Op {
         /// A value expression, written after `=`.
         #[serde(default)]
         value: Option<String>,
+        /// Resolve `type` against the model and the library (an unresolved or ambiguous type is refused, the
+        /// import it needs is added); otherwise the text is written as given.
+        #[serde(default, rename = "resolveType")]
+        resolve_type: bool,
         #[serde(default)]
         position: Position,
     },

@@ -20,13 +20,17 @@ fn lsp_pos(text: &str, byte: usize) -> Value {
 
 /// Qualified-name based lookups over the server state (no re-parse).
 struct Dir {
-    by_qn: HashMap<String, String>,
+    /// Qualified name to the elements that have it (ID and file); more than one is ambiguous.
+    by_qn: HashMap<String, Vec<(String, String)>>,
     qn: HashMap<String, Option<String>>,
 }
 
 impl Directory for Dir {
     fn id_for_qualified_name(&self, qn: &str) -> Option<String> {
-        self.by_qn.get(qn).cloned()
+        match self.by_qn.get(qn).map(Vec::as_slice) {
+            Some([(id, _)]) => Some(id.clone()),
+            _ => None,
+        }
     }
     fn id_for_locator(&self, _l: &Locator) -> Option<String> {
         None
@@ -42,70 +46,122 @@ impl Directory for Dir {
 /// Replace the element references of an intent by stable IDs: `{"$el": "A::B"}` (qualified name) or
 /// `{"$el": {"uri": ..., "offset": n}}` (the element that starts at a UTF-16 offset, for elements
 /// without a qualified name); plain strings under `id`, `owner`, `typeId` and `position.after` may be
-/// qualified names too. A reference that matches nothing is left as the text it was.
-fn resolve_refs(v: &mut Value, find: &dyn Fn(&Value) -> Option<String>) {
+/// qualified names too. A reference that matches nothing, or several elements, is an error that names it.
+fn resolve_refs(
+    v: &mut Value,
+    find: &dyn Fn(&Value) -> Result<String, String>,
+) -> Result<(), String> {
     match v {
         Value::Object(o) => {
             if o.len() == 1 {
                 if let Some(r) = o.get("$el") {
-                    let id = find(r).unwrap_or_else(|| "e_unresolved".to_string());
-                    *v = Value::String(id);
-                    return;
+                    *v = Value::String(find(r)?);
+                    return Ok(());
                 }
             }
             for x in o.values_mut() {
-                resolve_refs(x, find);
+                resolve_refs(x, find)?;
             }
         }
-        Value::Array(a) => a.iter_mut().for_each(|x| resolve_refs(x, find)),
+        Value::Array(a) => {
+            for x in a.iter_mut() {
+                resolve_refs(x, find)?;
+            }
+        }
         _ => {}
     }
+    Ok(())
 }
 
-fn resolve_names(v: &mut Value, by_qn: &HashMap<String, String>) {
-    let fix = |s: &mut Value| {
+fn resolve_names(
+    v: &mut Value,
+    find: &dyn Fn(&Value) -> Result<String, String>,
+) -> Result<(), String> {
+    let fix = |s: &mut Value| -> Result<(), String> {
         if let Some(t) = s.as_str() {
             if !is_valid_id(t) {
-                if let Some(id) = by_qn.get(t) {
-                    *s = Value::String(id.clone());
-                }
+                *s = Value::String(find(&Value::String(t.to_string()))?);
             }
         }
+        Ok(())
     };
     if let Value::Object(o) = v {
         for k in ["id", "owner", "typeId"] {
             if let Some(x) = o.get_mut(k) {
-                fix(x);
+                fix(x)?;
             }
         }
         if let Some(Value::Object(p)) = o.get_mut("position") {
             if let Some(x) = p.get_mut("after") {
-                fix(x);
+                fix(x)?;
             }
         }
     }
+    Ok(())
 }
 
-/// Plan each operation against the project and merge the plans; the edits of the operations must not overlap.
-fn plan_all(project: &Project, ops: &[Op]) -> sysml_core::edit::PlanResult {
+/// Plan the operations one after the other: each is planned against the text the earlier ones produce
+/// (so a name an earlier operation changed is the one a later one sees), and the result is one edit per
+/// changed file, relative to the text the request started from.
+fn plan_all(
+    files: &[SourceFile],
+    sidecar: &sysml_core::ids::Sidecar,
+    diagrams: Vec<LoadedDiagram>,
+    ops: &[Op],
+) -> sysml_core::edit::PlanResult {
+    let first = Project::new(files, sidecar).with_diagrams(diagrams.clone());
+    if let [op] = ops {
+        return first.plan(op);
+    }
+    let original: Vec<(String, String)> = files
+        .iter()
+        .map(|f| (f.uri.clone(), f.text.clone()))
+        .collect();
+    let mut texts: Vec<(String, String)> = original.clone();
+    let originals = diagrams.clone();
+    let mut diags = diagrams;
     let mut merged: Option<sysml_core::edit::Plan> = None;
-    for op in ops {
+    let mut project = first;
+    for (k, op) in ops.iter().enumerate() {
+        if k > 0 {
+            let now: Vec<SourceFile> = files
+                .iter()
+                .map(|f| SourceFile {
+                    uri: f.uri.clone(),
+                    file: f.file.clone(),
+                    text: texts
+                        .iter()
+                        .find(|t| t.0 == f.uri)
+                        .map(|t| t.1.clone())
+                        .unwrap_or_default(),
+                })
+                .collect();
+            project = Project::new(&now, sidecar).with_diagrams(diags.clone());
+        }
         let p = project.plan(op)?;
+        let mut by_uri: Vec<(String, Vec<&sysml_core::edit::TextEdit>)> = Vec::new();
+        for e in &p.edits {
+            match by_uri.iter_mut().find(|(u, _)| *u == e.uri) {
+                Some((_, v)) => v.push(e),
+                None => by_uri.push((e.uri.clone(), vec![e])),
+            }
+        }
+        for (uri, es) in by_uri {
+            let Some(slot) = texts.iter_mut().find(|t| t.0 == uri) else {
+                continue;
+            };
+            slot.1 = sysml_core::edit::apply_edits(&slot.1, &es)
+                .map_err(|e| sysml_core::edit::Refused { refused: e })?;
+        }
+        for u in &p.diagram_updates {
+            match diags.iter_mut().find(|d| d.uri == u.uri) {
+                Some(d) => *d = LoadedDiagram::new(u.uri.clone(), u.text.clone()),
+                None => diags.push(LoadedDiagram::new(u.uri.clone(), u.text.clone())),
+            }
+        }
         match merged.as_mut() {
             None => merged = Some(p),
             Some(m) => {
-                for e in &p.edits {
-                    if m.edits
-                        .iter()
-                        .any(|x| x.uri == e.uri && e.start < x.end && x.start < e.end)
-                    {
-                        return Err(sysml_core::edit::Refused {
-                            refused: "The changes overlap in the text; make them one at a time."
-                                .to_string(),
-                        });
-                    }
-                }
-                m.edits.extend(p.edits);
                 m.description = format!("{}; {}", m.description, p.description);
                 for id in p.affected_ids {
                     if !m.affected_ids.contains(&id) {
@@ -113,35 +169,87 @@ fn plan_all(project: &Project, ops: &[Op]) -> sysml_core::edit::PlanResult {
                     }
                 }
                 m.sidecar.extend(p.sidecar);
-                for src in p.sources {
-                    if !m.sources.iter().any(|x| x.uri == src.uri) {
-                        m.sources.push(src);
+                for u in p.diagram_updates {
+                    match m.diagram_updates.iter_mut().find(|x| x.uri == u.uri) {
+                        Some(x) => *x = u,
+                        None => m.diagram_updates.push(u),
                     }
                 }
-                if !p.diagram_updates.is_empty() {
-                    m.diagram_updates = p.diagram_updates;
-                }
                 m.unjudged += p.unjudged;
-                m.skipped_diagrams.extend(p.skipped_diagrams);
+                for sd in p.skipped_diagrams {
+                    if !m.skipped_diagrams.contains(&sd) {
+                        m.skipped_diagrams.push(sd);
+                    }
+                }
                 m.diagram_items.extend(p.diagram_items);
+                m.new_files.extend(p.new_files);
+                m.created.extend(p.created);
+                if p.nest.is_some() {
+                    m.nest = p.nest;
+                }
+                if p.remaining_references.is_some() {
+                    m.remaining_references = p.remaining_references;
+                }
             }
         }
     }
-    merged.ok_or(sysml_core::edit::Refused {
+    let mut m = merged.ok_or(sysml_core::edit::Refused {
         refused: "No change.".to_string(),
-    })
+    })?;
+    // One edit per changed file: the part of the text between the common start and the common end.
+    m.edits.clear();
+    m.sources.clear();
+    for ((uri, old), (_, new)) in original.iter().zip(texts.iter()) {
+        m.sources.push(sysml_core::edit::source_of(uri, old));
+        if old == new {
+            continue;
+        }
+        let ob = old.as_bytes();
+        let nb = new.as_bytes();
+        let mut start = ob.iter().zip(nb).take_while(|(a, b)| a == b).count();
+        while !old.is_char_boundary(start) || !new.is_char_boundary(start) {
+            start -= 1;
+        }
+        let max_tail = ob.len().min(nb.len()) - start;
+        let mut tail = ob
+            .iter()
+            .rev()
+            .zip(nb.iter().rev())
+            .take(max_tail)
+            .take_while(|(a, b)| a == b)
+            .count();
+        while !old.is_char_boundary(ob.len() - tail) || !new.is_char_boundary(nb.len() - tail) {
+            tail -= 1;
+        }
+        m.edits.push(sysml_core::edit::TextEdit {
+            uri: uri.clone(),
+            start,
+            end: ob.len() - tail,
+            new_text: new[start..nb.len() - tail].to_string(),
+        });
+    }
+    // Diagram files the plan rewrites are read too.
+    for u in &m.diagram_updates {
+        if let Some(d) = originals.iter().find(|d| d.uri == u.uri) {
+            m.sources.push(sysml_core::edit::source_of(&u.uri, &d.text));
+        }
+    }
+    Ok(m)
 }
 
 impl Server {
     fn directory(&self) -> Dir {
-        let mut by_qn = HashMap::new();
+        let mut by_qn: HashMap<String, Vec<(String, String)>> = HashMap::new();
         let mut qn = HashMap::new();
         for (_, d) in self.engine.ws.workspace_docs() {
             for (i, e) in d.tree.elements.iter().enumerate() {
                 if let Some(id) = self.ids.id_of(&d.uri, i) {
                     qn.insert(id.to_string(), e.qualified_name.clone());
                     if let Some(q) = &e.qualified_name {
-                        by_qn.insert(q.clone(), id.to_string());
+                        by_qn
+                            .entry(q.clone())
+                            .or_default()
+                            .push((id.to_string(), d.uri.clone()));
                     }
                 }
             }
@@ -149,14 +257,31 @@ impl Server {
         Dir { by_qn, qn }
     }
 
-    /// The stable ID a reference of an intent stands for.
-    fn find_ref(&self, dir: &Dir, r: &Value) -> Option<String> {
+    /// The stable ID a reference of an intent stands for, or why there is none.
+    fn find_ref(&self, dir: &Dir, r: &Value) -> Result<String, String> {
         match r {
-            Value::String(q) => dir.by_qn.get(q).cloned(),
+            Value::String(q) => match dir.by_qn.get(q).map(Vec::as_slice) {
+                Some([(id, _)]) => Ok(id.clone()),
+                Some(many) => Err(format!(
+                    "'{q}' is ambiguous: it names {} elements ({}). Address one by its ID.",
+                    many.len(),
+                    many.iter()
+                        .map(|(id, uri)| format!("{id} in {uri}"))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )),
+                None => Err(format!("'{q}' does not name an element of the model.")),
+            },
             Value::Object(o) => {
-                let key = canonical(o.get("uri")?.as_str()?);
-                let units = o.get("offset")?.as_u64()? as usize;
-                let text = self.text_of(&key)?;
+                let missing = || {
+                    "The element is not in the model any more; refresh and try again.".to_string()
+                };
+                let key = canonical(o.get("uri").and_then(Value::as_str).ok_or_else(missing)?);
+                let units = o
+                    .get("offset")
+                    .and_then(Value::as_u64)
+                    .ok_or_else(missing)? as usize;
+                let text = self.text_of(&key).ok_or_else(missing)?;
                 let mut u = 0;
                 let mut byte = text.len();
                 for (i, c) in text.char_indices() {
@@ -166,7 +291,7 @@ impl Server {
                     }
                     u += c.len_utf16();
                 }
-                let slot = self.engine.ws.slot_of(&key)?;
+                let slot = self.engine.ws.slot_of(&key).ok_or_else(missing)?;
                 let best = self
                     .engine
                     .ws
@@ -175,15 +300,19 @@ impl Server {
                     .iter()
                     .enumerate()
                     .filter(|(_, e)| e.span.start == byte)
-                    .min_by_key(|(_, e)| e.span.end)?;
-                self.ids.id_of(&key, best.0).map(str::to_string)
+                    .min_by_key(|(_, e)| e.span.end)
+                    .ok_or_else(missing)?;
+                self.ids
+                    .id_of(&key, best.0)
+                    .map(str::to_string)
+                    .ok_or_else(missing)
             }
-            _ => None,
+            _ => Err("Not an element reference.".to_string()),
         }
     }
 
-    /// The project the request works on: every document as the server holds it, and the closed diagram files the client sent.
-    fn project_of(&self, params: &Value) -> Project {
+    /// The documents and closed diagram files the request works on: every document as the server holds it.
+    fn inputs_of(&self, params: &Value) -> (Vec<SourceFile>, Vec<LoadedDiagram>) {
         let mut files = Vec::new();
         let mut keys = self.all_keys();
         keys.sort();
@@ -200,8 +329,6 @@ impl Server {
                 text: text.clone(),
             });
         }
-        // The diagram files the client holds closed: renames and moves keep their references in step
-        // (open diagrams follow in memory and are never rewritten by a model edit).
         let diagrams: Vec<LoadedDiagram> = params
             .get("diagrams")
             .and_then(Value::as_array)
@@ -216,6 +343,12 @@ impl Server {
                     .collect()
             })
             .unwrap_or_default();
+        (files, diagrams)
+    }
+
+    /// The project the request works on.
+    fn project_of(&self, params: &Value) -> Project {
+        let (files, diagrams) = self.inputs_of(params);
         Project::new(&files, self.ids.sidecar()).with_diagrams(diagrams)
     }
 
@@ -243,9 +376,14 @@ impl Server {
                 let mut id = params.get("id").cloned().unwrap_or(Value::Null);
                 if let Value::Object(_) = id {
                     id = json!({"$el": id["$el"].clone()});
-                    resolve_refs(&mut id, &|r| self.find_ref(&dir, r));
-                } else if let Some(q) = id.as_str().and_then(|q| dir.by_qn.get(q)) {
-                    id = Value::String(q.clone());
+                    if let Err(e) = resolve_refs(&mut id, &|r| self.find_ref(&dir, r)) {
+                        return Ok(json!({"refused": e}));
+                    }
+                } else if let Some(q) = id.as_str().filter(|q| !is_valid_id(q)) {
+                    match self.find_ref(&dir, &Value::String(q.to_string())) {
+                        Ok(i) => id = Value::String(i),
+                        Err(e) => return Ok(json!({"refused": e})),
+                    }
                 }
                 let id = id
                     .as_str()
@@ -280,6 +418,40 @@ impl Server {
         }
     }
 
+    /// Why the plan cannot be trusted for a document it edits, or None. An open document must have the version the
+    /// client planned against; a closed one must still have on disk the text the server indexed.
+    fn stale_reason(&self, params: &Value, plan: &sysml_core::edit::Plan) -> Option<String> {
+        let versions = params.get("docVersions").and_then(Value::as_object);
+        for e in &plan.edits {
+            let key = canonical(&e.uri);
+            if self.open.contains(&key) {
+                let want = versions
+                    .and_then(|v| v.iter().find(|(u, _)| canonical(u) == key))
+                    .and_then(|(_, v)| v.as_i64());
+                match (want, self.versions.get(&key)) {
+                    (Some(w), Some(h)) if i64::from(*h) == w => {}
+                    _ => {
+                        return Some(format!(
+                        "{} is open but the edit was not planned against a known version of it.",
+                        e.uri
+                    ))
+                    }
+                }
+            } else if let (Some(path), Some(held)) = (self.paths.get(&key), self.text_of(&key)) {
+                match std::fs::read_to_string(path) {
+                    Ok(disk) if disk == *held => {}
+                    _ => {
+                        return Some(format!(
+                            "{} changed on disk since the server indexed it.",
+                            e.uri
+                        ))
+                    }
+                }
+            }
+        }
+        None
+    }
+
     /// `model/plan`: `{intent, docVersions?, diagrams?}` to `{edit, plan, selection, description}` or `{refused}`.
     /// Nothing is changed: the client applies the edit.
     pub(crate) fn plan_request(&self, params: &Value) -> Result<Value, (ErrorCode, String)> {
@@ -303,24 +475,32 @@ impl Server {
         }
         let dir = self.directory();
         let find = |r: &Value| self.find_ref(&dir, r);
-        resolve_refs(&mut intent, &find);
+        if let Err(e) = resolve_refs(&mut intent, &find) {
+            return Ok(json!({"refused": e}));
+        }
         // Several operations (changes of one element) are planned against the same text and merged.
         let mut items = match intent {
             Value::Array(a) => a,
             one => vec![one],
         };
         for i in &mut items {
-            resolve_names(i, &dir.by_qn);
+            if let Err(e) = resolve_names(i, &find) {
+                return Ok(json!({"refused": e}));
+            }
         }
         let ops: Vec<Op> = items
             .into_iter()
             .map(serde_json::from_value)
             .collect::<Result<_, _>>()
             .map_err(|e| (ErrorCode::InvalidParams, format!("invalid intent: {e}")))?;
-        let project = self.project_of(params);
-        match plan_all(&project, &ops) {
+        let (files, diagrams) = self.inputs_of(params);
+        let project = Project::new(&files, self.ids.sidecar()).with_diagrams(diagrams.clone());
+        match plan_all(&files, self.ids.sidecar(), diagrams, &ops) {
             Err(r) => Ok(json!({"refused": r.refused})),
             Ok(plan) => {
+                if let Some(why) = self.stale_reason(params, &plan) {
+                    return Ok(json!({"refused": why, "stale": true}));
+                }
                 let mut by_uri: Vec<(String, Vec<&sysml_core::edit::TextEdit>)> = Vec::new();
                 for e in &plan.edits {
                     match by_uri.iter_mut().find(|(u, _)| *u == e.uri) {

@@ -74,6 +74,16 @@ describe("rust core routing", () => {
     ]);
   });
 
+  test("a feature a usage inherits is not changed from the usage, and the server is not asked", async () => {
+    const { svc, sent, q } = setup();
+    const mass = q("P::Vehicle::mass");
+    const v = q("P::v");
+    for (const r of [await svc.rename({ element: mass, context: v }, "x"), await svc.setProperties({ element: mass, context: v }, { multiplicity: "[2]" }), await svc.deleteElement({ element: mass, context: v })]) {
+      expect(r.ok).toBe(false);
+    }
+    expect(sent).toEqual([]);
+  });
+
   test("previews are read from the server too", async () => {
     const { host, svc, q } = setup();
     const kinds: unknown[] = [];

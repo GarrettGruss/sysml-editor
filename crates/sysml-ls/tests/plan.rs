@@ -238,7 +238,7 @@ fn plan_merges_several_operations_and_addresses_elements_by_offset() {
             .as_array()
             .unwrap()
             .len(),
-        2
+        1
     );
     assert!(r["description"].as_str().unwrap().contains(';'));
     let text = std::fs::read_to_string(&a).unwrap();
@@ -263,7 +263,11 @@ fn plan_merges_several_operations_and_addresses_elements_by_offset() {
             {"op": "rename", "id": "A::Wheel", "newName": "Rim"}
         ]}),
     );
-    assert!(r["refused"].is_string(), "{r}");
+    // Planned in sequence: the second rename sees the first (by ID), so the element ends up as Rim.
+    assert!(
+        r.get("refused").is_none() && r["description"].as_str().unwrap().contains("Rim"),
+        "{r}"
+    );
     c.stop();
 }
 
@@ -275,7 +279,7 @@ fn create_with_a_type_adds_the_import_and_previews_are_served() {
     let mut c = Client::start(&dir);
     let r = c.request(
         "model/plan",
-        json!({"intent": {"op": "create", "owner": "App::Car", "kind": "part", "name": "w", "type": "Lib::Wheel", "documentation": "front"}}),
+        json!({"intent": {"op": "create", "owner": "App::Car", "kind": "part", "name": "w", "type": "Lib::Wheel", "resolveType": true, "documentation": "front"}}),
     );
     assert!(r.get("refused").is_none(), "{r}");
     let edits = r["plan"]["edits"].as_array().unwrap();
@@ -303,5 +307,153 @@ fn create_with_a_type_adds_the_import_and_previews_are_served() {
     assert!(c
         .try_request("model/preview", json!({"kind": "nope"}))
         .is_err());
+    c.stop();
+}
+
+fn write(dir: &std::path::Path, name: &str, text: &str) -> std::path::PathBuf {
+    let p = dir.join(name);
+    std::fs::write(&p, text).unwrap();
+    p
+}
+
+#[test]
+fn several_operations_are_planned_one_after_the_other() {
+    let dir = tmp("planseq");
+    let a = write(
+        &dir,
+        "a.sysml",
+        "package A {\n  part def Wheel;\n  part def Car { part w; part v; }\n}\n",
+    );
+    let d = write(
+        &dir,
+        "d.sysmld",
+        &serde_json::to_string(
+            &json!({"version": 1, "kind": "general", "root": "A", "sources": [], "nodes": [
+            {"id": "n1", "ref": "A::Wheel"}, {"id": "n2", "ref": "A::Car"}], "edges": []}),
+        )
+        .unwrap(),
+    );
+    let mut c = Client::start(&dir);
+    let r = c.request(
+        "model/plan",
+        json!({"intent": [
+            {"op": "rename", "id": {"$el": "A::Wheel"}, "newName": "Tire"},
+            {"op": "setType", "id": {"$el": "A::Car::w"}, "typeId": {"$el": "A::Wheel"}},
+            {"op": "rename", "id": {"$el": "A::Car"}, "newName": "Auto"}
+        ], "diagrams": [{"uri": format!("file://{}", d.display()), "text": std::fs::read_to_string(&d).unwrap()}]}),
+    );
+    assert!(r.get("refused").is_none(), "{r}");
+    // One edit for the one file, relative to the original text.
+    let edits = r["plan"]["edits"].as_array().unwrap();
+    assert_eq!(edits.len(), 1, "{r}");
+    let text = std::fs::read_to_string(&a).unwrap();
+    let (s, e) = (
+        edits[0]["range"]["start"].as_u64().unwrap() as usize,
+        edits[0]["range"]["end"].as_u64().unwrap() as usize,
+    );
+    let out = format!(
+        "{}{}{}",
+        &text[..s],
+        edits[0]["newText"].as_str().unwrap(),
+        &text[e..]
+    );
+    assert!(out.contains("part def Tire"), "{out}");
+    assert!(out.contains("part w : Tire"), "{out}");
+    assert!(out.contains("part def Auto"), "{out}");
+    // Both renames reach the one diagram update.
+    let ups = r["plan"]["diagramUpdates"].as_array().unwrap();
+    assert_eq!(ups.len(), 1, "{r}");
+    let dt = ups[0]["text"].as_str().unwrap();
+    assert!(dt.contains("A::Tire") && dt.contains("A::Auto"), "{dt}");
+    c.stop();
+}
+
+#[test]
+fn ambiguous_and_unresolved_references_are_refused() {
+    let dir = tmp("planamb");
+    write(&dir, "a.sysml", "package A { part def X; }\n");
+    write(&dir, "b.sysml", "package A { part def X; }\n");
+    let mut c = Client::start(&dir);
+    let r = c.request(
+        "model/plan",
+        json!({"intent": {"op": "rename", "id": {"$el": "A::X"}, "newName": "Y"}}),
+    );
+    let why = r["refused"].as_str().unwrap();
+    assert!(
+        why.contains("ambiguous") && why.contains("a.sysml") && why.contains("b.sysml"),
+        "{r}"
+    );
+    let r = c.request(
+        "model/plan",
+        json!({"intent": {"op": "rename", "id": {"$el": "A::Nope"}, "newName": "Y"}}),
+    );
+    assert!(
+        r["refused"]
+            .as_str()
+            .unwrap()
+            .contains("does not name an element"),
+        "{r}"
+    );
+    c.stop();
+}
+
+#[test]
+fn typed_create_refuses_unresolved_and_ambiguous_types_and_adds_no_existing_import() {
+    let dir = tmp("plantypes");
+    write(&dir, "a.sysml", "package Lib {\n  part def Wheel;\n}\n");
+    write(
+        &dir,
+        "c.sysml",
+        "package Other {\n  part def Gear;\n}\npackage Other2 {\n  part def Gear;\n}\n",
+    );
+    write(&dir, "b.sysml", "package App {\n  private import Lib::*;\n  part def Car;\n}\npackage App2 {\n  private import Other::*;\n  private import Other2::*;\n  part def Bus;\n}\n");
+    let mut c = Client::start(&dir);
+    let r = c.request("model/plan", json!({"intent": {"op": "create", "owner": {"$el": "App::Car"}, "kind": "part", "name": "w", "type": "Wheel", "resolveType": true}}));
+    assert!(r.get("refused").is_none(), "{r}");
+    let all: String = r["plan"]["edits"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["newText"].as_str().unwrap())
+        .collect();
+    assert!(all.contains("part w : Wheel"), "{all}");
+    assert!(
+        !all.contains("import"),
+        "an existing import is not added again: {all}"
+    );
+    let r = c.request("model/plan", json!({"intent": {"op": "create", "owner": {"$el": "App::Car"}, "kind": "part", "name": "w", "type": "Nope", "resolveType": true}}));
+    assert!(
+        r["refused"].as_str().unwrap().contains("does not resolve"),
+        "{r}"
+    );
+    let r = c.request("model/plan", json!({"intent": {"op": "create", "owner": {"$el": "App2::Bus"}, "kind": "part", "name": "g", "type": "Gear", "resolveType": true}}));
+    let why = r["refused"].as_str().unwrap_or("");
+    assert!(
+        why.contains("ambiguous") && why.contains("Other::Gear") && why.contains("Other2::Gear"),
+        "{r}"
+    );
+    c.stop();
+}
+
+#[test]
+fn a_plan_for_an_open_or_changed_document_is_checked_against_what_the_server_holds() {
+    let dir = tmp("planstale");
+    let a = write(&dir, "a.sysml", "package A {\n  part def Wheel;\n}\n");
+    let mut c = Client::start(&dir);
+    let rename = json!({"op": "rename", "id": {"$el": "A::Wheel"}, "newName": "Tire"});
+    // An open document needs the version the client planned against.
+    let ua = format!("file://{}", a.display());
+    c.notify(
+        "textDocument/didOpen",
+        json!({"textDocument": {"uri": ua, "languageId": "sysml", "version": 1, "text": "package A {\n  part def Wheel;\n}\n"}}),
+    );
+    c.changed();
+    let r = c.request("model/plan", json!({"intent": rename}));
+    assert_eq!(r["stale"], true, "{r}");
+    let r = c.request(
+        "model/plan",
+        json!({"intent": rename, "docVersions": {ua: 1}}),
+    );
+    assert!(r["edit"].is_object(), "{r}");
     c.stop();
 }

@@ -130,6 +130,23 @@ mod tests {
             .is_empty());
     }
 
+    /// Guard against a build with a missing library: unless it was explicitly allowed, the snapshot holds the
+    /// library documents and resolves `ScalarValues::Real`.
+    #[test]
+    fn embedded_snapshot_has_the_library() {
+        if std::env::var("SYSML_ALLOW_EMPTY_LIBRARY").is_ok_and(|v| v == "1") {
+            return;
+        }
+        let lib = Library::load_embedded().expect("snapshot decodes");
+        assert!(
+            lib.docs.len() > 50,
+            "only {} library documents",
+            lib.docs.len()
+        );
+        let ws = crate::workspace::Workspace::with_embedded_library();
+        assert!(!ws.with_qualified_name("ScalarValues::Real").is_empty());
+    }
+
     #[test]
     fn corrupt_snapshot_is_rejected() {
         let mut bytes = SNAPSHOT.to_vec();

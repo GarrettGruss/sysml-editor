@@ -556,7 +556,7 @@ export class ModelService {
               position = i === 0 ? "start" : { after: ref(ownerNow.members[i - 1]!) };
             }
             const kw = spec.ref ? `ref ${spec.kind}` : spec.kind;
-            const base: ServerIntent = { op: "create", owner: ref(ownerNow), kind: kw, ...(spec.name !== undefined ? { name: spec.name } : {}), ...(spec.shortName ? { shortName: spec.shortName } : {}), ...(spec.type?.trim() ? { type: spec.type.trim() } : {}), ...(spec.multiplicity ? { multiplicity: spec.multiplicity } : {}), ...(spec.direction ? { direction: spec.direction } : {}), ...(spec.documentation ? { documentation: spec.documentation } : {}), ...(spec.value !== undefined ? { value: valueExpr(spec.value) } : {}), position };
+            const base: ServerIntent = { op: "create", owner: ref(ownerNow), kind: kw, ...(spec.name !== undefined ? { name: spec.name } : {}), ...(spec.shortName ? { shortName: spec.shortName } : {}), ...(spec.type?.trim() ? { type: spec.type.trim(), resolveType: true } : {}), ...(spec.multiplicity ? { multiplicity: spec.multiplicity } : {}), ...(spec.direction ? { direction: spec.direction } : {}), ...(spec.documentation ? { documentation: spec.documentation } : {}), ...(spec.value !== undefined ? { value: valueExpr(spec.value) } : {}), position };
             return this.srv(spec.metadata?.length ? { op: "withMetadata", base, owner: ref(ownerNow), keyword: spec.kind, specs: spec.metadata } : base);
           }
           if (!spec.documentation && !spec.metadata?.length && spec.value === undefined) return planInsertMember(this.index, ownerNow, memberSpec, at);
