@@ -598,7 +598,8 @@ impl Server {
             }
             "sysml/tool" => {
                 // The agent tools (design D128): `{name, arguments}`. A write tool also returns
-                // its plan (edits as byte offsets) for the client to apply.
+                // its plan (edits as byte offsets) for the client to apply. `trusted` is the
+                // client's workspace trust; absent means untrusted, so write tools refuse.
                 let name = params
                     .get("name")
                     .and_then(Value::as_str)
@@ -619,11 +620,15 @@ impl Server {
                         })
                     })
                     .collect();
-                let project =
-                    sysml_core::edit::Project::new(&files, &sysml_core::ids::Sidecar::default());
+                let trusted = params
+                    .get("trusted")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false);
+                // The IDs in plans are the server's: the project reconciles against its sidecar.
+                let project = sysml_core::edit::Project::new(&files, self.ids.sidecar());
                 let ctx = sysml_core::tools::ToolContext {
                     project: &project,
-                    trusted: true,
+                    trusted,
                 };
                 let out = sysml_core::tools::call(&ctx, name, &args);
                 Ok(serde_json::json!({
