@@ -451,7 +451,7 @@ fn load_sidecar(ws: &Path) -> Sidecar {
 
 fn path_of_uri(uri: &str) -> PathBuf {
     let rest = uri.strip_prefix("file://").unwrap_or(uri);
-    PathBuf::from(decode_path(rest))
+    PathBuf::from(crate::headless::drive_path(&decode_path(rest)))
 }
 
 fn write_file(path: &Path, text: &str) -> std::io::Result<()> {

@@ -50,7 +50,9 @@ pub fn rel(root: &Path, p: &Path) -> String {
 }
 
 pub fn uri_of(p: &Path) -> String {
-    format!("file://{}", p.to_string_lossy().replace('\\', "/"))
+    let s = p.to_string_lossy().replace('\\', "/");
+    let lead = if s.starts_with('/') { "" } else { "/" }; // file:///C:/x on Windows
+    format!("file://{lead}{s}")
 }
 
 pub fn path_of(uri: &str) -> PathBuf {
@@ -69,7 +71,18 @@ pub fn path_of(uri: &str) -> PathBuf {
         out.push(b[i]);
         i += 1;
     }
-    PathBuf::from(String::from_utf8_lossy(&out).to_string())
+    let s = String::from_utf8_lossy(&out).to_string();
+    PathBuf::from(drive_path(&s))
+}
+
+/// `/C:/x` (the path part of a Windows file URI) becomes `C:/x`; other paths are unchanged.
+pub fn drive_path(s: &str) -> &str {
+    let b = s.as_bytes();
+    if cfg!(windows) && b.len() >= 3 && b[0] == b'/' && b[1].is_ascii_alphabetic() && b[2] == b':' {
+        &s[1..]
+    } else {
+        s
+    }
 }
 
 fn now() -> u64 {
