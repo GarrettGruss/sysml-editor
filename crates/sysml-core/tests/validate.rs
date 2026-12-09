@@ -1,0 +1,236 @@
+//! Name resolution and validation against the embedded standard library (task 1.5, #494).
+//! The corpus test needs the `fixtures/` submodules; it is skipped when they are absent.
+
+use std::path::{Path, PathBuf};
+use sysml_core::model::ElementTree;
+use sysml_core::parser::{parse_with, Dialect};
+use sysml_core::resolve::Resolver;
+use sysml_core::validate::{validate_document, Diagnostic, Severity};
+use sysml_core::workspace::Workspace;
+
+const URI: &str = "file:///w/a.sysml";
+
+fn workspace(src: &str) -> Workspace {
+    let mut ws = Workspace::with_embedded_library();
+    let parsed = parse_with(src, Dialect::SysML);
+    assert!(parsed.is_clean(), "{:?}", parsed.errors);
+    ws.set_document(URI, ElementTree::build(&parsed.cst));
+    ws
+}
+
+fn have_library() -> bool {
+    !Workspace::with_embedded_library().library().is_empty()
+}
+
+fn diagnostics(src: &str) -> Vec<Diagnostic> {
+    let ws = workspace(src);
+    validate_document(&ws, URI, src, &[])
+}
+
+fn messages(src: &str) -> Vec<String> {
+    diagnostics(src).into_iter().map(|d| d.message).collect()
+}
+
+#[test]
+fn library_is_embedded() {
+    let ws = Workspace::with_embedded_library();
+    if ws.library().is_empty() {
+        eprintln!("library fixtures absent at build time; skipped");
+        return;
+    }
+    assert!(!ws.roots_named("ScalarValues").is_empty());
+    assert!(!ws.roots_named("ISQ").is_empty());
+}
+
+#[test]
+fn unresolved_type_warns_on_the_name() {
+    let d = diagnostics("package P {\n  part x : Missing;\n}");
+    assert_eq!(d.len(), 1);
+    assert_eq!(d[0].severity, Severity::Warning);
+    assert_eq!(d[0].code, "unresolved-name");
+    assert_eq!((d[0].start.line, d[0].start.column), (1, 11));
+    assert_eq!(d[0].end.column - d[0].start.column, "Missing".len() as u32);
+    assert_eq!(
+        d[0].message,
+        "Unresolved type 'Missing': no element with that name is visible here"
+    );
+}
+
+#[test]
+fn resolves_owned_imported_and_library_names() {
+    if !have_library() {
+        return;
+    }
+    let src = "package P {
+  import ScalarValues::*;
+  part def A { attribute n : Integer; attribute r : ScalarValues::Real; }
+  part a : A;
+  package Q { part b : A; part c : P::A; }
+}";
+    assert_eq!(messages(src), Vec::<String>::new());
+}
+
+#[test]
+fn private_imports_are_not_re_exported() {
+    if !have_library() {
+        return;
+    }
+    let src = "package L { private import ScalarValues::*; }
+package U { import L::*; attribute x : Integer; }";
+    assert_eq!(messages(src).len(), 1);
+    let src = "package L { public import ScalarValues::*; }
+package U { import L::*; attribute x : Integer; }";
+    assert_eq!(messages(src), Vec::<String>::new());
+}
+
+#[test]
+fn recursive_import_and_alias() {
+    let src = "package L { package In { part def D; } alias Short for In::D; }
+package U { import L::**; part d : D; }
+package V { import L::*; part s : Short; }";
+    assert_eq!(messages(src), Vec::<String>::new());
+}
+
+#[test]
+fn inherited_members_resolve_through_specialization() {
+    let src = "package P {
+  part def Base { part wheel; }
+  part def Sub :> Base { part w2 :> wheel; }
+}";
+    assert_eq!(messages(src), Vec::<String>::new());
+}
+
+#[test]
+fn resolves_via_resolver_api() {
+    let ws = workspace("package P { part def A; package Q { part def B :> A; } }");
+    let r = Resolver::new(&ws);
+    let slot = ws.slot_of(URI).unwrap();
+    let q = ws
+        .doc_roots(slot)
+        .flat_map(|p| ws.members(p))
+        .find(|m| ws.el(*m).kind == "package")
+        .unwrap();
+    let a = r.resolve("P::A", q).unwrap();
+    assert_eq!(ws.el(a).name.as_deref(), Some("A"));
+    assert!(r.resolve("Nope", q).is_none());
+}
+
+#[test]
+fn incomplete_redefinition_is_an_error() {
+    let m = messages("package P { part def A { part x :>> nothing; } }");
+    assert!(
+        m.iter()
+            .any(|m| m.contains("[validateRedefinitionComplete]")),
+        "{m:?}"
+    );
+}
+
+#[test]
+fn multiplicity_and_direction_rules() {
+    let src = "package P {
+  part def A { in attribute v [0..1]; part p [1..2]; }
+  part def B :> A { out attribute :>> v [0..1]; part :>> p [1..5]; }
+}";
+    let m = messages(src);
+    assert!(
+        m.iter()
+            .any(|m| m.contains("[validateRedefinitionDirectionConformance]")),
+        "{m:?}"
+    );
+    assert!(
+        m.iter()
+            .any(|m| m.contains("[validateRedefinitionMultiplicityConformance]")),
+        "{m:?}"
+    );
+    let m = messages("package P { part def A { part p [3..1]; } }");
+    assert!(
+        m.iter().any(|m| m.contains("[validateMultiplicityBounds]")),
+        "{m:?}"
+    );
+}
+
+#[test]
+fn expression_names_are_checked() {
+    let m = messages("package P { part def Q { attribute v = missingVal + 1; } }");
+    assert_eq!(m.len(), 1);
+    assert!(m[0].contains("'missingVal' in expression"), "{m:?}");
+}
+
+#[test]
+fn syntax_errors_replace_other_diagnostics() {
+    let src = "package P { part def ; ";
+    let mut ws = Workspace::with_embedded_library();
+    let parsed = parse_with(src, Dialect::SysML);
+    assert!(!parsed.errors.is_empty());
+    ws.set_document(URI, ElementTree::build(&parsed.cst));
+    let d = validate_document(&ws, URI, src, &parsed.errors);
+    assert!(!d.is_empty() && d.iter().all(|d| d.code == "syntax-error"));
+}
+
+fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let mut entries: Vec<_> = rd.flatten().map(|e| e.path()).collect();
+    entries.sort();
+    for p in entries {
+        if p.is_dir() {
+            collect(&p, out);
+        } else if p.extension().and_then(|e| e.to_str()) == Some("sysml") {
+            out.push(p);
+        }
+    }
+}
+
+/// No panic anywhere in the release examples, and few specification errors (the TypeScript
+/// validator reports the same ones, see scripts/compare-diagnostics.ts).
+#[test]
+fn release_examples_validate_without_panics() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/sysml-v2-release");
+    let mut files = Vec::new();
+    collect(&root.join("sysml/src"), &mut files);
+    if files.is_empty() {
+        eprintln!("fixtures absent; skipped");
+        return;
+    }
+    let mut ws = Workspace::with_embedded_library();
+    let mut checked = 0;
+    let mut errors = 0;
+    for f in files {
+        let text = std::fs::read_to_string(&f).unwrap();
+        let parsed = parse_with(&text, Dialect::SysML);
+        if !parsed.is_clean() {
+            continue;
+        }
+        let uri = format!("file://{}", f.display());
+        ws.set_document(&uri, ElementTree::build(&parsed.cst));
+        let d = validate_document(&ws, &uri, &text, &[]);
+        ws.remove_document(&uri);
+        errors += d.iter().filter(|d| d.severity == Severity::Error).count();
+        checked += 1;
+    }
+    assert!(checked > 50, "only {checked} files checked");
+    assert_eq!(errors, 3, "specification errors in the release examples");
+}
+
+/// Dense mutual wildcard imports must not make resolution exponential.
+#[test]
+fn dense_mutual_recursive_imports_resolve_fast() {
+    let n = 12;
+    let mut src = String::new();
+    for i in 0..n {
+        src.push_str(&format!("package P{i} {{\n  part def D{i};\n"));
+        for j in (0..n).filter(|j| *j != i) {
+            src.push_str(&format!(
+                "  public import P{j}::**;\n  public import P{j}::*;\n"
+            ));
+        }
+        src.push_str("}\n");
+    }
+    src.push_str("package U { import P0::*; part a : D11; part b : Missing; }\n");
+    let start = std::time::Instant::now();
+    let m = messages(&src);
+    let secs = start.elapsed().as_secs_f64();
+    assert_eq!(m.len(), 1, "{m:?}");
+    assert!(secs < 1.0, "took {secs:.2} s");
+}

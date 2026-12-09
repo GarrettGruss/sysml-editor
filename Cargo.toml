@@ -7,3 +7,7 @@ version = "0.9.0"
 edition = "2021"
 license = "MIT"
 publish = false
+
+# The snapshot build script compiles the parser; keep it fast in debug builds.
+[profile.dev.build-override]
+opt-level = 3

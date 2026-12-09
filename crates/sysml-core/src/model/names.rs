@@ -53,6 +53,121 @@ pub fn quote_name(name: &str) -> String {
     out
 }
 
+/// Split a qualified name as written (`A::'b c'::d`, `a.b`) into unquoted segments. A leading
+/// `$::` global marker is returned as the segment `$`.
+pub fn split_qualified(text: &str) -> Vec<String> {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let mut have = false;
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        if c == '\'' {
+            let mut j = i + 1;
+            while j < chars.len() && chars[j] != '\'' {
+                j += if chars[j] == '\\' { 2 } else { 1 };
+            }
+            let end = (j + 1).min(chars.len());
+            let slice: String = chars[i..end].iter().collect();
+            cur.push_str(&unquote_name(&slice));
+            have = true;
+            i = j + 1;
+        } else if c == ':' && chars.get(i + 1) == Some(&':') {
+            if have {
+                out.push(std::mem::take(&mut cur));
+            }
+            cur.clear();
+            have = false;
+            i += 2;
+        } else if c == '.' {
+            if have {
+                out.push(std::mem::take(&mut cur));
+            }
+            cur.clear();
+            have = false;
+            i += 1;
+        } else if c.is_whitespace() {
+            i += 1;
+        } else {
+            cur.push(c);
+            have = true;
+            i += 1;
+        }
+    }
+    if have {
+        out.push(cur);
+    }
+    out
+}
+
+/// A plain qualified name: identifiers or quoted names joined by `::`, optionally after `$::`.
+/// Feature chains and expressions are not plain.
+pub fn is_plain_qualified(s: &str) -> bool {
+    let b = s.as_bytes();
+    let mut i = 0;
+    if s.starts_with("$::") {
+        i = 3;
+    }
+    loop {
+        match b.get(i) {
+            Some(c) if c.is_ascii_alphabetic() || *c == b'_' => {
+                while b
+                    .get(i)
+                    .is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_')
+                {
+                    i += 1;
+                }
+            }
+            Some(b'\'') => {
+                i += 1;
+                loop {
+                    match b.get(i) {
+                        None => return false,
+                        Some(b'\\') => i += 2,
+                        Some(b'\'') => {
+                            i += 1;
+                            break;
+                        }
+                        Some(_) => i += 1,
+                    }
+                }
+            }
+            _ => return false,
+        }
+        if i == b.len() {
+            return true;
+        }
+        if b[i..].starts_with(b"::") {
+            i += 2;
+        } else {
+            return false;
+        }
+    }
+}
+
+/// A single plain segment (identifier or quoted name).
+pub fn is_simple_name(s: &str) -> bool {
+    let b = s.as_bytes();
+    match b.first() {
+        Some(c) if c.is_ascii_alphabetic() || *c == b'_' => {
+            b.iter().all(|c| c.is_ascii_alphanumeric() || *c == b'_')
+        }
+        Some(b'\'') => {
+            let mut i = 1;
+            while i < b.len() {
+                match b[i] {
+                    b'\\' => i += 2,
+                    b'\'' => return i + 1 == b.len(),
+                    _ => i += 1,
+                }
+            }
+            false
+        }
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
