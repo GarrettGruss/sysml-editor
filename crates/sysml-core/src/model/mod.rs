@@ -97,6 +97,44 @@ pub struct Element {
     pub scope_names: Vec<String>,
 }
 
+/// Add the names `e` refers to (see [`ElementTree::referenced_names`]) to `out`.
+pub fn element_referenced_names(e: &Element, out: &mut std::collections::HashSet<String>) {
+    let mut add = |text: &str| {
+        for seg in text.split("::").flat_map(|s| s.split('.')) {
+            let u = unquote_name(seg.trim().trim_start_matches('~'));
+            if !u.is_empty() {
+                out.insert(u);
+            }
+        }
+        for run in text.split(|c: char| !(c.is_alphanumeric() || c == '_')) {
+            if !run.is_empty() {
+                out.insert(run.to_string());
+            }
+        }
+    };
+    for list in [
+        &e.types,
+        &e.specializes,
+        &e.subsets,
+        &e.redefines,
+        &e.references,
+        &e.ends,
+    ] {
+        for t in list {
+            add(t);
+        }
+    }
+    if let Some(a) = &e.alias_for {
+        add(a);
+    }
+    if let Some(i) = &e.import_info {
+        add(&i.target);
+    }
+    for r in &e.expression_refs {
+        add(&r.name);
+    }
+}
+
 /// `public`, `private` or `protected` as written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Visibility {
@@ -165,6 +203,31 @@ impl ElementTree {
 
     pub fn get(&self, id: ElementId) -> &Element {
         &self.elements[id]
+    }
+
+    /// Every name and short name this tree declares.
+    pub fn declared_names(&self) -> std::collections::HashSet<String> {
+        let mut out = std::collections::HashSet::new();
+        for e in &self.elements {
+            if let Some(n) = &e.name {
+                out.insert(n.clone());
+            }
+            if let Some(n) = &e.short_name {
+                out.insert(n.clone());
+            }
+        }
+        out
+    }
+
+    /// A superset of the names this tree refers to: every `::` and `.` segment (unquoted) and
+    /// every identifier run of its type, specialization, redefinition, alias, end, import and
+    /// expression references. Used for the name-to-files reverse index (design D130).
+    pub fn referenced_names(&self) -> std::collections::HashSet<String> {
+        let mut out = std::collections::HashSet::new();
+        for e in &self.elements {
+            element_referenced_names(e, &mut out);
+        }
+        out
     }
 
     /// Compact golden JSON, the same shape as `scripts/dump-element-tree.ts`.
