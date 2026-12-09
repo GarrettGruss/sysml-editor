@@ -40,6 +40,33 @@ type BoxError = Box<dyn std::error::Error + Send + Sync>;
 mod hub;
 pub mod socket;
 
+/// True when `path` lies inside one of `roots`. The nearest existing ancestor of `path` is
+/// resolved (symlinks, `..`), so neither a `../` path nor a symlinked folder can leave a root.
+pub fn contained(path: &Path, roots: &[PathBuf]) -> bool {
+    let mut probe = path.to_path_buf();
+    let mut rest = Vec::new();
+    let base = loop {
+        if let Ok(c) = std::fs::canonicalize(&probe) {
+            break c;
+        }
+        match (probe.file_name().map(|n| n.to_os_string()), probe.parent()) {
+            (Some(n), Some(p)) => {
+                rest.push(n);
+                probe = p.to_path_buf();
+            }
+            _ => return false,
+        }
+    };
+    // What does not exist yet must not climb out again.
+    if rest.iter().any(|n| n == ".." || n == ".") {
+        return false;
+    }
+    let full = rest.iter().rev().fold(base, |acc, n| acc.join(n));
+    roots
+        .iter()
+        .any(|r| std::fs::canonicalize(r).is_ok_and(|r| full.starts_with(&r)))
+}
+
 /// Called once the workspace roots are known and the socket listens (`None`: no socket on this
 /// platform); returns the discovery records written, which are removed when the server exits.
 pub type OnListen = Box<dyn FnOnce(&[PathBuf], Option<&str>) -> Vec<PathBuf>>;
@@ -120,7 +147,13 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
     let mut records = Vec::new();
     let _listener = match on_listen {
         Some(f) => {
-            let l = socket::listen(sock_tx).ok();
+            let l = match socket::listen(sock_tx) {
+                Ok(l) => Some(l),
+                Err(e) => {
+                    eprintln!("sysml server: cannot listen on a local socket, `sysml mcp` will run headless: {e}");
+                    None
+                }
+            };
             records = f(&roots, l.as_ref().map(|l| l.path.as_str()));
             l
         }
@@ -295,6 +328,8 @@ struct Server {
     touch: BTreeSet<String>,
     /// The first workspace root: home of `.sysml/ids.json` and base of the paths stored in it.
     root: Option<PathBuf>,
+    /// Every workspace root: plans are never written outside them.
+    roots: Vec<PathBuf>,
     /// Since when the sidecar has unsaved changes (saved after a quiet moment).
     ids_dirty_since: Option<Instant>,
     /// The client answers `sysml/applyPlan` and `sysml/uiTool` (it declared `reverseRequests`).
@@ -324,6 +359,7 @@ impl Server {
             ids: Default::default(),
             touch: BTreeSet::new(),
             root: roots.first().cloned(),
+            roots: roots.clone(),
             ids_dirty_since: None,
             reverse: false,
             client_trust: None,
@@ -618,7 +654,21 @@ impl Server {
                 })
             })
             .collect();
-        let project = sysml_core::edit::Project::new(&files, self.ids.sidecar());
+        // Version 1 diagram files on disk, whose qualified-name references a plan keeps in step.
+        let mut diagrams = Vec::new();
+        for r in &self.roots {
+            collect_diagrams(r, &mut diagrams);
+        }
+        let diagrams = diagrams
+            .into_iter()
+            .filter_map(|p| {
+                let text = std::fs::read_to_string(&p).ok()?;
+                let uri = url::Url::from_file_path(&p).ok()?.to_string();
+                Some(sysml_core::edit::LoadedDiagram::new(uri, text))
+            })
+            .collect();
+        let project =
+            sysml_core::edit::Project::new(&files, self.ids.sidecar()).with_diagrams(diagrams);
         let ctx = sysml_core::tools::ToolContext {
             project: &project,
             trusted,
@@ -645,6 +695,18 @@ impl Server {
                 .cloned()
                 .or_else(|| uri_to_path(uri))
                 .ok_or_else(|| format!("{uri} is not a file"))
+        };
+        let roots = self.roots.clone();
+        let path_of = |uri: &str| -> Result<PathBuf, String> {
+            let p = path_of(uri)?;
+            if contained(&p, &roots) {
+                Ok(p)
+            } else {
+                Err(format!(
+                    "{} is outside the workspace and is not written.",
+                    p.display()
+                ))
+            }
         };
         let mut writes: Vec<(PathBuf, String)> = Vec::new();
         for (uri, edits) in &by_uri {
@@ -1149,6 +1211,24 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// A plain `file:` URI: no authority, query or fragment.
+/// Every `.sysmld` file under `dir` (hidden folders, node_modules and target skipped).
+fn collect_diagrams(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for e in rd.flatten() {
+        let p = e.path();
+        let name = e.file_name().to_string_lossy().to_string();
+        if p.is_dir() {
+            if !name.starts_with('.') && name != "node_modules" && name != "target" {
+                collect_diagrams(&p, out);
+            }
+        } else if p.extension().and_then(|x| x.to_str()) == Some("sysmld") {
+            out.push(p);
+        }
+    }
+}
+
 fn parse_file_uri(uri: &str) -> Option<url::Url> {
     let u = url::Url::parse(uri).ok()?;
     let plain = u.scheme() == "file"

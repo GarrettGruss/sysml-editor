@@ -35,7 +35,7 @@ import { showError, showInfo } from "./ui-messages.js";
 import { RustTreeProvider } from "./client/model-tree.js";
 import { RustModelTree, type TreeNodeDto } from "./client/model-requests.js";
 import { startCompare, type CompareHandle } from "./client/compare-glue.js";
-import { applyRustPlan, runUiTool } from "./client/reverse-requests.js";
+import { applyRustPlan, isInside, runUiTool } from "./client/reverse-requests.js";
 import { configuredCore, promptReloadOnCoreChange, startRustClient, type RustClient } from "./client/index.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
@@ -142,10 +142,23 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     rustClient.reverse = {
       applyPlan: ({ plan }) =>
         applyRustPlan(plan, {
+          contained: (u) => {
+            const uri = vscode.Uri.parse(u);
+            return uri.scheme === "file" && isInside(uri.fsPath, folders().map((f) => f.fsPath));
+          },
           currentText: (u) => modelHost.currentText(u),
           applyAndSave: (e, s) => modelHost.applyAndSave(e, s),
           createFiles: (f) => modelHost.createFiles(f),
-          writeFile: async (u, t) => void (await vscode.workspace.fs.writeFile(vscode.Uri.parse(u), new TextEncoder().encode(t))),
+          removeFiles: (u) => modelHost.removeFiles(u),
+          diagramOpen: (u) => !!diagrams.openDocument(vscode.Uri.parse(u)),
+          followOpenDiagram: async (u, t) => void (await diagrams.followPlannedUpdate(vscode.Uri.parse(u), t)),
+          writeDiagramFiles: (d) => modelHost.writeDiagramFiles(d),
+          restoreText: async (u, text) => {
+            const doc = await vscode.workspace.openTextDocument(vscode.Uri.parse(u));
+            const we = new vscode.WorkspaceEdit();
+            we.replace(doc.uri, new vscode.Range(doc.positionAt(0), doc.positionAt(doc.getText().length)), text);
+            if (await vscode.workspace.applyEdit(we)) await doc.save();
+          },
         }),
       uiTool: (p) => runUiTool(p, (name, input) => agent.call(name, input)),
     };

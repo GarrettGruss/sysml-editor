@@ -94,6 +94,10 @@ async function runRustCore(version: string, root: string, core: "rust" | "compar
   mkdirSync(workspace, { recursive: true });
   writeFileSync(path.join(workspace, "unresolved.sysml"), "package P {\n  part def A :> Missing;\n}\n");
   writeFileSync(path.join(workspace, "vehicle.sysml"), "package Vehicle {\n  part def Car {\n    part wheel : Wheel[4];\n  }\n  part def Wheel;\n}\n");
+  writeFileSync(
+    path.join(workspace, "vehicle.sysmld"),
+    JSON.stringify({ version: 1, kind: "general", root: "Vehicle", sources: ["vehicle.sysml"], nodes: [{ id: "n1", ref: "Vehicle::Car", x: 40, y: 40 }, { id: "n2", ref: "Vehicle::Wheel", x: 300, y: 40 }], edges: [] }, null, 2) + "\n",
+  );
   mkdirSync(path.join(userData, "User"), { recursive: true });
   writeFileSync(path.join(userData, "User", "settings.json"), JSON.stringify({ "workbench.localHistory.enabled": false, "sysml.core": core }, null, 2) + "\n");
   await runTests({

@@ -208,6 +208,31 @@ pub fn write_record(
     Ok(path)
 }
 
+/// True when the record has no socket or its socket accepts a connection.
+fn socket_accepts(r: &Record) -> bool {
+    #[cfg(unix)]
+    if let Some(s) = &r.socket {
+        return std::os::unix::net::UnixStream::connect(s).is_ok();
+    }
+    let _ = r;
+    true
+}
+
+/// Remove a dead server's socket and the private directory the server made for it.
+fn remove_socket(r: &Record) {
+    let Some(s) = &r.socket else { return };
+    let sock = Path::new(s);
+    let _ = fs::remove_file(sock);
+    if let Some(dir) = sock.parent() {
+        if dir
+            .file_name()
+            .is_some_and(|n| n.to_string_lossy().starts_with("sysml-"))
+        {
+            let _ = fs::remove_dir(dir);
+        }
+    }
+}
+
 /// Read every live record of a workspace; delete records of dead processes.
 pub fn live_records(workspace: &Path) -> Vec<Record> {
     let mut out = Vec::new();
@@ -221,8 +246,12 @@ pub fn live_records(workspace: &Path) -> Vec<Record> {
         }
         let path = e.path();
         match fs::read_to_string(&path).ok().and_then(|t| parse(&t)) {
-            Some(r) if is_live(&r) => out.push(r),
-            _ => {
+            Some(r) if is_live(&r) && socket_accepts(&r) => out.push(r),
+            Some(r) => {
+                let _ = fs::remove_file(&path);
+                remove_socket(&r);
+            }
+            None => {
                 let _ = fs::remove_file(&path);
             }
         }

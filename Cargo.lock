@@ -1289,6 +1289,7 @@ name = "sysml-ls"
 version = "0.9.0"
 dependencies = [
  "crossbeam-channel",
+ "libc",
  "lsp-server",
  "lsp-types",
  "notify",

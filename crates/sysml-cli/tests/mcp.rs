@@ -212,23 +212,6 @@ mod connected {
         std::fs::write(dir.join(file), v.to_string()).unwrap();
     }
 
-    fn frame(r: &mut impl BufRead) -> Value {
-        let mut len = 0;
-        loop {
-            let mut l = String::new();
-            r.read_line(&mut l).unwrap();
-            if l.trim().is_empty() {
-                break;
-            }
-            if let Some(v) = l.trim().strip_prefix("Content-Length:") {
-                len = v.trim().parse().unwrap();
-            }
-        }
-        let mut b = vec![0; len];
-        r.read_exact(&mut b).unwrap();
-        serde_json::from_slice(&b).unwrap()
-    }
-
     fn send(w: &mut impl Write, v: &Value) {
         let b = v.to_string();
         write!(w, "Content-Length: {}\r\n\r\n{b}", b.len()).unwrap();
@@ -238,14 +221,28 @@ mod connected {
     /// A stand-in for the workspace server: answers `initialize` and `sysml/tool`, and reports
     /// the tool calls it saw.
     fn fake_server(sock: &std::path::Path) -> mpsc::Receiver<Value> {
-        let l = UnixListener::bind(sock).unwrap();
+        serve_on(UnixListener::bind(sock).unwrap())
+    }
+
+    fn serve_on(l: UnixListener) -> mpsc::Receiver<Value> {
         let (tx, rx) = mpsc::channel();
+        // Every connection is served (discovery probes the socket with one that closes at once).
         std::thread::spawn(move || {
-            let Ok((s, _)) = l.accept() else { return };
+            for s in l.incoming() {
+                let Ok(s) = s else { return };
+                let tx = tx.clone();
+                std::thread::spawn(move || serve_conn(s, tx));
+            }
+        });
+        rx
+    }
+
+    fn serve_conn(s: std::os::unix::net::UnixStream, tx: mpsc::Sender<Value>) {
+        {
             let mut r = BufReader::new(s.try_clone().unwrap());
             let mut w = s;
             loop {
-                let m = frame(&mut r);
+                let Some(m) = try_frame(&mut r) else { return };
                 let Some(id) = m.get("id") else { continue };
                 match m["method"].as_str().unwrap() {
                     "initialize" => send(
@@ -265,8 +262,26 @@ mod connected {
                     _ => {}
                 }
             }
-        });
-        rx
+        }
+    }
+
+    fn try_frame(r: &mut impl BufRead) -> Option<Value> {
+        let mut len = 0;
+        loop {
+            let mut l = String::new();
+            if r.read_line(&mut l).ok()? == 0 {
+                return None;
+            }
+            if l.trim().is_empty() {
+                break;
+            }
+            if let Some(v) = l.trim().strip_prefix("Content-Length:") {
+                len = v.trim().parse().ok()?;
+            }
+        }
+        let mut b = vec![0; len];
+        r.read_exact(&mut b).ok()?;
+        serde_json::from_slice(&b).ok()
     }
 
     #[test]
@@ -311,10 +326,15 @@ mod connected {
         assert_eq!(v["data"]["servers"][0]["devHost"], true);
     }
 
-    fn two_servers(tag: &str) -> (Ws, Child, std::path::PathBuf, std::path::PathBuf) {
+    /// Two live records whose sockets accept (a record whose socket does not is dead).
+    fn two_servers(tag: &str) -> (Ws, Child, UnixListener, UnixListener) {
         let ws = Ws::new(tag);
         let other = Command::new("sleep").arg("60").spawn().unwrap();
         let (s1, s2) = (ws.0.join("one.sock"), ws.0.join("two.sock"));
+        let (l1, l2) = (
+            UnixListener::bind(&s1).unwrap(),
+            UnixListener::bind(&s2).unwrap(),
+        );
         record(&ws, "server.json", std::process::id(), false, s1.to_str());
         record(
             &ws,
@@ -323,12 +343,12 @@ mod connected {
             true,
             s2.to_str(),
         );
-        (ws, other, s1, s2)
+        (ws, other, l1, l2)
     }
 
     #[test]
     fn ambiguity_exits_4_with_a_listing() {
-        let (ws, mut other, _, _) = two_servers("amb");
+        let (ws, mut other, _l1, _l2) = two_servers("amb");
         let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
             .args(["mcp", "--workspace", ws.path()])
             .env_remove("SYSML_SERVER_PID")
@@ -351,8 +371,8 @@ mod connected {
 
     #[test]
     fn prefer_dev_and_pid_choose() {
-        let (ws, mut other, s1, s2) = two_servers("choose");
-        let rx2 = fake_server(&s2);
+        let (ws, mut other, l1, l2) = two_servers("choose");
+        let rx2 = serve_on(l2);
         let mut c = spawn(&ws, &["--prefer-dev"]);
         c.init();
         let r = c.tool("sysml_list_files", json!({}));
@@ -360,7 +380,7 @@ mod connected {
         assert!(rx2.recv().is_ok());
         drop(c);
         // By pid: the installed one, listening on s1.
-        let rx1 = fake_server(&s1);
+        let rx1 = serve_on(l1);
         let pid = std::process::id().to_string();
         let mut c = spawn(&ws, &["--pid", &pid]);
         c.init();
@@ -398,4 +418,86 @@ fn install_registers_in_mcp_json_and_keeps_other_servers() {
         serde_json::from_str(&std::fs::read_to_string(ws.0.join(".mcp.json")).unwrap()).unwrap();
     assert_eq!(cfg["mcpServers"]["other"]["command"], "x");
     assert_eq!(cfg["mcpServers"]["sysml"]["args"][0], "mcp");
+}
+
+#[test]
+fn install_never_overwrites_an_unreadable_or_invalid_config() {
+    let ws = Ws::new("install-bad");
+    let cfg = ws.0.join(".mcp.json");
+    let run = || {
+        Command::new(env!("CARGO_BIN_EXE_sysml"))
+            .args(["mcp", "install", "--workspace", ws.path()])
+            .output()
+            .unwrap()
+    };
+    std::fs::write(&cfg, "{ not json").unwrap();
+    assert_ne!(run().status.code(), Some(0));
+    assert_eq!(std::fs::read_to_string(&cfg).unwrap(), "{ not json");
+    // A read error other than "not found" (here: a directory) is refused too.
+    std::fs::remove_file(&cfg).unwrap();
+    std::fs::create_dir(&cfg).unwrap();
+    assert_ne!(run().status.code(), Some(0));
+    assert!(cfg.is_dir());
+}
+
+#[test]
+fn headless_refuses_to_write_outside_the_workspace() {
+    let ws = Ws::new("contain");
+    let mut c = spawn(&ws, &[]);
+    c.init();
+    let outside =
+        ws.0.parent()
+            .unwrap()
+            .join(format!("sysml-mcp-{}-escape.sysml", std::process::id()));
+    let _ = std::fs::remove_file(&outside);
+    for file in [
+        format!("../{}", outside.file_name().unwrap().to_string_lossy()),
+        outside.to_string_lossy().to_string(),
+    ] {
+        let r = c.tool(
+            "sysml_export_package",
+            json!({ "package": "P", "file": file, "mode": "copy" }),
+        );
+        assert_eq!(r["isError"], true, "{r}");
+        assert!(!outside.exists(), "wrote {}", outside.display());
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_record_whose_socket_does_not_accept_is_removed_with_its_directory() {
+    let ws = Ws::new("deadsock");
+    let sockdir = std::env::temp_dir().join(format!("sysml-deadsock-{}", std::process::id()));
+    std::fs::create_dir_all(&sockdir).unwrap();
+    let sock = sockdir.join("server.sock");
+    drop(std::os::unix::net::UnixListener::bind(&sock).unwrap()); // bound, then closed
+    let dir = ws.0.join(".sysml");
+    std::fs::create_dir_all(&dir).unwrap();
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64;
+    std::fs::write(
+        dir.join("server.json"),
+        json!({ "pid": std::process::id(), "extension": "t", "serverVersion": "0",
+                "startedAt": "x", "startedMs": now, "devHost": false,
+                "workspace": ws.path(), "transport": "stdio", "socket": sock })
+        .to_string(),
+    )
+    .unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args([
+            "mcp",
+            "status",
+            "--format",
+            "json",
+            "--workspace",
+            ws.path(),
+        ])
+        .output()
+        .unwrap();
+    let v: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(v["data"]["serverRunning"], false);
+    assert!(!dir.join("server.json").exists());
+    assert!(!sockdir.exists());
 }

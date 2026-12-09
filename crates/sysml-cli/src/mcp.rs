@@ -332,6 +332,35 @@ fn load_files(ws: &Path) -> Vec<SourceFile> {
         .collect()
 }
 
+/// Every `.sysmld` file of the workspace, for plans that keep version 1 references in step.
+fn load_diagrams(ws: &Path) -> Vec<sysml_core::edit::LoadedDiagram> {
+    fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
+        let Ok(rd) = std::fs::read_dir(dir) else {
+            return;
+        };
+        for e in rd.flatten() {
+            let p = e.path();
+            let name = e.file_name().to_string_lossy().to_string();
+            if p.is_dir() {
+                if !name.starts_with('.') && name != "node_modules" && name != "target" {
+                    walk(&p, out);
+                }
+            } else if p.extension().and_then(|x| x.to_str()) == Some("sysmld") {
+                out.push(p);
+            }
+        }
+    }
+    let mut paths = Vec::new();
+    walk(ws, &mut paths);
+    paths
+        .iter()
+        .filter_map(|p| {
+            let text = std::fs::read_to_string(p).ok()?;
+            Some(sysml_core::edit::LoadedDiagram::new(uri_of(ws, p), text))
+        })
+        .collect()
+}
+
 fn load_sidecar(ws: &Path) -> Sidecar {
     Sidecar::load(&Sidecar::path_for(ws), ws)
         .map(|(s, _)| s)
@@ -360,7 +389,7 @@ fn headless_call(ws: &Path, trusted: bool, name: &str, args: &Value) -> Reply {
         ));
     }
     let files = load_files(ws);
-    let project = Project::new(&files, &load_sidecar(ws));
+    let project = Project::new(&files, &load_sidecar(ws)).with_diagrams(load_diagrams(ws));
     let ctx = ToolContext {
         project: &project,
         trusted,
@@ -384,6 +413,19 @@ fn headless_call(ws: &Path, trusted: bool, name: &str, args: &Value) -> Reply {
 /// version 1 diagram updates, then the reconciled `.sysml/ids.json`. Nothing is written when a
 /// check fails.
 fn apply_plan(ws: &Path, project: &Project, plan: &Plan) -> Result<(), String> {
+    // Every path the plan writes must lie inside the workspace (symlinks and `..` resolved).
+    let roots = [ws.to_path_buf()];
+    let path_of_uri = |uri: &str| -> Result<PathBuf, String> {
+        let p = path_of_uri(uri);
+        if sysml_ls::contained(&p, &roots) {
+            Ok(p)
+        } else {
+            Err(format!(
+                "{} is outside the workspace and is not written.",
+                p.display()
+            ))
+        }
+    };
     let mut by_uri: HashMap<&str, Vec<&TextEdit>> = HashMap::new();
     for e in &plan.edits {
         by_uri.entry(e.uri.as_str()).or_default().push(e);
@@ -396,10 +438,10 @@ fn apply_plan(ws: &Path, project: &Project, plan: &Plan) -> Result<(), String> {
             .ok_or_else(|| format!("the plan edits {uri}, which is not a workspace file"))?;
         let new = apply_edits(&old, edits)?;
         texts.insert((*uri).to_string(), new.clone());
-        writes.push((path_of_uri(uri), new));
+        writes.push((path_of_uri(uri)?, new));
     }
     for f in &plan.new_files {
-        let path = path_of_uri(&f.uri);
+        let path = path_of_uri(&f.uri)?;
         if f.create_only && path.exists() {
             return Err(format!(
                 "{} already exists and is not overwritten.",
@@ -410,7 +452,7 @@ fn apply_plan(ws: &Path, project: &Project, plan: &Plan) -> Result<(), String> {
         writes.push((path, f.text.clone()));
     }
     for d in &plan.diagram_updates {
-        writes.push((path_of_uri(&d.uri), d.text.clone()));
+        writes.push((path_of_uri(&d.uri)?, d.text.clone()));
     }
     for (path, text) in &writes {
         write_file(path, text).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -566,7 +608,8 @@ fn install(ws: &Path) -> Outcome {
                 ))
             }
         },
-        Err(_) => json!({}),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => json!({}),
+        Err(e) => return failed(format!("{}: {e}; not changed.", path.display())),
     };
     let already = registered(ws);
     if !already {
@@ -575,7 +618,7 @@ fn install(ws: &Path) -> Outcome {
         }
         v["mcpServers"]["sysml"] = json!({ "command": "sysml", "args": ["mcp"] });
         let text = serde_json::to_string_pretty(&v).unwrap_or_default() + "\n";
-        if let Err(e) = std::fs::write(&path, text) {
+        if let Err(e) = write_file(&path, &text) {
             return failed(format!("{}: {e}", path.display()));
         }
     }

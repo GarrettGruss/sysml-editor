@@ -100,6 +100,10 @@ pub fn listen(tx: Sender<SockEvent>) -> std::io::Result<Listener> {
         for (n, stream) in listener.incoming().enumerate() {
             let Ok(stream) = stream else { break };
             let id = n as u64 + 1;
+            if !same_user(&stream) {
+                eprintln!("sysml server: refused a socket connection from another user");
+                continue;
+            }
             let Ok(w) = stream.try_clone() else { continue };
             let writer: Writer = Arc::new(Mutex::new(Box::new(w)));
             if tx.send(SockEvent::Open(id, writer)).is_err() {
@@ -118,6 +122,37 @@ pub fn listen(tx: Sender<SockEvent>) -> std::io::Result<Listener> {
         }
     });
     Ok(Listener { path: path_s, dir })
+}
+
+/// True when the peer of `s` runs as this process's user (SO_PEERCRED on Linux, getpeereid on
+/// macOS and the BSDs). The socket's directory is already 0700; this is the second check.
+#[cfg(unix)]
+fn same_user(s: &std::os::unix::net::UnixStream) -> bool {
+    use std::os::fd::AsRawFd;
+    let fd = s.as_raw_fd();
+    // SAFETY: plain syscalls on a live descriptor with out-parameters of the right size.
+    unsafe {
+        let me = libc::getuid();
+        #[cfg(any(target_os = "linux", target_os = "android"))]
+        {
+            let mut cred: libc::ucred = std::mem::zeroed();
+            let mut len = std::mem::size_of::<libc::ucred>() as libc::socklen_t;
+            let r = libc::getsockopt(
+                fd,
+                libc::SOL_SOCKET,
+                libc::SO_PEERCRED,
+                (&mut cred as *mut libc::ucred).cast(),
+                &mut len,
+            );
+            r == 0 && cred.uid == me
+        }
+        #[cfg(not(any(target_os = "linux", target_os = "android")))]
+        {
+            let mut uid: libc::uid_t = 0;
+            let mut gid: libc::gid_t = 0;
+            libc::getpeereid(fd, &mut uid, &mut gid) == 0 && uid == me
+        }
+    }
 }
 
 #[cfg(not(unix))]
