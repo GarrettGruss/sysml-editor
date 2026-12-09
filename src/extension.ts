@@ -35,11 +35,14 @@ import { showError, showInfo } from "./ui-messages.js";
 import { RustTreeProvider } from "./client/model-tree.js";
 import { RustModelTree, type TreeNodeDto } from "./client/model-requests.js";
 import { ServerPlanner } from "./client/plan-requests.js";
+import { startCompare, type CompareHandle } from "./client/compare-glue.js";
 import { configuredCore, promptReloadOnCoreChange, startRustClient, type RustClient } from "./client/index.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
 export interface TestApi {
   rustClient: RustClient | undefined;
+  /** Compare mode (`sysml.core` compare): runs a pass on demand and keeps the last result. */
+  compare: CompareHandle | undefined;
   /** The Model view's provider when `sysml.core` is rust (the server's `model/tree`). */
   rustTree: RustTreeProvider | undefined;
   model: WorkspaceModel;
@@ -76,13 +79,14 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const levelNo: Record<LogLevel, number> = { trace: vscode.LogLevel.Trace, debug: vscode.LogLevel.Debug, info: vscode.LogLevel.Info, warn: vscode.LogLevel.Warning, error: vscode.LogLevel.Error };
   const logger: Logger = { isEnabled: (l) => log.logLevel !== vscode.LogLevel.Off && log.logLevel <= levelNo[l], trace: (m) => log.trace(m), debug: (m) => log.debug(m), info: (m) => log.info(m), warn: (m) => log.warn(m), error: (m) => log.error(m) };
   const core = configuredCore();
-  const rustClient: RustClient | undefined = core === "rust" ? startRustClient(context, (m) => log.info(m)) : undefined;
+  const rustClient: RustClient | undefined = core === "rust" || core === "compare" ? startRustClient(context, (m) => log.info(m), core === "compare") : undefined;
   const model = new WorkspaceModel(context.extensionPath, (m) => log.warn(m), logger, { dir: context.globalStorageUri.fsPath, version: `${String(context.extension.packageJSON.version ?? "0")}+${bundleId()}` });
+  const compare = core === "compare" && rustClient ? startCompare(model.index, rustClient, (m) => log.info(m)) : undefined;
   const provider = new ModelTreeProvider(model.index, undefined, context.workspaceState, model.onDidChangeFolders);
   provider.logger = logger;
   const dnd = new ModelTreeDragAndDrop(model.index);
   // With sysml.core rust the Model view lists what the server's model/tree answers (refreshed on model/changed).
-  const rustTree = rustClient ? new RustTreeProvider(new RustModelTree(rustClient.requests)) : undefined;
+  const rustTree = rustClient && core === "rust" ? new RustTreeProvider(new RustModelTree(rustClient.requests)) : undefined;
   const view = rustTree
     ? (vscode.window.createTreeView<TreeNodeDto>(VIEW_ID, { treeDataProvider: rustTree, showCollapseAll: true }) as unknown as vscode.TreeView<ModelNode>)
     : vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
@@ -232,6 +236,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     promptReloadOnCoreChange(core),
     ...(rustClient ? [rustClient] : []),
     ...(rustTree ? [rustTree] : []),
+    ...(compare ? [compare] : []),
     agent,
     uiDriver,
     provider,
@@ -336,7 +341,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   };
   const markdown = new MarkdownPreview(model);
   context.subscriptions.push(markdown);
-  return { rustClient, rustTree, planCount: () => modelHost.planner?.count ?? 0, localPlans: () => [...modelHost.localPlans], extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  return { rustClient, compare, rustTree, planCount: () => modelHost.planner?.count ?? 0, localPlans: () => [...modelHost.localPlans], extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}

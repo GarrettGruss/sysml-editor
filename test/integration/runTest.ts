@@ -56,6 +56,7 @@ async function run(): Promise<void> {
       extensionTestsEnv: { SYSML_EXPECT_EXTENSION_PATH: root, SYSML_TEST_ARTIFACTS: artifacts, SYSML_USER_DATA: userData },
     });
     await runRustCore(version, root);
+    await runRustCore(version, root, "compare");
     return;
   }
 
@@ -86,8 +87,8 @@ async function run(): Promise<void> {
   });
 }
 
-/** A second window with `sysml.core: rust` (D131): the Rust server's diagnostic must appear. Needs target/release/sysml (cargo build --release). */
-async function runRustCore(version: string, root: string): Promise<void> {
+/** A second window with `sysml.core: rust`, then one with `compare` (D131): the Rust server's diagnostic must appear. Needs target/release/sysml (cargo build --release). */
+async function runRustCore(version: string, root: string, core: "rust" | "compare" = "rust"): Promise<void> {
   const tmp = mkdtempSync(path.join(os.tmpdir(), "sysml-rust-core-"));
   const workspace = path.join(tmp, "ws");
   const userData = path.join(tmp, "user-data");
@@ -99,11 +100,11 @@ async function runRustCore(version: string, root: string): Promise<void> {
   writeFileSync(path.join(workspace, "types.sysml"), "package T {\n  part def Gear;\n}\n");
   writeFileSync(path.join(workspace, "groups.sysml"), "package G {\n  part def Vehicle { attribute mass; part engine; }\n  part def Car :> Vehicle;\n  part def Wheel;\n  part v : Vehicle;\n  part w : Vehicle;\n  requirement def R1 { doc /* x */ }\n  action def A { action a1; action a2; }\n  state def S { state s1; }\n}\n");
   mkdirSync(path.join(userData, "User"), { recursive: true });
-  writeFileSync(path.join(userData, "User", "settings.json"), JSON.stringify({ "workbench.localHistory.enabled": false, "sysml.core": "rust" }, null, 2) + "\n");
+  writeFileSync(path.join(userData, "User", "settings.json"), JSON.stringify({ "workbench.localHistory.enabled": false, "sysml.core": core }, null, 2) + "\n");
   await runTests({
     version,
     extensionDevelopmentPath: root,
-    extensionTestsPath: path.resolve(__dirname, "rust-core"),
+    extensionTestsPath: path.resolve(__dirname, core === "rust" ? "rust-core" : "compare-core"),
     launchArgs: [workspace, "--disable-extensions", "--user-data-dir", userData, "--disable-workspace-trust", "--no-sandbox", "--disable-gpu"],
   });
 }

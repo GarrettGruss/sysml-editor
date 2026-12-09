@@ -6,6 +6,7 @@ describe("core setting", () => {
   it("defaults to typescript", () => {
     expect(parseCore(undefined)).toBe("typescript");
     expect(parseCore("rust")).toBe("rust");
+    expect(parseCore("compare")).toBe("compare");
     expect(parseCore("other")).toBe("typescript");
   });
   it("orders the setting before dev builds", () => {
