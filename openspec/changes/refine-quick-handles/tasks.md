@@ -10,6 +10,6 @@
 - [ ] 2.2 Check shortcut clashes in the webview
 
 ## 3. Kinds and Sequence
-- [ ] 3.1 Handles for decision, merge, fork, join, final with the side rules of D141
-- [ ] 3.2 Sequence View lifeline handles and message creation (D142); time order after drop
+- [ ] 3.1 Handles for decision, merge, fork, join, final with the side rules of D153
+- [ ] 3.2 Sequence View lifeline handles and message creation (D154); time order after drop
 - [ ] 3.3 Tests for each gesture and a UI acceptance pass building both mockup diagrams

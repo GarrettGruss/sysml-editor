@@ -19,4 +19,4 @@ The v0.8.1 quick-connect handles (four boxes on a hovered node, State Transition
 ## Impact
 
 - Touches `src/webview/diagram/` (handle zone, `connect.ts`, renderer quick bar, keyboard) and the pure picker ordering in `src/diagram/palette.ts`. Model edits go through the existing edit planner. No second renderer.
-- Open questions in design.md. Decisions D138 to D142. Mockup: `docs/mockups/quick-handles.html`.
+- Open questions in design.md. Decisions D150 to D154. Mockup: `docs/mockups/quick-handles.html`.

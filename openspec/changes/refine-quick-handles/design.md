@@ -11,19 +11,19 @@ Quick-connect handles (v0.8.1) show four boxes at the middle of each side of a h
 
 ## Decisions
 
-### D138: Picker after a drag to empty canvas
+### D150: Picker after a drag to empty canvas
 The quick bar becomes a small picker listing node kinds valid for the diagram, the source and the side, most likely first (pure ordering function, `vscode`-free, unit tested). Examples: after an action: action, decision, fork, final; after a decision: action (guarded), merge, final; after a fork: action (twice); after a lifeline message: lifeline, existing lifelines. Node and line are one model edit and one undo step; Escape cancels and writes nothing.
 
-### D139: Click creates the default successor
+### D151: Click creates the default successor
 A click (no drag) on a handle creates the first picker item, placed one grid step away in that direction, connected, with its name selected for rename. A succession's guard is left empty. Undo removes both.
 
-### D140: Keyboard flow
+### D152: Keyboard flow
 With one node selected: Alt+Arrow acts like clicking that side's handle; Alt+Shift+Arrow opens the picker there. In the picker Up/Down or Tab move, Enter chooses, Escape cancels, and focus returns to the new node so the chain continues. Handles show on a keyboard-selected node. The picker is a labelled listbox for screen readers.
 
-### D141: Kinds covered
+### D153: Kinds covered
 Action Flow: action, decision, merge, fork, join, final (a final node has no outgoing handle; start has only one). Direction of a drag fixes which end is new: handles leave the source, so incoming creation uses the opposite-side handle on the target. Fork and join keep their bar shape: handles sit at the two long sides only.
 
-### D142: Sequence View handles
+### D154: Sequence View handles
 A lifeline shows a handle at its bottom of each activation point. Dragging down to empty canvas picks a new lifeline (a part to show) and writes a `message` ordered after the previous one; dropping on another lifeline writes a message to it; the message row follows the pointer height and the model's time order wins on drop. Click creates a message to the nearest lifeline on that side. Self-messages: drag back onto the same lifeline.
 
 ## Risks / Open questions
