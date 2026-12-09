@@ -308,7 +308,13 @@ fn parity_with_typescript_planner() {
                 sorted.sort_by(|a, b| (&a.uri, a.start, a.end).cmp(&(&b.uri, b.start, b.end)));
                 let mine = serde_json::to_value(&sorted).unwrap();
                 let theirs = &c["edits"];
-                let files = serde_json::to_value(&plan.new_files).unwrap();
+                // `createOnly` is a Rust-side flag the TypeScript plan does not carry.
+                let mut files = serde_json::to_value(&plan.new_files).unwrap();
+                for f in files.as_array_mut().into_iter().flatten() {
+                    if let Some(o) = f.as_object_mut() {
+                        o.remove("createOnly");
+                    }
+                }
                 let want_files = c.get("newFiles").cloned().unwrap_or_else(|| json!([]));
                 let rem = plan.remaining_references.as_ref().map_or(
                     Value::Null,

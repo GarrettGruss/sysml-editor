@@ -180,11 +180,6 @@
   "side": "rust"
  },
  {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_delete_impact {\"element\":\"EVSample::Vehicle\"}",
-  "reason": "TypeScript counts 9 dangling references, Rust 7: the two `:>> mass` redefinitions (lines 211 and 266) in usages that specialize `vehicle : Vehicle` name a member inherited from the deleted definition, and only TypeScript resolves a first segment through members inherited by an enclosing scope. TypeScript is right; porting that scope step into the Rust scanner changed three AnalysisIndividualExample delete/rename counts in the other direction, so it is not matched.",
-  "side": "ts"
- },
- {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_find_replace {\"apply\":true,\"find\":\"rangeRequirement\",\"replace\":\"rangeRequirementX\"}",
   "reason": "both sides refuse the replace with the same locations; the planner's check of untouched references words the cause differently (Rust: 'would no longer resolve', TypeScript: names the element the reference would resolve to)",
   "side": "ts"

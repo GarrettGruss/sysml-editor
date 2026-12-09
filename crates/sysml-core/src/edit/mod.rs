@@ -177,6 +177,9 @@ pub struct Plan {
 pub struct NewFile {
     pub uri: String,
     pub text: String,
+    /// Refuse to write when the file already exists (`true`); overwrite it otherwise.
+    #[serde(rename = "createOnly")]
+    pub create_only: bool,
 }
 
 /// An unnamed node that a behavior plan gives a name.

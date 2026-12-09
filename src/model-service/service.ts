@@ -104,7 +104,7 @@ export interface ModelHost {
   openDiagrams?(): Promise<LoadedDiagram[]>;
   writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void>;
   /** Create new `.sysml` files with this text (saved at once) and add them to the model; rejects when one exists. */
-  createFiles?(files: readonly { uri: string; text: string }[]): Promise<void>;
+  createFiles?(files: readonly { uri: string; text: string; createOnly?: boolean }[]): Promise<void>;
   /** Delete files made by `createFiles` and drop them from the model. */
   removeFiles?(uris: readonly string[]): Promise<void>;
   /** Apply or revert a forced change on the matching diagram files. */
