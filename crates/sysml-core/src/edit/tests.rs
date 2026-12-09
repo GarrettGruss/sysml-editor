@@ -732,3 +732,22 @@ fn relationship_kinds_table() {
             .valid
     );
 }
+
+#[test]
+fn deleting_an_end_feature_removes_the_end_keyword() {
+    let src = "package T {\n\tport def P;\n\tconnection def A {\n\t\tend port p1: P;\n\t\tend [0..1] port p2: P;\n\t}\n}\n";
+    let out = text_after(src, |p| Op::Delete {
+        id: id_of(p, "T::A::p2"),
+    })
+    .unwrap();
+    assert_eq!(
+        out,
+        "package T {\n\tport def P;\n\tconnection def A {\n\t\tend port p1: P;\n\t}\n}\n"
+    );
+    let v = text_after(src, |p| Op::SetVisibility {
+        id: id_of(p, "T::A::p1"),
+        visibility: Some("private".into()),
+    })
+    .unwrap();
+    assert!(v.contains("\t\tprivate end port p1: P;"));
+}

@@ -84,34 +84,6 @@
   "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
  },
  {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Metadata Examples/RequirementMetadataExample.sysml",
-  "side": "reference-only",
-  "kind": "assume constraint",
-  "count": 1,
-  "reason": "requirement members: the TypeScript model gives `assume constraint` where Rust gives `assume`, and names `require` differently"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Metadata Examples/RequirementMetadataExample.sysml",
-  "side": "reference-only",
-  "kind": "require",
-  "count": 1,
-  "reason": "requirement members: the TypeScript model gives `assume constraint` where Rust gives `assume`, and names `require` differently"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Metadata Examples/RequirementMetadataExample.sysml",
-  "side": "rust-only",
-  "kind": "assume",
-  "count": 1,
-  "reason": "requirement members: the TypeScript model gives `assume constraint` where Rust gives `assume`, and names `require` differently"
- },
- {
-  "file": "fixtures/sysml-v2-release/sysml/src/examples/Metadata Examples/RequirementMetadataExample.sysml",
-  "side": "rust-only",
-  "kind": "require",
-  "count": 1,
-  "reason": "requirement members: the TypeScript model gives `assume constraint` where Rust gives `assume`, and names `require` differently"
- },
- {
   "file": "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/RequirementDerivationExample.sysml",
   "side": "reference-only",
   "kind": "end",

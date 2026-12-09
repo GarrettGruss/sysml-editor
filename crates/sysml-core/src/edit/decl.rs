@@ -44,6 +44,35 @@ fn variant_suffix_len(pre: &str) -> Option<usize> {
 /// Start of the declaration including a visibility keyword, a `variant` keyword and the
 /// `require`, `assume` or `frame` keyword the model range leaves out.
 pub fn decl_start(doc: &Doc, el: &Element) -> usize {
+    decl_start_with(doc, el, true)
+}
+
+/// The `end` keyword (and a cross-feature bracket after it) in front of the element's range, if any.
+fn end_keyword_start(doc: &Doc, s: usize) -> Option<usize> {
+    let toks = &doc.toks;
+    let mut i = prev_significant(toks, s)?;
+    if toks[i].kind == SyntaxKind::Rbrack {
+        let mut depth = 0;
+        loop {
+            match toks[i].kind {
+                SyntaxKind::Rbrack => depth += 1,
+                SyntaxKind::Lbrack => {
+                    depth -= 1;
+                    if depth == 0 {
+                        break;
+                    }
+                }
+                _ => {}
+            }
+            i = (0..i).rev().find(|&j| !is_ws(&toks[j]))?;
+        }
+        i = prev_significant(toks, toks[i].start)?;
+    }
+    (toks[i].kind == SyntaxKind::EndKw).then_some(toks[i].start)
+}
+
+/// `include_end`: whether a leading `end` keyword of an end feature belongs to the declaration.
+pub fn decl_start_with(doc: &Doc, el: &Element, include_end: bool) -> usize {
     let text = &doc.text;
     let mut s = el.span.start;
     let word = prefix_word(&el.kind);
@@ -53,6 +82,11 @@ pub fn decl_start(doc: &Doc, el: &Element) -> usize {
     }
     if let Some(n) = variant_suffix_len(&text[from..s]) {
         s -= n;
+    }
+    if include_end {
+        if let Some(e) = end_keyword_start(doc, s) {
+            s = e;
+        }
     }
     if el.visibility.is_none() && word.is_none() {
         return s;
@@ -119,7 +153,7 @@ pub fn attached_start(doc: &Doc, id: ElementId) -> usize {
 
 /// Code tokens of the declaration, without its body and nested members.
 pub fn declaration_tokens(doc: &Doc, el: &Element) -> Vec<Token> {
-    let from = decl_start(doc, el);
+    let from = decl_start_with(doc, el, false);
     let to = el.body_span.map_or(el.span.end, |b| b.start);
     let lo = doc.toks.partition_point(|t| t.start < from);
     doc.toks[lo..]

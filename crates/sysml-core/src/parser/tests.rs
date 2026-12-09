@@ -369,3 +369,11 @@ fn trailing_target_statements_follow_the_grammar() {
         assert_eq!(p.is_clean(), *ok, "{src}: {:?}", p.errors);
     }
 }
+
+#[test]
+fn end_end_and_visibility_after_end_are_rejected() {
+    // endUsagePrefix: END ownedCrossFeatureMember; no second `end`, no visibility after it.
+    assert!(!parse("connection def A { end end port p; }").is_clean());
+    assert!(!parse("connection def A { end private port p; }").is_clean());
+    assert!(parse("connection def A { private end port p; }").is_clean());
+}

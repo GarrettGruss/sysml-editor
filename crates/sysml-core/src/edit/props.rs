@@ -268,12 +268,19 @@ pub(super) fn plan_set_visibility(
     let edit = if let Some(cur) = current {
         let ds = decl_start(doc, el);
         match visibility {
-            None => TextEdit {
-                uri,
-                start: ds,
-                end: s,
-                new_text: String::new(),
-            },
+            None => {
+                // Up to the next token after the keyword (the element may start with `end`).
+                let mut e = ds + cur.len();
+                while matches!(doc.text.as_bytes().get(e), Some(b' ' | b'\t')) {
+                    e += 1;
+                }
+                TextEdit {
+                    uri,
+                    start: ds,
+                    end: e.min(s.max(ds + cur.len())),
+                    new_text: String::new(),
+                }
+            }
             Some(v) => TextEdit {
                 uri,
                 start: ds,
@@ -285,10 +292,11 @@ pub(super) fn plan_set_visibility(
         let Some(v) = visibility else {
             return refuse(format!("{label} has no visibility keyword to remove."));
         };
+        let at = decl_start(doc, el);
         TextEdit {
             uri,
-            start: s,
-            end: s,
+            start: at,
+            end: at,
             new_text: format!("{v} "),
         }
     };

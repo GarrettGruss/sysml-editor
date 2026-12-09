@@ -355,11 +355,47 @@ fn parity_with_typescript_planner() {
         }
     }
     println!("parity total: {matched}/{total}, skipped {skipped} (sources missing)");
-    if total > 0 {
-        let min = std::env::var("PARITY_MIN")
-            .ok()
-            .and_then(|v| v.parse::<f64>().ok())
-            .unwrap_or(0.95);
-        assert!(matched as f64 / total as f64 >= min, "parity below {min}");
+    // Every remaining divergence is listed in plan_allow.json with the side believed correct; the
+    // test fails on an unlisted divergence and on a stale entry.
+    let allow_path = repo().join("crates/sysml-core/tests/golden/plan/plan_allow.json");
+    let mut cases: Vec<String> = stats
+        .values()
+        .flat_map(|s| s.diffs.iter())
+        .map(|d| d.split_once(": ").map_or(d.clone(), |x| x.0.to_string()))
+        .collect();
+    cases.sort();
+    cases.dedup();
+    if skipped == 0 {
+        if std::env::var_os("PARITY_WRITE_ALLOW").is_some() {
+            let list: Vec<Value> = cases
+                .iter()
+                .map(|c| json!({"case": c, "side": "?", "reason": "?"}))
+                .collect();
+            std::fs::write(
+                &allow_path,
+                serde_json::to_string_pretty(&list).unwrap() + "\n",
+            )
+            .unwrap();
+        }
+        let allow: Vec<Value> =
+            serde_json::from_str(&std::fs::read_to_string(&allow_path).unwrap()).unwrap();
+        let allowed: Vec<&str> = allow.iter().map(|e| e["case"].as_str().unwrap()).collect();
+        let unlisted: Vec<&String> = cases
+            .iter()
+            .filter(|c| !allowed.contains(&c.as_str()))
+            .collect();
+        let stale: Vec<&&str> = allowed
+            .iter()
+            .filter(|a| !cases.iter().any(|c| c == **a))
+            .collect();
+        assert!(
+            unlisted.is_empty(),
+            "unlisted divergences from the TypeScript planner: {unlisted:#?}"
+        );
+        assert!(
+            stale.is_empty(),
+            "stale plan_allow.json entries: {stale:#?}"
+        );
+        println!("parity allowlist: {} entries", allow.len());
     }
 }
