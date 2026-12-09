@@ -1,6 +1,5 @@
 //! End to end (design D128, D137): a real `sysml server --stdio` driven by a fake editor on stdio
 //! that answers the reverse requests, and `sysml mcp` reaching it over the discovery socket.
-#![cfg(unix)]
 
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
@@ -11,6 +10,24 @@ use std::time::{Duration, Instant};
 
 const SRC: &str = "package P {\n    part def A;\n}\n";
 
+/// A `file:` URI the way the server forms it (`file:///C:/x` on Windows).
+fn file_uri(p: &Path) -> String {
+    let s = p.to_string_lossy().replace('\\', "/");
+    if s.starts_with('/') {
+        format!("file://{s}")
+    } else {
+        format!("file:///{s}")
+    }
+}
+
+/// Drop the `\\?\` verbatim prefix `canonicalize` adds on Windows.
+fn plain(p: PathBuf) -> PathBuf {
+    match p.to_string_lossy().strip_prefix(r"\\?\") {
+        Some(s) => PathBuf::from(s),
+        None => p,
+    }
+}
+
 struct Ws(PathBuf);
 
 impl Ws {
@@ -19,13 +36,13 @@ impl Ws {
         let _ = std::fs::remove_dir_all(&p);
         std::fs::create_dir_all(&p).unwrap();
         std::fs::write(p.join("a.sysml"), SRC).unwrap();
-        Ws(std::fs::canonicalize(&p).unwrap())
+        Ws(plain(std::fs::canonicalize(&p).unwrap()))
     }
     fn path(&self) -> &str {
         self.0.to_str().unwrap()
     }
     fn uri(&self) -> String {
-        format!("file://{}/a.sysml", self.path())
+        file_uri(&self.0.join("a.sysml"))
     }
 }
 
@@ -94,7 +111,7 @@ impl Editor {
             .env_remove("SYSML_WORKSPACE_TRUSTED")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
+            .stderr(Stdio::inherit())
             .spawn()
             .unwrap();
         let stdin = Arc::new(Mutex::new(child.stdin.take().unwrap()));
@@ -160,7 +177,7 @@ impl Editor {
         e.request(
             "initialize",
             json!({ "capabilities": {}, "initializationOptions": opts,
-                    "workspaceFolders": [{ "uri": format!("file://{}", ws.path()), "name": "w" }] }),
+                    "workspaceFolders": [{ "uri": file_uri(&ws.0), "name": "w" }] }),
         );
         e.notify("initialized", json!({}));
         if let Some(text) = buffer {
@@ -311,6 +328,9 @@ fn editor_attached_unsaved_buffer_write_and_ui() {
     let rec = wait_record(&ws.0, ed.pid());
     let sock = rec["socket"].as_str().unwrap().to_string();
     // The socket is the user's only.
+    #[cfg(windows)]
+    assert!(sock.starts_with(r"\\.\pipe\sysml-"), "{sock}");
+    #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         let mode = std::fs::metadata(&sock).unwrap().permissions().mode();

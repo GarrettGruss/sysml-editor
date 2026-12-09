@@ -121,16 +121,27 @@ struct Link {
 }
 
 impl Link {
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     fn open(rec: &discovery::Record, ws: &Path) -> Result<Link, String> {
         let sock = rec
             .socket
             .as_deref()
             .ok_or("the server has no socket".to_string())?;
-        let s = std::os::unix::net::UnixStream::connect(sock)
-            .map_err(|e| format!("cannot connect to {sock}: {e}"))?;
-        let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(1800)));
-        let w = s.try_clone().map_err(|e| e.to_string())?;
+        #[cfg(unix)]
+        let (s, w) = {
+            let s = std::os::unix::net::UnixStream::connect(sock)
+                .map_err(|e| format!("cannot connect to {sock}: {e}"))?;
+            let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(1800)));
+            let w = s.try_clone().map_err(|e| e.to_string())?;
+            (s, w)
+        };
+        #[cfg(windows)]
+        let (s, w) = {
+            let s = sysml_ls::winpipe::connect(sock, Some(rec.pid))
+                .map_err(|e| format!("cannot connect to {sock}: {e}"))?;
+            let w = s.clone();
+            (s, w)
+        };
         let mut link = Link {
             conn: Conn {
                 pid: rec.pid,
@@ -156,7 +167,7 @@ impl Link {
         Ok(link)
     }
 
-    #[cfg(not(unix))]
+    #[cfg(not(any(unix, windows)))]
     fn open(_rec: &discovery::Record, _ws: &Path) -> Result<Link, String> {
         Err("connecting to a server socket is not supported on this platform".to_string())
     }
@@ -440,7 +451,9 @@ fn load_sidecar(ws: &Path) -> Sidecar {
 
 fn path_of_uri(uri: &str) -> PathBuf {
     let rest = uri.strip_prefix("file://").unwrap_or(uri);
-    PathBuf::from(decode_path(rest))
+    PathBuf::from(crate::headless::plain_path(crate::headless::drive_path(
+        &decode_path(rest),
+    )))
 }
 
 fn write_file(path: &Path, text: &str) -> std::io::Result<()> {

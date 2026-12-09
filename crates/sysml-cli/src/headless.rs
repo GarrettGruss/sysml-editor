@@ -42,6 +42,31 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>, exts: &[&str]) -> std::io::Result<()
     Ok(())
 }
 
+/// `canonicalize` without the `\\?\` verbatim prefix Windows adds, so paths compare with the
+/// plain ones in file URIs.
+pub fn canon(p: &Path) -> std::io::Result<PathBuf> {
+    let c = std::fs::canonicalize(p)?;
+    Ok(PathBuf::from(plain_path(&c.to_string_lossy())))
+}
+
+/// `\\?\c:\x` becomes `C:\x` (drive letter upper-cased, so VS Code's `c%3A` compares equal) and
+/// `\\?\UNC\srv\share\x` becomes `\\srv\share\x`; other paths are unchanged.
+pub fn plain_path(s: &str) -> String {
+    let rest = if let Some(u) = s.strip_prefix(r"\\?\UNC\") {
+        return format!(r"\\{u}");
+    } else if let Some(r) = s.strip_prefix(r"\\?\") {
+        r
+    } else {
+        s
+    };
+    let b = rest.as_bytes();
+    if b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':' {
+        format!("{}{}", rest[..1].to_ascii_uppercase(), &rest[1..])
+    } else {
+        rest.to_string()
+    }
+}
+
 pub fn rel(root: &Path, p: &Path) -> String {
     p.strip_prefix(root)
         .unwrap_or(p)
@@ -50,7 +75,19 @@ pub fn rel(root: &Path, p: &Path) -> String {
 }
 
 pub fn uri_of(p: &Path) -> String {
-    format!("file://{}", p.to_string_lossy().replace('\\', "/"))
+    uri_of_str(&p.to_string_lossy())
+}
+
+/// `file:///C:/x` for a drive path, `file://srv/share/x` for a UNC path.
+pub fn uri_of_str(p: &str) -> String {
+    let s = p.replace('\\', "/");
+    if s.starts_with("//") {
+        format!("file:{s}")
+    } else if s.starts_with('/') {
+        format!("file://{s}")
+    } else {
+        format!("file:///{s}")
+    }
 }
 
 pub fn path_of(uri: &str) -> PathBuf {
@@ -69,7 +106,18 @@ pub fn path_of(uri: &str) -> PathBuf {
         out.push(b[i]);
         i += 1;
     }
-    PathBuf::from(String::from_utf8_lossy(&out).to_string())
+    let s = String::from_utf8_lossy(&out).to_string();
+    PathBuf::from(plain_path(drive_path(&s)))
+}
+
+/// `/C:/x` (the path part of a Windows file URI) becomes `C:/x`; other paths are unchanged.
+pub fn drive_path(s: &str) -> &str {
+    let b = s.as_bytes();
+    if cfg!(windows) && b.len() >= 3 && b[0] == b'/' && b[1].is_ascii_alphabetic() && b[2] == b':' {
+        &s[1..]
+    } else {
+        s
+    }
 }
 
 fn now() -> u64 {
@@ -79,7 +127,7 @@ fn now() -> u64 {
 /// Load the workspace. `fresh` ignores the stored sidecar (all IDs minted again). With `write`
 /// the reconciled sidecar is saved when it changed.
 pub fn load(ws: &Path, fresh: bool, write: bool) -> Result<Headless, String> {
-    let root = std::fs::canonicalize(ws).map_err(|e| format!("{}: {e}", ws.display()))?;
+    let root = canon(ws).map_err(|e| format!("{}: {e}", ws.display()))?;
     let mut paths = Vec::new();
     walk(&root, &mut paths, &["sysml", "kerml"]).map_err(|e| format!("{}: {e}", root.display()))?;
     let mut files = Vec::new();
@@ -281,4 +329,23 @@ pub fn qn_of_id(h: &Headless, id: &str) -> Option<String> {
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn verbatim_paths_become_plain() {
+        assert_eq!(plain_path(r"\\?\c:\Users\x"), r"C:\Users\x");
+        assert_eq!(plain_path(r"\\?\UNC\srv\share\x"), r"\\srv\share\x");
+        assert_eq!(plain_path("/home/x"), "/home/x");
+    }
+
+    #[test]
+    fn uris_of_drive_and_unc_paths() {
+        assert_eq!(uri_of_str(r"C:\a\b"), "file:///C:/a/b");
+        assert_eq!(uri_of_str(r"\\srv\share\a"), "file://srv/share/a");
+        assert_eq!(uri_of_str("/a/b"), "file:///a/b");
+    }
 }

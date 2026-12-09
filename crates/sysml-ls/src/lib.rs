@@ -41,6 +41,8 @@ type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
 mod hub;
 pub mod socket;
+#[cfg(windows)]
+pub mod winpipe;
 
 /// True when `path` lies inside one of `roots`. The nearest existing ancestor of `path` is
 /// resolved (symlinks, `..`), so neither a `../` path nor a symlinked folder can leave a root.

@@ -10,14 +10,14 @@ use std::path::{Path, PathBuf};
 /// listens on its local socket and writes a discovery record with that socket for each root
 /// (`ws` when the client named none); the records are removed when the server exits.
 pub fn serve_stdio(ws: &Path) -> i32 {
-    let ws = std::fs::canonicalize(ws).unwrap_or_else(|_| ws.to_path_buf());
+    let ws = crate::headless::canon(ws).unwrap_or_else(|_| ws.to_path_buf());
     let on_listen: sysml_ls::OnListen = Box::new(move |roots, socket| {
         let roots: Vec<PathBuf> = if roots.is_empty() {
             vec![ws]
         } else {
             roots
                 .iter()
-                .map(|r| std::fs::canonicalize(r).unwrap_or_else(|_| r.clone()))
+                .map(|r| crate::headless::canon(r).unwrap_or_else(|_| r.clone()))
                 .collect()
         };
         roots
@@ -36,7 +36,7 @@ pub fn serve_stdio(ws: &Path) -> i32 {
 
 /// `sysml server status`: every live server of the workspace; dead records are cleaned up.
 pub fn status(ws: &Path) -> Outcome {
-    let ws = std::fs::canonicalize(ws).unwrap_or_else(|_| ws.to_path_buf());
+    let ws = crate::headless::canon(ws).unwrap_or_else(|_| ws.to_path_buf());
     let records = discovery::live_records(&ws);
     let text = if records.is_empty() {
         "No live servers.".to_string()
