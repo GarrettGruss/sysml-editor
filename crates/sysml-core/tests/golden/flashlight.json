@@ -1,0 +1,51 @@
+[
+ {"kind":"package","name":"Flashlight Example","qualifiedName":"'Flashlight Example'","range":"0:0-58:1","children":[
+  {"kind":"attribute def","name":"OnOffCmd","qualifiedName":"'Flashlight Example'::OnOffCmd","range":"2:1-2:24"},
+  {"kind":"attribute def","name":"Light","qualifiedName":"'Flashlight Example'::Light","range":"3:1-3:21"},
+  {"kind":"port def","name":"OnOffCmdPort","qualifiedName":"'Flashlight Example'::OnOffCmdPort","range":"5:1-7:2","children":[
+   {"kind":"ref","name":"onOffCmd","qualifiedName":"'Flashlight Example'::OnOffCmdPort::onOffCmd","range":"6:2-6:26","types":["OnOffCmd"]}
+  ]},
+  {"kind":"port def","name":"LightPort","qualifiedName":"'Flashlight Example'::LightPort","range":"9:1-11:2","children":[
+   {"kind":"ref","name":"light","qualifiedName":"'Flashlight Example'::LightPort::light","range":"10:2-10:19","types":["Light"]}
+  ]},
+  {"kind":"part","name":"context","qualifiedName":"'Flashlight Example'::context","range":"13:1-42:2","children":[
+   {"kind":"part","name":"user","qualifiedName":"'Flashlight Example'::context::user","range":"14:2-19:3","children":[
+    {"kind":"port","name":"onOffCmdPort","qualifiedName":"'Flashlight Example'::context::user::onOffCmdPort","range":"15:3-15:35","types":["OnOffCmdPort"]},
+    {"kind":"perform","range":"16:3-18:4","children":[
+     {"kind":"ref","name":"onOffCmd","range":"17:4-17:41"}
+    ]}
+   ]},
+   {"kind":"interface","name":"userToFlashlight","qualifiedName":"'Flashlight Example'::context::userToFlashlight","range":"21:2-23:3","children":[
+    {"kind":"perform","range":"22:3-22:41"}
+   ]},
+   {"kind":"part","name":"flashlight","qualifiedName":"'Flashlight Example'::context::flashlight","range":"25:2-34:3","children":[
+    {"kind":"port","name":"onOffCmdPort","qualifiedName":"'Flashlight Example'::context::flashlight::onOffCmdPort","range":"26:3-26:36","types":["~OnOffCmdPort"]},
+    {"kind":"perform","range":"28:3-31:4","children":[
+     {"kind":"ref","name":"onOffCmd","range":"29:4-29:40"},
+     {"kind":"ref","name":"light","range":"30:4-30:32"}
+    ]},
+    {"kind":"port","name":"lightPort","qualifiedName":"'Flashlight Example'::context::flashlight::lightPort","range":"33:3-33:30","types":["LightPort"]}
+   ]},
+   {"kind":"part","name":"reflectingSource","qualifiedName":"'Flashlight Example'::context::reflectingSource","range":"35:2-41:3","children":[
+    {"kind":"port","name":"lightPort","qualifiedName":"'Flashlight Example'::context::reflectingSource::lightPort","range":"36:3-36:30","types":["~LightPort"]},
+    {"kind":"perform","range":"38:3-40:4","children":[
+     {"kind":"ref","name":"light","range":"39:4-39:31"}
+    ]}
+   ]}
+  ]},
+  {"kind":"action","name":"illuminateRegion","qualifiedName":"'Flashlight Example'::illuminateRegion","range":"44:1-54:2","children":[
+   {"kind":"action","name":"sendOnOffCmd","qualifiedName":"'Flashlight Example'::illuminateRegion::sendOnOffCmd","range":"45:2-45:49","children":[
+    {"kind":"ref","name":"onOffCmd","qualifiedName":"'Flashlight Example'::illuminateRegion::sendOnOffCmd::onOffCmd","range":"45:24-45:47","types":["OnOffCmd"]}
+   ]},
+   {"kind":"succession flow","name":"onOffCmdFlow","qualifiedName":"'Flashlight Example'::illuminateRegion::onOffCmdFlow","range":"47:2-47:91"},
+   {"kind":"action","name":"produceDirectedLight","qualifiedName":"'Flashlight Example'::illuminateRegion::produceDirectedLight","range":"49:2-49:64","children":[
+    {"kind":"ref","name":"onOffCmd","qualifiedName":"'Flashlight Example'::illuminateRegion::produceDirectedLight::onOffCmd","range":"49:32-49:44"},
+    {"kind":"ref","name":"light","qualifiedName":"'Flashlight Example'::illuminateRegion::produceDirectedLight::light","range":"49:45-49:62","types":["Light"]}
+   ]},
+   {"kind":"succession flow","name":"lightFlow","qualifiedName":"'Flashlight Example'::illuminateRegion::lightFlow","range":"51:2-51:82"},
+   {"kind":"action","name":"reflectLight","qualifiedName":"'Flashlight Example'::illuminateRegion::reflectLight","range":"53:2-53:42","children":[
+    {"kind":"ref","name":"light","qualifiedName":"'Flashlight Example'::illuminateRegion::reflectLight::light","range":"53:24-53:40","types":["Light"]}
+   ]}
+  ]}
+ ]}
+]
