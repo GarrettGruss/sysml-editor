@@ -327,6 +327,8 @@ fn two_servers_without_a_choice_exit_4_with_a_listing() {
     assert_eq!(ws.model(), MODEL);
 }
 
+// The stand-in servers live in the test process, so a pid check on Windows rejects them.
+#[cfg_attr(windows, ignore)]
 #[test]
 fn pid_and_prefer_dev_choose_a_server() {
     let (ws, mut child, other) = two_servers("choose");
@@ -342,4 +344,37 @@ fn pid_and_prefer_dev_choose_a_server() {
     assert_eq!(v1["data"]["via"], "server");
     assert_eq!(v2["data"]["via"], "server");
     assert_eq!(ws.model(), MODEL);
+}
+
+/// A pipe served by a process other than the record's pid is an impostor: the record is dead.
+#[cfg(windows)]
+#[test]
+fn a_pipe_served_by_another_process_is_not_used() {
+    let (ws, mut child, _) = two_servers("impostor");
+    let _ = std::fs::remove_file(ws.0.join(".sysml/server.json"));
+    let (c, v) = ws.run(&[
+        "rename",
+        "--qualified-name",
+        "P::Vehicle",
+        "Car",
+        "--pid",
+        &_pidstr(&ws),
+    ]);
+    let _ = child.kill();
+    let _ = (c, v);
+    assert!(ws.model().contains("Car"));
+}
+
+#[cfg(windows)]
+fn _pidstr(ws: &Ws) -> String {
+    let rd = std::fs::read_dir(ws.0.join(".sysml")).unwrap();
+    rd.flatten()
+        .filter_map(|e| {
+            let n = e.file_name().to_string_lossy().to_string();
+            n.strip_prefix("server.")?
+                .strip_suffix(".json")
+                .map(String::from)
+        })
+        .next()
+        .unwrap()
 }

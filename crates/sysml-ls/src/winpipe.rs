@@ -95,8 +95,9 @@ impl Write for Pipe {
     }
 }
 
-/// Connect to a server pipe. A busy pipe (every instance taken) is waited for briefly.
-pub fn connect(path: &str) -> Result<Pipe> {
+/// Connect to a server pipe. A busy pipe (every instance taken) is waited for briefly. With
+/// `server_pid`, a pipe served by another process is refused (an impostor squatting the name).
+pub fn connect(path: &str, server_pid: Option<u32>) -> Result<Pipe> {
     let name = wide(path);
     for _ in 0..5 {
         // SAFETY: `name` is NUL-terminated.
@@ -107,12 +108,24 @@ pub fn connect(path: &str) -> Result<Pipe> {
                 0,
                 null(),
                 OPEN_EXISTING,
-                FILE_FLAG_OVERLAPPED,
+                FILE_FLAG_OVERLAPPED | SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION,
                 null_mut(),
             )
         };
         if h != INVALID_HANDLE_VALUE {
-            return Ok(Pipe(Arc::new(Inner(h))));
+            let pipe = Pipe(Arc::new(Inner(h)));
+            if let Some(want) = server_pid {
+                let mut got = 0u32;
+                // SAFETY: `h` is a live pipe handle.
+                let ok = unsafe { GetNamedPipeServerProcessId(h, &mut got) };
+                if ok == 0 || got != want {
+                    return Err(Error::new(
+                        std::io::ErrorKind::PermissionDenied,
+                        "the pipe is served by another process",
+                    ));
+                }
+            }
+            return Ok(pipe);
         }
         let e = Error::last_os_error();
         if e.raw_os_error() != Some(ERROR_PIPE_BUSY as i32) {
@@ -186,7 +199,8 @@ impl Server {
 
     /// Like `bind` with a chosen pipe path (for tests).
     pub fn bind_at(path: String) -> Result<Server> {
-        let sddl = wide(&format!("D:P(A;;GA;;;{})", user_sid()?));
+        let sid = user_sid()?;
+        let sddl = wide(&format!("O:{sid}D:P(A;;GA;;;{sid})"));
         let mut sd = null_mut();
         // SAFETY: `sddl` is NUL-terminated; `sd` receives a LocalAlloc'd descriptor.
         if unsafe {
@@ -241,17 +255,20 @@ impl Server {
         Ok(Pipe(Arc::new(Inner(h))))
     }
 
-    /// Wait for the next client.
+    /// Wait for the next client. A client that vanishes while connecting (a liveness probe)
+    /// only drops its instance; the error is for a failure to create an instance.
     pub fn accept(&mut self) -> Result<Pipe> {
-        let pipe = match self.pending.take() {
-            Some(p) => p,
-            None => self.instance(false)?,
-        };
-        let h = pipe.0 .0;
-        match overlapped(h, |ov| unsafe { ConnectNamedPipe(h, ov) }) {
-            Ok(_) => Ok(pipe),
-            Err(e) if e.raw_os_error() == Some(ERROR_PIPE_CONNECTED as i32) => Ok(pipe),
-            Err(e) => Err(e),
+        loop {
+            let pipe = match self.pending.take() {
+                Some(p) => p,
+                None => self.instance(false)?,
+            };
+            let h = pipe.0 .0;
+            match overlapped(h, |ov| unsafe { ConnectNamedPipe(h, ov) }) {
+                Ok(_) => return Ok(pipe),
+                Err(e) if e.raw_os_error() == Some(ERROR_PIPE_CONNECTED as i32) => return Ok(pipe),
+                Err(_) => continue,
+            }
         }
     }
 }

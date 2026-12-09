@@ -137,7 +137,7 @@ impl Link {
         };
         #[cfg(windows)]
         let (s, w) = {
-            let s = sysml_ls::winpipe::connect(sock)
+            let s = sysml_ls::winpipe::connect(sock, Some(rec.pid))
                 .map_err(|e| format!("cannot connect to {sock}: {e}"))?;
             let w = s.clone();
             (s, w)
@@ -451,7 +451,9 @@ fn load_sidecar(ws: &Path) -> Sidecar {
 
 fn path_of_uri(uri: &str) -> PathBuf {
     let rest = uri.strip_prefix("file://").unwrap_or(uri);
-    PathBuf::from(crate::headless::drive_path(&decode_path(rest)))
+    PathBuf::from(crate::headless::plain_path(crate::headless::drive_path(
+        &decode_path(rest),
+    )))
 }
 
 fn write_file(path: &Path, text: &str) -> std::io::Result<()> {

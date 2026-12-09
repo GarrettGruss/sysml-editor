@@ -46,10 +46,25 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>, exts: &[&str]) -> std::io::Result<()
 /// plain ones in file URIs.
 pub fn canon(p: &Path) -> std::io::Result<PathBuf> {
     let c = std::fs::canonicalize(p)?;
-    Ok(match c.to_string_lossy().strip_prefix(r"\\?\") {
-        Some(s) if !s.starts_with("UNC\\") => PathBuf::from(s),
-        _ => c,
-    })
+    Ok(PathBuf::from(plain_path(&c.to_string_lossy())))
+}
+
+/// `\\?\c:\x` becomes `C:\x` (drive letter upper-cased, so VS Code's `c%3A` compares equal) and
+/// `\\?\UNC\srv\share\x` becomes `\\srv\share\x`; other paths are unchanged.
+pub fn plain_path(s: &str) -> String {
+    let rest = if let Some(u) = s.strip_prefix(r"\\?\UNC\") {
+        return format!(r"\\{u}");
+    } else if let Some(r) = s.strip_prefix(r"\\?\") {
+        r
+    } else {
+        s
+    };
+    let b = rest.as_bytes();
+    if b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':' {
+        format!("{}{}", rest[..1].to_ascii_uppercase(), &rest[1..])
+    } else {
+        rest.to_string()
+    }
 }
 
 pub fn rel(root: &Path, p: &Path) -> String {
@@ -60,9 +75,19 @@ pub fn rel(root: &Path, p: &Path) -> String {
 }
 
 pub fn uri_of(p: &Path) -> String {
-    let s = p.to_string_lossy().replace('\\', "/");
-    let lead = if s.starts_with('/') { "" } else { "/" }; // file:///C:/x on Windows
-    format!("file://{lead}{s}")
+    uri_of_str(&p.to_string_lossy())
+}
+
+/// `file:///C:/x` for a drive path, `file://srv/share/x` for a UNC path.
+pub fn uri_of_str(p: &str) -> String {
+    let s = p.replace('\\', "/");
+    if s.starts_with("//") {
+        format!("file:{s}")
+    } else if s.starts_with('/') {
+        format!("file://{s}")
+    } else {
+        format!("file:///{s}")
+    }
 }
 
 pub fn path_of(uri: &str) -> PathBuf {
@@ -82,7 +107,7 @@ pub fn path_of(uri: &str) -> PathBuf {
         i += 1;
     }
     let s = String::from_utf8_lossy(&out).to_string();
-    PathBuf::from(drive_path(&s))
+    PathBuf::from(plain_path(drive_path(&s)))
 }
 
 /// `/C:/x` (the path part of a Windows file URI) becomes `C:/x`; other paths are unchanged.
@@ -304,4 +329,23 @@ pub fn qn_of_id(h: &Headless, id: &str) -> Option<String> {
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn verbatim_paths_become_plain() {
+        assert_eq!(plain_path(r"\\?\c:\Users\x"), r"C:\Users\x");
+        assert_eq!(plain_path(r"\\?\UNC\srv\share\x"), r"\\srv\share\x");
+        assert_eq!(plain_path("/home/x"), "/home/x");
+    }
+
+    #[test]
+    fn uris_of_drive_and_unc_paths() {
+        assert_eq!(uri_of_str(r"C:\a\b"), "file:///C:/a/b");
+        assert_eq!(uri_of_str(r"\\srv\share\a"), "file://srv/share/a");
+        assert_eq!(uri_of_str("/a/b"), "file:///a/b");
+    }
 }
