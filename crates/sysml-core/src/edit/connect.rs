@@ -67,7 +67,7 @@ fn plan_in(
     affected: &[Eid],
 ) -> PlanResult {
     let edits = insert_with_imports(p, owner, &[decl], &needs, &Position::End, None)?;
-    p.finish(edits, affected, description)
+    p.finish_resolving(edits, affected, description)
 }
 
 pub(super) fn plan_connect(

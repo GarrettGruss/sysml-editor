@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-09T08:04:25.741Z",
+  "date": "2026-12-09T08:32:57.537Z",
   "groups": {
     "release examples": {
       "files": 252,
@@ -43,8 +43,12 @@
   "tree": {
     "filesCompared": 337,
     "equal": 337,
-    "equalOnlyThroughAllowlist": 23,
+    "equalOnlyThroughAllowlist": 31,
     "kindDiff": {
+      "attribute": {
+        "referenceOnly": 4,
+        "rustOnly": 4
+      },
       "extended": {
         "referenceOnly": 21,
         "rustOnly": 0
@@ -72,6 +76,22 @@
       "enum": {
         "referenceOnly": 1,
         "rustOnly": 1
+      },
+      "perform": {
+        "referenceOnly": 4,
+        "rustOnly": 4
+      },
+      "ref": {
+        "referenceOnly": 3,
+        "rustOnly": 3
+      },
+      "exhibit": {
+        "referenceOnly": 6,
+        "rustOnly": 6
+      },
+      "stakeholder": {
+        "referenceOnly": 1,
+        "rustOnly": 1
       }
     }
   },
@@ -88,13 +108,13 @@
   },
   "timing": {
     "sysmlFiles": 346,
-    "tsFastPathColdMs": 871,
-    "tsFastPathWarmMs": 905,
-    "rustWallMs": 84,
-    "rustParseMs": 77,
-    "ratioRustToTs": 0.096,
+    "tsFastPathColdMs": 754,
+    "tsFastPathWarmMs": 582,
+    "rustWallMs": 82,
+    "rustParseMs": 75,
+    "ratioRustToTs": 0.141,
     "bigFileBytes": 10486574,
-    "bigFileMs": 679
+    "bigFileMs": 633
   },
   "problems": 0,
   "pass": true

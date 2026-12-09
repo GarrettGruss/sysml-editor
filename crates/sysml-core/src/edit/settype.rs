@@ -178,5 +178,5 @@ pub(super) fn plan_set_type(
     let what = written
         .as_ref()
         .map_or(" (removed)".to_string(), |w| format!(" to {w}"));
-    p.finish(edits, &[element], format!("Set the type of {label}{what}"))
+    p.finish_resolving(edits, &[element], format!("Set the type of {label}{what}"))
 }

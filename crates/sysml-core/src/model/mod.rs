@@ -769,23 +769,24 @@ impl Builder<'_> {
             && el.kind != "import"
             && el.kind != "expose"
         {
-            let last = el.redefines[0]
+            let raw = el.redefines[0]
                 .split("::")
                 .map(|s| s.trim())
-                .map(|s| {
-                    if s.len() >= 2 && s.starts_with('\'') && s.ends_with('\'') {
-                        &s[1..s.len() - 1]
-                    } else {
-                        s
-                    }
-                })
                 .last()
                 .unwrap_or("");
+            let quoted = raw.len() >= 2 && raw.starts_with('\'') && raw.ends_with('\'');
+            let last = if quoted {
+                unquote_name(raw)
+            } else {
+                raw.to_string()
+            };
             let mut cs = last.chars();
-            if matches!(cs.next(), Some(c) if c.is_alphabetic() || c == '_')
-                && cs.all(|c| c.is_alphanumeric() || c == '_')
+            // A quoted name may hold anything (`'Zed Name'`); a plain one must be an identifier.
+            if (quoted && !last.is_empty())
+                || (matches!(cs.next(), Some(c) if c.is_alphabetic() || c == '_')
+                    && cs.all(|c| c.is_alphanumeric() || c == '_'))
             {
-                el.name = Some(last.to_string());
+                el.name = Some(last);
                 el.name_implicit = true;
             }
         }

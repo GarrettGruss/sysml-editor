@@ -1255,6 +1255,19 @@ impl Project {
     }
 
     /// Validate the edits and wrap them in a plan; `affected` are the elements the plan changes or reads.
+    /// `finish`, and every existing name must keep resolving to the same element (type changes
+    /// can change inherited name resolution).
+    pub(crate) fn finish_resolving(
+        &self,
+        edits: Vec<TextEdit>,
+        affected: &[Eid],
+        description: String,
+    ) -> PlanResult {
+        let texts = self.validate(&edits)?;
+        rename::check_untouched_resolution_preserved(self, &edits, &texts)?;
+        self.finish(edits, affected, description)
+    }
+
     pub(crate) fn finish(
         &self,
         edits: Vec<TextEdit>,

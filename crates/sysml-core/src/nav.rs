@@ -323,6 +323,12 @@ impl<'a> Nav<'a> {
                 ] {
                     list.iter().for_each(&mut push);
                 }
+                // `axleDrive ::> a.b.c` as an end: the chain after `::>` is a reference of its own.
+                for n in &e.ends {
+                    if let Some((_, tail)) = n.rsplit_once("::>") {
+                        push(&tail.to_string());
+                    }
+                }
                 e.alias_for.iter().for_each(&mut push);
             }
             // Like the TypeScript planner, every occurrence of the written text in the
@@ -543,8 +549,15 @@ impl<'a> Nav<'a> {
             }
         }
         let canon = self.canon(id);
+        // Features that redefine the target without naming themselves carry its name: references to
+        // them (also in feature chains) are references to the renamed name.
+        let carriers = self.implicit_redefiners(canon, &old);
+        self.check_unresolved_mentions(id, &old)?;
         for x in self.sites() {
-            if x.target != canon || x.expr || self.skip.contains(&x.uri) {
+            if (x.target != canon && !carriers.contains(&x.target))
+                || x.expr
+                || self.skip.contains(&x.uri)
+            {
                 continue;
             }
             let text = (self.text)(&x.uri).unwrap_or("");
@@ -562,6 +575,89 @@ impl<'a> Nav<'a> {
         out.dedup();
         self.check_resolution_preserved(&out)?;
         Ok(out)
+    }
+
+    /// Implicitly named features that (transitively) redefine `target` and so carry its name.
+    fn implicit_redefiners(&self, target: Eid, name: &str) -> Vec<Eid> {
+        let mut out: Vec<Eid> = Vec::new();
+        loop {
+            let mut grew = false;
+            for (doc, d) in self.ws.workspace_docs() {
+                for (i, e) in d.tree.elements.iter().enumerate() {
+                    let id = self.ws.eid(doc, i);
+                    if !e.name_implicit || e.name.as_deref() != Some(name) || out.contains(&id) {
+                        continue;
+                    }
+                    if self
+                        .r
+                        .supertypes(id)
+                        .iter()
+                        .any(|s| *s == target || out.contains(s))
+                    {
+                        out.push(id);
+                        grew = true;
+                    }
+                }
+            }
+            if !grew {
+                return out;
+            }
+        }
+    }
+
+    /// A declaration reference that reads like the old name but resolves to nothing, inside a scope
+    /// that specializes or redefines the element (or its owner): it may be a reference the rename
+    /// would leave behind, so the rename is refused.
+    fn check_unresolved_mentions(&self, id: Eid, old: &str) -> Result<(), String> {
+        let mut roots = vec![id];
+        roots.extend(self.ws.owner(id));
+        let specializes = |start: Eid| -> bool {
+            let mut seen = HashSet::new();
+            let mut stack = vec![start];
+            while let Some(e) = stack.pop() {
+                if !seen.insert(e) {
+                    continue;
+                }
+                if e != start && roots.contains(&e) {
+                    return true;
+                }
+                stack.extend(self.r.supertypes(e));
+            }
+            false
+        };
+        for (doc, d) in self.ws.workspace_docs() {
+            if self.skip.contains(&d.uri) {
+                continue;
+            }
+            let Some(text) = (self.text)(&d.uri) else {
+                continue;
+            };
+            for occ in self.occurrences(doc) {
+                if occ.expr {
+                    continue;
+                }
+                let raw = &text[occ.start..occ.end];
+                let resolved = self.resolve_segments(raw, occ.scope);
+                let hit = segments(raw)
+                    .into_iter()
+                    .zip(resolved)
+                    .any(|((s, e), t)| t.is_none() && unquote_name(&raw[s..e]) == old);
+                if !hit {
+                    continue;
+                }
+                let mut cur = Some(occ.scope);
+                while let Some(c) = cur {
+                    if specializes(c) {
+                        return Err(format!(
+                            "'{raw}' at offset {} cannot be resolved and sits in a scope that specializes or redefines the element; the rename could leave it behind",
+                            occ.start
+                        ));
+                    }
+                    cur = self.ws.owner(c);
+                }
+            }
+        }
+        Ok(())
     }
 
     /// Where a site's target is declared, as a position that survives the edits.

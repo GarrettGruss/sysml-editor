@@ -15,6 +15,11 @@
   "side": "rust"
  },
  {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Vehicle Analysis Demo.sysml setType \"'Vehicle Analysis Demo'::VehicleQuantities::DistancePerVolumeUnit::volumePF\" {\"type\":\"ScalarValues::Real\"}",
+  "reason": "removing the old type drops names its body redefines through it (`:>> quantity`, `:>> exponent` would no longer resolve); the new resolution check refuses, TypeScript has no such check",
+  "side": "rust"
+ },
+ {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml setVisibility \"ProductSelection_UnownedEnds_SysML::SingleProductSelection::cart\" {\"visibility\":\"private\"}",
   "reason": "`end` feature: the keyword goes in front of `end` (endUsagePrefix allows no visibility after it); TypeScript inserts after `end` and refuses on its own syntax error",
   "side": "rust"
@@ -28,6 +33,11 @@
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/VehicleGeometryAndCoordinateFrames.sysml delete \"VehicleGeometryAndCoordinateFrames::vehicle::rightFrontWheel::coordinateFrame::transformation\" {}",
   "reason": "only the informational unjudged-reference count differs (Rust 4 and 3, TS 8 and 7): Rust now follows library supertypes and resolves more tokens (`:>> elements` of Array); the planned edits are identical, so neither side is wrong",
   "side": "neither"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/VehicleGeometryAndCoordinateFrames.sysml subset \"VehicleGeometryAndCoordinateFrames::vehicle::rightRearWheel\" {\"targetRef\":{\"nth\":0,\"qn\":\"VehicleGeometryAndCoordinateFrames::vehicle::chassis\",\"uri\":\"file:///ws/fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/VehicleGeometryAndCoordinateFrames.sysml\"}}",
+  "reason": "the new subsetting would capture `coordinateFrame` at line 122 (it would resolve to chassis::coordinateFrame); the new resolution check refuses, TypeScript has no such check",
+  "side": "rust"
  },
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Metadata Examples/RequirementMetadataExample.sysml setVisibility \"RequirementMetadataExample::deliverPayload::payloadMassLimit\" {\"visibility\":\"private\"}",

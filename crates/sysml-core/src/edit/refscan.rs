@@ -218,6 +218,8 @@ pub struct Scan {
     pub ends_changes: Vec<EndsChange>,
     /// Count of tokens that read like the old name but could not be judged.
     pub unjudged: Vec<(String, usize)>,
+    /// Declaration reference segments with a wanted name that resolve to nothing (uri, offset).
+    pub unresolved: Vec<(String, usize)>,
     pub skipped: Vec<String>,
 }
 
@@ -250,7 +252,12 @@ pub fn scan_references(p: &Project, targets: &[Eid], include_short_names: bool) 
                 let mut g = cell.borrow_mut();
                 let mut replaced: HashSet<usize> = HashSet::new();
                 for (i, tok) in v.names.iter().enumerate() {
-                    let Some(r) = v.resolved[i] else { continue };
+                    let Some(r) = v.resolved[i] else {
+                        if wanted.contains(&unquote_name(tok.text(&v.doc.text))) {
+                            g.1.unresolved.push((v.doc.uri.clone(), tok.start));
+                        }
+                        continue;
+                    };
                     g.0.insert((v.doc.uri.clone(), tok.start));
                     let re = p.el(r);
                     let n = unquote_name(tok.text(&v.doc.text));

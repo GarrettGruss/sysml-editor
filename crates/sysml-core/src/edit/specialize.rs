@@ -87,7 +87,7 @@ pub(super) fn plan_specialize(p: &Project, source: Eid, target: Eid) -> PlanResu
         end: at,
         new_text,
     });
-    p.finish(edits, &[source, target], format!("{sl} specializes {tl}"))
+    p.finish_resolving(edits, &[source, target], format!("{sl} specializes {tl}"))
 }
 
 fn base_kind(kind: &str) -> &str {
@@ -213,7 +213,7 @@ pub(super) fn plan_subset(p: &Project, source: Eid, target: Eid) -> PlanResult {
     refs.push(text);
     let (e, _) = header_refs(p, source, ":>", &["subsets"], &refs, "subsetting")?;
     edits.extend(e);
-    p.finish(
+    p.finish_resolving(
         edits,
         &[source, target],
         format!("{} subsets {}", p.describe(source), p.describe(target)),
