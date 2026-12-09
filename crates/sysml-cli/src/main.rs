@@ -1,21 +1,44 @@
-//! The `sysml` command line tool.
+//! The `sysml` command line tool (D134: JSON envelope, exit codes, help with examples).
 
-fn banner() -> String {
-    format!(
-        "sysml {} ({})",
-        env!("CARGO_PKG_VERSION"),
-        sysml_core::name()
-    )
-}
+mod args;
+mod commands;
+mod envelope;
+mod help;
+
+use clap::error::ErrorKind;
+use clap::Parser;
 
 fn main() {
-    println!("{}", banner());
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn banner_has_version() {
-        assert!(super::banner().starts_with("sysml 0.9.0"));
-    }
+    let cli = match args::Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(err) => {
+            let words: Vec<String> = std::env::args().skip(1).collect();
+            match err.kind() {
+                ErrorKind::DisplayHelp | ErrorKind::DisplayVersion => {
+                    print!("{}", help::render(&err.to_string(), &words));
+                    std::process::exit(0);
+                }
+                _ => {
+                    eprint!("{err}");
+                    let json = words
+                        .windows(2)
+                        .any(|w| w[0] == "--format" && w[1] == "json")
+                        || words.iter().any(|w| w == "--format=json");
+                    if let (true, Some(cmd)) = (json, help::path(&words).first()) {
+                        let msg = err.to_string();
+                        let env = envelope::build(
+                            cmd,
+                            2,
+                            serde_json::json!({}),
+                            vec![],
+                            Some(msg.trim()),
+                        );
+                        println!("{env}");
+                    }
+                    std::process::exit(2);
+                }
+            }
+        }
+    };
+    std::process::exit(commands::run(&cli));
 }
