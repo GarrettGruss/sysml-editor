@@ -596,6 +596,43 @@ impl Server {
                     }
                 }
             }
+            "sysml/tool" => {
+                // The agent tools (design D128): `{name, arguments}`. A write tool also returns
+                // its plan (edits as byte offsets) for the client to apply.
+                let name = params
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .ok_or((ErrorCode::InvalidParams, "missing name".to_string()))?;
+                let args = params.get("arguments").cloned().unwrap_or(Value::Null);
+                let files: Vec<sysml_core::edit::SourceFile> = self
+                    .engine
+                    .ws
+                    .workspace_docs()
+                    .filter_map(|(_, d)| {
+                        let text = self.engine.text(&d.uri)?.to_string();
+                        Some(sysml_core::edit::SourceFile {
+                            uri: self
+                                .lsp_uri(&d.uri)
+                                .map_or_else(|| d.uri.clone(), |u| u.as_str().to_string()),
+                            file: self.rel_of(&d.uri),
+                            text,
+                        })
+                    })
+                    .collect();
+                let project =
+                    sysml_core::edit::Project::new(&files, &sysml_core::ids::Sidecar::default());
+                let ctx = sysml_core::tools::ToolContext {
+                    project: &project,
+                    trusted: true,
+                };
+                let out = sysml_core::tools::call(&ctx, name, &args);
+                Ok(serde_json::json!({
+                    "text": out.result.text,
+                    "isError": out.result.is_error,
+                    "structured": out.result.structured(),
+                    "plan": out.plan.as_ref().and_then(|p| serde_json::to_value(p).ok()),
+                }))
+            }
             "textDocument/definition" => {
                 let p: lsp_types::GotoDefinitionParams =
                     serde_json::from_value(params).map_err(bad)?;
