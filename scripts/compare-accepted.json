@@ -1,0 +1,32 @@
+{
+  "_comment": "Accepted differences of the nightly compare (D131). Each entry is a repo-relative file; remove an entry when the cores agree on it. Flip the default core only when this list is empty or justified.",
+  "files": {
+    "fixtures/sysml-v2-release/kerml/src/examples/Association Examples/ProductSelection_N_ary.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/Association Examples/ProductSelection_OwnedEnds.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/Association Examples/ProductSelection_UnownedEnds.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/KerML Spec Annex A Examples/A-3-3-OneToOneConnectors.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/KerML Spec Annex A Examples/A-3-5-TimingForStructures.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/KerML Spec Annex A Examples/A-3-8-ChangingFeatureValues.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/Packet Example/PacketUsage.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/Simple Tests/Associations.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/Simple Tests/Behaviors.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/Simple Tests/Classifications.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/Simple Tests/Comments.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/Simple Tests/Connectors.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/Simple Tests/Dependencies.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/Simple Tests/Expressions.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/Simple Tests/FeatureChains.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/Simple Tests/Features.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/kerml/src/examples/Variable Feature Examples/Enhancements/ExtendedOccurrences.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
+    "fixtures/sysml-v2-release/sysml/src/examples/Packet Example/PacketUsage.sysml": "known difference in a validation rule (#494)",
+    "fixtures/sysml-v2-models/models/SE_Models/DroneModelLogical.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
+    "fixtures/sysml-v2-models/models/SE_Models/Drone_BaseArchitecture.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
+    "fixtures/sysml-v2-models/models/SE_Models/EIT_System_Use_Cases.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
+    "fixtures/sysml-v2-models/models/SE_Models/ForestFireDetectionSystemModel.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
+    "fixtures/sysml-v2-models/models/SE_Models/ForestFireObservationDrone.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
+    "fixtures/sysml-v2-models/models/SE_Models/HVACSystemRequirements.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
+    "fixtures/sysml-v2-models/models/SE_Models/Metamodel.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
+    "fixtures/sysml-v2-models/models/SE_Models/VehicleModel.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
+    "fixtures/sysml-v2-models/models/example_contribution/CalculationExample.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)"
+  }
+}

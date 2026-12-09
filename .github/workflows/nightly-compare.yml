@@ -1,0 +1,37 @@
+name: Nightly core comparison
+
+# D131: the Rust core against the TypeScript core over the fixture corpus. Runs on the runner only; nothing is sent elsewhere.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: cargo build --release -p sysml-cli
+      # Fails when a file differs that is not in scripts/compare-accepted.json, or an accepted file no longer differs.
+      - name: Compare the cores
+        run: npx tsx scripts/compare-cores.ts --report compare-report
+      - name: Add the summary to the run page
+        if: always()
+        run: test -f compare-report/compare-report.md && cat compare-report/compare-report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compare-report
+          path: compare-report/
+          if-no-files-found: ignore
