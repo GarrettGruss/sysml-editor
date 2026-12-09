@@ -12,3 +12,4 @@ path = "src/main.rs"
 
 [dependencies]
 sysml-core = { path = "../sysml-core" }
+sysml-ls = { path = "../sysml-ls" }

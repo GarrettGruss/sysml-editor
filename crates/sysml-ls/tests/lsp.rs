@@ -1,0 +1,161 @@
+use lsp_server::{Connection, Message, Notification, Request};
+use serde_json::{json, Value};
+use std::time::Duration;
+
+struct Client {
+    conn: Connection,
+    handle: Option<std::thread::JoinHandle<()>>,
+    next: i32,
+}
+
+impl Client {
+    fn start(root: &std::path::Path) -> Client {
+        let (server, conn) = Connection::memory();
+        let handle = std::thread::spawn(move || {
+            sysml_ls::run(&server).unwrap();
+        });
+        let mut c = Client {
+            conn,
+            handle: Some(handle),
+            next: 1,
+        };
+        let uri = format!("file://{}", root.display());
+        c.request(
+            "initialize",
+            json!({"capabilities": {}, "workspaceFolders": [{"uri": uri, "name": "w"}]}),
+        );
+        c.notify("initialized", json!({}));
+        c
+    }
+
+    fn request(&mut self, method: &str, params: Value) {
+        let id = self.next;
+        self.next += 1;
+        self.conn
+            .sender
+            .send(Message::Request(Request::new(
+                id.into(),
+                method.into(),
+                params,
+            )))
+            .unwrap();
+        loop {
+            if let Message::Response(r) = self
+                .conn
+                .receiver
+                .recv_timeout(Duration::from_secs(20))
+                .unwrap()
+            {
+                if r.id == id.into() {
+                    return;
+                }
+            }
+        }
+    }
+
+    fn notify(&self, method: &str, params: Value) {
+        self.conn
+            .sender
+            .send(Message::Notification(Notification::new(
+                method.into(),
+                params,
+            )))
+            .unwrap();
+    }
+
+    /// The next publishDiagnostics for `uri`.
+    fn diags(&self, uri: &str) -> Vec<Value> {
+        loop {
+            let m = self
+                .conn
+                .receiver
+                .recv_timeout(Duration::from_secs(20))
+                .expect("no diagnostics");
+            if let Message::Notification(n) = m {
+                if n.method == "textDocument/publishDiagnostics" && n.params["uri"] == uri {
+                    return n.params["diagnostics"].as_array().unwrap().clone();
+                }
+            }
+        }
+    }
+
+    fn open(&self, uri: &str, text: &str) {
+        self.notify(
+            "textDocument/didOpen",
+            json!({"textDocument": {"uri": uri, "languageId": "sysml", "version": 1, "text": text}}),
+        );
+    }
+
+    fn change(&self, uri: &str, text: &str) {
+        self.notify(
+            "textDocument/didChange",
+            json!({"textDocument": {"uri": uri, "version": 2}, "contentChanges": [{"text": text}]}),
+        );
+    }
+
+    fn close(&self, uri: &str) {
+        self.notify(
+            "textDocument/didClose",
+            json!({"textDocument": {"uri": uri}}),
+        );
+    }
+
+    fn stop(mut self) {
+        self.request("shutdown", Value::Null);
+        self.notify("exit", Value::Null);
+        self.handle.take().unwrap().join().unwrap();
+    }
+}
+
+fn tmp(name: &str) -> std::path::PathBuf {
+    let d = std::env::temp_dir().join(format!("sysml-ls-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    d
+}
+
+const BAD: &str = "package P { part def A :> Missing; }";
+const GOOD: &str = "package P { part def A; }";
+
+fn codes(d: &[Value]) -> Vec<&str> {
+    d.iter().map(|x| x["code"].as_str().unwrap()).collect()
+}
+
+#[test]
+fn open_change_close() {
+    let dir = tmp("occ");
+    let file = dir.join("a.sysml");
+    std::fs::write(&file, GOOD).unwrap();
+    let uri = format!("file://{}", file.display());
+    let c = Client::start(&dir);
+    c.open(&uri, BAD);
+    assert_eq!(codes(&c.diags(&uri)), ["unresolved-name"]);
+    c.change(&uri, GOOD);
+    assert!(c.diags(&uri).is_empty());
+    c.change(&uri, BAD);
+    assert_eq!(codes(&c.diags(&uri)), ["unresolved-name"]);
+    // Closing falls back to the (valid) disk content.
+    c.close(&uri);
+    assert!(c.diags(&uri).is_empty());
+    c.stop();
+}
+
+#[test]
+fn dependent_file_updates() {
+    let dir = tmp("dep");
+    let a = dir.join("a.sysml");
+    let b = dir.join("b.sysml");
+    std::fs::write(&a, "package Lib { part def Engine; }").unwrap();
+    std::fs::write(&b, "package App { import Lib::*; part e : Engine; }").unwrap();
+    let (ua, ub) = (
+        format!("file://{}", a.display()),
+        format!("file://{}", b.display()),
+    );
+    let c = Client::start(&dir);
+    c.open(&ua, "package Lib { part def Engine; }");
+    c.change(&ua, "package Lib { part def Motor; }");
+    assert_eq!(codes(&c.diags(&ub)), ["unresolved-name"]);
+    c.change(&ua, "package Lib { part def Engine; }");
+    assert!(c.diags(&ub).is_empty());
+    c.stop();
+}
