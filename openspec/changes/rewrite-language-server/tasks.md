@@ -1,6 +1,6 @@
 # Tasks
 
-Each phase ships something usable. Each numbered task is one PR with its own verification. The TypeScript core stays until phase 6. Open questions OQ1 and OQ2 (design.md) are undecided; tasks that depend on them say so.
+Each phase ships something usable. Each numbered task is one PR with its own verification. The TypeScript core stays until phase 6. Open questions OQ1 and OQ2 (design.md) were decided on 2026-12-08: no npm shims, and `e_` plus 12 lowercase Crockford base32 characters.
 
 ## 0. Preparation
 
@@ -36,7 +36,7 @@ Each phase ships something usable. Each numbered task is one PR with its own ver
 
 - [ ] 3.1 `model/tree`, `model/element`, `model/changed`; tree view uses them; verify with existing tree integration tests on `rust`
 - [ ] 3.1a `model/validate` and Problems integration; verify with the existing validation integration tests on `rust`
-- [ ] 3.2 Stable ID minting and the `.sysml/ids.json` sidecar (D126); verify with unit tests for mint, persist and missing sidecar. The ID format is UNDECIDED (OQ2): build on the placeholder behind one `mint_id` function
+- [ ] 3.2 Stable ID minting and the `.sysml/ids.json` sidecar (D126); verify with unit tests for mint, persist and missing sidecar. The ID format is decided (OQ2 A): `e_` plus 12 lowercase Crockford base32 characters, minted in one `mint_id` function
 - [ ] 3.2a Reconciler for rename, move, outside edit, ambiguity and tombstones (D126); verify with unit tests for each rule and `sysml index --check`
 - [ ] 3.3 `.sysmld` version 2 in `schemas/sysmld.schema.json` and the reader/writer, with version 1 still read; verify with schema tests on every diagram under `fixtures/` and `test/`
 - [ ] 3.3a Version 1 to 2 migration on save with `.sysmld.v1.bak`, and `sysml diagram migrate`; verify by migrating every diagram under `fixtures/` and `test/`
@@ -62,7 +62,7 @@ Each phase ships something usable. Each numbered task is one PR with its own ver
 - [ ] 5.2c Rewrite skills and `sysml_guide` topics to teach CLI first and MCP for UI and live-session tools (D136); verify with a skills test and an acceptance case
 - [ ] 5.2d Fill the Examples of every command and subcommand from `HelpExamples` in `schemas/cli.schema.json`; verify with a test that parses every example against the command's flags and requires a `--format json` example where data is returned
 - [ ] 5.3 Release assets, `curl | sh` installer and signing; verify `sysml --version` equals the extension version
-- [ ] 5.3a npm shim packages, only if OQ1 is decided for them; verify `npx` runs `sysml --version` on three platforms
+- [x] 5.3a npm shim packages: dropped, OQ1 decided A (no npm package)
 - [ ] 5.4 Flip the default to `rust` once D131 criteria hold for two releases; verify acceptance cases
 
 ## 6. Remove the TypeScript core

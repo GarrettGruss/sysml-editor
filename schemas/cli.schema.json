@@ -40,7 +40,7 @@
         { "file": "model/vehicle.sysml", "range": { "start": { "line": 4, "character": 2 }, "end": { "line": 4, "character": 9 } }, "severity": "error", "code": "syntax", "message": "mismatched input '}' expecting ';'" }
       ]
     },
-    "ElementId": { "description": "Stable element ID. The final format is undecided (design.md Open Question 2); this pattern is the placeholder.", "type": "string", "pattern": "^(e|lib)_[0-9a-z]{12}$" },
+    "ElementId": { "description": "Stable element ID: e_ or lib_ plus 12 lowercase Crockford base32 characters (design.md OQ2, option A).", "type": "string", "pattern": "^(e|lib)_[0-9a-hjkmnp-tv-z]{12}$" },
     "Element": {
       "type": "object",
       "required": ["id", "kind", "qualifiedName", "file", "range"],
