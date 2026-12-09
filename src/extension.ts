@@ -95,6 +95,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       log: (m) => log.warn(m),
     })
     : undefined;
+  if (serverIndex) context.subscriptions.push(serverIndex.onDidChange((e) => model.forgetGone(e.uris.filter((u) => !serverIndex.getDocument(u)))));
   /** What the Model view, the Properties view and the element details read. */
   const treeIndex: ModelReader = serverIndex ?? model.index;
   const treeReady = (): Promise<void> => serverIndex?.ready ?? model.ready;
