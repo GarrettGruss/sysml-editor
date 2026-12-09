@@ -39,6 +39,9 @@ export function promptReloadOnCoreChange(active: Core): vscode.Disposable {
  * buffers), and the fourth crash within 60 s stops restarting, shows "Open log" and "Restart", and leaves plain text editing.
  */
 export function startRustClient(context: vscode.ExtensionContext, log: (m: string) => void): RustClient | undefined {
+  // Loaded here, not at the top: in typescript mode the library must not be evaluated at activation (it slows it and raced the tree reveal tests).
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { LanguageClient, State } = require("vscode-languageclient/node") as typeof import("vscode-languageclient/node");
   const setting = vscode.workspace.getConfiguration("sysml").get<string>("server.path");
   const exe = process.platform === "win32" ? ".exe" : "";
   const command = serverCandidates(setting, context.extensionPath, path.join, exe).find((p) => existsSync(p));
