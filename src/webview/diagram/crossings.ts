@@ -4,8 +4,8 @@
  */
 import type { Box, Pt } from "./geometry.js";
 
-/** Radius of a hop: a semicircle 6 px wide at zoom 1 (the world is scaled by the zoom, so it grows with it). */
-export const HOP_RADIUS = 3;
+/** Radius of a hop: a semicircle 12 px wide at zoom 1 (the world is scaled by the zoom, so it grows with it). */
+export const HOP_RADIUS = 6;
 /** A crossing nearer than this to the end of a segment is a junction or a corner, not a crossing. */
 const END_EPS = 0.5;
 /** A hop keeps this far from the ends of the line it jumps on. */
