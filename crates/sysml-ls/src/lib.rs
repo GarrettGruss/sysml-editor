@@ -5,15 +5,16 @@
 //! re-resolves and republishes the diagnostics that changed (same codes and messages as
 //! `sysml validate`). Text sync is full-document.
 
-use lsp_server::{Connection, Message, Notification, Response};
+use lsp_server::{Connection, Message, Notification, Request, Response};
 use lsp_types::notification::{
-    DidChangeTextDocument, DidCloseTextDocument, DidOpenTextDocument, Notification as _,
-    PublishDiagnostics,
+    DidChangeTextDocument, DidChangeWatchedFiles, DidCloseTextDocument, DidOpenTextDocument,
+    Initialized, Notification as _, PublishDiagnostics,
 };
 use lsp_types::{
-    Diagnostic, DiagnosticSeverity, InitializeParams, NumberOrString, Position,
-    PublishDiagnosticsParams, Range, ServerCapabilities, TextDocumentSyncCapability,
-    TextDocumentSyncKind, Uri,
+    Diagnostic, DiagnosticSeverity, DidChangeWatchedFilesRegistrationOptions, FileChangeType,
+    FileSystemWatcher, GlobPattern, InitializeParams, NumberOrString, Position,
+    PublishDiagnosticsParams, Range, Registration, RegistrationParams, ServerCapabilities,
+    TextDocumentSyncCapability, TextDocumentSyncKind, Uri,
 };
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
@@ -30,17 +31,18 @@ pub fn core_name() -> &'static str {
     sysml_core::name()
 }
 
-/// Run the server on stdio until the client exits.
-pub fn run_stdio() -> Result<(), BoxError> {
+/// Run the server on stdio until the client exits; returns the process exit code.
+pub fn run_stdio() -> Result<i32, BoxError> {
     let (conn, threads) = Connection::stdio();
-    run(&conn)?;
+    let code = run(&conn)?;
     drop(conn);
     threads.join()?;
-    Ok(())
+    Ok(code)
 }
 
-/// Run the server on an established connection (tests use an in-memory one).
-pub fn run(conn: &Connection) -> Result<(), BoxError> {
+/// Run the server on an established connection (tests use an in-memory one). Returns 0 after
+/// `shutdown` then `exit`, 1 when the client exits or disconnects without `shutdown`.
+pub fn run(conn: &Connection) -> Result<i32, BoxError> {
     let caps = ServerCapabilities {
         text_document_sync: Some(TextDocumentSyncCapability::Kind(TextDocumentSyncKind::FULL)),
         ..Default::default()
@@ -56,13 +58,20 @@ pub fn run(conn: &Connection) -> Result<(), BoxError> {
             roots.extend(uri_to_path(r.as_str()));
         }
     }
+    let can_watch = params
+        .capabilities
+        .workspace
+        .as_ref()
+        .and_then(|w| w.did_change_watched_files.as_ref())
+        .and_then(|d| d.dynamic_registration)
+        .unwrap_or(false);
     let mut server = Server::new(roots);
     server.publish_changed(conn);
     for msg in &conn.receiver {
         match msg {
             Message::Request(req) => {
                 if conn.handle_shutdown(&req)? {
-                    return Ok(());
+                    return Ok(0);
                 }
                 let resp = Response::new_err(
                     req.id,
@@ -71,25 +80,57 @@ pub fn run(conn: &Connection) -> Result<(), BoxError> {
                 );
                 conn.sender.send(Message::Response(resp))?;
             }
-            Message::Notification(n) => server.notification(conn, n),
+            Message::Notification(n) => {
+                if n.method == "exit" {
+                    return Ok(1);
+                }
+                if n.method == Initialized::METHOD && can_watch {
+                    register_watchers(conn)?;
+                }
+                server.notification(conn, n);
+            }
             Message::Response(_) => {}
         }
     }
+    Ok(1)
+}
+
+fn register_watchers(conn: &Connection) -> Result<(), BoxError> {
+    let opts = DidChangeWatchedFilesRegistrationOptions {
+        watchers: vec![FileSystemWatcher {
+            glob_pattern: GlobPattern::String("**/*.{sysml,kerml}".to_string()),
+            kind: None,
+        }],
+    };
+    let params = RegistrationParams {
+        registrations: vec![Registration {
+            id: "sysml-watch".to_string(),
+            method: DidChangeWatchedFiles::METHOD.to_string(),
+            register_options: Some(serde_json::to_value(opts)?),
+        }],
+    };
+    conn.sender.send(Message::Request(Request::new(
+        "sysml-register-watch".to_string().into(),
+        "client/registerCapability".to_string(),
+        params,
+    )))?;
     Ok(())
 }
 
 struct Server {
     ws: Workspace,
-    /// Disk content of indexed files, by canonical URI.
+    /// Disk content of indexed files, by key.
     disk: BTreeMap<String, String>,
     /// Text of open documents.
     overlay: HashMap<String, String>,
     /// Parse errors of each workspace document.
     errors: HashMap<String, Vec<ParseError>>,
-    /// Last diagnostics sent per URI.
+    /// Last diagnostics sent per key.
     published: HashMap<String, Vec<Diagnostic>>,
-    /// URI as the client wrote it, for publishing.
+    /// URI as the client or the disk index spelled it, for publishing.
     client_uri: HashMap<String, Uri>,
+    /// Disk path of each key.
+    paths: HashMap<String, PathBuf>,
 }
 
 impl Server {
@@ -101,20 +142,28 @@ impl Server {
             errors: HashMap::new(),
             published: HashMap::new(),
             client_uri: HashMap::new(),
+            paths: HashMap::new(),
         };
         let mut files = Vec::new();
         for r in &roots {
             collect(r, &mut files);
         }
         for f in files {
-            if let Ok(text) = std::fs::read_to_string(&f) {
-                let uri = path_to_uri(&f);
-                if let Ok(u) = Uri::from_str(&uri) {
-                    s.client_uri.insert(uri.clone(), u);
-                }
-                s.disk.insert(uri.clone(), text);
-                s.load(&uri);
+            let Ok(text) = std::fs::read_to_string(&f) else {
+                continue;
+            };
+            let Ok(url) = url::Url::from_file_path(&f) else {
+                continue;
+            };
+            let Some(key) = key_of_uri(url.as_str()) else {
+                continue;
+            };
+            if let Ok(u) = Uri::from_str(url.as_str()) {
+                s.client_uri.insert(key.clone(), u);
             }
+            s.paths.insert(key.clone(), f);
+            s.disk.insert(key.clone(), text);
+            s.load(&key);
         }
         s
     }
@@ -123,17 +172,38 @@ impl Server {
         self.overlay.get(uri).or_else(|| self.disk.get(uri))
     }
 
-    /// Reparse `uri` from its current text into the workspace, or drop it if it has none.
-    fn load(&mut self, uri: &str) {
-        let Some(text) = self.text_of(uri).cloned() else {
-            self.ws.remove_document(uri);
-            self.errors.remove(uri);
+    /// Reparse `key` from its current text into the workspace, or drop it if it has none.
+    fn load(&mut self, key: &str) {
+        let Some(text) = self.text_of(key).cloned() else {
+            self.ws.remove_document(key);
+            self.errors.remove(key);
             return;
         };
-        let ext = uri.rsplit('.').next().unwrap_or("");
+        let ext = key.rsplit('.').next().unwrap_or("");
         let parsed = parse_with(&text, Dialect::from_extension(ext));
-        self.ws.set_document(uri, ElementTree::build(&parsed.cst));
-        self.errors.insert(uri.to_string(), parsed.errors);
+        self.ws.set_document(key, ElementTree::build(&parsed.cst));
+        self.errors.insert(key.to_string(), parsed.errors);
+    }
+
+    /// Re-read `key` from disk (or forget it when the file is gone).
+    fn reload_disk(&mut self, key: &str) {
+        match self.paths.get(key).map(std::fs::read_to_string) {
+            Some(Ok(t)) => {
+                self.disk.insert(key.to_string(), t);
+            }
+            _ => {
+                self.disk.remove(key);
+            }
+        }
+        self.load(key);
+    }
+
+    /// Drop the diagnostics of a document that no longer has any text.
+    fn forget_if_gone(&mut self, conn: &Connection, key: &str) {
+        if self.text_of(key).is_none() {
+            self.send(conn, key, Vec::new());
+            self.published.remove(key);
+        }
     }
 
     fn notification(&mut self, conn: &Connection, n: Notification) {
@@ -143,7 +213,12 @@ impl Server {
                     serde_json::from_value::<lsp_types::DidOpenTextDocumentParams>(n.params)
                 {
                     let raw = p.text_document.uri;
-                    let key = canonical(raw.as_str());
+                    let Some(key) = key_of_uri(raw.as_str()) else {
+                        return;
+                    };
+                    if let Some(path) = uri_to_path(raw.as_str()) {
+                        self.paths.insert(key.clone(), path);
+                    }
                     self.client_uri.insert(key.clone(), raw);
                     self.overlay.insert(key.clone(), p.text_document.text);
                     self.load(&key);
@@ -153,7 +228,9 @@ impl Server {
                 if let Ok(p) =
                     serde_json::from_value::<lsp_types::DidChangeTextDocumentParams>(n.params)
                 {
-                    let key = canonical(p.text_document.uri.as_str());
+                    let Some(key) = key_of_uri(p.text_document.uri.as_str()) else {
+                        return;
+                    };
                     // Full sync: the last change carries the whole text.
                     if let Some(c) = p.content_changes.into_iter().last() {
                         self.overlay.insert(key.clone(), c.text);
@@ -165,20 +242,35 @@ impl Server {
                 if let Ok(p) =
                     serde_json::from_value::<lsp_types::DidCloseTextDocumentParams>(n.params)
                 {
-                    let key = canonical(p.text_document.uri.as_str());
+                    let Some(key) = key_of_uri(p.text_document.uri.as_str()) else {
+                        return;
+                    };
                     self.overlay.remove(&key);
-                    match uri_to_path(&key).map(std::fs::read_to_string) {
-                        Some(Ok(t)) => {
-                            self.disk.insert(key.clone(), t);
-                        }
-                        _ => {
+                    self.reload_disk(&key);
+                    self.forget_if_gone(conn, &key);
+                }
+            }
+            DidChangeWatchedFiles::METHOD => {
+                if let Ok(p) =
+                    serde_json::from_value::<lsp_types::DidChangeWatchedFilesParams>(n.params)
+                {
+                    for ev in p.changes {
+                        let Some(key) = key_of_uri(ev.uri.as_str()) else {
+                            continue;
+                        };
+                        if ev.typ == FileChangeType::DELETED {
                             self.disk.remove(&key);
+                        } else if let Some(path) = uri_to_path(ev.uri.as_str()) {
+                            self.client_uri
+                                .entry(key.clone())
+                                .or_insert_with(|| ev.uri.clone());
+                            self.paths.insert(key.clone(), path);
+                            self.reload_disk(&key);
                         }
-                    }
-                    self.load(&key);
-                    if self.text_of(&key).is_none() {
-                        self.send(conn, &key, Vec::new());
-                        self.published.remove(&key);
+                        if !self.overlay.contains_key(&key) {
+                            self.load(&key);
+                            self.forget_if_gone(conn, &key);
+                        }
                     }
                 }
             }
@@ -265,45 +357,66 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-fn path_to_uri(p: &Path) -> String {
-    let mut s = String::from("file://");
-    for b in p.to_string_lossy().bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'/' | b'-' | b'_' | b'.' | b'~' => {
-                s.push(b as char)
-            }
-            _ => s.push_str(&format!("%{b:02X}")),
-        }
+/// A plain `file:` URI: no authority, query or fragment.
+fn parse_file_uri(uri: &str) -> Option<url::Url> {
+    let u = url::Url::parse(uri).ok()?;
+    let plain = u.scheme() == "file"
+        && u.host_str().is_none_or(str::is_empty)
+        && u.query().is_none()
+        && u.fragment().is_none();
+    plain.then_some(u)
+}
+
+/// The key a document is filed under: the decoded path with a lowercase drive letter (and
+/// all lowercase on Windows), so `file:///c%3A/x/a.sysml` and the disk index agree.
+fn key_of_uri(uri: &str) -> Option<String> {
+    let u = parse_file_uri(uri)?;
+    let mut path = percent_encoding::percent_decode_str(u.path())
+        .decode_utf8_lossy()
+        .into_owned();
+    let b = path.as_bytes();
+    if b.len() >= 3 && b[0] == b'/' && b[1].is_ascii_alphabetic() && b[2] == b':' {
+        path[1..2].make_ascii_lowercase();
     }
-    s
+    if cfg!(windows) {
+        path = path.to_lowercase();
+    }
+    Some(format!("file://{path}"))
 }
 
 fn uri_to_path(uri: &str) -> Option<PathBuf> {
-    let rest = uri.strip_prefix("file://")?;
-    let bytes = rest.as_bytes();
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'%' && i + 2 < bytes.len() + 1 {
-            if let Some(v) = rest
-                .get(i + 1..i + 3)
-                .and_then(|h| u8::from_str_radix(h, 16).ok())
-            {
-                out.push(v);
-                i += 3;
-                continue;
-            }
-        }
-        out.push(bytes[i]);
-        i += 1;
-    }
-    Some(PathBuf::from(String::from_utf8_lossy(&out).to_string()))
+    parse_file_uri(uri)?.to_file_path().ok()
 }
 
-/// One spelling per file, so `file:///a%20b` and `file:///a b` name the same document.
-fn canonical(uri: &str) -> String {
-    match uri_to_path(uri) {
-        Some(p) => path_to_uri(&p),
-        None => uri.to_string(),
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn linux_uri_key() {
+        assert_eq!(
+            key_of_uri("file:///home/me/a%20b/x.sysml").as_deref(),
+            Some("file:///home/me/a b/x.sysml")
+        );
+        assert_eq!(
+            key_of_uri("file:///home/me/a b/x.sysml"),
+            key_of_uri("file:///home/me/a%20b/x.sysml")
+        );
+    }
+
+    #[test]
+    fn windows_uri_forms_share_a_key() {
+        let vscode = key_of_uri("file:///c%3A/Work/a.sysml").unwrap();
+        let plain = key_of_uri("file:///C:/Work/a.sysml").unwrap();
+        assert_eq!(vscode, plain);
+        assert!(vscode.starts_with("file:///c:/"));
+    }
+
+    #[test]
+    fn rejects_authority_query_fragment() {
+        assert!(key_of_uri("file://server/share/a.sysml").is_none());
+        assert!(key_of_uri("file:///a.sysml?x=1").is_none());
+        assert!(key_of_uri("file:///a.sysml#f").is_none());
+        assert!(key_of_uri("untitled:Untitled-1").is_none());
     }
 }

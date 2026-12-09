@@ -140,6 +140,56 @@ fn open_change_close() {
     c.stop();
 }
 
+fn watched(c: &Client, uri: &str, typ: u32) {
+    c.notify(
+        "workspace/didChangeWatchedFiles",
+        json!({"changes": [{"uri": uri, "type": typ}]}),
+    );
+}
+
+#[test]
+fn watched_files_reload_and_delete() {
+    let dir = tmp("watch");
+    let a = dir.join("a.sysml");
+    let b = dir.join("b.sysml");
+    std::fs::write(&b, "package App { import Lib::*; part e : Engine; }").unwrap();
+    let (ua, ub) = (
+        format!("file://{}", a.display()),
+        format!("file://{}", b.display()),
+    );
+    let c = Client::start(&dir);
+    assert!(!c.diags(&ub).is_empty());
+    std::fs::write(&a, "package Lib { part def Engine; }").unwrap();
+    watched(&c, &ua, 1);
+    assert!(c.diags(&ub).is_empty());
+    std::fs::remove_file(&a).unwrap();
+    watched(&c, &ua, 3);
+    assert!(!c.diags(&ub).is_empty());
+    std::fs::remove_file(&b).unwrap();
+    watched(&c, &ub, 3);
+    assert!(c.diags(&ub).is_empty());
+    c.stop();
+}
+
+#[test]
+fn exit_without_shutdown_is_code_1() {
+    let dir = tmp("exit");
+    let (server, conn) = Connection::memory();
+    let handle = std::thread::spawn(move || sysml_ls::run(&server).unwrap());
+    let mut c = Client {
+        conn,
+        handle: None,
+        next: 1,
+    };
+    c.request(
+        "initialize",
+        json!({"capabilities": {}, "workspaceFolders": [{"uri": format!("file://{}", dir.display()), "name": "w"}]}),
+    );
+    c.notify("initialized", json!({}));
+    c.notify("exit", Value::Null);
+    assert_eq!(handle.join().unwrap(), 1);
+}
+
 #[test]
 fn dependent_file_updates() {
     let dir = tmp("dep");
