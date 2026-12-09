@@ -1,0 +1,110 @@
+{
+ "VehicleUsages": [
+  "8-21"
+ ],
+ "VehicleUsages::T1": [
+  "245-247"
+ ],
+ "VehicleUsages::T2": [
+  "265-267"
+ ],
+ "VehicleUsages::narrowRimWheel": [
+  "306-320",
+  "726-740"
+ ],
+ "VehicleUsages::narrowRimWheel::lugbolt": [
+  "403-410",
+  "762-769"
+ ],
+ "VehicleUsages::wideRimWheel": [
+  "438-450",
+  "934-946"
+ ],
+ "VehicleUsages::wideRimWheel::lugbolt": [
+  "532-539",
+  "968-975"
+ ],
+ "VehicleUsages::vehicle_C1": [
+  "1101-1111",
+  "1594-1604",
+  "566-576"
+ ],
+ "VehicleUsages::vehicle_C1::frontAxleAssembly": null,
+ "VehicleUsages::vehicle_C1::frontAxleAssembly::frontWheel": [
+  "1247-1257",
+  "1260-1270",
+  "1308-1318",
+  "1321-1331",
+  "704-714"
+ ],
+ "VehicleUsages::vehicle_C1::frontAxleAssembly::frontAxle": [
+  "1392-1401",
+  "1500-1509",
+  "842-851"
+ ],
+ "VehicleUsages::vehicle_C1::rearAxleAssembly": [
+  "1606-1622",
+  "872-888"
+ ],
+ "VehicleUsages::vehicle_C1::rearAxleAssembly::rearWheel": [
+  "1655-1664",
+  "1667-1676",
+  "1713-1722",
+  "1725-1734",
+  "913-922"
+ ],
+ "VehicleUsages::vehicle_C1::rearAxleAssembly::rearAxle": [
+  "1048-1056",
+  "1791-1799",
+  "1896-1904",
+  "2211-2219"
+ ],
+ "VehicleUsages::vehicle_C2": [
+  "1082-1092",
+  "1983-1993"
+ ],
+ "VehicleUsages::vehicle_C2::frontAxleAssembly::leftFrontWheel": [
+  "1224-1238",
+  "1423-1437"
+ ],
+ "VehicleUsages::vehicle_C2::frontAxleAssembly::rightFrontWheel": [
+  "1284-1299",
+  "1532-1547"
+ ],
+ "VehicleUsages::vehicle_C2::frontAxleAssembly::leftFrontMount": [
+  "1354-1368"
+ ],
+ "VehicleUsages::vehicle_C2::frontAxleAssembly::rightFrontMount": [
+  "1461-1476"
+ ],
+ "VehicleUsages::vehicle_C2::rearAxleAssembly": null,
+ "VehicleUsages::vehicle_C2::rearAxleAssembly::leftRearWheel": [
+  "1633-1646",
+  "1821-1834"
+ ],
+ "VehicleUsages::vehicle_C2::rearAxleAssembly::rightRearWheel": [
+  "1690-1704",
+  "1927-1941"
+ ],
+ "VehicleUsages::vehicle_C2::rearAxleAssembly::leftRearMount": [
+  "1754-1767"
+ ],
+ "VehicleUsages::vehicle_C2::rearAxleAssembly::rightRearMount": [
+  "1858-1872"
+ ],
+ "VehicleUsages::vehicle_C3": [
+  "1964-1974"
+ ],
+ "VehicleUsages::vehicle_C3::transmission": [
+  "2096-2108"
+ ],
+ "VehicleUsages::vehicle_C3::transmission::drive": [
+  "2133-2138"
+ ],
+ "VehicleUsages::vehicle_C3::rearAxleAssembly::rearAxle::drive": [
+  "2231-2236"
+ ],
+ "VehicleUsages::vehicle_C3::driveShaft": [
+  "2271-2281"
+ ]
+}
