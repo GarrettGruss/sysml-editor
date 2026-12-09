@@ -19,6 +19,7 @@ mod direction;
 mod duplicate;
 mod export_package;
 mod expression;
+pub(crate) use expression::expression_text;
 mod find_replace;
 mod insert;
 mod kinds;
@@ -27,7 +28,7 @@ mod nest;
 mod props;
 mod redefine;
 mod refs;
-mod refscan;
+pub(crate) mod refscan;
 mod rename;
 mod repair;
 mod requirement_parts;
@@ -124,6 +125,12 @@ pub struct Plan {
     /// Rename: references that read like the old name but could not be judged.
     #[serde(skip_serializing_if = "is_zero")]
     pub unjudged: usize,
+    /// Rename: where the first references that could not be judged are (uri, 0-based line and column).
+    #[serde(skip)]
+    pub unjudged_at: Vec<(String, usize, usize)>,
+    /// Rename: documents that were not examined (syntax errors).
+    #[serde(skip)]
+    pub skipped_documents: Vec<String>,
     /// Nest: the qualified names before and after the move (for the diagram files).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub nest: Option<NestInfo>,

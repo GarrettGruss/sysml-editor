@@ -1,0 +1,194 @@
+//! The agent tools of the MCP contract (`schemas/mcp-tools.schema.json`, design D128) as
+//! `tools::call(ctx, name, input)`. Ports the handlers of `src/agent-tools/`: the same input
+//! schema, the same result JSON and the same refusal sentences. No LSP or VS Code types.
+//!
+//! Read tools answer from the [`Project`] (the workspace documents plus the embedded library).
+//! Write tools never apply anything: they plan with the edit planner and return the plan next to
+//! the result, so the caller (the server, which owns the buffers and the sidecar) applies the edits.
+//! The result text of a write tool describes the edit as the TypeScript tools do.
+//!
+//! Left to the editor and not served by the core (design D128): `sysml_ui_*`, screenshots,
+//! editor context and the live webview tools. Tools that need diagram files or the DoDAF library
+//! text are reported as not yet available in the core; see [`CORE_TOOLS`].
+
+mod read;
+mod schema;
+mod write;
+
+use crate::edit::{Plan, Project};
+use serde_json::{json, Value};
+use std::sync::OnceLock;
+
+pub use schema::validate_schema;
+
+/// What a tool handler can use: the project and the trust state of the workspace.
+pub struct ToolContext<'a> {
+    pub project: &'a Project,
+    /// False in an untrusted workspace: the write tools refuse.
+    pub trusted: bool,
+}
+
+/// A tool result: `text` is JSON (or Markdown or CSV for a few tools).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ToolResult {
+    pub text: String,
+    pub is_error: bool,
+}
+
+impl ToolResult {
+    /// The result as an object matching the tool's output schema: the JSON text parsed when it
+    /// is an object, else `{ text }`. `None` for an error.
+    pub fn structured(&self) -> Option<Value> {
+        if self.is_error {
+            return None;
+        }
+        match serde_json::from_str::<Value>(&self.text) {
+            Ok(v @ Value::Object(_)) => Some(v),
+            _ => Some(json!({ "text": self.text })),
+        }
+    }
+}
+
+/// The result of a call and, for a write tool that succeeded, the plan the caller applies.
+#[derive(Debug)]
+pub struct ToolOutcome {
+    pub result: ToolResult,
+    pub plan: Option<Plan>,
+}
+
+pub(crate) enum Out {
+    Json(Value),
+}
+
+/// A handler result: the output, and the plan to apply for a write tool.
+pub(crate) type Handled = Result<(Out, Option<Plan>), String>;
+
+pub(crate) fn json_out(v: Value) -> Handled {
+    Ok((Out::Json(v), None))
+}
+
+fn contract() -> &'static Value {
+    static C: OnceLock<Value> = OnceLock::new();
+    C.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../../schemas/mcp-tools.schema.json"))
+            .expect("schemas/mcp-tools.schema.json is valid JSON")
+    })
+}
+
+/// The tools of the published contract, in contract order.
+pub fn contract_tools() -> Vec<String> {
+    contract()["tools"]
+        .as_object()
+        .map(|t| t.keys().cloned().collect())
+        .unwrap_or_default()
+}
+
+/// Whether the tool changes the model (the contract's `readOnly: false`).
+pub fn is_write_tool(name: &str) -> bool {
+    contract()["tools"][name]["readOnly"] == Value::Bool(false)
+}
+
+/// The tools the core serves: the model tools that need no editor, no diagram files and no
+/// DoDAF library text.
+pub const CORE_TOOLS: &[&str] = &[
+    "sysml_list_files",
+    "sysml_get_element_tree",
+    "sysml_get_element",
+    "sysml_validate",
+    "sysml_relationship_kinds",
+    "sysml_delete_impact",
+    "sysml_related_elements",
+    "sysml_set_visibility",
+    "sysml_rename_element",
+    "sysml_delete_element",
+];
+
+fn err(message: impl Into<String>) -> ToolOutcome {
+    ToolOutcome {
+        result: ToolResult {
+            text: message.into(),
+            is_error: true,
+        },
+        plan: None,
+    }
+}
+
+/// Validate `input` against the tool's schema and run its handler. Never panics on bad input.
+pub fn call(ctx: &ToolContext, name: &str, input: &Value) -> ToolOutcome {
+    let tools = contract()["tools"].as_object().expect("tools object");
+    let Some(def) = tools.get(name) else {
+        let names: Vec<&str> = tools.keys().map(String::as_str).collect();
+        return err(format!(
+            "Unknown tool \"{name}\". Available tools: {}.",
+            names.join(", ")
+        ));
+    };
+    let empty = json!({});
+    let args = if input.is_null() { &empty } else { input };
+    let schema = &def["inputSchema"];
+    let problems = validate_schema(args, schema, "input", schema);
+    if !problems.is_empty() {
+        return err(format!(
+            "Invalid input for {name}: {}.",
+            problems.join("; ")
+        ));
+    }
+    if name.starts_with("sysml_ui_") {
+        return err(format!(
+            "{name} drives the editor: VS Code must be open on the workspace. The core does not serve it."
+        ));
+    }
+    let handled = match name {
+        "sysml_list_files"
+        | "sysml_get_element_tree"
+        | "sysml_get_element"
+        | "sysml_validate"
+        | "sysml_relationship_kinds"
+        | "sysml_delete_impact"
+        | "sysml_related_elements" => read::call(ctx, name, args),
+        "sysml_set_visibility" | "sysml_rename_element" | "sysml_delete_element" => {
+            write::call(ctx, name, args)
+        }
+        _ => {
+            return err(format!(
+                "{name} is not available in the core server yet; it needs the editor."
+            ))
+        }
+    };
+    match handled {
+        Ok((out, plan)) => ToolOutcome {
+            result: ToolResult {
+                text: match out {
+                    Out::Json(v) => {
+                        serde_json::to_string_pretty(&strip_nulls(v)).unwrap_or_default()
+                    }
+                },
+                is_error: false,
+            },
+            plan,
+        },
+        Err(m) => err(m),
+    }
+}
+
+/// A short path of a document for results: its workspace-relative path.
+pub(crate) fn rel_path(ctx: &ToolContext, uri: &str) -> String {
+    ctx.project
+        .doc_by_uri(uri)
+        .map(|d| d.file.clone())
+        .unwrap_or_else(|| uri.to_string())
+}
+
+/// JSON.stringify leaves out undefined members; the tools here have no other null.
+fn strip_nulls(v: Value) -> Value {
+    match v {
+        Value::Object(m) => Value::Object(
+            m.into_iter()
+                .filter(|(_, x)| !x.is_null())
+                .map(|(k, x)| (k, strip_nulls(x)))
+                .collect(),
+        ),
+        Value::Array(a) => Value::Array(a.into_iter().map(strip_nulls).collect()),
+        other => other,
+    }
+}

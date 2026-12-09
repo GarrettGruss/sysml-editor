@@ -355,3 +355,13 @@ fn resolve_check(
         p.describe(el)
     ))
 }
+
+/// The text of the expression of a value, constraint or guard, when the element has one
+/// (`sysml_get_element`).
+pub(crate) fn expression_text(p: &Project, e: Eid) -> Option<String> {
+    let doc = p.doc_of(e)?;
+    expression_span(p, doc, e)
+        .ok()
+        .filter(|s| s.exists)
+        .map(|s| s.text)
+}

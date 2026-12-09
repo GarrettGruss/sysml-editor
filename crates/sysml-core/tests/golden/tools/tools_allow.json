@@ -1,0 +1,152 @@
+[
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml sysml_get_element {\"qualifiedName\":\"Dynamics::StraightLineVehicleDynamics::v_in\"}",
+  "reason": "`in attribute x` has direction `in`: the grammar allows featureDirection in refPrefix of every usage (SysMLv2Parser.g4 basicUsagePrefix); the TypeScript model drops it (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml sysml_get_element {\"qualifiedName\":\"Dynamics::StraightLineVehicleDynamics::whlpwr\"}",
+  "reason": "`in attribute x` has direction `in`: the grammar allows featureDirection in refPrefix of every usage (SysMLv2Parser.g4 basicUsagePrefix); the TypeScript model drops it (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml sysml_get_element {\"qualifiedName\":\"Dynamics::StraightLineVehicleDynamics::x_out\"}",
+  "reason": "`in attribute x` has direction `in`: the grammar allows featureDirection in refPrefix of every usage (SysMLv2Parser.g4 basicUsagePrefix); the TypeScript model drops it (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml sysml_get_element {\"qualifiedName\":\"Dynamics::dyn1::Cd\"}",
+  "reason": "`in attribute x` has direction `in`: the grammar allows featureDirection in refPrefix of every usage (SysMLv2Parser.g4 basicUsagePrefix); the TypeScript model drops it (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml sysml_get_element {\"qualifiedName\":\"Dynamics::dyn2\"}",
+  "reason": "`in attribute x` has direction `in`: the grammar allows featureDirection in refPrefix of every usage (SysMLv2Parser.g4 basicUsagePrefix); the TypeScript model drops it (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml sysml_get_element_tree {\"bogus\":1}",
+  "reason": "the schema error lists the known properties of the contract in key order; the Rust contract object sorts keys (no preserve_order), so the list is alphabetical",
+  "side": "ts"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml sysml_get_element_tree {\"depth\":2,\"root\":\"Dynamics::StraightLineVehicleDynamics\"}",
+  "reason": "`in attribute x` has direction `in`: the grammar allows featureDirection in refPrefix of every usage (SysMLv2Parser.g4 basicUsagePrefix); the TypeScript model drops it (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml sysml_get_element_tree {\"depth\":4}",
+  "reason": "`in attribute x` has direction `in`: the grammar allows featureDirection in refPrefix of every usage (SysMLv2Parser.g4 basicUsagePrefix); the TypeScript model drops it (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml sysml_related_elements {\"element\":\"AHFNorway::ResultGiveItems\"}",
+  "reason": "reference scan counts differ by one or two for a mention inside an expression or a redefinition; the Rust and TypeScript reference scanners judge a few tokens differently",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml sysml_related_elements {\"element\":\"AHFNorway::Return_AllItems\"}",
+  "reason": "reference scan counts differ by one or two for a mention inside an expression or a redefinition; the Rust and TypeScript reference scanners judge a few tokens differently",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml sysml_delete_element {\"element\":\"ProductSelection_UnownedEnds_SysML::ProductSelection::selectedProduct\"}",
+  "reason": "planner difference: the edit is refused or reported differently than by the TypeScript planner (ANTLR error position / what the edit leaves, name resolution check); same as the planner parity gaps",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml sysml_delete_element {\"element\":\"ProductSelection_UnownedEnds_SysML::SingleProductSelection::selectedProduct\"}",
+  "reason": "planner difference: the edit is refused or reported differently than by the TypeScript planner (ANTLR error position / what the edit leaves, name resolution check); same as the planner parity gaps",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml sysml_rename_element {\"element\":\"AnalysisIndividualExample::FuelEconomyAnalysisModel::FuelEconomyAnalysis::fuelConsumption\",\"newName\":\"fuelConsumptionRenamed\"}",
+  "reason": "planner difference: the edit is refused or reported differently than by the TypeScript planner (ANTLR error position / what the edit leaves, name resolution check); same as the planner parity gaps",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-3.sysml sysml_get_element {\"qualifiedName\":\"ServerSequenceOutsideRealization_3::Configuration::server_3::serverBehavior::subscribing::topic\"}",
+  "reason": "`in attribute x` has direction `in`: the grammar allows featureDirection in refPrefix of every usage (SysMLv2Parser.g4 basicUsagePrefix); the TypeScript model drops it (same cause as the planner allowlist)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-3.sysml sysml_rename_element {\"element\":\"ServerSequenceOutsideRealization_3::Configuration::SubscriptionPort::subscribe\",\"name\":\"New Name\"}",
+  "reason": "planner difference: the edit is refused or reported differently than by the TypeScript planner (ANTLR error position / what the edit leaves, name resolution check); same as the planner parity gaps",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml sysml_delete_element {\"element\":\"ActionTest::S\"}",
+  "reason": "reference scan counts differ by one or two for a mention inside an expression or a redefinition; the Rust and TypeScript reference scanners judge a few tokens differently",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml sysml_related_elements {\"element\":\"ActionTest::S\"}",
+  "reason": "reference scan counts differ by one or two for a mention inside an expression or a redefinition; the Rust and TypeScript reference scanners judge a few tokens differently",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysml sysml_set_visibility {\"element\":\"RequirementTest::R1::c1\",\"visibility\":\"private\"}",
+  "reason": "planner difference: the edit is refused or reported differently than by the TypeScript planner (ANTLR error position / what the edit leaves, name resolution check); same as the planner parity gaps",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_get_element {\"qualifiedName\":\"VariabilityTest::v\"}",
+  "reason": "parser or model difference on a construct of this file (end/extended kinds, owned members of a variation, relationship ends); see the plan parity gaps",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_get_element_tree {\"depth\":2,\"root\":\"VariabilityTest::v\"}",
+  "reason": "parser or model difference on a construct of this file (end/extended kinds, owned members of a variation, relationship ends); see the plan parity gaps",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_get_element_tree {\"depth\":4}",
+  "reason": "parser or model difference on a construct of this file (end/extended kinds, owned members of a variation, relationship ends); see the plan parity gaps",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_related_elements {\"element\":\"VariabilityTest::q\"}",
+  "reason": "reference scan counts differ by one or two for a mention inside an expression or a redefinition; the Rust and TypeScript reference scanners judge a few tokens differently",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_rename_element {\"element\":\"VariabilityTest::q\",\"newName\":\"qRenamed\"}",
+  "reason": "reference scan counts differ by one or two for a mention inside an expression or a redefinition; the Rust and TypeScript reference scanners judge a few tokens differently",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_set_visibility {\"element\":\"VariabilityTest::V::x\",\"visibility\":\"private\"}",
+  "reason": "planner difference: the edit is refused or reported differently than by the TypeScript planner (ANTLR error position / what the edit leaves, name resolution check); same as the planner parity gaps",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_delete_impact {\"element\":\"EVSample::Vehicle\"}",
+  "reason": "reference scan counts differ by one or two for a mention inside an expression or a redefinition; the Rust and TypeScript reference scanners judge a few tokens differently",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_related_elements {\"element\":\"EVSample::vehicle::tire::radius\"}",
+  "reason": "reference scan counts differ by one or two for a mention inside an expression or a redefinition; the Rust and TypeScript reference scanners judge a few tokens differently",
+  "side": "unresolved"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_set_visibility {\"element\":\"EVSample::EfficiencyAnalysis::efficiencyAnalysisObjective\",\"visibility\":\"private\"}",
+  "reason": "planner difference: the edit is refused or reported differently than by the TypeScript planner (ANTLR error position / what the edit leaves, name resolution check); same as the planner parity gaps",
+  "side": "unresolved"
+ },
+ {
+  "case": "test/fixtures/requirements sysml_get_element_tree {\"depth\":4}",
+  "reason": "parser or model difference on a construct of this file (end/extended kinds, owned members of a variation, relationship ends); see the plan parity gaps",
+  "side": "unresolved"
+ },
+ {
+  "case": "test/fixtures/requirements sysml_validate {\"file\":\"test/fixtures/requirements/vehicle-spec.sysml\"}",
+  "reason": "specification rule or unresolved-name diagnostic present in the TypeScript validator only (validator port gap)",
+  "side": "unresolved"
+ },
+ {
+  "case": "test/fixtures/requirements sysml_validate {}",
+  "reason": "specification rule or unresolved-name diagnostic present in the TypeScript validator only (validator port gap)",
+  "side": "unresolved"
+ }
+]
