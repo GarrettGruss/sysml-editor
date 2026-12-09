@@ -26,5 +26,5 @@ export class RestartPolicy {
 
 /** True when `sysml --version` output (`sysml 0.9.0`) names the extension version. */
 export function versionMatches(output: string, extensionVersion: string): boolean {
-  return output.trim().split(/\s+/).pop() === extensionVersion;
+  return /\d+\.\d+\.\d+\S*/.exec(output)?.[0] === extensionVersion;
 }

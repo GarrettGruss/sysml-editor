@@ -4,7 +4,8 @@ import * as path from "node:path";
 import * as vscode from "vscode";
 import { CloseAction, ErrorAction, LanguageClient, State, type LanguageClientOptions, type ServerOptions } from "vscode-languageclient/node";
 import { parseCore, serverCandidates, serverEnv, type Core } from "./core-setting.js";
-import { RestartPolicy, versionMatches } from "./restart-policy.js";
+import { versionMatches } from "./restart-policy.js";
+import { Supervisor, type ServerHandle, type SupState } from "./supervisor.js";
 
 export function configuredCore(): Core {
   return parseCore(vscode.workspace.getConfiguration("sysml").get("core"));
@@ -12,7 +13,7 @@ export function configuredCore(): Core {
 
 export interface RustClient extends vscode.Disposable {
   /** The current client; a restart replaces it. */
-  readonly client: LanguageClient;
+  readonly client: LanguageClient | undefined;
   ready(): Promise<void>;
   /** Process id of the running server, if any. */
   pid(): number | undefined;
@@ -51,50 +52,21 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
   status.name = "SysML Language Server";
   status.command = "workbench.action.output.toggleOutput";
-  const policy = new RestartPolicy();
   let client: LanguageClient | undefined;
   let pid: number | undefined;
-  let state: RustClient["state"] extends () => infer S ? S : never = "starting";
-  let restarts = 0;
-  let disposed = false;
-  let timer: NodeJS.Timeout | undefined;
-  let current: Promise<void> = Promise.resolve();
   const say = (m: string): void => {
     channel.appendLine(m);
     log(m);
   };
-  const setState = (s: typeof state, detail = ""): void => {
-    state = s;
-    const icon = { starting: "$(sync~spin)", running: "$(check)", restarting: "$(sync~spin)", failed: "$(error)", stopped: "$(circle-slash)" }[s];
-    status.text = `${icon} SysML ${s}`;
+  const icons = { starting: "$(sync~spin)", running: "$(check)", restarting: "$(sync~spin)", failed: "$(error)", stopped: "$(circle-slash)" };
+  const show = (s: SupState, detail: string): void => {
+    status.text = `${icons[s]} SysML ${s}`;
     status.tooltip = detail || `SysML language server: ${s}`;
     status.show();
   };
 
-  const giveUp = (crashes: number): void => {
-    setState("failed", "The language server crashed repeatedly; text editing only.");
-    say(`server crashed ${crashes} times in 60 s; giving up (plain text editing, no custom features)`);
-    void vscode.window.showErrorMessage(`The SysML language server crashed ${crashes} times in 60 seconds and was not restarted.`, "Open log", "Restart").then((a) => {
-      if (a === "Open log") channel.show();
-      else if (a === "Restart") api.restart();
-    });
-  };
-
-  const onClosed = (): void => {
-    if (disposed) return;
-    pid = undefined;
-    const d = policy.onCrash(Date.now());
-    if (d.action === "giveUp") return giveUp(d.crashes);
-    setState("restarting", `Restarting in ${d.delayMs} ms (attempt ${d.attempt} of 3)`);
-    say(`server exited unexpectedly; restart ${d.attempt} of 3 in ${d.delayMs} ms`);
-    timer = setTimeout(() => {
-      restarts++;
-      launch();
-    }, d.delayMs);
-  };
-
-  const launch = (): void => {
-    setState("starting");
+  const create = (closed: () => void): ServerHandle => {
+    const watcher = vscode.workspace.createFileSystemWatcher("**/*.{sysml,kerml}");
     const serverOptions: ServerOptions = () => {
       const cp = spawn(command, ["server", "--stdio"], { env, stdio: ["pipe", "pipe", "pipe"] });
       pid = cp.pid;
@@ -103,12 +75,12 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     };
     const clientOptions: LanguageClientOptions = {
       documentSelector: [{ language: "sysml" }, { language: "kerml" }],
-      synchronize: { fileEvents: vscode.workspace.createFileSystemWatcher("**/*.{sysml,kerml}") },
+      synchronize: { fileEvents: watcher },
       outputChannel: channel,
       errorHandler: {
         error: () => ({ action: ErrorAction.Continue }),
         closed: () => {
-          onClosed();
+          closed();
           return { action: CloseAction.DoNotRestart, handled: true };
         },
       },
@@ -116,56 +88,65 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     const c = new LanguageClient("sysml", "SysML Language Server", serverOptions, clientOptions);
     client = c;
     say(`starting ${command} server --stdio`);
-    current = c.start().then(
-      () => {
-        if (client === c && c.state === State.Running) setState("running");
+    return {
+      start: () => c.start(),
+      stop: async () => {
+        pid = undefined;
+        if (c.state !== State.Stopped) await c.stop().catch(() => undefined);
       },
-      (e: unknown) => {
-        say(`server failed to start: ${String(e)}`);
-        if (client === c) onClosed();
+      dispose: () => {
+        watcher.dispose();
+        void c.dispose().catch(() => undefined);
       },
-    );
+    };
   };
+
+  const sup = new Supervisor({
+    create,
+    onState: show,
+    log: say,
+    now: () => Date.now(),
+    onGiveUp: (crashes) => {
+      say(`server crashed ${crashes} times in 60 s; giving up (plain text editing, no custom features)`);
+      void vscode.window.showErrorMessage(`The SysML language server crashed ${crashes} times in 60 seconds and was not restarted.`, "Open log", "Restart").then((a) => {
+        if (a === "Open log") channel.show();
+        else if (a === "Restart") sup.restart();
+      });
+    },
+  });
+  let disposed = false;
 
   const api: RustClient = {
     get client() {
-      return client as LanguageClient;
+      return client;
     },
-    ready: async () => {
-      await current;
-      if (state !== "running") throw new Error(`server not running (${state})`);
-    },
+    ready: () => sup.ready(),
     pid: () => pid,
-    state: () => state,
-    restarts: () => restarts,
-    restart: () => {
-      if (timer) clearTimeout(timer);
-      policy.reset();
-      launch();
-    },
+    state: () => sup.state,
+    restarts: () => sup.restarts,
+    restart: () => sup.restart(),
     dispose: () => {
       disposed = true;
-      if (timer) clearTimeout(timer);
-      setState("stopped");
-      void client?.stop().catch(() => undefined);
-      status.dispose();
-      channel.dispose();
+      void sup.dispose().finally(() => {
+        status.dispose();
+        channel.dispose();
+      });
     },
   };
 
-  setState("starting");
+  show("starting", "");
   execFile(command, ["--version"], (err, stdout) => {
     if (disposed) return;
     if (err || !versionMatches(stdout, version)) {
       const found = err ? String(err) : stdout.trim();
       say(`server version check failed: expected sysml ${version}, got ${found}`);
-      setState("failed", "Server version does not match the extension.");
+      show("failed", "Server version does not match the extension.");
       void vscode.window.showErrorMessage(`The sysml binary at ${command} does not match the extension version ${version} (got: ${found}). Update sysml.server.path or rebuild the server.`, "Open log").then((a) => {
         if (a) channel.show();
       });
       return;
     }
-    launch();
+    sup.start();
   });
   return api;
 }
