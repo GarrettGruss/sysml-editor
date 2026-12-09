@@ -144,6 +144,20 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
                         if n.method == Initialized::METHOD && can_watch {
                             register_watchers(conn)?;
                         }
+                        // An explicit notice of changed files takes precedence: those files are read now, so
+                        // a watcher event of the same files must not later split them into other revisions.
+                        if n.method == DidChangeWatchedFiles::METHOD {
+                            if let Ok(p) = serde_json::from_value::<lsp_types::DidChangeWatchedFilesParams>(n.params.clone()) {
+                                for ev in &p.changes {
+                                    if let Some(path) = uri_to_path(ev.uri.as_str()) {
+                                        pending.remove(&path);
+                                    }
+                                }
+                                if pending.is_empty() {
+                                    deadline = None;
+                                }
+                            }
+                        }
                         server.notification(conn, n);
                     }
                     Message::Response(_) => {}
