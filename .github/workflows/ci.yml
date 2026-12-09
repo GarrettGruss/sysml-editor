@@ -35,7 +35,9 @@ jobs:
       - name: Install the toolchain pinned in rust-toolchain.toml
         run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test -p sysml-ls -p sysml-cli
+      # sysml-ls's tests/lsp.rs builds file URIs the unix way and is not ported to Windows yet.
+      - run: cargo test -p sysml-cli
+      - run: cargo test -p sysml-ls --lib --test contained
 
   # D125 parity gate: the Rust parser against the ANTLR reference (about 3 minutes with a warm cache).
   parser-parity:
