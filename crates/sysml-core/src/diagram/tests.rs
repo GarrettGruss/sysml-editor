@@ -1,104 +1,17 @@
 use super::*;
 use crate::ids::is_valid_id;
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-// ---- a small JSON Schema checker (the subset schemas/sysmld-v2.schema.json uses) ----
-
-fn resolve<'a>(root: &'a Value, r: &str) -> &'a Value {
-    let mut v = root;
-    for p in r.trim_start_matches("#/").split('/') {
-        v = &v[p];
-    }
-    v
-}
-
-fn check(root: &Value, s: &Value, v: &Value, at: &str, errs: &mut Vec<String>) {
-    if let Some(r) = s.get("$ref").and_then(Value::as_str) {
-        return check(root, resolve(root, r), v, at, errs);
-    }
-    if let Some(t) = s.get("type").and_then(Value::as_str) {
-        let ok = match t {
-            "object" => v.is_object(),
-            "array" => v.is_array(),
-            "string" => v.is_string(),
-            "number" => v.is_number(),
-            "integer" => v.is_i64() || v.is_u64(),
-            "boolean" => v.is_boolean(),
-            _ => true,
-        };
-        if !ok {
-            errs.push(format!("{at}: expected {t}"));
-            return;
-        }
-    }
-    if let Some(e) = s.get("enum").and_then(Value::as_array) {
-        if !e.contains(v) {
-            errs.push(format!("{at}: {v} not in enum"));
-        }
-    }
-    if s.get("pattern").is_some() && !v.as_str().is_some_and(is_valid_id) {
-        errs.push(format!("{at}: {v} is not a valid element id"));
-    }
-    if let (Some(m), Some(x)) = (s.get("minLength").and_then(Value::as_u64), v.as_str()) {
-        if (x.len() as u64) < m {
-            errs.push(format!("{at}: too short"));
-        }
-    }
-    if let (Some(m), Some(x)) = (s.get("minimum").and_then(Value::as_f64), v.as_f64()) {
-        if x < m {
-            errs.push(format!("{at}: below minimum"));
-        }
-    }
-    if let Some(obj) = v.as_object() {
-        for r in s
-            .get("required")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-        {
-            if !obj.contains_key(r.as_str().unwrap()) {
-                errs.push(format!("{at}: missing {r}"));
-            }
-        }
-        if let Some(any) = s.get("anyOf").and_then(Value::as_array) {
-            let hit = any.iter().any(|a| {
-                a["required"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .all(|r| obj.contains_key(r.as_str().unwrap()))
-            });
-            if !hit {
-                errs.push(format!("{at}: no reference (id, hint or locator)"));
-            }
-        }
-        let props = s.get("properties").and_then(Value::as_object);
-        for (k, x) in obj {
-            match props.and_then(|p| p.get(k)) {
-                Some(ps) => check(root, ps, x, &format!("{at}/{k}"), errs),
-                None if s.get("additionalProperties") == Some(&json!(false)) => {
-                    errs.push(format!("{at}: unexpected {k}"))
-                }
-                None => {}
-            }
-        }
-    }
-    if let (Some(items), Some(arr)) = (s.get("items"), v.as_array()) {
-        for (i, x) in arr.iter().enumerate() {
-            check(root, items, x, &format!("{at}/{i}"), errs);
-        }
-    }
-}
+// ---- schema validation (schemas/sysmld-v2.schema.json) ----
 
 fn validate(text: &str) -> Vec<String> {
     let schema: Value =
         serde_json::from_str(include_str!("../../../../schemas/sysmld-v2.schema.json")).unwrap();
     let v: Value = serde_json::from_str(text).unwrap();
-    let mut errs = Vec::new();
-    check(&schema, &schema, &v, "#", &mut errs);
-    errs
+    let validator = jsonschema::validator_for(&schema).unwrap();
+    validator.iter_errors(&v).map(|e| e.to_string()).collect()
 }
 
 // ---- helpers ----
@@ -417,6 +330,32 @@ fn migrates_every_fixture_diagram() {
     );
     let _ = std::fs::remove_dir_all(&out);
     assert!(resolved > unresolved);
+}
+
+#[test]
+fn library_refs_get_lib_ids() {
+    use std::sync::Arc;
+    let (_d, l) = model_dir("lib");
+    let mut lib = crate::snapshot::Library::empty();
+    lib.version = "test-1".into();
+    lib.by_qn.insert("Actions::Action::start".into(), vec![]);
+    let trees: Vec<_> = l.trees.iter().collect();
+    let srcs: Vec<&str> = l.sources.iter().map(String::as_str).collect();
+    let dir = WorkspaceDirectory::new(&trees, &l.ids, &srcs, Some(Arc::new(lib)));
+    let v1 = r#"{"version":1,"kind":"general","root":"P","sources":[],"nodes":[{"id":"n1","ref":"Actions::Action::start"},{"id":"n2","ref":"Actions::Nope"}],"edges":[]}"#;
+    let Versioned::V1(v1) = read(v1).unwrap() else {
+        panic!()
+    };
+    let (mut d2, rep) = upgrade(&v1, &dir);
+    let id = d2.nodes[0].element.id.clone().unwrap();
+    assert_eq!(
+        id,
+        crate::ids::library_id("test-1", "Actions::Action::start")
+    );
+    assert_eq!(rep.unresolved.len(), 1);
+    assert!(validate(&write(&d2)).is_empty());
+    let rep = refresh(&mut d2, &dir);
+    assert!(rep.rebound.is_empty() && rep.hints_updated == 0);
 }
 
 #[test]

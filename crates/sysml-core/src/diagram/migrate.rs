@@ -4,8 +4,11 @@ use super::{read, write, Diagram, Edge, ElementRef, Locator, Node, V1Diagram, Ve
 use crate::ids::{reconcile, Ambiguity, FileInput, Sidecar};
 use crate::model::ElementTree;
 use crate::parser::parse;
+use crate::snapshot::Library;
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 /// What the model currently says about an element.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -74,6 +77,85 @@ fn canonical_kind(kind: &str) -> &str {
 
 type StmtKey = (String, String, String);
 
+/// Statement ends as the diagram files write them: `satisfy R by x` has the ends `R` and `x`,
+/// while the parser keeps the `by` keyword in front of the second one.
+fn canon_ends(kind: &str, ends: &[String]) -> Vec<String> {
+    let mut v = ends.to_vec();
+    if kind == "satisfy" && v.len() > 1 {
+        let n = norm_end(&v[1]);
+        if let Some(r) = n.strip_prefix("by") {
+            if !r.is_empty() {
+                v[1] = r.to_string();
+            }
+        }
+    }
+    v
+}
+
+const ACTION_NODE_KINDS: &[&str] = &[
+    "action",
+    "perform",
+    "send",
+    "accept",
+    "assign",
+    "terminate",
+    "if",
+    "while",
+    "loop",
+    "for",
+    "fork",
+    "join",
+    "decide",
+    "merge",
+    "perform action",
+    "ref action",
+];
+
+fn is_node(e: &crate::model::Element) -> bool {
+    let state = e.kind == "state" || e.kind.ends_with(" state");
+    // `if G then x;` is a guarded succession statement, `if c { }` an action node.
+    let stmt = e.kind == "if" && !e.ends.is_empty();
+    e.is_usage && !stmt && (ACTION_NODE_KINDS.contains(&e.kind.as_str()) || state)
+}
+
+/// Whether the keyword `then` ends right before byte `at` of `src` (a visibility keyword may sit between).
+fn preceded_by_then(src: &str, at: usize) -> bool {
+    let mut head = src.get(..at).unwrap_or("").trim_end();
+    for v in ["public", "private", "protected"] {
+        if let Some(h) = head.strip_suffix(v) {
+            head = h.trim_end();
+            break;
+        }
+    }
+    head.strip_suffix("then")
+        .is_some_and(|h| !h.ends_with(|c: char| c.is_alphanumeric() || c == '_'))
+}
+
+fn last_segment(s: &str) -> String {
+    let n = norm_end(s);
+    n.rsplit(['.', ':'])
+        .next()
+        .unwrap_or(&n)
+        .trim_matches('\'')
+        .to_string()
+}
+
+/// ID of a model-less element derived from its owner (`start`, `done`, implied successions).
+fn derived_id(owner_id: &str, kind: &str, ends: &[String]) -> String {
+    let key = ends_key(ends);
+    let h = crate::ids::hash64(
+        &[
+            owner_id.as_bytes(),
+            &[0],
+            kind.as_bytes(),
+            &[0],
+            key.as_bytes(),
+        ],
+        0x9e37_79b9_7f4a_7c15,
+    );
+    format!("e_{}", crate::ids::encode60(h))
+}
+
 /// A [`Directory`] over parsed documents and the IDs the reconciler assigned to them.
 #[derive(Debug, Default)]
 pub struct WorkspaceDirectory {
@@ -81,12 +163,27 @@ pub struct WorkspaceDirectory {
     described: HashMap<String, Described>,
     statements: HashMap<StmtKey, Vec<String>>,
     loose: HashMap<StmtKey, Vec<String>>,
+    /// Qualified name to owner ID, for `start` and `done`.
+    lib: Option<Arc<Library>>,
+    /// IDs derived on demand (`start`, `done`, library elements) and what they stand for.
+    cache: RefCell<HashMap<String, Described>>,
 }
 
 impl WorkspaceDirectory {
     /// `ids[file][element]` is the stable ID of element `element` of `trees[file]`.
-    pub fn new(trees: &[&ElementTree], ids: &[Vec<String>]) -> WorkspaceDirectory {
-        let mut d = WorkspaceDirectory::default();
+    ///
+    /// `sources[file]` is the text of the file (implied successions are found in it); `lib` is the
+    /// standard library whose elements get `lib_` IDs.
+    pub fn new(
+        trees: &[&ElementTree],
+        ids: &[Vec<String>],
+        sources: &[&str],
+        lib: Option<Arc<Library>>,
+    ) -> WorkspaceDirectory {
+        let mut d = WorkspaceDirectory {
+            lib,
+            ..Default::default()
+        };
         for (tree, ids) in trees.iter().zip(ids) {
             for (i, e) in tree.elements.iter().enumerate() {
                 let id = &ids[i];
@@ -121,12 +218,18 @@ impl WorkspaceDirectory {
                     );
                     continue;
                 };
-                let key = (owner.clone(), e.kind.clone(), ends_key(&e.ends));
+                let kind = if matches!(e.kind.as_str(), "if" | "else") && !e.ends.is_empty() {
+                    "succession".to_string()
+                } else {
+                    e.kind.clone()
+                };
+                let ends = canon_ends(&kind, &e.ends);
+                let key = (owner.clone(), kind.clone(), ends_key(&ends));
                 let twins = d.statements.entry(key).or_default();
                 let index = twins.len() as u32;
                 twins.push(id.clone());
                 d.loose
-                    .entry((owner.clone(), e.kind.clone(), loose_key(&e.ends)))
+                    .entry((owner.clone(), kind.clone(), loose_key(&ends)))
                     .or_default()
                     .push(id.clone());
                 d.described.insert(
@@ -135,13 +238,16 @@ impl WorkspaceDirectory {
                         qualified_name: None,
                         locator: Some(Locator {
                             owner,
-                            kind: e.kind.clone(),
-                            ends: e.ends.clone(),
+                            kind,
+                            ends,
                             index: Some(index),
                         }),
                     },
                 );
             }
+        }
+        for ((tree, ids), src) in trees.iter().zip(ids).zip(sources) {
+            d.add_implied(tree, ids, src);
         }
         // `index` is only written when there are twins.
         let twins = d.statements.clone();
@@ -159,22 +265,104 @@ impl WorkspaceDirectory {
     }
 }
 
+impl WorkspaceDirectory {
+    /// Successions implied by `then` in front of a node declaration (a port of `analyze` in
+    /// `src/model/behavior.ts`): `first X; then action y {}` is the succession `X -> y`.
+    fn add_implied(&mut self, tree: &ElementTree, ids: &[String], src: &str) {
+        for (oi, o) in tree.elements.iter().enumerate() {
+            let Some(owner) = o.qualified_name.clone() else {
+                continue;
+            };
+            let mut last: Option<String> = None;
+            for &c in &o.children {
+                let m = &tree.elements[c];
+                if m.kind == "first" && !m.ends.is_empty() {
+                    last = Some(last_segment(&m.ends[0]));
+                    continue;
+                }
+                if !is_node(m) {
+                    continue;
+                }
+                let name = m.name.clone().unwrap_or_else(|| m.kind.clone());
+                if let Some(prev) = &last {
+                    if preceded_by_then(src, m.span.start) {
+                        let ends = vec![prev.clone(), name.clone()];
+                        let id = derived_id(&ids[oi], "succession", &ends);
+                        let key = (owner.clone(), "succession".to_string(), ends_key(&ends));
+                        let twins = self.statements.entry(key).or_default();
+                        if !twins.contains(&id) {
+                            twins.push(id.clone());
+                        }
+                        self.described.insert(
+                            id,
+                            Described {
+                                qualified_name: None,
+                                locator: Some(Locator {
+                                    owner: owner.clone(),
+                                    kind: "succession".to_string(),
+                                    ends,
+                                    index: None,
+                                }),
+                            },
+                        );
+                    }
+                }
+                last = Some(name);
+            }
+        }
+    }
+}
+
 impl Directory for WorkspaceDirectory {
     fn id_for_qualified_name(&self, qn: &str) -> Option<String> {
-        self.by_qn.get(qn).cloned()
+        if let Some(id) = self.by_qn.get(qn) {
+            return Some(id.clone());
+        }
+        let lib = self.lib.as_ref()?;
+        if !lib.by_qn.contains_key(qn) {
+            return None;
+        }
+        let id = crate::ids::library_id(&lib.version, qn);
+        self.cache.borrow_mut().insert(
+            id.clone(),
+            Described {
+                qualified_name: Some(qn.to_string()),
+                locator: None,
+            },
+        );
+        Some(id)
     }
 
     fn id_for_locator(&self, l: &Locator) -> Option<String> {
         let kind = canonical_kind(&l.kind).to_string();
+        if (kind == "start" || kind == "done") && l.ends.is_empty() {
+            // The virtual start or done node of an action: an ID derived from the owner's.
+            let owner = self.by_qn.get(&l.owner)?;
+            let id = derived_id(owner, &kind, &[]);
+            self.cache.borrow_mut().insert(
+                id.clone(),
+                Described {
+                    qualified_name: None,
+                    locator: Some(Locator {
+                        owner: l.owner.clone(),
+                        kind,
+                        ends: vec![],
+                        index: None,
+                    }),
+                },
+            );
+            return Some(id);
+        }
+        let ends = canon_ends(&kind, &l.ends);
         let mut cands = self
             .statements
-            .get(&(l.owner.clone(), kind.clone(), ends_key(&l.ends)))
+            .get(&(l.owner.clone(), kind.clone(), ends_key(&ends)))
             .cloned()
             .unwrap_or_default();
         if cands.is_empty() && kind == "allocation" {
             cands = self
                 .loose
-                .get(&(l.owner.clone(), kind, loose_key(&l.ends)))
+                .get(&(l.owner.clone(), kind, loose_key(&ends)))
                 .cloned()
                 .unwrap_or_default();
         }
@@ -186,7 +374,10 @@ impl Directory for WorkspaceDirectory {
     }
 
     fn describe(&self, id: &str) -> Option<Described> {
-        self.described.get(id).cloned()
+        self.described
+            .get(id)
+            .cloned()
+            .or_else(|| self.cache.borrow().get(id).cloned())
     }
 }
 
@@ -203,6 +394,12 @@ fn resolve_ref(r: &mut ElementRef, key: &str, dir: &dyn Directory, rep: &mut Rep
         .and_then(|h| dir.id_for_qualified_name(h))
         .or_else(|| r.locator.as_ref().and_then(|l| dir.id_for_locator(l)));
     match found {
+        Some(new_id) if r.id.as_deref() == Some(new_id.as_str()) => {
+            // A derived ID (`start`, library element) that is not looked up by ID: nothing moved.
+            if let Some(d) = dir.describe(&new_id) {
+                sync(r, d, rep);
+            }
+        }
         Some(new_id) => {
             let old_id = r.id.replace(new_id.clone());
             if let Some(d) = dir.describe(&new_id) {
@@ -325,6 +522,7 @@ pub fn upgrade(v1: &V1Diagram, dir: &dyn Directory) -> (Diagram, Report) {
 pub struct Loaded {
     pub files: Vec<String>,
     pub trees: Vec<ElementTree>,
+    pub sources: Vec<String>,
     pub ids: Vec<Vec<String>>,
     pub sidecar: Sidecar,
     pub ambiguities: Vec<Ambiguity>,
@@ -390,6 +588,7 @@ impl Loaded {
         Ok(Loaded {
             files,
             trees,
+            sources,
             ids: r.ids,
             sidecar: r.sidecar,
             ambiguities: r.ambiguities,
@@ -400,7 +599,8 @@ impl Loaded {
 
     pub fn directory(&self) -> WorkspaceDirectory {
         let trees: Vec<&ElementTree> = self.trees.iter().collect();
-        WorkspaceDirectory::new(&trees, &self.ids)
+        let sources: Vec<&str> = self.sources.iter().map(String::as_str).collect();
+        WorkspaceDirectory::new(&trees, &self.ids, &sources, Some(Library::embedded()))
     }
 
     pub fn save_sidecar(&self, root: &Path) -> std::io::Result<()> {
