@@ -1,5 +1,6 @@
 import * as assert from "node:assert";
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
+import { promisify } from "node:util";
 import { readFileSync, readlinkSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
@@ -265,6 +266,13 @@ export async function run(): Promise<void> {
   assert.deepStrictEqual([node()?.x, node()?.y], [333, 277], "the moved node keeps its position");
   assert.ok(readFileSync(dUri.fsPath, "utf8").includes("Vehicle::Wheel"), "the open diagram's file was not rewritten under the editor");
   console.log("ok - rust core: an open diagram keeps its unsaved layout and follows an agent rename");
+  // The CLI verb routes through the same live server (#508): the open editor gets the edit and saves it, then back.
+  const steps: [string, string, string][] = [["Vehicle::Tire", "Wheel", "part def Wheel;"], ["Vehicle::Wheel", "Tire", "part def Tire;"]];
+  for (const [from, to, text] of steps) {
+    await promisify(execFile)(exe, ["rename", "--qualified-name", from, to, "--workspace", folder]);
+    await until(`CLI rename to ${to} in the open editor`, () => vdoc.getText().includes(text) && !vdoc.isDirty);
+  }
+  console.log("ok - rust core: a CLI rename goes through the live server into the open editor");
   await editsThroughTheServer(api as unknown as EditApi, folder, rc);
   await everyGroupThroughTheServer(api as unknown as GroupApi, folder);
 

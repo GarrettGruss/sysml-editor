@@ -22,10 +22,10 @@ const CONTRACT: &str = include_str!("../../../schemas/mcp-tools.schema.json");
 const PROTOCOL: &str = "2025-06-18";
 
 /// What a tool call produced, in MCP terms.
-struct Reply {
-    text: String,
-    is_error: bool,
-    structured: Option<Value>,
+pub(crate) struct Reply {
+    pub(crate) text: String,
+    pub(crate) is_error: bool,
+    pub(crate) structured: Option<Value>,
     /// An image the editor returned (`{data: base64, mimeType}`).
     image: Option<Value>,
 }
@@ -191,6 +191,38 @@ impl Link {
                 return Ok(msg.get("result").cloned().unwrap_or(Value::Null));
             }
         }
+    }
+}
+
+/// One call to the workspace server `rec` (the CLI verbs, #508): a fresh connection, `apply`
+/// false for a dry run so the server plans without writing.
+pub(crate) fn call_once(
+    rec: &discovery::Record,
+    ws: &Path,
+    name: &str,
+    args: Value,
+    apply: bool,
+) -> Reply {
+    let mut link = match Link::open(rec, ws) {
+        Ok(l) => l,
+        Err(e) => {
+            return Reply::error(format!(
+                "Cannot reach the SysML server (pid {}): {e}",
+                rec.pid
+            ))
+        }
+    };
+    match link.request(
+        "sysml/tool",
+        json!({ "name": name, "arguments": args, "apply": apply }),
+    ) {
+        Ok(r) => Reply {
+            text: r["text"].as_str().unwrap_or_default().to_string(),
+            is_error: r["isError"].as_bool().unwrap_or(false),
+            structured: r.get("structured").filter(|s| !s.is_null()).cloned(),
+            image: None,
+        },
+        Err(e) => Reply::error(e),
     }
 }
 

@@ -4,8 +4,10 @@
 
 use crate::args::{Command, ServerSel, Target};
 use crate::commands::Outcome;
-use crate::envelope::{EXIT_FINDINGS, EXIT_IO, EXIT_OK};
+use crate::discovery::{self, Selection};
+use crate::envelope::{EXIT_FINDINGS, EXIT_IO, EXIT_OK, EXIT_SERVER};
 use crate::headless::{self, Headless};
+use crate::mcp;
 use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
 use sysml_core::edit::Plan;
@@ -40,10 +42,45 @@ fn refused(reason: String) -> Outcome {
     }
 }
 
-/// Seam for #508: when a workspace server is running the call goes to it (`sysml/tool`) so the
-/// edit sees unsaved buffers. Returns `None` to run headless on disk.
-fn via_server(_sel: &ServerSel, _tool: &str, _input: &Value, _dry_run: bool) -> Option<Outcome> {
-    None
+/// #508: when a live workspace server exists the call goes to it (`sysml/tool`), so the edit sees
+/// unsaved buffers and lands in the editor; `None` means no server, run headless on disk.
+/// Several servers and no choice (`--pid`, `--prefer-dev`, `SYSML_SERVER_PID`) fail with exit 4.
+fn via_server(
+    ws: &Path,
+    sel: &ServerSel,
+    tool: &str,
+    input: &Value,
+    dry_run: bool,
+) -> Option<Outcome> {
+    let ws = std::fs::canonicalize(ws).unwrap_or_else(|_| ws.to_path_buf());
+    let rec = match discovery::select(discovery::live_records(&ws), sel.pid, sel.prefer_dev) {
+        // A record without a socket (stdio) cannot be reached: run on disk.
+        Selection::None => return None,
+        Selection::One(r) if r.socket.is_none() => return None,
+        Selection::One(r) => r,
+        Selection::Unavailable(msg) => return Some(fail(EXIT_SERVER, msg)),
+    };
+    let r = mcp::call_once(&rec, &ws, tool, input.clone(), !dry_run);
+    if r.is_error {
+        if r.structured.is_none() && r.text.starts_with("Cannot reach") {
+            return Some(fail(EXIT_SERVER, r.text));
+        }
+        if r.text.starts_with("Invalid input for") {
+            return Some(fail(EXIT_USAGE, r.text));
+        }
+        return Some(refused(r.text));
+    }
+    let mut data = r.structured.unwrap_or_else(|| json!({}));
+    if dry_run {
+        data["dryRun"] = json!(true);
+    }
+    Some(Outcome {
+        exit: EXIT_OK,
+        data,
+        diagnostics: vec![],
+        error: None,
+        text: r.text,
+    })
 }
 
 struct Exec {
@@ -144,7 +181,7 @@ fn resolve(ws: &Path, t: &Target) -> Result<String, Outcome> {
 }
 
 fn simple(ws: &Path, sel: &ServerSel, tool: &str, input: Value, dry_run: bool) -> Outcome {
-    if let Some(o) = via_server(sel, tool, &input, dry_run) {
+    if let Some(o) = via_server(ws, sel, tool, &input, dry_run) {
         return o;
     }
     match execute(ws, tool, &input, dry_run, &no_guard) {
@@ -225,7 +262,7 @@ fn delete(ws: &Path, t: &Target, force: bool, dry_run: bool, sel: &ServerSel) ->
         Err(o) => return o,
     };
     let input = json!({"element": qn});
-    if let Some(o) = via_server(sel, "sysml_delete_element", &input, dry_run) {
+    if let Some(o) = via_server(ws, sel, "sysml_delete_element", &input, dry_run) {
         return o;
     }
     let guard = |s: &Value, _: &Plan| -> Result<(), String> {
@@ -286,7 +323,7 @@ fn create(
     if let Some(t) = ty {
         input["type"] = json!(t);
     }
-    if let Some(o) = via_server(sel, "sysml_create_element", &input, dry_run) {
+    if let Some(o) = via_server(ws, sel, "sysml_create_element", &input, dry_run) {
         return o;
     }
     let e = match execute(ws, "sysml_create_element", &input, dry_run, &no_guard) {
@@ -387,7 +424,7 @@ fn tool(
             )
         }
     };
-    if let Some(o) = via_server(sel, name, &input, false) {
+    if let Some(o) = via_server(ws, sel, name, &input, false) {
         return o;
     }
     match execute(ws, name, &input, false, &no_guard) {
