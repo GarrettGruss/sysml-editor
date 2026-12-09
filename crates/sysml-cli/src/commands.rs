@@ -95,7 +95,7 @@ fn files_of(ws: &Path, files: &[PathBuf]) -> std::io::Result<Vec<PathBuf>> {
         Ok(files
             .iter()
             .map(|f| {
-                if f.is_absolute() || f.exists() {
+                if f.is_absolute() {
                     f.clone()
                 } else {
                     ws.join(f)
@@ -128,6 +128,7 @@ fn parse(ws: &Path, files: &[PathBuf], tree: bool) -> Outcome {
         Err(e) => return io_error(e.to_string()),
     };
     let (mut elements, mut diagnostics, mut errors) = (0, Vec::new(), 0);
+    let mut lines = Vec::new();
     for f in &list {
         let text = match std::fs::read_to_string(f) {
             Ok(t) => t,
@@ -139,6 +140,15 @@ fn parse(ws: &Path, files: &[PathBuf], tree: bool) -> Outcome {
             if d.severity == Severity::Error {
                 errors += 1;
             }
+            lines.push(format!(
+                "{}:{}:{}: {} {}: {}",
+                rel(ws, f),
+                d.start.line + 1,
+                d.start.character + 1,
+                severity(d.severity),
+                d.code,
+                d.message
+            ));
             diagnostics.push(json!({
                 "file": rel(ws, f),
                 "range": {
@@ -161,7 +171,13 @@ fn parse(ws: &Path, files: &[PathBuf], tree: bool) -> Outcome {
     }
     Outcome {
         exit: if errors > 0 { EXIT_FINDINGS } else { EXIT_OK },
-        text: format!("{} files, {elements} elements, {errors} errors", list.len()),
+        text: {
+            lines.push(format!(
+                "{} files, {elements} elements, {errors} errors",
+                list.len()
+            ));
+            lines.join("\n")
+        },
         data,
         diagnostics,
         error: None,

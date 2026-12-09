@@ -45,6 +45,15 @@ describe.skipIf(!hasCargo)("sysml Rust CLI against schemas/cli.schema.json", () 
     expect(v(env.data), JSON.stringify(v.errors)).toBe(true);
   });
 
+  it("usage error envelope validates", () => {
+    const r = run("parse", "--bogus", "--format", "json");
+    expect(r.status).toBe(2);
+    const env = JSON.parse(r.stdout);
+    expect(validate(env), JSON.stringify(validate.errors)).toBe(true);
+    expect(env.exitCode).toBe(2);
+    expect(typeof env.error).toBe("string");
+  });
+
   it.each([
     [["parse", "--bogus"]],
     [["nonsense"]],

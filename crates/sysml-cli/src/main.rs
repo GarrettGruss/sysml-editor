@@ -20,6 +20,21 @@ fn main() {
                 }
                 _ => {
                     eprint!("{err}");
+                    let json = words
+                        .windows(2)
+                        .any(|w| w[0] == "--format" && w[1] == "json")
+                        || words.iter().any(|w| w == "--format=json");
+                    if let (true, Some(cmd)) = (json, help::path(&words).first()) {
+                        let msg = err.to_string();
+                        let env = envelope::build(
+                            cmd,
+                            2,
+                            serde_json::json!({}),
+                            vec![],
+                            Some(msg.trim()),
+                        );
+                        println!("{env}");
+                    }
                     std::process::exit(2);
                 }
             }

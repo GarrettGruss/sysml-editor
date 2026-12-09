@@ -15,12 +15,6 @@ pub struct Cli {
     /// Suppress text output on stdout
     #[arg(short, long, global = true)]
     pub quiet: bool,
-    /// Use the server of this process id
-    #[arg(long, value_name = "PID", env = "SYSML_SERVER_PID", global = true)]
-    pub pid: Option<u32>,
-    /// Prefer the Extension Development Host when several servers match
-    #[arg(long, global = true)]
-    pub prefer_dev: bool,
     #[command(subcommand)]
     pub command: Command,
 }
@@ -29,6 +23,17 @@ pub struct Cli {
 pub enum Format {
     Text,
     Json,
+}
+
+/// Server selection (D137), only on commands that can reach a server.
+#[derive(Args, Debug)]
+pub struct ServerSel {
+    /// Use the server of this process id
+    #[arg(long, value_name = "PID", env = "SYSML_SERVER_PID")]
+    pub pid: Option<u32>,
+    /// Prefer the Extension Development Host when several servers match
+    #[arg(long)]
+    pub prefer_dev: bool,
 }
 
 #[derive(Args, Debug)]
@@ -71,6 +76,8 @@ pub enum Command {
         new_name: String,
         #[arg(long)]
         dry_run: bool,
+        #[command(flatten)]
+        server: ServerSel,
     },
     /// Delete an element
     Delete {
@@ -81,6 +88,8 @@ pub enum Command {
         force: bool,
         #[arg(long)]
         dry_run: bool,
+        #[command(flatten)]
+        server: ServerSel,
     },
     /// Set properties of an element
     Set {
@@ -90,6 +99,8 @@ pub enum Command {
         pairs: Vec<String>,
         #[arg(long)]
         dry_run: bool,
+        #[command(flatten)]
+        server: ServerSel,
     },
     /// Add a relationship between two elements
     Relate {
@@ -100,6 +111,8 @@ pub enum Command {
         to: String,
         #[arg(long)]
         dry_run: bool,
+        #[command(flatten)]
+        server: ServerSel,
     },
     /// Run a model tool by name
     Tool {
@@ -110,6 +123,8 @@ pub enum Command {
         /// Read the tool arguments from a file
         #[arg(long, value_name = "FILE")]
         args_file: Option<PathBuf>,
+        #[command(flatten)]
+        server: ServerSel,
     },
 }
 

@@ -109,3 +109,65 @@ fn help_ends_with_examples() {
         assert!(s.trim_end().ends_with(last), "{s}");
     }
 }
+
+#[test]
+fn help_with_global_flags_before_subcommand() {
+    for args in [
+        &["--format", "json", "parse", "-h"][..],
+        &["--workspace", "d", "parse", "-h"],
+        &["--format=json", "parse", "--help"],
+    ] {
+        let out = sysml().args(args).output().unwrap();
+        let s = String::from_utf8(out.stdout).unwrap();
+        assert!(
+            s.trim_end().ends_with("--no-libraries --format json"),
+            "{args:?}: {s}"
+        );
+    }
+}
+
+#[test]
+fn usage_error_json_envelope() {
+    let out = sysml()
+        .args(["parse", "--bogus", "--format", "json"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(2));
+    assert!(!out.stderr.is_empty());
+    let v: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(v["exitCode"], 2);
+    assert_eq!(v["command"], "parse");
+    assert!(v["error"].is_string());
+    let out = sysml()
+        .args(["nonsense", "--format", "json"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(2));
+    assert!(out.stdout.is_empty());
+}
+
+#[test]
+fn bad_pid_env_does_not_affect_parse() {
+    let ws = Ws::new("pid");
+    let out = sysml()
+        .env("SYSML_SERVER_PID", "abc")
+        .args(["parse", "--workspace", ws.path()])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(0));
+}
+
+#[test]
+fn files_resolve_in_workspace() {
+    let ws = Ws::new("rel");
+    let (code, v) = json_of(&[
+        "parse",
+        "a.sysml",
+        "--format",
+        "json",
+        "--workspace",
+        ws.path(),
+    ]);
+    assert_eq!(code, 0);
+    assert_eq!(v["data"]["files"], 1);
+}
