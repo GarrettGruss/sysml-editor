@@ -1,0 +1,51 @@
+[
+ {"kind":"package","name":"CartSample","qualifiedName":"CartSample","range":"2:0-63:1","children":[
+  {"kind":"import","range":"3:4-3:47"},
+  {"kind":"part def","name":"Cart","qualifiedName":"CartSample::Cart","range":"4:4-23:5","children":[
+   {"kind":"attribute","name":"mass","qualifiedName":"CartSample::Cart::mass","range":"5:8-5:36","subsets":["ISQ::mass"]},
+   {"kind":"attribute def","name":"CartInput","qualifiedName":"CartSample::Cart::CartInput","range":"7:8-9:9","specializes":["Input"],"children":[
+    {"kind":"attribute","name":"force","qualifiedName":"CartSample::Cart::CartInput::force","range":"8:12-8:42","subsets":["ISQ::force"]}
+   ]},
+   {"kind":"attribute def","name":"CartOutput","qualifiedName":"CartSample::Cart::CartOutput","range":"11:8-13:9","specializes":["Output"],"children":[
+    {"kind":"attribute","name":"velocity","qualifiedName":"CartSample::Cart::CartOutput::velocity","range":"12:12-12:45","subsets":["ISQ::speed"]}
+   ]},
+   {"kind":"attribute def","name":"CartState","qualifiedName":"CartSample::Cart::CartState","range":"15:8-17:9","specializes":["StateSpace"],"children":[
+    {"kind":"attribute","name":"velocity","qualifiedName":"CartSample::Cart::CartState::velocity","range":"16:12-16:45","subsets":["ISQ::speed"]}
+   ]},
+   {"kind":"attribute def","name":"CartStateDerivative","qualifiedName":"CartSample::Cart::CartStateDerivative","range":"19:8-22:9","specializes":["StateDerivative"],"children":[
+    {"kind":"ref","name":"stateSpace","qualifiedName":"CartSample::Cart::CartStateDerivative::stateSpace","range":"20:12-20:43","types":["CartState"],"redefines":["stateSpace"]},
+    {"kind":"attribute","name":"accel","qualifiedName":"CartSample::Cart::CartStateDerivative::accel","range":"21:12-21:49","subsets":["ISQ::acceleration"]}
+   ]}
+  ]},
+  {"kind":"part def","name":"Pusher","qualifiedName":"CartSample::Pusher","range":"25:4-29:5","children":[
+   {"kind":"attribute def","name":"PusherOutput","qualifiedName":"CartSample::Pusher::PusherOutput","range":"26:8-28:9","specializes":["Output"],"children":[
+    {"kind":"attribute","name":"force","qualifiedName":"CartSample::Pusher::PusherOutput::force","range":"27:12-27:42","subsets":["ISQ::force"]}
+   ]}
+  ]},
+  {"kind":"part","name":"context","qualifiedName":"CartSample::context","range":"31:4-62:5","children":[
+   {"kind":"part","name":"cart","qualifiedName":"CartSample::context::cart","range":"32:8-48:9","types":["Cart"],"children":[
+    {"kind":"action","name":"cartBehavior","qualifiedName":"CartSample::context::cart::cartBehavior","range":"33:12-47:13","types":["ContinuousStateSpaceDynamics"],"children":[
+     {"kind":"ref","name":"input","qualifiedName":"CartSample::context::cart::cartBehavior::input","range":"34:16-34:37","types":["CartInput"]},
+     {"kind":"ref","name":"output","qualifiedName":"CartSample::context::cart::cartBehavior::output","range":"35:16-35:40","types":["CartOutput"]},
+     {"kind":"ref","name":"stateSpace","qualifiedName":"CartSample::context::cart::cartBehavior::stateSpace","range":"36:16-36:43","types":["CartState"],"redefines":["stateSpace"]},
+     {"kind":"calc","name":"getDerivative","qualifiedName":"CartSample::context::cart::cartBehavior::getDerivative","range":"38:16-42:17","redefines":["getDerivative"],"children":[
+      {"kind":"ref","name":"input","qualifiedName":"CartSample::context::cart::cartBehavior::getDerivative::input","range":"39:17-39:37","types":["CartInput"]},
+      {"kind":"ref","name":"stateSpace","qualifiedName":"CartSample::context::cart::cartBehavior::getDerivative::stateSpace","range":"40:17-40:42","types":["CartState"]}
+     ]},
+     {"kind":"calc","name":"getOutput","qualifiedName":"CartSample::context::cart::cartBehavior::getOutput","range":"43:16-46:17","redefines":["getOutput"],"children":[
+      {"kind":"ref","name":"stateSpace","qualifiedName":"CartSample::context::cart::cartBehavior::getOutput::stateSpace","range":"44:17-44:47","types":["CartState"],"redefines":["stateSpace"]}
+     ]}
+    ]}
+   ]},
+   {"kind":"part","name":"pusher","qualifiedName":"CartSample::context::pusher","range":"49:8-59:9","types":["Pusher"],"children":[
+    {"kind":"attribute","name":"pusherForce","qualifiedName":"CartSample::context::pusher::pusherForce","range":"50:12-50:48","subsets":["ISQ::force"]},
+    {"kind":"action","name":"pusherBehavior","qualifiedName":"CartSample::context::pusher::pusherBehavior","range":"52:12-58:13","types":["ContinuousStateSpaceDynamics"],"children":[
+     {"kind":"ref","name":"input","qualifiedName":"CartSample::context::pusher::pusherBehavior::input","range":"53:16-53:25"},
+     {"kind":"ref","name":"output","qualifiedName":"CartSample::context::pusher::pusherBehavior::output","range":"54:16-54:42","types":["PusherOutput"]},
+     {"kind":"calc","name":"getOutput","qualifiedName":"CartSample::context::pusher::pusherBehavior::getOutput","range":"55:16-57:17","redefines":["getOutput"]}
+    ]}
+   ]},
+   {"kind":"flow","range":"61:8-61:69"}
+  ]}
+ ]}
+]

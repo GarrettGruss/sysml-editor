@@ -1,0 +1,30 @@
+[
+ {"kind":"action def","name":"ControlNodeTest","qualifiedName":"ControlNodeTest","range":"0:0-34:1","children":[
+  {"kind":"action","name":"A1","qualifiedName":"ControlNodeTest::A1","range":"1:1-1:11"},
+  {"kind":"succession","range":"2:1-2:8"},
+  {"kind":"action","name":"A2","qualifiedName":"ControlNodeTest::A2","range":"4:1-6:2","children":[
+   {"kind":"ref","name":"a","qualifiedName":"ControlNodeTest::A2::a","range":"5:5-5:11"}
+  ]},
+  {"kind":"succession","range":"7:1-7:8"},
+  {"kind":"flow","range":"9:1-9:18"},
+  {"kind":"join","name":"J","qualifiedName":"ControlNodeTest::J","range":"11:1-11:8"},
+  {"kind":"fork","name":"F","qualifiedName":"ControlNodeTest::F","range":"12:6-16:2","children":[
+   {"kind":"ref","name":"a","qualifiedName":"ControlNodeTest::F::a","range":"13:5-13:10"},
+   {"kind":"ref","name":"b1","qualifiedName":"ControlNodeTest::F::b1","range":"14:5-14:12"},
+   {"kind":"ref","name":"b2","qualifiedName":"ControlNodeTest::F::b2","range":"15:5-15:12"}
+  ]},
+  {"kind":"succession","range":"17:1-17:9"},
+  {"kind":"succession","range":"18:1-18:9"},
+  {"kind":"flow","range":"20:1-20:19"},
+  {"kind":"flow","range":"21:1-21:19"},
+  {"kind":"action","name":"B1","qualifiedName":"ControlNodeTest::B1","range":"23:1-25:2","children":[
+   {"kind":"ref","name":"b","qualifiedName":"ControlNodeTest::B1::b","range":"24:5-24:10"}
+  ]},
+  {"kind":"succession","range":"26:1-26:8"},
+  {"kind":"action","name":"B2","qualifiedName":"ControlNodeTest::B2","range":"28:1-30:2","children":[
+   {"kind":"ref","name":"b","qualifiedName":"ControlNodeTest::B2::b","range":"29:5-29:10"}
+  ]},
+  {"kind":"succession","range":"31:1-31:8"},
+  {"kind":"merge","name":"M","qualifiedName":"ControlNodeTest::M","range":"33:1-33:9"}
+ ]}
+]

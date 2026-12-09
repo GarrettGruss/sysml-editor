@@ -1,0 +1,812 @@
+//! Element tree derived from the CST (design D125, D126): kind, names, qualified names, spans,
+//! owner and children, and unresolved relationship targets as written. The element kinds and
+//! their fields mirror `src/model/types.ts` so the two outputs can be compared. There is no
+//! name resolution here.
+
+pub mod names;
+
+use crate::cst::{Cst, SyntaxElement, SyntaxNode, SyntaxToken};
+use crate::syntax_kind::SyntaxKind;
+use crate::syntax_kind::SyntaxKind::{
+    AbstractKw, AssumeKw, BlockComment, Body, BodyExpression, CompositeKw, ConjugatedPortTyping,
+    ConjugationPart, ConstKw, ConstantKw, DefKw, DerivedKw, EndKw, EnumerationDefinition,
+    ErrorNode, FeatureValue, FrameKw, Identification, Identifier, InKw, IndividualKw, InoutKw, Lt,
+    Name, ObjectiveKw, OutKw, OwnedFeatureTyping, OwnedMultiplicity, OwnedRedefinition,
+    OwnedReferenceSubsetting, OwnedSpecialization, OwnedSubclassification, OwnedSubsetting,
+    PayloadFeature, PortionKw, PrivateKw, ProtectedKw, PublicKw, QualifiedName, Redefinitions,
+    RefKw, ReferenceSubsetting, RequireKw, ResultExpressionMember, ReturnKw, SnapshotKw,
+    SourceSuccessionMember, SpecializationPart, StandardKw, SubclassificationPart, Subsettings,
+    TimesliceKw, Typings, UnrestrictedName, VarKw, VariantKw, VariationKw, VerifyKw, Whitespace,
+};
+use names::{quote_name, unquote_name};
+
+/// Index of an element in [`ElementTree::elements`].
+pub type ElementId = usize;
+
+/// A 0-based line and column (UTF-16 code units, as in the TypeScript model).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Position {
+    pub line: u32,
+    pub column: u32,
+}
+
+/// A source range: byte offsets plus line/column positions. `end` is exclusive.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Span {
+    pub start: usize,
+    pub end: usize,
+    pub start_pos: Position,
+    pub end_pos: Position,
+}
+
+/// One declared element.
+#[derive(Debug, Clone, Default)]
+pub struct Element {
+    /// Stable kind string: `package`, `part def`, `part`, `connect`, `import`, ...
+    pub kind: String,
+    pub is_definition: bool,
+    pub is_usage: bool,
+    /// Declared name, unquoted.
+    pub name: Option<String>,
+    /// Short name (`<x>`), unquoted.
+    pub short_name: Option<String>,
+    /// `A::B::c`, segments needing quotes are quoted. `None` when this or an ancestor is unnamed.
+    pub qualified_name: Option<String>,
+    pub owner: Option<ElementId>,
+    pub children: Vec<ElementId>,
+    /// The whole declaration (from its first keyword, visibility excluded).
+    pub span: Span,
+    /// The name token including quotes, if named.
+    pub name_span: Option<Span>,
+    /// Declared types as written (`: T`, `defined by T`).
+    pub types: Vec<String>,
+    /// `:>` on a definition, as written.
+    pub specializes: Vec<String>,
+    /// `:>` / `subsets` on a usage, as written.
+    pub subsets: Vec<String>,
+    /// `:>>` / `redefines`, as written.
+    pub redefines: Vec<String>,
+    /// `::>` / `references`, as written.
+    pub references: Vec<String>,
+    /// For `alias` elements: the aliased qualified name as written.
+    pub alias_for: Option<String>,
+}
+
+/// All elements of one document, in source order of their declarations.
+#[derive(Debug, Clone, Default)]
+pub struct ElementTree {
+    pub elements: Vec<Element>,
+    /// Top-level elements in source order.
+    pub roots: Vec<ElementId>,
+}
+
+impl ElementTree {
+    /// Build the element tree of a parsed document.
+    pub fn build(cst: &Cst) -> ElementTree {
+        let mut b = Builder {
+            cst,
+            lines: line_starts(cst.source()),
+            tree: ElementTree::default(),
+        };
+        b.visit(cst.root(), None);
+        b.tree
+    }
+
+    pub fn get(&self, id: ElementId) -> &Element {
+        &self.elements[id]
+    }
+
+    /// Compact golden JSON, the same shape as `scripts/dump-element-tree.ts`.
+    pub fn to_golden_json(&self) -> String {
+        let mut out = String::from("[\n");
+        for (i, r) in self.roots.iter().enumerate() {
+            if i > 0 {
+                out.push_str(",\n");
+            }
+            self.write_json(*r, 1, &mut out);
+        }
+        out.push_str("\n]\n");
+        out
+    }
+
+    fn write_json(&self, id: ElementId, depth: usize, out: &mut String) {
+        let e = &self.elements[id];
+        let ind = " ".repeat(depth);
+        out.push_str(&ind);
+        out.push_str("{\"kind\":");
+        json_str(&e.kind, out);
+        for (key, v) in [
+            ("name", &e.name),
+            ("shortName", &e.short_name),
+            ("qualifiedName", &e.qualified_name),
+        ] {
+            if let Some(v) = v {
+                out.push_str(&format!(",\"{key}\":"));
+                json_str(v, out);
+            }
+        }
+        let s = e.span;
+        out.push_str(&format!(
+            ",\"range\":\"{}:{}-{}:{}\"",
+            s.start_pos.line, s.start_pos.column, s.end_pos.line, s.end_pos.column
+        ));
+        for (key, v) in [
+            ("types", &e.types),
+            ("specializes", &e.specializes),
+            ("subsets", &e.subsets),
+            ("redefines", &e.redefines),
+        ] {
+            if !v.is_empty() {
+                out.push_str(&format!(",\"{key}\":["));
+                for (i, x) in v.iter().enumerate() {
+                    if i > 0 {
+                        out.push(',');
+                    }
+                    json_str(x, out);
+                }
+                out.push(']');
+            }
+        }
+        if !e.children.is_empty() {
+            out.push_str(",\"children\":[\n");
+            for (i, c) in e.children.iter().enumerate() {
+                if i > 0 {
+                    out.push_str(",\n");
+                }
+                self.write_json(*c, depth + 1, out);
+            }
+            out.push('\n');
+            out.push_str(&ind);
+            out.push(']');
+        }
+        out.push('}');
+    }
+}
+
+fn json_str(s: &str, out: &mut String) {
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+}
+
+fn line_starts(src: &str) -> Vec<usize> {
+    let mut v = vec![0];
+    v.extend(src.match_indices('\n').map(|(i, _)| i + 1));
+    v
+}
+
+// ---------------------------------------------------------------- classification
+
+/// Kind names (Debug) of nodes that are elements besides the `*Definition` / `*Usage` ones.
+const EXTRA_ELEMENTS: &[&str] = &[
+    "Package",
+    "LibraryPackage",
+    "Namespace",
+    "Dependency",
+    "Import",
+    "Alias",
+    "Comment",
+    "Documentation",
+    "TextualRepresentation",
+    "MetadataFeature",
+    "Expose",
+    "ElementFilterMember",
+    "EnumeratedValue",
+    "Message",
+    "Type",
+    "Classifier",
+    "DataType",
+    "Class",
+    "Structure",
+    "Metaclass",
+    "Association",
+    "AssociationStructure",
+    "Interaction",
+    "Behavior",
+    "Function",
+    "Predicate",
+    "MultiplicitySubset",
+    "MultiplicityRange",
+    "Feature",
+    "Step",
+    "Expression",
+    "BooleanExpression",
+    "Invariant",
+    "Connector",
+    "BindingConnector",
+    "Succession",
+    "Flow",
+    "SuccessionFlow",
+    "SendNode",
+    "AcceptNode",
+    "AssignmentNode",
+    "TerminateNode",
+    "IfNode",
+    "WhileLoopNode",
+    "ForLoopNode",
+    "MergeNode",
+    "DecisionNode",
+    "JoinNode",
+    "ForkNode",
+    "TargetSuccession",
+    "GuardedTargetSuccession",
+    "DefaultTargetSuccession",
+    "GuardedSuccession",
+    "InitialNode",
+    "EntryAction",
+    "DoAction",
+    "ExitAction",
+    "VariantReference",
+];
+
+/// `*Definition` / `*Usage` nodes that are not elements of their own.
+const NOT_ELEMENTS: &[&str] = &[
+    "ConjugatedPortDefinition",
+    "PrefixMetadataUsage",
+    "StateActionUsage",
+    "StatePerformActionUsage",
+    "StateAcceptActionUsage",
+    "StateSendActionUsage",
+    "StateAssignmentActionUsage",
+    "EffectBehaviorUsage",
+    "TransitionPerformActionUsage",
+    "TransitionAcceptActionUsage",
+    "TransitionSendActionUsage",
+    "TransitionAssignmentActionUsage",
+];
+
+const KERML_CLASSIFIERS: &[&str] = &[
+    "Type",
+    "Classifier",
+    "DataType",
+    "Class",
+    "Structure",
+    "Metaclass",
+    "Association",
+    "AssociationStructure",
+    "Interaction",
+    "Behavior",
+    "Function",
+    "Predicate",
+];
+
+const EXTRA_USAGES: &[&str] = &[
+    "EnumeratedValue",
+    "Message",
+    "Feature",
+    "Step",
+    "Expression",
+    "BooleanExpression",
+    "Invariant",
+    "Connector",
+    "BindingConnector",
+    "Succession",
+    "Flow",
+    "SuccessionFlow",
+    "SendNode",
+    "AcceptNode",
+    "AssignmentNode",
+    "TerminateNode",
+    "IfNode",
+    "WhileLoopNode",
+    "ForLoopNode",
+    "MergeNode",
+    "DecisionNode",
+    "JoinNode",
+    "ForkNode",
+    "VariantReference",
+];
+
+fn is_element_name(n: &str) -> bool {
+    EXTRA_ELEMENTS.contains(&n)
+        || ((n.ends_with("Definition") || n.ends_with("Usage")) && !NOT_ELEMENTS.contains(&n))
+}
+
+fn is_element_kind(k: SyntaxKind) -> bool {
+    k.is_node() && is_element_name(&format!("{k:?}"))
+}
+
+/// Kind overrides: keywords are not the direct children, or several spellings share a kind.
+fn kind_override(n: &str) -> Option<&'static str> {
+    Some(match n {
+        "Package" => "package",
+        "LibraryPackage" => "library package",
+        "Namespace" => "namespace",
+        "Import" => "import",
+        "Alias" => "alias",
+        "ElementFilterMember" => "filter",
+        "EndFeatureUsage" => "end",
+        "Comment" => "comment",
+        "Documentation" => "doc",
+        "TextualRepresentation" => "rep",
+        "MetadataFeature" => "metadata",
+        "Feature" => "feature",
+        "DefaultReferenceUsage" | "ReferenceUsage" => "ref",
+        "PerformActionUsage" => "perform",
+        "EnumeratedValue" => "enum",
+        "BindingConnectorAsUsage" => "bind",
+        "SuccessionAsUsage" => "succession",
+        "TargetSuccession" | "GuardedSuccession" => "succession",
+        "TargetTransitionUsage" | "TransitionUsage" => "transition",
+        "SatisfyRequirementUsage" => "satisfy",
+        "AcceptNode" => "accept",
+        "AssignmentNode" => "assign",
+        "EntryAction" => "entry",
+        "DoAction" => "do",
+        "ExitAction" => "exit",
+        "VariantReference" => "variant",
+        "SubjectUsage" => "subject",
+        "ActorUsage" => "actor",
+        "StakeholderUsage" => "stakeholder",
+        "Dependency" => "dependency",
+        "AssertConstraintUsage" => "assert",
+        _ => return None,
+    })
+}
+
+/// Direct keyword children that are prefixes, not part of the element kind.
+fn is_prefix_keyword(k: SyntaxKind) -> bool {
+    matches!(
+        k,
+        AbstractKw
+            | VariationKw
+            | DerivedKw
+            | ConstantKw
+            | ConstKw
+            | VarKw
+            | CompositeKw
+            | PortionKw
+            | InKw
+            | OutKw
+            | InoutKw
+            | IndividualKw
+            | SnapshotKw
+            | TimesliceKw
+            | StandardKw
+            | RefKw
+            | EndKw
+            | ReturnKw
+            | VariantKw
+            | PublicKw
+            | PrivateKw
+            | ProtectedKw
+    )
+}
+
+fn is_visibility(k: SyntaxKind) -> bool {
+    matches!(k, PublicKw | PrivateKw | ProtectedKw)
+}
+
+/// Node kinds searched for the identification that names an element.
+fn is_name_container(n: &str) -> bool {
+    n.ends_with("Declaration")
+}
+
+// ---------------------------------------------------------------- builder
+
+struct Builder<'a> {
+    cst: &'a Cst,
+    lines: Vec<usize>,
+    tree: ElementTree,
+}
+
+/// Text of a node as ANTLR's `ctxText`: the significant tokens joined without trivia.
+fn node_text(n: SyntaxNode) -> String {
+    let mut s = String::new();
+    n.for_each_token(&mut |t| {
+        if !t.kind.is_trivia() {
+            s.push_str(t.text);
+        }
+    });
+    s
+}
+
+fn first_token<'a>(n: SyntaxNode<'a>) -> Option<SyntaxToken<'a>> {
+    for c in n.children_with_tokens() {
+        match c {
+            SyntaxElement::Token(t) if !t.kind.is_trivia() => return Some(t),
+            SyntaxElement::Token(_) => {}
+            SyntaxElement::Node(k) => {
+                if let Some(t) = first_token(k) {
+                    return Some(t);
+                }
+            }
+        }
+    }
+    None
+}
+
+fn last_token<'a>(n: SyntaxNode<'a>) -> Option<SyntaxToken<'a>> {
+    let kids: Vec<_> = n.children_with_tokens().collect();
+    for c in kids.into_iter().rev() {
+        match c {
+            SyntaxElement::Token(t) if !t.kind.is_trivia() => return Some(t),
+            SyntaxElement::Token(_) => {}
+            SyntaxElement::Node(k) => {
+                if let Some(t) = last_token(k) {
+                    return Some(t);
+                }
+            }
+        }
+    }
+    None
+}
+
+impl Builder<'_> {
+    fn pos(&self, off: usize) -> Position {
+        let line = self.lines.partition_point(|&s| s <= off) - 1;
+        let column = self.cst.source()[self.lines[line]..off]
+            .encode_utf16()
+            .count();
+        Position {
+            line: line as u32,
+            column: column as u32,
+        }
+    }
+
+    fn span(&self, start: usize, end: usize) -> Span {
+        Span {
+            start,
+            end,
+            start_pos: self.pos(start),
+            end_pos: self.pos(end),
+        }
+    }
+
+    fn visit(&mut self, node: SyntaxNode, owner: Option<ElementId>) {
+        let kind = node.kind();
+        if matches!(kind, FeatureValue | BodyExpression | ErrorNode) {
+            return;
+        }
+        // The TypeScript model keeps metadata bodies opaque.
+        let in_metadata = owner.is_some_and(|o| self.tree.elements[o].kind == "metadata");
+        if in_metadata {
+            return;
+        }
+        let mut owner = owner;
+        if is_element_kind(kind) {
+            if let Some(id) = self.make(node, owner) {
+                owner = Some(id);
+            }
+        }
+        for c in node.children() {
+            self.visit(c, owner);
+        }
+    }
+
+    fn make(&mut self, node: SyntaxNode, owner: Option<ElementId>) -> Option<ElementId> {
+        let rn = format!("{:?}", node.kind());
+        let last = self.end_of(node, &rn)?;
+        let start = self.start_of(node, &rn).or_else(|| {
+            // A bare `/* ... */` comment is only trivia.
+            node.children_with_tokens().find_map(|c| match c {
+                SyntaxElement::Token(t) if t.kind == BlockComment => Some(t.start),
+                _ => None,
+            })
+        })?;
+        let mut el = Element {
+            kind: self.kind_of(node, &rn),
+            is_definition: rn.ends_with("Definition") || KERML_CLASSIFIERS.contains(&rn.as_str()),
+            is_usage: rn.ends_with("Usage") || EXTRA_USAGES.contains(&rn.as_str()),
+            owner,
+            span: self.span(start, last.max(start)),
+            ..Element::default()
+        };
+        self.apply_name(node, &rn, &mut el);
+        self.scan_own(node, &mut el);
+        // An unnamed usage that redefines a feature takes the redefined feature's name.
+        if el.name.is_none()
+            && el.is_usage
+            && !el.redefines.is_empty()
+            && el.kind != "import"
+            && el.kind != "expose"
+        {
+            let last = el.redefines[0]
+                .split("::")
+                .map(|s| s.trim())
+                .map(|s| {
+                    if s.len() >= 2 && s.starts_with('\'') && s.ends_with('\'') {
+                        &s[1..s.len() - 1]
+                    } else {
+                        s
+                    }
+                })
+                .last()
+                .unwrap_or("");
+            let mut cs = last.chars();
+            if matches!(cs.next(), Some(c) if c.is_alphabetic() || c == '_')
+                && cs.all(|c| c.is_alphanumeric() || c == '_')
+            {
+                el.name = Some(last.to_string());
+            }
+        }
+        if let Some(n) = &el.name {
+            let prefix = match owner {
+                None => Some(String::new()),
+                Some(o) => self.tree.elements[o]
+                    .qualified_name
+                    .as_ref()
+                    .map(|q| format!("{q}::")),
+            };
+            if let Some(p) = prefix {
+                el.qualified_name = Some(format!("{p}{}", quote_name(n)));
+            }
+        }
+        let id = self.tree.elements.len();
+        self.tree.elements.push(el);
+        match owner {
+            Some(o) => self.tree.elements[o].children.push(id),
+            None => self.tree.roots.push(id),
+        }
+        Some(id)
+    }
+
+    /// Start of the declaration: the member prefix (visibility, requirement-member keywords)
+    /// belongs to the owning membership, not to the element.
+    fn start_of(&self, node: SyntaxNode, rn: &str) -> Option<usize> {
+        let keep_visibility = matches!(rn, "Import" | "Alias");
+        let skip_member_kw = matches!(
+            rn,
+            "RequirementConstraintUsage"
+                | "FramedConcernUsage"
+                | "RequirementVerificationUsage"
+                | "ObjectiveRequirementUsage"
+        );
+        let mut skipping_end = false;
+        for c in node.children_with_tokens() {
+            match c {
+                SyntaxElement::Token(t) if t.kind.is_trivia() => {}
+                SyntaxElement::Token(t) => {
+                    if is_visibility(t.kind) && !keep_visibility {
+                        continue;
+                    }
+                    if skip_member_kw
+                        && matches!(
+                            t.kind,
+                            AssumeKw | RequireKw | FrameKw | VerifyKw | ObjectiveKw
+                        )
+                    {
+                        continue;
+                    }
+                    if t.kind == ReturnKw {
+                        continue;
+                    }
+                    if t.kind == EndKw && rn != "EndFeatureUsage" {
+                        skipping_end = true;
+                        continue;
+                    }
+                    if skipping_end && is_prefix_keyword(t.kind) {
+                        continue;
+                    }
+                    return Some(t.start);
+                }
+                SyntaxElement::Node(n) => {
+                    if skipping_end || n.kind() == SourceSuccessionMember {
+                        continue;
+                    }
+                    if let Some(t) = first_token(n) {
+                        return Some(t.start);
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    fn end_of(&self, node: SyntaxNode, rn: &str) -> Option<usize> {
+        if matches!(rn, "Comment" | "Documentation" | "TextualRepresentation") {
+            // The comment body is trivia in the CST; it belongs to the declaration.
+            let mut end = None;
+            for c in node.children_with_tokens().collect::<Vec<_>>() {
+                if let SyntaxElement::Token(t) = c {
+                    if t.kind != Whitespace {
+                        end = Some(t.end);
+                    }
+                } else if let SyntaxElement::Node(n) = c {
+                    end = last_token(n).map(|t| t.end).or(end);
+                }
+            }
+            return end;
+        }
+        last_token(node).map(|t| t.end)
+    }
+
+    fn kind_of(&self, node: SyntaxNode, rn: &str) -> String {
+        if rn == "EnumerationUsage"
+            && node
+                .parent()
+                .and_then(|b| b.parent())
+                .is_some_and(|d| d.kind() == EnumerationDefinition)
+        {
+            return "enum".to_string();
+        }
+        if matches!(rn, "ReferenceUsage" | "DefaultReferenceUsage") {
+            for c in node.children_with_tokens() {
+                if let SyntaxElement::Token(t) = c {
+                    if matches!(t.kind, TimesliceKw | SnapshotKw | IndividualKw) {
+                        return t.text.to_string();
+                    }
+                }
+            }
+        }
+        if rn == "IndividualDefinition" {
+            return "individual def".to_string();
+        }
+        if rn == "EndFeatureUsage" && has_token(node, RefKw) {
+            return "ref".to_string();
+        }
+        if let Some(o) = kind_override(rn) {
+            return o.to_string();
+        }
+        let is_def = rn.ends_with("Definition");
+        let mut words: Vec<&str> = Vec::new();
+        for c in node.children_with_tokens() {
+            match c {
+                SyntaxElement::Token(t) => {
+                    if t.kind.is_trivia()
+                        || is_prefix_keyword(t.kind)
+                        || !t.text.bytes().all(|b| b.is_ascii_lowercase())
+                        || matches!(t.kind, Identifier | UnrestrictedName)
+                    {
+                        continue;
+                    }
+                    words.push(t.text);
+                    if t.kind == DefKw {
+                        break;
+                    }
+                }
+                SyntaxElement::Node(_) if !words.is_empty() && !is_def => break,
+                SyntaxElement::Node(_) => {}
+            }
+        }
+        if !words.is_empty() {
+            return words.join(" ");
+        }
+        // Fall back to the node name: `ExtendedUsage` -> `extended`.
+        let base = if let Some(b) = rn.strip_suffix("Usage") {
+            b.to_string()
+        } else if let Some(b) = rn.strip_suffix("Definition") {
+            format!("{b} def")
+        } else {
+            rn.to_string()
+        };
+        let mut out = String::new();
+        for ch in base.chars() {
+            if ch.is_ascii_uppercase() {
+                out.push(' ');
+                out.push(ch.to_ascii_lowercase());
+            } else {
+                out.push(ch);
+            }
+        }
+        let out = out.trim().to_string();
+        if out.is_empty() {
+            "unknown".to_string()
+        } else {
+            out
+        }
+    }
+
+    fn name_of(&self, name: SyntaxNode) -> Option<(String, Span)> {
+        let t = first_token(name)?;
+        if t.text.is_empty() {
+            return None;
+        }
+        Some((unquote_name(t.text), self.span(t.start, t.end)))
+    }
+
+    fn find_identification<'a>(&self, node: SyntaxNode<'a>) -> Option<SyntaxNode<'a>> {
+        for c in node.children() {
+            if c.kind() == Identification {
+                return Some(c);
+            }
+            if is_name_container(&format!("{:?}", c.kind())) {
+                if let Some(r) = self.find_identification(c) {
+                    return Some(r);
+                }
+            }
+        }
+        None
+    }
+
+    fn apply_name(&self, node: SyntaxNode, rn: &str, el: &mut Element) {
+        // The TypeScript model does not name state actions (`do action a`).
+        let unnamed = matches!(
+            rn,
+            "EntryAction" | "DoAction" | "ExitAction" | "MetadataFeature"
+        );
+        if unnamed {
+            return;
+        }
+        if let Some(ident) = self.find_identification(node) {
+            let names: Vec<SyntaxNode> = ident.children().filter(|c| c.kind() == Name).collect();
+            let has_short = ident
+                .children_with_tokens()
+                .any(|c| matches!(c, SyntaxElement::Token(t) if t.kind == Lt));
+            let (short, name) = if has_short {
+                (names.first(), names.get(1))
+            } else {
+                (None, names.first())
+            };
+            if let Some((t, _)) = short.and_then(|n| self.name_of(*n)) {
+                el.short_name = Some(t);
+            }
+            if let Some((t, s)) = name.and_then(|n| self.name_of(*n)) {
+                el.name = Some(t);
+                el.name_span = Some(s);
+            }
+        }
+        if rn == "Alias" {
+            if let Some(q) = node.child(QualifiedName) {
+                el.alias_for = Some(node_text(q));
+            }
+        }
+    }
+
+    /// Collect typings, specializations, subsettings and redefinitions from the declaration
+    /// parts of an element (not its body, nested elements or expressions).
+    fn scan_own(&self, node: SyntaxNode, el: &mut Element) {
+        for c in node.children() {
+            let k = c.kind();
+            if matches!(
+                k,
+                FeatureValue
+                    | BodyExpression
+                    | ErrorNode
+                    | Body
+                    | PayloadFeature
+                    | ResultExpressionMember
+            ) || is_element_kind(k)
+            {
+                continue;
+            }
+            match k {
+                Typings => collect(
+                    c,
+                    &[OwnedFeatureTyping, ConjugatedPortTyping],
+                    &mut el.types,
+                ),
+                Subsettings => collect(c, &[OwnedSubsetting], &mut el.subsets),
+                Redefinitions => collect(c, &[OwnedRedefinition], &mut el.redefines),
+                ReferenceSubsetting => collect(c, &[OwnedReferenceSubsetting], &mut el.references),
+                SubclassificationPart | SpecializationPart => collect(
+                    c,
+                    &[OwnedSubclassification, OwnedSpecialization],
+                    &mut el.specializes,
+                ),
+                ConjugationPart | OwnedMultiplicity => {}
+                _ => self.scan_own(c, el),
+            }
+        }
+    }
+}
+
+fn has_token(node: SyntaxNode, kind: SyntaxKind) -> bool {
+    node.children_with_tokens()
+        .any(|c| matches!(c, SyntaxElement::Token(t) if t.kind == kind))
+}
+
+fn collect(node: SyntaxNode, kinds: &[SyntaxKind], out: &mut Vec<String>) {
+    for c in node.children() {
+        if kinds.contains(&c.kind()) {
+            out.push(node_text(c));
+        } else {
+            collect(c, kinds, out);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;
