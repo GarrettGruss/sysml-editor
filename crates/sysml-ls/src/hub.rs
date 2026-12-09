@@ -1,0 +1,230 @@
+//! Socket clients of the server (design D127, D128): `sysml mcp` and other local tools.
+//!
+//! Every socket client works on the same model as the editor, open buffers included. A socket
+//! client cannot apply a write plan itself, because the documents belong to the editor and D127
+//! has the client apply a plan with the document versions it was planned against. So:
+//!
+//! - `sysml/tool` with `apply: true` and an editor attached (it declared `reverseRequests` in its
+//!   initialization options): the server sends the plan to the editor as the reverse request
+//!   `sysml/applyPlan` `{tool, plan}`. The editor applies it through its own apply path (checking
+//!   the plan's sources, saving at once, honouring `createOnly`) and answers
+//!   `{ok, reason?, stale?, unsaved?}`; the server then answers the socket client.
+//! - With no editor attached (a server whose client does not answer reverse requests) the server
+//!   writes the plan to disk itself and reloads the files, which also updates `.sysml/ids.json`.
+//! - Tools only the editor serves (`sysml_ui_*`, and tools the core refuses with "VS Code must be
+//!   open") go to the editor as the reverse request `sysml/uiTool` `{name, arguments}`, answered
+//!   with the tool result `{text, isError, structured?, image?}`. Without an editor they are
+//!   refused.
+//! - Trust: a socket call inherits the editor's workspace trust (initialization option
+//!   `trusted`, updated by the `sysml/trust` notification). When the client never said, the server
+//!   is trusted unless `SYSML_WORKSPACE_TRUSTED=0`, as headless `sysml mcp` is.
+//!
+//! Other requests (`model/*`) are answered as for the editor.
+
+use crate::socket::{self, SockEvent, Writer};
+use crate::Server;
+use lsp_server::{Connection, Message, Request, RequestId, Response};
+use serde_json::{json, Value};
+use std::collections::HashMap;
+
+enum Kind {
+    /// The tool's own reply, sent once the editor applied the plan.
+    Apply(Value),
+    Ui,
+}
+
+struct Pending {
+    client: u64,
+    id: Value,
+    kind: Kind,
+}
+
+#[derive(Default)]
+pub(crate) struct Hub {
+    clients: HashMap<u64, Writer>,
+    pending: HashMap<String, Pending>,
+    next: u64,
+}
+
+fn ok(id: &Value, result: Value) -> Value {
+    json!({ "jsonrpc": "2.0", "id": id, "result": result })
+}
+
+fn tool_error(text: String) -> Value {
+    json!({ "text": text, "isError": true, "structured": null })
+}
+
+impl Hub {
+    pub(crate) fn event(&mut self, server: &mut Server, conn: &Connection, ev: SockEvent) {
+        match ev {
+            SockEvent::Open(id, w) => {
+                self.clients.insert(id, w);
+            }
+            SockEvent::Closed(id) => {
+                self.clients.remove(&id);
+            }
+            SockEvent::Msg(client, msg) => self.message(server, conn, client, msg),
+        }
+    }
+
+    fn reply(&self, client: u64, msg: &Value) {
+        if let Some(w) = self.clients.get(&client) {
+            socket::send(w, msg);
+        }
+    }
+
+    fn message(&mut self, server: &mut Server, conn: &Connection, client: u64, msg: Value) {
+        let Some(method) = msg.get("method").and_then(Value::as_str) else {
+            return;
+        };
+        let Some(id) = msg.get("id").cloned() else {
+            return; // notifications (`initialized`, `exit`) need nothing
+        };
+        let params = msg.get("params").cloned().unwrap_or(Value::Null);
+        let out = match method {
+            "initialize" => ok(
+                &id,
+                json!({ "capabilities": {},
+                        "serverInfo": { "name": "sysml", "version": env!("CARGO_PKG_VERSION") } }),
+            ),
+            "shutdown" => ok(&id, Value::Null),
+            "sysml/tool" => match self.tool(server, conn, client, &id, &params) {
+                Some(v) => ok(&id, v),
+                None => return, // answered when the editor replies
+            },
+            _ => match server.request(method, params) {
+                Ok(v) => ok(&id, v),
+                Err((code, m)) => json!({ "jsonrpc": "2.0", "id": id,
+                                          "error": { "code": code as i32, "message": m } }),
+            },
+        };
+        self.reply(client, &out);
+    }
+
+    fn trusted(server: &Server) -> bool {
+        server.client_trust.unwrap_or_else(|| {
+            std::env::var("SYSML_WORKSPACE_TRUSTED").map_or(true, |v| v != "0" && v != "false")
+        })
+    }
+
+    fn reverse(&mut self, conn: &Connection, method: &str, params: Value, p: Pending) {
+        self.next += 1;
+        let rid = format!("sysml-rev-{}", self.next);
+        let req = Request::new(RequestId::from(rid.clone()), method.to_string(), params);
+        if conn.sender.send(Message::Request(req)).is_ok() {
+            self.pending.insert(rid, p);
+        }
+    }
+
+    /// Answer `sysml/tool` now (`Some`) or once the editor replies (`None`).
+    fn tool(
+        &mut self,
+        server: &mut Server,
+        conn: &Connection,
+        client: u64,
+        id: &Value,
+        params: &Value,
+    ) -> Option<Value> {
+        let Some(name) = params.get("name").and_then(Value::as_str) else {
+            return Some(tool_error("missing tool name".to_string()));
+        };
+        let args = params.get("arguments").cloned().unwrap_or(json!({}));
+        let apply = params.get("apply").and_then(Value::as_bool).unwrap_or(true);
+        let ui = name.starts_with("sysml_ui_");
+        let out = (!ui).then(|| server.tool(name, &args, Self::trusted(server)));
+        let editor_only = ui
+            || out.as_ref().is_some_and(|o| {
+                o.result.is_error && o.result.text.contains("VS Code must be open")
+            });
+        if editor_only {
+            if server.reverse {
+                let p = Pending {
+                    client,
+                    id: id.clone(),
+                    kind: Kind::Ui,
+                };
+                self.reverse(
+                    conn,
+                    "sysml/uiTool",
+                    json!({ "name": name, "arguments": args }),
+                    p,
+                );
+                return None;
+            }
+            return Some(tool_error(format!(
+                "{name} needs the editor: VS Code must be open on the workspace. No VS Code window is attached to this SysML server."
+            )));
+        }
+        let out = out.expect("not a UI tool");
+        let mut reply = json!({
+            "text": out.result.text,
+            "isError": out.result.is_error,
+            "structured": out.result.structured(),
+        });
+        let Some(plan) = out.plan.filter(|_| !out.result.is_error) else {
+            return Some(reply);
+        };
+        if !apply {
+            reply["plan"] = serde_json::to_value(&plan).unwrap_or(Value::Null);
+            return Some(reply);
+        }
+        if server.reverse {
+            let params = json!({ "tool": name, "plan": plan });
+            let p = Pending {
+                client,
+                id: id.clone(),
+                kind: Kind::Apply(reply),
+            };
+            self.reverse(conn, "sysml/applyPlan", params, p);
+            return None;
+        }
+        match server.apply_to_disk(conn, &plan) {
+            Ok(()) => Some(reply),
+            Err(e) => Some(tool_error(format!("The edit was not applied: {e}"))),
+        }
+    }
+
+    /// The editor answered a reverse request.
+    pub(crate) fn response(&mut self, _server: &mut Server, resp: Response) {
+        let key = resp.id.to_string().trim_matches('"').to_string();
+        let Some(p) = self.pending.remove(&key) else {
+            return;
+        };
+        let result = match resp.response_result {
+            Err(e) => match p.kind {
+                Kind::Apply(_) => tool_error(format!("The edit was not applied: {}", e.message)),
+                Kind::Ui => tool_error(e.message),
+            },
+            Ok(r) => match p.kind {
+                Kind::Ui => r,
+                Kind::Apply(mut reply) => {
+                    if r.get("ok").and_then(Value::as_bool) == Some(true) {
+                        if let Some(u) = r.get("unsaved").and_then(Value::as_array) {
+                            if !u.is_empty() {
+                                let t = reply["text"].as_str().unwrap_or_default().to_string();
+                                reply["text"] = json!(format!(
+                                    "{t}\nApplied, but not saved: {}.",
+                                    u.iter()
+                                        .filter_map(Value::as_str)
+                                        .collect::<Vec<_>>()
+                                        .join(", ")
+                                ));
+                            }
+                        }
+                        reply
+                    } else if r.get("stale").and_then(Value::as_bool) == Some(true) {
+                        tool_error("The edit was not applied: the document changed since the plan was made. Call the tool again.".to_string())
+                    } else {
+                        tool_error(format!(
+                            "The edit was not applied: {}",
+                            r.get("reason")
+                                .and_then(Value::as_str)
+                                .unwrap_or("VS Code refused it.")
+                        ))
+                    }
+                }
+            },
+        };
+        self.reply(p.client, &ok(&p.id, result));
+    }
+}

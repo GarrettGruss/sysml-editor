@@ -35,11 +35,19 @@ struct Client {
 }
 
 fn spawn(ws: &Ws, extra: &[&str]) -> Client {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_sysml"))
+    spawn_env(ws, extra, None)
+}
+
+fn spawn_env(ws: &Ws, extra: &[&str], trusted: Option<&str>) -> Client {
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_sysml"));
+    cmd.env_remove("SYSML_WORKSPACE_TRUSTED");
+    if let Some(t) = trusted {
+        cmd.env("SYSML_WORKSPACE_TRUSTED", t);
+    }
+    let mut child = cmd
         .args(["mcp", "--workspace", ws.path()])
         .args(extra)
         .env_remove("SYSML_SERVER_PID")
-        .env_remove("SYSML_WORKSPACE_TRUSTED")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -119,7 +127,7 @@ fn headless_lists_the_contract_and_reads() {
 #[test]
 fn headless_write_applies_to_disk_and_ids() {
     let ws = Ws::new("write");
-    let mut c = spawn(&ws, &["--trust"]);
+    let mut c = spawn(&ws, &[]);
     c.init();
     let r = c.tool(
         "sysml_create_element",
@@ -139,7 +147,7 @@ fn headless_write_applies_to_disk_and_ids() {
 fn headless_export_honours_create_only() {
     let ws = Ws::new("createonly");
     std::fs::write(ws.0.join("b.sysml"), "keep\n").unwrap();
-    let mut c = spawn(&ws, &["--trust"]);
+    let mut c = spawn(&ws, &[]);
     c.init();
     let r = c.tool(
         "sysml_export_package",
@@ -155,9 +163,9 @@ fn headless_export_honours_create_only() {
 #[test]
 fn headless_refusals() {
     let ws = Ws::new("refuse");
-    let mut c = spawn(&ws, &[]);
+    let mut c = spawn_env(&ws, &[], Some("0"));
     c.init();
-    // Untrusted: write tools are refused and nothing changes.
+    // Opted out of trust (SYSML_WORKSPACE_TRUSTED=0): write tools are refused and nothing changes.
     let r = c.tool(
         "sysml_create_element",
         json!({ "owner": "P", "kind": "part def", "name": "Wheel" }),
@@ -363,4 +371,31 @@ mod connected {
         let _ = other.kill();
         let _ = other.wait();
     }
+}
+
+#[test]
+fn install_registers_in_mcp_json_and_keeps_other_servers() {
+    let ws = Ws::new("install");
+    std::fs::write(
+        ws.0.join(".mcp.json"),
+        r#"{"mcpServers":{"other":{"command":"x"}}}"#,
+    )
+    .unwrap();
+    let run = |args: &[&str]| -> Value {
+        let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+            .args(["mcp"])
+            .args(args)
+            .args(["--format", "json", "--workspace", ws.path()])
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(0));
+        serde_json::from_slice(&out.stdout).unwrap()
+    };
+    assert_eq!(run(&["status"])["data"]["registered"], false);
+    assert_eq!(run(&["install"])["data"]["registered"], true);
+    assert_eq!(run(&["status"])["data"]["registered"], true);
+    let cfg: Value =
+        serde_json::from_str(&std::fs::read_to_string(ws.0.join(".mcp.json")).unwrap()).unwrap();
+    assert_eq!(cfg["mcpServers"]["other"]["command"], "x");
+    assert_eq!(cfg["mcpServers"]["sysml"]["args"][0], "mcp");
 }

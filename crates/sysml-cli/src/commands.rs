@@ -25,13 +25,12 @@ pub fn run(cli: &Cli) -> i32 {
     {
         return crate::server_cmd::serve_stdio(&ws);
     }
-    if let Command::Mcp {
-        server,
-        trust,
-        sub: None,
-    } = &cli.command
-    {
-        return crate::mcp::serve(&ws, server, *trust);
+    if let Command::Mcp { server, sub: None } = &cli.command {
+        // Headless `sysml mcp` is trusted, like the CLI edit verbs (D128);
+        // SYSML_WORKSPACE_TRUSTED=0 opts out.
+        let trust = std::env::var("SYSML_WORKSPACE_TRUSTED")
+            .map_or(true, |v| v != "0" && !v.eq_ignore_ascii_case("false"));
+        return crate::mcp::serve(&ws, server, trust);
     }
     let out = match &cli.command {
         Command::Mcp { sub: Some(sub), .. } => crate::mcp::sub_command(&ws, sub),

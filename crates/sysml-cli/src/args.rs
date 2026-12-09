@@ -171,9 +171,6 @@ pub enum Command {
     Mcp {
         #[command(flatten)]
         server: ServerSel,
-        /// Treat the workspace as trusted when running headless (write tools are refused otherwise)
-        #[arg(long, env = "SYSML_WORKSPACE_TRUSTED")]
-        trust: bool,
         #[command(subcommand)]
         sub: Option<McpSub>,
     },

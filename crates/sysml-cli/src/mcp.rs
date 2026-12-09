@@ -26,6 +26,8 @@ struct Reply {
     text: String,
     is_error: bool,
     structured: Option<Value>,
+    /// An image the editor returned (`{data: base64, mimeType}`).
+    image: Option<Value>,
 }
 
 impl Reply {
@@ -34,6 +36,7 @@ impl Reply {
             text: text.into(),
             is_error: true,
             structured: None,
+            image: None,
         }
     }
 }
@@ -126,7 +129,7 @@ impl Link {
             .ok_or("the server has no socket".to_string())?;
         let s = std::os::unix::net::UnixStream::connect(sock)
             .map_err(|e| format!("cannot connect to {sock}: {e}"))?;
-        let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(120)));
+        let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(1800)));
         let w = s.try_clone().map_err(|e| e.to_string())?;
         let mut link = Link {
             conn: Conn {
@@ -231,7 +234,8 @@ impl Bridge {
                 }
             }
         }
-        // The server (or the extension behind it) applies write plans and owns workspace trust.
+        // The server routes the plan: to the attached editor (reverse request `sysml/applyPlan`),
+        // or to disk when no editor is attached. Trust is the editor's.
         let params = json!({ "name": name, "arguments": args, "apply": true });
         let link = self.link.as_mut().expect("link was just opened");
         match link.request("sysml/tool", params) {
@@ -239,6 +243,7 @@ impl Bridge {
                 text: r["text"].as_str().unwrap_or_default().to_string(),
                 is_error: r["isError"].as_bool().unwrap_or(false),
                 structured: r.get("structured").filter(|s| !s.is_null()).cloned(),
+                image: r.get("image").filter(|s| !s.is_null()).cloned(),
             },
             Err(e) => {
                 self.link = None;
@@ -365,6 +370,7 @@ fn headless_call(ws: &Path, trusted: bool, name: &str, args: &Value) -> Reply {
         text: out.result.text.clone(),
         is_error: out.result.is_error,
         structured: out.result.structured(),
+        image: None,
     };
     if let (false, Some(plan)) = (out.result.is_error, &out.plan) {
         if let Err(e) = apply_plan(ws, &project, plan) {
@@ -451,6 +457,14 @@ fn handle(bridge: &mut Bridge, method: &str, params: &Value) -> Result<Value, (i
             let args = params.get("arguments").cloned().unwrap_or(json!({}));
             let r = bridge.call(name, args);
             let mut v = json!({ "content": [{ "type": "text", "text": r.text }] });
+            if let Some(img) = r.image {
+                v["content"]
+                    .as_array_mut()
+                    .expect("content array")
+                    .push(json!({
+                        "type": "image", "data": img["data"], "mimeType": img["mimeType"],
+                    }));
+            }
             if let Some(s) = r.structured {
                 v["structuredContent"] = s;
             }
@@ -503,13 +517,94 @@ pub fn serve(ws: &Path, sel: &ServerSel, trust: bool) -> i32 {
     EXIT_OK
 }
 
+/// The agent configuration `sysml mcp install` writes: `.mcp.json` at the workspace root, the
+/// project MCP configuration that agents such as Claude Code read.
+fn mcp_config(ws: &Path) -> PathBuf {
+    ws.join(".mcp.json")
+}
+
+/// True when the workspace's `.mcp.json` has a server that runs `sysml mcp`.
+fn registered(ws: &Path) -> bool {
+    let Ok(text) = std::fs::read_to_string(mcp_config(ws)) else {
+        return false;
+    };
+    let Ok(v) = serde_json::from_str::<Value>(&text) else {
+        return false;
+    };
+    v["mcpServers"].as_object().is_some_and(|m| {
+        m.values().any(|s| {
+            let cmd = s["command"].as_str().unwrap_or_default();
+            let stem = Path::new(cmd)
+                .file_stem()
+                .and_then(|x| x.to_str())
+                .unwrap_or_default();
+            stem == "sysml" && s["args"].get(0).and_then(Value::as_str) == Some("mcp")
+        })
+    })
+}
+
+fn failed(error: String) -> Outcome {
+    Outcome {
+        exit: EXIT_IO,
+        data: json!({}),
+        diagnostics: vec![],
+        error: Some(error),
+        text: String::new(),
+    }
+}
+
+/// `sysml mcp install`: add the `sysml` entry to `.mcp.json` (other entries are kept).
+fn install(ws: &Path) -> Outcome {
+    let path = mcp_config(ws);
+    let mut v = match std::fs::read_to_string(&path) {
+        Ok(t) => match serde_json::from_str::<Value>(&t) {
+            Ok(v) if v.is_object() => v,
+            _ => {
+                return failed(format!(
+                    "{} is not a JSON object; fix or remove it first.",
+                    path.display()
+                ))
+            }
+        },
+        Err(_) => json!({}),
+    };
+    let already = registered(ws);
+    if !already {
+        if !v["mcpServers"].is_object() {
+            v["mcpServers"] = json!({});
+        }
+        v["mcpServers"]["sysml"] = json!({ "command": "sysml", "args": ["mcp"] });
+        let text = serde_json::to_string_pretty(&v).unwrap_or_default() + "\n";
+        if let Err(e) = std::fs::write(&path, text) {
+            return failed(format!("{}: {e}", path.display()));
+        }
+    }
+    let records = discovery::live_records(ws);
+    Outcome {
+        exit: EXIT_OK,
+        data: json!({
+            "registered": true,
+            "serverRunning": !records.is_empty(),
+            "servers": records.iter().map(|r| r.to_json()).collect::<Vec<_>>(),
+        }),
+        diagnostics: vec![],
+        error: None,
+        text: if already {
+            format!("Already registered in {}.", path.display())
+        } else {
+            format!("Registered `sysml mcp` in {}.", path.display())
+        },
+    }
+}
+
 /// `sysml mcp status` and `sysml mcp install`.
 pub fn sub_command(ws: &Path, sub: &McpSub) -> Outcome {
+    let ws = std::fs::canonicalize(ws).unwrap_or_else(|_| ws.to_path_buf());
     match sub {
         McpSub::Status => {
-            let ws = std::fs::canonicalize(ws).unwrap_or_else(|_| ws.to_path_buf());
             let records = discovery::live_records(&ws);
-            let text = if records.is_empty() {
+            let reg = registered(&ws);
+            let mut text = if records.is_empty() {
                 "No live servers; `sysml mcp` runs headless on disk.".to_string()
             } else {
                 records
@@ -518,10 +613,15 @@ pub fn sub_command(ws: &Path, sub: &McpSub) -> Outcome {
                     .collect::<Vec<_>>()
                     .join("\n")
             };
+            text.push_str(if reg {
+                "\nRegistered in .mcp.json."
+            } else {
+                "\nNot registered; run `sysml mcp install`."
+            });
             Outcome {
                 exit: EXIT_OK,
                 data: json!({
-                    "registered": false,
+                    "registered": reg,
                     "serverRunning": !records.is_empty(),
                     "servers": records.iter().map(|r| r.to_json()).collect::<Vec<_>>(),
                 }),
@@ -530,12 +630,6 @@ pub fn sub_command(ws: &Path, sub: &McpSub) -> Outcome {
                 text,
             }
         }
-        McpSub::Install => Outcome {
-            exit: EXIT_IO,
-            data: json!({}),
-            diagnostics: vec![],
-            error: Some("sysml mcp install is not implemented yet".to_string()),
-            text: String::new(),
-        },
+        McpSub::Install => install(&ws),
     }
 }

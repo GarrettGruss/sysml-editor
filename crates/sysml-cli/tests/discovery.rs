@@ -1,10 +1,12 @@
 #![cfg(unix)]
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
+/// A server for `ws`; it writes its record once a client initialized it (no roots named: `ws`).
 fn spawn(ws: &Path) -> Child {
-    let c = Command::new(env!("CARGO_BIN_EXE_sysml"))
+    let mut c = Command::new(env!("CARGO_BIN_EXE_sysml"))
         .args(["server", "--stdio", "--workspace"])
         .arg(ws)
         .stdin(Stdio::piped())
@@ -12,6 +14,14 @@ fn spawn(ws: &Path) -> Child {
         .stderr(Stdio::null())
         .spawn()
         .unwrap();
+    let stdin = c.stdin.as_mut().unwrap();
+    for body in [
+        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"capabilities":{}}}"#,
+        r#"{"jsonrpc":"2.0","method":"initialized","params":{}}"#,
+    ] {
+        write!(stdin, "Content-Length: {}\r\n\r\n{body}", body.len()).unwrap();
+    }
+    stdin.flush().unwrap();
     let t = Instant::now();
     while !ws.join(".sysml/server.json").exists() {
         assert!(t.elapsed() < Duration::from_secs(10), "no record");

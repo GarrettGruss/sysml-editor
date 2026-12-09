@@ -208,11 +208,6 @@ pub fn write_record(
     Ok(path)
 }
 
-/// Remove a record written by this process.
-pub fn remove_record(path: &Path) {
-    let _ = fs::remove_file(path);
-}
-
 /// Read every live record of a workspace; delete records of dead processes.
 pub fn live_records(workspace: &Path) -> Vec<Record> {
     let mut out = Vec::new();

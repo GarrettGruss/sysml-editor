@@ -99,6 +99,11 @@ describe.skipIf(!hasCargo)("sysml Rust CLI against schemas/cli.schema.json", () 
     expect(v(env.data), JSON.stringify(v.errors)).toBe(true);
     expect(env.data.servers).toHaveLength(0);
     const child = spawn(bin, ["server", "--stdio", "--workspace", sws], { stdio: ["pipe", "pipe", "ignore"] });
+    // The record is written once a client initialized the server (it then knows its roots and socket).
+    for (const m of [{ jsonrpc: "2.0", id: 1, method: "initialize", params: { capabilities: {} } }, { jsonrpc: "2.0", method: "initialized", params: {} }]) {
+      const body = JSON.stringify(m);
+      child.stdin.write(`Content-Length: ${Buffer.byteLength(body)}\r\n\r\n${body}`);
+    }
     try {
       const rec = join(sws, ".sysml/server.json");
       for (let i = 0; i < 200 && !existsSync(rec); i++) spawnSync("sleep", ["0.05"]);

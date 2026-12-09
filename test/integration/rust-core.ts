@@ -1,4 +1,6 @@
 import * as assert from "node:assert";
+import { spawn } from "node:child_process";
+import { readFileSync, readlinkSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 
@@ -65,6 +67,42 @@ export async function run(): Promise<void> {
   await until("diagnostic of the unsaved buffer", () => vscode.languages.getDiagnostics(vdoc.uri).some((d) => d.code === "unresolved-name"));
   assert.ok(vdoc.isDirty, "still unsaved");
   console.log("ok - rust core Model view shows the root packages and updates after an edit");
+
+  // `sysml mcp` as a separate process reaches this window's server over its socket (D128): the rename is planned on the
+  // server, applied by this editor through the reverse request `sysml/applyPlan`, and saved.
+  const exe = process.platform === "linux" ? readlinkSync(`/proc/${rc.pid()!}/exe`) : path.join(ext.extensionPath, "target", "release", "sysml");
+  const mcp = spawn(exe, ["mcp", "--workspace", folder], { stdio: ["pipe", "pipe", "inherit"] });
+  const lines: string[] = [];
+  let buf = "";
+  mcp.stdout.on("data", (b: Buffer) => {
+    buf += b.toString();
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      lines.push(buf.slice(0, i));
+      buf = buf.slice(i + 1);
+    }
+  });
+  const call = async (id: number, method: string, params: object): Promise<{ result?: { content?: { text: string }[]; isError?: boolean } }> => {
+    mcp.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
+    const end = Date.now() + 30000;
+    while (Date.now() < end) {
+      const hit = lines.find((l) => (JSON.parse(l) as { id?: number }).id === id);
+      if (hit) return JSON.parse(hit) as { result?: { content?: { text: string }[]; isError?: boolean } };
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    throw new Error(`no MCP answer to ${method}`);
+  };
+  try {
+    await call(1, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "it", version: "0" } });
+    const r = await call(2, "tools/call", { name: "sysml_rename_element", arguments: { element: "Vehicle::Wheel", newName: "Tire" } });
+    assert.ok(!r.result?.isError, `rename via sysml mcp: ${JSON.stringify(r)}`);
+  } finally {
+    mcp.kill();
+  }
+  await until("the renamed text in the open editor", () => vdoc.getText().includes("part def Tire;") && vdoc.getText().includes("part wheel : Tire[4];"));
+  await until("the rename saved", () => !vdoc.isDirty);
+  assert.ok(readFileSync(vdoc.uri.fsPath, "utf8").includes("part def Tire;"), "saved to disk");
+  console.log("ok - rust core: sysml mcp renames through the server and the open editor saves it");
 
   // One crash: the server restarts, the open buffer is re-sent, diagnostics come back.
   kill();

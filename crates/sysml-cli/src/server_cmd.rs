@@ -4,17 +4,28 @@ use crate::commands::Outcome;
 use crate::discovery;
 use crate::envelope::{EXIT_IO, EXIT_OK};
 use serde_json::json;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-/// Run the language server on stdio, with a discovery record for the workspace.
+/// Run the language server on stdio. Once the client named the workspace roots, the server
+/// listens on its local socket and writes a discovery record with that socket for each root
+/// (`ws` when the client named none); the records are removed when the server exits.
 pub fn serve_stdio(ws: &Path) -> i32 {
     let ws = std::fs::canonicalize(ws).unwrap_or_else(|_| ws.to_path_buf());
-    let rec = discovery::write_record(&ws, "stdio", None).ok();
-    let result = sysml_ls::run_stdio();
-    if let Some(p) = rec {
-        discovery::remove_record(&p);
-    }
-    match result {
+    let on_listen: sysml_ls::OnListen = Box::new(move |roots, socket| {
+        let roots: Vec<PathBuf> = if roots.is_empty() {
+            vec![ws]
+        } else {
+            roots
+                .iter()
+                .map(|r| std::fs::canonicalize(r).unwrap_or_else(|_| r.clone()))
+                .collect()
+        };
+        roots
+            .iter()
+            .filter_map(|r| discovery::write_record(r, "stdio", socket).ok())
+            .collect()
+    });
+    match sysml_ls::run_stdio_with(Some(on_listen)) {
         Ok(code) => code,
         Err(e) => {
             eprintln!("sysml server: {e}");

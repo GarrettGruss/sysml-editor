@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 import { CloseAction, ErrorAction, LanguageClient, State, type LanguageClientOptions, type ServerOptions } from "vscode-languageclient/node";
 import { parseCore, serverCandidates, serverEnv, type Core } from "./core-setting.js";
 import { ModelRequests, type ModelChanged } from "./model-requests.js";
+import type { ApplyPlanResult, RustPlan, UiToolReply } from "./reverse-requests.js";
 import { versionMatches } from "./restart-policy.js";
 import { Supervisor, type ServerHandle, type SupState } from "./supervisor.js";
 
@@ -25,6 +26,13 @@ export interface RustClient extends vscode.Disposable {
   restart(): void;
   /** The model requests (`model/tree`, `model/element`, `model/validate`) and `model/changed`. */
   readonly requests: ModelRequests;
+  /** Handlers of the server's reverse requests `sysml/applyPlan` and `sysml/uiTool` (D128), set once the editors exist. */
+  reverse?: ReverseHandlers;
+}
+
+export interface ReverseHandlers {
+  applyPlan(params: { tool: string; plan: RustPlan }): Promise<ApplyPlanResult>;
+  uiTool(params: { name: string; arguments?: unknown }): Promise<UiToolReply>;
 }
 
 /** Middleware that drops the server's diagnostics and answers every provider request with nothing. */
@@ -102,7 +110,8 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
   const create = (closed: () => void): ServerHandle => {
     const watcher = vscode.workspace.createFileSystemWatcher("**/*.{sysml,kerml}");
     const serverOptions: ServerOptions = () => {
-      const cp = spawn(command, ["server", "--stdio"], { env, stdio: ["pipe", "pipe", "pipe"] });
+      const cwd = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+      const cp = spawn(command, ["server", "--stdio"], { env, stdio: ["pipe", "pipe", "pipe"], ...(cwd ? { cwd } : {}) });
       pid = cp.pid;
       cp.stderr.on("data", (b: Buffer) => channel.append(b.toString()));
       return Promise.resolve(cp);
@@ -111,6 +120,8 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
       // No language is contributed for these files, so match them by path (open buffers sync even as plain text).
       documentSelector: [{ scheme: "file", pattern: "**/*.{sysml,kerml}" }, { language: "sysml" }, { language: "kerml" }],
       synchronize: { fileEvents: watcher },
+      // This client answers the reverse requests, and socket clients (`sysml mcp`) inherit its workspace trust (D128).
+      initializationOptions: { reverseRequests: true, trusted: vscode.workspace.isTrusted },
       outputChannel: channel,
       // Compare mode (D131): the server only answers requests; the TypeScript core stays authoritative, so the server's
       // diagnostics and every language feature it registers are swallowed here.
@@ -126,6 +137,12 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     const c = new LanguageClient("sysml", "SysML Language Server", serverOptions, clientOptions);
     client = c;
     c.onNotification("model/changed", (e: ModelChanged) => emitChanged(e));
+    c.onRequest("sysml/applyPlan", (p: { tool: string; plan: RustPlan }) =>
+      api.reverse ? api.reverse.applyPlan(p) : { ok: false, reason: "The editor is still starting; try again." },
+    );
+    c.onRequest("sysml/uiTool", (p: { name: string; arguments?: unknown }) =>
+      api.reverse ? api.reverse.uiTool(p) : { text: `${p.name}: the editor is still starting; try again.`, isError: true },
+    );
     say(`starting ${command} server --stdio`);
     return {
       start: () => c.start(),
@@ -154,6 +171,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     },
   });
   let disposed = false;
+  const trustSub = vscode.workspace.onDidGrantWorkspaceTrust(() => void client?.sendNotification("sysml/trust", { trusted: true }));
 
   const api: RustClient = {
     get client() {
@@ -167,6 +185,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     requests,
     dispose: () => {
       disposed = true;
+      trustSub.dispose();
       void sup.dispose().finally(() => {
         status.dispose();
         channel.dispose();
