@@ -131,13 +131,18 @@ export class VsCodeModelHost implements ModelHost {
     return libraryFolderUris(vscode.workspace.getConfiguration("sysml").get<string[]>("libraries.folders", []), roots);
   }
 
+  /** Only on the write path (it touches the disk): symlinks and `..` resolved, a link inside a folder must not lead out of it. */
+  writeBlocker(uri: string): string | undefined {
+    const u = vscode.Uri.parse(uri);
+    if (u.scheme === "file" && !isInside(u.fsPath, (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath)))
+      return `${nameOf(uri)} lies outside every workspace folder, so it is not edited.`;
+    return undefined;
+  }
+
   editBlocker(uri: string): string | undefined {
     const u = vscode.Uri.parse(uri);
     const folder = vscode.workspace.getWorkspaceFolder(u);
     if (!folder) return `${nameOf(uri)} lies outside every workspace folder, so it is not edited.`;
-    // Symlinks and `..` resolved: a link inside the folder must not lead out of it.
-    if (u.scheme === "file" && !isInside(u.fsPath, (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath)))
-      return `${nameOf(uri)} lies outside every workspace folder, so it is not edited.`;
     const patterns = vscode.workspace.getConfiguration("sysml").get<string[]>("exclude", ["**/node_modules/**"]);
     const rel = vscode.workspace.asRelativePath(u, false).replace(/\\/g, "/");
     if (makeExcludeFilter(patterns)(rel)) return `${nameOf(uri)} is excluded by sysml.exclude, so it is not edited.`;

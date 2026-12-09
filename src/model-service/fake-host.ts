@@ -94,6 +94,15 @@ export class FakeHost implements ModelHost {
     return this.libraries;
   }
 
+  /** Files only the write path refuses (outside the workspace once symlinks are resolved), and how often it was asked. */
+  readonly writeBlocked = new Map<string, string>();
+  writeChecks = 0;
+
+  writeBlocker(uri: string): string | undefined {
+    this.writeChecks++;
+    return this.writeBlocked.get(uri);
+  }
+
   editBlocker(uri: string): string | undefined {
     return this.blocked.get(uri);
   }

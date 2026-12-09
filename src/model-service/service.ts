@@ -127,6 +127,11 @@ export interface ModelHost {
    * unsaved layout is kept) instead of having its file rewritten. True when the diagram was open and so handled.
    */
   followOpenDiagram?(uri: string, text: string): Promise<boolean>;
+  /**
+   * Why a file must not be written, checked only when an edit is applied (it may resolve symlinks on disk, so it is not
+   * part of `editBlocker`, which views ask on every render).
+   */
+  writeBlocker?(uri: string): string | undefined;
   /** With `sysml.core` rust: plan an operation on the server (`model/plan`); the plan is applied by `applyAndSave` like any other. */
   serverPlan?(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[]): Promise<PlanResult>;
   /** How many plans the server has made, and a note that an edit was planned locally (it must not happen with the Rust core). */
@@ -302,9 +307,9 @@ export class ModelService {
     return this.host.editBlocker?.(uri);
   }
 
-  private guard(uris: readonly string[]): OpFailure | undefined {
+  private guard(uris: readonly string[], writing = false): OpFailure | undefined {
     for (const u of new Set(uris)) {
-      const why = this.blockedReason(u);
+      const why = this.blockedReason(u) ?? (writing ? this.host.writeBlocker?.(u) : undefined);
       if (why) return fail(why);
     }
     return undefined;
@@ -343,7 +348,7 @@ export class ModelService {
       if (planned !== undefined && !this.externalPlan && this.host.serverPlanCount!() === planned) this.host.noteLocalPlan?.(p.description);
       if (p.edits.length === 0 && !p.newFiles?.length) return fail("Nothing to change.");
       // Every file the plan writes must be one the model may edit (inside the workspace, not excluded or a library).
-      const blocked = this.guard([...p.edits.map((e) => e.uri), ...(p.newFiles ?? []).map((f) => f.uri), ...(p.diagramUpdates ?? []).map((u) => u.uri)]);
+      const blocked = this.guard([...p.edits.map((e) => e.uri), ...(p.newFiles ?? []).map((f) => f.uri), ...(p.diagramUpdates ?? []).map((u) => u.uri)], true);
       if (blocked) return blocked;
       // The one staleness check: everything the plan read or edits must still have the text it was computed from.
       const sources = p.sources ?? [];

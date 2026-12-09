@@ -43,6 +43,19 @@ describe("applyExternalPlan (sysml/applyPlan shares the model edit path)", () =>
     expect(host.disk.has("file:///etc/x.sysml")).toBe(false);
   });
 
+  test("the disk containment check runs only when an edit is written, never when a view asks whether a file is editable", async () => {
+    const host = new FakeHost();
+    host.addDocument(U, TEXT);
+    const svc = new ModelService(host);
+    for (let i = 0; i < 50; i++) expect(svc.blockedReason(U)).toBeUndefined();
+    expect(host.writeChecks).toBe(0);
+    host.writeBlocked.set(U, "m.sysml lies outside every workspace folder, so it is not edited.");
+    const r = await svc.applyExternalPlan(rename());
+    expect(r.ok).toBe(false);
+    expect(host.writeChecks).toBeGreaterThan(0);
+    expect(host.disk.get(U)).toBe(TEXT);
+  });
+
   test("createOnly is honoured, and a created file is removed when the edit then fails", async () => {
     const host = new FakeHost();
     host.addDocument(U, TEXT);
