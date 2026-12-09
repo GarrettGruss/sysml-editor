@@ -2,7 +2,7 @@
 //!
 //! Lexical scopes outward from the element (its own members, then each owner), then the
 //! document's top level, then the root packages of all documents. In each namespace: direct
-//! members by name or short name, aliases, then imports (`import A::B;`, `A::*`, `A::**`).
+//! members by name or short name, aliases, then imports (`private import A::B;`, `A::*`, `A::**`).
 //! Qualified names resolve segment by segment; a namespace declared in several documents is
 //! merged; `public import` re-exports are followed (cycles are cut). Only public imports and
 //! members are visible from outside a namespace. Members inherited through typing,

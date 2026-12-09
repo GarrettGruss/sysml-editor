@@ -12,6 +12,7 @@ path = "src/main.rs"
 
 [dependencies]
 sysml-core = { path = "../sysml-core" }
+sysml-ls = { path = "../sysml-ls" }
 clap = { version = "4", features = ["derive", "env"] }
 serde_json = "1"
 

@@ -7,17 +7,26 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 use sysml_core::Severity;
 
-struct Outcome {
-    exit: i32,
-    data: Value,
-    diagnostics: Vec<Value>,
-    error: Option<String>,
-    text: String,
+pub struct Outcome {
+    pub exit: i32,
+    pub data: Value,
+    pub diagnostics: Vec<Value>,
+    pub error: Option<String>,
+    pub text: String,
 }
 
 pub fn run(cli: &Cli) -> i32 {
     let ws = cli.workspace.clone().unwrap_or_else(|| PathBuf::from("."));
+    if let Command::Server {
+        stdio: true,
+        sub: None,
+        ..
+    } = &cli.command
+    {
+        return crate::server_cmd::serve_stdio(&ws);
+    }
     let out = match &cli.command {
+        Command::Server { sub: Some(_), .. } => crate::server_cmd::status(&ws),
         Command::Parse { files, tree, .. } => parse(&ws, files, *tree),
         Command::Format {
             files,
@@ -115,6 +124,79 @@ fn rel(ws: &Path, p: &Path) -> String {
         .replace('\\', "/")
 }
 
+fn tree_json(t: &sysml_core::model::ElementTree, id: usize) -> serde_json::Value {
+    let e = t.get(id);
+    let mut v = json!({
+        "kind": e.kind,
+        "name": e.name,
+        "range": {
+            "start": {"line": e.span.start_pos.line, "character": e.span.start_pos.column},
+            "end": {"line": e.span.end_pos.line, "character": e.span.end_pos.column},
+        },
+        "children": e.children.iter().map(|c| tree_json(t, *c)).collect::<Vec<_>>(),
+    });
+    if let Some(q) = &e.qualified_name {
+        v["qualifiedName"] = json!(q);
+    }
+    if let Some(q) = &e.short_name {
+        v["shortName"] = json!(q);
+    }
+    v
+}
+
+/// 0-based line and UTF-16 column of a byte offset; `starts` are the byte offsets of the line starts.
+fn position_at(text: &str, starts: &[usize], offset: usize) -> sysml_core::Position {
+    let mut o = offset.min(text.len());
+    while !text.is_char_boundary(o) {
+        o -= 1;
+    }
+    let line = starts.partition_point(|&s| s <= o) - 1;
+    let character = text[starts[line]..o].encode_utf16().count() as u32;
+    sysml_core::Position {
+        line: line as u32,
+        character,
+    }
+}
+
+/// Error diagnostics of one parse: the parser's errors, plus the first error node or lexer error
+/// token when the parser recorded none, so a text is rejected exactly when `is_clean` is false.
+fn diagnostics_of(text: &str, parsed: &sysml_core::parser::Parse) -> Vec<sysml_core::Diagnostic> {
+    use sysml_core::syntax_kind::SyntaxKind;
+    let mut starts = vec![0];
+    starts.extend(text.match_indices('\n').map(|(i, _)| i + 1));
+    let mk = |s: usize, e: usize, m: String| sysml_core::Diagnostic {
+        start: position_at(text, &starts, s),
+        end: position_at(text, &starts, e.max(s)),
+        severity: Severity::Error,
+        code: "syntax".to_string(),
+        message: m,
+    };
+    let mut out: Vec<_> = parsed
+        .errors
+        .iter()
+        .map(|e| mk(e.offset, e.offset, e.message.clone()))
+        .collect();
+    if out.is_empty() && parsed.error_node_count() > 0 {
+        let node = parsed
+            .cst
+            .root()
+            .descendants()
+            .into_iter()
+            .find(|n| n.kind() == SyntaxKind::ErrorNode);
+        let (s, e) = match node {
+            Some(n) => (n.start(), n.end()),
+            None => parsed
+                .cst
+                .tokens()
+                .iter()
+                .find(|t| t.kind == SyntaxKind::Error)
+                .map_or((0, 0), |t| (t.start, t.end)),
+        };
+        out.push(mk(s, e, "unexpected input".to_string()));
+    }
+    out
+}
+
 fn severity(s: Severity) -> &'static str {
     match s {
         Severity::Error => "error",
@@ -132,14 +214,26 @@ fn parse(ws: &Path, files: &[PathBuf], tree: bool) -> Outcome {
     };
     let (mut elements, mut diagnostics, mut errors) = (0, Vec::new(), 0);
     let mut lines = Vec::new();
+    let mut trees: Vec<serde_json::Value> = Vec::new();
     for f in &list {
         let text = match std::fs::read_to_string(f) {
             Ok(t) => t,
             Err(e) => return io_error(format!("{}: {e}", f.display())),
         };
-        let r = sysml_core::parse_stub(&text);
-        elements += r.elements;
-        for d in r.diagnostics {
+        let dialect = sysml_core::parser::Dialect::from_extension(
+            f.extension().and_then(|e| e.to_str()).unwrap_or(""),
+        );
+        let parsed = sysml_core::parser::parse_with(&text, dialect);
+        let etree = sysml_core::model::ElementTree::build(&parsed.cst);
+        elements += etree.elements.len();
+        if tree {
+            for r in &etree.roots {
+                let mut n = tree_json(&etree, *r);
+                n["file"] = json!(rel(ws, f));
+                trees.push(n);
+            }
+        }
+        for d in diagnostics_of(&text, &parsed) {
             if d.severity == Severity::Error {
                 errors += 1;
             }
@@ -170,7 +264,7 @@ fn parse(ws: &Path, files: &[PathBuf], tree: bool) -> Outcome {
         "elapsedMs": start.elapsed().as_secs_f64() * 1000.0,
     });
     if tree {
-        data["tree"] = json!([]);
+        data["tree"] = json!(trees);
     }
     Outcome {
         exit: if errors > 0 { EXIT_FINDINGS } else { EXIT_OK },

@@ -27,7 +27,7 @@ fn texts(p: &Parse, kind: SyntaxKind) -> Vec<std::string::String> {
 #[test]
 fn package_with_definitions_and_usages() {
     let p = clean(
-        "package P {\n  import Q::*;\n  part def Car :> Vehicle { attribute mass : Real = 1.5; }\n  part car : Car[1];\n}\n",
+        "package P {\n  private import Q::*;\n  part def Car :> Vehicle { attribute mass : Real = 1.5; }\n  part car : Car[1];\n}\n",
     );
     assert_eq!(texts(&p, Package).len(), 1);
     assert_eq!(nodes_of(&p, PartDefinition).len(), 1);

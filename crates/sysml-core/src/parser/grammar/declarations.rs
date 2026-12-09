@@ -241,7 +241,11 @@ impl Parser<'_> {
     fn payload(&mut self) {
         self.start(PayloadFeature);
         self.bump();
+        let before = self.spos;
         self.payload_body();
+        if self.spos == before {
+            self.error("expected a payload type");
+        }
         self.finish();
     }
 

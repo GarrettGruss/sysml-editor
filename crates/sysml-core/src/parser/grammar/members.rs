@@ -14,6 +14,10 @@ pub(crate) struct Mods {
     pub variant: bool,
     pub meta: bool,
     pub any: bool,
+    /// A visibility keyword (`public`, `private`, `protected`) was seen.
+    pub vis: bool,
+    /// `individual` prefix.
+    pub individual: bool,
 }
 
 impl Parser<'_> {
@@ -201,6 +205,7 @@ impl Parser<'_> {
             }
         }
         let mut m = Mods::default();
+        let mut seen: Vec<SyntaxKind> = Vec::new();
         let mut end_decl = false;
         loop {
             let k = self.kind();
@@ -214,15 +219,24 @@ impl Parser<'_> {
             } else if k == MemberKw && is_member_start(self.nth(1)) {
                 self.bump();
                 m.any = true;
+            } else if k == VarKw && !self.at_name_after_var() {
+                break;
             } else if is_modifier(k) {
-                if m.end && matches!(k, PublicKw | PrivateKw | ProtectedKw) {
-                    // `endUsagePrefix` takes the cross feature right after `end`: no visibility.
-                    self.error("visibility is not allowed after `end`");
+                if self.strict {
+                    // Grammar: the visibility indicator comes first; no prefix keyword repeats.
+                    if matches!(k, PublicKw | PrivateKw | ProtectedKw) && m.any {
+                        self.error("visibility must come first");
+                    } else if seen.contains(&k) {
+                        self.error("repeated modifier");
+                    }
+                    seen.push(k);
                 }
                 match k {
                     EndKw => m.end = true,
                     RefKw => m.ref_ = true,
                     VariantKw => m.variant = true,
+                    PublicKw | PrivateKw | ProtectedKw => m.vis = true,
+                    IndividualKw => m.individual = true,
                     _ => {}
                 }
                 m.any = true;
@@ -256,7 +270,7 @@ impl Parser<'_> {
             self.default_usage(cp, m, calc);
             return true;
         }
-        if matches!(self.kind(), Eq | ColonEq | DefaultKw) {
+        if matches!(self.kind(), Eq | ColonEq | DefaultKw | Semi) {
             self.default_usage(cp, m, calc);
             return true;
         }
@@ -267,11 +281,11 @@ impl Parser<'_> {
         let kind = if m.end {
             EndFeatureUsage
         } else if m.variant {
-            VariantUsage
-        } else if m.ref_ {
-            ReferenceUsage
+            VariantReference
         } else if m.meta {
             ExtendedUsage
+        } else if m.ref_ {
+            ReferenceUsage
         } else if self.ctx == Ctx::Enum {
             EnumerationUsage
         } else {
@@ -288,7 +302,13 @@ impl Parser<'_> {
     fn dispatch(&mut self, cp: usize, m: Mods) -> bool {
         let k = self.kind();
         match k {
-            ImportKw => self.import(cp),
+            ImportKw => {
+                if self.strict && !m.vis {
+                    // The grammar requires a visibility indicator before `import` (SysML).
+                    self.error("`import` needs `public`, `private` or `protected`");
+                }
+                self.import(cp)
+            }
             AliasKw => self.alias(cp),
             FilterKw => {
                 self.start_at(cp, ElementFilterMember);
@@ -442,7 +462,15 @@ impl Parser<'_> {
             }
             DefKw => {
                 // `#meta def X` / `abstract def X`
-                self.def_tail(cp, ExtendedDefinition, false);
+                if self.strict && !m.meta && !m.individual {
+                    self.error("`def` needs a keyword or a `#metadata` prefix");
+                }
+                let kind = if m.individual {
+                    IndividualDefinition
+                } else {
+                    ExtendedDefinition
+                };
+                self.def_tail(cp, kind, false);
             }
             ConnectionKw => self.connection(cp),
             ConnectKw => {
@@ -859,6 +887,14 @@ impl Parser<'_> {
 impl Parser<'_> {
     /// `end` cross-feature prefix: a declaration (name, multiplicity, specializations) that is
     /// followed by the feature's own keyword, e.g. `end x_cross [1..1] feature x : X;`.
+    /// `var` is a modifier unless the next token cannot continue a declaration (`ref var[0..1]`).
+    fn at_name_after_var(&self) -> bool {
+        !matches!(
+            self.nth(1),
+            Lbrack | Colon | ColonGt | ColonGtGt | Semi | Lbrace | Eq | ColonEq
+        )
+    }
+
     fn end_cross_decl(&mut self) -> bool {
         let snap = self.snapshot();
         self.declaration(UsageDeclaration, false);

@@ -1,5 +1,5 @@
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import Ajv2020 from "ajv/dist/2020";
@@ -62,6 +62,30 @@ describe.skipIf(!hasCargo)("sysml Rust CLI against schemas/cli.schema.json", () 
     const help = run("diagram", "migrate", "--help").stdout;
     expect(help).toContain("Examples:");
     expect(help).toContain("sysml diagram migrate diagrams/vehicle.sysmld");
+  });
+
+  it("server status validates when empty and with one live server", () => {
+    const sws = mkdtempSync(join(tmpdir(), "sysml-cli-server-"));
+    const status = () => JSON.parse(run("server", "status", "--format", "json", "--workspace", sws).stdout);
+    const v = ajv.getSchema(`${schema.$id}#/$defs/ServerResult`)!;
+    let env = status();
+    expect(validate(env), JSON.stringify(validate.errors)).toBe(true);
+    expect(env.command).toBe("server");
+    expect(v(env.data), JSON.stringify(v.errors)).toBe(true);
+    expect(env.data.servers).toHaveLength(0);
+    const child = spawn(bin, ["server", "--stdio", "--workspace", sws], { stdio: ["pipe", "pipe", "ignore"] });
+    try {
+      const rec = join(sws, ".sysml/server.json");
+      for (let i = 0; i < 200 && !existsSync(rec); i++) spawnSync("sleep", ["0.05"]);
+      env = status();
+      expect(validate(env), JSON.stringify(validate.errors)).toBe(true);
+      expect(v(env.data), JSON.stringify(v.errors)).toBe(true);
+      expect(env.data.servers).toHaveLength(1);
+      expect(env.data.servers[0].pid).toBe(child.pid);
+    } finally {
+      child.kill("SIGKILL");
+      rmSync(sws, { recursive: true, force: true });
+    }
   });
 
   it("usage error envelope validates", () => {
