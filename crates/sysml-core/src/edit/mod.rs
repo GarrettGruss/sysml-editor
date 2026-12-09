@@ -53,6 +53,7 @@ use crate::workspace::{Eid, Workspace};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+pub use delete_impact::{format_delete_impact, DeleteImpactReport, DiagramRefs};
 pub use kinds::{relationship_kinds, KindEntry};
 pub use shorthand::{looks_like_shorthand, parse_shorthand, Shorthand, ShorthandError};
 pub use text::apply_edits;
@@ -111,6 +112,25 @@ pub struct Plan {
     /// Rename: references that read like the old name but could not be judged.
     #[serde(skip_serializing_if = "is_zero")]
     pub unjudged: usize,
+    /// Nest: the qualified names before and after the move (for the diagram files).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nest: Option<NestInfo>,
+    /// Duplicate: the qualified names of the copies.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub created: Vec<String>,
+    /// Duplicate: for each element asked for, the qualified name of its copy, or null when it was
+    /// copied inside another selected element.
+    #[serde(rename = "createdFor", skip_serializing_if = "Option::is_none")]
+    pub created_for: Option<Vec<Option<String>>>,
+}
+
+/// The qualified names of a moved element.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct NestInfo {
+    #[serde(rename = "oldQn")]
+    pub old_qn: String,
+    #[serde(rename = "newQn")]
+    pub new_qn: Option<String>,
 }
 
 fn is_zero(n: &usize) -> bool {
@@ -277,13 +297,97 @@ pub enum Op {
         refs: Vec<String>,
     },
     // @batch3-structural-ops
-    // (nest, convert, replaceReference, reverse, duplicate, variability, include, move, deleteImpact)
-
+    /// Move a state, action or part into another owner, rewriting the references that break.
+    Nest {
+        id: String,
+        owner: String,
+    },
+    /// Change the kind keyword of an element (`part` to `item`, `action` to `state`).
+    Convert {
+        id: String,
+        kind: String,
+    },
+    /// Replace the reference to `from` in the declaration of `holder` with one to `to`.
+    ReplaceReference {
+        holder: String,
+        from: String,
+        to: String,
+    },
+    /// Swap the two ends of a connection, binding, dependency or succession.
+    Reverse {
+        id: String,
+    },
+    /// Copy elements into an owner (their own by default) under unique names.
+    Duplicate {
+        ids: Vec<String>,
+        owner: Option<String>,
+        #[serde(rename = "withContents")]
+        with_contents: Option<bool>,
+        #[serde(rename = "withReferences")]
+        with_references: Option<bool>,
+        name: Option<String>,
+    },
+    AddVariant {
+        variation: String,
+        name: String,
+        #[serde(rename = "type")]
+        type_end: Option<End>,
+    },
+    CreateVariation {
+        owner: String,
+        kind: String,
+        definition: Option<bool>,
+        name: String,
+        #[serde(rename = "type")]
+        type_end: Option<End>,
+        #[serde(default)]
+        variants: Vec<VariantArg>,
+    },
+    SetVariation {
+        id: String,
+        on: bool,
+    },
+    MarkVariant {
+        id: String,
+    },
+    /// Choose (or, without `variant`, clear) the variant of a variation point in a usage.
+    SetVariant {
+        usage: String,
+        point: String,
+        variant: Option<String>,
+    },
+    /// `include use case name : target;` in a use case.
+    Include {
+        source: String,
+        target: String,
+        name: Option<String>,
+    },
+    /// Cut a declaration and reinsert it at the target (a reorder within the same owner).
+    MoveMember {
+        id: String,
+        owner: Option<String>,
+        /// `start` or `end` (default).
+        position: Option<String>,
+        after: Option<String>,
+        before: Option<String>,
+    },
+    /// What deleting the element changes. The plan has no edits; its description is the report text.
+    DeleteImpact {
+        id: String,
+    },
     // @batch3-requirements-ops
     // (tagging, requirement parts, requirements editor)
 
     // @batch3-behavior-ops
     // (behavior: state actions, transitions, successions, messages, nodes, ...)
+}
+
+/// A variant to add to a variation: a name and, optionally, the definition it is typed by.
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+pub struct VariantArg {
+    pub name: String,
+    #[serde(rename = "type")]
+    pub type_end: Option<End>,
 }
 
 /// An element (by ID) or text written as is, where an operation takes a reference.
@@ -556,11 +660,130 @@ impl Project {
             Op::SetRedefinition { id, refs } => {
                 shorthand::plan_set_redefinition(self, by_id(id)?, refs)
             } // @batch3-structural-arms
-
-              // @batch3-requirements-arms
+            Op::Nest { id, owner } => nest::plan_nest(self, by_id(id)?, by_id(owner)?),
+            Op::Convert { id, kind } => repair::plan_convert(self, by_id(id)?, kind),
+            Op::ReplaceReference { holder, from, to } => {
+                repair::plan_replace_reference(self, by_id(holder)?, by_id(from)?, by_id(to)?)
+            }
+            Op::Reverse { id } => repair::plan_reverse(self, by_id(id)?),
+            Op::Duplicate {
+                ids,
+                owner,
+                with_contents,
+                with_references,
+                name,
+            } => {
+                let els = ids
+                    .iter()
+                    .map(|i| by_id(i))
+                    .collect::<Result<Vec<_>, _>>()?;
+                duplicate::plan_duplicate(
+                    self,
+                    &els,
+                    &duplicate::DuplicateOptions {
+                        owner: owner.as_deref().map(by_id).transpose()?,
+                        with_contents: with_contents.unwrap_or(true),
+                        with_references: with_references.unwrap_or(true),
+                        name: name.clone(),
+                    },
+                )
+            }
+            Op::AddVariant {
+                variation,
+                name,
+                type_end,
+            } => variability::plan_add_variant(
+                self,
+                by_id(variation)?,
+                &variability::VariantSpec {
+                    name: name.clone(),
+                    ty: type_end.as_ref().map(|e| end_arg(self, e)).transpose()?,
+                },
+            ),
+            Op::CreateVariation {
+                owner,
+                kind,
+                definition,
+                name,
+                type_end,
+                variants,
+            } => variability::plan_create_variation(
+                self,
+                by_id(owner)?,
+                &variability::VariationSpec {
+                    kind: kind.clone(),
+                    definition: definition.unwrap_or(false),
+                    name: name.clone(),
+                    ty: type_end.as_ref().map(|e| end_arg(self, e)).transpose()?,
+                    variants: variants
+                        .iter()
+                        .map(|v| {
+                            Ok(variability::VariantSpec {
+                                name: v.name.clone(),
+                                ty: v.type_end.as_ref().map(|e| end_arg(self, e)).transpose()?,
+                            })
+                        })
+                        .collect::<Result<Vec<_>, Refused>>()?,
+                },
+            ),
+            Op::SetVariation { id, on } => variability::plan_set_variation(self, by_id(id)?, *on),
+            Op::MarkVariant { id } => variability::plan_mark_variant(self, by_id(id)?),
+            Op::SetVariant {
+                usage,
+                point,
+                variant,
+            } => variability::plan_set_variant(
+                self,
+                by_id(usage)?,
+                by_id(point)?,
+                variant.as_deref().map(by_id).transpose()?,
+            ),
+            Op::Include {
+                source,
+                target,
+                name,
+            } => use_case::plan_include(self, by_id(source)?, by_id(target)?, name.as_deref()),
+            Op::MoveMember {
+                id,
+                owner,
+                position,
+                after,
+                before,
+            } => move_member::plan_move_member(
+                self,
+                by_id(id)?,
+                &move_member::MoveTarget {
+                    owner: owner.as_deref().map(by_id).transpose()?,
+                    position: position.clone(),
+                    after: after.as_deref().map(by_id).transpose()?,
+                    before: before.as_deref().map(by_id).transpose()?,
+                },
+                false,
+            ),
+            Op::DeleteImpact { id } => {
+                let report = self.delete_impact(id, &[])?;
+                Ok(Plan {
+                    description: delete_impact::format_delete_impact(&report),
+                    affected_ids: vec![id.clone()],
+                    ..Plan::default()
+                })
+            } // @batch3-requirements-arms
 
               // @batch3-behavior-arms
         }
+    }
+
+    /// What deleting an element changes (read-only; design D109). `diagrams` are the loaded
+    /// diagram files whose nodes are counted.
+    pub fn delete_impact(
+        &self,
+        id: &str,
+        diagrams: &[DiagramRefs],
+    ) -> Result<DeleteImpactReport, Refused> {
+        let e = self.eid_of_id(id).ok_or_else(|| Refused {
+            refused: format!("No element has the ID {id}; refresh and try again."),
+        })?;
+        Ok(delete_impact::plan_delete_impact(self, e, diagrams))
     }
 
     /// Validate the edits and wrap them in a plan; `affected` are the elements the plan changes or reads.

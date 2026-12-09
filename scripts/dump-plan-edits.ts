@@ -46,6 +46,12 @@ for (const d of ["requirements", "dodaf-example", "run12", "run13", "dodaf-run6"
   if (files.length) workspaces.push({ name: `test/fixtures/${d}`, files });
 }
 
+// Hand-written workspace of the batch 3 structural operations (nest, variability, use cases, ...).
+for (const d of ["plan-corpus"]) {
+  const files = sysmlFiles(join(root, "test/fixtures", d));
+  if (files.length) workspaces.push({ name: `test/fixtures/${d}`, files });
+}
+
 const bytes = (text: string, off: number) => (/^[\x00-\x7f]*$/.test(text) ? off : Buffer.byteLength(text.slice(0, off)));
 
 function walk(e: Element, f: (e: Element) => void) {

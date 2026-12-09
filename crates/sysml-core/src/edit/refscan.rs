@@ -191,6 +191,8 @@ pub struct Replacement {
     pub tok: Token,
     pub holder: Eid,
     pub run_start: usize,
+    /// Index of the token's segment in the written reference.
+    pub seg: usize,
 }
 
 #[derive(Default)]
@@ -245,6 +247,7 @@ pub fn scan_references(p: &Project, targets: &[Eid], include_short_names: bool) 
                                 el: v.holder as u32,
                             },
                             run_start: v.run_start,
+                            seg: i,
                         });
                     }
                 }

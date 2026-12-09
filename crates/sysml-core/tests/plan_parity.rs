@@ -175,6 +175,26 @@ fn parity_with_typescript_planner() {
                 .push(format!("{label}: element not found in Rust model"));
             continue;
         };
+        if let Some(expect) = c.get("result") {
+            // A read-only operation: the golden holds the report the TypeScript planner returned.
+            let Op::DeleteImpact { id } = &op else {
+                s.diffs
+                    .push(format!("{label}: no replay for a result case"));
+                continue;
+            };
+            let mine = p
+                .delete_impact(id, &[])
+                .map(|r| serde_json::to_value(r).unwrap())
+                .unwrap_or(Value::Null);
+            if mine == *expect {
+                s.same_plan += 1;
+            } else {
+                s.diffs.push(format!(
+                    "{label}: report differs\n  rust: {mine}\n  ts:   {expect}"
+                ));
+            }
+            continue;
+        }
         let got = p.plan(&op);
         let expect_ok = c["ok"].as_bool().unwrap();
         match (got, expect_ok) {
