@@ -1,4 +1,5 @@
 import * as assert from "node:assert";
+import { readFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 
@@ -13,6 +14,81 @@ interface Tree {
   refreshes: number;
   rootLabels(): Promise<string[]>;
   getChildren(node?: { id: string }): Promise<{ id: string; label: string }[]>;
+}
+
+interface EditApi {
+  planCount(): number;
+  diagram: {
+    open(uri: vscode.Uri): Promise<void>;
+    edit(uri: vscode.Uri, moves: { id: string; x: number; y: number }[]): void;
+    intent(uri: vscode.Uri, intent: unknown): Promise<void>;
+    state(uri: vscode.Uri): { dirty: boolean };
+    closeAll(): Promise<void>;
+  };
+  requirements: { open(scope: unknown, view?: string): Promise<void>; intent(scope: unknown, intent: unknown): Promise<unknown> };
+}
+
+/** Tasks 4.2, 4.2a: model edits from the diagram and the requirements editor are planned by the server, applied as one edit and saved; layout is not saved by them. */
+async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Promise<void> {
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const until = async (what: string, f: () => boolean | Promise<boolean>): Promise<void> => {
+    const end = Date.now() + 30000;
+    while (Date.now() < end && !(await f())) await sleep(100);
+    assert.ok(await f(), `timeout waiting for ${what}`);
+  };
+  const model = vscode.Uri.file(path.join(folder, "edits.sysml"));
+  const diagramUri = vscode.Uri.file(path.join(folder, "edits.sysmld"));
+  const disk = (u: vscode.Uri): string => readFileSync(u.fsPath, "utf8");
+  assert.strictEqual(rc.state(), "running");
+  const doc = await vscode.workspace.openTextDocument(model);
+  // The model is indexed (both by the TypeScript model the editors read and by the server) before the first intent.
+  await sleep(3000);
+  const before = api.planCount();
+  await api.diagram.open(diagramUri);
+  const layoutBefore = JSON.parse(disk(diagramUri)) as { nodes: { id: string; x: number }[] };
+  // Move a node (layout stays in memory: the diagram is dirty), then rename the other node from the diagram.
+  api.diagram.edit(diagramUri, [{ id: "n1", x: 500, y: 40 }]);
+  assert.strictEqual(api.diagram.state(diagramUri).dirty, true, "the move is an unsaved change");
+  const undoDepth = doc.version;
+  await api.diagram.intent(diagramUri, { kind: "rename", id: "n2", name: "Tire" });
+  await until("the rename is in the text", () => doc.getText().includes("part def Tire") && !doc.getText().includes("part def Wheel"));
+  await until("the model file is saved", () => !doc.isDirty && disk(model).includes("part def Tire"));
+  assert.ok(doc.getText().includes("part wheel : Tire"), "references follow the rename");
+  assert.ok(api.planCount() > before, "the server planned the edit");
+  assert.ok(doc.version >= undoDepth + 1, "the text changed");
+  assert.strictEqual(api.diagram.state(diagramUri).dirty, true, "the model edit did not save the diagram");
+  const layoutAfter = JSON.parse(disk(diagramUri)) as { nodes: { id: string; x: number }[] };
+  assert.strictEqual(layoutAfter.nodes.find((n) => n.id === "n1")!.x, layoutBefore.nodes.find((n) => n.id === "n1")!.x, "the moved node's layout was not written");
+  console.log("ok - rust core: a diagram rename changes the text and is saved; the layout stays unsaved");
+  await api.diagram.closeAll();
+
+  // One undo reverts the whole edit.
+  await vscode.window.showTextDocument(doc);
+  await vscode.commands.executeCommand("undo");
+  await until("undo restores the text", () => doc.getText().includes("part def Wheel") && doc.getText().includes("part wheel : Wheel"));
+  await vscode.commands.executeCommand("redo");
+  await until("redo applies the rename again", () => doc.getText().includes("part def Tire") && doc.getText().includes("part wheel : Tire"));
+  await doc.save();
+  console.log("ok - rust core: undo reverts the planned edit in one step");
+
+  // The requirements table edits a cell: planned by the server, saved at once.
+  const scope = { kind: "package", qualifiedName: "Ed" };
+  const planned = api.planCount();
+  await api.requirements.open(scope, "table");
+  await api.requirements.intent(scope, { type: "setCell", qn: "Ed::Braking", field: "text", value: "stop within 50 m", expected: "stop soon" });
+  await until("the requirement text is edited", () => doc.getText().includes("stop within 50 m"));
+  await until("the requirement edit is saved", () => !doc.isDirty && disk(model).includes("stop within 50 m"));
+  assert.ok(api.planCount() > planned, "the server planned the requirements edit");
+  console.log("ok - rust core: a requirements table edit changes the text and is saved");
+
+  // A refused edit changes nothing: renaming onto a name that exists.
+  const text = doc.getText();
+  const refusedAt = api.planCount();
+  await api.requirements.intent(scope, { type: "setCell", qn: "Ed::Braking", field: "name", value: "Car", expected: "Braking" });
+  await sleep(500);
+  assert.strictEqual(doc.getText(), text, "a refused plan changes nothing");
+  assert.ok(api.planCount() >= refusedAt);
+  console.log("ok - rust core: a refusal changes nothing");
 }
 
 /** Runs with `sysml.core: rust` in the user settings (see runTest.ts): the Rust server must publish the diagnostics and survive crashes (D127). */
@@ -49,7 +125,7 @@ export async function run(): Promise<void> {
     while (Date.now() < end && JSON.stringify(await roots()) !== JSON.stringify(want)) await new Promise((r) => setTimeout(r, 100));
     assert.deepStrictEqual(await roots(), want, what);
   };
-  await untilRoots("root packages", ["P", "Vehicle"]);
+  await untilRoots("root packages", ["Ed", "P", "Vehicle"]);
   const top = await tree.getChildren();
   const vehicle = top.find((n) => n.label === "Vehicle")!;
   assert.deepStrictEqual((await tree.getChildren(vehicle)).map((n) => n.label), ["Car", "Wheel"]);
@@ -60,11 +136,13 @@ export async function run(): Promise<void> {
   add.insert(vdoc.uri, vdoc.lineAt(vdoc.lineCount - 1).range.end, "package Extra { part def Z :> Missing3; }\n");
   assert.ok(await vscode.workspace.applyEdit(add), "edit applied");
   assert.ok(vdoc.isDirty, "the buffer is unsaved");
-  await untilRoots("root packages after an edit", ["Extra", "P", "Vehicle"]);
+  await untilRoots("root packages after an edit", ["Ed", "Extra", "P", "Vehicle"]);
   assert.ok(tree.refreshes > before, "the view refreshed on model/changed");
   await until("diagnostic of the unsaved buffer", () => vscode.languages.getDiagnostics(vdoc.uri).some((d) => d.code === "unresolved-name"));
   assert.ok(vdoc.isDirty, "still unsaved");
   console.log("ok - rust core Model view shows the root packages and updates after an edit");
+
+  await editsThroughTheServer(api as unknown as EditApi, folder, rc);
 
   // One crash: the server restarts, the open buffer is re-sent, diagnostics come back.
   kill();

@@ -16,6 +16,7 @@ import { libraryFolderUris } from "../tree/filters.js";
 import { makeExcludeFilter } from "../workspace/exclude.js";
 import type { ApplyOutcome, ForceOutcome, ModelHost, ModelService, OpFailure, OpOk } from "./service.js";
 import { reportMessage } from "../ui-messages.js";
+import type { ServerPlanner } from "../client/plan-requests.js";
 
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
@@ -25,6 +26,8 @@ export class VsCodeModelHost implements ModelHost {
   readonly index;
   /** Set by the extension once the service exists (undo entries call back into it). */
   service?: ModelService;
+  /** With `sysml.core` rust: the server's edit planner (`model/plan`); the plans it returns are applied by `applyAndSave`. */
+  planner?: ServerPlanner;
 
   constructor(
     private readonly model: WorkspaceModel,
@@ -100,6 +103,12 @@ export class VsCodeModelHost implements ModelHost {
       if (!saved) unsaved.push(uri);
     }
     return unsaved.length ? { ok: true, unsaved } : { ok: true };
+  }
+
+  /** Plans on the server, naming the version of every open document so a plan made against older text is rejected. */
+  get serverPlan(): ModelHost["serverPlan"] {
+    const planner = this.planner;
+    return planner ? (intent, diagrams) => planner.plan(intent, diagrams) : undefined;
   }
 
   libraryFolders(): string[] {

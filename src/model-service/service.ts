@@ -4,6 +4,7 @@
  * rule, calls the edit planner, applies ALL text edits of an operation as one workspace edit,
  * saves the touched files, and forces the resulting changes onto diagram files (design D6, D11, D18).
  */
+import { createIntent, deleteIntent, propertyIntent, renameIntent, type ServerIntent } from "../client/plan-requests.js";
 import { logEvent, noopLogger, startTimer, type Logger } from "../logger.js";
 import {
   buildDeclaration, planConnect, planConvert, planReplaceReference, planReverse, planDependency, planSpecialize, planRedefine, type RedefineSpec, planDeleteElement, planInsertMember, planRename, planSatisfy, planSetDocumentation,
@@ -120,6 +121,8 @@ export interface ModelHost {
    * when the operation is complete (to a text-only result if it failed after the text was changed).
    */
   recordUndoEntry?(originDiagram: string, description: string, result: Promise<OpOk>): void;
+  /** With `sysml.core` rust: plan an operation on the server (`model/plan`); the plan is applied by `applyAndSave` like any other. */
+  serverPlan?(intent: ServerIntent, diagrams: readonly LoadedDiagram[]): Promise<PlanResult>;
 }
 
 export interface ForceOutcome {
@@ -529,6 +532,8 @@ export class ModelService {
             at = pos;
           }
           if (spec.ref && !ownerNow.isDefinition && !ownerNow.isUsage) return fail("A ref usage can only be added to a definition or a usage.");
+          const serverIntent = this.host.serverPlan && ownerNow.qualifiedName !== undefined && !opts.before ? createIntent(ownerNow.qualifiedName, spec) : undefined;
+          if (serverIntent) return this.host.serverPlan!(serverIntent, []);
           if (!spec.documentation && !spec.metadata?.length && spec.value === undefined) return planInsertMember(this.index, ownerNow, memberSpec, at);
           const b = buildDeclaration(this.index, ownerNow, memberSpec);
           if (!b.ok) return b;
@@ -587,6 +592,7 @@ export class ModelService {
             const ref = d.qualifiedName === undefined ? referenceFor(d, this.index) : undefined;
             if (ref) keys.push(referenceKeyOf(ref));
           }
+          if (this.host.serverPlan && el.qualifiedName !== undefined) return this.host.serverPlan(deleteIntent(el.qualifiedName), []);
           return planDeleteBehavior(this.index, el);
         },
         () => ({ ...(top.length || keys.length ? { change: () => removeEntriesChange(top, `Delete ${t.element.name ?? t.element.kind}`, keys) } : {}) }),
@@ -607,7 +613,7 @@ export class ModelService {
           if (!el) return fail(gone("The element", t.element));
           // Read inside the plan, so a re-plan sees the diagram files as they are now.
           const closed = await this.host.closedDiagrams();
-          const r = planRename(this.index, el, newName, { diagrams: closed });
+          const r = this.host.serverPlan && el.qualifiedName !== undefined ? await this.host.serverPlan(renameIntent(el.qualifiedName, newName), closed) : planRename(this.index, el, newName, { diagrams: closed });
           if (r.ok) updated = Math.max(0, r.edits.length - 1);
           return r;
         },
@@ -683,6 +689,13 @@ export class ModelService {
         async () => {
           const el = this.fresh(t.element);
           if (!el) return fail(gone("The element", t.element));
+          // With the Rust core one changed property is planned by the server; several together, a type, subsets, values and metadata stay with the TypeScript planner.
+          const routed = this.host.serverPlan && el.qualifiedName !== undefined ? propertyIntent(el.qualifiedName, props) : undefined;
+          if (routed) {
+            const r = await this.host.serverPlan!(routed, routed.op === "rename" ? await this.host.closedDiagrams() : []);
+            if (r.ok && routed.op === "rename") updated = Math.max(0, r.edits.length - 1);
+            return r;
+          }
           const plans: PlanResult[] = [];
           if (props.name !== undefined && props.name !== el.name) {
             const closed = await this.host.closedDiagrams();

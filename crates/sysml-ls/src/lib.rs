@@ -30,6 +30,8 @@ use sysml_core::pipeline::{load_file, load_files};
 use sysml_core::validate::Severity;
 use sysml_core::workspace::Workspace;
 
+mod plan;
+
 /// Quiet period of the file watcher before its events are applied (design D130).
 /// Quiet period before `.sysml/ids.json` is written after IDs changed.
 const IDS_SAVE_DEBOUNCE: Duration = Duration::from_millis(1000);
@@ -241,6 +243,8 @@ struct Server {
     root: Option<PathBuf>,
     /// Since when the sidecar has unsaved changes (saved after a quiet moment).
     ids_dirty_since: Option<Instant>,
+    /// Version of each open document, as the client last sent it.
+    versions: HashMap<String, i32>,
 }
 
 /// Dependents validated per step of the second pass.
@@ -265,6 +269,7 @@ impl Server {
             touch: BTreeSet::new(),
             root: roots.first().cloned(),
             ids_dirty_since: None,
+            versions: HashMap::new(),
         };
         let mut found = Vec::new();
         for r in &roots {
@@ -596,6 +601,8 @@ impl Server {
                     }
                 }
             }
+            "model/plan" => self.plan_request(&params),
+            "model/diagram" => self.diagram_request(&params),
             "textDocument/definition" => {
                 let p: lsp_types::GotoDefinitionParams =
                     serde_json::from_value(params).map_err(bad)?;
@@ -783,6 +790,7 @@ impl Server {
                     }
                     self.client_uri.insert(key.clone(), raw);
                     self.open.insert(key.clone());
+                    self.versions.insert(key.clone(), p.text_document.version);
                     if self.engine.text(&key) != Some(p.text_document.text.as_str()) {
                         affected = self.engine.set_text(&key, p.text_document.text);
                         changed.push(key.clone());
@@ -803,6 +811,7 @@ impl Server {
                     // the file watcher: only this document is reparsed.
                     if let Some(c) = p.content_changes.into_iter().last() {
                         self.open.insert(key.clone());
+                        self.versions.insert(key.clone(), p.text_document.version);
                         affected = self.engine.set_text(&key, c.text);
                         changed.push(key);
                     }
@@ -816,6 +825,7 @@ impl Server {
                         return;
                     };
                     self.open.remove(&key);
+                    self.versions.remove(&key);
                     affected = self.reload_disk(&key);
                     changed.push(key.clone());
                     self.forget_if_gone(conn, &key);
