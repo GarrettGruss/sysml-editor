@@ -331,6 +331,7 @@ dependencies = [
 name = "sysml-cli"
 version = "0.9.0"
 dependencies = [
+ "serde_json",
  "sysml-core",
  "sysml-ls",
 ]

@@ -1,5 +1,6 @@
 //! The `sysml` command line tool.
 
+mod discovery;
 mod server_cmd;
 
 fn banner() -> String {
