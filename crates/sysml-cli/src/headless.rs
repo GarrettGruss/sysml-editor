@@ -42,6 +42,16 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>, exts: &[&str]) -> std::io::Result<()
     Ok(())
 }
 
+/// `canonicalize` without the `\\?\` verbatim prefix Windows adds, so paths compare with the
+/// plain ones in file URIs.
+pub fn canon(p: &Path) -> std::io::Result<PathBuf> {
+    let c = std::fs::canonicalize(p)?;
+    Ok(match c.to_string_lossy().strip_prefix(r"\\?\") {
+        Some(s) if !s.starts_with("UNC\\") => PathBuf::from(s),
+        _ => c,
+    })
+}
+
 pub fn rel(root: &Path, p: &Path) -> String {
     p.strip_prefix(root)
         .unwrap_or(p)
@@ -92,7 +102,7 @@ fn now() -> u64 {
 /// Load the workspace. `fresh` ignores the stored sidecar (all IDs minted again). With `write`
 /// the reconciled sidecar is saved when it changed.
 pub fn load(ws: &Path, fresh: bool, write: bool) -> Result<Headless, String> {
-    let root = std::fs::canonicalize(ws).map_err(|e| format!("{}: {e}", ws.display()))?;
+    let root = canon(ws).map_err(|e| format!("{}: {e}", ws.display()))?;
     let mut paths = Vec::new();
     walk(&root, &mut paths, &["sysml", "kerml"]).map_err(|e| format!("{}: {e}", root.display()))?;
     let mut files = Vec::new();

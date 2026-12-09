@@ -45,7 +45,7 @@ fn refused(reason: String) -> Outcome {
 /// The workspace root whose server to use: the nearest ancestor of `ws` (itself included) that
 /// has a live discovery record, so a subfolder of an open workspace reaches its server.
 fn server_root(ws: &Path) -> PathBuf {
-    let ws = std::fs::canonicalize(ws).unwrap_or_else(|_| ws.to_path_buf());
+    let ws = crate::headless::canon(ws).unwrap_or_else(|_| ws.to_path_buf());
     for dir in ws.ancestors() {
         if !discovery::live_records(dir).is_empty() {
             return dir.to_path_buf();
