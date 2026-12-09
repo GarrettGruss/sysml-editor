@@ -176,4 +176,13 @@ describe("dropping a line end on its own node (UAT)", () => {
     expect(up!.snap.index).not.toBe(down!.snap.index);
     expect(orth(up!.pts)).toBe(true);
   });
+
+  it("moves a target end, and an end on a diamond", () => {
+    const t = moveEndToSnap(route, false, { shape: "action", box: b }, a, { x: 302, y: 10 });
+    expect(t, "target").toBeTruthy(); expect(t!.snap.side).toBe("L");
+    expect(t!.pts[t!.pts.length - 1]!.x).toBe(300);
+    const d = moveEndToSnap([{ x: 100, y: 0 }, { x: 100, y: -50 }, { x: 360, y: -50 }, { x: 360, y: 0 }], true, { shape: "decision", box: a }, b, { x: 200, y: 50 });
+    expect(d, "diamond").toBeTruthy();
+    expect(d!.snap.side).toBe("R");
+  });
 });

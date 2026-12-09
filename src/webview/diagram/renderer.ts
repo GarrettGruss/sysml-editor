@@ -1285,8 +1285,10 @@ export class SvgRenderer implements DiagramRenderer {
     const n = e && this.vm?.nodes.find((x) => x.id === (end === "source" ? e.source : e.target));
     if (!e || !r || !n) return;
     const atStart = end === "source";
+    const here = atStart ? r.pts[0]! : r.pts[r.pts.length - 1]!;
+    if (Math.hypot(p.x - here.x, p.y - here.y) < 6) return;
     const res = moveEndToSnap(r.pts, atStart, { shape: n.shape, box: atStart ? r.src : r.tgt }, atStart ? r.tgt : r.src, p);
-    if (!res) return;
+    if (!res) { this.tools.notice("That line cannot be drawn as a simple orthogonal route there; it keeps its computed route."); return; }
     const points = res.pts.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }));
     this.pendingRoutes.set(id, points);
     this.emitEdge("Route", { id, points, snap: { ...e.snap, [atStart ? "src" : "tgt"]: res.snap } });
