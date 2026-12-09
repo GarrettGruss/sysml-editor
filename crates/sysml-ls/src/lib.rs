@@ -364,21 +364,21 @@ impl Server {
                 let text = self.text_of(&key).map(String::as_str).unwrap_or("");
                 let h = off.and_then(|o| sysml_core::assist::hover(&nav, &self.ws, &key, o, text));
                 let Some(h) = h else { return Ok(Value::Null) };
-                let mut md = format!("```sysml\n{} {}\n```", h.kind, h.name);
+                let mut md = format!("{}\n", fenced(&format!("{} {}", h.kind, h.name)));
                 if let Some(q) = &h.qualified_name {
-                    md.push_str(&format!("\n\n`{q}`"));
+                    md.push_str(&format!("\n{}\n", code_span(q)));
                 }
                 for (label, t) in &h.relations {
-                    md.push_str(&format!("\n\n{label}: `{t}`"));
+                    md.push_str(&format!("\n{label}: {}\n", code_span(t)));
                 }
                 if let Some(m) = &h.multiplicity {
-                    md.push_str(&format!("\n\nmultiplicity: `{m}`"));
+                    md.push_str(&format!("\nmultiplicity: {}\n", code_span(m)));
                 }
                 if let Some(d) = &h.doc {
-                    md.push_str(&format!("\n\n{d}"));
+                    md.push_str(&format!("\n{}\n", escape_md(d)));
                 }
                 if h.library {
-                    md.push_str("\n\n_standard library_");
+                    md.push_str("\n_standard library_\n");
                 }
                 let hover = lsp_types::Hover {
                     contents: lsp_types::HoverContents::Markup(lsp_types::MarkupContent {
@@ -394,9 +394,15 @@ impl Server {
                 let p: lsp_types::CompletionParams = serde_json::from_value(params).map_err(bad)?;
                 let (key, off) = at(&p.text_document_position);
                 let text = self.text_of(&key).map(String::as_str).unwrap_or("");
-                let items: Vec<lsp_types::CompletionItem> = off
-                    .map(|o| sysml_core::assist::complete(&self.ws, &key, o, text))
-                    .unwrap_or_default()
+                let manual = p.context.as_ref().is_none_or(|c| {
+                    c.trigger_kind != lsp_types::CompletionTriggerKind::TRIGGER_CHARACTER
+                });
+                let done = off
+                    .map(|o| sysml_core::assist::complete(&self.ws, &key, o, text, manual))
+                    .unwrap_or_default();
+                let incomplete = done.incomplete;
+                let items: Vec<lsp_types::CompletionItem> = done
+                    .items
                     .into_iter()
                     .map(|c| lsp_types::CompletionItem {
                         label: c.label,
@@ -421,7 +427,11 @@ impl Server {
                         ..Default::default()
                     })
                     .collect();
-                Ok(serde_json::to_value(items).unwrap_or(Value::Null))
+                let list = lsp_types::CompletionList {
+                    is_incomplete: incomplete,
+                    items,
+                };
+                Ok(serde_json::to_value(list).unwrap_or(Value::Null))
             }
             "textDocument/documentSymbol" => {
                 let p: lsp_types::DocumentSymbolParams =
@@ -575,6 +585,35 @@ impl Server {
     }
 }
 
+/// Longest run of backticks in `s`.
+fn tick_run(s: &str) -> usize {
+    s.split(|c| c != '`').map(str::len).max().unwrap_or(0)
+}
+
+/// A fenced code block whose fence is longer than any backtick run in `s`.
+fn fenced(s: &str) -> String {
+    let f = "`".repeat((tick_run(s) + 1).max(3));
+    format!("{f}sysml\n{s}\n{f}")
+}
+
+/// An inline code span safe for any content.
+fn code_span(s: &str) -> String {
+    let f = "`".repeat(tick_run(s) + 1);
+    format!("{f} {s} {f}")
+}
+
+/// Backslash-escape Markdown punctuation so doc text renders as plain text.
+fn escape_md(s: &str) -> String {
+    let mut o = String::with_capacity(s.len());
+    for c in s.chars() {
+        if c.is_ascii_punctuation() {
+            o.push('\\');
+        }
+        o.push(c);
+    }
+    o
+}
+
 fn lsp_kind(k: SymKind) -> lsp_types::SymbolKind {
     use lsp_types::SymbolKind as K;
     match k {
@@ -663,6 +702,13 @@ fn canonical(uri: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn markdown_escaping() {
+        assert!(super::fenced("a ``` b").starts_with("````sysml"));
+        assert_eq!(super::code_span("a`b"), "`` a`b ``");
+        assert_eq!(super::escape_md("<b>*x*"), "\\<b\\>\\*x\\*");
+    }
+
     use super::*;
 
     #[test]

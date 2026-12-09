@@ -302,7 +302,7 @@ fn symbols() {
 
 #[test]
 fn hover_and_completion() {
-    let a = "package P {\n  part def Engine {\n    doc /* Makes torque. */\n    attribute power;\n  }\n  part e : Engine;\n  part def Car {\n    \n  }\n  part y : P::\n  part z : ScalarValues::\n}\n";
+    let a = "package P {\n  part def Engine {\n    doc /* Makes torque. */\n    attribute power;\n  }\n  part e : Engine;\n  part def Car {\n    \n  }\n  part y : P::\n  part z : ScalarValues::\n  part w : ScalarV\n}\n";
     let (mut c, ua, _) = nav_setup("hov", a, B);
     let h = c.request(
         "textDocument/hover",
@@ -317,9 +317,10 @@ fn hover_and_completion() {
     assert!(h["contents"]["value"]
         .as_str()
         .unwrap()
-        .contains("Makes torque."));
+        .contains("Makes torque\\."));
     let labels = |v: &Value| -> Vec<String> {
-        v.as_array()
+        v["items"]
+            .as_array()
             .unwrap()
             .iter()
             .map(|i| i["label"].as_str().unwrap().to_string())
@@ -354,11 +355,17 @@ fn hover_and_completion() {
     }
     let root = c.request(
         "textDocument/completion",
-        json!({"textDocument": {"uri": ua}, "position": at_end("part z : ")}),
+        json!({"textDocument": {"uri": ua}, "position": at_end("part w : ScalarV")}),
     );
     let l = labels(&root);
     if l.iter().any(|x| x == "ScalarValues") {
         assert!(l.contains(&"ScalarValues::Real".to_string()));
     }
+    let colon = c.request(
+        "textDocument/completion",
+        json!({"textDocument": {"uri": ua}, "position": at_end("part y : P:"),
+               "context": {"triggerKind": 2, "triggerCharacter": ":"}}),
+    );
+    assert!(labels(&colon).is_empty());
     c.stop();
 }
