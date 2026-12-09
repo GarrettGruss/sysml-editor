@@ -5,8 +5,9 @@ use crate::ids::{reconcile, Ambiguity, FileInput, Sidecar};
 use crate::model::ElementTree;
 use crate::parser::parse;
 use crate::snapshot::Library;
+use serde_json::Value;
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -49,20 +50,13 @@ pub struct Report {
     pub hints_updated: usize,
 }
 
-fn norm_end(s: &str) -> String {
-    s.split_whitespace().collect()
-}
-
 fn ends_key(ends: &[String]) -> String {
-    ends.iter()
-        .map(|e| norm_end(e))
-        .collect::<Vec<_>>()
-        .join("\0")
+    ends.join("\0")
 }
 
 fn loose_key(ends: &[String]) -> String {
     ends.iter()
-        .map(|e| norm_end(e).replace("::", "."))
+        .map(|e| e.replace("::", "."))
         .collect::<Vec<_>>()
         .join("\0")
 }
@@ -76,21 +70,6 @@ fn canonical_kind(kind: &str) -> &str {
 }
 
 type StmtKey = (String, String, String);
-
-/// Statement ends as the diagram files write them: `satisfy R by x` has the ends `R` and `x`,
-/// while the parser keeps the `by` keyword in front of the second one.
-fn canon_ends(kind: &str, ends: &[String]) -> Vec<String> {
-    let mut v = ends.to_vec();
-    if kind == "satisfy" && v.len() > 1 {
-        let n = norm_end(&v[1]);
-        if let Some(r) = n.strip_prefix("by") {
-            if !r.is_empty() {
-                v[1] = r.to_string();
-            }
-        }
-    }
-    v
-}
 
 const ACTION_NODE_KINDS: &[&str] = &[
     "action",
@@ -131,17 +110,21 @@ fn preceded_by_then(src: &str, at: usize) -> bool {
         .is_some_and(|h| !h.ends_with(|c: char| c.is_alphanumeric() || c == '_'))
 }
 
+fn twins_key(owner: &str, ends: &[String]) -> String {
+    format!("{owner}\0{}", ends_key(ends))
+}
+
 fn last_segment(s: &str) -> String {
-    let n = norm_end(s);
+    let n = s;
     n.rsplit(['.', ':'])
         .next()
-        .unwrap_or(&n)
+        .unwrap_or(n)
         .trim_matches('\'')
         .to_string()
 }
 
 /// ID of a model-less element derived from its owner (`start`, `done`, implied successions).
-fn derived_id(owner_id: &str, kind: &str, ends: &[String]) -> String {
+fn derived_id(owner_id: &str, kind: &str, ends: &[String], occurrence: usize) -> String {
     let key = ends_key(ends);
     let h = crate::ids::hash64(
         &[
@@ -150,6 +133,8 @@ fn derived_id(owner_id: &str, kind: &str, ends: &[String]) -> String {
             kind.as_bytes(),
             &[0],
             key.as_bytes(),
+            &[0],
+            &(occurrence as u64).to_le_bytes(),
         ],
         0x9e37_79b9_7f4a_7c15,
     );
@@ -223,7 +208,7 @@ impl WorkspaceDirectory {
                 } else {
                     e.kind.clone()
                 };
-                let ends = canon_ends(&kind, &e.ends);
+                let ends = e.ends.clone();
                 let key = (owner.clone(), kind.clone(), ends_key(&ends));
                 let twins = d.statements.entry(key).or_default();
                 let index = twins.len() as u32;
@@ -274,6 +259,7 @@ impl WorkspaceDirectory {
                 continue;
             };
             let mut last: Option<String> = None;
+            let mut implied_seen: HashMap<String, usize> = HashMap::new();
             for &c in &o.children {
                 let m = &tree.elements[c];
                 if m.kind == "first" && !m.ends.is_empty() {
@@ -287,12 +273,14 @@ impl WorkspaceDirectory {
                 if let Some(prev) = &last {
                     if preceded_by_then(src, m.span.start) {
                         let ends = vec![prev.clone(), name.clone()];
-                        let id = derived_id(&ids[oi], "succession", &ends);
                         let key = (owner.clone(), "succession".to_string(), ends_key(&ends));
                         let twins = self.statements.entry(key).or_default();
-                        if !twins.contains(&id) {
-                            twins.push(id.clone());
-                        }
+                        // Occurrence among implied successions with the same ends, in source order.
+                        let occ = implied_seen.entry(twins_key(&owner, &ends)).or_insert(0);
+                        let id = derived_id(&ids[oi], "succession", &ends, *occ);
+                        *occ += 1;
+                        let index = twins.len() as u32;
+                        twins.push(id.clone());
                         self.described.insert(
                             id,
                             Described {
@@ -301,7 +289,7 @@ impl WorkspaceDirectory {
                                     owner: owner.clone(),
                                     kind: "succession".to_string(),
                                     ends,
-                                    index: None,
+                                    index: Some(index),
                                 }),
                             },
                         );
@@ -338,7 +326,7 @@ impl Directory for WorkspaceDirectory {
         if (kind == "start" || kind == "done") && l.ends.is_empty() {
             // The virtual start or done node of an action: an ID derived from the owner's.
             let owner = self.by_qn.get(&l.owner)?;
-            let id = derived_id(owner, &kind, &[]);
+            let id = derived_id(owner, &kind, &[], 0);
             self.cache.borrow_mut().insert(
                 id.clone(),
                 Described {
@@ -353,16 +341,15 @@ impl Directory for WorkspaceDirectory {
             );
             return Some(id);
         }
-        let ends = canon_ends(&kind, &l.ends);
         let mut cands = self
             .statements
-            .get(&(l.owner.clone(), kind.clone(), ends_key(&ends)))
+            .get(&(l.owner.clone(), kind.clone(), ends_key(&l.ends)))
             .cloned()
             .unwrap_or_default();
         if cands.is_empty() && kind == "allocation" {
             cands = self
                 .loose
-                .get(&(l.owner.clone(), kind, loose_key(&ends)))
+                .get(&(l.owner.clone(), kind, loose_key(&l.ends)))
                 .cloned()
                 .unwrap_or_default();
         }
@@ -464,6 +451,18 @@ pub fn refresh(d: &mut Diagram, dir: &dyn Directory) -> Report {
     rep
 }
 
+/// Unknown v1 fields named like version 2 reference fields would collide on write; they are
+/// kept under an `x-v1-` prefix instead of being dropped.
+fn safe_extra(extra: &BTreeMap<String, Value>) -> BTreeMap<String, Value> {
+    extra
+        .iter()
+        .map(|(k, v)| match k.as_str() {
+            "key" | "id" | "hint" | "locator" => (format!("x-v1-{k}"), v.clone()),
+            _ => (k.clone(), v.clone()),
+        })
+        .collect()
+}
+
 /// Convert a version 1 diagram: each `ref` or `locator` is resolved to an ID and kept as hint.
 /// References that do not resolve stay as hint without an ID and are reported, never dropped.
 pub fn upgrade(v1: &V1Diagram, dir: &dyn Directory) -> (Diagram, Report) {
@@ -494,7 +493,7 @@ pub fn upgrade(v1: &V1Diagram, dir: &dyn Directory) -> (Diagram, Report) {
                 collapsed: n.collapsed,
                 parent: n.parent.clone(),
                 style: n.style.clone(),
-                extra: n.extra.clone(),
+                extra: safe_extra(&n.extra),
             })
             .collect(),
         edges: v1
@@ -508,7 +507,7 @@ pub fn upgrade(v1: &V1Diagram, dir: &dyn Directory) -> (Diagram, Report) {
                 points: e.points.clone(),
                 label: e.label.clone(),
                 style: e.style.clone(),
-                extra: e.extra.clone(),
+                extra: safe_extra(&e.extra),
             })
             .collect(),
         style: v1.style.clone(),
@@ -644,8 +643,11 @@ fn atomic_write(path: &Path, text: &str) -> std::io::Result<()> {
         .map(|n| n.to_string_lossy())
         .unwrap_or_default();
     let tmp = path.with_file_name(format!(".{name}.{}.tmp", std::process::id()));
-    std::fs::write(&tmp, text)?;
-    std::fs::rename(&tmp, path)
+    let r = std::fs::write(&tmp, text).and_then(|()| std::fs::rename(&tmp, path));
+    if r.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    r
 }
 
 /// Migrate or refresh one `.sysmld` file. Version 1 becomes version 2 and the original is kept
@@ -684,7 +686,7 @@ pub fn migrate_file(path: &Path, dir: &dyn Directory, write_files: bool) -> File
             b.push(".v1.bak");
             let b = PathBuf::from(b);
             if !b.exists() {
-                if let Err(e) = std::fs::write(&b, &original) {
+                if let Err(e) = atomic_write(&b, &original) {
                     return fail(from_version, format!("{}: {e}", b.display()));
                 }
             }

@@ -23,10 +23,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Number, Value};
 use std::collections::BTreeMap;
 
-fn is_false(b: &bool) -> bool {
-    !*b
-}
-
 /// Structural reference to an unnamed statement: the owner's qualified name, the statement kind
 /// and its endpoints; `index` tells twins apart.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -66,8 +62,8 @@ pub struct Node {
     pub w: Option<Number>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub h: Option<Number>,
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub collapsed: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub collapsed: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parent: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -124,8 +120,8 @@ pub struct V1Node {
     pub w: Option<Number>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub h: Option<Number>,
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub collapsed: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub collapsed: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parent: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

@@ -118,7 +118,7 @@ fn upgrade_binds_ids_and_keeps_unresolved() {
     // layout and style carry over
     assert_eq!(d2.nodes[0].x.as_ref().unwrap().to_string(), "1");
     assert_eq!(d2.nodes[0].y.as_ref().unwrap().to_string(), "2.5");
-    assert!(d2.nodes[1].collapsed);
+    assert_eq!(d2.nodes[1].collapsed, Some(true));
     assert_eq!(d2.nodes[1].parent.as_deref(), Some("n1"));
     assert!(
         validate(&write(&d2)).is_empty(),
@@ -356,6 +356,78 @@ fn library_refs_get_lib_ids() {
     assert!(validate(&write(&d2)).is_empty());
     let rep = refresh(&mut d2, &dir);
     assert!(rep.rebound.is_empty() && rep.hints_updated == 0);
+}
+
+fn dir_of(src: &str, name: &str) -> (PathBuf, Loaded) {
+    let d = tmp(name);
+    std::fs::write(d.join("model.sysml"), src).unwrap();
+    let l = Loaded::load(&d, 0).unwrap();
+    (d, l)
+}
+
+#[test]
+fn satisfy_end_binds_without_by_keyword() {
+    let src = "package P { requirement def R; part pump; part bypassValve; part by2; satisfy R by bypassValve; }";
+    let (_d, l) = dir_of(src, "sat");
+    let t = &l.trees[0];
+    let sat = t.elements.iter().find(|e| e.kind == "satisfy").unwrap();
+    assert_eq!(sat.ends, ["R", "bypassValve"]);
+    let v1 = r#"{"version":1,"kind":"general","root":"P","sources":[],"nodes":[{"id":"n1","ref":"P"}],"edges":[{"id":"e1","locator":{"owner":"P","kind":"satisfy","ends":["R","bypassValve"]},"source":"n1","target":"n1"}]}"#;
+    let Versioned::V1(v1) = read(v1).unwrap() else {
+        panic!()
+    };
+    let (d2, rep) = upgrade(&v1, &l.directory());
+    assert!(rep.unresolved.is_empty(), "{rep:?}");
+    assert!(d2.edges[0].element.id.is_some());
+}
+
+#[test]
+fn twin_implied_successions_get_distinct_ids() {
+    let src = "package P { action a { first start; then action x; then action y; first start; then action x; } }";
+    let (_d, l) = dir_of(src, "twins");
+    let loc = |i: Option<u32>| {
+        format!(
+            r#"{{"owner":"P::a","kind":"succession","ends":["start","x"]{}}}"#,
+            i.map(|i| format!(r#","index":{i}"#)).unwrap_or_default()
+        )
+    };
+    let v1 = format!(
+        r#"{{"version":1,"kind":"actionFlow","root":"P::a","sources":[],"nodes":[{{"id":"n1","ref":"P::a"}}],"edges":[{{"id":"e1","locator":{},"source":"n1","target":"n1"}},{{"id":"e2","locator":{},"source":"n1","target":"n1"}}]}}"#,
+        loc(Some(0)),
+        loc(Some(1))
+    );
+    let Versioned::V1(v1) = read(&v1).unwrap() else {
+        panic!()
+    };
+    let dir = l.directory();
+    let (mut d2, rep) = upgrade(&v1, &dir);
+    assert!(rep.unresolved.is_empty(), "{rep:?}");
+    let (a, b) = (
+        d2.edges[0].element.id.clone(),
+        d2.edges[1].element.id.clone(),
+    );
+    assert!(a.is_some() && b.is_some() && a != b);
+    assert_eq!(d2.edges[1].element.locator.as_ref().unwrap().index, Some(1));
+    assert!(refresh(&mut d2, &dir).rebound.is_empty());
+}
+
+#[test]
+fn collapsed_false_and_colliding_fields_survive() {
+    let (_d, l) = model_dir("coll");
+    let v1 = r#"{"version":1,"kind":"general","root":"P","sources":[],"nodes":[{"id":"n1","ref":"P","collapsed":false,"hint":"keep","key":"k"}],"edges":[]}"#;
+    let Versioned::V1(v1) = read(v1).unwrap() else {
+        panic!()
+    };
+    let (d2, _) = upgrade(&v1, &l.directory());
+    let text = write(&d2);
+    assert!(text.contains("\"collapsed\": false"));
+    assert!(text.contains("\"x-v1-hint\": \"keep\"") && text.contains("\"x-v1-key\": \"k\""));
+    let Versioned::V2(back) = read(&text).unwrap() else {
+        panic!()
+    };
+    assert_eq!(back.nodes[0].key, "n1");
+    assert_eq!(back.nodes[0].element.hint.as_deref(), Some("P"));
+    assert_eq!(write(&back), text);
 }
 
 #[test]
