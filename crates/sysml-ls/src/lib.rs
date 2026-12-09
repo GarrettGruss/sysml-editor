@@ -102,7 +102,18 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
 /// [`run`], listening on the local socket when `on_listen` is given.
 pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, BoxError> {
     let caps = ServerCapabilities {
-        text_document_sync: Some(TextDocumentSyncCapability::Kind(TextDocumentSyncKind::FULL)),
+        text_document_sync: Some(TextDocumentSyncCapability::Options(
+            lsp_types::TextDocumentSyncOptions {
+                open_close: Some(true),
+                change: Some(TextDocumentSyncKind::FULL),
+                save: Some(lsp_types::TextDocumentSyncSaveOptions::SaveOptions(
+                    lsp_types::SaveOptions {
+                        include_text: Some(false),
+                    },
+                )),
+                ..Default::default()
+            },
+        )),
         definition_provider: Some(OneOf::Left(true)),
         references_provider: Some(OneOf::Left(true)),
         rename_provider: Some(OneOf::Right(RenameOptions {
@@ -198,6 +209,10 @@ fn serve_loop(
             ),
             None => crossbeam_channel::never(),
         };
+        let rescan_timer = match server.rescans.iter().map(|(t, _)| *t).min() {
+            Some(t) => crossbeam_channel::after(t.saturating_duration_since(Instant::now())),
+            None => crossbeam_channel::never(),
+        };
         let timer = match deadline {
             Some(d) => crossbeam_channel::after(d.saturating_duration_since(Instant::now())),
             None => crossbeam_channel::never(),
@@ -254,13 +269,14 @@ fn serve_loop(
             }
             recv(watch_rx) -> path => {
                 if let Ok(p) = path {
-                    if watched_file(&p) {
+                    if watched_file(&p) || watched_dir_path(&p) {
                         pending.insert(p);
                         deadline = Some(Instant::now() + WATCH_DEBOUNCE);
                     }
                 }
             }
             recv(save_timer) -> _ => server.save_ids(false),
+            recv(rescan_timer) -> _ => server.rescan_due(conn),
             recv(timer) -> _ => {
                 deadline = None;
                 let paths = std::mem::take(&mut pending);
@@ -278,7 +294,8 @@ fn start_watcher(
 ) -> Option<notify::RecommendedWatcher> {
     use notify::Watcher;
     let mut w = notify::recommended_watcher(move |res: notify::Result<notify::Event>| {
-        if let Ok(ev) = res {
+        // Reads (the server's own included) are access events: only changes matter, or every scan would trigger another.
+        if let Some(ev) = res.ok().filter(|e| !e.kind.is_access()) {
             for p in ev.paths {
                 let _ = tx.send(p);
             }
@@ -294,12 +311,19 @@ fn start_watcher(
 
 /// A `.sysml` or `.kerml` file outside hidden, `node_modules` and `target` directories.
 fn watched_file(p: &Path) -> bool {
-    let ext_ok = p.extension().is_some_and(|e| e == "sysml" || e == "kerml");
-    ext_ok
-        && !p.components().any(|c| {
-            let n = c.as_os_str().to_string_lossy();
-            (n.starts_with('.') && n.len() > 1 && n != "..") || n == "node_modules" || n == "target"
-        })
+    p.extension().is_some_and(|e| e == "sysml" || e == "kerml") && !excluded(p)
+}
+
+/// A path that may be a folder (not a model file, not in an excluded directory).
+fn watched_dir_path(p: &Path) -> bool {
+    !p.extension().is_some_and(|e| e == "sysml" || e == "kerml") && !excluded(p)
+}
+
+fn excluded(p: &Path) -> bool {
+    p.components().any(|c| {
+        let n = c.as_os_str().to_string_lossy();
+        (n.starts_with('.') && n.len() > 1 && n != "..") || n == "node_modules" || n == "target"
+    })
 }
 
 fn register_watchers(conn: &Connection) -> Result<(), BoxError> {
@@ -354,6 +378,10 @@ struct Server {
     client_trust: Option<bool>,
     /// Version of each open document, as the client last sent it.
     versions: HashMap<String, i32>,
+    /// Open documents with edits not yet saved.
+    dirty: HashSet<String>,
+    /// Folders to read again at the given time (files written moments after the folder).
+    rescans: Vec<(Instant, PathBuf)>,
 }
 
 /// Dependents validated per step of the second pass.
@@ -382,6 +410,8 @@ impl Server {
             reverse: false,
             client_trust: None,
             versions: HashMap::new(),
+            dirty: HashSet::new(),
+            rescans: Vec::new(),
         };
         let mut found = Vec::new();
         for r in &roots {
@@ -500,12 +530,20 @@ impl Server {
     /// Re-read `key` from disk (or forget it when the file is gone), unless the client has it
     /// open. Returns the keys whose diagnostics may change.
     fn reload_disk(&mut self, key: &str) -> Vec<String> {
-        if self.open.contains(key) {
-            return Vec::new();
-        }
         let Some(path) = self.paths.get(key).cloned() else {
             return Vec::new();
         };
+        if self.open.contains(key) {
+            // A clean open document whose file is gone leaves the model.
+            if !self.dirty.contains(key) && !path.exists() && self.engine.text(key).is_some() {
+                return self.engine.remove(key);
+            }
+            // An open document that left the model with its file reads the file again when it comes back (the
+            // editor's text is the file's: it has no unsaved edits).
+            if self.dirty.contains(key) || self.engine.text(key).is_some() {
+                return Vec::new();
+            }
+        }
         if !path.is_file() {
             return if self.engine.text(key).is_some() {
                 self.engine.remove(key)
@@ -535,11 +573,100 @@ impl Server {
         }
     }
 
+    /// Remove the documents under a folder that is gone (except those with unsaved edits).
+    fn remove_under(&mut self, dir: &Path, changed: &mut Vec<String>, affected: &mut Vec<String>) {
+        let keys: Vec<String> = self
+            .paths
+            .iter()
+            .filter(|(_, p)| p.starts_with(dir) && p.as_path() != dir)
+            .map(|(k, _)| k.clone())
+            .collect();
+        for key in keys {
+            if self.open.contains(&key) && self.dirty.contains(&key) {
+                continue;
+            }
+            if self.engine.text(&key).is_some() {
+                affected.extend(self.engine.remove(&key));
+                changed.push(key);
+            }
+        }
+    }
+
+    /// Load the model files under a folder from disk.
+    fn scan_dir(&mut self, dir: &Path, changed: &mut Vec<String>, affected: &mut Vec<String>) {
+        let mut found = Vec::new();
+        collect(dir, &mut found);
+        for f in found {
+            let Ok(url) = url::Url::from_file_path(&f) else {
+                continue;
+            };
+            let Some(key) = key_of_uri(url.as_str()) else {
+                continue;
+            };
+            if let Ok(u) = Uri::from_str(url.as_str()) {
+                self.client_uri.entry(key.clone()).or_insert(u);
+            }
+            self.paths.insert(key.clone(), f);
+            let before = self.engine.text(&key).map(str::to_string);
+            let a = self.reload_disk(&key);
+            self.touch.insert(key.clone());
+            // A new file, or new text, changes the model even when nothing refers to it.
+            if !a.is_empty() || before.as_deref() != self.engine.text(&key) {
+                changed.push(key);
+                affected.extend(a);
+            }
+        }
+    }
+
+    /// A folder appeared or vanished: sync the documents under it.
+    fn folder_event(&mut self, dir: &Path, changed: &mut Vec<String>, affected: &mut Vec<String>) {
+        if !dir.exists() {
+            self.remove_under(dir, changed, affected);
+        } else if dir.is_dir() {
+            self.scan_dir(dir, changed, affected);
+            // One rescan series per folder: a folder already queued, or one under a queued folder, is covered by it;
+            // a queued folder under this one is replaced by it.
+            if self.rescans.iter().any(|(_, p)| dir.starts_with(p)) {
+                return;
+            }
+            self.rescans.retain(|(_, p)| !p.starts_with(dir));
+            let now = Instant::now();
+            for s in [1, 2, 5] {
+                self.rescans
+                    .push((now + Duration::from_secs(s), dir.to_path_buf()));
+            }
+        }
+    }
+
+    /// Re-read the folders whose rescan time has come.
+    fn rescan_due(&mut self, conn: &Connection) {
+        let now = Instant::now();
+        let due: Vec<PathBuf> = self
+            .rescans
+            .iter()
+            .filter(|(t, _)| *t <= now)
+            .map(|(_, p)| p.clone())
+            .collect();
+        self.rescans.retain(|(t, _)| *t > now);
+        let mut changed = Vec::new();
+        let mut affected = Vec::new();
+        for d in due {
+            if d.is_dir() {
+                self.scan_dir(&d, &mut changed, &mut affected);
+            }
+        }
+        self.finish(conn, changed, affected);
+    }
+
     /// Apply debounced native watcher events for `paths`.
     fn watched(&mut self, conn: &Connection, paths: BTreeSet<PathBuf>) {
         let mut changed = Vec::new();
         let mut affected = Vec::new();
         for p in paths {
+            if !watched_file(&p) {
+                self.folder_event(&p, &mut changed, &mut affected);
+                continue;
+            }
             let Ok(url) = url::Url::from_file_path(&p) else {
                 continue;
             };
@@ -550,9 +677,11 @@ impl Server {
                 self.client_uri.entry(key.clone()).or_insert(u);
             }
             self.paths.insert(key.clone(), p.clone());
+            let before = self.engine.text(&key).map(str::to_string);
             let a = self.reload_disk(&key);
             self.touch.insert(key.clone());
-            if !a.is_empty() {
+            // A file that appeared, went away or got new text changes the model even when nothing refers to it.
+            if !a.is_empty() || before.as_deref() != self.engine.text(&key) {
                 changed.push(key.clone());
             }
             affected.extend(a);
@@ -571,7 +700,8 @@ impl Server {
         affected.dedup();
         changed.sort();
         changed.dedup();
-        if affected.is_empty() {
+        // A created or removed file that nothing else refers to still changes the model: announce it.
+        if affected.is_empty() && changed.is_empty() {
             return;
         }
         let first: Vec<String> = changed
@@ -793,6 +923,29 @@ impl Server {
             (key, off)
         };
         match method {
+            "model/documents" => {
+                let uri_of = |k: &str| {
+                    self.lsp_uri(k)
+                        .map_or_else(|| k.to_string(), |u| u.as_str().to_string())
+                };
+                let wanted: Option<Vec<(String, String)>> =
+                    params.get("uris").and_then(Value::as_array).map(|a| {
+                        a.iter()
+                            .filter_map(Value::as_str)
+                            .map(|u| (u.to_string(), canonical(u)))
+                            .collect()
+                    });
+                let library = params
+                    .get("library")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false);
+                Ok(sysml_core::model_api::documents(
+                    &self.engine,
+                    &uri_of,
+                    wanted.as_deref(),
+                    library,
+                ))
+            }
             "model/tree" | "model/element" | "model/validate" => {
                 let uri_of = |k: &str| {
                     self.lsp_uri(k)
@@ -1041,6 +1194,7 @@ impl Server {
                     }
                     self.client_uri.insert(key.clone(), raw);
                     self.open.insert(key.clone());
+                    self.dirty.remove(&key);
                     self.versions.insert(key.clone(), p.text_document.version);
                     if self.engine.text(&key) != Some(p.text_document.text.as_str()) {
                         affected = self.engine.set_text(&key, p.text_document.text);
@@ -1062,6 +1216,7 @@ impl Server {
                     // the file watcher: only this document is reparsed.
                     if let Some(c) = p.content_changes.into_iter().last() {
                         self.open.insert(key.clone());
+                        self.dirty.insert(key.clone());
                         self.versions.insert(key.clone(), p.text_document.version);
                         affected = self.engine.set_text(&key, c.text);
                         changed.push(key);
@@ -1076,17 +1231,36 @@ impl Server {
                         return;
                     };
                     self.open.remove(&key);
+                    self.dirty.remove(&key);
                     self.versions.remove(&key);
                     affected = self.reload_disk(&key);
                     changed.push(key.clone());
                     self.forget_if_gone(conn, &key);
                 }
             }
+            "textDocument/didSave" => {
+                if let Ok(p) =
+                    serde_json::from_value::<lsp_types::DidSaveTextDocumentParams>(n.params)
+                {
+                    if let Some(key) = key_of_uri(p.text_document.uri.as_str()) {
+                        self.dirty.remove(&key);
+                    }
+                }
+                return;
+            }
             DidChangeWatchedFiles::METHOD => {
                 if let Ok(p) =
                     serde_json::from_value::<lsp_types::DidChangeWatchedFilesParams>(n.params)
                 {
                     for ev in p.changes {
+                        if let Some(path) = uri_to_path(ev.uri.as_str()) {
+                            if !watched_file(&path) {
+                                if watched_dir_path(&path) {
+                                    self.folder_event(&path, &mut changed, &mut affected);
+                                }
+                                continue;
+                            }
+                        }
                         let Some(key) = key_of_uri(ev.uri.as_str()) else {
                             continue;
                         };
@@ -1096,7 +1270,13 @@ impl Server {
                                 .or_insert_with(|| ev.uri.clone());
                             self.paths.insert(key.clone(), path);
                         }
-                        if ev.typ == FileChangeType::DELETED && !self.open.contains(&key) {
+                        // A late delete notice of a file written again since (rm and re-create of the same path)
+                        // must not drop the new file: the disk decides.
+                        let on_disk = self.paths.get(&key).is_some_and(|p| p.is_file());
+                        if ev.typ == FileChangeType::DELETED
+                            && !on_disk
+                            && !(self.open.contains(&key) && self.dirty.contains(&key))
+                        {
                             affected.extend(self.engine.remove(&key));
                         } else {
                             affected.extend(self.reload_disk(&key));

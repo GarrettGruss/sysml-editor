@@ -69,6 +69,13 @@ jobs:
           echo "$out"
           [ "$out" = "sysml $(node -p "require('./package.json').version")" ] || { echo "bin/sysml version differs from package.json"; exit 1; }
 
+  installer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/test-install.sh
+      - run: shellcheck scripts/install.sh scripts/test-install.sh
+
   check:
     runs-on: ubuntu-latest
     env:

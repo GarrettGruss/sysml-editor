@@ -70,3 +70,90 @@ pub fn render(clap_help: &str, words: &[String]) -> String {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::Parser;
+
+    /// Split an example on whitespace, honouring single quotes (no escapes inside them).
+    fn split(s: &str) -> Vec<String> {
+        let (mut out, mut cur, mut quoted, mut any) = (Vec::new(), String::new(), false, false);
+        for c in s.chars() {
+            match c {
+                '\'' => {
+                    quoted = !quoted;
+                    any = true;
+                }
+                c if c.is_whitespace() && !quoted => {
+                    if any {
+                        out.push(std::mem::take(&mut cur));
+                        any = false;
+                    }
+                }
+                c => {
+                    cur.push(c);
+                    any = true;
+                }
+            }
+        }
+        if any {
+            out.push(cur);
+        }
+        out
+    }
+
+    /// Command paths with a help page: every command and subcommand (5.2d).
+    fn paths(cmd: &clap::Command, prefix: &str, out: &mut Vec<String>) {
+        for sub in cmd.get_subcommands() {
+            if sub.get_name() == "help" {
+                continue;
+            }
+            let p = format!("{prefix}{}", sub.get_name());
+            out.push(p.clone());
+            paths(sub, &format!("{p} "), out);
+        }
+    }
+
+    #[test]
+    fn every_command_has_parsable_examples_with_json_where_data_is_returned() {
+        let schema: Value = serde_json::from_str(SCHEMA).unwrap();
+        let all = &schema["$defs"]["HelpExamples"]["properties"];
+        let mut all_paths = Vec::new();
+        paths(&crate::args::Cli::command(), "", &mut all_paths);
+        // `mcp` serves stdio and `server` starts a server: only their sub-actions return data.
+        let no_json = ["mcp", "mcp install", "server", "skills"];
+        for p in &all_paths {
+            // `diagram` only groups subcommands (its help lists them); `diagram migrate` has examples.
+            if p == "diagram" {
+                continue;
+            }
+            let list = all
+                .get(p)
+                .and_then(|e| e.get("const"))
+                .and_then(Value::as_array)
+                .unwrap_or_else(|| panic!("no HelpExamples for `{p}`"));
+            assert!(
+                (2..=3).contains(&list.len()),
+                "`{p}`: two or three examples"
+            );
+            let mut json = false;
+            for e in list {
+                let cmd = e["command"].as_str().unwrap();
+                assert!(!e["description"].as_str().unwrap_or("").is_empty(), "{cmd}");
+                let words = split(cmd);
+                assert_eq!(words[0], "sysml", "{cmd}");
+                if let Err(err) = crate::args::Cli::try_parse_from(&words) {
+                    panic!("example `{cmd}` does not parse: {err}");
+                }
+                json |= words
+                    .windows(2)
+                    .any(|w| w[0] == "--format" && w[1] == "json");
+            }
+            assert!(
+                json || no_json.contains(&p.as_str()),
+                "`{p}` needs a --format json example"
+            );
+        }
+    }
+}
