@@ -314,8 +314,41 @@ fn is_element_name(n: &str) -> bool {
         || ((n.ends_with("Definition") || n.ends_with("Usage")) && !NOT_ELEMENTS.contains(&n))
 }
 
+/// The `Debug` name of a kind, formatted once per kind.
+fn kind_name(k: SyntaxKind) -> &'static str {
+    thread_local! {
+        static NAMES: std::cell::RefCell<Vec<Option<&'static str>>> = const { std::cell::RefCell::new(Vec::new()) };
+    }
+    NAMES.with(|c| {
+        let mut c = c.borrow_mut();
+        let i = k as u16 as usize;
+        if c.len() <= i {
+            c.resize(i + 1, None);
+        }
+        *c[i].get_or_insert_with(|| Box::leak(format!("{k:?}").into_boxed_str()))
+    })
+}
+
 fn is_element_kind(k: SyntaxKind) -> bool {
-    k.is_node() && is_element_name(&format!("{k:?}"))
+    thread_local! {
+        /// Per `SyntaxKind` (0 unknown, 1 no, 2 yes): the check formats the kind name, which is slow.
+        static CACHE: std::cell::RefCell<Vec<u8>> = const { std::cell::RefCell::new(Vec::new()) };
+    }
+    CACHE.with(|c| {
+        let mut c = c.borrow_mut();
+        let i = k as u16 as usize;
+        if c.len() <= i {
+            c.resize(i + 1, 0);
+        }
+        if c[i] == 0 {
+            c[i] = if k.is_node() && is_element_name(&format!("{k:?}")) {
+                2
+            } else {
+                1
+            };
+        }
+        c[i] == 2
+    })
 }
 
 /// Kind overrides: keywords are not the direct children, or several spellings share a kind.
@@ -335,6 +368,9 @@ fn kind_override(n: &str) -> Option<&'static str> {
         "Feature" => "feature",
         "DefaultReferenceUsage" | "ReferenceUsage" => "ref",
         "PerformActionUsage" => "perform",
+        "FlowUsage" => "flow",
+        "SuccessionFlowUsage" => "succession flow",
+        "AllocationUsage" => "allocation",
         "EnumeratedValue" => "enum",
         "BindingConnectorAsUsage" => "bind",
         "SuccessionAsUsage" => "succession",
@@ -487,9 +523,9 @@ impl Builder<'_> {
     }
 
     fn make(&mut self, node: SyntaxNode, owner: Option<ElementId>) -> Option<ElementId> {
-        let rn = format!("{:?}", node.kind());
-        let last = self.end_of(node, &rn)?;
-        let start = self.start_of(node, &rn).or_else(|| {
+        let rn = kind_name(node.kind());
+        let last = self.end_of(node, rn)?;
+        let start = self.start_of(node, rn).or_else(|| {
             // A bare `/* ... */` comment is only trivia.
             node.children_with_tokens().find_map(|c| match c {
                 SyntaxElement::Token(t) if t.kind == BlockComment => Some(t.start),
@@ -497,14 +533,14 @@ impl Builder<'_> {
             })
         })?;
         let mut el = Element {
-            kind: self.kind_of(node, &rn),
-            is_definition: rn.ends_with("Definition") || KERML_CLASSIFIERS.contains(&rn.as_str()),
-            is_usage: rn.ends_with("Usage") || EXTRA_USAGES.contains(&rn.as_str()),
+            kind: self.kind_of(node, rn),
+            is_definition: rn.ends_with("Definition") || KERML_CLASSIFIERS.contains(&rn),
+            is_usage: rn.ends_with("Usage") || EXTRA_USAGES.contains(&rn),
             owner,
             span: self.span(start, last.max(start)),
             ..Element::default()
         };
-        self.apply_name(node, &rn, &mut el);
+        self.apply_name(node, rn, &mut el);
         self.scan_own(node, &mut el);
         // An unnamed usage that redefines a feature takes the redefined feature's name.
         if el.name.is_none()
@@ -633,12 +669,19 @@ impl Builder<'_> {
             return "enum".to_string();
         }
         if matches!(rn, "ReferenceUsage" | "DefaultReferenceUsage") {
+            // `individual snapshot s` is a snapshot: the more specific keyword wins.
+            let mut individual = None;
             for c in node.children_with_tokens() {
                 if let SyntaxElement::Token(t) = c {
-                    if matches!(t.kind, TimesliceKw | SnapshotKw | IndividualKw) {
-                        return t.text.to_string();
+                    match t.kind {
+                        TimesliceKw | SnapshotKw => return t.text.to_string(),
+                        IndividualKw => individual = Some(t.text.to_string()),
+                        _ => {}
                     }
                 }
+            }
+            if let Some(i) = individual {
+                return i;
             }
         }
         if rn == "IndividualDefinition" {

@@ -1,0 +1,7 @@
+[
+ {"name": "m18-3-duplicate.sysml", "kind": "false-reject", "reason": "`end end3 end3;` (an end feature with a cross feature and a name): the reference accepts it, Rust expects `;` after the first name"},
+ {"name": "m19-3-duplicate.sysml", "kind": "missed", "reason": "`decide 'x'; ; if g then A;`: the guarded-succession shorthand is valid only right after a node, the reference rejects it after a stray `;`, Rust accepts it anywhere"},
+ {"name": "m68-2-swap.sysml", "kind": "missed", "reason": "a `/* ... */` comment between a declaration and its `;`: the reference rejects it (comments are tokens there), Rust treats it as trivia"},
+ {"name": "m82-1-delete.sysml", "kind": "missed", "reason": "`message m of [1];` (payload type deleted): Rust accepts a multiplicity alone as the payload of `message`"},
+ {"name": "m222-1-delete.sysml", "kind": "missed", "reason": "a bare `z;` in an interface body: the reference allows only interface items there, Rust uses the general definition body rules"}
+]

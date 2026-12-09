@@ -27,13 +27,7 @@ pub struct Parse {
 impl Parse {
     /// Number of `ErrorNode` nodes and lexer `Error` tokens in the tree.
     pub fn error_node_count(&self) -> usize {
-        let nodes = self
-            .cst
-            .root()
-            .descendants()
-            .iter()
-            .filter(|n| n.kind() == ErrorNode)
-            .count();
+        let nodes = self.cst.count_nodes(ErrorNode);
         let toks = self.cst.tokens().iter().filter(|t| t.kind == Error).count();
         nodes + toks
     }
