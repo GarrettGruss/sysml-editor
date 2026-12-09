@@ -460,7 +460,8 @@ export async function run(): Promise<void> {
       // The first report may be the provisional fast-path error; wait for the parse worker's details.
       await waitFor(() => ix.getDocument(vehicleUri.toString())?.detailsPending === false, 30000, "error details from the parse worker");
       const precise = String(api.provider.getTreeItem(await rootOf("Vehicle")).tooltip);
-      assert.match(precise, /line 3, column 3: mismatched input 'part'/);
+      // The message is the parser's own: ANTLR's with the TypeScript core, the Rust parser's with sysml.core rust.
+      assert.match(precise, process.env.SYSML_EXPECT_CORE === "rust" ? /line 3, column 3: expected/ : /line 3, column 3: mismatched input 'part'/);
       assert.doesNotMatch(precise, /details pending/);
       // Undo the broken text so later tests see a clean model.
       const fix = new vscode.WorkspaceEdit();

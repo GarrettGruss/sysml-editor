@@ -204,7 +204,8 @@ export class WorkspaceModel implements vscode.Disposable {
     await yieldToEventLoop(); // activation returns before any loading work
     try {
       // Open editors first: their text wins and the scan skips them.
-      for (const d of vscode.workspace.textDocuments) this.openDoc(d);
+      // A clean editor whose file is gone (deleted before a lazy index was built) is not part of the model.
+      for (const d of vscode.workspace.textDocuments) if (d.isDirty || d.uri.scheme !== "file" || existsSync(d.uri.fsPath)) this.openDoc(d);
       const total = startTimer(this.logger, "info", "model.index startup");
       await Promise.all([this.loadLibrary(extensionPath), this.scanWorkspace(true)]);
       total.end({ docs: this.index.uris().length });

@@ -124,6 +124,8 @@ export interface ModelHost {
   recordUndoEntry?(originDiagram: string, description: string, result: Promise<OpOk>): void;
   /** With `sysml.core` rust: plan an operation on the server (`model/plan`); the plan is applied by `applyAndSave` like any other. */
   serverPlan?(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[]): Promise<PlanResult>;
+  /** With the Rust core: the text the server's model holds for a document (what a server plan was computed from). */
+  planText?(uri: string): string | undefined;
   /** How many plans the server has made, and a note that an edit was planned locally (it must not happen with the Rust core). */
   /** With `sysml.core` rust: a read-only report of the planner (`model/preview`: find and replace list, delete impact). */
   serverPreview?(params: object): Promise<unknown>;
@@ -346,7 +348,7 @@ export class ModelService {
       const present = new Map<string, string | undefined>();
       const written = new Set([...p.edits.map((e) => e.uri), ...(p.diagramUpdates?.map((u) => u.uri) ?? [])]);
       for (const s of sources) if (written.has(s.uri)) present.set(s.uri, await this.host.currentText(s.uri));
-      if (!isPlanCurrent((u) => (present.has(u) ? present.get(u) : this.index.getDocument(u)?.text), p)) {
+      if (!isPlanCurrent((u) => (present.has(u) ? present.get(u) : (this.host.planText?.(u) ?? this.index.getDocument(u)?.text)), p)) {
         continue;
       }
       const base = new Map<string, string>();

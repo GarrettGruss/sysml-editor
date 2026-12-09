@@ -15,6 +15,12 @@ export function registerModelCommands(deps: { model: WorkspaceModel; reader?: { 
     const n = node ?? deps.selection()[0];
     if (!n) return undefined;
     await deps.model.ready;
+    // The node is the Model view's: resolve it in the model the view shows (the server's with sysml.core rust); the edit
+    // service looks the element up again in its own index.
+    if (deps.reader) {
+      await deps.reader.ready;
+      return resolveNode(deps.reader.index, n);
+    }
     return resolveNode(deps.model.index, n);
   };
   const noElement = () => void showInfo("Select an element in the SysML tree first.");

@@ -104,6 +104,7 @@ const range = (r: RangeDto): SourceRange => ({ start: { ...r.start }, end: { ...
 
 export class ServerIndex implements ModelReader {
   private readonly docs = new Map<string, Doc>();
+  private readonly excluded = new Map<string, string>();
   private readonly listeners = new Set<(e: ModelChangeEvent) => void>();
   /** Per element: name text to `[key, element index]` as the server resolved it. */
   private readonly resolved = new WeakMap<Element, Record<string, [string, number]>>();
@@ -116,10 +117,21 @@ export class ServerIndex implements ModelReader {
   readonly ready: Promise<void>;
 
   constructor(private readonly source: ServerIndexSource, private readonly opts: ServerIndexOptions) {
-    this.ready = this.enqueue(() => this.load({ library: true }, true));
+    // The server may still be starting: the first load tries again until it answers (or the index is disposed).
+    this.ready = this.enqueue(async () => {
+      for (let i = 0; ; i++) {
+        try {
+          return await this.load({ library: true }, true);
+        } catch (err) {
+          if (this.disposed || i >= 240) throw err;
+          await new Promise((r) => setTimeout(r, 250));
+        }
+      }
+    });
     this.unsubscribe = source.onChanged((e) => {
       const uris = [...new Set([...e.changed, ...e.affected])];
-      void this.enqueue(() => (uris.length ? this.load({ uris }, false) : this.load({ library: true }, true)));
+      // No documents named: a restarted server; the library is static, so only the workspace is fetched again.
+      void this.enqueue(() => (uris.length ? this.load({ uris }, false) : this.load({ library: false }, true, true)));
     });
   }
 
@@ -139,6 +151,11 @@ export class ServerIndex implements ModelReader {
 
   uris(): string[] {
     return [...this.docs.keys()];
+  }
+
+  /** The server's text of a document, including documents left out of the model by the include predicate. */
+  textOf(uri: string): string | undefined {
+    return this.docs.get(uri)?.state.text ?? this.excluded.get(uri);
   }
 
   getDocument(uri: string): DocumentState | undefined {
@@ -207,13 +224,20 @@ export class ServerIndex implements ModelReader {
     const seen = new Set<string>();
     for (const d of res.documents) {
       const key = d.library ? d.uri : this.opts.key(d.uri);
-      if (!d.library && !this.opts.include(key)) continue;
+      if (!d.library && !this.opts.include(key)) {
+        // Not shown (sysml.exclude), but the server reads it: a server plan may list it as a source.
+        if (d.text !== null) this.excluded.set(key, d.text);
+        continue;
+      }
       seen.add(key);
       changed.add(key);
       this.docs.set(key, this.build(key, d, this.docs.get(key)));
     }
     const gone = full ? [...this.docs.keys()].filter((k) => !seen.has(k) && !(keepLibrary && isLibraryUri(k))) : res.missing.map((u) => this.opts.key(u));
-    for (const k of gone) if (this.docs.delete(k)) changed.add(k);
+    for (const k of gone) {
+      this.excluded.delete(k);
+      if (this.docs.delete(k)) changed.add(k);
+    }
     if (changed.size === 0) return;
     this.revision++;
     this.byQn = undefined;
