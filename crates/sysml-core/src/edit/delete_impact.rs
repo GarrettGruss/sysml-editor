@@ -257,6 +257,20 @@ pub(super) fn plan_delete_impact(
             }
         }
     }
+    if !p.diagrams.is_empty() {
+        let (ids, qn) = p
+            .id_of(el)
+            .map_or((HashSet::new(), None), |id| p.subtree_ids(id));
+        for d in &p.diagrams {
+            let n = super::diagrams::count_nodes(d, &ids, qn.as_deref());
+            if n > 0 {
+                diagram_nodes.push(DiagramNodes {
+                    uri: d.uri.clone(),
+                    count: n,
+                });
+            }
+        }
+    }
     DeleteImpactReport {
         target: p.describe(el),
         direct: DirectImpact {

@@ -4,6 +4,7 @@
 //! or the plan is refused. The diagram files the TypeScript planner keeps in step are not handled here.
 
 use super::decl::decl_start;
+use super::diagrams;
 use super::insert::insert_decls;
 use super::refscan::walk_references;
 use super::text::{apply_edits, line_indent, line_start};
@@ -284,7 +285,8 @@ pub(super) fn plan_export_package(p: &Project, pkg: Eid, opts: &ExportOptions) -
         ));
     };
     p.validate(&edits)?;
-    Ok(Plan {
+    let mut plan = Plan {
+        reads: p.doc_of(pkg).map(|d| d.uri.clone()).into_iter().collect(),
         description: format!(
             "{} {} to {}",
             if copy { "Copy" } else { "Move" },
@@ -298,7 +300,12 @@ pub(super) fn plan_export_package(p: &Project, pkg: Eid, opts: &ExportOptions) -
             text: file_text,
         }],
         ..Plan::default()
-    })
+    };
+    if !copy && nested {
+        let map = |q: &str| diagrams::map_prefix(&old_segs, &new_segs, q);
+        diagrams::attach(&mut plan, p, Some((&map, &[])));
+    }
+    Ok(plan)
 }
 
 /// `None` when every name still resolves to what it did, otherwise the reason for refusing.

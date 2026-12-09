@@ -21,6 +21,7 @@ export function packageCases(c: Ctx): void {
     const t = q(qn);
     const args = { targetUri: uri, ...(mode ? { mode } : {}) };
     c.rec("exportPackage", t, args, safe(() => planExportPackage(c.ix, c.fresh(t), { targetUri: uri, ...(mode ? { mode } : {}) })));
+    c.recD("exportPackage", t, args, safe(() => planExportPackage(c.ix, c.fresh(t), { targetUri: uri, ...(mode ? { mode } : {}), diagrams: c.diagrams })));
   };
   exp("Fleet::Assemblies", target("Assemblies"));
   exp("Fleet::Assemblies", target("AssembliesCopy"), "copy");
@@ -60,6 +61,7 @@ export function packageCases(c: Ctx): void {
     })() : undefined;
     const args = { ...o, ...(only ? { only } : {}) };
     c.rec("findReplace", t, args, safe(() => planFindReplace(c.ix, o, only ? { only: new Set(only) } : {})));
+    c.recD("findReplace", t, args, safe(() => planFindReplace(c.ix, o, { ...(only ? { only: new Set(only) } : {}), diagrams: c.diagrams })));
   };
   const pv = (o: FindReplaceOptions) => c.recResult("previewFindReplace", q("Fleet"), o as unknown as Record<string, unknown>, previewFindReplace(c.ix, o));
   fr({ find: "Wheel", replace: "Tire" });

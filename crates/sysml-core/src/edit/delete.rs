@@ -239,6 +239,7 @@ pub(super) fn plan_delete(p: &Project, element: Eid) -> PlanResult {
     }
     let has = remaining.count > 0 || remaining.unjudged > 0;
     Ok(Plan {
+        reads: p.docs.iter().map(|d| d.uri.clone()).collect(),
         edits,
         description,
         affected_ids: affected,

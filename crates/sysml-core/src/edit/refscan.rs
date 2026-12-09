@@ -21,6 +21,12 @@ pub struct Visit<'a> {
     pub resolved: Vec<Option<Eid>>,
     /// Start of the whole reference (its first token).
     pub run_start: usize,
+    /// The reference text as written in the declaration (one of the element's `ends`, a type name, ...).
+    pub ref_text: String,
+    /// The reference is an end of a relationship statement (`connect a to b`).
+    pub is_end: bool,
+    /// Every token of the run (names and the `::` between them).
+    pub run_toks: Vec<Token>,
 }
 
 /// The `<short>` name token of a declaration, found in its tokens.
@@ -37,28 +43,28 @@ pub fn short_name_token(doc: &Doc, el: &Element) -> Option<Token> {
         .map(|w| w[1])
 }
 
-fn ref_texts(e: &Element) -> Vec<(String, bool)> {
-    let mut out: Vec<(String, bool)> = Vec::new();
-    let mut add = |texts: &[String]| {
+fn ref_texts(e: &Element) -> Vec<(String, bool, bool)> {
+    let mut out: Vec<(String, bool, bool)> = Vec::new();
+    let mut add = |texts: &[String], is_end: bool| {
         for t in texts {
-            if !t.is_empty() && !out.iter().any(|(o, _)| o == t) {
-                out.push((t.clone(), false));
+            if !t.is_empty() && !out.iter().any(|(o, _, _)| o == t) {
+                out.push((t.clone(), false, is_end));
             }
         }
     };
-    add(&e.type_names);
-    add(&e.payload_types);
-    add(&e.specializes);
-    add(&e.subsets);
-    add(&e.redefines);
-    add(&e.references);
-    add(&e.ends);
+    add(&e.type_names, false);
+    add(&e.payload_types, false);
+    add(&e.specializes, false);
+    add(&e.subsets, false);
+    add(&e.redefines, false);
+    add(&e.references, false);
+    add(&e.ends, true);
     if let Some(a) = &e.alias_for {
-        add(std::slice::from_ref(a));
+        add(std::slice::from_ref(a), false);
     }
     if let Some(i) = &e.import_info {
-        if !out.iter().any(|(o, _)| *o == i.target) {
-            out.push((i.target.clone(), true));
+        if !out.iter().any(|(o, _, _)| *o == i.target) {
+            out.push((i.target.clone(), true, false));
         }
     }
     out
@@ -147,7 +153,7 @@ pub fn walk_references(
                 doc: doc.slot,
                 el: scope_el.unwrap_or(ei) as u32,
             };
-            for (text, allow_follow) in refs {
+            for (text, allow_follow, is_end) in refs {
                 let segs = split_qualified(&text);
                 let runs: Vec<_> = find_runs(&doc.text, &toks, &text, allow_follow)
                     .into_iter()
@@ -178,6 +184,9 @@ pub fn walk_references(
                         names,
                         resolved: resolved.clone(),
                         run_start: run.toks[0].start,
+                        ref_text: text.clone(),
+                        is_end,
+                        run_toks: run.toks.clone(),
                     });
                 }
             }
@@ -195,9 +204,18 @@ pub struct Replacement {
     pub seg: usize,
 }
 
+/// A relationship end whose written text contains a replaced token.
+pub struct EndsChange {
+    pub holder: Eid,
+    pub old_text: String,
+    pub tokens: Vec<Token>,
+    pub replaced: HashSet<usize>,
+}
+
 #[derive(Default)]
 pub struct Scan {
     pub replacements: Vec<Replacement>,
+    pub ends_changes: Vec<EndsChange>,
     /// Count of tokens that read like the old name but could not be judged.
     pub unjudged: Vec<(String, usize)>,
     pub skipped: Vec<String>,
@@ -230,6 +248,7 @@ pub fn scan_references(p: &Project, targets: &[Eid], include_short_names: bool) 
             &tset,
             |v| {
                 let mut g = cell.borrow_mut();
+                let mut replaced: HashSet<usize> = HashSet::new();
                 for (i, tok) in v.names.iter().enumerate() {
                     let Some(r) = v.resolved[i] else { continue };
                     g.0.insert((v.doc.uri.clone(), tok.start));
@@ -238,6 +257,7 @@ pub fn scan_references(p: &Project, targets: &[Eid], include_short_names: bool) 
                     let matches = re.name.as_deref() == Some(&n)
                         || (include_short_names && re.short_name.as_deref() == Some(&n));
                     if tset.contains(&r) && matches {
+                        replaced.insert(tok.start);
                         let di = p.docs.iter().position(|d| d.uri == v.doc.uri).unwrap_or(0);
                         g.1.replacements.push(Replacement {
                             doc: di,
@@ -250,6 +270,17 @@ pub fn scan_references(p: &Project, targets: &[Eid], include_short_names: bool) 
                             seg: i,
                         });
                     }
+                }
+                if v.is_end && !replaced.is_empty() {
+                    g.1.ends_changes.push(EndsChange {
+                        holder: Eid {
+                            doc: v.doc.slot,
+                            el: v.holder as u32,
+                        },
+                        old_text: v.ref_text.clone(),
+                        tokens: v.run_toks.clone(),
+                        replaced,
+                    });
                 }
             },
             |doc, ei| {

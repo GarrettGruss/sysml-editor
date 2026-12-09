@@ -1456,6 +1456,7 @@ pub(super) fn plan_delete_behavior(p: &Project, el: Eid) -> PlanResult {
         affected_ids: affected,
         sidecar,
         remaining_references: remaining,
+        reads: p.docs.iter().map(|d| d.uri.clone()).collect(),
         ..Plan::default()
     })
 }

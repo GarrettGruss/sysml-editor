@@ -4,11 +4,12 @@
 //! The scope defaults to names. Diagram files are not handled here.
 
 use super::comment::{escape_terminator, unescape_terminator};
+use super::diagrams;
 use super::refscan::scan_references;
 use super::rename::{check_resolution_preserved, collides_with, location};
 use super::text::is_block_comment;
 use super::{refuse, Plan, PlanResult, Project, SidecarChange, TextEdit};
-use crate::model::names::{quote_name, unquote_name};
+use crate::model::names::{quote_name, split_qualified, unquote_name};
 use crate::workspace::Eid;
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
@@ -590,6 +591,7 @@ pub(super) fn plan_find_replace(
     }
     let mut references = 0;
     let mut unjudged = 0;
+    let mut diagram_map: Option<(HashMap<String, String>, Vec<diagrams::EndsRewrite>)> = None;
     if !names.is_empty() {
         let decls: Vec<Eid> = names.iter().flat_map(|m| m.decls.clone()).collect();
         let scan = scan_references(p, &decls, false);
@@ -618,6 +620,33 @@ pub(super) fn plan_find_replace(
         }
         references = scan.replacements.len();
         unjudged = scan.unjudged.len();
+        if !p.diagrams.is_empty() {
+            let mut rename: HashMap<String, String> = HashMap::new();
+            for m in &names {
+                for &d in &m.decls {
+                    if let Some(qn) = &p.el(d).qualified_name {
+                        rename.insert(diagrams::seg_key(qn), m.new_name.clone());
+                    }
+                }
+            }
+            let new_tok: HashMap<usize, String> = scan
+                .replacements
+                .iter()
+                .map(|r| {
+                    let doc = &p.docs[r.doc];
+                    (
+                        r.tok.start,
+                        quote_name(&replace_all(&unquote_name(r.tok.text(&doc.text)), o)),
+                    )
+                })
+                .collect();
+            let ends = diagrams::ends_rewrites(p, &scan, &|_, _| true, &|ch, text| {
+                diagrams::swapped_text(ch, text, &|t| {
+                    new_tok.get(&t.start).cloned().unwrap_or_default()
+                })
+            });
+            diagram_map = Some((rename, ends));
+        }
     }
     let n_docs = chosen.len() - names.len();
     let parts: Vec<String> = [
@@ -657,7 +686,8 @@ pub(super) fn plan_find_replace(
             }
         }
     }
-    Ok(Plan {
+    let mut plan = Plan {
+        reads: p.docs.iter().map(|d| d.uri.clone()).collect(),
         edits,
         description,
         affected_ids: ids,
@@ -674,5 +704,25 @@ pub(super) fn plan_find_replace(
             .collect(),
         unjudged,
         ..Plan::default()
-    })
+    };
+    if let Some((rename, ends)) = &diagram_map {
+        let map = |s: &str| -> Option<String> {
+            let segs = split_qualified(s);
+            let mut changed = false;
+            let out: Vec<String> = segs
+                .iter()
+                .enumerate()
+                .map(|(i, seg)| match rename.get(&segs[..=i].join("\0")) {
+                    Some(n) => {
+                        changed = true;
+                        n.clone()
+                    }
+                    None => seg.clone(),
+                })
+                .collect();
+            changed.then(|| diagrams::join_qn(&out))
+        };
+        diagrams::attach(&mut plan, p, Some((&map, ends)));
+    }
+    Ok(plan)
 }

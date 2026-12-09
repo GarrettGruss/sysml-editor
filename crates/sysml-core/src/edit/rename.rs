@@ -1,8 +1,9 @@
 //! Rename (port of `src/edit/rename.ts` and the resolution check of `src/edit/validate.ts`).
 
+use super::diagrams;
 use super::refscan::{scan_references, snapshot, Within};
 use super::{file_name, refuse, Plan, PlanResult, Project, Refused, SidecarChange, TextEdit};
-use crate::model::names::quote_name;
+use crate::model::names::{quote_name, split_qualified};
 use crate::workspace::Eid;
 use std::collections::HashMap;
 
@@ -233,7 +234,8 @@ pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResu
             }
         }
     }
-    Ok(Plan {
+    let mut plan = Plan {
+        reads: p.docs.iter().map(|d| d.uri.clone()).collect(),
         description: format!(
             "Rename {} to {quoted}{n_decl} ({n} reference{} updated)",
             p.describe(element),
@@ -251,5 +253,21 @@ pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResu
             .collect(),
         unjudged: scan.unjudged.len(),
         ..Plan::default()
-    })
+    };
+    if !p.diagrams.is_empty() {
+        match el.qualified_name.as_deref() {
+            Some(qn) => {
+                let old_segs = split_qualified(qn);
+                let mut new_segs = old_segs[..old_segs.len() - 1].to_vec();
+                new_segs.push(new_name.to_string());
+                let ends = diagrams::ends_rewrites(p, &scan, &|_, _| true, &|ch, text| {
+                    diagrams::swapped_text(ch, text, &|_| quoted.clone())
+                });
+                let map = |s: &str| diagrams::map_prefix(&old_segs, &new_segs, s);
+                diagrams::attach(&mut plan, p, Some((&map, &ends)));
+            }
+            None => diagrams::attach(&mut plan, p, None),
+        }
+    }
+    Ok(plan)
 }

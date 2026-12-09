@@ -8,7 +8,7 @@
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use sysml_core::edit::{Op, Project, SourceFile};
+use sysml_core::edit::{LoadedDiagram, Op, Project, SourceFile};
 use sysml_core::ids::Sidecar;
 
 // Batch 3 operations: one module per group, each maps its corpus cases to an `Op` JSON value.
@@ -118,6 +118,58 @@ fn build_op(p: &Project, c: &Value) -> Option<Op> {
     serde_json::from_value(v).ok()
 }
 
+/// How the diagram parts of a plan (updates, skipped files, sources, nest info) differ from the golden.
+fn diagram_diff(plan: &sysml_core::edit::Plan, c: &Value) -> Option<String> {
+    let strip = |u: &str| u.strip_prefix("file:///ws/").unwrap_or(u).to_string();
+    let mut mine: Vec<Value> = plan
+        .sources
+        .iter()
+        .map(|s| json!([strip(&s.uri), s.length, s.hash]))
+        .collect();
+    mine.sort_by_key(|v| v[0].as_str().unwrap_or("").to_string());
+    let theirs = c.get("sources").cloned().unwrap_or_else(|| json!([]));
+    if Value::Array(mine.clone()) != theirs {
+        return Some(format!(
+            "sources differ\n  rust: {}\n  ts:   {theirs}",
+            Value::Array(mine)
+        ));
+    }
+    let mut ups: Vec<Value> = plan
+        .diagram_updates
+        .iter()
+        .map(|d| json!({"uri": d.uri, "text": d.text}))
+        .collect();
+    ups.sort_by_key(|v| v["uri"].as_str().unwrap_or("").to_string());
+    let want = c
+        .get("diagramUpdates")
+        .cloned()
+        .unwrap_or_else(|| json!([]));
+    if Value::Array(ups.clone()) != want {
+        return Some(format!(
+            "diagram updates differ\n  rust: {}\n  ts:   {want}",
+            Value::Array(ups)
+        ));
+    }
+    let mut skipped = plan.skipped_diagrams.clone();
+    skipped.sort();
+    let want = c
+        .get("skippedDiagrams")
+        .cloned()
+        .unwrap_or_else(|| json!([]));
+    if json!(skipped) != want {
+        return Some(format!(
+            "skipped diagrams differ (rust {skipped:?}, ts {want})"
+        ));
+    }
+    if let Some(n) = c.get("nest") {
+        let mine = plan.nest.as_ref().map(|n| serde_json::to_value(n).unwrap());
+        if mine.as_ref() != Some(n) {
+            return Some(format!("nest info differs\n  rust: {mine:?}\n  ts:   {n}"));
+        }
+    }
+    None
+}
+
 #[derive(Default)]
 struct Stat {
     total: usize,
@@ -137,6 +189,7 @@ fn parity_with_typescript_planner() {
     )
     .unwrap();
     let mut projects: BTreeMap<String, Option<Project>> = BTreeMap::new();
+    let mut with_diagrams: BTreeMap<String, Option<Project>> = BTreeMap::new();
     for (name, files) in corpus["workspaces"].as_object().unwrap() {
         let mut list = Vec::new();
         let mut ok = true;
@@ -151,6 +204,24 @@ fn parity_with_typescript_planner() {
                 Err(_) => ok = false,
             }
         }
+        let diagram_files: Vec<LoadedDiagram> = corpus["diagrams"][name]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|f| {
+                        let rel = f.as_str()?;
+                        let text = std::fs::read_to_string(repo().join(rel)).ok()?;
+                        Some(LoadedDiagram::new(format!("file:///ws/{rel}"), text))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        if !diagram_files.is_empty() {
+            with_diagrams.insert(
+                name.clone(),
+                ok.then(|| Project::new(&list, &Sidecar::default()).with_diagrams(diagram_files)),
+            );
+        }
         projects.insert(
             name.clone(),
             ok.then(|| Project::new(&list, &Sidecar::default())),
@@ -159,11 +230,18 @@ fn parity_with_typescript_planner() {
     let mut stats: BTreeMap<String, Stat> = BTreeMap::new();
     let mut skipped = 0;
     for c in corpus["cases"].as_array().unwrap() {
-        let Some(Some(p)) = projects.get(c["workspace"].as_str().unwrap()) else {
+        let with = c["diagrams"].as_bool().unwrap_or(false);
+        let Some(Some(p)) =
+            (if with { &with_diagrams } else { &projects }).get(c["workspace"].as_str().unwrap())
+        else {
             skipped += 1;
             continue;
         };
-        let kind = c["op"].as_str().unwrap().to_string();
+        let kind = format!(
+            "{}{}",
+            c["op"].as_str().unwrap(),
+            if with { "+diagrams" } else { "" }
+        );
         let s = stats.entry(kind).or_default();
         s.total += 1;
         let label = format!(
@@ -244,6 +322,8 @@ fn parity_with_typescript_planner() {
                     s.diffs.push(format!(
                         "{label}: new files differ\n  rust: {files}\n  ts:   {want_files}"
                     ));
+                } else if let Some(d) = diagram_diff(&plan, c) {
+                    s.diffs.push(format!("{label}: {d}"));
                 } else if rem != c["remaining"]
                     || plan.unjudged != c["unjudged"].as_u64().unwrap() as usize
                 {

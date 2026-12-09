@@ -2,6 +2,7 @@
 //! action or part into another owner, and rewrite the references that would stop resolving to
 //! it, or refuse with a reason.
 
+use super::diagrams;
 use super::move_member::{plan_move_member, MoveTarget};
 use super::refscan::{scan_references, snapshot, walk_references};
 use super::rename::check_resolution_preserved;
@@ -329,9 +330,32 @@ pub(super) fn plan_nest(p: &Project, element: Eid, owner: Eid) -> PlanResult {
             p.describe(owner)
         )
     };
+    // The ends of the references the plan rewrote (a rewritten run starts at its first token).
+    let ends_changes = diagrams::ends_rewrites(
+        p,
+        &scan,
+        &|ch, uri| rewritten.contains(&(uri.to_string(), ch.tokens[0].start)),
+        &|ch, doc_text| {
+            let k = ch
+                .tokens
+                .iter()
+                .position(|t| ch.replaced.contains(&t.start))
+                .unwrap_or(0);
+            let tail: String = ch.tokens[k + 1..]
+                .iter()
+                .map(|t| t.text(doc_text))
+                .collect();
+            format!("{new_qn}{tail}")
+        },
+    );
+    if !p.diagrams.is_empty() {
+        let owner_qn = p.el(owner).qualified_name.clone().unwrap_or_default();
+        diagrams::attach_nest(&mut plan, p, &old_qn, &new_qn, &owner_qn, &ends_changes);
+    }
     plan.nest = Some(NestInfo {
         old_qn,
         new_qn: Some(new_qn),
+        ends_changes,
     });
     Ok(plan)
 }

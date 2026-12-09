@@ -16,6 +16,10 @@ import { structuralCases } from "./plan-corpus/structural.js";
 import { requirementsCases } from "./plan-corpus/requirements.js";
 import { behaviorCases } from "./plan-corpus/behavior.js";
 import { packageCases } from "./plan-corpus/packages.js";
+import { diagramCases } from "./plan-corpus/diagrams.js";
+import { parseDiagram } from "../src/diagram/format.js";
+import { sourceOf } from "../src/edit/hash.js";
+import type { LoadedDiagram } from "../src/edit/index.js";
 
 const root = join(import.meta.dirname, "..");
 const out = process.argv[2] ?? join(root, "crates/sysml-core/tests/golden/plan/corpus.json");
@@ -58,6 +62,16 @@ for (const f of ["self-transitions.sysml", "run14/model.sysml", "run18/model.sys
 // Two files with nested packages and references across them (export, import, find and replace).
 workspaces.push({ name: "test/fixtures/plan-packages", files: sysmlFiles(join(root, "test/fixtures/plan-packages")) });
 
+// Diagram files (.sysmld, version 1) loaded next to a workspace, for the cases that keep them in step.
+const diagramFiles: Record<string, string[]> = {
+  "test/fixtures/run12": sysmlFiles0(join(root, "test/fixtures/run12"), ".sysmld"),
+  "test/fixtures/run13": sysmlFiles0(join(root, "test/fixtures/run13"), ".sysmld"),
+  "test/fixtures/plan-packages": sysmlFiles0(join(root, "crates/sysml-core/tests/golden/plan/diagrams"), ".sysmld"),
+};
+function sysmlFiles0(dir: string, ext: string): string[] {
+  return readdirSync(dir).filter((e) => e.endsWith(ext)).sort().map((e) => join(dir, e));
+}
+
 const bytes = (text: string, off: number) => (/^[\x00-\x7f]*$/.test(text) ? off : Buffer.byteLength(text.slice(0, off)));
 
 function walk(e: Element, f: (e: Element) => void) {
@@ -72,6 +86,7 @@ function pick<T>(xs: T[], n: number): T[] {
 }
 
 const corpus: unknown[] = [];
+const diagramWorkspaces: Record<string, string[]> = {};
 /** Cases recorded per operation of the property and relationship batch: about this many, spread over the workspaces. */
 const CAP = 14;
 const taken = new Map<string, number>();
@@ -107,11 +122,22 @@ for (const ws of workspaces) {
       });
   }
   const named = all.filter((x) => x.el.name !== undefined && x.el.kind !== "import");
-  const record = (op: string, target: (typeof all)[number], args: Record<string, unknown>, run: () => PlanResult) => {
+  const diagrams: LoadedDiagram[] = (diagramFiles[ws.name] ?? []).map((f) => {
+    const text = readFileSync(f, "utf8");
+    const parsed = parseDiagram(text);
+    return { uri: "file:///ws/" + relative(root, f), text, ...(parsed.ok ? { doc: parsed.doc } : {}) };
+  });
+  if (diagrams.length) diagramWorkspaces[ws.name] = diagrams.map((d) => d.uri.slice("file:///ws/".length));
+  const record = (op: string, target: (typeof all)[number], args: Record<string, unknown>, run: () => PlanResult, withDiagrams = false) => {
     const r = run();
     const entry: Record<string, unknown> = { workspace: ws.name, op, target: target.ref, args };
+    if (withDiagrams) entry.diagrams = true;
     if (r.ok) {
       entry.ok = true;
+      entry.sources = (r.sources ?? []).map((s) => [s.uri.slice("file:///ws/".length), s.length, s.hash]).sort((a, b) => (a[0]! < b[0]! ? -1 : a[0]! > b[0]! ? 1 : 0));
+      if (r.diagramUpdates?.length) entry.diagramUpdates = r.diagramUpdates.map((d) => ({ uri: d.uri, text: d.text })).sort((a, b) => (a.uri < b.uri ? -1 : 1));
+      if (r.skippedDiagrams?.length) entry.skippedDiagrams = [...r.skippedDiagrams].sort();
+      if (r.nest) entry.nest = r.nest;
       entry.edits = r.edits
         .map((e) => ({ uri: e.uri, start: bytes(texts.get(e.uri)!, e.range.start), end: bytes(texts.get(e.uri)!, e.range.end), newText: e.newText }))
         .sort((a, b) => (a.uri < b.uri ? -1 : a.uri > b.uri ? 1 : a.start - b.start || a.end - b.end));
@@ -272,6 +298,19 @@ for (const ws of workspaces) {
   const ctx: Ctx = {
     ix, wsi, texts, all, named, usages, defs, containers, members, lastWord, choose, pick, fresh, freshRef, count,
     rec: (op, target, args, run) => rec2(op, target, args, run),
+    diagrams,
+    recD: (op, target, args, run, cap = 14) => {
+      const k = op + "+diagrams";
+      if ((taken.get(k) ?? 0) >= cap) return;
+      taken.set(k, (taken.get(k) ?? 0) + 1);
+      record(op, target, args, run, true);
+    },
+    recResultD: (op, target, args, result) => {
+      const k = op + "+diagrams";
+      if ((taken.get(k) ?? 0) >= 12) return;
+      taken.set(k, (taken.get(k) ?? 0) + 1);
+      corpus.push({ workspace: ws.name, op, target: target.ref, args, ok: true, result, diagrams: true });
+    },
     recResult: (op, target, args, result) => {
       if ((taken.get(op) ?? 0) >= CAP) return;
       taken.set(op, (taken.get(op) ?? 0) + 1);
@@ -282,9 +321,10 @@ for (const ws of workspaces) {
   requirementsCases(ctx);
   behaviorCases(ctx);
   packageCases(ctx);
+  diagramCases(ctx);
 }
 
 const workspaceFiles: Record<string, string[]> = {};
 for (const w of workspaces) workspaceFiles[w.name] = w.files.map((f) => relative(root, f));
-writeFileSync(out, JSON.stringify({ workspaces: workspaceFiles, cases: corpus }) + "\n");
+writeFileSync(out, JSON.stringify({ workspaces: workspaceFiles, diagrams: diagramWorkspaces, cases: corpus }) + "\n");
 console.log(`wrote ${corpus.length} cases to ${out}`);

@@ -1,6 +1,6 @@
 // Shared context handed to the per-group corpus generators of scripts/dump-plan-edits.ts.
 import type { Element, ModelIndex } from "../../src/model/index.js";
-import type { PlanResult } from "../../src/edit/index.js";
+import type { LoadedDiagram, PlanResult } from "../../src/edit/index.js";
 
 export interface Ref {
   uri: string;
@@ -32,6 +32,12 @@ export interface Ctx {
   freshRef: (r: Ref) => Element;
   /** Record a case of `op` on `target` (at most 14 cases per op over the whole corpus; later ones are dropped). `run` plans it with the TypeScript planner. */
   rec: (op: string, target: E, args: Record<string, unknown>, run: () => PlanResult) => void;
+  /** The diagram files loaded for this workspace (none for most). */
+  diagrams: LoadedDiagram[];
+  /** Like `rec`, but the case replays with the workspace's diagram files loaded (the golden keeps `diagramUpdates`, `skippedDiagrams`, `sources`). At most `cap` cases per op. */
+  recD: (op: string, target: E, args: Record<string, unknown>, run: () => PlanResult, cap?: number) => void;
+  /** Like `recResult`, replayed with the diagram files loaded. */
+  recResultD: (op: string, target: E, args: Record<string, unknown>, result: unknown) => void;
   /** Cases of `op` recorded so far. */
   count: (op: string) => number;
   /** Record a case whose result is not a plan (the golden stores it as `result`). */

@@ -14,6 +14,7 @@ mod connect;
 mod decl;
 mod delete;
 mod delete_impact;
+mod diagrams;
 mod direction;
 mod duplicate;
 mod export_package;
@@ -40,6 +41,8 @@ mod tests;
 #[cfg(test)]
 mod tests_behavior;
 #[cfg(test)]
+mod tests_diagrams;
+#[cfg(test)]
 mod tests_packages;
 #[cfg(test)]
 mod tests_requirements;
@@ -58,6 +61,10 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 pub use delete_impact::{format_delete_impact, DeleteImpactReport, DiagramRefs};
+pub use diagrams::{
+    hash_text, join_qn, serialize_v1, source_of, DiagramItems, DiagramUpdate, EndsRewrite,
+    LoadedDiagram, PlanSource,
+};
 pub use find_replace::{FindReplaceItem, FindReplaceOptions, FindReplacePreview, Scope};
 pub use kinds::{relationship_kinds, KindEntry};
 pub use shorthand::{looks_like_shorthand, parse_shorthand, Shorthand, ShorthandError};
@@ -133,6 +140,23 @@ pub struct Plan {
     /// Behavior plans that name an unnamed control node (`fork;` becomes `fork fork1;`): what a diagram needs to follow it.
     #[serde(rename = "namedNodes", skip_serializing_if = "Vec::is_empty")]
     pub named_nodes: Vec<NamedNode>,
+    /// Version 1 diagram files (qualified-name references) whose text the plan changes, with the new text.
+    #[serde(rename = "diagramUpdates", skip_serializing_if = "Vec::is_empty")]
+    pub diagram_updates: Vec<DiagramUpdate>,
+    /// Diagram files that could not be read and were therefore not updated.
+    #[serde(rename = "skippedDiagrams", skip_serializing_if = "Vec::is_empty")]
+    pub skipped_diagrams: Vec<String>,
+    /// Nodes and edges of the loaded diagrams that show an element the plan removes (a delete), or
+    /// that follow an element it changes (version 2 diagrams: no text changes, they reference by ID).
+    #[serde(rename = "diagramItems", skip_serializing_if = "Vec::is_empty")]
+    pub diagram_items: Vec<DiagramItems>,
+    /// The exact text of every document the plan read or edits (and of the diagrams it rewrites),
+    /// so a changed text makes the plan stale (`Plan::stale_sources`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub sources: Vec<PlanSource>,
+    /// Documents the plan read without editing them (they become sources).
+    #[serde(skip)]
+    pub reads: Vec<String>,
 }
 
 /// A file a plan creates.
@@ -160,6 +184,9 @@ pub struct NestInfo {
     pub old_qn: String,
     #[serde(rename = "newQn")]
     pub new_qn: Option<String>,
+    /// Relationship ends (in the rewritten references) whose text changed; diagram edge locators follow them.
+    #[serde(rename = "endsChanges")]
+    pub ends_changes: Vec<EndsRewrite>,
 }
 
 fn is_zero(n: &usize) -> bool {
@@ -615,6 +642,8 @@ pub struct Doc {
 pub struct Project {
     pub ws: Workspace,
     pub docs: Vec<Doc>,
+    /// Loaded diagram files whose references a plan keeps in step (see `with_diagrams`).
+    pub diagrams: Vec<LoadedDiagram>,
     by_id: HashMap<String, (usize, ElementId)>,
 }
 
@@ -664,7 +693,30 @@ impl Project {
                 by_id.insert(id.clone(), (i, el));
             }
         }
-        Project { ws, docs, by_id }
+        Project {
+            ws,
+            docs,
+            diagrams: Vec::new(),
+            by_id,
+        }
+    }
+
+    /// The same project with diagram files loaded: version 1 files (qualified names) are rewritten by
+    /// rename, find and replace and package moves; version 2 files (stable IDs) never change, the
+    /// plans report their nodes and edges that follow or go with an element.
+    pub fn with_diagrams(mut self, diagrams: Vec<LoadedDiagram>) -> Project {
+        self.diagrams = diagrams;
+        self
+    }
+
+    /// The present text of a document or a loaded diagram (for `Plan::stale_sources`).
+    pub fn current_text(&self, uri: &str) -> Option<String> {
+        self.doc_by_uri(uri).map(|d| d.text.clone()).or_else(|| {
+            self.diagrams
+                .iter()
+                .find(|d| d.uri == uri)
+                .map(|d| d.text.clone())
+        })
     }
 
     /// The same project with some documents replaced by new texts (used to check a plan).
@@ -723,6 +775,60 @@ impl Project {
 
     /// Plan one operation.
     pub fn plan(&self, op: &Op) -> PlanResult {
+        let mut plan = self.plan_op(op)?;
+        self.finish_plan(op, &mut plan);
+        Ok(plan)
+    }
+
+    /// Fill in what every plan carries: the sources it was computed from, and what loaded diagrams
+    /// need to know of it.
+    fn finish_plan(&self, op: &Op, plan: &mut Plan) {
+        let reads: Vec<String> = std::mem::take(&mut plan.reads);
+        let mut sources = std::mem::take(&mut plan.sources);
+        let uris: Vec<String> = plan
+            .edits
+            .iter()
+            .map(|e| e.uri.clone())
+            .chain(reads)
+            .collect();
+        for uri in uris {
+            if sources.iter().any(|s| s.uri == uri) {
+                continue;
+            }
+            if let Some(d) = self.doc_by_uri(&uri) {
+                sources.push(diagrams::source_of(&uri, &d.text));
+            }
+        }
+        plan.sources = sources;
+        if !self.diagrams.is_empty() && plan.diagram_items.is_empty() {
+            let (ids, qn) = match op {
+                Op::Delete { id } | Op::DeleteBehavior { id } => self.subtree_ids(id),
+                _ => (plan.affected_ids.iter().cloned().collect(), None),
+            };
+            plan.diagram_items = diagrams::items_for(self, &ids, qn.as_deref());
+        }
+    }
+
+    /// The IDs of an element and everything it owns, and its qualified name.
+    pub(crate) fn subtree_ids(
+        &self,
+        id: &str,
+    ) -> (std::collections::HashSet<String>, Option<String>) {
+        let mut ids = std::collections::HashSet::new();
+        let Some(root) = self.eid_of_id(id) else {
+            return (ids, None);
+        };
+        let mut stack = vec![root];
+        while let Some(e) = stack.pop() {
+            if let Some(i) = self.id_of(e) {
+                ids.insert(i.to_string());
+            }
+            stack.extend(self.ws.members(e));
+        }
+        (ids, self.el(root).qualified_name.clone())
+    }
+
+    fn plan_op(&self, op: &Op) -> PlanResult {
         let by_id = |id: &str| {
             self.eid_of_id(id).ok_or_else(|| Refused {
                 refused: format!("No element has the ID {id}; refresh and try again."),
