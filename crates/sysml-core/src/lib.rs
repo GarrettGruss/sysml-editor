@@ -1,13 +1,18 @@
 //! SysML v2 core: parser, model index and edit planner. Must not depend on LSP or VS Code types.
 
 pub mod assist;
+pub mod cache;
 pub mod cst;
 pub mod diagram;
+pub mod edit;
+pub mod engine;
 pub mod ids;
 pub mod lexer;
 pub mod model;
+pub mod model_api;
 pub mod nav;
 pub mod parser;
+pub mod pipeline;
 pub mod resolve;
 pub mod snapshot;
 pub mod snapshot_codec;

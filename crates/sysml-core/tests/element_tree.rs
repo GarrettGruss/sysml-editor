@@ -1,4 +1,7 @@
-//! Golden element trees. The `.json` next to each `.sysml` input was produced by the TypeScript
+//! Golden element trees. One deliberate difference from the TypeScript golden: an unnamed usage that
+//! redefines a quoted name (`:>> 'packet data field'`) takes that name (packets.json line 17), so a
+//! rename to a name that needs quotes can follow it.
+//! The `.json` next to each `.sysml` input was produced by the TypeScript
 //! model (`npx tsx scripts/dump-element-tree.ts <file>`), so a pass means the Rust tree equals
 //! the TypeScript one for that file. The `.kerml` golden has no TypeScript counterpart (the
 //! TypeScript model outlines KerML separately); regenerate it with `UPDATE_GOLDEN=1 cargo test`.

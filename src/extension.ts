@@ -32,9 +32,15 @@ import { registerDiagnostics } from "./diagnostics/publisher.js";
 import { registerDiagramDiagnostics } from "./diagnostics/diagram-publisher.js";
 import { MarkdownPreview } from "./markdown/preview.js";
 import { showError, showInfo } from "./ui-messages.js";
+import { RustTreeProvider } from "./client/model-tree.js";
+import { RustModelTree, type TreeNodeDto } from "./client/model-requests.js";
+import { configuredCore, promptReloadOnCoreChange, startRustClient, type RustClient } from "./client/index.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
 export interface TestApi {
+  rustClient: RustClient | undefined;
+  /** The Model view's provider when `sysml.core` is rust (the server's `model/tree`). */
+  rustTree: RustTreeProvider | undefined;
   model: WorkspaceModel;
   provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "viewKnows" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"] };
   view: vscode.TreeView<ModelNode>;
@@ -64,11 +70,17 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const log = vscode.window.createOutputChannel("SysML", { log: true });
   const levelNo: Record<LogLevel, number> = { trace: vscode.LogLevel.Trace, debug: vscode.LogLevel.Debug, info: vscode.LogLevel.Info, warn: vscode.LogLevel.Warning, error: vscode.LogLevel.Error };
   const logger: Logger = { isEnabled: (l) => log.logLevel !== vscode.LogLevel.Off && log.logLevel <= levelNo[l], trace: (m) => log.trace(m), debug: (m) => log.debug(m), info: (m) => log.info(m), warn: (m) => log.warn(m), error: (m) => log.error(m) };
+  const core = configuredCore();
+  const rustClient: RustClient | undefined = core === "rust" ? startRustClient(context, (m) => log.info(m)) : undefined;
   const model = new WorkspaceModel(context.extensionPath, (m) => log.warn(m), logger, { dir: context.globalStorageUri.fsPath, version: `${String(context.extension.packageJSON.version ?? "0")}+${bundleId()}` });
   const provider = new ModelTreeProvider(model.index, undefined, context.workspaceState, model.onDidChangeFolders);
   provider.logger = logger;
   const dnd = new ModelTreeDragAndDrop(model.index);
-  const view = vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
+  // With sysml.core rust the Model view lists what the server's model/tree answers (refreshed on model/changed).
+  const rustTree = rustClient ? new RustTreeProvider(new RustModelTree(rustClient.requests)) : undefined;
+  const view = rustTree
+    ? (vscode.window.createTreeView<TreeNodeDto>(VIEW_ID, { treeDataProvider: rustTree, showCollapseAll: true }) as unknown as vscode.TreeView<ModelNode>)
+    : vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
 
   const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m), logger);
   const files = new DiagramFiles();
@@ -206,8 +218,12 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     vscode.window.registerWebviewViewProvider(PROPERTIES_VIEW_ID, propertiesView, { webviewOptions: { retainContextWhenHidden: true } }),
     log,
     model,
-    registerDiagnostics(model.index),
+    // With sysml.core rust the server owns text diagnostics; diagram diagnostics stay on the TS core for now.
+    ...(core === "rust" ? [] : [registerDiagnostics(model.index)]),
     registerDiagramDiagnostics(model.index),
+    promptReloadOnCoreChange(core),
+    ...(rustClient ? [rustClient] : []),
+    ...(rustTree ? [rustTree] : []),
     agent,
     uiDriver,
     provider,
@@ -259,12 +275,12 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     }),
     registerCommand("sysml.search.next", () => provider.stepMatch(view, 1, (m) => log.warn(m))),
     registerCommand("sysml.search.previous", () => provider.stepMatch(view, -1, (m) => log.warn(m))),
-    vscode.languages.registerWorkspaceSymbolProvider({
+    ...(core === "rust" ? [] : [vscode.languages.registerWorkspaceSymbolProvider({
       provideWorkspaceSymbols: (query) =>
         workspaceSymbols(model.index, query).map(
           (s) => new vscode.SymbolInformation(s.name, vscode.SymbolKind[s.symbolKind as keyof typeof vscode.SymbolKind] ?? vscode.SymbolKind.Object, s.container, new vscode.Location(vscode.Uri.parse(s.uri), new vscode.Position(s.line, s.column))),
         ),
-    }),
+    })]),
     registerCommand("sysml.tree.clearSearch", () => {
       provider.setQuery("");
       search.setText("");
@@ -312,7 +328,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   };
   const markdown = new MarkdownPreview(model);
   context.subscriptions.push(markdown);
-  return { extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  return { rustClient, rustTree, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}

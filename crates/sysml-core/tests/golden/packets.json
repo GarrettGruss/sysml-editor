@@ -13,7 +13,7 @@
     {"kind":"attribute","name":"packet identification","qualifiedName":"Packets::'Data Packet'::'packet primary header'::'packet identification'","range":"14:3-14:45","types":["String"]},
     {"kind":"attribute","name":"packet data length","qualifiedName":"Packets::'Data Packet'::'packet primary header'::'packet data length'","range":"15:3-15:43","types":["Integer"]}
    ]},
-   {"kind":"attribute","range":"17:2-17:42","redefines":["'packet data field'"]}
+   {"kind":"attribute","name":"packet data field","qualifiedName":"Packets::'Data Packet'::'packet data field'","range":"17:2-17:42","redefines":["'packet data field'"]}
   ]},
   {"kind":"part def","name":"Thermal Data Packet","qualifiedName":"Packets::'Thermal Data Packet'","range":"20:1-32:2","specializes":["'Data Packet'"],"children":[
    {"kind":"attribute","name":"packet data field","qualifiedName":"Packets::'Thermal Data Packet'::'packet data field'","range":"21:2-31:3","redefines":["Packets::'packet data field'"],"children":[

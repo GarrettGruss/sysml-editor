@@ -39,6 +39,25 @@ pub struct InheritedMember {
     pub declared_in: Eid,
 }
 
+/// The memo tables of a [`Resolver`], reusable while the workspace revision is unchanged.
+#[derive(Default)]
+pub struct ResolverMemo {
+    revision: u64,
+    target_memo: HashMap<Eid, Vec<Eid>>,
+    exported_memo: HashMap<(Eid, String, bool), Vec<Eid>>,
+    via_memo: HashMap<(Eid, String), Vec<Eid>>,
+    super_memo: HashMap<Eid, Vec<Eid>>,
+    inherited_memo: HashMap<Eid, Vec<InheritedMember>>,
+    /// The reference index of [`crate::nav::Nav`], built once per workspace revision.
+    pub(crate) sites: Option<Vec<crate::nav::Site>>,
+}
+
+impl ResolverMemo {
+    pub(crate) fn revision(&self) -> u64 {
+        self.revision
+    }
+}
+
 pub struct Resolver<'w> {
     ws: &'w Workspace,
     target_memo: RefCell<HashMap<Eid, Vec<Eid>>>,
@@ -53,6 +72,8 @@ pub struct Resolver<'w> {
     inherited_memo: RefCell<HashMap<Eid, Vec<InheritedMember>>>,
     /// Bumped whenever a cycle guard cuts a path; results computed across a cut are not memoized.
     cuts: Cell<u32>,
+    /// The element whose own reference text is being resolved: it does not hide what it redefines.
+    requester: Cell<Option<Eid>>,
 }
 
 impl<'w> Resolver<'w> {
@@ -69,6 +90,34 @@ impl<'w> Resolver<'w> {
             super_busy: RefCell::default(),
             inherited_memo: RefCell::default(),
             cuts: Cell::new(0),
+            requester: Cell::new(None),
+        }
+    }
+
+    /// A resolver that starts with the memos of an earlier one; the memo is ignored when the
+    /// workspace changed since it was taken.
+    pub fn with_memo(ws: &'w Workspace, memo: ResolverMemo) -> Resolver<'w> {
+        let r = Resolver::new(ws);
+        if memo.revision == ws.revision() {
+            *r.target_memo.borrow_mut() = memo.target_memo;
+            *r.exported_memo.borrow_mut() = memo.exported_memo;
+            *r.via_memo.borrow_mut() = memo.via_memo;
+            *r.super_memo.borrow_mut() = memo.super_memo;
+            *r.inherited_memo.borrow_mut() = memo.inherited_memo;
+        }
+        r
+    }
+
+    /// The memo tables, to keep for the current workspace revision.
+    pub fn into_memo(self) -> ResolverMemo {
+        ResolverMemo {
+            revision: self.ws.revision(),
+            target_memo: self.target_memo.into_inner(),
+            exported_memo: self.exported_memo.into_inner(),
+            via_memo: self.via_memo.into_inner(),
+            super_memo: self.super_memo.into_inner(),
+            inherited_memo: self.inherited_memo.into_inner(),
+            sites: None,
         }
     }
 
@@ -79,6 +128,15 @@ impl<'w> Resolver<'w> {
     /// The first candidate of [`Resolver::resolve_all`].
     pub fn resolve(&self, name: &str, from: Eid) -> Option<Eid> {
         self.resolve_all(name, from).into_iter().next()
+    }
+
+    /// `resolve_all` for a reference written in `requester` (resolved from `scope`): the requester's
+    /// own `redefines` does not hide the feature it redefines.
+    pub fn resolve_all_for(&self, name: &str, scope: Eid, requester: Eid) -> Vec<Eid> {
+        let saved = self.requester.replace(Some(requester));
+        let r = self.resolve_all(name, scope);
+        self.requester.set(saved);
+        r
     }
 
     /// All candidates for a name, in priority order: the innermost lexical scope that yields
@@ -290,7 +348,7 @@ impl<'w> Resolver<'w> {
                     .map(|t| (t, if e.name_implicit { id } else { owner_scope })),
             );
         for (text, scope) in named {
-            if let Some(t) = self.resolve_all(text, scope).first() {
+            if let Some(t) = self.resolve_all_for(text, scope, id).first() {
                 if *t != id {
                     push_unique(&mut out, *t);
                 }
@@ -311,9 +369,11 @@ impl<'w> Resolver<'w> {
         }
         // A feature `ns` redefines is replaced by the redefinition, not inherited.
         if self.equivalents(ns).iter().any(|s| {
-            self.ws
-                .members(*s)
-                .any(|m| Some(m) != from && redefines_name(self.ws.el(m), seg))
+            self.ws.members(*s).any(|m| {
+                Some(m) != from
+                    && Some(m) != self.requester.get()
+                    && redefines_name(self.ws.el(m), seg)
+            })
         }) {
             return Vec::new();
         }
@@ -326,7 +386,7 @@ impl<'w> Resolver<'w> {
             let mut next = Vec::new();
             let mut hidden = false;
             for t in &level {
-                if !seen.insert(*t) || self.ws.is_library(*t) {
+                if !seen.insert(*t) {
                     continue;
                 }
                 for s in self.equivalents(*t) {
@@ -335,6 +395,10 @@ impl<'w> Resolver<'w> {
                         if matches!(e.kind.as_str(), "import" | "expose" | "alias")
                             || (!all && e.visibility == Some(Visibility::Private))
                         {
+                            continue;
+                        }
+                        // An implicitly named redefinition is not found through its own type.
+                        if Some(m) == from && e.name_implicit {
                             continue;
                         }
                         if matches(e, seg) {

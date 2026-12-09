@@ -77,6 +77,8 @@ pub struct Element {
     pub type_names: Vec<String>,
     /// Whether the type at the same index of `types` is conjugated (`~P`).
     pub type_conjugated: Vec<bool>,
+    /// `flow f of Payload from a to b`: the payload types as written.
+    pub payload_types: Vec<String>,
     /// Endpoint texts of relationship statements (connect, bind, ...).
     pub ends: Vec<String>,
     /// Multiplicity as written without whitespace, e.g. `[0..1]`.
@@ -93,6 +95,44 @@ pub struct Element {
     pub expression_refs: Vec<ExpressionRef>,
     /// Names declared in the header or parameters that are not elements themselves.
     pub scope_names: Vec<String>,
+}
+
+/// Add the names `e` refers to (see [`ElementTree::referenced_names`]) to `out`.
+pub fn element_referenced_names(e: &Element, out: &mut std::collections::HashSet<String>) {
+    let mut add = |text: &str| {
+        for seg in text.split("::").flat_map(|s| s.split('.')) {
+            let u = unquote_name(seg.trim().trim_start_matches('~'));
+            if !u.is_empty() {
+                out.insert(u);
+            }
+        }
+        for run in text.split(|c: char| !(c.is_alphanumeric() || c == '_')) {
+            if !run.is_empty() {
+                out.insert(run.to_string());
+            }
+        }
+    };
+    for list in [
+        &e.types,
+        &e.specializes,
+        &e.subsets,
+        &e.redefines,
+        &e.references,
+        &e.ends,
+    ] {
+        for t in list {
+            add(t);
+        }
+    }
+    if let Some(a) = &e.alias_for {
+        add(a);
+    }
+    if let Some(i) = &e.import_info {
+        add(&i.target);
+    }
+    for r in &e.expression_refs {
+        add(&r.name);
+    }
 }
 
 /// `public`, `private` or `protected` as written.
@@ -163,6 +203,31 @@ impl ElementTree {
 
     pub fn get(&self, id: ElementId) -> &Element {
         &self.elements[id]
+    }
+
+    /// Every name and short name this tree declares.
+    pub fn declared_names(&self) -> std::collections::HashSet<String> {
+        let mut out = std::collections::HashSet::new();
+        for e in &self.elements {
+            if let Some(n) = &e.name {
+                out.insert(n.clone());
+            }
+            if let Some(n) = &e.short_name {
+                out.insert(n.clone());
+            }
+        }
+        out
+    }
+
+    /// A superset of the names this tree refers to: every `::` and `.` segment (unquoted) and
+    /// every identifier run of its type, specialization, redefinition, alias, end, import and
+    /// expression references. Used for the name-to-files reverse index (design D130).
+    pub fn referenced_names(&self) -> std::collections::HashSet<String> {
+        let mut out = std::collections::HashSet::new();
+        for e in &self.elements {
+            element_referenced_names(e, &mut out);
+        }
+        out
     }
 
     /// Compact golden JSON, the same shape as `scripts/dump-element-tree.ts`.
@@ -767,23 +832,24 @@ impl Builder<'_> {
             && el.kind != "import"
             && el.kind != "expose"
         {
-            let last = el.redefines[0]
+            let raw = el.redefines[0]
                 .split("::")
                 .map(|s| s.trim())
-                .map(|s| {
-                    if s.len() >= 2 && s.starts_with('\'') && s.ends_with('\'') {
-                        &s[1..s.len() - 1]
-                    } else {
-                        s
-                    }
-                })
                 .last()
                 .unwrap_or("");
+            let quoted = raw.len() >= 2 && raw.starts_with('\'') && raw.ends_with('\'');
+            let last = if quoted {
+                unquote_name(raw)
+            } else {
+                raw.to_string()
+            };
             let mut cs = last.chars();
-            if matches!(cs.next(), Some(c) if c.is_alphabetic() || c == '_')
-                && cs.all(|c| c.is_alphanumeric() || c == '_')
+            // A quoted name may hold anything (`'Zed Name'`); a plain one must be an identifier.
+            if (quoted && !last.is_empty())
+                || (matches!(cs.next(), Some(c) if c.is_alphabetic() || c == '_')
+                    && cs.all(|c| c.is_alphanumeric() || c == '_'))
             {
-                el.name = Some(last.to_string());
+                el.name = Some(last);
                 el.name_implicit = true;
             }
         }
@@ -818,6 +884,7 @@ impl Builder<'_> {
                 | "FramedConcernUsage"
                 | "RequirementVerificationUsage"
                 | "ObjectiveRequirementUsage"
+                | "ViewRenderingUsage"
         );
         let mut skipping_end = false;
         for c in node.children_with_tokens() {
@@ -830,7 +897,12 @@ impl Builder<'_> {
                     if skip_member_kw
                         && matches!(
                             t.kind,
-                            AssumeKw | RequireKw | FrameKw | VerifyKw | ObjectiveKw
+                            AssumeKw
+                                | RequireKw
+                                | FrameKw
+                                | VerifyKw
+                                | ObjectiveKw
+                                | SyntaxKind::RenderKw
                         )
                     {
                         continue;
@@ -929,6 +1001,7 @@ impl Builder<'_> {
                         break;
                     }
                 }
+                SyntaxElement::Node(n) if n.kind() == SyntaxKind::PrefixMetadataMember => {}
                 SyntaxElement::Node(_) if !words.is_empty() && !is_def => break,
                 SyntaxElement::Node(_) => {}
             }
@@ -1067,6 +1140,10 @@ impl Builder<'_> {
             if k == SyntaxKind::UsageDeclaration && node.kind() == SyntaxKind::ForLoopNode {
                 continue;
             }
+            if k == PayloadFeature {
+                collect(c, &[OwnedFeatureTyping], &mut el.payload_types);
+                continue;
+            }
             if matches!(
                 k,
                 FeatureValue
@@ -1113,6 +1190,11 @@ impl Builder<'_> {
                     &mut el.specializes,
                 ),
                 ConjugationPart => {}
+                // `end [0..1] item x : T[1]`: the declaration before the keyword is the cross feature's.
+                SyntaxKind::UsageDeclaration
+                    if node.children().any(|o| {
+                        o.kind() == SyntaxKind::UsageDeclaration && o.start() > c.start()
+                    }) => {}
                 _ => self.scan_own(c, el),
             }
         }

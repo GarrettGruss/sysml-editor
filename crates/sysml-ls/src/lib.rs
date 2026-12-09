@@ -19,14 +19,21 @@ use lsp_types::{
 };
 use lsp_types::{OneOf, RenameOptions};
 use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
-use sysml_core::model::ElementTree;
+use std::time::{Duration, Instant};
+use sysml_core::cache::ParseCache;
+use sysml_core::engine::Engine;
 use sysml_core::nav::{Loc, Nav, SymKind, SymbolNode};
-use sysml_core::parser::{parse_with, Dialect, ParseError};
-use sysml_core::validate::{validate_document, Severity};
+use sysml_core::pipeline::{load_file, load_files};
+use sysml_core::validate::Severity;
 use sysml_core::workspace::Workspace;
+
+/// Quiet period of the file watcher before its events are applied (design D130).
+/// Quiet period before `.sysml/ids.json` is written after IDs changed.
+const IDS_SAVE_DEBOUNCE: Duration = Duration::from_millis(1000);
+const WATCH_DEBOUNCE: Duration = Duration::from_millis(50);
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
@@ -82,33 +89,112 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
         .and_then(|w| w.did_change_watched_files.as_ref())
         .and_then(|d| d.dynamic_registration)
         .unwrap_or(false);
-    let mut server = Server::new(roots);
-    server.publish_changed(conn);
-    for msg in &conn.receiver {
-        match msg {
-            Message::Request(req) => {
-                if conn.handle_shutdown(&req)? {
-                    return Ok(0);
-                }
-                let resp = match server.request(&req.method, req.params) {
-                    Ok(v) => Response::new_ok(req.id, v),
-                    Err((code, msg)) => Response::new_err(req.id, code as i32, msg),
-                };
-                conn.sender.send(Message::Response(resp))?;
-            }
-            Message::Notification(n) => {
-                if n.method == "exit" {
+    let mut server = Server::new(roots.clone());
+    server.publish(conn, &server.all_keys(), None);
+    let (watch_tx, watch_rx) = crossbeam_channel::unbounded::<PathBuf>();
+    let _watcher = start_watcher(&roots, watch_tx);
+    let mut pending: BTreeSet<PathBuf> = BTreeSet::new();
+    let mut deadline: Option<Instant> = None;
+    loop {
+        // Dependents wait for a quiet moment: any queued message or watcher event comes first,
+        // and every pass validates at the then-current revision, so a stale pass never runs.
+        if server.has_pending()
+            && conn.receiver.is_empty()
+            && watch_rx.is_empty()
+            && deadline.is_none_or(|d| d > Instant::now())
+        {
+            server.step_pending(conn);
+            continue;
+        }
+        let save_timer = match server.ids_dirty_since {
+            Some(t) => crossbeam_channel::after(
+                (t + IDS_SAVE_DEBOUNCE).saturating_duration_since(Instant::now()),
+            ),
+            None => crossbeam_channel::never(),
+        };
+        let timer = match deadline {
+            Some(d) => crossbeam_channel::after(d.saturating_duration_since(Instant::now())),
+            None => crossbeam_channel::never(),
+        };
+        crossbeam_channel::select! {
+            recv(conn.receiver) -> msg => {
+                let Ok(msg) = msg else {
+                    server.save_ids();
                     return Ok(1);
+                };
+                match msg {
+                    Message::Request(req) => {
+                        if conn.handle_shutdown(&req)? {
+                            server.save_ids();
+                            return Ok(0);
+                        }
+                        let resp = match server.request(&req.method, req.params) {
+                            Ok(v) => Response::new_ok(req.id, v),
+                            Err((code, msg)) => Response::new_err(req.id, code as i32, msg),
+                        };
+                        conn.sender.send(Message::Response(resp))?;
+                    }
+                    Message::Notification(n) => {
+                        if n.method == "exit" {
+                            server.save_ids();
+                            return Ok(1);
+                        }
+                        if n.method == Initialized::METHOD && can_watch {
+                            register_watchers(conn)?;
+                        }
+                        server.notification(conn, n);
+                    }
+                    Message::Response(_) => {}
                 }
-                if n.method == Initialized::METHOD && can_watch {
-                    register_watchers(conn)?;
-                }
-                server.notification(conn, n);
             }
-            Message::Response(_) => {}
+            recv(watch_rx) -> path => {
+                if let Ok(p) = path {
+                    if watched_file(&p) {
+                        pending.insert(p);
+                        deadline = Some(Instant::now() + WATCH_DEBOUNCE);
+                    }
+                }
+            }
+            recv(save_timer) -> _ => server.save_ids(),
+            recv(timer) -> _ => {
+                deadline = None;
+                let paths = std::mem::take(&mut pending);
+                server.watched(conn, paths);
+            }
         }
     }
-    Ok(1)
+}
+
+/// Watch the workspace roots recursively; every changed path is sent on `tx`. `None` when the
+/// platform watcher cannot start (the client's file watching still applies).
+fn start_watcher(
+    roots: &[PathBuf],
+    tx: crossbeam_channel::Sender<PathBuf>,
+) -> Option<notify::RecommendedWatcher> {
+    use notify::Watcher;
+    let mut w = notify::recommended_watcher(move |res: notify::Result<notify::Event>| {
+        if let Ok(ev) = res {
+            for p in ev.paths {
+                let _ = tx.send(p);
+            }
+        }
+    })
+    .ok()?;
+    let mut any = false;
+    for r in roots {
+        any |= w.watch(r, notify::RecursiveMode::Recursive).is_ok();
+    }
+    any.then_some(w)
+}
+
+/// A `.sysml` or `.kerml` file outside hidden, `node_modules` and `target` directories.
+fn watched_file(p: &Path) -> bool {
+    let ext_ok = p.extension().is_some_and(|e| e == "sysml" || e == "kerml");
+    ext_ok
+        && !p.components().any(|c| {
+            let n = c.as_os_str().to_string_lossy();
+            (n.starts_with('.') && n.len() > 1 && n != "..") || n == "node_modules" || n == "target"
+        })
 }
 
 fn register_watchers(conn: &Connection) -> Result<(), BoxError> {
@@ -134,40 +220,58 @@ fn register_watchers(conn: &Connection) -> Result<(), BoxError> {
 }
 
 struct Server {
-    ws: Workspace,
-    /// Disk content of indexed files, by key.
-    disk: BTreeMap<String, String>,
-    /// Text of open documents.
-    overlay: HashMap<String, String>,
-    /// Parse errors of each workspace document.
-    errors: HashMap<String, Vec<ParseError>>,
+    engine: Engine,
+    /// Keys of the documents the client has open (their text is the editor's).
+    open: HashSet<String>,
     /// Last diagnostics sent per key.
     published: HashMap<String, Vec<Diagnostic>>,
     /// URI as the client or the disk index spelled it, for publishing.
     client_uri: HashMap<String, Uri>,
     /// Disk path of each key.
     paths: HashMap<String, PathBuf>,
+    cache: Option<ParseCache>,
+    /// Documents whose diagnostics are stale after an edit elsewhere (dependents), validated
+    /// in a second pass after the edited documents were published.
+    pending: BTreeSet<String>,
+    /// Stable IDs handed out by the model requests.
+    ids: sysml_core::ids::IdTable,
+    /// Files whose IDs are to be reconciled at the end of the current change.
+    touch: BTreeSet<String>,
+    /// The first workspace root: home of `.sysml/ids.json` and base of the paths stored in it.
+    root: Option<PathBuf>,
+    /// Since when the sidecar has unsaved changes (saved after a quiet moment).
+    ids_dirty_since: Option<Instant>,
 }
+
+/// Dependents validated per step of the second pass.
+const PENDING_CHUNK: usize = 8;
 
 impl Server {
     fn new(roots: Vec<PathBuf>) -> Server {
+        let cache = match std::env::var_os("SYSML_CACHE_DIR") {
+            Some(d) if !d.is_empty() => Some(ParseCache::at(d)),
+            _ if std::env::var_os("SYSML_NO_CACHE").is_some() => None,
+            _ => ParseCache::user_default(),
+        };
         let mut s = Server {
-            ws: Workspace::with_embedded_library(),
-            disk: BTreeMap::new(),
-            overlay: HashMap::new(),
-            errors: HashMap::new(),
+            engine: Engine::new(Workspace::with_embedded_library()),
+            open: HashSet::new(),
             published: HashMap::new(),
             client_uri: HashMap::new(),
             paths: HashMap::new(),
+            cache,
+            pending: BTreeSet::new(),
+            ids: Default::default(),
+            touch: BTreeSet::new(),
+            root: roots.first().cloned(),
+            ids_dirty_since: None,
         };
-        let mut files = Vec::new();
+        let mut found = Vec::new();
         for r in &roots {
-            collect(r, &mut files);
+            collect(r, &mut found);
         }
-        for f in files {
-            let Ok(text) = std::fs::read_to_string(&f) else {
-                continue;
-            };
+        let mut files = Vec::new();
+        for f in found {
             let Ok(url) = url::Url::from_file_path(&f) else {
                 continue;
             };
@@ -177,41 +281,126 @@ impl Server {
             if let Ok(u) = Uri::from_str(url.as_str()) {
                 s.client_uri.insert(key.clone(), u);
             }
-            s.paths.insert(key.clone(), f);
-            s.disk.insert(key.clone(), text);
-            s.load(&key);
+            s.paths.insert(key.clone(), f.clone());
+            files.push((key, f));
         }
+        // Parallel cold index; unchanged files come from the parse cache.
+        s.engine.add_loaded(load_files(&files, s.cache.as_ref()));
+        if let Some(root) = &s.root {
+            let (sc, _warnings) =
+                sysml_core::ids::Sidecar::load(&sysml_core::ids::Sidecar::path_for(root), root)
+                    .unwrap_or_default();
+            s.ids = sysml_core::ids::IdTable::new(sc);
+        }
+        s.touch = s.all_keys().into_iter().collect();
+        s.sync_ids(true);
         s
     }
 
-    fn text_of(&self, uri: &str) -> Option<&String> {
-        self.overlay.get(uri).or_else(|| self.disk.get(uri))
+    /// The path stored in the sidecar for `key`: relative to the first root, `/` separated.
+    fn rel_of(&self, key: &str) -> String {
+        match (self.paths.get(key), &self.root) {
+            (Some(p), Some(r)) => p.strip_prefix(r).map_or_else(
+                |_| key.to_string(),
+                |q| q.to_string_lossy().replace('\\', "/"),
+            ),
+            _ => key.to_string(),
+        }
     }
 
-    /// Reparse `key` from its current text into the workspace, or drop it if it has none.
-    fn load(&mut self, key: &str) {
-        let Some(text) = self.text_of(key).cloned() else {
-            self.ws.remove_document(key);
-            self.errors.remove(key);
+    /// Reconcile the IDs of the files touched since the last call (`all`: also forget sidecar
+    /// files that no longer exist).
+    fn sync_ids(&mut self, all: bool) {
+        let keys = std::mem::take(&mut self.touch);
+        if keys.is_empty() && !all {
             return;
-        };
-        let ext = key.rsplit('.').next().unwrap_or("");
-        let parsed = parse_with(&text, Dialect::from_extension(ext));
-        self.ws.set_document(key, ElementTree::build(&parsed.cst));
-        self.errors.insert(key.to_string(), parsed.errors);
-    }
-
-    /// Re-read `key` from disk (or forget it when the file is gone).
-    fn reload_disk(&mut self, key: &str) {
-        match self.paths.get(key).map(std::fs::read_to_string) {
-            Some(Ok(t)) => {
-                self.disk.insert(key.to_string(), t);
-            }
-            _ => {
-                self.disk.remove(key);
+        }
+        let mut present: Vec<(String, String)> = Vec::new();
+        let mut removed: Vec<(String, String)> = Vec::new();
+        for k in &keys {
+            let rel = self.rel_of(k);
+            if self.engine.ws.slot_of(k).is_some() && self.engine.text(k).is_some() {
+                present.push((k.clone(), rel));
+            } else {
+                removed.push((k.clone(), rel));
             }
         }
-        self.load(key);
+        let stale = if all {
+            let rels: HashSet<String> = present.iter().map(|p| p.1.clone()).collect();
+            self.ids.stale_files(&rels)
+        } else {
+            Vec::new()
+        };
+        let engine = &self.engine;
+        let inputs: Vec<sysml_core::ids::Input> = present
+            .iter()
+            .filter_map(|(k, rel)| {
+                let slot = engine.ws.slot_of(k)?;
+                Some(sysml_core::ids::Input {
+                    key: k,
+                    rel,
+                    tree: engine.ws.tree(slot),
+                    source: engine.text(k)?,
+                })
+            })
+            .collect();
+        let now = sysml_core::ids::live::now_secs();
+        if self.ids.update(&inputs, &removed, &stale, now).is_ok() && self.ids.is_dirty() {
+            self.ids_dirty_since.get_or_insert_with(Instant::now);
+        }
+    }
+
+    /// Write `.sysml/ids.json` when it has unsaved changes.
+    fn save_ids(&mut self) {
+        self.ids_dirty_since = None;
+        if let Some(root) = &self.root {
+            let _ = self.ids.save(&sysml_core::ids::Sidecar::path_for(root));
+        }
+    }
+
+    fn text_of(&self, uri: &str) -> Option<&String> {
+        self.engine.text_string(uri)
+    }
+
+    fn all_keys(&self) -> Vec<String> {
+        let mut keys: Vec<String> = self
+            .engine
+            .ws
+            .workspace_docs()
+            .map(|(_, d)| d.uri.clone())
+            .collect();
+        keys.sort();
+        keys
+    }
+
+    /// Re-read `key` from disk (or forget it when the file is gone), unless the client has it
+    /// open. Returns the keys whose diagnostics may change.
+    fn reload_disk(&mut self, key: &str) -> Vec<String> {
+        if self.open.contains(key) {
+            return Vec::new();
+        }
+        let Some(path) = self.paths.get(key).cloned() else {
+            return Vec::new();
+        };
+        if !path.is_file() {
+            return if self.engine.text(key).is_some() {
+                self.engine.remove(key)
+            } else {
+                Vec::new()
+            };
+        }
+        if let (Some(old), Some(new)) = (
+            self.engine.text(key),
+            std::fs::read_to_string(&path).ok().as_deref(),
+        ) {
+            if old == new {
+                return Vec::new();
+            }
+        }
+        match load_file(key, &path, self.cache.as_ref()) {
+            Some(f) => self.engine.set_parsed(key, f.text, f.parsed),
+            None => Vec::new(),
+        }
     }
 
     /// Drop the diagnostics of a document that no longer has any text.
@@ -220,6 +409,74 @@ impl Server {
             self.send(conn, key, Vec::new());
             self.published.remove(key);
         }
+    }
+
+    /// Apply debounced native watcher events for `paths`.
+    fn watched(&mut self, conn: &Connection, paths: BTreeSet<PathBuf>) {
+        let mut changed = Vec::new();
+        let mut affected = Vec::new();
+        for p in paths {
+            let Ok(url) = url::Url::from_file_path(&p) else {
+                continue;
+            };
+            let Some(key) = key_of_uri(url.as_str()) else {
+                continue;
+            };
+            if let Ok(u) = Uri::from_str(url.as_str()) {
+                self.client_uri.entry(key.clone()).or_insert(u);
+            }
+            self.paths.insert(key.clone(), p.clone());
+            let a = self.reload_disk(&key);
+            self.touch.insert(key.clone());
+            if !a.is_empty() {
+                changed.push(key.clone());
+            }
+            affected.extend(a);
+            self.forget_if_gone(conn, &key);
+        }
+        self.finish(conn, changed, affected);
+    }
+
+    /// Publish the diagnostics of the edited documents at once and announce the change; the
+    /// other affected documents (dependents) are queued for the second pass.
+    fn finish(&mut self, conn: &Connection, mut changed: Vec<String>, mut affected: Vec<String>) {
+        self.touch.extend(changed.iter().cloned());
+        self.touch.extend(affected.iter().cloned());
+        self.sync_ids(false);
+        affected.sort();
+        affected.dedup();
+        changed.sort();
+        changed.dedup();
+        if affected.is_empty() {
+            return;
+        }
+        let first: Vec<String> = changed
+            .iter()
+            .filter(|k| affected.binary_search(k).is_ok())
+            .cloned()
+            .collect();
+        for k in &affected {
+            if !first.contains(k) {
+                self.pending.insert(k.clone());
+            }
+        }
+        for k in &first {
+            self.pending.remove(k);
+        }
+        self.publish(conn, &first, Some((&changed, &affected)));
+    }
+
+    fn has_pending(&self) -> bool {
+        !self.pending.is_empty()
+    }
+
+    /// One chunk of the second pass, validated at the current revision.
+    fn step_pending(&mut self, conn: &Connection) {
+        let keys: Vec<String> = self.pending.iter().take(PENDING_CHUNK).cloned().collect();
+        for k in &keys {
+            self.pending.remove(k);
+        }
+        self.publish(conn, &keys, None);
     }
 
     fn lsp_uri(&self, key: &str) -> Option<Uri> {
@@ -282,15 +539,23 @@ impl Server {
     }
 
     fn request(&self, method: &str, params: Value) -> Result<Value, (ErrorCode, String)> {
-        let bad = |e: serde_json::Error| (ErrorCode::InvalidParams, e.to_string());
         let get = |u: &str| self.text_of(u).map(String::as_str);
-        let skip = self
-            .errors
-            .iter()
-            .filter(|(_, e)| !e.is_empty())
-            .map(|(u, _)| u.clone())
-            .collect();
-        let nav = Nav::new(&self.ws, &get).with_skipped(skip);
+        let skip = self.engine.error_keys().cloned().collect();
+        let nav = Nav::new(&self.engine.ws, &get)
+            .with_skipped(skip)
+            .with_memo(self.engine.take_memo());
+        let result = self.dispatch(&nav, method, params);
+        self.engine.put_memo(nav.into_memo());
+        result
+    }
+
+    fn dispatch(
+        &self,
+        nav: &Nav<'_>,
+        method: &str,
+        params: Value,
+    ) -> Result<Value, (ErrorCode, String)> {
+        let bad = |e: serde_json::Error| (ErrorCode::InvalidParams, e.to_string());
         // The document and byte offset of a text document position request.
         let at = |tdp: &lsp_types::TextDocumentPositionParams| {
             let key = canonical(tdp.text_document.uri.as_str());
@@ -298,6 +563,39 @@ impl Server {
             (key, off)
         };
         match method {
+            "model/tree" | "model/element" | "model/validate" => {
+                let uri_of = |k: &str| {
+                    self.lsp_uri(k)
+                        .map_or_else(|| k.to_string(), |u| u.as_str().to_string())
+                };
+                let str_of = |k: &str| params.get(k).and_then(Value::as_str).map(str::to_string);
+                match method {
+                    "model/tree" => {
+                        let parent = str_of("parent");
+                        sysml_core::model_api::tree(
+                            &self.engine,
+                            &self.ids,
+                            &uri_of,
+                            parent.as_deref(),
+                        )
+                        .ok_or((ErrorCode::InvalidParams, "unknown element id".to_string()))
+                    }
+                    "model/element" => {
+                        let id = str_of("id")
+                            .ok_or((ErrorCode::InvalidParams, "missing id".to_string()))?;
+                        sysml_core::model_api::element(&self.engine, &self.ids, &uri_of, &id)
+                            .ok_or((ErrorCode::InvalidParams, "unknown element id".to_string()))
+                    }
+                    _ => {
+                        let file = str_of("uri").map(|u| canonical(&u));
+                        Ok(sysml_core::model_api::validate(
+                            &self.engine,
+                            &uri_of,
+                            file.as_deref(),
+                        ))
+                    }
+                }
+            }
             "textDocument/definition" => {
                 let p: lsp_types::GotoDefinitionParams =
                     serde_json::from_value(params).map_err(bad)?;
@@ -362,7 +660,8 @@ impl Server {
                 let p: lsp_types::HoverParams = serde_json::from_value(params).map_err(bad)?;
                 let (key, off) = at(&p.text_document_position_params);
                 let text = self.text_of(&key).map(String::as_str).unwrap_or("");
-                let h = off.and_then(|o| sysml_core::assist::hover(&nav, &self.ws, &key, o, text));
+                let h = off
+                    .and_then(|o| sysml_core::assist::hover(nav, &self.engine.ws, &key, o, text));
                 let Some(h) = h else { return Ok(Value::Null) };
                 let mut md = format!("{}\n", fenced(&format!("{} {}", h.kind, h.name)));
                 if let Some(q) = &h.qualified_name {
@@ -393,12 +692,11 @@ impl Server {
                 use sysml_core::assist::CompletionKind as CK;
                 let p: lsp_types::CompletionParams = serde_json::from_value(params).map_err(bad)?;
                 let (key, off) = at(&p.text_document_position);
-                let text = self.text_of(&key).map(String::as_str).unwrap_or("");
                 let manual = p.context.as_ref().is_none_or(|c| {
                     c.trigger_kind != lsp_types::CompletionTriggerKind::TRIGGER_CHARACTER
                 });
                 let done = off
-                    .map(|o| sysml_core::assist::complete(&self.ws, &key, o, text, manual))
+                    .map(|o| self.engine.complete(&key, o, manual))
                     .unwrap_or_default();
                 let incomplete = done.incomplete;
                 let items: Vec<lsp_types::CompletionItem> = done
@@ -469,6 +767,8 @@ impl Server {
     }
 
     fn notification(&mut self, conn: &Connection, n: Notification) {
+        let mut changed = Vec::new();
+        let mut affected = Vec::new();
         match n.method.as_str() {
             DidOpenTextDocument::METHOD => {
                 if let Ok(p) =
@@ -482,8 +782,14 @@ impl Server {
                         self.paths.insert(key.clone(), path);
                     }
                     self.client_uri.insert(key.clone(), raw);
-                    self.overlay.insert(key.clone(), p.text_document.text);
-                    self.load(&key);
+                    self.open.insert(key.clone());
+                    if self.engine.text(&key) != Some(p.text_document.text.as_str()) {
+                        affected = self.engine.set_text(&key, p.text_document.text);
+                        changed.push(key.clone());
+                    }
+                    // An open document is always published, even without problems.
+                    changed.push(key.clone());
+                    affected.push(key);
                 }
             }
             DidChangeTextDocument::METHOD => {
@@ -493,10 +799,12 @@ impl Server {
                     let Some(key) = key_of_uri(p.text_document.uri.as_str()) else {
                         return;
                     };
-                    // Full sync: the last change carries the whole text.
+                    // Full sync: the last change carries the whole text. didChange bypasses
+                    // the file watcher: only this document is reparsed.
                     if let Some(c) = p.content_changes.into_iter().last() {
-                        self.overlay.insert(key.clone(), c.text);
-                        self.load(&key);
+                        self.open.insert(key.clone());
+                        affected = self.engine.set_text(&key, c.text);
+                        changed.push(key);
                     }
                 }
             }
@@ -507,8 +815,9 @@ impl Server {
                     let Some(key) = key_of_uri(p.text_document.uri.as_str()) else {
                         return;
                     };
-                    self.overlay.remove(&key);
-                    self.reload_disk(&key);
+                    self.open.remove(&key);
+                    affected = self.reload_disk(&key);
+                    changed.push(key.clone());
                     self.forget_if_gone(conn, &key);
                 }
             }
@@ -520,52 +829,60 @@ impl Server {
                         let Some(key) = key_of_uri(ev.uri.as_str()) else {
                             continue;
                         };
-                        if ev.typ == FileChangeType::DELETED {
-                            self.disk.remove(&key);
-                        } else if let Some(path) = uri_to_path(ev.uri.as_str()) {
+                        if let Some(path) = uri_to_path(ev.uri.as_str()) {
                             self.client_uri
                                 .entry(key.clone())
                                 .or_insert_with(|| ev.uri.clone());
                             self.paths.insert(key.clone(), path);
-                            self.reload_disk(&key);
                         }
-                        if !self.overlay.contains_key(&key) {
-                            self.load(&key);
-                            self.forget_if_gone(conn, &key);
+                        if ev.typ == FileChangeType::DELETED && !self.open.contains(&key) {
+                            affected.extend(self.engine.remove(&key));
+                        } else {
+                            affected.extend(self.reload_disk(&key));
                         }
+                        changed.push(key.clone());
+                        self.forget_if_gone(conn, &key);
                     }
                 }
             }
             _ => return,
         }
-        self.publish_changed(conn);
+        self.finish(conn, changed, affected);
     }
 
-    /// Validate every workspace document and publish those whose diagnostics changed. A
+    /// Validate `keys` and publish those whose diagnostics changed, then announce the change
+    /// with `model/changed` (the revision, the changed documents and every affected one). A
     /// document never published before is only published when it has problems or is open.
-    fn publish_changed(&mut self, conn: &Connection) {
-        let uris: Vec<String> = self
-            .ws
-            .workspace_docs()
-            .map(|(_, d)| d.uri.clone())
-            .collect();
-        for uri in uris {
-            let Some(text) = self.text_of(&uri) else {
-                continue;
-            };
-            let errors = self.errors.get(&uri).map(Vec::as_slice).unwrap_or(&[]);
-            let diags: Vec<Diagnostic> = validate_document(&self.ws, &uri, text, errors)
-                .into_iter()
-                .map(to_lsp)
-                .collect();
+    fn publish(
+        &mut self,
+        conn: &Connection,
+        keys: &[String],
+        announce: Option<(&[String], &[String])>,
+    ) {
+        for (uri, diags) in self.engine.diagnostics(keys) {
+            let diags: Vec<Diagnostic> = diags.into_iter().map(to_lsp).collect();
             let unchanged = match self.published.get(&uri) {
                 Some(prev) => *prev == diags,
-                None => diags.is_empty() && !self.overlay.contains_key(&uri),
+                None => diags.is_empty() && !self.open.contains(&uri),
             };
             if !unchanged {
                 self.send(conn, &uri, diags.clone());
                 self.published.insert(uri, diags);
             }
+        }
+        if let Some((changed, affected)) = announce {
+            let client = |k: &String| {
+                self.lsp_uri(k)
+                    .map_or_else(|| k.clone(), |u| u.as_str().to_string())
+            };
+            let _ = conn.sender.send(Message::Notification(Notification::new(
+                "model/changed".to_string(),
+                json!({
+                    "revision": self.engine.ws.revision(),
+                    "changed": changed.iter().map(client).collect::<Vec<_>>(),
+                    "affected": affected.iter().map(client).collect::<Vec<_>>(),
+                }),
+            )));
         }
     }
 

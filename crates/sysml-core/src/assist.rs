@@ -203,12 +203,23 @@ fn resolve_chain(r: &Resolver, ws: &Workspace, qual: &str, from: Eid) -> Option<
 /// Names and keywords valid at `offset` of `uri`. `text` is the current document text.
 /// `manual`: completion was invoked by the user, not by a trigger character.
 pub fn complete(ws: &Workspace, uri: &str, offset: usize, text: &str, manual: bool) -> Completions {
+    complete_with(ws, &Resolver::new(ws), uri, offset, text, manual)
+}
+
+/// [`complete`] with a caller-owned resolver (kept across requests of one workspace revision).
+pub fn complete_with(
+    ws: &Workspace,
+    r: &Resolver,
+    uri: &str,
+    offset: usize,
+    text: &str,
+    manual: bool,
+) -> Completions {
     let b = text.as_bytes();
     let offset = offset.min(b.len());
     if in_trivia(text, offset) {
         return Completions::default();
     }
-    let r = Resolver::new(ws);
     let mut start = offset;
     while start > 0 && is_name_char(b[start - 1]) {
         start -= 1;
@@ -247,8 +258,8 @@ pub fn complete(ws: &Workspace, uri: &str, offset: usize, text: &str, manual: bo
         let qual = &text[q..start - n];
         let from = scope.or_else(|| ws.doc_roots(ws.slot_of(uri)?).next());
         if let Some(from) = from {
-            if let Some(target) = resolve_chain(&r, ws, qual, from) {
-                for m in reachable(&r, ws, target) {
+            if let Some(target) = resolve_chain(r, ws, qual, from) {
+                for m in reachable(r, ws, target) {
                     if let Some(c) = item(ws, m, "") {
                         push(c, &mut out);
                     }
@@ -262,7 +273,7 @@ pub fn complete(ws: &Workspace, uri: &str, offset: usize, text: &str, manual: bo
     }
     let mut cur = scope;
     while let Some(c) = cur {
-        for m in reachable(&r, ws, c) {
+        for m in reachable(r, ws, c) {
             if let Some(it) = item(ws, m, "") {
                 push(it, &mut out);
             }
@@ -277,7 +288,7 @@ pub fn complete(ws: &Workspace, uri: &str, offset: usize, text: &str, manual: bo
                 continue;
             }
             if let Some(t) = r.resolve(&info.target, c) {
-                for x in reachable(&r, ws, t) {
+                for x in reachable(r, ws, t) {
                     if let Some(it) = item(ws, x, "") {
                         push(it, &mut out);
                     }

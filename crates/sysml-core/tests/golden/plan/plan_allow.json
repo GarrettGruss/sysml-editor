@@ -1,0 +1,122 @@
+[
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml redefine \"Dynamics::dyn2\" {\"memberRef\":{\"nth\":0,\"qn\":\"Dynamics::StraightLineVehicleDynamics::dt\",\"uri\":\"file:///ws/fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml\"},\"multiplicity\":\"1\",\"value\":\"5\"}",
+  "reason": "`in attribute x` has direction `in`: the grammar allows featureDirection in refPrefix of every usage (SysMLv2Parser.g4 basicUsagePrefix); the TypeScript model drops it",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml setDirection \"Dynamics::StraightLineVehicleDynamics::dt\" {\"direction\":\"in\"}",
+  "reason": "`in attribute x` has direction `in`: the grammar allows featureDirection in refPrefix of every usage (SysMLv2Parser.g4 basicUsagePrefix); the TypeScript model drops it",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml setDirection \"Dynamics::dyn1::tm\" {\"direction\":\"in\"}",
+  "reason": "`in attribute x` has direction `in`: the grammar allows featureDirection in refPrefix of every usage (SysMLv2Parser.g4 basicUsagePrefix); the TypeScript model drops it",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Vehicle Analysis Demo.sysml setType \"'Vehicle Analysis Demo'::VehicleQuantities::DistancePerVolumeUnit::volumePF\" {\"type\":\"ScalarValues::Real\"}",
+  "reason": "removing the old type drops names its body redefines through it (`:>> quantity`, `:>> exponent` would no longer resolve); the new resolution check refuses, TypeScript has no such check",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml setVisibility \"ProductSelection_UnownedEnds_SysML::SingleProductSelection::cart\" {\"visibility\":\"private\"}",
+  "reason": "`end` feature: the keyword goes in front of `end` (endUsagePrefix allows no visibility after it); TypeScript inserts after `end` and refuses on its own syntax error",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/VehicleGeometryAndCoordinateFrames.sysml delete \"VehicleGeometryAndCoordinateFrames::vehicle::leftFrontWheel\" {}",
+  "reason": "only the informational unjudged-reference count differs (Rust 4 and 3, TS 8 and 7): Rust now follows library supertypes and resolves more tokens (`:>> elements` of Array); the planned edits are identical, so neither side is wrong",
+  "side": "neither"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/VehicleGeometryAndCoordinateFrames.sysml delete \"VehicleGeometryAndCoordinateFrames::vehicle::rightFrontWheel::coordinateFrame::transformation\" {}",
+  "reason": "only the informational unjudged-reference count differs (Rust 4 and 3, TS 8 and 7): Rust now follows library supertypes and resolves more tokens (`:>> elements` of Array); the planned edits are identical, so neither side is wrong",
+  "side": "neither"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/VehicleGeometryAndCoordinateFrames.sysml subset \"VehicleGeometryAndCoordinateFrames::vehicle::rightRearWheel\" {\"targetRef\":{\"nth\":0,\"qn\":\"VehicleGeometryAndCoordinateFrames::vehicle::chassis\",\"uri\":\"file:///ws/fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/VehicleGeometryAndCoordinateFrames.sysml\"}}",
+  "reason": "the new subsetting would capture `coordinateFrame` at line 122 (it would resolve to chassis::coordinateFrame); the new resolution check refuses, TypeScript has no such check",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Metadata Examples/RequirementMetadataExample.sysml setVisibility \"RequirementMetadataExample::deliverPayload::payloadMassLimit\" {\"visibility\":\"private\"}",
+  "reason": "`assume`/`require` member: visibility goes before the keyword; TypeScript inserts after it and refuses on its own syntax error",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml rename \"ActionTest::S\" {\"newName\":\"New Name\"}",
+  "reason": "`then accept S;` payload type is a reference to S; Rust renames it, TypeScript misses it",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml delete \"ConjugationTest::A::p2\" {}",
+  "reason": "deleting an `end` feature removes the `end` keyword with it (intentional improvement); TypeScript leaves `end` behind and refuses on its own syntax error",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml delete \"ConjugationTest::B\" {}",
+  "reason": "feature chains `::> p.p2` in connection/interface ends: Rust resolves them, TypeScript leaves them unjudged and misses the reference (counts and renamed ends differ)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml delete \"ConjugationTest::B1::a::p3\" {}",
+  "reason": "deleting an `end` feature removes the `end` keyword with it (intentional improvement); TypeScript leaves `end` behind and refuses on its own syntax error",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml delete \"ConjugationTest::B1::p::p2\" {}",
+  "reason": "feature chains `::> p.p2` in connection/interface ends: Rust resolves them, TypeScript leaves them unjudged and misses the reference (counts and renamed ends differ)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml delete \"ConjugationTest::B::p2\" {}",
+  "reason": "feature chains `::> p.p2` in connection/interface ends: Rust resolves them, TypeScript leaves them unjudged and misses the reference (counts and renamed ends differ)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml delete \"ConjugationTest::I::p1\" {}",
+  "reason": "feature chains `::> p.p2` in connection/interface ends: Rust resolves them, TypeScript leaves them unjudged and misses the reference (counts and renamed ends differ)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml rename \"ConjugationTest::A::p2\" {\"newName\":\"p2Renamed\"}",
+  "reason": "feature chains `::> p.p2` in connection/interface ends: Rust resolves them, TypeScript leaves them unjudged and misses the reference (counts and renamed ends differ)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml rename \"ConjugationTest::B1::a::p3\" {\"newName\":\"p3Renamed\"}",
+  "reason": "feature chains `::> p.p2` in connection/interface ends: Rust resolves them, TypeScript leaves them unjudged and misses the reference (counts and renamed ends differ)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml rename \"ConjugationTest::B1::p::p2\" {\"newName\":\"p2Renamed\"}",
+  "reason": "feature chains `::> p.p2` in connection/interface ends: Rust resolves them, TypeScript leaves them unjudged and misses the reference (counts and renamed ends differ)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml rename \"ConjugationTest::B::p2\" {\"newName\":\"p2Renamed\"}",
+  "reason": "feature chains `::> p.p2` in connection/interface ends: Rust resolves them, TypeScript leaves them unjudged and misses the reference (counts and renamed ends differ)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml rename \"ConjugationTest::I::p1\" {\"newName\":\"p1Renamed\"}",
+  "reason": "feature chains `::> p.p2` in connection/interface ends: Rust resolves them, TypeScript leaves them unjudged and misses the reference (counts and renamed ends differ)",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml setVisibility \"ConjugationTest::A::p2\" {\"visibility\":\"private\"}",
+  "reason": "`end` feature: the keyword goes in front of `end` (endUsagePrefix allows no visibility after it); TypeScript inserts after `end` and refuses on its own syntax error",
+  "side": "rust"
+ },
+ {
+  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml setVisibility \"ConjugationTest::B1::a::p3\" {\"visibility\":\"private\"}",
+  "reason": "`end` feature: the keyword goes in front of `end` (endUsagePrefix allows no visibility after it); TypeScript inserts after `end` and refuses on its own syntax error",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/plan-corpus setVisibility \"Variability::Choice::left\" {\"visibility\":\"private\"}",
+  "reason": "`variant` member: visibility goes before `variant`; TypeScript inserts after it and refuses on its own syntax error",
+  "side": "rust"
+ }
+]
