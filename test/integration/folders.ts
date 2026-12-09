@@ -34,7 +34,9 @@ export function foldersTests(c: Ctx): Test[] {
       await sleep(50);
     }
   };
-  const indexed = (...parts: string[]) => api.model.index.uris().some((u) => u.endsWith("/tmp-tree/" + parts.join("/")));
+  /** The file is in the model with its elements (every file these tests write declares some): a file read while still empty is not. */
+  const indexed = (...parts: string[]) =>
+    api.model.index.uris().some((u) => u.endsWith("/tmp-tree/" + parts.join("/")) && (api.model.index.getDocument(u) as { model?: { roots: unknown[] } } | undefined)?.model?.roots.length !== 0);
   const dump = async (n: ModelNode | undefined, depth: number, indent = ""): Promise<string[]> => {
     const out: string[] = [];
     for (const k of await kids(n)) {

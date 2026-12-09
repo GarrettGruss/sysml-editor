@@ -557,6 +557,29 @@ fn new_folder_with_file_is_loaded_and_announced() {
     c.stop();
 }
 
+/// `rm` then re-create of the same path: the client's delete notice can arrive after the new file was read. It must
+/// not drop the new file (the Model view search then found nothing in it, #548).
+#[test]
+fn late_delete_notice_of_a_recreated_file_keeps_it() {
+    let dir = tmp("wf-late-del");
+    let f = dir.join("m.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    let mut c = Client::start(&dir);
+    assert!(has(&c.tree(), &u));
+    std::fs::remove_file(&f).unwrap();
+    std::fs::write(&f, GOOD).unwrap();
+    // The server's own watcher has seen both by now; the client's notice of the deletion arrives after that.
+    std::thread::sleep(Duration::from_millis(1000));
+    watched(&c, &u, 3);
+    std::thread::sleep(Duration::from_millis(300));
+    assert!(
+        has(&c.tree(), &u),
+        "the late delete notice dropped the re-created file"
+    );
+    c.stop();
+}
+
 /// A file read while still empty (created, then written) is announced again when its text arrives, though nothing
 /// refers to it: the client's mirror must not keep the empty model.
 #[test]
