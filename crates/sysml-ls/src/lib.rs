@@ -30,6 +30,8 @@ use sysml_core::pipeline::{load_file, load_files};
 use sysml_core::validate::Severity;
 use sysml_core::workspace::Workspace;
 
+mod plan;
+
 /// Quiet period of the file watcher before its events are applied (design D130).
 /// Quiet period before `.sysml/ids.json` is written after IDs changed.
 const IDS_SAVE_DEBOUNCE: Duration = Duration::from_millis(1000);
@@ -119,13 +121,13 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
         crossbeam_channel::select! {
             recv(conn.receiver) -> msg => {
                 let Ok(msg) = msg else {
-                    server.save_ids();
+                    server.save_ids(true);
                     return Ok(1);
                 };
                 match msg {
                     Message::Request(req) => {
                         if conn.handle_shutdown(&req)? {
-                            server.save_ids();
+                            server.save_ids(true);
                             return Ok(0);
                         }
                         let resp = match server.request(&req.method, req.params) {
@@ -136,11 +138,25 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
                     }
                     Message::Notification(n) => {
                         if n.method == "exit" {
-                            server.save_ids();
+                            server.save_ids(true);
                             return Ok(1);
                         }
                         if n.method == Initialized::METHOD && can_watch {
                             register_watchers(conn)?;
+                        }
+                        // An explicit notice of changed files takes precedence: those files are read now, so
+                        // a watcher event of the same files must not later split them into other revisions.
+                        if n.method == DidChangeWatchedFiles::METHOD {
+                            if let Ok(p) = serde_json::from_value::<lsp_types::DidChangeWatchedFilesParams>(n.params.clone()) {
+                                for ev in &p.changes {
+                                    if let Some(path) = uri_to_path(ev.uri.as_str()) {
+                                        pending.remove(&path);
+                                    }
+                                }
+                                if pending.is_empty() {
+                                    deadline = None;
+                                }
+                            }
                         }
                         server.notification(conn, n);
                     }
@@ -155,7 +171,7 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
                     }
                 }
             }
-            recv(save_timer) -> _ => server.save_ids(),
+            recv(save_timer) -> _ => server.save_ids(false),
             recv(timer) -> _ => {
                 deadline = None;
                 let paths = std::mem::take(&mut pending);
@@ -241,6 +257,8 @@ struct Server {
     root: Option<PathBuf>,
     /// Since when the sidecar has unsaved changes (saved after a quiet moment).
     ids_dirty_since: Option<Instant>,
+    /// Version of each open document, as the client last sent it.
+    versions: HashMap<String, i32>,
 }
 
 /// Dependents validated per step of the second pass.
@@ -265,6 +283,7 @@ impl Server {
             touch: BTreeSet::new(),
             root: roots.first().cloned(),
             ids_dirty_since: None,
+            versions: HashMap::new(),
         };
         let mut found = Vec::new();
         for r in &roots {
@@ -351,10 +370,17 @@ impl Server {
     }
 
     /// Write `.sysml/ids.json` when it has unsaved changes.
-    fn save_ids(&mut self) {
+    fn save_ids(&mut self, shutdown: bool) {
         self.ids_dirty_since = None;
+        let now = sysml_core::ids::live::now_secs();
         if let Some(root) = &self.root {
-            let _ = self.ids.save(&sysml_core::ids::Sidecar::path_for(root));
+            let _ = self
+                .ids
+                .save(&sysml_core::ids::Sidecar::path_for(root), now, shutdown);
+        }
+        // Pending tombstones expire by time: come back to commit them.
+        if !shutdown && self.ids.has_pending() {
+            self.ids_dirty_since = Some(Instant::now());
         }
     }
 
@@ -596,6 +622,9 @@ impl Server {
                     }
                 }
             }
+            "model/plan" => self.plan_request(&params),
+            "model/preview" => self.preview_request(&params),
+            "model/diagram" => self.diagram_request(&params),
             "sysml/tool" => {
                 // The agent tools (design D128): `{name, arguments}`. A write tool also returns
                 // its plan (edits as byte offsets) for the client to apply. `trusted` is the
@@ -825,6 +854,7 @@ impl Server {
                     }
                     self.client_uri.insert(key.clone(), raw);
                     self.open.insert(key.clone());
+                    self.versions.insert(key.clone(), p.text_document.version);
                     if self.engine.text(&key) != Some(p.text_document.text.as_str()) {
                         affected = self.engine.set_text(&key, p.text_document.text);
                         changed.push(key.clone());
@@ -845,6 +875,7 @@ impl Server {
                     // the file watcher: only this document is reparsed.
                     if let Some(c) = p.content_changes.into_iter().last() {
                         self.open.insert(key.clone());
+                        self.versions.insert(key.clone(), p.text_document.version);
                         affected = self.engine.set_text(&key, c.text);
                         changed.push(key);
                     }
@@ -858,6 +889,7 @@ impl Server {
                         return;
                     };
                     self.open.remove(&key);
+                    self.versions.remove(&key);
                     affected = self.reload_disk(&key);
                     changed.push(key.clone());
                     self.forget_if_gone(conn, &key);

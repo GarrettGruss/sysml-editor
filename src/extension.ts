@@ -33,7 +33,8 @@ import { registerDiagramDiagnostics } from "./diagnostics/diagram-publisher.js";
 import { MarkdownPreview } from "./markdown/preview.js";
 import { showError, showInfo } from "./ui-messages.js";
 import { RustTreeProvider } from "./client/model-tree.js";
-import { RustModelTree } from "./client/model-requests.js";
+import { RustModelTree, type TreeNodeDto } from "./client/model-requests.js";
+import { ServerPlanner } from "./client/plan-requests.js";
 import { startCompare, type CompareHandle } from "./client/compare-glue.js";
 import { configuredCore, promptReloadOnCoreChange, startRustClient, type RustClient } from "./client/index.js";
 
@@ -49,6 +50,10 @@ export interface TestApi {
   view: vscode.TreeView<ModelNode>;
   agent: AgentIntegration;
   diagram: DiagramTestApi;
+  /** How many model/plan requests the Rust planner has sent (rust core only). */
+  planCount(): number;
+  /** Edits planned by the TypeScript planner while the Rust core is on (must stay empty). */
+  localPlans(): string[];
   dnd: ModelTreeDragAndDrop;
   /** The model-changing operations shared by the tree, the diagrams and the agent tools. */
   edit: ModelService;
@@ -91,6 +96,9 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const modelHost = new VsCodeModelHost(model, diagrams, files, (m) => log.warn(m), logger);
   const edit = new ModelService(modelHost, logger);
   modelHost.service = edit;
+  if (rustClient) diagrams.serverDiagramMs = async (uri) => (await rustClient.requests.raw<{ server_ms: number }>("model/diagram", { uri })).server_ms;
+  // With sysml.core rust the Rust server plans the model edits (D133); the apply, save and undo path stays this one.
+  if (rustClient) modelHost.planner = new ServerPlanner((m, p) => rustClient.requests.raw(m, p), () => Object.fromEntries(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.uri.scheme === "file" && /\.(sysml|kerml)$/i.test(d.uri.path)).map((d) => [d.uri.toString(), d.version])));
   provider.editBlocker = (uri) => edit.blockedReason(uri);
   diagrams.editBlocker = (uri) => edit.blockedReason(uri);
   const actions = new ModelActions(edit, model.index, () => diagrams.ui);
@@ -333,7 +341,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   };
   const markdown = new MarkdownPreview(model);
   context.subscriptions.push(markdown);
-  return { rustClient, compare, rustTree, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  return { rustClient, compare, rustTree, planCount: () => modelHost.planner?.count ?? 0, localPlans: () => [...modelHost.localPlans], extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}

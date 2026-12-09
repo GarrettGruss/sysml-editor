@@ -320,3 +320,99 @@ fn conflict_marker_file_is_salvaged() {
     assert_eq!(sc.elements["e_00000000000b"].file, "a.sysml");
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+mod split_move {
+    use super::*;
+    use crate::ids::live::{IdTable, Input};
+
+    const A_FULL: &str = "package A { part def Keep; part def Wheel { attribute r : Real; } }";
+    const A_CUT: &str = "package A { part def Keep; }";
+    const B_EMPTY: &str = "package B { }";
+    const B_WHEEL: &str = "package B { part def Wheel { attribute r : Real; } }";
+
+    fn step(t: &mut IdTable, files: &[(&str, &str)], now: u64) {
+        let trees: Vec<ElementTree> = files.iter().map(|(_, s)| tree(s)).collect();
+        let ins: Vec<Input> = files
+            .iter()
+            .zip(&trees)
+            .map(|((k, s), tr)| Input {
+                key: k,
+                rel: k,
+                tree: tr,
+                source: s,
+            })
+            .collect();
+        t.update(&ins, &[], &[], now).unwrap();
+    }
+
+    fn named(t: &IdTable, key: &str, src: &str, name: &str) -> String {
+        let tr = tree(src);
+        let i = tr
+            .elements
+            .iter()
+            .position(|e| e.name.as_deref() == Some(name))
+            .unwrap();
+        t.id_of(key, i).unwrap().to_string()
+    }
+
+    fn start() -> (IdTable, String) {
+        let mut t = IdTable::default();
+        step(&mut t, &[("a", A_FULL), ("b", B_EMPTY)], 100);
+        let id = named(&t, "a", A_FULL, "Wheel");
+        (t, id)
+    }
+
+    #[test]
+    fn move_over_two_revisions_keeps_id() {
+        let (mut t, id) = start();
+        step(&mut t, &[("a", A_CUT)], 110);
+        assert!(t.has_pending());
+        step(&mut t, &[("b", B_WHEEL)], 111);
+        assert_eq!(named(&t, "b", B_WHEEL, "Wheel"), id);
+        assert!(!t.has_pending());
+        assert!(t.sidecar().tombstones.is_empty());
+    }
+
+    #[test]
+    fn add_after_window_gets_new_id() {
+        let (mut t, id) = start();
+        step(&mut t, &[("a", A_CUT)], 110);
+        step(&mut t, &[("b", B_WHEEL)], 113);
+        assert_ne!(named(&t, "b", B_WHEEL, "Wheel"), id);
+        assert!(t.sidecar().tombstones.contains_key(&id));
+    }
+
+    #[test]
+    fn rename_in_one_file_is_unaffected() {
+        let (mut t, id) = start();
+        let renamed = "package A { part def Keep; part def Tyre { attribute r : Real; } }";
+        step(&mut t, &[("a", renamed)], 110);
+        assert!(!t.has_pending());
+        assert_eq!(named(&t, "a", renamed, "Tyre"), id);
+    }
+
+    #[test]
+    fn pending_is_not_written_as_final_and_restart_keeps_state() {
+        let dir = std::env::temp_dir().join(format!("sysml-pend-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("ids.json");
+        let (mut t, id) = start();
+        step(&mut t, &[("a", A_CUT)], 110);
+        t.save(&p, 111, false).unwrap();
+        let sc = Sidecar::load(&p, &dir).unwrap().0;
+        assert!(sc.tombstones.is_empty());
+        assert!(sc.elements.contains_key(&id));
+        // Restart inside the window: both files reconcile in one revision, the ID survives.
+        let mut t2 = IdTable::new(sc);
+        step(&mut t2, &[("a", A_CUT), ("b", B_WHEEL)], 112);
+        assert_eq!(named(&t2, "b", B_WHEEL, "Wheel"), id);
+        // Shutdown commits what is still pending.
+        t.save(&p, 112, true).unwrap();
+        assert!(Sidecar::load(&p, &dir)
+            .unwrap()
+            .0
+            .tombstones
+            .contains_key(&id));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

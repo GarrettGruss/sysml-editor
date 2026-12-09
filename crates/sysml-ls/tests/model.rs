@@ -270,6 +270,9 @@ fn rename_and_move_keep_ids_and_restart_reads_the_sidecar() {
         json!({"textDocument": {"uri": ua}}),
     );
     c.request("model/tree", json!({})); // the close is processed before the disk changes again
+                                        // The file watcher has reported the first write (it reports after a quiet moment) before the next writes,
+                                        // so it cannot report the two files of the move as separate revisions.
+    std::thread::sleep(std::time::Duration::from_millis(400));
     std::fs::write(
         &a,
         "package A {\n  part def Auto { part wheel : Wheel[4]; }\n}\n",
@@ -316,5 +319,44 @@ fn element_has_documentation() {
     let car = id_of(&mut c, &roots["nodes"][0]["id"], "Car");
     let el = c.request("model/element", json!({"id": car}));
     assert_eq!(el["documentation"], "The car.\nTwo lines.");
+    c.stop();
+}
+
+#[test]
+fn move_split_over_two_watcher_events_keeps_id() {
+    let dir = tmp("msplit");
+    let (a, b) = (dir.join("a.sysml"), dir.join("b.sysml"));
+    std::fs::write(
+        &a,
+        "package A {\n  part def Wheel { attribute radius : Real; }\n}\n",
+    )
+    .unwrap();
+    std::fs::write(&b, "package B {\n}\n").unwrap();
+    let mut c = Client::start(&dir);
+    let roots = c.request("model/tree", json!({}));
+    let wheel = id_of(&mut c, &roots["nodes"][0]["id"], "Wheel");
+    let (ua, ub) = (
+        format!("file://{}", a.display()),
+        format!("file://{}", b.display()),
+    );
+    std::fs::write(&a, "package A {\n}\n").unwrap();
+    c.notify(
+        "workspace/didChangeWatchedFiles",
+        json!({"changes": [{"uri": ua, "type": 2}]}),
+    );
+    c.changed();
+    std::thread::sleep(std::time::Duration::from_millis(1000));
+    std::fs::write(
+        &b,
+        "package B {\n  part def Wheel { attribute radius : Real; }\n}\n",
+    )
+    .unwrap();
+    c.notify(
+        "workspace/didChangeWatchedFiles",
+        json!({"changes": [{"uri": ub, "type": 2}]}),
+    );
+    c.changed();
+    let moved = c.request("model/element", json!({"id": wheel}));
+    assert_eq!(moved["qualifiedName"], "B::Wheel");
     c.stop();
 }
