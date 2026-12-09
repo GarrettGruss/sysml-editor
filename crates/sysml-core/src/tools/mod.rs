@@ -8,8 +8,8 @@
 //! The result text of a write tool describes the edit as the TypeScript tools do.
 //!
 //! Left to the editor and not served by the core (design D128): `sysml_ui_*`, screenshots,
-//! editor context and the live webview tools. Tools that need diagram files or the DoDAF library
-//! text are reported as not yet available in the core; see [`CORE_TOOLS`].
+//! editor context and diagram images (`includeImage`), which only the webview renders. Diagram
+//! files are read from `Project::diagrams` as closed diagrams; see [`CORE_TOOLS`].
 
 mod behavior_tools;
 mod diagram_model;
