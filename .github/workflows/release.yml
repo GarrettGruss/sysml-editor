@@ -19,12 +19,12 @@ jobs:
     name: binary ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         include:
           - { target: linux-x64, os: ubuntu-latest, triple: x86_64-unknown-linux-musl, exe: "" }
           - { target: linux-arm64, os: ubuntu-24.04-arm, triple: aarch64-unknown-linux-musl, exe: "" }
-          - { target: darwin-x64, os: macos-13, triple: x86_64-apple-darwin, exe: "" }
+          - { target: darwin-x64, os: macos-15-intel, triple: x86_64-apple-darwin, exe: "" }
           - { target: darwin-arm64, os: macos-14, triple: aarch64-apple-darwin, exe: "" }
           - { target: win32-x64, os: windows-latest, triple: x86_64-pc-windows-msvc, exe: ".exe" }
           - { target: win32-arm64, os: windows-11-arm, triple: aarch64-pc-windows-msvc, exe: ".exe" }
