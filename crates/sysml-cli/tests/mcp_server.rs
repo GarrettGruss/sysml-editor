@@ -169,7 +169,7 @@ impl Editor {
         e.request(
             "initialize",
             json!({ "capabilities": {}, "initializationOptions": opts,
-                    "workspaceFolders": [{ "uri": format!("file://{}", ws.path()), "name": "w" }] }),
+                    "workspaceFolders": [{ "uri": file_uri(&ws.0), "name": "w" }] }),
         );
         e.notify("initialized", json!({}));
         if let Some(text) = buffer {
