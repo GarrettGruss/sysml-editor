@@ -61,7 +61,7 @@ Each phase ships something usable. Each numbered task is one PR with its own ver
 - [x] 5.2b Contract test that CLI and MCP return the same result for each model operation (D136); verify it fails when one side is altered
 - [ ] 5.2c Rewrite skills and `sysml_guide` topics to teach CLI first and MCP for UI and live-session tools (D136); verify with a skills test and an acceptance case
 - [x] 5.2d Fill the Examples of every command and subcommand from `HelpExamples` in `schemas/cli.schema.json`; verify with a test that parses every example against the command's flags and requires a `--format json` example where data is returned
-- [ ] 5.3 Release assets, `curl | sh` installer and signing; verify `sysml --version` equals the extension version
+- [x] 5.3 Release assets, `curl | sh` installer and signing; verify `sysml --version` equals the extension version
 - [x] 5.3a npm shim packages: dropped, OQ1 decided A (no npm package)
 - [ ] 5.4 Flip the default to `rust` once D131 criteria hold for two releases; verify acceptance cases
 
