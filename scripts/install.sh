@@ -91,3 +91,6 @@ if [ "$want_ext" = 1 ] && [ -n "$vsix" ] && [ -f "$src/$vsix" ]; then
   if code --install-extension "$src/$vsix" --force; then ext="installed"; else ext="FAILED"; echo "Warning: 'code --install-extension' failed." >&2; fi
 fi
 echo "Summary: $("$dest/sysml" --version 2>/dev/null || echo sysml) installed; extension $ext."
+echo "Next steps:"
+echo "  sysml skills                          # install the agent skills for your user"
+echo "  cd <project> && sysml mcp install     # register the MCP bridge for a project"
