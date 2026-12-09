@@ -56,6 +56,11 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
             work_done_progress_options: Default::default(),
         })),
         document_symbol_provider: Some(OneOf::Left(true)),
+        hover_provider: Some(lsp_types::HoverProviderCapability::Simple(true)),
+        completion_provider: Some(lsp_types::CompletionOptions {
+            trigger_characters: Some(vec![".".to_string(), ":".to_string()]),
+            ..Default::default()
+        }),
         workspace_symbol_provider: Some(OneOf::Left(true)),
         ..Default::default()
     };
@@ -352,6 +357,71 @@ impl Server {
                     ..Default::default()
                 };
                 Ok(serde_json::to_value(we).unwrap_or(Value::Null))
+            }
+            "textDocument/hover" => {
+                let p: lsp_types::HoverParams = serde_json::from_value(params).map_err(bad)?;
+                let (key, off) = at(&p.text_document_position_params);
+                let text = self.text_of(&key).map(String::as_str).unwrap_or("");
+                let h = off.and_then(|o| sysml_core::assist::hover(&nav, &self.ws, &key, o, text));
+                let Some(h) = h else { return Ok(Value::Null) };
+                let mut md = format!("```sysml\n{} {}\n```", h.kind, h.name);
+                if let Some(q) = &h.qualified_name {
+                    md.push_str(&format!("\n\n`{q}`"));
+                }
+                for (label, t) in &h.relations {
+                    md.push_str(&format!("\n\n{label}: `{t}`"));
+                }
+                if let Some(m) = &h.multiplicity {
+                    md.push_str(&format!("\n\nmultiplicity: `{m}`"));
+                }
+                if let Some(d) = &h.doc {
+                    md.push_str(&format!("\n\n{d}"));
+                }
+                if h.library {
+                    md.push_str("\n\n_standard library_");
+                }
+                let hover = lsp_types::Hover {
+                    contents: lsp_types::HoverContents::Markup(lsp_types::MarkupContent {
+                        kind: lsp_types::MarkupKind::Markdown,
+                        value: md,
+                    }),
+                    range: Some(self.range(&key, h.start, h.end)),
+                };
+                Ok(serde_json::to_value(hover).unwrap_or(Value::Null))
+            }
+            "textDocument/completion" => {
+                use sysml_core::assist::CompletionKind as CK;
+                let p: lsp_types::CompletionParams = serde_json::from_value(params).map_err(bad)?;
+                let (key, off) = at(&p.text_document_position);
+                let text = self.text_of(&key).map(String::as_str).unwrap_or("");
+                let items: Vec<lsp_types::CompletionItem> = off
+                    .map(|o| sysml_core::assist::complete(&self.ws, &key, o, text))
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|c| lsp_types::CompletionItem {
+                        label: c.label,
+                        kind: Some(match c.kind {
+                            CK::Keyword => lsp_types::CompletionItemKind::KEYWORD,
+                            CK::Symbol(SymKind::Package) => lsp_types::CompletionItemKind::MODULE,
+                            CK::Symbol(SymKind::Definition) => lsp_types::CompletionItemKind::CLASS,
+                            CK::Symbol(SymKind::EnumDefinition) => {
+                                lsp_types::CompletionItemKind::ENUM
+                            }
+                            CK::Symbol(SymKind::InterfaceDefinition) => {
+                                lsp_types::CompletionItemKind::INTERFACE
+                            }
+                            CK::Symbol(SymKind::Attribute) => {
+                                lsp_types::CompletionItemKind::PROPERTY
+                            }
+                            CK::Symbol(SymKind::Action) => lsp_types::CompletionItemKind::FUNCTION,
+                            CK::Symbol(_) => lsp_types::CompletionItemKind::FIELD,
+                        }),
+                        detail: c.detail,
+                        insert_text: c.insert,
+                        ..Default::default()
+                    })
+                    .collect();
+                Ok(serde_json::to_value(items).unwrap_or(Value::Null))
             }
             "textDocument/documentSymbol" => {
                 let p: lsp_types::DocumentSymbolParams =

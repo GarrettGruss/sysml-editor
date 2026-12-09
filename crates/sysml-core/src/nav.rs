@@ -764,7 +764,7 @@ fn subsequence(q: &str, s: &str) -> bool {
     q.chars().all(|c| it.any(|x| x == c))
 }
 
-fn sym_kind(kind: &str) -> SymKind {
+pub(crate) fn sym_kind(kind: &str) -> SymKind {
     match kind {
         "package" | "library package" => SymKind::Package,
         "enum def" => SymKind::EnumDefinition,

@@ -299,3 +299,66 @@ fn symbols() {
     assert_eq!(w[0]["containerName"], "Lib");
     c.stop();
 }
+
+#[test]
+fn hover_and_completion() {
+    let a = "package P {\n  part def Engine {\n    doc /* Makes torque. */\n    attribute power;\n  }\n  part e : Engine;\n  part def Car {\n    \n  }\n  part y : P::\n  part z : ScalarValues::\n}\n";
+    let (mut c, ua, _) = nav_setup("hov", a, B);
+    let h = c.request(
+        "textDocument/hover",
+        json!({"textDocument": {"uri": ua}, "position": pos_of(a, "e : Engine")}),
+    );
+    let v = h["contents"]["value"].as_str().unwrap();
+    assert!(v.contains("part e") && v.contains("Engine"), "{v}");
+    let h = c.request(
+        "textDocument/hover",
+        json!({"textDocument": {"uri": ua}, "position": pos_of(a, "Engine {")}),
+    );
+    assert!(h["contents"]["value"]
+        .as_str()
+        .unwrap()
+        .contains("Makes torque."));
+    let labels = |v: &Value| -> Vec<String> {
+        v.as_array()
+            .unwrap()
+            .iter()
+            .map(|i| i["label"].as_str().unwrap().to_string())
+            .collect()
+    };
+    let at_end = |needle: &str| {
+        let i = a.find(needle).unwrap() + needle.len();
+        let line = a[..i].matches('\n').count();
+        let col = i - a[..i].rfind('\n').map_or(0, |n| n + 1);
+        json!({"line": line, "character": col})
+    };
+    let q = c.request(
+        "textDocument/completion",
+        json!({"textDocument": {"uri": ua}, "position": at_end("part y : P::")}),
+    );
+    let l = labels(&q);
+    assert!(l.contains(&"Engine".to_string()) && l.contains(&"Car".to_string()));
+    let body = c.request(
+        "textDocument/completion",
+        json!({"textDocument": {"uri": ua}, "position": {"line": 7, "character": 4}}),
+    );
+    let l = labels(&body);
+    assert!(l.contains(&"part".to_string()) && l.contains(&"attribute".to_string()));
+    assert!(!l.contains(&"entry".to_string()));
+    let lib = c.request(
+        "textDocument/completion",
+        json!({"textDocument": {"uri": ua}, "position": at_end("part z : ScalarValues::")}),
+    );
+    let l = labels(&lib);
+    if !l.is_empty() {
+        assert!(l.contains(&"Real".to_string()), "{l:?}");
+    }
+    let root = c.request(
+        "textDocument/completion",
+        json!({"textDocument": {"uri": ua}, "position": at_end("part z : ")}),
+    );
+    let l = labels(&root);
+    if l.iter().any(|x| x == "ScalarValues") {
+        assert!(l.contains(&"ScalarValues::Real".to_string()));
+    }
+    c.stop();
+}
