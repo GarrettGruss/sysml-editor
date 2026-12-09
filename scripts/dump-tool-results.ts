@@ -88,7 +88,11 @@ for (const ws of workspaces) {
       entry.error = r.text;
     } else {
       entry.ok = true;
-      entry.result = JSON.parse(r.text);
+      try {
+        entry.result = JSON.parse(r.text);
+      } catch {
+        entry.result = { text: r.text };
+      }
       if (writes) {
         const changed: Record<string, string> = {};
         for (const [u, t] of host.buffers) if (t !== texts.get(u)) changed[u.slice(ROOT.length)] = t;
@@ -97,7 +101,10 @@ for (const ws of workspaces) {
     }
     corpus.push(entry);
     // Put the documents back (the library stays loaded): a write must not leak into the next case.
-    if (writes) for (const [u, t] of texts) host.addDocument(u, t);
+    if (writes) {
+      for (const u of [...host.buffers.keys()]) if (!texts.has(u)) await host.removeFiles([u]);
+      for (const [u, t] of texts) host.addDocument(u, t);
+    }
   };
   await record("sysml_list_files", {});
   await record("sysml_get_element_tree", {});
@@ -132,6 +139,96 @@ for (const ws of workspaces) {
   for (const e of pick(members, 6, 5)) await record("sysml_delete_element", { element: qn(e) }, true);
   await record("sysml_delete_element", { element: "Nope::x" }, true);
   await record("sysml_delete_element", {}, true);
+  // ---- port batch B: behavior, variability, requirements, package and guide tools ----
+  const ofKind = (...ks: string[]) => named.filter((e) => ks.includes(e.kind));
+  if (Object.keys(files).length === 1) {
+    await record("sysml_guide", {});
+    for (const t of ["sysml-dodaf", "sysml-modeling", "sysml-tutor", "sysml-ui-testing"]) await record("sysml_guide", { topic: t });
+    await record("sysml_guide", { topic: "nope" });
+  }
+  for (const e of pick(ofKind("state", "state def"), 3)) {
+    await record("sysml_state_action", { state: qn(e), kind: "entry", op: "add", action: "initialize" }, true);
+    await record("sysml_state_action", { state: qn(e), kind: "do", op: "add", action: "action work" }, true);
+    await record("sysml_state_action", { state: qn(e), kind: "exit", op: "set", action: "cleanup" }, true);
+    await record("sysml_state_action", { state: qn(e), kind: "entry", op: "remove" }, true);
+    await record("sysml_state_action", { state: qn(e), kind: "entry", op: "add" }, true);
+  }
+  await record("sysml_state_action", { state: "Nope::s", kind: "entry", op: "add", action: "a" }, true);
+  for (const e of pick(ofKind("use case", "use case def"), 3)) {
+    await record("sysml_add_case_member", { owner: qn(e), kind: "actor", name: "newActor" }, true);
+    await record("sysml_add_case_member", { owner: qn(e), kind: "subject", name: "newSubject" }, true);
+    const defs = named.filter((x) => x.kind === "part def");
+    if (defs[0]) await record("sysml_add_case_member", { owner: qn(e), kind: "actor", name: "typedActor", type: qn(defs[0]) }, true);
+    const pu = named.find((x) => x.kind === "part");
+    if (pu) await record("sysml_add_case_member", { owner: qn(e), kind: "actor", name: "badActor", type: qn(pu) }, true);
+  }
+  if (named[0]) await record("sysml_add_case_member", { owner: qn(named[0]), kind: "actor", name: "x" }, true);
+  const pkgs = ofKind("package");
+  for (const e of pick(pkgs, 2)) {
+    await record("sysml_create_variation", { owner: qn(e), name: "NewVar", variants: ["a", "b"] }, true);
+    await record("sysml_create_variation", { owner: qn(e), name: "NewVarDef", kind: "item", definition: true, variants: ["x"] }, true);
+    await record("sysml_create_requirement", { owner: qn(e), name: "NewReq", id: "R-1", documentation: "The system shall work.\nSecond line." }, true);
+    await record("sysml_create_requirement", { owner: qn(e), name: "NewReqDef", definition: true }, true);
+    await record("sysml_create_requirement", { owner: qn(e), name: "NewReq", documentation: "star */ end" }, true);
+  }
+  for (const e of pick(pkgs.filter((x) => x.owner !== undefined), 2)) {
+    await record("sysml_export_package", { package: qn(e), file: "Exported.sysml" }, true);
+    await record("sysml_export_package", { package: qn(e), file: "Copied.sysml", mode: "copy" }, true);
+    await record("sysml_export_package", { package: qn(e), file: "sub/Moved.sysml" }, true);
+  }
+  for (const e of pick(pkgs.filter((x) => x.owner === undefined), 1)) {
+    await record("sysml_export_package", { package: qn(e), file: "Top.sysml" }, true);
+    await record("sysml_export_package", { package: qn(e), file: "Top.sysml", mode: "copy" }, true);
+    await record("sysml_export_package", { package: qn(e), file: "../x.sysml" }, true);
+    await record("sysml_export_package", { package: qn(e), file: "x.txt" }, true);
+  }
+  await record("sysml_export_package", { package: "Nope", file: "x.sysml" }, true);
+  // The library carries no documentation text in the core, so a preview that matches library names or documentation
+  // counts `skippedReadOnly` differently: the previews here use names the library does not contain.
+  for (const e of pick(members.filter((x) => x.name!.length >= 6), 6, 6)) {
+    const nm = e.name!;
+    const pre = await base.ctx.edits!.service.previewFindReplace({ find: nm, replace: `${nm}X`, scope: "both" });
+    if (!pre.ok || pre.skippedReadOnly > 0) continue;
+    await record("sysml_find_replace", { find: nm, replace: `${nm}X` });
+    await record("sysml_find_replace", { find: nm, replace: `${nm}X`, apply: true }, true);
+    await record("sysml_find_replace", { find: nm, replace: "Z", scope: "documentation", wholeWord: true, apply: true }, true);
+  }
+  await record("sysml_find_replace", { find: "zzzqqq", replace: "y", apply: true }, true);
+  await record("sysml_find_replace", { find: "zzzqqq", replace: "y" });
+  await record("sysml_find_replace", { find: "zzzqqq", replace: "y", scope: "documentation" });
+  await record("sysml_find_replace", { find: "", replace: "y" });
+  await record("sysml_set_expression", { element: "Nope", text: "1" }, true);
+  for (const e of pick(ofKind("attribute"), 3)) await record("sysml_set_expression", { element: qn(e), text: "42" }, true);
+  for (const e of pick(ofKind("constraint", "assert constraint"), 2)) await record("sysml_set_expression", { element: qn(e), text: "1 > 0" }, true);
+  for (const e of pick(ofKind("part def", "part"), 1)) await record("sysml_set_expression", { element: qn(e), text: "1" }, true);
+  await record("sysml_set_expression", { text: "1" }, true);
+  for (const e of pick(ofKind("requirement", "requirement def"), 3)) {
+    await record("sysml_requirement_part", { op: "add", requirement: qn(e), part: "require", expression: "true" }, true);
+    await record("sysml_requirement_part", { op: "add", requirement: qn(e), part: "assume", name: "assumed" }, true);
+    await record("sysml_requirement_part", { op: "add", requirement: qn(e), part: "concern" }, true);
+    const pu = named.find((x) => x.kind === "part");
+    if (pu) await record("sysml_requirement_part", { op: "add", requirement: qn(e), part: "stakeholder", partUsage: qn(pu) }, true);
+    await record("sysml_requirement_part", { op: "add", requirement: qn(e), part: "stakeholder" }, true);
+  }
+  for (const e of pick(ofKind("require constraint", "assume constraint", "frame concern", "stakeholder"), 3)) await record("sysml_requirement_part", { op: "remove", element: qn(e) }, true);
+  for (const e of pick(ofKind("part def"), 1)) await record("sysml_requirement_part", { op: "remove", element: qn(e) }, true);
+  await record("sysml_requirement_part", { op: "add", requirement: "Nope", part: "require" }, true);
+  for (const e of pick(ofKind("part def", "item def"), 2)) {
+    await record("sysml_create_variation", { element: qn(e), asVariation: true }, true);
+    await record("sysml_create_variation", { element: qn(e), asVariant: true }, true);
+    await record("sysml_create_variation", { variation: qn(e), variants: ["v"] }, true);
+    await record("sysml_create_variation", { element: qn(e) }, true);
+  }
+  for (const e of pick(ofKind("part"), 2)) await record("sysml_set_variant", { usage: qn(e), point: "engine", variant: "four" }, true);
+  await record("sysml_create_variation", {}, true);
+  for (const e of pick(pkgs, 3)) {
+    await record("sysml_read_requirements_document", { package: qn(e) });
+    await record("sysml_read_verification_matrix", { package: qn(e) });
+    await record("sysml_read_verification_matrix", { package: qn(e), format: "markdown" });
+    await record("sysml_read_verification_matrix", { package: qn(e), format: "csv" });
+  }
+  await record("sysml_read_requirements_document", { package: "Nope" });
+  await record("sysml_read_verification_matrix", { package: "Nope" });
 }
 }
 void main().then(() => {

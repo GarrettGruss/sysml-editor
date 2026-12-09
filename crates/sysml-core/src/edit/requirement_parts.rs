@@ -12,7 +12,7 @@ use crate::workspace::Eid;
 /// The part a member of a requirement is (`require`, `assume`, `stakeholder`, `frame`), or None
 /// for any other member.
 #[allow(dead_code)]
-pub(super) fn requirement_part_kind(kind: &str) -> Option<&'static str> {
+pub(crate) fn requirement_part_kind(kind: &str) -> Option<&'static str> {
     match kind {
         "require constraint" => Some("require"),
         "assume constraint" => Some("assume"),

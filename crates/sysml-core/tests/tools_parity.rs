@@ -121,7 +121,8 @@ fn parity_with_typescript_tools() {
                 c["error"]
             ))
         } else {
-            let mine: Value = serde_json::from_str(&out.result.text).unwrap_or(Value::Null);
+            let mine: Value = serde_json::from_str(&out.result.text)
+                .unwrap_or_else(|_| json!({ "text": out.result.text }));
             let mut found = diff(&mine, &c["result"], "result");
             if found.is_none() {
                 if let Some(want) = c.get("texts") {
@@ -137,6 +138,14 @@ fn parity_with_typescript_tools() {
                             got.insert(
                                 u.trim_start_matches("file:///ws/").to_string(),
                                 json!(text),
+                            );
+                        }
+                    }
+                    if let Some(plan) = &out.plan {
+                        for nf in &plan.new_files {
+                            got.insert(
+                                nf.uri.trim_start_matches("file:///ws/").to_string(),
+                                json!(nf.text),
                             );
                         }
                     }
