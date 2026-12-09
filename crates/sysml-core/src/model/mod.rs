@@ -588,6 +588,15 @@ fn node_text(n: SyntaxNode) -> String {
     s
 }
 
+/// [`node_text`] without a leading `by` keyword.
+fn node_text_after_by(n: SyntaxNode) -> String {
+    let t = node_text(n);
+    match first_token(n) {
+        Some(f) if f.text == "by" => t[2..].to_string(),
+        _ => t,
+    }
+}
+
 fn first_token<'a>(n: SyntaxNode<'a>) -> Option<SyntaxToken<'a>> {
     for c in n.children_with_tokens() {
         match c {
@@ -1142,8 +1151,9 @@ impl Builder<'_> {
                 | SyntaxKind::InterfaceEnd
                 | SyntaxKind::FlowEnd
                 | SyntaxKind::MessageEvent
-                | SyntaxKind::SatisfactionSubject
                 | OwnedReferenceSubsetting => el.ends.push(node_text(c)),
+                // The grammar keeps `by` outside `satisfactionSubjectMember`; our CST puts it inside.
+                SyntaxKind::SatisfactionSubject => el.ends.push(node_text_after_by(c)),
                 QualifiedName if matches!(el.kind.as_str(), "dependency" | "first") => {
                     el.ends.push(node_text(c))
                 }

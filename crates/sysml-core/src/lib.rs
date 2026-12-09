@@ -3,6 +3,7 @@
 pub mod assist;
 pub mod cache;
 pub mod cst;
+pub mod diagram;
 pub mod engine;
 pub mod ids;
 pub mod lexer;

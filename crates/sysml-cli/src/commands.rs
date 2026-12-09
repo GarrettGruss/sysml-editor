@@ -1,6 +1,6 @@
 //! Command behaviour. Only `parse` and `format` run; the edit verbs only parse their arguments.
 
-use crate::args::{Cli, Command, Format};
+use crate::args::{Cli, Command, DiagramAction, Format};
 use crate::envelope::{self, EXIT_FINDINGS, EXIT_IO, EXIT_OK};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -33,6 +33,9 @@ pub fn run(cli: &Cli) -> i32 {
             check,
             write,
         } => format(&ws, files, *check, *write),
+        Command::Diagram {
+            action: DiagramAction::Migrate { files },
+        } => diagram_migrate(&ws, files),
         other => Outcome {
             exit: EXIT_IO,
             data: json!({}),
@@ -307,6 +310,59 @@ fn format(ws: &Path, files: &[PathBuf], check: bool, write: bool) -> Outcome {
         },
         text: format!("{} checked, {} changed", list.len(), changed.len()),
         data: json!({"checked": list.len(), "changed": changed}),
+        diagnostics: vec![],
+        error: None,
+    }
+}
+
+fn diagram_migrate(ws: &Path, files: &[PathBuf]) -> Outcome {
+    use sysml_core::diagram::{migrate_file, FileStatus, Loaded};
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let loaded = match Loaded::load(ws, now) {
+        Ok(l) => l,
+        Err(e) => return io_error(e),
+    };
+    let dir = loaded.directory();
+    let (mut out, mut lines, mut worst) = (Vec::new(), Vec::new(), EXIT_OK);
+    let mut any_ok = false;
+    for f in files {
+        let path = if f.is_absolute() {
+            f.clone()
+        } else {
+            ws.join(f)
+        };
+        let o = migrate_file(&path, &dir, true);
+        let name = rel(ws, &path);
+        match o.status {
+            FileStatus::Error => worst = EXIT_IO,
+            FileStatus::Unresolved if worst == EXIT_OK => worst = EXIT_FINDINGS,
+            _ => {}
+        }
+        any_ok |= o.status != FileStatus::Error;
+        for u in &o.report.unresolved {
+            lines.push(format!("{name}: unresolved {} ({})", u.key, u.hint));
+        }
+        for r in &o.report.rebound {
+            lines.push(format!("{name}: rebound {} to {}", r.key, r.new_id));
+        }
+        if let Some(e) = &o.error {
+            lines.push(format!("{name}: error: {e}"));
+        }
+        lines.push(format!("{name}: {}", o.status.as_str()));
+        out.push(json!({"file": name, "status": o.status.as_str(),
+                        "unresolvedRefs": o.report.unresolved.len()}));
+    }
+    if any_ok {
+        if let Err(e) = loaded.save_sidecar(ws) {
+            return io_error(format!("{}: {e}", ws.display()));
+        }
+    }
+    Outcome {
+        exit: worst,
+        text: lines.join("\n"),
+        data: json!({ "files": out }),
         diagnostics: vec![],
         error: None,
     }
