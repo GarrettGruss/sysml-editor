@@ -1,6 +1,6 @@
 {
   "name": "sysml-editor",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "description": "Command line tool for the SysML Editor: installs the agent skills",
   "license": "MIT",
   "repository": {

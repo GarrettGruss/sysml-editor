@@ -142,13 +142,20 @@ fn quoted(s: &str, quote: u8, kind: SyntaxKind) -> (SyntaxKind, usize) {
             _ => i += 1,
         }
     }
-    (SyntaxKind::Error, b.len())
+    (SyntaxKind::Error, line_end(s))
+}
+
+/// Length up to (not including) the first line break, at least 1 for non-empty input.
+fn line_end(s: &str) -> usize {
+    s.bytes()
+        .position(|c| matches!(c, b'\r' | b'\n'))
+        .unwrap_or(s.len())
 }
 
 fn block_comment(s: &str, open: usize) -> (SyntaxKind, usize) {
     match s[open..].find("*/") {
         Some(i) => (SyntaxKind::BlockComment, open + i + 2),
-        None => (SyntaxKind::Error, s.len()),
+        None => (SyntaxKind::Error, line_end(s)),
     }
 }
 
@@ -225,6 +232,14 @@ mod tests {
     }
 
     #[test]
+    fn unterminated_error_stops_at_end_of_line() {
+        assert_eq!(kinds("/* abc\npart"), [Error, PartKw]);
+        assert_eq!(kinds("//* abc\r\npart"), [Error, PartKw]);
+        assert_eq!(kinds("'abc\npart"), [Error, PartKw]);
+        assert_eq!(kinds("\"abc\npart"), [Error, PartKw]);
+    }
+
+    #[test]
     fn numbers() {
         assert_eq!(kinds("42"), [Integer]);
         assert_eq!(kinds("3.14 .5 1e5 1E+5 2.5e-3"), [Real; 5]);
@@ -295,13 +310,22 @@ mod tests {
         let mut files = Vec::new();
         collect(&dir, &mut files);
         if files.is_empty() {
+            assert!(
+                std::env::var_os("CI").is_none(),
+                "no fixtures found under {} in CI",
+                dir.display()
+            );
             eprintln!("skipping: no fixtures under {}", dir.display());
             return;
         }
         let mut bad = Vec::new();
         for f in &files {
-            let Ok(bytes) = std::fs::read(f) else {
-                continue;
+            let bytes = match std::fs::read(f) {
+                Ok(b) => b,
+                Err(e) => {
+                    bad.push(format!("unreadable {}: {e}", f.display()));
+                    continue;
+                }
             };
             let src = std::string::String::from_utf8_lossy(&bytes);
             let toks = lex(&src);
