@@ -88,11 +88,93 @@ impl Parser<'_> {
             return;
         }
         let kind = self.nodes[id as usize].kind;
-        if !self.ctx.allows(kind) {
+        if !self.ctx.allows(kind) || !self.follows_allowed(t, cp, kind) {
             self.error(&format!("{kind:?} is not allowed in {:?}", self.ctx));
             self.start_at(cp, ErrorNode);
             self.finish();
         }
+    }
+
+    /// Whether a trailing target succession or transition (`then x;`, `if g then x;`, `accept t then x;`)
+    /// may follow the member before it: only an initial node, a behavior usage or action node (action
+    /// bodies), a behavior usage or an `entry` (state bodies) or another trailing statement can precede it.
+    fn follows_allowed(&self, t: usize, cp: usize, kind: SyntaxKind) -> bool {
+        let trailing = |k: SyntaxKind| {
+            matches!(
+                k,
+                TargetSuccession
+                    | GuardedTargetSuccession
+                    | DefaultTargetSuccession
+                    | TargetTransitionUsage
+            )
+        };
+        if !trailing(kind) || !matches!(self.ctx, Ctx::Action | Ctx::Calc | Ctx::Case | Ctx::State)
+        {
+            return true;
+        }
+        let children = &self.nodes[t].children;
+        let last = children.len().saturating_sub(1);
+        let mut head = None;
+        let mut i = last.min(children.len());
+        while i > 0 {
+            i -= 1;
+            if let Child::Node(id) = children[i] {
+                let k = self.nodes[id as usize].kind;
+                if k == SourceSuccessionMember || (i >= cp && i < last) {
+                    continue;
+                }
+                if trailing(k) {
+                    continue;
+                }
+                head = Some(k);
+                break;
+            }
+        }
+        let Some(head) = head else {
+            return false;
+        };
+        let behavior = matches!(
+            head,
+            ActionUsage
+                | CalculationUsage
+                | StateUsage
+                | ConstraintUsage
+                | RequirementUsage
+                | ConcernUsage
+                | CaseUsage
+                | AnalysisCaseUsage
+                | VerificationCaseUsage
+                | UseCaseUsage
+                | ViewpointUsage
+                | PerformActionUsage
+                | ExhibitStateUsage
+                | IncludeUseCaseUsage
+                | AssertConstraintUsage
+                | SatisfyRequirementUsage
+                | ErrorNode
+        );
+        if self.ctx == Ctx::State {
+            return match head {
+                EntryAction => !matches!(kind, TargetTransitionUsage | DefaultTargetSuccession),
+                _ => behavior && kind != DefaultTargetSuccession,
+            };
+        }
+        behavior
+            || matches!(
+                head,
+                InitialNode
+                    | MergeNode
+                    | DecisionNode
+                    | JoinNode
+                    | ForkNode
+                    | AcceptNode
+                    | SendNode
+                    | AssignmentNode
+                    | TerminateNode
+                    | IfNode
+                    | WhileLoopNode
+                    | ForLoopNode
+            )
     }
 
     fn member_inner(&mut self, calc: bool) -> bool {
@@ -107,6 +189,9 @@ impl Parser<'_> {
         let begin = self.spos;
         if self.at(ThenKw) {
             if is_member_start(self.nth(1)) {
+                if self.strict && matches!(self.ctx, Ctx::Package | Ctx::Enum) {
+                    self.error("a source succession is not allowed in a package");
+                }
                 self.start(SourceSuccessionMember);
                 self.bump();
                 self.finish();

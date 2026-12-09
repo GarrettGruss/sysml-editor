@@ -99,6 +99,7 @@ fn successions_and_transitions() {
         state s {
             entry action init;
             transition t1 first s1 accept sig if x > 1 do send y via p then s2;
+            state s3;
             accept sig2 then s3;
             then s1;
         }",
@@ -285,4 +286,86 @@ fn visibility_after_end_is_rejected_and_prefixed_require_names_a_usage() {
     assert!(nodes_of(&p, RequirementConstraintUsage)[0]
         .child(UsageDeclaration)
         .is_some());
+}
+
+/// What the ANTLR grammar accepts after a node: target successions and transitions follow only
+/// behavior usages, initial nodes and entry actions (verified against SysMLv2Parser.g4).
+#[test]
+fn trailing_target_statements_follow_the_grammar() {
+    let cases: &[(bool, &str)] = &[
+        (
+            false,
+            "package P { state s { state a; transition first a then b; then done; } }",
+        ),
+        (
+            false,
+            "package P { state s { state a; transition first a then b; accept X then c; } }",
+        ),
+        (
+            false,
+            "package P { state s { state a; transition first a then b; if g then c; } }",
+        ),
+        (true, "package P { state s { state a; then b; } }"),
+        (true, "package P { state s { state a; accept X then b; } }"),
+        (
+            true,
+            "package P { state s { state a; if g then b; then c; } }",
+        ),
+        (true, "package P { state s { entry action f; then done; } }"),
+        (true, "package P { state s { entry; then done; } }"),
+        (
+            false,
+            "package P { state s { entry action f; accept X then done; } }",
+        ),
+        (
+            true,
+            "package P { state s { entry action f; if g then done; } }",
+        ),
+        (false, "package P { state s { do action f; then done; } }"),
+        (false, "package P { state s { exit action f; then done; } }"),
+        (false, "package P { state s { attribute x; then done; } }"),
+        (false, "package P { state s { first a then b; then c; } }"),
+        (true, "package P { action s { action a; then b; } }"),
+        (true, "package P { action s { first start; then b; } }"),
+        (false, "package P { action s { first a then b; then c; } }"),
+        (false, "package P { action s { attribute x; then c; } }"),
+        (
+            false,
+            "package P { action s { first a if g then b; then c; } }",
+        ),
+        (
+            true,
+            "package P { action s { action a; if g then c; else d; } }",
+        ),
+        (
+            true,
+            "package P { action s { decide; if g then c; else d; } }",
+        ),
+        (
+            false,
+            "package P { action s { action a; accept X then c; } }",
+        ),
+        (true, "package P { action s { accept X; then c; } }"),
+        (false, "package P { action s { part x; then c; } }"),
+        (true, "package P { action s { then action a; then c; } }"),
+        (true, "package P { action s { action a; then b; then c; } }"),
+        (true, "package P { action s { action a { } then c; } }"),
+        (
+            false,
+            "package P { action s { flow from a to b; then c; } }",
+        ),
+        (
+            true,
+            "package P { state s { transition first a then b; transition first b then c; } }",
+        ),
+        (true, "package P { state s { state a; then b; then c; } }"),
+        (
+            true,
+            "package P { state s { state a; then b; if g then c; } }",
+        ),
+    ];
+    for (ok, src) in cases {
+        let p = parse(src);
+        assert_eq!(p.is_clean(), *ok, "{src}: {:?}", p.errors);
+    }
 }
