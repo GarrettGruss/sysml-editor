@@ -29,6 +29,7 @@ pub(super) fn call(ctx: &ToolContext, a: &Value) -> Handled {
             new_files: vec![NewFile {
                 uri: uri.clone(),
                 text: LIBRARY.to_string(),
+                create_only: true,
             }],
             sources: vec![source_of(&uri, "")],
             ..Plan::default()

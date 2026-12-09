@@ -2673,7 +2673,11 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                 pl.diagram_updates.push(DiagramUpdate { uri, text });
             } else {
                 pl.sources.push(source_of(&uri, ""));
-                pl.new_files.push(NewFile { uri, text });
+                pl.new_files.push(NewFile {
+                    uri,
+                    text,
+                    create_only: true,
+                });
             }
         }
         let uri = format!("{base}{doc_path}");
@@ -2681,6 +2685,7 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         pl.new_files.push(NewFile {
             uri,
             text: format!("{GENERATED_MARKER}\n{text}"),
+            create_only: true,
         });
         plan = Some(pl);
     }

@@ -152,8 +152,9 @@ export class VsCodeModelHost implements ModelHost {
     }
   }
 
-  async createFiles(files: readonly { uri: string; text: string }[]): Promise<void> {
+  async createFiles(files: readonly { uri: string; text: string; createOnly?: boolean }[]): Promise<void> {
     for (const f of files) {
+      if (f.createOnly === false) continue;
       const u = vscode.Uri.parse(f.uri);
       let exists = true;
       try {

@@ -114,8 +114,8 @@ export class FakeHost implements ModelHost {
     return [...this.diagramMemory].map(([uri, doc]) => ({ uri, doc }));
   }
 
-  async createFiles(files: readonly { uri: string; text: string }[]): Promise<void> {
-    for (const f of files) if (this.disk.has(f.uri) || this.buffers.has(f.uri)) throw new Error("already exists");
+  async createFiles(files: readonly { uri: string; text: string; createOnly?: boolean }[]): Promise<void> {
+    for (const f of files) if (f.createOnly !== false && (this.disk.has(f.uri) || this.buffers.has(f.uri))) throw new Error("already exists");
     for (const f of files) {
       this.buffers.set(f.uri, f.text);
       this.disk.set(f.uri, f.text);
