@@ -219,6 +219,8 @@ struct Server {
     /// Documents whose diagnostics are stale after an edit elsewhere (dependents), validated
     /// in a second pass after the edited documents were published.
     pending: BTreeSet<String>,
+    /// Stable IDs handed out by the model requests.
+    ids: sysml_core::model_api::IdBook,
 }
 
 /// Dependents validated per step of the second pass.
@@ -239,6 +241,7 @@ impl Server {
             paths: HashMap::new(),
             cache,
             pending: BTreeSet::new(),
+            ids: Default::default(),
         };
         let mut found = Vec::new();
         for r in &roots {
@@ -464,6 +467,39 @@ impl Server {
             (key, off)
         };
         match method {
+            "model/tree" | "model/element" | "model/validate" => {
+                let uri_of = |k: &str| {
+                    self.lsp_uri(k)
+                        .map_or_else(|| k.to_string(), |u| u.as_str().to_string())
+                };
+                let str_of = |k: &str| params.get(k).and_then(Value::as_str).map(str::to_string);
+                match method {
+                    "model/tree" => {
+                        let parent = str_of("parent");
+                        sysml_core::model_api::tree(
+                            &self.engine,
+                            &self.ids,
+                            &uri_of,
+                            parent.as_deref(),
+                        )
+                        .ok_or((ErrorCode::InvalidParams, "unknown element id".to_string()))
+                    }
+                    "model/element" => {
+                        let id = str_of("id")
+                            .ok_or((ErrorCode::InvalidParams, "missing id".to_string()))?;
+                        sysml_core::model_api::element(&self.engine, &self.ids, &uri_of, &id)
+                            .ok_or((ErrorCode::InvalidParams, "unknown element id".to_string()))
+                    }
+                    _ => {
+                        let file = str_of("uri").map(|u| canonical(&u));
+                        Ok(sysml_core::model_api::validate(
+                            &self.engine,
+                            &uri_of,
+                            file.as_deref(),
+                        ))
+                    }
+                }
+            }
             "textDocument/definition" => {
                 let p: lsp_types::GotoDefinitionParams =
                     serde_json::from_value(params).map_err(bad)?;

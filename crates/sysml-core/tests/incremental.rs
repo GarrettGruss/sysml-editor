@@ -274,7 +274,7 @@ fn dependents_follow_public_reexports_and_aliases() {
         "file:///t/c.sysml",
     );
     let mut e = engine_of(&[
-        (a, "package A { import B::*; part e : Engine; }"),
+        (a, "package A { private import B::*; part e : Engine; }"),
         (b, "package B { public import C::*; }"),
         (c, "package C { part def Engine; }"),
     ]);
@@ -285,8 +285,8 @@ fn dependents_follow_public_reexports_and_aliases() {
 
     // An alias passes the change on under its own name: A never mentions C's name.
     let mut e = engine_of(&[
-        (a, "package A { import B::*; part e : Al; }"),
-        (b, "package B { import C::*; alias Al for Engine; }"),
+        (a, "package A { private import B::*; part e : Al; }"),
+        (b, "package B { private import C::*; alias Al for Engine; }"),
         (c, "package C { part def Engine; }"),
     ]);
     assert!(codes_of(&e, a).is_empty());
@@ -304,9 +304,9 @@ fn dependents_follow_a_three_hop_specialization_chain() {
         "file:///t/d.sysml",
     );
     let mut e = engine_of(&[
-        (a, "package A { import B::*; part def Z :> T1; }"),
-        (b, "package B { import C::*; part def T1 :> T2; }"),
-        (c, "package C { import D::*; part def T2 :> T3; }"),
+        (a, "package A { private import B::*; part def Z :> T1; }"),
+        (b, "package B { private import C::*; part def T1 :> T2; }"),
+        (c, "package C { private import D::*; part def T2 :> T3; }"),
         (d, "package D { part def T3; }"),
     ]);
     let affected = e.set_text(d, "package D { part def T4; }".into());
@@ -317,9 +317,9 @@ fn dependents_follow_a_three_hop_specialization_chain() {
         );
     }
     let fresh = engine_of(&[
-        (a, "package A { import B::*; part def Z :> T1; }"),
-        (b, "package B { import C::*; part def T1 :> T2; }"),
-        (c, "package C { import D::*; part def T2 :> T3; }"),
+        (a, "package A { private import B::*; part def Z :> T1; }"),
+        (b, "package B { private import C::*; part def T1 :> T2; }"),
+        (c, "package C { private import D::*; part def T2 :> T3; }"),
         (d, "package D { part def T4; }"),
     ]);
     assert_eq!(e.all_diagnostics(), fresh.all_diagnostics());

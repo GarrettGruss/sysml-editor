@@ -4,6 +4,7 @@ import * as path from "node:path";
 import * as vscode from "vscode";
 import { CloseAction, ErrorAction, LanguageClient, State, type LanguageClientOptions, type ServerOptions } from "vscode-languageclient/node";
 import { parseCore, serverCandidates, serverEnv, type Core } from "./core-setting.js";
+import { ModelRequests, type ModelChanged } from "./model-requests.js";
 import { versionMatches } from "./restart-policy.js";
 import { Supervisor, type ServerHandle, type SupState } from "./supervisor.js";
 
@@ -22,6 +23,8 @@ export interface RustClient extends vscode.Disposable {
   restarts(): number;
   /** Starts a fresh server after a failure (the "Restart" action). */
   restart(): void;
+  /** The model requests (`model/tree`, `model/element`, `model/validate`) and `model/changed`. */
+  readonly requests: ModelRequests;
 }
 
 /** Asks for a reload when `sysml.core` changes, because the registered providers depend on it. */
@@ -59,7 +62,24 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     log(m);
   };
   const icons = { starting: "$(sync~spin)", running: "$(check)", restarting: "$(sync~spin)", failed: "$(error)", stopped: "$(circle-slash)" };
+  const changedListeners = new Set<(e: ModelChanged) => void>();
+  const emitChanged = (e: ModelChanged): void => {
+    for (const l of changedListeners) l(e);
+  };
+  const requests = new ModelRequests({
+    request: async <T>(method: string, params: unknown): Promise<T> => {
+      await sup.ready();
+      if (!client) throw new Error("the SysML server is not running");
+      return client.sendRequest<T>(method, params);
+    },
+    onChanged: (l) => {
+      changedListeners.add(l);
+      return () => changedListeners.delete(l);
+    },
+  });
   const show = (s: SupState, detail: string): void => {
+    // A restarted server has rebuilt its model: views fetch again.
+    if (s === "running") emitChanged({ revision: 0, changed: [], affected: [] });
     status.text = `${icons[s]} SysML ${s}`;
     status.tooltip = detail || `SysML language server: ${s}`;
     status.show();
@@ -87,6 +107,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     };
     const c = new LanguageClient("sysml", "SysML Language Server", serverOptions, clientOptions);
     client = c;
+    c.onNotification("model/changed", (e: ModelChanged) => emitChanged(e));
     say(`starting ${command} server --stdio`);
     return {
       start: () => c.start(),
@@ -125,6 +146,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     state: () => sup.state,
     restarts: () => sup.restarts,
     restart: () => sup.restart(),
+    requests,
     dispose: () => {
       disposed = true;
       void sup.dispose().finally(() => {

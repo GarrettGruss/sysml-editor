@@ -92,6 +92,7 @@ async function runRustCore(version: string, root: string): Promise<void> {
   const userData = path.join(tmp, "user-data");
   mkdirSync(workspace, { recursive: true });
   writeFileSync(path.join(workspace, "unresolved.sysml"), "package P {\n  part def A :> Missing;\n}\n");
+  writeFileSync(path.join(workspace, "vehicle.sysml"), "package Vehicle {\n  part def Car {\n    part wheel : Wheel[4];\n  }\n  part def Wheel;\n}\n");
   mkdirSync(path.join(userData, "User"), { recursive: true });
   writeFileSync(path.join(userData, "User", "settings.json"), JSON.stringify({ "workbench.localHistory.enabled": false, "sysml.core": "rust" }, null, 2) + "\n");
   await runTests({

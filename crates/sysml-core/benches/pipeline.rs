@@ -94,28 +94,15 @@ fn pipeline(c: &mut Criterion) {
         Duration::from_millis(100),
     );
 
-    // The root listing of the workspace (the model/tree root request, once it exists, is this
-    // walk plus serialization).
+    // `model/tree` of the root (first call: every ID is minted), as the server computes it
+    // (the JSON value; serialization to the wire is linear in its size).
+    let book = sysml_core::model_api::IdBook::default();
+    let uri = |k: &str| k.to_string();
     let t = Instant::now();
-    let roots: Vec<String> = warm_engine
-        .ws
-        .workspace_docs()
-        .flat_map(|(slot, d)| {
-            warm_engine
-                .ws
-                .doc_roots(slot)
-                .filter_map(|r| warm_engine.ws.el(r).name.clone())
-                .collect::<Vec<_>>()
-                .into_iter()
-                .chain(std::iter::once(d.uri.clone()))
-        })
-        .collect();
-    check(
-        "workspace root listing",
-        t.elapsed(),
-        Duration::from_millis(30),
-    );
-    std::hint::black_box(roots);
+    let root = sysml_core::model_api::tree(&warm_engine, &book, &uri, None).unwrap();
+    let wire = root.to_string();
+    check("model/tree root", t.elapsed(), Duration::from_millis(30));
+    std::hint::black_box(wire);
 
     let mut g = c.benchmark_group("pipeline");
     g.sample_size(10);
