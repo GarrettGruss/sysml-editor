@@ -3,10 +3,12 @@
 //! offsets are bytes into the document text the caller supplies.
 
 use crate::model::names::{quote_name, unquote_name};
+use crate::model::ElementTree;
+use crate::parser::{parse_with, Dialect};
 use crate::resolve::Resolver;
 use crate::workspace::{Eid, Workspace};
 use std::cell::OnceCell;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 /// A byte range in one document.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -248,13 +250,37 @@ impl<'a> Nav<'a> {
                 && !e.name_implicit
                 && (e.name.as_deref() == Some(seg) || e.short_name.as_deref() == Some(seg))
         };
-        self.ws.members(el).find(|m| named(*m)).or_else(|| {
-            self.r
-                .inherited_members(el)
-                .into_iter()
-                .map(|i| i.member)
-                .find(|m| named(*m))
-        })
+        if let Some(m) = self.ws.members(el).find(|m| named(*m)) {
+            return Some(m);
+        }
+        // Members of the declared supertypes, transitively (like the TypeScript planner, even
+        // where an own redefinition hides them from `inherited_members`).
+        let mut seen = HashSet::from([el]);
+        let mut layer = vec![el];
+        for _ in 0..8 {
+            let mut next = Vec::new();
+            for x in layer {
+                let xe = self.ws.el(x);
+                let from = if xe.name_implicit {
+                    x
+                } else {
+                    self.ws.owner(x).unwrap_or(x)
+                };
+                let mut supers = self.r.supertypes_of(x);
+                supers.extend(xe.redefines.iter().filter_map(|t| self.r.resolve(t, from)));
+                for t in supers {
+                    if !seen.insert(t) {
+                        continue;
+                    }
+                    if let Some(m) = self.ws.members(t).find(|m| named(*m)) {
+                        return Some(m);
+                    }
+                    next.push(t);
+                }
+            }
+            layer = next;
+        }
+        None
     }
 
     fn occurrences(&self, doc: u32) -> Vec<RefOcc> {
@@ -534,7 +560,88 @@ impl<'a> Nav<'a> {
         }
         out.sort_by(|a, b| (&a.uri, a.start).cmp(&(&b.uri, b.start)));
         out.dedup();
+        self.check_resolution_preserved(&out)?;
         Ok(out)
+    }
+
+    /// Where a site's target is declared, as a position that survives the edits.
+    fn decl_key(&self, id: Eid) -> (String, usize) {
+        let e = self.ws.el(id);
+        let s = e.name_span.unwrap_or(e.span);
+        (self.ws.uri(id.doc).to_string(), s.start)
+    }
+
+    /// Apply `edits` to a scratch copy of the workspace and refuse when any reference that
+    /// resolves now would resolve to a different element or to nothing afterwards.
+    fn check_resolution_preserved(&self, edits: &[TextEdit]) -> Result<(), String> {
+        let map = |uri: &str, off: usize| -> Option<usize> {
+            let mut delta: isize = 0;
+            for e in edits.iter().filter(|e| e.uri == uri) {
+                if off >= e.end {
+                    delta += e.new_text.len() as isize - (e.end - e.start) as isize;
+                } else if off > e.start {
+                    return None;
+                }
+            }
+            Some((off as isize + delta) as usize)
+        };
+        let mut scratch = Workspace::new(self.ws.library().clone());
+        let mut texts: HashMap<String, String> = HashMap::new();
+        for (_, d) in self.ws.workspace_docs() {
+            let mut t = (self.text)(&d.uri).unwrap_or("").to_string();
+            let mut mine: Vec<&TextEdit> = edits.iter().filter(|e| e.uri == d.uri).collect();
+            mine.sort_by_key(|e| std::cmp::Reverse(e.start));
+            for e in mine {
+                t.replace_range(e.start..e.end, &e.new_text);
+            }
+            let ext = d.uri.rsplit('.').next().unwrap_or("");
+            let parsed = parse_with(&t, Dialect::from_extension(ext));
+            scratch.set_document(&d.uri, ElementTree::build(&parsed.cst));
+            texts.insert(d.uri.clone(), t);
+        }
+        let get = |u: &str| texts.get(u).map(String::as_str);
+        let after = Nav::new(&scratch, &get);
+        let after_sites: HashMap<(&str, usize), (String, usize)> = after
+            .sites()
+            .iter()
+            .filter(|x| !x.expr)
+            .map(|x| ((x.uri.as_str(), x.start), after.decl_key(x.target)))
+            .collect();
+        let mut problems = Vec::new();
+        for x in self
+            .sites()
+            .iter()
+            .filter(|x| !x.expr && !self.skip.contains(&x.uri))
+        {
+            let Some(tok) = map(&x.uri, x.start) else {
+                continue;
+            };
+            let (turi, toff) = self.decl_key(x.target);
+            let Some(toff) = map(&turi, toff) else {
+                continue;
+            };
+            let text = (self.text)(&x.uri).unwrap_or("");
+            let name = &text[x.start..x.end];
+            match after_sites.get(&(x.uri.as_str(), tok)) {
+                None => problems.push(format!("'{name}' would no longer resolve")),
+                Some(k) if *k != (turi, toff) => {
+                    problems.push(format!("'{name}' would resolve to something else"))
+                }
+                _ => {}
+            }
+        }
+        if problems.is_empty() {
+            return Ok(());
+        }
+        let more = if problems.len() > 3 {
+            format!(" (and {} more)", problems.len() - 3)
+        } else {
+            String::new()
+        };
+        Err(format!(
+            "the edit would change what existing names refer to: {}{more}",
+            problems[..problems.len().min(3)].join("; ")
+        ))
     }
 
     /// Whether a sibling other than `decls` already has `name` as name or short name.
