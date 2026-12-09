@@ -79,6 +79,24 @@ impl Cst {
         &self.src
     }
 
+    /// Number of nodes of `kind` reachable from the root (no allocation per node).
+    pub fn count_nodes(&self, kind: SyntaxKind) -> usize {
+        let mut n = 0;
+        let mut stack = vec![self.root().id];
+        while let Some(id) = stack.pop() {
+            let d = &self.nodes[id as usize];
+            if d.kind == kind {
+                n += 1;
+            }
+            for c in &d.children {
+                if let Child::Node(k) = c {
+                    stack.push(*k);
+                }
+            }
+        }
+        n
+    }
+
     /// All lexer tokens in order.
     pub fn tokens(&self) -> &[Token] {
         &self.tokens

@@ -156,7 +156,11 @@ fn watched_files_reload_and_delete() {
     let dir = tmp("watch");
     let a = dir.join("a.sysml");
     let b = dir.join("b.sysml");
-    std::fs::write(&b, "package App { import Lib::*; part e : Engine; }").unwrap();
+    std::fs::write(
+        &b,
+        "package App { private import Lib::*; part e : Engine; }",
+    )
+    .unwrap();
     let (ua, ub) = (
         format!("file://{}", a.display()),
         format!("file://{}", b.display()),
@@ -200,7 +204,11 @@ fn dependent_file_updates() {
     let a = dir.join("a.sysml");
     let b = dir.join("b.sysml");
     std::fs::write(&a, "package Lib { part def Engine; }").unwrap();
-    std::fs::write(&b, "package App { import Lib::*; part e : Engine; }").unwrap();
+    std::fs::write(
+        &b,
+        "package App { private import Lib::*; part e : Engine; }",
+    )
+    .unwrap();
     let (ua, ub) = (
         format!("file://{}", a.display()),
         format!("file://{}", b.display()),
@@ -234,7 +242,7 @@ fn nav_setup(name: &str, a: &str, b: &str) -> (Client, String, String) {
 }
 
 const A: &str = "package Lib {\n  part def Engine;\n  part def 'My Part';\n}\n";
-const B: &str = "package App {\n  import Lib::*;\n  part e : Engine;\n}\n";
+const B: &str = "package App {\n  private import Lib::*;\n  part e : Engine;\n}\n";
 
 #[test]
 fn definition_references_rename() {
@@ -395,7 +403,11 @@ fn did_change_announces_model_changed_with_dependents() {
     let b = dir.join("b.sysml");
     let z = dir.join("z.sysml");
     std::fs::write(&a, "package Lib { part def Engine; }").unwrap();
-    std::fs::write(&b, "package App { import Lib::*; part e : Engine; }").unwrap();
+    std::fs::write(
+        &b,
+        "package App { private import Lib::*; part e : Engine; }",
+    )
+    .unwrap();
     std::fs::write(&z, "package Other { part def Q; }").unwrap();
     let uri = |p: &std::path::Path| format!("file://{}", p.display());
     let c = Client::start(&dir);
@@ -441,7 +453,7 @@ fn dependents_are_published_in_a_second_pass_and_converge() {
         let p = dir.join(format!("b{i:02}.sysml"));
         std::fs::write(
             &p,
-            format!("package B{i} {{ import Lib::*; part e : Engine; }}"),
+            format!("package B{i} {{ private import Lib::*; part e : Engine; }}"),
         )
         .unwrap();
         deps.push(format!("file://{}", p.display()));

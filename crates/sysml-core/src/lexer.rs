@@ -21,7 +21,7 @@ impl Token {
 
 /// Lex the whole input.
 pub fn lex(src: &str) -> Vec<Token> {
-    let mut tokens = Vec::new();
+    let mut tokens = Vec::with_capacity(src.len() / 2 + 16);
     let mut pos = 0;
     while pos < src.len() {
         let (kind, len) = next_token(&src[pos..]);
@@ -53,9 +53,14 @@ fn next_token(s: &str) -> (SyntaxKind, usize) {
                 .take_while(|c| c.is_ascii_alphanumeric() || **c == b'_')
                 .count();
             let word = &s[..n];
-            let kind = KEYWORDS
-                .binary_search_by(|(k, _)| (*k).cmp(word))
-                .map_or(SyntaxKind::Identifier, |i| KEYWORDS[i].1);
+            // No keyword starts with an upper-case letter, `_` or is longer than 24 bytes.
+            let kind = if b[0].is_ascii_lowercase() && n <= 24 {
+                KEYWORDS
+                    .binary_search_by(|(k, _)| (*k).cmp(word))
+                    .map_or(SyntaxKind::Identifier, |i| KEYWORDS[i].1)
+            } else {
+                SyntaxKind::Identifier
+            };
             (kind, n)
         }
         b'0'..=b'9' => number(b),
