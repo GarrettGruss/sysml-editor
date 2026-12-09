@@ -1,28 +1,46 @@
-//! The `sysml` command line tool.
+//! The `sysml` command line tool (D134: JSON envelope, exit codes, help with examples).
 
+mod args;
+mod commands;
 mod discovery;
+mod envelope;
+mod help;
 mod server_cmd;
 
-fn banner() -> String {
-    format!(
-        "sysml {} ({})",
-        env!("CARGO_PKG_VERSION"),
-        sysml_core::name()
-    )
-}
+use clap::error::ErrorKind;
+use clap::Parser;
 
 fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    if args.first().map(String::as_str) == Some("server") {
-        std::process::exit(server_cmd::run(&args[1..]));
-    }
-    println!("{}", banner());
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn banner_has_version() {
-        assert!(super::banner().starts_with("sysml 0.9.0"));
-    }
+    let cli = match args::Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(err) => {
+            let words: Vec<String> = std::env::args().skip(1).collect();
+            match err.kind() {
+                ErrorKind::DisplayHelp | ErrorKind::DisplayVersion => {
+                    print!("{}", help::render(&err.to_string(), &words));
+                    std::process::exit(0);
+                }
+                _ => {
+                    eprint!("{err}");
+                    let json = words
+                        .windows(2)
+                        .any(|w| w[0] == "--format" && w[1] == "json")
+                        || words.iter().any(|w| w == "--format=json");
+                    if let (true, Some(cmd)) = (json, help::path(&words).first()) {
+                        let msg = err.to_string();
+                        let env = envelope::build(
+                            cmd,
+                            2,
+                            serde_json::json!({}),
+                            vec![],
+                            Some(msg.trim()),
+                        );
+                        println!("{env}");
+                    }
+                    std::process::exit(2);
+                }
+            }
+        }
+    };
+    std::process::exit(commands::run(&cli));
 }

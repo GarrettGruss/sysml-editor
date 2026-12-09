@@ -1,75 +1,59 @@
 //! `sysml server --stdio` and `sysml server status`.
 
+use crate::commands::Outcome;
 use crate::discovery;
+use crate::envelope::{EXIT_IO, EXIT_OK};
 use serde_json::json;
-use std::path::PathBuf;
+use std::path::Path;
 
-fn flag_value(args: &[String], name: &str) -> Option<String> {
-    args.iter()
-        .position(|a| a == name)
-        .and_then(|i| args.get(i + 1))
-        .cloned()
-}
-
-fn workspace(args: &[String]) -> PathBuf {
-    let ws = flag_value(args, "--workspace")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
-    std::fs::canonicalize(&ws).unwrap_or(ws)
-}
-
-/// Handle `sysml server ARGS`; returns the process exit code.
-pub fn run(args: &[String]) -> i32 {
-    if args.first().map(String::as_str) == Some("status") {
-        return status(args);
+/// Run the language server on stdio, with a discovery record for the workspace.
+pub fn serve_stdio(ws: &Path) -> i32 {
+    let ws = std::fs::canonicalize(ws).unwrap_or_else(|_| ws.to_path_buf());
+    let rec = discovery::write_record(&ws, "stdio", None).ok();
+    let result = sysml_ls::run_stdio();
+    if let Some(p) = rec {
+        discovery::remove_record(&p);
     }
-    if args.iter().any(|a| a == "--stdio") {
-        let ws = workspace(args);
-        let rec = discovery::write_record(&ws, "stdio", None).ok();
-        let result = sysml_ls::run_stdio();
-        if let Some(p) = rec {
-            discovery::remove_record(&p);
+    match result {
+        Ok(code) => code,
+        Err(e) => {
+            eprintln!("sysml server: {e}");
+            EXIT_IO
         }
-        return match result {
-            Ok(code) => code,
-            Err(e) => {
-                eprintln!("sysml server: {e}");
-                3
-            }
-        };
     }
-    eprintln!("usage: sysml server [--stdio | status] [--workspace DIR] [--format json]");
-    2
 }
 
-fn status(args: &[String]) -> i32 {
-    let records = discovery::live_records(&workspace(args));
-    if flag_value(args, "--format").as_deref() == Some("json") {
-        let servers: Vec<_> = records.iter().map(|r| r.to_json()).collect();
-        let env = json!({
-            "schemaVersion": "1.0",
-            "cliVersion": env!("CARGO_PKG_VERSION"),
-            "command": "server",
-            "ok": true,
-            "exitCode": 0,
-            "data": { "transport": "stdio", "servers": servers },
-            "diagnostics": [],
-        });
-        println!("{env}");
-    } else if records.is_empty() {
-        println!("No live servers.");
+/// `sysml server status`: every live server of the workspace; dead records are cleaned up.
+pub fn status(ws: &Path) -> Outcome {
+    let ws = std::fs::canonicalize(ws).unwrap_or_else(|_| ws.to_path_buf());
+    let records = discovery::live_records(&ws);
+    let text = if records.is_empty() {
+        "No live servers.".to_string()
     } else {
-        for r in &records {
-            println!(
-                "pid {}  server {}  started {}  {}  {}  {}",
-                r.pid,
-                r.server_version,
-                r.started_at,
-                if r.dev_host { "dev host" } else { "installed" },
-                r.socket.as_deref().unwrap_or(&r.transport),
-                r.workspace
-            );
-        }
+        records
+            .iter()
+            .map(|r| {
+                format!(
+                    "pid {}  server {}  started {}  {}  {}  {}",
+                    r.pid,
+                    r.server_version,
+                    r.started_at,
+                    if r.dev_host { "dev host" } else { "installed" },
+                    r.socket.as_deref().unwrap_or(&r.transport),
+                    r.workspace
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+    Outcome {
+        exit: EXIT_OK,
+        data: json!({
+            "transport": "stdio",
+            "servers": records.iter().map(|r| r.to_json()).collect::<Vec<_>>(),
+        }),
+        diagnostics: vec![],
+        error: None,
+        text,
     }
-    0
 }
