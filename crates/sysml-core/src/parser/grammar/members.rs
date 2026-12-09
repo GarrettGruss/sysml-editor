@@ -292,7 +292,13 @@ impl Parser<'_> {
             DefaultReferenceUsage
         };
         self.start_at(cp, kind);
-        self.declaration(UsageDeclaration, false);
+        if kind == VariantReference && self.at_qname() {
+            // `variant q { .. }`: the grammar's variantReference starts with a reference subsetting.
+            self.chain(OwnedReferenceSubsetting);
+            self.spec_loop(false);
+        } else {
+            self.declaration(UsageDeclaration, false);
+        }
         self.value_part();
         self.body(calc);
         self.finish();
