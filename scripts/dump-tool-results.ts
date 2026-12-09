@@ -10,6 +10,11 @@ import { ModelService } from "../src/model-service/service.js";
 import { loadLibrary } from "../src/model/library.js";
 import type { Element, ModelIndex } from "../src/model/index.js";
 import { invokeTool, type ToolContext } from "../src/agent-tools/index.js";
+import { parseDiagram, serializeDiagram, type DiagramDocument } from "../src/diagram/format.js";
+import { makeSourceMapper } from "../src/diagram/resolve.js";
+import { applyDiagramStyle } from "../src/diagram/edits.js";
+import { withoutLayout } from "../src/diagram/visibility.js";
+import { ToolError, type DiagramService, type DodafFiles } from "../src/agent-tools/types.js";
 
 const root = join(import.meta.dirname, "..");
 const out = process.argv[2] ?? join(root, "crates/sysml-core/tests/golden/tools/corpus.json");
@@ -28,6 +33,8 @@ function sysmlFiles(dir: string): string[] {
 interface Workspace {
   name: string;
   files: string[];
+  /** Only the diagram tools are recorded (the model tools are covered by the other workspaces). */
+  diagramOnly?: boolean;
 }
 const workspaces: Workspace[] = [];
 const examples = sysmlFiles(join(root, "fixtures/sysml-v2-release/sysml/src/examples")).filter((f) => {
@@ -42,6 +49,87 @@ for (const d of ["requirements", "dodaf-example", "run12", "run13", "plan-corpus
 }
 workspaces.push({ name: "test/fixtures/behavior-basic", files: ["actions", "states", "interaction"].map((n) => join(root, `test/fixtures/workspace-basic/${n}.sysml`)) });
 
+// Workspaces that have diagram files: the .sysmld files next to the models (the workspace-basic fixture is added
+// whole, with its models, so every diagram kind is covered).
+const diagramPaths: Record<string, string[]> = {};
+function sysmldFiles(dir: string): string[] {
+  return readdirSync(dir).filter((e) => e.endsWith(".sysmld") && e !== "invalid.sysmld").sort().map((e) => join(dir, e));
+}
+for (const w of workspaces) {
+  if (w.name.startsWith("test/fixtures/") && !w.name.includes("behavior-basic")) {
+    const d = sysmldFiles(join(root, w.name)).slice(0, 6);
+    if (d.length) diagramPaths[w.name] = d.map((f) => relative(root, f));
+  }
+}
+{
+  const dir = join(root, "test/fixtures/workspace-basic");
+  const models = ["ports", "vehicle", "actions", "states", "interaction", "requirements", "usecases"].map((n) => join(dir, `${n}.sysml`));
+  workspaces.push({ name: "test/fixtures/workspace-basic", files: models, diagramOnly: true });
+  diagramPaths["test/fixtures/workspace-basic"] = sysmldFiles(dir).map((f) => relative(root, f));
+}
+
+/** A file-mode diagram service like src/diagram/agent-service.ts for diagrams that are not open; `written` holds the changed texts. */
+function makeDiagrams(initial: Map<string, string>) {
+  const files = new Map(initial);
+  const written = new Map<string, string>();
+  const sourceOf = (path: string) => makeSourceMapper(ROOT, ROOT + path);
+  const load = (path: string): DiagramDocument => {
+    const text = files.get(path);
+    if (text === undefined) throw new ToolError(`No diagram file "${path}". Use sysml_list_diagrams for the available paths.`);
+    const r = parseDiagram(text);
+    if (!r.ok) throw new ToolError(`"${path}" is not a valid diagram file: ${r.problems.slice(0, 5).map((p) => `${p.path} ${p.message}`.trim()).join("; ")}`);
+    return r.doc;
+  };
+  const put = (path: string, doc: DiagramDocument) => {
+    const t = serializeDiagram(doc);
+    files.set(path, t);
+    written.set(path, t);
+  };
+  const svc: DiagramService = {
+    isTrusted: () => true,
+    async list() {
+      return [...files].map(([path, text]) => {
+        const r = parseDiagram(text);
+        return r.ok ? { path, open: false, doc: r.doc } : { path, open: false, problems: r.problems };
+      });
+    },
+    async read(path) {
+      return { path, open: false, unsaved: false, doc: load(path), sourceOf: sourceOf(path) };
+    },
+    async renderImage() {
+      return { ok: false, reason: "not rendered in the dump" };
+    },
+    async create() {
+      throw new ToolError("not dumped");
+    },
+    async edit(path, _label, change) {
+      const cur = load(path);
+      const next = change(cur, sourceOf(path));
+      if (!next) return { applied: "none", doc: cur, sourceOf: sourceOf(path), path };
+      put(path, next);
+      return { applied: "file", doc: next, sourceOf: sourceOf(path), path };
+    },
+    editorState: () => ({ open: [] }),
+    async layout(path, direction) {
+      const cur = load(path);
+      const dirDoc = (direction ? applyDiagramStyle(cur, { layoutDirection: direction }) : undefined) ?? cur;
+      const cleared = withoutLayout(cur, dirDoc);
+      if (JSON.stringify(cleared) === JSON.stringify(cur)) return { applied: "none", doc: cur, sourceOf: sourceOf(path), path };
+      put(path, cleared);
+      return { applied: "file", doc: cleared, sourceOf: sourceOf(path), path };
+    },
+  };
+  const dodaf: DodafFiles = {
+    isTrusted: () => true,
+    exists: async (p) => files.has(p) || written.has(p) || initial.has(p),
+    writeText: async (p, t) => void written.set(p, t),
+    writeBytes: async () => undefined,
+    readBytes: async () => new Uint8Array(),
+    libraryText: async () => readFileSync(join(root, "resources/dodaf/DoDAF.sysml"), "utf8"),
+  };
+  return { svc, dodaf, written, reset: () => { files.clear(); for (const [k, v] of initial) files.set(k, v); written.clear(); } };
+}
+
 function walk(e: Element, f: (e: Element) => void) {
   f(e);
   e.members.forEach((m) => walk(m, f));
@@ -52,7 +140,7 @@ function pick<T>(xs: T[], n: number, rot = 0): T[] {
   return Array.from({ length: n }, (_, i) => r[Math.floor((i * r.length) / n)]!);
 }
 
-function makeCtx(texts: Map<string, string>) {
+function makeCtx(texts: Map<string, string>, dg?: ReturnType<typeof makeDiagrams>) {
   const host = new FakeHost();
   loadLibrary(host.index, join(root, "fixtures/sysml-v2-release/sysml.library"));
   for (const [u, t] of texts) host.addDocument(u, t);
@@ -62,24 +150,31 @@ function makeCtx(texts: Map<string, string>) {
     uriToPath: (u) => (u.startsWith(ROOT) ? u.slice(ROOT.length) : undefined),
     pathToUri: (p) => (host.index.getDocument(ROOT + p) ? ROOT + p : undefined),
     edits: { service, isTrusted: () => true, diagramUri: async (p) => ROOT + p },
+    ...(dg ? { diagrams: dg.svc, dodaf: dg.dodaf } : {}),
   };
   return { host, ctx };
 }
 
 const corpus: unknown[] = [];
 const files: Record<string, string[]> = {};
+const diagramsOut: Record<string, string[]> = {};
 async function main() {
 for (const ws of workspaces) {
   const texts = new Map<string, string>();
   for (const f of ws.files) texts.set(ROOT + relative(root, f), readFileSync(f, "utf8"));
-  const base = makeCtx(texts);
+  const dtexts = new Map<string, string>();
+  for (const f of diagramPaths[ws.name] ?? []) dtexts.set(f, readFileSync(join(root, f), "utf8"));
+  const dg = makeDiagrams(dtexts);
+  const base = makeCtx(texts, dg);
   const ix: ModelIndex = base.host.index;
   if ([...texts.keys()].some((u) => ix.getDocument(u)!.errors.length > 0)) continue;
   files[ws.name] = [...texts.keys()].map((u) => u.slice(ROOT.length));
+  if (dtexts.size) diagramsOut[ws.name] = [...dtexts.keys()];
   const named: Element[] = [];
   for (const u of texts.keys()) for (const r of ix.getDocument(u)!.model.roots) walk(r, (e) => { if (e.qualifiedName !== undefined && e.kind !== "import") named.push(e); });
   const qn = (e: Element) => e.qualifiedName!;
   const record = async (tool: string, args: Record<string, unknown>, writes = false) => {
+    if (ws.diagramOnly && !/^sysml_(list_diagrams|read_diagram|layout_diagram|apply_diagram_aspect|remove_from_diagram|diagram_view|shown_in|dodaf_generate)$/.test(tool)) return;
     const { host, ctx } = base;
     const r = await invokeTool(tool, args, ctx);
     const entry: Record<string, unknown> = { workspace: ws.name, tool, args };
@@ -92,12 +187,14 @@ for (const ws of workspaces) {
       if (writes) {
         const changed: Record<string, string> = {};
         for (const [u, t] of host.buffers) if (t !== texts.get(u)) changed[u.slice(ROOT.length)] = t;
+        for (const [p, t] of dg.written) changed[p] = t;
         entry.texts = changed;
       }
     }
     corpus.push(entry);
     // Put the documents back (the library stays loaded): a write must not leak into the next case.
     if (writes) for (const [u, t] of texts) host.addDocument(u, t);
+    dg.reset();
   };
   await record("sysml_list_files", {});
   await record("sysml_get_element_tree", {});
@@ -132,10 +229,54 @@ for (const ws of workspaces) {
   for (const e of pick(members, 6, 5)) await record("sysml_delete_element", { element: qn(e) }, true);
   await record("sysml_delete_element", { element: "Nope::x" }, true);
   await record("sysml_delete_element", {}, true);
+  // Diagram tools.
+  await record("sysml_list_diagrams", {});
+  for (const e of pick(named, 4, 6)) await record("sysml_shown_in", { element: qn(e) });
+  await record("sysml_shown_in", { element: "Nope" });
+  await record("sysml_read_diagram", { path: "nope.sysmld" });
+  await record("sysml_read_diagram", { path: "../x.sysmld" });
+  await record("sysml_read_diagram", { path: "a.sysml" });
+  await record("sysml_dodaf_generate", { addLibrary: true }, true);
+  await record("sysml_dodaf_generate", {}, true);
+  await record("sysml_dodaf_generate", { root: "Nope::X", plan: true });
+  await record("sysml_dodaf_generate", { root: qn(named[0]!), folder: "../x", plan: true });
+  let di = 0;
+  for (const [path, text] of dtexts) {
+    const r = parseDiagram(text);
+    if (!r.ok) continue;
+    const d = r.doc;
+    const nodes = d.nodes.map((n) => n.id);
+    const edges = d.edges.map((e) => e.id);
+    const w = true;
+    di++;
+    await record("sysml_read_diagram", { path });
+    for (const n of d.nodes.filter((x) => x.ref !== undefined).slice(0, 2)) await record("sysml_shown_in", { element: n.ref });
+    await record("sysml_layout_diagram", { path }, w);
+    await record("sysml_layout_diagram", { path, full: true, direction: di % 2 ? "right" : "down" }, w);
+    await record("sysml_layout_diagram", { path, direction: "sideways" }, w);
+    await record("sysml_apply_diagram_aspect", { path, action: "clear" }, w);
+    await record("sysml_apply_diagram_aspect", { path, action: "apply", name: "Nope" }, w);
+    await record("sysml_apply_diagram_aspect", { path, action: "apply" }, w);
+    await record("sysml_remove_from_diagram", { path, ids: [nodes[nodes.length - 1]!] }, w);
+    await record("sysml_remove_from_diagram", { path, ids: [nodes[0]!], full: true }, w);
+    if (edges.length) await record("sysml_remove_from_diagram", { path, ids: [edges[0]!, "zz"] }, w);
+    const named0 = d.nodes.find((x) => x.ref !== undefined);
+    if (named0) await record("sysml_remove_from_diagram", { path, ids: [named0.ref!] }, w);
+    await record("sysml_remove_from_diagram", { path, ids: ["zz"] }, w);
+    await record("sysml_diagram_view", { path, hide: nodes.slice(0, 2), fade: nodes.slice(2, 3), pin: nodes.slice(1, 3) }, w);
+    await record("sysml_diagram_view", { path, show: nodes.slice(0, 1), showAllHidden: true }, w);
+    await record("sysml_diagram_view", { path, icons: true, inheritedMembers: false, frame: { title: "Frame", kind: "bdd" }, banner: "SECRET" }, w);
+    await record("sysml_diagram_view", { path, style: { nodes: nodes.slice(0, 2), fill: "#ff0000", fontColor: "white", bold: true }, full: true }, w);
+    await record("sysml_diagram_view", { path, style: { nodes: nodes.slice(0, 2), reset: true } }, w);
+    await record("sysml_diagram_view", { path, style: { nodes: nodes.slice(0, 1), fill: "not a colour!" } }, w);
+    await record("sysml_diagram_view", { path, hide: ["zz"] }, w);
+    await record("sysml_diagram_view", { path, stopExposing: true, frame: { title: "" }, banner: "" }, w);
+    await record("sysml_diagram_view", { path }, w);
+  }
 }
 }
 void main().then(() => {
 mkdirSync(dirname(out), { recursive: true });
-writeFileSync(out, JSON.stringify({ workspaces: files, cases: corpus }, null, 1) + "\n");
+writeFileSync(out, JSON.stringify({ workspaces: files, diagrams: diagramsOut, cases: corpus }, null, 1) + "\n");
 console.log(`${corpus.length} cases over ${Object.keys(files).length} workspaces -> ${out}`);
 });

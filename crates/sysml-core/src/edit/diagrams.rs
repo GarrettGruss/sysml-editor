@@ -47,6 +47,14 @@ impl LoadedDiagram {
         }
     }
 
+    /// The parsed document of a readable version 1 file.
+    pub fn v1(&self) -> Option<&Value> {
+        match &self.parsed {
+            Parsed::V1(v) => Some(v),
+            _ => None,
+        }
+    }
+
     /// Whether the file is a readable version 2 diagram (elements by stable ID).
     pub fn is_v2(&self) -> bool {
         matches!(self.parsed, Parsed::V2(_))
