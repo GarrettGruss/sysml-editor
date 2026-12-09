@@ -2,8 +2,10 @@
 
 mod args;
 mod commands;
+mod discovery;
 mod envelope;
 mod help;
+mod server_cmd;
 
 use clap::error::ErrorKind;
 use clap::Parser;

@@ -131,6 +131,26 @@ pub enum Command {
         #[command(flatten)]
         server: ServerSel,
     },
+    /// Run the language server, or list the live servers
+    Server {
+        /// Serve on stdin and stdout
+        #[arg(long)]
+        stdio: bool,
+        /// Serve on a local socket
+        #[arg(long, value_name = "PATH")]
+        socket: Option<PathBuf>,
+        /// Log level
+        #[arg(long, value_name = "LEVEL")]
+        log_level: Option<String>,
+        #[command(subcommand)]
+        sub: Option<ServerSub>,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum ServerSub {
+    /// List every live server of the workspace
+    Status,
 }
 
 #[derive(Subcommand, Debug)]
@@ -154,6 +174,7 @@ impl Command {
             Command::Relate { .. } => "relate",
             Command::Diagram { .. } => "diagram",
             Command::Tool { .. } => "tool",
+            Command::Server { .. } => "server",
         }
     }
 }
