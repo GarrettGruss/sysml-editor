@@ -1,5 +1,5 @@
 // Nightly difference report (task 3.4, D131): the Rust core against the TypeScript core over the fixture corpus.
-// Compares, per file, the diagnostics (the Rust `diagnostics` example, the same checks `sysml server` publishes) and the
+// Compares, per file, the diagnostics (`sysml validate --format json`, the same checks `sysml server` publishes) and the
 // tree (`sysml parse --tree --format json`: top-level elements and their direct members), using the same diff code as the
 // extension's compare mode (src/client/compare.ts). Everything runs locally; nothing is sent anywhere.
 //
@@ -77,16 +77,25 @@ for (const f of files) {
 }
 
 // ---- Rust side
-const dr = spawnSync("cargo", ["run", "--release", "-q", "-p", "sysml-core", "--example", "diagnostics"], { cwd: root, input: files.join("\n") + "\n", encoding: "utf8", maxBuffer: 1 << 30 });
-if (dr.status !== 0) {
-  console.error(dr.stderr);
-  process.exit(2);
-}
+// `sysml validate` (the same checks `sysml server` publishes); --fail-on never so the exit status does not matter, no truncation.
 const rustDiags = new Map<string, CompareDiag[]>();
-for (const line of dr.stdout.split("\n")) {
-  if (!line) continue;
-  const o = JSON.parse(line) as { file: string; diagnostics: { code: string; severity: "error" | "warning"; message: string; line: number; column: number; endLine: number; endColumn: number }[] };
-  rustDiags.set(o.file, o.diagnostics.map((d) => ({ line: d.line, column: d.column, endLine: d.endLine, endColumn: d.endColumn, severity: d.severity, message: d.message, code: d.code })));
+interface RustDiag {
+  code: string;
+  file: string;
+  severity: "error" | "warning";
+  message: string;
+  range: { start: { line: number; character: number }; end: { line: number; character: number } };
+}
+// One file per run: each file is validated alone on top of the standard library, like the TypeScript side (a joint run
+// would let files resolve each other's names).
+for (const f of files) {
+  const r = spawnSync(sysml, ["validate", "--format", "json", "--fail-on", "never", "--workspace", root, f], { cwd: root, encoding: "utf8", maxBuffer: 1 << 30 });
+  if (r.status !== 0) {
+    console.error(r.stderr);
+    process.exit(2);
+  }
+  const diags = (JSON.parse(r.stdout) as { diagnostics: RustDiag[] }).diagnostics;
+  rustDiags.set(f, diags.map((d) => ({ line: d.range.start.line, column: d.range.start.character, endLine: d.range.end.line, endColumn: d.range.end.character, severity: d.severity, message: d.message, code: d.code })));
 }
 interface TreeNode {
   qualifiedName?: string;
