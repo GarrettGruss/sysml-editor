@@ -58,6 +58,9 @@ const DIAGRAM_TOOLS: &[&str] = &[
     "sysml_apply_diagram_aspect",
     "sysml_remove_from_diagram",
     "sysml_diagram_view",
+    "sysml_show_hide_diagram_members",
+    "sysml_create_diagram",
+    "sysml_add_to_diagram",
     "sysml_shown_in",
 ];
 

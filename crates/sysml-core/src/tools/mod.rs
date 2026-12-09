@@ -12,6 +12,7 @@
 //! text are reported as not yet available in the core; see [`CORE_TOOLS`].
 
 mod behavior_tools;
+mod diagram_model;
 mod diagram_tools;
 mod dodaf;
 mod edit_tools;
@@ -137,6 +138,9 @@ pub const CORE_TOOLS: &[&str] = &[
     "sysml_layout_diagram",
     "sysml_apply_diagram_aspect",
     "sysml_diagram_view",
+    "sysml_show_hide_diagram_members",
+    "sysml_create_diagram",
+    "sysml_add_to_diagram",
     "sysml_shown_in",
     "sysml_dodaf_generate",
 ];
@@ -211,6 +215,9 @@ pub fn call(ctx: &ToolContext, name: &str, input: &Value) -> ToolOutcome {
         | "sysml_layout_diagram"
         | "sysml_apply_diagram_aspect"
         | "sysml_diagram_view"
+        | "sysml_show_hide_diagram_members"
+        | "sysml_create_diagram"
+        | "sysml_add_to_diagram"
         | "sysml_shown_in"
         | "sysml_dodaf_generate" => diagram_tools::call(ctx, name, args),
         _ => {
