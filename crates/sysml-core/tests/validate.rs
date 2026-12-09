@@ -210,7 +210,10 @@ fn release_examples_validate_without_panics() {
         checked += 1;
     }
     assert!(checked > 50, "only {checked} files checked");
-    assert_eq!(errors, 3, "specification errors in the release examples");
+    // Was 3: the TypeScript validator also reports `:>> 'user data field'` in PacketUsage.sysml as an
+    // incomplete redefinition (it doubles the quotes); an unnamed redefinition of a quoted name now
+    // takes that name here, so Rust does not.
+    assert_eq!(errors, 2, "specification errors in the release examples");
 }
 
 /// Dense mutual wildcard imports must not make resolution exponential.

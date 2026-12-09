@@ -72,6 +72,8 @@ pub struct Resolver<'w> {
     inherited_memo: RefCell<HashMap<Eid, Vec<InheritedMember>>>,
     /// Bumped whenever a cycle guard cuts a path; results computed across a cut are not memoized.
     cuts: Cell<u32>,
+    /// The element whose own reference text is being resolved: it does not hide what it redefines.
+    requester: Cell<Option<Eid>>,
 }
 
 impl<'w> Resolver<'w> {
@@ -88,6 +90,7 @@ impl<'w> Resolver<'w> {
             super_busy: RefCell::default(),
             inherited_memo: RefCell::default(),
             cuts: Cell::new(0),
+            requester: Cell::new(None),
         }
     }
 
@@ -125,6 +128,15 @@ impl<'w> Resolver<'w> {
     /// The first candidate of [`Resolver::resolve_all`].
     pub fn resolve(&self, name: &str, from: Eid) -> Option<Eid> {
         self.resolve_all(name, from).into_iter().next()
+    }
+
+    /// `resolve_all` for a reference written in `requester` (resolved from `scope`): the requester's
+    /// own `redefines` does not hide the feature it redefines.
+    pub fn resolve_all_for(&self, name: &str, scope: Eid, requester: Eid) -> Vec<Eid> {
+        let saved = self.requester.replace(Some(requester));
+        let r = self.resolve_all(name, scope);
+        self.requester.set(saved);
+        r
     }
 
     /// All candidates for a name, in priority order: the innermost lexical scope that yields
@@ -336,7 +348,7 @@ impl<'w> Resolver<'w> {
                     .map(|t| (t, if e.name_implicit { id } else { owner_scope })),
             );
         for (text, scope) in named {
-            if let Some(t) = self.resolve_all(text, scope).first() {
+            if let Some(t) = self.resolve_all_for(text, scope, id).first() {
                 if *t != id {
                     push_unique(&mut out, *t);
                 }
@@ -357,9 +369,11 @@ impl<'w> Resolver<'w> {
         }
         // A feature `ns` redefines is replaced by the redefinition, not inherited.
         if self.equivalents(ns).iter().any(|s| {
-            self.ws
-                .members(*s)
-                .any(|m| Some(m) != from && redefines_name(self.ws.el(m), seg))
+            self.ws.members(*s).any(|m| {
+                Some(m) != from
+                    && Some(m) != self.requester.get()
+                    && redefines_name(self.ws.el(m), seg)
+            })
         }) {
             return Vec::new();
         }
@@ -372,7 +386,7 @@ impl<'w> Resolver<'w> {
             let mut next = Vec::new();
             let mut hidden = false;
             for t in &level {
-                if !seen.insert(*t) || self.ws.is_library(*t) {
+                if !seen.insert(*t) {
                     continue;
                 }
                 for s in self.equivalents(*t) {
@@ -381,6 +395,10 @@ impl<'w> Resolver<'w> {
                         if matches!(e.kind.as_str(), "import" | "expose" | "alias")
                             || (!all && e.visibility == Some(Visibility::Private))
                         {
+                            continue;
+                        }
+                        // An implicitly named redefinition is not found through its own type.
+                        if Some(m) == from && e.name_implicit {
                             continue;
                         }
                         if matches(e, seg) {

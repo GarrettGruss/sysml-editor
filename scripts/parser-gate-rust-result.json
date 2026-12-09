@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-09T05:40:51.981Z",
+  "date": "2026-12-09T08:32:57.537Z",
   "groups": {
     "release examples": {
       "files": 252,
@@ -43,8 +43,12 @@
   "tree": {
     "filesCompared": 337,
     "equal": 337,
-    "equalOnlyThroughAllowlist": 24,
+    "equalOnlyThroughAllowlist": 31,
     "kindDiff": {
+      "attribute": {
+        "referenceOnly": 4,
+        "rustOnly": 4
+      },
       "extended": {
         "referenceOnly": 21,
         "rustOnly": 0
@@ -52,18 +56,6 @@
       "end": {
         "referenceOnly": 37,
         "rustOnly": 58
-      },
-      "assume constraint": {
-        "referenceOnly": 1,
-        "rustOnly": 0
-      },
-      "require": {
-        "referenceOnly": 1,
-        "rustOnly": 1
-      },
-      "assume": {
-        "referenceOnly": 0,
-        "rustOnly": 1
       },
       "alias": {
         "referenceOnly": 0,
@@ -84,6 +76,22 @@
       "enum": {
         "referenceOnly": 1,
         "rustOnly": 1
+      },
+      "perform": {
+        "referenceOnly": 4,
+        "rustOnly": 4
+      },
+      "ref": {
+        "referenceOnly": 3,
+        "rustOnly": 3
+      },
+      "exhibit": {
+        "referenceOnly": 6,
+        "rustOnly": 6
+      },
+      "stakeholder": {
+        "referenceOnly": 1,
+        "rustOnly": 1
       }
     }
   },
@@ -91,8 +99,8 @@
     "handWritten": 15,
     "mutants": 1959,
     "mutantsReferenceRejects": 1783,
-    "mutantsRustMissed": 4,
-    "mutantGapsKnown": 5,
+    "mutantsRustMissed": 3,
+    "mutantGapsKnown": 4,
     "mutantsReferenceAccepts": 176,
     "mutantsRustFalseReject": 1,
     "expectedInvalidFiles": 9,
@@ -100,13 +108,13 @@
   },
   "timing": {
     "sysmlFiles": 346,
-    "tsFastPathColdMs": 769,
-    "tsFastPathWarmMs": 555,
-    "rustWallMs": 62,
-    "rustParseMs": 52,
-    "ratioRustToTs": 0.112,
+    "tsFastPathColdMs": 754,
+    "tsFastPathWarmMs": 582,
+    "rustWallMs": 82,
+    "rustParseMs": 75,
+    "ratioRustToTs": 0.141,
     "bigFileBytes": 10486574,
-    "bigFileMs": 467
+    "bigFileMs": 633
   },
   "problems": 0,
   "pass": true
