@@ -1,0 +1,246 @@
+//! Rename (port of `src/edit/rename.ts` and the resolution check of `src/edit/validate.ts`).
+
+use super::refscan::{scan_references, snapshot};
+use super::{file_name, refuse, Plan, PlanResult, Project, Refused, SidecarChange, TextEdit};
+use crate::model::names::quote_name;
+use crate::workspace::Eid;
+use std::collections::HashMap;
+
+/// Siblings that would collide with a new name (members of every declaration of the owner, or other roots).
+fn collides(p: &Project, el: Eid, decls: &[Eid], name: &str) -> Option<String> {
+    let quoted = quote_name(name);
+    let same = |x: Eid| {
+        let e = p.el(x);
+        !decls.contains(&x)
+            && e.kind != "import"
+            && e.kind != "expose"
+            && (e.name.as_deref() == Some(name) || e.short_name.as_deref() == Some(name))
+    };
+    let e = p.el(el);
+    let at = |x: Eid| {
+        let line = p.el(x).span.start_pos.line + 1;
+        format!("{}:{line}", file_name(p.ws.uri(x.doc)))
+    };
+    if let Some(o) = p.ws.owner(el) {
+        let mut owners = e
+            .owner
+            .and_then(|_| {
+                p.el(o)
+                    .qualified_name
+                    .as_ref()
+                    .map(|qn| p.ws.with_qualified_name(qn))
+            })
+            .unwrap_or_default();
+        if !owners.contains(&o) {
+            owners = vec![o];
+        }
+        for ow in owners {
+            if let Some(hit) = p.ws.members(ow).find(|&m| same(m)) {
+                return Some(at(hit));
+            }
+        }
+        return None;
+    }
+    if let Some(hit) = p.ws.doc_roots(el.doc).find(|&r| same(r)) {
+        return Some(at(hit));
+    }
+    p.ws.with_qualified_name(&quoted)
+        .into_iter()
+        .find(|&x| !decls.contains(&x) && p.el(x).owner.is_none())
+        .map(at)
+}
+
+/// Position after the edits; None when inside text the edits remove or replace.
+fn map_offset(edits: &[&TextEdit], off: usize) -> Option<usize> {
+    let mut delta: isize = 0;
+    for e in edits {
+        if e.end <= off {
+            delta += e.new_text.len() as isize - (e.end - e.start) as isize;
+        } else if e.start <= off && off < e.end {
+            if off == e.start && !e.new_text.is_empty() {
+                continue;
+            }
+            return None;
+        }
+    }
+    Some((off as isize + delta) as usize)
+}
+
+/// Refuse when any reference would resolve to something else after the edits.
+fn check_resolution_preserved(
+    p: &Project,
+    edits: &[TextEdit],
+    texts: &HashMap<String, String>,
+) -> Result<(), Refused> {
+    let before = snapshot(p);
+    let scratch = p.with_texts(texts);
+    let after = snapshot(&scratch);
+    let by_uri = |uri: &str| -> Vec<&TextEdit> { edits.iter().filter(|e| e.uri == uri).collect() };
+    let min_key = |ds: &[(String, usize)]| {
+        ds.iter()
+            .map(|(u, o)| format!("{u}\0{o:010}"))
+            .min()
+            .unwrap_or_default()
+    };
+    let mut problems: Vec<String> = Vec::new();
+    let mut keys: Vec<_> = before.keys().cloned().collect();
+    keys.sort();
+    for k in keys {
+        let b = &before[&k];
+        let (uri, tok0, seg) = &k;
+        let Some(tok) = map_offset(&by_uri(uri), *tok0) else {
+            continue;
+        };
+        let mut mapped = Vec::new();
+        let mut gone = false;
+        for (u, off) in &b.decls {
+            match map_offset(&by_uri(u), *off) {
+                Some(o) => mapped.push((u.clone(), o)),
+                None => gone = true,
+            }
+        }
+        if gone {
+            continue;
+        }
+        let line = p
+            .doc_by_uri(uri)
+            .map_or(0, |d| d.text[..*tok0].matches('\n').count() + 1);
+        let where_ = format!("{}:{line}", file_name(uri));
+        match after.get(&(uri.clone(), tok, *seg)) {
+            None => problems.push(format!(
+                "'{}' at {where_} would no longer resolve (it resolves to {} now)",
+                b.text, b.desc
+            )),
+            Some(a) if min_key(&a.decls) != min_key(&mapped) => problems.push(format!(
+                "'{}' at {where_} would resolve to {} instead of {}",
+                b.text, a.desc, b.desc
+            )),
+            Some(_) => {}
+        }
+    }
+    if problems.is_empty() {
+        return Ok(());
+    }
+    let more = if problems.len() > 3 {
+        format!(" (and {} more)", problems.len() - 3)
+    } else {
+        String::new()
+    };
+    refuse(format!(
+        "The edit would change what existing names refer to: {}{more}. Nothing was changed.",
+        problems
+            .iter()
+            .take(3)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("; ")
+    ))
+}
+
+pub(super) fn plan_rename(p: &Project, element: Eid, new_name: &str) -> PlanResult {
+    let doc = p.check_element(element)?;
+    let el = p.el(element);
+    let Some(old) = el.name.clone() else {
+        return refuse(format!("{} has no name to change.", p.describe(element)));
+    };
+    let Some(name_span) = el.name_span.filter(|_| !el.name_implicit) else {
+        return refuse(format!("{} has no name to change.", p.describe(element)));
+    };
+    if new_name.is_empty() || new_name.chars().any(|c| c.is_control()) {
+        return refuse("The new name must be a single line of text and not empty.");
+    }
+    if new_name == old {
+        return refuse(format!("The element is already named '{new_name}'."));
+    }
+    let all = el
+        .qualified_name
+        .as_ref()
+        .map(|qn| p.ws.with_qualified_name(qn))
+        .unwrap_or_default();
+    let decls: Vec<Eid> = if all.len() > 1 && all.contains(&element) {
+        all
+    } else {
+        vec![element]
+    };
+    for &d in &decls {
+        if d == element {
+            continue;
+        }
+        p.check_element(d)?;
+        if p.el(d)
+            .name_span
+            .filter(|_| !p.el(d).name_implicit)
+            .is_none()
+        {
+            return refuse(format!("{} has no name to change.", p.describe(d)));
+        }
+    }
+    if let Some(clash) = collides(p, element, &decls, new_name) {
+        let scope =
+            p.ws.owner(element)
+                .map_or("this scope".to_string(), |o| p.describe(o));
+        return refuse(format!(
+            "Cannot rename to '{new_name}': {scope} already has a member with that name ({clash})."
+        ));
+    }
+    let quoted = quote_name(new_name);
+    let scan = scan_references(p, &decls, false);
+    let mut edits: Vec<TextEdit> = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    let mut put = |uri: &str, start: usize, end: usize| {
+        if seen.insert((uri.to_string(), start)) {
+            edits.push(TextEdit {
+                uri: uri.to_string(),
+                start,
+                end,
+                new_text: quoted.clone(),
+            });
+        }
+    };
+    for &d in &decls {
+        let s = p.el(d).name_span.unwrap_or(name_span);
+        put(p.ws.uri(d.doc), s.start, s.end);
+    }
+    for r in &scan.replacements {
+        put(&p.docs[r.doc].uri, r.tok.start, r.tok.end);
+    }
+    let _ = doc;
+    let n = scan.replacements.len();
+    let n_decl = if decls.len() > 1 {
+        format!(" in {} declarations", decls.len())
+    } else {
+        String::new()
+    };
+    let texts = p.validate(&edits)?;
+    check_resolution_preserved(p, &edits, &texts)?;
+    let mut affected: Vec<String> = decls
+        .iter()
+        .filter_map(|&d| p.id_of(d).map(String::from))
+        .collect();
+    for r in &scan.replacements {
+        if let Some(id) = p.id_of(r.holder) {
+            if !affected.iter().any(|a| a == id) {
+                affected.push(id.to_string());
+            }
+        }
+    }
+    Ok(Plan {
+        description: format!(
+            "Rename {} to {quoted}{n_decl} ({n} reference{} updated)",
+            p.describe(element),
+            if n == 1 { "" } else { "s" }
+        ),
+        edits,
+        affected_ids: affected,
+        sidecar: decls
+            .iter()
+            .filter_map(|&d| p.id_of(d))
+            .map(|id| SidecarChange::Rename {
+                id: id.to_string(),
+                new_name: new_name.to_string(),
+            })
+            .collect(),
+        unjudged: scan.unjudged.len(),
+        ..Plan::default()
+    })
+}

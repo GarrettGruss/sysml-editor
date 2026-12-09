@@ -2,6 +2,7 @@
 
 pub mod cst;
 pub mod diagram;
+pub mod edit;
 pub mod ids;
 pub mod lexer;
 pub mod model;

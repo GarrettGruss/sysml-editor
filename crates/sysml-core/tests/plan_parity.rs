@@ -1,0 +1,181 @@
+//! Parity of the Rust edit planner with the TypeScript one. `tests/golden/plan/corpus.json` was
+//! produced by `npx tsx scripts/dump-plan-edits.ts` (the TypeScript planner over operations on
+//! release examples and test workspaces). Each case is replayed here: a refusal must be a
+//! refusal, a plan must have the same edits (byte offsets) and the same reference counts.
+//! Workspaces whose sources are missing (fixtures submodules not checked out) are skipped.
+//! `PARITY_REPORT=1 cargo test -p sysml-core --test plan_parity -- --nocapture` prints every divergence.
+
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use sysml_core::edit::{Op, Project, SourceFile};
+use sysml_core::ids::Sidecar;
+
+fn repo() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+fn element_id(p: &Project, uri: &str, qn: &str, nth: usize) -> Option<String> {
+    let doc = p.doc_by_uri(uri)?;
+    let mut found = 0;
+    let mut stack: Vec<usize> = doc.tree.roots.iter().rev().copied().collect();
+    while let Some(e) = stack.pop() {
+        let el = &doc.tree.elements[e];
+        if el.qualified_name.as_deref() == Some(qn) {
+            if found == nth {
+                return Some(doc.ids[e].clone());
+            }
+            found += 1;
+        }
+        stack.extend(el.children.iter().rev());
+    }
+    None
+}
+
+fn build_op(p: &Project, c: &Value) -> Option<Op> {
+    let t = &c["target"];
+    let id = element_id(
+        p,
+        t["uri"].as_str()?,
+        t["qn"].as_str()?,
+        t["nth"].as_u64()? as usize,
+    )?;
+    let a = &c["args"];
+    let v = match c["op"].as_str()? {
+        "rename" => json!({"op": "rename", "id": id, "newName": a["newName"]}),
+        "delete" => json!({"op": "delete", "id": id}),
+        "create" => json!({
+            "op": "create", "owner": id, "kind": a["kind"], "name": a["name"], "type": a["type"],
+            "multiplicity": a["multiplicity"], "decl": a["decl"], "position": a["position"]
+        }),
+        "setShortName" => json!({"op": "setShortName", "id": id, "shortName": a["shortName"]}),
+        "setMultiplicity" => {
+            json!({"op": "setMultiplicity", "id": id, "multiplicity": a["multiplicity"]})
+        }
+        "setVisibility" => json!({"op": "setVisibility", "id": id, "visibility": a["visibility"]}),
+        _ => return None,
+    };
+    serde_json::from_value(v).ok()
+}
+
+#[derive(Default)]
+struct Stat {
+    total: usize,
+    same_plan: usize,
+    both_refused: usize,
+    diffs: Vec<String>,
+}
+
+#[test]
+fn parity_with_typescript_planner() {
+    let corpus: Value = serde_json::from_str(
+        &std::fs::read_to_string(repo().join("crates/sysml-core/tests/golden/plan/corpus.json"))
+            .unwrap(),
+    )
+    .unwrap();
+    let mut projects: BTreeMap<String, Option<Project>> = BTreeMap::new();
+    for (name, files) in corpus["workspaces"].as_object().unwrap() {
+        let mut list = Vec::new();
+        let mut ok = true;
+        for f in files.as_array().unwrap() {
+            let rel = f.as_str().unwrap();
+            match std::fs::read_to_string(repo().join(rel)) {
+                Ok(text) => list.push(SourceFile {
+                    uri: format!("file:///ws/{rel}"),
+                    file: rel.to_string(),
+                    text,
+                }),
+                Err(_) => ok = false,
+            }
+        }
+        projects.insert(
+            name.clone(),
+            ok.then(|| Project::new(&list, &Sidecar::default())),
+        );
+    }
+    let mut stats: BTreeMap<String, Stat> = BTreeMap::new();
+    let mut skipped = 0;
+    for c in corpus["cases"].as_array().unwrap() {
+        let Some(Some(p)) = projects.get(c["workspace"].as_str().unwrap()) else {
+            skipped += 1;
+            continue;
+        };
+        let kind = c["op"].as_str().unwrap().to_string();
+        let s = stats.entry(kind).or_default();
+        s.total += 1;
+        let label = format!(
+            "{} {} {} {}",
+            c["workspace"].as_str().unwrap(),
+            c["op"].as_str().unwrap(),
+            c["target"]["qn"],
+            c["args"]
+        );
+        let Some(op) = build_op(p, c) else {
+            s.diffs
+                .push(format!("{label}: element not found in Rust model"));
+            continue;
+        };
+        let got = p.plan(&op);
+        let expect_ok = c["ok"].as_bool().unwrap();
+        match (got, expect_ok) {
+            (Err(_), false) => s.both_refused += 1,
+            (Err(r), true) => s.diffs.push(format!(
+                "{label}: Rust refused ({}), TypeScript planned",
+                r.refused
+            )),
+            (Ok(_), false) => s.diffs.push(format!(
+                "{label}: Rust planned, TypeScript refused ({})",
+                c["reason"].as_str().unwrap_or("")
+            )),
+            (Ok(plan), true) => {
+                let mut sorted = plan.edits.clone();
+                sorted.sort_by(|a, b| (&a.uri, a.start, a.end).cmp(&(&b.uri, b.start, b.end)));
+                let mine = serde_json::to_value(&sorted).unwrap();
+                let theirs = &c["edits"];
+                let rem = plan.remaining_references.as_ref().map_or(
+                    Value::Null,
+                    |r| json!({"count": r.count, "unjudged": r.unjudged}),
+                );
+                if mine != *theirs {
+                    s.diffs.push(format!(
+                        "{label}: edits differ\n  rust: {mine}\n  ts:   {theirs}"
+                    ));
+                } else if rem != c["remaining"]
+                    || plan.unjudged != c["unjudged"].as_u64().unwrap() as usize
+                {
+                    s.diffs.push(format!("{label}: reference counts differ (rust remaining {rem}, unjudged {}; ts remaining {}, unjudged {})", plan.unjudged, c["remaining"], c["unjudged"]));
+                } else {
+                    s.same_plan += 1;
+                }
+            }
+        }
+    }
+    let report = std::env::var_os("PARITY_REPORT").is_some();
+    let mut total = 0;
+    let mut matched = 0;
+    for (k, s) in &stats {
+        let m = s.same_plan + s.both_refused;
+        total += s.total;
+        matched += m;
+        println!(
+            "parity {k}: {m}/{} ({:.1}%), plans equal {}, both refused {}",
+            s.total,
+            100.0 * m as f64 / s.total as f64,
+            s.same_plan,
+            s.both_refused
+        );
+        if report {
+            for d in &s.diffs {
+                println!("  DIFF {d}");
+            }
+        }
+    }
+    println!("parity total: {matched}/{total}, skipped {skipped} (sources missing)");
+    if total > 0 {
+        let min = std::env::var("PARITY_MIN")
+            .ok()
+            .and_then(|v| v.parse::<f64>().ok())
+            .unwrap_or(0.95);
+        assert!(matched as f64 / total as f64 >= min, "parity below {min}");
+    }
+}
