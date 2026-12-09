@@ -7,7 +7,7 @@ use crate::commands::Outcome;
 use crate::discovery::{self, Selection};
 use crate::envelope::{EXIT_FINDINGS, EXIT_IO, EXIT_OK, EXIT_SERVER};
 use crate::headless::{self, Headless};
-use crate::mcp;
+use crate::mcp::{self, CallError};
 use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
 use sysml_core::edit::Plan;
@@ -42,9 +42,57 @@ fn refused(reason: String) -> Outcome {
     }
 }
 
+/// The workspace root whose server to use: the nearest ancestor of `ws` (itself included) that
+/// has a live discovery record, so a subfolder of an open workspace reaches its server.
+fn server_root(ws: &Path) -> PathBuf {
+    let ws = std::fs::canonicalize(ws).unwrap_or_else(|_| ws.to_path_buf());
+    for dir in ws.ancestors() {
+        if !discovery::live_records(dir).is_empty() {
+            return dir.to_path_buf();
+        }
+    }
+    ws
+}
+
+/// Changes of a plan the server returned (its JSON form), in the shape of the headless dry run.
+fn changes_of_plan(root: &Path, plan: &Value) -> Vec<Value> {
+    let h = headless::load(root, false, false).ok();
+    let pos = |text: &str, off: usize| headless::line_col(text, off.min(text.len()));
+    let range = |text: &str, s: usize, e: usize| {
+        let (sl, sc) = pos(text, s);
+        let (el, ec) = pos(text, e);
+        json!({"start": {"line": sl, "character": sc}, "end": {"line": el, "character": ec}})
+    };
+    let file_of = |uri: &str| headless::rel(root, &headless::path_of(uri));
+    let mut out = Vec::new();
+    for e in plan["edits"].as_array().into_iter().flatten() {
+        let uri = e["uri"].as_str().unwrap_or("");
+        let text = h
+            .as_ref()
+            .and_then(|h| h.project.doc_by_uri(uri))
+            .map_or("", |d| d.text.as_str());
+        let (s, en) = (
+            e["start"].as_u64().unwrap_or(0),
+            e["end"].as_u64().unwrap_or(0),
+        );
+        out.push(
+            json!({"file": file_of(uri), "range": range(text, s as usize, en as usize),
+                        "newText": e["newText"]}),
+        );
+    }
+    for key in ["newFiles", "diagramUpdates"] {
+        for f in plan[key].as_array().into_iter().flatten() {
+            let uri = f["uri"].as_str().unwrap_or("");
+            out.push(json!({"file": file_of(uri), "range": range("", 0, 0), "newText": f["text"]}));
+        }
+    }
+    out
+}
+
 /// #508: when a live workspace server exists the call goes to it (`sysml/tool`), so the edit sees
 /// unsaved buffers and lands in the editor; `None` means no server, run headless on disk.
-/// Several servers and no choice (`--pid`, `--prefer-dev`, `SYSML_SERVER_PID`) fail with exit 4.
+/// Several servers and no choice (`--pid`, `--prefer-dev`, `SYSML_SERVER_PID`), a server the CLI
+/// cannot reach, or a lost connection after the request was sent fail with exit 4.
 fn via_server(
     ws: &Path,
     sel: &ServerSel,
@@ -52,35 +100,42 @@ fn via_server(
     input: &Value,
     dry_run: bool,
 ) -> Option<Outcome> {
-    let ws = std::fs::canonicalize(ws).unwrap_or_else(|_| ws.to_path_buf());
-    let rec = match discovery::select(discovery::live_records(&ws), sel.pid, sel.prefer_dev) {
-        // A record without a socket (stdio) cannot be reached: run on disk.
+    let root = server_root(ws);
+    let rec = match discovery::select(discovery::live_records(&root), sel.pid, sel.prefer_dev) {
         Selection::None => return None,
-        Selection::One(r) if r.socket.is_none() => return None,
+        Selection::One(r) if r.socket.is_none() => {
+            return Some(fail(
+                EXIT_SERVER,
+                format!(
+                    "server not reachable from the CLI: pid {} has no socket (transport {})",
+                    r.pid, r.transport
+                ),
+            ))
+        }
         Selection::One(r) => r,
         Selection::Unavailable(msg) => return Some(fail(EXIT_SERVER, msg)),
     };
-    let r = mcp::call_once(&rec, &ws, tool, input.clone(), !dry_run);
-    if r.is_error {
-        if r.structured.is_none() && r.text.starts_with("Cannot reach") {
-            return Some(fail(EXIT_SERVER, r.text));
+    let (r, plan) = match mcp::call_once(&rec, &root, tool, input.clone(), !dry_run) {
+        Ok(v) => v,
+        Err(CallError::Unreachable(m) | CallError::OutcomeUnknown(m)) => {
+            return Some(fail(EXIT_SERVER, m))
         }
+        Err(CallError::InvalidInput(m)) => return Some(fail(EXIT_USAGE, m)),
+        Err(CallError::Server(m)) => return Some(refused(m)),
+    };
+    if r.is_error {
+        // The tool contract reports bad arguments in the text, as the headless path does.
         if r.text.starts_with("Invalid input for") {
             return Some(fail(EXIT_USAGE, r.text));
         }
         return Some(refused(r.text));
     }
-    let mut data = r.structured.unwrap_or_else(|| json!({}));
-    if dry_run {
-        data["dryRun"] = json!(true);
-    }
-    Some(Outcome {
-        exit: EXIT_OK,
-        data,
-        diagnostics: vec![],
-        error: None,
-        text: r.text,
-    })
+    let structured = r.structured.unwrap_or_else(|| json!({}));
+    let changes = plan
+        .as_ref()
+        .map(|p| changes_of_plan(&root, p))
+        .unwrap_or_default();
+    Some(render(structured, plan.is_some(), changes, dry_run))
 }
 
 struct Exec {
@@ -137,10 +192,14 @@ fn no_guard(_: &Value, _: &Plan) -> Result<(), String> {
 }
 
 fn finish(e: Exec, dry_run: bool) -> Outcome {
-    let mut data = e.structured;
-    if dry_run && e.plan.is_some() {
+    render(e.structured, e.plan.is_some(), e.changes, dry_run)
+}
+
+fn render(structured: Value, has_plan: bool, changes: Vec<Value>, dry_run: bool) -> Outcome {
+    let mut data = structured;
+    if dry_run && has_plan {
         data["dryRun"] = json!(true);
-        data["changes"] = json!(e.changes);
+        data["changes"] = json!(changes);
     }
     let desc = data
         .get("description")
@@ -148,9 +207,9 @@ fn finish(e: Exec, dry_run: bool) -> Outcome {
         .or_else(|| data.get("text").and_then(Value::as_str))
         .unwrap_or("done")
         .to_string();
-    let text = if dry_run && e.plan.is_some() {
+    let text = if dry_run && has_plan {
         let mut t = format!("Dry run, nothing written: {desc}");
-        for c in &e.changes {
+        for c in &changes {
             t.push_str(&format!(
                 "\n  {} {}",
                 c["file"].as_str().unwrap_or(""),
