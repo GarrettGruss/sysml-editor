@@ -32,3 +32,7 @@ A lifeline shows a handle at its bottom of each activation point. Dragging down 
 - Should click create the picker's first item or open the picker (less surprising, one more click)? Chosen: create, since undo is cheap; revisit after acceptance.
 - Alt+Arrow may clash with VS Code navigation shortcuts in the webview; confirm during acceptance.
 - Messages carrying payload or kind (sync, async, reply) are not chosen at creation; edit afterwards.
+
+## Mockups
+
+User-journey storyboards (activity, sequence, keyboard, edge cases) are in `mockups/index.html`; open-question frames carry an "Open question" badge. The v0.8.1 baseline stays in `docs/mockups/quick-handles.html`.
