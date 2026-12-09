@@ -103,7 +103,7 @@ impl Editor {
             .env_remove("SYSML_WORKSPACE_TRUSTED")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
+            .stderr(Stdio::inherit())
             .spawn()
             .unwrap();
         let stdin = Arc::new(Mutex::new(child.stdin.take().unwrap()));
