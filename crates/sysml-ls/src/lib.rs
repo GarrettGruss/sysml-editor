@@ -88,12 +88,22 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
         .and_then(|d| d.dynamic_registration)
         .unwrap_or(false);
     let mut server = Server::new(roots.clone());
-    server.publish(conn, &server.all_keys(), &[]);
+    server.publish(conn, &server.all_keys(), None);
     let (watch_tx, watch_rx) = crossbeam_channel::unbounded::<PathBuf>();
     let _watcher = start_watcher(&roots, watch_tx);
     let mut pending: BTreeSet<PathBuf> = BTreeSet::new();
     let mut deadline: Option<Instant> = None;
     loop {
+        // Dependents wait for a quiet moment: any queued message or watcher event comes first,
+        // and every pass validates at the then-current revision, so a stale pass never runs.
+        if server.has_pending()
+            && conn.receiver.is_empty()
+            && watch_rx.is_empty()
+            && deadline.is_none_or(|d| d > Instant::now())
+        {
+            server.step_pending(conn);
+            continue;
+        }
         let timer = match deadline {
             Some(d) => crossbeam_channel::after(d.saturating_duration_since(Instant::now())),
             None => crossbeam_channel::never(),
@@ -206,7 +216,13 @@ struct Server {
     /// Disk path of each key.
     paths: HashMap<String, PathBuf>,
     cache: Option<ParseCache>,
+    /// Documents whose diagnostics are stale after an edit elsewhere (dependents), validated
+    /// in a second pass after the edited documents were published.
+    pending: BTreeSet<String>,
 }
+
+/// Dependents validated per step of the second pass.
+const PENDING_CHUNK: usize = 8;
 
 impl Server {
     fn new(roots: Vec<PathBuf>) -> Server {
@@ -222,6 +238,7 @@ impl Server {
             client_uri: HashMap::new(),
             paths: HashMap::new(),
             cache,
+            pending: BTreeSet::new(),
         };
         let mut found = Vec::new();
         for r in &roots {
@@ -324,14 +341,43 @@ impl Server {
         self.finish(conn, changed, affected);
     }
 
-    /// Publish diagnostics for the affected documents and announce the change.
-    fn finish(&mut self, conn: &Connection, changed: Vec<String>, mut affected: Vec<String>) {
+    /// Publish the diagnostics of the edited documents at once and announce the change; the
+    /// other affected documents (dependents) are queued for the second pass.
+    fn finish(&mut self, conn: &Connection, mut changed: Vec<String>, mut affected: Vec<String>) {
         affected.sort();
         affected.dedup();
+        changed.sort();
+        changed.dedup();
         if affected.is_empty() {
             return;
         }
-        self.publish(conn, &affected, &changed);
+        let first: Vec<String> = changed
+            .iter()
+            .filter(|k| affected.binary_search(k).is_ok())
+            .cloned()
+            .collect();
+        for k in &affected {
+            if !first.contains(k) {
+                self.pending.insert(k.clone());
+            }
+        }
+        for k in &first {
+            self.pending.remove(k);
+        }
+        self.publish(conn, &first, Some((&changed, &affected)));
+    }
+
+    fn has_pending(&self) -> bool {
+        !self.pending.is_empty()
+    }
+
+    /// One chunk of the second pass, validated at the current revision.
+    fn step_pending(&mut self, conn: &Connection) {
+        let keys: Vec<String> = self.pending.iter().take(PENDING_CHUNK).cloned().collect();
+        for k in &keys {
+            self.pending.remove(k);
+        }
+        self.publish(conn, &keys, None);
     }
 
     fn lsp_uri(&self, key: &str) -> Option<Uri> {
@@ -610,6 +656,7 @@ impl Server {
                         changed.push(key.clone());
                     }
                     // An open document is always published, even without problems.
+                    changed.push(key.clone());
                     affected.push(key);
                 }
             }
@@ -674,7 +721,12 @@ impl Server {
     /// Validate `keys` and publish those whose diagnostics changed, then announce the change
     /// with `model/changed` (the revision, the changed documents and every affected one). A
     /// document never published before is only published when it has problems or is open.
-    fn publish(&mut self, conn: &Connection, keys: &[String], changed: &[String]) {
+    fn publish(
+        &mut self,
+        conn: &Connection,
+        keys: &[String],
+        announce: Option<(&[String], &[String])>,
+    ) {
         for (uri, diags) in self.engine.diagnostics(keys) {
             let diags: Vec<Diagnostic> = diags.into_iter().map(to_lsp).collect();
             let unchanged = match self.published.get(&uri) {
@@ -686,7 +738,7 @@ impl Server {
                 self.published.insert(uri, diags);
             }
         }
-        if !changed.is_empty() {
+        if let Some((changed, affected)) = announce {
             let client = |k: &String| {
                 self.lsp_uri(k)
                     .map_or_else(|| k.clone(), |u| u.as_str().to_string())
@@ -696,7 +748,7 @@ impl Server {
                 json!({
                     "revision": self.engine.ws.revision(),
                     "changed": changed.iter().map(client).collect::<Vec<_>>(),
-                    "affected": keys.iter().map(client).collect::<Vec<_>>(),
+                    "affected": affected.iter().map(client).collect::<Vec<_>>(),
                 }),
             )));
         }

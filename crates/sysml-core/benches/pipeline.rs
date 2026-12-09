@@ -70,15 +70,24 @@ fn pipeline(c: &mut Criterion) {
     let key = files.iter().find(|f| f.1 == big).unwrap().0.clone();
     let text = warm_engine.text(&key).unwrap().to_string();
     let mut rng = Rng(7);
-    let mut worst = Duration::ZERO;
+    let (mut worst, mut worst_all) = (Duration::ZERO, Duration::ZERO);
+    let mut dependents = 0;
     for _ in 0..10 {
         let next = mutate(&text, &mut rng);
         let t = Instant::now();
         let affected = warm_engine.set_text(&key, next);
-        let diags = warm_engine.diagnostics(&affected);
+        // First pass: the edited document. Second pass: its dependents.
+        let diags = warm_engine.diagnostics(std::slice::from_ref(&key));
         worst = worst.max(t.elapsed());
-        std::hint::black_box(diags);
+        let rest: Vec<String> = affected.iter().filter(|k| **k != key).cloned().collect();
+        dependents = dependents.max(rest.len());
+        let more = warm_engine.diagnostics(&rest);
+        worst_all = worst_all.max(t.elapsed());
+        std::hint::black_box((diags, more));
     }
+    println!(
+        "edit to all dependents published: {worst_all:?} (up to {dependents} dependents; not asserted)"
+    );
     check(
         "5,000-line edit to diagnostics",
         worst,

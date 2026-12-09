@@ -430,3 +430,40 @@ fn native_watcher_picks_up_disk_changes() {
     assert!(c.diags(&uri).is_empty());
     c.stop();
 }
+
+#[test]
+fn dependents_are_published_in_a_second_pass_and_converge() {
+    let dir = tmp("pass2");
+    let a = dir.join("a.sysml");
+    std::fs::write(&a, "package Lib { part def Engine; }").unwrap();
+    let mut deps = Vec::new();
+    for i in 0..20 {
+        let p = dir.join(format!("b{i:02}.sysml"));
+        std::fs::write(
+            &p,
+            format!("package B{i} {{ import Lib::*; part e : Engine; }}"),
+        )
+        .unwrap();
+        deps.push(format!("file://{}", p.display()));
+    }
+    let ua = format!("file://{}", a.display());
+    let c = Client::start(&dir);
+    c.open(&ua, "package Lib { part def Engine; }");
+    // Three quick edits: stale passes must not leave a dependent with an old answer.
+    c.change(&ua, "package Lib { part def Motor; }");
+    c.change(&ua, "package Lib { part def Engine; }");
+    c.change(&ua, "package Lib { part def Gear; }");
+    let mut last: std::collections::HashMap<String, usize> = Default::default();
+    while let Ok(m) = c.conn.receiver.recv_timeout(Duration::from_millis(1500)) {
+        if let Message::Notification(n) = m {
+            if n.method == "textDocument/publishDiagnostics" {
+                let uri = n.params["uri"].as_str().unwrap().to_string();
+                last.insert(uri, n.params["diagnostics"].as_array().unwrap().len());
+            }
+        }
+    }
+    for d in &deps {
+        assert_eq!(last.get(d), Some(&1), "{d} converges to the fresh result");
+    }
+    c.stop();
+}
