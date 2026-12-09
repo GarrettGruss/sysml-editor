@@ -262,3 +262,18 @@ fn json_round_trip() {
     assert!(out.contains("\"affectedIds\""));
     assert!(out.contains("\"refused\""));
 }
+
+#[test]
+fn end_feature_multiplicity_ignores_cross_bracket() {
+    let p = project(&[(
+        "a.sysml",
+        "package T { part def P; connection def C { end [0..1] item sel : P[1]; } }",
+    )]);
+    let e = p.docs[0]
+        .tree
+        .elements
+        .iter()
+        .find(|e| e.name.as_deref() == Some("sel"))
+        .unwrap();
+    assert_eq!(e.multiplicity.as_deref(), Some("[1]"));
+}

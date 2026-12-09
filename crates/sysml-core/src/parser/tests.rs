@@ -275,3 +275,14 @@ fn deep_nesting_does_not_overflow_the_stack() {
     });
     handle.join().expect("no stack overflow");
 }
+
+#[test]
+fn visibility_after_end_is_rejected_and_prefixed_require_names_a_usage() {
+    // endUsagePrefix: END ownedCrossFeatureMember, no visibility in between (the TypeScript parser rejects it too).
+    assert!(!parse("part def A { end private port p; }").is_clean());
+    assert!(parse("part def A { private end port p; }").is_clean());
+    let p = clean("requirement d { require #goal r1; }");
+    assert!(nodes_of(&p, RequirementConstraintUsage)[0]
+        .child(UsageDeclaration)
+        .is_some());
+}

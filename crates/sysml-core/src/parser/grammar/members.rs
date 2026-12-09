@@ -130,6 +130,10 @@ impl Parser<'_> {
                 self.bump();
                 m.any = true;
             } else if is_modifier(k) {
+                if m.end && matches!(k, PublicKw | PrivateKw | ProtectedKw) {
+                    // `endUsagePrefix` takes the cross feature right after `end`: no visibility.
+                    self.error("visibility is not allowed after `end`");
+                }
                 match k {
                     EndKw => m.end = true,
                     RefKw => m.ref_ = true,

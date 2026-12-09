@@ -76,6 +76,8 @@ pub struct Element {
     pub type_names: Vec<String>,
     /// Whether the type at the same index of `types` is conjugated (`~P`).
     pub type_conjugated: Vec<bool>,
+    /// `flow f of Payload from a to b`: the payload types as written.
+    pub payload_types: Vec<String>,
     /// Endpoint texts of relationship statements (connect, bind, ...).
     pub ends: Vec<String>,
     /// Multiplicity as written without whitespace, e.g. `[0..1]`.
@@ -741,6 +743,7 @@ impl Builder<'_> {
                 | "FramedConcernUsage"
                 | "RequirementVerificationUsage"
                 | "ObjectiveRequirementUsage"
+                | "ViewRenderingUsage"
         );
         let mut skipping_end = false;
         for c in node.children_with_tokens() {
@@ -753,7 +756,12 @@ impl Builder<'_> {
                     if skip_member_kw
                         && matches!(
                             t.kind,
-                            AssumeKw | RequireKw | FrameKw | VerifyKw | ObjectiveKw
+                            AssumeKw
+                                | RequireKw
+                                | FrameKw
+                                | VerifyKw
+                                | ObjectiveKw
+                                | SyntaxKind::RenderKw
                         )
                     {
                         continue;
@@ -845,6 +853,7 @@ impl Builder<'_> {
                         break;
                     }
                 }
+                SyntaxElement::Node(n) if n.kind() == SyntaxKind::PrefixMetadataMember => {}
                 SyntaxElement::Node(_) if !words.is_empty() && !is_def => break,
                 SyntaxElement::Node(_) => {}
             }
@@ -981,6 +990,10 @@ impl Builder<'_> {
             if k == SyntaxKind::UsageDeclaration && node.kind() == SyntaxKind::ForLoopNode {
                 continue;
             }
+            if k == PayloadFeature {
+                collect(c, &[OwnedFeatureTyping], &mut el.payload_types);
+                continue;
+            }
             if matches!(
                 k,
                 FeatureValue
@@ -1027,6 +1040,11 @@ impl Builder<'_> {
                     &mut el.specializes,
                 ),
                 ConjugationPart => {}
+                // `end [0..1] item x : T[1]`: the declaration before the keyword is the cross feature's.
+                SyntaxKind::UsageDeclaration
+                    if node.children().any(|o| {
+                        o.kind() == SyntaxKind::UsageDeclaration && o.start() > c.start()
+                    }) => {}
                 _ => self.scan_own(c, el),
             }
         }

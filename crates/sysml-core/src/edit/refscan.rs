@@ -47,6 +47,7 @@ fn ref_texts(e: &Element) -> Vec<(String, bool)> {
         }
     };
     add(&e.type_names);
+    add(&e.payload_types);
     add(&e.specializes);
     add(&e.subsets);
     add(&e.redefines);
