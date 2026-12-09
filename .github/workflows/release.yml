@@ -3,6 +3,12 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and package only; upload workflow artifacts, never create a release"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -41,7 +47,8 @@ jobs:
         run: |
           out="$(./target/${{ matrix.triple }}/release/sysml${{ matrix.exe }} --version)"
           echo "$out"
-          [ "$out" = "sysml ${GITHUB_REF_NAME#v}" ] || { echo "version output does not match $GITHUB_REF_NAME"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = tag ]; then want="${GITHUB_REF_NAME#v}"; else want="$(node -p "require('./package.json').version")"; fi
+          [ "$out" = "sysml $want" ] || { echo "version output does not match $want"; exit 1; }
       - name: Sign on macOS (skipped without secrets)
         if: runner.os == 'macOS'
         shell: bash
@@ -103,9 +110,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Check the tag matches the package versions
+      - name: Check the tag (or package.json on a dry run) matches the package versions
         run: |
-          v="${GITHUB_REF_NAME#v}"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then v="${GITHUB_REF_NAME#v}"; else v="$(node -p "require('./package.json').version")"; fi
           [ "$(node -p "require('./package.json').version")" = "$v" ] || { echo "package.json version does not match $GITHUB_REF_NAME"; exit 1; }
           [ "$(node -p "require('./cli/package.json').version")" = "$v" ] || { echo "cli/package.json version does not match $GITHUB_REF_NAME"; exit 1; }
       - run: npm ci
@@ -133,7 +140,14 @@ jobs:
           cd release-assets
           sha256sum ./*.tgz ./*.vsix ./sysml-* | sed 's# \./# #' > SHA256SUMS
           cat SHA256SUMS
+      - name: Upload dry-run artifacts
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: release-assets/
       - name: Create the release
+        if: github.event_name == 'push' && github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release create "$GITHUB_REF_NAME" release-assets/* --title "$GITHUB_REF_NAME" --generate-notes
