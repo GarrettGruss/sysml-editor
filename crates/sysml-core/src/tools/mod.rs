@@ -13,6 +13,7 @@
 
 mod read;
 mod schema;
+pub mod service;
 mod write;
 
 use crate::edit::{Plan, Project};

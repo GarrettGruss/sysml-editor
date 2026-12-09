@@ -2,11 +2,12 @@
 //! (the caller applies it). Ports of `impact-tools.ts` (visibility) and `edit-tools.ts` (rename,
 //! delete) with the result of `summary()`.
 
+use super::service::{self, planned, summary};
 use super::{rel_path, Handled, ToolContext};
-use crate::edit::{Op, Plan, PlanResult, Project};
+use crate::edit::Op;
 use crate::model::names::quote_name;
 use crate::workspace::Eid;
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 
 pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
     if !ctx.trusted {
@@ -20,77 +21,14 @@ pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
     }
 }
 
-/// Locate a model element by qualified name; the standard library is read-only.
 fn locate(ctx: &ToolContext, qn: &str, what: &str) -> Result<(Eid, String), String> {
-    let p = ctx.project;
-    let e = p.ws.with_qualified_name(qn).first().copied().ok_or_else(|| {
-        format!("No {what} with qualified name \"{qn}\". Use sysml_get_element_tree to find qualified names.")
-    })?;
-    if p.ws.is_library(e) {
-        return Err(format!(
-            "\"{qn}\" is standard library content, which is read-only."
-        ));
-    }
-    let id = p
-        .id_of(e)
+    let t = service::locate_edit(ctx, qn, what)?;
+    let id = ctx
+        .project
+        .id_of(t.el)
         .ok_or_else(|| format!("No {what} with qualified name \"{qn}\"."))?
         .to_string();
-    Ok((e, id))
-}
-
-fn planned(p: &Project, op: &Op) -> Result<Plan, String> {
-    let r: PlanResult = p.plan(op);
-    r.map_err(|r| {
-        if r.refused.contains(" is already ") {
-            "Nothing to change: the element already has these values. No files were changed."
-                .to_string()
-        } else {
-            format!("{} No files were changed.", r.refused)
-        }
-    })
-}
-
-/// `summary()` of the TypeScript tools: the description, the files changed and the note.
-fn summary(ctx: &ToolContext, plan: &Plan, extra: Vec<(&str, Value)>) -> Value {
-    let mut files: Vec<String> = Vec::new();
-    for e in &plan.edits {
-        let f = rel_path(ctx, &e.uri);
-        if !files.contains(&f) {
-            files.push(f);
-        }
-    }
-    for n in &plan.new_files {
-        let f = rel_path(ctx, &n.uri);
-        if !files.contains(&f) {
-            files.push(f);
-        }
-    }
-    let mut diagrams: Vec<String> = Vec::new();
-    for d in &plan.diagram_updates {
-        let f = rel_path(ctx, &d.uri);
-        if !diagrams.contains(&f) {
-            diagrams.push(f);
-        }
-    }
-    let mut m = Map::new();
-    m.insert("description".into(), json!(plan.description));
-    m.insert("filesChanged".into(), json!(files));
-    if !diagrams.is_empty() {
-        m.insert("diagramFilesChanged".into(), json!(diagrams));
-    }
-    let skipped: Vec<String> = plan
-        .skipped_diagrams
-        .iter()
-        .map(|u| rel_path(ctx, u))
-        .collect();
-    if !skipped.is_empty() {
-        m.insert("diagramFilesNotUpdated".into(), json!(skipped));
-    }
-    for (k, v) in extra {
-        m.insert(k.to_string(), v);
-    }
-    m.insert("note".into(), json!("The .sysml files were changed and saved. The user can undo the edit in one step with Ctrl+Z."));
-    Value::Object(m)
+    Ok((t.el, id))
 }
 
 fn set_visibility(ctx: &ToolContext, a: &Value) -> Handled {
