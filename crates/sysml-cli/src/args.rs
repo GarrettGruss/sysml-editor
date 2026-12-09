@@ -25,6 +25,13 @@ pub enum Format {
     Json,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+pub enum FailOn {
+    Error,
+    Warning,
+    Never,
+}
+
 /// Server selection (D137), only on commands that can reach a server.
 #[derive(Args, Debug)]
 pub struct ServerSel {
@@ -58,6 +65,21 @@ pub enum Command {
         /// Do not load the standard libraries
         #[arg(long)]
         no_libraries: bool,
+    },
+    /// Validate files against the standard library
+    Validate {
+        paths: Vec<PathBuf>,
+        /// Lowest severity that makes the exit status 1
+        #[arg(long, value_enum, default_value = "error")]
+        fail_on: FailOn,
+        /// Only report diagnostics with this code (repeatable)
+        #[arg(long, value_name = "CODE")]
+        rule: Vec<String>,
+        /// Report at most this many diagnostics
+        #[arg(long, value_name = "N")]
+        max_diagnostics: Option<usize>,
+        #[command(flatten)]
+        server: ServerSel,
     },
     /// Format files
     Format {
@@ -167,6 +189,7 @@ impl Command {
     pub fn name(&self) -> &'static str {
         match self {
             Command::Parse { .. } => "parse",
+            Command::Validate { .. } => "validate",
             Command::Format { .. } => "format",
             Command::Rename { .. } => "rename",
             Command::Delete { .. } => "delete",

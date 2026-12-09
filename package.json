@@ -1075,19 +1075,21 @@
           "type": "string",
           "enum": [
             "typescript",
-            "rust"
+            "rust",
+            "compare"
           ],
           "default": "typescript",
           "enumDescriptions": [
             "Language features come from the TypeScript implementation in the extension.",
-            "Diagnostics, definition, references, rename, symbols, hover and completion come from the Rust language server (sysml server --stdio). Diagrams, MCP and the editors still use the TypeScript core. Changing this setting needs a window reload."
+            "Diagnostics, definition, references, rename, symbols, hover and completion come from the Rust language server (sysml server --stdio). Diagrams, MCP and the editors still use the TypeScript core. Changing this setting needs a window reload.",
+            "Both cores run and the TypeScript result is used. Differences in diagnostics and the tree are listed in the SysML Core Compare output channel. Nothing leaves this machine. Changing this setting needs a window reload."
           ],
           "description": "Which implementation answers language features. Experimental: rust starts the Rust language server. Changing it asks to reload the window."
         },
         "sysml.server.path": {
           "type": "string",
           "default": "",
-          "description": "Path to the sysml binary used when sysml.core is rust. Empty uses the binary bundled with the platform build of this extension (bin/), or in a development host the cargo target folder."
+          "description": "Path to the sysml binary used when sysml.core is rust or compare. Empty uses the binary bundled with the platform build of this extension (bin/), or in a development host the cargo target folder."
         },
         "sysml.exclude": {
           "type": "array",
