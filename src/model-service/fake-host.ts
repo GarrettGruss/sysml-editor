@@ -8,6 +8,8 @@ import type { ApplyOutcome, ForceOutcome, ModelHost, OpOk } from "./service.js";
 
 export class FakeHost implements ModelHost {
   readonly index: ModelIndex;
+  serverPlan?: ModelHost["serverPlan"];
+  serverPreview?: ModelHost["serverPreview"];
 
   constructor(index: ModelIndex = new ModelIndex()) {
     this.index = index;
@@ -129,6 +131,15 @@ export class FakeHost implements ModelHost {
       this.disk.delete(u);
       this.index.removeDocument(u);
     }
+  }
+
+  /** Planned updates an open diagram followed in memory. */
+  readonly followed: { uri: string; text: string }[] = [];
+
+  async followOpenDiagram(uri: string, text: string): Promise<boolean> {
+    if (!this.diagramMemory.has(uri)) return false;
+    this.followed.push({ uri, text });
+    return true;
   }
 
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {

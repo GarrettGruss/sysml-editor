@@ -18,3 +18,10 @@ url = "2.5.9"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
+[dev-dependencies]
+criterion = { version = "0.8.2", default-features = false }
+
+[[bench]]
+name = "diagram"
+harness = false

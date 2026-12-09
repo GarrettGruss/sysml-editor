@@ -51,13 +51,29 @@ pub fn run(cli: &Cli) -> i32 {
         Command::Diagram {
             action: DiagramAction::Migrate { files },
         } => diagram_migrate(&ws, files),
-        other => Outcome {
+        Command::Index { check, rebuild_ids } => crate::index_cmd::run(&ws, *check, *rebuild_ids),
+        Command::Query {
+            name,
+            kind,
+            id,
+            qualified_name,
+            limit,
+            ..
+        } => crate::query_cmd::run(
+            &ws,
+            name.as_deref(),
+            kind.as_deref(),
+            id.as_deref(),
+            qualified_name.as_deref(),
+            *limit,
+        ),
+        other => crate::verbs::run(&ws, other).unwrap_or_else(|| Outcome {
             exit: EXIT_IO,
             data: json!({}),
             diagnostics: vec![],
             error: Some(format!("sysml {} is not implemented yet", other.name())),
             text: String::new(),
-        },
+        }),
     };
     let name = cli.command.name();
     match cli.format {

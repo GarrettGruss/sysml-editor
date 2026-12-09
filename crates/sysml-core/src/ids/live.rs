@@ -4,9 +4,15 @@
 //! and added to another in the same batch keeps it (move, by content hash).
 
 use super::reconcile::{reconcile, FileInput};
-use super::sidecar::{Sidecar, TOMBSTONE_TTL_SECS};
+use super::sidecar::{Sidecar, Tombstone, TOMBSTONE_TTL_SECS};
 use crate::model::ElementTree;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+/// How long a removed element stays a pending tombstone: an element added in a later revision
+/// within the window can still match it (a cross-file move whose two writes land in two revisions).
+pub const PENDING_WINDOW_SECS: u64 = 2;
+/// Bound on pending tombstones; beyond it the oldest are committed at once.
+pub const MAX_PENDING: usize = 10_000;
 
 /// One changed file.
 pub struct Input<'a> {
@@ -28,6 +34,8 @@ pub struct IdTable {
     stamp: HashMap<String, u64>,
     /// IDs of the sidecar entries per stored file path.
     rel_ids: HashMap<String, Vec<String>>,
+    /// Removed elements not yet committed as tombstones; match candidates for later adds.
+    pending: BTreeMap<String, Tombstone>,
     dirty: bool,
 }
 
@@ -57,6 +65,27 @@ impl IdTable {
 
     pub fn sidecar(&self) -> &Sidecar {
         &self.sidecar
+    }
+
+    /// Whether removed elements are still waiting out their window.
+    pub fn has_pending(&self) -> bool {
+        !self.pending.is_empty()
+    }
+
+    /// Commit pending tombstones older than the window (all of them with `all`).
+    pub fn flush_pending(&mut self, now: u64, all: bool) {
+        let expired: Vec<String> = self
+            .pending
+            .iter()
+            .filter(|(_, t)| all || now.saturating_sub(t.deleted_at) >= PENDING_WINDOW_SECS)
+            .map(|(id, _)| id.clone())
+            .collect();
+        for id in expired {
+            if let Some(t) = self.pending.remove(&id) {
+                self.sidecar.tombstones.insert(id, t);
+                self.dirty = true;
+            }
+        }
     }
 
     /// Whether the sidecar changed since it was last saved.
@@ -101,6 +130,7 @@ impl IdTable {
                     || !self.by_file.contains_key(f.key)
             })
             .collect();
+        self.flush_pending(now, false);
         if todo.is_empty() && removed.is_empty() && stale.is_empty() {
             return Ok(());
         }
@@ -114,6 +144,10 @@ impl IdTable {
                     prev.elements.insert(id.clone(), e.clone());
                 }
             }
+        }
+        // Pending tombstones are match candidates too (a move split over two revisions).
+        for (id, t) in &self.pending {
+            prev.elements.insert(id.clone(), t.entry.clone());
         }
         let inputs: Vec<FileInput> = todo
             .iter()
@@ -137,7 +171,25 @@ impl IdTable {
                 .push(id.clone());
             self.sidecar.elements.insert(id, e);
         }
-        self.sidecar.tombstones.extend(r.sidecar.tombstones);
+        let old_pending = std::mem::take(&mut self.pending);
+        for (id, mut t) in r.sidecar.tombstones {
+            if let Some(p) = old_pending.get(&id) {
+                t.deleted_at = p.deleted_at;
+            }
+            self.pending.insert(id, t);
+        }
+        self.flush_pending(now, false);
+        while self.pending.len() > MAX_PENDING {
+            let oldest = self
+                .pending
+                .iter()
+                .min_by_key(|(_, t)| t.deleted_at)
+                .map(|(id, _)| id.clone());
+            let Some(id) = oldest else { break };
+            if let Some(t) = self.pending.remove(&id) {
+                self.sidecar.tombstones.insert(id, t);
+            }
+        }
         self.sidecar
             .tombstones
             .retain(|_, t| now.saturating_sub(t.deleted_at) < TOMBSTONE_TTL_SECS);
@@ -169,12 +221,24 @@ impl IdTable {
         }
     }
 
-    /// Write the sidecar atomically when it changed.
-    pub fn save(&mut self, path: &std::path::Path) -> std::io::Result<()> {
+    /// Write the sidecar atomically when it changed. Expired pending tombstones are committed
+    /// first (`all`: every one, at shutdown); the ones still in their window are written as live
+    /// entries of the file they left, never as final tombstones, so a restart inside the window
+    /// reconciles them again.
+    pub fn save(&mut self, path: &std::path::Path, now: u64, all: bool) -> std::io::Result<()> {
+        self.flush_pending(now, all);
         if !self.dirty {
             return Ok(());
         }
-        self.sidecar.save(path)?;
+        if self.pending.is_empty() {
+            self.sidecar.save(path)?;
+        } else {
+            let mut sc = self.sidecar.clone();
+            for (id, t) in &self.pending {
+                sc.elements.insert(id.clone(), t.entry.clone());
+            }
+            sc.save(path)?;
+        }
         self.dirty = false;
         Ok(())
     }

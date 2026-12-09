@@ -63,12 +63,12 @@ fn send(w: &mut impl Write, v: &Value) {
 /// Apply byte-offset edits of one document.
 fn apply(text: &str, edits: &[Value]) -> String {
     let mut es: Vec<&Value> = edits.iter().collect();
-    es.sort_by_key(|e| std::cmp::Reverse(e["start"].as_u64().unwrap()));
+    es.sort_by_key(|e| std::cmp::Reverse(e["range"]["start"].as_u64().unwrap()));
     let mut out = text.to_string();
     for e in es {
         let (s, t) = (
-            e["start"].as_u64().unwrap() as usize,
-            e["end"].as_u64().unwrap() as usize,
+            e["range"]["start"].as_u64().unwrap() as usize,
+            e["range"]["end"].as_u64().unwrap() as usize,
         );
         out.replace_range(s..t, e["newText"].as_str().unwrap());
     }

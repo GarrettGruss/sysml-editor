@@ -16,6 +16,8 @@ import { libraryFolderUris } from "../tree/filters.js";
 import { makeExcludeFilter } from "../workspace/exclude.js";
 import type { ApplyOutcome, ForceOutcome, ModelHost, ModelService, OpFailure, OpOk } from "./service.js";
 import { reportMessage } from "../ui-messages.js";
+import { isInside } from "../client/reverse-requests.js";
+import type { ServerPlanner } from "../client/plan-requests.js";
 
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
@@ -25,6 +27,17 @@ export class VsCodeModelHost implements ModelHost {
   readonly index;
   /** Set by the extension once the service exists (undo entries call back into it). */
   service?: ModelService;
+  /** With `sysml.core` rust: the server's edit planner (`model/plan`); the plans it returns are applied by `applyAndSave`. */
+  planner?: ServerPlanner;
+  /** Plans made by the TypeScript planner while the Rust core is on (there must be none). */
+  localPlans: string[] = [];
+  serverPlanCount(): number | undefined {
+    return this.planner?.count;
+  }
+  noteLocalPlan(description: string): void {
+    this.localPlans.push(description);
+    this.log(`rust core: an edit was planned by the TypeScript planner: ${description}`);
+  }
 
   constructor(
     private readonly model: WorkspaceModel,
@@ -102,6 +115,17 @@ export class VsCodeModelHost implements ModelHost {
     return unsaved.length ? { ok: true, unsaved } : { ok: true };
   }
 
+  /** Plans on the server, naming the version of every open document so a plan made against older text is rejected. */
+  get serverPlan(): ModelHost["serverPlan"] {
+    const planner = this.planner;
+    return planner ? (intent, diagrams) => planner.plan(intent, diagrams) : undefined;
+  }
+
+  get serverPreview(): ModelHost["serverPreview"] {
+    const planner = this.planner;
+    return planner ? (params) => planner.preview(params) : undefined;
+  }
+
   libraryFolders(): string[] {
     const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, uri: uriKey(f.uri) }));
     return libraryFolderUris(vscode.workspace.getConfiguration("sysml").get<string[]>("libraries.folders", []), roots);
@@ -111,6 +135,9 @@ export class VsCodeModelHost implements ModelHost {
     const u = vscode.Uri.parse(uri);
     const folder = vscode.workspace.getWorkspaceFolder(u);
     if (!folder) return `${nameOf(uri)} lies outside every workspace folder, so it is not edited.`;
+    // Symlinks and `..` resolved: a link inside the folder must not lead out of it.
+    if (u.scheme === "file" && !isInside(u.fsPath, (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath)))
+      return `${nameOf(uri)} lies outside every workspace folder, so it is not edited.`;
     const patterns = vscode.workspace.getConfiguration("sysml").get<string[]>("exclude", ["**/node_modules/**"]);
     const rel = vscode.workspace.asRelativePath(u, false).replace(/\\/g, "/");
     if (makeExcludeFilter(patterns)(rel)) return `${nameOf(uri)} is excluded by sysml.exclude, so it is not edited.`;
@@ -143,6 +170,10 @@ export class VsCodeModelHost implements ModelHost {
 
   async openDiagrams(): Promise<LoadedDiagram[]> {
     return this.diagrams.openUris().map((uri) => ({ uri, doc: this.diagrams.openDocument(vscode.Uri.parse(uri))?.state.doc }));
+  }
+
+  async followOpenDiagram(uri: string, text: string): Promise<boolean> {
+    return this.diagrams.followPlannedUpdate(vscode.Uri.parse(uri), text);
   }
 
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {

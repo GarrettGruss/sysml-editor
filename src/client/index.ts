@@ -5,7 +5,7 @@ import * as vscode from "vscode";
 import { CloseAction, ErrorAction, LanguageClient, State, type LanguageClientOptions, type ServerOptions } from "vscode-languageclient/node";
 import { parseCore, serverCandidates, serverEnv, type Core } from "./core-setting.js";
 import { ModelRequests, type ModelChanged } from "./model-requests.js";
-import type { ApplyPlanResult, RustPlan, UiToolReply } from "./reverse-requests.js";
+import type { ApplyPlanResult, ServerPlan, UiToolReply } from "./reverse-requests.js";
 import { versionMatches } from "./restart-policy.js";
 import { Supervisor, type ServerHandle, type SupState } from "./supervisor.js";
 
@@ -31,7 +31,7 @@ export interface RustClient extends vscode.Disposable {
 }
 
 export interface ReverseHandlers {
-  applyPlan(params: { tool: string; plan: RustPlan }): Promise<ApplyPlanResult>;
+  applyPlan(params: { tool: string; plan: ServerPlan }): Promise<ApplyPlanResult>;
   uiTool(params: { name: string; arguments?: unknown }): Promise<UiToolReply>;
 }
 
@@ -137,7 +137,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     const c = new LanguageClient("sysml", "SysML Language Server", serverOptions, clientOptions);
     client = c;
     c.onNotification("model/changed", (e: ModelChanged) => emitChanged(e));
-    c.onRequest("sysml/applyPlan", (p: { tool: string; plan: RustPlan }) =>
+    c.onRequest("sysml/applyPlan", (p: { tool: string; plan: ServerPlan }) =>
       api.reverse ? api.reverse.applyPlan(p) : { ok: false, reason: "The editor is still starting; try again." },
     );
     c.onRequest("sysml/uiTool", (p: { name: string; arguments?: unknown }) =>

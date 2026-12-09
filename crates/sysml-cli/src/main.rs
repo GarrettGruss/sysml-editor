@@ -4,9 +4,13 @@ mod args;
 mod commands;
 mod discovery;
 mod envelope;
+mod headless;
 mod help;
+mod index_cmd;
 mod mcp;
+mod query_cmd;
 mod server_cmd;
+mod verbs;
 
 use clap::error::ErrorKind;
 use clap::Parser;

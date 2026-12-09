@@ -1288,6 +1288,7 @@ dependencies = [
 name = "sysml-ls"
 version = "0.9.0"
 dependencies = [
+ "criterion",
  "crossbeam-channel",
  "libc",
  "lsp-server",

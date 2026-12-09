@@ -6,8 +6,10 @@
 //!
 //! - `sysml/tool` with `apply: true` and an editor attached (it declared `reverseRequests` in its
 //!   initialization options): the server sends the plan to the editor as the reverse request
-//!   `sysml/applyPlan` `{tool, plan}`. The editor applies it through its own apply path (checking
-//!   the plan's sources, saving at once, honouring `createOnly`) and answers
+//!   `sysml/applyPlan` `{tool, plan}` (the plan as `model/plan` returns it: UTF-16 offset edits).
+//!   The editor applies it through the same path as its own `model/plan` edits (checking the
+//!   plan's sources, saving at once, honouring `createOnly`, open diagrams following in memory)
+//!   and answers
 //!   `{ok, reason?, stale?, unsaved?}`; the server then answers the socket client.
 //! - With no editor attached (a server whose client does not answer reverse requests) the server
 //!   writes the plan to disk itself and reloads the files, which also updates `.sysml/ids.json`.
@@ -169,7 +171,9 @@ impl Hub {
             return Some(reply);
         }
         if server.reverse {
-            let params = json!({ "tool": name, "plan": plan });
+            // The editor applies it through its own apply path, which takes UTF-16 offsets.
+            let text_of = |uri: &str| server.text_of(&crate::canonical(uri)).map(String::as_str);
+            let params = json!({ "tool": name, "plan": crate::plan::ts_plan(&plan, &text_of) });
             let p = Pending {
                 client,
                 id: id.clone(),

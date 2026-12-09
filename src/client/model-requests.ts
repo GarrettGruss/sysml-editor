@@ -94,6 +94,11 @@ export interface ModelRequestSource {
 export class ModelRequests {
   constructor(private readonly source: ModelRequestSource) {}
 
+  /** Any request of the server (the planner and the diagram request use it). */
+  raw<T>(method: string, params: unknown): Promise<T> {
+    return this.source.request<T>(method, params);
+  }
+
   tree(parent?: string): Promise<TreeResult> {
     return this.source.request<TreeResult>("model/tree", parent ? { parent } : {});
   }
