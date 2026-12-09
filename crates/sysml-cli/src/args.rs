@@ -167,6 +167,24 @@ pub enum Command {
         #[command(subcommand)]
         sub: Option<ServerSub>,
     },
+    /// Run the MCP server on stdio for an agent
+    Mcp {
+        #[command(flatten)]
+        server: ServerSel,
+        /// Treat the workspace as trusted when running headless (write tools are refused otherwise)
+        #[arg(long, env = "SYSML_WORKSPACE_TRUSTED")]
+        trust: bool,
+        #[command(subcommand)]
+        sub: Option<McpSub>,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum McpSub {
+    /// Register the MCP server with the agent configuration
+    Install,
+    /// Show whether a server is live for the workspace
+    Status,
 }
 
 #[derive(Subcommand, Debug)]
@@ -198,6 +216,7 @@ impl Command {
             Command::Diagram { .. } => "diagram",
             Command::Tool { .. } => "tool",
             Command::Server { .. } => "server",
+            Command::Mcp { .. } => "mcp",
         }
     }
 }

@@ -235,3 +235,61 @@ pub fn live_records(workspace: &Path) -> Vec<Record> {
     out.sort_by_key(|r| r.pid);
     out
 }
+
+/// The outcome of choosing a server for a workspace (D137: never guess).
+#[derive(Debug)]
+pub enum Selection {
+    /// No live server: run headless on disk.
+    None,
+    /// Exactly one server was chosen.
+    One(Record),
+    /// Several match and none was chosen, or the chosen pid is not live. The text lists them.
+    Unavailable(String),
+}
+
+/// One line per server for listings.
+pub fn describe(r: &Record) -> String {
+    format!(
+        "pid {}  extension {}  server {}  started {}  {}",
+        r.pid,
+        r.extension,
+        r.server_version,
+        r.started_at,
+        if r.dev_host { "dev host" } else { "installed" }
+    )
+}
+
+/// Choose among `records`: `pid` names one, `prefer_dev` picks the only development host,
+/// otherwise a single record is used and several are reported.
+pub fn select(records: Vec<Record>, pid: Option<u32>, prefer_dev: bool) -> Selection {
+    let listing = |rs: &[Record]| rs.iter().map(describe).collect::<Vec<_>>().join("\n");
+    if let Some(p) = pid {
+        return match records.iter().find(|r| r.pid == p) {
+            Some(r) => Selection::One(r.clone()),
+            None => Selection::Unavailable(format!(
+                "No live server has pid {p}.{}",
+                if records.is_empty() {
+                    String::new()
+                } else {
+                    format!(" Live servers:\n{}", listing(&records))
+                }
+            )),
+        };
+    }
+    match records.len() {
+        0 => Selection::None,
+        1 => Selection::One(records[0].clone()),
+        _ => {
+            if prefer_dev {
+                let dev: Vec<&Record> = records.iter().filter(|r| r.dev_host).collect();
+                if dev.len() == 1 {
+                    return Selection::One(dev[0].clone());
+                }
+            }
+            Selection::Unavailable(format!(
+                "Several live servers match this workspace; choose one with --pid, --prefer-dev or SYSML_SERVER_PID:\n{}",
+                listing(&records)
+            ))
+        }
+    }
+}

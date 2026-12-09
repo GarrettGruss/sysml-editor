@@ -25,7 +25,16 @@ pub fn run(cli: &Cli) -> i32 {
     {
         return crate::server_cmd::serve_stdio(&ws);
     }
+    if let Command::Mcp {
+        server,
+        trust,
+        sub: None,
+    } = &cli.command
+    {
+        return crate::mcp::serve(&ws, server, *trust);
+    }
     let out = match &cli.command {
+        Command::Mcp { sub: Some(sub), .. } => crate::mcp::sub_command(&ws, sub),
         Command::Server { sub: Some(_), .. } => crate::server_cmd::status(&ws),
         Command::Parse { files, tree, .. } => parse(&ws, files, *tree),
         Command::Validate {

@@ -820,6 +820,11 @@ impl Project {
         })
     }
 
+    /// The sidecar after reconciling the documents against the previous one.
+    pub fn sidecar(&self) -> &Sidecar {
+        &self.sidecar
+    }
+
     pub fn id_of(&self, e: Eid) -> Option<&str> {
         self.doc_of(e)?.ids.get(e.el as usize).map(String::as_str)
     }

@@ -5,6 +5,7 @@ mod commands;
 mod discovery;
 mod envelope;
 mod help;
+mod mcp;
 mod server_cmd;
 
 use clap::error::ErrorKind;
