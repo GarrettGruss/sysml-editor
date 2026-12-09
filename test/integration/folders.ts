@@ -16,8 +16,9 @@ export function foldersTests(c: Ctx): Test[] {
   const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
   const kids = async (n?: ModelNode): Promise<ModelNode[]> => await api.provider.getChildren(n);
   const find = async (parent: ModelNode | undefined, l: string): Promise<ModelNode> => {
-    const n = (await kids(parent)).find((k) => label(k) === l);
-    assert.ok(n, `tree node ${l}`);
+    const all = await kids(parent);
+    const n = all.find((k) => label(k) === l);
+    assert.ok(n, `tree node ${l} under ${parent?.uri ?? "(root)"}; children: ${all.map(label).join(", ") || "none"}; query "${api.search.query()}"; index: ${api.model.index.uris().filter((u) => u.includes("/tmp-tree/")).join(", ")}`);
     return n;
   };
   /** Reads the children the way VS Code does, so the provider records the objects it refreshes by. */
