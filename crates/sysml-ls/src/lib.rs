@@ -279,7 +279,13 @@ impl Server {
     fn request(&self, method: &str, params: Value) -> Result<Value, (ErrorCode, String)> {
         let bad = |e: serde_json::Error| (ErrorCode::InvalidParams, e.to_string());
         let get = |u: &str| self.text_of(u).map(String::as_str);
-        let nav = Nav::new(&self.ws, &get);
+        let skip = self
+            .errors
+            .iter()
+            .filter(|(_, e)| !e.is_empty())
+            .map(|(u, _)| u.clone())
+            .collect();
+        let nav = Nav::new(&self.ws, &get).with_skipped(skip);
         // The document and byte offset of a text document position request.
         let at = |tdp: &lsp_types::TextDocumentPositionParams| {
             let key = canonical(tdp.text_document.uri.as_str());

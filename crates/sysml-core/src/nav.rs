@@ -5,6 +5,7 @@
 use crate::model::names::{quote_name, unquote_name};
 use crate::resolve::Resolver;
 use crate::workspace::{Eid, Workspace};
+use std::cell::OnceCell;
 use std::collections::HashSet;
 
 /// A byte range in one document.
@@ -87,14 +88,31 @@ impl Target {
 struct RefOcc {
     /// Lookup scope of the reference.
     scope: Eid,
+    expr: bool,
     start: usize,
     end: usize,
+}
+
+/// One resolved segment of a written reference: the reference index entry.
+#[derive(Debug, Clone)]
+struct Site {
+    uri: String,
+    start: usize,
+    end: usize,
+    /// The element the segment resolves to (merged declarations collapse to one).
+    target: Eid,
+    /// Written in an expression (not part of a declaration header); rename leaves these alone,
+    /// like the TypeScript edit planner.
+    expr: bool,
 }
 
 pub struct Nav<'a> {
     ws: &'a Workspace,
     r: Resolver<'a>,
     text: &'a dyn Fn(&str) -> Option<&'a str>,
+    /// Documents with syntax errors: rename does not touch references inside them.
+    skip: HashSet<String>,
+    index: OnceCell<Vec<Site>>,
 }
 
 fn is_word(b: Option<&u8>) -> bool {
@@ -173,7 +191,70 @@ impl<'a> Nav<'a> {
             ws,
             r: Resolver::new(ws),
             text,
+            skip: HashSet::new(),
+            index: OnceCell::new(),
         }
+    }
+
+    /// Documents whose references rename must leave alone (they have syntax errors).
+    pub fn with_skipped(mut self, skip: HashSet<String>) -> Nav<'a> {
+        self.skip = skip;
+        self
+    }
+
+    /// One element for all declarations of a merged namespace.
+    fn canon(&self, id: Eid) -> Eid {
+        if self.ws.is_library(id) {
+            return id;
+        }
+        match self.ws.el(id).qualified_name.as_deref() {
+            Some(qn) => self
+                .ws
+                .with_qualified_name(qn)
+                .into_iter()
+                .find(|x| self.ws.el(*x).kind == self.ws.el(id).kind)
+                .unwrap_or(id),
+            None => id,
+        }
+    }
+
+    /// The declarations merged with `id` (all declarations of a namespace), or just `id`.
+    fn decls(&self, id: Eid) -> Vec<Eid> {
+        let e = self.ws.el(id);
+        match e.qualified_name.as_deref() {
+            Some(qn) if !self.ws.is_library(id) => {
+                let all: Vec<Eid> = self
+                    .ws
+                    .with_qualified_name(qn)
+                    .into_iter()
+                    .filter(|x| self.ws.el(*x).kind == e.kind)
+                    .collect();
+                if all.len() > 1 && all.contains(&id) {
+                    all
+                } else {
+                    vec![id]
+                }
+            }
+            _ => vec![id],
+        }
+    }
+
+    /// A named, non-implicit member of `el` or of what it inherits.
+    fn member_of(&self, el: Eid, seg: &str) -> Option<Eid> {
+        let named = |m: Eid| {
+            let e = self.ws.el(m);
+            e.kind != "import"
+                && e.kind != "alias"
+                && !e.name_implicit
+                && (e.name.as_deref() == Some(seg) || e.short_name.as_deref() == Some(seg))
+        };
+        self.ws.members(el).find(|m| named(*m)).or_else(|| {
+            self.r
+                .inherited_members(el)
+                .into_iter()
+                .map(|i| i.member)
+                .find(|m| named(*m))
+        })
     }
 
     fn occurrences(&self, doc: u32) -> Vec<RefOcc> {
@@ -184,44 +265,63 @@ impl<'a> Nav<'a> {
         for i in 0..self.ws.tree(doc).elements.len() {
             let id = self.ws.eid(doc, i);
             let e = self.ws.el(id);
-            let scope = self.ws.owner(id).unwrap_or(id);
+            let scope = if e.name_implicit {
+                id
+            } else {
+                self.ws.owner(id).unwrap_or(id)
+            };
+            let from = e.span.start;
+            let to = e.body_span.map_or(e.span.end, |s| s.start);
+            let own = |s: usize| {
+                e.name_span.is_some_and(|n| n.start <= s && s < n.end)
+                    || (e.short_name.is_some() && text[..s].ends_with('<'))
+            };
+            let trailing = e.import_info.is_some();
+            let mut seen_text: HashSet<String> = HashSet::new();
+            let mut texts: Vec<String> = Vec::new();
+            let mut push = |n: &String| {
+                if !n.is_empty() && seen_text.insert(n.clone()) {
+                    texts.push(n.clone());
+                }
+            };
+            if let Some(info) = &e.import_info {
+                push(&info.target);
+            } else {
+                for list in [
+                    &e.type_names,
+                    &e.specializes,
+                    &e.subsets,
+                    &e.redefines,
+                    &e.references,
+                    &e.ends,
+                ] {
+                    list.iter().for_each(&mut push);
+                }
+                e.alias_for.iter().for_each(&mut push);
+            }
+            // Like the TypeScript planner, every occurrence of the written text in the
+            // declaration header counts, not only the one that introduced it.
             let mut used = HashSet::new();
-            let mut add = |name: &str, from: usize, to: usize, out: &mut Vec<RefOcc>| {
-                if let Some(s) = find_free(text, name, from, to, &used, e.import_info.is_some()) {
+            for name in texts {
+                let mut at = from;
+                while let Some(s) = find_free(text, name.as_str(), at, to, &used, trailing) {
                     used.insert(s);
+                    at = s + name.len();
+                    if own(s) {
+                        continue;
+                    }
                     out.push(RefOcc {
                         scope,
+                        expr: false,
                         start: s,
                         end: s + name.len(),
                     });
                 }
-            };
-            if let Some(info) = &e.import_info {
-                add(&info.target, e.span.start, e.span.end, &mut out);
-                continue;
-            }
-            let from = e.name_span.map_or(e.span.start, |s| s.end);
-            let to = e.body_span.map_or(e.span.end, |s| s.start);
-            for list in [
-                &e.type_names,
-                &e.specializes,
-                &e.subsets,
-                &e.redefines,
-                &e.references,
-            ] {
-                for n in list {
-                    add(n, from, to, &mut out);
-                }
-            }
-            if let Some(a) = &e.alias_for {
-                add(a, from, e.span.end, &mut out);
-            }
-            for n in &e.ends {
-                add(n, e.span.start, e.span.end, &mut out);
             }
             for x in &e.expression_refs {
                 out.push(RefOcc {
                     scope: id,
+                    expr: true,
                     start: x.span.start,
                     end: x.span.end,
                 });
@@ -230,40 +330,66 @@ impl<'a> Nav<'a> {
         out
     }
 
-    /// Resolve the written name up to and including segment `k`.
-    fn resolve_prefix(&self, raw: &str, occ: &RefOcc, k: usize) -> Option<Eid> {
+    /// What each segment of the written name `raw` resolves to (`None`: unresolved).
+    fn resolve_segments(&self, raw: &str, scope: Eid) -> Vec<Option<Eid>> {
         let segs = segments(raw);
         let mut names: Vec<String> = Vec::new();
-        for (s, e) in segs.iter().take(k + 1) {
+        let mut out: Vec<Option<Eid>> = Vec::new();
+        for (i, (s, e)) in segs.iter().enumerate() {
             let seg = &raw[*s..*e];
+            let plain = unquote_name(seg);
             names.push(if seg == "$" {
                 seg.to_string()
             } else {
-                quote_name(&unquote_name(seg))
+                quote_name(&plain)
             });
-        }
-        let name = names.join("::");
-        self.r.resolve(&name, occ.scope).or_else(|| {
-            self.r
-                .resolve(&name, self.ws.owner(occ.scope).unwrap_or(occ.scope))
-        })
-    }
-
-    /// Each resolved segment of every reference written in `doc`.
-    fn resolved_segments(&self, doc: u32) -> Vec<(Eid, usize, usize)> {
-        let Some(text) = (self.text)(self.ws.uri(doc)) else {
-            return Vec::new();
-        };
-        let mut out = Vec::new();
-        for occ in self.occurrences(doc) {
-            let raw = &text[occ.start..occ.end];
-            for (k, (s, e)) in segments(raw).into_iter().enumerate() {
-                if let Some(t) = self.resolve_prefix(raw, &occ, k) {
-                    out.push((t, occ.start + s, occ.start + e));
+            let name = names.join("::");
+            let mut hit = self.r.resolve(&name, scope);
+            if hit.is_none() && seg != "$" {
+                if i == 0 {
+                    let mut s = Some(scope);
+                    while let Some(x) = s {
+                        hit = self.member_of(x, &plain);
+                        if hit.is_some() {
+                            break;
+                        }
+                        s = self.ws.owner(x);
+                    }
+                } else if let Some(Some(prev)) = out.get(i - 1) {
+                    hit = self.member_of(*prev, &plain);
                 }
             }
+            out.push(hit);
         }
         out
+    }
+
+    /// Every resolved segment of every reference written in the workspace.
+    fn sites(&self) -> &[Site] {
+        self.index.get_or_init(|| {
+            let mut out = Vec::new();
+            for (doc, d) in self.ws.workspace_docs() {
+                let Some(text) = (self.text)(&d.uri) else {
+                    continue;
+                };
+                for occ in self.occurrences(doc) {
+                    let raw = &text[occ.start..occ.end];
+                    let resolved = self.resolve_segments(raw, occ.scope);
+                    for ((s, e), t) in segments(raw).into_iter().zip(resolved) {
+                        if let Some(t) = t {
+                            out.push(Site {
+                                uri: d.uri.clone(),
+                                start: occ.start + s,
+                                end: occ.start + e,
+                                target: self.canon(t),
+                                expr: occ.expr,
+                            });
+                        }
+                    }
+                }
+            }
+            out
+        })
     }
 
     /// The declaration name or resolved reference segment at `offset` of document `uri`.
@@ -278,10 +404,10 @@ impl<'a> Nav<'a> {
                 }
             }
         }
-        self.resolved_segments(doc)
-            .into_iter()
-            .find(|(_, s, e)| *s <= offset && offset <= *e)
-            .map(|(t, s, e)| Target::Reference(t, s, e))
+        self.sites()
+            .iter()
+            .find(|x| x.uri == uri && x.start <= offset && offset <= x.end)
+            .map(|x| Target::Reference(x.target, x.start, x.end))
     }
 
     /// Where the name at `offset` is declared. Nothing for library elements (they have no
@@ -308,17 +434,18 @@ impl<'a> Nav<'a> {
     pub fn references(&self, target: Eid, include_declaration: bool) -> Vec<Loc> {
         let mut out = Vec::new();
         if include_declaration {
-            out.extend(self.decl_loc(target));
+            for d in self.decls(target) {
+                out.extend(self.decl_loc(d));
+            }
         }
-        for (doc, d) in self.ws.workspace_docs() {
-            for (t, s, e) in self.resolved_segments(doc) {
-                if t == target {
-                    out.push(Loc {
-                        uri: d.uri.clone(),
-                        start: s,
-                        end: e,
-                    });
-                }
+        let target = self.canon(target);
+        for x in self.sites() {
+            if x.target == target {
+                out.push(Loc {
+                    uri: x.uri.clone(),
+                    start: x.start,
+                    end: x.end,
+                });
             }
         }
         out
@@ -365,19 +492,22 @@ impl<'a> Nav<'a> {
             return Err("the new name is empty".into());
         }
         let old = self.ws.el(id).name.clone().unwrap_or_default();
+        if new_name == old {
+            return Err(format!("the element is already named '{new_name}'"));
+        }
+        let decls = self.decls(id);
+        if decls.iter().any(|d| self.ws.el(*d).name_span.is_none()) {
+            return Err("a declaration has no name to change".into());
+        }
+        if self.collides(id, &decls, new_name) {
+            return Err(format!(
+                "cannot rename to '{new_name}': the scope already has a member with that name"
+            ));
+        }
         let new_text = quote_name(new_name);
         let mut out = Vec::new();
-        if let Some(l) = self.decl_loc(id) {
-            out.push(TextEdit {
-                uri: l.uri,
-                start: l.start,
-                end: l.end,
-                new_text: new_text.clone(),
-            });
-        }
-        for l in self.references(id, false) {
-            let text = (self.text)(&l.uri).unwrap_or("");
-            if unquote_name(&text[l.start..l.end]) == old {
+        for d in &decls {
+            if let Some(l) = self.decl_loc(*d) {
                 out.push(TextEdit {
                     uri: l.uri,
                     start: l.start,
@@ -386,9 +516,54 @@ impl<'a> Nav<'a> {
                 });
             }
         }
+        let canon = self.canon(id);
+        for x in self.sites() {
+            if x.target != canon || x.expr || self.skip.contains(&x.uri) {
+                continue;
+            }
+            let text = (self.text)(&x.uri).unwrap_or("");
+            // References written with the short name are left alone.
+            if unquote_name(&text[x.start..x.end]) == old {
+                out.push(TextEdit {
+                    uri: x.uri.clone(),
+                    start: x.start,
+                    end: x.end,
+                    new_text: new_text.clone(),
+                });
+            }
+        }
         out.sort_by(|a, b| (&a.uri, a.start).cmp(&(&b.uri, b.start)));
         out.dedup();
         Ok(out)
+    }
+
+    /// Whether a sibling other than `decls` already has `name` as name or short name.
+    fn collides(&self, id: Eid, decls: &[Eid], name: &str) -> bool {
+        let same = |x: Eid| {
+            let e = self.ws.el(x);
+            !decls.contains(&x)
+                && e.kind != "import"
+                && e.kind != "expose"
+                && (e.name.as_deref() == Some(name) || e.short_name.as_deref() == Some(name))
+        };
+        match self.ws.owner(id) {
+            Some(o) => {
+                let owners = match self.ws.el(o).qualified_name.as_deref() {
+                    Some(qn) => self.ws.with_qualified_name(qn),
+                    None => vec![o],
+                };
+                let owners = if owners.contains(&o) { owners } else { vec![o] };
+                owners.iter().any(|ow| self.ws.members(*ow).any(same))
+            }
+            None => {
+                self.ws.doc_roots(id.doc).any(same)
+                    || self
+                        .ws
+                        .roots_named(name)
+                        .into_iter()
+                        .any(|x| !self.ws.is_library(x) && same(x))
+            }
+        }
     }
 
     /// The symbol tree of a document: named elements nested by ownership. Unnamed elements
