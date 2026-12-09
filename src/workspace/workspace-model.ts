@@ -359,6 +359,20 @@ export class WorkspaceModel implements vscode.Disposable {
     }
   }
 
+  /**
+   * The server dropped these files (`sysml.core: rust`): drop the ones gone from disk from a built TypeScript index too.
+   * Its own watcher can miss a delete (a folder removed and recreated at once), which left the agent tools listing a
+   * deleted file after the Model view had dropped it.
+   */
+  forgetGone(keys: readonly string[]): void {
+    if (!this.built) return;
+    for (const key of keys) {
+      const uri = vscode.Uri.parse(key);
+      if (uri.scheme !== "file" || !this.built.index.getDocument(key) || existsSync(uri.fsPath)) continue;
+      this.remove(uri);
+    }
+  }
+
   private remove(uri: vscode.Uri): void {
     const key = uriKey(uri);
     this.tracker.touch(key);
