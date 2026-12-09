@@ -121,13 +121,13 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
         crossbeam_channel::select! {
             recv(conn.receiver) -> msg => {
                 let Ok(msg) = msg else {
-                    server.save_ids();
+                    server.save_ids(true);
                     return Ok(1);
                 };
                 match msg {
                     Message::Request(req) => {
                         if conn.handle_shutdown(&req)? {
-                            server.save_ids();
+                            server.save_ids(true);
                             return Ok(0);
                         }
                         let resp = match server.request(&req.method, req.params) {
@@ -138,7 +138,7 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
                     }
                     Message::Notification(n) => {
                         if n.method == "exit" {
-                            server.save_ids();
+                            server.save_ids(true);
                             return Ok(1);
                         }
                         if n.method == Initialized::METHOD && can_watch {
@@ -171,7 +171,7 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
                     }
                 }
             }
-            recv(save_timer) -> _ => server.save_ids(),
+            recv(save_timer) -> _ => server.save_ids(false),
             recv(timer) -> _ => {
                 deadline = None;
                 let paths = std::mem::take(&mut pending);
@@ -370,10 +370,17 @@ impl Server {
     }
 
     /// Write `.sysml/ids.json` when it has unsaved changes.
-    fn save_ids(&mut self) {
+    fn save_ids(&mut self, shutdown: bool) {
         self.ids_dirty_since = None;
+        let now = sysml_core::ids::live::now_secs();
         if let Some(root) = &self.root {
-            let _ = self.ids.save(&sysml_core::ids::Sidecar::path_for(root));
+            let _ = self
+                .ids
+                .save(&sysml_core::ids::Sidecar::path_for(root), now, shutdown);
+        }
+        // Pending tombstones expire by time: come back to commit them.
+        if !shutdown && self.ids.has_pending() {
+            self.ids_dirty_since = Some(Instant::now());
         }
     }
 

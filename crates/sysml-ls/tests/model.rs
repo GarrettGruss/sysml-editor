@@ -321,3 +321,42 @@ fn element_has_documentation() {
     assert_eq!(el["documentation"], "The car.\nTwo lines.");
     c.stop();
 }
+
+#[test]
+fn move_split_over_two_watcher_events_keeps_id() {
+    let dir = tmp("msplit");
+    let (a, b) = (dir.join("a.sysml"), dir.join("b.sysml"));
+    std::fs::write(
+        &a,
+        "package A {\n  part def Wheel { attribute radius : Real; }\n}\n",
+    )
+    .unwrap();
+    std::fs::write(&b, "package B {\n}\n").unwrap();
+    let mut c = Client::start(&dir);
+    let roots = c.request("model/tree", json!({}));
+    let wheel = id_of(&mut c, &roots["nodes"][0]["id"], "Wheel");
+    let (ua, ub) = (
+        format!("file://{}", a.display()),
+        format!("file://{}", b.display()),
+    );
+    std::fs::write(&a, "package A {\n}\n").unwrap();
+    c.notify(
+        "workspace/didChangeWatchedFiles",
+        json!({"changes": [{"uri": ua, "type": 2}]}),
+    );
+    c.changed();
+    std::thread::sleep(std::time::Duration::from_millis(1000));
+    std::fs::write(
+        &b,
+        "package B {\n  part def Wheel { attribute radius : Real; }\n}\n",
+    )
+    .unwrap();
+    c.notify(
+        "workspace/didChangeWatchedFiles",
+        json!({"changes": [{"uri": ub, "type": 2}]}),
+    );
+    c.changed();
+    let moved = c.request("model/element", json!({"id": wheel}));
+    assert_eq!(moved["qualifiedName"], "B::Wheel");
+    c.stop();
+}
