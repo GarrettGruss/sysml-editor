@@ -8,6 +8,7 @@ import type { ApplyOutcome, ForceOutcome, ModelHost, OpOk } from "./service.js";
 
 export class FakeHost implements ModelHost {
   readonly index: ModelIndex;
+  serverPlan?: ModelHost["serverPlan"];
 
   constructor(index: ModelIndex = new ModelIndex()) {
     this.index = index;

@@ -28,6 +28,15 @@ export class VsCodeModelHost implements ModelHost {
   service?: ModelService;
   /** With `sysml.core` rust: the server's edit planner (`model/plan`); the plans it returns are applied by `applyAndSave`. */
   planner?: ServerPlanner;
+  /** Plans made by the TypeScript planner while the Rust core is on (there must be none). */
+  localPlans: string[] = [];
+  serverPlanCount(): number | undefined {
+    return this.planner?.count;
+  }
+  noteLocalPlan(description: string): void {
+    this.localPlans.push(description);
+    this.log(`rust core: an edit was planned by the TypeScript planner: ${description}`);
+  }
 
   constructor(
     private readonly model: WorkspaceModel,

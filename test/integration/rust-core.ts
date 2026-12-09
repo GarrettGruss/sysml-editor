@@ -28,6 +28,62 @@ interface EditApi {
   requirements: { open(scope: unknown, view?: string): Promise<void>; intent(scope: unknown, intent: unknown): Promise<unknown> };
 }
 
+interface GroupApi {
+  planCount(): number;
+  localPlans(): string[];
+  model: { index: { findByQualifiedName(qn: string): unknown[] } };
+  edit: Record<string, (...a: unknown[]) => Promise<{ ok: boolean; reason?: string }>>;
+}
+
+/** One intent per group goes through the server (model/plan) and is applied; the TypeScript planner is never used with the Rust core. */
+async function everyGroupThroughTheServer(api: GroupApi, folder: string): Promise<void> {
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const file = path.join(folder, "groups.sysml");
+  const uri = vscode.Uri.file(file);
+  const doc = await vscode.workspace.openTextDocument(uri);
+  const q = (qn: string): unknown => {
+    const e = api.model.index.findByQualifiedName(qn)[0];
+    assert.ok(e, `${qn} is in the model`);
+    return e;
+  };
+  for (let i = 0; i < 100 && api.model.index.findByQualifiedName("G::Wheel").length === 0; i++) await sleep(200);
+  const svc = api.edit;
+  const t0 = api.planCount();
+  const steps: [string, () => Promise<{ ok: boolean; reason?: string }>][] = [
+    ["type change", () => svc.setProperties!({ element: q("G::v") }, { type: "G::Car" })],
+    ["several properties", () => svc.setProperties!({ element: q("G::w") }, { multiplicity: "[2]", documentation: "two wheels" })],
+    ["subsetting", () => svc.setProperties!({ element: q("G::w") }, { subsets: "v" })],
+    ["value", () => svc.setProperties!({ element: q("G::Vehicle::mass") }, { value: 5 })],
+    ["metadata-free add with documentation", () => svc.addElement!(q("G"), { kind: "part def", name: "Axle", documentation: "an axle" })],
+    ["start node", () => svc.addElement!(q("G::S"), { kind: "start" })],
+    ["connect", () => svc.connect!(q("G"), { element: q("G::v") }, { element: q("G::w") })],
+    ["succession", () => svc.addSuccession!(q("G::A"), q("G::A::a1"), q("G::A::a2"))],
+    ["specialize", () => svc.specialize!(q("G::Wheel"), q("G::Vehicle"))],
+    ["satisfy", () => svc.satisfy!(q("G::R1"), q("G::v"))],
+    ["state action", () => svc.stateAction!({ element: q("G::S") }, "add", "entry", "a1")],
+    ["move", () => svc.moveMember!(q("G::w"), { owner: q("G::Car") })],
+    ["duplicate", () => svc.duplicate!([q("G::Wheel")])],
+    ["variation", () => svc.createVariation!(q("G"), { kind: "part", definition: true, name: "Var" })],
+    ["requirement", () => svc.createRequirement!(q("G"), { name: "R2", documentation: "later" })],
+    ["requirement part", () => svc.addRequirementPart!(q("G::R1"), { part: "require", name: "c1" })],
+    ["section", () => svc.addSection!(q("G"), "Overview")],
+    ["find and replace", () => svc.findReplace!({ find: "Axle", replace: "Shaft" })],
+    ["delete an element without a qualified name", async () => {
+      const a = q("G::A") as { members: { kind: string }[] };
+      return svc.deleteElement!({ element: a.members.find((m) => m.kind === "succession") });
+    }],
+  ];
+  for (const [name, f] of steps) {
+    const r = await f();
+    assert.ok(r.ok, `${name}: ${r.reason ?? "failed"}`);
+    await sleep(700);
+  }
+  assert.ok(api.planCount() >= t0 + steps.length, "the server planned every step");
+  assert.deepStrictEqual(api.localPlans(), [], "the TypeScript planner was never used");
+  assert.ok(!doc.isDirty, "every edit was saved");
+  console.log("ok - rust core: one intent per group is planned by the server and saved; no TypeScript planner");
+}
+
 /** Tasks 4.2, 4.2a: model edits from the diagram and the requirements editor are planned by the server, applied as one edit and saved; layout is not saved by them. */
 async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Promise<void> {
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -125,7 +181,7 @@ export async function run(): Promise<void> {
     while (Date.now() < end && JSON.stringify(await roots()) !== JSON.stringify(want)) await new Promise((r) => setTimeout(r, 100));
     assert.deepStrictEqual(await roots(), want, what);
   };
-  await untilRoots("root packages", ["Ed", "P", "Vehicle"]);
+  await untilRoots("root packages", ["Ed", "G", "P", "Vehicle"]);
   const top = await tree.getChildren();
   const vehicle = top.find((n) => n.label === "Vehicle")!;
   assert.deepStrictEqual((await tree.getChildren(vehicle)).map((n) => n.label), ["Car", "Wheel"]);
@@ -136,13 +192,14 @@ export async function run(): Promise<void> {
   add.insert(vdoc.uri, vdoc.lineAt(vdoc.lineCount - 1).range.end, "package Extra { part def Z :> Missing3; }\n");
   assert.ok(await vscode.workspace.applyEdit(add), "edit applied");
   assert.ok(vdoc.isDirty, "the buffer is unsaved");
-  await untilRoots("root packages after an edit", ["Ed", "Extra", "P", "Vehicle"]);
+  await untilRoots("root packages after an edit", ["Ed", "Extra", "G", "P", "Vehicle"]);
   assert.ok(tree.refreshes > before, "the view refreshed on model/changed");
   await until("diagnostic of the unsaved buffer", () => vscode.languages.getDiagnostics(vdoc.uri).some((d) => d.code === "unresolved-name"));
   assert.ok(vdoc.isDirty, "still unsaved");
   console.log("ok - rust core Model view shows the root packages and updates after an edit");
 
   await editsThroughTheServer(api as unknown as EditApi, folder, rc);
+  await everyGroupThroughTheServer(api as unknown as GroupApi, folder);
 
   // One crash: the server restarts, the open buffer is re-sent, diagnostics come back.
   kill();

@@ -49,6 +49,8 @@ export interface TestApi {
   diagram: DiagramTestApi;
   /** How many model/plan requests the Rust planner has sent (rust core only). */
   planCount(): number;
+  /** Edits planned by the TypeScript planner while the Rust core is on (must stay empty). */
+  localPlans(): string[];
   dnd: ModelTreeDragAndDrop;
   /** The model-changing operations shared by the tree, the diagrams and the agent tools. */
   edit: ModelService;
@@ -334,7 +336,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   };
   const markdown = new MarkdownPreview(model);
   context.subscriptions.push(markdown);
-  return { rustClient, rustTree, planCount: () => modelHost.planner?.count ?? 0, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  return { rustClient, rustTree, planCount: () => modelHost.planner?.count ?? 0, localPlans: () => [...modelHost.localPlans], extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}

@@ -52,7 +52,7 @@ export class ServerPlanner {
     private readonly versions: () => Record<string, number>,
   ) {}
 
-  async plan(intent: ServerIntent, diagrams: readonly LoadedDiagram[] = []): Promise<PlanResult> {
+  async plan(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[] = []): Promise<PlanResult> {
     let last: PlanResponse = {};
     for (let attempt = 0; attempt < 3; attempt++) {
       this.count++;

@@ -39,8 +39,29 @@ impl Directory for Dir {
     }
 }
 
-/// Replace qualified names given where an element ID is expected (`id`, `owner`, `typeId`,
-/// `position.after`) by the element's ID.
+/// Replace the element references of an intent by stable IDs: `{"$el": "A::B"}` (qualified name) or
+/// `{"$el": {"uri": ..., "offset": n}}` (the element that starts at a UTF-16 offset, for elements
+/// without a qualified name); plain strings under `id`, `owner`, `typeId` and `position.after` may be
+/// qualified names too. A reference that matches nothing is left as the text it was.
+fn resolve_refs(v: &mut Value, find: &dyn Fn(&Value) -> Option<String>) {
+    match v {
+        Value::Object(o) => {
+            if o.len() == 1 {
+                if let Some(r) = o.get("$el") {
+                    let id = find(r).unwrap_or_else(|| "e_unresolved".to_string());
+                    *v = Value::String(id);
+                    return;
+                }
+            }
+            for x in o.values_mut() {
+                resolve_refs(x, find);
+            }
+        }
+        Value::Array(a) => a.iter_mut().for_each(|x| resolve_refs(x, find)),
+        _ => {}
+    }
+}
+
 fn resolve_names(v: &mut Value, by_qn: &HashMap<String, String>) {
     let fix = |s: &mut Value| {
         if let Some(t) = s.as_str() {
@@ -63,6 +84,52 @@ fn resolve_names(v: &mut Value, by_qn: &HashMap<String, String>) {
             }
         }
     }
+}
+
+/// Plan each operation against the project and merge the plans; the edits of the operations must not overlap.
+fn plan_all(project: &Project, ops: &[Op]) -> sysml_core::edit::PlanResult {
+    let mut merged: Option<sysml_core::edit::Plan> = None;
+    for op in ops {
+        let p = project.plan(op)?;
+        match merged.as_mut() {
+            None => merged = Some(p),
+            Some(m) => {
+                for e in &p.edits {
+                    if m.edits
+                        .iter()
+                        .any(|x| x.uri == e.uri && e.start < x.end && x.start < e.end)
+                    {
+                        return Err(sysml_core::edit::Refused {
+                            refused: "The changes overlap in the text; make them one at a time."
+                                .to_string(),
+                        });
+                    }
+                }
+                m.edits.extend(p.edits);
+                m.description = format!("{}; {}", m.description, p.description);
+                for id in p.affected_ids {
+                    if !m.affected_ids.contains(&id) {
+                        m.affected_ids.push(id);
+                    }
+                }
+                m.sidecar.extend(p.sidecar);
+                for src in p.sources {
+                    if !m.sources.iter().any(|x| x.uri == src.uri) {
+                        m.sources.push(src);
+                    }
+                }
+                if !p.diagram_updates.is_empty() {
+                    m.diagram_updates = p.diagram_updates;
+                }
+                m.unjudged += p.unjudged;
+                m.skipped_diagrams.extend(p.skipped_diagrams);
+                m.diagram_items.extend(p.diagram_items);
+            }
+        }
+    }
+    merged.ok_or(sysml_core::edit::Refused {
+        refused: "No change.".to_string(),
+    })
 }
 
 impl Server {
@@ -104,8 +171,50 @@ impl Server {
             }
         }
         let dir = self.directory();
-        resolve_names(&mut intent, &dir.by_qn);
-        let op: Op = serde_json::from_value(intent)
+        let find = |r: &Value| -> Option<String> {
+            match r {
+                Value::String(q) => dir.by_qn.get(q).cloned(),
+                Value::Object(o) => {
+                    let key = canonical(o.get("uri")?.as_str()?);
+                    let units = o.get("offset")?.as_u64()? as usize;
+                    let text = self.text_of(&key)?;
+                    let mut u = 0;
+                    let mut byte = text.len();
+                    for (i, c) in text.char_indices() {
+                        if u >= units {
+                            byte = i;
+                            break;
+                        }
+                        u += c.len_utf16();
+                    }
+                    let slot = self.engine.ws.slot_of(&key)?;
+                    let best = self
+                        .engine
+                        .ws
+                        .tree(slot)
+                        .elements
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, e)| e.span.start == byte)
+                        .min_by_key(|(_, e)| e.span.end)?;
+                    self.ids.id_of(&key, best.0).map(str::to_string)
+                }
+                _ => None,
+            }
+        };
+        resolve_refs(&mut intent, &find);
+        // Several operations (changes of one element) are planned against the same text and merged.
+        let mut items = match intent {
+            Value::Array(a) => a,
+            one => vec![one],
+        };
+        for i in &mut items {
+            resolve_names(i, &dir.by_qn);
+        }
+        let ops: Vec<Op> = items
+            .into_iter()
+            .map(serde_json::from_value)
+            .collect::<Result<_, _>>()
             .map_err(|e| (ErrorCode::InvalidParams, format!("invalid intent: {e}")))?;
         let mut files = Vec::new();
         let mut keys = self.all_keys();
@@ -140,7 +249,7 @@ impl Server {
             })
             .unwrap_or_default();
         let project = Project::new(&files, self.ids.sidecar()).with_diagrams(diagrams);
-        match project.plan(&op) {
+        match plan_all(&project, &ops) {
             Err(r) => Ok(json!({"refused": r.refused})),
             Ok(plan) => {
                 let mut by_uri: Vec<(String, Vec<&sysml_core::edit::TextEdit>)> = Vec::new();

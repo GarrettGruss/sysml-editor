@@ -214,3 +214,55 @@ fn diagram_serves_a_v2_diagram_within_the_budget() {
         .is_err());
     c.stop();
 }
+
+#[test]
+fn plan_merges_several_operations_and_addresses_elements_by_offset() {
+    let dir = tmp("planmany");
+    let a = dir.join("a.sysml");
+    std::fs::write(
+        &a,
+        "package A {\n  part def Car { part wheel : Wheel; }\n  part def Wheel;\n}\n",
+    )
+    .unwrap();
+    let mut c = Client::start(&dir);
+    let r = c.request(
+        "model/plan",
+        json!({"intent": [
+            {"op": "setShortName", "id": {"$el": "A::Car"}, "shortName": "C1"},
+            {"op": "setDocumentation", "id": "A::Wheel", "documentation": "round"}
+        ]}),
+    );
+    assert!(r.get("refused").is_none(), "{r}");
+    assert_eq!(
+        r["edit"]["documentChanges"][0]["edits"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    assert!(r["description"].as_str().unwrap().contains(';'));
+    let text = std::fs::read_to_string(&a).unwrap();
+    let offset = text.find("part wheel").unwrap();
+    let uri = format!("file://{}", a.display());
+    let r = c.request(
+        "model/plan",
+        json!({"intent": {"op": "setMultiplicity", "id": {"$el": {"uri": uri, "offset": offset}}, "multiplicity": "[2]"}}),
+    );
+    assert!(r.get("refused").is_none(), "{r}");
+    assert!(
+        r["edit"]["documentChanges"][0]["edits"][0]["newText"]
+            .as_str()
+            .unwrap()
+            .contains("[2]"),
+        "{r}"
+    );
+    let r = c.request(
+        "model/plan",
+        json!({"intent": [
+            {"op": "rename", "id": "A::Wheel", "newName": "Tire"},
+            {"op": "rename", "id": "A::Wheel", "newName": "Rim"}
+        ]}),
+    );
+    assert!(r["refused"].is_string(), "{r}");
+    c.stop();
+}

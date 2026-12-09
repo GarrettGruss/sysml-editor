@@ -1,0 +1,84 @@
+import { describe, expect, test } from "vitest";
+import type { ServerIntent } from "../client/plan-requests.js";
+import { FakeHost } from "./fake-host.js";
+import { ModelService } from "./service.js";
+
+const U = "file:///w/m.sysml";
+const MODEL = `package P {
+  part def Vehicle { attribute mass; part engine; port p; }
+  part def Car :> Vehicle;
+  part v : Vehicle;
+  part w : Vehicle;
+  requirement def R1 { doc /* x */ }
+  action def A { action a1; action a2; first a1 then a2; }
+  state def S { state s1; }
+}`;
+
+/** With the Rust core every model edit is planned by the server: the service sends an operation and never plans in TypeScript. */
+function setup() {
+  const host = new FakeHost();
+  host.addDocument(U, MODEL);
+  const sent: (ServerIntent | ServerIntent[])[] = [];
+  host.serverPlan = async (op) => {
+    sent.push(op);
+    return { ok: false, reason: "stub" };
+  };
+  return { host, svc: new ModelService(host), sent, q: (qn: string) => host.index.findByQualifiedName(qn)[0]! };
+}
+
+const ops = (s: (ServerIntent | ServerIntent[])[]): string[] => s.map((o) => (Array.isArray(o) ? o.map((x) => x.op).join("+") : o.op));
+
+describe("rust core routing", () => {
+  test("every intent group goes to model/plan", async () => {
+    const { svc, sent, q } = setup();
+    const v = q("P::v"), w = q("P::w"), car = q("P::Car"), veh = q("P::Vehicle"), a1 = q("P::A::a1"), a2 = q("P::A::a2"), r1 = q("P::R1"), s1 = q("P::S::s1");
+    await svc.rename({ element: v }, "x"); // edit
+    await svc.deleteElement({ element: v });
+    await svc.setProperties({ element: v }, { name: "y", multiplicity: "[2]", documentation: "d" }); // several properties
+    await svc.setProperties({ element: v }, { type: "P::Car" }); // type
+    await svc.setProperties({ element: v }, { expression: "1" });
+    await svc.setProperties({ element: v }, { addMetadata: [{ name: "M" } as never] });
+    await svc.addElement(q("P"), { kind: "part def", name: "N" });
+    await svc.addElement(q("P"), { kind: "part", name: "n", documentation: "d" });
+    await svc.addElement(q("P::A"), { kind: "start" });
+    await svc.connect(q("P"), { element: v }, { element: w });
+    await svc.addSuccession(q("P::A"), a1, a2);
+    await svc.addFlow(q("P::A"), "a1.x", "a2.y", {});
+    await svc.addMessage(q("P"), "a", "b");
+    await svc.specialize(car, veh);
+    await svc.subset(v, w);
+    await svc.relate(v, w, "dependency");
+    await svc.satisfy(r1, v);
+    await svc.verify(r1, v);
+    await svc.derive(r1, [r1]);
+    await svc.stateAction({ element: q("P::S") }, "add", "entry", "a1");
+    await svc.nest({ element: v }, car);
+    await svc.moveMember(v, { owner: car });
+    await svc.duplicate([v]);
+    await svc.exportPackage(q("P"), { targetUri: "file:///w/n.sysml" });
+    await svc.importPackage(q("P"), car);
+    await svc.addRequirementPart(r1, { part: "require", name: "n" });
+    await svc.createVariation(q("P"), { kind: "part", definition: true, name: "V" });
+    await svc.setVariation(veh, true);
+    await svc.addParagraph(q("P"), "text");
+    await svc.addSection(q("P"), "Sec");
+    await svc.createRequirement(q("P"), { name: "R2", documentation: "d" });
+    await svc.findReplace({ find: "mass", replace: "weight" } as never);
+    await svc.convert(v, "item");
+    await svc.reverse(s1);
+    expect(ops(sent)).toEqual([
+      "rename", "deleteBehavior", "rename+setMultiplicity+setDocumentation", "setType", "setExpression", "addMetadata",
+      "create", "create", "addPseudoNode", "connect", "addSuccession", "flow", "addMessage", "specialize", "subset", "dependency",
+      "satisfy", "verify", "derivation", "addStateAction", "nest", "moveMember", "duplicate", "exportPackage", "importPackage",
+      "addRequirementConstraint", "createVariation", "setVariation", "addParagraph", "addSection", "create", "findReplace", "convert", "reverse",
+    ]);
+  });
+
+  test("an element without a qualified name is addressed by where it starts", async () => {
+    const { svc, sent, q } = setup();
+    const succ = q("P::A").members.find((m) => m.kind === "succession")!;
+    await svc.deleteElement({ element: succ });
+    const id = (sent[0] as unknown as { id: { $el: unknown } }).id.$el;
+    expect(id).toEqual({ uri: U, offset: succ.range.start.offset });
+  });
+});
