@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 /// Kinds that the model tree does not list (as in the TypeScript tree).
 const HIDDEN_KINDS: &[&str] = &["import", "expose", "comment", "doc"];
 
-fn visible(e: &Element) -> bool {
+pub(crate) fn visible(e: &Element) -> bool {
     !HIDDEN_KINDS.contains(&e.kind.as_str())
 }
 
@@ -54,7 +54,7 @@ pub fn process_doc_comment(raw: &str) -> String {
 
 /// Documentation of an element: its own text for `doc` and `comment` elements, else the text of
 /// its first owned `doc` member.
-fn documentation(tree: &ElementTree, source: &str, el: ElementId) -> Option<String> {
+pub(crate) fn documentation(tree: &ElementTree, source: &str, el: ElementId) -> Option<String> {
     let of = |e: &Element| {
         let text = source.get(e.span.start..e.span.end)?;
         let a = text.find("/*")?;

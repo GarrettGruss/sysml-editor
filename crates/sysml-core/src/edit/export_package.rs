@@ -298,6 +298,7 @@ pub(super) fn plan_export_package(p: &Project, pkg: Eid, opts: &ExportOptions) -
         new_files: vec![NewFile {
             uri: target_uri.to_string(),
             text: file_text,
+            create_only: true,
         }],
         ..Plan::default()
     };

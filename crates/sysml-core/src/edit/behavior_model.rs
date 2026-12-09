@@ -14,7 +14,7 @@ use std::collections::HashMap;
 
 /// A node of behaviour: a real element or one of the synthetic ones.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub(super) enum N {
+pub(crate) enum N {
     El(Eid),
     /// The `start` node of an owner.
     Start(Eid),
@@ -47,7 +47,7 @@ const ACTION_NODE_KINDS: [&str; 16] = [
     "perform action",
     "ref action",
 ];
-pub(super) const CONTROL_KINDS: [&str; 4] = ["fork", "join", "decide", "merge"];
+pub(crate) const CONTROL_KINDS: [&str; 4] = ["fork", "join", "decide", "merge"];
 const OCCURRENCE_PART_KINDS: [&str; 6] = [
     "part",
     "ref part",
@@ -58,7 +58,7 @@ const OCCURRENCE_PART_KINDS: [&str; 6] = [
 ];
 const SECTION: [&str; 6] = ["accept", "if", "do", "then", "else", "first"];
 
-pub(super) fn is_state_kind(kind: &str) -> bool {
+pub(crate) fn is_state_kind(kind: &str) -> bool {
     kind == "state" || kind == "state def" || kind.ends_with(" state")
 }
 
@@ -76,7 +76,7 @@ impl N {
 
 /// Whether `e` is a succession statement: the Rust tree calls the guarded forms `if g then b;` and
 /// `else b;` `if` and `else` (not usages), the TypeScript tree calls all of them `succession`.
-pub(super) fn is_succession_stmt(e: &Element) -> bool {
+pub(crate) fn is_succession_stmt(e: &Element) -> bool {
     e.kind == "succession"
         || (matches!(e.kind.as_str(), "if" | "else") && !e.is_usage && e.ends.len() == 1)
 }
@@ -84,7 +84,7 @@ pub(super) fn is_succession_stmt(e: &Element) -> bool {
 /// The kind as the TypeScript model names it. The Rust tree calls an unnamed message `message from`
 /// (the generic kind words pick up the `from` keyword); the guarded successions are handled by
 /// [`is_succession_stmt`].
-pub(super) fn eff_kind(x: &Element) -> &str {
+pub(crate) fn eff_kind(x: &Element) -> &str {
     if is_succession_stmt(x) {
         "succession"
     } else if x.kind.starts_with("message ") && x.ends.len() >= 2 {
@@ -94,7 +94,7 @@ pub(super) fn eff_kind(x: &Element) -> &str {
     }
 }
 
-pub(super) fn kind(p: &Project, n: N) -> &str {
+pub(crate) fn kind(p: &Project, n: N) -> &str {
     match n {
         N::El(e) => eff_kind(p.el(e)),
         N::Start(_) => "start",
@@ -103,30 +103,30 @@ pub(super) fn kind(p: &Project, n: N) -> &str {
     }
 }
 
-pub(super) fn owner_of(p: &Project, n: N) -> Option<Eid> {
+pub(crate) fn owner_of(p: &Project, n: N) -> Option<Eid> {
     match n {
         N::El(e) => p.ws.owner(e),
         N::Start(o) | N::Done(o) | N::Implied { owner: o, .. } => Some(o),
     }
 }
 
-pub(super) fn name_of(p: &Project, n: N) -> Option<&str> {
+pub(crate) fn name_of(p: &Project, n: N) -> Option<&str> {
     n.el().and_then(|e| p.el(e).name.as_deref())
 }
 
-pub(super) fn is_action_node(p: &Project, n: N) -> bool {
+pub(crate) fn is_action_node(p: &Project, n: N) -> bool {
     n.el().is_some_and(|e| {
         let x = p.el(e);
         x.is_usage && ACTION_NODE_KINDS.contains(&x.kind.as_str())
     })
 }
 
-pub(super) fn is_control_node(p: &Project, n: N) -> bool {
+pub(crate) fn is_control_node(p: &Project, n: N) -> bool {
     n.el()
         .is_some_and(|e| CONTROL_KINDS.contains(&p.el(e).kind.as_str()))
 }
 
-pub(super) fn is_state_node(p: &Project, n: N) -> bool {
+pub(crate) fn is_state_node(p: &Project, n: N) -> bool {
     n.el().is_some_and(|e| {
         let x = p.el(e);
         x.is_usage && is_state_kind(&x.kind)
@@ -134,7 +134,7 @@ pub(super) fn is_state_node(p: &Project, n: N) -> bool {
 }
 
 /// The source range of a node (synthetic nodes have the range they hang off).
-pub(super) fn range_of(p: &Project, n: N) -> (usize, usize) {
+pub(crate) fn range_of(p: &Project, n: N) -> (usize, usize) {
     match n {
         N::El(e) => {
             let s = p.el(e).span;
@@ -152,7 +152,7 @@ pub(super) fn range_of(p: &Project, n: N) -> (usize, usize) {
 /// The direct members of `owner` as the TypeScript model has them. The Rust tree gives `then s;` after
 /// an `entry` its own `succession` element; the TypeScript tree leaves it out (the entry's `then`
 /// is read from the text), so it is dropped here to keep both planners on the same members.
-pub(super) fn members_of(p: &Project, owner: Eid) -> Vec<Eid> {
+pub(crate) fn members_of(p: &Project, owner: Eid) -> Vec<Eid> {
     let all: Vec<Eid> = p.ws.members(owner).collect();
     all.iter()
         .enumerate()
@@ -162,7 +162,7 @@ pub(super) fn members_of(p: &Project, owner: Eid) -> Vec<Eid> {
 }
 
 /// Whether `m` is the `then s;` that directly follows the `entry` member `prev`.
-pub(super) fn absorbed_then(p: &Project, m: Eid, prev: Eid) -> bool {
+pub(crate) fn absorbed_then(p: &Project, m: Eid, prev: Eid) -> bool {
     let e = p.el(m);
     e.kind == "succession"
         && e.ends.len() == 1
@@ -172,7 +172,7 @@ pub(super) fn absorbed_then(p: &Project, m: Eid, prev: Eid) -> bool {
 }
 
 /// Whether `m` is an element the TypeScript tree does not have (see [`members_of`]).
-pub(super) fn is_absorbed(p: &Project, m: Eid) -> bool {
+pub(crate) fn is_absorbed(p: &Project, m: Eid) -> bool {
     let Some(o) = p.ws.owner(m) else { return false };
     let sibs: Vec<Eid> = p.ws.members(o).collect();
     sibs.iter()
@@ -180,7 +180,7 @@ pub(super) fn is_absorbed(p: &Project, m: Eid) -> bool {
         .is_some_and(|i| i > 0 && absorbed_then(p, m, sibs[i - 1]))
 }
 
-pub(super) fn doc_text(p: &Project, e: Eid) -> &str {
+pub(crate) fn doc_text(p: &Project, e: Eid) -> &str {
     p.doc_of(e).map_or("", |d| d.text.as_str())
 }
 
@@ -196,7 +196,7 @@ fn window(s: &str, from: usize, n: usize) -> &str {
 // ------------------------------------------------------------------------------ text helpers
 
 /// Code tokens of a declaration up to its body or terminator.
-pub(super) fn decl_tokens(doc: &Doc, el: &Element) -> Vec<Token> {
+pub(crate) fn decl_tokens(doc: &Doc, el: &Element) -> Vec<Token> {
     let from = el.span.start;
     let to = el.body_span.map_or(el.span.end, |b| b.start);
     doc.toks
@@ -206,13 +206,13 @@ pub(super) fn decl_tokens(doc: &Doc, el: &Element) -> Vec<Token> {
         .collect()
 }
 
-pub(super) struct Part {
+pub(crate) struct Part {
     pub kw: String,
     pub text: String,
 }
 
 /// Split tokens into `keyword text` parts at section keywords (depth zero only).
-pub(super) fn sections(text: &str, toks: &[Token], keywords: &[&str]) -> (Vec<Token>, Vec<Part>) {
+pub(crate) fn sections(text: &str, toks: &[Token], keywords: &[&str]) -> (Vec<Token>, Vec<Part>) {
     let mut head = Vec::new();
     let mut parts = Vec::new();
     let mut depth = 0i32;
@@ -253,7 +253,7 @@ pub(super) fn sections(text: &str, toks: &[Token], keywords: &[&str]) -> (Vec<To
     (head, parts)
 }
 
-pub(super) fn last_segment(s: &str) -> String {
+pub(crate) fn last_segment(s: &str) -> String {
     let c: String = s.split_whitespace().collect();
     let mut last = c.as_str();
     // split on `::` or `.`, keep the last piece
@@ -267,7 +267,7 @@ pub(super) fn last_segment(s: &str) -> String {
 }
 
 /// The segments of a dotted or qualified name as written; quoted names keep their spaces and dots.
-pub(super) fn split_segs(s: &str) -> Vec<String> {
+pub(crate) fn split_segs(s: &str) -> Vec<String> {
     let cs: Vec<char> = s.chars().collect();
     let mut out = Vec::new();
     let mut cur = String::new();
@@ -305,7 +305,7 @@ fn first_segment(s: &str) -> String {
 }
 
 /// A message end as a participant name: segments unquoted and joined by dots.
-pub(super) fn chain_name(s: &str) -> String {
+pub(crate) fn chain_name(s: &str) -> String {
     split_segs(s)
         .iter()
         .map(|x| unquote_name(x))
@@ -331,7 +331,7 @@ fn feature_of(p: &Project, r: &Resolver, el: Eid, name: &str, depth: u32) -> Opt
     None
 }
 
-pub(super) fn participant_name(p: &Project, m: Eid) -> Option<String> {
+pub(crate) fn participant_name(p: &Project, m: Eid) -> Option<String> {
     let e = p.el(m);
     if let Some(n) = &e.name {
         return Some(n.clone());
@@ -347,7 +347,7 @@ fn is_occurrence(p: &Project, m: Eid) -> bool {
 }
 
 /// The element a participant name (`a` or the feature chain `a.b`) stands for, if it resolves.
-pub(super) fn participant_chain(p: &Project, owner: Eid, name: &str) -> Option<Eid> {
+pub(crate) fn participant_chain(p: &Project, owner: Eid, name: &str) -> Option<Eid> {
     let mut it = name.split('.');
     let head = it.next().unwrap_or("");
     let r = Resolver::new(&p.ws);
@@ -362,7 +362,7 @@ pub(super) fn participant_chain(p: &Project, owner: Eid, name: &str) -> Option<E
 }
 
 /// Whether the keyword `then` ends right before the declaration (comments and blanks skipped).
-pub(super) fn preceded_by_then(doc: &Doc, start: usize) -> bool {
+pub(crate) fn preceded_by_then(doc: &Doc, start: usize) -> bool {
     let text = &doc.text;
     let toks = &doc.toks;
     let n = toks.partition_point(|t| t.start < start);
@@ -385,7 +385,7 @@ pub(super) fn preceded_by_then(doc: &Doc, start: usize) -> bool {
 }
 
 /// `^\s*then\s+([^;{}\s][^;{}]*);` on the text after `off`: the target text of a `then s;`.
-pub(super) fn then_after(text: &str, off: usize) -> Option<String> {
+pub(crate) fn then_after(text: &str, off: usize) -> Option<String> {
     let s = window(text, off, 400);
     let s = s.trim_start();
     let s = s.strip_prefix("then")?;
@@ -405,7 +405,7 @@ pub(super) fn then_after(text: &str, off: usize) -> Option<String> {
 }
 
 /// `^word\s*;` on `s`.
-pub(super) fn starts_with_word_semi(s: &str, word: &str) -> bool {
+pub(crate) fn starts_with_word_semi(s: &str, word: &str) -> bool {
     s.strip_prefix(word)
         .is_some_and(|r| r.trim_start().starts_with(';'))
 }
@@ -413,7 +413,7 @@ pub(super) fn starts_with_word_semi(s: &str, word: &str) -> bool {
 // ------------------------------------------------------------------------------ analysis
 
 #[derive(Debug, Clone)]
-pub(super) struct SuccessionInfo {
+pub(crate) struct SuccessionInfo {
     pub statement: N,
     pub source: N,
     pub target: N,
@@ -422,7 +422,7 @@ pub(super) struct SuccessionInfo {
 }
 
 #[derive(Debug, Clone)]
-pub(super) struct FlowInfo {
+pub(crate) struct FlowInfo {
     pub statement: Eid,
     pub source: Option<N>,
     pub target: Option<N>,
@@ -430,7 +430,7 @@ pub(super) struct FlowInfo {
 }
 
 #[derive(Debug, Clone)]
-pub(super) struct TransitionInfo {
+pub(crate) struct TransitionInfo {
     pub statement: Eid,
     pub source: N,
     pub target: N,
@@ -440,7 +440,7 @@ pub(super) struct TransitionInfo {
 }
 
 #[derive(Debug, Clone, Default)]
-pub(super) struct Analysis {
+pub(crate) struct Analysis {
     pub nodes: Vec<N>,
     pub successions: Vec<SuccessionInfo>,
     pub flows: Vec<FlowInfo>,
@@ -449,7 +449,7 @@ pub(super) struct Analysis {
 }
 
 #[derive(Debug, Default, Clone)]
-pub(super) struct TransitionParts {
+pub(crate) struct TransitionParts {
     pub first: Option<String>,
     pub accept: Option<String>,
     pub if_: Option<String>,
@@ -458,7 +458,7 @@ pub(super) struct TransitionParts {
 }
 
 /// The parts of a transition statement, as source text.
-pub(super) fn parse_transition(p: &Project, el: Eid) -> TransitionParts {
+pub(crate) fn parse_transition(p: &Project, el: Eid) -> TransitionParts {
     let Some(doc) = p.doc_of(el) else {
         return TransitionParts::default();
     };
@@ -500,7 +500,7 @@ fn named_member(p: &Project, owner: Eid, name: &str) -> Option<Eid> {
 }
 
 /// The behaviour statements of an element, in source order.
-pub(super) fn analyze(p: &Project, owner: Eid) -> Analysis {
+pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
     let mut out = Analysis::default();
     let Some(doc) = p.doc_of(owner) else {
         return out;
@@ -776,7 +776,7 @@ fn flow_item(s: &str) -> Option<String> {
 }
 
 /// The entry, do and exit actions a state lists (the text after the keyword).
-pub(super) fn state_actions(p: &Project, state: Eid) -> Vec<(String, String)> {
+pub(crate) fn state_actions(p: &Project, state: Eid) -> Vec<(String, String)> {
     let Some(doc) = p.doc_of(state) else {
         return Vec::new();
     };
@@ -808,7 +808,7 @@ fn strip_word<'a>(s: &'a str, word: &str) -> &'a str {
     }
 }
 
-pub(super) fn state_action_of(p: &Project, state: Eid, kind: &str) -> Option<String> {
+pub(crate) fn state_action_of(p: &Project, state: Eid, kind: &str) -> Option<String> {
     state_actions(p, state)
         .into_iter()
         .find(|(k, _)| k == kind)
@@ -818,13 +818,13 @@ pub(super) fn state_action_of(p: &Project, state: Eid, kind: &str) -> Option<Str
 // ------------------------------------------------------------------------------ interactions
 
 #[derive(Debug, Clone)]
-pub(super) struct Participant {
+pub(crate) struct Participant {
     pub name: String,
     pub element: Option<Eid>,
 }
 
 #[derive(Debug, Clone)]
-pub(super) struct MessageInfo {
+pub(crate) struct MessageInfo {
     pub statement: Eid,
     pub name: Option<String>,
     pub item_type: Option<String>,
@@ -835,7 +835,7 @@ pub(super) struct MessageInfo {
 }
 
 #[derive(Debug, Clone, Default)]
-pub(super) struct Interaction {
+pub(crate) struct Interaction {
     pub participants: Vec<Participant>,
     /// In time order (source order where unordered).
     pub messages: Vec<MessageInfo>,
@@ -864,7 +864,7 @@ fn resolve_chain(
 }
 
 /// Messages and participants of an owner. Empty when the owner has no message with both ends.
-pub(super) fn interaction_of(p: &Project, owner: Eid) -> Interaction {
+pub(crate) fn interaction_of(p: &Project, owner: Eid) -> Interaction {
     let mut out = Interaction::default();
     let Some(doc) = p.doc_of(owner) else {
         return out;
@@ -1070,4 +1070,26 @@ pub(super) fn interaction_of(p: &Project, owner: Eid) -> Interaction {
     out.messages.sort_by_key(|m| m.order);
     out.participants = parts;
     out
+}
+
+/// `syntheticMembers`: the `start`/`done` nodes and implied successions of `owner` with the ends a
+/// diagram locator names them by (`[]` for start/done, source and target names for a succession).
+pub(crate) fn synthetic_members(p: &Project, owner: Eid) -> Vec<(N, Vec<String>)> {
+    if p.ws.members(owner).next().is_none() {
+        return Vec::new();
+    }
+    let a = analyze(p, owner);
+    let name = |n: N| name_of(p, n).unwrap_or_else(|| kind(p, n)).to_string();
+    a.synthetic
+        .iter()
+        .map(|&n| {
+            let ends = a
+                .successions
+                .iter()
+                .find(|s| s.statement == n)
+                .map(|s| vec![name(s.source), name(s.target)])
+                .unwrap_or_default();
+            (n, ends)
+        })
+        .collect()
 }

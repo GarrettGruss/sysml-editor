@@ -1,0 +1,108 @@
+//! The tool service: writes through a usage path are refused for inherited features, and composed
+//! plans keep element IDs and handle non-ASCII text.
+
+use serde_json::json;
+use std::collections::HashMap;
+use sysml_core::edit::{apply_edits, Op, Project, SourceFile};
+use sysml_core::ids::Sidecar;
+use sysml_core::tools::service::{compose, locate, Step};
+use sysml_core::tools::{call, ToolContext};
+
+const URI: &str = "file:///ws/m.sysml";
+
+fn project(text: &str) -> Project {
+    Project::new(
+        &[SourceFile {
+            uri: URI.into(),
+            file: "m.sysml".into(),
+            text: text.into(),
+        }],
+        &Sidecar::default(),
+    )
+}
+
+const MODEL: &str =
+    "package M {\n    part def Vehicle {\n        attribute mass;\n    }\n    part vehicle1 : Vehicle;\n}\n";
+
+fn inherited(verb: &str) -> String {
+    format!("'mass' is inherited from Vehicle (M::Vehicle), so it cannot be {verb} from M::vehicle1. Change it in Vehicle instead (Go to Definition); that changes every usage of Vehicle. (The declaring element is M::Vehicle.) No files were changed.")
+}
+
+#[test]
+fn writes_through_a_usage_path_are_refused() {
+    let p = project(MODEL);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let cases = [
+        (
+            "sysml_rename_element",
+            json!({"element": "M::vehicle1::mass", "newName": "weight"}),
+            "renamed",
+        ),
+        (
+            "sysml_set_visibility",
+            json!({"element": "M::vehicle1::mass", "visibility": "private"}),
+            "changed",
+        ),
+        (
+            "sysml_delete_element",
+            json!({"element": "M::vehicle1::mass"}),
+            "deleted",
+        ),
+    ];
+    for (tool, args, verb) in cases {
+        let out = call(&ctx, tool, &args);
+        assert!(out.result.is_error, "{tool} was not refused");
+        assert_eq!(out.result.text, inherited(verb), "{tool}");
+        assert!(out.plan.is_none());
+    }
+    // The definition's own feature is still editable.
+    let out = call(
+        &ctx,
+        "sysml_rename_element",
+        &json!({"element": "M::Vehicle::mass", "newName": "weight"}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+}
+
+#[test]
+fn compose_keeps_ids_and_non_ascii_text() {
+    let text = "package M {\n    // Größe ≥ 1 — ok\n    part def Fahrzeug;\n    part def Rad;\n}\n";
+    let p = project(text);
+    let rad = locate(&p, "M::Rad").unwrap().el;
+    let rad_id = p.id_of(rad).unwrap().to_string();
+    // with_texts keeps the IDs of elements that did not change.
+    let mut changes = HashMap::new();
+    changes.insert(URI.to_string(), text.replace("Fahrzeug", "Wagen"));
+    let q = p.with_texts(&changes);
+    let rad2 = locate(&q, "M::Rad").unwrap().el;
+    assert_eq!(q.id_of(rad2), Some(rad_id.as_str()));
+
+    let steps: Vec<Step> = vec![
+        Box::new(|p: &Project| {
+            let e = locate(p, "M::Fahrzeug").unwrap().el;
+            Ok(Some(Op::Rename {
+                id: p.id_of(e).unwrap().to_string(),
+                new_name: "Kraftfahrzeug_ü".into(),
+            }))
+        }),
+        Box::new(|p: &Project| {
+            let e = locate(p, "M::Rad").unwrap().el;
+            Ok(Some(Op::SetVisibility {
+                id: p.id_of(e).unwrap().to_string(),
+                visibility: Some("private".into()),
+            }))
+        }),
+    ];
+    let plan = compose(&p, &steps).unwrap().unwrap();
+    let edits: Vec<_> = plan.edits.iter().collect();
+    let out = apply_edits(text, &edits).unwrap();
+    assert_eq!(
+        out,
+        "package M {\n    // Größe ≥ 1 — ok\n    part def 'Kraftfahrzeug_ü';\n    private part def Rad;\n}\n"
+    );
+    // The composed plan names the elements by the IDs of the original project.
+    assert!(plan.affected_ids.iter().all(|i| p.eid_of_id(i).is_some()));
+}
