@@ -1,0 +1,257 @@
+//! Windows named pipes (design D128): the server's listener and the client's connect. Handles
+//! are opened overlapped so one thread can read while another writes on the same pipe (a
+//! synchronous handle would serialise them and deadlock the server loop against its reader).
+
+use std::io::{Error, Read, Result, Write};
+use std::ptr::{null, null_mut};
+use std::sync::Arc;
+use windows_sys::Win32::Foundation::*;
+use windows_sys::Win32::Security::Authorization::*;
+use windows_sys::Win32::Security::*;
+use windows_sys::Win32::Storage::FileSystem::*;
+use windows_sys::Win32::System::Pipes::*;
+use windows_sys::Win32::System::Threading::*;
+use windows_sys::Win32::System::IO::*;
+
+pub const PIPE_PREFIX: &str = r"\\.\pipe\";
+
+struct Inner(HANDLE);
+// SAFETY: a kernel handle may be used from any thread.
+unsafe impl Send for Inner {}
+unsafe impl Sync for Inner {}
+impl Drop for Inner {
+    fn drop(&mut self) {
+        // SAFETY: the handle is owned and closed once.
+        unsafe { CloseHandle(self.0) };
+    }
+}
+
+/// One end of a pipe; clones share the handle.
+#[derive(Clone)]
+pub struct Pipe(Arc<Inner>);
+
+fn wide(s: &str) -> Vec<u16> {
+    s.encode_utf16().chain(Some(0)).collect()
+}
+
+/// Run an overlapped call and wait for it; `Ok(bytes)`.
+fn overlapped(h: HANDLE, call: impl FnOnce(*mut OVERLAPPED) -> BOOL) -> Result<u32> {
+    // SAFETY: the OVERLAPPED and its event outlive the wait below.
+    unsafe {
+        let ev = CreateEventW(null(), 1, 0, null());
+        if ev.is_null() {
+            return Err(Error::last_os_error());
+        }
+        let mut ov: OVERLAPPED = std::mem::zeroed();
+        ov.hEvent = ev;
+        let mut n = 0u32;
+        let mut res = Ok(());
+        if call(&mut ov) == 0 {
+            let e = GetLastError();
+            if e == ERROR_IO_PENDING {
+                if GetOverlappedResult(h, &ov, &mut n, 1) == 0 {
+                    res = Err(Error::last_os_error());
+                }
+            } else {
+                res = Err(Error::from_raw_os_error(e as i32));
+            }
+        } else if GetOverlappedResult(h, &ov, &mut n, 1) == 0 {
+            res = Err(Error::last_os_error());
+        }
+        CloseHandle(ev);
+        res.map(|_| n)
+    }
+}
+
+impl Read for Pipe {
+    fn read(&mut self, buf: &mut [u8]) -> Result<usize> {
+        let h = self.0 .0;
+        let len = buf.len().min(u32::MAX as usize) as u32;
+        let p = buf.as_mut_ptr();
+        // SAFETY: `buf` stays valid until the read completes.
+        match overlapped(h, |ov| unsafe {
+            ReadFile(h, p.cast(), len, null_mut(), ov)
+        }) {
+            Ok(n) => Ok(n as usize),
+            Err(e) if e.raw_os_error() == Some(ERROR_BROKEN_PIPE as i32) => Ok(0),
+            Err(e) => Err(e),
+        }
+    }
+}
+
+impl Write for Pipe {
+    fn write(&mut self, buf: &[u8]) -> Result<usize> {
+        let h = self.0 .0;
+        let len = buf.len().min(u32::MAX as usize) as u32;
+        let p = buf.as_ptr();
+        // SAFETY: `buf` stays valid until the write completes.
+        overlapped(h, |ov| unsafe {
+            WriteFile(h, p.cast(), len, null_mut(), ov)
+        })
+        .map(|n| n as usize)
+    }
+    fn flush(&mut self) -> Result<()> {
+        Ok(())
+    }
+}
+
+/// Connect to a server pipe. A busy pipe (every instance taken) is waited for briefly.
+pub fn connect(path: &str) -> Result<Pipe> {
+    let name = wide(path);
+    for _ in 0..5 {
+        // SAFETY: `name` is NUL-terminated.
+        let h = unsafe {
+            CreateFileW(
+                name.as_ptr(),
+                GENERIC_READ | GENERIC_WRITE,
+                0,
+                null(),
+                OPEN_EXISTING,
+                FILE_FLAG_OVERLAPPED,
+                null_mut(),
+            )
+        };
+        if h != INVALID_HANDLE_VALUE {
+            return Ok(Pipe(Arc::new(Inner(h))));
+        }
+        let e = Error::last_os_error();
+        if e.raw_os_error() != Some(ERROR_PIPE_BUSY as i32) {
+            return Err(e);
+        }
+        // SAFETY: `name` is NUL-terminated.
+        unsafe { WaitNamedPipeW(name.as_ptr(), 1000) };
+    }
+    Err(Error::from_raw_os_error(ERROR_PIPE_BUSY as i32))
+}
+
+/// True when `e` says the pipe exists but all its instances are busy (the server is alive).
+pub fn is_busy(e: &Error) -> bool {
+    e.raw_os_error() == Some(ERROR_PIPE_BUSY as i32)
+}
+
+/// The SDDL string of the current user's SID.
+fn user_sid() -> Result<String> {
+    // SAFETY: standard two-call token query; buffers are sized by the first call.
+    unsafe {
+        let mut tok: HANDLE = null_mut();
+        if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut tok) == 0 {
+            return Err(Error::last_os_error());
+        }
+        let tok = Inner(tok);
+        let mut need = 0u32;
+        GetTokenInformation(tok.0, TokenUser, null_mut(), 0, &mut need);
+        let mut buf = vec![0u8; need as usize];
+        if GetTokenInformation(tok.0, TokenUser, buf.as_mut_ptr().cast(), need, &mut need) == 0 {
+            return Err(Error::last_os_error());
+        }
+        let user = &*(buf.as_ptr() as *const TOKEN_USER);
+        let mut s: *mut u16 = null_mut();
+        if ConvertSidToStringSidW(user.User.Sid, &mut s) == 0 {
+            return Err(Error::last_os_error());
+        }
+        let mut n = 0;
+        while *s.add(n) != 0 {
+            n += 1;
+        }
+        let out = String::from_utf16_lossy(std::slice::from_raw_parts(s, n));
+        LocalFree(s.cast());
+        Ok(out)
+    }
+}
+
+/// A listening pipe: `accept` hands out one connected instance at a time.
+pub struct Server {
+    pub path: String,
+    sd: *mut std::ffi::c_void,
+    pending: Option<Pipe>,
+}
+// SAFETY: the descriptor is only read, and only by the thread that owns the server.
+unsafe impl Send for Server {}
+impl Drop for Server {
+    fn drop(&mut self) {
+        // SAFETY: allocated by ConvertStringSecurityDescriptorToSecurityDescriptorW.
+        unsafe { LocalFree(self.sd) };
+    }
+}
+
+impl Server {
+    /// Create `\\.\pipe\sysml-<random>`, usable by the current user only and never by remote
+    /// clients.
+    pub fn bind() -> Result<Server> {
+        use std::hash::{BuildHasher, Hasher};
+        let mut h = std::collections::hash_map::RandomState::new().build_hasher();
+        h.write_u32(std::process::id());
+        Self::bind_at(format!("{PIPE_PREFIX}sysml-{:016x}", h.finish()))
+    }
+
+    /// Like `bind` with a chosen pipe path (for tests).
+    pub fn bind_at(path: String) -> Result<Server> {
+        let sddl = wide(&format!("D:P(A;;GA;;;{})", user_sid()?));
+        let mut sd = null_mut();
+        // SAFETY: `sddl` is NUL-terminated; `sd` receives a LocalAlloc'd descriptor.
+        if unsafe {
+            ConvertStringSecurityDescriptorToSecurityDescriptorW(
+                sddl.as_ptr(),
+                SDDL_REVISION_1,
+                &mut sd,
+                null_mut(),
+            )
+        } == 0
+        {
+            return Err(Error::last_os_error());
+        }
+        let mut server = Server {
+            path,
+            sd,
+            pending: None,
+        };
+        // The first instance is made now, so a failure shows before the accept thread starts.
+        server.pending = Some(server.instance(true)?);
+        Ok(server)
+    }
+
+    fn instance(&self, first: bool) -> Result<Pipe> {
+        let sa = SECURITY_ATTRIBUTES {
+            nLength: std::mem::size_of::<SECURITY_ATTRIBUTES>() as u32,
+            lpSecurityDescriptor: self.sd,
+            bInheritHandle: 0,
+        };
+        let mut open = PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED;
+        if first {
+            // Fails when the name is taken, so nobody else can hold the first instance.
+            open |= FILE_FLAG_FIRST_PIPE_INSTANCE;
+        }
+        let name = wide(&self.path);
+        // SAFETY: `name` and `sa` outlive the call.
+        let h = unsafe {
+            CreateNamedPipeW(
+                name.as_ptr(),
+                open,
+                PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
+                PIPE_UNLIMITED_INSTANCES,
+                65536,
+                65536,
+                0,
+                &sa,
+            )
+        };
+        if h == INVALID_HANDLE_VALUE {
+            return Err(Error::last_os_error());
+        }
+        Ok(Pipe(Arc::new(Inner(h))))
+    }
+
+    /// Wait for the next client.
+    pub fn accept(&mut self) -> Result<Pipe> {
+        let pipe = match self.pending.take() {
+            Some(p) => p,
+            None => self.instance(false)?,
+        };
+        let h = pipe.0 .0;
+        match overlapped(h, |ov| unsafe { ConnectNamedPipe(h, ov) }) {
+            Ok(_) => Ok(pipe),
+            Err(e) if e.raw_os_error() == Some(ERROR_PIPE_CONNECTED as i32) => Ok(pipe),
+            Err(e) => Err(e),
+        }
+    }
+}

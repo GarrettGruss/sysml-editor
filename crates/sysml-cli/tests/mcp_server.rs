@@ -1,6 +1,5 @@
 //! End to end (design D128, D137): a real `sysml server --stdio` driven by a fake editor on stdio
 //! that answers the reverse requests, and `sysml mcp` reaching it over the discovery socket.
-#![cfg(unix)]
 
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
@@ -10,6 +9,16 @@ use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
 const SRC: &str = "package P {\n    part def A;\n}\n";
+
+/// A `file:` URI the way the server forms it (`file:///C:/x` on Windows).
+fn file_uri(p: &Path) -> String {
+    let s = p.to_string_lossy().replace('\\', "/");
+    if s.starts_with('/') {
+        format!("file://{s}")
+    } else {
+        format!("file:///{s}")
+    }
+}
 
 struct Ws(PathBuf);
 
@@ -25,7 +34,7 @@ impl Ws {
         self.0.to_str().unwrap()
     }
     fn uri(&self) -> String {
-        format!("file://{}/a.sysml", self.path())
+        file_uri(&self.0.join("a.sysml"))
     }
 }
 
@@ -311,6 +320,9 @@ fn editor_attached_unsaved_buffer_write_and_ui() {
     let rec = wait_record(&ws.0, ed.pid());
     let sock = rec["socket"].as_str().unwrap().to_string();
     // The socket is the user's only.
+    #[cfg(windows)]
+    assert!(sock.starts_with(r"\\.\pipe\sysml-"), "{sock}");
+    #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         let mode = std::fs::metadata(&sock).unwrap().permissions().mode();

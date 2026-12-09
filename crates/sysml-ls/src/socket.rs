@@ -5,8 +5,9 @@
 //! Unix: a socket in a fresh directory created with mode 0700, the socket itself 0600, so only the
 //! user can connect. Every accepted connection gets a reader thread that forwards each message
 //! to the server loop as a [`SockEvent`]; the loop answers through the connection's [`Writer`].
-//! Several clients may be connected at once. Windows named pipes are not served yet: there the
-//! server has no socket and its discovery record carries none, so `sysml mcp` runs headless.
+//! Several clients may be connected at once. Windows: a named pipe `\\.\pipe\sysml-<random>`
+//! whose DACL grants only the current user and which refuses remote clients; its path takes the
+//! socket's place in the discovery record.
 
 use crossbeam_channel::Sender;
 use serde_json::Value;
@@ -155,7 +156,36 @@ fn same_user(s: &std::os::unix::net::UnixStream) -> bool {
     }
 }
 
-#[cfg(not(unix))]
+#[cfg(windows)]
+pub fn listen(tx: Sender<SockEvent>) -> std::io::Result<Listener> {
+    let mut server = crate::winpipe::Server::bind()?;
+    let path = server.path.clone();
+    std::thread::spawn(move || {
+        let mut n = 0u64;
+        loop {
+            let Ok(pipe) = server.accept() else { break };
+            n += 1;
+            let id = n;
+            let writer: Writer = Arc::new(Mutex::new(Box::new(pipe.clone())));
+            if tx.send(SockEvent::Open(id, writer)).is_err() {
+                break;
+            }
+            let tx = tx.clone();
+            std::thread::spawn(move || {
+                let mut r = std::io::BufReader::new(pipe);
+                while let Ok(v) = read_frame(&mut r) {
+                    if tx.send(SockEvent::Msg(id, v)).is_err() {
+                        return;
+                    }
+                }
+                let _ = tx.send(SockEvent::Closed(id));
+            });
+        }
+    });
+    Ok(Listener { path })
+}
+
+#[cfg(not(any(unix, windows)))]
 pub fn listen(_tx: Sender<SockEvent>) -> std::io::Result<Listener> {
     Err(std::io::Error::other(
         "local sockets are not served on this platform yet",

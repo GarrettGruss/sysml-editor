@@ -214,6 +214,13 @@ fn socket_accepts(r: &Record) -> bool {
     if let Some(s) = &r.socket {
         return std::os::unix::net::UnixStream::connect(s).is_ok();
     }
+    #[cfg(windows)]
+    if let Some(s) = &r.socket {
+        return match sysml_ls::winpipe::connect(s) {
+            Ok(_) => true,
+            Err(e) => sysml_ls::winpipe::is_busy(&e),
+        };
+    }
     let _ = r;
     true
 }
@@ -221,6 +228,9 @@ fn socket_accepts(r: &Record) -> bool {
 /// Remove a dead server's socket and the private directory the server made for it.
 fn remove_socket(r: &Record) {
     let Some(s) = &r.socket else { return };
+    if s.starts_with(r"\\.\pipe\\") {
+        return; // a pipe vanishes with its server
+    }
     let sock = Path::new(s);
     let _ = fs::remove_file(sock);
     if let Some(dir) = sock.parent() {

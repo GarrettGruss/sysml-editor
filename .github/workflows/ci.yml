@@ -24,6 +24,19 @@ jobs:
           target/debug/sysml validate test/cli-validate/clean
           if target/debug/sysml validate test/cli-validate/error; then echo "expected non-zero exit"; exit 1; fi
 
+  # D128/#546: `sysml server` listens on a named pipe on Windows; the end-to-end tests run there.
+  rust-windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test -p sysml-ls -p sysml-cli
+
   # D125 parity gate: the Rust parser against the ANTLR reference (about 3 minutes with a warm cache).
   parser-parity:
     runs-on: ubuntu-latest

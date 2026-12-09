@@ -1,11 +1,9 @@
 //! CLI verbs route through a live workspace server (#508), and run headless on disk when there is
 //! none or the record is stale.
-#![cfg(unix)]
 
 use assert_cmd::Command;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
-use std::os::unix::net::UnixListener;
 use std::path::PathBuf;
 
 const MODEL: &str = "package P {\n  part def Vehicle;\n  part def Engine;\n}\n";
@@ -19,6 +17,15 @@ impl Ws {
         std::fs::create_dir_all(&p).unwrap();
         std::fs::write(p.join("m.sysml"), MODEL).unwrap();
         Ws(std::fs::canonicalize(&p).unwrap())
+    }
+    /// A server address for `name`: a socket file here, or a named pipe on Windows.
+    fn sock(&self, name: &str) -> PathBuf {
+        if cfg!(windows) {
+            let n = self.0.file_name().unwrap().to_string_lossy().to_string();
+            PathBuf::from(format!(r"\\.\pipe\sysml-test-{n}-{name}"))
+        } else {
+            self.0.join(format!("{name}.sock"))
+        }
     }
     fn run(&self, args: &[&str]) -> (i32, Value) {
         let out = Command::cargo_bin("sysml")
@@ -74,6 +81,38 @@ fn frame(r: &mut impl BufRead) -> Option<Value> {
     serde_json::from_slice(&b).ok()
 }
 
+type Half<T> = Box<T>;
+type Conn = (Half<dyn std::io::Read + Send>, Half<dyn Write + Send>);
+
+/// Listen on `sock`; the closure returns the next connection as (reader, writer).
+#[cfg(unix)]
+fn listen(sock: &std::path::Path) -> impl FnMut() -> Option<Conn> {
+    let l = std::os::unix::net::UnixListener::bind(sock).unwrap();
+    move || {
+        let (s, _) = l.accept().ok()?;
+        Some((Box::new(s.try_clone().ok()?), Box::new(s)))
+    }
+}
+
+#[cfg(windows)]
+fn listen(sock: &std::path::Path) -> impl FnMut() -> Option<Conn> {
+    let mut l = sysml_ls::winpipe::Server::bind_at(sock.to_str().unwrap().to_string()).unwrap();
+    move || {
+        let p = l.accept().ok()?;
+        Some((Box::new(p.clone()), Box::new(p)))
+    }
+}
+
+/// A `file:` URI the way the server forms it (`file:///C:/x` on Windows).
+fn file_uri(p: &std::path::Path) -> String {
+    let s = p.to_string_lossy().replace('\\', "/");
+    if s.starts_with('/') {
+        format!("file://{s}")
+    } else {
+        format!("file:///{s}")
+    }
+}
+
 /// A stand-in server that answers every `sysml/tool` and reports its params.
 fn serve(sock: &std::path::Path) -> std::sync::mpsc::Receiver<Value> {
     serve_with(sock, None, false)
@@ -85,16 +124,14 @@ fn serve_with(
     plan: Option<Value>,
     hang_up: bool,
 ) -> std::sync::mpsc::Receiver<Value> {
-    let l = UnixListener::bind(sock).unwrap();
+    let mut l = listen(sock);
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
-        for s in l.incoming() {
-            let Ok(s) = s else { return };
+        while let Some((r, mut w)) = l() {
             let tx = tx.clone();
             let plan = plan.clone();
             std::thread::spawn(move || {
-                let mut r = BufReader::new(s.try_clone().unwrap());
-                let mut w = s;
+                let mut r = BufReader::new(r);
                 while let Some(m) = frame(&mut r) {
                     let Some(id) = m.get("id") else { continue };
                     let res = if m["method"] == "sysml/tool" {
@@ -145,7 +182,7 @@ const RENAME: [&str; 4] = ["rename", "--qualified-name", "P::Vehicle", "Car"];
 #[test]
 fn live_server_gets_the_call_and_disk_is_untouched() {
     let ws = Ws::new("live");
-    let sock = ws.0.join("s.sock");
+    let sock = ws.sock("s");
     let rx = serve(&sock);
     record(&ws, std::process::id(), sock.to_str().unwrap());
     let (c, v) = ws.run(&RENAME);
@@ -182,7 +219,7 @@ fn a_subfolder_of_the_workspace_reaches_its_server() {
     let ws = Ws::new("sub");
     let sub = ws.0.join("src/deep");
     std::fs::create_dir_all(&sub).unwrap();
-    let sock = ws.0.join("s.sock");
+    let sock = ws.sock("s");
     let rx = serve(&sock);
     record(&ws, std::process::id(), sock.to_str().unwrap());
     let (c, v) = ws.run_in(&sub, &RENAME);
@@ -205,7 +242,7 @@ fn a_live_record_without_a_socket_is_not_run_headless() {
 #[test]
 fn a_connection_lost_after_the_request_is_outcome_unknown() {
     let ws = Ws::new("lost");
-    let sock = ws.0.join("s.sock");
+    let sock = ws.sock("s");
     let rx = serve_with(&sock, None, true);
     record(&ws, std::process::id(), sock.to_str().unwrap());
     let (c, v) = ws.run(&RENAME);
@@ -227,9 +264,9 @@ fn dry_run_through_the_server_matches_the_headless_format() {
     let (c, headless) = ws.run(&args);
     assert_eq!(c, 0, "{headless}");
     let start = MODEL.find("Vehicle").unwrap();
-    let plan = json!({"edits": [{"uri": format!("file://{}/m.sysml", ws.0.display()),
+    let plan = json!({"edits": [{"uri": file_uri(&ws.0.join("m.sysml")),
         "start": start, "end": start + 7, "newText": "Car"}]});
-    let sock = ws.0.join("s.sock");
+    let sock = ws.sock("s");
     let _rx = serve_with(&sock, Some(plan), false);
     record(&ws, std::process::id(), sock.to_str().unwrap());
     let (c, via) = ws.run(&args);
@@ -241,12 +278,17 @@ fn dry_run_through_the_server_matches_the_headless_format() {
 
 fn two_servers(tag: &str) -> (Ws, std::process::Child, u32) {
     let ws = Ws::new(tag);
-    let child = std::process::Command::new("sleep")
-        .arg("60")
-        .spawn()
-        .unwrap();
+    #[cfg(unix)]
+    let mut sleeper = std::process::Command::new("sleep");
+    #[cfg(unix)]
+    sleeper.arg("60");
+    #[cfg(windows)]
+    let mut sleeper = std::process::Command::new("ping");
+    #[cfg(windows)]
+    sleeper.args(["-n", "60", "127.0.0.1"]);
+    let child = sleeper.stdout(std::process::Stdio::null()).spawn().unwrap();
     let other = child.id();
-    let (s1, s2) = (ws.0.join("a.sock"), ws.0.join("b.sock"));
+    let (s1, s2) = (ws.sock("a"), ws.sock("b"));
     std::mem::forget(serve(&s1));
     std::mem::forget(serve(&s2));
     record_as(
