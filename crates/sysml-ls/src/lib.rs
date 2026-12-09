@@ -31,6 +31,8 @@ use sysml_core::validate::Severity;
 use sysml_core::workspace::Workspace;
 
 /// Quiet period of the file watcher before its events are applied (design D130).
+/// Quiet period before `.sysml/ids.json` is written after IDs changed.
+const IDS_SAVE_DEBOUNCE: Duration = Duration::from_millis(1000);
 const WATCH_DEBOUNCE: Duration = Duration::from_millis(50);
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
@@ -104,16 +106,26 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
             server.step_pending(conn);
             continue;
         }
+        let save_timer = match server.ids_dirty_since {
+            Some(t) => crossbeam_channel::after(
+                (t + IDS_SAVE_DEBOUNCE).saturating_duration_since(Instant::now()),
+            ),
+            None => crossbeam_channel::never(),
+        };
         let timer = match deadline {
             Some(d) => crossbeam_channel::after(d.saturating_duration_since(Instant::now())),
             None => crossbeam_channel::never(),
         };
         crossbeam_channel::select! {
             recv(conn.receiver) -> msg => {
-                let Ok(msg) = msg else { return Ok(1) };
+                let Ok(msg) = msg else {
+                    server.save_ids();
+                    return Ok(1);
+                };
                 match msg {
                     Message::Request(req) => {
                         if conn.handle_shutdown(&req)? {
+                            server.save_ids();
                             return Ok(0);
                         }
                         let resp = match server.request(&req.method, req.params) {
@@ -124,6 +136,7 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
                     }
                     Message::Notification(n) => {
                         if n.method == "exit" {
+                            server.save_ids();
                             return Ok(1);
                         }
                         if n.method == Initialized::METHOD && can_watch {
@@ -142,6 +155,7 @@ pub fn run(conn: &Connection) -> Result<i32, BoxError> {
                     }
                 }
             }
+            recv(save_timer) -> _ => server.save_ids(),
             recv(timer) -> _ => {
                 deadline = None;
                 let paths = std::mem::take(&mut pending);
@@ -219,6 +233,14 @@ struct Server {
     /// Documents whose diagnostics are stale after an edit elsewhere (dependents), validated
     /// in a second pass after the edited documents were published.
     pending: BTreeSet<String>,
+    /// Stable IDs handed out by the model requests.
+    ids: sysml_core::ids::IdTable,
+    /// Files whose IDs are to be reconciled at the end of the current change.
+    touch: BTreeSet<String>,
+    /// The first workspace root: home of `.sysml/ids.json` and base of the paths stored in it.
+    root: Option<PathBuf>,
+    /// Since when the sidecar has unsaved changes (saved after a quiet moment).
+    ids_dirty_since: Option<Instant>,
 }
 
 /// Dependents validated per step of the second pass.
@@ -239,6 +261,10 @@ impl Server {
             paths: HashMap::new(),
             cache,
             pending: BTreeSet::new(),
+            ids: Default::default(),
+            touch: BTreeSet::new(),
+            root: roots.first().cloned(),
+            ids_dirty_since: None,
         };
         let mut found = Vec::new();
         for r in &roots {
@@ -260,7 +286,76 @@ impl Server {
         }
         // Parallel cold index; unchanged files come from the parse cache.
         s.engine.add_loaded(load_files(&files, s.cache.as_ref()));
+        if let Some(root) = &s.root {
+            let (sc, _warnings) =
+                sysml_core::ids::Sidecar::load(&sysml_core::ids::Sidecar::path_for(root), root)
+                    .unwrap_or_default();
+            s.ids = sysml_core::ids::IdTable::new(sc);
+        }
+        s.touch = s.all_keys().into_iter().collect();
+        s.sync_ids(true);
         s
+    }
+
+    /// The path stored in the sidecar for `key`: relative to the first root, `/` separated.
+    fn rel_of(&self, key: &str) -> String {
+        match (self.paths.get(key), &self.root) {
+            (Some(p), Some(r)) => p.strip_prefix(r).map_or_else(
+                |_| key.to_string(),
+                |q| q.to_string_lossy().replace('\\', "/"),
+            ),
+            _ => key.to_string(),
+        }
+    }
+
+    /// Reconcile the IDs of the files touched since the last call (`all`: also forget sidecar
+    /// files that no longer exist).
+    fn sync_ids(&mut self, all: bool) {
+        let keys = std::mem::take(&mut self.touch);
+        if keys.is_empty() && !all {
+            return;
+        }
+        let mut present: Vec<(String, String)> = Vec::new();
+        let mut removed: Vec<(String, String)> = Vec::new();
+        for k in &keys {
+            let rel = self.rel_of(k);
+            if self.engine.ws.slot_of(k).is_some() && self.engine.text(k).is_some() {
+                present.push((k.clone(), rel));
+            } else {
+                removed.push((k.clone(), rel));
+            }
+        }
+        let stale = if all {
+            let rels: HashSet<String> = present.iter().map(|p| p.1.clone()).collect();
+            self.ids.stale_files(&rels)
+        } else {
+            Vec::new()
+        };
+        let engine = &self.engine;
+        let inputs: Vec<sysml_core::ids::Input> = present
+            .iter()
+            .filter_map(|(k, rel)| {
+                let slot = engine.ws.slot_of(k)?;
+                Some(sysml_core::ids::Input {
+                    key: k,
+                    rel,
+                    tree: engine.ws.tree(slot),
+                    source: engine.text(k)?,
+                })
+            })
+            .collect();
+        let now = sysml_core::ids::live::now_secs();
+        if self.ids.update(&inputs, &removed, &stale, now).is_ok() && self.ids.is_dirty() {
+            self.ids_dirty_since.get_or_insert_with(Instant::now);
+        }
+    }
+
+    /// Write `.sysml/ids.json` when it has unsaved changes.
+    fn save_ids(&mut self) {
+        self.ids_dirty_since = None;
+        if let Some(root) = &self.root {
+            let _ = self.ids.save(&sysml_core::ids::Sidecar::path_for(root));
+        }
     }
 
     fn text_of(&self, uri: &str) -> Option<&String> {
@@ -332,6 +427,7 @@ impl Server {
             }
             self.paths.insert(key.clone(), p.clone());
             let a = self.reload_disk(&key);
+            self.touch.insert(key.clone());
             if !a.is_empty() {
                 changed.push(key.clone());
             }
@@ -344,6 +440,9 @@ impl Server {
     /// Publish the diagnostics of the edited documents at once and announce the change; the
     /// other affected documents (dependents) are queued for the second pass.
     fn finish(&mut self, conn: &Connection, mut changed: Vec<String>, mut affected: Vec<String>) {
+        self.touch.extend(changed.iter().cloned());
+        self.touch.extend(affected.iter().cloned());
+        self.sync_ids(false);
         affected.sort();
         affected.dedup();
         changed.sort();
@@ -464,6 +563,39 @@ impl Server {
             (key, off)
         };
         match method {
+            "model/tree" | "model/element" | "model/validate" => {
+                let uri_of = |k: &str| {
+                    self.lsp_uri(k)
+                        .map_or_else(|| k.to_string(), |u| u.as_str().to_string())
+                };
+                let str_of = |k: &str| params.get(k).and_then(Value::as_str).map(str::to_string);
+                match method {
+                    "model/tree" => {
+                        let parent = str_of("parent");
+                        sysml_core::model_api::tree(
+                            &self.engine,
+                            &self.ids,
+                            &uri_of,
+                            parent.as_deref(),
+                        )
+                        .ok_or((ErrorCode::InvalidParams, "unknown element id".to_string()))
+                    }
+                    "model/element" => {
+                        let id = str_of("id")
+                            .ok_or((ErrorCode::InvalidParams, "missing id".to_string()))?;
+                        sysml_core::model_api::element(&self.engine, &self.ids, &uri_of, &id)
+                            .ok_or((ErrorCode::InvalidParams, "unknown element id".to_string()))
+                    }
+                    _ => {
+                        let file = str_of("uri").map(|u| canonical(&u));
+                        Ok(sysml_core::model_api::validate(
+                            &self.engine,
+                            &uri_of,
+                            file.as_deref(),
+                        ))
+                    }
+                }
+            }
             "textDocument/definition" => {
                 let p: lsp_types::GotoDefinitionParams =
                     serde_json::from_value(params).map_err(bad)?;

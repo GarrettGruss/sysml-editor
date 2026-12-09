@@ -5,12 +5,15 @@ export function parseCore(value: unknown): Core {
   return value === "rust" ? "rust" : "typescript";
 }
 
-/** Candidate binary paths in order: the `sysml.server.path` setting, then the dev-path build. */
-export function serverCandidates(setting: string | undefined, extensionPath: string, join: (...p: string[]) => string, exe = ""): string[] {
+/**
+ * Candidate binary paths in order (D129): the `sysml.server.path` setting, the binary bundled in the per-platform vsix
+ * (`bin/sysml[.exe]`), then, in a development host only, the cargo `target/{release,debug}` builds.
+ */
+export function serverCandidates(setting: string | undefined, extensionPath: string, join: (...p: string[]) => string, exe = "", dev = true): string[] {
   const out: string[] = [];
   if (setting && setting.trim()) out.push(setting.trim());
-  // TODO(task 2.4): resolve the bundled per-platform binary (D129) before these development paths.
-  out.push(join(extensionPath, "target", "release", `sysml${exe}`), join(extensionPath, "target", "debug", `sysml${exe}`));
+  out.push(join(extensionPath, "bin", `sysml${exe}`));
+  if (dev) out.push(join(extensionPath, "target", "release", `sysml${exe}`), join(extensionPath, "target", "debug", `sysml${exe}`));
   return out;
 }
 

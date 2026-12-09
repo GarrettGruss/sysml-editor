@@ -9,11 +9,17 @@ interface Rc {
   restarts(): number;
 }
 
+interface Tree {
+  refreshes: number;
+  rootLabels(): Promise<string[]>;
+  getChildren(node?: { id: string }): Promise<{ id: string; label: string }[]>;
+}
+
 /** Runs with `sysml.core: rust` in the user settings (see runTest.ts): the Rust server must publish the diagnostics and survive crashes (D127). */
 export async function run(): Promise<void> {
   const ext = vscode.extensions.all.find((e) => e.id.toLowerCase().includes("sysml"));
   assert.ok(ext, "extension found");
-  const api = (await ext.activate()) as { rustClient?: Rc };
+  const api = (await ext.activate()) as { rustClient?: Rc; rustTree?: Tree };
   const rc = api.rustClient;
   assert.ok(rc, "rust client was started");
   // The client starts after an async version check; wait for it.
@@ -33,6 +39,32 @@ export async function run(): Promise<void> {
 
   await until("diagnostic", diag);
   console.log("ok - rust core shows an unresolved-name diagnostic from the server");
+
+  // The Model view lists the root packages from model/tree and follows edits (model/changed).
+  const tree = api.rustTree;
+  assert.ok(tree, "the Model view is served by the Rust server");
+  const roots = async (): Promise<string[]> => (await tree.rootLabels()).sort();
+  const untilRoots = async (what: string, want: string[]): Promise<void> => {
+    const end = Date.now() + 20000;
+    while (Date.now() < end && JSON.stringify(await roots()) !== JSON.stringify(want)) await new Promise((r) => setTimeout(r, 100));
+    assert.deepStrictEqual(await roots(), want, what);
+  };
+  await untilRoots("root packages", ["P", "Vehicle"]);
+  const top = await tree.getChildren();
+  const vehicle = top.find((n) => n.label === "Vehicle")!;
+  assert.deepStrictEqual((await tree.getChildren(vehicle)).map((n) => n.label), ["Car", "Wheel"]);
+  const before = tree.refreshes;
+  // An unsaved buffer edit (no file write) reaches the server: the Model view and the diagnostics follow.
+  const vdoc = await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(folder, "vehicle.sysml")));
+  const add = new vscode.WorkspaceEdit();
+  add.insert(vdoc.uri, vdoc.lineAt(vdoc.lineCount - 1).range.end, "package Extra { part def Z :> Missing3; }\n");
+  assert.ok(await vscode.workspace.applyEdit(add), "edit applied");
+  assert.ok(vdoc.isDirty, "the buffer is unsaved");
+  await untilRoots("root packages after an edit", ["Extra", "P", "Vehicle"]);
+  assert.ok(tree.refreshes > before, "the view refreshed on model/changed");
+  await until("diagnostic of the unsaved buffer", () => vscode.languages.getDiagnostics(vdoc.uri).some((d) => d.code === "unresolved-name"));
+  assert.ok(vdoc.isDirty, "still unsaved");
+  console.log("ok - rust core Model view shows the root packages and updates after an edit");
 
   // One crash: the server restarts, the open buffer is re-sent, diagnostics come back.
   kill();

@@ -32,11 +32,15 @@ import { registerDiagnostics } from "./diagnostics/publisher.js";
 import { registerDiagramDiagnostics } from "./diagnostics/diagram-publisher.js";
 import { MarkdownPreview } from "./markdown/preview.js";
 import { showError, showInfo } from "./ui-messages.js";
+import { RustTreeProvider } from "./client/model-tree.js";
+import { RustModelTree, type TreeNodeDto } from "./client/model-requests.js";
 import { configuredCore, promptReloadOnCoreChange, startRustClient, type RustClient } from "./client/index.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
 export interface TestApi {
   rustClient: RustClient | undefined;
+  /** The Model view's provider when `sysml.core` is rust (the server's `model/tree`). */
+  rustTree: RustTreeProvider | undefined;
   model: WorkspaceModel;
   provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "viewKnows" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"] };
   view: vscode.TreeView<ModelNode>;
@@ -72,7 +76,11 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const provider = new ModelTreeProvider(model.index, undefined, context.workspaceState, model.onDidChangeFolders);
   provider.logger = logger;
   const dnd = new ModelTreeDragAndDrop(model.index);
-  const view = vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
+  // With sysml.core rust the Model view lists what the server's model/tree answers (refreshed on model/changed).
+  const rustTree = rustClient ? new RustTreeProvider(new RustModelTree(rustClient.requests)) : undefined;
+  const view = rustTree
+    ? (vscode.window.createTreeView<TreeNodeDto>(VIEW_ID, { treeDataProvider: rustTree, showCollapseAll: true }) as unknown as vscode.TreeView<ModelNode>)
+    : vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
 
   const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m), logger);
   const files = new DiagramFiles();
@@ -215,6 +223,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     registerDiagramDiagnostics(model.index),
     promptReloadOnCoreChange(core),
     ...(rustClient ? [rustClient] : []),
+    ...(rustTree ? [rustTree] : []),
     agent,
     uiDriver,
     provider,
@@ -319,7 +328,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   };
   const markdown = new MarkdownPreview(model);
   context.subscriptions.push(markdown);
-  return { rustClient, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  return { rustClient, rustTree, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}

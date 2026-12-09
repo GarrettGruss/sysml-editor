@@ -37,6 +37,33 @@ jobs:
       - run: npm ci
       - run: npm run gate:parser:rust
 
+  vsix-linux-x64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          rustup target add x86_64-unknown-linux-musl
+          sudo apt-get update && sudo apt-get install -y musl-tools
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked --target x86_64-unknown-linux-musl -p sysml-cli
+      - run: npm ci
+      - run: npx tsx scripts/package-targets.ts linux-x64
+      - name: The vsix holds bin/sysml and it reports the package version
+        run: |
+          SYSML_EXPECT_BIN=1 npm run check:vsix -- sysml-editor-linux-x64-*.vsix
+          mkdir unpacked && unzip -q sysml-editor-linux-x64-*.vsix -d unpacked
+          out="$(unpacked/extension/bin/sysml --version)"
+          echo "$out"
+          [ "$out" = "sysml $(node -p "require('./package.json').version")" ] || { echo "bin/sysml version differs from package.json"; exit 1; }
+
   check:
     runs-on: ubuntu-latest
     env:
@@ -50,6 +77,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      # The rust-core integration suite starts the server from target/debug (Test mode falls back to the cargo build).
+      - run: cargo build -p sysml-cli
       - run: npm ci
       - run: npm run typecheck
       - run: npm test

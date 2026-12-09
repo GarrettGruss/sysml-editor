@@ -1,0 +1,181 @@
+//! The live ID table of a running server (D126): the sidecar state plus the ID of every element
+//! of every indexed file. A revision reconciles only the files it changed, against the previous
+//! sidecar entries of those files, so a rename keeps its ID, and an element removed from one file
+//! and added to another in the same batch keeps it (move, by content hash).
+
+use super::reconcile::{reconcile, FileInput};
+use super::sidecar::{Sidecar, TOMBSTONE_TTL_SECS};
+use crate::model::ElementTree;
+use std::collections::{HashMap, HashSet};
+
+/// One changed file.
+pub struct Input<'a> {
+    /// The key the workspace knows the file by.
+    pub key: &'a str,
+    /// Workspace-relative path stored in the sidecar.
+    pub rel: &'a str,
+    pub tree: &'a ElementTree,
+    pub source: &'a str,
+}
+
+#[derive(Default)]
+pub struct IdTable {
+    sidecar: Sidecar,
+    /// Element index to ID, per file key.
+    by_file: HashMap<String, Vec<String>>,
+    by_id: HashMap<String, (String, usize)>,
+    /// Hash of the text each file was last reconciled at.
+    stamp: HashMap<String, u64>,
+    /// IDs of the sidecar entries per stored file path.
+    rel_ids: HashMap<String, Vec<String>>,
+    dirty: bool,
+}
+
+fn text_hash(s: &str) -> u64 {
+    super::hash64(&[s.as_bytes()], 0xcbf2_9ce4_8422_2325)
+}
+
+pub fn now_secs() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+}
+
+impl IdTable {
+    /// A table that starts from the previous sidecar (nothing is reconciled yet).
+    pub fn new(prev: Sidecar) -> IdTable {
+        let mut rel_ids: HashMap<String, Vec<String>> = HashMap::new();
+        for (id, e) in &prev.elements {
+            rel_ids.entry(e.file.clone()).or_default().push(id.clone());
+        }
+        IdTable {
+            sidecar: prev,
+            rel_ids,
+            ..Default::default()
+        }
+    }
+
+    pub fn sidecar(&self) -> &Sidecar {
+        &self.sidecar
+    }
+
+    /// Whether the sidecar changed since it was last saved.
+    pub fn is_dirty(&self) -> bool {
+        self.dirty
+    }
+
+    /// Sidecar files that are not in `present` (deleted while the server was not running).
+    pub fn stale_files(&self, present: &HashSet<String>) -> Vec<String> {
+        self.rel_ids
+            .keys()
+            .filter(|f| !present.contains(*f))
+            .cloned()
+            .collect()
+    }
+
+    /// The ID of element `el` of file `key`.
+    pub fn id_of(&self, key: &str, el: usize) -> Option<&str> {
+        self.by_file.get(key)?.get(el).map(String::as_str)
+    }
+
+    /// The file key and element index an ID names.
+    pub fn locate(&self, id: &str) -> Option<(&str, usize)> {
+        self.by_id.get(id).map(|(k, e)| (k.as_str(), *e))
+    }
+
+    /// Reconcile `files` (those whose text changed since their last reconcile) and forget the
+    /// `removed` ones: `(key, rel)` of files that are gone, plus `stale` sidecar paths. The
+    /// previous entries of exactly these files are the match candidates, so one revision costs
+    /// the size of the files it touched.
+    pub fn update(
+        &mut self,
+        files: &[Input],
+        removed: &[(String, String)],
+        stale: &[String],
+        now: u64,
+    ) -> Result<(), String> {
+        let todo: Vec<&Input> = files
+            .iter()
+            .filter(|f| {
+                self.stamp.get(f.key) != Some(&text_hash(f.source))
+                    || !self.by_file.contains_key(f.key)
+            })
+            .collect();
+        if todo.is_empty() && removed.is_empty() && stale.is_empty() {
+            return Ok(());
+        }
+        let mut rels: HashSet<&str> = todo.iter().map(|f| f.rel).collect();
+        rels.extend(removed.iter().map(|r| r.1.as_str()));
+        rels.extend(stale.iter().map(String::as_str));
+        let mut prev = Sidecar::default();
+        for rel in &rels {
+            for id in self.rel_ids.get(*rel).into_iter().flatten() {
+                if let Some(e) = self.sidecar.elements.get(id) {
+                    prev.elements.insert(id.clone(), e.clone());
+                }
+            }
+        }
+        let inputs: Vec<FileInput> = todo
+            .iter()
+            .map(|f| FileInput {
+                file: f.rel,
+                tree: f.tree,
+                source: f.source,
+            })
+            .collect();
+        let r = reconcile(&prev, &inputs, now)?;
+        for rel in &rels {
+            for id in self.rel_ids.remove(*rel).into_iter().flatten() {
+                self.sidecar.elements.remove(&id);
+            }
+        }
+        for (id, e) in r.sidecar.elements {
+            self.sidecar.tombstones.remove(&id);
+            self.rel_ids
+                .entry(e.file.clone())
+                .or_default()
+                .push(id.clone());
+            self.sidecar.elements.insert(id, e);
+        }
+        self.sidecar.tombstones.extend(r.sidecar.tombstones);
+        self.sidecar
+            .tombstones
+            .retain(|_, t| now.saturating_sub(t.deleted_at) < TOMBSTONE_TTL_SECS);
+        for (key, _) in removed {
+            self.drop_file(key);
+            self.stamp.remove(key);
+        }
+        // Drop every old mapping first: an ID that moved between two of these files must not be
+        // removed by the file it left after the file it entered has registered it.
+        for f in &todo {
+            self.drop_file(f.key);
+        }
+        for (f, ids) in todo.iter().zip(r.ids) {
+            for (el, id) in ids.iter().enumerate() {
+                self.by_id.insert(id.clone(), (f.key.to_string(), el));
+            }
+            self.by_file.insert(f.key.to_string(), ids);
+            self.stamp.insert(f.key.to_string(), text_hash(f.source));
+        }
+        self.dirty = true;
+        Ok(())
+    }
+
+    fn drop_file(&mut self, key: &str) {
+        if let Some(old) = self.by_file.remove(key) {
+            for id in old {
+                self.by_id.remove(&id);
+            }
+        }
+    }
+
+    /// Write the sidecar atomically when it changed.
+    pub fn save(&mut self, path: &std::path::Path) -> std::io::Result<()> {
+        if !self.dirty {
+            return Ok(());
+        }
+        self.sidecar.save(path)?;
+        self.dirty = false;
+        Ok(())
+    }
+}
