@@ -186,6 +186,8 @@ export interface DiagramTestApi {
   edit(uri: vscode.Uri, moves: { id: string; x: number; y: number }[]): void;
   state(uri: vscode.Uri): { errorPage: boolean; dirty: boolean; pending: boolean; problems: DiagramProblem[]; doc?: DiagramFile };
   errors(): string[];
+  /** Runs a model intent as if the webview had sent it (the rename, delete and add the editor offers). */
+  intent(uri: vscode.Uri, intent: ModelIntent): Promise<void>;
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -450,6 +452,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const logId = newId("d");
     const p: Panel = { panel: webviewPanel, ready: false, selection: [], logId, phases: new OpenPhases(undefined, true) };
     doc.logId = logId;
+    if (this.serverDiagramMs && doc.uri.scheme === "file") void this.serverDiagramMs(doc.uri.toString()).then((ms) => p.phases?.note("server_ms", Math.round(ms * 10) / 10), () => undefined);
     const file = this.rel(doc.uri.toString());
     logEvent(this.logger, "debug", "diagram.open start", { file, visible: webviewPanel.visible }, logId);
     this.panels.set(key, (this.panels.get(key) ?? new Set()).add(p));
@@ -1879,6 +1882,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   onUserEvent?: (kind: "selection" | "gesture", id?: string) => void;
   /** The user changed the selection in a diagram that is in the active tab (not a selection the extension made). */
   onUserSelection?: () => void;
+  /** With `sysml.core` rust: asks the server for the diagram (`model/diagram`) and answers its `server_ms`; logged with the open phases. */
+  serverDiagramMs?: (uri: string) => Promise<number>;
 
   /** The tutor (D63): bring the diagram to the front and spotlight a node or selector. Throws with the webview's reason. */
   async highlight(uri: vscode.Uri, spec: { node?: string; selector?: string }, text: string): Promise<void> {
@@ -1964,6 +1969,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       return { errorPage: !d.state.doc, dirty: d.state.dirty, pending: d.pending, problems: d.state.problems ?? [], ...(d.state.doc ? { doc: d.state.doc } : {}) };
     },
     errors: () => [...this.errorLog],
+    intent: async (uri, intent) => {
+      const d = this.docs.get(uri.toString());
+      if (!d) throw new Error("diagram is not open");
+      await this.onModelIntent(d, intent);
+    },
   };
 }
 

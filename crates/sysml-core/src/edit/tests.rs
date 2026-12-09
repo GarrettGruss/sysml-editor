@@ -153,6 +153,9 @@ fn create_inserts_into_body_or_creates_one() {
         multiplicity: Some("0..1".into()),
         visibility: None,
         direction: None,
+        documentation: None,
+        value: None,
+        resolve_type: false,
         position: Position::End,
     })
     .unwrap();
@@ -170,6 +173,9 @@ fn create_inserts_into_body_or_creates_one() {
         multiplicity: None,
         visibility: None,
         direction: None,
+        documentation: None,
+        value: None,
+        resolve_type: false,
         position: Position::End,
     })
     .unwrap();
@@ -188,6 +194,9 @@ fn create_refuses_name_clash_and_library_owner() {
         multiplicity: None,
         visibility: None,
         direction: None,
+        documentation: None,
+        value: None,
+        resolve_type: false,
         position: Position::End,
     });
     assert!(r.unwrap_err().contains("already has a member"));
@@ -206,6 +215,9 @@ fn inherited_feature_clash_is_refused() {
         multiplicity: None,
         visibility: None,
         direction: None,
+        documentation: None,
+        value: None,
+        resolve_type: false,
         position: Position::End,
     });
     assert!(r.unwrap_err().contains("inherited"));

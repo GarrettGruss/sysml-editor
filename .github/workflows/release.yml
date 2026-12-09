@@ -30,6 +30,9 @@ jobs:
           - { target: win32-arm64, os: windows-11-arm, triple: aarch64-pc-windows-msvc, exe: ".exe" }
     steps:
       - uses: actions/checkout@v4
+        with:
+          # build.rs embeds the standard library from this submodule and fails without it.
+          submodules: recursive
       - name: Install the toolchain pinned in rust-toolchain.toml
         shell: bash
         run: |
