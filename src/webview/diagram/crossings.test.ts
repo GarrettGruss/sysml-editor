@@ -36,7 +36,7 @@ describe("crossing detection (D147)", () => {
     const routes = new Map([["h", [P(0, 50), P(100, 50)]], ["v", [P(40, 0), P(40, 100)]]]);
     const hops = hopsOf(findCrossings(routes), routes).get("v")!;
     const d = hoppedPath(routes.get("v")!, hops);
-    expect(d).toContain("A3,3");
+    expect(d).toContain("A6,6");
     expect(d.startsWith("M40,0")).toBe(true);
   });
   it("counts a crossing at a bend once, but not at a line's end or a shared bend", () => {
