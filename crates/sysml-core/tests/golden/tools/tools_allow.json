@@ -330,16 +330,6 @@
   "side": "ts"
  },
  {
-  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-CV-2.sysmld\"}",
-  "side": "ts",
-  "reason": "The lines the diagram view derives from the model (typing, composition, flows) come from the TypeScript view model, which the core does not port; the TypeScript tool lists them in `edges`."
- },
- {
-  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-SV-1-Structure.sysmld\"}",
-  "side": "ts",
-  "reason": "The lines the diagram view derives from the model (typing, composition, flows) come from the TypeScript view model, which the core does not port; the TypeScript tool lists them in `edges`."
- },
- {
   "case": "test/fixtures/structure-basic sysml_set_element_properties {\"element\":\"Ports::Drivetrain::battery\",\"type\":\"Ports::Motor\"}",
   "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
   "side": "rust"
@@ -348,25 +338,5 @@
   "case": "test/fixtures/structure-basic sysml_set_element_properties {\"element\":\"Ports::Drivetrain::motor\",\"multiplicity\":\"3\",\"type\":\"Mobility::Vehicle\"}",
   "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
   "side": "rust"
- },
- {
-  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/mobility-use-case.sysmld\"}",
-  "side": "ts",
-  "reason": "The lines the diagram view derives from the model (typing, composition, flows) come from the TypeScript view model, which the core does not port; the TypeScript tool lists them in `edges`."
- },
- {
-  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/ports-general-auto.sysmld\"}",
-  "side": "ts",
-  "reason": "The lines the diagram view derives from the model (typing, composition, flows) come from the TypeScript view model, which the core does not port; the TypeScript tool lists them in `edges`."
- },
- {
-  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/ports-general.sysmld\"}",
-  "side": "ts",
-  "reason": "The lines the diagram view derives from the model (typing, composition, flows) come from the TypeScript view model, which the core does not port; the TypeScript tool lists them in `edges`."
- },
- {
-  "case": "test/fixtures/workspace-basic sysml_remove_from_diagram {\"ids\":[\"n6\"],\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
-  "side": "ts",
-  "reason": "TypeScript also removes the lines the view model draws between removed nodes, and has no node for the hidden root frame of a sequence diagram; the core has no view model."
  }
 ]

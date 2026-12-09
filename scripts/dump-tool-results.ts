@@ -15,6 +15,7 @@ import { parseDiagram, serializeDiagram, type DiagramDocument } from "../src/dia
 import { makeSourceMapper } from "../src/diagram/resolve.js";
 import { applyDiagramStyle } from "../src/diagram/edits.js";
 import { withoutLayout } from "../src/diagram/visibility.js";
+import { memberChoices } from "../src/diagram/related.js";
 import { ToolError, type DiagramService, type DodafFiles } from "../src/agent-tools/types.js";
 
 const root = join(import.meta.dirname, "..");
@@ -179,7 +180,7 @@ for (const ws of workspaces) {
   const record = async (tool: string, args: Record<string, unknown>, writes = false) => {
     // structure-basic exists for the structural write tools; its package names (Ports, Requirements) also name library packages, which the read tools resolve differently.
     if (ws.name === "test/fixtures/structure-basic" && !STRUCTURAL.has(tool)) return;
-    if (ws.diagramOnly && !/^sysml_(list_diagrams|read_diagram|layout_diagram|apply_diagram_aspect|remove_from_diagram|diagram_view|shown_in|dodaf_generate)$/.test(tool)) return;
+    if (ws.diagramOnly && !/^sysml_(list_diagrams|read_diagram|layout_diagram|apply_diagram_aspect|remove_from_diagram|diagram_view|show_hide_diagram_members|shown_in|dodaf_generate)$/.test(tool)) return;
     const { host, ctx } = base;
     const r = await invokeTool(tool, args, ctx);
     const entry: Record<string, unknown> = { workspace: ws.name, tool, args };
@@ -605,6 +606,20 @@ for (const ws of workspaces) {
     await record("sysml_diagram_view", { path, hide: ["zz"] }, w);
     await record("sysml_diagram_view", { path, stopExposing: true, frame: { title: "" }, banner: "" }, w);
     await record("sysml_diagram_view", { path }, w);
+    const pkg = named.find((e) => e.kind === "package");
+    if (pkg) await record("sysml_diagram_view", { path, expose: qn(pkg) }, w);
+    if (pkg && di % 2) await record("sysml_diagram_view", { path, expose: qn(pkg), recursive: true, full: true }, w);
+    await record("sysml_diagram_view", { path, expose: "Nope::Pkg" }, w);
+    for (const n of d.nodes.slice(0, 4)) {
+      const choices = memberChoices(d, ix, n.id, { sourceOf: makeSourceMapper(ROOT, ROOT + path) });
+      if (!choices.length) continue;
+      const off = choices.find((c) => !c.drawn), on = choices.find((c) => c.drawn);
+      if (off) await record("sysml_show_hide_diagram_members", { path, node: n.id, show: [off.label] }, w);
+      if (on) await record("sysml_show_hide_diagram_members", { path, node: n.id, hide: [on.label], full: true }, w);
+    }
+    await record("sysml_show_hide_diagram_members", { path, node: nodes[0]!, show: ["zz"] }, w);
+    await record("sysml_show_hide_diagram_members", { path, node: "zz", hide: ["a"] }, w);
+    await record("sysml_show_hide_diagram_members", { path, node: nodes[0]! }, w);
   }
 }
 }

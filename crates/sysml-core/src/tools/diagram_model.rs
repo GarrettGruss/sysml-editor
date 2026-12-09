@@ -1,0 +1,1486 @@
+//! What the diagram view model knows about the model, for the diagram tools: which elements are
+//! drawn as lines and between which ends (`src/diagram/relations.ts`), adding elements to a diagram
+//! document (`addElement` and `addElements` of `src/diagram/create.ts`), the lines the view derives
+//! from the model and the drawn ends of stored lines (`buildViewModel` of `view-model.ts`, edges
+//! only), and the parts and ports of a node (`src/diagram/related.ts`).
+//!
+//! Diagram documents are the version 1 JSON values the other diagram tools edit. Nothing here lays
+//! out or draws a diagram.
+
+use super::diagram_tools::{
+    active_aspect, aspects_of, ends_key, ends_of, flagged, items, locator_of, owned, qn_of,
+    resolve_item, strs,
+};
+use super::ToolContext;
+use crate::edit::behavior_model::{self as bm, N};
+use crate::resolve::Resolver;
+use crate::workspace::Eid;
+use serde_json::{json, Map, Value};
+use std::collections::{HashMap, HashSet};
+
+/// Item id (node or edge) to its element.
+pub(super) type Resolution = HashMap<String, Option<N>>;
+
+/// Every node and edge of `doc` (a diagram at `uri`) to its element.
+pub(super) fn resolve_doc(ctx: &ToolContext, uri: &str, doc: &Value) -> Resolution {
+    let sources = strs(&doc["sources"]);
+    items(doc, "nodes")
+        .iter()
+        .chain(items(doc, "edges"))
+        .map(|i| {
+            (
+                i["id"].as_str().unwrap_or_default().to_string(),
+                resolve_item(ctx, i, &sources, uri),
+            )
+        })
+        .collect()
+}
+
+fn id_of(v: &Value) -> &str {
+    v["id"].as_str().unwrap_or_default()
+}
+
+// ---------------------------------------------------------------- relations.ts
+
+/// One end of a relationship: a name as written (resolved from `scope`), an element, or (neither)
+/// the nearest shown owner of `scope`.
+#[derive(Debug, Clone)]
+pub(super) struct End {
+    pub scope: Eid,
+    pub text: Option<String>,
+    pub element: Option<N>,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct Relation {
+    pub kind: &'static str,
+    pub source: End,
+    pub target: End,
+}
+
+fn text_end(scope: Eid, t: &str) -> End {
+    End {
+        scope,
+        text: Some(t.to_string()),
+        element: None,
+    }
+}
+
+fn el_end(scope: Eid, n: N) -> End {
+    End {
+        scope,
+        text: None,
+        element: Some(n),
+    }
+}
+
+fn source_text<'a>(ctx: &'a ToolContext, e: Eid) -> &'a str {
+    let x = ctx.project.ws.el(e);
+    ctx.project
+        .doc_of(e)
+        .and_then(|d| d.text.get(x.span.start..x.span.end))
+        .unwrap_or("")
+}
+
+/// Whether `s` has `#` `tag` (a whole word); at the start only with `anchored`.
+fn has_tag(s: &str, tag: &str, anchored: bool) -> bool {
+    let check = |rest: &str| {
+        let r = rest.trim_start();
+        r.strip_prefix(tag)
+            .is_some_and(|t| !t.starts_with(|c: char| c.is_alphanumeric() || c == '_'))
+    };
+    if anchored {
+        return s.trim_start().strip_prefix('#').is_some_and(check);
+    }
+    s.match_indices('#').any(|(i, _)| check(&s[i + 1..]))
+}
+
+/// `#derivation connection { end #original ::> a; end #derive ::> b; }`.
+fn derivation(ctx: &ToolContext, n: N) -> Option<Relation> {
+    let e = n.el()?;
+    let p = ctx.project;
+    let x = p.ws.el(e);
+    if x.kind != "connection"
+        || x.name.is_some()
+        || !has_tag(source_text(ctx, e), "derivation", true)
+    {
+        return None;
+    }
+    let ends: Vec<Eid> =
+        p.ws.members(e)
+            .filter(|&m| !p.ws.el(m).references.is_empty())
+            .collect();
+    let role = |m: Eid| {
+        let t = source_text(ctx, m);
+        if has_tag(t, "original", false) {
+            Some("original")
+        } else if has_tag(t, "derive", false) {
+            Some("derive")
+        } else {
+            None
+        }
+    };
+    let original = ends
+        .iter()
+        .copied()
+        .find(|&m| role(m) == Some("original"))?;
+    let derived = ends.iter().copied().find(|&m| role(m) == Some("derive"))?;
+    Some(Relation {
+        kind: "derivation",
+        source: text_end(derived, &p.ws.el(derived).references[0]),
+        target: text_end(original, &p.ws.el(original).references[0]),
+    })
+}
+
+fn is_action_like(kind: &str) -> bool {
+    matches!(kind, "action" | "action def" | "perform" | "perform action")
+}
+
+/// `behaviorEnds`: the source and target of a succession, transition or flow.
+fn behavior_ends(ctx: &ToolContext, n: N) -> Option<(N, N)> {
+    let p = ctx.project;
+    let owner = bm::owner_of(p, n)?;
+    let a = bm::analyze(p, owner);
+    if let Some(s) = a.successions.iter().find(|s| s.statement == n) {
+        return Some((s.source, s.target));
+    }
+    if let Some(t) = a.transitions.iter().find(|t| Some(t.statement) == n.el()) {
+        return Some((t.source, t.target));
+    }
+    let f = a.flows.iter().find(|f| Some(f.statement) == n.el())?;
+    Some((f.source?, f.target?))
+}
+
+/// `relationOf`: the relationship an element expresses, or `None` for an ordinary node.
+pub(super) fn relation_of(ctx: &ToolContext, n: N) -> Option<Relation> {
+    if let Some(d) = derivation(ctx, n) {
+        return Some(d);
+    }
+    let p = ctx.project;
+    let kind = bm::kind(p, n);
+    let owner = bm::owner_of(p, n);
+    let scope = owner.or(n.el())?;
+    let ends = ends_of(ctx, n);
+    if matches!(kind, "succession" | "transition" | "flow") {
+        let chain = kind == "flow"
+            && ends.len() >= 2
+            && !owner.is_some_and(|o| is_action_like(&p.ws.el(o).kind))
+            && ends.iter().any(|x| x.contains('.'));
+        if chain {
+            return Some(Relation {
+                kind: "flow",
+                source: text_end(scope, &ends[0]),
+                target: text_end(scope, &ends[ends.len() - 1]),
+            });
+        }
+        if let Some((s, t)) = behavior_ends(ctx, n) {
+            let k = match kind {
+                "succession" => "succession",
+                "transition" => "transition",
+                _ => "flow",
+            };
+            return Some(Relation {
+                kind: k,
+                source: el_end(scope, s),
+                target: el_end(scope, t),
+            });
+        }
+        if kind != "flow" {
+            return None;
+        }
+    }
+    if kind == "message" && ends.len() >= 2 {
+        let i = owner.map(|o| bm::interaction_of(p, o));
+        let m = i
+            .as_ref()
+            .and_then(|i| i.messages.iter().find(|m| Some(m.statement) == n.el()));
+        let part = |name: Option<&String>| {
+            let (i, name) = (i.as_ref()?, name?);
+            i.participants
+                .iter()
+                .find(|x| &x.name == name)
+                .and_then(|x| x.element)
+        };
+        let from = part(m.map(|m| &m.from_participant));
+        let to = part(m.map(|m| &m.to_participant));
+        if let (Some(f), Some(t)) = (from, to) {
+            return Some(Relation {
+                kind: "message",
+                source: el_end(scope, N::El(f)),
+                target: el_end(scope, N::El(t)),
+            });
+        }
+        return Some(Relation {
+            kind: "message",
+            source: text_end(scope, &ends[0]),
+            target: text_end(scope, &ends[ends.len() - 1]),
+        });
+    }
+    if ends.len() >= 2 {
+        let first = text_end(scope, &ends[0]);
+        let last = text_end(scope, &ends[ends.len() - 1]);
+        return Some(match kind {
+            "satisfy" => Relation {
+                kind: "satisfy",
+                source: last,
+                target: first,
+            },
+            "verify" => Relation {
+                kind: "verify",
+                source: last,
+                target: first,
+            },
+            _ => Relation {
+                kind: "other",
+                source: first,
+                target: last,
+            },
+        });
+    }
+    if kind == "verify" && ends.len() == 1 {
+        if let Some(o) = owner {
+            return Some(Relation {
+                kind: "verify",
+                source: End {
+                    scope: o,
+                    text: None,
+                    element: None,
+                },
+                target: text_end(scope, &ends[0]),
+            });
+        }
+    }
+    None
+}
+
+/// `endElement`: the element an end names (the deepest shown one along a dotted name), or without
+/// a name the nearest owner of the scope for which `has` holds.
+pub(super) fn end_element(
+    ctx: &ToolContext,
+    r: &Resolver,
+    end: &End,
+    has: &dyn Fn(N) -> bool,
+) -> Option<N> {
+    let p = ctx.project;
+    if let Some(e) = end.element {
+        return has(e).then_some(e);
+    }
+    let Some(text) = &end.text else {
+        let mut o = Some(end.scope);
+        while let Some(x) = o {
+            if has(N::El(x)) {
+                return Some(N::El(x));
+            }
+            o = p.ws.owner(x);
+        }
+        return None;
+    };
+    let flat: String = text
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect::<String>()
+        .replace("::", ".");
+    let mut segs = flat.split('.');
+    let first = segs.next().unwrap_or("");
+    let mut el = if first.is_empty() {
+        None
+    } else {
+        r.resolve(first, end.scope)
+    };
+    let mut hit = el.filter(|&e| has(N::El(e))).map(N::El);
+    for seg in segs {
+        el = el.and_then(|e| member_of(ctx, r, e, seg, 0));
+        let Some(e) = el else { break };
+        if has(N::El(e)) {
+            hit = Some(N::El(e));
+        }
+    }
+    hit
+}
+
+fn member_of(ctx: &ToolContext, r: &Resolver, el: Eid, name: &str, depth: u32) -> Option<Eid> {
+    let p = ctx.project;
+    let own =
+        p.ws.members(el)
+            .find(|&m| p.ws.el(m).name.as_deref() == Some(name));
+    if own.is_some() || depth > 5 {
+        return own;
+    }
+    let x = p.ws.el(el);
+    for t in x.type_names.iter().chain(&x.specializes) {
+        if let Some(found) = r
+            .resolve(t, el)
+            .and_then(|d| member_of(ctx, r, d, name, depth + 1))
+        {
+            return Some(found);
+        }
+    }
+    None
+}
+
+// ---------------------------------------------------------------- create.ts
+
+/// `referenceFor`: `{ref}` for a named element, `{locator}` otherwise (`None` without a named owner).
+pub(super) fn reference_for(ctx: &ToolContext, n: N) -> Option<Map<String, Value>> {
+    let mut m = Map::new();
+    if let Some(q) = qn_of(ctx, n) {
+        m.insert("ref".into(), json!(q));
+    } else {
+        m.insert("locator".into(), locator_of(ctx, n)?);
+    }
+    Some(m)
+}
+
+/// `referenceKey` of a stored item (or a reference).
+pub(super) fn reference_key(v: &Value) -> String {
+    if let Some(r) = v.get("ref").and_then(Value::as_str) {
+        return format!("ref:{r}");
+    }
+    let l = &v["locator"];
+    format!(
+        "loc:{}\0{}\0{}\0{}",
+        l["owner"].as_str().unwrap_or_default(),
+        l["kind"].as_str().unwrap_or_default(),
+        ends_key(&strs(&l["ends"])),
+        l["index"].as_u64().unwrap_or(0)
+    )
+}
+
+/// `nextId`: the next unused `n<k>` or `e<k>`.
+pub(super) fn next_id(doc: &Value, prefix: char) -> String {
+    let max = items(doc, "nodes")
+        .iter()
+        .chain(items(doc, "edges"))
+        .filter_map(|i| {
+            let rest = id_of(i).strip_prefix(prefix)?;
+            (!rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()))
+                .then(|| rest.parse::<f64>().ok())
+                .flatten()
+        })
+        .fold(0f64, f64::max);
+    format!("{prefix}{}", max + 1.0)
+}
+
+/// The workspace-relative file of an element (`sourceOf(element.uri)`).
+fn source_file(ctx: &ToolContext, n: N) -> String {
+    let at = n.el().or_else(|| bm::owner_of(ctx.project, n));
+    at.and_then(|e| ctx.project.doc_of(e))
+        .map(|d| d.file.clone())
+        .unwrap_or_default()
+}
+
+/// `endNode` of create.ts: the node of the element an end names among the shown nodes.
+fn end_node(
+    ctx: &ToolContext,
+    r: &Resolver,
+    doc: &Value,
+    end: &End,
+    res: &Resolution,
+) -> Option<String> {
+    let shown: HashSet<N> = items(doc, "nodes")
+        .iter()
+        .filter_map(|n| res.get(id_of(n)).copied().flatten())
+        .collect();
+    let target = end_element(ctx, r, end, &|x| shown.contains(&x))?;
+    items(doc, "nodes")
+        .iter()
+        .find(|n| res.get(id_of(n)).copied().flatten() == Some(target))
+        .map(|n| id_of(n).to_string())
+}
+
+/// The outcome of `addElement`.
+pub(super) struct Added {
+    pub doc: Value,
+    pub id: Option<String>,
+    pub added: bool,
+}
+
+/// `addElement`: the element as a node (inside `parent`), or a relationship as a line when both its
+/// ends are shown. An element already on the diagram is not added again.
+pub(super) fn add_element(
+    ctx: &ToolContext,
+    r: &Resolver,
+    uri: &str,
+    doc: &Value,
+    n: N,
+    parent: Option<&str>,
+    res: Option<&Resolution>,
+) -> Result<Added, String> {
+    let same = |id: Option<String>| Added {
+        doc: doc.clone(),
+        id,
+        added: false,
+    };
+    let Some(rf) = reference_for(ctx, n) else {
+        return Ok(same(None));
+    };
+    let key = reference_key(&Value::Object(rf.clone()));
+    if let Some(x) = items(doc, "nodes")
+        .iter()
+        .chain(items(doc, "edges"))
+        .find(|i| reference_key(i) == key)
+    {
+        return Ok(same(Some(id_of(x).to_string())));
+    }
+    if let Some(pid) = parent {
+        if !items(doc, "nodes").iter().any(|x| id_of(x) == pid) {
+            return Err(format!("No node {pid}"));
+        }
+    }
+    let src = source_file(ctx, n);
+    let mut sources = strs(&doc["sources"]);
+    if !sources.contains(&src) {
+        sources.push(src);
+        sources.sort();
+    }
+    let mut out = doc.clone();
+    if let Some(rel) = relation_of(ctx, n) {
+        let own;
+        let res = match res {
+            Some(x) => x,
+            None => {
+                own = resolve_doc(ctx, uri, doc);
+                &own
+            }
+        };
+        let from = end_node(ctx, r, doc, &rel.source, res);
+        let to = end_node(ctx, r, doc, &rel.target, res);
+        let (Some(from), Some(to)) = (from, to) else {
+            return Ok(same(None));
+        };
+        let id = next_id(doc, 'e');
+        let mut e = Map::new();
+        e.insert("id".into(), json!(id));
+        e.extend(rf);
+        e.insert("source".into(), json!(from));
+        e.insert("target".into(), json!(to));
+        out["sources"] = json!(sources);
+        push(&mut out, "edges", Value::Object(e));
+        return Ok(Added {
+            doc: out,
+            id: Some(id),
+            added: true,
+        });
+    }
+    let id = next_id(doc, 'n');
+    let mut node = Map::new();
+    node.insert("id".into(), json!(id));
+    node.extend(rf);
+    if let Some(pid) = parent {
+        node.insert("parent".into(), json!(pid));
+    }
+    out["sources"] = json!(sources);
+    push(&mut out, "nodes", Value::Object(node));
+    Ok(Added {
+        doc: out,
+        id: Some(id),
+        added: true,
+    })
+}
+
+fn push(doc: &mut Value, key: &str, v: Value) {
+    match doc.get_mut(key).and_then(Value::as_array_mut) {
+        Some(a) => a.push(v),
+        None => doc[key] = json!([v]),
+    }
+}
+
+/// The outcome of `addElements`.
+pub(super) struct AddedAll {
+    pub doc: Value,
+    pub ids: Vec<String>,
+    pub added: Vec<String>,
+}
+
+/// `addElements`: add elements as the user does (inside the node of the owner on an
+/// interconnection view), each with the relationship lines around it whose ends are both drawn.
+pub(super) fn add_elements(
+    ctx: &ToolContext,
+    r: &Resolver,
+    uri: &str,
+    doc: &Value,
+    elements: &[N],
+) -> Result<AddedAll, String> {
+    let p = ctx.project;
+    let mut out = AddedAll {
+        doc: doc.clone(),
+        ids: Vec::new(),
+        added: Vec::new(),
+    };
+    for &el in elements {
+        if relation_of(ctx, el).is_some() {
+            let a = add_element(ctx, r, uri, &out.doc, el, None, None)?;
+            out.doc = a.doc;
+            if let Some(id) = a.id {
+                if a.added {
+                    out.added.push(id.clone());
+                }
+                out.ids.push(id);
+            }
+            continue;
+        }
+        let res0 = resolve_doc(ctx, uri, &out.doc);
+        let node_of = |want: &dyn Fn(N) -> bool| {
+            items(&out.doc, "nodes")
+                .iter()
+                .find(|n| res0.get(id_of(n)).copied().flatten().is_some_and(want))
+                .map(|n| id_of(n).to_string())
+        };
+        let el_owner = bm::owner_of(p, el);
+        let mut parent = None;
+        if out.doc["kind"] == "interconnection" {
+            if let Some(o) = el_owner {
+                parent = node_of(&|x| x == N::El(o));
+                if parent.is_none() && bm::kind(p, el) == "port" {
+                    parent = node_of(&|x| {
+                        x.el().is_some_and(|xe| {
+                            p.ws.el(xe)
+                                .type_names
+                                .iter()
+                                .any(|t| r.resolve(t, xe) == Some(o))
+                        })
+                    });
+                }
+            }
+        }
+        let a = add_element(ctx, r, uri, &out.doc, el, parent.as_deref(), None)?;
+        out.doc = a.doc;
+        let Some(id) = a.id else { continue };
+        out.ids.push(id.clone());
+        if !a.added {
+            continue;
+        }
+        out.added.push(id);
+        let sources = strs(&out.doc["sources"]);
+        let root_el = out.doc["root"]
+            .as_str()
+            .and_then(|root| resolve_item(ctx, &json!({ "ref": root }), &sources, uri));
+        let parent_el = parent
+            .as_deref()
+            .and_then(|pid| res0.get(pid).copied().flatten());
+        let mut owners: Vec<N> = Vec::new();
+        for o in [Some(el), el_owner.map(N::El), parent_el, root_el]
+            .into_iter()
+            .flatten()
+        {
+            if !owners.contains(&o) {
+                owners.push(o);
+            }
+        }
+        for o in owners {
+            let Some(oe) = o.el() else { continue };
+            for (cand, _) in owned(ctx, oe) {
+                if relation_of(ctx, cand).is_none() {
+                    continue;
+                }
+                let e = add_element(ctx, r, uri, &out.doc, cand, None, None)?;
+                out.doc = e.doc;
+                if let (true, Some(id)) = (e.added, e.id) {
+                    out.added.push(id);
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
+// ---------------------------------------------------------------- view-model.ts (edges)
+
+/// A line of the view: a stored edge with its drawn ends, or one derived from the model.
+#[derive(Debug, Clone)]
+pub(super) struct VmEdge {
+    pub id: String,
+    pub source: String,
+    pub target: String,
+    pub style: String,
+    pub derived: bool,
+}
+
+/// The parts of the view model the tools read.
+#[derive(Debug, Default)]
+pub(super) struct Vm {
+    /// Ids of the nodes drawn, each with its stored parent and (a port) the node it sits on.
+    pub nodes: Vec<(String, Option<String>, Option<String>)>,
+    pub edges: Vec<VmEdge>,
+}
+
+fn edge_style_of(kind: &str) -> &'static str {
+    match kind {
+        "succession" => "succession",
+        "transition" => "transition",
+        "flow" => "flow",
+        "message" => "message",
+        "connect" | "connection" => "connection",
+        "satisfy" | "satisfy requirement" => "satisfy",
+        "verify" | "verify requirement" => "verify",
+        "dependency" => "dependency",
+        "interface" => "interface",
+        "bind" => "binding",
+        "allocation" | "allocate" => "allocation",
+        k if k.contains("connection") => "connection",
+        _ => "generic",
+    }
+}
+
+/// `visibleDocument`: the nodes of the applied aspect that are not hidden, and the lines among them.
+fn visible_document(doc: &Value) -> Value {
+    let name = active_aspect(doc);
+    let nodes = items(doc, "nodes");
+    if name.is_none() && !nodes.iter().any(|n| flagged(n, "hidden")) {
+        return doc.clone();
+    }
+    let listed: Option<HashSet<String>> = name.map(|nm| {
+        aspects_of(doc)
+            .into_iter()
+            .find(|(k, _)| *k == nm)
+            .map(|x| x.1.into_iter().collect())
+            .unwrap_or_default()
+    });
+    let by_id: HashMap<&str, &Value> = nodes.iter().map(|n| (id_of(n), n)).collect();
+    fn shown(
+        n: &Value,
+        by_id: &HashMap<&str, &Value>,
+        listed: &Option<HashSet<String>>,
+        depth: usize,
+    ) -> bool {
+        !flagged(n, "hidden")
+            && listed.as_ref().is_none_or(|l| l.contains(id_of(n)))
+            && match n["parent"].as_str() {
+                None => true,
+                Some(p) => {
+                    depth < 100
+                        && by_id
+                            .get(p)
+                            .is_some_and(|x| shown(x, by_id, listed, depth + 1))
+                }
+            }
+    }
+    let kept: Vec<Value> = nodes
+        .iter()
+        .filter(|n| shown(n, &by_id, &listed, 0))
+        .cloned()
+        .collect();
+    let ids: HashSet<&str> = kept.iter().map(id_of).collect();
+    let edges: Vec<Value> = items(doc, "edges")
+        .iter()
+        .filter(|e| {
+            ids.contains(e["source"].as_str().unwrap_or_default())
+                && ids.contains(e["target"].as_str().unwrap_or_default())
+        })
+        .cloned()
+        .collect();
+    let mut out = doc.clone();
+    out["nodes"] = Value::Array(kept);
+    out["edges"] = Value::Array(edges);
+    out
+}
+
+fn is_reference_usage(ctx: &ToolContext, e: Eid) -> bool {
+    let mut t = source_text(ctx, e).trim_start();
+    loop {
+        if let Some(rest) = t.strip_prefix('#') {
+            let rest = rest.trim_start();
+            let w = rest
+                .find(|c: char| !(c.is_alphanumeric() || c == '_'))
+                .unwrap_or(rest.len());
+            if w == 0 || !rest[w..].starts_with(char::is_whitespace) {
+                break;
+            }
+            t = rest[w..].trim_start();
+            continue;
+        }
+        let w = t
+            .find(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .unwrap_or(t.len());
+        let word = &t[..w];
+        if word == "ref" {
+            return true;
+        }
+        let modifier = matches!(
+            word,
+            "private"
+                | "protected"
+                | "public"
+                | "abstract"
+                | "readonly"
+                | "derived"
+                | "end"
+                | "in"
+                | "out"
+                | "inout"
+        );
+        if !modifier || !t[w..].starts_with(char::is_whitespace) {
+            return false;
+        }
+        t = t[w..].trim_start();
+    }
+    false
+}
+
+/// `inheritedFrom`: the element that declares `n` when `context` only inherits it.
+fn inherited_from(ctx: &ToolContext, r: &Resolver, n: N, context: Eid) -> Option<Eid> {
+    let p = ctx.project;
+    let mut e = Some(n);
+    let mut i = 0;
+    while let Some(x) = e {
+        if x == N::El(context) || i >= 200 {
+            break;
+        }
+        let owner = bm::owner_of(p, x);
+        if owner == Some(context) {
+            return None;
+        }
+        if let Some(xe) = x.el() {
+            if let Some(h) = r
+                .inherited_members(context)
+                .into_iter()
+                .find(|m| m.member == xe)
+            {
+                return Some(h.declared_in);
+            }
+        }
+        e = owner.map(N::El);
+        i += 1;
+    }
+    None
+}
+
+const USE_CASE_KINDS: [&str; 3] = ["use case", "use case def", "include use case"];
+
+/// `buildViewModel`, the nodes drawn and the lines only: stored lines with the ends they are drawn
+/// between, and the lines derived from the model (composition, typing, specialization, ...).
+pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Resolution) -> Vm {
+    let p = ctx.project;
+    let doc = visible_document(full);
+    let kind = doc["kind"].as_str().unwrap_or_default().to_string();
+    let nodes = items(&doc, "nodes");
+    let mut node_of: HashMap<N, String> = HashMap::new();
+    let mut order: Vec<(N, String)> = Vec::new();
+    for n in nodes {
+        if let Some(el) = res.get(id_of(n)).copied().flatten() {
+            if let std::collections::hash_map::Entry::Vacant(v) = node_of.entry(el) {
+                v.insert(id_of(n).to_string());
+                order.push((el, id_of(n).to_string()));
+            }
+        }
+    }
+    let general = kind == "general";
+    let by_id: HashMap<&str, &Value> = nodes.iter().map(|n| (id_of(n), n)).collect();
+    let parent_of = |id: &str| -> Option<String> {
+        by_id
+            .get(id)
+            .and_then(|n| n["parent"].as_str())
+            .map(str::to_string)
+    };
+    let hidden_root = (kind == "sequence")
+        .then(|| {
+            nodes
+                .iter()
+                .find(|n| n.get("ref").is_some() && n["ref"] == doc["root"])
+                .map(|n| id_of(n).to_string())
+        })
+        .flatten();
+
+    // Nodes: the stored parent, and the node a port sits on.
+    let mut vm = Vm::default();
+    let mut inherited: HashMap<String, bool> = HashMap::new();
+    let mut inherited_of = |id: &str| -> bool {
+        // Iterative form of `inheritedOf`: walk up the containers until a direct inheritance is found.
+        if let Some(v) = inherited.get(id) {
+            return *v;
+        }
+        let mut chain = Vec::new();
+        let mut cur = Some(id.to_string());
+        let mut found = false;
+        let mut depth = 0;
+        while let Some(c) = cur {
+            if let Some(v) = inherited.get(&c) {
+                found = *v;
+                break;
+            }
+            chain.push(c.clone());
+            let Some(el) = res.get(&c).copied().flatten() else {
+                break;
+            };
+            if depth > 50 {
+                break;
+            }
+            let container = parent_of(&c)
+                .or_else(|| bm::owner_of(p, el).and_then(|o| node_of.get(&N::El(o)).cloned()));
+            let container_el = container
+                .as_deref()
+                .and_then(|x| res.get(x).copied().flatten())
+                .and_then(N::el);
+            if container_el.is_some_and(|ce| inherited_from(ctx, r, el, ce).is_some()) {
+                found = true;
+                break;
+            }
+            cur = container.filter(|x| by_id.contains_key(x.as_str()));
+            depth += 1;
+        }
+        for c in chain {
+            inherited.insert(c, found);
+        }
+        found
+    };
+    let mut gone: HashSet<String> = HashSet::new();
+    let hides_inherited = doc["style"]["hideInherited"] == true;
+    for n in nodes {
+        let id = id_of(n);
+        if Some(id) == hidden_root.as_deref() {
+            continue;
+        }
+        let el = res.get(id).copied().flatten();
+        let mut attached = None;
+        if let Some(el) = el {
+            let port_owner = n["parent"]
+                .as_str()
+                .map(str::to_string)
+                .or_else(|| bm::owner_of(p, el).and_then(|o| node_of.get(&N::El(o)).cloned()));
+            let is_port = kind == "interconnection"
+                && bm::kind(p, el) == "port"
+                && !el.el().is_some_and(|e| {
+                    let k = &p.ws.el(e).kind;
+                    k == "package" || k.ends_with(" package")
+                })
+                && port_owner.as_deref().is_some_and(|o| by_id.contains_key(o));
+            if is_port {
+                attached = port_owner;
+            }
+            if hides_inherited && inherited_of(id) {
+                gone.insert(id.to_string());
+            }
+        }
+        let parent = if attached.is_some() || kind == "sequence" {
+            None
+        } else {
+            n["parent"].as_str().map(str::to_string)
+        };
+        vm.nodes.push((id.to_string(), parent, attached));
+    }
+
+    let vm_end = |end: &End| -> Option<String> {
+        end_element(ctx, r, end, &|x| node_of.contains_key(&x))
+            .and_then(|e| node_of.get(&e).cloned())
+    };
+    for e in items(&doc, "edges") {
+        let (s0, t0) = (
+            e["source"].as_str().unwrap_or_default(),
+            e["target"].as_str().unwrap_or_default(),
+        );
+        if hidden_root.as_deref().is_some_and(|h| h == s0 || h == t0) {
+            continue;
+        }
+        let el = res.get(id_of(e)).copied().flatten();
+        let (mut source, mut target) = (s0.to_string(), t0.to_string());
+        let mut style = el.map_or("generic", |x| edge_style_of(bm::kind(p, x)));
+        if let Some(rel) = el.and_then(|x| relation_of(ctx, x)) {
+            if let Some(s) = vm_end(&rel.source) {
+                source = s;
+            }
+            if let Some(t) = vm_end(&rel.target) {
+                target = t;
+            }
+            if rel.kind == "derivation" {
+                style = "derivation";
+            }
+        }
+        vm.edges.push(VmEdge {
+            id: id_of(e).to_string(),
+            source,
+            target,
+            style: style.to_string(),
+            derived: false,
+        });
+    }
+
+    let containment = kind == "requirements" && doc["style"]["containment"] == true;
+    if general || containment {
+        let mut have: HashSet<String> = vm
+            .edges
+            .iter()
+            .map(|e| format!("{}\0{}\0{}", e.style, e.source, e.target))
+            .collect();
+        let mut add = |edges: &mut Vec<VmEdge>, style: &str, source: &str, target: &str| {
+            let key = format!("{style}\0{source}\0{target}");
+            if source == target || !have.insert(key) {
+                return;
+            }
+            edges.push(VmEdge {
+                id: format!("d:{style}:{source}:{target}"),
+                source: source.to_string(),
+                target: target.to_string(),
+                style: style.to_string(),
+                derived: true,
+            });
+        };
+        let owner_el = |el: N| bm::owner_of(p, el);
+        let is_usage = |el: N| el.el().is_some_and(|e| p.ws.el(e).is_usage);
+        if containment {
+            for (el, id) in &order {
+                let Some(o) = owner_el(*el) else { continue };
+                let Some(owner) = node_of.get(&N::El(o)) else {
+                    continue;
+                };
+                if is_usage(*el)
+                    && parent_of(id).as_ref() != Some(owner)
+                    && bm::kind(p, *el).contains("requirement")
+                    && p.ws.el(o).kind.contains("requirement")
+                {
+                    add(&mut vm.edges, "composition", owner, id);
+                }
+            }
+        }
+        if general {
+            let mut allocations = Vec::new();
+            fn walk(p: &crate::edit::Project, e: Eid, out: &mut Vec<Eid>) {
+                if bm::eff_kind(p.ws.el(e)) == "allocation" {
+                    out.push(e);
+                }
+                for m in bm::members_of(p, e) {
+                    walk(p, m, out);
+                }
+            }
+            for d in &p.docs {
+                for root in p.ws.doc_roots(d.slot) {
+                    walk(p, root, &mut allocations);
+                }
+            }
+            let inside = |child: &str, ancestor: &str| {
+                let mut c = parent_of(child);
+                let mut i = 0;
+                while let Some(x) = c {
+                    if x == ancestor {
+                        return true;
+                    }
+                    i += 1;
+                    if i > 100 {
+                        break;
+                    }
+                    c = parent_of(&x);
+                }
+                false
+            };
+            for m in allocations {
+                let ends = &p.ws.el(m).ends;
+                if ends.len() < 2 {
+                    continue;
+                }
+                let at = |t: &str| {
+                    let t: String = t.chars().filter(|c| !c.is_whitespace()).collect();
+                    r.resolve(&t, m)
+                        .or_else(|| p.ws.owner(m).and_then(|o| r.resolve(&t, o)))
+                        .and_then(|x| node_of.get(&N::El(x)).cloned())
+                };
+                if let (Some(a), Some(b)) = (at(&ends[0]), at(&ends[1])) {
+                    if !inside(&a, &b) && !inside(&b, &a) {
+                        add(&mut vm.edges, "allocation", &a, &b);
+                    }
+                }
+            }
+        }
+        if general {
+            for (el, id) in &order {
+                let (el, id) = (*el, id.as_str());
+                let node_parent = parent_of(id);
+                let k = bm::kind(p, el).to_string();
+                let owner = owner_el(el);
+                let owner_def = owner.is_some_and(|o| p.ws.el(o).is_definition);
+                let owner_kind = owner.map(|o| p.ws.el(o).kind.clone()).unwrap_or_default();
+                if is_usage(el) && owner_def {
+                    let on = owner.and_then(|o| node_of.get(&N::El(o)).cloned());
+                    let use_case = USE_CASE_KINDS.contains(&owner_kind.as_str());
+                    if let Some(on) = on {
+                        if node_parent.as_ref() != Some(&on) && k != "include use case" {
+                            if use_case && (k == "actor" || k == "subject") {
+                                add(&mut vm.edges, "association", &on, id);
+                            } else {
+                                add(&mut vm.edges, "composition", &on, id);
+                            }
+                        }
+                    }
+                }
+                if is_usage(el)
+                    && !owner_def
+                    && owner.is_some()
+                    && USE_CASE_KINDS.contains(&owner_kind.as_str())
+                    && (k == "actor" || k == "subject")
+                {
+                    if let Some(on) = owner.and_then(|o| node_of.get(&N::El(o)).cloned()) {
+                        if node_parent.as_ref() != Some(&on) {
+                            add(&mut vm.edges, "association", &on, id);
+                        }
+                    }
+                }
+                let Some(e) = el.el() else { continue };
+                let x = p.ws.el(e);
+                if USE_CASE_KINDS.contains(&k.as_str()) {
+                    for m in p.ws.members(e) {
+                        let mx = p.ws.el(m);
+                        if mx.kind != "actor" || !mx.is_usage || node_of.contains_key(&N::El(m)) {
+                            continue;
+                        }
+                        for ty in &mx.type_names {
+                            if let Some(tid) = r
+                                .resolve(ty, m)
+                                .and_then(|t| node_of.get(&N::El(t)).cloned())
+                            {
+                                add(&mut vm.edges, "association", id, &tid);
+                            }
+                        }
+                    }
+                    for inc in p.ws.members(e) {
+                        let ix = p.ws.el(inc);
+                        if ix.kind != "include use case" && ix.kind != "include" {
+                            continue;
+                        }
+                        let mut targets: Vec<Option<N>> = Vec::new();
+                        for t in &ix.type_names {
+                            targets.push(r.resolve(t, inc).map(N::El));
+                        }
+                        for t in &ix.ends {
+                            let flat: String = t.chars().filter(|c| !c.is_whitespace()).collect();
+                            let first = flat.split('.').next().unwrap_or("");
+                            targets.push(r.resolve(first, inc).map(N::El));
+                        }
+                        targets.push(node_of.contains_key(&N::El(inc)).then_some(N::El(inc)));
+                        for t in targets.into_iter().flatten() {
+                            if let Some(tid) = node_of.get(&t).cloned() {
+                                add(&mut vm.edges, "include", id, &tid);
+                            }
+                        }
+                    }
+                }
+                if x.is_definition {
+                    for m in p.ws.members(e) {
+                        let mx = p.ws.el(m);
+                        let last = mx.kind.rsplit(' ').next().unwrap_or("");
+                        if !mx.is_usage
+                            || node_of.contains_key(&N::El(m))
+                            || !(last == "part" || last == "item")
+                        {
+                            continue;
+                        }
+                        for ty in &mx.type_names {
+                            let Some(tid) = r
+                                .resolve(ty, m)
+                                .and_then(|t| node_of.get(&N::El(t)).cloned())
+                            else {
+                                continue;
+                            };
+                            let style = if is_reference_usage(ctx, m) {
+                                "association"
+                            } else {
+                                "composition"
+                            };
+                            add(&mut vm.edges, style, id, &tid);
+                        }
+                    }
+                    for s in &x.specializes {
+                        if let Some(tid) = r
+                            .resolve(s, e)
+                            .and_then(|t| node_of.get(&N::El(t)).cloned())
+                        {
+                            add(&mut vm.edges, "specialization", id, &tid);
+                        }
+                    }
+                } else if x.is_usage {
+                    for (list, style) in
+                        [(&x.subsets, "subsetting"), (&x.redefines, "redefinition")]
+                    {
+                        for rf in list {
+                            let t = r
+                                .resolve(rf, e)
+                                .or_else(|| p.ws.owner(e).and_then(|o| r.resolve(rf, o)));
+                            if let Some(tid) = t
+                                .filter(|&t| t != e)
+                                .and_then(|t| node_of.get(&N::El(t)).cloned())
+                            {
+                                add(&mut vm.edges, style, id, &tid);
+                            }
+                        }
+                    }
+                    for ty in &x.type_names {
+                        if let Some(tid) = r
+                            .resolve(ty, e)
+                            .and_then(|t| node_of.get(&N::El(t)).cloned())
+                        {
+                            add(&mut vm.edges, "typing", id, &tid);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if kind == "interconnection" {
+        let mut have: HashSet<String> = vm
+            .edges
+            .iter()
+            .map(|e| format!("{}\0{}\0{}", e.style, e.source, e.target))
+            .collect();
+        for (el, id) in &order {
+            let Some(e) = el.el() else { continue };
+            let x = p.ws.el(e);
+            if !x.is_usage {
+                continue;
+            }
+            for rf in &x.subsets {
+                let t = r
+                    .resolve(rf, e)
+                    .or_else(|| p.ws.owner(e).and_then(|o| r.resolve(rf, o)));
+                let Some(tid) = t
+                    .filter(|&t| t != e)
+                    .and_then(|t| node_of.get(&N::El(t)).cloned())
+                else {
+                    continue;
+                };
+                if !have.insert(format!("subsetting\0{id}\0{tid}")) {
+                    continue;
+                }
+                vm.edges.push(VmEdge {
+                    id: format!("d:subsetting:{id}:{tid}"),
+                    source: id.clone(),
+                    target: tid,
+                    style: "subsetting".into(),
+                    derived: true,
+                });
+            }
+        }
+    }
+    if hides_inherited {
+        loop {
+            let mut grew = false;
+            for (id, parent, attached) in &vm.nodes {
+                if !gone.contains(id)
+                    && (parent.as_ref().is_some_and(|x| gone.contains(x))
+                        || attached.as_ref().is_some_and(|x| gone.contains(x)))
+                {
+                    gone.insert(id.clone());
+                    grew = true;
+                }
+            }
+            if !grew {
+                break;
+            }
+        }
+        vm.nodes.retain(|n| !gone.contains(&n.0));
+        vm.edges
+            .retain(|e| !gone.contains(&e.source) && !gone.contains(&e.target));
+    }
+    vm
+}
+
+/// The derived lines of the view as `sysml_read_diagram` lists them (`derivedEdges`).
+pub(super) fn derived_edges(
+    ctx: &ToolContext,
+    uri: &str,
+    doc: &Value,
+    known: &HashSet<String>,
+) -> Vec<Value> {
+    let r = Resolver::new(&ctx.project.ws);
+    let res = resolve_doc(ctx, uri, doc);
+    view_model(ctx, &r, doc, &res)
+        .edges
+        .into_iter()
+        .filter(|e| e.derived && !known.contains(&e.id))
+        .map(|e| json!({"id": e.id, "derived": true, "relationship": e.style, "source": e.source, "target": e.target, "resolved": true}))
+        .collect()
+}
+
+// ---------------------------------------------------------------- edits.ts
+
+/// `withDescendants`: the nodes under `ids` (children, and ports on them).
+pub(super) fn with_descendants(doc: &Value, ids: &[String], vm: Option<&Vm>) -> HashSet<String> {
+    let mut gone: HashSet<String> = ids.iter().cloned().collect();
+    let mut links: Vec<(String, String)> = Vec::new();
+    for n in items(doc, "nodes") {
+        if let Some(p) = n["parent"].as_str() {
+            links.push((id_of(n).to_string(), p.to_string()));
+        }
+    }
+    for (id, parent, attached) in vm.map_or(&[][..], |v| &v.nodes[..]) {
+        for x in [parent, attached].into_iter().flatten() {
+            links.push((id.clone(), x.clone()));
+        }
+    }
+    loop {
+        let mut grew = false;
+        for (c, p) in &links {
+            if gone.contains(p) && !gone.contains(c) {
+                gone.insert(c.clone());
+                grew = true;
+            }
+        }
+        if !grew {
+            return gone;
+        }
+    }
+}
+
+/// `removeItems`: nodes with what lies in them, and every line at any of them.
+pub(super) fn remove_items(doc: &Value, ids: &[String], vm: Option<&Vm>) -> Value {
+    let node_ids: HashSet<&str> = items(doc, "nodes").iter().map(id_of).collect();
+    let edge_ids: HashSet<&str> = items(doc, "edges").iter().map(id_of).collect();
+    let wanted: Vec<String> = ids
+        .iter()
+        .filter(|i| node_ids.contains(i.as_str()) || edge_ids.contains(i.as_str()))
+        .cloned()
+        .collect();
+    if wanted.is_empty() {
+        return doc.clone();
+    }
+    let nodes: Vec<String> = wanted
+        .iter()
+        .filter(|i| node_ids.contains(i.as_str()))
+        .cloned()
+        .collect();
+    let gone = with_descendants(doc, &nodes, vm);
+    let mut gone_edges: HashSet<String> = wanted
+        .iter()
+        .filter(|i| edge_ids.contains(i.as_str()))
+        .cloned()
+        .collect();
+    for e in vm.map_or(&[][..], |v| &v.edges[..]) {
+        if gone.contains(&e.source) || gone.contains(&e.target) {
+            gone_edges.insert(e.id.clone());
+        }
+    }
+    let mut out = doc.clone();
+    out["nodes"] = Value::Array(
+        items(doc, "nodes")
+            .iter()
+            .filter(|n| !gone.contains(id_of(n)))
+            .cloned()
+            .collect(),
+    );
+    out["edges"] = Value::Array(
+        items(doc, "edges")
+            .iter()
+            .filter(|e| {
+                !gone_edges.contains(id_of(e))
+                    && !gone.contains(e["source"].as_str().unwrap_or_default())
+                    && !gone.contains(e["target"].as_str().unwrap_or_default())
+            })
+            .cloned()
+            .collect(),
+    );
+    out
+}
+
+// ---------------------------------------------------------------- visibility.ts (expose)
+
+fn is_package(kind: &str) -> bool {
+    kind == "package" || kind.ends_with(" package")
+}
+
+/// `exposedMembers`: the named members of `pkg` (with `recursive`, of nested packages too).
+fn exposed_members(ctx: &ToolContext, pkg: Eid, recursive: bool) -> Vec<N> {
+    fn walk(
+        ctx: &ToolContext,
+        p: Eid,
+        recursive: bool,
+        depth: u32,
+        seen: &mut HashSet<Eid>,
+        out: &mut Vec<N>,
+    ) {
+        if depth > 50 || !seen.insert(p) {
+            return;
+        }
+        for (m, _) in owned(ctx, p) {
+            if qn_of(ctx, m).is_none() || relation_of(ctx, m).is_some() {
+                continue;
+            }
+            out.push(m);
+            if let Some(e) = m
+                .el()
+                .filter(|&e| recursive && is_package(&ctx.project.ws.el(e).kind))
+            {
+                walk(ctx, e, recursive, depth + 1, seen, out);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(ctx, pkg, recursive, 0, &mut HashSet::new(), &mut out);
+    out
+}
+
+/// `exposePackage`: draw the members of package `qn` and store `expose` in the style.
+pub(super) fn expose_package(
+    ctx: &ToolContext,
+    uri: &str,
+    doc: &Value,
+    qn: &str,
+    recursive: bool,
+) -> Result<(Value, usize), String> {
+    let p = ctx.project;
+    let sources = strs(&doc["sources"]);
+    let pkg = resolve_item(ctx, &json!({ "ref": qn }), &sources, uri)
+        .and_then(N::el)
+        .filter(|&e| is_package(&p.ws.el(e).kind))
+        .ok_or_else(|| format!("No package named {qn}."))?;
+    let r = Resolver::new(&p.ws);
+    let members = exposed_members(ctx, pkg, recursive);
+    let a = add_elements(ctx, &r, uri, doc, &members)?;
+    let name =
+        p.ws.el(pkg)
+            .qualified_name
+            .clone()
+            .unwrap_or(qn.to_string());
+    let stamped = super::diagram_tools::patch_style(
+        &a.doc,
+        &[
+            ("expose", Some(json!(name))),
+            ("recursive", recursive.then_some(json!(true))),
+        ],
+    );
+    Ok((stamped.unwrap_or(a.doc), a.added.len()))
+}
+
+// ---------------------------------------------------------------- related.ts (parts and ports)
+
+/// A part or port of a node's element (`MemberChoice`).
+pub(super) struct Choice {
+    pub key: String,
+    pub element: Eid,
+    pub label: String,
+    pub kind: &'static str,
+    pub inherited_from: Option<String>,
+    pub drawn: bool,
+}
+
+/// `memberChoices`: the direct parts and ports of the element of node `node_id`, own first.
+pub(super) fn member_choices(
+    ctx: &ToolContext,
+    r: &Resolver,
+    uri: &str,
+    doc: &Value,
+    node_id: &str,
+) -> Vec<Choice> {
+    let p = ctx.project;
+    let sources = strs(&doc["sources"]);
+    let Some(el) = items(doc, "nodes")
+        .iter()
+        .find(|n| id_of(n) == node_id)
+        .and_then(|n| resolve_item(ctx, n, &sources, uri))
+    else {
+        return Vec::new();
+    };
+    let drawn: HashSet<String> = items(doc, "nodes").iter().map(reference_key).collect();
+    let mut out: Vec<Choice> = Vec::new();
+    let mut add = |m: Eid, from: Option<Eid>| {
+        let x = p.ws.el(m);
+        let (Some(name), Some(q)) = (&x.name, &x.qualified_name) else {
+            return;
+        };
+        if !x.is_usage {
+            return;
+        }
+        let kind = match x.kind.rsplit(' ').next() {
+            Some("part") => "part",
+            Some("port") => "port",
+            _ => return,
+        };
+        let key = format!("ref:{q}");
+        if out.iter().any(|c| c.key == key) {
+            return;
+        }
+        out.push(Choice {
+            drawn: drawn.contains(&key),
+            key,
+            element: m,
+            label: name.clone(),
+            kind,
+            inherited_from: from.map(|f| {
+                let fx = p.ws.el(f);
+                fx.name.clone().unwrap_or_else(|| fx.kind.clone())
+            }),
+        });
+    };
+    let Some(e) = el.el() else { return out };
+    for m in bm::members_of(p, e) {
+        add(m, None);
+    }
+    for i in r.inherited_members(e) {
+        add(i.member, Some(i.declared_in));
+    }
+    out
+}
+
+/// `addLinesAround`: relationship statements of `owners` whose ends are both drawn become lines.
+fn add_lines_around(
+    ctx: &ToolContext,
+    r: &Resolver,
+    uri: &str,
+    doc: Value,
+    owners: &[Option<Eid>],
+) -> Result<Value, String> {
+    let mut cur = doc;
+    let mut seen = HashSet::new();
+    for o in owners.iter().flatten() {
+        if !seen.insert(*o) {
+            continue;
+        }
+        for (cand, _) in owned(ctx, *o) {
+            if relation_of(ctx, cand).is_none() {
+                continue;
+            }
+            cur = add_element(ctx, r, uri, &cur, cand, None, None)?.doc;
+        }
+    }
+    Ok(cur)
+}
+
+/// `setMembers`: make exactly the members in `wanted` drawn. Returns the document and the numbers
+/// of nodes added and removed.
+pub(super) fn set_members(
+    ctx: &ToolContext,
+    r: &Resolver,
+    uri: &str,
+    doc: &Value,
+    node_id: &str,
+    wanted: &HashSet<String>,
+    vm: Option<&Vm>,
+) -> Result<(Value, usize, usize), String> {
+    let p = ctx.project;
+    let sources = strs(&doc["sources"]);
+    let sel = items(doc, "nodes")
+        .iter()
+        .find(|n| id_of(n) == node_id)
+        .and_then(|n| resolve_item(ctx, n, &sources, uri));
+    let (mut added, mut removed) = (0, 0);
+    let Some(sel) = sel else {
+        return Ok((doc.clone(), 0, 0));
+    };
+    let choices = member_choices(ctx, r, uri, doc, node_id);
+    let mut cur = doc.clone();
+    for c in &choices {
+        let node = items(&cur, "nodes")
+            .iter()
+            .find(|n| reference_key(n) == c.key)
+            .map(|n| id_of(n).to_string());
+        match node {
+            None if wanted.contains(&c.key) => {
+                let parent = (cur["kind"] != "sequence").then_some(node_id);
+                let a = add_element(ctx, r, uri, &cur, N::El(c.element), parent, None)?;
+                cur = a.doc;
+                if a.added {
+                    added += 1;
+                }
+            }
+            Some(id) if !wanted.contains(&c.key) => {
+                let vm_now = if &cur == doc { vm } else { None };
+                cur = remove_items(&cur, &[id], vm_now);
+                removed += 1;
+            }
+            _ => {}
+        }
+    }
+    if added > 0 {
+        let mut owners = vec![sel.el()];
+        for c in choices.iter().filter(|c| wanted.contains(&c.key)) {
+            owners.push(p.ws.owner(c.element));
+        }
+        cur = add_lines_around(ctx, r, uri, cur, &owners)?;
+    }
+    Ok((cur, added, removed))
+}

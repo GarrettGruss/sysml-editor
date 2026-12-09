@@ -1,14 +1,13 @@
 //! The diagram tools: ports of `src/agent-tools/diagram-tools.ts` (list, read, remove, layout,
-//! aspect, view) and of `sysml_shown_in` (`query-tools.ts`, `src/diagram/shown-in.ts`).
+//! aspect, view, show/hide members) and of `sysml_shown_in` (`query-tools.ts`, `src/diagram/shown-in.ts`).
 //!
 //! The core has no editor, so every diagram is "closed": a write tool reads the diagram file
 //! (`Project::diagrams`), changes it as the TypeScript service does for a file that is not open,
 //! and returns the new text in the plan (`Plan::diagram_updates`); `applied` is `file`, or `none`
 //! when nothing changed. Only version 1 files are read (as the TypeScript parser).
 //!
-//! Left out (see `tools::call`): create, add and show/hide members (they need the view model),
-//! `expose` of `sysml_diagram_view`, the image of `sysml_read_diagram`, and the lines the view
-//! model derives (typing, composition) in its description.
+//! What the view model knows (relations, derived lines, adding elements) is in `diagram_model`.
+//! Left out: the image of `sysml_read_diagram` (it needs the diagram editor).
 
 use super::{json_out, Handled, Out, ToolContext};
 use crate::edit::behavior_model::{self as bm, N};
@@ -38,6 +37,7 @@ pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
         "sysml_layout_diagram" => layout(ctx, a),
         "sysml_apply_diagram_aspect" => aspect(ctx, a),
         "sysml_diagram_view" => view(ctx, a),
+        "sysml_show_hide_diagram_members" => show_hide(ctx, a),
         "sysml_shown_in" => shown_in(ctx, a),
         "sysml_dodaf_generate" => super::dodaf::call(ctx, a),
         _ => Err(format!("Unknown tool \"{name}\".")),
@@ -166,7 +166,7 @@ fn norm_end(s: &str) -> String {
     s.chars().filter(|c| !c.is_whitespace()).collect()
 }
 
-fn ends_key(ends: &[String]) -> String {
+pub(super) fn ends_key(ends: &[String]) -> String {
     ends.iter()
         .map(|e| norm_end(e))
         .collect::<Vec<_>>()
@@ -209,7 +209,7 @@ fn prefer(ctx: &ToolContext, cands: Vec<Eid>, sources: &[String], diagram_uri: &
 /// Members of `owner` as the TypeScript model has them (`ownedCandidates`): its synthetic members
 /// (`start`, `done`, successions implied by `then`), then its members, looking through unnamed
 /// members. Each with the ends a locator compares.
-fn owned(ctx: &ToolContext, owner: Eid) -> Vec<(N, Vec<String>)> {
+pub(super) fn owned(ctx: &ToolContext, owner: Eid) -> Vec<(N, Vec<String>)> {
     let p = ctx.project;
     let mut out = bm::synthetic_members(p, owner);
     fn walk(p: &crate::edit::Project, e: Eid, out: &mut Vec<(N, Vec<String>)>) {
@@ -225,13 +225,13 @@ fn owned(ctx: &ToolContext, owner: Eid) -> Vec<(N, Vec<String>)> {
 }
 
 /// The qualified name of a resolved item (synthetic nodes have none).
-fn qn_of<'a>(ctx: &ToolContext<'a>, n: N) -> Option<&'a str> {
+pub(super) fn qn_of<'a>(ctx: &ToolContext<'a>, n: N) -> Option<&'a str> {
     n.el()
         .and_then(|e| ctx.project.ws.el(e).qualified_name.as_deref())
 }
 
 /// The ends of a resolved item as a locator names them.
-fn ends_of(ctx: &ToolContext, n: N) -> Vec<String> {
+pub(super) fn ends_of(ctx: &ToolContext, n: N) -> Vec<String> {
     match n {
         N::El(e) => ctx.project.ws.el(e).ends.clone(),
         _ => bm::owner_of(ctx.project, n)
@@ -257,7 +257,7 @@ fn import_end(e: &crate::model::Element) -> Option<String> {
     })
 }
 
-fn strs(v: &Value) -> Vec<String> {
+pub(super) fn strs(v: &Value) -> Vec<String> {
     v.as_array()
         .map(|a| {
             a.iter()
@@ -268,7 +268,7 @@ fn strs(v: &Value) -> Vec<String> {
 }
 
 /// `resolveReference` of one node or edge entry.
-fn resolve_item(
+pub(super) fn resolve_item(
     ctx: &ToolContext,
     item: &Value,
     sources: &[String],
@@ -333,7 +333,7 @@ fn resolve_item(
     None
 }
 
-fn items<'a>(doc: &'a Value, key: &str) -> &'a [Value] {
+pub(super) fn items<'a>(doc: &'a Value, key: &str) -> &'a [Value] {
     doc.get(key).and_then(Value::as_array).map_or(&[], |v| v)
 }
 
@@ -403,7 +403,7 @@ fn sha1_hex12(data: &[u8]) -> String {
 }
 
 /// The reference that names an element: `ref` when named, else a locator (`referenceFor`).
-fn locator_of(ctx: &ToolContext, n: N) -> Option<Value> {
+pub(super) fn locator_of(ctx: &ToolContext, n: N) -> Option<Value> {
     let p = ctx.project;
     if qn_of(ctx, n).is_some() {
         return None;
@@ -610,7 +610,7 @@ fn abs_box(nodes: &HashMap<&str, &Value>, id: &str, depth: usize) -> Option<Bx> 
     }
 }
 
-/// `describeDiagram` without the behaviour of lines and the sequence messages.
+/// `describeDiagram`.
 fn describe(ctx: &ToolContext, f: &File, doc: &Value) -> Map<String, Value> {
     let res = resolve_diagram(ctx, f, doc);
     let id_of = |i: &Value| i["id"].as_str().unwrap_or_default().to_string();
@@ -829,6 +829,18 @@ fn read(ctx: &ToolContext, a: &Value) -> Handled {
     out.insert("open".into(), json!(false));
     out.insert("unsaved".into(), json!(false));
     out.extend(describe(ctx, &f, &doc));
+    let known: HashSet<String> = out["edges"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|e| e["id"].as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default();
+    let derived = super::diagram_model::derived_edges(ctx, &f.uri, &doc, &known);
+    if let Some(Value::Array(edges)) = out.get_mut("edges") {
+        edges.extend(derived);
+    }
     json_out(Value::Object(out))
 }
 
@@ -888,7 +900,7 @@ fn with_style(doc: &Value, style: Map<String, Value>) -> Value {
     d
 }
 
-fn patch_style(doc: &Value, patch: &[(&str, Option<Value>)]) -> Option<Value> {
+pub(super) fn patch_style(doc: &Value, patch: &[(&str, Option<Value>)]) -> Option<Value> {
     let old = obj(doc, "style");
     let mut style = old.clone();
     for (k, v) in patch {
@@ -904,7 +916,7 @@ fn patch_style(doc: &Value, patch: &[(&str, Option<Value>)]) -> Option<Value> {
     (style != old).then(|| with_style(doc, style))
 }
 
-fn aspects_of(doc: &Value) -> Vec<(String, Vec<String>)> {
+pub(super) fn aspects_of(doc: &Value) -> Vec<(String, Vec<String>)> {
     doc["style"]["aspects"]
         .as_object()
         .map(|m| {
@@ -916,7 +928,7 @@ fn aspects_of(doc: &Value) -> Vec<(String, Vec<String>)> {
         .unwrap_or_default()
 }
 
-fn active_aspect(doc: &Value) -> Option<String> {
+pub(super) fn active_aspect(doc: &Value) -> Option<String> {
     let n = doc["style"]["activeAspect"].as_str()?;
     aspects_of(doc)
         .iter()
@@ -943,7 +955,7 @@ fn apply_aspect(doc: &Value, name: Option<&str>) -> Option<Value> {
     }
 }
 
-fn flagged(n: &Value, flag: &str) -> bool {
+pub(super) fn flagged(n: &Value, flag: &str) -> bool {
     n["style"][flag] == Value::Bool(true)
 }
 
@@ -1169,35 +1181,30 @@ fn without_layout(doc: &Value, base: &Value) -> Value {
 
 /// What `svc.edit` does to a closed diagram: apply `change` to the file's document; the result of
 /// the tool and, when something changed, the plan with the new text of the file.
-fn edit(
+/// `wrote`: how a write was applied and the diagram as it is now (a summary unless `full`).
+fn wrote(
     ctx: &ToolContext,
+    f: &File,
     path: &str,
-    label: &str,
-    change: impl FnOnce(&File, &Value) -> Result<Option<Value>, String>,
-    extra: impl FnOnce(&Value) -> Vec<(&'static str, Value)>,
+    applied: &str,
+    doc: &Value,
+    extra: Vec<(&'static str, Value)>,
     full: bool,
-) -> Handled {
-    let f = load(ctx, path)?;
-    let cur = f.doc.clone().unwrap_or_default();
-    let next = change(&f, &cur)?;
-    let (applied, doc) = match &next {
-        Some(d) => ("file", d.clone()),
-        None => ("none", cur.clone()),
-    };
+) -> Map<String, Value> {
     let note = if applied == "file" {
         "Written to the diagram file (it is not open in an editor)."
     } else {
         "Nothing changed: the diagram already matched the request (for a layout of a diagram that is not open, it stores no positions to clear; they are computed when it is opened)."
     };
-    let d = describe(ctx, &f, &doc);
+    let d = describe(ctx, f, doc);
     let diagram = if full {
         Value::Object(d.clone())
     } else {
         let mut m = Map::new();
         m.insert("kind".into(), d["kind"].clone());
         m.insert("root".into(), d["root"].clone());
-        m.insert("nodeCount".into(), json!(items(&doc, "nodes").len()));
-        m.insert("edgeCount".into(), json!(items(&doc, "edges").len()));
+        m.insert("nodeCount".into(), json!(items(doc, "nodes").len()));
+        m.insert("edgeCount".into(), json!(items(doc, "edges").len()));
         if d["unresolved"].as_array().is_some_and(|u| !u.is_empty()) {
             m.insert("unresolved".into(), d["unresolved"].clone());
         }
@@ -1214,10 +1221,29 @@ fn edit(
     out.insert("path".into(), json!(path));
     out.insert("applied".into(), json!(applied));
     out.insert("note".into(), json!(note));
-    for (k, v) in extra(&doc) {
+    for (k, v) in extra {
         out.insert(k.into(), v);
     }
     out.insert("diagram".into(), diagram);
+    out
+}
+
+fn edit(
+    ctx: &ToolContext,
+    path: &str,
+    label: &str,
+    change: impl FnOnce(&File, &Value) -> Result<Option<Value>, String>,
+    extra: impl FnOnce(&Value) -> Vec<(&'static str, Value)>,
+    full: bool,
+) -> Handled {
+    let f = load(ctx, path)?;
+    let cur = f.doc.clone().unwrap_or_default();
+    let next = change(&f, &cur)?;
+    let (applied, doc) = match &next {
+        Some(d) => ("file", d.clone()),
+        None => ("none", cur.clone()),
+    };
+    let out = wrote(ctx, &f, path, applied, &doc, extra(&doc), full);
     let plan = next.map(|d| Plan {
         description: label.to_string(),
         diagram_updates: vec![DiagramUpdate {
@@ -1342,20 +1368,15 @@ fn remove(ctx: &ToolContext, a: &Value) -> Handled {
                 .filter_map(|i| i["id"].as_str())
                 .collect();
             let res = resolve_diagram(ctx, f, doc);
+            let rv = crate::resolve::Resolver::new(&ctx.project.ws);
+            let vm = super::diagram_model::view_model(ctx, &rv, doc, &res);
             let mut by_name: HashMap<String, String> = HashMap::new();
-            for n in items(doc, "nodes") {
-                let id = n["id"].as_str().unwrap_or_default();
-                // The root of a sequence diagram is a hidden frame, not drawn as a node.
-                if doc["kind"] == "sequence" && n["ref"] == doc["root"] {
+            for (id, _, _) in &vm.nodes {
+                if !known.contains(id.as_str()) {
                     continue;
                 }
-                if let Some(q) = res
-                    .get(id)
-                    .copied()
-                    .flatten()
-                    .and_then(|e| qn_of(ctx, e).map(str::to_string))
-                {
-                    by_name.entry(q).or_insert_with(|| id.to_string());
+                if let Some(q) = res.get(id).copied().flatten().and_then(|e| qn_of(ctx, e)) {
+                    by_name.entry(q.to_string()).or_insert_with(|| id.clone());
                 }
             }
             unknown = ids
@@ -1379,58 +1400,7 @@ fn remove(ctx: &ToolContext, a: &Value) -> Handled {
                     }
                 })
                 .collect();
-            let node_ids: HashSet<&str> = items(doc, "nodes")
-                .iter()
-                .filter_map(|n| n["id"].as_str())
-                .collect();
-            let edge_ids: HashSet<&str> = items(doc, "edges")
-                .iter()
-                .filter_map(|n| n["id"].as_str())
-                .collect();
-            let mut gone: HashSet<String> = resolved
-                .iter()
-                .filter(|i| node_ids.contains(i.as_str()))
-                .cloned()
-                .collect();
-            let gone_edges: HashSet<String> = resolved
-                .iter()
-                .filter(|i| edge_ids.contains(i.as_str()))
-                .cloned()
-                .collect();
-            loop {
-                let before = gone.len();
-                for n in items(doc, "nodes") {
-                    if let (Some(id), Some(p)) = (n["id"].as_str(), n["parent"].as_str()) {
-                        if gone.contains(p) {
-                            gone.insert(id.to_string());
-                        }
-                    }
-                }
-                if gone.len() == before {
-                    break;
-                }
-            }
-            let mut d = doc.clone();
-            let keep = |v: &Value| !gone.contains(v["id"].as_str().unwrap_or_default());
-            d["nodes"] = Value::Array(
-                items(doc, "nodes")
-                    .iter()
-                    .filter(|n| keep(n))
-                    .cloned()
-                    .collect(),
-            );
-            d["edges"] = Value::Array(
-                items(doc, "edges")
-                    .iter()
-                    .filter(|e| {
-                        keep(e)
-                            && !gone_edges.contains(e["id"].as_str().unwrap_or_default())
-                            && !gone.contains(e["source"].as_str().unwrap_or_default())
-                            && !gone.contains(e["target"].as_str().unwrap_or_default())
-                    })
-                    .cloned()
-                    .collect(),
-            );
+            let d = super::diagram_model::remove_items(doc, &resolved, Some(&vm));
             removed = items(doc, "nodes").len() - items(&d, "nodes").len()
                 + items(doc, "edges").len()
                 - items(&d, "edges").len();
@@ -1496,14 +1466,12 @@ fn view(ctx: &ToolContext, a: &Value) -> Handled {
     {
         return Err("Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style.".into());
     }
-    if expose.is_some() {
-        return Err("sysml_diagram_view with `expose` is not available in the core server yet; it needs the editor.".into());
-    }
+    let added = std::cell::Cell::new(0usize);
     edit(
         ctx,
         &path,
         "Diagram View",
-        |_, doc| {
+        |f, doc| {
             let known: HashSet<&str> = items(doc, "nodes")
                 .iter()
                 .filter_map(|n| n["id"].as_str())
@@ -1611,15 +1579,126 @@ fn view(ctx: &ToolContext, a: &Value) -> Handled {
                 };
                 cur = apply_node_style(&cur, &nodes, &fill, &line, &font, bold).unwrap_or(cur);
             }
+            if let Some(qn) = expose {
+                let (d, n) = super::diagram_model::expose_package(
+                    ctx,
+                    &f.uri,
+                    &cur,
+                    qn,
+                    a["recursive"] == true,
+                )?;
+                cur = d;
+                added.set(n);
+            }
             Ok((&cur != doc).then_some(cur))
         },
         |_| {
             vec![
                 ("edit", json!("layout")),
                 ("layoutNote", json!(LAYOUT_NOTE)),
-                ("added", json!(0)),
+                ("added", json!(added.get())),
             ]
         },
         a["full"] == true,
     )
+}
+
+fn show_hide(ctx: &ToolContext, a: &Value) -> Handled {
+    use super::diagram_model as dm;
+    writable(ctx)?;
+    let path = checked_path(a)?;
+    let node = a["node"].as_str().unwrap_or_default().to_string();
+    let show = strs(&a["show"]);
+    let hide = strs(&a["hide"]);
+    if show.len() > ELEMENT_CAP || hide.len() > ELEMENT_CAP {
+        return Err(format!("At most {ELEMENT_CAP} names per list."));
+    }
+    if show.is_empty() && hide.is_empty() {
+        return Err("Give at least one name in `show` or `hide`.".into());
+    }
+    let r = crate::resolve::Resolver::new(&ctx.project.ws);
+    let counts = std::cell::Cell::new((0usize, 0usize));
+    let members = std::cell::RefCell::new(Vec::<Value>::new());
+    let out = edit(
+        ctx,
+        &path,
+        "Show/Hide Parts and Ports",
+        |f, doc| {
+            if !items(doc, "nodes").iter().any(|n| n["id"] == node.as_str()) {
+                return Err(format!(
+                    "No node with id {node} in {path}. Use sysml_read_diagram to see the ids."
+                ));
+            }
+            let kind = doc["kind"].as_str().unwrap_or_default();
+            if !matches!(kind, "general" | "interconnection" | "requirements") {
+                return Err(format!("A {kind} diagram draws what its root owns; parts and ports can be shown only in general, interconnection and requirements diagrams."));
+            }
+            let choices = dm::member_choices(ctx, &r, &f.uri, doc, &node);
+            let unknown: Vec<&String> = show
+                .iter()
+                .chain(&hide)
+                .filter(|n| !choices.iter().any(|c| &c.label == *n))
+                .collect();
+            if !unknown.is_empty() {
+                let avail: Vec<&str> = choices.iter().map(|c| c.label.as_str()).take(30).collect();
+                return Err(format!(
+                    "{} {} not a part or port of that node. Available: {}.",
+                    unknown
+                        .iter()
+                        .take(10)
+                        .map(|s| s.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", "),
+                    if unknown.len() == 1 { "is" } else { "are" },
+                    if avail.is_empty() {
+                        "none".to_string()
+                    } else {
+                        avail.join(", ")
+                    }
+                ));
+            }
+            let mut wanted: HashSet<String> = choices
+                .iter()
+                .filter(|c| c.drawn)
+                .map(|c| c.key.clone())
+                .collect();
+            for n in &show {
+                for c in choices.iter().filter(|c| &c.label == n) {
+                    wanted.insert(c.key.clone());
+                }
+            }
+            for n in &hide {
+                for c in choices.iter().filter(|c| &c.label == n) {
+                    wanted.remove(&c.key);
+                }
+            }
+            let res = resolve_diagram(ctx, f, doc);
+            let vm = dm::view_model(ctx, &r, doc, &res);
+            let (d, added, removed) =
+                dm::set_members(ctx, &r, &f.uri, doc, &node, &wanted, Some(&vm))?;
+            counts.set((added, removed));
+            *members.borrow_mut() = dm::member_choices(ctx, &r, &f.uri, &d, &node)
+                .into_iter()
+                .map(|c| {
+                    let mut m = json!({"name": c.label, "kind": c.kind, "drawn": c.drawn});
+                    if let Some(x) = c.inherited_from {
+                        m["inheritedFrom"] = json!(x);
+                    }
+                    m
+                })
+                .collect();
+            Ok((added > 0 || removed > 0).then_some(d))
+        },
+        |_| {
+            vec![
+                ("edit", json!("layout")),
+                ("layoutNote", json!(LAYOUT_NOTE)),
+                ("added", json!(counts.get().0)),
+                ("removed", json!(counts.get().1)),
+                ("members", Value::Array(members.borrow().clone())),
+            ]
+        },
+        a["full"] == true,
+    )?;
+    Ok(out)
 }
