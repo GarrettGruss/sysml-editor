@@ -22,8 +22,10 @@ impl Parser<'_> {
     /// Either a reference to an existing usage (`X::y spec*`) or a keyworded declaration
     /// (`decl_kw name? ...`), followed by an optional value.
     pub(crate) fn ref_or_decl(&mut self, decl_kw: SyntaxKind) {
+        let mut prefixed = false;
         while self.at(Hash) {
             self.prefix_metadata();
+            prefixed = true;
         }
         if self.at(decl_kw) {
             self.bump();
@@ -31,7 +33,8 @@ impl Parser<'_> {
                 self.expect(CaseKw, "`case`");
             }
             self.declaration(UsageDeclaration, false);
-        } else if self.at_qname() {
+        } else if self.at_qname() && !(prefixed && decl_kw != ActionKw) {
+            // With prefix metadata the grammar only allows the declaration alternative (`require #goal r1;` names a new usage).
             self.chain(OwnedReferenceSubsetting);
             self.spec_loop(false);
         } else {
