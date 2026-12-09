@@ -96,6 +96,18 @@ pub fn locate_edit(ctx: &ToolContext, qn: &str, what: &str) -> Result<Target, St
     Ok(t)
 }
 
+/// The target of a write: [`locate_edit`] plus the inherited-feature refusal (`verb` as the
+/// TypeScript service words it: "renamed", "changed", "deleted", …). Tools that change the located
+/// element itself use this, so a path through a usage (`Model::vehicle1::mass`) never edits the
+/// definition's feature.
+pub fn locate_write(ctx: &ToolContext, qn: &str, what: &str, verb: &str) -> Result<Target, String> {
+    let t = locate_edit(ctx, qn, what)?;
+    match inherited_refusal(ctx.project, &t, verb) {
+        Some(r) => Err(r),
+        None => Ok(t),
+    }
+}
+
 /// The planner ID of an element (`None` for library content).
 pub fn id_of(p: &Project, e: Eid) -> Result<String, String> {
     p.id_of(e)

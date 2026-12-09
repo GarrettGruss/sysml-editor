@@ -689,6 +689,8 @@ pub struct Project {
     /// Loaded diagram files whose references a plan keeps in step (see `with_diagrams`).
     pub diagrams: Vec<LoadedDiagram>,
     by_id: HashMap<String, (usize, ElementId)>,
+    /// The sidecar after reconciling, so `with_texts` keeps the IDs of unchanged elements.
+    sidecar: Sidecar,
 }
 
 fn dialect_of(uri: &str) -> Dialect {
@@ -726,8 +728,8 @@ impl Project {
                 source: &d.text,
             })
             .collect();
-        let ids = reconcile(prev, &inputs, 0)
-            .map(|r| r.ids)
+        let (ids, sidecar) = reconcile(prev, &inputs, 0)
+            .map(|r| (r.ids, r.sidecar))
             .unwrap_or_default();
         drop(inputs);
         let mut by_id = HashMap::new();
@@ -742,6 +744,7 @@ impl Project {
             docs,
             diagrams: Vec::new(),
             by_id,
+            sidecar,
         }
     }
 
@@ -790,7 +793,7 @@ impl Project {
                 text: text.clone(),
             });
         }
-        Project::new(&files, &Sidecar::default())
+        Project::new(&files, &self.sidecar)
     }
 
     pub fn doc_by_uri(&self, uri: &str) -> Option<&Doc> {

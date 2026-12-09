@@ -21,8 +21,8 @@ pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
     }
 }
 
-fn locate(ctx: &ToolContext, qn: &str, what: &str) -> Result<(Eid, String), String> {
-    let t = service::locate_edit(ctx, qn, what)?;
+fn locate(ctx: &ToolContext, qn: &str, what: &str, verb: &str) -> Result<(Eid, String), String> {
+    let t = service::locate_write(ctx, qn, what, verb)?;
     let id = ctx
         .project
         .id_of(t.el)
@@ -33,7 +33,7 @@ fn locate(ctx: &ToolContext, qn: &str, what: &str) -> Result<(Eid, String), Stri
 
 fn set_visibility(ctx: &ToolContext, a: &Value) -> Handled {
     let qn = a["element"].as_str().unwrap_or_default();
-    let (_, id) = locate(ctx, qn, "element")?;
+    let (_, id) = locate(ctx, qn, "element", "changed")?;
     let v = a["visibility"].as_str().unwrap_or_default();
     let visibility = (v != "none").then(|| v.to_string());
     let plan = planned(ctx.project, &Op::SetVisibility { id, visibility })?;
@@ -48,7 +48,7 @@ fn keyword_warning(name: &str) -> Option<String> {
 fn rename(ctx: &ToolContext, a: &Value) -> Handled {
     let p = ctx.project;
     let qn = a["element"].as_str().unwrap_or_default();
-    let (e, id) = locate(ctx, qn, "element")?;
+    let (e, id) = locate(ctx, qn, "element", "renamed")?;
     let new_name = a
         .get("newName")
         .or_else(|| a.get("name"))
@@ -137,11 +137,7 @@ fn delete(ctx: &ToolContext, a: &Value) -> Handled {
             Some(q) if !q.is_empty() => q,
             _ => return Err("Give `element` (a qualified name) or `statement` (the locator of an unnamed relationship).".into()),
         };
-        let t = service::locate_edit(ctx, qn, "element")?;
-        if let Some(r) = service::inherited_refusal(p, &t, "deleted") {
-            return Err(r);
-        }
-        let (_, id) = locate(ctx, qn, "element")?;
+        let (_, id) = locate(ctx, qn, "element", "deleted")?;
         (qn.to_string(), id)
     };
     let qn = qn.as_str();
