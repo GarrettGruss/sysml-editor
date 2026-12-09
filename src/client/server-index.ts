@@ -221,6 +221,7 @@ export class ServerIndex implements ModelReader {
     const res = await this.source.request<DocumentsResult>("model/documents", params);
     if (this.disposed) return;
     const changed = new Set<string>();
+    let quiet = false;
     const seen = new Set<string>();
     for (const d of res.documents) {
       const key = d.library ? d.uri : this.opts.key(d.uri);
@@ -230,17 +231,22 @@ export class ServerIndex implements ModelReader {
         continue;
       }
       seen.add(key);
-      changed.add(key);
-      this.docs.set(key, this.build(key, d, this.docs.get(key)));
+      const prev = this.docs.get(key);
+      // Same text and errors (a document refetched because another changed): its resolutions are taken over, but the
+      // views are not told, so a refresh does not drop their selection for nothing.
+      if (!prev || prev.state.text !== (d.text ?? prev.state.text) || JSON.stringify(prev.state.errors) !== JSON.stringify(d.errors)) changed.add(key);
+      else quiet = true;
+      this.docs.set(key, this.build(key, d, prev));
     }
     const gone = full ? [...this.docs.keys()].filter((k) => !seen.has(k) && !(keepLibrary && isLibraryUri(k))) : res.missing.map((u) => this.opts.key(u));
     for (const k of gone) {
       this.excluded.delete(k);
       if (this.docs.delete(k)) changed.add(k);
     }
-    if (changed.size === 0) return;
+    if (changed.size === 0 && !quiet) return;
     this.revision++;
     this.byQn = undefined;
+    if (changed.size === 0) return;
     const e = { uris: [...changed] };
     for (const l of [...this.listeners]) l(e);
   }
