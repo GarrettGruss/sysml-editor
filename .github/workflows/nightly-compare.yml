@@ -22,6 +22,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run generate:parser
       - run: cargo build --release -p sysml-cli
       # Fails when a file differs that is not in scripts/compare-accepted.json, or an accepted file no longer differs.
       - name: Compare the cores

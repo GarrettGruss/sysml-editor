@@ -18,15 +18,6 @@
     "fixtures/sysml-v2-release/kerml/src/examples/Simple Tests/FeatureChains.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
     "fixtures/sysml-v2-release/kerml/src/examples/Simple Tests/Features.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
     "fixtures/sysml-v2-release/kerml/src/examples/Variable Feature Examples/Enhancements/ExtendedOccurrences.kerml": "known difference in the KerML checks and tree (TypeScript KerML outline indexer, #494)",
-    "fixtures/sysml-v2-release/sysml/src/examples/Packet Example/PacketUsage.sysml": "known difference in a validation rule (#494)",
-    "fixtures/sysml-v2-models/models/SE_Models/DroneModelLogical.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
-    "fixtures/sysml-v2-models/models/SE_Models/Drone_BaseArchitecture.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
-    "fixtures/sysml-v2-models/models/SE_Models/EIT_System_Use_Cases.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
-    "fixtures/sysml-v2-models/models/SE_Models/ForestFireDetectionSystemModel.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
-    "fixtures/sysml-v2-models/models/SE_Models/ForestFireObservationDrone.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
-    "fixtures/sysml-v2-models/models/SE_Models/HVACSystemRequirements.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
-    "fixtures/sysml-v2-models/models/SE_Models/Metamodel.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
-    "fixtures/sysml-v2-models/models/SE_Models/VehicleModel.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)",
-    "fixtures/sysml-v2-models/models/example_contribution/CalculationExample.sysml": "TypeScript parser reports syntax errors the Rust parser accepts (parser parity gap, #494)"
+    "fixtures/sysml-v2-release/sysml/src/examples/Packet Example/PacketUsage.sysml": "known difference in a validation rule (#494)"
   }
 }
