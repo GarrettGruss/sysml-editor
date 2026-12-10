@@ -26,6 +26,11 @@ export class RevealGate {
     this.gen++;
   }
 
+  /** Bumped by every reveal and cancel: a deferred selection taken at an older value is stale. */
+  get generation(): number {
+    return this.gen;
+  }
+
   /** Whether a reveal is running (a selection restore must not compete with it). */
   get busy(): boolean {
     return this.inFlight > 0;

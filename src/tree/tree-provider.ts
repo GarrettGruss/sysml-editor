@@ -812,6 +812,10 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   cancelReveals(): void {
     this.reveals.cancel();
   }
+  /** Moves on with every reveal or cancel; a selection restore planned at an older value must not run. */
+  get revealGeneration(): number {
+    return this.reveals.generation;
+  }
   /** Whether a reveal is running. */
   get revealing(): boolean {
     return this.reveals.busy;
@@ -1100,20 +1104,25 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
   let lost: readonly ModelNode[] = [];
   let refreshedAt = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** The reveal generation when the selection was lost: a newer reveal or selection supersedes the restore. */
+  let lostAt = 0;
   // Reveal once refreshes stop (a reveal during one is dropped too); check again after it.
   const schedule = () => {
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       timer = undefined;
       const again = lost.filter((n) => isFolderNode(n) || isFileNode(n) || isDiagramNode(n) || resolveNode(index, n));
-      if (!again.length || view.selection.length || provider.revealing) { lost = []; return; }
+      if (!again.length || view.selection.length || provider.revealing || provider.revealGeneration !== lostAt) { lost = []; return; }
       if (!view.visible) { lost = []; return; }
       void (async () => {
         for (const n of again) {
           onRestore?.(n);
           await provider.revealNode(view, n, log, true, "selection restore after refresh");
         }
-        if (!view.selection.length && Date.now() - refreshedAt < 1000) schedule();
+        if (!view.selection.length && Date.now() - refreshedAt < 1000) {
+          lostAt = provider.revealGeneration;
+          schedule();
+        }
         else lost = [];
       })();
     }, 300);
@@ -1126,6 +1135,7 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
     view.onDidChangeSelection((e) => {
       if (e.selection.length === 0 && last.length && Date.now() - refreshedAt < 1000) {
         lost = last;
+        lostAt = provider.revealGeneration;
         schedule();
         return;
       }

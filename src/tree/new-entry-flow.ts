@@ -66,12 +66,8 @@ export class NewEntryFlow {
     });
     const ph = this.provider.startNewEntry(folderKey, kind);
     box.show();
-    this.provider.logger.debug(`reveal tree ${ph.id} (new ${kind} placeholder, select=true)`);
-    try {
-      await this.view.reveal(ph, { select: true, focus: false, expand: true });
-    } catch (e) {
-      this.log(`SysML tree: reveal of the new entry failed: ${e instanceof Error ? e.message : String(e)}`);
-    }
+    // Through the provider's reveal: it waits for the refresh that adds the row, and supersedes any reveal or selection restore still pending.
+    await this.provider.revealNode(this.view, ph, (m) => this.log(m), false, `new ${kind} placeholder`);
   }
 
   private change(cur: NonNullable<NewEntryFlow["current"]>, text: string): void {

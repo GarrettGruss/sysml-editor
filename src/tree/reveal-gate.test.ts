@@ -18,6 +18,13 @@ describe("RevealGate", () => {
     expect(a.current()).toBe(false);
   });
 
+  it("the generation moves on every reveal and cancel", () => {
+    const g = new RevealGate();
+    const at = g.generation;
+    g.cancel();
+    expect(g.generation).not.toBe(at);
+  });
+
   it("tracks running reveals, ending each once", () => {
     const g = new RevealGate();
     const a = g.begin();
