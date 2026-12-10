@@ -287,7 +287,12 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     view,
     keepSelectionAcrossRefresh(treeIndex, view, provider, (m) => log.warn(m), (n) => restored.mark(n.id)),
     view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
-    view.onDidChangeSelection((e) => noteTreeSelection(e.selection, provider.takeProgrammatic(e.selection))),
+    view.onDidChangeSelection((e) => {
+      const programmatic = provider.takeProgrammatic(e.selection);
+      // A user selection makes every reveal still waiting stale (a refresh clearing the selection is not one).
+      if (!programmatic && e.selection.length) provider.cancelReveals();
+      noteTreeSelection(e.selection, programmatic);
+    }),
     vscode.window.onDidChangeTextEditorSelection((e) => void noteTextSelection(e)),
     vscode.workspace.onDidCloseTextDocument((d) => surfaces.clearText(uriKey(d.uri))),
     vscode.workspace.onDidDeleteFiles((e) => { for (const f of e.files) surfaces.clearText(uriKey(f)); }),
