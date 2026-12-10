@@ -158,7 +158,25 @@ fn tree_node(p: &Project, e: Eid) -> Map<String, Value> {
     }
     set(&mut n, "name", el.name.clone());
     set(&mut n, "direction", el.direction.map(|d| d.as_str()));
-    set(&mut n, "type", type_of(el));
+    let mut ty = type_of(el);
+    // A metadata usage names its metadata type in its text (`@Name;`, `metadata x : Name;`).
+    if ty.is_none() && el.kind == "metadata" {
+        if let Some(doc) = p.doc_of(e) {
+            let body = doc.text[el.span.start..el.span.end].trim_start();
+            let body = body.strip_prefix('@').or_else(|| {
+                body.strip_prefix("metadata").filter(|b| {
+                    !b.chars()
+                        .next()
+                        .is_some_and(|c| c.is_alphanumeric() || c == '_')
+                })
+            });
+            ty = body.and_then(|b| metadata_type(b.trim_start()));
+        }
+    }
+    set(&mut n, "type", ty);
+    if !el.specializes.is_empty() {
+        n.insert("specializes".into(), json!(el.specializes));
+    }
     n
 }
 

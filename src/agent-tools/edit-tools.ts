@@ -485,7 +485,7 @@ const createRelationship: ToolDefinition = {
       to: { type: "string", description: "message or flow: name (flow: feature path) of the receiving end." },
       name: { type: "string", description: "message or flow: optional name." },
       itemType: { type: "string", description: "message or flow: optional item type (qualified name or name of a definition)." },
-      documentation: { type: "string", description: "flow: optional doc text of the flow." },
+      documentation: { type: "string", description: "flow, connection, interface or binding: optional doc text written in the statement's body." },
       metadata: { ...metadataProp, description: "flow, allocate or connection: metadata usages written on the new statement (same shape as sysml_create_element), e.g. [{ name: \"OperationalExchange\", hash: true }]." },
       diagram: diagramProp,
     },
@@ -582,13 +582,14 @@ const createRelationship: ToolDefinition = {
       const a = relationshipEnd(ctx, ed, need("source"), "source", owner.element);
       const b = relationshipEnd(ctx, ed, need("target"), "target", owner.element);
       const form = input.kind === "interface" ? "interface" : input.kind === "binding" ? "bind" : "connect";
+      const connDoc = typeof input.documentation === "string" && input.documentation !== "" ? { documentation: input.documentation } : {};
       // The same pair rules as the diagram's Create Relationship (D114): an interface joins two ports, a binding two features.
       if (form !== "connect") {
         const entry = relationshipKinds(ctx.index, a.element, b.element).find((k) => (input.kind === "binding" ? "binding" : "interface") === k.kind);
         if (entry && !entry.valid) throw new ToolError(entry.reason ?? `A ${String(input.kind)} is not valid for this pair.`);
       }
-      const r = ok(await ed.service.connect(owner.element, chainEnd(ctx, owner.element, need("source"), a), chainEnd(ctx, owner.element, need("target"), b), { ...origin, form, ...(relMeta ? { metadata: relMeta } : {}) }));
-      return summary(ctx, r, { created: { kind: input.kind, owner: input.owner, source: input.source, target: input.target }, ...placementNote(ctx, r, target) });
+      const r = ok(await ed.service.connect(owner.element, chainEnd(ctx, owner.element, need("source"), a), chainEnd(ctx, owner.element, need("target"), b), { ...origin, form, ...(relMeta ? { metadata: relMeta } : {}), ...connDoc }));
+      return summary(ctx, r, { created: { kind: input.kind, owner: input.owner, source: input.source, target: input.target, ...connDoc }, ...placementNote(ctx, r, target) });
     }
     if (input.kind === "subsetting") {
       const a = relationshipEnd(ctx, ed, need("source"), "source");

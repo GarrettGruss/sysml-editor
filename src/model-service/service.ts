@@ -918,7 +918,7 @@ export class ModelService {
     return validatePlan(this.index, merged);
   }
 
-  connect(owner: Element, source: Target | string, target: Target | string, opts: Origin & { metadata?: MetadataSpec[]; /** `connect a to b;` (default), `interface a to b;` or `bind a = b;`. */ form?: ConnectorForm; placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
+  connect(owner: Element, source: Target | string, target: Target | string, opts: Origin & { metadata?: MetadataSpec[]; /** Doc text written in the statement's body. */ documentation?: string; /** `connect a to b;` (default), `interface a to b;` or `bind a = b;`. */ form?: ConnectorForm; placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
     const form = opts.form ?? "connect";
     return this.serial(async () => {
       let created: Element | undefined;
@@ -937,10 +937,10 @@ export class ModelService {
           if (typeof a !== "string" && !a) return fail(gone("The source of the connection", source));
           if (typeof b !== "string" && !b) return fail(gone("The target of the connection", target));
           if (this.srv) {
-            const base = { op: "connect", owner: ref(o), a: endOf(a as Element | string), b: endOf(b as Element | string), form };
+            const base = { op: "connect", owner: ref(o), a: endOf(a as Element | string), b: endOf(b as Element | string), form, ...(opts.documentation ? { documentation: opts.documentation } : {}) };
             return this.srv(opts.metadata?.length ? { op: "withMetadata", base, owner: ref(o), keyword: form, specs: opts.metadata } : base);
           }
-          return planWithMetadata(this.index, o, planConnect(this.index, o, a as Element | string, b as Element | string, form), form, opts.metadata ?? []);
+          return planWithMetadata(this.index, o, planConnect(this.index, o, a as Element | string, b as Element | string, form, opts.documentation), form, opts.metadata ?? []);
         },
         () => ({
           element: () => {

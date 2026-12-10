@@ -535,6 +535,21 @@ fn connectors_are_inserted_with_chains() {
 }
 
 #[test]
+fn connection_documentation_is_written_in_a_body() {
+    let src = "package T {\n\tpart def P { port p; }\n\tpart def S {\n\t\tpart a : P;\n\t\tpart b : P;\n\t}\n}\n";
+    let out = json_plan(src, |p| {
+        format!(
+            r#"{{"op":"connect","owner":"{}","a":{{"id":"{}"}},"b":{{"text":"b.p"}},"documentation":"Carries calls"}}"#,
+            id(p, "T::S"),
+            id(p, "T::S::a")
+        )
+    })
+    .unwrap();
+    assert!(out.contains("connect a to b.p {"), "{out}");
+    assert!(out.contains("doc /* Carries calls */"), "{out}");
+}
+
+#[test]
 fn flow_allocate_satisfy_dependency() {
     let src = "package T {\n\tpart def A;\n\tpart def B;\n\trequirement def R;\n\tpart a : A;\n\tpart b : B;\n}\n";
     let flow = json_plan(src, |p| {

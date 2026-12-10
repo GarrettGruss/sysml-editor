@@ -262,3 +262,15 @@ fn validate_text_format() {
     assert!(text.starts_with("syntax.sysml:"), "{text}");
     assert!(text.contains(": error syntax-error: "), "{text}");
 }
+
+#[test]
+fn tool_help_prints_the_argument_schema() {
+    let out = sysml()
+        .args(["tool", "sysml_delete_element", "-h"])
+        .output()
+        .unwrap();
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.starts_with("sysml_delete_element\n"), "{text}");
+    assert!(text.contains("Arguments (JSON schema"), "{text}");
+    assert!(text.contains("\"properties\""), "{text}");
+}

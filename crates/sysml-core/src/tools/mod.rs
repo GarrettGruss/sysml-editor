@@ -89,6 +89,11 @@ fn contract() -> &'static Value {
     })
 }
 
+/// The published contract entry (description, inputSchema, ...) of one tool.
+pub fn contract_tool(name: &str) -> Option<Value> {
+    contract()["tools"].get(name).cloned()
+}
+
 /// The tools of the published contract, in contract order.
 pub fn contract_tools() -> Vec<String> {
     contract()["tools"]
@@ -157,6 +162,28 @@ fn err(message: impl Into<String>) -> ToolOutcome {
     }
 }
 
+/// `qualifiedName` is accepted as an alias of the target element parameter (`element` or `root`)
+/// of tools that name it differently. Mirrors the TypeScript core.
+fn with_qualified_name_alias(args: &Value, schema: &Value) -> Value {
+    let (Some(obj), Some(props)) = (args.as_object(), schema["properties"].as_object()) else {
+        return args.clone();
+    };
+    if props.contains_key("qualifiedName") || !obj.contains_key("qualifiedName") {
+        return args.clone();
+    }
+    let Some(target) = ["element", "root"]
+        .into_iter()
+        .find(|k| props.contains_key(*k) && !obj.contains_key(*k))
+    else {
+        return args.clone();
+    };
+    let mut out = obj.clone();
+    if let Some(v) = out.remove("qualifiedName") {
+        out.insert(target.to_string(), v);
+    }
+    Value::Object(out)
+}
+
 /// Validate `input` against the tool's schema and run its handler. Never panics on bad input.
 pub fn call(ctx: &ToolContext, name: &str, input: &Value) -> ToolOutcome {
     let tools = contract()["tools"].as_object().expect("tools object");
@@ -170,6 +197,8 @@ pub fn call(ctx: &ToolContext, name: &str, input: &Value) -> ToolOutcome {
     let empty = json!({});
     let args = if input.is_null() { &empty } else { input };
     let schema = &def["inputSchema"];
+    let aliased = with_qualified_name_alias(args, schema);
+    let args = &aliased;
     let problems = validate_schema(args, schema, "input", schema);
     if !problems.is_empty() {
         return err(format!(
