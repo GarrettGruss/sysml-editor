@@ -52,6 +52,7 @@ describe("DoDAF export robustness (#214)", () => {
     const r = await go({ diagrams });
     expect(r.md).toContain("_The image for this view could not be produced._");
     expect(r.report.views.find((v) => v.id === "OV-1")!.note).toContain("image not exported");
+    expect((r.report as { notice?: string }).notice).toContain("MCP in VS Code");
     expect(r.report.gaps.some((g) => g.message.includes("OV-1 image not exported: No diagram file"))).toBe(true);
     expect(links(r.md)).toEqual([]);
   });

@@ -538,5 +538,6 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
     for (const m of checked.missing) gaps.push({ view: viewOfImage(m, views), message: `image ${m} is not in the workspace; the document says so instead of linking it` });
     await req.files.writeText(docPath, GENERATED_MARKER + "\n" + checked.text);
   }
-  return { document: docPath, planOnly: req.plan, views, gaps, missing };
+  const noImages = !req.plan && gaps.some((g) => g.message.includes("image not exported"));
+  return { document: docPath, planOnly: req.plan, views, gaps, missing, ...(noImages ? { notice: "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them." } : {}) };
 }

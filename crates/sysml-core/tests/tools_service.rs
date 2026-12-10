@@ -129,3 +129,47 @@ fn connect_is_an_alias_of_connection() {
     assert!(!b.result.is_error, "{}", b.result.text);
     assert_eq!(a.result.text, b.result.text);
 }
+
+#[test]
+fn dodaf_generate_without_a_live_editor_says_images_were_not_drawn() {
+    let files = [
+        (
+            "file:///ws/DoDAF.sysml",
+            "DoDAF.sysml",
+            include_str!("../../../resources/dodaf/DoDAF.sysml"),
+        ),
+        (
+            "file:///ws/model.sysml",
+            "model.sysml",
+            include_str!("../../../test/fixtures/run26/model.sysml"),
+        ),
+    ]
+    .map(|(uri, file, text)| SourceFile {
+        uri: uri.into(),
+        file: file.into(),
+        text: text.into(),
+    });
+    let p = Project::new(&files, &Sidecar::default());
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(&ctx, "sysml_dodaf_generate", &json!({"root": "Model"}));
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    assert!(
+        v["notice"]
+            .as_str()
+            .unwrap_or("")
+            .contains("MCP in VS Code"),
+        "{v}"
+    );
+    let plan = out.plan.unwrap();
+    let doc = &plan
+        .new_files
+        .iter()
+        .find(|f| f.uri.ends_with(".md"))
+        .unwrap()
+        .text;
+    assert!(!doc.contains("](images/"), "dangling image link:\n{doc}");
+}
