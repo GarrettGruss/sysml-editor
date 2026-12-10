@@ -1074,9 +1074,11 @@ export async function goToDefinition(index: ModelReader, node: ModelNode | undef
 export function registerCursorSync(index: ModelReader, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log?: (m: string) => void): vscode.Disposable {
   // The selection lags a reveal still in flight, so equality with it alone must not suppress the next reveal.
   let requested: string | undefined;
-  const follow = (editor: vscode.TextEditor | undefined, activation = false): void => {
+  const follow = (editor: vscode.TextEditor | undefined): void => {
     if (!editor) return;
-    if (activation && Date.now() - provider.lastExplicitReveal < 1500) return;
+    // Neither an editor switch nor a cursor move selects over an explicit reveal made just before (the New File placeholder,
+    // navigation): the editor that the previous tree selection opened reports its cursor late (#559).
+    if (Date.now() - provider.lastExplicitReveal < 1500) return;
     if (!vscode.workspace.getConfiguration("sysml").get<boolean>("tree.followCursor", true)) return;
     if (!view.visible) return;
     const doc = editor.document;
@@ -1091,7 +1093,7 @@ export function registerCursorSync(index: ModelReader, view: vscode.TreeView<Mod
   // Switching to an editor (opening a file from the Explorer restores its cursor without a selection event) follows too.
   return vscode.Disposable.from(
     vscode.window.onDidChangeTextEditorSelection((e) => follow(e.textEditor)),
-    vscode.window.onDidChangeActiveTextEditor((e) => follow(e, true)),
+    vscode.window.onDidChangeActiveTextEditor((e) => follow(e)),
   );
 }
 
@@ -1106,6 +1108,7 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
   let timer: ReturnType<typeof setTimeout> | undefined;
   /** The reveal generation when the selection was lost: a newer reveal or selection supersedes the restore. */
   let lostAt = 0;
+  let genAtRefresh = 0;
   // Reveal once refreshes stop (a reveal during one is dropped too); check again after it.
   const schedule = () => {
     if (timer) clearTimeout(timer);
@@ -1134,12 +1137,15 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
   return vscode.Disposable.from(
     provider.onDidChangeTreeData(() => {
       refreshedAt = Date.now();
+      genAtRefresh = provider.revealGeneration;
       if (lost.length) schedule();
     }),
     view.onDidChangeSelection((e) => {
       if (e.selection.length === 0 && last.length && Date.now() - refreshedAt < 1000) {
         lost = last;
-        lostAt = provider.revealGeneration;
+        // Taken at the refresh, not at this event: VS Code clears the selection a moment after the refresh, and a reveal
+        // started in between (the New File placeholder, shown by the same refresh) must win over the restore.
+        lostAt = genAtRefresh;
         schedule();
         return;
       }
