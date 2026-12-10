@@ -62,7 +62,10 @@ pub fn tool_help(words: &[String]) -> Option<String> {
     let i = rest.iter().position(|w| w.as_str() == "tool")?;
     let name = rest.get(i + 1)?;
     let def = sysml_core::tools::contract_tool(name)?;
-    let mut out = format!("{name}\n\n{}\n\nArguments (JSON schema, pass with --args):\n", def["description"].as_str().unwrap_or(""));
+    let mut out = format!(
+        "{name}\n\n{}\n\nArguments (JSON schema, pass with --args):\n",
+        def["description"].as_str().unwrap_or("")
+    );
     out.push_str(&serde_json::to_string_pretty(&def["inputSchema"]).unwrap_or_default());
     out.push('\n');
     Some(out)

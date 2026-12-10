@@ -1157,16 +1157,13 @@ fn create_relationship(ctx: &ToolContext, a: &Value) -> Handled {
             done(
                 ctx,
                 plan,
-                vec![(
-                    "created",
-                    {
-                        let mut c = json!({"kind": kind, "owner": given("owner"), "source": given("source"), "target": given("target")});
-                        if let Some(d) = nonempty(a, "documentation") {
-                            c["documentation"] = json!(d);
-                        }
-                        c
-                    },
-                )],
+                vec![("created", {
+                    let mut c = json!({"kind": kind, "owner": given("owner"), "source": given("source"), "target": given("target")});
+                    if let Some(d) = nonempty(a, "documentation") {
+                        c["documentation"] = json!(d);
+                    }
+                    c
+                })],
             )
         }
         "subsetting" => {

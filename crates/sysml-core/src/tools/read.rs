@@ -164,8 +164,11 @@ fn tree_node(p: &Project, e: Eid) -> Map<String, Value> {
         if let Some(doc) = p.doc_of(e) {
             let body = doc.text[el.span.start..el.span.end].trim_start();
             let body = body.strip_prefix('@').or_else(|| {
-                body.strip_prefix("metadata")
-                    .filter(|b| !b.chars().next().is_some_and(|c| c.is_alphanumeric() || c == '_'))
+                body.strip_prefix("metadata").filter(|b| {
+                    !b.chars()
+                        .next()
+                        .is_some_and(|c| c.is_alphanumeric() || c == '_')
+                })
             });
             ty = body.and_then(|b| metadata_type(b.trim_start()));
         }
