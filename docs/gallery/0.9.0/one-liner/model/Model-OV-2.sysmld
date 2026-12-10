@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::OperationalNetwork",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::OperationalNetwork"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::OperationalNetwork::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::OperationalNetwork::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::OperationalNetwork::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::OperationalNetwork::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e4",
+      "ref": "Model::OperationalNetwork::emergencyCallInfo",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::OperationalNetwork::incidentInfo",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::OperationalNetwork::dispatchInstruction",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::OperationalNetwork::statusUpdate",
+      "source": "n5",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}
