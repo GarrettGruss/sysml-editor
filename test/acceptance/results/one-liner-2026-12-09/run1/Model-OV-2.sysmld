@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Operational::EmergencyOperations",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::EmergencyOperations"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::EmergencyOperations::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::EmergencyOperations::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::EmergencyOperations::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::EmergencyOperations::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Operational::EmergencyOperations::emergencyCallFlow",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Operational::EmergencyOperations::incidentRecordFlow",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Operational::EmergencyOperations::dispatchOrderFlow",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Operational::EmergencyOperations::statusUpdateFlow",
+      "source": "n5",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}
