@@ -25,6 +25,15 @@ describe("RevealGate", () => {
     expect(g.generation).not.toBe(at);
   });
 
+  it("a reveal moves the generation by exactly one, so a sequence can tell whether anything came between", () => {
+    const g = new RevealGate();
+    const at = g.generation;
+    g.begin();
+    expect(g.generation).toBe(at + 1);
+    g.cancel();
+    expect(g.generation).not.toBe(at + 1);
+  });
+
   it("tracks running reveals, ending each once", () => {
     const g = new RevealGate();
     const a = g.begin();

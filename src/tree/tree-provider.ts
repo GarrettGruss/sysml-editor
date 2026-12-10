@@ -1115,9 +1115,13 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
       if (!again.length || view.selection.length || provider.revealing || provider.revealGeneration !== lostAt) { lost = []; return; }
       if (!view.visible) { lost = []; return; }
       void (async () => {
+        const ids = new Set(again.map((n) => n.id));
         for (const n of again) {
+          // Each restored node takes its own reveal ticket; stop once anything else moved the selection or revealed meanwhile.
+          const at = provider.revealGeneration;
           onRestore?.(n);
           await provider.revealNode(view, n, log, true, "selection restore after refresh");
+          if (provider.revealGeneration !== at + 1 || view.selection.some((s) => !ids.has(s.id))) { lost = []; return; }
         }
         if (!view.selection.length && Date.now() - refreshedAt < 1000) {
           lostAt = provider.revealGeneration;
