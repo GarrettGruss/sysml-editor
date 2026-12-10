@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: linux-x64, os: ubuntu-latest, triple: x86_64-unknown-linux-musl, exe: "" }
+          - { target: linux-x64, os: ubuntu-24.04, triple: x86_64-unknown-linux-musl, exe: "" }
           - { target: linux-arm64, os: ubuntu-24.04-arm, triple: aarch64-unknown-linux-musl, exe: "" }
           - { target: darwin-x64, os: macos-15-intel, triple: x86_64-apple-darwin, exe: "" }
           - { target: darwin-arm64, os: macos-15, triple: aarch64-apple-darwin, exe: "" }
@@ -160,3 +160,34 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release create "$GITHUB_REF_NAME" release-assets/* --title "$GITHUB_REF_NAME" --generate-notes
+
+  # Static acceptance gallery on GitHub Pages. Independent of the release jobs: nothing needs it, and it
+  # does nothing when docs/gallery is empty. Needs Pages enabled with source "GitHub Actions".
+  gallery:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    # The github-pages environment needs a deployment rule that allows `v*` tags.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes tsx@4 scripts/gallery-build.ts gallery-site
+      - id: has
+        run: if [ -f gallery-site/index.html ]; then echo "built=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.has.outputs.built == 'true'
+        uses: actions/configure-pages@v5
+      - if: steps.has.outputs.built == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: gallery-site
+      - if: steps.has.outputs.built == 'true'
+        id: deploy
+        uses: actions/deploy-pages@v4
