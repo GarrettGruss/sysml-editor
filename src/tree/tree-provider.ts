@@ -11,6 +11,7 @@ import { planTreeDrop } from "./drop.js";
 import { ELEMENT_MIME } from "../diagram/protocol.js";
 import { PLACEHOLDER_ID, effectiveName, placeholderNode, withPlaceholder, type NewEntryKind } from "./new-entry.js";
 import { RescanScheduler } from "./rescan-scheduler.js";
+import { RevealGate } from "./reveal-gate.js";
 import { HIDDEN_FOLDERS_GLOB, makeExcludeFilter, patternsFromObject } from "../workspace/exclude.js";
 import {
   folderNode,
@@ -478,6 +479,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     this.pendingFolders.add(parent);
     clearTimeout(this.folderTimer);
     this.folderTimer = setTimeout(() => {
+      this.folderTimer = undefined;
       const parents = [...this.pendingFolders];
       this.pendingFolders.clear();
       const roots = this.env.roots;
@@ -693,6 +695,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     this.diagramFilterCache = undefined;
     this.allFilterCache = undefined;
     clearTimeout(this.filterTimer);
+    this.filterTimer = undefined;
     this.emitterQuery.fire(q);
     void vscode.commands.executeCommand("setContext", "sysml.searchActive", q.length > 0);
     this.fullRefresh();
@@ -727,7 +730,10 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   /** The model or the diagram set changed while a query is active: recompute the matches once the changes settle. */
   private scheduleFilterRefresh(): void {
     clearTimeout(this.filterTimer);
-    this.filterTimer = setTimeout(() => this.fullRefresh(), 150);
+    this.filterTimer = setTimeout(() => {
+      this.filterTimer = undefined;
+      this.fullRefresh();
+    }, 150);
   }
 
   /** The user expanded or collapsed a node in the unfiltered tree; remembered so the state returns after a search. */
@@ -772,30 +778,63 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       say(`SysML tree: ${node.id} is hidden by the filter "${this.queryValue}"`);
       return;
     }
-    this.revealTargets.set(node.id, Date.now());
-    // A model or folder update (the server index answers asynchronously) refreshes the tree while the reveal runs, and VS Code
-    // drops a reveal that a refresh overtook, or rejects it when the node is not in the tree yet. Retry once refreshes settle.
+    // The server index answers model changes asynchronously, and the refresh that follows makes VS Code drop a reveal it
+    // overtook (or reject one into a node not handed out yet). So wait for pending refreshes, and try again only after
+    // another refresh, never once a newer reveal or a user selection made this one stale (#559).
+    const ticket = this.reveals.begin();
     let lastError = "";
-    for (let attempt = 0; attempt < 5; attempt++) {
-      if (attempt > 0) {
-        await new Promise((r) => setTimeout(r, 200 * attempt));
-        if (!this.isShown(node)) break;
+    try {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        await (attempt === 0 ? this.refreshesSettled() : this.nextRefresh(1000).then(() => this.refreshesSettled()));
+        if (!ticket.current()) return;
+        if (attempt > 0 && !this.isShown(node)) break;
         this.revealTargets.set(node.id, Date.now());
-      }
-      try {
-        await view.reveal(node, { select: true, focus: false, expand: false });
-        lastError = "";
-        if (view.selection.some((n) => n.id === node.id)) {
-          setTimeout(() => this.revealTargets.delete(node.id), 300);
-          return;
+        try {
+          await view.reveal(node, { select: true, focus: false, expand: false });
+          if (!ticket.current() || view.selection.some((n) => n.id === node.id)) {
+            setTimeout(() => this.revealTargets.delete(node.id), 300);
+            return;
+          }
+          lastError = "the selection did not land";
+        } catch (e) {
+          lastError = e instanceof Error ? e.message : String(e);
         }
-        lastError = "the selection did not land";
-      } catch (e) {
-        lastError = e instanceof Error ? e.message : String(e);
       }
+      this.revealTargets.delete(node.id);
+      if (lastError) say(`SysML tree: reveal of ${node.id} failed: ${lastError}`);
+    } finally {
+      ticket.end();
     }
-    this.revealTargets.delete(node.id);
-    if (lastError) say(`SysML tree: reveal of ${node.id} failed: ${lastError}`);
+  }
+
+  private readonly reveals = new RevealGate();
+  /** The user selected something in the view: a reveal still waiting must not select its node over it. */
+  cancelReveals(): void {
+    this.reveals.cancel();
+  }
+  /** Whether a reveal is running. */
+  get revealing(): boolean {
+    return this.reveals.busy;
+  }
+
+  /** Resolves once the index has applied every model change started so far and the batched folder/filter refreshes ran. */
+  private async refreshesSettled(): Promise<void> {
+    await (this.index as Partial<{ settled(): Promise<void> }>).settled?.();
+    await this.diagramsReady;
+    if (this.folderTimer || this.filterTimer) await this.nextRefresh(500);
+  }
+
+  /** Resolves at the next tree refresh, or after `ms` when none comes. */
+  private nextRefresh(ms: number): Promise<void> {
+    return new Promise((resolve) => {
+      const sub = this.emitter.event(() => done());
+      const t = setTimeout(() => done(), ms);
+      const done = () => {
+        clearTimeout(t);
+        sub.dispose();
+        setTimeout(resolve, 0);
+      };
+    });
   }
 
   getParent(node: ModelNode): ModelNode | undefined {
@@ -1067,7 +1106,7 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
     timer = setTimeout(() => {
       timer = undefined;
       const again = lost.filter((n) => isFolderNode(n) || isFileNode(n) || isDiagramNode(n) || resolveNode(index, n));
-      if (!again.length || view.selection.length) { lost = []; return; }
+      if (!again.length || view.selection.length || provider.revealing) { lost = []; return; }
       if (!view.visible) { lost = []; return; }
       void (async () => {
         for (const n of again) {
