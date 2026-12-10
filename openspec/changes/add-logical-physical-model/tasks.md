@@ -7,7 +7,7 @@
 
 ## B. Extractor
 
-- [ ] B.1 Extractor trait and Rust and TypeScript tree-sitter implementations (D157)
+- [ ] B.1 Extractor trait and Python, TypeScript and Rust tree-sitter implementations (D157)
 - [ ] B.2 Emit `part`s, `action`s and dependency edges with `@CodeRef` (D150, D151)
 - [ ] B.3 ID reuse on move and rename through `ids.json` (D153); test move, rename, removal
 
