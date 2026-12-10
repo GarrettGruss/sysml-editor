@@ -95,8 +95,8 @@ function inline(s: string): string {
   const codes: string[] = [];
   let t = s.replace(/`([^`]+)`/g, (_, c: string) => `\u0000${codes.push(`<code>${esc(c)}</code>`) - 1}\u0000`);
   t = esc(t);
-  t = t.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, a: string, u: string) => `<img alt="${a}" src="${u}">`);
-  t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, a: string, u: string) => (/^\s*javascript:/i.test(u) ? a : `<a href="${u}">${a}</a>`));
+  t = t.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, a: string, u: string) => (/^\s*(javascript|data|vbscript):/i.test(u) ? "" : `<img alt="${a}" src="${u}">`));
+  t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, a: string, u: string) => (/^\s*(javascript|data|vbscript):/i.test(u) ? a : `<a href="${u}">${a}</a>`));
   t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
   return t.replace(/\u0000(\d+)\u0000/g, (_, i: string) => codes[Number(i)]!);
 }

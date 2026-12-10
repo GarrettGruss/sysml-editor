@@ -40,7 +40,7 @@ export async function galleryBuild(outDir: string, root = GALLERY_ROOT): Promise
         await cp(join(src, r), join(dest, r));
       }
       const docs = files.filter((r) => /^document\/[^/]+\.md$/.test(r));
-      const docHtml = docs.length ? renderMarkdown(await readFile(join(src, docs[0]!), "utf8")).replace(/src="(?![a-z]+:)([^"]+)"/g, 'src="document/$1"') : "<p>No document.</p>";
+      const docHtml = docs.length ? renderMarkdown(await readFile(join(src, docs[0]!), "utf8")).replace(/(src|href)="(?![a-z][a-z0-9+.-]*:|\/|#)([^"]+)"/gi, '$1="document/$2"') : "<p>No document.</p>";
       const dl = [...docs, ...files.filter((r) => /\.(sysml|sysmld)$/.test(r))].map((r) => `<li><a href="${esc(r)}">${esc(r)}</a></li>`).join("");
       const body = `<p><a href="../../index.html">Index</a> / <a href="../../trend.html">Trend</a></p><h1>${esc(c)} ${esc(v)}</h1><h2>Report</h2>${renderMarkdown(report)}<h2>Downloads</h2><ul>${dl}</ul><h2>Generated document</h2>${docHtml}`;
       await writeText(join(dest, "index.html"), page(`${c} ${v}`, body, "../../style.css"));

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { galleryBuild } from "../../scripts/gallery-build";
-import { galleryAdd, parseScores } from "../../scripts/gallery-lib";
+import { galleryAdd, parseScores, renderMarkdown } from "../../scripts/gallery-lib";
 
 const run = resolve(__dirname, "fixture-run");
 const report = resolve(__dirname, "report.md");
@@ -57,5 +57,37 @@ describe("gallery-build", () => {
     const trend = await readFile(join(out, "trend.html"), "utf8");
     expect(trend).toContain("<th>0.9.0</th><th>0.10.0</th>");
     expect(trend).toContain("<td>Traceability</td><td>4</td><td>4</td>");
+  });
+});
+
+describe("renderMarkdown", () => {
+  it("escapes HTML and drops unsafe links", () => {
+    const h = renderMarkdown('<script>alert(1)</script> [a](javascript:x) [b](data:text/html,x) [c](vbscript:x) ![i](javascript:x) ![q"](ok.svg)');
+    expect(h).not.toContain("<script>");
+    expect(h).not.toMatch(/javascript:|data:|vbscript:/);
+    expect(h).toContain("&lt;script&gt;");
+    expect(h).not.toContain('alt="q"');
+  });
+});
+
+describe("validation and link rewrite", () => {
+  it("refuses invalid version and case names", async () => {
+    await expect(galleryAdd("x", "c", run, report, await tmp())).rejects.toThrow(/version/);
+    await expect(galleryAdd("0.9.0", "../c", run, report, await tmp())).rejects.toThrow(/case name/);
+  });
+  it("rewrites relative href and src only", async () => {
+    const d = await tmp();
+    await cp(run, d, { recursive: true });
+    await writeFile(join(d, "docs/dodaf/dodaf.md"), "[r](a.md) [abs](/x) [h](#top) [u](https://e.com) ![i](images/ov1.svg)\n");
+    const root = await tmp();
+    const out = join(await tmp(), "site");
+    await galleryAdd("0.9.0", "c", d, report, root);
+    await galleryBuild(out, root);
+    const p = await readFile(join(out, "0.9.0/c/index.html"), "utf8");
+    expect(p).toContain('href="document/a.md"');
+    expect(p).toContain('href="/x"');
+    expect(p).toContain('href="#top"');
+    expect(p).toContain('href="https://e.com"');
+    expect(p).toContain('src="document/images/ov1.svg"');
   });
 });

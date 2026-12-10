@@ -166,7 +166,7 @@ jobs:
   gallery:
     if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
-    continue-on-error: true
+    # The github-pages environment needs a deployment rule that allows `v*` tags.
     permissions:
       contents: read
       pages: write
