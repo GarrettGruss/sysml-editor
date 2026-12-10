@@ -1,0 +1,48 @@
+## ADDED Requirements
+
+### Requirement: Generated physical model
+The system SHALL generate a physical SysML model from a codebase, with a `part` or `action` per module and public entry point, each carrying `@CodeRef { path; symbol; language; }`. The generated file SHALL NOT be hand-edited.
+
+#### Scenario: Extract a module
+- **WHEN** `sysml physical extract src --lang rust` runs on a crate with a public function
+- **THEN** the output holds an `action` whose `@CodeRef` names that path, symbol and language
+
+#### Scenario: Regeneration is stable
+- **WHEN** extraction runs twice on unchanged code
+- **THEN** the two outputs are identical
+
+### Requirement: Stable IDs across moves and renames
+The extractor SHALL reuse an element's `e_` ID when its symbol only moved or was renamed.
+
+#### Scenario: Renamed function
+- **WHEN** a function is renamed without other change and extraction reruns
+- **THEN** the element keeps its ID and its allocations
+
+### Requirement: Allocation link
+Logical functions and components SHALL be linked to physical elements by SysML `allocate` in a separate reviewed file, referencing elements by ID.
+
+#### Scenario: Allocation survives a move
+- **WHEN** an allocated symbol moves to another file
+- **THEN** the allocation still resolves
+
+### Requirement: Drift checks
+`sysml validate` and `sysml physical check` SHALL report logical functions with no allocation, significant physical elements that trace to no logical element and are not marked infrastructure, and allocations to removed symbols, naming the symbol.
+
+#### Scenario: Unallocated function
+- **WHEN** a logical function has no allocation
+- **THEN** validation reports an error naming it
+
+#### Scenario: Removed symbol
+- **WHEN** an allocation targets a symbol no longer in the code
+- **THEN** validation reports an error naming the symbol and path
+
+#### Scenario: Infrastructure element
+- **WHEN** a physical element is marked infrastructure
+- **THEN** it is not reported as untraced
+
+### Requirement: Rust implementation only
+The feature SHALL be implemented in a Rust crate extending the core library and exposed through the `sysml` CLI and agent tools.
+
+#### Scenario: Agent tool
+- **WHEN** an agent calls the check tool
+- **THEN** it returns the same findings as `sysml physical check`
