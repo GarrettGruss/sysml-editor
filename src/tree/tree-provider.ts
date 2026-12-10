@@ -773,13 +773,29 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       return;
     }
     this.revealTargets.set(node.id, Date.now());
-    try {
-      await view.reveal(node, { select: true, focus: false, expand: false });
-      setTimeout(() => this.revealTargets.delete(node.id), 300);
-    } catch (e) {
-      this.revealTargets.delete(node.id);
-      say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`);
+    // A model or folder update (the server index answers asynchronously) refreshes the tree while the reveal runs, and VS Code
+    // drops a reveal that a refresh overtook, or rejects it when the node is not in the tree yet. Retry once refreshes settle.
+    let lastError = "";
+    for (let attempt = 0; attempt < 5; attempt++) {
+      if (attempt > 0) {
+        await new Promise((r) => setTimeout(r, 200 * attempt));
+        if (!this.isShown(node)) break;
+        this.revealTargets.set(node.id, Date.now());
+      }
+      try {
+        await view.reveal(node, { select: true, focus: false, expand: false });
+        lastError = "";
+        if (view.selection.some((n) => n.id === node.id)) {
+          setTimeout(() => this.revealTargets.delete(node.id), 300);
+          return;
+        }
+        lastError = "the selection did not land";
+      } catch (e) {
+        lastError = e instanceof Error ? e.message : String(e);
+      }
     }
+    this.revealTargets.delete(node.id);
+    if (lastError) say(`SysML tree: reveal of ${node.id} failed: ${lastError}`);
   }
 
   getParent(node: ModelNode): ModelNode | undefined {
