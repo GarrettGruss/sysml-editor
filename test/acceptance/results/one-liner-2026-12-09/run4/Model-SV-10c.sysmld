@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Systems::SystemNetwork",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::SystemNetwork"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::SystemNetwork::callHandling"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::SystemNetwork::dispatch"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::SystemNetwork::terminal"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::SystemNetwork::incidentRecordMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::SystemNetwork::orderTransferMsg",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Systems::SystemNetwork::statusTransferMsg",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Operational::OperationalNetwork",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operational::OperationalNetwork"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operational::OperationalNetwork::caller"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operational::OperationalNetwork::callTaker"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operational::OperationalNetwork::dispatcher"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operational::OperationalNetwork::responder"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Operational::OperationalNetwork::emergencyCallMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Operational::OperationalNetwork::incidentDataMsg",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Operational::OperationalNetwork::dispatchOrderMsg",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Operational::OperationalNetwork::statusMsg",
+      "source": "n5",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::Systems::EmergencySystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::CallHandlingSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::DispatchSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::ResponderTerminalSystem"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::SystemNetwork"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}

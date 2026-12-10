@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Activities::HandleEmergency",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Activities::HandleEmergency"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Activities::HandleEmergency::receiveCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Activities::HandleEmergency::recordIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Activities::HandleEmergency::selectUnit",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Activities::HandleEmergency::sendOrder",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Activities::HandleEmergency::respond",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Activities::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "receiveCall",
+          "recordIncident"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Activities::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "recordIncident",
+          "selectUnit"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Activities::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "selectUnit",
+          "sendOrder"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::Activities::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "sendOrder",
+          "respond"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Activities::HandleEmergency::callToRecord",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Activities::HandleEmergency::reportToSelect",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Activities::HandleEmergency::orderToSend",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::Activities::HandleEmergency::orderToRespond",
+      "source": "n5",
+      "target": "n6"
+    }
+  ],
+  "dodaf": true
+}

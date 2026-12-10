@@ -77,11 +77,32 @@ Deploy/v0.9.0 commit 3c9fa3e (after #580). Builder sonnet high, grader opus low.
 7. Every usage needs its own documentation to avoid a plan gap (#587).
 8. `sysml_get_element_tree` shows unnamed relationships only as locators (#568).
 
-## Three-run summary
+## Run 4
 
-| Run | Commit | Traceability | Decomposition | Cross-view |
-|---|---|---|---|---|
-| 1 | | 4 | 4 | 4 |
-| 2 | 4e2db33 | 4 | 4 | 5 |
-| 3 | 3c9fa3e | 4 | 4 | 4 |
-| Median | | 4 | 4 | 4 |
+Deploy/v0.9.0 commit 8bba71a (after #589: TBR/TBD guidance, case rubric update). Builder sonnet high, grader opus low. Output in `run4/`.
+
+- grade-cli 5/5, validate 0 diagnostics, plan gaps 0.
+- Must-contain: 9 found, 1 partly, 0 missing. Partly: the dispatch requirement is timed from incident-report receipt, not from the call answer (chain REQ-1..3 covers it).
+- Scores: traceability 4, decomposition 5, cross-view 4.
+- Builder: about 125 `sysml` CLI calls and 7 MCP calls.
+- Requirements: 6, all "shall" with (TBR) values and rationale; no TBDs, no unmarked numbers.
+
+### Deficiencies reported (issues)
+
+1. End-to-end timed requirement guidance for a stated timing between two events (#596).
+2. Skill conflict on implied organizations vs empty OV-4 (#597).
+3. Allocate OV-5b activities to operational performers (#598).
+4. `sysml create` lacks --doc, --metadata, --value, --ref (#599).
+5. CLI terse output mode (#600).
+6. DoDAF document title option (#601).
+7. DoDAF plan does not flag a weak SV-4 function chain (#602).
+
+## Four-run summary
+
+| Metric | Run 1 | Run 2 | Run 3 | Run 4 | Median |
+|---|---|---|---|---|---|
+| Traceability | 4 | 4 | 4 | 4 | 4 |
+| Decomposition | 4 | 4 | 4 | 5 | 4 |
+| Cross-view | 4 | 5 | 4 | 4 | 4 |
+
+Commits: run 2 4e2db33, run 3 3c9fa3e, run 4 8bba71a.

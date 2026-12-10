@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Systems::SystemNetwork",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::SystemNetwork"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::SystemNetwork::callHandling",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::SystemNetwork::dispatch",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::SystemNetwork::terminal",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Systems::SystemNetwork",
+        "kind": "connect",
+        "ends": [
+          "callHandling",
+          "dispatch"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Systems::SystemNetwork",
+        "kind": "connect",
+        "ends": [
+          "dispatch",
+          "terminal"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    }
+  ],
+  "dodaf": true
+}
