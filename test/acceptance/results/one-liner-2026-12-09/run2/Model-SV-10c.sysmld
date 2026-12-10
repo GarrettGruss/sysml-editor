@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::Systems::SystemContext",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::SystemContext"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::SystemContext::callSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::SystemContext::dispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::SystemContext::responderTerminal"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::SystemContext::incidentMsgS",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::SystemContext::orderMsg",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Systems::SystemContext::statusMsgS",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

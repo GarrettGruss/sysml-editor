@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "Model::Systems::ReportStatus",
+      "parent": "n4"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::ResponderTerminal"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Systems::AnswerCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Systems::RecordIncident",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Systems::AssignResponder",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Systems::TrackResponder",
+      "parent": "n3"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Systems::ReceiveOrder",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Systems::callDetailsFlow",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e10",
+      "ref": "Model::Systems::orderFnFlow",
+      "source": "n7",
+      "target": "n9"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Systems::incidentFnFlow",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::Systems::statusFnFlow",
+      "source": "n10",
+      "target": "n8"
+    }
+  ],
+  "dodaf": true
+}

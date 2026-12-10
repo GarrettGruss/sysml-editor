@@ -35,3 +35,24 @@ Grader:
 8. `sysml_get_element_tree` shows connect/satisfy/allocation/metadata only as a locator, not which metadata is applied.
 9. The DoDAF plan cannot flag a missing measurable (timing/performance) requirement.
 10. A missing Standard appears only under `missing`, not as a gap.
+
+## Run 2
+
+Deploy/v0.9.0 commit 4e2db33 (after #572). Builder sonnet high, grader opus low. Output in `run2/`.
+
+- grade-cli 5/5, validate 0 diagnostics, plan gaps 0.
+- Must-contain: 8 found, 1 partly (incident report via CallTaker), 1 missing (timed dispatch requirement).
+- Scores: traceability 4, decomposition 4, cross-view 5.
+- Builder: about 123 `sysml` CLI calls and 5 MCP calls (CLI-first confirmed, task 5.2c).
+
+Comparison with run 1 (scores 4/4/4): same partly and missing items; cross-view consistency rose from 4 to 5.
+
+### Deficiencies reported
+
+1. Tools name the target element inconsistently (get_element_tree `root`, delete_element `element`, others `qualifiedName`).
+2. `sysml tool NAME -h` prints generic help, not the tool's argument schema.
+3. `sysml_create_relationship` kind `connection` has no `documentation` param, yet the DoDAF plan flags a tagged (#OperationalExchange) connection as undocumented; set_element_properties cannot target it.
+4. SV-2 flows without a matching SV-4 function flow show only as a plan note, not a gap.
+5. Requirement guidance: skills do not prompt for measurable (time) criteria; both runs omitted the timed dispatch requirement and modelled caller to dispatcher via an intermediary.
+6. AV-2 lists data items without their attributes.
+7. `sysml_get_element_tree` does not show supertypes; unnamed metadata usages show only empty-ends locators.

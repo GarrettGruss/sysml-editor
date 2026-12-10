@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::Operations::HandleEmergency",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operations::HandleEmergency"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operations::HandleEmergency::receiveCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operations::HandleEmergency::recordIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operations::HandleEmergency::assignResponder",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operations::HandleEmergency::respondToIncident",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "receiveCall",
+          "recordIncident"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "recordIncident",
+          "assignResponder"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::Operations::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "assignResponder",
+          "respondToIncident"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Operations::HandleEmergency::callToIncident",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Operations::HandleEmergency::incidentToAssignment",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::Operations::HandleEmergency::orderToResponse",
+      "source": "n4",
+      "target": "n5"
+    }
+  ],
+  "dodaf": true
+}

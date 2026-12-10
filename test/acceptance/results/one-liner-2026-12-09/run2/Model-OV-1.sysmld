@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Operations::OperationalContext",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Operations::OperationalContext"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Operations::OperationalContext::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Operations::OperationalContext::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Operations::OperationalContext::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Operations::OperationalContext::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "Model::Operations::OperationalContext",
+        "kind": "connect",
+        "ends": [
+          "callTaker",
+          "dispatcher"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "Model::Operations::OperationalContext",
+        "kind": "connect",
+        "ends": [
+          "dispatcher",
+          "responder"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "Model::Operations::OperationalContext",
+        "kind": "connect",
+        "ends": [
+          "caller",
+          "callTaker"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}
