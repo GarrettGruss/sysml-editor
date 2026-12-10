@@ -56,7 +56,22 @@ pub fn examples(words: &[String]) -> Vec<(String, String)> {
     Vec::new()
 }
 
+/// `sysml tool NAME -h`: the tool's description and argument schema from the contract.
+pub fn tool_help(words: &[String]) -> Option<String> {
+    let rest: Vec<&String> = words.iter().filter(|w| !w.starts_with('-')).collect();
+    let i = rest.iter().position(|w| w.as_str() == "tool")?;
+    let name = rest.get(i + 1)?;
+    let def = sysml_core::tools::contract_tool(name)?;
+    let mut out = format!("{name}\n\n{}\n\nArguments (JSON schema, pass with --args):\n", def["description"].as_str().unwrap_or(""));
+    out.push_str(&serde_json::to_string_pretty(&def["inputSchema"]).unwrap_or_default());
+    out.push('\n');
+    Some(out)
+}
+
 pub fn render(clap_help: &str, words: &[String]) -> String {
+    if let Some(t) = tool_help(words) {
+        return t;
+    }
     let ex = examples(words);
     let mut out = clap_help.trim_end().to_string();
     out.push('\n');

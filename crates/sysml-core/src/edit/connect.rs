@@ -70,13 +70,34 @@ fn plan_in(
     p.finish_resolving(edits, affected, description)
 }
 
+/// `decl;` becomes `decl { doc ... }`: a doc comment in the statement's body.
+fn with_doc_body(source: &str, mut decl: String, documentation: &str) -> String {
+    let unit = detect_indent_unit(source);
+    let body = new_comment_decl(
+        "doc",
+        &escape_terminator(&trim_blank_lines(&documentation.replace("\r\n", "\n"))),
+        "\n",
+        "",
+    );
+    decl.pop();
+    decl.push_str(&format!(
+        " {{\n{unit}{}\n}}",
+        body.split('\n')
+            .collect::<Vec<_>>()
+            .join(&format!("\n{unit}"))
+    ));
+    decl
+}
+
 pub(super) fn plan_connect(
     p: &Project,
     owner: Eid,
     a: &EndArg,
     b: &EndArg,
     form: &str,
+    documentation: Option<&str>,
 ) -> PlanResult {
+    let doc_text = p.check_element(owner)?;
     p.check_element(owner)?;
     if !matches!(form, "connect" | "interface" | "bind") {
         return refuse("The form must be connect, interface or bind.");
@@ -84,11 +105,14 @@ pub(super) fn plan_connect(
     let at = end_text(p, owner, a)?;
     let bt = end_text(p, owner, b)?;
     let needs: Vec<ImportNeed> = at.need.iter().chain(bt.need.iter()).cloned().collect();
-    let decl = if form == "bind" {
+    let mut decl = if form == "bind" {
         format!("bind {} = {};", at.text, bt.text)
     } else {
         format!("{form} {} to {};", at.text, bt.text)
     };
+    if let Some(d) = documentation.filter(|d| !d.trim().is_empty()) {
+        decl = with_doc_body(&doc_text.text, decl, d);
+    }
     let what = match form {
         "bind" => "Bind",
         "interface" => "Interface",
@@ -196,20 +220,7 @@ pub(super) fn plan_flow(
         .as_deref()
         .filter(|d| !d.trim().is_empty())
     {
-        let unit = detect_indent_unit(&doc.text);
-        let body = new_comment_decl(
-            "doc",
-            &escape_terminator(&trim_blank_lines(&d.replace("\r\n", "\n"))),
-            "\n",
-            "",
-        );
-        decl.pop();
-        decl.push_str(&format!(
-            " {{\n{unit}{}\n}}",
-            body.split('\n')
-                .collect::<Vec<_>>()
-                .join(&format!("\n{unit}"))
-        ));
+        decl = with_doc_body(&doc.text, decl, d);
     }
     let edits = insert_with_imports(p, owner, &[decl], &needs, &Position::End, None)?;
     p.finish(

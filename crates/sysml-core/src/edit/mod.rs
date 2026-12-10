@@ -341,6 +341,7 @@ pub enum Op {
         a: End,
         b: End,
         form: Option<String>,
+        documentation: Option<String>,
     },
     Flow {
         owner: String,
@@ -943,12 +944,19 @@ impl Project {
             Op::SetExpression { id, expression } => {
                 expression::plan_set_expression(self, by_id(id)?, expression)
             }
-            Op::Connect { owner, a, b, form } => connect::plan_connect(
+            Op::Connect {
+                owner,
+                a,
+                b,
+                form,
+                documentation,
+            } => connect::plan_connect(
                 self,
                 by_id(owner)?,
                 &end_arg(self, a)?,
                 &end_arg(self, b)?,
                 form.as_deref().unwrap_or("connect"),
+                documentation.as_deref(),
             ),
             Op::Flow {
                 owner,

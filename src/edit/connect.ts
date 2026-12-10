@@ -35,6 +35,13 @@ function endText(index: ModelIndex, owner: Element, end: Element | string): EndT
   return referenceText(index, end, owner);
 }
 
+/** `decl;` becomes `decl { doc ... }` (a doc comment in the statement's body). */
+function withDocBody(index: ModelIndex, owner: Element, decl: string, documentation: string): string {
+  const unit = detectIndentUnit(index.getDocument(owner.uri)?.text ?? "");
+  const doc = newCommentDecl("doc", escapeTerminator(trimBlankLines(documentation.replace(/\r\n/g, "\n"))), "\n", "");
+  return decl.replace(/;$/, ` {\n${unit}${doc.split("\n").join("\n" + unit)}\n}`);
+}
+
 function plan(index: ModelIndex, owner: Element, decl: string, needs: ImportNeed[], description: string): PlanResult {
   const r = insertWithImports(index, owner, [decl], needs, "end");
   if (!r.ok) return r;
@@ -45,7 +52,7 @@ function plan(index: ModelIndex, owner: Element, decl: string, needs: ImportNeed
 export type ConnectorForm = "connect" | "interface" | "bind";
 
 /** `connect a.x to b.y;`, `interface a.x to b.y;` or `bind a.x = b.y;` in `owner`; ends are written as feature chains relative to the owner. */
-export function planConnect(index: ModelIndex, owner: Element, endA: Element | string, endB: Element | string, form: ConnectorForm = "connect"): PlanResult {
+export function planConnect(index: ModelIndex, owner: Element, endA: Element | string, endB: Element | string, form: ConnectorForm = "connect", documentation?: string): PlanResult {
   const c = checkElement(index, owner);
   if (!c.ok) return c;
   const a = endText(index, owner, endA);
@@ -53,7 +60,8 @@ export function planConnect(index: ModelIndex, owner: Element, endA: Element | s
   const b = endText(index, owner, endB);
   if (!b.ok) return b;
   const needs = [a.need, b.need].filter((x): x is ImportNeed => !!x);
-  const decl = form === "bind" ? `bind ${a.text} = ${b.text};` : `${form} ${a.text} to ${b.text};`;
+  let decl = form === "bind" ? `bind ${a.text} = ${b.text};` : `${form} ${a.text} to ${b.text};`;
+  if (documentation !== undefined && documentation.trim() !== "") decl = withDocBody(index, owner, decl, documentation);
   const what = form === "bind" ? "Bind" : form === "interface" ? "Interface" : "Connect";
   return plan(index, owner, decl, needs, `${what} ${a.text} ${form === "bind" ? "=" : "to"} ${b.text} in ${describeElement(owner)}`);
 }
@@ -109,11 +117,7 @@ export function planFlow(index: ModelIndex, owner: Element, from: string, to: st
     head += ` of ${t}`;
   }
   let decl = `${head} from ${from.trim()} to ${to.trim()};`;
-  if (spec.documentation !== undefined && spec.documentation.trim() !== "") {
-    const unit = detectIndentUnit(index.getDocument(owner.uri)?.text ?? "");
-    const doc = newCommentDecl("doc", escapeTerminator(trimBlankLines(spec.documentation.replace(/\r\n/g, "\n"))), "\n", "");
-    decl = decl.replace(/;$/, ` {\n${unit}${doc.split("\n").join("\n" + unit)}\n}`);
-  }
+  if (spec.documentation !== undefined && spec.documentation.trim() !== "") decl = withDocBody(index, owner, decl, spec.documentation);
   const r = insertWithImports(index, owner, [decl], needs, "end");
   if (!r.ok) return r;
   return validatePlan(index, { ok: true, edits: r.edits, description: `Flow from ${from.trim()} to ${to.trim()} in ${describeElement(owner)}` });

@@ -1146,10 +1146,11 @@ fn create_relationship(ctx: &ToolContext, a: &Value) -> Handled {
                     a: ea,
                     b: eb,
                     form: Some(form.to_string()),
+                    documentation: nonempty(a, "documentation").map(String::from),
                 }
             } else {
                 let ej = |e: &End| json!({"id": e.id, "text": e.text});
-                let base = json!({"op": "connect", "owner": oid, "a": ej(&ea), "b": ej(&eb), "form": form});
+                let base = json!({"op": "connect", "owner": oid, "a": ej(&ea), "b": ej(&eb), "form": form, "documentation": nonempty(a, "documentation")});
                 metadata_wrapped(base, oid, form, a)?
             };
             let plan = planned(p, &op)?;
@@ -1158,7 +1159,13 @@ fn create_relationship(ctx: &ToolContext, a: &Value) -> Handled {
                 plan,
                 vec![(
                     "created",
-                    json!({"kind": kind, "owner": given("owner"), "source": given("source"), "target": given("target")}),
+                    {
+                        let mut c = json!({"kind": kind, "owner": given("owner"), "source": given("source"), "target": given("target")});
+                        if let Some(d) = nonempty(a, "documentation") {
+                            c["documentation"] = json!(d);
+                        }
+                        c
+                    },
                 )],
             )
         }
