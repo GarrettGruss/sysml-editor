@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Model::Systems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "Model::Systems::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::DispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::ResponderTerminal"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::Functions::AnswerCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::Functions::RecordIncident",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "Model::Functions::SelectResponders",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "Model::Functions::SendDispatchOrder",
+      "parent": "n3"
+    },
+    {
+      "id": "n9",
+      "ref": "Model::Functions::ReportStatus",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::Functions::callFlow",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::Functions::recordFlow",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::Functions::selectFlow",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Functions::sendFlow",
+      "source": "n8",
+      "target": "n9"
+    }
+  ],
+  "dodaf": true
+}

@@ -56,3 +56,32 @@ Comparison with run 1 (scores 4/4/4): same partly and missing items; cross-view 
 5. Requirement guidance: skills do not prompt for measurable (time) criteria; both runs omitted the timed dispatch requirement and modelled caller to dispatcher via an intermediary.
 6. AV-2 lists data items without their attributes.
 7. `sysml_get_element_tree` does not show supertypes; unnamed metadata usages show only empty-ends locators.
+
+## Run 3
+
+Deploy/v0.9.0 commit 3c9fa3e (after #580). Builder sonnet high, grader opus low. Output in `run3/`.
+
+- grade-cli 5/5, validate 0 diagnostics, plan gaps 0.
+- Must-contain: 8 found, 2 partly, 0 missing. Partly: incident report via CallTaker; the dispatch requirement has no stated time (the builder followed the skill's no-invented-numbers rule, since the input gives none).
+- Scores: traceability 4, decomposition 4, cross-view 4.
+- Builder: about 130 `sysml` CLI calls and 8 MCP calls.
+
+### Deficiencies reported
+
+1. With sysml.core=typescript the CLI cannot draw diagram images; generate writes dangling image links (#581).
+2. Skills say prefer the CLI, but on typescript the CLI does not reach the live editor (#582, see #571).
+3. The DoDAF plan gives no reason for an intentionally empty view (#583).
+4. AV-2 omits untagged system-level flows (#584).
+5. Sequence message labels expose the uniqueness suffix (#585).
+6. SV-1 structure layout is cluttered; generate applies no layout pass (#586, #566).
+7. Every usage needs its own documentation to avoid a plan gap (#587).
+8. `sysml_get_element_tree` shows unnamed relationships only as locators (#568).
+
+## Three-run summary
+
+| Run | Commit | Traceability | Decomposition | Cross-view |
+|---|---|---|---|---|
+| 1 | | 4 | 4 | 4 |
+| 2 | 4e2db33 | 4 | 4 | 5 |
+| 3 | 3c9fa3e | 4 | 4 | 4 |
+| Median | | 4 | 4 | 4 |

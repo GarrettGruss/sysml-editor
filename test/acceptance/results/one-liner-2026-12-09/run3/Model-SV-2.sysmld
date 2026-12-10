@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Model::Systems::SystemContext",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::Systems::SystemContext"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::Systems::SystemContext::callSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::Systems::SystemContext::dispatchSystem",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::Systems::SystemContext::responderTerminal",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e3",
+      "ref": "Model::Systems::SystemContext::incidentFlow",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "Model::Systems::SystemContext::orderFlow",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "Model::Systems::SystemContext::statusFlow",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}
