@@ -55,7 +55,7 @@ describe("relationshipKinds", () => {
   });
   test("sibling parts offer connect and flow; actions succession; states transition", () => {
     const { valid } = setup();
-    expect(valid("P::sys::a", "P::sys::b")).toEqual(expect.arrayContaining(["connect", "flow", "dependency", "allocate"]));
+    expect(valid("P::sys::a", "P::sys::b")).toEqual(expect.arrayContaining(["connection", "flow", "dependency", "allocate"]));
     expect(valid("P::Run::s1", "P::Run::s2")).toContain("succession");
     expect(valid("P::M::idle", "P::M::busy")).toContain("transition");
     expect(valid("P::Run::s1", "P::Run::s2")).not.toContain("transition");

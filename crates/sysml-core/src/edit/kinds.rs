@@ -187,7 +187,7 @@ pub fn relationship_kinds(p: &Project, source: Eid, target: Eid, deep: bool) -> 
     let owner = shared_owner(p, source, target);
     const CONNECTABLE: [&str; 6] = ["part", "port", "item", "interface", "ref", "reference"];
     add(
-        "connect",
+        "connection",
         same.clone().or_else(|| {
             if !starts_with_word(&s.kind, &CONNECTABLE)
                 || s.is_definition

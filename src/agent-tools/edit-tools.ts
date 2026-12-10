@@ -468,7 +468,7 @@ const createRelationship: ToolDefinition = {
   inputSchema: {
     type: "object",
     properties: {
-      kind: { type: "string", enum: [...RELATIONSHIP_KINDS], description: "connection, specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate, flow or include." },
+      kind: { type: "string", enum: [...RELATIONSHIP_KINDS, "connect"], description: "connection (`connect` is accepted as an alias), specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate, flow or include." },
       owner: { type: "string", description: "Qualified name of the element that receives the statement. Required for a connection." },
       source: { type: "string", description: "connection or dependency: qualified name of the first end; specialization: the specializing definition." },
       target: { type: "string", description: "connection or dependency: qualified name of the second end; specialization: the definition specialized." },
@@ -493,7 +493,8 @@ const createRelationship: ToolDefinition = {
     additionalProperties: false,
   },
   readOnly: false,
-  async handler(input, ctx) {
+  async handler(rawInput, ctx) {
+    const input = rawInput.kind === "connect" ? { ...rawInput, kind: "connection" } : rawInput;
     const ed = editing(ctx);
     const need = (k: string) => {
       if (typeof input[k] !== "string" || input[k] === "") throw new ToolError(`A ${String(input.kind)} relationship needs \`${k}\`.`);

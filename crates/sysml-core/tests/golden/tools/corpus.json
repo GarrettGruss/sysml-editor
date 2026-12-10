@@ -2022,7 +2022,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "subsetting"
     ],
@@ -2056,7 +2056,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -2109,7 +2109,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "subsetting"
     ],
@@ -2143,7 +2143,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -2229,9 +2229,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Dynamics::Position::x to Dynamics::StraightLineVehicleDynamics::v_out: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Dynamics::Position::x to Dynamics::StraightLineVehicleDynamics::v_out: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -2316,9 +2316,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Dynamics::StraightLineVehicleDynamics::v_out to Dynamics::dyn1::tp: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Dynamics::StraightLineVehicleDynamics::v_out to Dynamics::dyn1::tp: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -2402,9 +2402,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Dynamics::dyn1::tp to Dynamics::dyn2::vel::dt: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Dynamics::dyn1::tp to Dynamics::dyn2::vel::dt: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -6259,7 +6259,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# DoDAF documents from a SysML v2 model\n\n## Alpha software: report what you find\n\nThe SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or draw, layouts that read badly, tools that refuse or return less than you need. Do not silently work around a deficiency. When you notice one, report it to the user in your final answer. File a GitHub issue on https://github.com/GarrettGruss/sysml-editor only if the user asks you to; never file one on your own. If the user asks:\n\n1. Search first (`gh issue list --repo GarrettGruss/sysml-editor --search \"<words>\"`); add a comment to a matching issue instead of opening a duplicate.\n2. Tell the user what you plan to file, since an issue is public.\n3. Title it `fix(<area>): …` or `feat(<area>): …`. In the body give the editor version, the current behavior, the expected behavior, and a minimal example: a small `.sysml` file and, for diagrams, the `.sysmld` file, plus the steps to see it.\n4. File with `gh issue create --repo GarrettGruss/sysml-editor`, then give the user the issue link and carry on with the task.\n\nRead and edit the model with the `sysml` command line, as the `sysml-modeling` skill teaches (it lists the `sysml_create_relationship` parameters per kind). Rarely needed detail is in the `sysml-dodaf-reference` skill (`sysml_guide` topic). `sysml_dodaf_generate` is a model tool, so run it with `sysml tool sysml_dodaf_generate --args '{\"root\":\"<package>\",\"plan\":true}' --format json` (or over MCP). `sysml_ui_command` needs the live VS Code session and is MCP-only.\n\n## The idea\n\nThe generator never guesses. It picks elements only by metadata annotations from the DoDAF library (`DoDAF.sysml`) and reports what is missing. Tag first, plan, fill the gaps, then generate.\n\n## Steps\n\n1. **Library.** Either route copies `DoDAF.sysml` into the workspace and never overwrites: call `sysml_dodaf_generate` with `addLibrary: true`, or run the command `sysml.dodaf.addLibrary` (`SysML: Add DoDAF Library`) with `sysml_ui_command` (needs the setting `sysml.agent.uiControl`) or ask the user to run it. A just-copied file can take a moment to be indexed, so `sysml_list_files` may not show it at once. No tool adds an import: the first DoDAF tag you add (`metadata` on `sysml_create_element` or `addMetadata` on `sysml_set_element_properties`) adds `private import DoDAF::*;` to the package automatically. Check with `sysml_get_element` on the package, or `sysml_validate` (an unresolved `DoDAF::` name means the import is missing).\n2. **Tag.** Annotate elements, for example `#OperationalPerformer part dispatcher;`, `#OperationalActivity action HandleIncident { ... }`, `#System part callSystem : CallSystem;`. Put `@ArchitectureDescription { purpose = \"...\"; scope = \"...\"; dateModified = \"YYYY-MM-DD\"; }` (AV-1 shows `dateModified`; leave it out and the field is empty) in the root package and `@Vision { text = \"...\"; }` in each `#Capability`. Use `sysml_create_element`, `sysml_set_element_properties` (documentation) and `sysml_create_relationship` (`connection`, `message`, `succession`). Give every tagged element a `doc`.\n   - Tag and relate with the tools, never by hand-editing `.sysml`: `metadata` on `sysml_create_element` (`[{ name: \"Capability\", hash: true }, { name: \"Vision\", values: { text: \"...\" } }]`) and `addMetadata` / `removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `ref: true` on `sysml_create_element` adds a `ref item std : Standard;` usage; `sysml_create_relationship` with `kind: \"allocate\"` (`source`, `target`) and `kind: \"flow\"` (`owner`, `from`, `to`, `itemType`, `name`, `documentation`) writes `allocate a to b;` and `flow n of T from a to b { doc ... }`. Example: `sysml_create_element { owner: \"M::Ops\", kind: \"part def\", name: \"Dispatcher\", metadata: [{ name: \"OperationalPerformer\", hash: true }], documentation: \"...\" }`.\n   - Tag definitions or usages: a usage typed by a tagged definition counts as tagged (tag the definition once); tag a usage only for a one-off. `sysml_get_element` lists an element's `metadata` (its tags). Tagged container actions do not cause gaps. To change an element's kind, `sysml_repair_element` `replace` refuses: delete and recreate it with the right kind and tags.\n   - Messages and flows (OV-6c, SV-10c, SV-1, SV-2): own each `message` by a part that is, or contains, a tagged performer or system; put `flow`/`connection` statements in the part that owns both ends; create messages one at a time, in order; a flow and a message in one owner cannot share a name. Details: `sysml_guide` topic `sysml-dodaf-reference`, section \"Messages, flows and connections\".\n   - Attribute types may be `ScalarValues::String`, `ScalarValues::Integer` and so on (DIV-2 attributes need a type).\n   - Avoid SysML keywords as usage names (for example `assign`, `send`, `accept`, `start`, `done`): a keyword-named usage is written with a quoted name (`'assign'`) and is awkward to refer to; choose another name.\n   - `metadata` on `sysml_create_relationship` (`kind` flow, allocate or connection) tags the new statement in the same call (`#OperationalExchange`); `value` works only on attribute usages. To set a standard's id (StdV-1 reads the `id` attribute, then `identifier`, then the short name), create the attribute inside the standard's item def: `sysml_create_element { owner: \"M::Standards::Nena\", kind: \"attribute\", name: \"id\", value: \"NENA-i3\" }` (text without quotes; not on the `ref item` usage and not with kind `item`). Change it later with `sysml_set_element_properties` on that attribute.\n   - Give every usage a `doc`. Put the systems or performers in one `part def` container that owns their `connection`, `flow` and `message` statements, and declare one `part` typed by it. Details: reference, section \"Containers and documentation\".\n   - CV-2: relate capabilities with `:>` (a parent capability), e.g. `part def Child :> Parent`, so the view shows a hierarchy; the diagram shows only the capabilities.\n   - SV-4: link functions with a package-level `flow`, and allocate each function to its system. StdV-1: a `#Standard` item def cited by a `ref item` owned by a part def or part (never a package). Details: reference, section \"SV-4, StdV-1 and the `ref item` citation\".\n   - Capture measurable needs from the source (for example \"dispatch within N seconds of call answer\") as `requirement def` / `requirement` elements (`sysml_create_requirement` takes `id` and `documentation` in one call) and link each with `sysml_create_relationship` `kind: \"satisfy\"` to the performer, system or function that meets it; prefer requirements satisfied by systems (`satisfy <req> by <system>`), since SV-5 traceability and the requirements view read those. Keep `@Vision` for capability intent only; a quantified need belongs in a requirement so it is traceable.\n   - Tag per view: AV-1 `@ArchitectureDescription`; CV-1/CV-2 `@Capability`; OV-1/OV-2/OV-6c `@OperationalPerformer`; OV-4 `@Organization`; OV-5a/OV-5b `@OperationalActivity`; SV-1/SV-2/SV-10c `@System`; SV-4 `@SystemFunction`; SV-5a `allocate <function> to <activity>;`; StdV-1 `@Standard`; DIV-2 `item def` with typed attributes. The reference has the full rules for each.\n3. **Plan.** Call `sysml_dodaf_generate` with `{ \"root\": \"<package>\", \"plan\": true }`. It writes nothing. Read `missing` (annotation definitions no element uses, per view) and `gaps` (model problems such as an element without documentation, an activity not allocated to a function), and the per-view `status`. Also read each view entry's `notes`: they flag things `gaps` and `missing` do not, such as an SV-2 note about flows with no matching SV-4 function flow.\n4. **Fill the gaps.** Tag or document what is missing, or tell the user a view is intentionally empty. Plan again until the lists are acceptable. Do not invent content to silence a gap; ask the user. The SV views (SV-1, SV-2, SV-10c, SV-1 structure) describe how systems interact, so the model needs at least two systems connected by interfaces (`connection`) with resource flows and messages. Decomposing the named system into the subsystems its stated functions imply is normal modelling, not invention: \"an emergency dispatch system that takes 911 calls and sends responders\" becomes a call-handling system and a dispatch system under a common parent (composition and specialisation), with an interface and a flow between them. The no-invention rule still applies to what the input does not imply: organizations, standards, numbers, requirements and attribute values.\n5. **Generate.** Call it without `plan` (optionally `folder`, `views`, `format` svg or png, `overwrite`). It writes `<folder>/<Root>.md` (default `docs/dodaf`) and images in `<folder>/images/`, and creates diagram files beside the root's source named `<Root>-<VIEW>.sysmld`. An existing `.sysmld` is never rewritten, so a hand-arranged diagram is kept; a document and images the tool wrote earlier (marked `<!-- generated by sysml_dodaf_generate -->`) are replaced, but any other existing file in the folder makes the call fail unless you pass `overwrite: true`, which you should set only when the user agrees. With `views`, only those sections of an existing generated document are updated and the others are kept; a document the tool did not write is refused unless `overwrite: true`. With `refresh: true`, diagrams are recreated from the model: one open in an editor without unsaved changes is recreated and reloaded in place, one with unsaved changes is kept and reported as a gap (save or close it, then refresh again).\n6. **Review.** Read the document and `sysml_read_diagram` for the diagrams. Check skipped or empty views, image notes such as \"image not exported\", and that tables say what the user meant. Report remaining gaps to the user.\n\n## Rules\n\n- The tool is refused in an untrusted workspace (`plan: true` still works). Tell the user to trust the workspace; do not look for a way around it.\n- Keep each view's diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) named consistently, e.g. `SV-4-<Function>`; sequence diagrams show only lifelines that send or receive a message. After creating diagrams, run `sysml_validate` and act on diagram-size warnings.\n- Folder paths are workspace-relative. Do not point `folder` at a directory holding files you want to keep: files the tool wrote are replaced and others are refused without `overwrite: true`.\n- Report editor deficiencies you hit (a view that cannot be drawn, a wrong table) to the user; file an issue only if they ask, as described above.\n\n\nParallel `sysml_create_element` calls on one file are safe: the editor applies edits one at a time. Only messages (and anything that refers to an element created in the same batch, such as a relationship to it) need sequencing: create the elements first, then the messages.\n"
+    "text": "# DoDAF documents from a SysML v2 model\n\n## Alpha software: report what you find\n\nThe SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or draw, layouts that read badly, tools that refuse or return less than you need. Do not silently work around a deficiency. When you notice one, report it to the user in your final answer. File a GitHub issue on https://github.com/GarrettGruss/sysml-editor only if the user asks you to; never file one on your own. If the user asks:\n\n1. Search first (`gh issue list --repo GarrettGruss/sysml-editor --search \"<words>\"`); add a comment to a matching issue instead of opening a duplicate.\n2. Tell the user what you plan to file, since an issue is public.\n3. Title it `fix(<area>): …` or `feat(<area>): …`. In the body give the editor version, the current behavior, the expected behavior, and a minimal example: a small `.sysml` file and, for diagrams, the `.sysmld` file, plus the steps to see it.\n4. File with `gh issue create --repo GarrettGruss/sysml-editor`, then give the user the issue link and carry on with the task.\n\nRead and edit the model with the `sysml` command line, as the `sysml-modeling` skill teaches (it lists the `sysml_create_relationship` parameters per kind). Rarely needed detail is in the `sysml-dodaf-reference` skill (`sysml_guide` topic). `sysml_dodaf_generate` is a model tool, so run it with `sysml tool sysml_dodaf_generate --args '{\"root\":\"<package>\",\"plan\":true}' --format json` (or over MCP). `sysml_ui_command` needs the live VS Code session and is MCP-only.\n\n## The idea\n\nThe generator never guesses. It picks elements only by metadata annotations from the DoDAF library (`DoDAF.sysml`) and reports what is missing. Tag first, plan, fill the gaps, then generate.\n\n## Steps\n\n1. **Library.** Call `sysml_dodaf_generate` with `addLibrary: true` (never overwrites; or ask the user to run `SysML: Add DoDAF Library`). No tool adds an import: the first DoDAF tag you add writes `private import DoDAF::*;` automatically. Check with `sysml_get_element` on the package or `sysml_validate` (an unresolved `DoDAF::` name means it is missing).\n2. **Tag.** Annotate elements, for example `#OperationalPerformer part dispatcher;`, `#OperationalActivity action HandleIncident { ... }`, `#System part callSystem : CallSystem;`. Put `@ArchitectureDescription { purpose = \"...\"; scope = \"...\"; dateModified = \"YYYY-MM-DD\"; }` (AV-1 shows `dateModified`; leave it out and the field is empty) in the root package and `@Vision { text = \"...\"; }` in each `#Capability`. Use `sysml_create_element`, `sysml_set_element_properties` (documentation) and `sysml_create_relationship` (`connection`, `message`, `succession`). Give every tagged element a `doc`.\n   - Tag and relate with the tools, never by hand-editing `.sysml`: `metadata` on `sysml_create_element` (`[{ name: \"Capability\", hash: true }]`) or `addMetadata` on `sysml_set_element_properties`; `sysml_create_relationship` kinds `allocate`, `flow`, `message`, `connection`. Tag a definition once (usages typed by it count). Avoid SysML keywords as names; use `ScalarValues::String` etc. for attribute types. More in the reference, \"Tagging details\".\n   - Messages and flows (OV-6c, SV-10c, SV-1, SV-2): own each `message` by a part that is, or contains, a tagged performer or system; put `flow`/`connection` statements in the part that owns both ends; create messages one at a time, in order; a flow and a message in one owner cannot share a name. Details: `sysml_guide` topic `sysml-dodaf-reference`, section \"Messages, flows and connections\".\n   - Give every usage a `doc`. Put the systems or performers in one `part def` container that owns their `connection`, `flow` and `message` statements, and declare one `part` typed by it. Details: reference, section \"Containers and documentation\".\n   - SV-4: link functions with a package-level `flow`, and allocate each function to its system. StdV-1: a `#Standard` item def cited by a `ref item` owned by a part def or part (never a package). Details: reference, section \"SV-4, StdV-1 and the `ref item` citation\".\n   - Put measurable needs from the source in `requirement` elements (`sysml_create_requirement`) linked with `sysml_create_relationship` `kind: \"satisfy\"` to the system that meets them; keep `@Vision` for capability intent. CV-2 capability hierarchy uses `:>`.\n   - Tag per view: AV-1 `@ArchitectureDescription`; CV-1/CV-2 `@Capability`; OV-1/OV-2/OV-6c `@OperationalPerformer`; OV-4 `@Organization`; OV-5a/OV-5b `@OperationalActivity`; SV-1/SV-2/SV-10c `@System`; SV-4 `@SystemFunction`; SV-5a `allocate <function> to <activity>;`; StdV-1 `@Standard`; DIV-2 `item def` with typed attributes. The reference has the full rules for each.\n3. **Plan.** Call `sysml_dodaf_generate` with `{ \"root\": \"<package>\", \"plan\": true }` (writes nothing). Read `missing`, `gaps`, each view's `status` and `notes`. Details: reference, \"Plan step in full\".\n4. **Fill the gaps.** Tag or document what is missing, or tell the user a view is intentionally empty; plan again. Do not invent content to silence a gap; ask the user. SV views need at least two systems joined by `connection` with flows and messages; decomposing the named system into the subsystems its functions imply is normal modelling, but organizations, standards, numbers, requirements and values the input does not imply are not. Details: reference, \"Gap handling in full\".\n5. **Generate.** Call `sysml_dodaf_generate` without `plan` (options `folder`, `views`, `format`, `overwrite`, `refresh`). It writes `docs/dodaf/<Root>.md`, images and `<Root>-<VIEW>.sysmld` diagrams; a file it did not write makes the call fail unless `overwrite: true`, which you set only when the user agrees. Details: reference, \"Generate step in full\".\n6. **Review.** Read the document and `sysml_read_diagram` for the diagrams. Check skipped or empty views, image notes such as \"image not exported\", and that tables say what the user meant. Report remaining gaps to the user.\n\n## Rules\n\n- The tool is refused in an untrusted workspace (`plan: true` still works). Tell the user to trust the workspace; do not look for a way around it.\n- Keep each view's diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) named consistently, e.g. `SV-4-<Function>`; sequence diagrams show only lifelines that send or receive a message. After creating diagrams, run `sysml_validate` and act on diagram-size warnings.\n- Folder paths are workspace-relative. Do not point `folder` at a directory holding files you want to keep: files the tool wrote are replaced and others are refused without `overwrite: true`.\n- Report editor deficiencies you hit (a view that cannot be drawn, a wrong table) to the user; file an issue only if they ask, as described above.\n"
    }
   },
   {
@@ -6270,7 +6270,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# DoDAF reference detail\n\nCompanion to the `sysml-dodaf` skill; the same rules apply. Each section is moved out of the main skill unchanged, except that the relationship kind `connection` is written `connection`.\n\n## Messages, flows and connections (OV-6c, SV-1, SV-2, SV-10c)\n\nMessages (OV-6c, SV-10c): the `message` must be owned by a part that is, or contains, a tagged performer/system (or the root package); create it with `sysml_create_relationship` `kind: \"message\"` and `owner` set to that part. Put `flow`/`connection` statements in the part that owns both ends. SV-1 draws only `connection` statements and interfaces between the systems; without any it has no edges and looks like SV-2, so add them. OV-1 shows the `connection` statements between performers; SV-2 needs `flow` statements between the systems (connects alone, as in SV-1, give it no exchanges). Create messages one at a time (sequentially, never in parallel tool calls): message order is the event order, and parallel calls do not keep it. A flow and a message in one owner cannot share a name (SysML names are unique per owner): suffix them, for example flow `callData`, message `callDataMsg`. SV-1 generates a second diagram, `SV-1-Structure`, and system specialisations (`part def X :> Y`) appear there. For a meaningful SV-1 structure, declare a system specialisation (for example `part def DispatchSystem :> EmergencySystem`) so the diagram has hierarchy to show. The generated views list has its own image entry for `SV-1-Structure`, and the document gives it a heading and caption. Standard citations (`ref item`) are left out of SV-1 and SV-2. In OV-2 a pair of performers that has a flow is drawn with the flow arrows only; its `connection` line is left out (it stays in the model, SV-1 and the tables), and a pair with a connect and no flow keeps the line. SV-2 draws flows only.\n\n## Containers and documentation\n\nGive every usage a `doc`, even usages typed by a tagged definition (OV-5a falls back to the definition's doc for an undocumented usage, but other views and the plan flag it). Put the systems or performers in one `part def` container (for example `part def DispatchSystems { part a : A; part b : B; connect a to b; flow ...; message ...; }`) and declare one `part` typed by it. That container owns the `connection`, `flow` and `message` statements for OV-1, OV-2, OV-6c, SV-1, SV-2 and SV-10c. Systems that are parts of an untyped usage get no SV-1 composition edges (the plan reports a gap). SV-10c shows only the systems that exchange messages; a system that has flows but no `message` is left out (the plan notes it). AV-1 shows Viewpoint and Date created only when `@ArchitectureDescription` sets `viewpointName` and `dateCreated`.\n\n## SV-4, StdV-1 and the `ref item` citation\n\nSV-4: link functions with a package-level `flow` between the functions (`sysml_create_relationship` `kind: \"flow\"`), not a succession; allocate each function to its system (`allocate <function> to <system>;`, the system being a tagged part or part def), and it is drawn inside that system. StdV-1: a `#Standard` item def cited by `ref item x : Def` counts as cited, and its `id` counts. The `ref item` must be owned by the citing definition or usage (a `part def` or `part`), never by a package: `sysml_create_element` with `ref: true` on a package owner fails with \"A ref usage can only be added to a definition or a usage\". Example: `sysml_create_element { owner: \"M::Systems::CallSystem\", kind: \"item\", ref: true, name: \"nena\", type: \"M::Standards::Nena\" }` (`CallSystem` is a `part def`).\n\n## Tags per view\n\nAV-1 package doc plus `@ArchitectureDescription`; CV-1 and CV-2 `@Capability`; OV-1, OV-2, OV-6c `@OperationalPerformer` (OV-2 flows `@OperationalExchange`); OV-4 `@Organization` (nested usages show as `usage : Type`; list the performers an organization contains by nesting parts in it, e.g. `#Organization part def Psap { part callTaker : CallTaker; }`; parts typed by a tagged performer and nested organizations appear under it, otherwise organizations are a flat list; give each nested usage a `doc` too, or OV-4 reports a gap for it); OV-5a and OV-5b `@OperationalActivity` (tag the container activity, the top `action def` or `action`: OV-5a lists it with every action nested in it, tagged or not, and OV-5b draws one diagram per outermost action that holds a tagged action, so the steps need no tag; tagging only a step still draws the diagram of its outermost action, but OV-5a then lists the steps as separate trees without the container; OV-5b draws each diagram from the outermost action's child actions and their successions and flows, so give each activity steps: a parent `action def` with child `action`s joined by `first a then b;` and `flow of Item from a to b;`; an activity with no steps is reported as an OV-5b gap and no diagram is drawn; OV-5a and SV-5a list the tagged action def, with a usage's own name in parentheses; an `allocate <function> to <container>.<step>;` to an untagged step of a tagged container is listed in SV-5a as that step (the container is then left out), but an allocate target that is untagged and not inside a tagged activity is an SV-5a gap: tag it `#OperationalActivity`; AV-2 rows are sorted alphabetically by name; AV-2 leaves out untagged part defs that only own connects, flows and messages, and untagged flows everywhere; tagged `@OperationalExchange` flows are listed; flows whose name differs from their item show `name : Item` labels in OV-2 and SV-2); SV-1, SV-2, SV-10c `@System`; SV-4 `@SystemFunction`; SV-5a `allocate <function> to <activity>;` (a function allocated both to a system for SV-4 and to an activity for SV-5a needs two `allocate` calls, one for each target) (direction: function to activity, never activity to function; the SV-5a section also includes requirements traceability, so link requirements with `satisfy`, and give each requirement an id with a short name (`requirement <REQ-1> AnswerWithinTenSeconds { ... }`) or `attribute id = \"REQ-1\";`, which fills the Id column; a container activity or function is left out of the matrix when its children are listed); StdV-1 `@Standard` cited by a `ref`; DIV-2 `item def` with typed attributes.\n\nOptional `@OV1Graphic { path = \"art/ov1.png\"; }` links your own OV-1 picture instead of a drawing.\n"
+    "text": "# DoDAF reference detail\n\nCompanion to the `sysml-dodaf` skill; the same rules apply. Each section is moved out of the main skill unchanged, except that the relationship kind `connection` is written `connection`.\n\n## Messages, flows and connections (OV-6c, SV-1, SV-2, SV-10c)\n\nMessages (OV-6c, SV-10c): the `message` must be owned by a part that is, or contains, a tagged performer/system (or the root package); create it with `sysml_create_relationship` `kind: \"message\"` and `owner` set to that part. Put `flow`/`connection` statements in the part that owns both ends. SV-1 draws only `connection` statements and interfaces between the systems; without any it has no edges and looks like SV-2, so add them. OV-1 shows the `connection` statements between performers; SV-2 needs `flow` statements between the systems (connects alone, as in SV-1, give it no exchanges). Create messages one at a time (sequentially, never in parallel tool calls): message order is the event order, and parallel calls do not keep it. A flow and a message in one owner cannot share a name (SysML names are unique per owner): suffix them, for example flow `callData`, message `callDataMsg`. SV-1 generates a second diagram, `SV-1-Structure`, and system specialisations (`part def X :> Y`) appear there. For a meaningful SV-1 structure, declare a system specialisation (for example `part def DispatchSystem :> EmergencySystem`) so the diagram has hierarchy to show. The generated views list has its own image entry for `SV-1-Structure`, and the document gives it a heading and caption. Standard citations (`ref item`) are left out of SV-1 and SV-2. In OV-2 a pair of performers that has a flow is drawn with the flow arrows only; its `connection` line is left out (it stays in the model, SV-1 and the tables), and a pair with a connect and no flow keeps the line. SV-2 draws flows only.\n\n## Containers and documentation\n\nGive every usage a `doc`, even usages typed by a tagged definition (OV-5a falls back to the definition's doc for an undocumented usage, but other views and the plan flag it). Put the systems or performers in one `part def` container (for example `part def DispatchSystems { part a : A; part b : B; connect a to b; flow ...; message ...; }`) and declare one `part` typed by it. That container owns the `connection`, `flow` and `message` statements for OV-1, OV-2, OV-6c, SV-1, SV-2 and SV-10c. Systems that are parts of an untyped usage get no SV-1 composition edges (the plan reports a gap). SV-10c shows only the systems that exchange messages; a system that has flows but no `message` is left out (the plan notes it). AV-1 shows Viewpoint and Date created only when `@ArchitectureDescription` sets `viewpointName` and `dateCreated`.\n\n## SV-4, StdV-1 and the `ref item` citation\n\nSV-4: link functions with a package-level `flow` between the functions (`sysml_create_relationship` `kind: \"flow\"`), not a succession; allocate each function to its system (`allocate <function> to <system>;`, the system being a tagged part or part def), and it is drawn inside that system. StdV-1: a `#Standard` item def cited by `ref item x : Def` counts as cited, and its `id` counts. The `ref item` must be owned by the citing definition or usage (a `part def` or `part`), never by a package: `sysml_create_element` with `ref: true` on a package owner fails with \"A ref usage can only be added to a definition or a usage\". Example: `sysml_create_element { owner: \"M::Systems::CallSystem\", kind: \"item\", ref: true, name: \"nena\", type: \"M::Standards::Nena\" }` (`CallSystem` is a `part def`).\n\n## Tags per view\n\nAV-1 package doc plus `@ArchitectureDescription`; CV-1 and CV-2 `@Capability`; OV-1, OV-2, OV-6c `@OperationalPerformer` (OV-2 flows `@OperationalExchange`); OV-4 `@Organization` (nested usages show as `usage : Type`; list the performers an organization contains by nesting parts in it, e.g. `#Organization part def Psap { part callTaker : CallTaker; }`; parts typed by a tagged performer and nested organizations appear under it, otherwise organizations are a flat list; give each nested usage a `doc` too, or OV-4 reports a gap for it); OV-5a and OV-5b `@OperationalActivity` (tag the container activity, the top `action def` or `action`: OV-5a lists it with every action nested in it, tagged or not, and OV-5b draws one diagram per outermost action that holds a tagged action, so the steps need no tag; tagging only a step still draws the diagram of its outermost action, but OV-5a then lists the steps as separate trees without the container; OV-5b draws each diagram from the outermost action's child actions and their successions and flows, so give each activity steps: a parent `action def` with child `action`s joined by `first a then b;` and `flow of Item from a to b;`; an activity with no steps is reported as an OV-5b gap and no diagram is drawn; OV-5a and SV-5a list the tagged action def, with a usage's own name in parentheses; an `allocate <function> to <container>.<step>;` to an untagged step of a tagged container is listed in SV-5a as that step (the container is then left out), but an allocate target that is untagged and not inside a tagged activity is an SV-5a gap: tag it `#OperationalActivity`; AV-2 rows are sorted alphabetically by name; AV-2 leaves out untagged part defs that only own connects, flows and messages, and untagged flows everywhere; tagged `@OperationalExchange` flows are listed; flows whose name differs from their item show `name : Item` labels in OV-2 and SV-2); SV-1, SV-2, SV-10c `@System`; SV-4 `@SystemFunction`; SV-5a `allocate <function> to <activity>;` (a function allocated both to a system for SV-4 and to an activity for SV-5a needs two `allocate` calls, one for each target) (direction: function to activity, never activity to function; the SV-5a section also includes requirements traceability, so link requirements with `satisfy`, and give each requirement an id with a short name (`requirement <REQ-1> AnswerWithinTenSeconds { ... }`) or `attribute id = \"REQ-1\";`, which fills the Id column; a container activity or function is left out of the matrix when its children are listed); StdV-1 `@Standard` cited by a `ref`; DIV-2 `item def` with typed attributes.\n\nOptional `@OV1Graphic { path = \"art/ov1.png\"; }` links your own OV-1 picture instead of a drawing.\n\n## Tagging details\n\nTag and relate with the tools, never by hand-editing `.sysml`: `metadata` on `sysml_create_element` (`[{ name: \"Capability\", hash: true }, { name: \"Vision\", values: { text: \"...\" } }]`) and `addMetadata` / `removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `ref: true` on `sysml_create_element` adds a `ref item std : Standard;` usage; `sysml_create_relationship` with `kind: \"allocate\"` (`source`, `target`) and `kind: \"flow\"` (`owner`, `from`, `to`, `itemType`, `name`, `documentation`) writes `allocate a to b;` and `flow n of T from a to b { doc ... }`. Example: `sysml_create_element { owner: \"M::Ops\", kind: \"part def\", name: \"Dispatcher\", metadata: [{ name: \"OperationalPerformer\", hash: true }], documentation: \"...\" }`.\n\nTag definitions or usages: a usage typed by a tagged definition counts as tagged (tag the definition once); tag a usage only for a one-off. `sysml_get_element` lists an element's `metadata` (its tags). Tagged container actions do not cause gaps. To change an element's kind, `sysml_repair_element` `replace` refuses: delete and recreate it with the right kind and tags.\n\nAttribute types may be `ScalarValues::String`, `ScalarValues::Integer` and so on (DIV-2 attributes need a type).\n\nAvoid SysML keywords as usage names (for example `assign`, `send`, `accept`, `start`, `done`): a keyword-named usage is written with a quoted name (`'assign'`) and is awkward to refer to; choose another name.\n\n`metadata` on `sysml_create_relationship` (`kind` flow, allocate or connection) tags the new statement in the same call (`#OperationalExchange`); `value` works only on attribute usages. To set a standard's id (StdV-1 reads the `id` attribute, then `identifier`, then the short name), create the attribute inside the standard's item def: `sysml_create_element { owner: \"M::Standards::Nena\", kind: \"attribute\", name: \"id\", value: \"NENA-i3\" }` (text without quotes; not on the `ref item` usage and not with kind `item`). Change it later with `sysml_set_element_properties` on that attribute.\n\nCV-2: relate capabilities with `:>` (a parent capability), e.g. `part def Child :> Parent`, so the view shows a hierarchy; the diagram shows only the capabilities.\n\nCapture measurable needs from the source (for example \"dispatch within N seconds of call answer\") as `requirement def` / `requirement` elements (`sysml_create_requirement` takes `id` and `documentation` in one call) and link each with `sysml_create_relationship` `kind: \"satisfy\"` to the performer, system or function that meets it; prefer requirements satisfied by systems (`satisfy <req> by <system>`), since SV-5 traceability and the requirements view read those. Keep `@Vision` for capability intent only; a quantified need belongs in a requirement so it is traceable.\n\n## Library step in full\n\n**Library.** Either route copies `DoDAF.sysml` into the workspace and never overwrites: call `sysml_dodaf_generate` with `addLibrary: true`, or run the command `sysml.dodaf.addLibrary` (`SysML: Add DoDAF Library`) with `sysml_ui_command` (needs the setting `sysml.agent.uiControl`) or ask the user to run it. A just-copied file can take a moment to be indexed, so `sysml_list_files` may not show it at once. No tool adds an import: the first DoDAF tag you add (`metadata` on `sysml_create_element` or `addMetadata` on `sysml_set_element_properties`) adds `private import DoDAF::*;` to the package automatically. Check with `sysml_get_element` on the package, or `sysml_validate` (an unresolved `DoDAF::` name means the import is missing).\n\n## Plan step in full\n\n**Plan.** Call `sysml_dodaf_generate` with `{ \"root\": \"<package>\", \"plan\": true }`. It writes nothing. Read `missing` (annotation definitions no element uses, per view) and `gaps` (model problems such as an element without documentation, an activity not allocated to a function), and the per-view `status`. Also read each view entry's `notes`: they flag things `gaps` and `missing` do not, such as an SV-2 note about flows with no matching SV-4 function flow.\n\n## Gap handling in full\n\n**Fill the gaps.** Tag or document what is missing, or tell the user a view is intentionally empty. Plan again until the lists are acceptable. Do not invent content to silence a gap; ask the user. The SV views (SV-1, SV-2, SV-10c, SV-1 structure) describe how systems interact, so the model needs at least two systems connected by interfaces (`connection`) with resource flows and messages. Decomposing the named system into the subsystems its stated functions imply is normal modelling, not invention: \"an emergency dispatch system that takes 911 calls and sends responders\" becomes a call-handling system and a dispatch system under a common parent (composition and specialisation), with an interface and a flow between them. The no-invention rule still applies to what the input does not imply: organizations, standards, numbers, requirements and attribute values.\n\n## Generate step in full\n\n**Generate.** Call it without `plan` (optionally `folder`, `views`, `format` svg or png, `overwrite`). It writes `<folder>/<Root>.md` (default `docs/dodaf`) and images in `<folder>/images/`, and creates diagram files beside the root's source named `<Root>-<VIEW>.sysmld`. An existing `.sysmld` is never rewritten, so a hand-arranged diagram is kept; a document and images the tool wrote earlier (marked `<!-- generated by sysml_dodaf_generate -->`) are replaced, but any other existing file in the folder makes the call fail unless you pass `overwrite: true`, which you should set only when the user agrees. With `views`, only those sections of an existing generated document are updated and the others are kept; a document the tool did not write is refused unless `overwrite: true`. With `refresh: true`, diagrams are recreated from the model: one open in an editor without unsaved changes is recreated and reloaded in place, one with unsaved changes is kept and reported as a gap (save or close it, then refresh again).\n\n## Concurrency\n\nParallel `sysml_create_element` calls on one file are safe: the editor applies edits one at a time. Only messages (and anything that refers to an element created in the same batch, such as a relationship to it) need sequencing: create the elements first, then the messages.\n"
    }
   },
   {
@@ -9369,9 +9369,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from AHFNorway::APISService::intrfce_protocol to AHFNorway::Publish: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from AHFNorway::APISService::intrfce_protocol to AHFNorway::Publish: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -9456,9 +9456,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from AHFNorway::Publish to AHFNorway::CallGiveItems::itms: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from AHFNorway::Publish to AHFNorway::CallGiveItems::itms: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -9543,9 +9543,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from AHFNorway::CallGiveItems::itms to AHFNorway::AHFNorway_LocalCloudDD::TellUConsumer::TellUbehavior::Wait: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from AHFNorway::CallGiveItems::itms to AHFNorway::AHFNorway_LocalCloudDD::TellUConsumer::TellUbehavior::Wait: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -9630,9 +9630,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from AHFNorway::AHFNorway_LocalCloudDD::TellUConsumer::TellUbehavior::Wait to AHFNorway::AHFNorway_LocalCloudDD::APISProducer::giveItems::ack: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from AHFNorway::AHFNorway_LocalCloudDD::TellUConsumer::TellUbehavior::Wait to AHFNorway::AHFNorway_LocalCloudDD::APISProducer::giveItems::ack: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -9717,9 +9717,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from AHFNorway::AHFNorway_LocalCloudDD::APISProducer::giveItems::ack to AHFNorway::AHFNorway_LocalCloudDD::APISConsumer::MQTT_APISP::Idle: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from AHFNorway::AHFNorway_LocalCloudDD::APISProducer::giveItems::ack to AHFNorway::AHFNorway_LocalCloudDD::APISConsumer::MQTT_APISP::Idle: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -16758,9 +16758,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ProductSelection_UnownedEnds_SysML::ShoppingCart::selectedProducts to ProductSelection_UnownedEnds_SysML::ProductSelection: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ProductSelection_UnownedEnds_SysML::ShoppingCart::selectedProducts to ProductSelection_UnownedEnds_SysML::ProductSelection: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -16845,9 +16845,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ProductSelection_UnownedEnds_SysML::ProductSelection to ProductSelection_UnownedEnds_SysML::SingleProductSelection: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ProductSelection_UnownedEnds_SysML::ProductSelection to ProductSelection_UnownedEnds_SysML::SingleProductSelection: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -16932,9 +16932,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ProductSelection_UnownedEnds_SysML::SingleProductSelection to ProductSelection_UnownedEnds_SysML::OnlineCustomer: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ProductSelection_UnownedEnds_SysML::SingleProductSelection to ProductSelection_UnownedEnds_SysML::OnlineCustomer: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -17019,9 +17019,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ProductSelection_UnownedEnds_SysML::OnlineCustomer to ProductSelection_UnownedEnds_SysML::OnlineCustomer::ps1: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ProductSelection_UnownedEnds_SysML::OnlineCustomer to ProductSelection_UnownedEnds_SysML::OnlineCustomer::ps1: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -17106,9 +17106,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ProductSelection_UnownedEnds_SysML::OnlineCustomer::ps1 to ProductSelection_UnownedEnds_SysML::OnlineCustomer::ps2::info: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ProductSelection_UnownedEnds_SysML::OnlineCustomer::ps1 to ProductSelection_UnownedEnds_SysML::OnlineCustomer::ps2::info: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -22733,9 +22733,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ExternalShapeRefExample::ExternalShapeRef::shapeIri to ExternalShapeRefExample::myBatteryUnit: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ExternalShapeRefExample::ExternalShapeRef::shapeIri to ExternalShapeRefExample::myBatteryUnit: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -22788,7 +22788,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "flow"
     ],
@@ -22822,7 +22822,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -22875,7 +22875,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding"
     ],
     "kinds": [
@@ -22908,7 +22908,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -22962,7 +22962,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "subsetting"
     ],
@@ -22996,7 +22996,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -23080,9 +23080,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ExternalShapeRefExample::myBatteryUnit::envelopingBoxBatteryUnit::height to ExternalShapeRefExample::ExternalShapeRef: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ExternalShapeRefExample::myBatteryUnit::envelopingBoxBatteryUnit::height to ExternalShapeRefExample::ExternalShapeRef: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -28918,9 +28918,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from AnalysisIndividualExample::VehicleQuantities::DistancePerVolumeUnit::distancePF to AnalysisIndividualExample::VehicleQuantities::DistancePerVolumeValue: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from AnalysisIndividualExample::VehicleQuantities::DistancePerVolumeUnit::distancePF to AnalysisIndividualExample::VehicleQuantities::DistancePerVolumeValue: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -29005,9 +29005,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from AnalysisIndividualExample::VehicleQuantities::DistancePerVolumeValue to AnalysisIndividualExample::VehicleModel::Vehicle::power: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from AnalysisIndividualExample::VehicleQuantities::DistancePerVolumeValue to AnalysisIndividualExample::VehicleModel::Vehicle::power: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -29092,9 +29092,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from AnalysisIndividualExample::VehicleModel::Vehicle::power to AnalysisIndividualExample::FuelEconomyAnalysisModel::FuelConsumption: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from AnalysisIndividualExample::VehicleModel::Vehicle::power to AnalysisIndividualExample::FuelEconomyAnalysisModel::FuelConsumption: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -29179,9 +29179,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from AnalysisIndividualExample::FuelEconomyAnalysisModel::FuelConsumption to AnalysisIndividualExample::FuelEconomyAnalysisModel::FuelEconomyAnalysis::calculatedFuelEconomy: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from AnalysisIndividualExample::FuelEconomyAnalysisModel::FuelConsumption to AnalysisIndividualExample::FuelEconomyAnalysisModel::FuelEconomyAnalysis::calculatedFuelEconomy: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -29235,7 +29235,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding"
     ],
     "kinds": [
@@ -29268,7 +29268,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -36557,7 +36557,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding"
     ],
     "kinds": [
@@ -36590,7 +36590,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -36644,7 +36644,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding"
     ],
     "kinds": [
@@ -36677,7 +36677,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -36731,7 +36731,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "subsetting"
     ],
@@ -36765,7 +36765,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -36818,7 +36818,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "subsetting"
     ],
@@ -36852,7 +36852,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -36936,9 +36936,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ServerSequenceOutsideRealization_3::Configuration::consumer_3::subscriptionPort::subscribe to ServerSequenceOutsideRealization_3::realization_2::producer::publish_source_event: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ServerSequenceOutsideRealization_3::Configuration::consumer_3::subscriptionPort::subscribe to ServerSequenceOutsideRealization_3::realization_2::producer::publish_source_event: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -43483,7 +43483,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "subsetting",
      "flow"
@@ -43518,7 +43518,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -43570,7 +43570,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "flow"
     ],
@@ -43604,7 +43604,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -43657,7 +43657,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "subsetting",
      "flow"
@@ -43692,7 +43692,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -43744,7 +43744,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "subsetting",
      "flow"
@@ -43779,7 +43779,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -43862,9 +43862,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from VehicleMasses::c::transmission to VehicleMasses: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from VehicleMasses::c::transmission to VehicleMasses: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -49941,9 +49941,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from HSUVRequirements::Load::FuelCapacity to HSUVRequirements::EcoFriendliness: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from HSUVRequirements::Load::FuelCapacity to HSUVRequirements::EcoFriendliness: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -50028,9 +50028,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from HSUVRequirements::EcoFriendliness to HSUVRequirements::Performance::Acceleration: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from HSUVRequirements::EcoFriendliness to HSUVRequirements::Performance::Acceleration: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -50115,9 +50115,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from HSUVRequirements::Performance::Acceleration to HSUVRequirements::Performance::Braking: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from HSUVRequirements::Performance::Acceleration to HSUVRequirements::Performance::Braking: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -50202,9 +50202,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from HSUVRequirements::Performance::Braking to HSUVRequirements::Ergonomics: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from HSUVRequirements::Performance::Braking to HSUVRequirements::Ergonomics: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -50288,9 +50288,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from HSUVRequirements::Ergonomics to HSUVRequirements: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from HSUVRequirements::Ergonomics to HSUVRequirements: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -56948,9 +56948,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ActionTest::a to ActionTest::S: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ActionTest::a to ActionTest::S: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -57035,9 +57035,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ActionTest::S to ActionTest::a2::s: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ActionTest::S to ActionTest::a2::s: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -57122,9 +57122,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ActionTest::a2::s to ActionTest::a2::snd: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ActionTest::a2::s to ActionTest::a2::snd: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -57209,9 +57209,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ActionTest::a2::snd to ActionTest::b::f: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ActionTest::a2::snd to ActionTest::b::f: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -57296,9 +57296,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ActionTest::b::f to ActionTest::c::c1: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ActionTest::b::f to ActionTest::c::c1: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -63261,9 +63261,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from CalculationExample::Vehicle to CalculationExample::vehicle::eng: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from CalculationExample::Vehicle to CalculationExample::vehicle::eng: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -63317,7 +63317,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding"
     ],
     "kinds": [
@@ -63350,7 +63350,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -63404,7 +63404,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "subsetting"
     ],
@@ -63438,7 +63438,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -63491,7 +63491,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding"
     ],
     "kinds": [
@@ -63524,7 +63524,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -63609,9 +63609,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from CalculationExample::vehicles to CalculationExample: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from CalculationExample::vehicles to CalculationExample: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -70842,9 +70842,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ConstraintTest::MassAnalysis::componentMasses to ConstraintTest::vehicle::rearAxleAssembly: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ConstraintTest::MassAnalysis::componentMasses to ConstraintTest::vehicle::rearAxleAssembly: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -70928,9 +70928,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ConstraintTest::vehicle::rearAxleAssembly to ConstraintTest::vehicle1b::massAnalysis: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ConstraintTest::vehicle::rearAxleAssembly to ConstraintTest::vehicle1b::massAnalysis: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -71016,9 +71016,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ConstraintTest::vehicle1b::massAnalysis to ConstraintTest::vehicle2a::massConstraint: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ConstraintTest::vehicle1b::massAnalysis to ConstraintTest::vehicle2a::massConstraint: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -71102,9 +71102,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from ConstraintTest::vehicle2a::massConstraint to ConstraintTest::MassAnalysis3::totalMass: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from ConstraintTest::vehicle2a::massConstraint to ConstraintTest::MassAnalysis3::totalMass: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -71158,7 +71158,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding"
     ],
     "kinds": [
@@ -71191,7 +71191,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -78327,9 +78327,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from IndividualTest::IO2::io to IndividualTest::I: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from IndividualTest::IO2::io to IndividualTest::I: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -78414,9 +78414,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from IndividualTest::I to IndividualTest::IP1: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from IndividualTest::I to IndividualTest::IP1: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -78501,9 +78501,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from IndividualTest::IP1 to IndividualTest::IP2: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from IndividualTest::IP1 to IndividualTest::IP2: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -78588,9 +78588,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from IndividualTest::IP2 to IndividualTest::AP1::a: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from IndividualTest::IP2 to IndividualTest::AP1::a: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -78677,9 +78677,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from IndividualTest::AP1::a to IndividualTest::IA2::a: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from IndividualTest::AP1::a to IndividualTest::IA2::a: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -84946,9 +84946,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from RequirementTest::R to RequirementTest::R::A: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from RequirementTest::R to RequirementTest::R::A: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -85033,9 +85033,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from RequirementTest::R::A to RequirementTest::R1::c1: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from RequirementTest::R::A to RequirementTest::R1::c1: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -85120,9 +85120,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from RequirementTest::R1::c1 to RequirementTest::q::r: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from RequirementTest::R1::c1 to RequirementTest::q::r: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -85207,9 +85207,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from RequirementTest::q::r to RequirementTest::c2: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from RequirementTest::q::r to RequirementTest::c2: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -85294,9 +85294,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from RequirementTest::c2 to RequirementTest: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from RequirementTest::c2 to RequirementTest: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -92125,9 +92125,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from VariabilityTest::Q to VariabilityTest::V::x: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from VariabilityTest::Q to VariabilityTest::V::x: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -92181,7 +92181,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "subsetting",
      "flow"
@@ -92216,7 +92216,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -92300,9 +92300,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from VariabilityTest::y to VariabilityTest::A::a2: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from VariabilityTest::y to VariabilityTest::A::a2: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -92386,9 +92386,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from VariabilityTest::A::a2 to VariabilityTest::a1: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from VariabilityTest::A::a2 to VariabilityTest::a1: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -92473,9 +92473,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from VariabilityTest::a1 to VariabilityTest::r::r1: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from VariabilityTest::a1 to VariabilityTest::r::r1: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -100355,9 +100355,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from EVSample::Vehicle::mass to EVSample::Motor::MotorInput: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from EVSample::Vehicle::mass to EVSample::Motor::MotorInput: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -100442,9 +100442,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from EVSample::Motor::MotorInput to EVSample::RangeAnalysis::simulatedRange: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from EVSample::Motor::MotorInput to EVSample::RangeAnalysis::simulatedRange: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -100498,7 +100498,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "subsetting"
     ],
@@ -100532,7 +100532,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -100585,7 +100585,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding"
     ],
     "kinds": [
@@ -100618,7 +100618,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -100672,7 +100672,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding"
     ],
     "kinds": [
@@ -100705,7 +100705,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -107950,9 +107950,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from VehicleIndividuals::IndividualDefinitions::Vehicle1::mass to VehicleIndividuals::IndividualDefinitions::Wheel1: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from VehicleIndividuals::IndividualDefinitions::Vehicle1::mass to VehicleIndividuals::IndividualDefinitions::Wheel1: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -108037,9 +108037,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from VehicleIndividuals::IndividualDefinitions::Wheel1 to VehicleIndividuals::IndividualSnapshots::t1: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from VehicleIndividuals::IndividualDefinitions::Wheel1 to VehicleIndividuals::IndividualSnapshots::t1: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -108124,9 +108124,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from VehicleIndividuals::IndividualSnapshots::t1 to VehicleIndividuals::IndividualSnapshots::vehicle1::vehicle1_t0_t1::done: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from VehicleIndividuals::IndividualSnapshots::t1 to VehicleIndividuals::IndividualSnapshots::vehicle1::vehicle1_t0_t1::done: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -108211,9 +108211,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from VehicleIndividuals::IndividualSnapshots::vehicle1::vehicle1_t0_t1::done to VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t0::axleAssembly1_t0: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from VehicleIndividuals::IndividualSnapshots::vehicle1::vehicle1_t0_t1::done to VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t0::axleAssembly1_t0: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -108299,9 +108299,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t0::axleAssembly1_t0 to VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t1::axleAssembly1_t1::rightFrontWheel_t1: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t0::axleAssembly1_t0 to VehicleIndividuals::IndividualConfigurations::vehicle1_C2::vehicle1_C2_t1::axleAssembly1_t1::rightFrontWheel_t1: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -115782,9 +115782,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from MiningFrigate::MiningFrigateRequirementsDef::OreExtractionEfficiencyRequirement::ExtractorYield to VehicleSpec::'Performance Requirements'::massLimit: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from MiningFrigate::MiningFrigateRequirementsDef::OreExtractionEfficiencyRequirement::ExtractorYield to VehicleSpec::'Performance Requirements'::massLimit: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -115868,9 +115868,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from VehicleSpec::'Performance Requirements'::massLimit to VehicleSpec::Design: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from VehicleSpec::'Performance Requirements'::massLimit to VehicleSpec::Design: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -115955,9 +115955,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from VehicleSpec::Design to MiningSpec: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from VehicleSpec::Design to MiningSpec: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -116042,9 +116042,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from MiningSpec to MiningSpec::Frigate: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from MiningSpec to MiningSpec::Frigate: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -116129,9 +116129,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from MiningSpec::Frigate to MiningSpec::Standalone::rig: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from MiningSpec::Frigate to MiningSpec::Standalone::rig: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -124176,7 +124176,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "subsetting",
      "flow"
@@ -124211,7 +124211,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -124294,9 +124294,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Rescue::responder to Rescue::sendTeam: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Rescue::responder to Rescue::sendTeam: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -124381,9 +124381,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Rescue::sendTeam to Rescue::MapSystem: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Rescue::sendTeam to Rescue::MapSystem: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -124468,9 +124468,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Rescue::MapSystem to Rescue::ShowPosition: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Rescue::MapSystem to Rescue::ShowPosition: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -124555,9 +124555,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Rescue::ShowPosition to Rescue::IncidentReport: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Rescue::ShowPosition to Rescue::IncidentReport: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -133822,9 +133822,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Model::IncidentDispatch to Model::SendResponder: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Model::IncidentDispatch to Model::SendResponder: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -133909,9 +133909,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Model::SendResponder to Model::VehicleLocator: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Model::SendResponder to Model::VehicleLocator: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -133996,9 +133996,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Model::VehicleLocator to Model::dispatchSystems: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Model::VehicleLocator to Model::dispatchSystems: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -134083,9 +134083,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Model::dispatchSystems to Model::IncidentReport: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Model::dispatchSystems to Model::IncidentReport: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -134170,9 +134170,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Model::IncidentReport to Model::ReceiveCall: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Model::IncidentReport to Model::ReceiveCall: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -151808,9 +151808,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Model::ResponderDispatch to Model::IncidentRecord::incidentId: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Model::ResponderDispatch to Model::IncidentRecord::incidentId: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -151895,9 +151895,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Model::IncidentRecord::incidentId to Model::OperationalNodes::sendOrder: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Model::IncidentRecord::incidentId to Model::OperationalNodes::sendOrder: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -151982,9 +151982,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Model::OperationalNodes::sendOrder to Model::HandleEmergency::answer: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Model::OperationalNodes::sendOrder to Model::HandleEmergency::answer: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -152070,9 +152070,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Model::HandleEmergency::answer to Model::DispatchSystems::mobileTerminal: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Model::HandleEmergency::answer to Model::DispatchSystems::mobileTerminal: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -152156,9 +152156,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Model::DispatchSystems::mobileTerminal to Model::fnCallData: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Model::DispatchSystems::mobileTerminal to Model::fnCallData: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -173215,7 +173215,7 @@
     "valid": [
      "allocate",
      "dependency",
-     "connect",
+     "connection",
      "binding",
      "flow"
     ],
@@ -173249,7 +173249,7 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": true
      },
      {
@@ -173333,9 +173333,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Structure::vehicle1::rear to Structure::Machine::on: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Structure::vehicle1::rear to Structure::Machine::on: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -173420,9 +173420,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Structure::Machine::on to Cases: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Structure::Machine::on to Cases: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -173507,9 +173507,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Cases to Variability::Engine: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Cases to Variability::Engine: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -173594,9 +173594,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Variability::Engine to Variability::Mixed: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Variability::Engine to Variability::Mixed: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -181527,9 +181527,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Fleet::Assemblies to Fleet::Config::Setup: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Fleet::Assemblies to Fleet::Config::Setup: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -181614,9 +181614,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Fleet::Config::Setup to Fleet::Tools::Hammer: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Fleet::Config::Setup to Fleet::Tools::Hammer: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -181701,9 +181701,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Fleet::Tools::Hammer to Fleet::car::front: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Fleet::Tools::Hammer to Fleet::car::front: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -181789,9 +181789,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Fleet::car::front to Plant::Depot::w: the two elements have no common owner to hold the connection"
+      "reason": "A connection cannot go from Fleet::car::front to Plant::Depot::w: the two elements have no common owner to hold the connection"
      },
      {
       "kind": "interface",
@@ -181875,9 +181875,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Plant::Depot::w to Plant::Annex::Shed: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Plant::Depot::w to Plant::Annex::Shed: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -189388,9 +189388,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Delivery::Pack to Delivery::deliverOrder::retry: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Delivery::Pack to Delivery::deliverOrder::retry: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -189476,9 +189476,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Delivery::deliverOrder::retry to Lamp::logEvent: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Delivery::deliverOrder::retry to Lamp::logEvent: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -189562,9 +189562,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Lamp::logEvent to Lamp::lamp::operating: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Lamp::logEvent to Lamp::lamp::operating: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -189649,9 +189649,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Lamp::lamp::operating to Ordering::Receipt: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Lamp::lamp::operating to Ordering::Receipt: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",
@@ -189736,9 +189736,9 @@
       "valid": true
      },
      {
-      "kind": "connect",
+      "kind": "connection",
       "valid": false,
-      "reason": "A connect cannot go from Ordering::Receipt to Ordering::OrderInteraction::shop: both ends must be part, port or item usages"
+      "reason": "A connection cannot go from Ordering::Receipt to Ordering::OrderInteraction::shop: both ends must be part, port or item usages"
      },
      {
       "kind": "interface",

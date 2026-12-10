@@ -94,7 +94,7 @@ describe("relationship kinds for connectors", () => {
     const { ix, q } = setup();
     const kinds = (a: string, b: string) => relationshipKinds(ix, q(a), q(b), { deep: true });
     const valid = (a: string, b: string) => kinds(a, b).filter((k) => k.valid).map((k) => k.kind);
-    expect(valid("P::Hub::a", "P::Hub::b")).toEqual(expect.arrayContaining(["interface", "binding", "connect"]));
+    expect(valid("P::Hub::a", "P::Hub::b")).toEqual(expect.arrayContaining(["interface", "binding", "connection"]));
     expect(valid("P::Hub::x", "P::Hub::y")).toEqual(expect.arrayContaining(["binding", "subsetting"]));
     expect(valid("P::Hub::x", "P::Hub::y")).not.toContain("interface");
     const refused = kinds("P::Hub::act", "P::Hub::x").filter((k) => ["interface", "binding", "subsetting"].includes(k.kind));

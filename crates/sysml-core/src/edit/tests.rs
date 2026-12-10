@@ -729,13 +729,13 @@ fn relationship_kinds_table() {
     assert!(get("specialization").valid);
     assert!(!get("satisfy").valid);
     assert!(get("allocate").valid);
-    assert!(get("connect")
+    assert!(get("connection")
         .reason
         .as_ref()
         .unwrap()
         .contains("part, port or item usages"));
     let sub = relationship_kinds(&p, eid("T::S::a"), eid("T::S::b"), false);
-    assert!(sub.iter().find(|e| e.kind == "connect").unwrap().valid);
+    assert!(sub.iter().find(|e| e.kind == "connection").unwrap().valid);
     assert!(sub.iter().find(|e| e.kind == "subsetting").unwrap().valid);
     assert!(
         !sub.iter()
