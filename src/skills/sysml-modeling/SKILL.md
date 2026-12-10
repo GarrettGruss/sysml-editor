@@ -54,7 +54,7 @@ Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_eleme
 
 - Bulk text changes: `sysml_find_replace` previews by default (names only; `scope: documentation` or `both` is opt-in) and applies as one edit with `apply: true`. Preview first; a name clash refuses the whole replace.
 
-- The element a tool targets is `qualifiedName` in most tools; `sysml_get_element_tree` calls it `root`, and `sysml_delete_element`, `sysml_rename_element` and a few others call it `element`. Every one of them also accepts `qualifiedName` (canonical), so use that.
+- The element a tool targets is `qualifiedName` in most tools; `sysml_get_element_tree` calls it `root`, and `sysml_delete_element`, `sysml_rename_element` and a few others call it `element`. Keep those names; every one of them also accepts `qualifiedName` as an alias.
 - Derive measurable requirements (time, rate, quantity) from the input with `sysml_create_requirement`, and model a direct exchange the input names (caller to dispatcher) as one relationship between those two parts, not through an intermediary.
 - Each call is one edit, saved at once to the `.sysml` files, with no approval prompt. Do not repeat an edit after a failed save; read `filesChanged`, `filesSaved`, `filesNotSaved` in the result.
 - A refusal is an error with a reason and nothing changed (syntax errors in the file, library content, a kind not allowed for the owner, a duplicate name, an untrusted workspace).

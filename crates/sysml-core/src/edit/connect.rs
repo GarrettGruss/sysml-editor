@@ -98,7 +98,6 @@ pub(super) fn plan_connect(
     documentation: Option<&str>,
 ) -> PlanResult {
     let doc_text = p.check_element(owner)?;
-    p.check_element(owner)?;
     if !matches!(form, "connect" | "interface" | "bind") {
         return refuse("The form must be connect, interface or bind.");
     }
