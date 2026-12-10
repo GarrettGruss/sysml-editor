@@ -22,7 +22,7 @@ impl Client {
             next: 1,
             announced: Vec::new(),
         };
-        let uri = format!("file://{}", root.display());
+        let uri = furi(root);
         c.request(
             "initialize",
             json!({"capabilities": {}, "workspaceFolders": [{"uri": uri, "name": "w"}]}),
@@ -183,7 +183,7 @@ fn open_change_close() {
     let dir = tmp("occ");
     let file = dir.join("a.sysml");
     std::fs::write(&file, GOOD).unwrap();
-    let uri = format!("file://{}", file.display());
+    let uri = furi(&file);
     let c = Client::start(&dir);
     c.open(&uri, BAD);
     assert_eq!(codes(&c.diags(&uri)), ["unresolved-name"]);
@@ -214,10 +214,7 @@ fn watched_files_reload_and_delete() {
         "package App { private import Lib::*; part e : Engine; }",
     )
     .unwrap();
-    let (ua, ub) = (
-        format!("file://{}", a.display()),
-        format!("file://{}", b.display()),
-    );
+    let (ua, ub) = (furi(&a), furi(&b));
     let c = Client::start(&dir);
     assert!(!c.diags(&ub).is_empty());
     std::fs::write(&a, "package Lib { part def Engine; }").unwrap();
@@ -245,7 +242,7 @@ fn exit_without_shutdown_is_code_1() {
     };
     c.request(
         "initialize",
-        json!({"capabilities": {}, "workspaceFolders": [{"uri": format!("file://{}", dir.display()), "name": "w"}]}),
+        json!({"capabilities": {}, "workspaceFolders": [{"uri": furi(&dir), "name": "w"}]}),
     );
     c.notify("initialized", json!({}));
     c.notify("exit", Value::Null);
@@ -263,10 +260,7 @@ fn dependent_file_updates() {
         "package App { private import Lib::*; part e : Engine; }",
     )
     .unwrap();
-    let (ua, ub) = (
-        format!("file://{}", a.display()),
-        format!("file://{}", b.display()),
-    );
+    let (ua, ub) = (furi(&a), furi(&b));
     let c = Client::start(&dir);
     c.open(&ua, "package Lib { part def Engine; }");
     c.change(&ua, "package Lib { part def Motor; }");
@@ -288,11 +282,7 @@ fn nav_setup(name: &str, a: &str, b: &str) -> (Client, String, String) {
     std::fs::write(dir.join("a.sysml"), a).unwrap();
     std::fs::write(dir.join("b.sysml"), b).unwrap();
     let c = Client::start(&dir);
-    (
-        c,
-        format!("file://{}/a.sysml", dir.display()),
-        format!("file://{}/b.sysml", dir.display()),
-    )
+    (c, furi(&dir.join("a.sysml")), furi(&dir.join("b.sysml")))
 }
 
 const A: &str = "package Lib {\n  part def Engine;\n  part def 'My Part';\n}\n";
@@ -463,7 +453,7 @@ fn did_change_announces_model_changed_with_dependents() {
     )
     .unwrap();
     std::fs::write(&z, "package Other { part def Q; }").unwrap();
-    let uri = |p: &std::path::Path| format!("file://{}", p.display());
+    let uri = |p: &std::path::Path| furi(p);
     let c = Client::start(&dir);
     c.open(&uri(&a), "package Lib { part def Engine; }");
     c.change(&uri(&a), "package Lib { part def Motor; }");
@@ -485,7 +475,7 @@ fn native_watcher_picks_up_disk_changes() {
     let dir = tmp("nw");
     let a = dir.join("a.sysml");
     std::fs::write(&a, GOOD).unwrap();
-    let uri = format!("file://{}", a.display());
+    let uri = furi(&a);
     // The client does not watch files (no dynamic registration): only the server's own watcher
     // can notice this write.
     let c = Client::start(&dir);
@@ -510,9 +500,9 @@ fn dependents_are_published_in_a_second_pass_and_converge() {
             format!("package B{i} {{ private import Lib::*; part e : Engine; }}"),
         )
         .unwrap();
-        deps.push(format!("file://{}", p.display()));
+        deps.push(furi(&p));
     }
-    let ua = format!("file://{}", a.display());
+    let ua = furi(&a);
     let c = Client::start(&dir);
     c.open(&ua, "package Lib { part def Engine; }");
     // Three quick edits: stale passes must not leave a dependent with an old answer.
@@ -535,7 +525,7 @@ fn dependents_are_published_in_a_second_pass_and_converge() {
 }
 
 fn furi(p: &std::path::Path) -> String {
-    format!("file://{}", p.display())
+    url::Url::from_file_path(p).unwrap().to_string()
 }
 
 fn has(t: &[(String, String)], u: &str) -> bool {
