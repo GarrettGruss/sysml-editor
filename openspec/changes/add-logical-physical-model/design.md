@@ -32,7 +32,7 @@ New crate `sysml-physical` depends on `sysml-core`; it does not change core. The
 Configurable by a config file: depth (module, public symbol, all), include and exclude globs, and the call-edge limit. Defaults keep the output reviewable.
 
 ### D157: Language support through tree-sitter
-Start with Rust and TypeScript using tree-sitter grammars behind one extractor trait, so later languages add a module only.
+Supported languages: Python, TypeScript and Rust (maintainer decision, 2026-12-10), using tree-sitter grammars behind one extractor trait, so later languages add a module only. `--lang` accepts `python`, `typescript` and `rust`.
 
 ## Risks / Trade-offs
 
@@ -42,7 +42,7 @@ Start with Rust and TypeScript using tree-sitter grammars behind one extractor t
 
 ## Open Questions
 
-1. Languages beyond Rust and TypeScript, and whether tree-sitter is enough or a language server is needed for call edges.
+1. Whether tree-sitter is enough or a language server is needed for call edges.
 2. Config format for granularity (TOML next to `ids.json`, or in a SysML metadata block).
 3. Where the generated file lives (committed `model/physical.sysml` or generated in CI only).
 4. How infrastructure is marked (a `@Infrastructure` metadata on the element, a config glob list, or both).
