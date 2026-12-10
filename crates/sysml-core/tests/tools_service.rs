@@ -106,3 +106,26 @@ fn compose_keeps_ids_and_non_ascii_text() {
     // The composed plan names the elements by the IDs of the original project.
     assert!(plan.affected_ids.iter().all(|i| p.eid_of_id(i).is_some()));
 }
+
+#[test]
+fn connect_is_an_alias_of_connection() {
+    let p = project(
+        "package M {\n    part def Car {\n        part engine;\n        part gearbox;\n    }\n}\n",
+    );
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let run = |kind: &str| {
+        call(
+            &ctx,
+            "sysml_create_relationship",
+            &json!({"kind": kind, "owner": "M::Car", "source": "M::Car::engine", "target": "M::Car::gearbox"}),
+        )
+    };
+    let a = run("connect");
+    assert!(!a.result.is_error, "{}", a.result.text);
+    let b = run("connection");
+    assert!(!b.result.is_error, "{}", b.result.text);
+    assert_eq!(a.result.text, b.result.text);
+}

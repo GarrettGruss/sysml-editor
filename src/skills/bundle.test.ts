@@ -13,7 +13,7 @@ describe("skill bundle", () => {
       expect(s.body.startsWith("---")).toBe(false);
       expect(text).toContain(`description: ${s.description}`);
     }
-    expect(SKILLS.map((s) => s.name)).toEqual(["sysml-dodaf", "sysml-modeling", "sysml-tutor", "sysml-ui-testing"]);
+    expect(SKILLS.map((s) => s.name)).toEqual(["sysml-dodaf", "sysml-dodaf-reference", "sysml-modeling", "sysml-tutor", "sysml-ui-testing"]);
   });
   it("sysml_guide lists topics and returns a body", async () => {
     const ctx = {} as never;

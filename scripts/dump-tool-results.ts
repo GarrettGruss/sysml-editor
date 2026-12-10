@@ -502,7 +502,7 @@ for (const ws of workspaces) {
   const ofKind = (...ks: string[]) => named.filter((e) => ks.includes(e.kind));
   if (Object.keys(files).length === 1) {
     await record("sysml_guide", {});
-    for (const t of ["sysml-dodaf", "sysml-modeling", "sysml-tutor", "sysml-ui-testing"]) await record("sysml_guide", { topic: t });
+    for (const t of ["sysml-dodaf", "sysml-dodaf-reference", "sysml-modeling", "sysml-tutor", "sysml-ui-testing"]) await record("sysml_guide", { topic: t });
     await record("sysml_guide", { topic: "nope" });
   }
   for (const e of pick(ofKind("state", "state def"), 3)) {

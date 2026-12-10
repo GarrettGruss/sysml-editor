@@ -732,7 +732,10 @@ pub fn sub_command(ws: &Path, sub: &McpSub) -> Outcome {
             let records = discovery::live_records(&ws);
             let reg = registered(&ws);
             let mut text = if records.is_empty() {
-                "No live servers; `sysml mcp` runs headless on disk.".to_string()
+                format!(
+                    "{} `sysml mcp` runs headless on disk.",
+                    discovery::NO_SERVER_NOTE
+                )
             } else {
                 records
                     .iter()

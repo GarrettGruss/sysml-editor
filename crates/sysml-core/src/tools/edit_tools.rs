@@ -860,6 +860,12 @@ fn metadata_wrapped(base: Value, owner_id: String, keyword: &str, a: &Value) -> 
 fn create_relationship(ctx: &ToolContext, a: &Value) -> Handled {
     let p = ctx.project;
     let kind = s(a, "kind").unwrap_or_default();
+    // `connect` is an alias of `connection`.
+    let kind = if kind == "connect" {
+        "connection"
+    } else {
+        kind
+    };
     let rel_meta = metadata_input(a, "metadata")?;
     if !rel_meta.is_empty() && !matches!(kind, "flow" | "allocate" | "connection") {
         return Err(

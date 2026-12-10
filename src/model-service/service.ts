@@ -1360,7 +1360,7 @@ export class ModelService {
     }
     const owner = kind === "succession" || kind === "transition" ? source.owner : commonOwner(source, target);
     if (!owner) return Promise.resolve({ ok: false, reason: `There is nowhere to put the ${kind}: the two elements have no common owner.` });
-    if (kind === "connect") return this.connect(owner, { element: source }, { element: target }, origin ?? {});
+    if (kind === "connection") return this.connect(owner, { element: source }, { element: target }, origin ?? {});
     if (kind === "interface") return this.connect(owner, { element: source }, { element: target }, { ...(origin ?? {}), form: "interface" });
     if (kind === "binding") return this.connect(owner, { element: source }, { element: target }, { ...(origin ?? {}), form: "bind" });
     if (kind === "succession") return this.addSuccession(owner, source, target, origin ?? {});

@@ -330,3 +330,20 @@ pub fn select(records: Vec<Record>, pid: Option<u32>, prefer_dev: bool) -> Selec
         }
     }
 }
+
+/// Shown when no discovery record exists for the workspace (#571): says what that means for an
+/// editor that may be open on it.
+pub const NO_SERVER_NOTE: &str = "No CLI-reachable server is running for this workspace. An open VS Code window on the typescript core is not reachable from the CLI, so CLI edits go to the files on disk and the editor reloads them. Set `sysml.core: rust` in VS Code to route CLI calls through the editor.";
+
+#[cfg(test)]
+mod no_server_note_tests {
+    use super::NO_SERVER_NOTE;
+
+    #[test]
+    fn says_what_no_record_means() {
+        assert!(NO_SERVER_NOTE.contains("No CLI-reachable server"));
+        assert!(NO_SERVER_NOTE.contains("typescript core"));
+        assert!(NO_SERVER_NOTE.contains("files on disk"));
+        assert!(NO_SERVER_NOTE.contains("sysml.core: rust"));
+    }
+}

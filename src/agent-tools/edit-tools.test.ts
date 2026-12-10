@@ -58,6 +58,12 @@ describe("edit tools", () => {
     expect(c.isError).toBeUndefined();
   });
 
+  it("connect is an alias of connection", async () => {
+    const { ctx } = setup();
+    const c = await call(ctx, "sysml_create_relationship", { kind: "connect", owner: "VehicleModel::Car", source: "gearbox", target: "engine" });
+    expect(c.isError).toBeUndefined();
+  });
+
   it("an unqualified standard scalar type resolves to ScalarValues", async () => {
     const { host, ctx } = setup();
     host.addDocument(ROOT + "sv.sysml", "standard library package ScalarValues { attribute def String; }");

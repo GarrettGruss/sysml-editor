@@ -39,7 +39,7 @@ pub fn status(ws: &Path) -> Outcome {
     let ws = crate::headless::canon(ws).unwrap_or_else(|_| ws.to_path_buf());
     let records = discovery::live_records(&ws);
     let text = if records.is_empty() {
-        "No live servers.".to_string()
+        crate::discovery::NO_SERVER_NOTE.to_string()
     } else {
         records
             .iter()

@@ -986,7 +986,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           if (!shown.ok) this.notice(doc, shown.reason);
           return;
         }
-        const relation = chosen.kind === "connect" ? undefined : chosen.kind;
+        const relation = chosen.kind === "connection" ? undefined : chosen.kind;
         return this.onModelIntent(doc, { kind: "connect", sourceId: intent.sourceId, targetId: intent.targetId, ...(relation ? { relation } : {}) });
       }
       case "connectNew": {

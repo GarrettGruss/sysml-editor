@@ -1335,7 +1335,7 @@
       {
         "name": "sysml_guide",
         "displayName": "SysML: Guide",
-        "modelDescription": "Return the usage guide (a skill) for a kind of SysML Editor work. Call it before DoDAF generation, diagram or requirements work, UI testing or teaching, and whenever unsure how to use the sysml_* tools. `topic` is one of: sysml-dodaf (Produce a DoDAF 2.02 architecture description (17 core views) from a SysML v2 model with the SysML Editor tool sysml_dodaf_generate. Use when the user asks for DoDAF views, an architecture description document, or to tag a model for DoDAF.); sysml-modeling (Read and edit a SysML v2 model and its diagrams through the SysML Editor MCP tools (sysml_*). Use when the user asks to inspect, create, change or verify SysML elements, relationships, requirements or .sysmld diagrams in a workspace open in VS Code.); sysml-tutor (Teach a user to use the SysML Editor by highlighting things in the editor and waiting for them to act (sysml_ui_highlight, sysml_ui_wait_for_user). Use when the user wants to be guided or taught step by step, or asks how to do something in the diagram or requirements editor or the Model view.); sysml-ui-testing (Drive and test the SysML Editor's real UI (commands, diagram gestures, requirements editor, model tree, prompts, screenshots) through the sysml_ui_* tools and record acceptance results. Use when the user asks to test, exercise or acceptance-check the editor as a user would.). Without `topic` it lists the topics with their descriptions. Returns the guide as Markdown text.",
+        "modelDescription": "Return the usage guide (a skill) for a kind of SysML Editor work. Call it before DoDAF generation, diagram or requirements work, UI testing or teaching, and whenever unsure how to use the sysml_* tools. `topic` is one of: sysml-dodaf (Produce a DoDAF 2.02 architecture description (17 core views) from a SysML v2 model with the SysML Editor tool sysml_dodaf_generate. Use when the user asks for DoDAF views, an architecture description document, or to tag a model for DoDAF.); sysml-dodaf-reference (Detail for the sysml-dodaf skill, read only when needed - messages and flows (OV-6c, SV-1, SV-2, SV-10c), part def containers, SV-4 and StdV-1 special cases, ref item citations, and the per-view tag list. Use after sysml-dodaf when a plan reports a gap you cannot resolve from its rules.); sysml-modeling (Read and edit a SysML v2 model and its diagrams through the SysML Editor MCP tools (sysml_*). Use when the user asks to inspect, create, change or verify SysML elements, relationships, requirements or .sysmld diagrams in a workspace open in VS Code.); sysml-tutor (Teach a user to use the SysML Editor by highlighting things in the editor and waiting for them to act (sysml_ui_highlight, sysml_ui_wait_for_user). Use when the user wants to be guided or taught step by step, or asks how to do something in the diagram or requirements editor or the Model view.); sysml-ui-testing (Drive and test the SysML Editor's real UI (commands, diagram gestures, requirements editor, model tree, prompts, screenshots) through the sysml_ui_* tools and record acceptance results. Use when the user asks to test, exercise or acceptance-check the editor as a user would.). Without `topic` it lists the topics with their descriptions. Returns the guide as Markdown text.",
         "toolReferenceName": "sysmlGuide",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1350,6 +1350,7 @@
               "type": "string",
               "enum": [
                 "sysml-dodaf",
+                "sysml-dodaf-reference",
                 "sysml-modeling",
                 "sysml-tutor",
                 "sysml-ui-testing"
@@ -2224,9 +2225,10 @@
                 "message",
                 "allocate",
                 "flow",
-                "include"
+                "include",
+                "connect"
               ],
-              "description": "connection, specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate, flow or include."
+              "description": "connection (`connect` is accepted as an alias), specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate, flow or include."
             },
             "owner": {
               "type": "string",
@@ -3346,7 +3348,7 @@
       {
         "name": "sysml_relationship_kinds",
         "displayName": "SysML: Relationship Kinds",
-        "modelDescription": "List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connect, flow, succession, transition, include. Each kind is reported valid or refused, with the reason for a refused one (\"A satisfy cannot go from A to B: ...\"). Read-only; it is the same table the diagram's and the tree's Create Relationship use. Create the relationship with sysml_create_relationship. Returns JSON: { source, target, valid: [kind], kinds: [{ kind, valid, reason? }] }.",
+        "modelDescription": "List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connection, flow, succession, transition, include. Each kind is reported valid or refused, with the reason for a refused one (\"A satisfy cannot go from A to B: ...\"). Read-only; it is the same table the diagram's and the tree's Create Relationship use. Create the relationship with sysml_create_relationship. Returns JSON: { source, target, valid: [kind], kinds: [{ kind, valid, reason? }] }.",
         "toolReferenceName": "sysmlRelationshipKinds",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
