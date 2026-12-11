@@ -43,6 +43,14 @@ describe("requirement parts in the requirements editor", () => {
     expect((await ctl.handle({ type: "removeRequirementPart", qn: "Spec::massLimit::framed" })).ok).toBe(true);
     expect(host.disk.get(URI)).not.toContain("framed");
   });
+  test("adds a subject and an attribute to a requirement, asking for the name (D150)", async () => {
+    const { host, ctl } = setup(undefined, "payload");
+    expect((await ctl.handle({ type: "addRequirementMember", qn: "Spec::massLimit", member: "subject" })).ok).toBe(true);
+    expect(host.disk.get(URI)).toMatch(/subject payload/);
+    expect((await ctl.handle({ type: "addRequirementMember", qn: "Spec::massLimit", member: "attribute", name: "limit" })).ok).toBe(true);
+    expect(host.disk.get(URI)).toMatch(/attribute limit/);
+    expect((await ctl.handle({ type: "addRequirementMember", qn: "Spec::massLimit", member: "subject", name: "second" })).ok).toBe(false);
+  });
   test("refuses an invalid reference and a part that is not a requirement part, changing nothing", async () => {
     const { host, ctl } = setup();
     expect((await ctl.handle({ type: "addRequirementPart", qn: "Spec::massLimit", part: "stakeholder", partUsage: "Spec::weight" })).ok).toBe(false);

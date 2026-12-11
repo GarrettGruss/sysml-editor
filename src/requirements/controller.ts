@@ -5,7 +5,7 @@
  */
 import { findVariationPoint, variantName, variantsOf, type Element, type ModelIndex } from "../model/index.js";
 import type { ModelService, OpResult } from "../model-service/service.js";
-import { allowedChildKinds } from "../model-service/kinds.js";
+import { allowedChildKinds, kindProblem } from "../model-service/kinds.js";
 import type { Intent } from "./protocol.js";
 import { isRequirement, isVerificationCase } from "./relations.js";
 import { requirementPartKind } from "../edit/requirement-parts.js";
@@ -210,6 +210,16 @@ export class RequirementsController {
         if (expression === undefined) expression = await this.ui.inputName(`Expression of the ${intent.part} constraint (leave empty for none)`);
         if (expression === undefined) return cancelled;
         return this.run(this.service.addRequirementPart(req, { part: intent.part, expression }), `Added ${intent.part} constraint to ${intent.qn}`);
+      }
+      case "addRequirementMember": {
+        const req = this.requirement(intent.qn);
+        if (!req) return gone("The requirement");
+        let name = intent.name;
+        if (name === undefined) name = await this.ui.inputName(`Name of the new ${intent.member} of ${req.name ?? intent.qn}`);
+        if (!name?.trim()) return cancelled;
+        const problem = kindProblem(req, intent.member);
+        if (problem) return { ok: false, message: problem };
+        return this.run(this.service.addElement(req, { kind: intent.member, name: name.trim() }), `Added ${intent.member} ${name.trim()} to ${intent.qn}`);
       }
       case "removeRequirementPart": {
         const el = this.index.findByQualifiedName(intent.qn).find((e) => requirementPartKind(e) !== undefined && e.owner !== undefined && isRequirement(e.owner));

@@ -84,14 +84,15 @@ export function requirementPartTests(c: Ctx): Test[] {
       await api.requirements.open(scope, "document");
       const click = async (selector: string) => { await api.requirements.gesture(scope, { kind: "click", selector }); };
       const parts = async () => (await api.requirements.metrics(scope)).document.items.find((i) => i.name === "massLimit")?.parts ?? [];
-      await click("[data-qn='RpEd::massLimit'] [data-testid=add-part-require]");
+      await api.requirements.gesture(scope, { kind: "mouse", type: "contextmenu", selector: "[data-testid=item][data-qn='RpEd::massLimit'] > .req-block .item-head" });
+      await click("[data-testid=menu-add-require]");
       await settled(model, { present: ["require constraint required { mass < 5 }"] }, 15000, "the require constraint is written");
       await clean(model);
-      await click("[data-qn='RpEd::massLimit'] [data-testid=add-part-stakeholder]");
+      await api.requirements.intent(scope, { type: "addRequirementPart", qn: "RpEd::massLimit", part: "stakeholder" });
       await settled(model, { present: ["stakeholder ownerRole ::> owner;"] }, 15000, "the stakeholder is written");
       assert.ok(offered.includes("RpEd::owner") && !offered.includes("RpEd::weight") && !offered.includes("RpEd::Person") && !offered.includes("RpEd::massLimit"), `only part usages are offered (${offered.join(", ")})`);
       await clean(model);
-      await click("[data-qn='RpEd::massLimit'] [data-testid=add-part-frame]");
+      await api.requirements.intent(scope, { type: "addRequirementPart", qn: "RpEd::massLimit", part: "frame" });
       await settled(model, { present: ["frame concern framed;"] }, 15000, "the framed concern is written");
       await clean(model);
       await c.eventually(async () => assert.deepStrictEqual(await parts(), ["require: required", "stakeholder: ownerRole ::> owner", "frame: framed"]), "the parts are listed under the requirement");

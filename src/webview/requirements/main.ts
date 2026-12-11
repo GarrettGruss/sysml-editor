@@ -6,6 +6,7 @@ import { allowedForMove, allowedForNew, gapsOf, subtreeOf, type Gap, type GhostM
 import { configurationsView } from "./configurations-view.js";
 import { matrixMetrics, matrixView } from "./matrix-view.js";
 import type { MatrixFilter } from "../../requirements/matrix-shape.js";
+import { LEGEND, gutterCells, menuItems, statusClass, type MenuAction } from "./doc-menu.js";
 import { parseMarkdown, type Inline, type MdBlock } from "../../requirements/markdown.js";
 
 interface VsCodeApi {
@@ -20,6 +21,7 @@ interface SavedState {
   collapsed?: string[];
   hidden?: string[];
   hierarchy?: boolean;
+  legendClosed?: boolean;
   filter?: MatrixFilter;
 }
 declare function acquireVsCodeApi(): VsCodeApi;
@@ -44,13 +46,14 @@ let matrixFilter: MatrixFilter = saved.filter ?? "all";
 /** Table-only state: rows removed from the table and the hierarchy toggle. Kept in the webview, never the model. */
 const hiddenRows = new Set<string>(saved.hidden ?? []);
 let hierarchy: boolean = saved.hierarchy ?? true;
+let legendClosed: boolean = saved.legendClosed ?? false;
 let selected: string | undefined = saved.selected;
 let scope: RequirementsScope | undefined = saved.scope;
 let state: RequirementsState | undefined;
 let generation = 0;
 let notice: { level: "info" | "error"; message: string } | undefined;
 const collapsed = new Set<string>(saved.collapsed ?? []);
-const persist = () => vscode.setState({ ...(scope ? { scope } : {}), view, ...(selected ? { selected } : {}), collapsed: [...collapsed], filter: matrixFilter, hidden: [...hiddenRows], hierarchy });
+const persist = () => vscode.setState({ ...(scope ? { scope } : {}), view, ...(selected ? { selected } : {}), collapsed: [...collapsed], filter: matrixFilter, hidden: [...hiddenRows], hierarchy, legendClosed });
 
 // ------------------------------------------------------------------ DOM helpers (text only, never innerHTML)
 
@@ -376,6 +379,7 @@ function setAuth(next: Auth): void {
     refusal = undefined;
   }
   removePalette();
+  closeItemMenu();
   if (next.mode === "palette") showPalette(next);
   if (next.mode !== "add" && !(next.mode === "drag" && next.started)) removeGhost();
   draw();
@@ -506,12 +510,32 @@ document.addEventListener("pointerup", () => {
 });
 document.addEventListener("contextmenu", (ev) => {
   const t = ev.target as Element | null;
-  if (!state?.document || view !== "document" || t?.closest("input, textarea, button, .palette, .toc, .conflict")) return;
+  if (!state?.document || view !== "document" || t?.closest("button, .palette, .item-menu, .toc, .conflict")) return;
+  const block = t?.closest<HTMLElement>(".item > .req-block");
+  if (block) {
+    // Inside a requirement the palette replaces the browser menu, except over selected text (copy and paste stay available).
+    if (t?.closest("input, textarea") && (window.getSelection()?.toString() ?? "") !== "") return;
+    ev.preventDefault();
+    openItemMenu(block.parentElement!.dataset.qn ?? "", ev.clientX, ev.clientY);
+    return;
+  }
+  if (t?.closest("input, textarea")) return;
   ev.preventDefault();
+  closeItemMenu();
   setAuth({ mode: "palette", x: ev.clientX, y: ev.clientY });
+});
+/** The context-menu key and Shift+F10 open the palette of the focused requirement (D151). */
+document.addEventListener("keydown", (ev) => {
+  if (view !== "document" || !(ev.key === "ContextMenu" || (ev.shiftKey && ev.key === "F10"))) return;
+  const block = (ev.target as Element | null)?.closest<HTMLElement>(".item > .req-block");
+  if (!block) return;
+  ev.preventDefault();
+  const r = block.getBoundingClientRect();
+  openItemMenu(block.parentElement!.dataset.qn ?? "", r.left + 40, r.top + 24);
 });
 document.addEventListener("click", (ev) => {
   const t = ev.target as Element | null;
+  if (itemMenuEl && !t?.closest(".item-menu")) closeItemMenu();
   if (auth.mode === "palette" && !t?.closest(".palette")) setAuth({ mode: "none" });
   else if (auth.mode === "add" && !t?.closest(".palette")) {
     ev.preventDefault();
@@ -520,53 +544,159 @@ document.addEventListener("click", (ev) => {
   }
 }, true);
 document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && itemMenuEl) {
+    closeItemMenu(true);
+    return;
+  }
   if (ev.key === "Escape" && auth.mode !== "none") {
     document.body.classList.remove("dragging");
     setAuth({ mode: "none" });
   }
 });
 
-function itemView(i: ItemVM): HTMLElement {
+/** What the action palette needs to know about a drawn requirement (rebuilt on every draw). */
+interface ItemCtx { item: ItemVM; nextQn: string | undefined }
+let itemCtx = new Map<string, ItemCtx>();
+let itemMenuEl: HTMLElement | undefined;
+let itemMenuFocus: HTMLElement | undefined;
+
+function countHidden(i: ItemVM): number {
+  return i.children.reduce((n, c) => n + 1 + countHidden(c), 0);
+}
+
+/** `moreAbove[k]`: the ancestor at nesting level k+1 has later siblings; `depth`: nesting level of this requirement (0 = top). */
+function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: string): HTMLElement {
+  itemCtx.set(i.qn, { item: i, nextQn });
   const sum = (label: string, names: string[]) => (names.length ? h("span", { class: "chip" }, `${label}: ${names.join(", ")}`) : undefined);
-  const isCollapsed = collapsed.has(i.qn);
-  const toggle = i.children.length ? collapseButton(i.qn, isCollapsed, `${i.number} ${i.name}`) : h("span", { class: "collapse-spacer" });
-  const handle = h("span", { class: "drag-handle", "data-testid": "drag-handle", role: "button", "aria-label": `Drag ${i.name} to move it`, title: "Drag to move or nest" }, "\u22EE\u22EE");
+  const isCollapsed = collapsed.has(i.qn) && i.children.length > 0;
+  const handle = h("span", { class: "drag-handle", "data-testid": "drag-handle", role: "button", "aria-label": `Drag ${i.name} to move it`, title: "Drag to move or nest" }, "⋮⋮");
   handle.addEventListener("pointerdown", (ev) => {
     if (ev.button !== 0 || !i.editable) return;
     ev.preventDefault();
     setAuthQuiet({ mode: "drag", qn: i.qn, label: [i.id, i.name].filter(Boolean).join(" : ") || i.qn, startX: ev.clientX, startY: ev.clientY, started: false, x: ev.clientX, y: ev.clientY });
   });
   const head = h("div", { class: "item-head", role: "heading", "aria-level": "3" },
-    toggle,
-    h("span", { class: "req-num", "data-testid": "item-number" }, i.number),
     i.editable ? handle : undefined,
     field(i.qn + "|id", i.id, { label: "Requirement id", editable: i.editable, className: "id" }, (v, expected) => intent({ type: "setCell", qn: i.qn, field: "id", value: v, expected })),
-    h("span", { class: "sep" }, ":"),
     field(i.qn + "|name", i.name, { label: "Requirement name", editable: i.editable, className: "name" }, (v, expected) => intent({ type: "setCell", qn: i.qn, field: "name", value: v, expected })),
     h("span", { class: "kind" }, i.defKind),
-    h("span", { class: "item-actions" },
-      button("\u2191", "req-move-up", () => intent({ type: "moveRequirement", qn: i.qn, how: "up" }), { disabled: !i.canMoveUp || !i.editable, title: `Move ${i.name} up (Alt+Up)`, className: "icon" }),
-      button("\u2193", "req-move-down", () => intent({ type: "moveRequirement", qn: i.qn, how: "down" }), { disabled: !i.canMoveDown || !i.editable, title: `Move ${i.name} down (Alt+Down)`, className: "icon" }),
-      button("Delete", "delete-requirement", () => intent({ type: "deleteRequirement", qn: i.qn }), { className: "danger icon", disabled: !i.editable, title: `Delete requirement ${i.name}` }),
-    ),
+    isCollapsed ? h("span", { class: "hidden-count", "data-testid": "hidden-count" }, `${countHidden(i)} hidden`) : undefined,
   );
   head.addEventListener("keydown", (ev) => {
-    if (!ev.altKey || (ev.key !== "ArrowUp" && ev.key !== "ArrowDown")) return;
-    ev.preventDefault();
-    intent({ type: "moveRequirement", qn: i.qn, how: ev.key === "ArrowUp" ? "up" : "down" });
+    if (ev.key === "F2") {
+      ev.preventDefault();
+      renameItem(i.qn);
+    } else if (ev.altKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) {
+      ev.preventDefault();
+      intent({ type: "moveRequirement", qn: i.qn, how: ev.key === "ArrowUp" ? "up" : "down" });
+    }
   });
-  const kids = h("div", { class: "children", hidden: isCollapsed }, ...i.children.flatMap((c) => [...gapEl("requirement", i.qn, c.qn), itemView(c)]), ...gapEl("requirement", i.qn, undefined));
-  return h("div", { class: "item" + (isCollapsed ? " collapsed" : ""), id: cssId(i.qn), "data-qn": i.qn, "data-number": i.number, "data-owner": i.ownerQn, "data-testid": "item" },
-    head,
-    field(i.qn + "|text", i.text, { label: "Requirement text", multiline: true, editable: i.editable }, (v, expected) => intent({ type: "setCell", qn: i.qn, field: "text", value: v, expected })),
-    h("div", { class: "trace-row" },
-      i.status ? h("span", { class: "badge status status-" + i.status.replace(/ /g, "-"), "data-testid": "badge-status", title: "Status from the verification matrix" }, i.status) : undefined,
-      i.trace ? h("span", { class: "trace", "data-testid": "trace" }, i.trace) : undefined,
+  const gutter = gutterCells(moreAbove, depth, nextQn !== undefined).map((g) => h("span", { class: "g" + (g ? " g-" + g : ""), "aria-hidden": "true" }));
+  const block = h("div", { class: "req-block " + statusClass(i.status), "data-status": i.status ?? "" },
+    ...gutter,
+    h("span", { class: "req-num", "data-testid": "item-number" }, i.number),
+    h("div", { class: "req-col" },
+      head,
+      field(i.qn + "|text", i.text, { label: "Requirement text", multiline: true, editable: i.editable }, (v, expected) => intent({ type: "setCell", qn: i.qn, field: "text", value: v, expected })),
+      i.trace ? h("div", { class: "trace-row" }, h("span", { class: "trace", "data-testid": "trace" }, i.trace)) : undefined,
+      h("div", { class: "chips" }, sum("Derived from", i.summary.derivedFrom), sum("Derives", i.summary.derives)),
+      partsView(i),
     ),
-    h("div", { class: "chips" }, sum("Derived from", i.summary.derivedFrom), sum("Derives", i.summary.derives)),
-    partsView(i),
-    kids,
   );
+  const more = depth >= 1 ? [...moreAbove, nextQn !== undefined] : [];
+  const kids = h("div", { class: "children", hidden: isCollapsed }, ...i.children.flatMap((c, k) => [...gapEl("requirement", i.qn, c.qn), itemView(c, depth + 1, more, i.children[k + 1]?.qn)]), ...gapEl("requirement", i.qn, undefined));
+  return h("div", { class: "item" + (isCollapsed ? " collapsed" : ""), id: cssId(i.qn), "data-qn": i.qn, "data-number": i.number, "data-owner": i.ownerQn, "data-testid": "item" }, block, kids);
+}
+
+function renameItem(qn: string): void {
+  const input = document.getElementById(cssId(qn))?.querySelector<HTMLInputElement>(":scope > .req-block input.name");
+  input?.focus();
+  input?.select();
+}
+
+function closeItemMenu(restore = false): void {
+  itemMenuEl?.remove();
+  itemMenuEl = undefined;
+  if (restore) itemMenuFocus?.focus();
+  itemMenuFocus = undefined;
+}
+
+/** The action palette of one requirement (D150): a menu at the pointer; Arrow keys move, Enter chooses, Escape closes. */
+function openItemMenu(qn: string, x: number, y: number): void {
+  const ctx = itemCtx.get(qn);
+  if (!ctx) return;
+  const { item: i } = ctx;
+  closeItemMenu();
+  removePalette();
+  itemMenuFocus = (document.activeElement as HTMLElement | null) ?? undefined;
+  const run = (action: MenuAction) => {
+    closeItemMenu();
+    doItemAction(ctx, action);
+  };
+  const menu = h("div", { class: "item-menu", role: "menu", "data-testid": "item-menu", "aria-label": `Actions of ${i.name || i.qn}` });
+  let group = "";
+  for (const m of menuItems({ editable: i.editable, hasChildren: i.children.length > 0, childrenHidden: collapsed.has(i.qn), canMoveUp: i.canMoveUp, canMoveDown: i.canMoveDown })) {
+    if (m.group !== group) {
+      if (group) menu.append(h("div", { class: "menu-sep", role: "separator" }));
+      if (m.group === "Add" || m.group === "Trace") menu.append(h("div", { class: "menu-head", role: "presentation" }, m.group.toUpperCase()));
+      group = m.group;
+    }
+    const b = h("button", { type: "button", role: "menuitem", class: "mi", "data-testid": "menu-" + m.action, "data-action": m.action, disabled: m.disabled }, h("span", {}, m.label), m.key ? h("span", { class: "k" }, m.key) : undefined);
+    b.addEventListener("click", () => run(m.action));
+    menu.append(b);
+  }
+  menu.addEventListener("keydown", (ev) => {
+    const k = ev as KeyboardEvent;
+    if (k.key !== "ArrowDown" && k.key !== "ArrowUp" && k.key !== "Home" && k.key !== "End") return;
+    k.preventDefault();
+    const items = [...menu.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    const next = k.key === "Home" ? 0 : k.key === "End" ? items.length - 1 : k.key === "ArrowDown" ? (at + 1) % items.length : (at - 1 + items.length) % items.length;
+    items[next]!.focus();
+  });
+  menu.style.left = Math.max(4, Math.min(x, window.innerWidth - 290)) + "px";
+  menu.style.top = Math.max(4, Math.min(y, window.innerHeight - 440)) + "px";
+  document.body.append(menu);
+  itemMenuEl = menu;
+  menu.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+}
+
+function doItemAction(ctx: ItemCtx, action: MenuAction): void {
+  const i = ctx.item;
+  const nameFor = (what: GhostMode, gapKey: string) => {
+    if (gapMap.has(gapKey)) setAuth({ mode: "naming", what, gap: gapKey, id: "", name: "" });
+    else notice = { level: "error", message: "A requirement cannot be added there." };
+  };
+  switch (action) {
+    case "add-child":
+      collapsed.delete(i.qn);
+      persist();
+      nameFor("child", `requirement|${i.qn}|end`);
+      break;
+    case "add-sibling":
+      nameFor("requirement", `requirement|${i.ownerQn}|${ctx.nextQn ?? "end"}`);
+      break;
+    case "add-assume": intent({ type: "addRequirementPart", qn: i.qn, part: "assume" }); break;
+    case "add-require": intent({ type: "addRequirementPart", qn: i.qn, part: "require" }); break;
+    case "add-subject": intent({ type: "addRequirementMember", qn: i.qn, member: "subject" }); break;
+    case "add-attribute": intent({ type: "addRequirementMember", qn: i.qn, member: "attribute" }); break;
+    case "satisfied-by": intent({ type: "addSatisfy", qn: i.qn }); break;
+    case "verified-by": intent({ type: "addVerify", qn: i.qn }); break;
+    case "derive-from": intent({ type: "addDerivedFrom", qn: i.qn }); break;
+    case "hide-children":
+    case "show-children":
+      if (action === "hide-children") collapsed.add(i.qn);
+      else collapsed.delete(i.qn);
+      persist();
+      draw();
+      break;
+    case "move-up": intent({ type: "moveRequirement", qn: i.qn, how: "up" }); break;
+    case "move-down": intent({ type: "moveRequirement", qn: i.qn, how: "down" }); break;
+    case "rename": renameItem(i.qn); break;
+    case "reveal": intent({ type: "navigate", qn: i.qn, to: "tree" }); break;
+    case "delete": intent({ type: "deleteRequirement", qn: i.qn }); break;
+  }
 }
 
 /** The constraints, stakeholders and framed concerns of a requirement, with the buttons that add and remove them (D117). */
@@ -580,11 +710,6 @@ function partsView(i: ItemVM): HTMLElement {
       button("\u00D7", "remove-part", () => intent({ type: "removeRequirementPart", qn: p.qn }), { className: "icon danger", disabled: !i.editable, title: `Remove ${p.label}` }),
     ));
   }
-  const adders = h("div", { class: "part-adders" });
-  for (const [part, label] of [["require", "Add require"], ["assume", "Add assume"], ["stakeholder", "Add stakeholder"], ["frame", "Add framed concern"]] as const) {
-    adders.append(button(label, `add-part-${part}`, () => intent({ type: "addRequirementPart", qn: i.qn, part }), { disabled: !i.editable, className: "icon" }));
-  }
-  box.append(adders);
   return box;
 }
 
@@ -626,9 +751,10 @@ function paragraphView(p: Extract<BlockVM, { kind: "paragraph" }>): HTMLElement 
 
 function blocksView(blocks: BlockVM[], ownerQn: string): HTMLElement[] {
   const out: HTMLElement[] = [];
-  for (const b of blocks) {
+  const nextItem = (k: number) => blocks.slice(k + 1).find((x) => x.kind === "item")?.qn;
+  for (const [k, b] of blocks.entries()) {
     if (b.kind === "paragraph") out.push(paragraphView(b));
-    else if (b.kind === "item") out.push(...gapEl("requirement", ownerQn, b.qn), itemView(b));
+    else if (b.kind === "item") out.push(...gapEl("requirement", ownerQn, b.qn), itemView(b, 0, [], nextItem(k)));
     else out.push(h("div", { class: "elements", "data-testid": "elements" }, h("span", { class: "label" }, "Model elements: "), ...b.items.flatMap((it, i) => [i ? ", " : "", h("code", {}, `${it.kind} ${it.name}`)])));
   }
   out.push(...gapEl("requirement", ownerQn, undefined));
@@ -712,11 +838,12 @@ function documentView(s: RequirementsState): HTMLElement {
   const d = s.document;
   if (!d) return h("p", { class: "empty" }, "The document view needs a package. This file declares none.");
   gapMap = new Map(gapsOf(d).map((g) => [g.key, g]));
+  itemCtx = new Map();
   const wrap = h("div", { class: "document", "data-testid": "document" });
   const heading = d.annotated || !d.editable
     ? h("h1", { "data-testid": "doc-title" }, d.title)
     : h("h1", { "data-testid": "doc-title" }, field(d.rootQn + "|heading", d.title, { label: "Document heading", editable: d.editable, className: "heading doc-heading" }, (v, expected) => intent({ type: "setHeading", qn: d.rootQn, value: v, expected })));
-  wrap.append(h("header", { class: "titleblock" }, heading, d.version ? h("p", { class: "version", "data-testid": "doc-version" }, "Version " + d.version) : undefined, d.annotated ? undefined : h("p", { class: "hint" }, "Right-click to add a requirement or a package.")));
+  wrap.append(h("header", { class: "titleblock" }, heading, d.version ? h("p", { class: "version", "data-testid": "doc-version" }, "Version " + d.version) : undefined, d.annotated ? undefined : h("p", { class: "hint" }, "Right-click a requirement for its actions, or the page to add a requirement or a package.")));
   wrap.append(tocView(d));
   wrap.append(...blocksView(d.blocks, d.rootQn));
   const top = h("div", { class: "adds top" });
@@ -733,7 +860,24 @@ function documentView(s: RequirementsState): HTMLElement {
   }
   top.append(button("Add paragraph", "add-root-paragraph", () => ask(top, "Paragraph text (Shift+Enter for a new line)", "ask-root-paragraph", (t) => intent({ type: "addParagraph", pkgQn: d.rootQn, text: t }), true), { disabled: !d.editable }));
   wrap.append(top);
-  return wrap;
+  return h("div", { class: "doc-layout" }, wrap, legendView());
+}
+
+/** The legend of the status colours (D154); it can be collapsed and stays collapsed. */
+function legendView(): HTMLElement {
+  const box = h("aside", { class: "legend" + (legendClosed ? " closed" : ""), "data-testid": "legend", "aria-label": "Status legend" });
+  const toggle = button(legendClosed ? "Legend" : "Hide legend", "legend-toggle", () => {
+    legendClosed = !legendClosed;
+    persist();
+    draw();
+  }, { title: legendClosed ? "Show the status legend" : "Hide the status legend", className: "legend-toggle" });
+  toggle.setAttribute("aria-expanded", String(!legendClosed));
+  box.append(toggle);
+  if (legendClosed) return box;
+  box.append(h("div", { class: "legend-title" }, "Legend"), h("div", { class: "legend-note" }, "The tint and left border show trace status."));
+  for (const l of LEGEND) box.append(h("div", { class: "legend-row" }, h("span", { class: "swatch req-block " + l.cls }, "Title"), h("span", {}, l.label)));
+  box.append(h("div", { class: "legend-note" }, "Right-click a requirement for its actions."));
+  return box;
 }
 
 // ------------------------------------------------------------------ page
@@ -845,7 +989,7 @@ function metrics(): RequirementsMetrics {
     };
   });
   const paragraphs = [...document.querySelectorAll<HTMLElement>("[data-testid=paragraph]")].map((p) => ({ section: p.closest("section")?.getAttribute("data-qn") ?? "", text: p.querySelector("textarea") ? val(p.querySelector("textarea")) : text(p.querySelector(".md")), lists: p.querySelectorAll("ul,ol").length, links: p.querySelectorAll("a").length }));
-  const items = [...document.querySelectorAll<HTMLElement>("[data-testid=item]")].map((i) => ({ number: i.dataset.number ?? "", owner: i.dataset.owner ?? "", collapsed: i.classList.contains("collapsed"), visible: i.getClientRects().length > 0 && !i.closest("[hidden]"), section: i.closest("section")?.getAttribute("data-qn") ?? "", id: val(i.querySelector("input.id")), name: val(i.querySelector("input.name")), text: val(i.querySelector("textarea")), trace: text(i.querySelector(":scope > .trace-row [data-testid=trace]")), status: text(i.querySelector(":scope > .trace-row [data-testid=badge-status]")), parts: [...i.querySelectorAll<HTMLElement>(":scope > .req-parts [data-testid=req-part]")].map((p) => `${p.dataset.part}: ${p.dataset.label}`) }));
+  const items = [...document.querySelectorAll<HTMLElement>("[data-testid=item]")].map((i) => ({ number: i.dataset.number ?? "", owner: i.dataset.owner ?? "", collapsed: i.classList.contains("collapsed"), visible: i.getClientRects().length > 0 && !i.closest("[hidden]"), section: i.closest("section")?.getAttribute("data-qn") ?? "", id: val(i.querySelector("input.id")), name: val(i.querySelector("input.name")), text: val(i.querySelector("textarea")), trace: text(i.querySelector(":scope > .req-block [data-testid=trace]")), status: i.querySelector<HTMLElement>(":scope > .req-block")?.dataset.status ?? "", parts: [...i.querySelectorAll<HTMLElement>(":scope > .req-block .req-parts [data-testid=req-part]")].map((p) => `${p.dataset.part}: ${p.dataset.label}`) }));
   const over: string[] = [];
   for (const e of document.querySelectorAll<HTMLElement>("body *")) {
     if (e instanceof HTMLTextAreaElement || e instanceof HTMLInputElement || e.closest(".table-scroll") === e) continue;

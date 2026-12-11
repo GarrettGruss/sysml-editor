@@ -41,7 +41,7 @@ export function allowedChildKinds(owner: Element): string[] {
   if (isActionOwner(owner)) return [...USAGE_KINDS, ...CONTROL_KINDS, ...PSEUDO_KINDS];
   if (isStateOwner(owner)) return [...USAGE_KINDS, ...PSEUDO_KINDS];
   if (isUseCaseOwner(owner)) return [...USAGE_KINDS, ...CASE_MEMBER_KINDS, ...portions];
-  return [...USAGE_KINDS, ...(isPartOwner(owner) ? [EXHIBIT_KIND] : []), ...(isRequirementOwner(owner) ? REQUIREMENT_PART_KINDS : []), ...portions];
+  return [...USAGE_KINDS, ...(isPartOwner(owner) ? [EXHIBIT_KIND] : []), ...(isRequirementOwner(owner) ? [...REQUIREMENT_PART_KINDS, "subject"] : []), ...portions];
 }
 
 /** Why `kind` cannot be added to `owner`, or undefined when it can. The only check of a kind that comes from outside. */
