@@ -51,7 +51,7 @@ export function planRedefine(index: ModelIndex, usage: Element, member: Element,
  * The feature a nested path such as `engine.power` names for `usage`: the first segment among the features the usage inherits,
  * each next one among the features of the previous feature (its own members and what its type gives it). A string is the reason it does not resolve.
  */
-export function resolveRedefinePath(index: ModelIndex, usage: Element, path: string): Element | string {
+export function resolveRedefinePath(index: ModelReader, usage: Element, path: string): Element | string {
   const segs = path.split(".").map((s) => s.trim().replace(/^'(.*)'$/, "$1"));
   if (!segs.length || segs.some((s) => s === "")) return `'${path}' is not a feature path such as engine.power.`;
   let cur: Element = usage;
@@ -66,7 +66,7 @@ export function resolveRedefinePath(index: ModelIndex, usage: Element, path: str
 }
 
 /** Why the nested feature `member`, reached by `path`, cannot be redefined in `usage`, or undefined when it can. */
-export function redefinePathProblem(index: ModelIndex, usage: Element, member: Element, path: string): string | undefined {
+export function redefinePathProblem(index: ModelReader, usage: Element, member: Element, path: string): string | undefined {
   if (!usage.isUsage) return `${describeElement(usage)} is a ${usage.kind}; a feature can only be redefined in a usage.`;
   if (isLibraryUri(usage.uri) || index.isReadOnly(usage.uri)) return `${describeElement(usage)} is in a read-only file.`;
   if (isLibraryUri(member.uri) || index.isReadOnly(member.uri)) return `${describeElement(member)} is a library or read-only member and cannot be redefined.`;
