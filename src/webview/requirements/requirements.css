@@ -142,18 +142,13 @@ textarea { resize: vertical; min-height: 2.4em; max-height: 22em; }
 .item-head { flex-wrap: nowrap; gap: 6px; margin-bottom: 2px; border-bottom: 1px solid var(--border); padding-bottom: 3px; }
 .item-head input.id { width: 9em; flex: 0 0 9em; font-size: 15px; } .item-head input.name { flex: 1 1 10em; font-size: 15px; background: transparent; }
 .item-head .sep { color: var(--muted); font-size: 15px; }
-.item-head .req-num { color: var(--muted); font-weight: 600; min-width: 2.2em; white-space: nowrap; }
-.item-head .collapse-spacer { display: inline-block; width: 26px; flex: 0 0 26px; }
-.item-actions { display: flex; gap: 3px; opacity: 0; transition: opacity 0.1s; } .item:hover > .item-head .item-actions, .item-head:focus-within .item-actions { opacity: 1; }
 .drag-handle { cursor: grab; color: var(--muted); user-select: none; padding: 0 2px; letter-spacing: -2px; }
 #app[data-layout=card] .item-head { flex-wrap: wrap; }
-.item > textarea.cell-edit { background: transparent; line-height: 1.5; margin: 4px 0 0 28px; width: calc(100% - 28px); }
-.item > .chips { margin-left: 28px; }
 .children { margin-left: 22px; padding-left: 10px; border-left: 1px solid var(--border); }
 .children[hidden], .sec-body[hidden] { display: none; }
 button.collapse { border: none; background: transparent; color: var(--muted); padding: 0 6px; }
 .badges { display: contents; }
-.item.nest-target > .item-head { outline: 2px solid var(--accent); background: var(--row-sel); }
+.item.nest-target > .req-block { outline: 2px solid var(--accent); background: var(--row-sel); }
 .gap { height: 0; position: relative; overflow: visible; }
 .gap .gap-label { display: none; }
 body.authoring .gap.allowed { height: 8px; }

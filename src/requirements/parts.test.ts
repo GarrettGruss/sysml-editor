@@ -51,6 +51,22 @@ describe("requirement parts in the requirements editor", () => {
     expect(host.disk.get(URI)).toMatch(/attribute limit/);
     expect((await ctl.handle({ type: "addRequirementMember", qn: "Spec::massLimit", member: "subject", name: "second" })).ok).toBe(false);
   });
+  test("a requirement usage whose definition has a subject refuses its own subject (inherited), without asking for a name", async () => {
+    const host = new FakeHost();
+    host.addDocument(URI, "package Spec {\n    part def Person;\n    requirement def R { subject s : Person; }\n    requirement r : R;\n    requirement plain;\n}\n");
+    const service = new ModelService(host);
+    let asked = 0;
+    const ui = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => { asked++; return "x"; }, report: () => {} };
+    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => {}, goToText: () => {}, showInDiagram: () => {} }, () => "Spec");
+    const res = await ctl.handle({ type: "addRequirementMember", qn: "Spec::r", member: "subject" });
+    expect(res.ok).toBe(false);
+    expect(res.message).toMatch(/inherits a subject/);
+    expect(asked).toBe(0);
+    expect((await service.addElement(host.index.findByQualifiedName("Spec::r")[0]!, { kind: "subject", name: "t" })).ok).toBe(false);
+    expect((await ctl.handle({ type: "addRequirementMember", qn: "Spec::plain", member: "subject" })).ok).toBe(true);
+    const items = buildState(host.index, { kind: "package", qualifiedName: "Spec" }).document!.blocks.filter((x): x is ItemVM => x.kind === "item");
+    expect(items.map((x) => [x.name, x.hasSubject])).toEqual([["R", true], ["r", true], ["plain", true]]);
+  });
   test("refuses an invalid reference and a part that is not a requirement part, changing nothing", async () => {
     const { host, ctl } = setup();
     expect((await ctl.handle({ type: "addRequirementPart", qn: "Spec::massLimit", part: "stakeholder", partUsage: "Spec::weight" })).ok).toBe(false);

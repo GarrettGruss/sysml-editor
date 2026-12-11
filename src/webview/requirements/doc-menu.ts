@@ -1,7 +1,7 @@
 /** Pure helpers of the requirements Document view: the requirement action palette, tree-line gutters and status classes (D168 to D172). No DOM, no `vscode`. */
 
 export type MenuAction =
-  | "add-child" | "add-sibling" | "add-assume" | "add-require" | "add-subject" | "add-attribute"
+  | "add-child" | "add-sibling" | "add-assume" | "add-require" | "add-subject" | "add-attribute" | "add-stakeholder" | "add-frame"
   | "satisfied-by" | "verified-by" | "derive-from"
   | "hide-children" | "show-children" | "move-up" | "move-down" | "rename" | "reveal" | "delete";
 
@@ -20,6 +20,8 @@ export interface MenuContext {
   childrenHidden: boolean;
   canMoveUp: boolean;
   canMoveDown: boolean;
+  /** A subject, its own or inherited: only one is allowed. */
+  hasSubject: boolean;
 }
 
 /** The palette items of one requirement, in the order of the approved design; items that do not apply are disabled. */
@@ -31,8 +33,10 @@ export function menuItems(c: MenuContext): MenuItem[] {
     item("Add", "add-sibling", "Sibling requirement", w),
     item("Add", "add-assume", "Assume constraint", w),
     item("Add", "add-require", "Require constraint", w),
-    item("Add", "add-subject", "Subject", w),
+    item("Add", "add-subject", "Subject", w || c.hasSubject),
     item("Add", "add-attribute", "Attribute", w),
+    item("Add", "add-stakeholder", "Stakeholder", w),
+    item("Add", "add-frame", "Framed concern", w),
     item("Trace", "satisfied-by", "Satisfied by…", w),
     item("Trace", "verified-by", "Verified by…", w),
     item("Trace", "derive-from", "Derive from…", w),

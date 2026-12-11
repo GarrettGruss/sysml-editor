@@ -635,7 +635,7 @@ function openItemMenu(qn: string, x: number, y: number): void {
   };
   const menu = h("div", { class: "item-menu", role: "menu", "data-testid": "item-menu", "aria-label": `Actions of ${i.name || i.qn}` });
   let group = "";
-  for (const m of menuItems({ editable: i.editable, hasChildren: i.children.length > 0, childrenHidden: collapsed.has(i.qn), canMoveUp: i.canMoveUp, canMoveDown: i.canMoveDown })) {
+  for (const m of menuItems({ editable: i.editable, hasChildren: i.children.length > 0, childrenHidden: collapsed.has(i.qn), canMoveUp: i.canMoveUp, canMoveDown: i.canMoveDown, hasSubject: i.hasSubject ?? false })) {
     if (m.group !== group) {
       if (group) menu.append(h("div", { class: "menu-sep", role: "separator" }));
       if (m.group === "Add" || m.group === "Trace") menu.append(h("div", { class: "menu-head", role: "presentation" }, m.group.toUpperCase()));
@@ -681,6 +681,8 @@ function doItemAction(ctx: ItemCtx, action: MenuAction): void {
     case "add-require": intent({ type: "addRequirementPart", qn: i.qn, part: "require" }); break;
     case "add-subject": intent({ type: "addRequirementMember", qn: i.qn, member: "subject" }); break;
     case "add-attribute": intent({ type: "addRequirementMember", qn: i.qn, member: "attribute" }); break;
+    case "add-stakeholder": intent({ type: "addRequirementPart", qn: i.qn, part: "stakeholder" }); break;
+    case "add-frame": intent({ type: "addRequirementPart", qn: i.qn, part: "frame" }); break;
     case "satisfied-by": intent({ type: "addSatisfy", qn: i.qn }); break;
     case "verified-by": intent({ type: "addVerify", qn: i.qn }); break;
     case "derive-from": intent({ type: "addDerivedFrom", qn: i.qn }); break;
@@ -883,6 +885,7 @@ function legendView(): HTMLElement {
 // ------------------------------------------------------------------ page
 
 function draw(): void {
+  closeItemMenu();
   const s = state;
   const scrollY = window.scrollY;
   drawn = new Set();

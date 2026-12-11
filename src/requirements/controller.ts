@@ -214,11 +214,11 @@ export class RequirementsController {
       case "addRequirementMember": {
         const req = this.requirement(intent.qn);
         if (!req) return gone("The requirement");
+        const problem = kindProblem(req, intent.member, this.index);
+        if (problem) return { ok: false, message: problem };
         let name = intent.name;
         if (name === undefined) name = await this.ui.inputName(`Name of the new ${intent.member} of ${req.name ?? intent.qn}`);
         if (!name?.trim()) return cancelled;
-        const problem = kindProblem(req, intent.member);
-        if (problem) return { ok: false, message: problem };
         return this.run(this.service.addElement(req, { kind: intent.member, name: name.trim() }), `Added ${intent.member} ${name.trim()} to ${intent.qn}`);
       }
       case "removeRequirementPart": {

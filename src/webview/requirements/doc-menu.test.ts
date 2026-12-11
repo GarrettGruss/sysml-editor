@@ -1,16 +1,16 @@
 import { describe, expect, test } from "vitest";
 import { LEGEND, gutterCells, menuItems, statusClass } from "./doc-menu.js";
 
-const ctx = { editable: true, hasChildren: true, childrenHidden: false, canMoveUp: true, canMoveDown: true };
+const ctx = { editable: true, hasChildren: true, childrenHidden: false, canMoveUp: true, canMoveDown: true, hasSubject: false };
 
 describe("requirement action palette (D168)", () => {
   test("lists the approved items in order", () => {
     expect(menuItems(ctx).map((m) => m.label)).toEqual([
-      "Child requirement", "Sibling requirement", "Assume constraint", "Require constraint", "Subject", "Attribute",
+      "Child requirement", "Sibling requirement", "Assume constraint", "Require constraint", "Subject", "Attribute", "Stakeholder", "Framed concern",
       "Satisfied by…", "Verified by…", "Derive from…",
       "Hide children", "Show children", "Move up", "Move down", "Rename", "Reveal in Model view", "Delete",
     ]);
-    expect(menuItems(ctx).filter((m) => m.group === "Add")).toHaveLength(6);
+    expect(menuItems(ctx).filter((m) => m.group === "Add")).toHaveLength(8);
     expect(menuItems(ctx).filter((m) => m.group === "Trace")).toHaveLength(3);
   });
   test("Hide children only when shown, Show children only when hidden, neither on a leaf", () => {
@@ -18,6 +18,10 @@ describe("requirement action palette (D168)", () => {
     expect([on({}, "hide-children"), on({}, "show-children")]).toEqual([false, true]);
     expect([on({ childrenHidden: true }, "hide-children"), on({ childrenHidden: true }, "show-children")]).toEqual([true, false]);
     expect([on({ hasChildren: false }, "hide-children"), on({ hasChildren: false }, "show-children")]).toEqual([true, true]);
+  });
+  test("Subject is disabled when the requirement has one, own or inherited", () => {
+    expect(menuItems({ ...ctx, hasSubject: true }).find((m) => m.action === "add-subject")!.disabled).toBe(true);
+    expect(menuItems(ctx).find((m) => m.action === "add-subject")!.disabled).toBe(false);
   });
   test("moves are disabled at the ends and everything but Reveal on a read-only requirement", () => {
     const on = (c: Partial<typeof ctx>, a: string) => menuItems({ ...ctx, ...c }).find((m) => m.action === a)!.disabled;

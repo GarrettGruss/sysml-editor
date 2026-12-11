@@ -71,6 +71,8 @@ export interface ItemVM {
   children: ItemVM[];
   canMoveUp: boolean;
   canMoveDown: boolean;
+  /** The requirement has a subject, its own or inherited from its definition. */
+  hasSubject?: boolean;
 }
 export interface ParagraphVM {
   kind: "paragraph";
