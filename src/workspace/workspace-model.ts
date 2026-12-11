@@ -45,6 +45,9 @@ export class WorkspaceModel implements vscode.Disposable {
   /** Listeners of `index.onDidChange` registered before a lazy index was built. */
   private readonly early = new Set<(e: ModelChangeEvent) => void>();
   private lazyIndex: ModelIndex | undefined;
+  private readonly lazy: boolean;
+  /** TypeScript `ModelIndex` builds while lazy (`sysml.core: rust`): the seam keeps it at 0 for migrated consumers. */
+  lazyBuilds = 0;
 
   /**
    * With `lazy` (`sysml.core: rust`, #536) the TypeScript index is not built until something reads it: the Model view,
@@ -59,6 +62,7 @@ export class WorkspaceModel implements vscode.Disposable {
       all.onDidCreate((u) => this.pathChanged(u, false)),
       all.onDidDelete((u) => this.pathChanged(u, true)),
     );
+    this.lazy = lazy;
     if (!lazy) this.build();
   }
 
@@ -100,6 +104,10 @@ export class WorkspaceModel implements vscode.Disposable {
 
   private build(): { index: ModelIndex; ready: Promise<void> } {
     if (this.built) return this.built;
+    if (this.lazy) {
+      this.lazyBuilds++;
+      this.logger.info(`rust core: the TypeScript model.index was built (#${this.lazyBuilds}): ${new Error().stack?.split("\n").slice(2, 8).map((l) => l.trim()).join(" < ")}`);
+    }
     if (this.onBuild.length || this.lazyIndex) this.logger.debug(`model.index built on first use: ${new Error().stack?.split("\n").slice(2, 6).map((l) => l.trim()).join(" < ")}`);
     // dist/parse-worker.js sits next to the bundled extension (dist/extension.js).
     const workerPath = path.join(__dirname, "parse-worker.js");

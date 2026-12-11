@@ -57,6 +57,8 @@ export interface TestApi {
   diagram: DiagramTestApi;
   /** How many model/plan requests the Rust planner has sent (rust core only). */
   planCount(): number;
+  /** TypeScript `ModelIndex` builds while `sysml.core` is rust (0 once every consumer reads the server). */
+  indexBuilds(): number;
   /** Edits planned by the TypeScript planner while the Rust core is on (must stay empty). */
   localPlans(): string[];
   dnd: ModelTreeDragAndDrop;
@@ -117,7 +119,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
 
   const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m), logger);
   const files = new DiagramFiles();
-  const modelHost = new VsCodeModelHost(model, diagrams, files, (m) => log.warn(m), logger);
+  const modelHost = new VsCodeModelHost(model, diagrams, files, (m) => log.warn(m), logger, treeIndex);
   const edit = new ModelService(modelHost, logger);
   modelHost.service = edit;
   if (rustClient) diagrams.serverDiagramMs = async (uri) => (await rustClient.requests.raw<{ server_ms: number }>("model/diagram", { uri })).server_ms;
@@ -127,7 +129,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   if (serverIndex) modelHost.serverText = (u) => serverIndex.textOf(u);
   provider.editBlocker = (uri) => edit.blockedReason(uri);
   diagrams.editBlocker = (uri) => edit.blockedReason(uri);
-  const actions = new ModelActions(edit, model.index, () => diagrams.ui);
+  const actions = new ModelActions(edit, treeIndex, () => diagrams.ui, () => model.index);
   dnd.drop = {
     libraryFolders: () => modelHost.libraryFolders(),
     move: async (element, owner) => actions.report(await edit.moveMember(element, { owner }), "Moved"),
@@ -136,7 +138,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   diagrams.modelActions = actions;
   const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger);
   const folders = () => (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
-  const surfaces = new SurfaceTracker((qn) => model.index.findByQualifiedName(qn).length > 0);
+  const surfaces = new SurfaceTracker((qn) => treeIndex.findByQualifiedName(qn).length > 0);
   const diagramService = new VsCodeDiagramService(diagrams, files, folders, surfaces);
   diagrams.onUserSelection = () => surfaces.noteDiagram();
   requirements.onSelection = (qn) => surfaces.setRequirements(qn);
@@ -390,7 +392,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const testModel = serverIndex
     ? new Proxy(model, { get: (t, p) => (p === "index" ? serverIndex : p === "ready" ? serverIndex.ready : Reflect.get(t, p, t) as unknown) })
     : model;
-  return { rustClient, compare, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, localPlans: () => [...modelHost.localPlans], extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  return { rustClient, compare, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, indexBuilds: () => model.lazyBuilds, localPlans: () => [...modelHost.localPlans], extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}
