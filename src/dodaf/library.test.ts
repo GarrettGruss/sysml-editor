@@ -82,6 +82,12 @@ describe("addLibrary", () => {
     expect(fs.files["/ws/model/DoDAF.sysml"]).toBe("lib");
   });
 
+  it("copies another shipped library under its own file name", async () => {
+    const fs = fake({ "/ext/NasaSE.sysml": "nasa" });
+    expect(await addLibrary(fs, "/ext/NasaSE.sysml", "/ws", "NasaSE.sysml")).toEqual({ status: "copied", path: "/ws/NasaSE.sysml" });
+    expect(fs.files["/ws/NasaSE.sysml"]).toBe("nasa");
+  });
+
   it("does not overwrite", async () => {
     const fs = fake({ "/ext/DoDAF.sysml": "lib", "/ws/DoDAF.sysml": "mine" });
     expect(await addLibrary(fs, "/ext/DoDAF.sysml", "/ws")).toEqual({ status: "exists", path: "/ws/DoDAF.sysml" });

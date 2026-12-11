@@ -21,6 +21,8 @@ interface SavedState {
   hidden?: string[];
   hierarchy?: boolean;
   filter?: MatrixFilter;
+  /** Attribute columns chosen in the matrix (in order); absent shows all of them. */
+  attributes?: string[];
 }
 declare function acquireVsCodeApi(): VsCodeApi;
 
@@ -44,13 +46,14 @@ let matrixFilter: MatrixFilter = saved.filter ?? "all";
 /** Table-only state: rows removed from the table and the hierarchy toggle. Kept in the webview, never the model. */
 const hiddenRows = new Set<string>(saved.hidden ?? []);
 let hierarchy: boolean = saved.hierarchy ?? true;
+let attributeChoice: string[] | undefined = saved.attributes;
 let selected: string | undefined = saved.selected;
 let scope: RequirementsScope | undefined = saved.scope;
 let state: RequirementsState | undefined;
 let generation = 0;
 let notice: { level: "info" | "error"; message: string } | undefined;
 const collapsed = new Set<string>(saved.collapsed ?? []);
-const persist = () => vscode.setState({ ...(scope ? { scope } : {}), view, ...(selected ? { selected } : {}), collapsed: [...collapsed], filter: matrixFilter, hidden: [...hiddenRows], hierarchy });
+const persist = () => vscode.setState({ ...(scope ? { scope } : {}), view, ...(selected ? { selected } : {}), collapsed: [...collapsed], filter: matrixFilter, hidden: [...hiddenRows], hierarchy, ...(attributeChoice ? { attributes: attributeChoice } : {}) });
 
 // ------------------------------------------------------------------ DOM helpers (text only, never innerHTML)
 
@@ -286,7 +289,9 @@ function matrixSection(s: RequirementsState): HTMLElement {
   // A removed row whose requirement no longer exists is forgotten.
   const known = new Set(s.matrix.rows.map((r) => r.qn));
   for (const qn of [...hiddenRows]) if (!known.has(qn)) hiddenRows.delete(qn);
-  return matrixView(s.matrix, { h, button, intent, filter: matrixFilter, setFilter: (f) => { matrixFilter = f; persist(); draw(); }, selected, select, hidden: hiddenRows, hierarchy,
+  const available = s.matrix.attributeColumns ?? [];
+  const attributes = attributeChoice ? attributeChoice.filter((a) => available.includes(a)) : available;
+  return matrixView(s.matrix, { h, button, attributes, setAttributes: (a) => { attributeChoice = a; persist(); draw(); }, intent, filter: matrixFilter, setFilter: (f) => { matrixFilter = f; persist(); draw(); }, selected, select, hidden: hiddenRows, hierarchy,
     setHierarchy: (on) => { hierarchy = on; persist(); draw(); },
     removeFromTable: (qn) => { hiddenRows.add(qn); persist(); draw(); },
     addBack: (qn) => { if (qn) hiddenRows.delete(qn); else hiddenRows.clear(); persist(); draw(); },

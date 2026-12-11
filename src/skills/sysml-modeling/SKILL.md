@@ -43,7 +43,7 @@ The sections below name the model tools; call each through `sysml tool NAME`, or
 1. `sysml_list_files`: files, root packages, syntax errors. Fix or report files with errors first; edits to them are refused.
 2. `sysml_get_element_tree` (subtree by qualified name) and `sysml_get_element` for details, relationships, file and lines.
 3. `sysml_validate` for syntax errors and unresolved names.
-4. Requirements: `sysml_read_requirements_document`, `sysml_read_verification_matrix`.
+4. Requirements: `sysml_read_requirements_document`, `sysml_read_verification_matrix` (attributes declared on the requirements' definitions are extra columns; `attributes` picks and orders them; `SysML: Add NASA SE Library` adds `NasaSE::NasaRequirement` for NASA Table D-1).
 5. What the user is looking at: `sysml_get_editor_context` (the diagram selection, plus `tree`, `requirements` and `text` selections; `lastSurface` says which one the user used last, so "the selected X" means that one).
 
 ## Edit the model

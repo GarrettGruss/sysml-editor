@@ -5,7 +5,7 @@ import { showInfo, showWarning } from "../ui-messages.js";
 import type { AgentIntegration } from "../agent-integration.js";
 import type { ModelIndex } from "../model/index.js";
 import { runGenerateCommand } from "./command-flow.js";
-import { addLibrary, DODAF_FILE_NAME, type LibraryFs } from "./library.js";
+import { addLibrary, DODAF_FILE_NAME, NASA_SE_FILE_NAME, type LibraryFs } from "./library.js";
 
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
@@ -48,5 +48,20 @@ export function registerDodafCommands(extensionUri: vscode.Uri, agent: AgentInte
     );
     return { library: result.status, path: result.path };
   });
-  return vscode.Disposable.from(add, generate);
+  const addNasa = registerCommand("sysml.nasaSe.addLibrary", async () => {
+    const folder = vscode.workspace.workspaceFolders?.[0];
+    if (!folder) {
+      void showWarning("Open a folder first: the NASA SE library is copied into the workspace.");
+      return undefined;
+    }
+    const source = vscode.Uri.joinPath(extensionUri, "dist", "resources", "nasa-se", NASA_SE_FILE_NAME).fsPath;
+    const result = await addLibrary(vscodeFs, source, folder.uri.fsPath, NASA_SE_FILE_NAME);
+    void showInfo(
+      result.status === "copied"
+        ? `Added ${NASA_SE_FILE_NAME} to the workspace root. Type a requirement with NasaSE::NasaRequirement to get the Table D-1 columns in the verification matrix.`
+        : `${NASA_SE_FILE_NAME} already exists in the workspace root; it was not changed.`,
+    );
+    return { library: result.status, path: result.path };
+  });
+  return vscode.Disposable.from(add, addNasa, generate);
 }

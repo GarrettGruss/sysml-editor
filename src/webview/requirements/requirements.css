@@ -188,6 +188,11 @@ body.dragging { user-select: none; cursor: grabbing; }
 table.matrix { width: 100%; min-width: 56em; border-collapse: collapse; table-layout: fixed; }
 table.matrix th { text-align: left; font-weight: 600; padding: 6px; border-bottom: 1px solid var(--border); color: var(--muted); }
 table.matrix th:nth-child(1) { width: 26%; } table.matrix th:nth-child(2) { width: 24%; } table.matrix th:nth-child(3) { width: 12%; } table.matrix th:nth-child(4) { width: 22%; } table.matrix th:nth-child(5) { width: 16%; }
+table.matrix.with-attrs { table-layout: auto; min-width: 80em; }
+table.matrix th[data-attr], table.matrix td[data-cell=mx-attr] { min-width: 10em; }
+.matrix-columns { position: relative; }
+.matrix-columns summary { cursor: pointer; color: var(--muted); }
+.matrix-columns .column-item { display: flex; align-items: center; gap: 4px; padding: 2px 0; }
 table.matrix td { padding: 4px 6px; vertical-align: top; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
 table.matrix tr.mx-section th { color: var(--fg); background: var(--input-bg); }
 table.matrix tr.selected { background: var(--row-sel); }
