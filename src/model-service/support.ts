@@ -3,7 +3,7 @@ import { referencesAfterDelete } from "../edit/delete.js";
 import { nameClash } from "../edit/insert.js";
 import { describeDependents } from "../edit/behavior.js";
 import type { SourceLocation } from "../edit/types.js";
-import { isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
+import { isLibraryUri, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { ALL_KINDS, CASE_MEMBER_KINDS, CONTROL_KINDS, PORTION_KINDS, PSEUDO_KINDS, REQUIREMENT_PART_KINDS, USAGE_KINDS } from "./kinds.js";
 
 export interface KindChoice {
@@ -15,7 +15,7 @@ const LABELS: Record<string, string> = { package: "Package" };
 export const kindLabel = (kind: string): string => LABELS[kind] ?? kind.charAt(0).toUpperCase() + kind.slice(1);
 
 /** Why `name` cannot be used for a new or renamed member of `owner`, or undefined when it is fine. */
-export function nameProblem(name: string, owner: Element | undefined, renaming?: Element, index?: ModelIndex): string | undefined {
+export function nameProblem(name: string, owner: Element | undefined, renaming?: Element, index?: ModelReader): string | undefined {
   if (name.trim() === "") return "Enter a name.";
   if (/[\u0000-\u001f\u007f]/.test(name)) return "The name must be a single line without control characters (tabs included).";
   const taken = owner?.members.find((m) => m !== renaming && m.kind !== "import" && (m.name === name || m.shortName === name));
