@@ -66,7 +66,7 @@ export function dodafKind(index: ModelIndex, el: Element): string {
   return n ? (UAF_TO_DODAF.find((u) => u.uaf === n)?.dodaf ?? n) : "";
 }
 
-function textOf(index: ModelIndex, e: Element): string {
+export function textOf(index: ModelIndex, e: Element): string {
   return index.getDocument(e.uri)?.text.slice(e.range.start.offset, e.range.end.offset) ?? "";
 }
 
@@ -84,14 +84,18 @@ export function attributeValue(index: ModelIndex, el: Element, attr: string): st
   return m ? unquote(m[1]!) : undefined;
 }
 
-/** The owned `@Name { ... }` metadata member of `el` for DoDAF definition `name`. */
-export function metadataMember(index: ModelIndex, el: Element, name: string): Element | undefined {
-  for (const m of el.members) {
-    if (m.kind !== "metadata" || m.uri !== el.uri) continue;
+/** The owned `@Name { ... }` metadata members of `el` for DoDAF definition `name`. */
+export function metadataMembers(index: ModelIndex, el: Element, name: string): Element[] {
+  return el.members.filter((m) => {
+    if (m.kind !== "metadata" || m.uri !== el.uri) return false;
     const t = /^(?:@|metadata\b)\s*(?:[^\s;{}:]+\s*(?::|typed\s+by)\s*)?((?:[^\s;{}:]|::)+)/.exec(textOf(index, m));
-    if (t && libraryName(index, t[1]!, el) === name) return m;
-  }
-  return undefined;
+    return t !== null && libraryName(index, t[1]!, el) === name;
+  });
+}
+
+/** The first owned `@Name { ... }` metadata member of `el` for DoDAF definition `name`. */
+export function metadataMember(index: ModelIndex, el: Element, name: string): Element | undefined {
+  return metadataMembers(index, el, name)[0];
 }
 
 export function doc(el: Element): string {

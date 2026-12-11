@@ -173,3 +173,116 @@ fn dodaf_generate_without_a_live_editor_says_images_were_not_drawn() {
         .text;
     assert!(!doc.contains("](images/"), "dangling image link:\n{doc}");
 }
+
+fn dodaf_plan(body: &str) -> serde_json::Value {
+    let model = format!("package Model {{ private import DoDAF::*;\n{body}\n}}");
+    let files = [
+        (
+            "file:///ws/DoDAF.sysml",
+            "DoDAF.sysml",
+            include_str!("../../../resources/dodaf/DoDAF.sysml").to_string(),
+        ),
+        ("file:///ws/model.sysml", "model.sysml", model),
+    ]
+    .map(|(uri, file, text)| SourceFile {
+        uri: uri.into(),
+        file: file.into(),
+        text,
+    });
+    let p = Project::new(&files, &Sidecar::default());
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_dodaf_generate",
+        &json!({"root": "Model", "plan": true}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    serde_json::from_str(&out.result.text).unwrap()
+}
+
+fn gap_with<'a>(v: &'a serde_json::Value, view: &str, text: &str) -> Option<&'a serde_json::Value> {
+    v["gaps"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|g| g["view"] == view && g["message"].as_str().unwrap_or("").contains(text))
+}
+
+#[test]
+fn dodaf_plan_flags_measurable_standard_and_weak_flow_gaps() {
+    let v = dodaf_plan(
+        "requirement def Fast { doc /* Dispatch shall be fast. */ }\n#System part def A;",
+    );
+    assert!(gap_with(&v, "SV-5a", "measurable").is_some(), "{v}");
+    assert!(gap_with(&v, "StdV-1", "No @Standard").is_some(), "{v}");
+    let v =
+        dodaf_plan("requirement def Fast { doc /* Dispatch shall complete within 5 seconds. */ }");
+    assert!(gap_with(&v, "SV-5a", "measurable").is_none(), "{v}");
+
+    let model = |flow: &str| {
+        format!(
+            "item def Msg; item def Other;
+#SystemFunction action def F {{ out item o : Msg; }}
+#SystemFunction action def G {{ in item i : Msg; }}
+#SystemFunction action def H {{ in item i : Other; }}
+part def S {{ #SystemFunction action f : F; #SystemFunction action g : G; #SystemFunction action h : H; {flow} }}"
+        )
+    };
+    let v = dodaf_plan(&model("flow of Msg from f.o to g.i;"));
+    assert!(
+        gap_with(&v, "SV-4", "function chain is weak").is_none(),
+        "{v}"
+    );
+    let v = dodaf_plan(&model("flow from f to g;"));
+    assert!(
+        gap_with(&v, "SV-4", "f to g carries no item").is_some(),
+        "{v}"
+    );
+    let v = dodaf_plan(&model("flow of Msg from f.o to h.i;"));
+    assert!(
+        gap_with(&v, "SV-4", "f to h carries Msg but h.i is typed Other").is_some(),
+        "{v}"
+    );
+}
+
+#[test]
+fn dodaf_plan_reports_the_reason_of_an_intentionally_empty_view() {
+    let v = dodaf_plan(
+        "#System part def A;\npart def Marker { @IntentionallyEmpty { viewId = \"StdV-1, OV-4\"; reason = \"No standards apply to this study.\"; } }",
+    );
+    assert!(gap_with(&v, "StdV-1", "").is_none(), "{v}");
+    assert!(v["missing"]["StdV-1"].is_null(), "{v}");
+    let view = |id: &str| {
+        v["views"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|x| x["id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(view("StdV-1")["status"], "empty");
+    assert_eq!(
+        view("StdV-1")["reason"],
+        "No standards apply to this study."
+    );
+    assert_eq!(view("OV-4")["reason"], "No standards apply to this study.");
+    assert!(view("CV-1")["reason"].is_null());
+}
+
+#[test]
+fn dodaf_plan_makes_sv2_flows_without_an_sv4_flow_a_gap() {
+    let v = dodaf_plan(
+        "item def Pkt; #System part def A { doc /* a */ } #System part def B { doc /* b */ }
+#SystemFunction action fa { doc /* x */ } #SystemFunction action fb { doc /* y */ }
+part def Box { part a : A; part b : B; flow of Pkt from a to b; }
+allocate fa to A; allocate fb to B;",
+    );
+    assert!(
+        gap_with(&v, "SV-2", "no matching SV-4 function flow: A to B").is_some(),
+        "{v}"
+    );
+}
