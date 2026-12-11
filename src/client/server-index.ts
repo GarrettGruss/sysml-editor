@@ -1,0 +1,364 @@
+/**
+ * `ServerIndex`: the client's mirror of the Rust server's element model, for `sysml.core: rust` (#536).
+ *
+ * The Model view, the Properties view and the element-detail consumers (inherited members, related groups, expression
+ * labels, cursor sync, selection restore) read the model synchronously, many times per refresh, through the read side of
+ * `ModelIndex` (`ModelReader`: `uris`, `getDocument`, `resolve`, `findByQualifiedName`, `revision`, `onDidChange`). A
+ * request per read would make every tree expansion a round trip, so this module keeps a cache instead:
+ *
+ * - `model/documents` returns whole documents as the TypeScript `Element` shape (all members, ranges as UTF-16
+ *   offsets, short-name range, payload types, expression refs, scope names, documentation) with element indices for
+ *   owner and members, plus `resolved`: the server's resolution of every name an element writes (types, supertypes,
+ *   ends, payload types, alias and import targets, expression refs) as `[uri, element index]`.
+ * - The cache loads every workspace document and the standard library once (`ready`), then on `model/changed` fetches
+ *   the changed and affected documents again (both, so resolutions into a changed document stay valid) and fires
+ *   `onDidChange` with their keys. A notification without documents (a restarted server) reloads everything.
+ * - `resolve` answers from the element's `resolved` table, then its owners' (a name written in an owner's scope),
+ *   then by qualified name. The TypeScript resolver is not used: the server's resolution is the one shown.
+ * - A document with syntax errors keeps its last good model (`stale`), as the TypeScript index does; a document that
+ *   never parsed cleanly has an empty model. Error details are final (`detailsPending` is always false).
+ *
+ * Pure: no `vscode` import. The extension supplies the request source, the key function (index keys are `uriKey`
+ * strings) and the include predicate (`sysml.exclude`, `.sysml` only, as the TypeScript scan).
+ */
+import type { DocumentState, Element, ModelChangeEvent, ModelReader, ModelSyntaxError, SourceRange, Disposable } from "../model/index.js";
+import { isLibraryUri } from "../model/library-uri.js";
+import type { ModelChanged } from "./model-requests.js";
+
+interface RangeDto {
+  start: { offset: number; line: number; column: number };
+  end: { offset: number; line: number; column: number };
+}
+
+/** One element of a `model/documents` answer (the TypeScript `Element`, with indices for owner and members). */
+export interface ServerElementDto {
+  kind: string;
+  isDefinition: boolean;
+  isUsage: boolean;
+  isReference: boolean;
+  name: string | null;
+  shortName: string | null;
+  nameImplicit: boolean;
+  qualifiedName: string | null;
+  owner: number | null;
+  members: number[];
+  types: string[];
+  typeNames: string[];
+  typeConjugated: boolean[];
+  payloadTypes: string[];
+  specializes: string[];
+  subsets: string[];
+  redefines: string[];
+  references: string[];
+  ends: string[];
+  multiplicity: string | null;
+  direction: "in" | "out" | "inout" | null;
+  visibility: "public" | "private" | "protected" | null;
+  aliasFor: string | null;
+  importInfo: { target: string; wildcard: boolean; recursive: boolean; all: boolean } | null;
+  documentation: string | null;
+  range: RangeDto;
+  nameRange: RangeDto | null;
+  shortNameRange: RangeDto | null;
+  bodyRange: RangeDto | null;
+  expressionRefs: { name: string; range: RangeDto }[];
+  scopeNames: string[];
+  resolved: Record<string, [string, number]>;
+}
+
+export interface ServerDocumentDto {
+  uri: string;
+  library: boolean;
+  text: string | null;
+  errors: ModelSyntaxError[];
+  roots: number[];
+  elements: ServerElementDto[];
+}
+
+export interface DocumentsResult {
+  revision: number;
+  documents: ServerDocumentDto[];
+  missing: string[];
+}
+
+export interface ServerIndexSource {
+  request<T>(method: string, params: unknown): Promise<T>;
+  onChanged(listener: (e: ModelChanged) => void): () => void;
+}
+
+export interface ServerIndexOptions {
+  /** The index key of a URI the server sends (`uriKey`). */
+  key(uri: string): string;
+  /** Whether a workspace document belongs in the model (`.sysml`, not excluded). Library documents always do. */
+  include(key: string): boolean;
+  log?: (m: string) => void;
+}
+
+interface Doc {
+  state: DocumentState;
+  /** The load that built `elements`; a resolution made before a later rebuild of its target is not used. */
+  gen: number;
+  /** The document's resolution tables as the server sent them, to tell a refetch that changed only resolutions. */
+  resolvedSig: string;
+  /** Elements by server index (the current text's; the shown model may be an older, stale one). */
+  elements: Element[];
+}
+
+const range = (r: RangeDto): SourceRange => ({ start: { ...r.start }, end: { ...r.end } });
+
+export class ServerIndex implements ModelReader {
+  private readonly docs = new Map<string, Doc>();
+  private readonly excluded = new Map<string, string>();
+  private readonly listeners = new Set<(e: ModelChangeEvent) => void>();
+  /** Per element: name text to `[key, element index]` as the server resolved it. */
+  private readonly resolved = new WeakMap<Element, Record<string, [string, number, number]>>();
+  /** Number of the current load; a document built by it carries it as `gen`. */
+  private gen = 0;
+  private byQn: Map<string, Element[]> | undefined;
+  private queue: Promise<void> = Promise.resolve();
+  private readonly unsubscribe: () => void;
+  private disposed = false;
+  revision = 0;
+  /** Resolves when the first load (workspace and library) is in. */
+  readonly ready: Promise<void>;
+
+  constructor(private readonly source: ServerIndexSource, private readonly opts: ServerIndexOptions) {
+    // The server may still be starting: the first load tries again until it answers (or the index is disposed).
+    this.ready = this.enqueue(async () => {
+      for (let i = 0; ; i++) {
+        try {
+          return await this.load({ library: true }, true);
+        } catch (err) {
+          if (this.disposed || i >= 240) throw err;
+          await new Promise((r) => setTimeout(r, 250));
+        }
+      }
+    });
+    this.unsubscribe = source.onChanged((e) => {
+      const uris = [...new Set([...e.changed, ...e.affected])];
+      // No documents named: a restarted server; the library is static, so only the workspace is fetched again.
+      void this.enqueue(() => (uris.length ? this.load({ uris }, false) : this.load({ library: false }, true, true)));
+    });
+  }
+
+  /** Fetch every document again (the Refresh command). */
+  reload(): Promise<void> {
+    return this.enqueue(() => this.load({ library: false }, true, true));
+  }
+
+  /** Resolves once every fetch started so far is applied. */
+  settled(): Promise<void> {
+    return this.queue;
+  }
+
+  pendingDetails(): string[] {
+    return [];
+  }
+
+  uris(): string[] {
+    return [...this.docs.keys()];
+  }
+
+  /** The server's text of a document, including documents left out of the model by the include predicate. */
+  textOf(uri: string): string | undefined {
+    return this.docs.get(uri)?.state.text ?? this.excluded.get(uri);
+  }
+
+  getDocument(uri: string): DocumentState | undefined {
+    return this.docs.get(uri)?.state;
+  }
+
+  isReadOnly(target: string | Element): boolean {
+    return isLibraryUri(typeof target === "string" ? target : target.uri);
+  }
+
+  findByQualifiedName(qn: string): readonly Element[] {
+    if (!this.byQn) {
+      this.byQn = new Map();
+      for (const d of this.docs.values()) for (const r of d.state.model.roots) this.addQn(r);
+    }
+    return this.byQn.get(qn) ?? [];
+  }
+
+  /**
+   * The server's resolution of a name `from` writes, or that one of its direct members writes (the reference scan resolves
+   * a member's names from its owner). Nothing else is guessed: a name the server did not resolve resolves to nothing.
+   */
+  resolve(nameText: string, from: Element): Element | undefined {
+    const own = this.lookup(from, nameText);
+    if (own !== null) return own;
+    for (const m of from.members) {
+      const hit = this.lookup(m, nameText);
+      if (hit !== null) return hit;
+    }
+    return undefined;
+  }
+
+  /**
+   * References from other workspace documents into `uri`, counted from the server's resolutions only (one per element and
+   * name written): what Delete File reports with the Rust core.
+   */
+  referencesInto(uri: string): { uri: string; count: number }[] {
+    const per = new Map<string, number>();
+    for (const [key, d] of this.docs) {
+      if (key === uri || isLibraryUri(key)) continue;
+      for (const e of d.elements) {
+        const table = this.resolved.get(e);
+        if (!table) continue;
+        for (const [name, hit] of Object.entries(table)) {
+          // Only whole written names (not the `::` prefixes the table also holds for the reference scan).
+          if (hit[0] !== uri || !isWritten(e, name)) continue;
+          if (this.lookup(e, name)) per.set(key, (per.get(key) ?? 0) + 1);
+        }
+      }
+    }
+    return [...per].map(([u, count]) => ({ uri: u, count }));
+  }
+
+  /** `undefined` when the table has the name but its target changed since (never a wrong element); `null` when it lacks it. */
+  private lookup(e: Element, nameText: string): Element | undefined | null {
+    const hit = this.resolved.get(e)?.[nameText];
+    if (!hit) return null;
+    const doc = this.docs.get(hit[0]);
+    // The index points into the target document as the server held it when this table was made.
+    if (!doc || doc.gen > hit[2]) return undefined;
+    return doc.elements[hit[1]];
+  }
+
+  resolveAll(nameText: string, from: Element): Element[] {
+    const t = this.resolve(nameText, from);
+    return t ? [t] : [];
+  }
+
+  onDidChange(listener: (e: ModelChangeEvent) => void): Disposable {
+    this.listeners.add(listener);
+    return { dispose: () => void this.listeners.delete(listener) };
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    this.unsubscribe();
+    this.listeners.clear();
+  }
+
+  private addQn(e: Element): void {
+    if (e.qualifiedName) {
+      const list = this.byQn!.get(e.qualifiedName);
+      if (list) list.push(e);
+      else this.byQn!.set(e.qualifiedName, [e]);
+    }
+    for (const m of e.members) this.addQn(m);
+  }
+
+  private enqueue(job: () => Promise<void>): Promise<void> {
+    const next = this.queue.then(job, job).catch((err: unknown) => this.opts.log?.(`model/documents failed: ${err instanceof Error ? err.message : String(err)}`));
+    this.queue = next;
+    return next;
+  }
+
+  /** Fetch documents and apply them; `full` replaces the whole cache (documents not returned are gone). */
+  private async load(params: { uris?: string[]; library?: boolean }, full: boolean, keepLibrary = false): Promise<void> {
+    const res = await this.source.request<DocumentsResult>("model/documents", params);
+    if (this.disposed) return;
+    this.gen++;
+    const changed = new Set<string>();
+    let quiet = false;
+    const seen = new Set<string>();
+    for (const d of res.documents) {
+      const key = d.library ? d.uri : this.opts.key(d.uri);
+      if (!d.library && !this.opts.include(key)) {
+        // Not shown (sysml.exclude), but the server reads it: a server plan may list it as a source.
+        if (d.text !== null) this.excluded.set(key, d.text);
+        continue;
+      }
+      seen.add(key);
+      const prev = this.docs.get(key);
+      const next = this.build(key, d, prev);
+      // Same text, errors and resolutions (a document refetched because another changed): the views are not told, so a
+      // refresh does not drop their selection for nothing.
+      if (!prev || prev.state.text !== next.state.text || JSON.stringify(prev.state.errors) !== JSON.stringify(d.errors) || prev.resolvedSig !== next.resolvedSig) changed.add(key);
+      else quiet = true;
+      this.docs.set(key, next);
+    }
+    const gone = full ? [...this.docs.keys()].filter((k) => !seen.has(k) && !(keepLibrary && isLibraryUri(k))) : res.missing.map((u) => this.opts.key(u));
+    for (const k of gone) {
+      this.excluded.delete(k);
+      if (this.docs.delete(k)) changed.add(k);
+    }
+    if (changed.size === 0 && !quiet) return;
+    this.revision++;
+    this.byQn = undefined;
+    if (changed.size === 0) return;
+    const e = { uris: [...changed] };
+    for (const l of [...this.listeners]) l(e);
+  }
+
+  private build(key: string, d: ServerDocumentDto, prev: Doc | undefined): Doc {
+    const els: Record<string, unknown>[] = d.elements.map((x) => {
+      const e: Record<string, unknown> = {
+        uri: key,
+        kind: x.kind,
+        isDefinition: x.isDefinition,
+        isUsage: x.isUsage,
+        members: [],
+        types: x.types,
+        typeNames: x.typeNames,
+        typeConjugated: x.typeConjugated,
+        specializes: x.specializes,
+        subsets: x.subsets,
+        redefines: x.redefines,
+        references: x.references,
+        ends: x.ends,
+        range: range(x.range),
+      };
+      if (x.name !== null) e.name = x.name;
+      if (x.shortName !== null) e.shortName = x.shortName;
+      if (x.qualifiedName !== null) e.qualifiedName = x.qualifiedName;
+      if (x.payloadTypes.length) e.payloadTypes = x.payloadTypes;
+      if (x.nameImplicit) e.nameImplicit = true;
+      if (x.multiplicity !== null) e.multiplicity = x.multiplicity;
+      if (x.documentation !== null) e.documentation = x.documentation;
+      if (x.direction !== null) e.direction = x.direction;
+      if (x.isReference) e.isReference = true;
+      if (x.visibility !== null) e.visibility = x.visibility;
+      if (x.importInfo) e.importInfo = x.importInfo.all ? x.importInfo : { target: x.importInfo.target, wildcard: x.importInfo.wildcard, recursive: x.importInfo.recursive };
+      if (x.aliasFor !== null) e.aliasFor = x.aliasFor;
+      if (x.nameRange) e.nameRange = range(x.nameRange);
+      if (x.shortNameRange) e.shortNameRange = range(x.shortNameRange);
+      if (x.bodyRange) e.bodyRange = range(x.bodyRange);
+      if (x.expressionRefs.length) e.expressionRefs = x.expressionRefs.map((r) => ({ name: r.name, range: range(r.range) }));
+      if (x.scopeNames.length) e.scopeNames = x.scopeNames;
+      return e;
+    });
+    d.elements.forEach((x, i) => {
+      const e = els[i]!;
+      if (x.owner !== null) e.owner = els[x.owner];
+      e.members = x.members.map((m) => els[m]!);
+      const r: Record<string, [string, number, number]> = {};
+      for (const [name, [u, idx]] of Object.entries(x.resolved)) r[name] = [isLibraryUri(u) ? u : this.opts.key(u), idx, this.gen];
+      this.resolved.set(e as unknown as Element, r);
+    });
+    const roots = d.roots.map((i) => els[i] as unknown as Element);
+    const clean = d.errors.length === 0;
+    // On syntax errors the last good model stays (TypeScript `ModelIndex.setDocument`).
+    const keep = !clean && prev?.state.everParsedCleanly;
+    const state: DocumentState = {
+      uri: key,
+      text: d.text ?? prev?.state.text ?? "",
+      model: keep ? prev!.state.model : { uri: key, roots: clean ? roots : [] },
+      errors: d.errors,
+      stale: !clean,
+      everParsedCleanly: clean || !!prev?.state.everParsedCleanly,
+      detailsPending: false,
+    };
+    // Shown: the last good model while the text has errors. Looked up by index (other documents' resolutions): always
+    // the elements of the server's current parse, which those indices refer to.
+    return { state, gen: this.gen, resolvedSig: JSON.stringify(d.elements.map((x) => x.resolved)), elements: els as unknown as Element[] };
+  }
+}
+
+/** Whether `name` is written by `e` (rather than a prefix of a written name). */
+function isWritten(e: Element, name: string): boolean {
+  return [e.types, e.typeNames, e.specializes, e.subsets, e.redefines, e.references, e.ends, e.payloadTypes ?? []].some((l) => l.includes(name))
+    || e.aliasFor === name || e.importInfo?.target === name || (e.expressionRefs ?? []).some((r) => r.name === name);
+}

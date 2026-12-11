@@ -27,13 +27,28 @@ export function withStructured(r: ToolResult): ToolResult {
 }
 
 /**
+ * `qualifiedName` is accepted as an alias of the target element parameter (`element` or `root`) of tools
+ * that name it differently; the canonical names are unchanged. Mirrored in the Rust core.
+ */
+function withQualifiedNameAlias(input: unknown, schema: { properties?: Record<string, unknown> }): unknown {
+  if (typeof input !== "object" || input === null || Array.isArray(input)) return input;
+  const rec = input as Record<string, unknown>;
+  const props = schema.properties ?? {};
+  if (rec.qualifiedName === undefined || "qualifiedName" in props) return input;
+  const target = ["element", "root"].find((k) => k in props && rec[k] === undefined);
+  if (!target) return input;
+  const { qualifiedName, ...rest } = rec;
+  return { ...rest, [target]: qualifiedName };
+}
+
+/**
  * Validate `input` against the tool's schema and run its handler; the result is synchronous for tools
  * that do not need the editor. Never throws. Most callers want {@link callTool}.
  */
 export function invokeTool(name: string, input: unknown, ctx: ToolContext): ToolResult | Promise<ToolResult> {
   const tool = toolDefinitions.find((t) => t.name === name);
   if (!tool) return err(`Unknown tool "${name}". Available tools: ${toolDefinitions.map((t) => t.name).join(", ")}.`);
-  const args = input ?? {};
+  const args = withQualifiedNameAlias(input ?? {}, tool.inputSchema as { properties?: Record<string, unknown> });
   const problems = validateSchema(args, tool.inputSchema);
   if (problems.length) return err(`Invalid input for ${name}: ${problems.join("; ")}.`);
   try {

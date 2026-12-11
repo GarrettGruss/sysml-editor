@@ -292,7 +292,8 @@ export function requirementsAuthoringTests(c: Ctx): Test[] {
       assert.strictEqual((await m()).document.authoring.nestTarget, qn("ShieldRequirement"), "dropping onto a requirement nests");
       await g({ kind: "mouse", type: "pointerup", selector: head(qn("ShieldRequirement")) });
       await waitFor(() => owner(qn("ShieldRequirement::CargoCapacityRequirement")) === qn("ShieldRequirement"), 90000, "nested");
-      assert.match(text(), /<'MFRQ03'> ShieldRequirement \{[\s\S]*<'MFRQ02'> CargoCapacityRequirement/);
+      // The model follows the buffer as soon as the edit is applied; the file on disk only once the save has finished.
+      await waitFor(() => /<'MFRQ03'> ShieldRequirement \{[\s\S]*<'MFRQ02'> CargoCapacityRequirement/.test(text()), 30000, "the nested text is saved");
       await clean(file);
       await parses(file);
       await eventually(async () => assert.strictEqual((await m()).document.items.find((i) => i.id === "MFRQ02")?.number, "2.1"), "renumbered");

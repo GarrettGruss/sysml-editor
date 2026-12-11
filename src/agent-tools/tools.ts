@@ -95,19 +95,27 @@ interface TreeNode {
   name?: string;
   direction?: string;
   type?: string;
+  /** The supertypes (`:>`) of a definition or usage, as written. */
+  specializes?: readonly string[];
   children?: TreeNode[];
   childCount?: number;
   truncated?: boolean;
 }
 
-function treeNode(e: Element): TreeNode {
+function treeNode(index: ModelIndex, e: Element): TreeNode {
   const n: TreeNode = { kind: e.kind };
   if (e.qualifiedName !== undefined) n.qualifiedName = e.qualifiedName;
   else n.locator = { owner: e.owner?.qualifiedName, kind: e.kind, ends: e.kind === "import" && importEnd(e) ? [importEnd(e)!] : e.ends };
   if (e.name !== undefined) n.name = e.name;
   if (e.direction) n.direction = e.direction;
-  const t = typeOf(e);
+  let t = typeOf(e);
+  // A metadata usage names its metadata type in its text (`@Name;`, `metadata x : Name;`).
+  if (!t && e.kind === "metadata") {
+    const text = index.getDocument(e.uri)?.text.slice(e.range.start.offset, e.range.end.offset);
+    t = text !== undefined ? /^(?:@|metadata\b)\s*(?:[^\s;{}:]+\s*(?::|typed\s+by)\s*)?((?:[^\s;{}:]|::)+)/.exec(text)?.[1] : undefined;
+  }
   if (t) n.type = t;
+  if (e.specializes.length) n.specializes = e.specializes;
   return n;
 }
 
@@ -139,7 +147,7 @@ const getElementTree: ToolDefinition = {
     "A node cut off by the depth limit has `truncated: true` and `childCount`; request that node's qualifiedName as `root` to go deeper. " +
     `At most ${NODE_CAP} nodes are returned; if that cap is hit the result says so, then request a subtree. ` +
     "Imports, comments and documentation are not shown. Elements without a name have a `locator` (owner, kind, ends) instead of a qualifiedName. " +
-    "Returns JSON: { nodes: [{ qualifiedName, kind, name, type?, children? }] }.",
+    "`type` is the type of a usage or the metadata type of a metadata usage; `specializes` lists the supertypes (`:>`). Returns JSON: { nodes: [{ qualifiedName, kind, name, type?, specializes?, children? }] }.",
   inputSchema: {
     type: "object",
     properties: {
@@ -170,7 +178,7 @@ const getElementTree: ToolDefinition = {
         capHit = true;
         break;
       }
-      const node = treeNode(r);
+      const node = treeNode(ctx.index, r);
       count++;
       top.push(node);
       queue.push({ el: r, node, level: 1 });
@@ -192,7 +200,7 @@ const getElementTree: ToolDefinition = {
           node.childCount = kids.length;
           break;
         }
-        const child = treeNode(k);
+        const child = treeNode(ctx.index, k);
         count++;
         node.children.push(child);
         queue.push({ el: k, node: child, level: level + 1 });
@@ -330,10 +338,11 @@ const validate: ToolDefinition = {
     return (async () => {
       for (const d of await diagrams.list()) {
         if (!d.doc) continue;
-        const sourceOf = (await diagrams.read(d.path)).sourceOf;
-        const maxElements = ctx.diagramMaxElements?.();
-        for (const w of lintDiagram(d.doc, ctx.index, sourceOf, maxElements === undefined ? {} : { maxElements }))
-          problems.push({ file: d.path, line: 1, column: 1, severity: "warning", message: `${w.message} [${w.code}]` });
+        const read = await diagrams.read(d.path), sourceOf = read.sourceOf;
+        const maxElements = ctx.diagramMaxElements?.(), lint = ctx.diagramCrossingLint?.();
+        const options = { ...(maxElements === undefined ? {} : { maxElements }), ...(lint ? { crossingsSeverity: lint.severity, crossingsMin: lint.min } : {}), ...(read.crossings ? { crossings: read.crossings } : {}) };
+        for (const w of lintDiagram(d.doc, ctx.index, sourceOf, options))
+          problems.push({ file: d.path, line: 1, column: 1, severity: w.severity ?? "warning", message: `${w.message} [${w.code}]` });
       }
       return finish();
     })();

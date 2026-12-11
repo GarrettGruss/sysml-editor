@@ -1,0 +1,19 @@
+[
+ {"kind":"package","name":"ItemTest","qualifiedName":"ItemTest","range":"0:0-22:1","children":[
+  {"kind":"item","name":"f","qualifiedName":"ItemTest::f","range":"2:1-2:11","types":["A"]},
+  {"kind":"item def","name":"A","qualifiedName":"ItemTest::A","range":"4:8-7:2","children":[
+   {"kind":"item","name":"b","qualifiedName":"ItemTest::A::b","range":"5:2-5:12","types":["B"]},
+   {"kind":"part","name":"c","qualifiedName":"ItemTest::A::c","range":"6:12-6:26","types":["C"]}
+  ]},
+  {"kind":"item def","name":"B","qualifiedName":"ItemTest::B","range":"9:1-11:2","children":[
+   {"kind":"part","name":"a","qualifiedName":"ItemTest::B::a","range":"10:9-10:28","types":["A"]}
+  ]},
+  {"kind":"part def","name":"C","qualifiedName":"ItemTest::C","range":"13:9-15:2","children":[
+   {"kind":"ref","name":"y","qualifiedName":"ItemTest::C::y","range":"14:10-14:25","types":["A","B"]}
+  ]},
+  {"kind":"port def","name":"P","qualifiedName":"ItemTest::P","range":"17:1-20:2","children":[
+   {"kind":"item","name":"a1","qualifiedName":"ItemTest::P::a1","range":"18:2-18:16","types":["A"]},
+   {"kind":"item","name":"a2","qualifiedName":"ItemTest::P::a2","range":"19:2-19:17","types":["A"]}
+  ]}
+ ]}
+]

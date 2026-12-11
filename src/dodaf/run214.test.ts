@@ -46,12 +46,24 @@ describe("DoDAF export robustness (#214)", () => {
     expect(r.report.gaps.some((g) => g.message.includes("OV-2") && g.message.includes("not written"))).toBe(true);
   });
 
+  it("gives no notice when only one image fails and others are linked", async () => {
+    const diagrams = new FakeDiagrams();
+    const real = diagrams.renderImage.bind(diagrams);
+    diagrams.renderImage = (async (path: string, f?: "png" | "svg") =>
+      path.includes("OV-1") ? { ok: false, reason: "boom" } : real(path, f)) as typeof diagrams.renderImage;
+    const r = await go({ diagrams });
+    expect(r.report.gaps.some((g) => g.message.includes("OV-1 image not exported"))).toBe(true);
+    expect(links(r.md).length).toBeGreaterThan(0);
+    expect((r.report as { notice?: string }).notice).toBeUndefined();
+  });
+
   it("reports a failed render in the document, the view note and the gaps", async () => {
     const diagrams = new FakeDiagrams();
     diagrams.image = { ok: false, reason: "No diagram file" };
     const r = await go({ diagrams });
     expect(r.md).toContain("_The image for this view could not be produced._");
     expect(r.report.views.find((v) => v.id === "OV-1")!.note).toContain("image not exported");
+    expect((r.report as { notice?: string }).notice).toContain("MCP in VS Code");
     expect(r.report.gaps.some((g) => g.message.includes("OV-1 image not exported: No diagram file"))).toBe(true);
     expect(links(r.md)).toEqual([]);
   });

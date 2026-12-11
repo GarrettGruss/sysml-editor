@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "Model::EmergencyDispatchSystems",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::EmergencyDispatchSystems"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::EmergencyDispatchSystems::callHandling"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::EmergencyDispatchSystems::dispatch"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::EmergencyDispatchSystems::terminal"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Model::EmergencyDispatchSystems::incidentDataMsg",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "Model::EmergencyDispatchSystems::orderDataMsg",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "Model::EmergencyDispatchSystems::statusDataMsg",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

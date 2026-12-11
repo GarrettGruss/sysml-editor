@@ -247,3 +247,16 @@ describe("sysml_list_files while the index loads (#452)", () => {
     expect(r.note).toContain("indexed");
   });
 });
+
+describe("qualifiedName alias and tree detail", () => {
+  it("accepts qualifiedName where the canonical parameter is root or element", () => {
+    const ctx = setup({ "a.sysml": VEHICLE });
+    const byRoot = ok(run(ctx, "sysml_get_element_tree", { root: "VehicleModel::Vehicle" }));
+    expect(ok(run(ctx, "sysml_get_element_tree", { qualifiedName: "VehicleModel::Vehicle" }))).toEqual(byRoot);
+  });
+  it("shows supertypes in the tree", () => {
+    const ctx = setup({ "a.sysml": "package P { part def A; part def B :> A; }" });
+    const nodes = ok(run(ctx, "sysml_get_element_tree", { root: "P::B" })).nodes;
+    expect(nodes[0].specializes).toEqual(["A"]);
+  });
+});

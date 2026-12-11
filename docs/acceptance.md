@@ -32,3 +32,19 @@ Acceptance hosts run with sysml.agent.uiControl on, by maintainer decision on 20
 ## Publication
 
 The lead posts one issue comment with the score table, medians, gaps and deficiencies, the extension commit and the versions of the `sysml-*` skills, and commits artifacts to branch `acceptance/<issue>-<date>` (never merged).
+
+## Gallery
+
+The final step of a version's acceptance copies the median run into `docs/gallery/<version>/<case>/` through a PR into the deploy branch:
+
+    npx tsx scripts/gallery-add.ts <version> <case> <runDir> <reportPath>
+
+It copies `report.md`, the model (`.sysml`, `.sysmld`) and the generated document with its `images/*.svg` (from `<runDir>/docs/dodaf`). It refuses a document with no SVG images (the headless CLI cannot draw them; use a VS Code run) or one that links missing images. The raw per-run records stay on the `acceptance/<case>-<date>` branches.
+
+On the `v*` tag, the Release workflow runs `npx tsx scripts/gallery-build.ts <outDir>` and deploys the static site to GitHub Pages (release index, one page per case with the rendered document, report and downloads, and a score trend across releases). An empty `docs/gallery/` builds and deploys nothing. Pages must be enabled with source "GitHub Actions" in the repository settings.
+
+Expected `report.md` format for the trend: a Markdown table whose header's first cell is `Metric` (first such table wins), one row per metric, a numeric `Median` column (else the last numeric cell of the row is used):
+
+    | Metric | Run 1 | Run 2 | Median |
+    |---|---|---|---|
+    | Traceability | 3 | 5 | 4 |

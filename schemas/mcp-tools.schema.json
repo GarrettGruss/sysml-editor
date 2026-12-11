@@ -50,7 +50,7 @@
       }
     },
     "sysml_get_element_tree": {
-      "description": "Browse the ownership hierarchy of the SysML v2 model. Without `root` it starts at all root packages of the workspace; with `root` (a qualified name such as VehicleModel::Vehicle) it returns that subtree, which can also be a standard library element. `depth` is the number of levels returned (root level counts as 1; default 2, max 10). A node cut off by the depth limit has `truncated: true` and `childCount`; request that node's qualifiedName as `root` to go deeper. At most 500 nodes are returned; if that cap is hit the result says so, then request a subtree. Imports, comments and documentation are not shown. Elements without a name have a `locator` (owner, kind, ends) instead of a qualifiedName. Returns JSON: { nodes: [{ qualifiedName, kind, name, type?, children? }] }.",
+      "description": "Browse the ownership hierarchy of the SysML v2 model. Without `root` it starts at all root packages of the workspace; with `root` (a qualified name such as VehicleModel::Vehicle) it returns that subtree, which can also be a standard library element. `depth` is the number of levels returned (root level counts as 1; default 2, max 10). A node cut off by the depth limit has `truncated: true` and `childCount`; request that node's qualifiedName as `root` to go deeper. At most 500 nodes are returned; if that cap is hit the result says so, then request a subtree. Imports, comments and documentation are not shown. Elements without a name have a `locator` (owner, kind, ends) instead of a qualifiedName. `type` is the type of a usage or the metadata type of a metadata usage; `specializes` lists the supertypes (`:>`). Returns JSON: { nodes: [{ qualifiedName, kind, name, type?, specializes?, children? }] }.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",
@@ -277,7 +277,7 @@
       }
     },
     "sysml_guide": {
-      "description": "Return the usage guide (a skill) for a kind of SysML Editor work. Call it before DoDAF generation, diagram or requirements work, UI testing or teaching, and whenever unsure how to use the sysml_* tools. `topic` is one of: sysml-dodaf (Produce a DoDAF 2.02 architecture description (17 core views) from a SysML v2 model with the SysML Editor tool sysml_dodaf_generate. Use when the user asks for DoDAF views, an architecture description document, or to tag a model for DoDAF.); sysml-modeling (Read and edit a SysML v2 model and its diagrams through the SysML Editor MCP tools (sysml_*). Use when the user asks to inspect, create, change or verify SysML elements, relationships, requirements or .sysmld diagrams in a workspace open in VS Code.); sysml-tutor (Teach a user to use the SysML Editor by highlighting things in the editor and waiting for them to act (sysml_ui_highlight, sysml_ui_wait_for_user). Use when the user wants to be guided or taught step by step, or asks how to do something in the diagram or requirements editor or the Model view.); sysml-ui-testing (Drive and test the SysML Editor's real UI (commands, diagram gestures, requirements editor, model tree, prompts, screenshots) through the sysml_ui_* tools and record acceptance results. Use when the user asks to test, exercise or acceptance-check the editor as a user would.). Without `topic` it lists the topics with their descriptions. Returns the guide as Markdown text.",
+      "description": "Return the usage guide (a skill) for a kind of SysML Editor work. Call it before DoDAF generation, diagram or requirements work, UI testing or teaching, and whenever unsure how to use the sysml_* tools. `topic` is one of: sysml-dodaf (Produce a DoDAF 2.02 architecture description (17 core views) from a SysML v2 model with the SysML Editor tool sysml_dodaf_generate. Use when the user asks for DoDAF views, an architecture description document, or to tag a model for DoDAF.); sysml-dodaf-reference (Detail for the sysml-dodaf skill, read only when needed - messages and flows (OV-6c, SV-1, SV-2, SV-10c), part def containers, SV-4 and StdV-1 special cases, ref item citations, and the per-view tag list. Use after sysml-dodaf when a plan reports a gap you cannot resolve from its rules.); sysml-modeling (Read and edit a SysML v2 model and its diagrams through the SysML Editor MCP tools (sysml_*). Use when the user asks to inspect, create, change or verify SysML elements, relationships, requirements or .sysmld diagrams in a workspace open in VS Code.); sysml-tutor (Teach a user to use the SysML Editor by highlighting things in the editor and waiting for them to act (sysml_ui_highlight, sysml_ui_wait_for_user). Use when the user wants to be guided or taught step by step, or asks how to do something in the diagram or requirements editor or the Model view.); sysml-ui-testing (Drive and test the SysML Editor's real UI (commands, diagram gestures, requirements editor, model tree, prompts, screenshots) through the sysml_ui_* tools and record acceptance results. Use when the user asks to test, exercise or acceptance-check the editor as a user would.). Without `topic` it lists the topics with their descriptions. Returns the guide as Markdown text.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",
@@ -286,6 +286,7 @@
             "type": "string",
             "enum": [
               "sysml-dodaf",
+              "sysml-dodaf-reference",
               "sysml-modeling",
               "sysml-tutor",
               "sysml-ui-testing"
@@ -368,7 +369,7 @@
       }
     },
     "sysml_read_diagram": {
-      "description": "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes (`points`; `routeStale: true` when the route no longer joins its end boxes, so the renderer does not draw it as stored) and unresolved references (items whose element no longer exists). If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved }. `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
+      "description": "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes (`points`; `routeStale: true` when the route no longer joins its end boxes, so the renderer does not draw it as stored) and unresolved references (items whose element no longer exists). If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved, crossings? } where `crossings` ({ count, lines: [{ a, b, aId, bId }], measuredWhileOpen }) lists the places where drawn lines cross, as the open diagram view last measured them (absent for a diagram that is not open); fix them by moving nodes or running sysml_layout_diagram. `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",
@@ -439,6 +440,9 @@
             "items": {
               "type": "object"
             }
+          },
+          "crossings": {
+            "type": "object"
           },
           "image": {
             "type": "object",
@@ -2113,9 +2117,10 @@
               "message",
               "allocate",
               "flow",
-              "include"
+              "include",
+              "connect"
             ],
-            "description": "connection, specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate, flow or include."
+            "description": "connection (`connect` is accepted as an alias), specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate, flow or include."
           },
           "owner": {
             "type": "string",
@@ -2188,7 +2193,7 @@
           },
           "documentation": {
             "type": "string",
-            "description": "flow: optional doc text of the flow."
+            "description": "flow, connection, interface or binding: optional doc text written in the statement's body."
           },
           "metadata": {
             "type": "array",
@@ -4318,7 +4323,7 @@
       }
     },
     "sysml_relationship_kinds": {
-      "description": "List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connect, flow, succession, transition, include. Each kind is reported valid or refused, with the reason for a refused one (\"A satisfy cannot go from A to B: ...\"). Read-only; it is the same table the diagram's and the tree's Create Relationship use. Create the relationship with sysml_create_relationship. Returns JSON: { source, target, valid: [kind], kinds: [{ kind, valid, reason? }] }.",
+      "description": "List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connection, flow, succession, transition, include. Each kind is reported valid or refused, with the reason for a refused one (\"A satisfy cannot go from A to B: ...\"). Read-only; it is the same table the diagram's and the tree's Create Relationship use. Create the relationship with sysml_create_relationship. Returns JSON: { source, target, valid: [kind], kinds: [{ kind, valid, reason? }] }.",
       "readOnly": true,
       "inputSchema": {
         "type": "object",
@@ -4566,7 +4571,7 @@
       }
     },
     "sysml_ui_diagram": {
-      "description": "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?, alt?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes, Alt+Delete shows the deletion impact first), rubber {x0, y0, x1, y1}, lasso {points (flat x, y pairs), alt?, shift?, hold?} (a freehand loop that selects what it touches), lassoMode {on}, contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), toolbar {label} (clicks a toolbar button, e.g. \"View\", which opens a menu), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), paletteSearch {text} (filters the palette tools by name; empty clears), snap {on} and helperLines {on} (the toolbar toggles; the result's state is in sysml_ui_state metrics), dragHold {id, dx, dy} then dragEnd {release?} (drag with the button down so the drop feedback of valid and invalid containers can be observed), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
+      "description": "Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). `path` is the .sysmld file. `gesture` has a `kind` and its fields: select {id, shift?}, drag {id, dx, dy, steps?, hold?}, resize {id, handle, dx, dy}, key {key, shift?, ctrl?, meta?, alt?} (Ctrl+C and Ctrl+V copy and paste elements, Delete removes, Alt+Delete shows the deletion impact first), rubber {x0, y0, x1, y1}, lasso {points (flat x, y pairs), alt?, shift?, hold?} (a freehand loop that selects what it touches), lassoMode {on}, contextmenu {id} (opens the context menu; the result's `menu` lists its item labels), menuItem {label} (clicks an item of the open menu by label, e.g. \"Align Left\"), toolbar {label} (clicks a toolbar button, e.g. \"View\", which opens a menu), menu {id, action}, drop {names, x?, y?}, palette {item, id?, x?, y?, name?, hold?}, inline {text?, end?}, dblclick {id, area?}, descriptions {show}, legend {show} (toggles), paletteSearch {text} (filters the palette tools by name; empty clears), snap {on} and helperLines {on} (the toolbar toggles; the result's state is in sysml_ui_state metrics), dragHold {id, dx, dy} then dragEnd {release?} (drag with the button down so the drop feedback of valid and invalid containers can be observed), connect {source, target, relation?}, connectDrag, reconnectDrag, selectEdge {id}, dragSegment, dragBend, dblclickEdge, labelDrag, labelResize, labelMenu, edgeMenu {id, label} (right-clicks a line and picks a menu item such as \"Reset Position\"), inlineRename {id, text, commit}, hover {id?}, hoverNode {id}, wheel {deltaY, ctrl?}, quickBar {item?}, and flush (no change, only observe). The result: the selected ids, for a drag `drag` ({requested {dx, dy}, applied {dx, dy}, snapped (rounded to the 8 px grid), clamped (held inside the parent); a drag under 3 px moves nothing; a port may flip to the other side; releasing a node over another container nests it, which re-parents it), the open menu's labels, node boxes (id, x, y, w, h), legend labels, the inline editor, and what the clipboard holds. Questions the gesture opens (a picker, a name box) are listed by sysml_ui_state and answered with sysml_ui_answer. Needs sysml.agent.uiControl on in a trusted workspace; every call is logged.",
       "readOnly": false,
       "inputSchema": {
         "type": "object",

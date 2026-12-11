@@ -1,0 +1,20 @@
+[package]
+name = "sysml-cli"
+description = "The sysml command line tool"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "sysml"
+path = "src/main.rs"
+
+[dependencies]
+sysml-core = { path = "../sysml-core" }
+sysml-ls = { path = "../sysml-ls" }
+clap = { version = "4", features = ["derive", "env"] }
+serde_json = "1"
+
+[dev-dependencies]
+assert_cmd = "2"

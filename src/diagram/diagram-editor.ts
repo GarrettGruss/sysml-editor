@@ -2,6 +2,7 @@
  * The `.sysmld` custom editor: the VS Code adapter around `DiagramState`. Layout and drawing
  * happen in the webview (design D7); this file only owns documents, messages and files.
  */
+import { crossingStore } from "./crossing-store.js";
 import { badConnectIntent } from "./intent-check.js";
 import { looksLikeShorthand, relationshipKinds, stateActionOf } from "../edit/index.js";
 import { chooseKind } from "../tree/create-relationship.js";
@@ -23,6 +24,7 @@ import { copyNodes, pasteNodes, type DiagramClip } from "./clipboard.js";
 import { RELATED_LABELS, displayRelated, memberChoices, missingRelated, setMembers, FREE_KINDS, type RelatedKind } from "./related.js";
 import { applyAutoLayout, applyBoxPatches, applyDiagramStyle, applyEdgeLayout, materializePins, removeItems } from "./edits.js";
 import { STYLE_COMMANDS, styleCommand } from "./style-commands.js";
+import { setNodeFlag } from "./visibility.js";
 import { VISIBILITY_COMMANDS, visibilityCommand } from "./visibility-commands.js";
 import { activeAspect, applyAspect, applyCompartments, aspectsOf, deleteAspect, saveAspect } from "./style.js";
 import { defaultNameFor } from "./naming.js";
@@ -31,12 +33,13 @@ import { listElements, relinkCandidates } from "./new-diagram.js";
 import { NavHistory } from "./nav-history.js";
 import type { DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
 import type { DragReport } from "../ui-gestures.js";
-import { applyUpdates, relink } from "./reconcile.js";
+import { applyUpdates, relink, type ReferenceUpdate } from "./reconcile.js";
 import { OpenPhases } from "./open-phases.js";
 import { makeSourceMapper, referenceKey, resolveReference } from "./resolve.js";
 import { DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
-import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem } from "./format.js";
+import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "./format.js";
+import { parseDiagram } from "./format.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 import { runGestureReportingDrops } from "./gesture-drop.js";
 
@@ -184,6 +187,8 @@ export interface DiagramTestApi {
   edit(uri: vscode.Uri, moves: { id: string; x: number; y: number }[]): void;
   state(uri: vscode.Uri): { errorPage: boolean; dirty: boolean; pending: boolean; problems: DiagramProblem[]; doc?: DiagramFile };
   errors(): string[];
+  /** Runs a model intent as if the webview had sent it (the rename, delete and add the editor offers). */
+  intent(uri: vscode.Uri, intent: ModelIntent): Promise<void>;
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -448,6 +453,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const logId = newId("d");
     const p: Panel = { panel: webviewPanel, ready: false, selection: [], logId, phases: new OpenPhases(undefined, true) };
     doc.logId = logId;
+    if (this.serverDiagramMs && doc.uri.scheme === "file") void this.serverDiagramMs(doc.uri.toString()).then((ms) => p.phases?.note("server_ms", Math.round(ms * 10) / 10), () => undefined);
     const file = this.rel(doc.uri.toString());
     logEvent(this.logger, "debug", "diagram.open start", { file, visible: webviewPanel.visible }, logId);
     this.panels.set(key, (this.panels.get(key) ?? new Set()).add(p));
@@ -539,7 +545,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   private onMessage(doc: SysmlDiagramDocument, p: Panel, m: WebviewToHost): void {
     logEvent(this.logger, m.type === "hover" || m.type === "layoutChanged" ? "trace" : "debug", "diagram.message", () => ({ msg: describeWebviewMessage(m) }), p.logId);
-    if (doc.renderOnly && !["ready", "layoutChanged", "pngResult", "copyResult", "metricsResult", "gestureResult", "error"].includes(m.type)) return;
+    if (doc.renderOnly && !["ready", "layoutChanged", "crossings", "pngResult", "copyResult", "metricsResult", "gestureResult", "error"].includes(m.type)) return;
     switch (m.type) {
       case "ready":
         p.ready = true;
@@ -550,6 +556,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "rendered":
         // The first drawing finished in the webview: its own layout and render time, measured from the open request.
         if (p.sinceOpen) { logEvent(this.logger, "debug", "diagram.open rendered", { file: this.rel(doc.uri.toString()), layout_ms: m.layoutMs, render_ms: m.renderMs, total_ms: p.sinceOpen.elapsed() }, p.logId); const t = this.openTimings.get(doc.uri.toString()); if (t) t.rendered = { layout_ms: m.layoutMs, render_ms: m.renderMs, total_ms: p.sinceOpen.elapsed() }; p.sinceOpen = undefined; }
+        break;
+      case "crossings":
+        // Measured by the webview from its routed paths; kept for the lint and the agent tools. Not an edit: nothing is saved.
+        if (typeof m.edgeCrossings === "number" && Array.isArray(m.pairs)) crossingStore.set(doc.uri.toString(), m.edgeCrossings, m.pairs);
         break;
       case "layoutChanged":
         // Held in memory until the next save: automatic layout is not an edit.
@@ -763,6 +773,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         }
         edit = { ...edit, boxes: boxes ?? [] };
         next = Array.isArray(edit.boxes) ? applyBoxPatches(base, edit.boxes, { routes: Array.isArray(edit.routes) ? edit.routes : [], drop: Array.isArray(edit.drop) ? edit.drop.filter((i) => typeof i === "string") : [] }, doc.state.viewModel) : undefined;
+        if (next && Array.isArray(edit.pin)) next = setNodeFlag(next, edit.pin.filter((i) => typeof i === "string"), "pinned", true) ?? next;
         label = edit.label === "Resize" ? "Resize" : edit.label === "Nudge" ? "Nudge" : edit.label === "Align" ? "Align" : "Move";
         break;
       }
@@ -780,7 +791,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "edgeLayout":
         next = Array.isArray(edit.edges) ? applyEdgeLayout(cur, edit.edges, doc.state.viewModel) : undefined;
-        label = edit.label === "Label" ? "Edit Label" : "Edit Route";
+        label = edit.label === "Label" ? "Edit Label" : edit.label === "Reset" ? "Reset Position" : "Edit Route";
         break;
       case "remove": {
         const ids = Array.isArray(edit.ids) ? edit.ids.filter((i) => typeof i === "string") : [];
@@ -975,7 +986,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           if (!shown.ok) this.notice(doc, shown.reason);
           return;
         }
-        const relation = chosen.kind === "connect" ? undefined : chosen.kind;
+        const relation = chosen.kind === "connection" ? undefined : chosen.kind;
         return this.onModelIntent(doc, { kind: "connect", sourceId: intent.sourceId, targetId: intent.targetId, ...(relation ? { relation } : {}) });
       }
       case "connectNew": {
@@ -1739,6 +1750,31 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   }
 
   /**
+   * A planned version 1 update (`text`) of a diagram that is open: its reference changes are applied to the in-memory
+   * document through the rename-follow path (written at once when the document is clean, kept in memory with the
+   * unsaved layout otherwise). Nothing else of the planned text is taken. False when the diagram is not open.
+   */
+  async followPlannedUpdate(uri: vscode.Uri, text: string): Promise<boolean> {
+    const doc = this.openDocument(uri);
+    if (!doc) return false;
+    const cur = doc.state.doc;
+    const next = parseDiagram(text);
+    if (!cur || !next.ok) return true;
+    const refOf = (i: { ref?: string; locator?: unknown }): ElementReference => (i.ref !== undefined ? { ref: i.ref } : { locator: i.locator }) as ElementReference;
+    const updates: ReferenceUpdate[] = [];
+    const planned = new Map([...next.doc.nodes, ...next.doc.edges].map((i) => [i.id, i] as const));
+    for (const item of [...cur.nodes, ...cur.edges]) {
+      const p = planned.get(item.id);
+      if (!p) continue;
+      const from = refOf(item), to = refOf(p);
+      if (JSON.stringify(from) !== JSON.stringify(to)) updates.push({ itemId: item.id, from, to });
+    }
+    if (next.doc.root !== cur.root) updates.push({ itemId: "$root", from: cur.root, to: next.doc.root });
+    if (updates.length) await this.followRename(doc, updates);
+    return true;
+  }
+
+  /**
    * What the user is looking at: the diagram in the active tab, else the diagram panel that was active last if it is still visible
    * (`focused` says which), with its hover and selection, and the other open diagrams.
    */
@@ -1872,6 +1908,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   onUserEvent?: (kind: "selection" | "gesture", id?: string) => void;
   /** The user changed the selection in a diagram that is in the active tab (not a selection the extension made). */
   onUserSelection?: () => void;
+  /** With `sysml.core` rust: asks the server for the diagram (`model/diagram`) and answers its `server_ms`; logged with the open phases. */
+  serverDiagramMs?: (uri: string) => Promise<number>;
 
   /** The tutor (D63): bring the diagram to the front and spotlight a node or selector. Throws with the webview's reason. */
   async highlight(uri: vscode.Uri, spec: { node?: string; selector?: string }, text: string): Promise<void> {
@@ -1957,6 +1995,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       return { errorPage: !d.state.doc, dirty: d.state.dirty, pending: d.pending, problems: d.state.problems ?? [], ...(d.state.doc ? { doc: d.state.doc } : {}) };
     },
     errors: () => [...this.errorLog],
+    intent: async (uri, intent) => {
+      const d = this.docs.get(uri.toString());
+      if (!d) throw new Error("diagram is not open");
+      await this.onModelIntent(d, intent);
+    },
   };
 }
 

@@ -1,6 +1,8 @@
 /** Geometric checks on a drawn diagram, for the test API. No DOM. */
 import type { ViewModel } from "../../diagram/view-model.js";
 import type { Box, Pt } from "./geometry.js";
+import { drawnCrossings } from "./crossings.js";
+import type { CrossingPair } from "../../diagram/protocol.js";
 import { collinearOverlap, contains, isOrthogonal, labelOnRoute, OVERLAP_MIN, rectsOverlap, routeThroughBox } from "./routing.js";
 
 export interface EdgeChecks {
@@ -20,6 +22,16 @@ export interface EdgeChecks {
   userLabelsOverNodes: number;
   /** Labels the user placed that lie outside the diagram's canvas (the nodes' bounds grown by 400 px). */
   userLabelsOffCanvas: number;
+  /** Places where two lines cross at an angle: where a hop is drawn (D147). */
+  edgeCrossings: number;
+  crossingPairs: CrossingPair[];
+}
+
+/** The crossings of the drawn lines, named by their labels, from the detector that draws the hops. */
+export function crossingPairs(vm: ViewModel, routes: ReadonlyMap<string, readonly Pt[]>): CrossingPair[] {
+  const byId = new Map(vm.edges.map((e) => [e.id, e] as const));
+  const name = (id: string): string => { const e = byId.get(id); return e?.label?.replace(/\s+/g, " ") ?? (e ? `\u00ab${e.style}\u00bb` : id); };
+  return drawnCrossings(routes, vm.edges.map((e) => e.id)).map((c) => ({ a: name(c.under), b: name(c.over), aId: c.under, bId: c.over, x: Math.round(c.at.x), y: Math.round(c.at.y) }));
 }
 
 /** Distance from the centre of `b` to the outline of `o`. */
@@ -71,5 +83,6 @@ export function checkEdges(vm: ViewModel, abs: ReadonlyMap<string, Box>, routes:
     const p = abs.get(n.id), o = abs.get(n.attachedTo);
     if (p && o && distToBorder(p, o) > 2) portsOffBorder++;
   }
-  return { diagonalSegments, edgesThroughEndNodes, labelsOverEndNodes, labelsOnOwnEdge, portsOffBorder, labelsOverNodes, labelsOverLabels, edgeOverlaps, userLabelsOverNodes, userLabelsOffCanvas };
+  const pairs = crossingPairs(vm, routes);
+  return { edgeCrossings: pairs.length, crossingPairs: pairs, diagonalSegments, edgesThroughEndNodes, labelsOverEndNodes, labelsOnOwnEdge, portsOffBorder, labelsOverNodes, labelsOverLabels, edgeOverlaps, userLabelsOverNodes, userLabelsOffCanvas };
 }

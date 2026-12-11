@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-09T08:32:57.537Z",
+  "groups": {
+    "release examples": {
+      "files": 252,
+      "expectedInvalid": 0,
+      "rustRejected": 0,
+      "percentClean": 100,
+      "baseline": 100
+    },
+    "kerml examples": {
+      "files": 0,
+      "expectedInvalid": 0,
+      "rustRejected": 0,
+      "percentClean": 100,
+      "baseline": null,
+      "kermlFiles": 58,
+      "kermlRejected": 0
+    },
+    "standard library": {
+      "files": 58,
+      "expectedInvalid": 0,
+      "rustRejected": 0,
+      "percentClean": 100,
+      "baseline": 100,
+      "kermlFiles": 36,
+      "kermlRejected": 0
+    },
+    "community models": {
+      "files": 36,
+      "expectedInvalid": 9,
+      "rustRejected": 0,
+      "percentClean": 100,
+      "baseline": 100
+    }
+  },
+  "criteria": {
+    "1 acceptance >= baseline": true,
+    "2 reference rejections rejected": true,
+    "3 element trees equal": true,
+    "4 timing": true
+  },
+  "tree": {
+    "filesCompared": 337,
+    "equal": 337,
+    "equalOnlyThroughAllowlist": 31,
+    "kindDiff": {
+      "attribute": {
+        "referenceOnly": 4,
+        "rustOnly": 4
+      },
+      "extended": {
+        "referenceOnly": 21,
+        "rustOnly": 0
+      },
+      "end": {
+        "referenceOnly": 37,
+        "rustOnly": 58
+      },
+      "alias": {
+        "referenceOnly": 0,
+        "rustOnly": 6
+      },
+      "comment": {
+        "referenceOnly": 1,
+        "rustOnly": 2
+      },
+      "unknown": {
+        "referenceOnly": 8,
+        "rustOnly": 0
+      },
+      "port": {
+        "referenceOnly": 0,
+        "rustOnly": 12
+      },
+      "enum": {
+        "referenceOnly": 1,
+        "rustOnly": 1
+      },
+      "perform": {
+        "referenceOnly": 4,
+        "rustOnly": 4
+      },
+      "ref": {
+        "referenceOnly": 3,
+        "rustOnly": 3
+      },
+      "exhibit": {
+        "referenceOnly": 6,
+        "rustOnly": 6
+      },
+      "stakeholder": {
+        "referenceOnly": 1,
+        "rustOnly": 1
+      }
+    }
+  },
+  "negative": {
+    "handWritten": 15,
+    "mutants": 1959,
+    "mutantsReferenceRejects": 1783,
+    "mutantsRustMissed": 3,
+    "mutantGapsKnown": 4,
+    "mutantsReferenceAccepts": 176,
+    "mutantsRustFalseReject": 1,
+    "expectedInvalidFiles": 9,
+    "referenceRejectedCorpusFiles": 0
+  },
+  "timing": {
+    "sysmlFiles": 346,
+    "tsFastPathColdMs": 754,
+    "tsFastPathWarmMs": 582,
+    "rustWallMs": 82,
+    "rustParseMs": 75,
+    "ratioRustToTs": 0.141,
+    "bigFileBytes": 10486574,
+    "bigFileMs": 633
+  },
+  "problems": 0,
+  "pass": true
+}

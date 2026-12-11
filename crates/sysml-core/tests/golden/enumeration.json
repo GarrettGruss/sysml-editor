@@ -1,0 +1,38 @@
+[
+ {"kind":"package","name":"EnumerationTest","qualifiedName":"EnumerationTest","range":"0:0-53:1","children":[
+  {"kind":"attribute def","name":"Color","qualifiedName":"EnumerationTest::Color","range":"2:1-4:2","children":[
+   {"kind":"attribute","name":"val","qualifiedName":"EnumerationTest::Color::val","range":"3:2-3:40","types":["ScalarValues::Natural"]}
+  ]},
+  {"kind":"enum def","name":"ColorKind","qualifiedName":"EnumerationTest::ColorKind","range":"6:1-23:2","specializes":["Color"],"children":[
+   {"kind":"doc","range":"7:2-12:5"},
+   {"kind":"enum","name":"red","qualifiedName":"EnumerationTest::ColorKind::red","range":"14:2-16:3","children":[
+    {"kind":"ref","name":"val","qualifiedName":"EnumerationTest::ColorKind::red::val","range":"15:3-15:15","redefines":["val"]}
+   ]},
+   {"kind":"enum","name":"blue","qualifiedName":"EnumerationTest::ColorKind::blue","range":"17:2-19:3","children":[
+    {"kind":"ref","name":"val","qualifiedName":"EnumerationTest::ColorKind::blue::val","range":"18:3-18:15","redefines":["val"]}
+   ]},
+   {"kind":"enum","name":"green","qualifiedName":"EnumerationTest::ColorKind::green","range":"20:2-22:3","children":[
+    {"kind":"ref","name":"val","qualifiedName":"EnumerationTest::ColorKind::green::val","range":"21:3-21:15","redefines":["val"]}
+   ]}
+  ]},
+  {"kind":"enum","name":"color","qualifiedName":"EnumerationTest::color","range":"25:1-25:24","types":["ColorKind"]},
+  {"kind":"enum","name":"color1","qualifiedName":"EnumerationTest::color1","range":"26:1-26:31"},
+  {"kind":"attribute","name":"color2","qualifiedName":"EnumerationTest::color2","range":"27:1-27:39","types":["ColorKind"]},
+  {"kind":"enum def","name":"E1","qualifiedName":"EnumerationTest::E1","range":"29:1-35:2","children":[
+   {"kind":"enum","name":"a","qualifiedName":"EnumerationTest::E1::a","range":"29:15-29:17"},
+   {"kind":"enum","name":"b","qualifiedName":"EnumerationTest::E1::b","range":"29:18-29:20"},
+   {"kind":"enum","name":"c","qualifiedName":"EnumerationTest::E1::c","range":"29:21-29:23"},
+   {"kind":"doc","range":"30:2-34:5"}
+  ]},
+  {"kind":"enum def","name":"E2","qualifiedName":"EnumerationTest::E2","range":"37:1-37:13"},
+  {"kind":"attribute def","name":"Size","qualifiedName":"EnumerationTest::Size","range":"39:1-45:2","specializes":["ScalarValues::Real"],"children":[
+   {"kind":"doc","range":"40:2-44:5"}
+  ]},
+  {"kind":"enum def","name":"SizeChoice","qualifiedName":"EnumerationTest::SizeChoice","range":"46:1-50:2","specializes":["Size"],"children":[
+   {"kind":"enum","range":"47:2-47:9"},
+   {"kind":"enum","range":"48:2-48:9"},
+   {"kind":"enum","range":"49:2-49:9"}
+  ]},
+  {"kind":"enum","name":"size","qualifiedName":"EnumerationTest::size","range":"51:1-51:30","types":["SizeChoice"]}
+ ]}
+]

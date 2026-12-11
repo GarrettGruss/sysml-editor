@@ -8,14 +8,14 @@ import { planSpecialize, planSubset, subsettingProblem } from "./specialize.js";
 import { includeProblem, planInclude } from "./use-case.js";
 import type { PlanResult } from "./types.js";
 
-export type RelationshipKind = "specialization" | "satisfy" | "verify" | "derivation" | "allocate" | "dependency" | "connect" | "interface" | "binding" | "subsetting" | "flow" | "succession" | "transition" | "include";
+export type RelationshipKind = "specialization" | "satisfy" | "verify" | "derivation" | "allocate" | "dependency" | "connection" | "interface" | "binding" | "subsetting" | "flow" | "succession" | "transition" | "include";
 
 export interface RelationshipKindEntry {
   kind: RelationshipKind;
   valid: boolean;
   /** Why the kind is refused, as "A <kind> cannot go from <A> to <B>: <reason>" (absent when valid). */
   reason?: string;
-  /** The planner, for the kinds that need nothing but the two elements. Absent for connect, flow, succession and transition (they need the owner context the diagram or the service supplies). */
+  /** The planner, for the kinds that need nothing but the two elements. Absent for connection, flow, succession and transition (they need the owner context the diagram or the service supplies). */
   plan?: () => PlanResult;
 }
 
@@ -65,7 +65,7 @@ export function relationshipKinds(index: ModelIndex, source: Element, target: El
   add("allocate", same ?? named(source) ?? named(target), () => planAllocate(index, source, target));
   add("dependency", same ?? named(source) ?? named(target), () => planDependency(index, source, target));
   const owner = sharedOwner(source, target);
-  add("connect", same ?? (!CONNECTABLE.test(source.kind) || source.isDefinition || !CONNECTABLE.test(target.kind) || target.isDefinition ? "both ends must be part, port or item usages" : owner ? undefined : "the two elements have no common owner to hold the connection"));
+  add("connection", same ?? (!CONNECTABLE.test(source.kind) || source.isDefinition || !CONNECTABLE.test(target.kind) || target.isDefinition ? "both ends must be part, port or item usages" : owner ? undefined : "the two elements have no common owner to hold the connection"));
   // D113, D114: an interface usage joins two ports, a binding two features; both are written in the common owner.
   const isPortUsage = (e: Element): boolean => e.isUsage && /(^|\s)port$/.test(e.kind);
   const isFeature = (e: Element): boolean => e.isUsage && /^(part|port|item|attribute|ref|reference)\b/.test(e.kind);

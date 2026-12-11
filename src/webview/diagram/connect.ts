@@ -95,6 +95,12 @@ export function handleBoxesOf(b: Box, s: number): Record<Side, Box> {
   return { R: at(sidePoint(b, "R"), 1, 0), L: at(sidePoint(b, "L"), -1, 0), U: at(sidePoint(b, "U"), 0, -1), D: at(sidePoint(b, "D"), 0, 1) };
 }
 
+/** The hover zone of a node's quick-connect handles (D141): its box grown by the handle offset plus size, so the pointer can travel to a square without the handles vanishing. */
+export function inHandleZone(b: Box, p: Pt, s: number): boolean {
+  const m = 2 * s;
+  return p.x >= b.x - m && p.x <= b.x + b.w + m && p.y >= b.y - m && p.y <= b.y + b.h + m;
+}
+
 export function sideAt(b: Box, p: Pt, s: number): Side | undefined {
   const boxes = handleBoxesOf(b, s);
   return SIDES.find((k) => p.x >= boxes[k].x && p.x <= boxes[k].x + boxes[k].w && p.y >= boxes[k].y && p.y <= boxes[k].y + boxes[k].h);

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Plant::Depot",
+  "sources": ["plant.sysml"],
+  "nodes": [
+    { "id": "n1", "ref": "Plant::Depot" },
+    { "id": "n2", "ref": "Plant::Depot::v", "parent": "n1" },
+    { "id": "n3", "ref": "Plant::Depot::w", "parent": "n1" },
+    { "id": "n4", "ref": "Plant::Depot::k", "parent": "n1" }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": { "owner": "Plant::Depot", "kind": "connect", "ends": ["v", "w"] },
+      "source": "n2",
+      "target": "n3"
+    }
+  ]
+}

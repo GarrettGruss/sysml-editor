@@ -8,6 +8,8 @@ import * as vscode from "vscode";
 import { uiAgentTests } from "./ui-agent.js";
 import { agentTests, isPng, viaLm, viaMcp } from "./diagram-agent.js";
 import { behaviorTests } from "./behavior.js";
+import { pointerSmokeTests } from "./pointer-smoke.js";
+import { pointerTests } from "./pointer-tests.js";
 import { interactionTests } from "./diagram-interaction.js";
 import { architectureTests } from "./architecture-tools.js";
 import { foldersTests } from "./folders.js";
@@ -26,6 +28,8 @@ export type { Gesture, ReqGesture };
 // Structural copies of the extension's test API (importing src/ would pull the whole bundle into this compile).
 export interface ModelNode { id: string; uri: string; kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" | "group" | "link" }
 export interface TestApi {
+  rustClient?: unknown;
+  rustTree?: unknown;
   /** The Markdown preview: reports from the preview script when `setReporting(true)` (a click on a link to a scratch file). */
   markdownPreview: { setReporting(on: boolean): void; stats(): string; renderLog(): readonly { revision: number; lines: number }[] };
   model: { ready: Promise<void>; index: { uris(): string[]; isReadOnly(u: string): boolean; getDocument(u: string): { errors: unknown[]; detailsPending?: boolean } | undefined; findByQualifiedName(qn: string): readonly unknown[]; pendingDetails(): string[]; readonly revision: number } };
@@ -133,7 +137,7 @@ export interface Metrics {
   highlight?: string;
   nodes: MNode[]; edges: { id: string; source: string; target: string; points: { x: number; y: number }[]; style?: string; label?: string; order?: number; unordered?: boolean; labelBox?: { x: number; y: number; w: number; h: number }; labelLines?: string[]; labelLaidOut?: boolean }[];
   overlaps: number; overflows: number; outsideParent: number; nodesOverCompartments: number; diagonalSegments: number; edgesThroughEndNodes: number; labelsOverEndNodes: number; labelsOnOwnEdge: number; portsOffBorder: number; labelsOverNodes: number; labelsOverLabels: number; edgeOverlaps: number; userLabelsOverNodes: number; userLabelsOffCanvas: number;
-  selected: string[]; menu: string[]; selectedNamed: number; handles: number; routeHandles: number; labelHandles: number; focusable: boolean; zoom: number;
+  selected: string[]; selectedLines?: string[]; menu: string[]; selectedNamed: number; handles: number; routeHandles: number; labelHandles: number; focusable: boolean; zoom: number;
   view: { x: number; y: number; k: number }; canvas: { w: number; h: number }; highlights: number; culled: number; staleDraws: number; focusOutline: boolean;
   ghost?: { target?: string; invalid?: string; points: number }; quickBar: string[]; quickAnchor?: { bar: { x: number; y: number }; ghostEnd: { x: number; y: number } }; connectHandles: number; reconnectHandles: number;
   inheritedNodes: number; palette: string[]; paletteSearch: string; snap: boolean; helperLines: boolean; guides: number; dropFeedback?: { valid: string[]; invalid: string[]; hover?: "valid" | "invalid" }; tool?: string; inlineEditor: boolean; inline?: { value: string; error?: string; purpose: string }; paletteGhost?: { kind: string; name: string; placed: boolean }; descriptions: boolean; legend?: string[]; theme: string;
@@ -170,6 +174,7 @@ export async function run(): Promise<void> {
   await api.model.ready;
   // The Elements view is the default; the suites below read the top-level elements of the workspace files through it (see elementRoots).
   const defaultFilter = api.provider.filter;
+  if (process.env.SYSML_EXPECT_CORE === "rust") assert.ok(api.rustClient && api.rustTree, "this window runs with sysml.core rust");
 
   const ix = api.model.index;
   const labelOf = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
@@ -455,7 +460,8 @@ export async function run(): Promise<void> {
       // The first report may be the provisional fast-path error; wait for the parse worker's details.
       await waitFor(() => ix.getDocument(vehicleUri.toString())?.detailsPending === false, 30000, "error details from the parse worker");
       const precise = String(api.provider.getTreeItem(await rootOf("Vehicle")).tooltip);
-      assert.match(precise, /line 3, column 3: mismatched input 'part'/);
+      // The message is the parser's own: ANTLR's with the TypeScript core, the Rust parser's with sysml.core rust.
+      assert.match(precise, process.env.SYSML_EXPECT_CORE === "rust" ? /line 3, column 3: expected/ : /line 3, column 3: mismatched input 'part'/);
       assert.doesNotMatch(precise, /details pending/);
       // Undo the broken text so later tests see a clean model.
       const fix = new vscode.WorkspaceEdit();
@@ -489,6 +495,16 @@ export async function run(): Promise<void> {
       } finally {
         (view as { reveal: typeof view.reveal }).reveal = orig;
       }
+    }],
+    ["the Model view and the Properties view read the server's model: no TypeScript index is built (sysml.core rust)", async () => {
+      if (process.env.SYSML_EXPECT_CORE !== "rust") return;
+      const api2 = api as TestApi & { serverIndex?: unknown; model: { indexBuilt?: boolean } };
+      assert.ok(api2.serverIndex, "the server's model mirror is on");
+      const car = api.provider.getChildren(await rootOf("Vehicle")).find((n) => labelOf(n) === "Car")!;
+      const engine = api.provider.getChildren(car)[0]!;
+      api.properties.select(engine);
+      await waitFor(() => JSON.stringify(api.properties.state() ?? null).includes("engine"), 3000, "the Properties view shows engine");
+      assert.strictEqual(api2.model.indexBuilt, false, "browsing the Model view and the Properties view built the TypeScript ModelIndex");
     }],
     ["channel contract: every tool gives identical text over Language Model Tools and MCP", async () => {
       await api.agent.apply();
@@ -684,6 +700,8 @@ export async function run(): Promise<void> {
     ...useCaseTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...markdownPreviewTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...behaviorTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...pointerSmokeTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...pointerTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...foldersTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...dodafTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     // Last: it turns the user setting `sysml.agent.uiControl` on for each scenario and off again afterwards.

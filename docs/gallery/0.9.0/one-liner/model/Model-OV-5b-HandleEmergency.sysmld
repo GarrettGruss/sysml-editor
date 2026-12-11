@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "Model::HandleEmergency",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Model::HandleEmergency"
+    },
+    {
+      "id": "n2",
+      "ref": "Model::HandleEmergency::answerCall",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Model::HandleEmergency::recordIncident",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Model::HandleEmergency::selectResponder",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Model::HandleEmergency::sendDispatchOrder",
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "Model::HandleEmergency::trackResponder",
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "start",
+        "ends": []
+      },
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "answerCall"
+        ]
+      },
+      "source": "n7",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "answerCall",
+          "recordIncident"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "recordIncident",
+          "selectResponder"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "selectResponder",
+          "sendDispatchOrder"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "Model::HandleEmergency",
+        "kind": "succession",
+        "ends": [
+          "sendDispatchOrder",
+          "trackResponder"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "ref": "Model::HandleEmergency::callDetails",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e7",
+      "ref": "Model::HandleEmergency::incidentToSelect",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e8",
+      "ref": "Model::HandleEmergency::orderToSend",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e9",
+      "ref": "Model::HandleEmergency::orderToTrack",
+      "source": "n5",
+      "target": "n6"
+    }
+  ],
+  "dodaf": true
+}

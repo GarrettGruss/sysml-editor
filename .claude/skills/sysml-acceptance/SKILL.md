@@ -47,6 +47,7 @@ It returns a table. No threshold applies.
 1. Post one issue comment (or write `report.md` for a folder case): per-run table of layers 1 to 3, median, min and max across runs, gaps, builder-reported deficiencies, extension commit, skill versions, model ids and efforts.
 2. Commit the workspaces (no `.vscode` state) and grader reports on the branch `acceptance/<issue-or-case>-<YYYY-MM-DD>` and push it. Do this in a separate git worktree (`git worktree add <dir> -b <branch> origin/<deploy-branch>`), never in the main checkout. Do not open a PR to it.
 3. Continue with section 5; do not wait for a verdict.
+4. Final step of a version's acceptance, after the maintainer accepts the median run: copy it into the gallery with `npx tsx scripts/gallery-add.ts <version> <case> <runDir> <reportPath>` (`runDir` is the run workspace with `docs/dodaf` including `images/*.svg`; `report.md` has a `Metric` scores table with a `Median` column, see `docs/acceptance.md`), and open a PR into the deploy branch with `docs/gallery/<version>/<case>/`. The release workflow publishes it to GitHub Pages on the `v*` tag.
 
 ## 5. Iterate
 
