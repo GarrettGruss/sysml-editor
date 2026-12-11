@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { diagramToolDefinitions } from "../agent-tools/diagram-tools.js";
 import { isLocalTool, routeTool, type ServerToolReply, type ToolRouter } from "./tool-routing.js";
 
 function fake(reply: Partial<ServerToolReply> = {}, over: Partial<ToolRouter> = {}) {
@@ -39,6 +40,7 @@ describe("tool routing (sysml.core rust)", () => {
     const r = await routeTool("sysml_rename_element", {}, f.router);
     expect(f.applyPlan).toHaveBeenCalledWith(plan);
     expect(r.text).toBe("renamed\nApplied, but not saved: a.sysml.");
+    expect(r.structured).toMatchObject({ filesNotSaved: ["a.sysml"], note: "Applied, but not saved: a.sysml." });
   });
 
   it("returns an error when the editor refuses the plan", async () => {
@@ -54,8 +56,23 @@ describe("tool routing (sysml.core rust)", () => {
   });
 
   it("falls back to the editor when the core says VS Code must be open", async () => {
-    const f = fake({ text: "sysml_read_diagram needs the diagram editor: VS Code must be open on the workspace.", isError: true });
+    const f = fake({ text: "needs the editor", isError: true, needsEditor: true });
     expect((await routeTool("sysml_read_diagram", { path: "a.sysmld" }, f.router)).text).toBe("local sysml_read_diagram");
+  });
+
+  it("does not fall back for an error that merely echoes the phrase", async () => {
+    const f = fake({ text: 'No element "VS Code must be open" found.', isError: true });
+    const r = await routeTool("sysml_get_element", { qualifiedName: "VS Code must be open" }, f.router);
+    expect(r.isError).toBe(true);
+    expect(f.local).not.toHaveBeenCalled();
+  });
+
+  it("keeps every diagram write tool local (their plans carry only diagram updates)", () => {
+    const writes = diagramToolDefinitions.filter((t) => !t.readOnly).map((t) => t.name);
+    expect(writes).toEqual(expect.arrayContaining(["sysml_add_to_diagram", "sysml_layout_diagram", "sysml_apply_diagram_aspect", "sysml_show_hide_diagram_members", "sysml_remove_from_diagram", "sysml_diagram_view", "sysml_create_diagram"]));
+    for (const n of writes) expect(isLocalTool(n, {}), n).toBe(true);
+    expect(isLocalTool("sysml_dodaf_generate", {})).toBe(true);
+    expect(isLocalTool("sysml_list_diagrams", {})).toBe(false);
   });
 
   it("turns a failed request into a tool error", async () => {

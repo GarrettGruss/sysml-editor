@@ -135,9 +135,9 @@ impl Hub {
         let ui = name.starts_with("sysml_ui_");
         let out = (!ui).then(|| server.tool(name, &args, Self::trusted(server)));
         let editor_only = ui
-            || out.as_ref().is_some_and(|o| {
-                o.result.is_error && o.result.text.contains("VS Code must be open")
-            });
+            || out
+                .as_ref()
+                .is_some_and(|o| o.result.is_error && sysml_core::tools::needs_editor(name, &args));
         if editor_only {
             if server.reverse {
                 let p = Pending {

@@ -4,6 +4,7 @@
  * "VS Code must be open" (it needs the diagram editor). A write tool's plan is applied through the editor's own apply path
  * (`ModelService.applyExternalPlan`). Free of `vscode`.
  */
+import contract from "../../schemas/mcp-tools.schema.json";
 import type { ToolResult } from "../agent-tools/index.js";
 import type { ApplyPlanResult, ServerPlan } from "./reverse-requests.js";
 
@@ -13,6 +14,8 @@ export interface ServerToolReply {
   isError: boolean;
   structured?: Record<string, unknown> | null;
   tsPlan?: ServerPlan | null;
+  /** The core refused only because the tool needs the open editor. */
+  needsEditor?: boolean;
 }
 
 export interface ToolRouter {
@@ -27,13 +30,22 @@ export interface ToolRouter {
   settled?(): Promise<void>;
 }
 
-/** True for the tools only the extension can serve: the UI driver, the editor context and diagram images from the webview. */
-export function isLocalTool(name: string, input: object): boolean {
-  if (name.startsWith("sysml_ui_") || name === "sysml_get_editor_context") return true;
-  return name === "sysml_read_diagram" && (input as { includeImage?: unknown }).includeImage === true;
+const tools = (contract as { tools: Record<string, { readOnly?: boolean }> }).tools;
+
+/**
+ * Diagram write tools (any non-read-only contract tool with "diagram" in its name) and DoDAF generation change diagram files
+ * through plans that carry only `diagramUpdates`, which the editor's apply path refuses, and an open diagram's unsaved layout
+ * must not be overwritten. They stay with the editor.
+ */
+export function isDiagramWriteTool(name: string): boolean {
+  return name === "sysml_dodaf_generate" || (/diagram/.test(name) && tools[name]?.readOnly === false);
 }
 
-const NEEDS_EDITOR = "VS Code must be open";
+/** True for the tools only the extension can serve: the UI driver, the editor context, diagram images and diagram writes. */
+export function isLocalTool(name: string, input: object): boolean {
+  if (name.startsWith("sysml_ui_") || name === "sysml_get_editor_context" || isDiagramWriteTool(name)) return true;
+  return name === "sysml_read_diagram" && (input as { includeImage?: unknown }).includeImage === true;
+}
 
 export async function routeTool(name: string, input: object, r: ToolRouter): Promise<ToolResult> {
   if (isLocalTool(name, input)) return r.local(name, input);
@@ -45,16 +57,17 @@ export async function routeTool(name: string, input: object, r: ToolRouter): Pro
     return { isError: true, text: `${name} failed: the SysML server did not answer (${e instanceof Error ? e.message : String(e)}).` };
   }
   // Tools the core leaves to the open editor (diagram state in memory) run here.
-  if (reply.isError && reply.text.includes(NEEDS_EDITOR)) return r.local(name, input);
+  if (reply.isError && reply.needsEditor === true) return r.local(name, input);
   if (reply.isError) return { isError: true, text: reply.text };
   let text = reply.text;
-  let structured = reply.structured ?? undefined;
+  let structured: Record<string, unknown> | undefined = reply.structured ?? undefined;
   if (reply.tsPlan) {
     const applied = await r.applyPlan(reply.tsPlan);
     if (!applied.ok) return { isError: true, text: `The edit was not applied: ${applied.reason}` };
     if (applied.unsaved?.length) {
-      text += `\nApplied, but not saved: ${applied.unsaved.join(", ")}.`;
-      structured = structured ?? { text };
+      const note = `Applied, but not saved: ${applied.unsaved.join(", ")}.`;
+      text += `\n${note}`;
+      structured = { ...(structured ?? {}), filesNotSaved: applied.unsaved, note };
     }
   }
   return { text, ...(structured ? { structured } : {}) };

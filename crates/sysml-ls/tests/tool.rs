@@ -157,5 +157,18 @@ fn read_tool_has_no_plan() {
     );
     assert_eq!(r["isError"], false, "{}", r["text"]);
     assert!(r["tsPlan"].is_null());
+    assert_eq!(r["needsEditor"], false);
+    let ui = c.request(
+        "sysml/tool",
+        json!({"name": "sysml_ui_state", "arguments": {}}),
+    );
+    assert_eq!(ui["needsEditor"], true, "{}", ui["text"]);
+    // A refusal that merely echoes the phrase is not a request for the editor.
+    let echo = c.request(
+        "sysml/tool",
+        json!({"name": "sysml_get_element", "arguments": {"qualifiedName": "VS Code must be open"}}),
+    );
+    assert_eq!(echo["isError"], true);
+    assert_eq!(echo["needsEditor"], false);
     c.stop();
 }

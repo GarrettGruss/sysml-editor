@@ -1006,6 +1006,7 @@ impl Server {
                     "isError": out.result.is_error,
                     "structured": out.result.structured(),
                     "plan": out.plan.as_ref().and_then(|p| serde_json::to_value(p).ok()),
+                    "needsEditor": out.result.is_error && sysml_core::tools::needs_editor(name, &args),
                     "tsPlan": out.plan.as_ref().map(|p| plan::ts_plan(p, &text_of)),
                 }))
             }
