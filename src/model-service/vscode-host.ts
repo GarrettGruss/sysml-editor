@@ -11,6 +11,7 @@ import { makeSourceMapper } from "../diagram/resolve.js";
 import { writeDiagramFile } from "../diagram/write-uri.js";
 import { uriKey } from "../workspace/uri-key.js";
 import type { WorkspaceModel } from "../workspace/workspace-model.js";
+import type { ModelReader } from "../model/index.js";
 import type { DiagramChange } from "./diagram-changes.js";
 import { libraryFolderUris } from "../tree/filters.js";
 import { makeExcludeFilter } from "../workspace/exclude.js";
@@ -50,6 +51,8 @@ export class VsCodeModelHost implements ModelHost {
     private readonly files: DiagramFiles,
     private readonly log: (m: string) => void = () => {},
     private readonly logger: Logger = noopLogger,
+    /** What the host reads (the server's model with `sysml.core` rust); writes go to the TypeScript index. */
+    readonly reader: ModelReader = model.index,
   ) {
     this.index = model.index;
   }
