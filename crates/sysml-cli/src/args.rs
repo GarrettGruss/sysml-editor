@@ -12,7 +12,7 @@ pub struct Cli {
     /// Workspace folder (default: current directory)
     #[arg(long, value_name = "DIR", global = true)]
     pub workspace: Option<PathBuf>,
-    /// Terse output: print only the qualified name of the edited element (nothing for other commands)
+    /// Terse output: print only the qualified name of the element that create, rename, delete, set or relate edited (nothing for other commands)
     #[arg(short, long, global = true)]
     pub quiet: bool,
     #[command(subcommand)]
@@ -111,12 +111,15 @@ pub enum Command {
         /// Documentation text (`doc /* ... */`)
         #[arg(long, value_name = "TEXT")]
         doc: Option<String>,
-        /// Metadata, repeatable: `Name` or `#Name` (a tag), `Name:key=value;key=value` (an annotation)
+        /// Metadata, repeatable: `Name` or `#Name` (a tag), `Name:key=value;key=value` (an annotation; values typed like --value, "quoted" forces text)
         #[arg(long, value_name = "SPEC")]
         metadata: Vec<String>,
-        /// Value of an attribute usage (text, number or true/false)
+        /// Value of an attribute usage: true/false or an exactly written number, else text
         #[arg(long, value_name = "VALUE")]
         value: Option<String>,
+        /// Value written as source text, for an expression such as `10 [kg]` or an enum literal
+        #[arg(long, value_name = "TEXT", conflicts_with = "value")]
+        value_raw: Option<String>,
         /// Create a ref usage that cites an element (`ref item x : T;`)
         #[arg(long = "ref")]
         is_ref: bool,

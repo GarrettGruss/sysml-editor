@@ -190,6 +190,51 @@ fn create_takes_doc_metadata_value_and_ref() {
 }
 
 #[test]
+fn create_metadata_and_value_typing() {
+    let ws = Ws::new("create-typing");
+    let lib = "package L {\n  metadata def Vision { attribute text : ScalarValues::String; attribute n : ScalarValues::Integer; }\n}\n";
+    std::fs::write(ws.0.join("l.sysml"), lib).unwrap();
+    let (c, v) = ws.json(&[
+        "create",
+        "part",
+        "a",
+        "--in",
+        "P",
+        "--dry-run",
+        "--metadata",
+        "L::Vision:text=\"a;b\";n=007",
+    ]);
+    assert_eq!(c, 0, "{v}");
+    let t = v["data"]["changes"].to_string();
+    assert!(t.contains("a;b"), "{t}");
+    assert!(t.contains("007"), "{t}");
+    let (c, v) = ws.json(&[
+        "create",
+        "attribute",
+        "m",
+        "--in",
+        "P::Vehicle",
+        "--value-raw",
+        "10 [kg]",
+    ]);
+    assert_eq!(c, 0, "{v}");
+    assert!(ws.text().contains("m = 10 [kg]"), "{}", ws.text());
+    let (c, v) = ws.json(&[
+        "create",
+        "attribute",
+        "z",
+        "--in",
+        "P::Vehicle",
+        "--value",
+        "007",
+    ]);
+    assert_eq!(c, 0, "{v}");
+    assert!(ws.text().contains("z = \"007\""), "{}", ws.text());
+    let (_, _, text) = ws.run(&["tool", "sysml_validate", "--quiet"]);
+    assert_eq!(text.trim(), "");
+}
+
+#[test]
 fn quiet_prints_only_the_created_qualified_name() {
     let ws = Ws::new("create-quiet");
     let (c, _, text) = ws.run(&["create", "part", "engine", "--in", "P::Vehicle", "--quiet"]);

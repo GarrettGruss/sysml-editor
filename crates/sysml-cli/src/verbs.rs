@@ -344,13 +344,50 @@ pub struct CreateExtras<'a> {
     pub doc: Option<&'a str>,
     pub metadata: &'a [String],
     pub value: Option<&'a str>,
+    pub value_raw: Option<&'a str>,
     pub is_ref: bool,
 }
 
-/// `Name`, `#Name`, `Name:k=v;k=v` or `#Name:k=v` as a `{ name, hash?, values? }` entry.
+/// Index of the first `:` that is not part of `::`.
+fn single_colon(s: &str) -> Option<usize> {
+    let b = s.as_bytes();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b':' {
+            if b.get(i + 1) == Some(&b':') {
+                i += 2;
+                continue;
+            }
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
+/// Split `k=v;k=v` at `;` outside double quotes.
+fn split_pairs(v: &str) -> Vec<String> {
+    let (mut out, mut cur, mut quoted) = (Vec::new(), String::new(), false);
+    for c in v.chars() {
+        match c {
+            '"' => {
+                quoted = !quoted;
+                cur.push(c);
+            }
+            ';' if !quoted => out.push(std::mem::take(&mut cur)),
+            _ => cur.push(c),
+        }
+    }
+    out.push(cur);
+    out.into_iter().filter(|p| !p.trim().is_empty()).collect()
+}
+
+/// `Name`, `#Name`, `Name:k=v;k=v` or `#Name:k=v` as a `{ name, hash?, values? }` entry. The name
+/// may be qualified (`Pkg::Name`); values are typed like `--value`, and a double-quoted value is
+/// text and may contain `;`.
 fn metadata_arg(spec: &str) -> Result<Value, String> {
-    let (head, vals) = match spec.split_once(':') {
-        Some((h, v)) => (h, Some(v)),
+    let (head, vals) = match single_colon(spec) {
+        Some(i) => (&spec[..i], Some(&spec[i + 1..])),
         None => (spec, None),
     };
     let (hash, name) = match head.strip_prefix('#') {
@@ -367,28 +404,40 @@ fn metadata_arg(spec: &str) -> Result<Value, String> {
     }
     if let Some(v) = vals {
         let mut values = Map::new();
-        for pair in v.split(';').filter(|p| !p.trim().is_empty()) {
+        for pair in split_pairs(v) {
             let Some((k, x)) = pair.split_once('=') else {
                 return Err(format!("Metadata value \"{pair}\" must be key=value."));
             };
-            values.insert(k.trim().to_string(), json!(x.trim()));
+            let x = x.trim();
+            let val = match x.strip_prefix('"').and_then(|r| r.strip_suffix('"')) {
+                Some(t) => json!(t),
+                None => value_arg(x),
+            };
+            values.insert(k.trim().to_string(), val);
         }
         o.insert("values".into(), Value::Object(values));
     }
     Ok(Value::Object(o))
 }
 
-/// An attribute value: a number or boolean stays typed, anything else is text.
+/// An attribute value: a boolean, or a number only when its text round-trips exactly (no leading
+/// zeros, `+`, `-0` or exponent); anything else is text.
 fn value_arg(v: &str) -> Value {
     if v == "true" || v == "false" {
-        json!(v == "true")
-    } else if let Ok(n) = v.parse::<i64>() {
-        json!(n)
-    } else if let Some(n) = v.parse::<f64>().ok().filter(|f| f.is_finite()) {
-        json!(n)
-    } else {
-        json!(v)
+        return json!(v == "true");
     }
+    if let Ok(n) = v.parse::<i64>() {
+        if n.to_string() == v {
+            return json!(n);
+        }
+    } else if !v.contains(['e', 'E', '+']) {
+        if let Some(n) = v.parse::<f64>().ok().filter(|f| f.is_finite()) {
+            if n.to_string() == v && v.contains('.') {
+                return json!(n);
+            }
+        }
+    }
+    json!(v)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -450,6 +499,9 @@ fn create(
     }
     if let Some(v) = extra.value {
         input["value"] = value_arg(v);
+    }
+    if let Some(r) = extra.value_raw {
+        input["value"] = json!({"raw": r});
     }
     if extra.is_ref {
         input["ref"] = json!(true);
@@ -576,6 +628,7 @@ pub fn run(ws: &Path, cmd: &Command) -> Option<Outcome> {
             doc,
             metadata,
             value,
+            value_raw,
             is_ref,
             dry_run,
             server,
@@ -591,6 +644,7 @@ pub fn run(ws: &Path, cmd: &Command) -> Option<Outcome> {
                 doc: doc.as_deref(),
                 metadata,
                 value: value.as_deref(),
+                value_raw: value_raw.as_deref(),
                 is_ref: *is_ref,
             },
             *dry_run,
