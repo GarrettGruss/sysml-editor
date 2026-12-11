@@ -201,6 +201,21 @@ fn dodaf_av2_lists_attributes_system_flows_and_takes_a_title() {
         "sysml_dodaf_generate",
         &json!({"root": "M", "views": ["AV-2"], "title": "Custom Title"}),
     );
+    let folded = call(
+        &ctx,
+        "sysml_dodaf_generate",
+        &json!({"root": "M", "views": ["AV-2"], "title": "# Hack\n## More"}),
+    );
+    let ftext = &folded
+        .plan
+        .unwrap()
+        .new_files
+        .iter()
+        .find(|f| f.uri.ends_with(".md"))
+        .unwrap()
+        .text
+        .clone();
+    assert!(ftext.contains("\n# \\# Hack ## More\n"), "{ftext}");
     assert!(!out.result.is_error, "{}", out.result.text);
     let plan = out.plan.unwrap();
     let doc = &plan

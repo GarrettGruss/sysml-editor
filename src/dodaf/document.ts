@@ -23,7 +23,7 @@ export const EMPTY_VIEW_TEXT = "_No model elements for this view._";
 
 /** Markdown for `sections` in DoDAF order, titled `title`. Views without a section are omitted. */
 export function writeDocument(title: string, sections: readonly DocumentSection[]): string {
-  const parts = [`# ${escapeMd(title)}`];
+  const parts = [`# ${escapeMd(title).replace(/^#/, "\\#")}`];
   for (const id of VIEW_IDS) {
     const s = sections.find((x) => x.id === id);
     if (!s) continue;
@@ -58,7 +58,7 @@ function sectionsOf(md: string): Map<string, string> {
 export function mergeDocument(previous: string, title: string, sections: readonly DocumentSection[]): string {
   const old = sectionsOf(previous);
   const fresh = sectionsOf(writeDocument(title, sections));
-  const parts = [`# ${escapeMd(title)}`];
+  const parts = [`# ${escapeMd(title).replace(/^#/, "\\#")}`];
   for (const id of VIEW_IDS) {
     const text = fresh.get(id) ?? old.get(id);
     if (text) parts.push(text);

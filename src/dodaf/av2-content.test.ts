@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { ModelIndex } from "../model/index.js";
 import { buildAv2, buildOv5a } from "./tables/index.js";
 import { renderMarkdown } from "./render.js";
+import { cleanTitle } from "./generate.js";
 import { writeDocument } from "./document.js";
 import { messageLabel } from "../diagram/view-model.js";
 
@@ -42,6 +43,10 @@ describe("AV-2 content (#578, #584, #587)", () => {
 });
 
 describe("document title (#601)", () => {
+  it("folds line breaks and escapes a leading #", () => {
+    expect(cleanTitle("A\r\nB\n\nC")).toBe("A B C");
+    expect(writeDocument(cleanTitle("# Hack\n## More"), [])).toBe("# \\# Hack ## More\n");
+  });
   it("writeDocument uses the title it is given", () => {
     expect(writeDocument("My Title", [])).toMatch(/^# My Title\n/);
   });

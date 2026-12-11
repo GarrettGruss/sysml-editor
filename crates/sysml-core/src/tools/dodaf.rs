@@ -79,7 +79,7 @@ pub(super) fn call(ctx: &ToolContext, a: &Value) -> Handled {
             .as_str()
             .map(str::trim)
             .filter(|t| !t.is_empty())
-            .map(String::from),
+            .map(super::dodaf_gen::clean_title),
     };
     let d = super::dodaf_tables::Dx::new(ctx);
     let (out, plan) = super::dodaf_gen::generate(&d, &req)?;
