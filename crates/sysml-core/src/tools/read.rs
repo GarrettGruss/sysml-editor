@@ -177,7 +177,36 @@ fn tree_node(p: &Project, e: Eid) -> Map<String, Value> {
     if !el.specializes.is_empty() {
         n.insert("specializes".into(), json!(el.specializes));
     }
+    if el.qualified_name.is_none() {
+        if let Some(t) = statement_summary(&el.kind, &el.ends, &el.payload_types) {
+            n.insert("summary".into(), json!(t));
+        }
+        if el.kind == "flow" && !el.payload_types.is_empty() {
+            n.insert("items".into(), json!(el.payload_types));
+        }
+    }
+    if el.kind != "metadata" {
+        let names = annotation_names(p, e);
+        if !names.is_empty() {
+            n.insert("metadata".into(), json!(names));
+        }
+    }
     n
+}
+
+/// An unnamed relationship statement read as text: `connect a to b`, `satisfy R by s`, ...
+fn statement_summary(kind: &str, ends: &[String], items: &[String]) -> Option<String> {
+    let [a, b] = ends else { return None };
+    Some(match kind {
+        "connect" | "connection" => format!("connect {a} to {b}"),
+        "interface" => format!("interface {a} to {b}"),
+        "flow" if items.is_empty() => format!("flow from {a} to {b}"),
+        "flow" => format!("flow of {} from {a} to {b}", items.join(", ")),
+        "satisfy" => format!("satisfy {a} by {b}"),
+        "allocation" => format!("allocate {a} to {b}"),
+        "bind" => format!("bind {a} = {b}"),
+        _ => return None,
+    })
 }
 
 fn import_end(i: &crate::model::ImportInfo) -> String {
