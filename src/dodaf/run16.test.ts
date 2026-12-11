@@ -52,9 +52,10 @@ describe("run 16 (#243)", () => {
     expect(t.rows.map((r) => r[3]).join(" ")).not.toContain("::");
     expect(t.rows.map((r) => r[3])).toContain("CallHandlingSystem");
   });
-  it("AV-2 lists no untagged flow, in any container", () => {
+  it("AV-2 lists untagged system-level flows but not flows between actions (#584)", () => {
     const names = buildAv2(index, root).rows.map((r) => r[0]!.split("::").pop());
-    for (const n of ["callToIncident", "callData", "orderData", "statusRelay"]) expect(names).not.toContain(n);
+    for (const n of ["callData", "orderData", "statusRelay"]) expect(names).toContain(n);
+    for (const n of ["callToIncident", "incidentToUnit"]) expect(names).not.toContain(n);
   });
   it("SV-1-Structure drops ref item citations", () => {
     const ds = structureDiagrams(index, root, "Model");

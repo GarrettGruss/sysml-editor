@@ -173,3 +173,48 @@ fn dodaf_generate_without_a_live_editor_says_images_were_not_drawn() {
         .text;
     assert!(!doc.contains("](images/"), "dangling image link:\n{doc}");
 }
+
+#[test]
+fn dodaf_av2_lists_attributes_system_flows_and_takes_a_title() {
+    let model = "package M { private import DoDAF::*; item def Call { doc /* A call. */ attribute caller : String; attribute number; } \
+        #System part def S { doc /* The S. */ part a; part b; flow f1 of Call from a to b; } #System part s : S; }";
+    let files = [
+        (
+            "file:///ws/DoDAF.sysml",
+            "DoDAF.sysml",
+            include_str!("../../../resources/dodaf/DoDAF.sysml"),
+        ),
+        ("file:///ws/m.sysml", "m.sysml", model),
+    ]
+    .map(|(uri, file, text)| SourceFile {
+        uri: uri.into(),
+        file: file.into(),
+        text: text.into(),
+    });
+    let p = Project::new(&files, &Sidecar::default());
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_dodaf_generate",
+        &json!({"root": "M", "views": ["AV-2"], "title": "Custom Title"}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let plan = out.plan.unwrap();
+    let doc = &plan
+        .new_files
+        .iter()
+        .find(|f| f.uri.ends_with(".md"))
+        .unwrap()
+        .text;
+    assert!(doc.contains("# Custom Title\n"), "{doc}");
+    assert!(doc.contains("| Attributes |"), "{doc}");
+    assert!(doc.contains("caller : String<br>number"), "{doc}");
+    assert!(doc.contains("| f1 | Flow |"), "{doc}");
+    assert!(
+        doc.contains("| s | System (resource performer) | The S. |"),
+        "{doc}"
+    );
+}

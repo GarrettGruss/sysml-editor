@@ -1787,6 +1787,7 @@ pub(super) struct Request<'r> {
     pub png: bool,
     pub plan: bool,
     pub refresh: bool,
+    pub title: Option<String>,
 }
 
 #[derive(Default)]
@@ -2629,10 +2630,12 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
 
     let mut plan = None;
     if !req.plan {
-        let title = format!(
-            "{} DoDAF Architecture Description",
-            d.name(root).unwrap_or("Architecture")
-        );
+        let title = req.title.clone().unwrap_or_else(|| {
+            format!(
+                "{} DoDAF Architecture Description",
+                d.name(root).unwrap_or("Architecture")
+            )
+        });
         let body = write_document(&title, &sections);
         let known: HashSet<String> = run
             .existing

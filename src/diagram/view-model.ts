@@ -276,6 +276,16 @@ export function transitionLabel(name: string | undefined, t: { trigger?: string;
   return (n ? (body ? `${n}: ${body}` : n) : body).replace(/\s+/g, " ");
 }
 
+/**
+ * A message's label hides the generated uniqueness suffix: a flow and a message in one owner cannot share a name, so the message is
+ * written `callDataMsg` and shown as `callData : Item`. A name equal to the item type shows the type alone.
+ */
+export function messageLabel(name: string | undefined, itemType: string | undefined): string {
+  const shown = name !== undefined ? (/^(.+?)(?:Msg|Message)$/.exec(name)?.[1] ?? name) : undefined;
+  if (shown !== undefined && itemType !== undefined && shown === itemType) return itemType;
+  return [shown, itemType].filter((x) => x !== undefined).join(" : ");
+}
+
 /** Label and details of a succession, flow, transition or message edge, read from the statement's source text. */
 function behaviorEdge(index: ModelIndex, el: Element): Partial<VmEdge> {
   const owner = el.owner;
@@ -301,7 +311,7 @@ function behaviorEdge(index: ModelIndex, el: Element): Partial<VmEdge> {
   if (el.kind === "message") {
     const m = interactionOf(index, owner).messages.find((x) => x.statement === el);
     if (!m) return {};
-    const name = [m.name, m.itemType].filter((x) => x !== undefined).join(" : ");
+    const name = messageLabel(m.name, m.itemType);
     const reply = interactionOf(index, owner).messages.some((x) => x.order < m.order && x.fromParticipant === m.toParticipant && x.toParticipant === m.fromParticipant);
     return { fixed: true, order: m.order, unordered: m.unordered, label: name || "message", ...(reply ? { reply: true } : {}) };
   }

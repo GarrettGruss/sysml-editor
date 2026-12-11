@@ -4222,6 +4222,12 @@
             "type": "boolean",
             "description": "Copy DoDAF.sysml into the workspace root (never overwrites) instead of generating; `root` is not needed."
           },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Document title (the top heading). Default: the root package name followed by \"DoDAF Architecture Description\"."
+          },
           "plan": {
             "type": "boolean",
             "description": "Only report what would be produced and the gaps; write nothing."
