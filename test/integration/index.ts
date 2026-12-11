@@ -28,6 +28,8 @@ export type { Gesture, ReqGesture };
 // Structural copies of the extension's test API (importing src/ would pull the whole bundle into this compile).
 export interface ModelNode { id: string; uri: string; kind?: "folder" | "file" | "diagram" | "message" | "placeholder" | "relations" | "libraries" | "group" | "link" }
 export interface TestApi {
+  rustClient?: unknown;
+  rustTree?: unknown;
   /** The Markdown preview: reports from the preview script when `setReporting(true)` (a click on a link to a scratch file). */
   markdownPreview: { setReporting(on: boolean): void; stats(): string; renderLog(): readonly { revision: number; lines: number }[] };
   model: { ready: Promise<void>; index: { uris(): string[]; isReadOnly(u: string): boolean; getDocument(u: string): { errors: unknown[]; detailsPending?: boolean } | undefined; findByQualifiedName(qn: string): readonly unknown[]; pendingDetails(): string[]; readonly revision: number } };
@@ -172,6 +174,7 @@ export async function run(): Promise<void> {
   await api.model.ready;
   // The Elements view is the default; the suites below read the top-level elements of the workspace files through it (see elementRoots).
   const defaultFilter = api.provider.filter;
+  if (process.env.SYSML_EXPECT_CORE === "rust") assert.ok(api.rustClient && api.rustTree, "this window runs with sysml.core rust");
 
   const ix = api.model.index;
   const labelOf = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
@@ -457,7 +460,8 @@ export async function run(): Promise<void> {
       // The first report may be the provisional fast-path error; wait for the parse worker's details.
       await waitFor(() => ix.getDocument(vehicleUri.toString())?.detailsPending === false, 30000, "error details from the parse worker");
       const precise = String(api.provider.getTreeItem(await rootOf("Vehicle")).tooltip);
-      assert.match(precise, /line 3, column 3: mismatched input 'part'/);
+      // The message is the parser's own: ANTLR's with the TypeScript core, the Rust parser's with sysml.core rust.
+      assert.match(precise, process.env.SYSML_EXPECT_CORE === "rust" ? /line 3, column 3: expected/ : /line 3, column 3: mismatched input 'part'/);
       assert.doesNotMatch(precise, /details pending/);
       // Undo the broken text so later tests see a clean model.
       const fix = new vscode.WorkspaceEdit();
@@ -491,6 +495,16 @@ export async function run(): Promise<void> {
       } finally {
         (view as { reveal: typeof view.reveal }).reveal = orig;
       }
+    }],
+    ["the Model view and the Properties view read the server's model: no TypeScript index is built (sysml.core rust)", async () => {
+      if (process.env.SYSML_EXPECT_CORE !== "rust") return;
+      const api2 = api as TestApi & { serverIndex?: unknown; model: { indexBuilt?: boolean } };
+      assert.ok(api2.serverIndex, "the server's model mirror is on");
+      const car = api.provider.getChildren(await rootOf("Vehicle")).find((n) => labelOf(n) === "Car")!;
+      const engine = api.provider.getChildren(car)[0]!;
+      api.properties.select(engine);
+      await waitFor(() => JSON.stringify(api.properties.state() ?? null).includes("engine"), 3000, "the Properties view shows engine");
+      assert.strictEqual(api2.model.indexBuilt, false, "browsing the Model view and the Properties view built the TypeScript ModelIndex");
     }],
     ["channel contract: every tool gives identical text over Language Model Tools and MCP", async () => {
       await api.agent.apply();

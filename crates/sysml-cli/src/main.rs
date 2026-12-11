@@ -1,0 +1,54 @@
+//! The `sysml` command line tool (D134: JSON envelope, exit codes, help with examples).
+
+mod args;
+mod commands;
+mod discovery;
+mod envelope;
+mod headless;
+mod help;
+mod index_cmd;
+mod mcp;
+mod query_cmd;
+mod server_cmd;
+mod skills_cmd;
+#[cfg(test)]
+mod skills_test;
+mod verbs;
+
+use clap::error::ErrorKind;
+use clap::Parser;
+
+fn main() {
+    let cli = match args::Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(err) => {
+            let words: Vec<String> = std::env::args().skip(1).collect();
+            match err.kind() {
+                ErrorKind::DisplayHelp | ErrorKind::DisplayVersion => {
+                    print!("{}", help::render(&err.to_string(), &words));
+                    std::process::exit(0);
+                }
+                _ => {
+                    eprint!("{err}");
+                    let json = words
+                        .windows(2)
+                        .any(|w| w[0] == "--format" && w[1] == "json")
+                        || words.iter().any(|w| w == "--format=json");
+                    if let (true, Some(cmd)) = (json, help::path(&words).first()) {
+                        let msg = err.to_string();
+                        let env = envelope::build(
+                            cmd,
+                            2,
+                            serde_json::json!({}),
+                            vec![],
+                            Some(msg.trim()),
+                        );
+                        println!("{env}");
+                    }
+                    std::process::exit(2);
+                }
+            }
+        }
+    };
+    std::process::exit(commands::run(&cli));
+}

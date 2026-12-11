@@ -12,6 +12,7 @@ export class OpenPhases {
   private readonly marks = new Map<OpenMilestone, number>();
   private readonly t0: number;
   private lag = 0;
+  private readonly notes: Record<string, number> = {};
   private timer?: ReturnType<typeof setInterval>;
 
   /** `monitor` samples the event loop while the open is pending: `lag_ms` is the longest delay of a 20 ms timer, so a host busy with other work shows up as lag, not as a slow open path. */
@@ -26,6 +27,8 @@ export class OpenPhases {
 
   /** Records a milestone once; later calls are ignored. */
   mark(m: OpenMilestone): void { if (!this.marks.has(m)) this.marks.set(m, this.now()); }
+  /** A figure measured elsewhere (the server's time for the diagram) that goes into the line as it is. */
+  note(key: string, value: number): void { this.notes[key] = value; }
   has(m: OpenMilestone): boolean { return this.marks.has(m); }
   /** Milliseconds since the open request. */
   elapsed(): number { return Math.round(this.now() - this.t0); }
@@ -47,6 +50,7 @@ export class OpenPhases {
     const parts = out.model_ms! + out.resolve_ms! + out.post_ms!;
     out.webview_ms = total - parts;
     out.total_ms = total;
+    Object.assign(out, this.notes);
     if (this.timer) { clearInterval(this.timer); this.timer = undefined; out.lag_ms = Math.max(0, Math.round(this.lag)); }
     return out;
   }

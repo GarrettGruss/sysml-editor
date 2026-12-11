@@ -1,0 +1,37 @@
+[
+ {"kind":"package","name":"RequirementTest","qualifiedName":"RequirementTest","range":"0:0-37:1","children":[
+  {"kind":"constraint def","name":"C","qualifiedName":"RequirementTest::C","range":"1:1-1:18"},
+  {"kind":"constraint","name":"c","qualifiedName":"RequirementTest::c","range":"2:1-2:18","types":["C"]},
+  {"kind":"import","range":"3:1-3:22"},
+  {"kind":"requirement def","name":"R","qualifiedName":"RequirementTest::R","range":"4:1-13:2","children":[
+   {"kind":"assume constraint","name":"c1","qualifiedName":"RequirementTest::R::c1","range":"5:9-5:27","types":["C"]},
+   {"kind":"require","range":"6:10-6:12"},
+   {"kind":"doc","range":"7:2-7:11"},
+   {"kind":"requirement","range":"8:5-8:17"},
+   {"kind":"requirement def","name":"A","shortName":"1","qualifiedName":"RequirementTest::R::A","range":"9:5-12:6","children":[
+    {"kind":"doc","range":"10:6-10:20"},
+    {"kind":"subject","name":"s","qualifiedName":"RequirementTest::R::A::s","range":"11:6-11:16"}
+   ]}
+  ]},
+  {"kind":"requirement def","name":"R1","qualifiedName":"RequirementTest::R1","range":"14:1-16:2","children":[
+   {"kind":"require constraint","name":"c1","qualifiedName":"RequirementTest::R1::c1","range":"15:10-15:30","redefines":["c"]}
+  ]},
+  {"kind":"part","name":"p","qualifiedName":"RequirementTest::p","range":"17:1-17:8"},
+  {"kind":"part","name":"q","qualifiedName":"RequirementTest::q","range":"18:1-22:2","children":[
+   {"kind":"requirement","name":"r","qualifiedName":"RequirementTest::q::r","range":"19:2-19:20","types":["R"]},
+   {"kind":"satisfy","range":"20:2-20:17"},
+   {"kind":"satisfy","range":"21:2-21:24"}
+  ]},
+  {"kind":"requirement","name":"r1","qualifiedName":"RequirementTest::r1","range":"24:1-24:21","types":["R1"]},
+  {"kind":"satisfy","range":"25:1-25:21"},
+  {"kind":"satisfy","range":"26:1-26:28"},
+  {"kind":"constraint","name":"c1","qualifiedName":"RequirementTest::c1","range":"28:1-28:15"},
+  {"kind":"constraint","name":"c2","qualifiedName":"RequirementTest::c2","range":"29:1-29:15"},
+  {"kind":"concern","name":"c3","qualifiedName":"RequirementTest::c3","range":"30:1-30:12"},
+  {"kind":"requirement def","name":"R2","qualifiedName":"RequirementTest::R2","range":"32:1-36:2","children":[
+   {"kind":"assume","range":"33:9-33:19"},
+   {"kind":"require","range":"34:10-34:20"},
+   {"kind":"frame","range":"35:8-35:17"}
+  ]}
+ ]}
+]

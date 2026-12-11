@@ -12,7 +12,7 @@ function end(ctx: ToolContext, qn: unknown, what: string) {
 const relationshipKindsTool: ToolDefinition = {
   name: "sysml_relationship_kinds",
   description:
-    "List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connect, flow, succession, transition, include. " +
+    "List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connection, flow, succession, transition, include. " +
     "Each kind is reported valid or refused, with the reason for a refused one (\"A satisfy cannot go from A to B: ...\"). Read-only; it is the same table the diagram's and the tree's Create Relationship use. " +
     "Create the relationship with sysml_create_relationship. Returns JSON: { source, target, valid: [kind], kinds: [{ kind, valid, reason? }] }.",
   inputSchema: {

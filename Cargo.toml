@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.9.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+
+# The snapshot build script compiles the parser; keep it fast in debug builds.
+[profile.dev.build-override]
+opt-level = 3

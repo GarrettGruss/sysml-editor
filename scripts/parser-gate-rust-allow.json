@@ -1,0 +1,506 @@
+[
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Turbojet Stage Analysis.sysml",
+  "side": "reference-only",
+  "kind": "attribute",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Turbojet Stage Analysis.sysml",
+  "side": "rust-only",
+  "kind": "attribute",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Cause and Effect Examples/CauseAndEffectExample.sysml",
+  "side": "reference-only",
+  "kind": "extended",
+  "count": 8,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Cause and Effect Examples/CauseAndEffectExample.sysml",
+  "side": "rust-only",
+  "kind": "end",
+  "count": 8,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Cause and Effect Examples/MedicalDeviceFailure.sysml",
+  "side": "reference-only",
+  "kind": "extended",
+  "count": 3,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Cause and Effect Examples/MedicalDeviceFailure.sysml",
+  "side": "rust-only",
+  "kind": "end",
+  "count": 3,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-2.sysml",
+  "side": "reference-only",
+  "kind": "end",
+  "count": 6,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-2.sysml",
+  "side": "rust-only",
+  "kind": "end",
+  "count": 6,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceRealization-2.sysml",
+  "side": "reference-only",
+  "kind": "end",
+  "count": 6,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceRealization-2.sysml",
+  "side": "rust-only",
+  "kind": "end",
+  "count": 6,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Packet Example/PacketUsage.sysml",
+  "side": "reference-only",
+  "kind": "attribute",
+  "count": 2,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Packet Example/PacketUsage.sysml",
+  "side": "rust-only",
+  "kind": "attribute",
+  "count": 2,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Packet Example/Packets.sysml",
+  "side": "reference-only",
+  "kind": "attribute",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Packet Example/Packets.sysml",
+  "side": "rust-only",
+  "kind": "attribute",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/RequirementDerivationExample.sysml",
+  "side": "reference-only",
+  "kind": "extended",
+  "count": 3,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/RequirementDerivationExample.sysml",
+  "side": "reference-only",
+  "kind": "end",
+  "count": 3,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/RequirementDerivationExample.sysml",
+  "side": "rust-only",
+  "kind": "end",
+  "count": 6,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/VehicleRequirementDerivation.sysml",
+  "side": "reference-only",
+  "kind": "extended",
+  "count": 3,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/VehicleRequirementDerivation.sysml",
+  "side": "rust-only",
+  "kind": "end",
+  "count": 3,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/AliasTest.sysml",
+  "side": "rust-only",
+  "kind": "alias",
+  "count": 2,
+  "reason": "alias members inside a usage or definition body: Rust emits an `alias` element the TypeScript model does not"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/AllocationTest.sysml",
+  "side": "reference-only",
+  "kind": "end",
+  "count": 2,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/AllocationTest.sysml",
+  "side": "rust-only",
+  "kind": "end",
+  "count": 2,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CommentTest.sysml",
+  "side": "reference-only",
+  "kind": "comment",
+  "count": 1,
+  "reason": "a comment right after another annotation: the TypeScript model reads one comment, Rust two"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CommentTest.sysml",
+  "side": "rust-only",
+  "kind": "comment",
+  "count": 2,
+  "reason": "a comment right after another annotation: the TypeScript model reads one comment, Rust two"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml",
+  "side": "reference-only",
+  "kind": "unknown",
+  "count": 2,
+  "reason": "end features and interface ends: the TypeScript model emits kind `unknown` (or `extended`) where Rust emits `port` or `end` with the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConjugationTest.sysml",
+  "side": "rust-only",
+  "kind": "port",
+  "count": 2,
+  "reason": "end features and interface ends: the TypeScript model emits kind `unknown` (or `extended`) where Rust emits `port` or `end` with the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConnectionTest.sysml",
+  "side": "reference-only",
+  "kind": "end",
+  "count": 5,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConnectionTest.sysml",
+  "side": "rust-only",
+  "kind": "end",
+  "count": 5,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/InterfaceTest.sysml",
+  "side": "reference-only",
+  "kind": "unknown",
+  "count": 2,
+  "reason": "end features and interface ends: the TypeScript model emits kind `unknown` (or `extended`) where Rust emits `port` or `end` with the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/InterfaceTest.sysml",
+  "side": "rust-only",
+  "kind": "port",
+  "count": 2,
+  "reason": "end features and interface ends: the TypeScript model emits kind `unknown` (or `extended`) where Rust emits `port` or `end` with the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/MetadataTest.sysml",
+  "side": "reference-only",
+  "kind": "enum",
+  "count": 1,
+  "reason": "enumeration value range: the TypeScript range starts after the `enum` keyword, Rust at the keyword"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/MetadataTest.sysml",
+  "side": "rust-only",
+  "kind": "enum",
+  "count": 1,
+  "reason": "enumeration value range: the TypeScript range starts after the `enum` keyword, Rust at the keyword"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/PartTest.sysml",
+  "side": "rust-only",
+  "kind": "alias",
+  "count": 2,
+  "reason": "alias members inside a usage or definition body: Rust emits an `alias` element the TypeScript model does not"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ViewTest.sysml",
+  "side": "rust-only",
+  "kind": "alias",
+  "count": 2,
+  "reason": "alias members inside a usage or definition body: Rust emits an `alias` element the TypeScript model does not"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/SysML v2 Spec Annex A SimpleVehicleModel.sysml",
+  "side": "reference-only",
+  "kind": "extended",
+  "count": 4,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/SysML v2 Spec Annex A SimpleVehicleModel.sysml",
+  "side": "rust-only",
+  "kind": "end",
+  "count": 4,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/training/11. Interfaces/Interface Decomposition Example.sysml",
+  "side": "reference-only",
+  "kind": "unknown",
+  "count": 2,
+  "reason": "end features and interface ends: the TypeScript model emits kind `unknown` (or `extended`) where Rust emits `port` or `end` with the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/training/11. Interfaces/Interface Decomposition Example.sysml",
+  "side": "rust-only",
+  "kind": "port",
+  "count": 6,
+  "reason": "end features and interface ends: the TypeScript model emits kind `unknown` (or `extended`) where Rust emits `port` or `end` with the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/training/38. Allocation/Allocation Definition Example.sysml",
+  "side": "reference-only",
+  "kind": "end",
+  "count": 2,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/training/38. Allocation/Allocation Definition Example.sysml",
+  "side": "rust-only",
+  "kind": "end",
+  "count": 2,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/03-Function-based Behavior/3c-Function-based Behavior-structure mod-1.sysml",
+  "side": "reference-only",
+  "kind": "end",
+  "count": 2,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/03-Function-based Behavior/3c-Function-based Behavior-structure mod-1.sysml",
+  "side": "rust-only",
+  "kind": "end",
+  "count": 2,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/03-Function-based Behavior/3c-Function-based Behavior-structure mod-2.sysml",
+  "side": "reference-only",
+  "kind": "end",
+  "count": 2,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/03-Function-based Behavior/3c-Function-based Behavior-structure mod-2.sysml",
+  "side": "rust-only",
+  "kind": "end",
+  "count": 2,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-1.sysml",
+  "side": "reference-only",
+  "kind": "perform",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-1.sysml",
+  "side": "reference-only",
+  "kind": "ref",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-1.sysml",
+  "side": "reference-only",
+  "kind": "exhibit",
+  "count": 2,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-1.sysml",
+  "side": "rust-only",
+  "kind": "perform",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-1.sysml",
+  "side": "rust-only",
+  "kind": "ref",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-1.sysml",
+  "side": "rust-only",
+  "kind": "exhibit",
+  "count": 2,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-1a.sysml",
+  "side": "reference-only",
+  "kind": "perform",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-1a.sysml",
+  "side": "reference-only",
+  "kind": "ref",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-1a.sysml",
+  "side": "reference-only",
+  "kind": "exhibit",
+  "count": 2,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-1a.sysml",
+  "side": "rust-only",
+  "kind": "perform",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-1a.sysml",
+  "side": "rust-only",
+  "kind": "ref",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-1a.sysml",
+  "side": "rust-only",
+  "kind": "exhibit",
+  "count": 2,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-2.sysml",
+  "side": "reference-only",
+  "kind": "perform",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-2.sysml",
+  "side": "reference-only",
+  "kind": "ref",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-2.sysml",
+  "side": "reference-only",
+  "kind": "exhibit",
+  "count": 2,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-2.sysml",
+  "side": "rust-only",
+  "kind": "perform",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-2.sysml",
+  "side": "rust-only",
+  "kind": "ref",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/05-State-based Behavior/5-State-based Behavior-2.sysml",
+  "side": "rust-only",
+  "kind": "exhibit",
+  "count": 2,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/08-Requirements/8-Requirements.sysml",
+  "side": "reference-only",
+  "kind": "perform",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/08-Requirements/8-Requirements.sysml",
+  "side": "rust-only",
+  "kind": "perform",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/11-View and Viewpoint/11a-View-Viewpoint.sysml",
+  "side": "reference-only",
+  "kind": "stakeholder",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/11-View and Viewpoint/11a-View-Viewpoint.sysml",
+  "side": "rust-only",
+  "kind": "stakeholder",
+  "count": 1,
+  "reason": "an unnamed usage that redefines a quoted name (`:>> 'user data field'`) takes that name in Rust (needed so a rename to a name that needs quotes follows it); the TypeScript model leaves it unnamed"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/12-Dependency Relationships/12b-Allocation-1.sysml",
+  "side": "reference-only",
+  "kind": "end",
+  "count": 2,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml/src/validation/12-Dependency Relationships/12b-Allocation-1.sysml",
+  "side": "rust-only",
+  "kind": "end",
+  "count": 2,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml.library/Systems Library/Interfaces.sysml",
+  "side": "reference-only",
+  "kind": "unknown",
+  "count": 2,
+  "reason": "end features and interface ends: the TypeScript model emits kind `unknown` (or `extended`) where Rust emits `port` or `end` with the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-release/sysml.library/Systems Library/Interfaces.sysml",
+  "side": "rust-only",
+  "kind": "port",
+  "count": 2,
+  "reason": "end features and interface ends: the TypeScript model emits kind `unknown` (or `extended`) where Rust emits `port` or `end` with the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-models/models/example_family/family.sysml",
+  "side": "reference-only",
+  "kind": "end",
+  "count": 7,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ },
+ {
+  "file": "fixtures/sysml-v2-models/models/example_family/family.sysml",
+  "side": "rust-only",
+  "kind": "end",
+  "count": 7,
+  "reason": "end features: the TypeScript model drops the name of `end` features and shows some as `extended` or `unknown`; Rust keeps `end` and the declared name"
+ }
+]

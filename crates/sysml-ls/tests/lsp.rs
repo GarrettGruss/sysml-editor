@@ -1,0 +1,679 @@
+use lsp_server::{Connection, Message, Notification, Request};
+use serde_json::{json, Value};
+use std::time::Duration;
+
+struct Client {
+    conn: Connection,
+    handle: Option<std::thread::JoinHandle<()>>,
+    next: i32,
+    /// Every `model/changed` `changed` URI seen while waiting for responses.
+    announced: Vec<String>,
+}
+
+impl Client {
+    fn start(root: &std::path::Path) -> Client {
+        let (server, conn) = Connection::memory();
+        let handle = std::thread::spawn(move || {
+            sysml_ls::run(&server).unwrap();
+        });
+        let mut c = Client {
+            conn,
+            handle: Some(handle),
+            next: 1,
+            announced: Vec::new(),
+        };
+        let uri = furi(root);
+        c.request(
+            "initialize",
+            json!({"capabilities": {}, "workspaceFolders": [{"uri": uri, "name": "w"}]}),
+        );
+        c.notify("initialized", json!({}));
+        c
+    }
+
+    fn request(&mut self, method: &str, params: Value) -> Value {
+        self.try_request(method, params).expect("request failed")
+    }
+
+    fn try_request(&mut self, method: &str, params: Value) -> Result<Value, Value> {
+        let id = self.next;
+        self.next += 1;
+        self.conn
+            .sender
+            .send(Message::Request(Request::new(
+                id.into(),
+                method.into(),
+                params,
+            )))
+            .unwrap();
+        loop {
+            match self
+                .conn
+                .receiver
+                .recv_timeout(Duration::from_secs(20))
+                .unwrap()
+            {
+                Message::Response(r) if r.id == id.into() => {
+                    return r.response_result.map_err(|e| json!(e.message));
+                }
+                Message::Notification(n) if n.method == "model/changed" => {
+                    self.note_changed(&n.params);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn note_changed(&mut self, p: &Value) {
+        for u in p["changed"].as_array().into_iter().flatten() {
+            self.announced.push(u.as_str().unwrap().to_string());
+        }
+    }
+
+    /// Root nodes of `model/tree`: (uri, id) pairs.
+    fn tree(&mut self) -> Vec<(String, String)> {
+        let t = self.request("model/tree", json!({}));
+        t["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|n| {
+                (
+                    n["uri"].as_str().unwrap().to_string(),
+                    n["id"].as_str().unwrap().to_string(),
+                )
+            })
+            .collect()
+    }
+
+    /// Poll (up to ~6 s) until `cond` holds over the tree and the announcements.
+    fn until(&mut self, what: &str, cond: impl Fn(&[(String, String)], &[String]) -> bool) {
+        for _ in 0..60 {
+            let t = self.tree();
+            // Drain notifications too.
+            while let Ok(m) = self.conn.receiver.try_recv() {
+                if let Message::Notification(n) = m {
+                    if n.method == "model/changed" {
+                        self.note_changed(&n.params);
+                    }
+                }
+            }
+            if cond(&t, &self.announced) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        panic!(
+            "timed out: {what}; tree {:?}, announced {:?}",
+            self.tree(),
+            self.announced
+        );
+    }
+
+    fn notify(&self, method: &str, params: Value) {
+        self.conn
+            .sender
+            .send(Message::Notification(Notification::new(
+                method.into(),
+                params,
+            )))
+            .unwrap();
+    }
+
+    /// The next publishDiagnostics for `uri`.
+    fn diags(&self, uri: &str) -> Vec<Value> {
+        loop {
+            let m = self
+                .conn
+                .receiver
+                .recv_timeout(Duration::from_secs(20))
+                .expect("no diagnostics");
+            if let Message::Notification(n) = m {
+                if n.method == "textDocument/publishDiagnostics" && n.params["uri"] == uri {
+                    return n.params["diagnostics"].as_array().unwrap().clone();
+                }
+            }
+        }
+    }
+
+    fn open(&self, uri: &str, text: &str) {
+        self.notify(
+            "textDocument/didOpen",
+            json!({"textDocument": {"uri": uri, "languageId": "sysml", "version": 1, "text": text}}),
+        );
+    }
+
+    fn change(&self, uri: &str, text: &str) {
+        self.notify(
+            "textDocument/didChange",
+            json!({"textDocument": {"uri": uri, "version": 2}, "contentChanges": [{"text": text}]}),
+        );
+    }
+
+    fn close(&self, uri: &str) {
+        self.notify(
+            "textDocument/didClose",
+            json!({"textDocument": {"uri": uri}}),
+        );
+    }
+
+    fn stop(mut self) {
+        self.request("shutdown", Value::Null);
+        self.notify("exit", Value::Null);
+        self.handle.take().unwrap().join().unwrap();
+    }
+}
+
+fn tmp(name: &str) -> std::path::PathBuf {
+    let d = std::env::temp_dir().join(format!("sysml-ls-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    d
+}
+
+const BAD: &str = "package P { part def A :> Missing; }";
+const GOOD: &str = "package P { part def A; }";
+
+fn codes(d: &[Value]) -> Vec<&str> {
+    d.iter().map(|x| x["code"].as_str().unwrap()).collect()
+}
+
+#[test]
+fn open_change_close() {
+    let dir = tmp("occ");
+    let file = dir.join("a.sysml");
+    std::fs::write(&file, GOOD).unwrap();
+    let uri = furi(&file);
+    let c = Client::start(&dir);
+    c.open(&uri, BAD);
+    assert_eq!(codes(&c.diags(&uri)), ["unresolved-name"]);
+    c.change(&uri, GOOD);
+    assert!(c.diags(&uri).is_empty());
+    c.change(&uri, BAD);
+    assert_eq!(codes(&c.diags(&uri)), ["unresolved-name"]);
+    // Closing falls back to the (valid) disk content.
+    c.close(&uri);
+    assert!(c.diags(&uri).is_empty());
+    c.stop();
+}
+
+fn watched(c: &Client, uri: &str, typ: u32) {
+    c.notify(
+        "workspace/didChangeWatchedFiles",
+        json!({"changes": [{"uri": uri, "type": typ}]}),
+    );
+}
+
+#[test]
+fn watched_files_reload_and_delete() {
+    let dir = tmp("watch");
+    let a = dir.join("a.sysml");
+    let b = dir.join("b.sysml");
+    std::fs::write(
+        &b,
+        "package App { private import Lib::*; part e : Engine; }",
+    )
+    .unwrap();
+    let (ua, ub) = (furi(&a), furi(&b));
+    let c = Client::start(&dir);
+    assert!(!c.diags(&ub).is_empty());
+    std::fs::write(&a, "package Lib { part def Engine; }").unwrap();
+    watched(&c, &ua, 1);
+    assert!(c.diags(&ub).is_empty());
+    std::fs::remove_file(&a).unwrap();
+    watched(&c, &ua, 3);
+    assert!(!c.diags(&ub).is_empty());
+    std::fs::remove_file(&b).unwrap();
+    watched(&c, &ub, 3);
+    assert!(c.diags(&ub).is_empty());
+    c.stop();
+}
+
+#[test]
+fn exit_without_shutdown_is_code_1() {
+    let dir = tmp("exit");
+    let (server, conn) = Connection::memory();
+    let handle = std::thread::spawn(move || sysml_ls::run(&server).unwrap());
+    let mut c = Client {
+        conn,
+        handle: None,
+        next: 1,
+        announced: Vec::new(),
+    };
+    c.request(
+        "initialize",
+        json!({"capabilities": {}, "workspaceFolders": [{"uri": furi(&dir), "name": "w"}]}),
+    );
+    c.notify("initialized", json!({}));
+    c.notify("exit", Value::Null);
+    assert_eq!(handle.join().unwrap(), 1);
+}
+
+#[test]
+fn dependent_file_updates() {
+    let dir = tmp("dep");
+    let a = dir.join("a.sysml");
+    let b = dir.join("b.sysml");
+    std::fs::write(&a, "package Lib { part def Engine; }").unwrap();
+    std::fs::write(
+        &b,
+        "package App { private import Lib::*; part e : Engine; }",
+    )
+    .unwrap();
+    let (ua, ub) = (furi(&a), furi(&b));
+    let c = Client::start(&dir);
+    c.open(&ua, "package Lib { part def Engine; }");
+    c.change(&ua, "package Lib { part def Motor; }");
+    assert_eq!(codes(&c.diags(&ub)), ["unresolved-name"]);
+    c.change(&ua, "package Lib { part def Engine; }");
+    assert!(c.diags(&ub).is_empty());
+    c.stop();
+}
+
+fn pos_of(text: &str, needle: &str) -> Value {
+    let i = text.find(needle).unwrap() + 1;
+    let line = text[..i].matches('\n').count();
+    let col = i - text[..i].rfind('\n').map_or(0, |n| n + 1);
+    json!({"line": line, "character": col})
+}
+
+fn nav_setup(name: &str, a: &str, b: &str) -> (Client, String, String) {
+    let dir = tmp(name);
+    std::fs::write(dir.join("a.sysml"), a).unwrap();
+    std::fs::write(dir.join("b.sysml"), b).unwrap();
+    let c = Client::start(&dir);
+    (c, furi(&dir.join("a.sysml")), furi(&dir.join("b.sysml")))
+}
+
+const A: &str = "package Lib {\n  part def Engine;\n  part def 'My Part';\n}\n";
+const B: &str = "package App {\n  private import Lib::*;\n  part e : Engine;\n}\n";
+
+#[test]
+fn definition_references_rename() {
+    let (mut c, ua, ub) = nav_setup("nav", A, B);
+    let d = c.request(
+        "textDocument/definition",
+        json!({"textDocument": {"uri": ub}, "position": pos_of(B, "Engine")}),
+    );
+    assert_eq!(d["uri"], ua);
+    assert_eq!(d["range"]["start"], json!({"line": 1, "character": 11}));
+    let r = c.request(
+        "textDocument/references",
+        json!({"textDocument": {"uri": ua}, "position": pos_of(A, "Engine"),
+               "context": {"includeDeclaration": true}}),
+    );
+    assert_eq!(r.as_array().unwrap().len(), 2);
+    let pkg = c.request(
+        "textDocument/references",
+        json!({"textDocument": {"uri": ua}, "position": pos_of(A, "Lib"),
+               "context": {"includeDeclaration": false}}),
+    );
+    assert_eq!(pkg.as_array().unwrap().len(), 1);
+    let prep = c.request(
+        "textDocument/prepareRename",
+        json!({"textDocument": {"uri": ub}, "position": pos_of(B, "Engine")}),
+    );
+    assert_eq!(prep["start"]["line"], 2);
+    let ed = c.request(
+        "textDocument/rename",
+        json!({"textDocument": {"uri": ub}, "position": pos_of(B, "Engine"), "newName": "Big Motor"}),
+    );
+    assert_eq!(ed["changes"][&ua][0]["newText"], "'Big Motor'");
+    assert_eq!(ed["changes"][&ub][0]["newText"], "'Big Motor'");
+    c.stop();
+}
+
+#[test]
+fn library_rename_rejected_and_no_definition() {
+    let src = "package P {\n  part x : ScalarValues::Real;\n}\n";
+    let (mut c, ua, ub) = nav_setup("navlib", src, B);
+    let p = json!({"textDocument": {"uri": ua}, "position": pos_of(src, "Real")});
+    assert!(c
+        .try_request("textDocument/prepareRename", p.clone())
+        .is_err());
+    assert_eq!(c.request("textDocument/definition", p), Value::Null);
+    let _ = ub;
+    c.stop();
+}
+
+#[test]
+fn symbols() {
+    let (mut c, ua, _) = nav_setup("navsym", A, B);
+    let s = c.request(
+        "textDocument/documentSymbol",
+        json!({"textDocument": {"uri": ua}}),
+    );
+    assert_eq!(s[0]["name"], "Lib");
+    assert_eq!(s[0]["children"].as_array().unwrap().len(), 2);
+    assert_eq!(s[0]["children"][1]["name"], "My Part");
+    let w = c.request("workspace/symbol", json!({"query": "eng"}));
+    assert_eq!(w[0]["name"], "Engine");
+    assert_eq!(w[0]["containerName"], "Lib");
+    c.stop();
+}
+
+#[test]
+fn hover_and_completion() {
+    let a = "package P {\n  part def Engine {\n    doc /* Makes torque. */\n    attribute power;\n  }\n  part e : Engine;\n  part def Car {\n    \n  }\n  part y : P::\n  part z : ScalarValues::\n  part w : ScalarV\n}\n";
+    let (mut c, ua, _) = nav_setup("hov", a, B);
+    let h = c.request(
+        "textDocument/hover",
+        json!({"textDocument": {"uri": ua}, "position": pos_of(a, "e : Engine")}),
+    );
+    let v = h["contents"]["value"].as_str().unwrap();
+    assert!(v.contains("part e") && v.contains("Engine"), "{v}");
+    let h = c.request(
+        "textDocument/hover",
+        json!({"textDocument": {"uri": ua}, "position": pos_of(a, "Engine {")}),
+    );
+    assert!(h["contents"]["value"]
+        .as_str()
+        .unwrap()
+        .contains("Makes torque\\."));
+    let labels = |v: &Value| -> Vec<String> {
+        v["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|i| i["label"].as_str().unwrap().to_string())
+            .collect()
+    };
+    let at_end = |needle: &str| {
+        let i = a.find(needle).unwrap() + needle.len();
+        let line = a[..i].matches('\n').count();
+        let col = i - a[..i].rfind('\n').map_or(0, |n| n + 1);
+        json!({"line": line, "character": col})
+    };
+    let q = c.request(
+        "textDocument/completion",
+        json!({"textDocument": {"uri": ua}, "position": at_end("part y : P::")}),
+    );
+    let l = labels(&q);
+    assert!(l.contains(&"Engine".to_string()) && l.contains(&"Car".to_string()));
+    let body = c.request(
+        "textDocument/completion",
+        json!({"textDocument": {"uri": ua}, "position": {"line": 7, "character": 4}}),
+    );
+    let l = labels(&body);
+    assert!(l.contains(&"part".to_string()) && l.contains(&"attribute".to_string()));
+    assert!(!l.contains(&"entry".to_string()));
+    let lib = c.request(
+        "textDocument/completion",
+        json!({"textDocument": {"uri": ua}, "position": at_end("part z : ScalarValues::")}),
+    );
+    let l = labels(&lib);
+    if !l.is_empty() {
+        assert!(l.contains(&"Real".to_string()), "{l:?}");
+    }
+    let root = c.request(
+        "textDocument/completion",
+        json!({"textDocument": {"uri": ua}, "position": at_end("part w : ScalarV")}),
+    );
+    let l = labels(&root);
+    if l.iter().any(|x| x == "ScalarValues") {
+        assert!(l.contains(&"ScalarValues::Real".to_string()));
+    }
+    let colon = c.request(
+        "textDocument/completion",
+        json!({"textDocument": {"uri": ua}, "position": at_end("part y : P:"),
+               "context": {"triggerKind": 2, "triggerCharacter": ":"}}),
+    );
+    assert!(labels(&colon).is_empty());
+    c.stop();
+}
+
+impl Client {
+    /// The next `model/changed` notification.
+    fn model_changed(&self) -> Value {
+        loop {
+            let m = self
+                .conn
+                .receiver
+                .recv_timeout(Duration::from_secs(20))
+                .expect("no model/changed");
+            if let Message::Notification(n) = m {
+                if n.method == "model/changed" {
+                    return n.params;
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn did_change_announces_model_changed_with_dependents() {
+    let dir = tmp("mc");
+    let a = dir.join("a.sysml");
+    let b = dir.join("b.sysml");
+    let z = dir.join("z.sysml");
+    std::fs::write(&a, "package Lib { part def Engine; }").unwrap();
+    std::fs::write(
+        &b,
+        "package App { private import Lib::*; part e : Engine; }",
+    )
+    .unwrap();
+    std::fs::write(&z, "package Other { part def Q; }").unwrap();
+    let uri = |p: &std::path::Path| furi(p);
+    let c = Client::start(&dir);
+    c.open(&uri(&a), "package Lib { part def Engine; }");
+    c.change(&uri(&a), "package Lib { part def Motor; }");
+    let mut seen = None;
+    for _ in 0..3 {
+        let p = c.model_changed();
+        if p["changed"] == json!([uri(&a)]) && p["affected"].as_array().unwrap().len() == 2 {
+            seen = Some(p);
+            break;
+        }
+    }
+    let p = seen.expect("model/changed for the edit");
+    assert_eq!(p["affected"], json!([uri(&a), uri(&b)]));
+    c.stop();
+}
+
+#[test]
+fn native_watcher_picks_up_disk_changes() {
+    let dir = tmp("nw");
+    let a = dir.join("a.sysml");
+    std::fs::write(&a, GOOD).unwrap();
+    let uri = furi(&a);
+    // The client does not watch files (no dynamic registration): only the server's own watcher
+    // can notice this write.
+    let c = Client::start(&dir);
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::write(&a, BAD).unwrap();
+    assert_eq!(codes(&c.diags(&uri)), ["unresolved-name"]);
+    std::fs::write(&a, GOOD).unwrap();
+    assert!(c.diags(&uri).is_empty());
+    c.stop();
+}
+
+#[test]
+fn dependents_are_published_in_a_second_pass_and_converge() {
+    let dir = tmp("pass2");
+    let a = dir.join("a.sysml");
+    std::fs::write(&a, "package Lib { part def Engine; }").unwrap();
+    let mut deps = Vec::new();
+    for i in 0..20 {
+        let p = dir.join(format!("b{i:02}.sysml"));
+        std::fs::write(
+            &p,
+            format!("package B{i} {{ private import Lib::*; part e : Engine; }}"),
+        )
+        .unwrap();
+        deps.push(furi(&p));
+    }
+    let ua = furi(&a);
+    let c = Client::start(&dir);
+    c.open(&ua, "package Lib { part def Engine; }");
+    // Three quick edits: stale passes must not leave a dependent with an old answer.
+    c.change(&ua, "package Lib { part def Motor; }");
+    c.change(&ua, "package Lib { part def Engine; }");
+    c.change(&ua, "package Lib { part def Gear; }");
+    let mut last: std::collections::HashMap<String, usize> = Default::default();
+    while let Ok(m) = c.conn.receiver.recv_timeout(Duration::from_millis(1500)) {
+        if let Message::Notification(n) = m {
+            if n.method == "textDocument/publishDiagnostics" {
+                let uri = n.params["uri"].as_str().unwrap().to_string();
+                last.insert(uri, n.params["diagnostics"].as_array().unwrap().len());
+            }
+        }
+    }
+    for d in &deps {
+        assert_eq!(last.get(d), Some(&1), "{d} converges to the fresh result");
+    }
+    c.stop();
+}
+
+fn furi(p: &std::path::Path) -> String {
+    url::Url::from_file_path(p).unwrap().to_string()
+}
+
+fn has(t: &[(String, String)], u: &str) -> bool {
+    t.iter().any(|(x, _)| x == u)
+}
+
+#[test]
+fn new_folder_with_file_is_loaded_and_announced() {
+    let dir = tmp("wf-new");
+    let mut c = Client::start(&dir);
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    let f = dir.join("sub/n.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    c.until("new file loaded and announced", |t, a| {
+        has(t, &u) && a.contains(&u)
+    });
+    c.stop();
+}
+
+/// `rm` then re-create of the same path: the client's delete notice can arrive after the new file was read. It must
+/// not drop the new file (the Model view search then found nothing in it, #548).
+#[test]
+fn late_delete_notice_of_a_recreated_file_keeps_it() {
+    let dir = tmp("wf-late-del");
+    let f = dir.join("m.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    let mut c = Client::start(&dir);
+    assert!(has(&c.tree(), &u));
+    std::fs::remove_file(&f).unwrap();
+    std::fs::write(&f, GOOD).unwrap();
+    // The server's own watcher has seen both by now; the client's notice of the deletion arrives after that.
+    std::thread::sleep(Duration::from_millis(1000));
+    watched(&c, &u, 3);
+    std::thread::sleep(Duration::from_millis(300));
+    assert!(
+        has(&c.tree(), &u),
+        "the late delete notice dropped the re-created file"
+    );
+    c.stop();
+}
+
+/// A file read while still empty (created, then written) is announced again when its text arrives, though nothing
+/// refers to it: the client's mirror must not keep the empty model.
+#[test]
+fn new_text_of_an_unreferenced_file_is_announced() {
+    let dir = tmp("wf-text");
+    let mut c = Client::start(&dir);
+    std::thread::sleep(Duration::from_millis(300));
+    let f = dir.join("late.sysml");
+    std::fs::write(&f, "").unwrap();
+    let u = furi(&f);
+    c.until("empty file announced", |_, a| a.contains(&u));
+    c.announced.clear();
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::write(&f, GOOD).unwrap();
+    c.until("its text announced", |t, a| has(t, &u) && a.contains(&u));
+    c.stop();
+}
+
+#[test]
+fn deleted_folder_removes_and_announces() {
+    let dir = tmp("wf-del");
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    let f = dir.join("sub/n.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    let mut c = Client::start(&dir);
+    assert!(has(&c.tree(), &u));
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::remove_dir_all(dir.join("sub")).unwrap();
+    c.until("folder removed", |t, a| !has(t, &u) && a.contains(&u));
+    c.stop();
+}
+
+#[test]
+fn deleting_open_files_clean_removed_dirty_kept_saved_removed() {
+    let dir = tmp("wf-open");
+    let (a, b) = (dir.join("a.sysml"), dir.join("b.sysml"));
+    std::fs::write(&a, GOOD).unwrap();
+    std::fs::write(&b, "package Q { part def B; }").unwrap();
+    let (ua, ub) = (furi(&a), furi(&b));
+    let mut c = Client::start(&dir);
+    c.open(&ua, GOOD);
+    c.open(&ub, "package Q { part def B; }");
+    c.change(&ub, "package Q { part def B2; }");
+    assert!(has(&c.tree(), &ua) && has(&c.tree(), &ub));
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::remove_file(&a).unwrap();
+    std::fs::remove_file(&b).unwrap();
+    c.until("clean open file removed", |t, _| !has(t, &ua));
+    std::thread::sleep(Duration::from_millis(800));
+    assert!(has(&c.tree(), &ub), "unsaved edits stay");
+    c.notify("textDocument/didSave", json!({"textDocument": {"uri": ub}}));
+    std::fs::write(&b, "package Q { part def B2; }").unwrap();
+    std::fs::remove_file(&b).unwrap();
+    c.until("saved file removed", |t, _| !has(t, &ub));
+    c.stop();
+}
+
+#[test]
+fn open_clean_file_in_deleted_then_recreated_folder_is_reloaded() {
+    let dir = tmp("wf-recreate");
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    let f = dir.join("sub/n.sysml");
+    std::fs::write(&f, GOOD).unwrap();
+    let u = furi(&f);
+    let mut c = Client::start(&dir);
+    c.open(&u, GOOD);
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::remove_dir_all(dir.join("sub")).unwrap();
+    c.until("removed", |t, _| !has(t, &u));
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    std::fs::write(&f, GOOD).unwrap();
+    c.until("loaded again", |t, _| has(t, &u));
+    c.stop();
+}
+
+#[test]
+fn folder_rename_keeps_element_ids() {
+    let dir = tmp("wf-rename");
+    std::fs::create_dir_all(dir.join("old")).unwrap();
+    std::fs::write(
+        dir.join("old/n.sysml"),
+        "package P { part def A; part def B; }",
+    )
+    .unwrap();
+    let mut c = Client::start(&dir);
+    let before_u = furi(&dir.join("old/n.sysml"));
+    let before: Vec<String> = c
+        .tree()
+        .into_iter()
+        .filter(|(u, _)| *u == before_u)
+        .map(|(_, i)| i)
+        .collect();
+    assert!(!before.is_empty());
+    std::thread::sleep(Duration::from_millis(300));
+    std::fs::rename(dir.join("old"), dir.join("new")).unwrap();
+    let after_u = furi(&dir.join("new/n.sysml"));
+    c.until("renamed", |t, _| has(t, &after_u) && !has(t, &before_u));
+    let after: Vec<String> = c
+        .tree()
+        .into_iter()
+        .filter(|(u, _)| *u == after_u)
+        .map(|(_, i)| i)
+        .collect();
+    assert_eq!(before, after, "IDs survive a folder rename");
+    c.stop();
+}

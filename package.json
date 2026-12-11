@@ -2,7 +2,7 @@
   "name": "sysml-editor",
   "displayName": "SysML Editor",
   "description": "Graphical and model-aware editor for SysML v2",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "publisher": "garrettgruss",
   "license": "MIT",
   "repository": {
@@ -1071,6 +1071,26 @@
     "configuration": {
       "title": "SysML",
       "properties": {
+        "sysml.core": {
+          "type": "string",
+          "enum": [
+            "typescript",
+            "rust",
+            "compare"
+          ],
+          "default": "typescript",
+          "enumDescriptions": [
+            "Language features come from the TypeScript implementation in the extension.",
+            "Diagnostics, definition, references, rename, symbols, hover and completion come from the Rust language server (sysml server --stdio). Diagrams, MCP and the editors still use the TypeScript core. Changing this setting needs a window reload.",
+            "Both cores run and the TypeScript result is used. Differences in diagnostics and the tree are listed in the SysML Core Compare output channel. Nothing leaves this machine. Changing this setting needs a window reload."
+          ],
+          "description": "Which implementation answers language features. Experimental: rust starts the Rust language server. Changing it asks to reload the window."
+        },
+        "sysml.server.path": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the sysml binary used when sysml.core is rust or compare. Empty uses the binary bundled with the platform build of this extension (bin/), or in a development host the cargo target folder."
+        },
         "sysml.exclude": {
           "type": "array",
           "items": {
@@ -1239,7 +1259,7 @@
       {
         "name": "sysml_get_element_tree",
         "displayName": "SysML: Get Element Tree",
-        "modelDescription": "Browse the ownership hierarchy of the SysML v2 model. Without `root` it starts at all root packages of the workspace; with `root` (a qualified name such as VehicleModel::Vehicle) it returns that subtree, which can also be a standard library element. `depth` is the number of levels returned (root level counts as 1; default 2, max 10). A node cut off by the depth limit has `truncated: true` and `childCount`; request that node's qualifiedName as `root` to go deeper. At most 500 nodes are returned; if that cap is hit the result says so, then request a subtree. Imports, comments and documentation are not shown. Elements without a name have a `locator` (owner, kind, ends) instead of a qualifiedName. Returns JSON: { nodes: [{ qualifiedName, kind, name, type?, children? }] }.",
+        "modelDescription": "Browse the ownership hierarchy of the SysML v2 model. Without `root` it starts at all root packages of the workspace; with `root` (a qualified name such as VehicleModel::Vehicle) it returns that subtree, which can also be a standard library element. `depth` is the number of levels returned (root level counts as 1; default 2, max 10). A node cut off by the depth limit has `truncated: true` and `childCount`; request that node's qualifiedName as `root` to go deeper. At most 500 nodes are returned; if that cap is hit the result says so, then request a subtree. Imports, comments and documentation are not shown. Elements without a name have a `locator` (owner, kind, ends) instead of a qualifiedName. `type` is the type of a usage or the metadata type of a metadata usage; `specializes` lists the supertypes (`:>`). Returns JSON: { nodes: [{ qualifiedName, kind, name, type?, specializes?, children? }] }.",
         "toolReferenceName": "sysmlGetElementTree",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1315,7 +1335,7 @@
       {
         "name": "sysml_guide",
         "displayName": "SysML: Guide",
-        "modelDescription": "Return the usage guide (a skill) for a kind of SysML Editor work. Call it before DoDAF generation, diagram or requirements work, UI testing or teaching, and whenever unsure how to use the sysml_* tools. `topic` is one of: sysml-dodaf (Produce a DoDAF 2.02 architecture description (17 core views) from a SysML v2 model with the SysML Editor tool sysml_dodaf_generate. Use when the user asks for DoDAF views, an architecture description document, or to tag a model for DoDAF.); sysml-modeling (Read and edit a SysML v2 model and its diagrams through the SysML Editor MCP tools (sysml_*). Use when the user asks to inspect, create, change or verify SysML elements, relationships, requirements or .sysmld diagrams in a workspace open in VS Code.); sysml-tutor (Teach a user to use the SysML Editor by highlighting things in the editor and waiting for them to act (sysml_ui_highlight, sysml_ui_wait_for_user). Use when the user wants to be guided or taught step by step, or asks how to do something in the diagram or requirements editor or the Model view.); sysml-ui-testing (Drive and test the SysML Editor's real UI (commands, diagram gestures, requirements editor, model tree, prompts, screenshots) through the sysml_ui_* tools and record acceptance results. Use when the user asks to test, exercise or acceptance-check the editor as a user would.). Without `topic` it lists the topics with their descriptions. Returns the guide as Markdown text.",
+        "modelDescription": "Return the usage guide (a skill) for a kind of SysML Editor work. Call it before DoDAF generation, diagram or requirements work, UI testing or teaching, and whenever unsure how to use the sysml_* tools. `topic` is one of: sysml-dodaf (Produce a DoDAF 2.02 architecture description (17 core views) from a SysML v2 model with the SysML Editor tool sysml_dodaf_generate. Use when the user asks for DoDAF views, an architecture description document, or to tag a model for DoDAF.); sysml-dodaf-reference (Detail for the sysml-dodaf skill, read only when needed - messages and flows (OV-6c, SV-1, SV-2, SV-10c), part def containers, SV-4 and StdV-1 special cases, ref item citations, and the per-view tag list. Use after sysml-dodaf when a plan reports a gap you cannot resolve from its rules.); sysml-modeling (Read and edit a SysML v2 model and its diagrams through the SysML Editor MCP tools (sysml_*). Use when the user asks to inspect, create, change or verify SysML elements, relationships, requirements or .sysmld diagrams in a workspace open in VS Code.); sysml-tutor (Teach a user to use the SysML Editor by highlighting things in the editor and waiting for them to act (sysml_ui_highlight, sysml_ui_wait_for_user). Use when the user wants to be guided or taught step by step, or asks how to do something in the diagram or requirements editor or the Model view.); sysml-ui-testing (Drive and test the SysML Editor's real UI (commands, diagram gestures, requirements editor, model tree, prompts, screenshots) through the sysml_ui_* tools and record acceptance results. Use when the user asks to test, exercise or acceptance-check the editor as a user would.). Without `topic` it lists the topics with their descriptions. Returns the guide as Markdown text.",
         "toolReferenceName": "sysmlGuide",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1330,6 +1350,7 @@
               "type": "string",
               "enum": [
                 "sysml-dodaf",
+                "sysml-dodaf-reference",
                 "sysml-modeling",
                 "sysml-tutor",
                 "sysml-ui-testing"
@@ -2204,9 +2225,10 @@
                 "message",
                 "allocate",
                 "flow",
-                "include"
+                "include",
+                "connect"
               ],
-              "description": "connection, specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate, flow or include."
+              "description": "connection (`connect` is accepted as an alias), specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate, flow or include."
             },
             "owner": {
               "type": "string",
@@ -2279,7 +2301,7 @@
             },
             "documentation": {
               "type": "string",
-              "description": "flow: optional doc text of the flow."
+              "description": "flow, connection, interface or binding: optional doc text written in the statement's body."
             },
             "metadata": {
               "type": "array",
@@ -3326,7 +3348,7 @@
       {
         "name": "sysml_relationship_kinds",
         "displayName": "SysML: Relationship Kinds",
-        "modelDescription": "List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connect, flow, succession, transition, include. Each kind is reported valid or refused, with the reason for a refused one (\"A satisfy cannot go from A to B: ...\"). Read-only; it is the same table the diagram's and the tree's Create Relationship use. Create the relationship with sysml_create_relationship. Returns JSON: { source, target, valid: [kind], kinds: [{ kind, valid, reason? }] }.",
+        "modelDescription": "List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connection, flow, succession, transition, include. Each kind is reported valid or refused, with the reason for a refused one (\"A satisfy cannot go from A to B: ...\"). Read-only; it is the same table the diagram's and the tree's Create Relationship use. Create the relationship with sysml_create_relationship. Returns JSON: { source, target, valid: [kind], kinds: [{ kind, valid, reason? }] }.",
         "toolReferenceName": "sysmlRelationshipKinds",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -3943,9 +3965,12 @@
     "check:dfa": "npm run generate:parser && tsx scripts/check-dfa-snapshot.ts",
     "gate:parser": "npm run generate:parser && tsx scripts/parser-gate.ts",
     "gate:parser:record": "npm run generate:parser && tsx scripts/parser-gate.ts --write",
+    "gate:parser:rust": "npm run generate:parser && cargo build --release -p sysml-cli && tsx scripts/parser-gate-rust.ts",
+    "gate:parser:rust:record": "npm run generate:parser && cargo build --release -p sysml-cli && tsx scripts/parser-gate-rust.ts --write",
     "generate:skills": "tsx scripts/generate-skills.ts",
     "generate:manifest": "tsx scripts/generate-manifest.ts",
     "package": "npm run build && vsce package --no-dependencies",
+    "package:targets": "tsx scripts/package-targets.ts",
     "check:vsix": "tsx scripts/check-vsix.ts",
     "test:install": "sh scripts/test-install.sh"
   },
@@ -3954,6 +3979,7 @@
     "@types/vscode": "~1.106.0",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.0",
+    "ajv": "^8.20.0",
     "antlr-ng": "^1.0.10",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
@@ -3965,6 +3991,7 @@
     "@modelcontextprotocol/sdk": "^1.32.2",
     "antlr4ng": "^3.0.16",
     "elkjs": "^0.12.1",
+    "vscode-languageclient": "^9.0.1",
     "zod": "^4.6.7"
   }
 }

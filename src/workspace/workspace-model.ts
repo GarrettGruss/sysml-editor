@@ -6,7 +6,7 @@
 import * as path from "node:path";
 import { existsSync } from "node:fs";
 import * as vscode from "vscode";
-import { ModelIndex, isLibraryUri } from "../model/index.js";
+import { ModelIndex, isLibraryUri, type ModelChangeEvent } from "../model/index.js";
 import { loadLibraryCached } from "../model/library-cache.js";
 import { inBatches, yieldToEventLoop } from "./chunked.js";
 import { ParseWorkerClient } from "./parse-worker-client.js";
@@ -30,11 +30,9 @@ export function isSysmlUri(uri: vscode.Uri): boolean {
 const WORKER_START_MS = 2000;
 
 export class WorkspaceModel implements vscode.Disposable {
-  readonly index: ModelIndex;
+  private built?: { index: ModelIndex; ready: Promise<void> };
   /** Computes precise syntax errors off the main thread; undefined if the worker script is missing. */
-  private readonly worker: ParseWorkerClient | undefined;
-  /** Resolves when the library and the initial workspace scan are loaded; rejects if loading fails. */
-  readonly ready: Promise<void>;
+  private worker: ParseWorkerClient | undefined;
   private readonly subs: vscode.Disposable[] = [];
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly tracker = new ScanTracker();
@@ -44,19 +42,80 @@ export class WorkspaceModel implements vscode.Disposable {
   private filterKey = "";
   private filter: (rel: string) => boolean = () => false;
   private disposed = false;
+  /** Listeners of `index.onDidChange` registered before a lazy index was built. */
+  private readonly early = new Set<(e: ModelChangeEvent) => void>();
+  private lazyIndex: ModelIndex | undefined;
 
-  constructor(extensionPath: string, private readonly log: (msg: string) => void = () => {}, private readonly logger: Logger = noopLogger, private readonly libraryCache?: { dir: string; version: string }) {
+  /**
+   * With `lazy` (`sysml.core: rust`, #536) the TypeScript index is not built until something reads it: the Model view,
+   * the Properties view and the element details read the server's model (`ServerIndex`) instead. Until then `index` is a
+   * stand-in that only records `onDidChange` subscriptions; any other use builds the index and loads the workspace.
+   */
+  constructor(private readonly extensionPath: string, private readonly log: (msg: string) => void = () => {}, private readonly logger: Logger = noopLogger, private readonly libraryCache?: { dir: string; version: string }, lazy = false) {
+    const all = vscode.workspace.createFileSystemWatcher("**/*", false, true, false);
+    this.subs.push(
+      all,
+      this.folderEmitter,
+      all.onDidCreate((u) => this.pathChanged(u, false)),
+      all.onDidDelete((u) => this.pathChanged(u, true)),
+    );
+    if (!lazy) this.build();
+  }
+
+  /** Whether the TypeScript index has been built (always, unless the model is lazy and nothing has read it). */
+  get indexBuilt(): boolean {
+    return this.built !== undefined;
+  }
+
+  get index(): ModelIndex {
+    if (this.built) return this.built.index;
+    this.lazyIndex ??= new Proxy({} as ModelIndex, {
+      get: (_t, p) => {
+        if (!this.built && p === "onDidChange") {
+          return (l: (e: ModelChangeEvent) => void) => {
+            this.early.add(l);
+            return { dispose: () => void this.early.delete(l) };
+          };
+        }
+        const real = this.build().index as unknown as Record<string | symbol, unknown>;
+        const v = real[p];
+        return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(real) : v;
+      },
+    });
+    return this.lazyIndex;
+  }
+
+  /** Resolves when the library and the initial workspace scan are loaded; rejects if loading fails. Builds a lazy index. */
+  get ready(): Promise<void> {
+    return this.build().ready;
+  }
+
+  private readonly onBuild: (() => void)[] = [];
+
+  /** Run `cb` once the TypeScript index exists (at once when it does): consumers that would otherwise build a lazy index. */
+  whenBuilt(cb: () => void): void {
+    if (this.built) cb();
+    else this.onBuild.push(cb);
+  }
+
+  private build(): { index: ModelIndex; ready: Promise<void> } {
+    if (this.built) return this.built;
+    if (this.onBuild.length || this.lazyIndex) this.logger.debug(`model.index built on first use: ${new Error().stack?.split("\n").slice(2, 6).map((l) => l.trim()).join(" < ")}`);
     // dist/parse-worker.js sits next to the bundled extension (dist/extension.js).
     const workerPath = path.join(__dirname, "parse-worker.js");
     if (existsSync(workerPath)) {
-      this.worker = new ParseWorkerClient({ workerPath, libraryDir: path.join(extensionPath, "dist", "sysml.library"), log, info: (m) => logger.info(m) });
+      this.worker = new ParseWorkerClient({ workerPath, libraryDir: path.join(this.extensionPath, "dist", "sysml.library"), log: this.log, info: (m) => this.logger.info(m) });
       const t = setTimeout(() => this.worker?.start(), WORKER_START_MS);
       this.subs.push({ dispose: () => clearTimeout(t) }, { dispose: () => this.worker?.dispose() });
     } else {
-      log(`parse worker not found at ${workerPath}; syntax errors are computed on the main thread`);
+      this.log(`parse worker not found at ${workerPath}; syntax errors are computed on the main thread`);
     }
-    this.index = new ModelIndex(undefined, { details: this.worker });
-    this.subs.push(this.index.onDidChange(() => (this.sortedUris = undefined)));
+    const index = new ModelIndex(undefined, { details: this.worker });
+    const built = { index, ready: Promise.resolve() };
+    this.built = built;
+    this.subs.push(index.onDidChange(() => (this.sortedUris = undefined)));
+    for (const l of this.early) this.subs.push(index.onDidChange(l));
+    this.early.clear();
     this.subs.push(
       vscode.workspace.onDidOpenTextDocument((d) => this.openDoc(d)),
       vscode.workspace.onDidChangeTextDocument((e) => this.schedule(e.document)),
@@ -69,14 +128,9 @@ export class WorkspaceModel implements vscode.Disposable {
       watcher.onDidChange((u) => void this.fromDisk(u)),
       watcher.onDidDelete((u) => this.remove(u)),
     );
-    const all = vscode.workspace.createFileSystemWatcher("**/*", false, true, false);
-    this.subs.push(
-      all,
-      this.folderEmitter,
-      all.onDidCreate((u) => this.pathChanged(u, false)),
-      all.onDidDelete((u) => this.pathChanged(u, true)),
-    );
-    this.ready = this.start(extensionPath);
+    built.ready = this.start(this.extensionPath);
+    for (const cb of this.onBuild.splice(0)) cb();
+    return built;
   }
 
   /** Folder events: a deleted folder takes its indexed files with it (the `.sysml` watcher may not report them one by one). */
@@ -85,7 +139,7 @@ export class WorkspaceModel implements vscode.Disposable {
     const key = uriKey(uri);
     if (deleted) {
       const prefix = key + "/";
-      if (this.hasUriWithPrefix(prefix)) {
+      if (this.built && this.hasUriWithPrefix(prefix)) {
         // A late delete event may belong to a folder created again since (its files re-indexed): drop only what is still gone.
         void (async () => {
           try {
@@ -98,7 +152,7 @@ export class WorkspaceModel implements vscode.Disposable {
           for (const u of this.index.uris()) if (u.startsWith(prefix) && !open.has(u)) this.index.removeDocument(u);
         })();
       }
-    } else {
+    } else if (this.built) {
       void this.loadCreatedFolder(uri);
     }
     this.folderEmitter.fire({ parent: key.slice(0, key.lastIndexOf("/")), path: key, deleted, uri });
@@ -150,7 +204,8 @@ export class WorkspaceModel implements vscode.Disposable {
     await yieldToEventLoop(); // activation returns before any loading work
     try {
       // Open editors first: their text wins and the scan skips them.
-      for (const d of vscode.workspace.textDocuments) this.openDoc(d);
+      // A clean editor whose file is gone (deleted before a lazy index was built) is not part of the model.
+      for (const d of vscode.workspace.textDocuments) if (d.isDirty || d.uri.scheme !== "file" || existsSync(d.uri.fsPath)) this.openDoc(d);
       const total = startTimer(this.logger, "info", "model.index startup");
       await Promise.all([this.loadLibrary(extensionPath), this.scanWorkspace(true)]);
       total.end({ docs: this.index.uris().length });
@@ -227,7 +282,7 @@ export class WorkspaceModel implements vscode.Disposable {
   }
 
   /** The one predicate for scan results, watcher events and opened documents. */
-  private indexable(uri: vscode.Uri): boolean {
+  indexable(uri: vscode.Uri): boolean {
     return isSysmlUri(uri) && !this.currentFilter()(vscode.workspace.asRelativePath(uri, false));
   }
 
@@ -284,6 +339,7 @@ export class WorkspaceModel implements vscode.Disposable {
 
   /** Index a file just created by the extension itself, without waiting for a watcher event (watchers can miss files in new folders). */
   async indexFile(uri: vscode.Uri): Promise<void> {
+    if (!this.built) return;
     await this.fromDisk(uri);
   }
 
@@ -300,6 +356,20 @@ export class WorkspaceModel implements vscode.Disposable {
     if (text !== undefined && !this.disposed) {
       this.index.setDocument(key, text);
       timer.end({ file: vscode.workspace.asRelativePath(uri, false), cause: "file changed on disk" });
+    }
+  }
+
+  /**
+   * The server dropped these files (`sysml.core: rust`): drop the ones gone from disk from a built TypeScript index too.
+   * Its own watcher can miss a delete (a folder removed and recreated at once), which left the agent tools listing a
+   * deleted file after the Model view had dropped it.
+   */
+  forgetGone(keys: readonly string[]): void {
+    if (!this.built) return;
+    for (const key of keys) {
+      const uri = vscode.Uri.parse(key);
+      if (uri.scheme !== "file" || !this.built.index.getDocument(key) || existsSync(uri.fsPath)) continue;
+      this.remove(uri);
     }
   }
 
