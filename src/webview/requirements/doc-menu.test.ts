@@ -3,7 +3,7 @@ import { LEGEND, gutterCells, menuItems, statusClass } from "./doc-menu.js";
 
 const ctx = { editable: true, hasChildren: true, childrenHidden: false, canMoveUp: true, canMoveDown: true };
 
-describe("requirement action palette (D150)", () => {
+describe("requirement action palette (D168)", () => {
   test("lists the approved items in order", () => {
     expect(menuItems(ctx).map((m) => m.label)).toEqual([
       "Child requirement", "Sibling requirement", "Assume constraint", "Require constraint", "Subject", "Attribute",
@@ -27,7 +27,7 @@ describe("requirement action palette (D150)", () => {
   });
 });
 
-describe("tree lines (D153)", () => {
+describe("tree lines (D171)", () => {
   test("a top-level requirement has no gutter", () => {
     expect(gutterCells([], 0, true)).toEqual([]);
   });
@@ -42,7 +42,7 @@ describe("tree lines (D153)", () => {
   });
 });
 
-describe("status tint (D154)", () => {
+describe("status tint (D172)", () => {
   test("red, amber and blue; covered and absent have none", () => {
     expect(["not satisfied", "partly satisfied", "no verification", "covered", undefined].map(statusClass)).toEqual(["st-red", "st-amber", "st-blue", "", ""]);
   });

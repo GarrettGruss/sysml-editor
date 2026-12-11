@@ -212,7 +212,7 @@ table.matrix a.mx-link:hover { text-decoration: underline; }
 .matrix-hierarchy { display: inline-flex; align-items: center; gap: 4px; }
 .matrix-removed { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 8px; }
 
-/* refined document view (D150 to D154) */
+/* refined document view (D168 to D172) */
 .doc-layout { display: flex; gap: 24px; align-items: flex-start; }
 .doc-layout > .document { flex: 1 1 auto; min-width: 0; }
 .item { margin: 0; }

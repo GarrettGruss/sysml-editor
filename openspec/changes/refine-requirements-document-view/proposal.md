@@ -20,4 +20,4 @@ The requirements Document view puts an add button row, move and delete buttons a
 
 - Touches `src/webview/requirements/main.ts` and `requirements.css`, `src/requirements/protocol.ts`, `controller.ts`, `intent-guard.ts`, and `src/model-service/kinds.ts` (a requirement may own a `subject`). The webview still talks to the host only through `postMessage`.
 - Mockup: `mockups/requirements-document.html`.
-- Decisions D150 to D154. Source issue: #612.
+- Decisions D168 to D172. Source issue: #612.

@@ -1,4 +1,4 @@
-/** Pure helpers of the requirements Document view: the requirement action palette, tree-line gutters and status classes (D150 to D154). No DOM, no `vscode`. */
+/** Pure helpers of the requirements Document view: the requirement action palette, tree-line gutters and status classes (D168 to D172). No DOM, no `vscode`. */
 
 export type MenuAction =
   | "add-child" | "add-sibling" | "add-assume" | "add-require" | "add-subject" | "add-attribute"

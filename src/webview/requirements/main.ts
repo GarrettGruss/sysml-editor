@@ -524,7 +524,7 @@ document.addEventListener("contextmenu", (ev) => {
   closeItemMenu();
   setAuth({ mode: "palette", x: ev.clientX, y: ev.clientY });
 });
-/** The context-menu key and Shift+F10 open the palette of the focused requirement (D151). */
+/** The context-menu key and Shift+F10 open the palette of the focused requirement (D169). */
 document.addEventListener("keydown", (ev) => {
   if (view !== "document" || !(ev.key === "ContextMenu" || (ev.shiftKey && ev.key === "F10"))) return;
   const block = (ev.target as Element | null)?.closest<HTMLElement>(".item > .req-block");
@@ -621,7 +621,7 @@ function closeItemMenu(restore = false): void {
   itemMenuFocus = undefined;
 }
 
-/** The action palette of one requirement (D150): a menu at the pointer; Arrow keys move, Enter chooses, Escape closes. */
+/** The action palette of one requirement (D168): a menu at the pointer; Arrow keys move, Enter chooses, Escape closes. */
 function openItemMenu(qn: string, x: number, y: number): void {
   const ctx = itemCtx.get(qn);
   if (!ctx) return;
@@ -863,7 +863,7 @@ function documentView(s: RequirementsState): HTMLElement {
   return h("div", { class: "doc-layout" }, wrap, legendView());
 }
 
-/** The legend of the status colours (D154); it can be collapsed and stays collapsed. */
+/** The legend of the status colours (D172); it can be collapsed and stays collapsed. */
 function legendView(): HTMLElement {
   const box = h("aside", { class: "legend" + (legendClosed ? " closed" : ""), "data-testid": "legend", "aria-label": "Status legend" });
   const toggle = button(legendClosed ? "Legend" : "Hide legend", "legend-toggle", () => {
