@@ -526,6 +526,27 @@ export async function run(): Promise<void> {
         assert.strictEqual(api2.model.indexBuilt, false, `opening ${file} built the TypeScript ModelIndex`);
         assert.strictEqual(api2.indexBuilds?.(), 0, `the TypeScript ModelIndex build counter stays 0 after opening ${file} (sysml.core rust)`);
       }
+      // Diagram gestures read the server's model too (#618, part 2): add an element and show related elements on a copy of the diagram.
+      const gfile = "tmp-rust-gesture.sysmld";
+      writeFileSync(path.join(folder.fsPath, gfile), readFileSync(path.join(folder.fsPath, "ports-general.sysmld"), "utf8"));
+      try {
+        const guri = diagramUri(gfile);
+        await api.diagram.open(guri);
+        await waitFor(() => api.diagram.openTiming(guri)?.rendered !== undefined, 30_000, `${gfile} rendered`);
+        const before = api.diagram.state(guri).doc?.nodes.length ?? 0;
+        await api.diagram.gesture(guri, { kind: "drop", names: ["Vehicle::Car"] });
+        await waitFor(() => (api.diagram.state(guri).doc?.nodes.length ?? 0) > before, 10_000, "the dropped element is added");
+        api.diagram.setUi({ pickMany: async (items) => items, notify: () => {} });
+        const withCar = api.diagram.state(guri).doc?.nodes.length ?? 0;
+        await api.diagram.gesture(guri, { kind: "select", id: "n1" });
+        await api.diagram.gesture(guri, { kind: "menu", id: "n1", action: "displayRelated" });
+        await waitFor(() => (api.diagram.state(guri).doc?.nodes.length ?? 0) >= withCar, 10_000, "show related ran");
+        assert.strictEqual(api2.model.indexBuilt, false, "diagram gestures built the TypeScript ModelIndex");
+        assert.strictEqual(api2.indexBuilds?.(), 0, "the TypeScript ModelIndex build counter stays 0 after diagram gestures (sysml.core rust)");
+      } finally {
+        api.diagram.setUi(undefined);
+        rmSync(path.join(folder.fsPath, gfile), { force: true });
+      }
     }],
     ["channel contract: every tool gives identical text over Language Model Tools and MCP", async () => {
       await api.agent.apply();

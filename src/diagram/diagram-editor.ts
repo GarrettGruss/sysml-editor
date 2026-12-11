@@ -225,7 +225,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   modelActions?: ModelActions;
 
   /** What the diagrams read: the server's model with `sysml.core` rust, else the TypeScript index (built on use). */
-  private get readIndex(): ModelReader { return this.reader?.index ?? this.model.index; }
+  private get readIndex(): ModelReader { return this.reader?.index ?? this.readIndex; }
   private get readReady(): Promise<void> { return this.reader?.ready ?? this.model.ready; }
 
   constructor(private readonly extensionUri: vscode.Uri, private readonly model: WorkspaceModel, private readonly log: (m: string) => void = () => {}, private readonly logger: Logger = noopLogger, private readonly reader?: { readonly ready: Promise<void>; readonly index: ModelReader }) {
@@ -601,7 +601,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "typeSuggestions": {
         const t = this.targetOf(doc, m.id);
-        const items = t ? typeCandidates(this.model.index, t.element, typeof m.query === "string" ? m.query : "") : [];
+        const items = t ? typeCandidates(this.readIndex, t.element, typeof m.query === "string" ? m.query : "") : [];
         // To the panel that asked: the same diagram can be open in two.
         this.post(p, { type: "typeSuggestionsResult", requestId: m.requestId, items });
         break;
@@ -771,7 +771,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         let base = cur;
         let boxes = Array.isArray(edit.boxes) ? edit.boxes : undefined;
         if (boxes?.some((b) => typeof b?.id === "string" && b.id.startsWith("pin:"))) {
-          const m = materializePins(cur, boxes, doc.state.viewModel, this.model.index, this.opts(doc).sourceOf);
+          const m = materializePins(cur, boxes, doc.state.viewModel, this.readIndex, this.opts(doc).sourceOf);
           base = m.doc;
           boxes = m.boxes;
         }
@@ -971,7 +971,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const a = this.targetOf(doc, intent.sourceId);
         const b = this.targetOf(doc, intent.targetId);
         if (!a || !b) return this.notice(doc, "Both elements must be resolved to create a relationship.");
-        const chosen = await chooseKind((items, o) => this.ui.pick(items as never, o) as never, a.element, b.element, relationshipKinds(this.model.index, a.element, b.element, { deep: true }), intent.relation);
+        const chosen = await chooseKind((items, o) => this.ui.pick(items as never, o) as never, a.element, b.element, relationshipKinds(this.readIndex, a.element, b.element, { deep: true }), intent.relation);
         if (!chosen) return;
         if ("problem" in chosen) return this.notice(doc, chosen.problem);
         // The kinds the connect gesture already draws go through it (placement on this diagram, one undo entry); allocate is a plain model edit.
@@ -1057,7 +1057,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (!t) return;
         const kind = intent.action;
         if (kind !== "entry" && kind !== "do" && kind !== "exit") return;
-        const current = stateActionOf(this.model.index, t.element, kind);
+        const current = stateActionOf(this.readIndex, t.element, kind);
         let text: string | undefined;
         if (intent.op !== "remove") {
           text = await this.ui.input({ title: `${intent.op === "add" ? "Add" : "Edit"} ${kind} action`, prompt: `The ${kind} action of ${t.element.name ?? t.element.kind}: a name, or \`action name\``, ...(current !== undefined ? { value: current } : {}) });
@@ -1113,7 +1113,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (problem) return this.notice(doc, problem);
         const dir = await this.ui.pick([{ label: "in", description: "an input item" }, { label: "out", description: "an output item" }, { label: "inout", description: "an item in and out" }, { label: "none", description: "no direction" }], { title: "Direction of the item", placeHolder: "in, out, inout or none" });
         if (!dir) return;
-        const types = typeCandidates(this.model.index, { kind: "item" } as Element, "");
+        const types = typeCandidates(this.readIndex, { kind: "item" } as Element, "");
         const type = await this.ui.pick([{ label: "(no type)", description: "" }, ...types.map((x) => ({ label: x.name, description: x.qualifiedName }))], { title: "Type of the item", placeHolder: "Choose an item definition, or no type", matchOnDescription: true });
         if (!type) return;
         const r = await actions.service.addElement(owner, { kind: "item", name, ...(dir.label !== "none" ? { direction: dir.label as "in" | "out" | "inout" } : {}), ...(type.description ? { type: type.description } : {}) }, { ...origin });
@@ -1338,7 +1338,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   async nodeCommand(doc: SysmlDiagramDocument, command: NodeCommand, id?: string, ids?: string[]): Promise<void> {
     const cur = doc.state.doc;
     if (!cur) { this.ui.notify("This diagram cannot be edited: its file does not parse."); return; }
-    const index = this.model.index;
+    const index = this.readIndex;
     const opts = this.opts(doc);
     const known = (i: unknown): i is string => typeof i === "string" && cur.nodes.some((n) => n.id === i);
     const selected = (Array.isArray(ids) ? ids : doc.selection).filter(known);
@@ -1543,7 +1543,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   addElementsTo(doc: SysmlDiagramDocument, elements: Element[], at?: { x: number; y: number }): { ids: string[]; added: number } {
     const cur = doc.state.doc;
     if (!cur) throw new Error("This diagram cannot be edited: its file does not parse.");
-    const r = addElements(cur, this.model.index, elements, { ...this.opts(doc), ...(at ? { at } : {}) });
+    const r = addElements(cur, this.readIndex, elements, { ...this.opts(doc), ...(at ? { at } : {}) });
     if (r.added.length) this.edit(doc, r.doc, elements.length === 1 ? "Add to Diagram" : "Add elements to Diagram");
     this.selectIds(doc, r.ids);
     return { ids: r.ids, added: r.added.length };
@@ -1566,7 +1566,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const node = cur?.nodes.find((n) => n.id === id);
     if (!cur || !node) return;
     const shown = new Set(cur.nodes.filter((n) => n.id !== id).map((n) => referenceKey(n)));
-    const cands = relinkCandidates(this.model.index, doc.state.kinds.get(id)).filter((e) => e.qualifiedName !== undefined && !shown.has(referenceKey({ ref: e.qualifiedName })));
+    const cands = relinkCandidates(this.readIndex, doc.state.kinds.get(id)).filter((e) => e.qualifiedName !== undefined && !shown.has(referenceKey({ ref: e.qualifiedName })));
     const items = cands.map((e) => ({ label: e.name!, description: e.qualifiedName!, detail: e.kind, element: e }));
     const pick = await this.ui.pick(items, { title: `Re-link ${node.ref ?? "item"}`, placeHolder: "Choose the element this item should show", matchOnDescription: true });
     const now = doc.state.doc;

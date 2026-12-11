@@ -7,6 +7,13 @@ import { parseDiagram } from "./format.js";
 import { DiagramState, refresh } from "./session.js";
 import { shownIn } from "./shown-in.js";
 import { makeSourceMapper } from "./resolve.js";
+import { relatedElements, displayRelated, memberChoices, missingRelated, type RelatedKind } from "./related.js";
+import { createDiagram, addElements } from "./create.js";
+import { defaultNameFor } from "./naming.js";
+import { fileRoots } from "./new-diagram.js";
+import { relationshipKinds, stateActionOf } from "../edit/index.js";
+import { typeCandidates, nameProblem } from "../model-service/support.js";
+import type { Element } from "../model/index.js";
 
 /**
  * Diagrams on the server's model (#618): the view model of every `workspace-basic` diagram, built from a `ServerIndex` that is fed
@@ -76,5 +83,104 @@ describe("diagram view models on the server's model (sysml.core rust)", () => {
     }
     expect(compared).toBeGreaterThan(10);
     expect(shown).toBeGreaterThan(0);
+  });
+
+  // The gesture helpers (related, create, add, naming, candidates) read the same answers from the server's model.
+  describe("gestures", () => {
+    const qn = (e: Element | undefined) => (e ? `${e.uri.slice(e.uri.lastIndexOf("/") + 1)}:${e.qualifiedName}` : undefined);
+    const workspace = (ix: ModelIndex | ServerIndex): Element[] =>
+      ix.uris().filter((u) => u.startsWith(WS)).flatMap((u) => {
+        const walk = (e: Element): Element[] => [e, ...e.members.flatMap(walk)];
+        return ix.getDocument(u)!.model.roots.flatMap(walk);
+      }).filter((e) => e.qualifiedName !== undefined);
+    const twin = (server: ServerIndex, w: Element): Element | undefined => server.findByQualifiedName(w.qualifiedName!).find((e) => e.uri === w.uri && e.kind === w.kind);
+
+    it("related elements, names, candidates, relationship kinds and state actions agree", async () => {
+      const server = await serverIndex();
+      let related = 0, states = 0, pairs = 0;
+      const els = workspace(ts);
+      for (const w of els) {
+        const g = twin(server, w);
+        if (!g) continue;
+        const items = (ix: ModelIndex | ServerIndex, e: Element) => relatedElements(ix, e).map((i) => [i.kind, qn(i.element), qn(i.relation)]);
+        expect(items(server, g), w.qualifiedName).toEqual(items(ts, w));
+        related += items(ts, w).length;
+        if (w.owner && w.owner.qualifiedName) {
+          const o = twin(server, w.owner)!;
+          expect(defaultNameFor(server, o, "part"), w.qualifiedName).toBe(defaultNameFor(ts, w.owner, "part"));
+          expect(nameProblem(w.name ?? "x", o, undefined, server)).toBe(nameProblem(w.name ?? "x", w.owner, undefined, ts));
+        }
+        const cands = (ix: ModelIndex | ServerIndex, e: Element) => typeCandidates(ix, e, "").map((c) => c.qualifiedName).sort();
+        expect(cands(server, g)).toEqual(cands(ts, w));
+        if (w.kind.startsWith("state")) {
+          for (const k of ["entry", "do", "exit"] as const) expect(stateActionOf(server, g, k), w.qualifiedName).toBe(stateActionOf(ts, w, k));
+          states++;
+        }
+      }
+      for (const a of els.slice(0, 40)) for (const b of els.slice(0, 40)) {
+        const [ga, gb] = [twin(server, a), twin(server, b)];
+        if (!ga || !gb) continue;
+        const kinds = (ix: ModelIndex | ServerIndex, x: Element, y: Element) => relationshipKinds(ix, x, y, { deep: true }).map((k) => [k.kind, k.valid, k.reason]);
+        expect(kinds(server, ga, gb)).toEqual(kinds(ts, a, b));
+        pairs++;
+      }
+      expect(related).toBeGreaterThan(20);
+      expect(states).toBeGreaterThan(0);
+      expect(pairs).toBeGreaterThan(100);
+    });
+
+    it("fileRoots agree", async () => {
+      const server = await serverIndex();
+      for (const f of readdirSync(dir).filter((n) => n.endsWith(".sysml"))) {
+        const [a, b] = [fileRoots(ts, `${WS}/${f}`), fileRoots(server, `${WS}/${f}`)];
+        expect(b.ok, f).toBe(a.ok);
+        if (a.ok && b.ok) expect(b.roots.map(qn), f).toEqual(a.roots.map(qn));
+      }
+    });
+
+    it("creating a diagram and adding elements give the same documents", async () => {
+      const server = await serverIndex();
+      const sourceOf = makeSourceMapper(WS);
+      let made = 0;
+      for (const w of workspace(ts)) {
+        if (w.owner || !w.qualifiedName) continue;
+        for (const kind of ["general", "interconnection", "stateTransition", "actionFlow", "requirements"] as const) {
+          const run = (ix: ModelIndex | ServerIndex) => { try { return createDiagram(ix, w.qualifiedName!, kind, { sourceOf }); } catch (e) { return String(e); } };
+          const want = run(ts);
+          expect(run(server), `${w.qualifiedName} ${kind}`).toEqual(want);
+          if (typeof want !== "string") made++;
+        }
+      }
+      expect(made).toBeGreaterThan(0);
+      const some = workspace(ts).filter((e) => e.owner && e.name).slice(0, 15);
+      const base = createDiagram(ts, workspace(ts).find((e) => !e.owner)!.qualifiedName!, "general", { sourceOf });
+      const want = addElements(base, ts, some, { sourceOf });
+      const got = addElements(base, server, some.map((e) => twin(server, e)!), { sourceOf });
+      expect(got.doc).toEqual(want.doc);
+    });
+
+    it("show related and member choices on every node of every diagram agree", async () => {
+      const server = await serverIndex();
+      const sourceOf = makeSourceMapper(WS);
+      const all = new Set<RelatedKind>(["specialization", "typing", "ownership", "connection", "flow", "satisfy", "verify", "derivation"]);
+      let nodes = 0, added = 0;
+      for (const f of readdirSync(dir).filter((n) => n.endsWith(".sysmld"))) {
+        const r = parseDiagram(readFileSync(path.join(dir, f), "utf8"));
+        if (!r.ok) continue;
+        const opts = { sourceOf, diagramUri: `${WS}/${f}` };
+        for (const n of r.doc.nodes) {
+          const names = (ix: ModelIndex | ServerIndex) => missingRelated(r.doc, ix, n.id, opts).map((i) => [i.kind, qn(i.element)]);
+          expect(names(server), `${f} ${n.id}`).toEqual(names(ts));
+          const rel = [displayRelated(r.doc, ts, n.id, all, opts), displayRelated(r.doc, server, n.id, all, opts)] as const;
+          expect(rel[1], `${f} ${n.id}`).toEqual(rel[0]);
+          const choices = (ix: ModelIndex | ServerIndex) => memberChoices(r.doc, ix, n.id, opts).map(({ element, ...c }) => ({ ...c, el: qn(element) }));
+          expect(choices(server), `${f} ${n.id}`).toEqual(choices(ts));
+          nodes++;
+          added += rel[0].added;
+        }
+      }
+      expect(nodes).toBeGreaterThan(10);
+      expect(added).toBeGreaterThan(0);
+    });
   });
 });
