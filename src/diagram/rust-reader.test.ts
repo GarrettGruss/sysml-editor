@@ -22,7 +22,8 @@ const WS = "file:///ws";
 const ts = new ModelIndex();
 for (const f of readdirSync(dir).filter((n) => n.endsWith(".sysml"))) ts.setDocument(`${WS}/${f}`, readFileSync(path.join(dir, f), "utf8"));
 
-const snap = existsSync(snapshot) ? (JSON.parse(readFileSync(snapshot, "utf8")) as DocumentsResult) : undefined;
+if (!existsSync(snapshot)) throw new Error(`missing ${snapshot}: run UPDATE_DOCUMENTS_SNAPSHOT=1 cargo test -p sysml-ls --test model documents_snapshot`);
+const snap = JSON.parse(readFileSync(snapshot, "utf8")) as DocumentsResult;
 
 async function serverIndex(): Promise<ServerIndex> {
   const s = new ServerIndex({ request: <T>() => Promise.resolve(snap as unknown as T), onChanged: () => () => {} }, { key: (u) => u, include: () => true });
@@ -31,7 +32,7 @@ async function serverIndex(): Promise<ServerIndex> {
 }
 
 describe("diagram view models on the server's model (sysml.core rust)", () => {
-  it.skipIf(!snap)("equal the TypeScript index's for every workspace-basic diagram", async () => {
+  it("equal the TypeScript index's for every workspace-basic diagram", async () => {
     const server = await serverIndex();
     const sourceOf = makeSourceMapper(WS);
     const kinds = new Set<string>();
@@ -56,7 +57,7 @@ describe("diagram view models on the server's model (sysml.core rust)", () => {
     expect(edges).toBeGreaterThan(5);
   });
 
-  it.skipIf(!snap)("shown-in agrees", async () => {
+  it("shown-in agrees", async () => {
     const server = await serverIndex();
     const sourceOf = makeSourceMapper(WS);
     const entries = readdirSync(dir).filter((n) => n.endsWith(".sysmld")).flatMap((f) => {

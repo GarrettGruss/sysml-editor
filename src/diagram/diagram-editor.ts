@@ -834,7 +834,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** Whether a name can be used for a new or renamed element, and the default name of the kind (what the inline input asks before it writes). */
   private checkName(doc: SysmlDiagramDocument, m: Extract<WebviewToHost, { type: "nameCheck" }>): { problem?: string; suggested?: string } {
     const d = doc.state.doc;
-    const index = this.model.index;
+    const index = this.readIndex;
     if (!d || typeof m.name !== "string") return {};
     let owner: Element | undefined;
     let renaming: Element | undefined;
@@ -898,7 +898,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           return;
         }
         // The name was confirmed in the inline input (no quick input); a name missing from an older caller is the default one.
-        const name = typeof intent.name === "string" ? intent.name : defaultNameFor(this.model.index, owner, intent.paletteKind);
+        const name = typeof intent.name === "string" ? intent.name : defaultNameFor(this.readIndex, owner, intent.paletteKind);
         const problem = nameProblem(name, owner, undefined, this.readIndex);
         if (problem) return this.notice(doc, problem);
         // `in port`, `out port` and `inout port` create a port with that direction.

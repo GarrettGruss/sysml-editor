@@ -504,7 +504,9 @@ export class ModelService {
    */
   private inheritedRefusal(t: Target, what: string): OpFailure | undefined {
     if (!t.context) return undefined;
-    const via = inheritedVia(this.index, t.element, t.context);
+    // A target built from another model of the same text (the server's mirror, #536) is looked up in this index: the walk compares by identity.
+    const element = this.fresh(t.element) ?? t.element, context = this.fresh(t.context) ?? t.context;
+    const via = inheritedVia(this.index, element, context);
     if (!via) return undefined;
     const from = via.declaredIn;
     const def = from.name ?? from.kind;
