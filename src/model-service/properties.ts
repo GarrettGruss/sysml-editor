@@ -2,7 +2,7 @@
  * The state of the Properties panel (design D98, D99): what one selected element shows, built from the index.
  * `vscode`-free. The host owns this state and sends it by postMessage; the webview only renders it.
  */
-import { inheritedMembers, isLibraryUri, quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { inheritedMembers, isLibraryUri, quoteName, type Element, type ModelReader } from "../model/index.js";
 import { redefineProblem } from "../edit/redefine.js";
 import { canHaveDirection } from "../edit/direction.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
@@ -81,13 +81,13 @@ export type PropertiesToHost =
 
 const MAX_LIST = 200;
 
-const refOf = (index: ModelIndex, el: Element): ElementRef | undefined => {
+const refOf = (index: ModelReader, el: Element): ElementRef | undefined => {
   const n = nodeForElement(index, el);
   return n ? { id: n.id, uri: n.uri, fp: fingerprint(el) } : undefined;
 };
 
 /** The state for a selected element, or `removed` when the node no longer resolves. */
-export function buildProperties(index: ModelIndex, node: ModelNode | undefined, blocker?: (uri: string) => string | undefined): PropertiesState {
+export function buildProperties(index: ModelReader, node: ModelNode | undefined, blocker?: (uri: string) => string | undefined): PropertiesState {
   if (!node) return { kind: "none" };
   const el = resolveNode(index, node);
   if (!el) return { kind: "removed" };
@@ -179,7 +179,7 @@ export function parsePropertiesMessage(m: unknown): PropertiesToHost | undefined
 }
 
 export interface PropertiesEdits {
-  index: ModelIndex;
+  index: ModelReader;
   /** Runs the property planners (saved at once, one undo step) and reports a refusal to the user. */
   setProperties(element: Element, changes: FieldChanges): Promise<unknown>;
   /** The Redefine edit for an inherited feature of `usage`, reported to the user. */
@@ -240,7 +240,7 @@ export class PropertiesModel {
   builds = 0;
 
   constructor(
-    private readonly index: ModelIndex,
+    private readonly index: ModelReader,
     private readonly post: (state: PropertiesState) => void,
     private readonly opts: { blocker?: (uri: string) => string | undefined; debounceMs?: number; log?: (source: string, state: PropertiesState) => void } = {},
   ) {}

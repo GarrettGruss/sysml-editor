@@ -8,6 +8,8 @@ import type { ApplyOutcome, ForceOutcome, ModelHost, OpOk } from "./service.js";
 
 export class FakeHost implements ModelHost {
   readonly index: ModelIndex;
+  serverPlan?: ModelHost["serverPlan"];
+  serverPreview?: ModelHost["serverPreview"];
 
   constructor(index: ModelIndex = new ModelIndex()) {
     this.index = index;
@@ -92,6 +94,15 @@ export class FakeHost implements ModelHost {
     return this.libraries;
   }
 
+  /** Files only the write path refuses (outside the workspace once symlinks are resolved), and how often it was asked. */
+  readonly writeBlocked = new Map<string, string>();
+  writeChecks = 0;
+
+  writeBlocker(uri: string): string | undefined {
+    this.writeChecks++;
+    return this.writeBlocked.get(uri);
+  }
+
   editBlocker(uri: string): string | undefined {
     return this.blocked.get(uri);
   }
@@ -114,8 +125,8 @@ export class FakeHost implements ModelHost {
     return [...this.diagramMemory].map(([uri, doc]) => ({ uri, doc }));
   }
 
-  async createFiles(files: readonly { uri: string; text: string }[]): Promise<void> {
-    for (const f of files) if (this.disk.has(f.uri) || this.buffers.has(f.uri)) throw new Error("already exists");
+  async createFiles(files: readonly { uri: string; text: string; createOnly?: boolean }[]): Promise<void> {
+    for (const f of files) if (f.createOnly !== false && (this.disk.has(f.uri) || this.buffers.has(f.uri))) throw new Error("already exists");
     for (const f of files) {
       this.buffers.set(f.uri, f.text);
       this.disk.set(f.uri, f.text);
@@ -129,6 +140,15 @@ export class FakeHost implements ModelHost {
       this.disk.delete(u);
       this.index.removeDocument(u);
     }
+  }
+
+  /** Planned updates an open diagram followed in memory. */
+  readonly followed: { uri: string; text: string }[] = [];
+
+  async followOpenDiagram(uri: string, text: string): Promise<boolean> {
+    if (!this.diagramMemory.has(uri)) return false;
+    this.followed.push({ uri, text });
+    return true;
   }
 
   async writeDiagramFiles(updates: readonly DiagramUpdate[]): Promise<void> {

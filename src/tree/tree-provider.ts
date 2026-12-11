@@ -6,7 +6,7 @@ import {
 } from "./filters.js";
 import { logEvent, noopLogger, type Logger } from "../logger.js";
 import { uriKey } from "../workspace/uri-key.js";
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { planTreeDrop } from "./drop.js";
 import { ELEMENT_MIME } from "../diagram/protocol.js";
 import { PLACEHOLDER_ID, effectiveName, placeholderNode, withPlaceholder, type NewEntryKind } from "./new-entry.js";
@@ -147,7 +147,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   }
 
   constructor(
-    readonly index: ModelIndex,
+    readonly index: ModelReader,
     env: FolderEnv = workspaceFolderEnv(),
     private readonly state?: vscode.Memento,
     folderChanges?: vscode.Event<FolderChange>,
@@ -939,7 +939,7 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
     refuse(reason: string): Promise<unknown>;
   };
 
-  constructor(private readonly index: ModelIndex) {}
+  constructor(private readonly index: ModelReader) {}
 
   async handleDrop(target: ModelNode | undefined, data: vscode.DataTransfer): Promise<void> {
     const item = data.get(ELEMENT_MIME);
@@ -979,7 +979,7 @@ export class ModelTreeDragAndDrop implements vscode.TreeDragAndDropController<Mo
 }
 
 /** Open the element's file with its name (or whole declaration) selected. */
-export async function goToDefinition(index: ModelIndex, node: ModelNode | undefined, logger: Logger = noopLogger, cause = "goToDefinition"): Promise<void> {
+export async function goToDefinition(index: ModelReader, node: ModelNode | undefined, logger: Logger = noopLogger, cause = "goToDefinition"): Promise<void> {
   if (!node) return;
   logEvent(logger, "debug", "editor.open", { cause, node: node.id, file: node.uri.split("/").pop() });
   if (isFileNode(node)) {
@@ -1012,7 +1012,7 @@ export async function goToDefinition(index: ModelIndex, node: ModelNode | undefi
 }
 
 /** Cursor-to-tree sync. Never reveals while the view is hidden or while the index lags the editor text. */
-export function registerCursorSync(index: ModelIndex, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log?: (m: string) => void): vscode.Disposable {
+export function registerCursorSync(index: ModelReader, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log?: (m: string) => void): vscode.Disposable {
   // The selection lags a reveal still in flight, so equality with it alone must not suppress the next reveal.
   let requested: string | undefined;
   const follow = (editor: vscode.TextEditor | undefined, activation = false): void => {
@@ -1040,7 +1040,7 @@ export function registerCursorSync(index: ModelIndex, view: vscode.TreeView<Mode
  * A refresh replaces tree items, and VS Code then drops a selection on them although the elements still
  * exist (a re-index of an unchanged file, #77). Select them again when a refresh, not the user, cleared it.
  */
-export function keepSelectionAcrossRefresh(index: ModelIndex, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log: (m: string) => void, onRestore?: (node: ModelNode) => void): vscode.Disposable {
+export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log: (m: string) => void, onRestore?: (node: ModelNode) => void): vscode.Disposable {
   let last: readonly ModelNode[] = [];
   let lost: readonly ModelNode[] = [];
   let refreshedAt = 0;

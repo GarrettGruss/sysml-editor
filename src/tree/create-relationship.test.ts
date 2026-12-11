@@ -69,7 +69,7 @@ describe("ModelService.relate and chooseKind", () => {
   });
   test("connect goes in the common owner", async () => {
     const { host, service, q } = setup();
-    const r = await service.relate(q("P::sys::a"), q("P::sys::b"), "connect");
+    const r = await service.relate(q("P::sys::a"), q("P::sys::b"), "connection");
     expect(r.ok, JSON.stringify(r)).toBe(true);
     expect(host.buffers.get(URI)).toContain("connect a to b;");
   });

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Fleet",
+  "sources": ["fleet.sysml", "plant.sysml"],
+  "nodes": [
+    { "id": "n1", "ref": "Fleet" },
+    { "id": "n2", "ref": "Fleet::Assemblies", "parent": "n1", "x": 10.456, "y": -2.5, "w": 300, "h": 200 },
+    { "id": "n3", "ref": "Fleet::Assemblies::Wheel", "parent": "n2", "x": 12, "y": 30 },
+    { "id": "n4", "ref": "Fleet::Assemblies::Engine", "parent": "n2", "x": 120, "y": 30 },
+    { "id": "n5", "ref": "Fleet::Config::Setup", "parent": "n1" },
+    { "id": "n6", "ref": "Fleet::Tools::Hammer", "parent": "n1", "style": { "fill": "#fff", "bold": true } },
+    { "id": "n7", "ref": "Fleet::Tools::Saw", "parent": "n1" },
+    { "id": "n8", "ref": "Plant::Depot" },
+    { "id": "n9", "ref": "Fleet::Vehicle", "collapsed": true }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Fleet::Tools::Saw",
+      "source": "n7",
+      "target": "n6",
+      "points": [{ "x": 1.005, "y": 2 }, { "x": 30, "y": 44.4444 }],
+      "label": { "dx": 3, "dy": -4.5, "wrap": false }
+    },
+    {
+      "id": "e2",
+      "locator": { "owner": "Fleet::Config::Setup", "kind": "connect", "ends": ["w", "e"] },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": { "owner": "Plant::Depot", "kind": "connect", "ends": ["Fleet::Assemblies::Wheel", "v"], "index": 1 },
+      "source": "n8",
+      "target": "n3",
+      "snap": { "tgt": { "side": "L", "index": 2 } }
+    }
+  ],
+  "frame": { "title": "Fleet", "kind": "bdd" },
+  "banner": "UNCLASSIFIED"
+}

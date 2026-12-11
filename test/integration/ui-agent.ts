@@ -239,13 +239,32 @@ export function uiAgentTests(c: Ctx): Test[] {
     }, async () => {
       // Navigation history outlives the editors: the entries of earlier tests (same file names, files now deleted) sit below a and b, and
       // Back from b then lands on one of them instead of a (CI: "timed out waiting for: back shows a"). Start from an empty history.
-      await vscode.commands.executeCommand("workbench.action.closeAllEditors");
-      await vscode.commands.executeCommand("workbench.action.clearEditorHistory");
-      await vscode.commands.executeCommand("vscode.openWith", uriOf("tmp-ui-a.sysmld"), "sysml.diagram");
-      // a must be the active editor before b opens, so the history records a and b in this order.
-      await waitFor(async () => (await state()).activeEditor?.path === rel("tmp-ui-a.sysmld"), 10000, "a is active");
-      await vscode.commands.executeCommand("vscode.openWith", uriOf("tmp-ui-b.sysmld"), "sysml.diagram");
-      await waitFor(async () => (await state()).activeEditor?.path === rel("tmp-ui-b.sysmld"), 10000, "b is active");
+      // VS Code adds an editor to its history only once it is active and settled; a custom-editor webview that is replaced too soon can
+      // leave no entry (CI #557: Back from b did nothing for 30 s). So open a then b, and prove the entry exists by one Back to a
+      // (bounded wait, then retry the whole opening) before the steered Back/Forward below checks the behaviour.
+      const settle = (ms: number) => new Promise((res) => setTimeout(res, ms));
+      const activeNow = async (f: string) => (await state()).activeEditor?.path === rel(f);
+      let recorded = false;
+      for (let attempt = 0; attempt < 4 && !recorded; attempt++) {
+        await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+        await vscode.commands.executeCommand("workbench.action.clearEditorHistory");
+        await vscode.commands.executeCommand("vscode.openWith", uriOf("tmp-ui-a.sysmld"), "sysml.diagram");
+        await waitFor(() => activeNow("tmp-ui-a.sysmld"), 10000, "a is active");
+        await vscode.commands.executeCommand("workbench.action.focusActiveEditorGroup");
+        await settle(500 * (attempt + 1));
+        await vscode.commands.executeCommand("vscode.openWith", uriOf("tmp-ui-b.sysmld"), "sysml.diagram");
+        await waitFor(() => activeNow("tmp-ui-b.sysmld"), 10000, "b is active");
+        await vscode.commands.executeCommand("workbench.action.focusActiveEditorGroup");
+        await settle(500 * (attempt + 1));
+        const end = Date.now() + 4000;
+        while (Date.now() < end && !recorded) {
+          await vscode.commands.executeCommand("workbench.action.navigateBack");
+          await settle(300);
+          recorded = await activeNow("tmp-ui-a.sysmld");
+        }
+        if (recorded) { await vscode.commands.executeCommand("workbench.action.navigateForward"); await waitFor(() => activeNow("tmp-ui-b.sysmld"), 5000, "forward shows b"); }
+      }
+      assert.ok(recorded, "VS Code recorded a in its navigation history after four openings");
       // VS Code records an editor in its navigation history asynchronously, so a Back issued right after the open can do nothing,
       // and a slow one can still be pending when the next is issued. Issuing Back blindly then overshoots past a into editors of
       // earlier tests (CI reopened their deleted files). History is linear, so steer: Back while on b, Forward when past a.

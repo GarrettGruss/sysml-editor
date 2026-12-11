@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/GarrettGruss/sysml-editor/schemas/sysmld-v2.schema.json",
+  "title": "SysML diagram file (.sysmld), version 2",
+  "description": "Presentation state of a SysML v2 diagram. Model elements are referenced by stable ID (D126) with a hint (the last known qualified name, or a structural locator for unnamed statements) used to recover when the ID is unknown. An item without id is unresolved and is kept. Version 1 files (schemas/sysmld.schema.json) are still read and are converted on save. Also required but not expressible here: keys are unique across nodes and edges, and parent, source and target name existing node keys.",
+  "type": "object",
+  "required": ["version", "kind", "root", "sources", "nodes", "edges"],
+  "properties": {
+    "version": { "type": "integer", "enum": [2] },
+    "kind": { "type": "string", "enum": ["general", "interconnection", "requirements", "actionFlow", "stateTransition", "sequence"] },
+    "root": { "$ref": "#/definitions/rootRef" },
+    "sources": { "type": "array", "items": { "type": "string" }, "description": "Workspace-relative paths of the .sysml files the diagram draws from." },
+    "nodes": { "type": "array", "items": { "$ref": "#/definitions/node" } },
+    "edges": { "type": "array", "items": { "$ref": "#/definitions/edge" } },
+    "style": { "type": "object" }
+  },
+  "definitions": {
+    "elementId": { "type": "string", "pattern": "^(e|lib)_[0-9a-hjkmnp-tv-z]{12}$", "description": "Stable element ID: e_ or lib_ plus 12 lowercase Crockford base32 characters." },
+    "locator": {
+      "type": "object",
+      "required": ["owner", "kind", "ends"],
+      "properties": {
+        "owner": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "minLength": 1 },
+        "ends": { "type": "array", "items": { "type": "string" } },
+        "index": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "rootRef": {
+      "type": "object",
+      "required": ["hint"],
+      "properties": {
+        "id": { "$ref": "#/definitions/elementId" },
+        "hint": { "type": "string", "minLength": 1, "description": "Last known qualified name of the root element." }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": ["key"],
+      "anyOf": [{ "required": ["id"] }, { "required": ["hint"] }, { "required": ["locator"] }],
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "description": "Diagram-local key; parent, source and target refer to it." },
+        "id": { "$ref": "#/definitions/elementId" },
+        "hint": { "type": "string", "minLength": 1 },
+        "locator": { "$ref": "#/definitions/locator" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "w": { "type": "number", "minimum": 0 },
+        "h": { "type": "number", "minimum": 0 },
+        "collapsed": { "type": "boolean" },
+        "parent": { "type": "string" },
+        "style": { "type": "object" }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["key", "source", "target"],
+      "anyOf": [{ "required": ["id"] }, { "required": ["hint"] }, { "required": ["locator"] }],
+      "properties": {
+        "key": { "type": "string", "minLength": 1 },
+        "id": { "$ref": "#/definitions/elementId" },
+        "hint": { "type": "string", "minLength": 1 },
+        "locator": { "$ref": "#/definitions/locator" },
+        "source": { "type": "string", "minLength": 1 },
+        "target": { "type": "string", "minLength": 1 },
+        "points": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } }
+        },
+        "label": {
+          "type": "object",
+          "required": ["dx", "dy"],
+          "additionalProperties": false,
+          "properties": {
+            "dx": { "type": "number", "minimum": -1000000, "maximum": 1000000 },
+            "dy": { "type": "number", "minimum": -1000000, "maximum": 1000000 },
+            "w": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+            "h": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+            "wrap": { "type": "boolean" }
+          }
+        },
+        "style": { "type": "object" }
+      }
+    }
+  }
+}

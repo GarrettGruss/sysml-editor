@@ -2,7 +2,7 @@
  * What the user selected outside the diagram editor (design D122, #403): the Model tree, the requirements editor and a `.sysml`
  * text editor, and which of these four surfaces (with the diagram) they used last. Pure: the VS Code listeners feed the tracker.
  */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 
 export type Surface = "diagram" | "tree" | "requirements" | "text";
 
@@ -83,7 +83,7 @@ function namedAt(roots: readonly Element[], offset: number): Element | undefined
 }
 
 /** The elements a text cursor (`active`) and a selected range (`start` to `end`, offsets) refer to. */
-export function textSelectionOf(index: ModelIndex, uri: string, active: number, start: number, end: number): TextSelectionState | undefined {
+export function textSelectionOf(index: ModelReader, uri: string, active: number, start: number, end: number): TextSelectionState | undefined {
   const doc = index.getDocument(uri);
   if (!doc) return undefined;
   const roots = doc.model.roots;

@@ -1,0 +1,301 @@
+//! Integration tests of `create`, `index`, `query` and the edit verbs, headless on disk.
+
+use assert_cmd::Command;
+use serde_json::Value;
+use std::path::PathBuf;
+
+const MODEL: &str = "package P {\n  part def Vehicle;\n  part def Engine;\n}\n";
+
+struct Ws(PathBuf);
+
+impl Ws {
+    fn new(tag: &str) -> Self {
+        let p = std::env::temp_dir().join(format!("sysml-verbs-{}-{tag}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&p);
+        std::fs::create_dir_all(&p).unwrap();
+        std::fs::write(p.join("m.sysml"), MODEL).unwrap();
+        Ws(p)
+    }
+    fn run(&self, args: &[&str]) -> (i32, Value, String) {
+        let out = Command::cargo_bin("sysml")
+            .unwrap()
+            .args(args)
+            .arg("--workspace")
+            .arg(&self.0)
+            .output()
+            .unwrap();
+        let v = serde_json::from_slice(&out.stdout).unwrap_or(Value::Null);
+        (
+            out.status.code().unwrap(),
+            v,
+            String::from_utf8_lossy(&out.stdout).to_string()
+                + &String::from_utf8_lossy(&out.stderr),
+        )
+    }
+    fn json(&self, args: &[&str]) -> (i32, Value) {
+        let mut a = args.to_vec();
+        a.extend(["--format", "json"]);
+        let (c, v, _) = self.run(&a);
+        (c, v)
+    }
+    fn text(&self) -> String {
+        std::fs::read_to_string(self.0.join("m.sysml")).unwrap()
+    }
+    fn ids(&self) -> String {
+        std::fs::read_to_string(self.0.join(".sysml/ids.json")).unwrap_or_default()
+    }
+}
+
+impl Drop for Ws {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn envelope_ok(v: &Value, command: &str, exit: i64) {
+    assert_eq!(v["schemaVersion"], "1.0");
+    assert_eq!(v["command"], command);
+    assert_eq!(v["exitCode"], exit);
+    assert_eq!(v["ok"], exit == 0);
+    assert!(v["diagnostics"].is_array());
+    assert!(v["data"].is_object());
+}
+
+#[test]
+fn index_mints_ids_and_check_does_not_write() {
+    let ws = Ws::new("index");
+    let (c, v) = ws.json(&["index", "--check"]);
+    assert_eq!(c, 0);
+    envelope_ok(&v, "index", 0);
+    assert_eq!(v["data"]["elements"], 3);
+    assert_eq!(v["data"]["minted"], 3);
+    assert!(!ws.0.join(".sysml/ids.json").exists());
+    let (c, v) = ws.json(&["index"]);
+    assert_eq!(c, 0);
+    assert_eq!(v["data"]["files"], 1);
+    assert!(ws.ids().contains("Vehicle"));
+    let (_, v) = ws.json(&["index"]);
+    assert_eq!(v["data"]["minted"], 0);
+    let (c, v) = ws.json(&["index", "--rebuild-ids"]);
+    assert_eq!(c, 0);
+    assert_eq!(v["data"]["minted"], 3);
+}
+
+#[test]
+fn query_by_name_kind_qn_and_id() {
+    let ws = Ws::new("query");
+    let (c, v) = ws.json(&["query", "--name", "E*"]);
+    assert_eq!(c, 0);
+    envelope_ok(&v, "query", 0);
+    assert_eq!(v["data"]["matches"][0]["qualifiedName"], "P::Engine");
+    assert_eq!(v["data"]["truncated"], false);
+    let id = v["data"]["matches"][0]["id"].as_str().unwrap().to_string();
+    let (_, v) = ws.json(&["query", "--kind", "PartDefinition", "--limit", "1"]);
+    assert_eq!(v["data"]["matches"].as_array().unwrap().len(), 1);
+    assert_eq!(v["data"]["truncated"], true);
+    let (_, v) = ws.json(&["query", "--id", &id]);
+    assert_eq!(v["data"]["matches"][0]["name"], "Engine");
+    let (_, v) = ws.json(&["query", "--qualified-name", "P::Vehicle"]);
+    assert_eq!(v["data"]["matches"][0]["kind"], "PartDefinition");
+    let (c, _, text) = ws.run(&["query", "--name", "V*"]);
+    assert_eq!(c, 0);
+    assert!(text.contains("P::Vehicle") && text.contains("1 match"));
+}
+
+#[test]
+fn create_dry_run_leaves_files_then_writes_and_updates_ids() {
+    let ws = Ws::new("create");
+    let (c, v) = ws.json(&[
+        "create",
+        "part",
+        "engine",
+        "--in",
+        "P::Vehicle",
+        "--dry-run",
+    ]);
+    assert_eq!(c, 0);
+    envelope_ok(&v, "create", 0);
+    assert_eq!(v["data"]["dryRun"], true);
+    assert_eq!(v["data"]["element"]["qualifiedName"], "P::Vehicle::engine");
+    assert!(v["data"]["changes"][0]["newText"]
+        .as_str()
+        .unwrap()
+        .contains("part engine"));
+    assert_eq!(ws.text(), MODEL);
+    assert_eq!(ws.ids(), "");
+    let (c, v) = ws.json(&[
+        "create",
+        "part",
+        "engine",
+        "--in",
+        "P::Vehicle",
+        "--file",
+        "m.sysml",
+    ]);
+    assert_eq!(c, 0);
+    assert_eq!(v["data"]["dryRun"], false);
+    assert!(ws.text().contains("part engine;"));
+    let id = v["data"]["element"]["id"].as_str().unwrap();
+    assert!(ws.ids().contains(id));
+}
+
+#[test]
+fn create_refuses_with_exit_1() {
+    let ws = Ws::new("create-refuse");
+    let (c, v) = ws.json(&["create", "part", "x", "--in", "P::Nope"]);
+    assert_eq!(c, 1);
+    envelope_ok(&v, "create", 1);
+    assert_eq!(v["diagnostics"][0]["code"], "refused");
+    assert_eq!(ws.text(), MODEL);
+    let (c, _) = ws.json(&[
+        "create",
+        "part",
+        "x",
+        "--in",
+        "P::Vehicle",
+        "--file",
+        "other.sysml",
+    ]);
+    assert_eq!(c, 1);
+}
+
+#[test]
+fn rename_by_qn_and_id_keeps_the_id() {
+    let ws = Ws::new("rename");
+    let (_, q) = ws.json(&["query", "--name", "Engine"]);
+    let id = q["data"]["matches"][0]["id"].as_str().unwrap().to_string();
+    let (c, v) = ws.json(&[
+        "rename",
+        "--qualified-name",
+        "P::Engine",
+        "Motor",
+        "--dry-run",
+    ]);
+    assert_eq!(c, 0);
+    envelope_ok(&v, "rename", 0);
+    assert_eq!(ws.text(), MODEL);
+    let (c, _) = ws.json(&["rename", "--id", &id, "Motor"]);
+    assert_eq!(c, 0);
+    assert!(ws.text().contains("part def Motor;"));
+    let (_, q) = ws.json(&["query", "--name", "Motor"]);
+    assert_eq!(q["data"]["matches"][0]["id"], id.as_str());
+    let (c, v) = ws.json(&["rename", "--id", "e_000000000000", "X"]);
+    assert_eq!(c, 1);
+    assert_eq!(v["diagnostics"][0]["code"], "refused");
+}
+
+#[test]
+fn set_delete_relate() {
+    let ws = Ws::new("set");
+    ws.json(&["create", "part", "engine", "--in", "P::Vehicle"]);
+    let (c, v) = ws.json(&[
+        "set",
+        "--qualified-name",
+        "P::Vehicle::engine",
+        "multiplicity=2",
+        "type=P::Engine",
+    ]);
+    assert_eq!(c, 0, "{v}");
+    assert!(ws.text().contains("[2]"));
+    let (c, _, _) = ws.run(&["set", "--qualified-name", "P::Vehicle::engine", "bogus=1"]);
+    assert_eq!(c, 2);
+    let args = [
+        "relate",
+        "specialization",
+        "--from",
+        "P::Engine",
+        "--to",
+        "P::Vehicle",
+    ];
+    let mut dry = args.to_vec();
+    dry.push("--dry-run");
+    let (c, v) = ws.json(&dry);
+    assert_eq!(c, 0, "{v}");
+    assert!(!ws.text().contains(":>"));
+    let (c, v) = ws.json(&args);
+    assert_eq!(c, 0, "{v}");
+    assert!(ws.text().contains(":>"));
+    let (c, v) = ws.json(&["delete", "--qualified-name", "P::Vehicle"]);
+    assert_eq!(c, 1, "{v}");
+    assert!(ws.text().contains("Vehicle"));
+    let (c, v) = ws.json(&["delete", "--qualified-name", "P::Vehicle", "--force"]);
+    assert_eq!(c, 0, "{v}");
+    assert!(!ws.text().contains("part def Vehicle"));
+}
+
+#[test]
+fn syntax_error_file_is_refused() {
+    let ws = Ws::new("syntax");
+    std::fs::write(ws.0.join("m.sysml"), "package P { part def ; ").unwrap();
+    let (c, _) = ws.json(&["rename", "--qualified-name", "P", "Q"]);
+    assert_eq!(c, 1);
+    assert_eq!(ws.text(), "package P { part def ; ");
+}
+
+#[test]
+fn tool_runs_and_rejects_mcp_only_names() {
+    let ws = Ws::new("tool");
+    let (c, v) = ws.json(&[
+        "tool",
+        "sysml_get_element",
+        "--args",
+        r#"{"qualifiedName":"P::Vehicle"}"#,
+    ]);
+    assert_eq!(c, 0, "{v}");
+    envelope_ok(&v, "tool", 0);
+    let (c, v) = ws.json(&[
+        "tool",
+        "sysml_rename_element",
+        "--args",
+        r#"{"element":"P::Vehicle","newName":"Car"}"#,
+    ]);
+    assert_eq!(c, 0, "{v}");
+    assert!(ws.text().contains("part def Car"));
+    let (c, v) = ws.json(&["tool", "sysml_ui_state"]);
+    assert_eq!(c, 2);
+    assert!(v["error"].as_str().unwrap().contains("sysml_get_element"));
+    let (c, _) = ws.json(&["tool", "sysml_get_element", "--args", "{nope"]);
+    assert_eq!(c, 2);
+    let (c, _) = ws.json(&["tool", "sysml_get_element", "--args", "{}"]);
+    assert_eq!(c, 2);
+}
+
+#[test]
+fn help_has_examples() {
+    for (cmd, example) in [
+        (
+            "create",
+            "sysml create part engine --in Vehicle --file model/vehicle.sysml",
+        ),
+        ("index", "sysml index --rebuild-ids"),
+        ("query", "sysml query --name 'Engine*'"),
+        (
+            "rename",
+            "sysml rename --qualified-name Vehicle::engine motor",
+        ),
+        (
+            "delete",
+            "sysml delete --qualified-name Vehicle::engine --force",
+        ),
+        (
+            "set",
+            "sysml set --qualified-name Vehicle::engine type=Engine",
+        ),
+        (
+            "relate",
+            "sysml relate satisfy --from Vehicle --to Reqs::MaxMass",
+        ),
+        (
+            "tool",
+            "sysml tool sysml_find_replace --args-file find.json --format json",
+        ),
+    ] {
+        let out = Command::cargo_bin("sysml")
+            .unwrap()
+            .args([cmd, "--help"])
+            .output()
+            .unwrap();
+        let t = String::from_utf8_lossy(&out.stdout);
+        assert!(t.contains("Examples:") && t.contains(example), "{cmd}: {t}");
+    }
+}

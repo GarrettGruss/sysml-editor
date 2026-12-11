@@ -3,12 +3,104 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and package only; upload workflow artifacts, never create a release"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
 
 jobs:
+  # Native build of the sysml binary for each VS Code target (D129). Linux targets are static musl builds.
+  binaries:
+    name: binary ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux-x64, os: ubuntu-24.04, triple: x86_64-unknown-linux-musl, exe: "" }
+          - { target: linux-arm64, os: ubuntu-24.04-arm, triple: aarch64-unknown-linux-musl, exe: "" }
+          - { target: darwin-x64, os: macos-15-intel, triple: x86_64-apple-darwin, exe: "" }
+          - { target: darwin-arm64, os: macos-15, triple: aarch64-apple-darwin, exe: "" }
+          - { target: win32-x64, os: windows-latest, triple: x86_64-pc-windows-msvc, exe: ".exe" }
+          - { target: win32-arm64, os: windows-11-arm, triple: aarch64-pc-windows-msvc, exe: ".exe" }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # build.rs embeds the standard library from this submodule and fails without it.
+          submodules: recursive
+      - name: Install the toolchain pinned in rust-toolchain.toml
+        shell: bash
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          rustup target add "${{ matrix.triple }}"
+      - name: Install musl tools
+        if: contains(matrix.triple, 'linux-musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.triple }}
+      - run: cargo build --release --locked --target ${{ matrix.triple }} -p sysml-cli
+      - name: Binary runs and reports the tag version
+        shell: bash
+        run: |
+          out="$(./target/${{ matrix.triple }}/release/sysml${{ matrix.exe }} --version)"
+          echo "$out"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then want="${GITHUB_REF_NAME#v}"; else want="$(node -p "require('./package.json').version")"; fi
+          [ "$out" = "sysml $want" ] || { echo "version output does not match $want"; exit 1; }
+      - name: Sign on macOS (skipped without secrets)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+        run: |
+          if [ -z "$MACOS_CERT_P12" ] || [ -z "$MACOS_SIGN_IDENTITY" ]; then
+            echo "::warning::macOS signing secrets are not set; the ${{ matrix.target }} binary is unsigned"
+            exit 0
+          fi
+          echo "$MACOS_CERT_P12" | base64 --decode > cert.p12
+          security create-keychain -p ci build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p ci build.keychain
+          security import cert.p12 -k build.keychain -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci build.keychain
+          codesign --force --options runtime --sign "$MACOS_SIGN_IDENTITY" "target/${{ matrix.triple }}/release/sysml"
+          rm -f cert.p12
+      - name: Sign on Windows (skipped without secrets)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          WINDOWS_CERT_PFX: ${{ secrets.WINDOWS_CERT_PFX }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          if (-not $env:WINDOWS_CERT_PFX) {
+            Write-Host "::warning::Windows signing secrets are not set; the ${{ matrix.target }} binary is unsigned"
+            exit 0
+          }
+          [IO.File]::WriteAllBytes("cert.pfx", [Convert]::FromBase64String($env:WINDOWS_CERT_PFX))
+          $signtool = (Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter signtool.exe | Where-Object { $_.FullName -match "x64" } | Select-Object -First 1).FullName
+          & $signtool sign /f cert.pfx /p $env:WINDOWS_CERT_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "target/${{ matrix.triple }}/release/sysml.exe"
+          Remove-Item cert.pfx
+      - name: Stage the binary
+        shell: bash
+        run: |
+          mkdir -p staged/${{ matrix.target }}
+          cp target/${{ matrix.triple }}/release/sysml${{ matrix.exe }} staged/${{ matrix.target }}/
+          cp staged/${{ matrix.target }}/sysml${{ matrix.exe }} staged/sysml-${{ matrix.target }}${{ matrix.exe }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binary-${{ matrix.target }}
+          path: staged/
+          if-no-files-found: error
+
   release:
+    needs: binaries
     runs-on: ubuntu-latest
     env:
       # Hosted runners draw ~5-10% slower than a dev machine; the 500 ms open budget (#395) stays the default elsewhere.
@@ -21,9 +113,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Check the tag matches the package versions
+      - name: Check the tag (or package.json on a dry run) matches the package versions
         run: |
-          v="${GITHUB_REF_NAME#v}"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then v="${GITHUB_REF_NAME#v}"; else v="$(node -p "require('./package.json').version")"; fi
           [ "$(node -p "require('./package.json').version")" = "$v" ] || { echo "package.json version does not match $GITHUB_REF_NAME"; exit 1; }
           [ "$(node -p "require('./cli/package.json').version")" = "$v" ] || { echo "cli/package.json version does not match $GITHUB_REF_NAME"; exit 1; }
       - run: npm ci
@@ -31,16 +123,71 @@ jobs:
       - run: npm test
       - run: npm run package
       - run: npm run check:vsix
-      - name: Pack the CLI
-        run: mkdir -p release-assets && cd cli && npm pack --pack-destination ../release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: binary-*
+          path: binaries
+          merge-multiple: true
+      - name: Package the per-platform vsix files
+        run: |
+          rm -f ./*.vsix
+          npx tsx scripts/package-targets.ts --no-build --binaries binaries
+          for f in ./*.vsix; do SYSML_EXPECT_BIN=1 npm run check:vsix -- "$f"; done
+      - name: Test the installer against the staged binaries
+        run: |
+          mkdir -p release-assets
+          cp binaries/sysml-* release-assets/
+          (cd release-assets && sha256sum ./sysml-* | sed 's# \./# #' > SHA256SUMS)
+          for t in linux-x64 linux-arm64 darwin-x64 darwin-arm64 win32-x64 win32-arm64; do ls binaries | grep -Eq "^sysml-$t(\.exe)?$" || { echo "missing binary for $t"; exit 1; }; done
+          sh scripts/test-install.sh
+          rm -f release-assets/*
       - name: Collect assets and checksums
         run: |
           cp ./*.vsix release-assets/
+          cp binaries/sysml-* release-assets/
           cp scripts/install.sh release-assets/
           cd release-assets
-          sha256sum ./*.tgz ./*.vsix | sed 's# \./# #' > SHA256SUMS
+          sha256sum ./*.vsix ./sysml-* | sed 's# \./# #' > SHA256SUMS
           cat SHA256SUMS
+      - name: Upload dry-run artifacts
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: release-assets/
       - name: Create the release
+        if: github.event_name == 'push' && github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release create "$GITHUB_REF_NAME" release-assets/* --title "$GITHUB_REF_NAME" --generate-notes
+
+  # Static acceptance gallery on GitHub Pages. Independent of the release jobs: nothing needs it, and it
+  # does nothing when docs/gallery is empty. Needs Pages enabled with source "GitHub Actions".
+  gallery:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    # The github-pages environment needs a deployment rule that allows `v*` tags.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes tsx@4 scripts/gallery-build.ts gallery-site
+      - id: has
+        run: if [ -f gallery-site/index.html ]; then echo "built=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.has.outputs.built == 'true'
+        uses: actions/configure-pages@v5
+      - if: steps.has.outputs.built == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: gallery-site
+      - if: steps.has.outputs.built == 'true'
+        id: deploy
+        uses: actions/deploy-pages@v4

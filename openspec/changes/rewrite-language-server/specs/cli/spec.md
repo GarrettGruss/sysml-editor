@@ -66,16 +66,24 @@ Every model tool in `schemas/mcp-tools.schema.json` SHALL be reachable from the 
 - **WHEN** a verb targets a file with a syntax error
 - **THEN** it changes nothing, reports the reason and exits 1
 
+#### Scenario: Generic verb
+- **WHEN** `sysml tool sysml_set_transition --args JSON --format json` runs
+- **THEN** `data` equals the MCP tool output, and a name of a `sysml_ui_*` tool exits 2 listing the valid names
+
 #### Scenario: Contract test
 - **WHEN** the contract test suite runs
 - **THEN** each model operation is run through the CLI and MCP and a difference fails the build
 
 ### Requirement: CLI output equals MCP output
-With `--format json`, `data` SHALL equal the matching MCP tool's output, and the CLI SHALL apply the same validation and refusal rules as the tool.
+With `--format json`, `data` of `rename`, `delete`, `set`, `relate` and `tool` SHALL equal the matching MCP tool's output. `query`, `create` and `validate` SHALL return the CLI-defined result objects in `schemas/cli.schema.json`, reporting the same elements, edits and diagnostics as the tools they compose. The CLI SHALL apply the same validation and refusal rules as the tool.
 
 #### Scenario: Equal data
-- **WHEN** `sysml query --format json` and the MCP query tool run on the same model
+- **WHEN** `sysml rename --format json` and the MCP rename tool run on the same model
 - **THEN** `data` equals the tool output
+
+#### Scenario: Same facts
+- **WHEN** `sysml query --qualified-name Vehicle::engine --format json` and the MCP get-element tool run on the same model
+- **THEN** the element, kind and range they report are identical
 
 ### Requirement: Explicit server selection
 Commands that reach a server SHALL accept `--pid PID`, `--prefer-dev` and the environment variable `SYSML_SERVER_PID`, and SHALL fail with exit 4 and a listing when several live servers match and none was chosen.

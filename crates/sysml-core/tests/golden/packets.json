@@ -1,0 +1,31 @@
+[
+ {"kind":"package","name":"Packets","qualifiedName":"Packets","range":"0:0-34:1","children":[
+  {"kind":"import","range":"1:1-1:32"},
+  {"kind":"import","range":"2:1-2:31"},
+  {"kind":"attribute","name":"packet header","qualifiedName":"Packets::'packet header'","range":"4:1-4:30"},
+  {"kind":"attribute","name":"packet data field","qualifiedName":"Packets::'packet data field'","range":"6:1-9:2","children":[
+   {"kind":"attribute","name":"packet secondary header","qualifiedName":"Packets::'packet data field'::'packet secondary header'","range":"7:2-7:64","redefines":["'packet header'"]},
+   {"kind":"attribute","name":"user data field","qualifiedName":"Packets::'packet data field'::'user data field'","range":"8:2-8:30"}
+  ]},
+  {"kind":"part def","name":"Data Packet","qualifiedName":"Packets::'Data Packet'","range":"11:1-18:2","children":[
+   {"kind":"attribute","name":"packet primary header","qualifiedName":"Packets::'Data Packet'::'packet primary header'","range":"12:2-16:3","redefines":["'packet header'"],"children":[
+    {"kind":"attribute","name":"packet version number","qualifiedName":"Packets::'Data Packet'::'packet primary header'::'packet version number'","range":"13:3-13:46","types":["Integer"]},
+    {"kind":"attribute","name":"packet identification","qualifiedName":"Packets::'Data Packet'::'packet primary header'::'packet identification'","range":"14:3-14:45","types":["String"]},
+    {"kind":"attribute","name":"packet data length","qualifiedName":"Packets::'Data Packet'::'packet primary header'::'packet data length'","range":"15:3-15:43","types":["Integer"]}
+   ]},
+   {"kind":"attribute","name":"packet data field","qualifiedName":"Packets::'Data Packet'::'packet data field'","range":"17:2-17:42","redefines":["'packet data field'"]}
+  ]},
+  {"kind":"part def","name":"Thermal Data Packet","qualifiedName":"Packets::'Thermal Data Packet'","range":"20:1-32:2","specializes":["'Data Packet'"],"children":[
+   {"kind":"attribute","name":"packet data field","qualifiedName":"Packets::'Thermal Data Packet'::'packet data field'","range":"21:2-31:3","redefines":["Packets::'packet data field'"],"children":[
+    {"kind":"attribute","name":"packet secondary header","qualifiedName":"Packets::'Thermal Data Packet'::'packet data field'::'packet secondary header'","range":"22:3-25:4","redefines":["'packet header'"],"children":[
+     {"kind":"attribute","name":"packet timestamp","qualifiedName":"Packets::'Thermal Data Packet'::'packet data field'::'packet secondary header'::'packet timestamp'","range":"23:4-23:43","types":["DateTime"]},
+     {"kind":"attribute","name":"telemetry packet type","qualifiedName":"Packets::'Thermal Data Packet'::'packet data field'::'packet secondary header'::'telemetry packet type'","range":"24:4-24:46","types":["String"]}
+    ]},
+    {"kind":"attribute","name":"user data field","qualifiedName":"Packets::'Thermal Data Packet'::'packet data field'::'user data field'","range":"27:3-30:4","redefines":["Packets::'packet data field'::'user data field'"],"children":[
+     {"kind":"attribute","name":"timestamp","qualifiedName":"Packets::'Thermal Data Packet'::'packet data field'::'user data field'::timestamp","range":"28:4-28:34","types":["DateTime"]},
+     {"kind":"attribute","name":"temperature","qualifiedName":"Packets::'Thermal Data Packet'::'packet data field'::'user data field'::temperature","range":"29:4-29:32","types":["Real"]}
+    ]}
+   ]}
+  ]}
+ ]}
+]

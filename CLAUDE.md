@@ -1,9 +1,9 @@
-This project is a VS Code extension. It hosts an MCP server for agents, and everything runs inside VS Code's Node runtime, so use the Node toolchain, not Bun. There is no standalone mode: do not add features that work without VS Code running.
+This project is a VS Code extension. It hosts an MCP server for agents. The extension, webviews and tests run on Node 22 LTS; use the Node toolchain, not Bun. The core, language server and CLI are Rust, built with cargo. The VS Code extension is the only user interface. The CLI and language server run without VS Code but add no UI of their own; every feature must still be reachable from the extension.
 
-- Runtime: Node 22 LTS. Do not use Bun or any `Bun.*` API anywhere (extension, tests, or scripts).
+- Runtime: Node 22 LTS for TypeScript code; Rust stable (pinned in `rust-toolchain.toml`) for `crates/`. Do not use Bun or any `Bun.*` API anywhere (extension, tests, or scripts).
 - Package manager: `npm install`, `npm run <script>`, `npx <package>`.
-- Build: esbuild via `npm run build` (bundles the extension host as CJS with `vscode` external, the MCP bridge script, and the webviews).
-- Unit tests: Vitest via `npm test`. Integration tests: `@vscode/test-electron` via `npm run test:integration`.
+- Build: esbuild via `npm run build` (calls `cargo build --release` for the server; bundles the extension host as CJS with `vscode` external, the MCP bridge script, and the webviews).
+- Unit tests: Vitest via `npm test`. Integration tests: `@vscode/test-electron` via `npm run test:integration`. `cargo test` for crates; `npm run gate:parser:rust` for parser parity.
 - Type check: `npm run typecheck` (`tsc --noEmit`).
 - Use Node built-ins (`node:fs/promises`, `node:path`, `node:child_process`) and the global `fetch`. Do not use dotenv unless a task requires it.
 
@@ -11,13 +11,13 @@ Until the toolchain migration (task 1.1 in `openspec/changes/add-model-foundatio
 
 ## Architecture constraints
 
-- Parser, model index, edit planner, diagram serialization, and agent tool handlers must not import `vscode`, so they can be unit tested without it.
+- Parser, model index, edit planner, diagram serialization, and agent tool handlers must not import `vscode`, so they can be unit tested without it. These live in `crates/sysml-core` and must not depend on LSP or VS Code types; the TypeScript copies must stay vscode-free until removed.
 - Diagrams are laid out and drawn only in the webview; do not add a second renderer in the extension host.
-- Webviews run in a browser sandbox and communicate with the extension host only through `postMessage`.
+- Webviews run in a browser sandbox and communicate with the extension host only through `postMessage`; the extension forwards intents to the language server.
 - `fixtures/` holds the official SysML v2 release and example models. Treat them as read-only test data.
 - Planning lives in `openspec/changes/`; completed changes are archived under `openspec/changes/archive/` and the current requirements live in `openspec/specs/`. Four of the first changes were implemented in this order: `add-model-foundation`, `add-diagram-viewing`, `add-model-editing`, `add-requirements-editor`. The fifth, `add-behavior-diagrams`, depends on `add-diagram-viewing` and `add-model-editing`. The v0.2.0 changes follow in this order: `fix-diagram-editing`, `add-diagram-authoring`, `add-requirements-authoring`, `add-tree-file-actions`; the two authoring changes depend on `fix-diagram-editing`. Each has its own `design.md`; decision numbers (D1 to D45) are shared across them. Do not start a later change before the earlier one is done.
-- The parser is the vendored third-party ANTLR4 grammar (design D2 in `add-model-foundation`). Do not write a subset grammar; the fallback, only if the acceptance gate fails, is our own full-grammar parser in TypeScript.
-- Every edit that changes the model is saved at once, so the graphical editors and the SysML text never disagree. Diagram layout and style stay in memory until the user saves the diagram; a model edit must not save them. Features a usage inherits from its definition must not be changed from the usage.
+- The parser accepts the full official SysML v2 and KerML grammar and passes `gate:parser`. Do not write a subset grammar. The vendored ANTLR4 grammar is the reference for the gate.
+- Every edit that changes the model is saved at once (the server plans, the client applies), so the graphical editors and the SysML text never disagree. Diagram layout and style stay in memory until the user saves the diagram; a model edit must not save them. Features a usage inherits from its definition must not be changed from the usage.
 - `docs/trade-study.md` records the feasibility analysis and known gaps; `docs/mockups/` holds UI mockups.
 
 ## Agents and models
@@ -31,6 +31,8 @@ Minimize token cost. Use the cheapest model and effort level that can do the job
 | Implementation, only after Sonnet has failed the task | Opus | low |
 | Code review | Opus | low |
 | Reading files, searching, looking things up | Haiku | medium |
+
+Rust work uses the same Sonnet low rule.
 
 - The lead orchestrator does not implement or read large files itself; it delegates and keeps only the conclusions.
 - Give each subagent a narrow brief: the task, the files to touch, and how to verify. Do not paste context it can read from the repo.

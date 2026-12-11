@@ -1,0 +1,34 @@
+[
+ {"kind":"package","name":"UseCaseTest","qualifiedName":"UseCaseTest","range":"0:0-42:1","children":[
+  {"kind":"part def","name":"System","qualifiedName":"UseCaseTest::System","range":"2:1-2:17"},
+  {"kind":"part def","name":"User","qualifiedName":"UseCaseTest::User","range":"3:1-3:15"},
+  {"kind":"use case def","name":"UseSystem","qualifiedName":"UseCaseTest::UseSystem","range":"5:1-18:2","children":[
+   {"kind":"subject","name":"system","qualifiedName":"UseCaseTest::UseSystem::system","range":"6:2-6:26","types":["System"]},
+   {"kind":"actor","name":"user","qualifiedName":"UseCaseTest::UseSystem::user","range":"7:2-7:20","types":["User"]},
+   {"kind":"objective","range":"9:13-11:3","children":[
+    {"kind":"comment","range":"10:3-10:13"}
+   ]},
+   {"kind":"include use case","name":"uc1","qualifiedName":"UseCaseTest::UseSystem::uc1","range":"13:2-13:29","types":["UC1"]},
+   {"kind":"include use case","name":"uc2","qualifiedName":"UseCaseTest::UseSystem::uc2","range":"14:2-17:3","children":[
+    {"kind":"subject","range":"15:3-15:20"},
+    {"kind":"actor","name":"user","qualifiedName":"UseCaseTest::UseSystem::uc2::user","range":"16:3-16:32"}
+   ]}
+  ]},
+  {"kind":"use case def","name":"UC1","qualifiedName":"UseCaseTest::UC1","range":"20:1-20:18"},
+  {"kind":"part","name":"user","qualifiedName":"UseCaseTest::user","range":"22:1-22:18","types":["User"]},
+  {"kind":"use case","name":"uc2","qualifiedName":"UseCaseTest::uc2","range":"24:1-27:2","children":[
+   {"kind":"subject","range":"25:5-25:13"},
+   {"kind":"actor","name":"user","qualifiedName":"UseCaseTest::uc2::user","range":"26:2-26:17","redefines":["user"]}
+  ]},
+  {"kind":"use case","name":"u","qualifiedName":"UseCaseTest::u","range":"29:1-29:24","types":["UseSystem"]},
+  {"kind":"part","name":"system","qualifiedName":"UseCaseTest::system","range":"31:1-35:2","types":["System"],"children":[
+   {"kind":"include","range":"32:2-32:14"},
+   {"kind":"perform","range":"33:2-33:12"},
+   {"kind":"use case","name":"uc1","qualifiedName":"UseCaseTest::system::uc1","range":"34:2-34:21","types":["UC1"]}
+  ]},
+  {"kind":"use case","name":"uc3","qualifiedName":"UseCaseTest::uc3","range":"37:1-40:2","children":[
+   {"kind":"include","range":"38:5-38:15"},
+   {"kind":"include","range":"39:5-39:24"}
+  ]}
+ ]}
+]

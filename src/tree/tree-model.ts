@@ -2,7 +2,7 @@
  * Pure mapping from the ModelIndex to tree nodes. No `vscode` import: the VS Code adapter in
  * tree-provider.ts only renders what this module computes.
  */
-import { inheritedMembers, isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
+import { inheritedMembers, isLibraryUri, type Element, type ModelReader } from "../model/index.js";
 import { redefineProblem } from "../edit/redefine.js";
 import { expressionText } from "../edit/expression.js";
 import { relatedGroups } from "./related.js";
@@ -94,7 +94,7 @@ function makeId(uri: string, path: string[]): string {
   return uri + ID_SEP + path.join("/");
 }
 
-export function workspaceUris(index: ModelIndex): string[] {
+export function workspaceUris(index: ModelReader): string[] {
   return index.uris().filter((u) => !isLibraryUri(u)).sort();
 }
 
@@ -106,12 +106,12 @@ export function isErrorNode(node: ModelNode): boolean {
 }
 
 /** Zero-based position of the first syntax error of the document. */
-export function firstErrorPosition(index: ModelIndex, uri: string): { line: number; column: number } | undefined {
+export function firstErrorPosition(index: ModelReader, uri: string): { line: number; column: number } | undefined {
   const err = index.getDocument(uri)?.errors[0];
   return err ? { line: err.line, column: err.column } : undefined;
 }
 
-export function rootNodes(index: ModelIndex, options: TreeOptions = DEFAULT_TREE_OPTIONS, only?: string): ModelNode[] {
+export function rootNodes(index: ModelReader, options: TreeOptions = DEFAULT_TREE_OPTIONS, only?: string): ModelNode[] {
   const out: ModelNode[] = [];
   for (const uri of only ? [only] : workspaceUris(index)) {
     const doc = index.getDocument(uri);
@@ -127,7 +127,7 @@ export function rootNodes(index: ModelIndex, options: TreeOptions = DEFAULT_TREE
   return out;
 }
 
-export function childNodes(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
+export function childNodes(index: ModelReader, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
   if (isErrorNode(node)) return [];
   if (isRelationsNode(node)) return relationNodes(index, node, options);
   if (isLinkNode(node)) return [];
@@ -154,19 +154,19 @@ export function isLinkNode(n: ModelNode): boolean {
 }
 
 /** The element a structure group belongs to, and which group it is. */
-function groupOwner(index: ModelIndex, node: ModelNode): { owner: Element; key: string } | undefined {
+function groupOwner(index: ModelReader, node: ModelNode): { owner: Element; key: string } | undefined {
   const i = node.id.lastIndexOf("/" + GROUP_PREFIX);
   if (i < 0) return undefined;
   const owner = resolveNode(index, { id: node.id.slice(0, i), uri: node.uri });
   return owner ? { owner, key: node.id.slice(i + 1 + GROUP_PREFIX.length) } : undefined;
 }
 
-function groupItems(index: ModelIndex, node: ModelNode) {
+function groupItems(index: ModelReader, node: ModelNode) {
   const g = groupOwner(index, node);
   return g ? relatedGroups(index, g.owner).find((x) => x.key === g.key) : undefined;
 }
 
-function groupChildren(index: ModelIndex, node: ModelNode): ModelNode[] {
+function groupChildren(index: ModelReader, node: ModelNode): ModelNode[] {
   return (groupItems(index, node)?.items ?? []).map((it, i) => ({
     id: `${node.id}/${LINK_PREFIX}${i}:${linkKey(it.element)}`,
     uri: node.uri,
@@ -178,7 +178,7 @@ function groupChildren(index: ModelIndex, node: ModelNode): ModelNode[] {
 const linkKey = (e: Element): string => (e.qualifiedName ?? e.name ?? e.kind).replace(/\//g, "\u2215");
 
 /** The element a link node (an entry of a structure group) stands for, with how it relates. Found by the name stored in the id, so a stale node never opens another element. */
-export function linkTarget(index: ModelIndex, node: ModelNode): { element: Element; note?: string } | undefined {
+export function linkTarget(index: ModelReader, node: ModelNode): { element: Element; note?: string } | undefined {
   const i = node.id.lastIndexOf("/" + LINK_PREFIX);
   if (i < 0) return undefined;
   const rest = node.id.slice(i + 1 + LINK_PREFIX.length);
@@ -198,19 +198,19 @@ export function isRelationsNode(n: ModelNode): boolean {
 }
 
 /** The element a Relations branch belongs to. */
-function relationsOwner(index: ModelIndex, node: ModelNode): Element | undefined {
+function relationsOwner(index: ModelReader, node: ModelNode): Element | undefined {
   return resolveNode(index, { id: node.id.slice(0, -RELATIONS_SUFFIX.length), uri: node.uri });
 }
 
 /** The lines below a Relations branch, as message nodes carrying their text. */
-function relationNodes(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
+function relationNodes(index: ModelReader, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
   const el = relationsOwner(index, node);
   if (!el) return [];
   return relationLines(el, options).map((line, i) => ({ id: `${node.id}/${RELATION_PREFIX}${i}:${line.replace(/\//g, "\u2215")}`, uri: node.uri, kind: "message" as const }));
 }
 
 /** Find the element a node id refers to in the current model, if it still exists. */
-export function resolveNode(index: ModelIndex, node: ModelNode): Element | undefined {
+export function resolveNode(index: ModelReader, node: ModelNode): Element | undefined {
   if (isErrorNode(node)) return undefined;
   const doc = index.getDocument(node.uri);
   if (!doc || !node.id.startsWith(node.uri + ID_SEP)) return undefined;
@@ -227,7 +227,7 @@ export function resolveNode(index: ModelIndex, node: ModelNode): Element | undef
 }
 
 /** The tree node for an element, or undefined when it is not shown in the tree (library, hidden kinds, gone). */
-export function nodeForElement(index: ModelIndex, el: Element): ModelNode | undefined {
+export function nodeForElement(index: ModelReader, el: Element): ModelNode | undefined {
   const doc = index.getDocument(el.uri);
   if (!doc || isLibraryUri(el.uri)) return undefined;
   const chain: Element[] = [];
@@ -244,7 +244,7 @@ export function nodeForElement(index: ModelIndex, el: Element): ModelNode | unde
 }
 
 /** Qualified names of the elements the tree nodes stand for, for dragging them. */
-export function elementNames(index: ModelIndex, nodes: readonly ModelNode[]): string[] {
+export function elementNames(index: ModelReader, nodes: readonly ModelNode[]): string[] {
   const out: string[] = [];
   for (const n of nodes) {
     const qn = resolveNode(index, n)?.qualifiedName;
@@ -298,13 +298,13 @@ export function iconKeyOf(e: Element): string {
 }
 
 /** The first syntax error of a document as `line:column message`, 1-based for display. */
-export function firstErrorText(index: ModelIndex, uri: string): string | undefined {
+export function firstErrorText(index: ModelReader, uri: string): string | undefined {
   const err = index.getDocument(uri)?.errors[0];
   return err ? `line ${err.line + 1}, column ${err.column + 1}: ${err.message}` : undefined;
 }
 
 /** The expression of an element as a one-line label (D110): `= 1000`, `{ speed < 100 }`, `if g`. */
-export function expressionLabel(index: ModelIndex, e: Element): string | undefined {
+export function expressionLabel(index: ModelReader, e: Element): string | undefined {
   if (e.kind !== "attribute" && e.kind !== "succession" && e.kind !== "transition" && !e.kind.includes("constraint")) return undefined;
   const t = expressionText(index, e);
   if (!t) return undefined;
@@ -312,7 +312,7 @@ export function expressionLabel(index: ModelIndex, e: Element): string | undefin
   return e.kind === "attribute" ? `= ${one}` : e.kind.includes("constraint") ? `{ ${one} }` : `if ${one}`;
 }
 
-export function nodeInfo(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): NodeInfo | undefined {
+export function nodeInfo(index: ModelReader, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): NodeInfo | undefined {
   if (isGroupNode(node)) {
     const g = groupItems(index, node);
     return g ? { label: g.label, description: String(g.items.length), icon: "element", isRoot: false, hasChildren: true } : undefined;
@@ -341,12 +341,12 @@ export function nodeInfo(index: ModelIndex, node: ModelNode, options: TreeOption
 }
 
 /** True when the document of this root node currently has syntax errors. */
-export function hasErrors(index: ModelIndex, uri: string): boolean {
+export function hasErrors(index: ModelReader, uri: string): boolean {
   return (index.getDocument(uri)?.errors.length ?? 0) > 0;
 }
 
 /** The deepest visible element whose range contains `offset`. */
-export function nodeAtOffset(index: ModelIndex, uri: string, offset: number): ModelNode | undefined {
+export function nodeAtOffset(index: ModelReader, uri: string, offset: number): ModelNode | undefined {
   const doc = index.getDocument(uri);
   if (!doc || doc.stale || isLibraryUri(uri)) return undefined;
   const contains = (e: Element) => e.range.start.offset <= offset && offset <= e.range.end.offset;
@@ -418,7 +418,7 @@ export function fileNode(uri: string): ModelNode {
 }
 
 /** True when an indexed workspace `.sysml` file lives at any depth below the folder. */
-export function hasSysmlBelow(index: ModelIndex, folderUri: string): boolean {
+export function hasSysmlBelow(index: ModelReader, folderUri: string): boolean {
   return ancestorFolders(index).has(folderUri);
 }
 
@@ -435,10 +435,10 @@ function ancestorsOf(uris: Iterable<string>): Set<string> {
   return set;
 }
 
-const ancestorCache = new WeakMap<ModelIndex, Set<string> | undefined>();
+const ancestorCache = new WeakMap<ModelReader, Set<string> | undefined>();
 
 /** Every folder URI above an indexed workspace `.sysml` file; rebuilt after the model changes. */
-function ancestorFolders(index: ModelIndex): Set<string> {
+function ancestorFolders(index: ModelReader): Set<string> {
   let set = ancestorCache.get(index);
   if (set) return set;
   if (!ancestorCache.has(index)) index.onDidChange(() => ancestorCache.set(index, undefined));
@@ -471,7 +471,7 @@ function relPath(root: string, uri: string): string {
  * The roots of the Elements view: one per workspace folder, also when no `.sysml` file exists (they are then
  * marked "no SysML files"). Empty only when no folder is open, so the view's welcome message shows.
  */
-export function folderRoots(_index: ModelIndex, env: FolderEnv): ModelNode[] {
+export function folderRoots(_index: ModelReader, env: FolderEnv): ModelNode[] {
   return env.roots.map((r) => folderNode(r.uri));
 }
 
@@ -508,7 +508,7 @@ function capFolders(node: ModelNode, folders: ModelNode[], empty: boolean): Mode
 }
 
 /** Folders (by name), then files (by name), of a folder. Empty folders have no children. */
-export async function folderChildren(index: ModelIndex, env: FolderEnv, node: ModelNode): Promise<ModelNode[]> {
+export async function folderChildren(index: ModelReader, env: FolderEnv, node: ModelNode): Promise<ModelNode[]> {
   const empty = !hasSysmlBelow(index, node.uri);
   const indexed = new Set(workspaceUris(index));
   const e = await shownEntries(env, node, (n) => n.toLowerCase().endsWith(".sysml"));
@@ -520,11 +520,11 @@ export async function folderChildren(index: ModelIndex, env: FolderEnv, node: Mo
 }
 
 /** The elements shown below a file: its top-level elements, or the error placeholder. */
-export function fileChildren(index: ModelIndex, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
+export function fileChildren(index: ModelReader, node: ModelNode, options: TreeOptions = DEFAULT_TREE_OPTIONS): ModelNode[] {
   return rootNodes(index, options, node.uri);
 }
 
-export function folderInfo(index: ModelIndex, env: FolderEnv, node: ModelNode): { label: string; description?: string; empty: boolean } {
+export function folderInfo(index: ModelReader, env: FolderEnv, node: ModelNode): { label: string; description?: string; empty: boolean } {
   const root = env.roots.find((r) => r.uri === node.uri);
   const empty = !hasSysmlBelow(index, node.uri);
   return { label: root?.name ?? fileName(node.uri), description: empty ? "no SysML files" : undefined, empty };
@@ -559,7 +559,7 @@ export function folderChain(env: FolderEnv, uri: string): ModelNode[] {
  * the folders from the workspace folder down to the changed files (children lists and empty markers);
  * otherwise only the changed files themselves.
  */
-export function affectedFolderNodes(index: ModelIndex, env: FolderEnv, previousFiles: ReadonlySet<string>, uris: readonly string[]): ModelNode[] {
+export function affectedFolderNodes(index: ModelReader, env: FolderEnv, previousFiles: ReadonlySet<string>, uris: readonly string[]): ModelNode[] {
   const current = new Set(workspaceUris(index));
   const out = new Map<string, ModelNode>();
   for (const u of uris) {
@@ -648,12 +648,12 @@ export function affectedDiagramNodes(env: FolderEnv, previous: ReadonlySet<strin
 // ---- All view: the same folders, with `.sysml` files (and their elements), then `.sysmld` diagrams ----
 
 /** True when a `.sysml` file or a diagram lies below the folder. */
-export function hasAnythingBelow(index: ModelIndex, diagrams: ReadonlySet<string>, folderUri: string): boolean {
+export function hasAnythingBelow(index: ModelReader, diagrams: ReadonlySet<string>, folderUri: string): boolean {
   return hasSysmlBelow(index, folderUri) || hasDiagramBelow(diagrams, folderUri);
 }
 
 /** Subfolders, then `.sysml` files, then diagram files (each by name) of a folder. Folders with neither below have only subfolders. */
-export async function allChildren(index: ModelIndex, diagrams: ReadonlySet<string>, env: FolderEnv, node: ModelNode): Promise<ModelNode[]> {
+export async function allChildren(index: ModelReader, diagrams: ReadonlySet<string>, env: FolderEnv, node: ModelNode): Promise<ModelNode[]> {
   const empty = !hasAnythingBelow(index, diagrams, node.uri);
   const indexed = new Set(workspaceUris(index));
   const lower = (n: string) => n.toLowerCase();
@@ -667,7 +667,7 @@ export async function allChildren(index: ModelIndex, diagrams: ReadonlySet<strin
   ];
 }
 
-export function allFolderInfo(index: ModelIndex, diagrams: ReadonlySet<string>, env: FolderEnv, node: ModelNode): { label: string; description?: string; empty: boolean } {
+export function allFolderInfo(index: ModelReader, diagrams: ReadonlySet<string>, env: FolderEnv, node: ModelNode): { label: string; description?: string; empty: boolean } {
   const root = env.roots.find((r) => r.uri === node.uri);
   const empty = !hasAnythingBelow(index, diagrams, node.uri);
   return { label: root?.name ?? fileName(node.uri), description: empty ? "no SysML files or diagrams" : undefined, empty };
@@ -763,7 +763,7 @@ export interface ElementFilter {
 }
 
 /** Match the declared name or short name of every element of every indexed workspace file. */
-export function buildElementFilter(index: ModelIndex, query: string): ElementFilter {
+export function buildElementFilter(index: ModelReader, query: string): ElementFilter {
   const pq = parseSearchQuery(query);
   const order: string[] = [];
   const elements = new Set<string>();
@@ -831,7 +831,7 @@ export function keepElementNodes(nodes: readonly ModelNode[], filter: ElementFil
 }
 
 /** What stays visible in the All view: the element filter, with the matching diagram files added to its files. */
-export function buildAllFilter(index: ModelIndex, diagrams: Iterable<string>, query: string): ElementFilter {
+export function buildAllFilter(index: ModelReader, diagrams: Iterable<string>, query: string): ElementFilter {
   const ef = buildElementFilter(index, query);
   const files = new Set(ef.files);
   let matches = ef.matches;
@@ -846,7 +846,7 @@ export function buildAllFilter(index: ModelIndex, diagrams: Iterable<string>, qu
 }
 
 /** The tree item's context value: `sysmlElementRedefinable` for a usage with an inherited feature that can be redefined, so only then the menu offers Redefine. */
-export function elementContextValue(index: ModelIndex, el: Element, readOnly: boolean): string {
+export function elementContextValue(index: ModelReader, el: Element, readOnly: boolean): string {
   if (readOnly) return "sysmlElementReadOnly";
   return el.isUsage && inheritedMembers(index, el).some((i) => redefineProblem(index, el, i.member) === undefined) ? "sysmlElementRedefinable" : "sysmlElement";
 }

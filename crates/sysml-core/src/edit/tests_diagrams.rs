@@ -1,0 +1,193 @@
+//! Unit tests of the diagram-file handling of the planner: version 1 files follow renames and
+//! package moves, version 2 files (stable IDs) never change, plans record and check their sources.
+
+use super::tests::{id_of, project};
+use super::*;
+
+const MODEL: &str = "package Fleet {\n    package Tools {\n        part def Hammer;\n        part def Saw :> Hammer;\n        part kit : Saw;\n    }\n    part def Car { part a : Tools::Hammer; part b : Tools::Hammer; connect a to b; }\n}\n";
+
+const V1: &str = r#"{
+  "version": 1,
+  "kind": "general",
+  "root": "Fleet",
+  "sources": ["m.sysml"],
+  "nodes": [
+    { "id": "n2", "ref": "Fleet::Tools::Hammer", "x": 10.456, "y": -2.5, "parent": "n1" },
+    { "id": "n1", "ref": "Fleet" },
+    { "id": "n3", "ref": "Fleet::Car", "w": 4 }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": { "owner": "Fleet::Car", "kind": "connect", "ends": ["a", "b"] },
+      "source": "n3",
+      "target": "n2"
+    }
+  ]
+}
+"#;
+
+fn with(p: Project, files: &[(&str, &str)]) -> Project {
+    p.with_diagrams(
+        files
+            .iter()
+            .map(|(u, t)| LoadedDiagram::new(format!("file:///{u}"), *t))
+            .collect(),
+    )
+}
+
+#[test]
+fn hash_matches_the_typescript_hash() {
+    assert_eq!(hash_text("hello"), "106f3a63cd7226");
+    assert_eq!(hash_text(""), "bdcb81aee8d83");
+    assert_eq!(hash_text("h\u{e9}llo \u{1F600} x"), "bd3cd6acdd24e");
+    let s = source_of("file:///a", "h\u{1F600}");
+    assert_eq!(s.length, 3, "length counts UTF-16 code units");
+}
+
+#[test]
+fn rename_rewrites_a_version_1_diagram_canonically() {
+    let p = with(
+        project(&[("m.sysml", MODEL)]),
+        &[("d.sysmld", V1), ("broken.sysmld", "{ not json")],
+    );
+    let plan = p
+        .plan(&Op::Rename {
+            id: id_of(&p, "Fleet::Tools::Hammer"),
+            new_name: "Mallet".into(),
+        })
+        .unwrap();
+    assert_eq!(plan.skipped_diagrams, vec!["file:///broken.sysmld"]);
+    assert_eq!(plan.diagram_updates.len(), 1);
+    let text = &plan.diagram_updates[0].text;
+    assert!(text.contains("\"ref\": \"Fleet::Tools::Mallet\""), "{text}");
+    // Canonical: items sorted by id, geometry rounded, trailing newline.
+    assert!(text.find("\"n1\"").unwrap() < text.find("\"n2\"").unwrap());
+    assert!(text.contains("\"x\": 10.46"), "{text}");
+    assert!(text.ends_with("}\n"));
+    // The diagram text and the model text are both sources.
+    let uris: Vec<&str> = plan.sources.iter().map(|s| s.uri.as_str()).collect();
+    assert_eq!(uris, vec!["file:///d.sysmld", "file:///m.sysml"]);
+}
+
+#[test]
+fn rename_follows_connector_ends_in_locators() {
+    let p = with(project(&[("m.sysml", MODEL)]), &[("d.sysmld", V1)]);
+    let plan = p
+        .plan(&Op::Rename {
+            id: id_of(&p, "Fleet::Car::a"),
+            new_name: "front".into(),
+        })
+        .unwrap();
+    let text = &plan.diagram_updates[0].text;
+    assert!(text.contains("\"front\""), "{text}");
+    assert!(!text.contains("\"a\""), "{text}");
+}
+
+#[test]
+fn moving_a_nested_package_rewrites_the_diagram_names() {
+    let p = with(project(&[("m.sysml", MODEL)]), &[("d.sysmld", V1)]);
+    let plan = p
+        .plan(&Op::ExportPackage {
+            id: id_of(&p, "Fleet::Tools"),
+            target_uri: "file:///Tools.sysml".into(),
+            mode: None,
+        })
+        .unwrap();
+    assert!(plan.diagram_updates[0]
+        .text
+        .contains("\"ref\": \"Tools::Hammer\""));
+    // A copy changes no name.
+    let copy = p
+        .plan(&Op::ExportPackage {
+            id: id_of(&p, "Fleet::Tools"),
+            target_uri: "file:///Tools.sysml".into(),
+            mode: Some("copy".into()),
+        })
+        .unwrap();
+    assert!(copy.diagram_updates.is_empty());
+}
+
+#[test]
+fn nest_reports_the_ends_that_change() {
+    let src = "package P {\n    part def A {\n        part x;\n        part y;\n        connect x to y;\n    }\n    part def B {\n        part x2;\n    }\n}\n";
+    let p = project(&[("m.sysml", src)]);
+    let plan = p
+        .plan(&Op::Nest {
+            id: id_of(&p, "P::A::x"),
+            owner: id_of(&p, "P::B"),
+        })
+        .unwrap();
+    let n = plan.nest.unwrap();
+    assert_eq!(n.new_qn.as_deref(), Some("P::B::x"));
+    assert_eq!(n.ends_changes.len(), 1);
+    assert_eq!(n.ends_changes[0].kind, "connect");
+    assert_eq!(n.ends_changes[0].old_ends, vec!["x", "y"]);
+    assert_eq!(n.ends_changes[0].new_ends, vec!["P::B::x", "y"]);
+}
+
+fn v2_text(p: &Project) -> String {
+    let id = |qn: &str| id_of(p, qn);
+    let node = |key: &str, qn: &str| serde_json::json!({"key": key, "id": id(qn), "hint": qn});
+    let d = serde_json::json!({
+        "version": 2, "kind": "general", "root": {"id": id("Fleet"), "hint": "Fleet"},
+        "sources": ["m.sysml"],
+        "nodes": [node("n1", "Fleet"), node("n2", "Fleet::Tools::Hammer"), node("n3", "Fleet::Tools::Saw")],
+        "edges": [{"key": "e1", "id": id("Fleet::Tools::Saw"), "source": "n3", "target": "n2"}]
+    });
+    serde_json::to_string_pretty(&d).unwrap()
+}
+
+#[test]
+fn version_2_diagrams_do_not_change_and_report_their_items() {
+    let p = project(&[("m.sysml", MODEL)]);
+    let v2 = v2_text(&p);
+    let p = with(p, &[("g.sysmld", &v2)]);
+    assert!(p.diagrams[0].is_v2());
+    let hammer = id_of(&p, "Fleet::Tools::Hammer");
+    let rename = p
+        .plan(&Op::Rename {
+            id: hammer.clone(),
+            new_name: "Mallet".into(),
+        })
+        .unwrap();
+    assert!(rename.diagram_updates.is_empty());
+    assert!(rename.skipped_diagrams.is_empty());
+    assert_eq!(rename.diagram_items.len(), 1);
+    // The renamed element and the declaration that refers to it (Saw specializes Hammer).
+    assert_eq!(rename.diagram_items[0].nodes, vec!["n2", "n3"]);
+    // Deleting reports what goes: the node of the element and of what it owns.
+    let del = p
+        .plan(&Op::Delete {
+            id: id_of(&p, "Fleet::Tools"),
+        })
+        .unwrap();
+    assert_eq!(del.diagram_items[0].nodes, vec!["n2", "n3"]);
+    assert_eq!(del.diagram_items[0].edges, vec!["e1"]);
+    let impact = p.delete_impact(&id_of(&p, "Fleet::Tools"), &[]).unwrap();
+    assert_eq!(impact.indirect.diagram_nodes.len(), 1);
+    assert_eq!(impact.indirect.diagram_nodes[0].count, 2);
+}
+
+#[test]
+fn a_plan_goes_stale_when_a_source_changes() {
+    let p = with(project(&[("m.sysml", MODEL)]), &[("d.sysmld", V1)]);
+    let plan = p
+        .plan(&Op::Rename {
+            id: id_of(&p, "Fleet::Tools::Hammer"),
+            new_name: "Mallet".into(),
+        })
+        .unwrap();
+    assert!(plan.is_current(|u| p.current_text(u)));
+    let newer = |u: &str| {
+        let t = p.current_text(u)?;
+        Some(if u.ends_with("d.sysmld") {
+            format!("{t} ")
+        } else {
+            t
+        })
+    };
+    assert_eq!(plan.stale_sources(newer), vec!["file:///d.sysmld"]);
+    assert!(!plan.is_current(|_| None));
+    assert!(!Plan::default().is_current(|u| p.current_text(u)));
+}

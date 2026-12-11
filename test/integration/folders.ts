@@ -16,8 +16,9 @@ export function foldersTests(c: Ctx): Test[] {
   const label = (n: ModelNode) => String(api.provider.getTreeItem(n).label);
   const kids = async (n?: ModelNode): Promise<ModelNode[]> => await api.provider.getChildren(n);
   const find = async (parent: ModelNode | undefined, l: string): Promise<ModelNode> => {
-    const n = (await kids(parent)).find((k) => label(k) === l);
-    assert.ok(n, `tree node ${l}`);
+    const all = await kids(parent);
+    const n = all.find((k) => label(k) === l);
+    assert.ok(n, `tree node ${l} under ${parent?.uri ?? "(root)"}; children: ${all.map(label).join(", ") || "none"}; query "${api.search.query()}"; index: ${api.model.index.uris().filter((u) => u.includes("/tmp-tree/")).join(", ")}`);
     return n;
   };
   /** Reads the children the way VS Code does, so the provider records the objects it refreshes by. */
@@ -34,7 +35,11 @@ export function foldersTests(c: Ctx): Test[] {
       await sleep(50);
     }
   };
-  const indexed = (...parts: string[]) => api.model.index.uris().some((u) => u.endsWith("/tmp-tree/" + parts.join("/")));
+  /** The file is in the model (it may declare nothing yet). */
+  const listed = (...parts: string[]) => api.model.index.uris().some((u) => u.endsWith("/tmp-tree/" + parts.join("/")));
+  /** The file is in the model with its elements (every file these tests write declares some): a file read while still empty is not. */
+  const indexed = (...parts: string[]) =>
+    api.model.index.uris().some((u) => u.endsWith("/tmp-tree/" + parts.join("/")) && (api.model.index.getDocument(u) as { model?: { roots: unknown[] } } | undefined)?.model?.roots.length !== 0);
   const dump = async (n: ModelNode | undefined, depth: number, indent = ""): Promise<string[]> => {
     const out: string[] = [];
     for (const k of await kids(n)) {
@@ -411,7 +416,7 @@ export function foldersTests(c: Ctx): Test[] {
         await api.newEntry.accept();
         await waitFor(() => vscode.window.activeTextEditor?.document.uri.fsPath.endsWith(path.join("tmp-tree", "empty", "model.sysml")) === true, 10000, "model.sysml opens");
         assert.ok(vscode.window.activeTextEditor!.document.uri.fsPath.endsWith(path.join("tmp-tree", "empty", "model.sysml")));
-        await waitFor(() => indexed("empty/model.sysml"), 20000, "the new file is indexed");
+        await waitFor(() => listed("empty/model.sysml"), 20000, "the new file is indexed"); // a new file may be empty
         assert.strictEqual(api.provider.getTreeItem(await find(tmp, "empty")).description, undefined, "the folder is no longer empty");
         const pkg = JSON.parse(readFileSync(path.join(c.ext.extensionPath, "package.json"), "utf8")) as { contributes: { menus: { "view/title": { command: string }[] } } };
         assert.ok(pkg.contributes.menus["view/title"].some((m) => m.command === "sysml.tree.newFile"));
@@ -665,8 +670,9 @@ export function foldersTests(c: Ctx): Test[] {
         await waitFor(() => !indexed("dfc.sysml"), 20000, "the file leaves the index");
         assert.ok(!existsSync(dir("dfc.sysml")), "gone from disk");
         await waitFor(async () => !(await vkids(tmp)).some((k) => label(k) === "dfc.sysml"), 20000, "the node leaves the tree");
-        const r = await api.agent.testCallToolOverMcp("sysml_list_files", {});
-        assert.ok(!r.text.includes("dfc.sysml") && r.text.includes("dfa.sysml"), r.text);
+        // The agent tools read the TypeScript index, which with sysml.core rust follows the deletion on its own schedule.
+        let listed = "";
+        await waitFor(async () => { listed = (await api.agent.testCallToolOverMcp("sysml_list_files", {})).text; return !listed.includes("dfc.sysml") && listed.includes("dfa.sysml"); }, 20000, "sysml_list_files drops the file").catch(() => assert.fail(listed));
       } finally {
         api.diagram.setUi(undefined);
         rmSync(dir(), { recursive: true, force: true });
@@ -688,8 +694,9 @@ export function foldersTests(c: Ctx): Test[] {
         else await vscode.workspace.fs.delete(vscode.Uri.file(dir(name)), { recursive: true });
         await waitFor(() => !indexed(name, "gone.sysml"), 20000, `${how}: the deleted folder's open file leaves the index`);
         await waitFor(async () => !(await vkids(tmp)).some((k) => label(k) === name), 20000, `${how}: the folder leaves the tree`);
-        const r = await api.agent.testCallToolOverMcp("sysml_list_files", {});
-        assert.ok(!r.text.includes(`${name}/gone.sysml`), r.text);
+        // The agent tools read the TypeScript index, which with sysml.core rust follows the deletion on its own schedule.
+        let listed = "";
+        await waitFor(async () => !(listed = (await api.agent.testCallToolOverMcp("sysml_list_files", {})).text).includes(`${name}/gone.sysml`), 20000, `${how}: sysml_list_files drops the file`).catch(() => assert.fail(listed));
         await vscode.commands.executeCommand("workbench.action.closeAllEditors");
       }
       rmSync(dir(), { recursive: true, force: true });
@@ -806,13 +813,17 @@ export function foldersTests(c: Ctx): Test[] {
       mkdirSync(dir(), { recursive: true });
       try {
         const root = (await vkids())[0]!;
-        // An indexed file whose deletion the watcher never reported: only Refresh can drop it.
-        const ghost = vscode.Uri.file(dir("ghost.sysml")).toString();
-        (api.model.index as unknown as { setDocument(u: string, t: string): void }).setDocument(ghost, "package Ghost;\n");
-        assert.ok(indexed("ghost.sysml"));
+        // An indexed file whose deletion the watcher never reported: only Refresh can drop it. The Rust server owns its file list
+        // (no client-side ghost can be planted), so with sysml.core rust only the added file is checked.
+        const rust = process.env.SYSML_EXPECT_CORE === "rust";
+        if (!rust) {
+          const ghost = vscode.Uri.file(dir("ghost.sysml")).toString();
+          (api.model.index as unknown as { setDocument(u: string, t: string): void }).setDocument(ghost, "package Ghost;\n");
+          assert.ok(indexed("ghost.sysml"));
+        }
         writeFileSync(dir("fresh.sysml"), "package Fresh;\n");
         await vscode.commands.executeCommand("sysml.tree.refresh");
-        await waitFor(() => indexed("fresh.sysml") && !indexed("ghost.sysml"), 20000, "the new file is indexed and the ghost is dropped");
+        await waitFor(() => indexed("fresh.sysml") && (rust || !indexed("ghost.sysml")), 20000, "the new file is indexed and the ghost is dropped");
         const tmp = await vfind(root, "tmp-tree");
         await waitFor(async () => (await vkids(tmp)).some((k) => label(k) === "fresh.sysml"), 20000, "the file appears");
       } finally {

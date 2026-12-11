@@ -1,4 +1,4 @@
-import { inheritedMembers, isLibraryUri, quoteName, splitQualified, type Element, type ModelIndex } from "../model/index.js";
+import { inheritedMembers, isLibraryUri, quoteName, splitQualified, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { checkElement, describeElement } from "./guard.js";
 import { insertWithImports, normalizeMultiplicity } from "./insert.js";
 import { referenceText, type ImportNeed } from "./refs.js";
@@ -19,7 +19,7 @@ export interface RedefineSpec {
 const REDEFINABLE = new Set(["ref", "part", "port", "attribute", "item", "action", "state", "requirement", "verification", "constraint", "calc", "analysis", "use case", "view", "viewpoint", "rendering", "concern", "occurrence", "event", "individual"]);
 
 /** Why `member` cannot be redefined in `usage`, or undefined when it can. Also the check behind "offer Redefine". */
-export function redefineProblem(index: ModelIndex, usage: Element, member: Element): string | undefined {
+export function redefineProblem(index: ModelReader, usage: Element, member: Element): string | undefined {
   if (!usage.isUsage) return `${describeElement(usage)} is a ${usage.kind}; a feature can only be redefined in a usage.`;
   if (isLibraryUri(member.uri) || index.isReadOnly(member.uri)) return `${describeElement(member)} is a library or read-only member and cannot be redefined.`;
   if (isLibraryUri(usage.uri) || index.isReadOnly(usage.uri)) return `${describeElement(usage)} is in a read-only file.`;

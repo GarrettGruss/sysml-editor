@@ -32,14 +32,33 @@ import { registerDiagnostics } from "./diagnostics/publisher.js";
 import { registerDiagramDiagnostics } from "./diagnostics/diagram-publisher.js";
 import { MarkdownPreview } from "./markdown/preview.js";
 import { showError, showInfo } from "./ui-messages.js";
+import { RustTreeProvider } from "./client/model-tree.js";
+import { RustModelTree, type TreeNodeDto } from "./client/model-requests.js";
+import { ServerPlanner } from "./client/plan-requests.js";
+import { startCompare, type CompareHandle } from "./client/compare-glue.js";
+import { runUiTool } from "./client/reverse-requests.js";
+import { configuredCore, promptReloadOnCoreChange, startRustClient, type RustClient } from "./client/index.js";
+import { ServerIndex } from "./client/server-index.js";
+import { isLibraryUri, type Element, type ModelReader } from "./model/index.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
 export interface TestApi {
+  rustClient: RustClient | undefined;
+  /** Compare mode (`sysml.core` compare): runs a pass on demand and keeps the last result. */
+  compare: CompareHandle | undefined;
+  /** The Model view's provider when `sysml.core` is rust (the server's `model/tree`). */
+  rustTree: RustTreeProvider | undefined;
+  /** The client's mirror of the server's model when `sysml.core` is rust: what the Model and Properties views read. */
+  serverIndex: ServerIndex | undefined;
   model: WorkspaceModel;
   provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "viewKnows" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"] };
   view: vscode.TreeView<ModelNode>;
   agent: AgentIntegration;
   diagram: DiagramTestApi;
+  /** How many model/plan requests the Rust planner has sent (rust core only). */
+  planCount(): number;
+  /** Edits planned by the TypeScript planner while the Rust core is on (must stay empty). */
+  localPlans(): string[];
   dnd: ModelTreeDragAndDrop;
   /** The model-changing operations shared by the tree, the diagrams and the agent tools. */
   edit: ModelService;
@@ -64,10 +83,36 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const log = vscode.window.createOutputChannel("SysML", { log: true });
   const levelNo: Record<LogLevel, number> = { trace: vscode.LogLevel.Trace, debug: vscode.LogLevel.Debug, info: vscode.LogLevel.Info, warn: vscode.LogLevel.Warning, error: vscode.LogLevel.Error };
   const logger: Logger = { isEnabled: (l) => log.logLevel !== vscode.LogLevel.Off && log.logLevel <= levelNo[l], trace: (m) => log.trace(m), debug: (m) => log.debug(m), info: (m) => log.info(m), warn: (m) => log.warn(m), error: (m) => log.error(m) };
-  const model = new WorkspaceModel(context.extensionPath, (m) => log.warn(m), logger, { dir: context.globalStorageUri.fsPath, version: `${String(context.extension.packageJSON.version ?? "0")}+${bundleId()}` });
-  const provider = new ModelTreeProvider(model.index, undefined, context.workspaceState, model.onDidChangeFolders);
+  const core = configuredCore();
+  const rustClient: RustClient | undefined = core === "rust" || core === "compare" ? startRustClient(context, (m) => log.info(m), core === "compare") : undefined;
+  // With sysml.core rust the TypeScript index is lazy: the Model view, the Properties view and the element details read the
+  // server's model through ServerIndex (#536); only the consumers not moved yet (diagrams, requirements, edits) build it on use.
+  const model = new WorkspaceModel(context.extensionPath, (m) => log.warn(m), logger, { dir: context.globalStorageUri.fsPath, version: `${String(context.extension.packageJSON.version ?? "0")}+${bundleId()}` }, core === "rust" && !!rustClient);
+  const serverIndex = rustClient && core === "rust"
+    ? new ServerIndex({ request: (m, p) => rustClient.requests.raw(m, p), onChanged: (l) => rustClient.requests.onChanged(l) }, {
+      key: (u) => uriKey(vscode.Uri.parse(u)),
+      include: (k) => model.indexable(vscode.Uri.parse(k)),
+      log: (m) => log.warn(m),
+    })
+    : undefined;
+  if (serverIndex) context.subscriptions.push(serverIndex.onDidChange((e) => model.forgetGone(e.uris.filter((u) => !serverIndex.getDocument(u)))));
+  /** What the Model view, the Properties view and the element details read. */
+  const treeIndex: ModelReader = serverIndex ?? model.index;
+  const treeReady = (): Promise<void> => serverIndex?.ready ?? model.ready;
+  /** The element of the tree's model that stands for `el` of the TypeScript index (a diagram or requirements selection). */
+  const treeElement = (el: Element): Element => {
+    if (!serverIndex || el.qualifiedName === undefined || isLibraryUri(el.uri)) return el;
+    const same = serverIndex.findByQualifiedName(el.qualifiedName).filter((x) => x.uri === el.uri);
+    return same.find((x) => x.kind === el.kind) ?? same[0] ?? el;
+  };
+  const compare = core === "compare" && rustClient ? startCompare(model.index, rustClient, (m) => log.info(m)) : undefined;
+  const provider = new ModelTreeProvider(treeIndex, undefined, context.workspaceState, model.onDidChangeFolders);
   provider.logger = logger;
-  const dnd = new ModelTreeDragAndDrop(model.index);
+  const dnd = new ModelTreeDragAndDrop(treeIndex);
+  // With sysml.core rust the Model view is still the one presentation (folders, filters, sorting, diagrams, drag and drop,
+  // context actions live in ModelTreeProvider), over the server's model (treeIndex, #536). rustTree is the lazy `model/tree`
+  // contract the server is tested through.
+  const rustTree = rustClient && core === "rust" ? new RustTreeProvider(new RustModelTree(rustClient.requests)) : undefined;
   const view = vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
 
   const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m), logger);
@@ -75,6 +120,11 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const modelHost = new VsCodeModelHost(model, diagrams, files, (m) => log.warn(m), logger);
   const edit = new ModelService(modelHost, logger);
   modelHost.service = edit;
+  if (rustClient) diagrams.serverDiagramMs = async (uri) => (await rustClient.requests.raw<{ server_ms: number }>("model/diagram", { uri })).server_ms;
+  // With sysml.core rust the Rust server plans the model edits (D133); the apply, save and undo path stays this one.
+  if (rustClient) modelHost.planner = new ServerPlanner((m, p) => rustClient.requests.raw(m, p), () => Object.fromEntries(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.uri.scheme === "file" && /\.(sysml|kerml)$/i.test(d.uri.path)).map((d) => [d.uri.toString(), d.version])));
+  // A server plan is checked against the text the server planned from, not against the (lazy) TypeScript index.
+  if (serverIndex) modelHost.serverText = (u) => serverIndex.textOf(u);
   provider.editBlocker = (uri) => edit.blockedReason(uri);
   diagrams.editBlocker = (uri) => edit.blockedReason(uri);
   const actions = new ModelActions(edit, model.index, () => diagrams.ui);
@@ -92,7 +142,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   requirements.onSelection = (qn) => surfaces.setRequirements(qn);
   const noteTreeSelection = (nodes: readonly ModelNode[], programmatic: boolean) => {
     // A structure-branch entry stands for the element it links to.
-    const qns = nodes.flatMap((n) => (isLinkNode(n) ? linkTarget(model.index, n)?.element : resolveNode(model.index, n))?.qualifiedName ?? []);
+    const qns = nodes.flatMap((n) => (isLinkNode(n) ? linkTarget(treeIndex, n)?.element : resolveNode(treeIndex, n))?.qualifiedName ?? []);
     surfaces.setTree(qns, !programmatic);
   };
   /** A text selection the user made (mouse or keyboard); moves made by commands and by the extension are not theirs. */
@@ -105,14 +155,18 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const key = uriKey(d.uri);
     const version = d.version;
     // Offsets are mapped only once the index holds the text the editor shows.
-    await model.ready;
-    if (model.index.getDocument(key)?.text !== d.getText()) {
+    await treeReady();
+    if (serverIndex) {
+      // The server's model follows the editor through document sync; wait for it to hold this text.
+      await serverIndex.settled();
+      if (serverIndex.getDocument(key)?.text !== d.getText()) return;
+    } else if (model.index.getDocument(key)?.text !== d.getText()) {
       if (!model.index.getDocument(key)) return;
       model.index.setDocument(key, d.getText());
     }
-    await model.index.settled();
+    await treeIndex.settled();
     if (d.isClosed || d.version !== version) return;
-    const st = textSelectionOf(model.index, key, d.offsetAt(sel.active), d.offsetAt(sel.start), d.offsetAt(sel.end));
+    const st = textSelectionOf(treeIndex, key, d.offsetAt(sel.active), d.offsetAt(sel.start), d.offsetAt(sel.end));
     if (st) surfaces.setText(st);
   };
   const agent = new AgentIntegration(model, (m) => log.info(m), String(context.extension.packageJSON.version ?? "0.0.1"), diagramService, {
@@ -121,8 +175,17 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     diagramUri: (path) => diagramService.uriForPath(path),
   });
   void agent.apply();
+  if (rustClient)
+    rustClient.reverse = {
+      // The same apply path as every model edit (`model/plan` plans included): staleness, new files, saved edit, diagrams.
+      applyPlan: async ({ plan }) => {
+        const r = await edit.applyExternalPlan({ ...plan, ok: true });
+        return r.ok ? { ok: true, ...(r.saveError?.unsaved.length ? { unsaved: r.saveError.unsaved } : {}) } : { ok: false, reason: r.reason };
+      },
+      uiTool: (p) => runUiTool(p, (name, input) => agent.call(name, input)),
+    };
   diagrams.revealInTree = (el, cause = "diagram selection", corr) => {
-    const node = nodeForElement(model.index, el);
+    const node = nodeForElement(treeIndex, treeElement(el));
     const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.toString());
     const file = relPath(el.uri, roots);
     if (!node) logEvent(logger, "debug", "tree.reveal.skipped", { reason: "no tree node", cause, qn: el.qualifiedName, file }, corr);
@@ -132,7 +195,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
 
   // A diagram selection follows only into a tree that is showing; it must not open the view (#170).
   diagrams.followInTree = (el, cause = "diagram selection", corr) => {
-    const node = nodeForElement(model.index, el);
+    const node = nodeForElement(treeIndex, treeElement(el));
     const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.toString());
     const skip = (reason: string) => logEvent(logger, "debug", "tree.reveal.skipped", { reason, cause, qn: el.qualifiedName, file: relPath(el.uri, roots) }, corr);
     if (!node) skip("no tree node");
@@ -149,13 +212,15 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const diagramRevealOf = diagrams.revealInTree;
   const diagramFollowOf = diagrams.followInTree;
   const markDriven = (el: Parameters<NonNullable<typeof diagrams.revealInTree>>[0]) => {
-    const node = nodeForElement(model.index, el);
+    const node = nodeForElement(treeIndex, treeElement(el));
     diagramDriven.mark(node?.id);
   };
   diagrams.revealInTree = (...a) => { markDriven(a[0]); diagramRevealOf?.(...a); };
   diagrams.followInTree = (...a) => { markDriven(a[0]); diagramFollowOf?.(...a); };
   const followTreeSelection = (nodes: readonly ModelNode[]): void => {
     if (diagramDriven.consume(nodes) || restored.consume(nodes) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
+    // Nothing to select in: do not read (and, with a lazy model, build) the index the diagrams use.
+    if (diagrams.openDocuments().size === 0) return;
     const hits: { uri: string; itemId: string }[] = [];
     for (const n of nodes) {
       const el = resolveNode(model.index, n);
@@ -169,7 +234,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   requirements.followInTree = diagrams.followInTree;
 
   view.message = "Loading SysML model…";
-  model.ready
+  treeReady()
     .catch((e: unknown) => {
       log.error("loading the SysML model failed", e instanceof Error ? e : String(e));
       void showError("SysML: loading the model failed. See the SysML output channel for details.");
@@ -181,6 +246,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     provider.setQuery("");
     search.setText("");
   }, (uri) => model.indexFile(uri));
+  // A file the extension just created reaches the server through its file watcher; model/changed refreshes the tree.
   const uiDriver = new VsCodeUiDriver({ diagrams, requirements, newEntry: () => newEntry.testApi, tree: { provider, view }, log: (m) => log.info(m), ownCommands: ((context.extension.packageJSON as { contributes?: { commands?: { command: string }[] } }).contributes?.commands ?? []).map((c) => c.command) });
   agent.ui = uiDriver;
   const search = new SearchViewProvider(context.extensionUri, (text) => provider.setQuery(text), () => provider.query);
@@ -188,31 +254,38 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const propertiesView = new PropertiesViewProvider(
     context.extensionUri,
     () => ({
-      index: model.index,
+      index: treeIndex,
       setProperties: async (el, changes) => actions.report(await edit.setProperties({ element: el }, changes), "Changed properties"),
       redefine: (usage, member) => actions.redefine(usage, { member }),
-      navigate: (node) => goToDefinition(model.index, node, logger, "properties panel"),
+      navigate: (node) => goToDefinition(treeIndex, node, logger, "properties panel"),
       gone: () => void showError("The element is no longer in the model."),
       stale: () => { void showError("The model changed; showing the current element."); properties.model.resend(); },
       reselect: (node) => properties.model.select(node, "tree"),
     }),
     logger,
   );
-  const properties = wirePropertiesView({ index: model.index, provider: propertiesView, treeView: view, blocker: (uri) => edit.blockedReason(uri), logger });
-  diagrams.onSelectedElement = properties.selectElement;
+  const properties = wirePropertiesView({ index: treeIndex, provider: propertiesView, treeView: view, blocker: (uri) => edit.blockedReason(uri), logger });
+  diagrams.onSelectedElement = (el) => properties.selectElement(treeElement(el));
 
   context.subscriptions.push(
     properties.disposable,
     vscode.window.registerWebviewViewProvider(PROPERTIES_VIEW_ID, propertiesView, { webviewOptions: { retainContextWhenHidden: true } }),
     log,
     model,
-    registerDiagnostics(model.index),
-    registerDiagramDiagnostics(model.index),
+    // With sysml.core rust the server owns text diagnostics; diagram diagnostics stay on the TS core for now.
+    ...(core === "rust" ? [] : [registerDiagnostics(model.index)]),
+    // Diagram diagnostics lint against the TypeScript index: with a lazy model they start once something built it.
+    ...(core === "rust" && serverIndex ? [] : [registerDiagramDiagnostics(model.index)]),
+    promptReloadOnCoreChange(core),
+    ...(rustClient ? [rustClient] : []),
+    ...(rustTree ? [rustTree] : []),
+    ...(serverIndex ? [serverIndex] : []),
+    ...(compare ? [compare] : []),
     agent,
     uiDriver,
     provider,
     view,
-    keepSelectionAcrossRefresh(model.index, view, provider, (m) => log.warn(m), (n) => restored.mark(n.id)),
+    keepSelectionAcrossRefresh(treeIndex, view, provider, (m) => log.warn(m), (n) => restored.mark(n.id)),
     view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
     view.onDidChangeSelection((e) => noteTreeSelection(e.selection, provider.takeProgrammatic(e.selection))),
     vscode.window.onDidChangeTextEditorSelection((e) => void noteTextSelection(e)),
@@ -222,20 +295,20 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     view.onDidExpandElement((e) => provider.setExpanded(e.element, true)),
     view.onDidCollapseElement((e) => provider.setExpanded(e.element, false)),
     vscode.window.registerWebviewViewProvider(SEARCH_VIEW_ID, search, { webviewOptions: { retainContextWhenHidden: true } }),
-    registerCursorSync(model.index, view, provider, (m) => log.warn(m)),
+    registerCursorSync(treeIndex, view, provider, (m) => log.warn(m)),
     diagrams,
     requirements,
     files,
     ...registerDiagramCommands({ model, diagrams, files }),
-    ...registerModelCommands({ model, actions, diagrams, selection: () => view.selection, blockedReason: (uri) => edit.blockedReason(uri) }),
+    ...registerModelCommands({ model, ...(serverIndex ? { reader: { get ready() { return serverIndex.ready; }, index: serverIndex } } : {}), actions, diagrams, selection: () => view.selection, blockedReason: (uri) => edit.blockedReason(uri) }),
     ...registerRequirementsCommands({ model, editor: requirements, extensionUri: context.extensionUri, selection: () => view.selection }),
     vscode.window.registerCustomEditorProvider(DIAGRAM_VIEW_TYPE, diagrams, {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: true,
     }),
     registerDodafCommands(context.extensionUri, agent, () => model.index),
-    registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(model.index, node, logger, "sysml.tree.openRelated command")),
-    registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(model.index, node, logger, "sysml.goToDefinition command")),
+    registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.tree.openRelated command")),
+    registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.goToDefinition command")),
     registerCommand("sysml.tree.changeView", async (arg?: unknown) => {
       let filter: TreeFilter | undefined = arg === "elements" || arg === "diagrams" || arg === "all" ? arg : undefined;
       if (filter === undefined) {
@@ -250,7 +323,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       if (filter) await provider.setFilter(filter);
     }),
     registerCommand("sysml.searchUnder", (node?: ModelNode) => {
-      const el = node ? resolveNode(model.index, node) : undefined;
+      const el = node ? resolveNode(treeIndex, node) : undefined;
       if (!el?.qualifiedName) return void showInfo("Select an element in the Model view to search within it.");
       if (el.qualifiedName.includes('"')) return void showInfo("Search Within is not available for a name that contains a double quote.");
       const text = `under:${/\s/.test(el.qualifiedName) ? `"${el.qualifiedName}"` : el.qualifiedName} `;
@@ -259,12 +332,12 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     }),
     registerCommand("sysml.search.next", () => provider.stepMatch(view, 1, (m) => log.warn(m))),
     registerCommand("sysml.search.previous", () => provider.stepMatch(view, -1, (m) => log.warn(m))),
-    vscode.languages.registerWorkspaceSymbolProvider({
+    ...(core === "rust" ? [] : [vscode.languages.registerWorkspaceSymbolProvider({
       provideWorkspaceSymbols: (query) =>
         workspaceSymbols(model.index, query).map(
           (s) => new vscode.SymbolInformation(s.name, vscode.SymbolKind[s.symbolKind as keyof typeof vscode.SymbolKind] ?? vscode.SymbolKind.Object, s.container, new vscode.Location(vscode.Uri.parse(s.uri), new vscode.Position(s.line, s.column))),
         ),
-    }),
+    })]),
     registerCommand("sysml.tree.clearSearch", () => {
       provider.setQuery("");
       search.setText("");
@@ -273,7 +346,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     registerCommand("sysml.tree.newFile", (node?: ModelNode) => newEntry.start("file", node && isFolderNode(node) ? node.uri : newEntryTarget(provider.roots, view.selection))),
     registerCommand("sysml.tree.newFolder", (node?: ModelNode) => newEntry.start("folder", node && isFolderNode(node) ? node.uri : newEntryTarget(provider.roots, view.selection))),
     registerCommand("sysml.tree.refresh", async () => {
-      await model.rescan();
+      if (model.indexBuilt) await model.rescan();
+      if (serverIndex) await serverIndex.reload();
       await provider.refreshAll();
     }),
     provider.onDidChangeQuery((q) => {
@@ -312,7 +386,11 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   };
   const markdown = new MarkdownPreview(model);
   context.subscriptions.push(markdown);
-  return { extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  // With the server's model the tests read it where they read the TypeScript index (`model.index`, `model.ready`).
+  const testModel = serverIndex
+    ? new Proxy(model, { get: (t, p) => (p === "index" ? serverIndex : p === "ready" ? serverIndex.ready : Reflect.get(t, p, t) as unknown) })
+    : model;
+  return { rustClient, compare, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, localPlans: () => [...modelHost.localPlans], extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}

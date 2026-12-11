@@ -62,6 +62,11 @@ if (!prefix("extension/dist/sysml.library/Kernel Libraries/")) failures.push("mi
 for (const pre of ["extension/src/", "extension/test/", "extension/fixtures/", "extension/openspec/", "extension/node_modules/", "extension/scripts/", "extension/out/"])
   if (prefix(pre)) failures.push(`must not contain ${pre}`);
 
+// A per-platform vsix (D129) holds exactly one server binary; the universal vsix holds none.
+const bins = names.filter((n) => n.startsWith("extension/bin/"));
+if (bins.length > 1 || (bins.length === 1 && !/^extension\/bin\/sysml(\.exe)?$/.test(bins[0]))) failures.push(`unexpected bin/ contents: ${bins.join(", ")}`);
+if (process.env.SYSML_EXPECT_BIN === "1" && bins.length !== 1) failures.push("missing extension/bin/sysml[.exe]");
+
 console.log(`${file}: ${names.length} entries`);
 if (failures.length) {
   for (const f of failures) console.error(`FAIL ${f}`);
