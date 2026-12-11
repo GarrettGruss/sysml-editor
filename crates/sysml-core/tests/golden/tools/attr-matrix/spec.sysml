@@ -4,6 +4,8 @@ package Spec {
   requirement def FlightRequirement :> NasaSE::NasaRequirement {
     attribute :>> facility = "Pad 39"; // default for flight
     attribute margin : ScalarValues::Real = 1.5 [1];
+    attribute turns : ScalarValues::Integer default 3;
+    attribute tag : ScalarValues::String default = "t";
   }
   requirement <'R1'> dispatchTime : NasaSE::NasaRequirement {
     attribute :>> successCriteria = "95% in \"60\" s, | piped";

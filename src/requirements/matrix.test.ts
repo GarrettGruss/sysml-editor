@@ -201,6 +201,10 @@ describe("attribute columns", () => {
     expect(featureValueText("attribute x : T;")).toBeUndefined();
     expect(featureValueText("attribute x { attribute y = 1; }")).toBeUndefined();
     expect(featureValueText("attribute x = a == b;")).toBe("a == b");
+    expect(featureValueText("attribute b : Integer default 3;")).toBe("3");
+    expect(featureValueText('attribute b : String default = "q r";')).toBe("q r");
+    expect(featureValueText("attribute b : Integer := 4;")).toBe("4");
+    expect(featureValueText("attribute defaultValue : Integer;")).toBeUndefined();
   });
 });
 

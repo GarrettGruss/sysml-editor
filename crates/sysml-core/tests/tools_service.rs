@@ -184,6 +184,8 @@ const NASA: &str = r#"package Spec {
     requirement def FlightRequirement :> NasaRequirement {
       attribute :>> facility = "Pad 39"; // default for flight
       attribute margin : ScalarValues::Real = 1.5 [1];
+      attribute turns : ScalarValues::Integer default 3;
+      attribute tag : ScalarValues::String default = "t";
     }
   }
   requirement <'R1'> dispatchTime : Types::NasaRequirement {
@@ -214,10 +216,12 @@ fn matrix_has_one_column_per_declared_attribute() {
             "successCriteria",
             "facility",
             "acceptanceRequirement",
-            "margin"
+            "margin",
+            "turns",
+            "tag"
         ])
     );
-    assert_eq!(v["columns"].as_array().unwrap().len(), 11);
+    assert_eq!(v["columns"].as_array().unwrap().len(), 13);
     let row = |id: &str| {
         v["rows"]
             .as_array()
@@ -233,7 +237,7 @@ fn matrix_has_one_column_per_declared_attribute() {
     );
     assert_eq!(
         row("R2")["attributes"],
-        json!({"successCriteria": "boots", "facility": "Pad 39", "margin": "1.5 [1]"})
+        json!({"successCriteria": "boots", "facility": "Pad 39", "margin": "1.5 [1]", "turns": "3", "tag": "t"})
     );
     assert!(row("R3").get("attributes").is_none());
 

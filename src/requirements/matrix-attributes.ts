@@ -45,7 +45,12 @@ export function featureValueText(decl: string): string | undefined {
     else if (c === "(" || c === "[") depth++;
     else if (c === ")" || c === "]") depth--;
     else if ((c === "{" || c === ";") && depth === 0) return undefined;
-    else if (c === "=" && depth === 0 && !"=!<>".includes(decl[i - 1] ?? " ") && decl[i + 1] !== "=" && decl[i + 1] !== ">") at = i;
+    else if (depth === 0 && c === "d" && decl.startsWith("default", i) && !/\w/.test(decl[i - 1] ?? " ") && !/\w/.test(decl[i + 7] ?? " ")) {
+      // `default 3` and `default = 3`: the value starts after the keyword and an optional `=`.
+      let j = i + 7;
+      while (j < decl.length && /\s/.test(decl[j]!)) j++;
+      at = decl[j] === "=" && decl[j + 1] !== "=" && decl[j + 1] !== ">" ? j : i + 6;
+    } else if (c === "=" && depth === 0 && !"=!<>".includes(decl[i - 1] ?? " ") && decl[i + 1] !== "=" && decl[i + 1] !== ">") at = i;
   }
   if (at < 0) return undefined;
   let out = "";

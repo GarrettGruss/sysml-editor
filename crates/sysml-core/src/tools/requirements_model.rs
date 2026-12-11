@@ -1185,6 +1185,29 @@ fn feature_value_text(decl: &str) -> Option<String> {
             depth -= 1;
         } else if (c == '{' || c == ';') && depth == 0 {
             return None;
+        } else if depth == 0
+            && c == 'd'
+            && s[i..].starts_with(&['d', 'e', 'f', 'a', 'u', 'l', 't'])
+            && !(i > 0 && (s[i - 1].is_alphanumeric() || s[i - 1] == '_'))
+            && !s
+                .get(i + 7)
+                .is_some_and(|x| x.is_alphanumeric() || *x == '_')
+        {
+            // `default 3` and `default = 3`: the value starts after the keyword and an optional `=`.
+            let mut j = i + 7;
+            while j < s.len() && s[j].is_whitespace() {
+                j += 1;
+            }
+            at = Some(
+                if s.get(j) == Some(&'=')
+                    && s.get(j + 1) != Some(&'=')
+                    && s.get(j + 1) != Some(&'>')
+                {
+                    j
+                } else {
+                    i + 6
+                },
+            );
         } else if c == '='
             && depth == 0
             && !(i > 0 && "=!<>".contains(s[i - 1]))

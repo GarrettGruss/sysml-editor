@@ -235,6 +235,8 @@ describe("sysml_read_verification_matrix attribute columns", () => {
     requirement def FlightRequirement :> NasaRequirement {
       attribute :>> facility = "Pad 39"; // default for flight
       attribute margin : ScalarValues::Real = 1.5 [1];
+      attribute turns : ScalarValues::Integer default 3;
+      attribute tag : ScalarValues::String default = "t";
     }
   }
   requirement <'R1'> dispatchTime : Types::NasaRequirement {
@@ -256,12 +258,12 @@ describe("sysml_read_verification_matrix attribute columns", () => {
   it("adds one column per declared attribute, valued by redefinition, else default, else empty", async () => {
     const { host, ctx } = setup();
     const out = JSON.parse((await call(ctx, "sysml_read_verification_matrix", { package: "Spec" })).text);
-    expect(out.attributeColumns).toEqual(["successCriteria", "facility", "acceptanceRequirement", "margin"]);
+    expect(out.attributeColumns).toEqual(["successCriteria", "facility", "acceptanceRequirement", "margin", "turns", "tag"]);
     expect(out.columns.slice(0, 7)).toEqual(["Number", "Id", "Name", "Satisfied by", "Verification method", "Verified by", "Status"]);
     expect(out.columns.slice(7)).toEqual(out.attributeColumns);
     const byId = Object.fromEntries(reqs(JSON.stringify(out)).map((r: { id: string }) => [r.id, r]));
     expect(byId.R1.attributes).toEqual({ successCriteria: '95% in "60" s, | piped', facility: "Lab A", acceptanceRequirement: "true" });
-    expect(byId.R2.attributes).toEqual({ successCriteria: "boots", facility: "Pad 39", margin: "1.5 [1]" });
+    expect(byId.R2.attributes).toEqual({ successCriteria: "boots", facility: "Pad 39", margin: "1.5 [1]", turns: "3", tag: "t" });
     expect(byId.R3.attributes).toBeUndefined();
     const state = buildState(host.index, { kind: "package", qualifiedName: "Spec" }, () => true);
     expect(state.matrix!.rows).toEqual(out.rows);

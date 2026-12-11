@@ -201508,7 +201508,9 @@
      "acceptanceRequirement",
      "preflightAcceptance",
      "performingOrganization",
-     "margin"
+     "margin",
+     "turns",
+     "tag"
     ],
     "attributeColumns": [
      "successCriteria",
@@ -201517,7 +201519,9 @@
      "acceptanceRequirement",
      "preflightAcceptance",
      "performingOrganization",
-     "margin"
+     "margin",
+     "turns",
+     "tag"
     ],
     "summary": {
      "total": 4,
@@ -201546,7 +201550,9 @@
       "editable": true,
       "attributes": {
        "facility": "Pad 39",
-       "margin": "1.5 [1]"
+       "margin": "1.5 [1]",
+       "turns": "3",
+       "tag": "t"
       }
      },
      {
@@ -201582,7 +201588,9 @@
       "attributes": {
        "successCriteria": "boots",
        "facility": "Pad 39",
-       "margin": "1.5 [1]"
+       "margin": "1.5 [1]",
+       "turns": "3",
+       "tag": "t"
       }
      },
      {
@@ -201610,7 +201618,7 @@
    },
    "ok": true,
    "result": {
-    "text": "| Number | Id | Name | Satisfied by | Verification method | Verified by | Status | successCriteria | facility | phase | acceptanceRequirement | preflightAcceptance | performingOrganization | margin |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 |  | FlightRequirement | [0 of 1 usage] |  |  | not satisfied |  | Pad 39 |  |  |  |  | 1.5 [1] |\n| 2 | R1 | dispatchTime |  |  |  | not satisfied | 95% in \"60\" s, \\| piped |  | NasaSE::VerificationPhase::qualification | true |  |  |  |\n| 3 | R2 | boot |  |  |  | not satisfied | boots | Pad 39 |  |  |  |  | 1.5 [1] |\n| 4 | R3 | plain |  |  |  | not satisfied |  |  |  |  |  |  |  |\n"
+    "text": "| Number | Id | Name | Satisfied by | Verification method | Verified by | Status | successCriteria | facility | phase | acceptanceRequirement | preflightAcceptance | performingOrganization | margin | turns | tag |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 |  | FlightRequirement | [0 of 1 usage] |  |  | not satisfied |  | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |\n| 2 | R1 | dispatchTime |  |  |  | not satisfied | 95% in \"60\" s, \\| piped |  | NasaSE::VerificationPhase::qualification | true |  |  |  |  |  |\n| 3 | R2 | boot |  |  |  | not satisfied | boots | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |\n| 4 | R3 | plain |  |  |  | not satisfied |  |  |  |  |  |  |  |  |  |\n"
    }
   },
   {
@@ -201622,7 +201630,7 @@
    },
    "ok": true,
    "result": {
-    "text": "Number,Id,Name,Satisfied by,Verification method,Verified by,Status,successCriteria,facility,phase,acceptanceRequirement,preflightAcceptance,performingOrganization,margin\r\n1,,FlightRequirement,[0 of 1 usage],,,not satisfied,,Pad 39,,,,,1.5 [1]\r\n2,R1,dispatchTime,,,,not satisfied,\"95% in \"\"60\"\" s, | piped\",,NasaSE::VerificationPhase::qualification,true,,,\r\n3,R2,boot,,,,not satisfied,boots,Pad 39,,,,,1.5 [1]\r\n4,R3,plain,,,,not satisfied,,,,,,,\r\n"
+    "text": "Number,Id,Name,Satisfied by,Verification method,Verified by,Status,successCriteria,facility,phase,acceptanceRequirement,preflightAcceptance,performingOrganization,margin,turns,tag\r\n1,,FlightRequirement,[0 of 1 usage],,,not satisfied,,Pad 39,,,,,1.5 [1],3,t\r\n2,R1,dispatchTime,,,,not satisfied,\"95% in \"\"60\"\" s, | piped\",,NasaSE::VerificationPhase::qualification,true,,,,,\r\n3,R2,boot,,,,not satisfied,boots,Pad 39,,,,,1.5 [1],3,t\r\n4,R3,plain,,,,not satisfied,,,,,,,,,\r\n"
    }
   },
   {
@@ -201733,7 +201741,9 @@
      "acceptanceRequirement",
      "preflightAcceptance",
      "performingOrganization",
-     "margin"
+     "margin",
+     "turns",
+     "tag"
     ],
     "attributeColumns": [
      "successCriteria",
@@ -201742,7 +201752,9 @@
      "acceptanceRequirement",
      "preflightAcceptance",
      "performingOrganization",
-     "margin"
+     "margin",
+     "turns",
+     "tag"
     ],
     "summary": {
      "total": 4,
@@ -201771,7 +201783,9 @@
       "editable": true,
       "attributes": {
        "facility": "Pad 39",
-       "margin": "1.5 [1]"
+       "margin": "1.5 [1]",
+       "turns": "3",
+       "tag": "t"
       }
      },
      {
@@ -201807,7 +201821,9 @@
       "attributes": {
        "successCriteria": "boots",
        "facility": "Pad 39",
-       "margin": "1.5 [1]"
+       "margin": "1.5 [1]",
+       "turns": "3",
+       "tag": "t"
       }
      },
      {
@@ -201857,7 +201873,9 @@
      "acceptanceRequirement",
      "preflightAcceptance",
      "performingOrganization",
-     "margin"
+     "margin",
+     "turns",
+     "tag"
     ],
     "summary": {
      "total": 4,
@@ -201963,7 +201981,9 @@
      "acceptanceRequirement",
      "preflightAcceptance",
      "performingOrganization",
-     "margin"
+     "margin",
+     "turns",
+     "tag"
     ],
     "summary": {
      "total": 4,
@@ -202043,7 +202063,7 @@
     ]
    },
    "ok": false,
-   "error": "Unknown attribute column: nope. Available: successCriteria, facility, phase, acceptanceRequirement, preflightAcceptance, performingOrganization, margin."
+   "error": "Unknown attribute column: nope. Available: successCriteria, facility, phase, acceptanceRequirement, preflightAcceptance, performingOrganization, margin, turns, tag."
   },
   {
    "workspace": "crates/sysml-core/tests/golden/tools/attr-matrix",
@@ -202070,7 +202090,7 @@
    },
    "ok": true,
    "result": {
-    "text": "| Number | Id | Name | Satisfied by | Verification method | Verified by | Status | successCriteria | facility | phase | acceptanceRequirement | preflightAcceptance | performingOrganization | margin |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 |  | FlightRequirement | [0 of 1 usage] |  |  | not satisfied |  | Pad 39 |  |  |  |  | 1.5 [1] |\n| 2 | R1 | dispatchTime |  |  |  | not satisfied | 95% in \"60\" s, \\| piped |  | NasaSE::VerificationPhase::qualification | true |  |  |  |\n| 3 | R2 | boot |  |  |  | not satisfied | boots | Pad 39 |  |  |  |  | 1.5 [1] |\n| 4 | R3 | plain |  |  |  | not satisfied |  |  |  |  |  |  |  |\n"
+    "text": "| Number | Id | Name | Satisfied by | Verification method | Verified by | Status | successCriteria | facility | phase | acceptanceRequirement | preflightAcceptance | performingOrganization | margin | turns | tag |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 |  | FlightRequirement | [0 of 1 usage] |  |  | not satisfied |  | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |\n| 2 | R1 | dispatchTime |  |  |  | not satisfied | 95% in \"60\" s, \\| piped |  | NasaSE::VerificationPhase::qualification | true |  |  |  |  |  |\n| 3 | R2 | boot |  |  |  | not satisfied | boots | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |\n| 4 | R3 | plain |  |  |  | not satisfied |  |  |  |  |  |  |  |  |  |\n"
    }
   },
   {
