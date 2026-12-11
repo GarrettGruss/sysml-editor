@@ -26,6 +26,7 @@ const nameOf = (uri: string) => decodeURIComponent(uri.split(/[?#]/, 1)[0]!.spli
 
 export class VsCodeModelHost implements ModelHost {
   readonly index;
+  private readonly serverReader: boolean;
   /** Set by the extension once the service exists (undo entries call back into it). */
   service?: ModelService;
   /** With `sysml.core` rust: the server's edit planner (`model/plan`); the plans it returns are applied by `applyAndSave`. */
@@ -55,9 +56,15 @@ export class VsCodeModelHost implements ModelHost {
     readonly reader: ModelReader = model.index,
   ) {
     this.index = model.index;
+    this.serverReader = reader !== model.index;
   }
 
   async sync(): Promise<void> {
+    // With a server reader (sysml.core rust) the model follows the editors through document sync: wait for it, and leave the TypeScript index (which this would build) alone.
+    if (this.serverReader) {
+      await this.reader.settled();
+      return;
+    }
     for (const d of vscode.workspace.textDocuments) {
       if (d.isClosed || d.uri.scheme !== "file" || !d.uri.path.toLowerCase().endsWith(".sysml")) continue;
       const key = uriKey(d.uri);
