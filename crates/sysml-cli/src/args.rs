@@ -12,7 +12,7 @@ pub struct Cli {
     /// Workspace folder (default: current directory)
     #[arg(long, value_name = "DIR", global = true)]
     pub workspace: Option<PathBuf>,
-    /// Suppress text output on stdout
+    /// Terse output: print only the qualified name of the edited element (nothing for other commands)
     #[arg(short, long, global = true)]
     pub quiet: bool,
     #[command(subcommand)]
@@ -108,6 +108,18 @@ pub enum Command {
         /// Type of the new usage
         #[arg(long = "type", value_name = "TYPE")]
         ty: Option<String>,
+        /// Documentation text (`doc /* ... */`)
+        #[arg(long, value_name = "TEXT")]
+        doc: Option<String>,
+        /// Metadata, repeatable: `Name` or `#Name` (a tag), `Name:key=value;key=value` (an annotation)
+        #[arg(long, value_name = "SPEC")]
+        metadata: Vec<String>,
+        /// Value of an attribute usage (text, number or true/false)
+        #[arg(long, value_name = "VALUE")]
+        value: Option<String>,
+        /// Create a ref usage that cites an element (`ref item x : T;`)
+        #[arg(long = "ref")]
+        is_ref: bool,
         #[arg(long)]
         dry_run: bool,
         #[command(flatten)]

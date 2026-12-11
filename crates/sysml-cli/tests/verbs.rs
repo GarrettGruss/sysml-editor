@@ -140,6 +140,67 @@ fn create_dry_run_leaves_files_then_writes_and_updates_ids() {
 }
 
 #[test]
+fn create_takes_doc_metadata_value_and_ref() {
+    let ws = Ws::new("create-extras");
+    let meta_lib = "package L {\n  metadata def Cap;\n  metadata def Vision { attribute text : ScalarValues::String; }\n}\n";
+    std::fs::write(ws.0.join("l.sysml"), meta_lib).unwrap();
+    let (c, v) = ws.json(&[
+        "create",
+        "part def",
+        "Dispatcher",
+        "--in",
+        "P",
+        "--doc",
+        "Routes calls.",
+        "--metadata",
+        "#Cap",
+        "--metadata",
+        "Vision:text=Fast",
+    ]);
+    assert_eq!(c, 0, "{v}");
+    let text = ws.text();
+    assert!(text.contains("#Cap part def Dispatcher"), "{text}");
+    assert!(text.contains("Routes calls."), "{text}");
+    assert!(text.contains("@Vision"), "{text}");
+    let (c, v) = ws.json(&[
+        "create",
+        "attribute",
+        "id",
+        "--in",
+        "P::Vehicle",
+        "--value",
+        "NENA-i3",
+    ]);
+    assert_eq!(c, 0, "{v}");
+    assert!(ws.text().contains("attribute id = \"NENA-i3\""));
+    let (c, v) = ws.json(&[
+        "create",
+        "item",
+        "std",
+        "--in",
+        "P::Vehicle",
+        "--type",
+        "P::Engine",
+        "--ref",
+    ]);
+    assert_eq!(c, 0, "{v}");
+    assert!(ws.text().contains("ref item std"));
+    let (c, _, _) = ws.run(&["create", "part", "z", "--in", "P", "--metadata", "#"]);
+    assert_eq!(c, 2);
+}
+
+#[test]
+fn quiet_prints_only_the_created_qualified_name() {
+    let ws = Ws::new("create-quiet");
+    let (c, _, text) = ws.run(&["create", "part", "engine", "--in", "P::Vehicle", "--quiet"]);
+    assert_eq!(c, 0);
+    assert_eq!(text.trim(), "P::Vehicle::engine");
+    let (c, _, text) = ws.run(&["validate", "--quiet"]);
+    assert_eq!(c, 0);
+    assert_eq!(text.trim(), "");
+}
+
+#[test]
 fn create_refuses_with_exit_1() {
     let ws = Ws::new("create-refuse");
     let (c, v) = ws.json(&["create", "part", "x", "--in", "P::Nope"]);

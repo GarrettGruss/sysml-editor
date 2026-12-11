@@ -94,7 +94,11 @@ pub fn run(cli: &Cli) -> i32 {
             println!("{env}");
         }
         Format::Text => {
-            if !cli.quiet && !out.text.is_empty() {
+            if cli.quiet {
+                if let Some(qn) = quiet_name(&out.data) {
+                    println!("{qn}");
+                }
+            } else if !out.text.is_empty() {
                 println!("{}", out.text);
             }
             if let Some(e) = &out.error {
@@ -103,6 +107,14 @@ pub fn run(cli: &Cli) -> i32 {
         }
     }
     out.exit
+}
+
+/// The qualified name of the edited element, for `--quiet`.
+fn quiet_name(data: &serde_json::Value) -> Option<&str> {
+    data["element"]["qualifiedName"]
+        .as_str()
+        .or_else(|| data["created"]["qualifiedName"].as_str())
+        .or_else(|| data["qualifiedName"].as_str())
 }
 
 fn io_error(msg: String) -> Outcome {

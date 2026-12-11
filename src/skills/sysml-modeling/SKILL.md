@@ -16,13 +16,16 @@ The SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or
 
 ## CLI first, MCP for the live session
 
-Read and edit the model with the `sysml` command line (the release binary, installed with the installer; there is no npm package). It costs fewer tokens than the MCP tool schemas and works in a shell, in CI and in scripts. Each call goes to the running VS Code server of the workspace when there is one, so it sees unsaved edits; otherwise it runs on the files on disk. `sysml mcp status` says which case applies. With no live server (the default `sysml.core` = `typescript` publishes none, even with the editor open), CLI edits are written to the files on disk and the open editor reloads them; they do not go through the editor. The CLI reaches the live editor only with `sysml.core` set to `rust` in the VS Code settings (check `sysml mcp status`), and anything that needs the editor (DoDAF document generation with images) must go through MCP when it is `typescript`. Learn a command from `sysml <command> -h`, which ends with examples. Add `--format json` to get data back; a refusal exits 1 with the reason and changes nothing.
+Read and edit the model with the `sysml` command line (the release binary, installed with the installer; there is no npm package). It costs fewer tokens than the MCP tool schemas and works in a shell, in CI and in scripts. Each call goes to the running VS Code server of the workspace when there is one, so it sees unsaved edits; otherwise it runs on the files on disk. `sysml mcp status` says which case applies. With no live server (the default `sysml.core` = `typescript` publishes none, even with the editor open), CLI edits are written to the files on disk and the open editor reloads them; they do not go through the editor. The CLI reaches the live editor only with `sysml.core` set to `rust` in the VS Code settings (check `sysml mcp status`), and anything that needs the editor (DoDAF document generation with images) must go through MCP when it is `typescript`. Learn a command from `sysml <command> -h`, which ends with examples. The `create` verb also takes `--doc TEXT`, `--metadata SPEC` (repeatable: `#Name` or `Name` tags, `Name:key=value;key=value` annotates), `--value VALUE` (an attribute) and `--ref` (a ref usage). `--quiet` prints only the qualified name of the element an edit created (nothing for other commands), for scripts. Add `--format json` to get data back; a refusal exits 1 with the reason and changes nothing.
 
 ```
 sysml validate
 sysml query --name 'Engine*' --format json
 sysml query --qualified-name Vehicle::engine --format json
 sysml create part engine --in Vehicle --file model/vehicle.sysml --dry-run --format json
+sysml create 'part def' Dispatcher --in Ops --doc 'Routes calls.' --metadata '#OperationalPerformer' --quiet
+sysml create attribute id --in Standards::Nena --value NENA-i3
+sysml create item std --in Ops::Dispatcher --type Standards::Nena --ref
 sysml rename --qualified-name Vehicle::engine motor --dry-run --format json
 sysml delete --qualified-name Vehicle::engine --dry-run --format json
 sysml set --qualified-name Vehicle::engine type=Engine multiplicity=2
@@ -41,7 +44,7 @@ The sections below name the model tools; call each through `sysml tool NAME`, or
 ## Read before you write
 
 1. `sysml_list_files`: files, root packages, syntax errors. Fix or report files with errors first; edits to them are refused.
-2. `sysml_get_element_tree` (subtree by qualified name) and `sysml_get_element` for details, relationships, file and lines.
+2. `sysml_get_element_tree` (subtree by qualified name; unnamed connect, flow, satisfy and allocate statements carry a `summary` such as `connect a to b`, and `metadata` lists the tags and annotations on an element) and `sysml_get_element` for details, relationships, file and lines.
 3. `sysml_validate` for syntax errors and unresolved names.
 4. Requirements: `sysml_read_requirements_document`, `sysml_read_verification_matrix`.
 5. What the user is looking at: `sysml_get_editor_context` (the diagram selection, plus `tree`, `requirements` and `text` selections; `lastSurface` says which one the user used last, so "the selected X" means that one).
