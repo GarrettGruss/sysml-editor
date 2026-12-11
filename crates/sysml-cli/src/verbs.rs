@@ -339,6 +339,107 @@ fn delete(ws: &Path, t: &Target, force: bool, dry_run: bool, sel: &ServerSel) ->
     }
 }
 
+/// The optional `create` flags that map onto `sysml_create_element` arguments.
+pub struct CreateExtras<'a> {
+    pub doc: Option<&'a str>,
+    pub metadata: &'a [String],
+    pub value: Option<&'a str>,
+    pub value_raw: Option<&'a str>,
+    pub is_ref: bool,
+}
+
+/// Index of the first `:` that is not part of `::`.
+fn single_colon(s: &str) -> Option<usize> {
+    let b = s.as_bytes();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b':' {
+            if b.get(i + 1) == Some(&b':') {
+                i += 2;
+                continue;
+            }
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
+/// Split `k=v;k=v` at `;` outside double quotes.
+fn split_pairs(v: &str) -> Vec<String> {
+    let (mut out, mut cur, mut quoted) = (Vec::new(), String::new(), false);
+    for c in v.chars() {
+        match c {
+            '"' => {
+                quoted = !quoted;
+                cur.push(c);
+            }
+            ';' if !quoted => out.push(std::mem::take(&mut cur)),
+            _ => cur.push(c),
+        }
+    }
+    out.push(cur);
+    out.into_iter().filter(|p| !p.trim().is_empty()).collect()
+}
+
+/// `Name`, `#Name`, `Name:k=v;k=v` or `#Name:k=v` as a `{ name, hash?, values? }` entry. The name
+/// may be qualified (`Pkg::Name`); values are typed like `--value`, and a double-quoted value is
+/// text and may contain `;`.
+fn metadata_arg(spec: &str) -> Result<Value, String> {
+    let (head, vals) = match single_colon(spec) {
+        Some(i) => (&spec[..i], Some(&spec[i + 1..])),
+        None => (spec, None),
+    };
+    let (hash, name) = match head.strip_prefix('#') {
+        Some(n) => (true, n),
+        None => (vals.is_none(), head),
+    };
+    if name.trim().is_empty() {
+        return Err(format!("Metadata \"{spec}\" has no name."));
+    }
+    let mut o = Map::new();
+    o.insert("name".into(), json!(name.trim()));
+    if hash {
+        o.insert("hash".into(), json!(true));
+    }
+    if let Some(v) = vals {
+        let mut values = Map::new();
+        for pair in split_pairs(v) {
+            let Some((k, x)) = pair.split_once('=') else {
+                return Err(format!("Metadata value \"{pair}\" must be key=value."));
+            };
+            let x = x.trim();
+            let val = match x.strip_prefix('"').and_then(|r| r.strip_suffix('"')) {
+                Some(t) => json!(t),
+                None => value_arg(x),
+            };
+            values.insert(k.trim().to_string(), val);
+        }
+        o.insert("values".into(), Value::Object(values));
+    }
+    Ok(Value::Object(o))
+}
+
+/// An attribute value: a boolean, or a number only when its text round-trips exactly (no leading
+/// zeros, `+`, `-0` or exponent); anything else is text.
+fn value_arg(v: &str) -> Value {
+    if v == "true" || v == "false" {
+        return json!(v == "true");
+    }
+    if let Ok(n) = v.parse::<i64>() {
+        if n.to_string() == v {
+            return json!(n);
+        }
+    } else if !v.contains(['e', 'E', '+']) {
+        if let Some(n) = v.parse::<f64>().ok().filter(|f| f.is_finite()) {
+            if n.to_string() == v && v.contains('.') {
+                return json!(n);
+            }
+        }
+    }
+    json!(v)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn create(
     ws: &Path,
@@ -348,6 +449,7 @@ fn create(
     file: Option<&PathBuf>,
     id: Option<&str>,
     ty: Option<&str>,
+    extra: &CreateExtras,
     dry_run: bool,
     sel: &ServerSel,
 ) -> Outcome {
@@ -381,6 +483,28 @@ fn create(
     let mut input = json!({"owner": owner_qn, "kind": kind, "name": name});
     if let Some(t) = ty {
         input["type"] = json!(t);
+    }
+    if let Some(d) = extra.doc {
+        input["documentation"] = json!(d);
+    }
+    if !extra.metadata.is_empty() {
+        let mut list = Vec::new();
+        for m in extra.metadata {
+            match metadata_arg(m) {
+                Ok(v) => list.push(v),
+                Err(e) => return fail(EXIT_USAGE, e),
+            }
+        }
+        input["metadata"] = json!(list);
+    }
+    if let Some(v) = extra.value {
+        input["value"] = value_arg(v);
+    }
+    if let Some(r) = extra.value_raw {
+        input["value"] = json!({"raw": r});
+    }
+    if extra.is_ref {
+        input["ref"] = json!(true);
     }
     if let Some(o) = via_server(ws, sel, "sysml_create_element", &input, dry_run) {
         return o;
@@ -501,6 +625,11 @@ pub fn run(ws: &Path, cmd: &Command) -> Option<Outcome> {
             file,
             id,
             ty,
+            doc,
+            metadata,
+            value,
+            value_raw,
+            is_ref,
             dry_run,
             server,
         } => create(
@@ -511,6 +640,13 @@ pub fn run(ws: &Path, cmd: &Command) -> Option<Outcome> {
             file.as_ref(),
             id.as_deref(),
             ty.as_deref(),
+            &CreateExtras {
+                doc: doc.as_deref(),
+                metadata,
+                value: value.as_deref(),
+                value_raw: value_raw.as_deref(),
+                is_ref: *is_ref,
+            },
             *dry_run,
             server,
         ),

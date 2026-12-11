@@ -611,7 +611,8 @@
             "a_out",
             "acc.a"
            ]
-          }
+          },
+          "summary": "bind a_out = acc.a"
          },
          {
           "kind": "calc",
@@ -648,7 +649,8 @@
             "v_out",
             "vel.v"
            ]
-          }
+          },
+          "summary": "bind v_out = vel.v"
          },
          {
           "kind": "calc",
@@ -685,7 +687,8 @@
             "x_out",
             "pos.x"
            ]
-          }
+          },
+          "summary": "bind x_out = pos.x"
          }
         ]
        }
@@ -6259,7 +6262,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# DoDAF documents from a SysML v2 model\n\n## Alpha software: report what you find\n\nThe SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or draw, layouts that read badly, tools that refuse or return less than you need. Do not silently work around a deficiency. When you notice one, report it to the user in your final answer. File a GitHub issue on https://github.com/GarrettGruss/sysml-editor only if the user asks you to; never file one on your own. If the user asks:\n\n1. Search first (`gh issue list --repo GarrettGruss/sysml-editor --search \"<words>\"`); add a comment to a matching issue instead of opening a duplicate.\n2. Tell the user what you plan to file, since an issue is public.\n3. Title it `fix(<area>): …` or `feat(<area>): …`. In the body give the editor version, the current behavior, the expected behavior, and a minimal example: a small `.sysml` file and, for diagrams, the `.sysmld` file, plus the steps to see it.\n4. File with `gh issue create --repo GarrettGruss/sysml-editor`, then give the user the issue link and carry on with the task.\n\nRead and edit the model with the `sysml` command line, as the `sysml-modeling` skill teaches (it lists the `sysml_create_relationship` parameters per kind). Rarely needed detail is in the `sysml-dodaf-reference` skill (`sysml_guide` topic). `sysml_dodaf_generate` is a model tool, so run it with `sysml tool sysml_dodaf_generate --args '{\"root\":\"<package>\",\"plan\":true}' --format json` (or over MCP). `sysml_ui_command` needs the live VS Code session and is MCP-only. The CLI reaches the live editor only with `sysml.core` set to `rust` (check `sysml mcp status`); with `typescript` it edits the files on disk (the editor reloads them) and cannot draw diagram images, so generate the document with images over MCP in VS Code. A CLI generate that cannot draw images links none and returns a `notice`.\n\n## The idea\n\nThe generator never guesses. It picks elements only by metadata annotations from the DoDAF library (`DoDAF.sysml`) and reports what is missing. Tag first, plan, fill the gaps, then generate.\n\n## Steps\n\n1. **Library.** Call `sysml_dodaf_generate` with `addLibrary: true` (never overwrites; or ask the user to run `SysML: Add DoDAF Library`). No tool adds an import: the first DoDAF tag you add writes `private import DoDAF::*;` automatically. Check with `sysml_get_element` on the package or `sysml_validate` (an unresolved `DoDAF::` name means it is missing).\n2. **Tag.** Annotate elements, for example `#OperationalPerformer part dispatcher;`, `#OperationalActivity action HandleIncident { ... }`, `#System part callSystem : CallSystem;`. Put `@ArchitectureDescription { purpose = \"...\"; scope = \"...\"; dateModified = \"YYYY-MM-DD\"; }` (AV-1 shows `dateModified`; leave it out and the field is empty) in the root package and `@Vision { text = \"...\"; }` in each `#Capability`. Use `sysml_create_element`, `sysml_set_element_properties` (documentation) and `sysml_create_relationship` (`connection`, `message`, `succession`). Give every tagged element a `doc`.\n   - Tag and relate with the tools, never by hand-editing `.sysml`: `metadata` on `sysml_create_element` (`[{ name: \"Capability\", hash: true }]`) or `addMetadata` on `sysml_set_element_properties`; `sysml_create_relationship` kinds `allocate`, `flow`, `message`, `connection`. Tag a definition once (usages typed by it count). Avoid SysML keywords as names; use `ScalarValues::String` etc. for attribute types. More in the reference, \"Tagging details\".\n   - Messages and flows (OV-6c, SV-10c, SV-1, SV-2): own each `message` by a part that is, or contains, a tagged performer or system; put `flow`/`connection` statements in the part that owns both ends; create messages one at a time, in order; a flow and a message in one owner cannot share a name. Details: `sysml_guide` topic `sysml-dodaf-reference`, section \"Messages, flows and connections\".\n   - Give every usage a `doc`. Put the systems or performers in one `part def` container that owns their `connection`, `flow` and `message` statements, and declare one `part` typed by it. Details: reference, section \"Containers and documentation\".\n   - SV-4: link functions with a package-level `flow`, and allocate each function to its system. StdV-1: a `#Standard` item def cited by a `ref item` owned by a part def or part (never a package). Details: reference, section \"SV-4, StdV-1 and the `ref item` citation\".\n   - Write a `requirement` for every timing, throughput or count the input implies, with the value marked. Prefer TBR: when a defensible estimate exists (typical domain values count), write it and flag it TBR (\"within 10 s (TBR) after the call is answered\"), with the requirement's doc/rationale saying why it is a best estimate and what would resolve it. Use TBD only when there is no basis for any estimate (\"within TBD s\"); minimise TBDs. Never write an assumed value unmarked, and never leave a requirement qualitative-only. List every TBD/TBR to the user at the end. Writing checklist (NASA SE handbook App. C): \"shall\" is a requirement, \"will\" a fact or purpose, \"should\" a goal; form \"The <product> shall <verb> ...\" in active voice; one thought per requirement; say what, not how; positive statements (avoid \"shall not\"); tolerances on performance values (less than, ±); no unverifiable terms (fast, easy, adequate, sufficient, robust, user-friendly, as appropriate, etc., and/or, minimize/maximize, -ly words); each requirement has a rationale, a unique id and traces to a capability or parent. When the input states or implies a timing between two events (call answered to responder dispatched), write one end-to-end requirement with that exact start and end event (value TBR per the rule above); optional sub-requirements may allocate the budget. Model each direct exchange the input names between two parties as one `connection`, `flow` or `message` between them; an intermediary performer (a call taker) is allowed when the input implies one. Put measurable needs from the source in `requirement` elements (`sysml_create_requirement`) linked with `sysml_create_relationship` `kind: \"satisfy\"` to the system that meets them; keep `@Vision` for capability intent. CV-2 capability hierarchy uses `:>`.\n   - Tag per view: AV-1 `@ArchitectureDescription`; CV-1/CV-2 `@Capability`; OV-1/OV-2/OV-6c `@OperationalPerformer`; OV-4 `@Organization`; OV-5a/OV-5b `@OperationalActivity` (allocate each OV-5b activity to the operational performer that carries it out); SV-1/SV-2/SV-10c `@System`; SV-4 `@SystemFunction`; SV-5a `allocate <function> to <activity>;`; StdV-1 `@Standard`; DIV-2 `item def` with typed attributes. The reference has the full rules for each.\n3. **Plan.** Call `sysml_dodaf_generate` with `{ \"root\": \"<package>\", \"plan\": true }` (writes nothing). Read `missing`, `gaps`, each view's `status` and `notes`. Details: reference, \"Plan step in full\".\n4. **Fill the gaps.** Tag or document what is missing, or, when a view is intentionally empty, mark it with `@IntentionallyEmpty { viewId = \"OV-4\"; reason = \"...\"; }` (any element under the root; several views: `viewId = \"OV-4, StdV-1\"`, case ignored; the reason is reported on the view and all its gaps are dropped; an unknown id appears in `notes`, and a marked view that has content gets a note) and tell the user; plan again. Gaps now also cover a missing measurable requirement (a number with a unit), a missing Standard, SV-2 flows with no matching SV-4 function flow, and SV-4 flows that carry no item or one that does not match the functions they join. Do not invent content to silence a gap; ask the user. SV views need at least two systems joined by `connection` with flows and messages; decomposing the named system into the subsystems its functions imply is normal modelling, but standards, numbers (a best estimate flagged (TBR), or TBD only with no basis), requirements and values the input does not imply are not. An organization the domain clearly implies (a 911 PSAP or call centre) may be modelled for OV-4 and must be reported to the user as an assumption; otherwise leave OV-4 empty and say so. Details: reference, \"Gap handling in full\".\n5. **Generate.** Call `sysml_dodaf_generate` without `plan` (options `folder`, `views`, `format`, `overwrite`, `refresh`). It writes `docs/dodaf/<Root>.md`, images and `<Root>-<VIEW>.sysmld` diagrams; a file it did not write makes the call fail unless `overwrite: true`, which you set only when the user agrees. Details: reference, \"Generate step in full\".\n6. **Review.** Read the document and `sysml_read_diagram` for the diagrams. Check skipped or empty views, image notes such as \"image not exported\", and that tables say what the user meant. Report remaining gaps to the user.\n\n## Rules\n\n- The tool is refused in an untrusted workspace (`plan: true` still works). Tell the user to trust the workspace; do not look for a way around it.\n- Keep each view's diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) named consistently, e.g. `SV-4-<Function>`; sequence diagrams show only lifelines that send or receive a message. After creating diagrams, run `sysml_validate` and act on diagram-size warnings.\n- Folder paths are workspace-relative. Do not point `folder` at a directory holding files you want to keep: files the tool wrote are replaced and others are refused without `overwrite: true`.\n- Report editor deficiencies you hit (a view that cannot be drawn, a wrong table) to the user; file an issue only if they ask, as described above.\n"
+    "text": "# DoDAF documents from a SysML v2 model\n\n## Alpha software: report what you find\n\nThe SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or draw, layouts that read badly, tools that refuse or return less than you need. Do not silently work around a deficiency. When you notice one, report it to the user in your final answer. File a GitHub issue on https://github.com/GarrettGruss/sysml-editor only if the user asks you to; never file one on your own. If the user asks:\n\n1. Search first (`gh issue list --repo GarrettGruss/sysml-editor --search \"<words>\"`); add a comment to a matching issue instead of opening a duplicate.\n2. Tell the user what you plan to file, since an issue is public.\n3. Title it `fix(<area>): …` or `feat(<area>): …`. In the body give the editor version, the current behavior, the expected behavior, and a minimal example: a small `.sysml` file and, for diagrams, the `.sysmld` file, plus the steps to see it.\n4. File with `gh issue create --repo GarrettGruss/sysml-editor`, then give the user the issue link and carry on with the task.\n\nRead and edit the model with the `sysml` command line, as the `sysml-modeling` skill teaches (it lists the `sysml_create_relationship` parameters per kind). Rarely needed detail is in the `sysml-dodaf-reference` skill (`sysml_guide` topic). `sysml_dodaf_generate` is a model tool, so run it with `sysml tool sysml_dodaf_generate --args '{\"root\":\"<package>\",\"plan\":true}' --format json` (or over MCP). `sysml_ui_command` needs the live VS Code session and is MCP-only. The CLI reaches the live editor only with `sysml.core` set to `rust` (check `sysml mcp status`); with `typescript` it edits the files on disk (the editor reloads them) and cannot draw diagram images, so generate the document with images over MCP in VS Code. A CLI generate that cannot draw images links none and returns a `notice`.\n\n## The idea\n\nThe generator never guesses. It picks elements only by metadata annotations from the DoDAF library (`DoDAF.sysml`) and reports what is missing. Tag first, plan, fill the gaps, then generate.\n\n## Steps\n\n1. **Library.** Call `sysml_dodaf_generate` with `addLibrary: true` (never overwrites; or ask the user to run `SysML: Add DoDAF Library`). No tool adds an import: the first DoDAF tag you add writes `private import DoDAF::*;` automatically. Check with `sysml_get_element` on the package or `sysml_validate` (an unresolved `DoDAF::` name means it is missing).\n2. **Tag.** Annotate elements, for example `#OperationalPerformer part dispatcher;`, `#OperationalActivity action HandleIncident { ... }`, `#System part callSystem : CallSystem;`. Put `@ArchitectureDescription { purpose = \"...\"; scope = \"...\"; dateModified = \"YYYY-MM-DD\"; }` (AV-1 shows `dateModified`; leave it out and the field is empty) in the root package (name that package after the system, for example `EmergencyDispatch`, not `Model`) and `@Vision { text = \"...\"; }` in each `#Capability`. Use `sysml_create_element`, `sysml_set_element_properties` (documentation) and `sysml_create_relationship` (`connection`, `message`, `succession`). Give every tagged element a `doc`.\n   - Tag and relate with the tools, never by hand-editing `.sysml`: `metadata` on `sysml_create_element` (`[{ name: \"Capability\", hash: true }]`) or `addMetadata` on `sysml_set_element_properties`; `sysml_create_relationship` kinds `allocate`, `flow`, `message`, `connection`. Tag a definition once (usages typed by it count). Avoid SysML keywords as names; use `ScalarValues::String` etc. for attribute types. More in the reference, \"Tagging details\".\n   - Messages and flows (OV-6c, SV-10c, SV-1, SV-2): own each `message` by a part that is, or contains, a tagged performer or system; put `flow`/`connection` statements in the part that owns both ends; create messages one at a time, in order; a flow and a message in one owner cannot share a name. Details: `sysml_guide` topic `sysml-dodaf-reference`, section \"Messages, flows and connections\".\n   - Give every usage a `doc`. Put the systems or performers in one `part def` container that owns their `connection`, `flow` and `message` statements, and declare one `part` typed by it. Details: reference, section \"Containers and documentation\".\n   - SV-4: link functions with a package-level `flow`, and allocate each function to its system. StdV-1: a `#Standard` item def cited by a `ref item` owned by a part def or part (never a package). Details: reference, section \"SV-4, StdV-1 and the `ref item` citation\".\n   - Write a `requirement` for every timing, throughput or count the input implies, with the value marked. Prefer TBR: when a defensible estimate exists (typical domain values count), write it and flag it TBR (\"within 10 s (TBR) after the call is answered\"), with the requirement's doc/rationale saying why it is a best estimate and what would resolve it. Use TBD only when there is no basis for any estimate (\"within TBD s\"); minimise TBDs. Never write an assumed value unmarked, and never leave a requirement qualitative-only. List every TBD/TBR to the user at the end. Writing checklist (NASA SE handbook App. C): \"shall\" is a requirement, \"will\" a fact or purpose, \"should\" a goal; form \"The <product> shall <verb> ...\" in active voice; one thought per requirement; say what, not how; positive statements (avoid \"shall not\"); tolerances on performance values (less than, ±); no unverifiable terms (fast, easy, adequate, sufficient, robust, user-friendly, as appropriate, etc., and/or, minimize/maximize, -ly words); each requirement has a rationale, a unique id and traces to a capability or parent. When the input states or implies a timing between two events (call answered to responder dispatched), write one end-to-end requirement with that exact start and end event (value TBR per the rule above); optional sub-requirements may allocate the budget; link each sub-budget requirement to the end-to-end requirement with a model relation (`derivation`, or `subrequirement`), and trace each requirement to the capability it supports with a model relation (`dependency` or `satisfy`), not only in its text. Model each direct exchange the input names between two parties as one `connection`, `flow` or `message` between them; an intermediary performer (a call taker) is allowed when the input implies one. Put measurable needs from the source in `requirement` elements (`sysml_create_requirement`) linked with `sysml_create_relationship` `kind: \"satisfy\"` to the system that meets them; keep `@Vision` for capability intent. CV-2 capability hierarchy uses `:>`.\n   - Tag per view: AV-1 `@ArchitectureDescription`; CV-1/CV-2 `@Capability`; OV-1/OV-2/OV-6c `@OperationalPerformer`; OV-4 `@Organization`; OV-5a/OV-5b `@OperationalActivity` (allocate each OV-5b activity to the operational performer that carries it out); SV-1/SV-2/SV-10c `@System`; SV-4 `@SystemFunction`; SV-5a `allocate <function> to <activity>;`; StdV-1 `@Standard`; DIV-2 `item def` with typed attributes. The reference has the full rules for each.\n3. **Plan.** Call `sysml_dodaf_generate` with `{ \"root\": \"<package>\", \"plan\": true }` (writes nothing). Read `missing`, `gaps`, each view's `status` and `notes`. Details: reference, \"Plan step in full\".\n4. **Fill the gaps.** Tag or document what is missing, or, when a view is intentionally empty, mark it with `@IntentionallyEmpty { viewId = \"OV-4\"; reason = \"...\"; }` (any element under the root; several views: `viewId = \"OV-4, StdV-1\"`, case ignored; the reason is reported on the view and all its gaps are dropped; an unknown id appears in `notes`, and a marked view that has content gets a note) and tell the user; plan again. Gaps now also cover a missing measurable requirement (a number with a unit), a missing Standard, SV-2 flows with no matching SV-4 function flow, and SV-4 flows that carry no item or one that does not match the functions they join. Do not invent content to silence a gap; ask the user. SV views need at least two systems joined by `connection` with flows and messages; decomposing the named system into the subsystems its functions imply is normal modelling, but standards, numbers (a best estimate flagged (TBR), or TBD only with no basis), requirements and values the input does not imply are not. An organization the domain clearly implies (a 911 PSAP or call centre) may be modelled for OV-4 and must be reported to the user as an assumption; otherwise leave OV-4 empty and say so. Details: reference, \"Gap handling in full\".\n5. **Generate.** Call `sysml_dodaf_generate` without `plan` (options `folder`, `views`, `format`, `overwrite`, `refresh`). It writes `docs/dodaf/<Root>.md`, images and `<Root>-<VIEW>.sysmld` diagrams; a file it did not write makes the call fail unless `overwrite: true`, which you set only when the user agrees. Details: reference, \"Generate step in full\".\n6. **Review.** Read the document and `sysml_read_diagram` for the diagrams. Check skipped or empty views, image notes such as \"image not exported\", and that tables say what the user meant. Report remaining gaps to the user.\n\n## Rules\n\n- The tool is refused in an untrusted workspace (`plan: true` still works). Tell the user to trust the workspace; do not look for a way around it.\n- Keep each view's diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) named consistently, e.g. `SV-4-<Function>`; sequence diagrams show only lifelines that send or receive a message. After creating diagrams, run `sysml_validate` and act on diagram-size warnings.\n- Folder paths are workspace-relative. Do not point `folder` at a directory holding files you want to keep: files the tool wrote are replaced and others are refused without `overwrite: true`.\n- Report editor deficiencies you hit (a view that cannot be drawn, a wrong table) to the user; file an issue only if they ask, as described above.\n"
    }
   },
   {
@@ -6281,7 +6284,7 @@
    },
    "ok": true,
    "result": {
-    "text": "# SysML modeling with the SysML Editor tools\n\n## Alpha software: report what you find\n\nThe SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or draw, layouts that read badly, tools that refuse or return less than you need. Do not silently work around a deficiency. When you notice one, report it to the user in your final answer. File a GitHub issue on https://github.com/GarrettGruss/sysml-editor only if the user asks you to; never file one on your own. If the user asks:\n\n1. Search first (`gh issue list --repo GarrettGruss/sysml-editor --search \"<words>\"`); add a comment to a matching issue instead of opening a duplicate.\n2. Tell the user what you plan to file, since an issue is public.\n3. Title it `fix(<area>): …` or `feat(<area>): …`. In the body give the editor version, the current behavior, the expected behavior, and a minimal example: a small `.sysml` file and, for diagrams, the `.sysmld` file, plus the steps to see it.\n4. File with `gh issue create --repo GarrettGruss/sysml-editor`, then give the user the issue link and carry on with the task.\n\n## CLI first, MCP for the live session\n\nRead and edit the model with the `sysml` command line (the release binary, installed with the installer; there is no npm package). It costs fewer tokens than the MCP tool schemas and works in a shell, in CI and in scripts. Each call goes to the running VS Code server of the workspace when there is one, so it sees unsaved edits; otherwise it runs on the files on disk. `sysml mcp status` says which case applies. With no live server (the default `sysml.core` = `typescript` publishes none, even with the editor open), CLI edits are written to the files on disk and the open editor reloads them; they do not go through the editor. The CLI reaches the live editor only with `sysml.core` set to `rust` in the VS Code settings (check `sysml mcp status`), and anything that needs the editor (DoDAF document generation with images) must go through MCP when it is `typescript`. Learn a command from `sysml <command> -h`, which ends with examples. Add `--format json` to get data back; a refusal exits 1 with the reason and changes nothing.\n\n```\nsysml validate\nsysml query --name 'Engine*' --format json\nsysml query --qualified-name Vehicle::engine --format json\nsysml create part engine --in Vehicle --file model/vehicle.sysml --dry-run --format json\nsysml rename --qualified-name Vehicle::engine motor --dry-run --format json\nsysml delete --qualified-name Vehicle::engine --dry-run --format json\nsysml set --qualified-name Vehicle::engine type=Engine multiplicity=2\nsysml relate satisfy --from Vehicle --to Reqs::MaxMass --dry-run\nsysml tool sysml_relationship_kinds --args '{\"source\":\"Vehicle::engine\",\"target\":\"Vehicle::transmission\"}' --format json\n```\n\n- `sysml tool NAME --args JSON` (or `--args-file FILE`) reaches every model tool named below, so any `sysml_*` tool in this skill has a CLI form. Pass `--format json` to get the tool output unchanged. The `sysml_ui_*` tools, `sysml_get_editor_context` and screenshots need the live editor and are MCP-only; `sysml tool NAME` refuses them with exit 2.\n- Preview with `--dry-run` (`create`, `rename`, `delete`, `set`, `relate`) before you write.\n- If two VS Code windows serve one folder the command fails with exit 4 and lists them; choose with `--pid PID`, `--prefer-dev` or `SYSML_SERVER_PID`. `sysml mcp status` lists the live servers.\n- `sysml skills -p` installs these skills into `./.claude/skills` (`-d DIR` for another folder, `-f` to overwrite, `-n` to preview).\n- Clients without a shell use the MCP server instead: `sysml mcp` (stdio; `sysml mcp install` registers it with Claude Code; `--workspace <absolute folder>` picks a workspace). If it prints `VS Code must be open on this workspace`, ask the user to open that folder.\n\nThe sections below name the model tools; call each through `sysml tool NAME`, or directly over MCP.\n\n## Read before you write\n\n1. `sysml_list_files`: files, root packages, syntax errors. Fix or report files with errors first; edits to them are refused.\n2. `sysml_get_element_tree` (subtree by qualified name) and `sysml_get_element` for details, relationships, file and lines.\n3. `sysml_validate` for syntax errors and unresolved names.\n4. Requirements: `sysml_read_requirements_document`, `sysml_read_verification_matrix`.\n5. What the user is looking at: `sysml_get_editor_context` (the diagram selection, plus `tree`, `requirements` and `text` selections; `lastSurface` says which one the user used last, so \"the selected X\" means that one).\n\n## Edit the model\n\nThe Properties view in the SysML sidebar shows and edits the selected element (name, type, multiplicity, documentation, relationships; inherited features are read-only with a Redefine button); there is no tool for the panel, because `sysml_set_element_properties` edits the same fields.\n\nWrite tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_duplicate_element`, `sysml_export_package`, `sysml_add_case_member`, `sysml_create_variation`, `sysml_set_variant`, `sysml_requirement_part`, `sysml_set_visibility`, `sysml_set_element_properties`, `sysml_create_relationship`, `sysml_set_transition`, `sysml_repair_element`, `sysml_create_requirement`, `sysml_find_replace`.\n\n- Bulk text changes: `sysml_find_replace` previews by default (names only; `scope: documentation` or `both` is opt-in) and applies as one edit with `apply: true`. Preview first; a name clash refuses the whole replace.\n\n- The element a tool targets is `qualifiedName` in most tools; `sysml_get_element_tree` calls it `root`, and `sysml_delete_element`, `sysml_rename_element` and a few others call it `element`. Keep those names; every one of them also accepts `qualifiedName` as an alias.\n- Write a requirement for every timing, rate or quantity the input implies (`sysml_create_requirement`), preferring a TBR-flagged estimate over TBD, as the `sysml-dodaf` skill describes, and report them to the user. Model a direct exchange the input names as one relationship between those two parts; an intermediary performer (a call taker between caller and dispatcher) is allowed when the input implies one.\n- Each call is one edit, saved at once to the `.sysml` files, with no approval prompt. Do not repeat an edit after a failed save; read `filesChanged`, `filesSaved`, `filesNotSaved` in the result.\n- A refusal is an error with a reason and nothing changed (syntax errors in the file, library content, a kind not allowed for the owner, a duplicate name, an untrusted workspace).\n- A feature a usage only inherits from its definition cannot be changed from the usage. The error names the declaring definition; use that definition's qualified name instead. A usage can instead redefine an inherited feature in its own body with `sysml_redefine_feature` (`usage`, `feature`, optional `type`, `multiplicity`, `value`): it inserts `:>> name;` into the usage and leaves the definition unchanged. `sysml_get_element` lists a usage's `inheritedFeatures`.\n- Tag and annotate with tools, not file edits: `metadata` on `sysml_create_element` and `addMetadata`/`removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `sysml_create_relationship` kinds `allocate` and `flow` (with `itemType`, `name`, `documentation`) write allocations and item flows (both, and `connection`, take `metadata` such as `[{ name: \"OperationalExchange\", hash: true }]`); `value` on `sysml_create_element` / `sysml_set_element_properties` sets an attribute value (`attribute id = \"x\";`); `ref: true` on `sysml_create_element` adds a ref usage citing an element.\n- Requirement parts: `sysml_requirement_part` adds `require` or `assume` constraints (`expression`), a `stakeholder` that refers to an existing part usage (`partUsage`; anything else is refused) or a framed `concern`, and removes them with `op: \"remove\"`.\n- Occurrences and variability: `sysml_create_element` kinds `timeslice` and `snapshot` (members of an occurrence, item or part); `sysml_create_variation` creates `variation` elements with variants, adds variants, or marks an element; `sysml_set_variant` chooses a variant in a usage (`part :>> engine = engine::four;`) and never edits the definition of the variation point.\n- Use cases: `sysml_create_element` kinds `use case def` and `use case`; `sysml_add_case_member` adds an `actor` or the one `subject` (`subject s : S;`, `actor a : A;`); `sysml_create_relationship` kind `include` writes `include use case i : U;` in the including use case (target a use case definition).\n- Pass `diagram` to a create tool to place the new node on a diagram in the same operation.\n- `sysml_create_relationship` parameters by `kind` (all values are qualified names; names the tool cannot resolve are refused with the reason):\n\n  | kind | parameters | meaning |\n  |---|---|---|\n  | `connection`, `interface`, `binding` | `owner`, `source`, `target` | ends are features of `owner`; `owner` is required |\n  | `specialization` | `source`, `target` | `source` is the specializing definition, `target` the one it specializes |\n  | `dependency`, `subsetting`, `allocate`, `include` | `source`, `target` | `allocate`: function to the system or activity it is allocated to |\n  | `satisfy` | `requirement`, `by`, optional `owner` | CLI `sysml relate satisfy --from <by> --to <requirement>` |\n  | `verify` | `requirement`, `verificationCase` or `newVerificationCase` | |\n  | `derivation` | `original`, `derived` (list) | |\n  | `succession`, `transition` | `owner`, `source`, `target`, optional `guard`; transition also `trigger`, `effect` | `source`/`target` may be `start` or `done` |\n  | `message` | `owner`, `from`, `to`, optional `name`, `itemType` | `from` and `to` are bare member names of `owner` |\n  | `flow` | `owner`, `from`, `to`, optional `itemType`, `name`, `documentation` | `from` and `to` are feature paths inside `owner` |\n\n  `connection`, `flow` and `allocate` also take `metadata`; any kind takes `diagram` to place the edge. The kind is `connection`, never `connect`.\n- Specialization: make `part def Car :> Vehicle` with `sysml_create_relationship` `{ kind: \"specialization\", source: \"M::Car\", target: \"M::Vehicle\" }` (CLI: `sysml relate specialization --from M::Car --to M::Vehicle`); `sysml_create_element` has no parameter for it.\n- Before `sysml_create_relationship` on a pair you are unsure about, `sysml_relationship_kinds { source, target }` (read-only) lists the valid kinds and the reason for each refused one.\n- Unnamed statements (succession, transition, message, dependency, satisfy, derivation, connection; also for `sysml_delete_element`) are addressed by the `statement` locator and `fingerprint` from `sysml_read_diagram`.\n- `sysml_delete_element` deletes from the model. `sysml_remove_from_diagram` only removes a node from a diagram.\n\n## Diagrams\n\n- `sysml_list_diagrams`, `sysml_read_diagram` (add `includeImage: true` for a PNG), `sysml_create_diagram` (kinds: general, interconnection, requirements, actionFlow, stateTransition, sequence), `sysml_add_to_diagram`, `sysml_remove_from_diagram`, `sysml_layout_diagram` (optional `direction`: `down` or `right`), `sysml_diagram_view` (hide, show, fade, pin nodes; icons; inherited members; expose a package, optionally recursive; frame, banner and node style; view state only).\n- Diagram edits to an open diagram stay unsaved and undoable; a model edit never saves a diagram's layout.\n- Keep each diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) and name them consistently, e.g. `SV-4-<Function>`.\n- In a sequence diagram include only lifelines that send or receive a message.\n- A requirements diagram with many `satisfy` edges can exceed 20 elements: make one diagram per satisfying subsystem or per requirement group, each showing its requirements, the satisfiers and the edges between them.\n- After creating diagrams, run `sysml_validate` and act on any diagram-size warning (over 20 elements, oversized layout, idle lifelines) by splitting or trimming.\n\n## Verify\n\nAfter every edit: `sysml_validate`, then `sysml_get_element` (or `sysml_read_diagram`) on the changed element and check name, type, multiplicity and the `filesChanged` list. Report what you read, not what you assumed.\n"
+    "text": "# SysML modeling with the SysML Editor tools\n\n## Alpha software: report what you find\n\nThe SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or draw, layouts that read badly, tools that refuse or return less than you need. Do not silently work around a deficiency. When you notice one, report it to the user in your final answer. File a GitHub issue on https://github.com/GarrettGruss/sysml-editor only if the user asks you to; never file one on your own. If the user asks:\n\n1. Search first (`gh issue list --repo GarrettGruss/sysml-editor --search \"<words>\"`); add a comment to a matching issue instead of opening a duplicate.\n2. Tell the user what you plan to file, since an issue is public.\n3. Title it `fix(<area>): …` or `feat(<area>): …`. In the body give the editor version, the current behavior, the expected behavior, and a minimal example: a small `.sysml` file and, for diagrams, the `.sysmld` file, plus the steps to see it.\n4. File with `gh issue create --repo GarrettGruss/sysml-editor`, then give the user the issue link and carry on with the task.\n\n## CLI first, MCP for the live session\n\nRead and edit the model with the `sysml` command line (the release binary, installed with the installer; there is no npm package). It costs fewer tokens than the MCP tool schemas and works in a shell, in CI and in scripts. Each call goes to the running VS Code server of the workspace when there is one, so it sees unsaved edits; otherwise it runs on the files on disk. `sysml mcp status` says which case applies. With no live server (the default `sysml.core` = `typescript` publishes none, even with the editor open), CLI edits are written to the files on disk and the open editor reloads them; they do not go through the editor. The CLI reaches the live editor only with `sysml.core` set to `rust` in the VS Code settings (check `sysml mcp status`), and anything that needs the editor (DoDAF document generation with images) must go through MCP when it is `typescript`. Learn a command from `sysml <command> -h`, which ends with examples. The `create` verb also takes `--doc TEXT`, `--metadata SPEC` (repeatable: `#Name`, `Pkg::Name` or `Name` tags; `Name:key=value;key=value` annotates, values typed like `--value`, a \"double-quoted\" value is text and may hold `;`), `--value VALUE` (an attribute: true/false or an exactly written number is typed, anything else is text), `--value-raw TEXT` (source text such as `10 [kg]` or an enum literal) and `--ref` (a ref usage). `--quiet` prints only the qualified name of the element that create, rename, delete, set or relate edited (nothing for other commands), for scripts. Add `--format json` to get data back; a refusal exits 1 with the reason and changes nothing.\n\n```\nsysml validate\nsysml query --name 'Engine*' --format json\nsysml query --qualified-name Vehicle::engine --format json\nsysml create part engine --in Vehicle --file model/vehicle.sysml --dry-run --format json\nsysml create 'part def' Dispatcher --in Ops --doc 'Routes calls.' --metadata '#OperationalPerformer' --quiet\nsysml create attribute id --in Standards::Nena --value NENA-i3\nsysml create item std --in Ops::Dispatcher --type Standards::Nena --ref\nsysml rename --qualified-name Vehicle::engine motor --dry-run --format json\nsysml delete --qualified-name Vehicle::engine --dry-run --format json\nsysml set --qualified-name Vehicle::engine type=Engine multiplicity=2\nsysml relate satisfy --from Vehicle --to Reqs::MaxMass --dry-run\nsysml tool sysml_relationship_kinds --args '{\"source\":\"Vehicle::engine\",\"target\":\"Vehicle::transmission\"}' --format json\n```\n\n- `sysml tool NAME --args JSON` (or `--args-file FILE`) reaches every model tool named below, so any `sysml_*` tool in this skill has a CLI form. Pass `--format json` to get the tool output unchanged. The `sysml_ui_*` tools, `sysml_get_editor_context` and screenshots need the live editor and are MCP-only; `sysml tool NAME` refuses them with exit 2.\n- Preview with `--dry-run` (`create`, `rename`, `delete`, `set`, `relate`) before you write.\n- If two VS Code windows serve one folder the command fails with exit 4 and lists them; choose with `--pid PID`, `--prefer-dev` or `SYSML_SERVER_PID`. `sysml mcp status` lists the live servers.\n- `sysml skills -p` installs these skills into `./.claude/skills` (`-d DIR` for another folder, `-f` to overwrite, `-n` to preview).\n- Clients without a shell use the MCP server instead: `sysml mcp` (stdio; `sysml mcp install` registers it with Claude Code; `--workspace <absolute folder>` picks a workspace). If it prints `VS Code must be open on this workspace`, ask the user to open that folder.\n\nThe sections below name the model tools; call each through `sysml tool NAME`, or directly over MCP.\n\n## Read before you write\n\n1. `sysml_list_files`: files, root packages, syntax errors. Fix or report files with errors first; edits to them are refused.\n2. `sysml_get_element_tree` (subtree by qualified name; unnamed connect, flow, satisfy and allocate statements carry a `summary` such as `connect a to b`, and `metadata` lists the tags and annotations on an element) and `sysml_get_element` for details, relationships, file and lines.\n3. `sysml_validate` for syntax errors and unresolved names.\n4. Requirements: `sysml_read_requirements_document`, `sysml_read_verification_matrix`.\n5. What the user is looking at: `sysml_get_editor_context` (the diagram selection, plus `tree`, `requirements` and `text` selections; `lastSurface` says which one the user used last, so \"the selected X\" means that one).\n\n## Edit the model\n\nThe Properties view in the SysML sidebar shows and edits the selected element (name, type, multiplicity, documentation, relationships; inherited features are read-only with a Redefine button); there is no tool for the panel, because `sysml_set_element_properties` edits the same fields.\n\nWrite tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_element`, `sysml_duplicate_element`, `sysml_export_package`, `sysml_add_case_member`, `sysml_create_variation`, `sysml_set_variant`, `sysml_requirement_part`, `sysml_set_visibility`, `sysml_set_element_properties`, `sysml_create_relationship`, `sysml_set_transition`, `sysml_repair_element`, `sysml_create_requirement`, `sysml_find_replace`.\n\n- Bulk text changes: `sysml_find_replace` previews by default (names only; `scope: documentation` or `both` is opt-in) and applies as one edit with `apply: true`. Preview first; a name clash refuses the whole replace.\n\n- The element a tool targets is `qualifiedName` in most tools; `sysml_get_element_tree` calls it `root`, and `sysml_delete_element`, `sysml_rename_element` and a few others call it `element`. Keep those names; every one of them also accepts `qualifiedName` as an alias.\n- Write a requirement for every timing, rate or quantity the input implies (`sysml_create_requirement`), preferring a TBR-flagged estimate over TBD, as the `sysml-dodaf` skill describes, and report them to the user. Model a direct exchange the input names as one relationship between those two parts; an intermediary performer (a call taker between caller and dispatcher) is allowed when the input implies one.\n- Name the root package after the system being modeled (`EmergencyDispatch`, `PatientMonitor`), not `Model`; it becomes the title of generated documents.\n- An activity (`action def` or `action`) does not need a `done` succession: the validator does not ask for one and no tool adds one. Add `succession` from the last action to `done` (`sysml_create_relationship`, `target: \"done\"`) only when the flow should show an explicit end node in a diagram.\n- Requirement traceability is by model relation, not text alone: link each sub-budget requirement to the end-to-end requirement it divides with `sysml_create_relationship` kind `derivation` (or make it a `subrequirement` of it), and trace a requirement to the capability it supports with a relation (`dependency` or `satisfy`), not only a mention in its text or doc.\n- `satisfy` adds a wildcard `private import Pkg::*;` of the requirement's package when that does not change how existing names resolve (later requirements of that package then need no import); otherwise it falls back to a single-element `private import Pkg::Req;` per requirement. Do not add imports by hand.\n- Each call is one edit, saved at once to the `.sysml` files, with no approval prompt. Do not repeat an edit after a failed save; read `filesChanged`, `filesSaved`, `filesNotSaved` in the result.\n- A refusal is an error with a reason and nothing changed (syntax errors in the file, library content, a kind not allowed for the owner, a duplicate name, an untrusted workspace).\n- A feature a usage only inherits from its definition cannot be changed from the usage. The error names the declaring definition; use that definition's qualified name instead. A usage can instead redefine an inherited feature in its own body with `sysml_redefine_feature` (`usage`, `feature`, optional `type`, `multiplicity`, `value`): it inserts `:>> name;` into the usage and leaves the definition unchanged. `sysml_get_element` lists a usage's `inheritedFeatures`.\n- Tag and annotate with tools, not file edits: `metadata` on `sysml_create_element` and `addMetadata`/`removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `sysml_create_relationship` kinds `allocate` and `flow` (with `itemType`, `name`, `documentation`) write allocations and item flows (both, and `connection`, take `metadata` such as `[{ name: \"OperationalExchange\", hash: true }]`); `hash: true` writes a bare `#Tag` and takes no `values` (the call is refused if both are given), while `values` need `hash` left out or false and write an `@Annotation { attr = value; }`; `value` on `sysml_create_element` / `sysml_set_element_properties` sets an attribute value (`attribute id = \"x\";`); `ref: true` on `sysml_create_element` adds a ref usage citing an element.\n- Requirement parts: `sysml_requirement_part` adds `require` or `assume` constraints (`expression`), a `stakeholder` that refers to an existing part usage (`partUsage`; anything else is refused) or a framed `concern`, and removes them with `op: \"remove\"`.\n- Occurrences and variability: `sysml_create_element` kinds `timeslice` and `snapshot` (members of an occurrence, item or part); `sysml_create_variation` creates `variation` elements with variants, adds variants, or marks an element; `sysml_set_variant` chooses a variant in a usage (`part :>> engine = engine::four;`) and never edits the definition of the variation point.\n- Use cases: `sysml_create_element` kinds `use case def` and `use case`; `sysml_add_case_member` adds an `actor` or the one `subject` (`subject s : S;`, `actor a : A;`); `sysml_create_relationship` kind `include` writes `include use case i : U;` in the including use case (target a use case definition).\n- Pass `diagram` to a create tool to place the new node on a diagram in the same operation.\n- `sysml_create_relationship` parameters by `kind` (all values are qualified names; names the tool cannot resolve are refused with the reason):\n\n  | kind | parameters | meaning |\n  |---|---|---|\n  | `connection`, `interface`, `binding` | `owner`, `source`, `target` | ends are features of `owner`; `owner` is required |\n  | `specialization` | `source`, `target` | `source` is the specializing definition, `target` the one it specializes |\n  | `dependency`, `subsetting`, `allocate`, `include` | `source`, `target` | `allocate`: function to the system or activity it is allocated to |\n  | `satisfy` | `requirement`, `by`, optional `owner` | CLI `sysml relate satisfy --from <by> --to <requirement>` |\n  | `verify` | `requirement`, `verificationCase` or `newVerificationCase` | |\n  | `derivation` | `original`, `derived` (list) | |\n  | `succession`, `transition` | `owner`, `source`, `target`, optional `guard`; transition also `trigger`, `effect` | `source`/`target` may be `start` or `done` |\n  | `message` | `owner`, `from`, `to`, optional `name`, `itemType` | `from` and `to` are bare member names of `owner` |\n  | `flow` | `owner`, `from`, `to`, optional `itemType`, `name`, `documentation` | `from` and `to` are feature paths inside `owner` |\n\n  `connection`, `flow` and `allocate` also take `metadata`; any kind takes `diagram` to place the edge. The kind is `connection`, never `connect`.\n- Specialization: make `part def Car :> Vehicle` with `sysml_create_relationship` `{ kind: \"specialization\", source: \"M::Car\", target: \"M::Vehicle\" }` (CLI: `sysml relate specialization --from M::Car --to M::Vehicle`); `sysml_create_element` has no parameter for it.\n- Before `sysml_create_relationship` on a pair you are unsure about, `sysml_relationship_kinds { source, target }` (read-only) lists the valid kinds and the reason for each refused one.\n- Unnamed statements (succession, transition, message, dependency, satisfy, derivation, connection; also for `sysml_delete_element`) are addressed by the `statement` locator and `fingerprint` from `sysml_read_diagram`.\n- `sysml_delete_element` deletes from the model. `sysml_remove_from_diagram` only removes a node from a diagram.\n\n## Diagrams\n\n- `sysml_list_diagrams`, `sysml_read_diagram` (add `includeImage: true` for a PNG), `sysml_create_diagram` (kinds: general, interconnection, requirements, actionFlow, stateTransition, sequence), `sysml_add_to_diagram`, `sysml_remove_from_diagram`, `sysml_layout_diagram` (optional `direction`: `down` or `right`), `sysml_diagram_view` (hide, show, fade, pin nodes; icons; inherited members; expose a package, optionally recursive; frame, banner and node style; view state only).\n- Diagram edits to an open diagram stay unsaved and undoable; a model edit never saves a diagram's layout.\n- Keep each diagram to about 20 elements. Split a complex view into sub-diagrams (per subsystem, per operational activity, per scenario) and name them consistently, e.g. `SV-4-<Function>`.\n- In a sequence diagram include only lifelines that send or receive a message.\n- A requirements diagram with many `satisfy` edges can exceed 20 elements: make one diagram per satisfying subsystem or per requirement group, each showing its requirements, the satisfiers and the edges between them.\n- After creating diagrams, run `sysml_validate` and act on any diagram-size warning (over 20 elements, oversized layout, idle lifelines) by splitting or trimming.\n\n## Verify\n\nAfter every edit: `sysml_validate`, then `sysml_get_element` (or `sysml_read_diagram`) on the changed element and check name, type, multiplicity and the `filesChanged` list. Report what you read, not what you assumed.\n"
    }
   },
   {
@@ -7465,6 +7468,9 @@
         "kind": "def",
         "qualifiedName": "AHFNorway::APISService",
         "name": "APISService",
+        "metadata": [
+         "service"
+        ],
         "truncated": true,
         "childCount": 3
        },
@@ -7474,6 +7480,9 @@
         "name": "APIS_DD",
         "specializes": [
          "APISService"
+        ],
+        "metadata": [
+         "servicedd"
         ],
         "truncated": true,
         "childCount": 2
@@ -7531,6 +7540,9 @@
         "kind": "extended",
         "qualifiedName": "AHFNorway::AHFNorway_LocalCloudDD",
         "name": "AHFNorway_LocalCloudDD",
+        "metadata": [
+         "clouddd"
+        ],
         "truncated": true,
         "childCount": 10
        }
@@ -7576,6 +7588,9 @@
         "kind": "def",
         "qualifiedName": "AHFNorway::APISService",
         "name": "APISService",
+        "metadata": [
+         "service"
+        ],
         "children": [
          {
           "kind": "attribute",
@@ -7601,11 +7616,17 @@
         "specializes": [
          "APISService"
         ],
+        "metadata": [
+         "servicedd"
+        ],
         "children": [
          {
           "kind": "port",
           "qualifiedName": "AHFNorway::APIS_DD::APIS_HTTP",
           "name": "APIS_HTTP",
+          "metadata": [
+           "idd"
+          ],
           "children": [
            {
             "kind": "ref",
@@ -7627,6 +7648,9 @@
           "kind": "port",
           "qualifiedName": "AHFNorway::APIS_DD::APIS_MQTT",
           "name": "APIS_MQTT",
+          "metadata": [
+           "idd"
+          ],
           "children": [
            {
             "kind": "ref",
@@ -7748,23 +7772,35 @@
         "kind": "extended",
         "qualifiedName": "AHFNorway::AHFNorway_LocalCloudDD",
         "name": "AHFNorway_LocalCloudDD",
+        "metadata": [
+         "clouddd"
+        ],
         "children": [
          {
           "kind": "extended",
           "qualifiedName": "AHFNorway::AHFNorway_LocalCloudDD::TellUConsumer",
           "name": "TellUConsumer",
+          "metadata": [
+           "systemdd"
+          ],
           "children": [
            {
             "kind": "extended",
             "qualifiedName": "AHFNorway::AHFNorway_LocalCloudDD::TellUConsumer::serviceDiscovery",
             "name": "serviceDiscovery",
-            "type": "~ServiceDiscoveryDD"
+            "type": "~ServiceDiscoveryDD",
+            "metadata": [
+             "servicedd"
+            ]
            },
            {
             "kind": "extended",
             "qualifiedName": "AHFNorway::AHFNorway_LocalCloudDD::TellUConsumer::apisp",
             "name": "apisp",
-            "type": "APIS_DD"
+            "type": "APIS_DD",
+            "metadata": [
+             "servicedd"
+            ]
            },
            {
             "kind": "attribute",
@@ -7794,24 +7830,36 @@
           "kind": "extended",
           "qualifiedName": "AHFNorway::AHFNorway_LocalCloudDD::APISProducer",
           "name": "APISProducer",
+          "metadata": [
+           "systemdd"
+          ],
           "children": [
            {
             "kind": "extended",
             "qualifiedName": "AHFNorway::AHFNorway_LocalCloudDD::APISProducer::serviceDiscovery",
             "name": "serviceDiscovery",
-            "type": "~ServiceDiscoveryDD"
+            "type": "~ServiceDiscoveryDD",
+            "metadata": [
+             "servicedd"
+            ]
            },
            {
             "kind": "extended",
             "qualifiedName": "AHFNorway::AHFNorway_LocalCloudDD::APISProducer::tellu",
             "name": "tellu",
-            "type": "~APIS_DD"
+            "type": "~APIS_DD",
+            "metadata": [
+             "servicedd"
+            ]
            },
            {
             "kind": "extended",
             "qualifiedName": "AHFNorway::AHFNorway_LocalCloudDD::APISProducer::apisc",
             "name": "apisc",
-            "type": "APIS_DD"
+            "type": "APIS_DD",
+            "metadata": [
+             "servicedd"
+            ]
            },
            {
             "kind": "ref",
@@ -7854,18 +7902,27 @@
           "kind": "extended",
           "qualifiedName": "AHFNorway::AHFNorway_LocalCloudDD::APISConsumer",
           "name": "APISConsumer",
+          "metadata": [
+           "systemdd"
+          ],
           "children": [
            {
             "kind": "extended",
             "qualifiedName": "AHFNorway::AHFNorway_LocalCloudDD::APISConsumer::serviceDiscovery",
             "name": "serviceDiscovery",
-            "type": "~ServiceDiscovery"
+            "type": "~ServiceDiscovery",
+            "metadata": [
+             "servicedd"
+            ]
            },
            {
             "kind": "extended",
             "qualifiedName": "AHFNorway::AHFNorway_LocalCloudDD::APISConsumer::apisp",
             "name": "apisp",
-            "type": "~APIS_DD"
+            "type": "~APIS_DD",
+            "metadata": [
+             "servicedd"
+            ]
            },
            {
             "kind": "ref",
@@ -7926,7 +7983,8 @@
             "APISProducer.apisc",
             "MQTTServer.getTopic"
            ]
-          }
+          },
+          "summary": "connect APISProducer.apisc to MQTTServer.getTopic"
          },
          {
           "kind": "connect",
@@ -7937,7 +7995,8 @@
             "MQTTServer.giveTopic",
             "APISConsumer.apisp"
            ]
-          }
+          },
+          "summary": "connect MQTTServer.giveTopic to APISConsumer.apisp"
          },
          {
           "kind": "connect",
@@ -7948,7 +8007,8 @@
             "TellUConsumer.apisp",
             "APISProducer.tellu"
            ]
-          }
+          },
+          "summary": "connect TellUConsumer.apisp to APISProducer.tellu"
          },
          {
           "kind": "connect",
@@ -7959,7 +8019,8 @@
             "APISProducer.serviceDiscovery",
             "service_registry.serviceDiscovery"
            ]
-          }
+          },
+          "summary": "connect APISProducer.serviceDiscovery to service_registry.serviceDiscovery"
          },
          {
           "kind": "connect",
@@ -7970,7 +8031,8 @@
             "TellUConsumer.serviceDiscovery",
             "service_registry.serviceDiscovery"
            ]
-          }
+          },
+          "summary": "connect TellUConsumer.serviceDiscovery to service_registry.serviceDiscovery"
          },
          {
           "kind": "connect",
@@ -7981,7 +8043,8 @@
             "APISConsumer.serviceDiscovery",
             "service_registry.serviceDiscovery"
            ]
-          }
+          },
+          "summary": "connect APISConsumer.serviceDiscovery to service_registry.serviceDiscovery"
          }
         ]
        }
@@ -8100,6 +8163,9 @@
         "kind": "def",
         "qualifiedName": "AHFNorway::APISService",
         "name": "APISService",
+        "metadata": [
+         "service"
+        ],
         "truncated": true,
         "childCount": 3
        },
@@ -8109,6 +8175,9 @@
         "name": "APIS_DD",
         "specializes": [
          "APISService"
+        ],
+        "metadata": [
+         "servicedd"
         ],
         "truncated": true,
         "childCount": 2
@@ -8166,6 +8235,9 @@
         "kind": "extended",
         "qualifiedName": "AHFNorway::AHFNorway_LocalCloudDD",
         "name": "AHFNorway_LocalCloudDD",
+        "metadata": [
+         "clouddd"
+        ],
         "truncated": true,
         "childCount": 10
        }
@@ -8287,7 +8359,8 @@
           "ack",
           "success"
          ]
-        }
+        },
+        "summary": "bind ack = success"
        }
       ]
      }
@@ -21741,6 +21814,9 @@
           "qualifiedName": "ExternalShapeRefExample::myBatteryUnit::shape",
           "name": "shape",
           "type": "Shell",
+          "metadata": [
+           "ExternalShapeRef"
+          ],
           "children": [
            {
             "kind": "metadata",
@@ -21916,6 +21992,9 @@
         "qualifiedName": "ExternalShapeRefExample::myBatteryUnit::shape",
         "name": "shape",
         "type": "Shell",
+        "metadata": [
+         "ExternalShapeRef"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -21947,6 +22026,9 @@
       "qualifiedName": "ExternalShapeRefExample::myBatteryUnit::shape",
       "name": "shape",
       "type": "Shell",
+      "metadata": [
+       "ExternalShapeRef"
+      ],
       "children": [
        {
         "kind": "metadata",
@@ -55427,7 +55509,8 @@
             "x",
             "b.y"
            ]
-          }
+          },
+          "summary": "bind x = b.y"
          }
         ]
        },
@@ -55560,7 +55643,8 @@
             "aa.target",
             "snd.receiver"
            ]
-          }
+          },
+          "summary": "flow from aa.target to snd.receiver"
          },
          {
           "kind": "send",
@@ -55589,7 +55673,8 @@
             "s",
             "snd2.payload"
            ]
-          }
+          },
+          "summary": "bind s = snd2.payload"
          }
         ]
        },
@@ -55814,7 +55899,8 @@
           "x",
           "b.y"
          ]
-        }
+        },
+        "summary": "bind x = b.y"
        }
       ]
      }
@@ -55859,7 +55945,8 @@
           "aa.target",
           "snd.receiver"
          ]
-        }
+        },
+        "summary": "flow from aa.target to snd.receiver"
        },
        {
         "kind": "send",
@@ -55882,7 +55969,8 @@
           "s",
           "snd2.payload"
          ]
-        }
+        },
+        "summary": "bind s = snd2.payload"
        }
       ]
      }
@@ -69009,7 +69097,8 @@
             "massAnalysis.totalMass",
             "mass"
            ]
-          }
+          },
+          "summary": "bind massAnalysis.totalMass = mass"
          },
          {
           "kind": "bind",
@@ -69020,7 +69109,8 @@
             "massAnalysis.componentMasses",
             "engine.mass"
            ]
-          }
+          },
+          "summary": "bind massAnalysis.componentMasses = engine.mass"
          },
          {
           "kind": "bind",
@@ -69031,7 +69121,8 @@
             "massAnalysis.componentMasses",
             "frontAxleAssembly.mass"
            ]
-          }
+          },
+          "summary": "bind massAnalysis.componentMasses = frontAxleAssembly.mass"
          },
          {
           "kind": "bind",
@@ -69042,7 +69133,8 @@
             "massAnalysis.componentMasses",
             "rearAxleAssembly.mass"
            ]
-          }
+          },
+          "summary": "bind massAnalysis.componentMasses = rearAxleAssembly.mass"
          }
         ]
        },
@@ -69112,7 +69204,8 @@
             "massConstraint.totalMass",
             "mass"
            ]
-          }
+          },
+          "summary": "bind massConstraint.totalMass = mass"
          },
          {
           "kind": "bind",
@@ -69123,7 +69216,8 @@
             "massConstraint.componentMasses",
             "engine.mass"
            ]
-          }
+          },
+          "summary": "bind massConstraint.componentMasses = engine.mass"
          },
          {
           "kind": "bind",
@@ -69134,7 +69228,8 @@
             "massConstraint.componentMasses",
             "frontAxleAssembly.mass"
            ]
-          }
+          },
+          "summary": "bind massConstraint.componentMasses = frontAxleAssembly.mass"
          },
          {
           "kind": "bind",
@@ -69145,7 +69240,8 @@
             "massConstraint.componentMasses",
             "rearAxleAssembly.mass"
            ]
-          }
+          },
+          "summary": "bind massConstraint.componentMasses = rearAxleAssembly.mass"
          }
         ]
        },
@@ -69527,7 +69623,8 @@
           "massAnalysis.totalMass",
           "mass"
          ]
-        }
+        },
+        "summary": "bind massAnalysis.totalMass = mass"
        },
        {
         "kind": "bind",
@@ -69538,7 +69635,8 @@
           "massAnalysis.componentMasses",
           "engine.mass"
          ]
-        }
+        },
+        "summary": "bind massAnalysis.componentMasses = engine.mass"
        },
        {
         "kind": "bind",
@@ -69549,7 +69647,8 @@
           "massAnalysis.componentMasses",
           "frontAxleAssembly.mass"
          ]
-        }
+        },
+        "summary": "bind massAnalysis.componentMasses = frontAxleAssembly.mass"
        },
        {
         "kind": "bind",
@@ -69560,7 +69659,8 @@
           "massAnalysis.componentMasses",
           "rearAxleAssembly.mass"
          ]
-        }
+        },
+        "summary": "bind massAnalysis.componentMasses = rearAxleAssembly.mass"
        }
       ]
      }
@@ -83464,7 +83564,8 @@
           "r1",
           "p"
          ]
-        }
+        },
+        "summary": "satisfy r1 by p"
        },
        {
         "kind": "satisfy",
@@ -83475,7 +83576,8 @@
           "r1",
           "q"
          ]
-        }
+        },
+        "summary": "satisfy r1 by q"
        },
        {
         "kind": "constraint",
@@ -83628,7 +83730,8 @@
             "r",
             "p"
            ]
-          }
+          },
+          "summary": "satisfy r by p"
          },
          {
           "kind": "satisfy",
@@ -83639,7 +83742,8 @@
             "r",
             "q"
            ]
-          }
+          },
+          "summary": "satisfy r by q"
          }
         ]
        },
@@ -83658,7 +83762,8 @@
           "r1",
           "p"
          ]
-        }
+        },
+        "summary": "satisfy r1 by p"
        },
        {
         "kind": "satisfy",
@@ -83669,7 +83774,8 @@
           "r1",
           "q"
          ]
-        }
+        },
+        "summary": "satisfy r1 by q"
        },
        {
         "kind": "constraint",
@@ -83842,7 +83948,8 @@
           "r1",
           "p"
          ]
-        }
+        },
+        "summary": "satisfy r1 by p"
        },
        {
         "kind": "satisfy",
@@ -83853,7 +83960,8 @@
           "r1",
           "q"
          ]
-        }
+        },
+        "summary": "satisfy r1 by q"
        },
        {
         "kind": "constraint",
@@ -83988,7 +84096,8 @@
           "r",
           "p"
          ]
-        }
+        },
+        "summary": "satisfy r by p"
        },
        {
         "kind": "satisfy",
@@ -83999,7 +84108,8 @@
           "r",
           "q"
          ]
-        }
+        },
+        "summary": "satisfy r by q"
        }
       ]
      }
@@ -98576,7 +98686,8 @@
             "battery.batteryBehavior.output",
             "motor.motorBehavior.input"
            ]
-          }
+          },
+          "summary": "flow from battery.batteryBehavior.output to motor.motorBehavior.input"
          },
          {
           "kind": "part",
@@ -98613,7 +98724,8 @@
             "motor.motorBehavior.output",
             "tire.tireBehavior.input"
            ]
-          }
+          },
+          "summary": "flow from motor.motorBehavior.output to tire.tireBehavior.input"
          },
          {
           "kind": "part",
@@ -98650,7 +98762,8 @@
             "tire.tireBehavior.output",
             "motor.motorBehavior.input"
            ]
-          }
+          },
+          "summary": "flow from tire.tireBehavior.output to motor.motorBehavior.input"
          },
          {
           "kind": "flow",
@@ -98661,7 +98774,8 @@
             "tire.tireBehavior.output",
             "vehicleBehavior.input"
            ]
-          }
+          },
+          "summary": "flow from tire.tireBehavior.output to vehicleBehavior.input"
          }
         ]
        },
@@ -114267,6 +114381,9 @@
       "kind": "package",
       "qualifiedName": "VehicleSpec",
       "name": "VehicleSpec",
+      "metadata": [
+       "DocumentRoot"
+      ],
       "children": [
        {
         "kind": "metadata",
@@ -114309,6 +114426,9 @@
         "kind": "package",
         "qualifiedName": "VehicleSpec::Glossary",
         "name": "Glossary",
+        "metadata": [
+         "Appendix"
+        ],
         "truncated": true,
         "childCount": 1
        }
@@ -114356,6 +114476,9 @@
         "kind": "verification def",
         "qualifiedName": "MiningSpec::OreExtractionTest",
         "name": "OreExtractionTest",
+        "metadata": [
+         "VerificationMethod"
+        ],
         "truncated": true,
         "childCount": 2
        },
@@ -114363,6 +114486,9 @@
         "kind": "verification def",
         "qualifiedName": "MiningSpec::CargoInspection",
         "name": "CargoInspection",
+        "metadata": [
+         "VerificationMethod"
+        ],
         "truncated": true,
         "childCount": 2
        },
@@ -114370,6 +114496,9 @@
         "kind": "verification def",
         "qualifiedName": "MiningSpec::ChildAnalysis",
         "name": "ChildAnalysis",
+        "metadata": [
+         "VerificationMethod"
+        ],
         "truncated": true,
         "childCount": 2
        }
@@ -114398,6 +114527,9 @@
       "kind": "package",
       "qualifiedName": "VehicleSpec",
       "name": "VehicleSpec",
+      "metadata": [
+       "DocumentRoot"
+      ],
       "truncated": true,
       "childCount": 6
      },
@@ -114470,6 +114602,9 @@
       "kind": "package",
       "qualifiedName": "VehicleSpec",
       "name": "VehicleSpec",
+      "metadata": [
+       "DocumentRoot"
+      ],
       "children": [
        {
         "kind": "metadata",
@@ -114507,6 +114642,9 @@
            "kind": "connection",
            "ends": []
           },
+          "metadata": [
+           "derivation"
+          ],
           "children": [
            {
             "kind": "extended",
@@ -114574,7 +114712,8 @@
             "'Performance Requirements'::massLimit",
             "vehicle"
            ]
-          }
+          },
+          "summary": "satisfy 'Performance Requirements'::massLimit by vehicle"
          }
         ]
        },
@@ -114611,6 +114750,9 @@
         "kind": "package",
         "qualifiedName": "VehicleSpec::Glossary",
         "name": "Glossary",
+        "metadata": [
+         "Appendix"
+        ],
         "children": [
          {
           "kind": "metadata",
@@ -114730,7 +114872,8 @@
               "parentReq",
               "rig"
              ]
-            }
+            },
+            "summary": "satisfy parentReq by rig"
            }
           ]
          }
@@ -114740,6 +114883,9 @@
         "kind": "verification def",
         "qualifiedName": "MiningSpec::OreExtractionTest",
         "name": "OreExtractionTest",
+        "metadata": [
+         "VerificationMethod"
+        ],
         "children": [
          {
           "kind": "metadata",
@@ -114775,6 +114921,9 @@
         "kind": "verification def",
         "qualifiedName": "MiningSpec::CargoInspection",
         "name": "CargoInspection",
+        "metadata": [
+         "VerificationMethod"
+        ],
         "children": [
          {
           "kind": "metadata",
@@ -114810,6 +114959,9 @@
         "kind": "verification def",
         "qualifiedName": "MiningSpec::ChildAnalysis",
         "name": "ChildAnalysis",
+        "metadata": [
+         "VerificationMethod"
+        ],
         "children": [
          {
           "kind": "metadata",
@@ -115015,7 +115167,8 @@
           "'Performance Requirements'::massLimit",
           "vehicle"
          ]
-        }
+        },
+        "summary": "satisfy 'Performance Requirements'::massLimit by vehicle"
        }
       ]
      }
@@ -118008,7 +118161,7 @@
     "note": "The .sysml files were changed and saved. The user can undo the edit in one step with Ctrl+Z."
    },
    "texts": {
-    "test/fixtures/requirements/vehicle-spec.sysml": "package VehicleSpec {\n    private import DocumentAnnotations::*;\n    private import RequirementDerivation::*;\n    private import VehicleSpec::'Performance Requirements'::massLimit;\n\n    @DocumentRoot { title = \"Vehicle SRS\"; version = \"1.0\"; }\n\n    doc /* This specification describes the requirements of the vehicle. */\n\n    package 'Performance Requirements' {\n        doc /* Scope of the performance requirements. */\n        comment /*\n         * Rules that apply to every requirement:\n         * - mass is measured fully loaded\n         * - range uses the standard cycle\n         */\n        requirement <'R1'> massLimit {\n            doc /* The vehicle mass shall not exceed 2000 kg. */\n        }\n        requirement <'R2'> chassisMass {\n            doc /* The chassis mass shall not exceed 600 kg. */\n        }\n        part def TestRig;\n\n        #derivation connection {\n            end #original ::> massLimit;\n            end #derive ::> chassisMass;\n        }\n\n        package Acceleration {\n            requirement <'R3'> accel {\n                doc /* The vehicle shall accelerate from 0 to 100 km/h in under 8 s. */\n            }\n        }\n    }\n\n    package Safety {\n        doc /* Safety requirements of the vehicle. */\n        requirement <'R4'> brakeDistance;\n    }\n\n    package Design {\n        part vehicle;\n        part engine;\n        satisfy 'Performance Requirements'::massLimit by vehicle;\n    }\n\n    package Verification {\n        verification def weighVehicle {\n            objective {\n                verify 'Performance Requirements'::massLimit;\n            }\n        }\n        verification def spare;\n    }\n\n    package Glossary {\n        @Appendix;\n        doc /* Terms used in this specification. */\n    }\n    satisfy massLimit by Safety;\n}\n"
+    "test/fixtures/requirements/vehicle-spec.sysml": "package VehicleSpec {\n    private import DocumentAnnotations::*;\n    private import RequirementDerivation::*;\n    private import VehicleSpec::'Performance Requirements'::*;\n\n    @DocumentRoot { title = \"Vehicle SRS\"; version = \"1.0\"; }\n\n    doc /* This specification describes the requirements of the vehicle. */\n\n    package 'Performance Requirements' {\n        doc /* Scope of the performance requirements. */\n        comment /*\n         * Rules that apply to every requirement:\n         * - mass is measured fully loaded\n         * - range uses the standard cycle\n         */\n        requirement <'R1'> massLimit {\n            doc /* The vehicle mass shall not exceed 2000 kg. */\n        }\n        requirement <'R2'> chassisMass {\n            doc /* The chassis mass shall not exceed 600 kg. */\n        }\n        part def TestRig;\n\n        #derivation connection {\n            end #original ::> massLimit;\n            end #derive ::> chassisMass;\n        }\n\n        package Acceleration {\n            requirement <'R3'> accel {\n                doc /* The vehicle shall accelerate from 0 to 100 km/h in under 8 s. */\n            }\n        }\n    }\n\n    package Safety {\n        doc /* Safety requirements of the vehicle. */\n        requirement <'R4'> brakeDistance;\n    }\n\n    package Design {\n        part vehicle;\n        part engine;\n        satisfy 'Performance Requirements'::massLimit by vehicle;\n    }\n\n    package Verification {\n        verification def weighVehicle {\n            objective {\n                verify 'Performance Requirements'::massLimit;\n            }\n        }\n        verification def spare;\n    }\n\n    package Glossary {\n        @Appendix;\n        doc /* Terms used in this specification. */\n    }\n    satisfy massLimit by Safety;\n}\n"
    }
   },
   {
@@ -119044,7 +119197,7 @@
     "note": "The .sysml files were changed and saved. The user can undo the edit in one step with Ctrl+Z."
    },
    "texts": {
-    "test/fixtures/requirements/verification-matrix.sysml": "package MiningSpec {\n  private import VerificationCases::*;\n  private import MiningSpec::Standalone::lonely;\n\n  requirement def <'MFRD'> MiningFrigateRequirements {\n    doc /* The requirements of the mining frigate. */\n    requirement <'MFRQ01'> oreExtraction { doc /* The frigate shall extract ore efficiently. */ }\n    requirement <'MFRQ02'> cargoCapacity {\n      doc /* The frigate shall hold enough cargo. */\n      requirement <'MFRQ02.1'> holdSize;\n    }\n    requirement <'MFRQ03'> survivability;\n  }\n\n  requirement <'SYS1'> frigateNeeds : MiningFrigateRequirements;\n\n  part def Frigate;\n  part frigate : Frigate {\n    satisfy frigateNeeds;\n  }\n\n  package Standalone {\n    requirement <'S1'> parentReq {\n      requirement <'S1.1'> childReq;\n    }\n    requirement <'S2'> lonely;\n    part def Rig;\n    part rig : Rig { satisfy parentReq by rig; }\n  }\n\n  verification def OreExtractionTest {\n    @VerificationMethod { kind = VerificationMethodKind::test; }\n    objective { verify MiningFrigateRequirements::oreExtraction; }\n  }\n  verification def CargoInspection {\n    @VerificationMethod { kind = VerificationMethodKind::inspect; }\n    objective { verify MiningFrigateRequirements::cargoCapacity; }\n  }\n  verification def ChildAnalysis {\n    @VerificationMethod { kind = VerificationMethodKind::analyze; }\n    objective { verify Standalone::parentReq::childReq; }\n  }\n  satisfy lonely by ChildAnalysis;\n}\n"
+    "test/fixtures/requirements/verification-matrix.sysml": "package MiningSpec {\n  private import VerificationCases::*;\n  private import MiningSpec::Standalone::*;\n\n  requirement def <'MFRD'> MiningFrigateRequirements {\n    doc /* The requirements of the mining frigate. */\n    requirement <'MFRQ01'> oreExtraction { doc /* The frigate shall extract ore efficiently. */ }\n    requirement <'MFRQ02'> cargoCapacity {\n      doc /* The frigate shall hold enough cargo. */\n      requirement <'MFRQ02.1'> holdSize;\n    }\n    requirement <'MFRQ03'> survivability;\n  }\n\n  requirement <'SYS1'> frigateNeeds : MiningFrigateRequirements;\n\n  part def Frigate;\n  part frigate : Frigate {\n    satisfy frigateNeeds;\n  }\n\n  package Standalone {\n    requirement <'S1'> parentReq {\n      requirement <'S1.1'> childReq;\n    }\n    requirement <'S2'> lonely;\n    part def Rig;\n    part rig : Rig { satisfy parentReq by rig; }\n  }\n\n  verification def OreExtractionTest {\n    @VerificationMethod { kind = VerificationMethodKind::test; }\n    objective { verify MiningFrigateRequirements::oreExtraction; }\n  }\n  verification def CargoInspection {\n    @VerificationMethod { kind = VerificationMethodKind::inspect; }\n    objective { verify MiningFrigateRequirements::cargoCapacity; }\n  }\n  verification def ChildAnalysis {\n    @VerificationMethod { kind = VerificationMethodKind::analyze; }\n    objective { verify Standalone::parentReq::childReq; }\n  }\n  satisfy lonely by ChildAnalysis;\n}\n"
    }
   },
   {
@@ -122506,6 +122659,9 @@
       "kind": "package",
       "qualifiedName": "Rescue",
       "name": "Rescue",
+      "metadata": [
+       "ArchitectureDescription"
+      ],
       "children": [
        {
         "kind": "metadata",
@@ -122520,6 +122676,10 @@
         "kind": "part",
         "qualifiedName": "Rescue::RescueCapability",
         "name": "RescueCapability",
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "truncated": true,
         "childCount": 3
        },
@@ -122527,28 +122687,43 @@
         "kind": "part",
         "qualifiedName": "Rescue::RescueService",
         "name": "RescueService",
+        "metadata": [
+         "Organization"
+        ],
         "truncated": true,
         "childCount": 2
        },
        {
         "kind": "part",
         "qualifiedName": "Rescue::dispatcher",
-        "name": "dispatcher"
+        "name": "dispatcher",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part",
         "qualifiedName": "Rescue::responder",
-        "name": "responder"
+        "name": "responder",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part",
         "qualifiedName": "Rescue::caller",
-        "name": "caller"
+        "name": "caller",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "item",
         "qualifiedName": "Rescue::incidentReport",
-        "name": "incidentReport"
+        "name": "incidentReport",
+        "metadata": [
+         "OperationalExchange"
+        ]
        },
        {
         "kind": "connection",
@@ -122574,6 +122749,9 @@
         "kind": "action",
         "qualifiedName": "Rescue::HandleIncident",
         "name": "HandleIncident",
+        "metadata": [
+         "OperationalActivity"
+        ],
         "truncated": true,
         "childCount": 5
        },
@@ -122595,13 +122773,19 @@
         "kind": "part",
         "qualifiedName": "Rescue::callSystem",
         "name": "callSystem",
-        "type": "CallSystem"
+        "type": "CallSystem",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "part",
         "qualifiedName": "Rescue::mapSystem",
         "name": "mapSystem",
-        "type": "MapSystem"
+        "type": "MapSystem",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "connection",
@@ -122611,12 +122795,18 @@
        {
         "kind": "action",
         "qualifiedName": "Rescue::RecordCall",
-        "name": "RecordCall"
+        "name": "RecordCall",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action",
         "qualifiedName": "Rescue::ShowPosition",
-        "name": "ShowPosition"
+        "name": "ShowPosition",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "allocation",
@@ -122627,7 +122817,8 @@
           "RecordCall",
           "HandleIncident"
          ]
-        }
+        },
+        "summary": "allocate RecordCall to HandleIncident"
        },
        {
         "kind": "allocation",
@@ -122638,12 +122829,16 @@
           "ShowPosition",
           "HandleIncident"
          ]
-        }
+        },
+        "summary": "allocate ShowPosition to HandleIncident"
        },
        {
         "kind": "part",
         "qualifiedName": "Rescue::iso22320",
         "name": "iso22320",
+        "metadata": [
+         "Standard"
+        ],
         "truncated": true,
         "childCount": 2
        },
@@ -122679,6 +122874,9 @@
       "kind": "package",
       "qualifiedName": "Rescue",
       "name": "Rescue",
+      "metadata": [
+       "ArchitectureDescription"
+      ],
       "truncated": true,
       "childCount": 24
      }
@@ -122698,6 +122896,9 @@
       "kind": "package",
       "qualifiedName": "Rescue",
       "name": "Rescue",
+      "metadata": [
+       "ArchitectureDescription"
+      ],
       "children": [
        {
         "kind": "metadata",
@@ -122712,6 +122913,10 @@
         "kind": "part",
         "qualifiedName": "Rescue::RescueCapability",
         "name": "RescueCapability",
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "children": [
          {
           "kind": "metadata",
@@ -122726,6 +122931,10 @@
           "kind": "part",
           "qualifiedName": "Rescue::RescueCapability::DispatchCapability",
           "name": "DispatchCapability",
+          "metadata": [
+           "Capability",
+           "Vision"
+          ],
           "children": [
            {
             "kind": "metadata",
@@ -122742,6 +122951,10 @@
           "kind": "part",
           "qualifiedName": "Rescue::RescueCapability::LocateCapability",
           "name": "LocateCapability",
+          "metadata": [
+           "Capability",
+           "Vision"
+          ],
           "children": [
            {
             "kind": "metadata",
@@ -122760,21 +122973,33 @@
         "kind": "part",
         "qualifiedName": "Rescue::RescueService",
         "name": "RescueService",
+        "metadata": [
+         "Organization"
+        ],
         "children": [
          {
           "kind": "part",
           "qualifiedName": "Rescue::RescueService::DispatchCenter",
-          "name": "DispatchCenter"
+          "name": "DispatchCenter",
+          "metadata": [
+           "Organization"
+          ]
          },
          {
           "kind": "part",
           "qualifiedName": "Rescue::RescueService::FieldDivision",
           "name": "FieldDivision",
+          "metadata": [
+           "Organization"
+          ],
           "children": [
            {
             "kind": "part",
             "qualifiedName": "Rescue::RescueService::FieldDivision::Team1",
-            "name": "Team1"
+            "name": "Team1",
+            "metadata": [
+             "Organization"
+            ]
            }
           ]
          }
@@ -122783,22 +123008,34 @@
        {
         "kind": "part",
         "qualifiedName": "Rescue::dispatcher",
-        "name": "dispatcher"
+        "name": "dispatcher",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part",
         "qualifiedName": "Rescue::responder",
-        "name": "responder"
+        "name": "responder",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part",
         "qualifiedName": "Rescue::caller",
-        "name": "caller"
+        "name": "caller",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "item",
         "qualifiedName": "Rescue::incidentReport",
-        "name": "incidentReport"
+        "name": "incidentReport",
+        "metadata": [
+         "OperationalExchange"
+        ]
        },
        {
         "kind": "connection",
@@ -122824,6 +123061,9 @@
         "kind": "action",
         "qualifiedName": "Rescue::HandleIncident",
         "name": "HandleIncident",
+        "metadata": [
+         "OperationalActivity"
+        ],
         "children": [
          {
           "kind": "action",
@@ -122892,13 +123132,19 @@
         "kind": "part",
         "qualifiedName": "Rescue::callSystem",
         "name": "callSystem",
-        "type": "CallSystem"
+        "type": "CallSystem",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "part",
         "qualifiedName": "Rescue::mapSystem",
         "name": "mapSystem",
-        "type": "MapSystem"
+        "type": "MapSystem",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "connection",
@@ -122908,12 +123154,18 @@
        {
         "kind": "action",
         "qualifiedName": "Rescue::RecordCall",
-        "name": "RecordCall"
+        "name": "RecordCall",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action",
         "qualifiedName": "Rescue::ShowPosition",
-        "name": "ShowPosition"
+        "name": "ShowPosition",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "allocation",
@@ -122924,7 +123176,8 @@
           "RecordCall",
           "HandleIncident"
          ]
-        }
+        },
+        "summary": "allocate RecordCall to HandleIncident"
        },
        {
         "kind": "allocation",
@@ -122935,12 +123188,16 @@
           "ShowPosition",
           "HandleIncident"
          ]
-        }
+        },
+        "summary": "allocate ShowPosition to HandleIncident"
        },
        {
         "kind": "part",
         "qualifiedName": "Rescue::iso22320",
         "name": "iso22320",
+        "metadata": [
+         "Standard"
+        ],
         "children": [
          {
           "kind": "attribute",
@@ -123073,6 +123330,9 @@
       "kind": "package",
       "qualifiedName": "Rescue",
       "name": "Rescue",
+      "metadata": [
+       "ArchitectureDescription"
+      ],
       "children": [
        {
         "kind": "metadata",
@@ -123087,6 +123347,10 @@
         "kind": "part",
         "qualifiedName": "Rescue::RescueCapability",
         "name": "RescueCapability",
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "truncated": true,
         "childCount": 3
        },
@@ -123094,28 +123358,43 @@
         "kind": "part",
         "qualifiedName": "Rescue::RescueService",
         "name": "RescueService",
+        "metadata": [
+         "Organization"
+        ],
         "truncated": true,
         "childCount": 2
        },
        {
         "kind": "part",
         "qualifiedName": "Rescue::dispatcher",
-        "name": "dispatcher"
+        "name": "dispatcher",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part",
         "qualifiedName": "Rescue::responder",
-        "name": "responder"
+        "name": "responder",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part",
         "qualifiedName": "Rescue::caller",
-        "name": "caller"
+        "name": "caller",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "item",
         "qualifiedName": "Rescue::incidentReport",
-        "name": "incidentReport"
+        "name": "incidentReport",
+        "metadata": [
+         "OperationalExchange"
+        ]
        },
        {
         "kind": "connection",
@@ -123141,6 +123420,9 @@
         "kind": "action",
         "qualifiedName": "Rescue::HandleIncident",
         "name": "HandleIncident",
+        "metadata": [
+         "OperationalActivity"
+        ],
         "truncated": true,
         "childCount": 5
        },
@@ -123162,13 +123444,19 @@
         "kind": "part",
         "qualifiedName": "Rescue::callSystem",
         "name": "callSystem",
-        "type": "CallSystem"
+        "type": "CallSystem",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "part",
         "qualifiedName": "Rescue::mapSystem",
         "name": "mapSystem",
-        "type": "MapSystem"
+        "type": "MapSystem",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "connection",
@@ -123178,12 +123466,18 @@
        {
         "kind": "action",
         "qualifiedName": "Rescue::RecordCall",
-        "name": "RecordCall"
+        "name": "RecordCall",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action",
         "qualifiedName": "Rescue::ShowPosition",
-        "name": "ShowPosition"
+        "name": "ShowPosition",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "allocation",
@@ -123194,7 +123488,8 @@
           "RecordCall",
           "HandleIncident"
          ]
-        }
+        },
+        "summary": "allocate RecordCall to HandleIncident"
        },
        {
         "kind": "allocation",
@@ -123205,12 +123500,16 @@
           "ShowPosition",
           "HandleIncident"
          ]
-        }
+        },
+        "summary": "allocate ShowPosition to HandleIncident"
        },
        {
         "kind": "part",
         "qualifiedName": "Rescue::iso22320",
         "name": "iso22320",
+        "metadata": [
+         "Standard"
+        ],
         "truncated": true,
         "childCount": 2
        },
@@ -123247,11 +123546,17 @@
       "kind": "part",
       "qualifiedName": "Rescue::RescueService::FieldDivision",
       "name": "FieldDivision",
+      "metadata": [
+       "Organization"
+      ],
       "children": [
        {
         "kind": "part",
         "qualifiedName": "Rescue::RescueService::FieldDivision::Team1",
-        "name": "Team1"
+        "name": "Team1",
+        "metadata": [
+         "Organization"
+        ]
        }
       ]
      }
@@ -123272,6 +123577,9 @@
       "kind": "action",
       "qualifiedName": "Rescue::HandleIncident",
       "name": "HandleIncident",
+      "metadata": [
+       "OperationalActivity"
+      ],
       "children": [
        {
         "kind": "action",
@@ -123329,7 +123637,10 @@
       "kind": "part",
       "qualifiedName": "Rescue::callSystem",
       "name": "callSystem",
-      "type": "CallSystem"
+      "type": "CallSystem",
+      "metadata": [
+       "System"
+      ]
      }
     ]
    }
@@ -131067,6 +131378,9 @@
       "kind": "package",
       "qualifiedName": "Model",
       "name": "Model",
+      "metadata": [
+       "ArchitectureDescription"
+      ],
       "children": [
        {
         "kind": "metadata",
@@ -131081,6 +131395,10 @@
         "kind": "part def",
         "qualifiedName": "Model::EmergencyResponse",
         "name": "EmergencyResponse",
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -131090,6 +131408,10 @@
         "name": "CallHandling",
         "specializes": [
          "EmergencyResponse"
+        ],
+        "metadata": [
+         "Capability",
+         "Vision"
         ],
         "truncated": true,
         "childCount": 1
@@ -131101,33 +131423,52 @@
         "specializes": [
          "EmergencyResponse"
         ],
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "truncated": true,
         "childCount": 1
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Caller",
-        "name": "Caller"
+        "name": "Caller",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::CallTaker",
-        "name": "CallTaker"
+        "name": "CallTaker",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Dispatcher",
-        "name": "Dispatcher"
+        "name": "Dispatcher",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Responder",
-        "name": "Responder"
+        "name": "Responder",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Psap",
         "name": "Psap",
+        "metadata": [
+         "Organization"
+        ],
         "truncated": true,
         "childCount": 2
        },
@@ -131135,38 +131476,59 @@
         "kind": "part def",
         "qualifiedName": "Model::ResponderAgency",
         "name": "ResponderAgency",
+        "metadata": [
+         "Organization"
+        ],
         "truncated": true,
         "childCount": 1
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::AnswerCall",
-        "name": "AnswerCall"
+        "name": "AnswerCall",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::ClassifyIncident",
-        "name": "ClassifyIncident"
+        "name": "ClassifyIncident",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::AssignResponder",
-        "name": "AssignResponder"
+        "name": "AssignResponder",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::SendResponder",
-        "name": "SendResponder"
+        "name": "SendResponder",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::TrackIncident",
-        "name": "TrackIncident"
+        "name": "TrackIncident",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::HandleEmergency",
         "name": "HandleEmergency",
+        "metadata": [
+         "OperationalActivity"
+        ],
         "truncated": true,
         "childCount": 11
        },
@@ -131174,25 +131536,37 @@
         "kind": "part def",
         "qualifiedName": "Model::CallSystem",
         "name": "CallSystem",
+        "metadata": [
+         "System"
+        ],
         "truncated": true,
         "childCount": 1
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::CadSystem",
-        "name": "CadSystem"
+        "name": "CadSystem",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::RadioSystem",
         "name": "RadioSystem",
+        "metadata": [
+         "System"
+        ],
         "truncated": true,
         "childCount": 1
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::VehicleLocator",
-        "name": "VehicleLocator"
+        "name": "VehicleLocator",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "part",
@@ -131240,6 +131614,9 @@
         "kind": "item def",
         "qualifiedName": "Model::Nena_i3",
         "name": "Nena_i3",
+        "metadata": [
+         "Standard"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -131247,33 +131624,51 @@
         "kind": "item def",
         "qualifiedName": "Model::P25Radio",
         "name": "P25Radio",
+        "metadata": [
+         "Standard"
+        ],
         "truncated": true,
         "childCount": 1
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::ReceiveCall",
-        "name": "ReceiveCall"
+        "name": "ReceiveCall",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::RecordIncident",
-        "name": "RecordIncident"
+        "name": "RecordIncident",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::RecommendUnit",
-        "name": "RecommendUnit"
+        "name": "RecommendUnit",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::TransmitOrder",
-        "name": "TransmitOrder"
+        "name": "TransmitOrder",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::ReportUnitPosition",
-        "name": "ReportUnitPosition"
+        "name": "ReportUnitPosition",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "allocation",
@@ -131284,7 +131679,8 @@
           "ReceiveCall",
           "AnswerCall"
          ]
-        }
+        },
+        "summary": "allocate ReceiveCall to AnswerCall"
        },
        {
         "kind": "allocation",
@@ -131295,7 +131691,8 @@
           "RecordIncident",
           "ClassifyIncident"
          ]
-        }
+        },
+        "summary": "allocate RecordIncident to ClassifyIncident"
        },
        {
         "kind": "allocation",
@@ -131306,7 +131703,8 @@
           "RecommendUnit",
           "AssignResponder"
          ]
-        }
+        },
+        "summary": "allocate RecommendUnit to AssignResponder"
        },
        {
         "kind": "allocation",
@@ -131317,7 +131715,8 @@
           "TransmitOrder",
           "SendResponder"
          ]
-        }
+        },
+        "summary": "allocate TransmitOrder to SendResponder"
        },
        {
         "kind": "allocation",
@@ -131328,7 +131727,8 @@
           "ReportUnitPosition",
           "TrackIncident"
          ]
-        }
+        },
+        "summary": "allocate ReportUnitPosition to TrackIncident"
        },
        {
         "kind": "allocation",
@@ -131339,7 +131739,8 @@
           "ReceiveCall",
           "CallSystem"
          ]
-        }
+        },
+        "summary": "allocate ReceiveCall to CallSystem"
        },
        {
         "kind": "allocation",
@@ -131350,7 +131751,8 @@
           "RecordIncident",
           "CadSystem"
          ]
-        }
+        },
+        "summary": "allocate RecordIncident to CadSystem"
        },
        {
         "kind": "allocation",
@@ -131361,7 +131763,8 @@
           "RecommendUnit",
           "CadSystem"
          ]
-        }
+        },
+        "summary": "allocate RecommendUnit to CadSystem"
        },
        {
         "kind": "allocation",
@@ -131372,7 +131775,8 @@
           "TransmitOrder",
           "RadioSystem"
          ]
-        }
+        },
+        "summary": "allocate TransmitOrder to RadioSystem"
        },
        {
         "kind": "allocation",
@@ -131383,7 +131787,8 @@
           "ReportUnitPosition",
           "VehicleLocator"
          ]
-        }
+        },
+        "summary": "allocate ReportUnitPosition to VehicleLocator"
        },
        {
         "kind": "flow",
@@ -131424,7 +131829,8 @@
           "AnswerWithinTenSeconds",
           "CallSystem"
          ]
-        }
+        },
+        "summary": "satisfy AnswerWithinTenSeconds by CallSystem"
        },
        {
         "kind": "satisfy",
@@ -131435,7 +131841,8 @@
           "DispatchWithinSixtySeconds",
           "CadSystem"
          ]
-        }
+        },
+        "summary": "satisfy DispatchWithinSixtySeconds by CadSystem"
        }
       ]
      }
@@ -131455,6 +131862,9 @@
       "kind": "package",
       "qualifiedName": "Model",
       "name": "Model",
+      "metadata": [
+       "ArchitectureDescription"
+      ],
       "truncated": true,
       "childCount": 51
      }
@@ -131474,6 +131884,9 @@
       "kind": "package",
       "qualifiedName": "Model",
       "name": "Model",
+      "metadata": [
+       "ArchitectureDescription"
+      ],
       "children": [
        {
         "kind": "metadata",
@@ -131488,6 +131901,10 @@
         "kind": "part def",
         "qualifiedName": "Model::EmergencyResponse",
         "name": "EmergencyResponse",
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "children": [
          {
           "kind": "metadata",
@@ -131506,6 +131923,10 @@
         "name": "CallHandling",
         "specializes": [
          "EmergencyResponse"
+        ],
+        "metadata": [
+         "Capability",
+         "Vision"
         ],
         "children": [
          {
@@ -131526,6 +131947,10 @@
         "specializes": [
          "EmergencyResponse"
         ],
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "children": [
          {
           "kind": "metadata",
@@ -131541,27 +131966,42 @@
        {
         "kind": "part def",
         "qualifiedName": "Model::Caller",
-        "name": "Caller"
+        "name": "Caller",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::CallTaker",
-        "name": "CallTaker"
+        "name": "CallTaker",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Dispatcher",
-        "name": "Dispatcher"
+        "name": "Dispatcher",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Responder",
-        "name": "Responder"
+        "name": "Responder",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Psap",
         "name": "Psap",
+        "metadata": [
+         "Organization"
+        ],
         "children": [
          {
           "kind": "part",
@@ -131581,6 +132021,9 @@
         "kind": "part def",
         "qualifiedName": "Model::ResponderAgency",
         "name": "ResponderAgency",
+        "metadata": [
+         "Organization"
+        ],
         "children": [
          {
           "kind": "part",
@@ -131593,32 +132036,50 @@
        {
         "kind": "action def",
         "qualifiedName": "Model::AnswerCall",
-        "name": "AnswerCall"
+        "name": "AnswerCall",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::ClassifyIncident",
-        "name": "ClassifyIncident"
+        "name": "ClassifyIncident",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::AssignResponder",
-        "name": "AssignResponder"
+        "name": "AssignResponder",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::SendResponder",
-        "name": "SendResponder"
+        "name": "SendResponder",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::TrackIncident",
-        "name": "TrackIncident"
+        "name": "TrackIncident",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::HandleEmergency",
         "name": "HandleEmergency",
+        "metadata": [
+         "OperationalActivity"
+        ],
         "children": [
          {
           "kind": "action",
@@ -131722,6 +132183,9 @@
         "kind": "part def",
         "qualifiedName": "Model::CallSystem",
         "name": "CallSystem",
+        "metadata": [
+         "System"
+        ],
         "children": [
          {
           "kind": "item",
@@ -131734,12 +132198,18 @@
        {
         "kind": "part def",
         "qualifiedName": "Model::CadSystem",
-        "name": "CadSystem"
+        "name": "CadSystem",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::RadioSystem",
         "name": "RadioSystem",
+        "metadata": [
+         "System"
+        ],
         "children": [
          {
           "kind": "item",
@@ -131752,7 +132222,10 @@
        {
         "kind": "part def",
         "qualifiedName": "Model::VehicleLocator",
-        "name": "VehicleLocator"
+        "name": "VehicleLocator",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "part",
@@ -131792,7 +132265,8 @@
             "caller",
             "callTaker"
            ]
-          }
+          },
+          "summary": "connect caller to callTaker"
          },
          {
           "kind": "connect",
@@ -131803,7 +132277,8 @@
             "callTaker",
             "dispatcher"
            ]
-          }
+          },
+          "summary": "connect callTaker to dispatcher"
          },
          {
           "kind": "connect",
@@ -131814,27 +132289,40 @@
             "dispatcher",
             "responder"
            ]
-          }
+          },
+          "summary": "connect dispatcher to responder"
          },
          {
           "kind": "flow",
           "qualifiedName": "Model::operations::reportEmergency",
-          "name": "reportEmergency"
+          "name": "reportEmergency",
+          "metadata": [
+           "OperationalExchange"
+          ]
          },
          {
           "kind": "flow",
           "qualifiedName": "Model::operations::handOffIncident",
-          "name": "handOffIncident"
+          "name": "handOffIncident",
+          "metadata": [
+           "OperationalExchange"
+          ]
          },
          {
           "kind": "flow",
           "qualifiedName": "Model::operations::sendOrder",
-          "name": "sendOrder"
+          "name": "sendOrder",
+          "metadata": [
+           "OperationalExchange"
+          ]
          },
          {
           "kind": "flow",
           "qualifiedName": "Model::operations::reportStatus",
-          "name": "reportStatus"
+          "name": "reportStatus",
+          "metadata": [
+           "OperationalExchange"
+          ]
          },
          {
           "kind": "message",
@@ -131896,7 +132384,8 @@
             "callSystem",
             "cadSystem"
            ]
-          }
+          },
+          "summary": "connect callSystem to cadSystem"
          },
          {
           "kind": "connect",
@@ -131907,7 +132396,8 @@
             "cadSystem",
             "radioSystem"
            ]
-          }
+          },
+          "summary": "connect cadSystem to radioSystem"
          },
          {
           "kind": "connect",
@@ -131918,7 +132408,8 @@
             "vehicleLocator",
             "cadSystem"
            ]
-          }
+          },
+          "summary": "connect vehicleLocator to cadSystem"
          },
          {
           "kind": "flow",
@@ -132027,6 +132518,9 @@
         "kind": "item def",
         "qualifiedName": "Model::Nena_i3",
         "name": "Nena_i3",
+        "metadata": [
+         "Standard"
+        ],
         "children": [
          {
           "kind": "attribute",
@@ -132039,6 +132533,9 @@
         "kind": "item def",
         "qualifiedName": "Model::P25Radio",
         "name": "P25Radio",
+        "metadata": [
+         "Standard"
+        ],
         "children": [
          {
           "kind": "attribute",
@@ -132050,27 +132547,42 @@
        {
         "kind": "action def",
         "qualifiedName": "Model::ReceiveCall",
-        "name": "ReceiveCall"
+        "name": "ReceiveCall",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::RecordIncident",
-        "name": "RecordIncident"
+        "name": "RecordIncident",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::RecommendUnit",
-        "name": "RecommendUnit"
+        "name": "RecommendUnit",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::TransmitOrder",
-        "name": "TransmitOrder"
+        "name": "TransmitOrder",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::ReportUnitPosition",
-        "name": "ReportUnitPosition"
+        "name": "ReportUnitPosition",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "allocation",
@@ -132081,7 +132593,8 @@
           "ReceiveCall",
           "AnswerCall"
          ]
-        }
+        },
+        "summary": "allocate ReceiveCall to AnswerCall"
        },
        {
         "kind": "allocation",
@@ -132092,7 +132605,8 @@
           "RecordIncident",
           "ClassifyIncident"
          ]
-        }
+        },
+        "summary": "allocate RecordIncident to ClassifyIncident"
        },
        {
         "kind": "allocation",
@@ -132103,7 +132617,8 @@
           "RecommendUnit",
           "AssignResponder"
          ]
-        }
+        },
+        "summary": "allocate RecommendUnit to AssignResponder"
        },
        {
         "kind": "allocation",
@@ -132114,7 +132629,8 @@
           "TransmitOrder",
           "SendResponder"
          ]
-        }
+        },
+        "summary": "allocate TransmitOrder to SendResponder"
        },
        {
         "kind": "allocation",
@@ -132125,7 +132641,8 @@
           "ReportUnitPosition",
           "TrackIncident"
          ]
-        }
+        },
+        "summary": "allocate ReportUnitPosition to TrackIncident"
        },
        {
         "kind": "allocation",
@@ -132136,7 +132653,8 @@
           "ReceiveCall",
           "CallSystem"
          ]
-        }
+        },
+        "summary": "allocate ReceiveCall to CallSystem"
        },
        {
         "kind": "allocation",
@@ -132147,7 +132665,8 @@
           "RecordIncident",
           "CadSystem"
          ]
-        }
+        },
+        "summary": "allocate RecordIncident to CadSystem"
        },
        {
         "kind": "allocation",
@@ -132158,7 +132677,8 @@
           "RecommendUnit",
           "CadSystem"
          ]
-        }
+        },
+        "summary": "allocate RecommendUnit to CadSystem"
        },
        {
         "kind": "allocation",
@@ -132169,7 +132689,8 @@
           "TransmitOrder",
           "RadioSystem"
          ]
-        }
+        },
+        "summary": "allocate TransmitOrder to RadioSystem"
        },
        {
         "kind": "allocation",
@@ -132180,7 +132701,8 @@
           "ReportUnitPosition",
           "VehicleLocator"
          ]
-        }
+        },
+        "summary": "allocate ReportUnitPosition to VehicleLocator"
        },
        {
         "kind": "flow",
@@ -132221,7 +132743,8 @@
           "AnswerWithinTenSeconds",
           "CallSystem"
          ]
-        }
+        },
+        "summary": "satisfy AnswerWithinTenSeconds by CallSystem"
        },
        {
         "kind": "satisfy",
@@ -132232,7 +132755,8 @@
           "DispatchWithinSixtySeconds",
           "CadSystem"
          ]
-        }
+        },
+        "summary": "satisfy DispatchWithinSixtySeconds by CadSystem"
        }
       ]
      }
@@ -132316,6 +132840,9 @@
       "kind": "package",
       "qualifiedName": "Model",
       "name": "Model",
+      "metadata": [
+       "ArchitectureDescription"
+      ],
       "children": [
        {
         "kind": "metadata",
@@ -132330,6 +132857,10 @@
         "kind": "part def",
         "qualifiedName": "Model::EmergencyResponse",
         "name": "EmergencyResponse",
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -132339,6 +132870,10 @@
         "name": "CallHandling",
         "specializes": [
          "EmergencyResponse"
+        ],
+        "metadata": [
+         "Capability",
+         "Vision"
         ],
         "truncated": true,
         "childCount": 1
@@ -132350,33 +132885,52 @@
         "specializes": [
          "EmergencyResponse"
         ],
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "truncated": true,
         "childCount": 1
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Caller",
-        "name": "Caller"
+        "name": "Caller",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::CallTaker",
-        "name": "CallTaker"
+        "name": "CallTaker",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Dispatcher",
-        "name": "Dispatcher"
+        "name": "Dispatcher",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Responder",
-        "name": "Responder"
+        "name": "Responder",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Psap",
         "name": "Psap",
+        "metadata": [
+         "Organization"
+        ],
         "truncated": true,
         "childCount": 2
        },
@@ -132384,38 +132938,59 @@
         "kind": "part def",
         "qualifiedName": "Model::ResponderAgency",
         "name": "ResponderAgency",
+        "metadata": [
+         "Organization"
+        ],
         "truncated": true,
         "childCount": 1
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::AnswerCall",
-        "name": "AnswerCall"
+        "name": "AnswerCall",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::ClassifyIncident",
-        "name": "ClassifyIncident"
+        "name": "ClassifyIncident",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::AssignResponder",
-        "name": "AssignResponder"
+        "name": "AssignResponder",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::SendResponder",
-        "name": "SendResponder"
+        "name": "SendResponder",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::TrackIncident",
-        "name": "TrackIncident"
+        "name": "TrackIncident",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::HandleEmergency",
         "name": "HandleEmergency",
+        "metadata": [
+         "OperationalActivity"
+        ],
         "truncated": true,
         "childCount": 11
        },
@@ -132423,25 +132998,37 @@
         "kind": "part def",
         "qualifiedName": "Model::CallSystem",
         "name": "CallSystem",
+        "metadata": [
+         "System"
+        ],
         "truncated": true,
         "childCount": 1
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::CadSystem",
-        "name": "CadSystem"
+        "name": "CadSystem",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::RadioSystem",
         "name": "RadioSystem",
+        "metadata": [
+         "System"
+        ],
         "truncated": true,
         "childCount": 1
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::VehicleLocator",
-        "name": "VehicleLocator"
+        "name": "VehicleLocator",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "part",
@@ -132489,6 +133076,9 @@
         "kind": "item def",
         "qualifiedName": "Model::Nena_i3",
         "name": "Nena_i3",
+        "metadata": [
+         "Standard"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -132496,33 +133086,51 @@
         "kind": "item def",
         "qualifiedName": "Model::P25Radio",
         "name": "P25Radio",
+        "metadata": [
+         "Standard"
+        ],
         "truncated": true,
         "childCount": 1
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::ReceiveCall",
-        "name": "ReceiveCall"
+        "name": "ReceiveCall",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::RecordIncident",
-        "name": "RecordIncident"
+        "name": "RecordIncident",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::RecommendUnit",
-        "name": "RecommendUnit"
+        "name": "RecommendUnit",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::TransmitOrder",
-        "name": "TransmitOrder"
+        "name": "TransmitOrder",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::ReportUnitPosition",
-        "name": "ReportUnitPosition"
+        "name": "ReportUnitPosition",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "allocation",
@@ -132533,7 +133141,8 @@
           "ReceiveCall",
           "AnswerCall"
          ]
-        }
+        },
+        "summary": "allocate ReceiveCall to AnswerCall"
        },
        {
         "kind": "allocation",
@@ -132544,7 +133153,8 @@
           "RecordIncident",
           "ClassifyIncident"
          ]
-        }
+        },
+        "summary": "allocate RecordIncident to ClassifyIncident"
        },
        {
         "kind": "allocation",
@@ -132555,7 +133165,8 @@
           "RecommendUnit",
           "AssignResponder"
          ]
-        }
+        },
+        "summary": "allocate RecommendUnit to AssignResponder"
        },
        {
         "kind": "allocation",
@@ -132566,7 +133177,8 @@
           "TransmitOrder",
           "SendResponder"
          ]
-        }
+        },
+        "summary": "allocate TransmitOrder to SendResponder"
        },
        {
         "kind": "allocation",
@@ -132577,7 +133189,8 @@
           "ReportUnitPosition",
           "TrackIncident"
          ]
-        }
+        },
+        "summary": "allocate ReportUnitPosition to TrackIncident"
        },
        {
         "kind": "allocation",
@@ -132588,7 +133201,8 @@
           "ReceiveCall",
           "CallSystem"
          ]
-        }
+        },
+        "summary": "allocate ReceiveCall to CallSystem"
        },
        {
         "kind": "allocation",
@@ -132599,7 +133213,8 @@
           "RecordIncident",
           "CadSystem"
          ]
-        }
+        },
+        "summary": "allocate RecordIncident to CadSystem"
        },
        {
         "kind": "allocation",
@@ -132610,7 +133225,8 @@
           "RecommendUnit",
           "CadSystem"
          ]
-        }
+        },
+        "summary": "allocate RecommendUnit to CadSystem"
        },
        {
         "kind": "allocation",
@@ -132621,7 +133237,8 @@
           "TransmitOrder",
           "RadioSystem"
          ]
-        }
+        },
+        "summary": "allocate TransmitOrder to RadioSystem"
        },
        {
         "kind": "allocation",
@@ -132632,7 +133249,8 @@
           "ReportUnitPosition",
           "VehicleLocator"
          ]
-        }
+        },
+        "summary": "allocate ReportUnitPosition to VehicleLocator"
        },
        {
         "kind": "flow",
@@ -132673,7 +133291,8 @@
           "AnswerWithinTenSeconds",
           "CallSystem"
          ]
-        }
+        },
+        "summary": "satisfy AnswerWithinTenSeconds by CallSystem"
        },
        {
         "kind": "satisfy",
@@ -132684,7 +133303,8 @@
           "DispatchWithinSixtySeconds",
           "CadSystem"
          ]
-        }
+        },
+        "summary": "satisfy DispatchWithinSixtySeconds by CadSystem"
        }
       ]
      }
@@ -132704,7 +133324,10 @@
      {
       "kind": "action def",
       "qualifiedName": "Model::ClassifyIncident",
-      "name": "ClassifyIncident"
+      "name": "ClassifyIncident",
+      "metadata": [
+       "OperationalActivity"
+      ]
      }
     ]
    }
@@ -149022,6 +149645,9 @@
       "kind": "package",
       "qualifiedName": "Model",
       "name": "Model",
+      "metadata": [
+       "ArchitectureDescription"
+      ],
       "children": [
        {
         "kind": "metadata",
@@ -149036,6 +149662,10 @@
         "kind": "part def",
         "qualifiedName": "Model::EmergencyResponse",
         "name": "EmergencyResponse",
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -149045,6 +149675,10 @@
         "name": "CallHandling",
         "specializes": [
          "EmergencyResponse"
+        ],
+        "metadata": [
+         "Capability",
+         "Vision"
         ],
         "truncated": true,
         "childCount": 1
@@ -149056,33 +149690,52 @@
         "specializes": [
          "EmergencyResponse"
         ],
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "truncated": true,
         "childCount": 1
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Caller",
-        "name": "Caller"
+        "name": "Caller",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::CallTaker",
-        "name": "CallTaker"
+        "name": "CallTaker",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Dispatcher",
-        "name": "Dispatcher"
+        "name": "Dispatcher",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Responder",
-        "name": "Responder"
+        "name": "Responder",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Psap",
         "name": "Psap",
+        "metadata": [
+         "Organization"
+        ],
         "truncated": true,
         "childCount": 2
        },
@@ -149090,6 +149743,9 @@
         "kind": "part def",
         "qualifiedName": "Model::ResponderAgency",
         "name": "ResponderAgency",
+        "metadata": [
+         "Organization"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -149135,32 +149791,50 @@
        {
         "kind": "action def",
         "qualifiedName": "Model::AnswerCall",
-        "name": "AnswerCall"
+        "name": "AnswerCall",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::CaptureIncidentDetails",
-        "name": "CaptureIncidentDetails"
+        "name": "CaptureIncidentDetails",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::SelectResponder",
-        "name": "SelectResponder"
+        "name": "SelectResponder",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::DispatchResponder",
-        "name": "DispatchResponder"
+        "name": "DispatchResponder",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::TrackResponse",
-        "name": "TrackResponse"
+        "name": "TrackResponse",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::HandleEmergency",
         "name": "HandleEmergency",
+        "metadata": [
+         "OperationalActivity"
+        ],
         "truncated": true,
         "childCount": 11
        },
@@ -149168,6 +149842,9 @@
         "kind": "part def",
         "qualifiedName": "Model::CallSystem",
         "name": "CallSystem",
+        "metadata": [
+         "System"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -149175,13 +149852,19 @@
         "kind": "part def",
         "qualifiedName": "Model::DispatchSystem",
         "name": "DispatchSystem",
+        "metadata": [
+         "System"
+        ],
         "truncated": true,
         "childCount": 1
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::MobileTerminal",
-        "name": "MobileTerminal"
+        "name": "MobileTerminal",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "part def",
@@ -149199,27 +149882,42 @@
        {
         "kind": "action def",
         "qualifiedName": "Model::ReceiveCallSignal",
-        "name": "ReceiveCallSignal"
+        "name": "ReceiveCallSignal",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::RecordIncident",
-        "name": "RecordIncident"
+        "name": "RecordIncident",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::RecommendUnit",
-        "name": "RecommendUnit"
+        "name": "RecommendUnit",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::TransmitOrder",
-        "name": "TransmitOrder"
+        "name": "TransmitOrder",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::ReportUnitStatus",
-        "name": "ReportUnitStatus"
+        "name": "ReportUnitStatus",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "flow",
@@ -149250,7 +149948,8 @@
           "ReceiveCallSignal",
           "CallSystem"
          ]
-        }
+        },
+        "summary": "allocate ReceiveCallSignal to CallSystem"
        },
        {
         "kind": "allocation",
@@ -149261,7 +149960,8 @@
           "RecordIncident",
           "DispatchSystem"
          ]
-        }
+        },
+        "summary": "allocate RecordIncident to DispatchSystem"
        },
        {
         "kind": "allocation",
@@ -149272,7 +149972,8 @@
           "RecommendUnit",
           "DispatchSystem"
          ]
-        }
+        },
+        "summary": "allocate RecommendUnit to DispatchSystem"
        },
        {
         "kind": "allocation",
@@ -149283,7 +149984,8 @@
           "TransmitOrder",
           "DispatchSystem"
          ]
-        }
+        },
+        "summary": "allocate TransmitOrder to DispatchSystem"
        },
        {
         "kind": "allocation",
@@ -149294,7 +149996,8 @@
           "ReportUnitStatus",
           "MobileTerminal"
          ]
-        }
+        },
+        "summary": "allocate ReportUnitStatus to MobileTerminal"
        },
        {
         "kind": "allocation",
@@ -149305,7 +150008,8 @@
           "ReceiveCallSignal",
           "AnswerCall"
          ]
-        }
+        },
+        "summary": "allocate ReceiveCallSignal to AnswerCall"
        },
        {
         "kind": "allocation",
@@ -149316,7 +150020,8 @@
           "RecordIncident",
           "CaptureIncidentDetails"
          ]
-        }
+        },
+        "summary": "allocate RecordIncident to CaptureIncidentDetails"
        },
        {
         "kind": "allocation",
@@ -149327,7 +150032,8 @@
           "RecommendUnit",
           "SelectResponder"
          ]
-        }
+        },
+        "summary": "allocate RecommendUnit to SelectResponder"
        },
        {
         "kind": "allocation",
@@ -149338,7 +150044,8 @@
           "TransmitOrder",
           "DispatchResponder"
          ]
-        }
+        },
+        "summary": "allocate TransmitOrder to DispatchResponder"
        },
        {
         "kind": "allocation",
@@ -149349,12 +150056,16 @@
           "ReportUnitStatus",
           "TrackResponse"
          ]
-        }
+        },
+        "summary": "allocate ReportUnitStatus to TrackResponse"
        },
        {
         "kind": "item def",
         "qualifiedName": "Model::NenaI3",
         "name": "NenaI3",
+        "metadata": [
+         "Standard"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -149362,6 +150073,9 @@
         "kind": "item def",
         "qualifiedName": "Model::CapCoding",
         "name": "CapCoding",
+        "metadata": [
+         "Standard"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -149384,7 +150098,8 @@
           "AnswerWithinTenSeconds",
           "CallSystem"
          ]
-        }
+        },
+        "summary": "satisfy AnswerWithinTenSeconds by CallSystem"
        },
        {
         "kind": "satisfy",
@@ -149395,7 +150110,8 @@
           "DispatchWithinSixtySeconds",
           "DispatchSystem"
          ]
-        }
+        },
+        "summary": "satisfy DispatchWithinSixtySeconds by DispatchSystem"
        }
       ]
      }
@@ -149415,6 +150131,9 @@
       "kind": "package",
       "qualifiedName": "Model",
       "name": "Model",
+      "metadata": [
+       "ArchitectureDescription"
+      ],
       "truncated": true,
       "childCount": 52
      }
@@ -149434,6 +150153,9 @@
       "kind": "package",
       "qualifiedName": "Model",
       "name": "Model",
+      "metadata": [
+       "ArchitectureDescription"
+      ],
       "children": [
        {
         "kind": "metadata",
@@ -149448,6 +150170,10 @@
         "kind": "part def",
         "qualifiedName": "Model::EmergencyResponse",
         "name": "EmergencyResponse",
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "children": [
          {
           "kind": "metadata",
@@ -149466,6 +150192,10 @@
         "name": "CallHandling",
         "specializes": [
          "EmergencyResponse"
+        ],
+        "metadata": [
+         "Capability",
+         "Vision"
         ],
         "children": [
          {
@@ -149486,6 +150216,10 @@
         "specializes": [
          "EmergencyResponse"
         ],
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "children": [
          {
           "kind": "metadata",
@@ -149501,27 +150235,42 @@
        {
         "kind": "part def",
         "qualifiedName": "Model::Caller",
-        "name": "Caller"
+        "name": "Caller",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::CallTaker",
-        "name": "CallTaker"
+        "name": "CallTaker",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Dispatcher",
-        "name": "Dispatcher"
+        "name": "Dispatcher",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Responder",
-        "name": "Responder"
+        "name": "Responder",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Psap",
         "name": "Psap",
+        "metadata": [
+         "Organization"
+        ],
         "children": [
          {
           "kind": "part",
@@ -149541,6 +150290,9 @@
         "kind": "part def",
         "qualifiedName": "Model::ResponderAgency",
         "name": "ResponderAgency",
+        "metadata": [
+         "Organization"
+        ],
         "children": [
          {
           "kind": "part",
@@ -149644,7 +150396,8 @@
             "caller",
             "callTaker"
            ]
-          }
+          },
+          "summary": "connect caller to callTaker"
          },
          {
           "kind": "connect",
@@ -149655,7 +150408,8 @@
             "callTaker",
             "dispatcher"
            ]
-          }
+          },
+          "summary": "connect callTaker to dispatcher"
          },
          {
           "kind": "connect",
@@ -149666,27 +150420,40 @@
             "dispatcher",
             "responder"
            ]
-          }
+          },
+          "summary": "connect dispatcher to responder"
          },
          {
           "kind": "flow",
           "qualifiedName": "Model::OperationalNodes::reportEmergency",
-          "name": "reportEmergency"
+          "name": "reportEmergency",
+          "metadata": [
+           "OperationalExchange"
+          ]
          },
          {
           "kind": "flow",
           "qualifiedName": "Model::OperationalNodes::handOffIncident",
-          "name": "handOffIncident"
+          "name": "handOffIncident",
+          "metadata": [
+           "OperationalExchange"
+          ]
          },
          {
           "kind": "flow",
           "qualifiedName": "Model::OperationalNodes::sendOrder",
-          "name": "sendOrder"
+          "name": "sendOrder",
+          "metadata": [
+           "OperationalExchange"
+          ]
          },
          {
           "kind": "flow",
           "qualifiedName": "Model::OperationalNodes::reportStatus",
-          "name": "reportStatus"
+          "name": "reportStatus",
+          "metadata": [
+           "OperationalExchange"
+          ]
          },
          {
           "kind": "message",
@@ -149719,32 +150486,50 @@
        {
         "kind": "action def",
         "qualifiedName": "Model::AnswerCall",
-        "name": "AnswerCall"
+        "name": "AnswerCall",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::CaptureIncidentDetails",
-        "name": "CaptureIncidentDetails"
+        "name": "CaptureIncidentDetails",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::SelectResponder",
-        "name": "SelectResponder"
+        "name": "SelectResponder",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::DispatchResponder",
-        "name": "DispatchResponder"
+        "name": "DispatchResponder",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::TrackResponse",
-        "name": "TrackResponse"
+        "name": "TrackResponse",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::HandleEmergency",
         "name": "HandleEmergency",
+        "metadata": [
+         "OperationalActivity"
+        ],
         "children": [
          {
           "kind": "action",
@@ -149848,6 +150633,9 @@
         "kind": "part def",
         "qualifiedName": "Model::CallSystem",
         "name": "CallSystem",
+        "metadata": [
+         "System"
+        ],
         "children": [
          {
           "kind": "item",
@@ -149861,6 +150649,9 @@
         "kind": "part def",
         "qualifiedName": "Model::DispatchSystem",
         "name": "DispatchSystem",
+        "metadata": [
+         "System"
+        ],
         "children": [
          {
           "kind": "item",
@@ -149873,7 +150664,10 @@
        {
         "kind": "part def",
         "qualifiedName": "Model::MobileTerminal",
-        "name": "MobileTerminal"
+        "name": "MobileTerminal",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "part def",
@@ -149907,7 +150701,8 @@
             "callSystem",
             "dispatchSystem"
            ]
-          }
+          },
+          "summary": "connect callSystem to dispatchSystem"
          },
          {
           "kind": "connect",
@@ -149918,7 +150713,8 @@
             "dispatchSystem",
             "mobileTerminal"
            ]
-          }
+          },
+          "summary": "connect dispatchSystem to mobileTerminal"
          },
          {
           "kind": "flow",
@@ -149961,27 +150757,42 @@
        {
         "kind": "action def",
         "qualifiedName": "Model::ReceiveCallSignal",
-        "name": "ReceiveCallSignal"
+        "name": "ReceiveCallSignal",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::RecordIncident",
-        "name": "RecordIncident"
+        "name": "RecordIncident",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::RecommendUnit",
-        "name": "RecommendUnit"
+        "name": "RecommendUnit",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::TransmitOrder",
-        "name": "TransmitOrder"
+        "name": "TransmitOrder",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::ReportUnitStatus",
-        "name": "ReportUnitStatus"
+        "name": "ReportUnitStatus",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "flow",
@@ -150012,7 +150823,8 @@
           "ReceiveCallSignal",
           "CallSystem"
          ]
-        }
+        },
+        "summary": "allocate ReceiveCallSignal to CallSystem"
        },
        {
         "kind": "allocation",
@@ -150023,7 +150835,8 @@
           "RecordIncident",
           "DispatchSystem"
          ]
-        }
+        },
+        "summary": "allocate RecordIncident to DispatchSystem"
        },
        {
         "kind": "allocation",
@@ -150034,7 +150847,8 @@
           "RecommendUnit",
           "DispatchSystem"
          ]
-        }
+        },
+        "summary": "allocate RecommendUnit to DispatchSystem"
        },
        {
         "kind": "allocation",
@@ -150045,7 +150859,8 @@
           "TransmitOrder",
           "DispatchSystem"
          ]
-        }
+        },
+        "summary": "allocate TransmitOrder to DispatchSystem"
        },
        {
         "kind": "allocation",
@@ -150056,7 +150871,8 @@
           "ReportUnitStatus",
           "MobileTerminal"
          ]
-        }
+        },
+        "summary": "allocate ReportUnitStatus to MobileTerminal"
        },
        {
         "kind": "allocation",
@@ -150067,7 +150883,8 @@
           "ReceiveCallSignal",
           "AnswerCall"
          ]
-        }
+        },
+        "summary": "allocate ReceiveCallSignal to AnswerCall"
        },
        {
         "kind": "allocation",
@@ -150078,7 +150895,8 @@
           "RecordIncident",
           "CaptureIncidentDetails"
          ]
-        }
+        },
+        "summary": "allocate RecordIncident to CaptureIncidentDetails"
        },
        {
         "kind": "allocation",
@@ -150089,7 +150907,8 @@
           "RecommendUnit",
           "SelectResponder"
          ]
-        }
+        },
+        "summary": "allocate RecommendUnit to SelectResponder"
        },
        {
         "kind": "allocation",
@@ -150100,7 +150919,8 @@
           "TransmitOrder",
           "DispatchResponder"
          ]
-        }
+        },
+        "summary": "allocate TransmitOrder to DispatchResponder"
        },
        {
         "kind": "allocation",
@@ -150111,12 +150931,16 @@
           "ReportUnitStatus",
           "TrackResponse"
          ]
-        }
+        },
+        "summary": "allocate ReportUnitStatus to TrackResponse"
        },
        {
         "kind": "item def",
         "qualifiedName": "Model::NenaI3",
         "name": "NenaI3",
+        "metadata": [
+         "Standard"
+        ],
         "children": [
          {
           "kind": "attribute",
@@ -150129,6 +150953,9 @@
         "kind": "item def",
         "qualifiedName": "Model::CapCoding",
         "name": "CapCoding",
+        "metadata": [
+         "Standard"
+        ],
         "children": [
          {
           "kind": "attribute",
@@ -150156,7 +150983,8 @@
           "AnswerWithinTenSeconds",
           "CallSystem"
          ]
-        }
+        },
+        "summary": "satisfy AnswerWithinTenSeconds by CallSystem"
        },
        {
         "kind": "satisfy",
@@ -150167,7 +150995,8 @@
           "DispatchWithinSixtySeconds",
           "DispatchSystem"
          ]
-        }
+        },
+        "summary": "satisfy DispatchWithinSixtySeconds by DispatchSystem"
        }
       ]
      }
@@ -150251,6 +151080,9 @@
       "kind": "package",
       "qualifiedName": "Model",
       "name": "Model",
+      "metadata": [
+       "ArchitectureDescription"
+      ],
       "children": [
        {
         "kind": "metadata",
@@ -150265,6 +151097,10 @@
         "kind": "part def",
         "qualifiedName": "Model::EmergencyResponse",
         "name": "EmergencyResponse",
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -150274,6 +151110,10 @@
         "name": "CallHandling",
         "specializes": [
          "EmergencyResponse"
+        ],
+        "metadata": [
+         "Capability",
+         "Vision"
         ],
         "truncated": true,
         "childCount": 1
@@ -150285,33 +151125,52 @@
         "specializes": [
          "EmergencyResponse"
         ],
+        "metadata": [
+         "Capability",
+         "Vision"
+        ],
         "truncated": true,
         "childCount": 1
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Caller",
-        "name": "Caller"
+        "name": "Caller",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::CallTaker",
-        "name": "CallTaker"
+        "name": "CallTaker",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Dispatcher",
-        "name": "Dispatcher"
+        "name": "Dispatcher",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Responder",
-        "name": "Responder"
+        "name": "Responder",
+        "metadata": [
+         "OperationalPerformer"
+        ]
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::Psap",
         "name": "Psap",
+        "metadata": [
+         "Organization"
+        ],
         "truncated": true,
         "childCount": 2
        },
@@ -150319,6 +151178,9 @@
         "kind": "part def",
         "qualifiedName": "Model::ResponderAgency",
         "name": "ResponderAgency",
+        "metadata": [
+         "Organization"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -150364,32 +151226,50 @@
        {
         "kind": "action def",
         "qualifiedName": "Model::AnswerCall",
-        "name": "AnswerCall"
+        "name": "AnswerCall",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::CaptureIncidentDetails",
-        "name": "CaptureIncidentDetails"
+        "name": "CaptureIncidentDetails",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::SelectResponder",
-        "name": "SelectResponder"
+        "name": "SelectResponder",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::DispatchResponder",
-        "name": "DispatchResponder"
+        "name": "DispatchResponder",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::TrackResponse",
-        "name": "TrackResponse"
+        "name": "TrackResponse",
+        "metadata": [
+         "OperationalActivity"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::HandleEmergency",
         "name": "HandleEmergency",
+        "metadata": [
+         "OperationalActivity"
+        ],
         "truncated": true,
         "childCount": 11
        },
@@ -150397,6 +151277,9 @@
         "kind": "part def",
         "qualifiedName": "Model::CallSystem",
         "name": "CallSystem",
+        "metadata": [
+         "System"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -150404,13 +151287,19 @@
         "kind": "part def",
         "qualifiedName": "Model::DispatchSystem",
         "name": "DispatchSystem",
+        "metadata": [
+         "System"
+        ],
         "truncated": true,
         "childCount": 1
        },
        {
         "kind": "part def",
         "qualifiedName": "Model::MobileTerminal",
-        "name": "MobileTerminal"
+        "name": "MobileTerminal",
+        "metadata": [
+         "System"
+        ]
        },
        {
         "kind": "part def",
@@ -150428,27 +151317,42 @@
        {
         "kind": "action def",
         "qualifiedName": "Model::ReceiveCallSignal",
-        "name": "ReceiveCallSignal"
+        "name": "ReceiveCallSignal",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::RecordIncident",
-        "name": "RecordIncident"
+        "name": "RecordIncident",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::RecommendUnit",
-        "name": "RecommendUnit"
+        "name": "RecommendUnit",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::TransmitOrder",
-        "name": "TransmitOrder"
+        "name": "TransmitOrder",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "action def",
         "qualifiedName": "Model::ReportUnitStatus",
-        "name": "ReportUnitStatus"
+        "name": "ReportUnitStatus",
+        "metadata": [
+         "SystemFunction"
+        ]
        },
        {
         "kind": "flow",
@@ -150479,7 +151383,8 @@
           "ReceiveCallSignal",
           "CallSystem"
          ]
-        }
+        },
+        "summary": "allocate ReceiveCallSignal to CallSystem"
        },
        {
         "kind": "allocation",
@@ -150490,7 +151395,8 @@
           "RecordIncident",
           "DispatchSystem"
          ]
-        }
+        },
+        "summary": "allocate RecordIncident to DispatchSystem"
        },
        {
         "kind": "allocation",
@@ -150501,7 +151407,8 @@
           "RecommendUnit",
           "DispatchSystem"
          ]
-        }
+        },
+        "summary": "allocate RecommendUnit to DispatchSystem"
        },
        {
         "kind": "allocation",
@@ -150512,7 +151419,8 @@
           "TransmitOrder",
           "DispatchSystem"
          ]
-        }
+        },
+        "summary": "allocate TransmitOrder to DispatchSystem"
        },
        {
         "kind": "allocation",
@@ -150523,7 +151431,8 @@
           "ReportUnitStatus",
           "MobileTerminal"
          ]
-        }
+        },
+        "summary": "allocate ReportUnitStatus to MobileTerminal"
        },
        {
         "kind": "allocation",
@@ -150534,7 +151443,8 @@
           "ReceiveCallSignal",
           "AnswerCall"
          ]
-        }
+        },
+        "summary": "allocate ReceiveCallSignal to AnswerCall"
        },
        {
         "kind": "allocation",
@@ -150545,7 +151455,8 @@
           "RecordIncident",
           "CaptureIncidentDetails"
          ]
-        }
+        },
+        "summary": "allocate RecordIncident to CaptureIncidentDetails"
        },
        {
         "kind": "allocation",
@@ -150556,7 +151467,8 @@
           "RecommendUnit",
           "SelectResponder"
          ]
-        }
+        },
+        "summary": "allocate RecommendUnit to SelectResponder"
        },
        {
         "kind": "allocation",
@@ -150567,7 +151479,8 @@
           "TransmitOrder",
           "DispatchResponder"
          ]
-        }
+        },
+        "summary": "allocate TransmitOrder to DispatchResponder"
        },
        {
         "kind": "allocation",
@@ -150578,12 +151491,16 @@
           "ReportUnitStatus",
           "TrackResponse"
          ]
-        }
+        },
+        "summary": "allocate ReportUnitStatus to TrackResponse"
        },
        {
         "kind": "item def",
         "qualifiedName": "Model::NenaI3",
         "name": "NenaI3",
+        "metadata": [
+         "Standard"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -150591,6 +151508,9 @@
         "kind": "item def",
         "qualifiedName": "Model::CapCoding",
         "name": "CapCoding",
+        "metadata": [
+         "Standard"
+        ],
         "truncated": true,
         "childCount": 1
        },
@@ -150613,7 +151533,8 @@
           "AnswerWithinTenSeconds",
           "CallSystem"
          ]
-        }
+        },
+        "summary": "satisfy AnswerWithinTenSeconds by CallSystem"
        },
        {
         "kind": "satisfy",
@@ -150624,7 +151545,8 @@
           "DispatchWithinSixtySeconds",
           "DispatchSystem"
          ]
-        }
+        },
+        "summary": "satisfy DispatchWithinSixtySeconds by DispatchSystem"
        }
       ]
      }
@@ -150663,7 +151585,10 @@
      {
       "kind": "action def",
       "qualifiedName": "Model::SelectResponder",
-      "name": "SelectResponder"
+      "name": "SelectResponder",
+      "metadata": [
+       "OperationalActivity"
+      ]
      }
     ]
    }
@@ -188214,7 +189139,11 @@
             "pack.parcel",
             "ship.parcel"
            ]
-          }
+          },
+          "summary": "flow of Parcel from pack.parcel to ship.parcel",
+          "items": [
+           "Parcel"
+          ]
          }
         ]
        }
@@ -200207,7 +201136,7 @@
     "type": "Vehicle"
    },
    "ok": false,
-   "error": "use case def Enter Vehicle already has a subject; a use case has one. No files were changed."
+   "error": "use case def 'Enter Vehicle' already has a subject; a use case has one. No files were changed."
   },
   {
    "workspace": "test/fixtures/structure-basic",
@@ -200219,7 +201148,7 @@
     "type": "Vehicle"
    },
    "ok": false,
-   "error": "use case def Provide Transportation already has a subject; a use case has one. No files were changed."
+   "error": "use case def 'Provide Transportation' already has a subject; a use case has one. No files were changed."
   },
   {
    "workspace": "test/fixtures/structure-basic",

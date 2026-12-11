@@ -33,4 +33,11 @@ describe("planTreeDrop", () => {
     const s = setup();
     expect(planTreeDrop(s.index, ["P::A"], s.node("P::Q"), ["file:///w"])).toMatchObject({ ok: false, reason: expect.stringContaining("read-only") });
   });
+  test("refuses a subject dropped into a requirement usage that inherits one", () => {
+    const index = new ModelIndex();
+    index.setDocument(URI, "package P { part def Person; requirement def R { subject s : Person; } requirement r : R; requirement plain; requirement def Other { subject t : Person; } }");
+    const node = (qn: string) => nodeForElement(index, index.findByQualifiedName(qn)[0]!)!;
+    expect(planTreeDrop(index, ["P::Other::t"], node("P::r"))).toMatchObject({ ok: false, reason: expect.stringContaining("inherits a subject") });
+    expect(planTreeDrop(index, ["P::Other::t"], node("P::plain"))).toMatchObject({ ok: true });
+  });
 });
