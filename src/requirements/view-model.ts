@@ -3,6 +3,7 @@ import type { Element, ModelIndex } from "../model/index.js";
 import { isLibraryUri } from "../model/index.js";
 import { buildDocumentModel, isAppendix, type RequirementItem, type Section, type SectionBlock } from "./document-model.js";
 import type { BlockVM, DocumentVM, ItemVM, RelationVM, RequirementPartVM, RequirementRowVM, RequirementsScope, RequirementsState, SectionVM } from "./protocol.js";
+import { hasSubject } from "../model-service/kinds.js";
 import { isRequirement } from "./relations.js";
 import { buildMatrix, traceLine, type MatrixRow } from "./matrix.js";
 import { buildConfigurations, hasConfigurations } from "./configurations.js";
@@ -46,7 +47,7 @@ function rowOf(i: RequirementInfo, editable: Editable): RequirementRowVM {
   };
 }
 
-function itemVM(b: RequirementItem, editable: Editable, ownerQn: string, siblings: RequirementItem[]): ItemVM {
+function itemVM(index: ModelIndex, b: RequirementItem, editable: Editable, ownerQn: string, siblings: RequirementItem[]): ItemVM {
   const i = b.info;
   const at = siblings.indexOf(b);
   return {
@@ -60,20 +61,21 @@ function itemVM(b: RequirementItem, editable: Editable, ownerQn: string, sibling
     editable: editable(i.uri),
     number: b.number,
     ownerQn,
-    children: b.children.map((c) => itemVM(c, editable, i.qualifiedName, b.children)),
+    children: b.children.map((c) => itemVM(index, c, editable, i.qualifiedName, b.children)),
     canMoveUp: at > 0,
     canMoveDown: at >= 0 && at < siblings.length - 1,
+    hasSubject: hasSubject(index, i.element),
   };
 }
 
-function blockVM(b: SectionBlock, editable: Editable, ownerQn: string, siblings: RequirementItem[]): BlockVM {
+function blockVM(index: ModelIndex, b: SectionBlock, editable: Editable, ownerQn: string, siblings: RequirementItem[]): BlockVM {
   if (b.kind === "paragraph") return { kind: "paragraph", key: paragraphKey(b.element), source: b.source, text: b.text, editable: editable(b.element.uri) };
   if (b.kind === "elements") return { kind: "elements", items: b.items.map((i) => ({ kind: i.kind, name: i.name })) };
-  return itemVM(b, editable, ownerQn, siblings);
+  return itemVM(index, b, editable, ownerQn, siblings);
 }
-const blocksVM = (blocks: SectionBlock[], editable: Editable, ownerQn: string): BlockVM[] => {
+const blocksVM = (index: ModelIndex, blocks: SectionBlock[], editable: Editable, ownerQn: string): BlockVM[] => {
   const items = blocks.filter((b): b is RequirementItem => b.kind === "item");
-  return blocks.map((b) => blockVM(b, editable, ownerQn, items));
+  return blocks.map((b) => blockVM(index, b, editable, ownerQn, items));
 };
 
 function count(s: Section): SectionVM["contains"] {
@@ -106,7 +108,7 @@ function sectionVM(s: Section, parent: Element, index: ModelIndex, editable: Edi
     level: s.level,
     number: s.number,
     appendix: s.appendix,
-    blocks: blocksVM(s.blocks, editable, s.qualifiedName),
+    blocks: blocksVM(index, s.blocks, editable, s.qualifiedName),
     children: s.children.map((c) => sectionVM(c, s.element, index, editable, rel)),
     canMoveUp: at > 0,
     canMoveDown: at >= 0 && at < group.length - 1,
@@ -123,7 +125,7 @@ export function documentVM(index: ModelIndex, root: Element, editable: Editable,
     title: d.title,
     ...(d.version !== undefined ? { version: d.version } : {}),
     annotated: d.annotated,
-    blocks: blocksVM(d.blocks, editable, d.qualifiedName),
+    blocks: blocksVM(index, d.blocks, editable, d.qualifiedName),
     sections: d.sections.map((s) => sectionVM(s, root, index, editable, rel)),
     appendices: d.appendices.map((s) => sectionVM(s, root, index, editable, rel)),
     toc: d.toc,
