@@ -1,0 +1,29 @@
+## ADDED Requirements
+
+### Requirement: Text first for new content
+The agent instructions and skills SHALL tell agents to write new content as SysML text and then run `sysml check`, and to use the tools for refactors.
+
+#### Scenario: New package
+- **WHEN** an agent adds a package with ten definitions
+- **THEN** it writes one file and runs one `sysml check` call
+
+### Requirement: Transactional apply
+`sysml apply --ops` SHALL run all operations in one transaction and write nothing if any operation fails.
+
+#### Scenario: Failure rolls back
+- **WHEN** the third of five operations fails
+- **THEN** no file changes and the output names operation 3 and its error
+
+### Requirement: Rename in text
+`sysml check` SHALL NOT move an element ID on its own after a rename done in text, and SHALL hint to use `sysml rename` when a probable rename is found.
+
+#### Scenario: Probable rename
+- **WHEN** an element disappears and one with identical content appears in the same file
+- **THEN** check reports a probable rename with the hint
+
+### Requirement: Reload on disk change
+The editor SHALL reload a workspace file changed on disk, and SHALL keep the buffer and show a notice if the open document has unsaved edits.
+
+#### Scenario: Agent writes a file
+- **WHEN** a file changes on disk and is not open with unsaved edits
+- **THEN** the tree and open diagrams update without a prompt
