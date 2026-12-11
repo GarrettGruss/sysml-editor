@@ -517,6 +517,15 @@ export async function run(): Promise<void> {
         assert.strictEqual(api2.model.indexBuilt, false, "rendering a Markdown preview built the TypeScript ModelIndex");
         assert.strictEqual(api2.indexBuilds?.(), 0, "the TypeScript ModelIndex build counter stays 0 after a preview render (sysml.core rust)");
       } finally { rmSync(md, { force: true }); }
+      // A structure diagram and a state diagram open and render on the server's model too (#618).
+      for (const [file, ids] of [["ports-general.sysmld", ["n1", "n2", "n3", "n4", "n5"]], ["lamp-state-transition.sysmld", []]] as const) {
+        const uri = diagramUri(file);
+        await api.diagram.open(uri);
+        await waitFor(() => api.diagram.openTiming(uri)?.rendered !== undefined, 30_000, `${file} rendered`);
+        if (ids.length) assert.ok(ids.every((id) => api.diagram.state(uri).doc?.nodes.some((n) => n.id === id)), `${file} drew its nodes`);
+        assert.strictEqual(api2.model.indexBuilt, false, `opening ${file} built the TypeScript ModelIndex`);
+        assert.strictEqual(api2.indexBuilds?.(), 0, `the TypeScript ModelIndex build counter stays 0 after opening ${file} (sysml.core rust)`);
+      }
     }],
     ["channel contract: every tool gives identical text over Language Model Tools and MCP", async () => {
       await api.agent.apply();

@@ -498,3 +498,58 @@ fn documents_mirror_the_model() {
         .any(|d| d["library"] == true && d["text"].is_null()));
     c.stop();
 }
+
+/// Writes the `model/documents` answer for `test/fixtures/workspace-basic` to `src/diagram/rust-documents.snapshot.json`
+/// (the workspace documents and the library documents they reach, library text left out) when `UPDATE_DOCUMENTS_SNAPSHOT`
+/// is set. The TypeScript diagram tests (#618) feed it to `ServerIndex`, so the view models they compare come from the
+/// server's real output. Regenerate with `UPDATE_DOCUMENTS_SNAPSHOT=1 cargo test -p sysml-ls documents_snapshot`.
+#[test]
+fn documents_snapshot_for_the_diagram_tests() {
+    if std::env::var_os("UPDATE_DOCUMENTS_SNAPSHOT").is_none() {
+        return;
+    }
+    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let src = repo.join("test/fixtures/workspace-basic");
+    let dir = tmp("documents-snapshot");
+    for f in std::fs::read_dir(&src).unwrap().flatten() {
+        let p = f.path();
+        if p.is_file() && p.extension().is_some_and(|e| e == "sysml") {
+            std::fs::copy(&p, dir.join(f.file_name())).unwrap();
+        }
+    }
+    let mut c = Client::start(&dir);
+    let all = c.request("model/documents", json!({"library": true}));
+    c.stop();
+    let docs = all["documents"].as_array().unwrap();
+    let by_uri: std::collections::HashMap<&str, &Value> = docs
+        .iter()
+        .map(|d| (d["uri"].as_str().unwrap(), d))
+        .collect();
+    // The workspace documents, then every library document reachable through `resolved`.
+    let mut keep: Vec<&str> = docs
+        .iter()
+        .filter(|d| d["library"] == false)
+        .map(|d| d["uri"].as_str().unwrap())
+        .collect();
+    let mut i = 0;
+    while i < keep.len() {
+        for e in by_uri[keep[i]]["elements"].as_array().unwrap() {
+            for hit in e["resolved"].as_object().unwrap().values() {
+                let u = hit[0].as_str().unwrap();
+                if !keep.contains(&u) {
+                    keep.push(u);
+                }
+            }
+        }
+        i += 1;
+    }
+    let prefix = format!("file://{}", dir.display());
+    let out: Vec<&Value> = docs
+        .iter()
+        .filter(|d| keep.contains(&d["uri"].as_str().unwrap()))
+        .collect();
+    let text = serde_json::to_string(&json!({"revision": all["revision"], "documents": out, "missing": []}))
+        .unwrap()
+        .replace(&prefix, "file:///ws");
+    std::fs::write(repo.join("src/diagram/rust-documents.snapshot.json"), text).unwrap();
+}
