@@ -3,7 +3,7 @@ import { crossingStore } from "../diagram/crossing-store.js";
 import { parseDiagram } from "../diagram/format.js";
 import { DEFAULT_MAX_ELEMENTS, lintDiagram, type CrossingSeverity } from "../diagram/lint.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
-import type { ModelIndex } from "../model/index.js";
+import type { ModelReader } from "../model/index.js";
 
 import { planFileChange, planIndexChange, runBatched } from "./lint-plan.js";
 
@@ -11,7 +11,7 @@ const DELAY_MS = 1000;
 const BATCH = 5;
 
 /** Publishes the diagram linter's warnings (#175) for the saved .sysmld files to the Problems panel. */
-export function registerDiagramDiagnostics(index: ModelIndex): vscode.Disposable {
+export function registerDiagramDiagnostics(index: ModelReader, ready: () => Promise<void> = () => Promise.resolve()): vscode.Disposable {
   const collection = vscode.languages.createDiagnosticCollection("sysml-diagram");
   let timer: NodeJS.Timeout | undefined;
   let initTimer: NodeJS.Timeout | undefined;
@@ -19,6 +19,8 @@ export function registerDiagramDiagnostics(index: ModelIndex): vscode.Disposable
   const publish = async (uri: vscode.Uri): Promise<void> => {
     if (disposed) return;
     try {
+      await ready();
+      if (disposed) return;
       const text = new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
       const parsed = parseDiagram(text);
       if (!parsed.ok) return void collection.delete(uri);

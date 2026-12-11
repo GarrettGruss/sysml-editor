@@ -5,6 +5,7 @@ import { ModelIndex } from "../model/index.js";
 import { ServerIndex, type DocumentsResult } from "../client/server-index.js";
 import { parseDiagram } from "./format.js";
 import { DiagramState, refresh } from "./session.js";
+import { lintDiagram } from "./lint.js";
 import { shownIn } from "./shown-in.js";
 import { makeSourceMapper } from "./resolve.js";
 import { relatedElements, displayRelated, memberChoices, missingRelated, type RelatedKind } from "./related.js";
@@ -62,6 +63,23 @@ describe("diagram view models on the server's model (sysml.core rust)", () => {
     for (const k of ["general", "interconnection", "stateTransition", "actionFlow", "sequence"]) expect([...kinds], k).toContain(k);
     expect(drawn).toBeGreaterThan(20);
     expect(edges).toBeGreaterThan(5);
+  });
+
+  it("lint results (diagram diagnostics) equal the TypeScript index's for every workspace-basic diagram", async () => {
+    const server = await serverIndex();
+    let diagrams = 0, warnings = 0;
+    for (const f of readdirSync(dir).filter((n) => n.endsWith(".sysmld"))) {
+      const r = parseDiagram(readFileSync(path.join(dir, f), "utf8"));
+      if (!r.ok) continue;
+      for (const options of [{}, { maxElements: 2 }]) {
+        const want = lintDiagram(r.doc, ts, makeSourceMapper(WS, `${WS}/${f}`), options);
+        expect(lintDiagram(r.doc, server, makeSourceMapper(WS, `${WS}/${f}`), options), f).toEqual(want);
+        warnings += want.length;
+      }
+      diagrams++;
+    }
+    expect(diagrams).toBeGreaterThan(3);
+    expect(warnings).toBeGreaterThan(0);
   });
 
   it("shown-in agrees", async () => {

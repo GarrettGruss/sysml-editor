@@ -278,8 +278,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     model,
     // With sysml.core rust the server owns text diagnostics; diagram diagnostics stay on the TS core for now.
     ...(core === "rust" ? [] : [registerDiagnostics(model.index)]),
-    // Diagram diagnostics lint against the TypeScript index: with a lazy model they start once something built it.
-    ...(core === "rust" && serverIndex ? [] : [registerDiagramDiagnostics(model.index)]),
+    // Diagram diagnostics lint against the server's index in rust mode (never building the TypeScript one), else the TypeScript index.
+    registerDiagramDiagnostics(treeIndex, ...(serverIndex ? [() => serverIndex.ready] : [])),
     promptReloadOnCoreChange(core),
     ...(rustClient ? [rustClient] : []),
     ...(rustTree ? [rustTree] : []),
