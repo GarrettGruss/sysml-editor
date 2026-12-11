@@ -74,7 +74,7 @@ export function impactFromReport(report: DeleteImpactReport, el: Element, index:
   let label: string | undefined;
   const text = el.name === undefined ? index.getDocument(el.uri)?.text.slice(el.range.start.offset, el.range.end.offset).replace(/\s+/g, " ").trim() : undefined;
   if (text) label = text.length > 70 ? text.slice(0, 67) + "..." : text;
-  return { ownedMembers: report.direct.ownedMembers.length, references: report.direct.danglingReferences, unjudged: report.direct.unjudged, locations: report.direct.locations, statements: report.indirect.relationships, ...(label ? { label } : {}) };
+  return { ownedMembers: report.direct.ownedCount ?? report.direct.ownedMembers.length, references: report.direct.danglingReferences, unjudged: report.direct.unjudged, locations: report.direct.locations, statements: report.indirect.deletedWith ?? [], ...(label ? { label } : {}) };
 }
 
 /** `file.sysml:12` for a reference location. */

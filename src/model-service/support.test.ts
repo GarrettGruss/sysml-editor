@@ -107,7 +107,12 @@ describe("impactFromReport", () => {
   it("summarises the server's report without a TypeScript index", () => {
     const el = { name: "a", range: { start: { offset: 0 }, end: { offset: 0 } }, uri: "u" } as never;
     const reader = { getDocument: () => undefined } as never;
-    const i = impactFromReport({ target: "a", direct: { ownedMembers: ["P::a::b", "P::a::c"], danglingReferences: 3, locations: [{ uri: "u", line: 1, column: 2 }], unjudged: 1 }, indirect: { diagramNodes: [], relationships: ["connect x to y"], satisfied: [] } }, el, reader);
-    expect(i).toEqual({ ownedMembers: 2, references: 3, unjudged: 1, locations: [{ uri: "u", line: 1, column: 2 }], statements: ["connect x to y"] });
+    const i = impactFromReport({ target: "a", direct: { ownedMembers: ["P::a::b", "P::a::c"], ownedCount: 3, danglingReferences: 3, locations: [{ uri: "u", line: 1, column: 2 }], unjudged: 1 }, indirect: { diagramNodes: [], relationships: ["connect x to y"], satisfied: [], deletedWith: ["first a then b;"] } }, el, reader);
+    expect(i).toEqual({ ownedMembers: 3, references: 3, unjudged: 1, locations: [{ uri: "u", line: 1, column: 2 }], statements: ["first a then b;"] });
+    // Relationships that merely touch the element are not deleted with it; an element with only a doc has one owned element.
+    const only = impactFromReport({ target: "a", direct: { ownedMembers: [], ownedCount: 1, danglingReferences: 0, locations: [], unjudged: 0 }, indirect: { diagramNodes: [], relationships: ["connect x to y"], satisfied: [] } }, el, reader);
+    expect(only.ownedMembers).toBe(1);
+    expect(only.statements).toEqual([]);
+    expect(needsConfirmation(only)).toBe(true);
   });
 });

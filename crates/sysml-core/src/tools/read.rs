@@ -672,6 +672,13 @@ fn delete_impact(ctx: &ToolContext, a: &Value) -> Handled {
             *d = json!({"path": path(&uri), "count": c});
         }
     }
+    // The two counts for the editor's confirmation are not part of the tool's output.
+    if let Some(o) = v["direct"].as_object_mut() {
+        o.remove("ownedCount");
+    }
+    if let Some(o) = v["indirect"].as_object_mut() {
+        o.remove("deletedWith");
+    }
     v["text"] = json!(format_delete_impact(&report));
     json_out(v)
 }
