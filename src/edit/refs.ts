@@ -111,6 +111,22 @@ export function importEdits(index: ModelIndex, needs: readonly ImportNeed[]): Ed
   return { ok: true, edits };
 }
 
+/**
+ * Widens the single-element import `need` for `target` to one wildcard import of its package, so later references to
+ * siblings of `target` reuse it instead of adding an import each. Keeps `need` when the package is unnamed, when another
+ * member of that package shares the target's name, or when the wildcard would change how an existing name in the importing
+ * package resolves. Once the wildcard exists the short name resolves, so it is never added twice.
+ */
+export function widenToPackageImport(index: ModelIndex, target: Element, need: ImportNeed): ImportNeed {
+  const owner = target.owner;
+  if (!owner || owner.qualifiedName === undefined || !(owner.kind === "package" || owner.kind === "library package")) return need;
+  if (owner.members.some((m) => m !== target && m.name !== undefined && m.name === target.name)) return need;
+  const wide: ImportNeed = { pkg: need.pkg, text: `private import ${owner.qualifiedName}::*;` };
+  const e = importEdits(index, [wide]);
+  if (!e.ok) return need;
+  return checkResolutionPreserved(index, { ok: true, edits: e.edits, description: "import" }, { within: need.pkg }).ok ? wide : need;
+}
+
 /** `referenceText` plus the import edit (task 1.5a). */
 export function writeReference(index: ModelIndex, target: Element, fromOwner: Element): WrittenReference | PlanFailure {
   const r = referenceText(index, target, fromOwner);

@@ -3,7 +3,7 @@ import { checkElement, describeElement } from "./guard.js";
 import { insertWithImports, nameClash } from "./insert.js";
 import { detectIndentUnit } from "./text.js";
 import { escapeTerminator, newCommentDecl, trimBlankLines } from "./comment.js";
-import { enclosingPackage, referenceText, type ImportNeed } from "./refs.js";
+import { enclosingPackage, referenceText, widenToPackageImport, type ImportNeed } from "./refs.js";
 import { fail, type PlanFailure, type PlanResult } from "./types.js";
 import { validatePlan } from "./validate.js";
 
@@ -77,7 +77,8 @@ export function planSatisfy(index: ModelIndex, requirement: Element, by: Element
   if (!r.ok) return r;
   const b = endText(index, target, by);
   if (!b.ok) return b;
-  const needs = [r.need, b.need].filter((x): x is ImportNeed => !!x);
+  // One wildcard import of the requirement's package, so later satisfy calls add no import of their own.
+  const needs = [r.need ? widenToPackageImport(index, requirement, r.need) : undefined, b.need].filter((x): x is ImportNeed => !!x);
   return plan(index, target, `satisfy ${r.text} by ${b.text};`, needs, `${describeElement(by)} satisfies ${describeElement(requirement)}`);
 }
 
