@@ -217,7 +217,8 @@ export class VsCodeModelHost implements ModelHost {
     }
     for (const f of files) {
       await vscode.workspace.fs.writeFile(vscode.Uri.parse(f.uri), encoder.encode(f.text));
-      this.index.setDocument(f.uri, f.text);
+      // With a server reader the Rust server learns of the file from the file watcher; the TypeScript index is not built.
+      if (!this.serverReader) this.index.setDocument(f.uri, f.text);
     }
   }
 
@@ -228,7 +229,7 @@ export class VsCodeModelHost implements ModelHost {
       } catch (e) {
         this.log(`removing ${uri} failed: ${String(e)}`);
       }
-      this.index.removeDocument(uri);
+      if (!this.serverReader) this.index.removeDocument(uri);
     }
   }
 

@@ -3,6 +3,7 @@ import { referencesAfterDelete } from "../edit/delete.js";
 import { nameClash } from "../edit/insert.js";
 import { describeDependents } from "../edit/behavior.js";
 import type { SourceLocation } from "../edit/types.js";
+import type { DeleteImpactReport } from "../edit/delete-impact.js";
 import { isLibraryUri, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { ALL_KINDS, CASE_MEMBER_KINDS, CONTROL_KINDS, PORTION_KINDS, PSEUDO_KINDS, REQUIREMENT_PART_KINDS, USAGE_KINDS } from "./kinds.js";
 
@@ -66,6 +67,14 @@ export function deleteImpact(index: ModelIndex, el: Element): DeleteImpact {
   const text = el.name === undefined ? index.getDocument(el.uri)?.text.slice(el.range.start.offset, el.range.end.offset).replace(/\s+/g, " ").trim() : undefined;
   if (text) label = text.length > 70 ? text.slice(0, 67) + "..." : text;
   return { ownedMembers: own, references, unjudged, locations, statements, ...(label ? { label } : {}) };
+}
+
+/** The same summary from the server's delete-impact report (`sysml.core` rust): nothing is read from a TypeScript index. */
+export function impactFromReport(report: DeleteImpactReport, el: Element, index: ModelReader): DeleteImpact {
+  let label: string | undefined;
+  const text = el.name === undefined ? index.getDocument(el.uri)?.text.slice(el.range.start.offset, el.range.end.offset).replace(/\s+/g, " ").trim() : undefined;
+  if (text) label = text.length > 70 ? text.slice(0, 67) + "..." : text;
+  return { ownedMembers: report.direct.ownedMembers.length, references: report.direct.danglingReferences, unjudged: report.direct.unjudged, locations: report.direct.locations, statements: report.indirect.relationships, ...(label ? { label } : {}) };
 }
 
 /** `file.sysml:12` for a reference location. */

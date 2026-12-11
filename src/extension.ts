@@ -129,7 +129,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   if (serverIndex) modelHost.serverText = (u) => serverIndex.textOf(u);
   provider.editBlocker = (uri) => edit.blockedReason(uri);
   diagrams.editBlocker = (uri) => edit.blockedReason(uri);
-  const actions = new ModelActions(edit, treeIndex, () => diagrams.ui, () => model.index);
+  const actions = new ModelActions(edit, treeIndex, () => diagrams.ui, serverIndex ? undefined : () => model.index, modelHost.serverPreview);
   dnd.drop = {
     libraryFolders: () => modelHost.libraryFolders(),
     move: async (element, owner) => actions.report(await edit.moveMember(element, { owner }), "Moved"),

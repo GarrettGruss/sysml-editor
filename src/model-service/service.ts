@@ -19,7 +19,7 @@ import {
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
 import { libraryRefusal } from "../tree/filters.js";
-import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { ALL_KINDS, DEFINITION_KINDS, USAGE_KINDS, allowedChildKinds, kindProblem } from "./kinds.js";
 import { planFlow, planNest, relationshipKinds, type RelationshipKind } from "../edit/index.js";
 import { composeChanges, nestChange, nameNodesChange, placeElementChange, placeNodeAndLineChange, reconnectChange, addStatementChange, removeEntriesChange, retargetChange, type DiagramChange, type Placement } from "./diagram-changes.js";
@@ -91,6 +91,8 @@ export type ApplyOutcome = { ok: true; unsaved?: string[] } | { ok: false; stale
 /** What `ModelService` needs from its environment; the VS Code implementation is in `vscode-host.ts`. */
 export interface ModelHost {
   readonly index: ModelIndex;
+  /** What the service reads when it is set (the server's model with `sysml.core` rust, where the TypeScript index is never built). */
+  readonly reader?: ModelReader;
   /** Make the index reflect the open editors, and wait until syntax details have settled. */
   sync(): Promise<void>;
   /** The text of a document as it is now (the open buffer, else the file). */
@@ -253,7 +255,8 @@ export class ModelService {
   constructor(private readonly host: ModelHost, private readonly logger: Logger = noopLogger) {}
 
   private get index(): ModelIndex {
-    return this.host.index;
+    // With a server reader the TypeScript planners are not used (the server plans), so only its read methods are called.
+    return (this.host.reader ?? this.host.index) as ModelIndex;
   }
 
   /** Operations that were queued or are running, by the method that queued them (for hang diagnostics). */

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ModelIndex } from "../model/index.js";
 import { paletteFor } from "../diagram/palette.js";
 import { allowedChildKinds } from "./service.js";
-import { confirmationText, deleteImpact, needsConfirmation, nameProblem, typeCandidates } from "./support.js";
+import { confirmationText, deleteImpact, impactFromReport, needsConfirmation, nameProblem, typeCandidates } from "./support.js";
 
 const index = new ModelIndex();
 index.setDocument("file:///w/m.sysml", `package P {
@@ -100,5 +100,14 @@ describe("delete confirmation", () => {
     expect(detail).toMatch(/referenced in \d+ places? elsewhere \(d\.sysml:\d+/);
     expect(detail).toMatch(/\d+ other mentions? of .*could not be checked/);
     expect(needsConfirmation({ ownedMembers: 0, references: 0, unjudged: 2, locations: [] })).toBe(true);
+  });
+});
+
+describe("impactFromReport", () => {
+  it("summarises the server's report without a TypeScript index", () => {
+    const el = { name: "a", range: { start: { offset: 0 }, end: { offset: 0 } }, uri: "u" } as never;
+    const reader = { getDocument: () => undefined } as never;
+    const i = impactFromReport({ target: "a", direct: { ownedMembers: ["P::a::b", "P::a::c"], danglingReferences: 3, locations: [{ uri: "u", line: 1, column: 2 }], unjudged: 1 }, indirect: { diagramNodes: [], relationships: ["connect x to y"], satisfied: [] } }, el, reader);
+    expect(i).toEqual({ ownedMembers: 2, references: 3, unjudged: 1, locations: [{ uri: "u", line: 1, column: 2 }], statements: ["connect x to y"] });
   });
 });

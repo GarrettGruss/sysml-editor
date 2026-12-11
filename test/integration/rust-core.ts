@@ -167,6 +167,29 @@ async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Prom
 }
 
 /** Runs with `sysml.core: rust` in the user settings (see runTest.ts): the Rust server must publish the diagnostics and survive crashes (D127). */
+/** An edit, a relationship and a delete impact check go through the server and build no TypeScript ModelIndex (#617). */
+async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedName(qn: string): unknown[] }; indexBuilds(): number; edit: GroupApi["edit"] }): Promise<void> {
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  for (let i = 0; i < 100 && api.serverIndex.findByQualifiedName("G::Wheel").length === 0; i++) await sleep(200);
+  const q = (qn: string): unknown => {
+    const e = api.serverIndex.findByQualifiedName(qn)[0];
+    assert.ok(e, `${qn} is in the server's model`);
+    return e;
+  };
+  const builds = api.indexBuilds();
+  const svc = api.edit;
+  const edit = await svc.setProperties!({ element: q("G::Wheel") }, { documentation: "a wheel" });
+  assert.ok(edit.ok, `edit: ${edit.reason ?? "failed"}`);
+  await sleep(700);
+  const rel = await svc.relate!(q("G::Wheel"), q("G::Car"), "dependency");
+  assert.ok(rel.ok, `relationship: ${rel.reason ?? "failed"}`);
+  await sleep(700);
+  const impact = await (svc.deleteImpact as unknown as (e: unknown) => Promise<{ direct: unknown }>)(q("G::Vehicle"));
+  assert.ok(impact.direct, "the server reports the delete impact");
+  assert.strictEqual(api.indexBuilds(), builds, "an edit, a relationship and a delete impact check built the TypeScript ModelIndex");
+  console.log("ok - rust core: edit, relationship and delete impact build no TypeScript index");
+}
+
 export async function run(): Promise<void> {
   const ext = vscode.extensions.all.find((e) => e.id.toLowerCase().includes("sysml"));
   assert.ok(ext, "extension found");
@@ -273,6 +296,7 @@ export async function run(): Promise<void> {
     await until(`CLI rename to ${to} in the open editor`, () => vdoc.getText().includes(text) && !vdoc.isDirty);
   }
   console.log("ok - rust core: a CLI rename goes through the live server into the open editor");
+  await editServiceBuildsNoIndex(api as unknown as Parameters<typeof editServiceBuildsNoIndex>[0]);
   await editsThroughTheServer(api as unknown as EditApi, folder, rc);
   await everyGroupThroughTheServer(api as unknown as GroupApi, folder);
 
