@@ -286,3 +286,36 @@ allocate fa to A; allocate fb to B;",
         "{v}"
     );
 }
+
+#[test]
+fn dodaf_plan_marked_views_ignore_case_and_note_unknown_ids() {
+    let v = dodaf_plan(
+        "#System part def A;\n#OperationalPerformer part p;\npart def Marker { @IntentionallyEmpty { viewId = \"stdv-1, ov-1, nope\"; reason = \"Not needed.\"; } }",
+    );
+    let view = |id: &str| {
+        v["views"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|x| x["id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(view("StdV-1")["reason"], "Not needed.");
+    assert!(gap_with(&v, "StdV-1", "").is_none(), "{v}");
+    assert_eq!(v["notes"].as_array().unwrap().len(), 1, "{v}");
+    assert!(v["notes"][0].as_str().unwrap().contains("\"nope\""), "{v}");
+    assert!(view("OV-1")["note"]
+        .as_str()
+        .unwrap()
+        .contains("marked intentionally empty but has content"));
+    assert!(view("OV-1")["reason"].is_null());
+}
+
+#[test]
+fn dodaf_plan_marked_empty_sv5a_drops_the_measurable_gap() {
+    let v = dodaf_plan(
+        "requirement def Fast { doc /* Dispatch shall be fast. */ }\npart def Marker { @IntentionallyEmpty { viewId = \"SV-5a\"; reason = \"Traced elsewhere.\"; } }",
+    );
+    assert!(gap_with(&v, "SV-5a", "").is_none(), "{v}");
+}

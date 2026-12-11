@@ -1,28 +1,40 @@
 /** Plan checks beyond the tables: intentionally empty views (#583), a missing measurable requirement (#569), a missing Standard (#570) and weak SV-4 flows (#602). Mirrored in `crates/sysml-core/src/tools/dodaf_checks.rs`. No `vscode` import. */
 import type { Element, ModelIndex } from "../model/index.js";
+import { VIEW_IDS } from "./mapping.js";
 import type { Gap } from "./render.js";
 import { annotated, attributeValue, descendants, label, metadataMembers, textOf } from "./tables/common.js";
 
 /** Units that make a number a measurable target when it follows the number (lower case). */
-const UNITS = new Set(["ms", "s", "sec", "secs", "second", "seconds", "min", "mins", "minute", "minutes", "h", "hr", "hrs", "hour", "hours", "hz", "khz", "mhz", "ghz", "kb", "mb", "gb", "tb", "m", "km", "cm", "mm", "kg", "mph", "kph", "db", "percent", "fps", "bps", "kbps", "mbps", "gbps"]);
+const UNITS = new Set(["ms", "us", "µs", "μs", "s", "sec", "secs", "second", "seconds", "min", "mins", "minute", "minutes", "h", "hr", "hrs", "hour", "hours", "hz", "khz", "mhz", "ghz", "kb", "mb", "gb", "tb", "m", "km", "cm", "mm", "ft", "kg", "lb", "mph", "kph", "db", "percent", "fps", "bps", "kbps", "mbps", "gbps", "n", "w", "kw", "k", "°c"]);
 
 const isDigit = (c: string | undefined): boolean => c !== undefined && c >= "0" && c <= "9";
 const isWordChar = (c: string | undefined): boolean => c !== undefined && /[A-Za-z0-9_.]/.test(c);
+const isSpace = (c: string | undefined): boolean => c === " " || c === "\t" || c === "\u00a0";
+const isUnitChar = (c: string | undefined): boolean => c !== undefined && (/[A-Za-z]/.test(c) || c === "µ" || c === "μ" || c === "°");
+const endsWord = (c: string | undefined): boolean => c === undefined || !/[A-Za-z0-9_]/.test(c);
 
-/** Whether `text` holds a number with a unit (`5 [s]`, `500 ms`, `99%`) or a number compared with `<` or `>`. */
+/** Whether `text` holds a number (or TBR / TBD) with a unit (`5 [s]`, `500 ms`, `99%`, `TBD [ms]`, `10 calls/min`) or compared with `<` or `>` (`<= 5`, not the arrow `->`). */
 export function hasMeasurable(text: string): boolean {
   for (let i = 0; i < text.length; i++) {
-    if (!isDigit(text[i]) || isWordChar(text[i - 1])) continue;
     let j = i;
-    while (isDigit(text[j]) || (text[j] === "." && isDigit(text[j + 1]))) j++;
+    if (isDigit(text[i]) && !isWordChar(text[i - 1])) {
+      while (isDigit(text[j]) || (text[j] === "." && isDigit(text[j + 1]))) j++;
+    } else if ((text.startsWith("TBD", i) || text.startsWith("TBR", i)) && !isWordChar(text[i - 1]) && endsWord(text[i + 3])) j = i + 3;
+    else continue;
     let b = i - 1;
-    while (b >= 0 && text[b] === " ") b--;
-    if (text[b] === "<" || text[b] === ">") return true;
-    while (text[j] === " ") j++;
+    while (b >= 0 && isSpace(text[b])) b--;
+    if (text[b] === "=") b--;
+    if ((text[b] === "<" || text[b] === ">") && text[b - 1] !== "-") return true;
+    while (isSpace(text[j])) j++;
     if (text[j] === "[" || text[j] === "%") return true;
     let k = j;
-    while (k < text.length && /[A-Za-z]/.test(text[k]!)) k++;
-    if (k > j && !/[A-Za-z0-9_]/.test(text[k] ?? " ") && UNITS.has(text.slice(j, k).toLowerCase())) return true;
+    while (k < text.length && isUnitChar(text[k])) k++;
+    if (k > j && endsWord(text[k]) && UNITS.has(text.slice(j, k).toLowerCase())) return true;
+    if (text[k] === "/") {
+      let e = k + 1;
+      while (e < text.length && isUnitChar(text[e])) e++;
+      if (e > k + 1 && endsWord(text[e]) && UNITS.has(text.slice(k + 1, e).toLowerCase())) return true;
+    }
     i = j;
   }
   return false;
@@ -32,7 +44,7 @@ export function hasMeasurable(text: string): boolean {
 export function measurableGap(index: ModelIndex, root: Element): Gap | undefined {
   const reqs = descendants(root).filter((e) => e.kind === "requirement" || e.kind === "requirement def");
   if (reqs.length === 0 || reqs.some((r) => hasMeasurable(textOf(index, r)))) return undefined;
-  return { view: "SV-5a", message: "No requirement states a measurable target (a number with a unit, such as `5 [s]` or `within 5 seconds`, or a comparison such as `< 5`): add the timing or performance requirement the architecture must meet" };
+  return { view: "SV-5a", message: "No requirement states a measurable target (a number with a unit, such as `5 [s]` or `within 5 seconds`, or a comparison such as `< 5`): state a target value, using TBR for an estimate or TBD when unknown, for the timing or performance the architecture must meet" };
 }
 
 /** #570: no `@Standard` under `root`, so StdV-1 is empty. */
@@ -41,18 +53,22 @@ export function standardGap(index: ModelIndex, root: Element): Gap | undefined {
   return { view: "StdV-1", message: "No @Standard is modelled, so StdV-1 is empty: tag the standards the architecture follows with @Standard, or mark the view intentionally empty with @IntentionallyEmpty { viewId = \"StdV-1\"; reason = \"...\"; }" };
 }
 
-/** #583: views the author marked intentionally empty with `@IntentionallyEmpty { viewId = "OV-4"; reason = "..."; }` anywhere under `root`: view id (several may be listed, separated by commas or spaces) to reason. The first reason given for a view wins. */
-export function declaredEmpty(index: ModelIndex, root: Element): Map<string, string> {
-  const out = new Map<string, string>();
+/** #583: views the author marked intentionally empty with `@IntentionallyEmpty { viewId = "OV-4"; reason = "..."; }` anywhere under `root`: view id (several may be listed, separated by commas or spaces; case is ignored) to reason. The first reason given for a view wins. `unknown` lists ids that name no view. */
+export function declaredEmpty(index: ModelIndex, root: Element): { reasons: Map<string, string>; unknown: string[] } {
+  const reasons = new Map<string, string>();
+  const unknown: string[] = [];
   for (const el of descendants(root)) {
     for (const m of metadataMembers(index, el, "IntentionallyEmpty")) {
       const view = attributeValue(index, m, "viewId");
       const reason = attributeValue(index, m, "reason")?.trim();
       if (!view || !reason) continue;
-      for (const v of view.split(/[,\s]+/)) if (v && !out.has(v)) out.set(v, reason);
+      for (const v of view.split(/[,\s]+/).filter(Boolean)) {
+        const id = VIEW_IDS.find((x) => x.toLowerCase() === v.toLowerCase());
+        if (!id) { if (!unknown.includes(v)) unknown.push(v); } else if (!reasons.has(id)) reasons.set(id, reason);
+      }
     }
   }
-  return out;
+  return { reasons, unknown };
 }
 
 /** The item type named by `flow of X from ... to ...` (or `flow name of X ...`), or undefined. */

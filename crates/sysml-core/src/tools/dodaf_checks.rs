@@ -1,61 +1,100 @@
 //! Plan checks beyond the tables (port of `src/dodaf/checks.ts`): intentionally empty views, a
 //! missing measurable requirement, a missing Standard and weak SV-4 flows.
 
+use super::dodaf_gen::VIEW_IDS;
 use super::dodaf_tables::*;
 use crate::workspace::Eid;
 use std::collections::HashMap;
 
 /// Units that make a number a measurable target when it follows the number (lower case).
 const UNITS: &[&str] = &[
-    "ms", "s", "sec", "secs", "second", "seconds", "min", "mins", "minute", "minutes", "h", "hr",
-    "hrs", "hour", "hours", "hz", "khz", "mhz", "ghz", "kb", "mb", "gb", "tb", "m", "km", "cm",
-    "mm", "kg", "mph", "kph", "db", "percent", "fps", "bps", "kbps", "mbps", "gbps",
+    "ms", "us", "\u{b5}s", "\u{3bc}s", "s", "sec", "secs", "second", "seconds", "min", "mins",
+    "minute", "minutes", "h", "hr", "hrs", "hour", "hours", "hz", "khz", "mhz", "ghz", "kb", "mb",
+    "gb", "tb", "m", "km", "cm", "mm", "ft", "kg", "lb", "mph", "kph", "db", "percent", "fps",
+    "bps", "kbps", "mbps", "gbps", "n", "w", "kw", "k", "\u{b0}c",
 ];
 
 fn is_word(c: Option<&char>) -> bool {
     c.is_some_and(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '.')
 }
 
-/// `hasMeasurable`: `text` holds a number with a unit or a number compared with `<` or `>`.
+fn is_space(c: Option<&char>) -> bool {
+    matches!(c, Some(' ' | '\t' | '\u{a0}'))
+}
+
+fn is_unit_char(c: char) -> bool {
+    c.is_ascii_alphabetic() || c == '\u{b5}' || c == '\u{3bc}' || c == '\u{b0}'
+}
+
+fn ends_word(c: Option<&char>) -> bool {
+    !c.is_some_and(|c| c.is_ascii_alphanumeric() || *c == '_')
+}
+
+fn is_unit(t: &[char], from: usize, to: usize) -> bool {
+    let w: String = t[from..to].iter().collect::<String>().to_lowercase();
+    UNITS.contains(&w.as_str())
+}
+
+fn starts_with_at(t: &[char], i: usize, w: &str) -> bool {
+    w.chars().enumerate().all(|(n, c)| t.get(i + n) == Some(&c))
+}
+
+/// `hasMeasurable`: `text` holds a number (or TBR / TBD) with a unit, or compared with `<` or `>`
+/// (not the arrow `->`).
 pub(super) fn has_measurable(text: &str) -> bool {
     let t: Vec<char> = text.chars().collect();
     let mut i = 0;
     while i < t.len() {
-        if !t[i].is_ascii_digit() || (i > 0 && is_word(t.get(i - 1))) {
+        let before = if i > 0 { t.get(i - 1) } else { None };
+        let mut j = i;
+        if t[i].is_ascii_digit() && !is_word(before) {
+            while j < t.len()
+                && (t[j].is_ascii_digit()
+                    || (t[j] == '.' && t.get(j + 1).is_some_and(|c| c.is_ascii_digit())))
+            {
+                j += 1;
+            }
+        } else if (starts_with_at(&t, i, "TBD") || starts_with_at(&t, i, "TBR"))
+            && !is_word(before)
+            && ends_word(t.get(i + 3))
+        {
+            j = i + 3;
+        } else {
             i += 1;
             continue;
         }
-        let mut j = i;
-        while j < t.len()
-            && (t[j].is_ascii_digit()
-                || (t[j] == '.' && t.get(j + 1).is_some_and(|c| c.is_ascii_digit())))
-        {
-            j += 1;
-        }
         let mut b = i as isize - 1;
-        while b >= 0 && t[b as usize] == ' ' {
+        while b >= 0 && is_space(t.get(b as usize)) {
             b -= 1;
         }
-        if b >= 0 && (t[b as usize] == '<' || t[b as usize] == '>') {
+        if b >= 0 && t[b as usize] == '=' {
+            b -= 1;
+        }
+        if b >= 0
+            && (t[b as usize] == '<' || t[b as usize] == '>')
+            && !(b >= 1 && t[b as usize - 1] == '-')
+        {
             return true;
         }
-        while t.get(j) == Some(&' ') {
+        while is_space(t.get(j)) {
             j += 1;
         }
         if t.get(j) == Some(&'[') || t.get(j) == Some(&'%') {
             return true;
         }
         let mut k = j;
-        while k < t.len() && t[k].is_ascii_alphabetic() {
+        while k < t.len() && is_unit_char(t[k]) {
             k += 1;
         }
-        if k > j
-            && !t
-                .get(k)
-                .is_some_and(|c| c.is_ascii_alphanumeric() || *c == '_')
-        {
-            let w: String = t[j..k].iter().collect::<String>().to_lowercase();
-            if UNITS.contains(&w.as_str()) {
+        if k > j && ends_word(t.get(k)) && is_unit(&t, j, k) {
+            return true;
+        }
+        if t.get(k) == Some(&'/') {
+            let mut e = k + 1;
+            while e < t.len() && is_unit_char(t[e]) {
+                e += 1;
+            }
+            if e > k + 1 && ends_word(t.get(e)) && is_unit(&t, k + 1, e) {
                 return true;
             }
         }
@@ -74,7 +113,7 @@ pub(super) fn measurable_gap(d: &Dx, root: Eid) -> Option<Gap> {
     if reqs.is_empty() || reqs.iter().any(|&r| has_measurable(d.text(r))) {
         return None;
     }
-    Some(Gap::new("SV-5a", None, "No requirement states a measurable target (a number with a unit, such as `5 [s]` or `within 5 seconds`, or a comparison such as `< 5`): add the timing or performance requirement the architecture must meet".into()))
+    Some(Gap::new("SV-5a", None, "No requirement states a measurable target (a number with a unit, such as `5 [s]` or `within 5 seconds`, or a comparison such as `< 5`): state a target value, using TBR for an estimate or TBD when unknown, for the timing or performance the architecture must meet".into()))
 }
 
 /// `standardGap`: no `@Standard` under `root`, so StdV-1 is empty.
@@ -86,9 +125,11 @@ pub(super) fn standard_gap(d: &Dx, root: Eid) -> Option<Gap> {
 }
 
 /// `declaredEmpty`: views marked `@IntentionallyEmpty { viewId = "OV-4"; reason = "..."; }` under
-/// `root`, view id to reason. The first reason given for a view wins.
-pub(super) fn declared_empty(d: &Dx, root: Eid) -> HashMap<String, String> {
-    let mut out = HashMap::new();
+/// `root` (case ignored), view id to reason, and the ids that name no view. The first reason given
+/// for a view wins.
+pub(super) fn declared_empty(d: &Dx, root: Eid) -> (HashMap<String, String>, Vec<String>) {
+    let mut out: HashMap<String, String> = HashMap::new();
+    let mut unknown: Vec<String> = Vec::new();
     for el in d.descendants(root) {
         for m in d.metadata_members(el, "IntentionallyEmpty") {
             let view = d.attribute_value(m, "viewId").filter(|v| !v.is_empty());
@@ -99,14 +140,24 @@ pub(super) fn declared_empty(d: &Dx, root: Eid) -> HashMap<String, String> {
             let (Some(view), Some(reason)) = (view, reason) else {
                 continue;
             };
-            for v in view.split(|c: char| c == ',' || c.is_whitespace()) {
-                if !v.is_empty() && !out.contains_key(v) {
-                    out.insert(v.to_string(), reason.clone());
+            for v in view
+                .split(|c: char| c == ',' || c.is_whitespace())
+                .filter(|v| !v.is_empty())
+            {
+                match VIEW_IDS.iter().find(|x| x.eq_ignore_ascii_case(v)) {
+                    None => {
+                        if !unknown.iter().any(|u| u == v) {
+                            unknown.push(v.to_string());
+                        }
+                    }
+                    Some(id) => {
+                        out.entry(id.to_string()).or_insert_with(|| reason.clone());
+                    }
                 }
             }
         }
     }
-    out
+    (out, unknown)
 }
 
 /// `flowItem`: the item type named by `flow of X from ... to ...`.
@@ -221,6 +272,16 @@ mod tests {
         assert!(has_measurable("value < 5"));
         assert!(!has_measurable("shall dispatch quickly"));
         assert!(!has_measurable("version2 and 3 units"));
+        assert!(has_measurable("within TBD s"));
+        assert!(has_measurable("latency TBD [ms]"));
+        assert!(!has_measurable("value is TBD"));
+        assert!(!has_measurable("a -> 5 b"));
+        assert!(has_measurable("x >= 5"));
+        assert!(has_measurable("5\u{a0}ms"));
+        assert!(has_measurable("10 calls/min"));
+        assert!(has_measurable("20 \u{b0}C"));
+        assert!(has_measurable("3 \u{b5}s"));
+        assert!(has_measurable("40 W"));
     }
 
     #[test]

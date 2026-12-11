@@ -2389,7 +2389,17 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         }
     }
 
-    let declared = declared_empty(d, root);
+    let (declared, unknown_views) = declared_empty(d, root);
+    let notes: Vec<String> = unknown_views
+        .iter()
+        .map(|v| {
+            format!(
+                "@IntentionallyEmpty names \"{v}\", which is not a DoDAF view id ({})",
+                VIEW_IDS.join(", ")
+            )
+        })
+        .collect();
+    let mut emptied: HashSet<&str> = HashSet::new();
     let ext = if req.png { "png" } else { "svg" };
     for p in &plans {
         let intended = if p.empty { declared.get(p.id) } else { None };
@@ -2431,6 +2441,9 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                 ..Section::default()
             },
         };
+        if intended.is_some() {
+            emptied.insert(p.id);
+        }
         if let Some(why) = intended {
             section.empty_reason = Some(format!("Intentionally empty: {why}"));
             report.reason = Some(why.clone());
@@ -2621,6 +2634,9 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         if p.id == "SV-1" && report.status == "written" && p.file_name.is_some() {
             structure = run.add_structure(p, &base_name, &mut report);
         }
+        if !p.empty && declared.contains_key(p.id) {
+            report.add_note("marked intentionally empty but has content");
+        }
         if req.plan && report.status == "written" {
             report.status = "planned";
         }
@@ -2646,18 +2662,19 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         } else {
             None
         },
-        if planned("StdV-1") && !declared.contains_key("StdV-1") {
+        if planned("StdV-1") {
             standard_gap(d, root)
         } else {
             None
         },
-        if planned("SV-4") && !declared.contains_key("SV-4") {
+        if planned("SV-4") {
             weak_flow_gap(d, root)
         } else {
             None
         },
     ];
     run.gaps.extend(checks.into_iter().flatten());
+    run.gaps.retain(|g| !emptied.contains(g.view.as_str()));
 
     let mut plan = None;
     if !req.plan {
@@ -2736,6 +2753,9 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         "gaps": gaps,
         "missing": miss,
     });
+    if !notes.is_empty() {
+        out["notes"] = json!(notes);
+    }
     if total > GAP_CAP {
         out["gapsTruncated"] = json!(total);
     }

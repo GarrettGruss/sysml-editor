@@ -7,7 +7,7 @@ import { dropDanglingImages, encodeLink, mergeDocument, writeDocument, type Docu
 import { annotationNames, DODAF_PACKAGE, selectByMetadata } from "./library.js";
 import { functionHomes } from "./allocation.js";
 import { structureDiagrams, structureHasRelations } from "./structure.js";
-import { VIEWS } from "./mapping.js";
+import { VIEWS, VIEW_IDS } from "./mapping.js";
 import { planViews, type ViewPlan } from "./plan.js";
 import { escapeMd, renderMarkdown, type Gap, type Table } from "./render.js";
 import { declaredEmpty, measurableGap, standardGap, weakFlowGap } from "./checks.js";
@@ -65,6 +65,8 @@ export interface GenerateReport {
   gaps: Gap[];
   /** Metadata definitions no element uses, per view (D79). */
   missing: Record<string, string[]>;
+  /** Problems with the model markup itself, such as an @IntentionallyEmpty naming no view. */
+  notes?: string[];
   /** Existing files this generator did not write; only replaced with `overwrite: true`. */
   overwriteRefused?: string[];
 }
@@ -394,7 +396,9 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
     for (const m of el.members) visitTags(m);
   };
   visitTags(req.root);
-  const declared = declaredEmpty(req.index, req.root);
+  const { reasons: declared, unknown: unknownViews } = declaredEmpty(req.index, req.root);
+  const notes = unknownViews.map((v) => `@IntentionallyEmpty names "${v}", which is not a DoDAF view id (${VIEW_IDS.join(", ")})`);
+  const emptied = new Set<string>();
 
   for (const p of plans) {
     const intended = p.empty ? declared.get(p.id) : undefined;
@@ -402,6 +406,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
     const report: ViewReport = { id: p.id, form: p.form, status: p.empty ? "empty" : "written" };
     const prior = p.id === "OV-5b" || p.id === "SV-4" ? sections.find((s) => s.id === p.id) : undefined;
     const section: DocumentSection = prior ?? { id: p.id };
+    if (intended !== undefined) emptied.add(p.id);
     if (intended !== undefined) { section.emptyReason = `Intentionally empty: ${intended}`; report.reason = intended; }
     else if (p.empty && p.missing.length) section.emptyReason = emptyReasonFor(p.missing);
     const builder = BUILDERS[p.id];
@@ -496,6 +501,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
     }
     let structure: ViewReport[] = [];
     if (p.id === "SV-1" && report.status === "written" && p.fileName) structure = await addStructure(req, p, baseName, existing, rs, section, report, gaps, pending);
+    if (!p.empty && declared.has(p.id)) report.note = [report.note, "marked intentionally empty but has content"].filter(Boolean).join("; ");
     if (req.plan && report.status === "written") report.status = "planned";
     views.push(report, ...structure.map((r) => (req.plan && r.status === "written" ? { ...r, status: "planned" as const } : r)));
     if (!prior) sections.push(section);
@@ -505,10 +511,11 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
   const planned = (id: string): boolean => plans.some((p) => p.id === id);
   const checks = [
     planned("SV-5a") ? measurableGap(req.index, req.root) : undefined,
-    planned("StdV-1") && !declared.has("StdV-1") ? standardGap(req.index, req.root) : undefined,
-    planned("SV-4") && !declared.has("SV-4") ? weakFlowGap(req.index, req.root) : undefined,
+    planned("StdV-1") ? standardGap(req.index, req.root) : undefined,
+    planned("SV-4") ? weakFlowGap(req.index, req.root) : undefined,
   ];
   for (const g of checks) if (g) gaps.push(g);
+  gaps.splice(0, gaps.length, ...gaps.filter((g) => !emptied.has(g.view)));
 
   // Files the generator did not write are never replaced unless asked (the marker identifies its own document).
   const refused: string[] = [];
@@ -518,7 +525,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
   const targets = req.plan ? views.flatMap((v) => (v.image ? [v.image] : [])) : pending.map((i) => i.path);
   for (const t of targets) if (!ours && (await req.files.exists(t))) refused.push(t);
   if (refused.length && !req.overwrite) {
-    if (req.plan) return { document: docPath, planOnly: true, views, gaps, missing, overwriteRefused: refused };
+    if (req.plan) return { document: docPath, planOnly: true, views, gaps, missing, overwriteRefused: refused, ...(notes.length ? { notes } : {}) };
     throw new ToolError(`Not generated: ${refused.slice(0, 5).join(", ")} already exist and were not written by sysml_dodaf_generate. Choose another folder, or pass overwrite: true to replace them.`);
   }
 
@@ -554,5 +561,5 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
     await req.files.writeText(docPath, GENERATED_MARKER + "\n" + checked.text);
   }
   const noImages = !req.plan && pending.length === 0 && gaps.some((g) => g.message.includes("image not exported"));
-  return { document: docPath, planOnly: req.plan, views, gaps, missing, ...(noImages ? { notice: "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them." } : {}) };
+  return { document: docPath, planOnly: req.plan, views, gaps, missing, ...(notes.length ? { notes } : {}), ...(noImages ? { notice: "Some diagram images could not be drawn, so the document links none of them. Only the diagram view in VS Code draws images: generate through MCP in VS Code (sysml_dodaf_generate) to get them." } : {}) };
 }
