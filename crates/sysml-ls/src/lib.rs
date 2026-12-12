@@ -1002,11 +1002,16 @@ impl Server {
                     .and_then(Value::as_bool)
                     .unwrap_or(false);
                 let out = self.tool(name, &args, trusted);
+                // `tsPlan`: the same plan with UTF-16 offsets, the shape the editor's apply path
+                // takes (the extension applies it, as `sysml/applyPlan` does for socket clients).
+                let text_of = |uri: &str| self.text_of(&canonical(uri)).map(String::as_str);
                 Ok(serde_json::json!({
                     "text": out.result.text,
                     "isError": out.result.is_error,
                     "structured": out.result.structured(),
                     "plan": out.plan.as_ref().and_then(|p| serde_json::to_value(p).ok()),
+                    "needsEditor": out.result.is_error && sysml_core::tools::needs_editor(name, &args),
+                    "tsPlan": out.plan.as_ref().map(|p| plan::ts_plan(p, &text_of)),
                 }))
             }
             "textDocument/definition" => {

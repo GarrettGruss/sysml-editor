@@ -9,6 +9,7 @@ import { planChannels, type ChannelPlan } from "./agent-channels.js";
 import { callTool, toolDefinitions, type DiagramService, type EditContext, type ToolContext, type ToolResult, type UiDriver } from "./agent-tools/index.js";
 import { fsPathToToolPath, type FolderInfo } from "./agent-paths.js";
 import { workspaceFiles } from "./dodaf/workspace-files.js";
+import { routeTool, type ToolRouter } from "./client/tool-routing.js";
 import { McpServerController } from "./mcp/server-controller.js";
 import { startMcpServer } from "./mcp/server.js";
 import type { WorkspaceModel } from "./workspace/workspace-model.js";
@@ -36,7 +37,7 @@ export class AgentIntegration implements vscode.Disposable {
     private readonly edits?: EditContext,
   ) {
     this.controller = new McpServerController<string[]>((workspaces) =>
-      startMcpServer({ context: () => this.context(), workspaces, serverVersion: this.version, log: this.log }),
+      startMcpServer({ context: () => this.context(), call: (n, i) => this.call(n, i), workspaces, serverVersion: this.version, log: this.log }),
     );
     this.subs.push(
       this.definitionsChanged,
@@ -84,9 +85,24 @@ export class AgentIntegration implements vscode.Disposable {
     };
   }
 
-  /** Run a tool in-process, as the agent channels do (used by commands that share a tool). */
+  /**
+   * Run a tool as the agent channels do (used by commands that share a tool). With `sysml.core` rust, model tools go to the
+   * server's `sysml/tool` and never touch the TypeScript index; UI and live-session tools run in-process.
+   */
   call(name: string, input: object): Promise<ToolResult> {
+    return this.router ? routeTool(name, input, this.router) : this.callLocal(name, input);
+  }
+
+  /** Run a tool in-process with the TypeScript handlers. */
+  callLocal(name: string, input: object): Promise<ToolResult> {
     return callTool(name, input, this.context());
+  }
+
+  private router: ToolRouter | undefined;
+
+  /** Set with `sysml.core` rust: where model tools go. */
+  useServer(r: Omit<ToolRouter, "local">): void {
+    this.router = { ...r, local: (n, i) => this.callLocal(n, i) };
   }
 
   /** (Re)apply `sysml.agent.channels`. Calls are serialised. */
@@ -102,7 +118,7 @@ export class AgentIntegration implements vscode.Disposable {
     if (next.lmTools && this.lmRegistrations.length === 0) {
       this.lmRegistrations = toolDefinitions.map((def) =>
         vscode.lm.registerTool<object>(def.name, {
-          invoke: async (options) => toLmResult(await callTool(def.name, options.input, this.context())),
+          invoke: async (options) => toLmResult(await this.call(def.name, options.input)),
           // Write tools apply directly (the user can undo them): a progress message, and no confirmation prompt.
           ...(def.readOnly ? {} : { prepareInvocation: () => ({ invocationMessage: `SysML: ${def.name.replace(/^sysml_/, "").replace(/_/g, " ")}` }) }),
         }),
