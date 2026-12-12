@@ -22,7 +22,7 @@
  * structural locators like any other unnamed element.
  */
 import { isCode, tokenize, type Tok } from "../edit/text.js";
-import type { ModelIndex } from "./index.js";
+import type { ModelReader } from "./index.js";
 import { unquoteName } from "./names.js";
 import type { Element } from "./types.js";
 
@@ -54,7 +54,7 @@ export function cachedSynthetic(owner: Element): readonly Element[] {
 }
 
 /** `start`/`done` nodes and implied successions of an owner, as unnamed elements (stable per owner). */
-export function syntheticMembers(index: ModelIndex, owner: Element): readonly Element[] {
+export function syntheticMembers(index: ModelReader, owner: Element): readonly Element[] {
   if (!owner.members.length) return [];
   const hit = synthetic.get(owner);
   if (hit) return hit;
@@ -140,7 +140,7 @@ const unq = unquoteName;
 export const chainName = (s: string): string => splitSegs(s).map(unq).join(".");
 
 /** The feature `name` of `el`, own or inherited through its types and supertypes. */
-function featureOf(index: ModelIndex, el: Element, name: string, depth = 0): Element | undefined {
+function featureOf(index: ModelReader, el: Element, name: string, depth = 0): Element | undefined {
   const own = el.members.find((m) => m.name === name);
   if (own || depth > 5) return own;
   for (const t of [...el.typeNames, ...el.specializes]) {
@@ -152,7 +152,7 @@ function featureOf(index: ModelIndex, el: Element, name: string, depth = 0): Ele
 }
 
 /** The element a participant name (`a` or the feature chain `a.b`) stands for in the interaction of `owner`, if it resolves. */
-export function participantChain(index: ModelIndex, owner: Element, name: string): Element | undefined {
+export function participantChain(index: ModelReader, owner: Element, name: string): Element | undefined {
   const [head, ...rest] = name.split(".");
   let el: Element | undefined = owner.members.find((m) => OCCURRENCE_PART_KINDS.has(m.kind) && participantName(m) === head) ?? index.resolve(head!, owner);
   for (const seg of rest) el = el && featureOf(index, el, seg);
@@ -230,7 +230,7 @@ const EMPTY = (owner: Element): Analysis => ({ owner, nodes: [], successions: []
 const analyses = new WeakMap<Element, Analysis>();
 
 /** The behaviour statements of an element, in source order. */
-export function analyze(index: ModelIndex, owner: Element): Analysis {
+export function analyze(index: ModelReader, owner: Element): Analysis {
   const known = analyses.get(owner);
   if (known) return known;
   const state = index.getDocument(owner.uri);
@@ -365,7 +365,7 @@ export function parseTransition(text: string, el: Element): TransitionParts {
 }
 
 /** The entry, do and exit actions a state lists (the text after the keyword; bare `entry;` is not listed). */
-export function stateActions(index: ModelIndex, state: Element): StateAction[] {
+export function stateActions(index: ModelReader, state: Element): StateAction[] {
   const text = index.getDocument(state.uri)?.text;
   if (text === undefined || index.getDocument(state.uri)?.stale) return [];
   const out: StateAction[] = [];
@@ -382,7 +382,7 @@ export function stateActions(index: ModelIndex, state: Element): StateAction[] {
 }
 
 /** The statement element of a succession or transition as an edge: its ends as elements, or undefined. */
-export function behaviorEnds(index: ModelIndex, statement: Element): { source: Element; target: Element } | undefined {
+export function behaviorEnds(index: ModelReader, statement: Element): { source: Element; target: Element } | undefined {
   const owner = statement.owner;
   if (!owner) return undefined;
   const a = analyze(index, owner);
@@ -432,7 +432,7 @@ function participantName(m: Element): string | undefined {
 }
 
 /** Messages and participants of an owner. Empty when the owner has no message with both ends. */
-export function interactionOf(index: ModelIndex, owner: Element): Interaction {
+export function interactionOf(index: ModelReader, owner: Element): Interaction {
   const state = index.getDocument(owner.uri);
   const text = state && !state.stale ? state.text : undefined;
   const msgs = owner.members.filter((m) => m.kind === "message" && m.ends.length >= 2);
@@ -560,7 +560,7 @@ export function ownsMessages(owner: Element): boolean {
 }
 
 /** The element a participant name stands for among the owner's members. */
-export function participantElement(index: ModelIndex, owner: Element, name: string): Element | undefined {
+export function participantElement(index: ModelReader, owner: Element, name: string): Element | undefined {
   return interactionOf(index, owner).participants.find((p) => p.name === name)?.element;
 }
 
