@@ -587,14 +587,23 @@ impl<'a> Dx<'a> {
         attribute_in(self.text(e), attr)
     }
 
-    /// `metadataMember`: the owned `@Name { ... }` member for DoDAF definition `name`.
+    /// `metadataMembers`: the owned `@Name { ... }` members for DoDAF definition `name`.
+    pub fn metadata_members(&self, e: Eid, name: &str) -> Vec<Eid> {
+        self.p
+            .ws
+            .members(e)
+            .filter(|&m| {
+                self.el(m).kind == "metadata"
+                    && metadata_name(self.text(m))
+                        .and_then(|t| self.library_name(t, e))
+                        .is_some_and(|n| n == name)
+            })
+            .collect()
+    }
+
+    /// `metadataMember`: the first owned `@Name { ... }` member for DoDAF definition `name`.
     pub fn metadata_member(&self, e: Eid, name: &str) -> Option<Eid> {
-        self.p.ws.members(e).find(|&m| {
-            self.el(m).kind == "metadata"
-                && metadata_name(self.text(m))
-                    .and_then(|t| self.library_name(t, e))
-                    .is_some_and(|n| n == name)
-        })
+        self.metadata_members(e, name).into_iter().next()
     }
 
     /// `functionHomes`: the system of each function in `fns`.

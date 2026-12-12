@@ -19,6 +19,7 @@ const good: unknown[] = [
   { type: "deleteSection", qn: "P" },
   { type: "exportMatrix", format: "csv" },
   { type: "exportMatrix", format: "markdown" },
+  { type: "exportMatrix", format: "csv", attributes: ["a", "b"] },
 ];
 const bad: unknown[] = [
   null, "x", [], {}, { type: "nope" }, { type: 5 },
@@ -40,6 +41,8 @@ const bad: unknown[] = [
   { type: "moveSection", qn: "P", how: { beforeQn: "a", afterQn: "b" } },
   { type: "setParagraph", key: "k", value: "v" },
   { type: "exportMatrix", format: "xml" },
+  { type: "exportMatrix", format: "csv", attributes: "a" },
+  { type: "exportMatrix", format: "csv", attributes: [1] },
   { type: "exportMatrix" },
 ];
 
