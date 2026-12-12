@@ -1,5 +1,5 @@
 /** Builds the view models of the requirements editor from the model. No `vscode`, no DOM. */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { isLibraryUri } from "../model/index.js";
 import { buildDocumentModel, isAppendix, type RequirementItem, type Section, type SectionBlock } from "./document-model.js";
 import type { BlockVM, DocumentVM, ItemVM, RelationVM, RequirementPartVM, RequirementRowVM, RequirementsScope, RequirementsState, SectionVM } from "./protocol.js";
@@ -47,7 +47,7 @@ function rowOf(i: RequirementInfo, editable: Editable): RequirementRowVM {
   };
 }
 
-function itemVM(index: ModelIndex, b: RequirementItem, editable: Editable, ownerQn: string, siblings: RequirementItem[]): ItemVM {
+function itemVM(index: ModelReader, b: RequirementItem, editable: Editable, ownerQn: string, siblings: RequirementItem[]): ItemVM {
   const i = b.info;
   const at = siblings.indexOf(b);
   return {
@@ -68,12 +68,12 @@ function itemVM(index: ModelIndex, b: RequirementItem, editable: Editable, owner
   };
 }
 
-function blockVM(index: ModelIndex, b: SectionBlock, editable: Editable, ownerQn: string, siblings: RequirementItem[]): BlockVM {
+function blockVM(index: ModelReader, b: SectionBlock, editable: Editable, ownerQn: string, siblings: RequirementItem[]): BlockVM {
   if (b.kind === "paragraph") return { kind: "paragraph", key: paragraphKey(b.element), source: b.source, text: b.text, editable: editable(b.element.uri) };
   if (b.kind === "elements") return { kind: "elements", items: b.items.map((i) => ({ kind: i.kind, name: i.name })) };
   return itemVM(index, b, editable, ownerQn, siblings);
 }
-const blocksVM = (index: ModelIndex, blocks: SectionBlock[], editable: Editable, ownerQn: string): BlockVM[] => {
+const blocksVM = (index: ModelReader, blocks: SectionBlock[], editable: Editable, ownerQn: string): BlockVM[] => {
   const items = blocks.filter((b): b is RequirementItem => b.kind === "item");
   return blocks.map((b) => blockVM(index, b, editable, ownerQn, items));
 };
@@ -98,7 +98,7 @@ function count(s: Section): SectionVM["contains"] {
   return c;
 }
 
-function sectionVM(s: Section, parent: Element, index: ModelIndex, editable: Editable, rel: Relations): SectionVM {
+function sectionVM(s: Section, parent: Element, index: ModelReader, editable: Editable, rel: Relations): SectionVM {
   // Reordering is among sibling packages of the same kind (sections, or appendices at the top level).
   const group = parent.members.filter((m) => isPkg(m) && (parent.owner === undefined && s.level === 1 ? isAppendix(index, m) === s.appendix : true));
   const at = group.findIndex((m) => m === s.element);
@@ -117,7 +117,7 @@ function sectionVM(s: Section, parent: Element, index: ModelIndex, editable: Edi
   };
 }
 
-export function documentVM(index: ModelIndex, root: Element, editable: Editable, rel: Relations): DocumentVM {
+export function documentVM(index: ModelReader, root: Element, editable: Editable, rel: Relations): DocumentVM {
   const d = buildDocumentModel(index, root, rel);
   return {
     rootQn: d.qualifiedName,
@@ -134,18 +134,18 @@ export function documentVM(index: ModelIndex, root: Element, editable: Editable,
 }
 
 /** The package that is the root of the scope: the package itself, or the first package of the file. */
-export function scopeRoot(index: ModelIndex, scope: RequirementsScope): Element | undefined {
+export function scopeRoot(index: ModelReader, scope: RequirementsScope): Element | undefined {
   if (scope.kind === "configurations") return index.findByQualifiedName(scope.qualifiedName).find(hasConfigurations);
   if (scope.kind === "package") return index.findByQualifiedName(scope.qualifiedName).find((e) => isPkg(e) || isRequirement(e));
   return index.getDocument(scope.uri)?.model.roots.find(isPkg);
 }
 
-export function scopeName(index: ModelIndex, scope: RequirementsScope): string {
+export function scopeName(index: ModelReader, scope: RequirementsScope): string {
   if (scope.kind === "package" || scope.kind === "configurations") return scope.qualifiedName;
   return decodeURIComponent(scope.uri.split("/").pop() ?? scope.uri);
 }
 
-export function buildState(index: ModelIndex, scope: RequirementsScope, editable: Editable = (u) => !isLibraryUri(u)): RequirementsState {
+export function buildState(index: ModelReader, scope: RequirementsScope, editable: Editable = (u) => !isLibraryUri(u)): RequirementsState {
   const root = scopeRoot(index, scope);
   const name = scopeName(index, scope);
   if (scope.kind === "configurations") {
@@ -173,7 +173,7 @@ export function buildState(index: ModelIndex, scope: RequirementsScope, editable
 const PART_OF: Record<string, RequirementPartVM["part"]> = { "require constraint": "require", "assume constraint": "assume", stakeholder: "stakeholder", "frame concern": "frame" };
 
 /** Put the constraints, stakeholders and framed concerns of each requirement item (D117). */
-function attachParts(index: ModelIndex, d: DocumentVM): void {
+function attachParts(index: ModelReader, d: DocumentVM): void {
   const items = (list: BlockVM[]) => {
     for (const b of list) {
       if (b.kind !== "item") continue;

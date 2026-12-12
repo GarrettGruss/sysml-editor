@@ -518,6 +518,28 @@ export async function run(): Promise<void> {
         assert.strictEqual(api2.indexBuilds?.(), 0, "the TypeScript ModelIndex build counter stays 0 after a preview render (sysml.core rust)");
       } finally { rmSync(md, { force: true }); }
     }],
+    ["the requirements editor reads the server's model: opening it builds no TypeScript index (sysml.core rust)", async () => {
+      if (process.env.SYSML_EXPECT_CORE !== "rust") return;
+      const api2 = api as TestApi & { indexBuilds?(): number };
+      const scope = { kind: "package", qualifiedName: "Requirements" } as const;
+      await api.requirements.open(scope, "document");
+      try {
+        await api.requirements.settled(scope);
+        assert.ok((await api.requirements.metrics(scope)).document.items.length > 0, "the document shows requirements");
+        assert.strictEqual(api2.indexBuilds?.(), 0, "opening the requirements editor built the TypeScript ModelIndex");
+        // After an edit, settled() waits for the server's model too: the rename shows at once.
+        const before = (await api.requirements.metrics(scope)).document.items.find((i) => i.name === "VehicleMass");
+        assert.ok(before, "VehicleMass is in the document");
+        const r = await api.requirements.intent(scope, { type: "setCell", qn: "Requirements::VehicleMass", field: "name", value: "VehicleMassX", expected: "VehicleMass" });
+        assert.ok(r.ok, r.message ?? "setCell refused");
+        await api.requirements.settled(scope);
+        assert.ok((await api.requirements.metrics(scope)).document.items.some((i) => i.name === "VehicleMassX"), "settled() returned before the server's model had the rename");
+        await api.requirements.intent(scope, { type: "setCell", qn: "Requirements::VehicleMassX", field: "name", value: "VehicleMass", expected: "VehicleMassX" });
+        await api.requirements.settled(scope);
+      } finally {
+        await api.requirements.close(scope).catch(() => undefined);
+      }
+    }],
     ["channel contract: every tool gives identical text over Language Model Tools and MCP", async () => {
       await api.agent.apply();
       assert.ok(api.agent.mcpEndpoint(), "MCP server is running under the default channels");

@@ -3,7 +3,7 @@
  * ownership, with satisfied by, verification method, verified by and status. Pass/fail results are not part of it.
  * No `vscode`, no DOM.
  */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { numbered } from "./document-model.js";
 import { buildRelations, type Relations } from "./queries.js";
 import { isRequirement } from "./relations.js";
@@ -14,7 +14,7 @@ export * from "./matrix-shape.js";
 const isPkg = (e: Element) => e.kind === "package" || e.kind === "library package";
 const keyOf = (e: Element): string => `${e.uri}#${e.range.start.offset}`;
 const labelOf = (e: Element | undefined, fallback: string): string => (e ? [e.shortName, e.name].filter(Boolean).join(" ") || fallback : fallback);
-const textOf = (index: ModelIndex, e: Element): string => index.getDocument(e.uri)?.text.slice(e.range.start.offset, e.range.end.offset) ?? "";
+const textOf = (index: ModelReader, e: Element): string => index.getDocument(e.uri)?.text.slice(e.range.start.offset, e.range.end.offset) ?? "";
 
 /** Source text without comments and string literals, so a word in a comment never counts. */
 const code = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ").replace(/"(?:[^"\\]|\\.)*"/g, '""');
@@ -22,7 +22,7 @@ const code = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, " ").replace(
 const METHOD_DEF = "VerificationCases::VerificationMethod";
 
 /** Whether the type written in a metadata annotation is `VerificationMethod` (resolved, through aliases and specializations), or, unresolved, named like it. */
-function isMethodType(index: ModelIndex, m: Element, ref: string, seen = new Set<Element>()): boolean {
+function isMethodType(index: ModelReader, m: Element, ref: string, seen = new Set<Element>()): boolean {
   const def = index.resolve(ref, m);
   if (!def) return ref.replace(/'/g, "").split("::").pop() === "VerificationMethod";
   const walk = (d: Element): boolean => {
@@ -47,7 +47,7 @@ function isMethodType(index: ModelIndex, m: Element, ref: string, seen = new Set
  * is typed by or specializes (each visited once). The model keeps no attribute values, so `kind` is read from the
  * annotation's own text with comments and strings removed.
  */
-export function verificationMethodsOf(index: ModelIndex, verifier: Element): VerificationMethod[] {
+export function verificationMethodsOf(index: ModelReader, verifier: Element): VerificationMethod[] {
   const out = new Set<VerificationMethod>();
   const seen = new Set<Element>();
   const read = (e: Element) => {
@@ -75,7 +75,7 @@ export function verificationMethodsOf(index: ModelIndex, verifier: Element): Ver
 }
 
 /** Build the matrix of a scope: a package (and everything nested in it) or the documents of a file. */
-export function buildMatrix(index: ModelIndex, scope: Element | string, editable: (uri: string) => boolean, rel: Relations = buildRelations(index)): MatrixVM {
+export function buildMatrix(index: ModelReader, scope: Element | string, editable: (uri: string) => boolean, rel: Relations = buildRelations(index)): MatrixVM {
   // Usages of a requirement definition: the definition counts as satisfied only when every usage is.
   const usagesOf = new Map<Element, Element[]>();
   const collect = (e: Element) => {

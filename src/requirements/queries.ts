@@ -2,7 +2,7 @@
  * Requirement queries over the model: requirements within a scope, with documentation and their satisfy,
  * verify and derivation relationships. No `vscode`, no DOM.
  */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { unescapeTerminator } from "../edit/comment.js";
 import { allDerivations, isNegatedSatisfy, isRequirement, isVerifyStatement, satisfyParts, verificationCaseOf, verifiedRequirement } from "./relations.js";
 
@@ -64,7 +64,7 @@ const push = <K, V>(m: Map<K, V[]>, k: K, v: V) => {
 };
 
 /** Resolve every satisfy, verify and derivation statement of the workspace once. Keys are the requirement elements. */
-export function buildRelations(index: ModelIndex): Relations {
+export function buildRelations(index: ModelReader): Relations {
   const rel: Relations = { satisfy: new Map(), verify: new Map(), derivedFrom: new Map(), derives: new Map() };
   const walk = (e: Element) => {
     if (e.kind === "satisfy") {
@@ -112,7 +112,7 @@ export function describeRequirement(e: Element, rel: Relations): RequirementInfo
 }
 
 /** The requirements declared in `scope` (a package and everything nested in it, or the documents of a file URI), in source order. */
-export function listRequirements(index: ModelIndex, scope: Element | string, rel: Relations = buildRelations(index)): RequirementInfo[] {
+export function listRequirements(index: ModelReader, scope: Element | string, rel: Relations = buildRelations(index)): RequirementInfo[] {
   const out: RequirementInfo[] = [];
   const walk = (e: Element) => {
     if (isRequirement(e)) {
