@@ -223,3 +223,74 @@ describe("sysml_read_verification_matrix", () => {
     expect(toolDefinitions.find((t) => t.name === "sysml_read_verification_matrix")!.readOnly).toBe(true);
   });
 });
+
+describe("sysml_read_verification_matrix attribute columns", () => {
+  const NASA = `package Spec {
+  package Types {
+    requirement def NasaRequirement {
+      attribute successCriteria : ScalarValues::String;
+      attribute facility : ScalarValues::String = "Lab A";
+      attribute acceptanceRequirement : ScalarValues::Boolean;
+    }
+    requirement def FlightRequirement :> NasaRequirement {
+      attribute :>> facility = "Pad 39"; // default for flight
+      attribute margin : ScalarValues::Real = 1.5 [1];
+      attribute turns : ScalarValues::Integer default 3;
+      attribute tag : ScalarValues::String default = "t";
+    }
+  }
+  requirement <'R1'> dispatchTime : Types::NasaRequirement {
+    attribute :>> successCriteria = "95% in \\"60\\" s, | piped";
+    attribute :>> acceptanceRequirement = true;
+  }
+  requirement <'R2'> boot : Types::FlightRequirement {
+    attribute :>> successCriteria = "boots";
+  }
+  requirement <'R3'> plain;
+}
+`;
+  const setup = (text = NASA) => {
+    const host = new FakeHost();
+    host.addDocument("file:///w/nasa.sysml", text);
+    return { host, ctx: { index: host.index, uriToPath: (u: string) => u, pathToUri: (p: string) => p } as ToolContext };
+  };
+  const reqs = (text: string) => JSON.parse(text).rows.filter((x: { kind: string }) => x.kind === "requirement");
+  it("adds one column per declared attribute, valued by redefinition, else default, else empty", async () => {
+    const { host, ctx } = setup();
+    const out = JSON.parse((await call(ctx, "sysml_read_verification_matrix", { package: "Spec" })).text);
+    expect(out.attributeColumns).toEqual(["successCriteria", "facility", "acceptanceRequirement", "margin", "turns", "tag"]);
+    expect(out.columns.slice(0, 7)).toEqual(["Number", "Id", "Name", "Satisfied by", "Verification method", "Verified by", "Status"]);
+    expect(out.columns.slice(7)).toEqual(out.attributeColumns);
+    const byId = Object.fromEntries(reqs(JSON.stringify(out)).map((r: { id: string }) => [r.id, r]));
+    expect(byId.R1.attributes).toEqual({ successCriteria: '95% in "60" s, | piped', facility: "Lab A", acceptanceRequirement: "true" });
+    expect(byId.R2.attributes).toEqual({ successCriteria: "boots", facility: "Pad 39", margin: "1.5 [1]", turns: "3", tag: "t" });
+    expect(byId.R3.attributes).toBeUndefined();
+    const state = buildState(host.index, { kind: "package", qualifiedName: "Spec" }, () => true);
+    expect(state.matrix!.rows).toEqual(out.rows);
+    expect(state.matrix!.attributeColumns).toEqual(out.attributeColumns);
+  });
+  it("selects and orders columns with `attributes`, in json, csv and markdown", async () => {
+    const { ctx } = setup();
+    const pick = { package: "Spec", attributes: ["facility", "successCriteria"] };
+    const json = JSON.parse((await call(ctx, "sysml_read_verification_matrix", pick)).text);
+    expect(json.columns.slice(7)).toEqual(["facility", "successCriteria"]);
+    expect(reqs(JSON.stringify(json)).find((r: { id: string }) => r.id === "R2").attributes).toEqual({ facility: "Pad 39", successCriteria: "boots" });
+    const csv = (await call(ctx, "sysml_read_verification_matrix", { ...pick, format: "csv" })).text.split("\r\n");
+    expect(csv[0]).toBe("Number,Id,Name,Satisfied by,Verification method,Verified by,Status,facility,successCriteria");
+    expect(csv.find((l) => l.includes(",dispatchTime,"))).toContain(',"95% in ""60"" s, | piped"');
+    const md = (await call(ctx, "sysml_read_verification_matrix", { ...pick, format: "markdown" })).text;
+    expect(md).toContain("| Status | facility | successCriteria |");
+    expect(md).toContain('95% in "60" s, \\| piped');
+    expect(JSON.parse((await call(ctx, "sysml_read_verification_matrix", { package: "Spec", attributes: [] })).text).columns).toHaveLength(7);
+    const bad = await call(ctx, "sysml_read_verification_matrix", { package: "Spec", attributes: ["nope"] });
+    expect(bad.isError).toBe(true);
+    expect(bad.text).toContain("Available: successCriteria");
+  });
+  it("keeps the matrix unchanged when no requirement definition declares attributes", async () => {
+    const { ctx } = setup("package P { requirement def D; requirement r : D; }");
+    const out = JSON.parse((await call(ctx, "sysml_read_verification_matrix", { package: "P" })).text);
+    expect(out.attributeColumns).toBeUndefined();
+    expect(out.columns).toHaveLength(7);
+    expect(out.rows[0].attributes).toBeUndefined();
+  });
+});
