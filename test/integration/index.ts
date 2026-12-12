@@ -530,8 +530,8 @@ export async function run(): Promise<void> {
         assert.strictEqual(b.isError, false, `${name} over MCP`);
         assert.strictEqual(a.text, b.text, `${name}: identical results`);
       }
-      const car = JSON.parse((await viaLm("sysml_get_element", { qualifiedName: "Vehicle::Car" })).text) as { qualifiedName?: string };
-      assert.strictEqual(car.qualifiedName, "Vehicle::Car", "the server answered the element");
+      const car = JSON.parse((await viaLm("sysml_get_element", { qualifiedName: "Vehicle::Car" })).text) as { elements?: Array<{ qualifiedName?: string }> };
+      assert.strictEqual(car.elements?.[0]?.qualifiedName, "Vehicle::Car", "the server answered the element");
       assert.strictEqual(api2.indexBuilds?.(), before, "model tool calls built the TypeScript ModelIndex");
     }],
     ["channel contract: every tool gives identical text over Language Model Tools and MCP", async () => {
