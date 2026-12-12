@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { ModelIndex } from "../model/index.js";
 import { FakeHost } from "./fake-host.js";
 import { ModelService, type OpOk } from "./service.js";
 
@@ -555,5 +556,25 @@ describe("closed diagrams are read inside the plan and checked before writing", 
     const svc = new ModelService(host);
     const r = await svc.deleteImpact(host.index.findByQualifiedName("Model::Vehicle::engine")[0]!);
     expect(r.indirect.diagramNodes).toEqual([{ uri: "file:///w/c.sysmld", count: 1 }]);
+  });
+});
+
+describe("inherited features of a target from another model of the same text (the server's model, #536)", () => {
+  test("a diagram target built on another index is refused as inherited, as with the service's own index", async () => {
+    const { host, svc } = setup();
+    // Another index over the same text: its elements are different objects, as ServerIndex's are.
+    const other = new ModelIndex();
+    other.setDocument(URI, MODEL);
+    const m = (qn: string) => other.findByQualifiedName(qn)[0]!;
+    const target = { element: m("Model::Vehicle::engine"), context: m("Model::vehicle1") };
+    expect(target.element).not.toBe(host.index.findByQualifiedName("Model::Vehicle::engine")[0]);
+    const r = await svc.deleteElement(target);
+    expect(r).toMatchObject({ ok: false });
+    if (r.ok) return;
+    expect(r.reason).toMatch(/inherited from Vehicle/);
+    expect(host.applied).toHaveLength(0);
+    expect(svc.refuseIfInherited(target, "renamed")?.reason).toMatch(/inherited from Vehicle/);
+    // An own member of the usage is not refused.
+    expect(svc.refuseIfInherited({ element: m("Model::vehicle1::battery"), context: m("Model::vehicle1") }, "renamed")).toBeUndefined();
   });
 });
