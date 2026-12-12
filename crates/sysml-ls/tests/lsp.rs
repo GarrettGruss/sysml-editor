@@ -603,6 +603,31 @@ fn deleted_folder_removes_and_announces() {
     c.stop();
 }
 
+/// A folder that vanishes without any event reaching the server (removed with its files before a native watch existed;
+/// the client's file glob never matches the folder itself) still leaves the model with the folder's scheduled rescans.
+/// The folder lies outside the workspace root, so the server's own watcher cannot see it go.
+#[test]
+fn folder_removed_without_an_event_leaves_the_model_at_its_rescan() {
+    let dir = tmp("wf-silent");
+    let other = tmp("wf-silent-other");
+    std::fs::write(other.join("n.sysml"), GOOD).unwrap();
+    let u = furi(&other.join("n.sysml"));
+    let mut c = Client::start(&dir);
+    watched(&c, &furi(&other), 1);
+    c.until("folder scanned", |t, _| has(t, &u));
+    std::fs::remove_dir_all(&other).unwrap();
+    let mut gone = false;
+    for _ in 0..120 {
+        if !has(&c.tree(), &u) {
+            gone = true;
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    assert!(gone, "the removed folder's file stays in the model");
+    c.stop();
+}
+
 #[test]
 fn deleting_open_files_clean_removed_dirty_kept_saved_removed() {
     let dir = tmp("wf-open");
