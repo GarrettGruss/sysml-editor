@@ -2,7 +2,7 @@
  * An index of the diagram files in the workspace: which diagram shows which element. The files
  * are parsed once and kept; the VS Code adapter keeps it current with a file watcher. No `vscode` import.
  */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { parseDiagram, type DiagramDocument } from "./format.js";
 import { resolveDiagram, type SourceMapper } from "./resolve.js";
 import type { DiagramEntry } from "./shown-in.js";
@@ -100,7 +100,7 @@ export class DiagramFileIndex {
    * The diagrams in which `element` appears, found by resolving every file against the model.
    * `overrides` hold the in-memory content of diagrams that are open.
    */
-  showing(element: Element, index: ModelIndex, sourceOf: (diagramUri: string) => SourceMapper, overrides: ReadonlyMap<string, DiagramDocument> = new Map()): DiagramHit[] {
+  showing(element: Element, index: ModelReader, sourceOf: (diagramUri: string) => SourceMapper, overrides: ReadonlyMap<string, DiagramDocument> = new Map()): DiagramHit[] {
     const out: DiagramHit[] = [];
     this.settle();
     const uris = new Set([...this.docs.keys(), ...overrides.keys()]);

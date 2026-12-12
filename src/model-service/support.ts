@@ -3,7 +3,7 @@ import { referencesAfterDelete } from "../edit/delete.js";
 import { nameClash } from "../edit/insert.js";
 import { describeDependents } from "../edit/behavior.js";
 import type { SourceLocation } from "../edit/types.js";
-import { isLibraryUri, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
+import { isLibraryUri, type ModelIndex, type Element, type ModelReader } from "../model/index.js";
 import { ALL_KINDS, CASE_MEMBER_KINDS, CONTROL_KINDS, PORTION_KINDS, PSEUDO_KINDS, REQUIREMENT_PART_KINDS, USAGE_KINDS } from "./kinds.js";
 
 export interface KindChoice {
@@ -102,7 +102,7 @@ export function definitionKindFor(usageKind: string): string | undefined {
 }
 
 /** Qualified names of model elements that can type an element of this kind, filtered by `query`. */
-export function typeCandidates(index: ModelIndex, el: Element, query: string, limit = 40): { name: string; qualifiedName: string; library: boolean }[] {
+export function typeCandidates(index: ModelReader, el: Element, query: string, limit = 40): { name: string; qualifiedName: string; library: boolean }[] {
   const want = definitionKindFor(el.kind);
   if (!want) return [];
   const q = query.trim().toLowerCase();

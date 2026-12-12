@@ -3,7 +3,7 @@
  * display paths, the icon and inherited toggles and the selection modes. Every one is a layout edit of the diagram file or a
  * selection change, never a model edit. No `vscode` import.
  */
-import type { ModelIndex, Element } from "../model/index.js";
+import type { ModelReader, Element } from "../model/index.js";
 import type { VisibilityCommand } from "../ui-gestures.js";
 import type { DiagramDocument } from "./format.js";
 import type { ResolveOptions } from "./resolve.js";
@@ -27,7 +27,7 @@ export interface VisibilityHost {
     pick<T extends Item>(items: readonly T[], options: { title?: string; placeHolder?: string }): Promise<T | undefined>;
     input(options: { title?: string; prompt?: string; value?: string }): Promise<string | undefined>;
   };
-  index: ModelIndex;
+  index: ModelReader;
   opts: ResolveOptions;
   doc: DiagramDocument;
   vm?: ViewModel;
@@ -57,7 +57,7 @@ const ACTIONS: { action: FilterAction; label: string }[] = [
 ];
 
 /** The packages the Expose command offers: the diagram's root and every package nested in it, and the packages that own the root. */
-function packagesNear(doc: DiagramDocument, index: ModelIndex, opts: ResolveOptions): string[] {
+function packagesNear(doc: DiagramDocument, index: ModelReader, opts: ResolveOptions): string[] {
   const root = resolveReference({ ref: doc.root }, doc, index, opts);
   const out = new Set<string>();
   const isPkg = (e: Element) => e.kind === "package" || e.kind.endsWith(" package");

@@ -1,5 +1,5 @@
 /** Where an element is shown (SR-REL-02): the diagrams and tables that show it. `vscode`-free. */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import type { DiagramDocument } from "./format.js";
 import { resolveDiagram, type SourceMapper } from "./resolve.js";
 
@@ -17,7 +17,7 @@ export interface DiagramEntry {
 const isRequirement = (e: Element) => e.kind === "requirement" || e.kind === "requirement def";
 
 /** The diagrams (in key order) with a node that shows `element`, then the requirements table that lists it. */
-export function shownIn(index: ModelIndex, element: Element, diagrams: Iterable<DiagramEntry>): ShownIn[] {
+export function shownIn(index: ModelReader, element: Element, diagrams: Iterable<DiagramEntry>): ShownIn[] {
   const out: ShownIn[] = [];
   for (const d of [...diagrams].sort((a, b) => (a.key < b.key ? -1 : 1))) {
     const res = resolveDiagram(d.doc, index, { sourceOf: d.sourceOf });

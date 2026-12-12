@@ -9,7 +9,7 @@ import { chooseKind } from "../tree/create-relationship.js";
 import { randomBytes } from "node:crypto";
 import { describeWebviewMessage, logEvent, newId, noopLogger, relPath, startTimer, type Logger } from "../logger.js";
 import * as vscode from "vscode";
-import { isInheritedIn, isLibraryUri, isStateKind, isStateNode, isSynthetic, participantName, virtualNode, type Element } from "../model/index.js";
+import { isInheritedIn, isLibraryUri, type ModelReader, isStateKind, isStateNode, isSynthetic, participantName, virtualNode, type Element } from "../model/index.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import { showFailure } from "../model-service/vscode-host.js";
 import type { OpFailure, OpResult } from "../model-service/service.js";
@@ -224,8 +224,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** Model edits (palette, connection tool, delete from model, rename, properties); set by the extension. */
   modelActions?: ModelActions;
 
-  constructor(private readonly extensionUri: vscode.Uri, private readonly model: WorkspaceModel, private readonly log: (m: string) => void = () => {}, private readonly logger: Logger = noopLogger) {
-    this.subs.push(this.model.index.onDidChange(() => this.scheduleRefresh()), this._onDidChange);
+  /** What the diagrams read: the server's model with `sysml.core` rust, else the TypeScript index (built on use). */
+  private get readIndex(): ModelReader { return this.reader?.index ?? this.model.index; }
+  private get readReady(): Promise<void> { return this.reader?.ready ?? this.model.ready; }
+
+  constructor(private readonly extensionUri: vscode.Uri, private readonly model: WorkspaceModel, private readonly log: (m: string) => void = () => {}, private readonly logger: Logger = noopLogger, private readonly reader?: { readonly ready: Promise<void>; readonly index: ModelReader }) {
+    this.subs.push(this.readIndex.onDidChange(() => this.scheduleRefresh()), this._onDidChange);
     const sync = () => {
       void vscode.commands.executeCommand("setContext", "sysml.diagramActive", this.activeDocument() !== undefined);
       this.syncSelectionKey();
@@ -474,7 +478,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     // The model must have loaded before references can resolve.
     const waited = startTimer(this.logger, "debug", "diagram.open model-ready", { file }, logId);
     const ready = (): void => { p.modelReady = true; p.phases?.mark("model"); this.rerender(doc); };
-    void this.model.ready.then(
+    void this.readReady.then(
       () => { waited.end(); ready(); },
       (e: unknown) => {
         logEvent(this.logger, "error", "diagram.open failed", { file, reason: "model load failed", error: e instanceof Error ? e.message : String(e) }, logId);
@@ -597,7 +601,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "typeSuggestions": {
         const t = this.targetOf(doc, m.id);
-        const items = t ? typeCandidates(this.model.index, t.element, typeof m.query === "string" ? m.query : "") : [];
+        const items = t ? typeCandidates(this.readIndex, t.element, typeof m.query === "string" ? m.query : "") : [];
         // To the panel that asked: the same diagram can be open in two.
         this.post(p, { type: "typeSuggestionsResult", requestId: m.requestId, items });
         break;
@@ -767,7 +771,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         let base = cur;
         let boxes = Array.isArray(edit.boxes) ? edit.boxes : undefined;
         if (boxes?.some((b) => typeof b?.id === "string" && b.id.startsWith("pin:"))) {
-          const m = materializePins(cur, boxes, doc.state.viewModel, this.model.index, this.opts(doc).sourceOf);
+          const m = materializePins(cur, boxes, doc.state.viewModel, this.readIndex, this.opts(doc).sourceOf);
           base = m.doc;
           boxes = m.boxes;
         }
@@ -814,7 +818,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const edge = d?.edges.find((e) => e.id === id);
     const node = d?.nodes.find((n) => n.id === id) ?? edge;
     if (!d || !node) return undefined;
-    const index = this.model.index;
+    const index = this.readIndex;
     const element = resolveReference(node, d, index, this.opts(doc));
     if (!element) return undefined;
     if (edge) return { element };
@@ -830,7 +834,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** Whether a name can be used for a new or renamed element, and the default name of the kind (what the inline input asks before it writes). */
   private checkName(doc: SysmlDiagramDocument, m: Extract<WebviewToHost, { type: "nameCheck" }>): { problem?: string; suggested?: string } {
     const d = doc.state.doc;
-    const index = this.model.index;
+    const index = this.readIndex;
     if (!d || typeof m.name !== "string") return {};
     let owner: Element | undefined;
     let renaming: Element | undefined;
@@ -874,7 +878,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           void actions.report(refusal, "");
           return this.notice(doc, refusal.reason);
         }
-        const owner = ownerT?.element ?? (intent.ownerId === undefined ? resolveReference({ ref: d.root }, d, this.model.index, this.opts(doc)) : undefined);
+        const owner = ownerT?.element ?? (intent.ownerId === undefined ? resolveReference({ ref: d.root }, d, this.readIndex, this.opts(doc)) : undefined);
         if (!owner) return this.notice(doc, "The element to add to could not be found; it may be unresolved.");
         if (intent.paletteKind === "start" || intent.paletteKind === "done") {
           // The start and done nodes of an action have no name: `first start;` and `then done;`, once each.
@@ -894,8 +898,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           return;
         }
         // The name was confirmed in the inline input (no quick input); a name missing from an older caller is the default one.
-        const name = typeof intent.name === "string" ? intent.name : defaultNameFor(this.model.index, owner, intent.paletteKind);
-        const problem = nameProblem(name, owner, undefined, this.model.index);
+        const name = typeof intent.name === "string" ? intent.name : defaultNameFor(this.readIndex, owner, intent.paletteKind);
+        const problem = nameProblem(name, owner, undefined, this.readIndex);
         if (problem) return this.notice(doc, problem);
         // `in port`, `out port` and `inout port` create a port with that direction.
         const directed = directedKind(intent.paletteKind);
@@ -967,7 +971,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const a = this.targetOf(doc, intent.sourceId);
         const b = this.targetOf(doc, intent.targetId);
         if (!a || !b) return this.notice(doc, "Both elements must be resolved to create a relationship.");
-        const chosen = await chooseKind((items, o) => this.ui.pick(items as never, o) as never, a.element, b.element, relationshipKinds(this.model.index, a.element, b.element, { deep: true }), intent.relation);
+        const chosen = await chooseKind((items, o) => this.ui.pick(items as never, o) as never, a.element, b.element, relationshipKinds(this.readIndex, a.element, b.element, { deep: true }), intent.relation);
         if (!chosen) return;
         if ("problem" in chosen) return this.notice(doc, chosen.problem);
         // The kinds the connect gesture already draws go through it (placement on this diagram, one undo entry); allocate is a plain model edit.
@@ -999,11 +1003,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           void actions.report(refusal, "");
           return this.notice(doc, refusal.reason);
         }
-        const root = resolveReference({ ref: d.root }, d, this.model.index, this.opts(doc));
+        const root = resolveReference({ ref: d.root }, d, this.readIndex, this.opts(doc));
         const parent = d.nodes.find((n) => n.id === intent.sourceId)?.parent;
         const known = new Set(d.edges.map((e) => e.id));
         if (typeof intent.name === "string" && a.element.owner) {
-          const problem = nameProblem(intent.name, a.element.owner, undefined, this.model.index);
+          const problem = nameProblem(intent.name, a.element.owner, undefined, this.readIndex);
           if (problem) return this.notice(doc, problem);
         }
         const r = await actions.service.addConnectedNode(a.element, intent.paletteKind, intent.relation, { ...origin, ...(typeof intent.name === "string" ? { name: intent.name } : {}), ...(root ? { context: root } : {}), placement: { diagram: origin.diagram, ...(parent !== undefined ? { parentNode: parent } : {}), x: intent.x, y: intent.y } });
@@ -1017,10 +1021,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const bad = badConnectIntent(intent);
         if (bad) return this.notice(doc, bad);
         const e = d.edges.find((x) => x.id === intent.id);
-        const stmt = e ? resolveReference(e, d, this.model.index, this.opts(doc)) : undefined;
+        const stmt = e ? resolveReference(e, d, this.readIndex, this.opts(doc)) : undefined;
         const b = this.targetOf(doc, intent.nodeId);
         if (!e || !stmt || !b) return this.notice(doc, "The line or the element could not be found; it may be unresolved.");
-        const root = resolveReference({ ref: d.root }, d, this.model.index, this.opts(doc));
+        const root = resolveReference({ ref: d.root }, d, this.readIndex, this.opts(doc));
         // Without the root the inherited check cannot be made (D18): refuse.
         if (!root) return this.notice(doc, "The diagram's root element could not be found, so it cannot be checked whether this end is inherited; the line was not changed.");
         const r = await actions.service.reconnect(stmt, intent.end, b.element, { ...origin, context: root });
@@ -1053,7 +1057,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (!t) return;
         const kind = intent.action;
         if (kind !== "entry" && kind !== "do" && kind !== "exit") return;
-        const current = stateActionOf(this.model.index, t.element, kind);
+        const current = stateActionOf(this.readIndex, t.element, kind);
         let text: string | undefined;
         if (intent.op !== "remove") {
           text = await this.ui.input({ title: `${intent.op === "add" ? "Add" : "Edit"} ${kind} action`, prompt: `The ${kind} action of ${t.element.name ?? t.element.kind}: a name, or \`action name\``, ...(current !== undefined ? { value: current } : {}) });
@@ -1103,13 +1107,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const refusal = actions.service.refuseIfInherited(t, "extended");
         if (refusal) return void (await actions.report(refusal, ""));
         const owner = t.element;
-        const name = await this.ui.input({ title: "New item", prompt: `Name of the new item in ${owner.name ?? owner.kind}`, validateInput: (v) => nameProblem(v, owner, undefined, this.model.index) });
+        const name = await this.ui.input({ title: "New item", prompt: `Name of the new item in ${owner.name ?? owner.kind}`, validateInput: (v) => nameProblem(v, owner, undefined, this.readIndex) });
         if (name === undefined) return;
-        const problem = nameProblem(name, owner, undefined, this.model.index);
+        const problem = nameProblem(name, owner, undefined, this.readIndex);
         if (problem) return this.notice(doc, problem);
         const dir = await this.ui.pick([{ label: "in", description: "an input item" }, { label: "out", description: "an output item" }, { label: "inout", description: "an item in and out" }, { label: "none", description: "no direction" }], { title: "Direction of the item", placeHolder: "in, out, inout or none" });
         if (!dir) return;
-        const types = typeCandidates(this.model.index, { kind: "item" } as Element, "");
+        const types = typeCandidates(this.readIndex, { kind: "item" } as Element, "");
         const type = await this.ui.pick([{ label: "(no type)", description: "" }, ...types.map((x) => ({ label: x.name, description: x.qualifiedName }))], { title: "Type of the item", placeHolder: "Choose an item definition, or no type", matchOnDescription: true });
         if (!type) return;
         const r = await actions.service.addElement(owner, { kind: "item", name, ...(dir.label !== "none" ? { direction: dir.label as "in" | "out" | "inout" } : {}), ...(type.description ? { type: type.description } : {}) }, { ...origin });
@@ -1163,7 +1167,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       }
       case "setTransition": {
         const e = d.edges.find((x) => x.id === intent.id);
-        const el = e ? resolveReference(e, d, this.model.index, this.opts(doc)) : undefined;
+        const el = e ? resolveReference(e, d, this.readIndex, this.opts(doc)) : undefined;
         if (!el) return this.notice(doc, "The transition could not be found; it may be unresolved.");
         const changes = intent.changes && typeof intent.changes === "object" ? intent.changes : {};
         const parts: { trigger?: string; guard?: string; effect?: string } = {};
@@ -1209,7 +1213,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private async drawBehaviorEdge(doc: SysmlDiagramDocument, actions: ModelActions, relation: "succession" | "transition" | "message", a: Target, b: Target, origin: { diagram: string }): Promise<void> {
     const d = doc.state.doc;
     if (!d) return;
-    const index = this.model.index;
+    const index = this.readIndex;
     for (const t of [a, b]) {
       const refusal = actions.service.refuseIfInherited(t, "connected");
       if (refusal) {
@@ -1308,7 +1312,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       const d = doc.state.doc;
       const ids = doc.selection;
       const node = d?.nodes.find((n) => n.id === ids[ids.length - 1]);
-      const el = d && node ? resolveReference(node, d, this.model.index, this.opts(doc)) : undefined;
+      const el = d && node ? resolveReference(node, d, this.readIndex, this.opts(doc)) : undefined;
       return { count: ids.length, qn: el?.qualifiedName ?? node?.ref, file: el ? this.rel(el.uri) : undefined };
     }, p.logId);
   }
@@ -1321,7 +1325,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const id = doc.selection[doc.selection.length - 1];
     const node = d?.nodes.find((n) => n.id === id);
     if (!d || !node) return;
-    const el = resolveReference(node, d, this.model.index, this.opts(doc));
+    const el = resolveReference(node, d, this.readIndex, this.opts(doc));
     if (!el) return;
     this.onSelectedElement?.(el);
     if (follow) this.followInTree!(el, "diagram selection", corr);
@@ -1334,7 +1338,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   async nodeCommand(doc: SysmlDiagramDocument, command: NodeCommand, id?: string, ids?: string[]): Promise<void> {
     const cur = doc.state.doc;
     if (!cur) { this.ui.notify("This diagram cannot be edited: its file does not parse."); return; }
-    const index = this.model.index;
+    const index = this.readIndex;
     const opts = this.opts(doc);
     const known = (i: unknown): i is string => typeof i === "string" && cur.nodes.some((n) => n.id === i);
     const selected = (Array.isArray(ids) ? ids : doc.selection).filter(known);
@@ -1539,7 +1543,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   addElementsTo(doc: SysmlDiagramDocument, elements: Element[], at?: { x: number; y: number }): { ids: string[]; added: number } {
     const cur = doc.state.doc;
     if (!cur) throw new Error("This diagram cannot be edited: its file does not parse.");
-    const r = addElements(cur, this.model.index, elements, { ...this.opts(doc), ...(at ? { at } : {}) });
+    const r = addElements(cur, this.readIndex, elements, { ...this.opts(doc), ...(at ? { at } : {}) });
     if (r.added.length) this.edit(doc, r.doc, elements.length === 1 ? "Add to Diagram" : "Add elements to Diagram");
     this.selectIds(doc, r.ids);
     return { ids: r.ids, added: r.added.length };
@@ -1547,7 +1551,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   private addByName(doc: SysmlDiagramDocument, names: string[], at?: { x: number; y: number }): void {
     // A drop payload comes from outside the extension: bounded, and never standard library content.
-    const els = names.slice(0, MAX_DROPPED_NAMES).flatMap((n) => (typeof n === "string" ? [...this.model.index.findByQualifiedName(n).filter((e) => !isLibraryUri(e.uri)).slice(0, 1)] : []));
+    const els = names.slice(0, MAX_DROPPED_NAMES).flatMap((n) => (typeof n === "string" ? [...this.readIndex.findByQualifiedName(n).filter((e) => !isLibraryUri(e.uri)).slice(0, 1)] : []));
     if (!els.length) return;
     try {
       this.addElementsTo(doc, els, at);
@@ -1562,7 +1566,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const node = cur?.nodes.find((n) => n.id === id);
     if (!cur || !node) return;
     const shown = new Set(cur.nodes.filter((n) => n.id !== id).map((n) => referenceKey(n)));
-    const cands = relinkCandidates(this.model.index, doc.state.kinds.get(id)).filter((e) => e.qualifiedName !== undefined && !shown.has(referenceKey({ ref: e.qualifiedName })));
+    const cands = relinkCandidates(this.readIndex, doc.state.kinds.get(id)).filter((e) => e.qualifiedName !== undefined && !shown.has(referenceKey({ ref: e.qualifiedName })));
     const items = cands.map((e) => ({ label: e.name!, description: e.qualifiedName!, detail: e.kind, element: e }));
     const pick = await this.ui.pick(items, { title: `Re-link ${node.ref ?? "item"}`, placeHolder: "Choose the element this item should show", matchOnDescription: true });
     const now = doc.state.doc;
@@ -1604,7 +1608,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** Re-resolve, write detected renames to the file, and send the view model to every ready panel. */
   private rerender(doc: SysmlDiagramDocument): void {
     for (const p of this.panels.get(doc.key) ?? []) this.syncPage(doc, p);
-    const r = refresh(doc.state, this.model.index, this.opts(doc), this.editBlocker);
+    const r = refresh(doc.state, this.readIndex, this.opts(doc), this.editBlocker);
     if (!r) return;
     for (const p of this.panels.get(doc.key) ?? []) {
       if (p.modelReady) p.phases?.mark("resolved");
@@ -1642,7 +1646,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private async checkRoot(doc: SysmlDiagramDocument): Promise<void> {
     const d = doc.state.doc;
     if (!d) return;
-    const root = resolveReference({ ref: d.root }, d, this.model.index, this.opts(doc));
+    const root = resolveReference({ ref: d.root }, d, this.readIndex, this.opts(doc));
     // Not resolved yet (the model is still loading): the next render asks again.
     if (!root) return;
     doc.rootChecked = true;
@@ -1654,12 +1658,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (!cur || cur.root !== d.root) return;
     if (pick === convert) this.edit(doc, { ...cur, kind: "general" }, "Convert to General View");
     else if (pick === change) {
-      const items = listElements(this.model.index).filter((e) => e.qualifiedName !== undefined && !isLibraryUri(e.uri) && !rootProblem(cur.kind, e)).map((e) => ({ label: e.name ?? "", description: e.qualifiedName ?? "", detail: e.kind }));
+      const items = listElements(this.readIndex).filter((e) => e.qualifiedName !== undefined && !isLibraryUri(e.uri) && !rootProblem(cur.kind, e)).map((e) => ({ label: e.name ?? "", description: e.qualifiedName ?? "", detail: e.kind }));
       const chosen = await this.ui.pick(items, { title: "Change root", placeHolder: "Choose an element this diagram can show", matchOnDescription: true });
       if (!chosen) return;
       const latest = doc.state.doc;
       if (!latest || latest.root !== d.root) return;
-      const index = this.model.index, opts = this.opts(doc);
+      const index = this.readIndex, opts = this.opts(doc);
       const oldRoot = resolveReference({ ref: latest.root }, latest, index, opts);
       // The root's own node is found by the element it resolves to, not by the stored text.
       const isRoot = (n: (typeof latest.nodes)[number]) => n.ref === latest.root || (oldRoot !== undefined && n.ref !== undefined && resolveReference(n, latest, index, opts) === oldRoot);
@@ -1852,7 +1856,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   }
 
   private async renderTemporarily(uri: vscode.Uri, text: string, format: "png" | "svg" = "png"): Promise<string> {
-    await this.model.ready.catch(() => undefined);
+    await this.readReady.catch(() => undefined);
     const key = `render:${++this.renderCount}:${uri.toString()}`;
     const doc = new SysmlDiagramDocument(uri, new DiagramState(text), key, true);
     if (!doc.state.doc) throw new Error("the diagram does not parse");

@@ -3,7 +3,7 @@
  * edit history counters that drive the dirty flag, the reconcile snapshot, and layout merging.
  */
 import { createHash } from "node:crypto";
-import type { ModelIndex } from "../model/index.js";
+import type { ModelReader } from "../model/index.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument, type DiagramProblem } from "./format.js";
 import type { EdgePoints, NodeBox } from "./protocol.js";
 import { removeItems } from "./edits.js";
@@ -258,7 +258,7 @@ export function forceOnText(text: string, fn: (doc: DiagramDocument) => DiagramD
 }
 
 /** A document that parses without errors, is not stale (showing a last good model) and has no error details pending. */
-function parsesCleanly(index: ModelIndex, uri: string): boolean {
+function parsesCleanly(index: ModelReader, uri: string): boolean {
   const d = index.getDocument(uri);
   return !!d && d.errors.length === 0 && !d.stale && !d.detailsPending;
 }
@@ -274,7 +274,7 @@ export function vanishedKeys(
   state: DiagramState,
   doc: DiagramDocument,
   resolution: ReadonlyMap<string, unknown>,
-  index: ModelIndex,
+  index: ModelReader,
   renamedIds: ReadonlySet<string> = new Set(),
 ): string[] {
   const cleanFor = (key: string): boolean => {
@@ -298,7 +298,7 @@ export function vanishedKeys(
 }
 
 /** Dropped changes whose removed entries all resolve again (the element came back, e.g. by Redo in the text editor). */
-export function restorable(state: DiagramState, index: ModelIndex, opts: ResolveOptions = {}): DiagramChange[] {
+export function restorable(state: DiagramState, index: ModelReader, opts: ResolveOptions = {}): DiagramChange[] {
   const out: DiagramChange[] = [];
   for (const d of state.dropped) {
     const items = d.change.removedItems?.(d.uri);
@@ -338,7 +338,7 @@ export interface Refreshed {
 }
 
 /** Re-resolve against the model, keep the snapshot, and report renames as a proposed new document. */
-export function refresh(state: DiagramState, index: ModelIndex, opts: ResolveOptions = {}, readOnly?: (uri: string) => string | undefined): Refreshed | undefined {
+export function refresh(state: DiagramState, index: ModelReader, opts: ResolveOptions = {}, readOnly?: (uri: string) => string | undefined): Refreshed | undefined {
   const doc = state.doc;
   if (!doc) return undefined;
   const t0 = performance.now();

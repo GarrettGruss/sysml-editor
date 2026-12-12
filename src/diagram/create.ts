@@ -1,5 +1,5 @@
 /** Creating diagrams from the model and adding elements to them. No `vscode` import. */
-import { analyze, interactionOf, isActionNode, isActionLike, isStateKind, isStateNode, isLibraryUri, ownsMessages, syntheticMembers, isVirtualKind, type Element, type ModelIndex } from "../model/index.js";
+import { analyze, interactionOf, isActionNode, isActionLike, isStateKind, isStateNode, isLibraryUri, ownsMessages, syntheticMembers, isVirtualKind, type Element, type ModelReader } from "../model/index.js";
 import { isVisible } from "../tree/tree-model.js";
 import type { DiagramDocument, DiagramEdge, DiagramKind, DiagramNode } from "./format.js";
 import { endElement, relationOf } from "./relations.js";
@@ -54,7 +54,7 @@ export function rootProblem(kind: DiagramKind, element: Element): string | undef
 }
 
 /** Behaviour views: the root and what it owns, recursively, as nested nodes, then the successions, flows, transitions or messages. */
-function createBehavior(doc0: DiagramDocument, index: ModelIndex, root: Element, kind: DiagramKind, sourceOf: SourceMapper): DiagramDocument {
+function createBehavior(doc0: DiagramDocument, index: ModelReader, root: Element, kind: DiagramKind, sourceOf: SourceMapper): DiagramDocument {
   let doc = doc0;
   const rootId = doc.nodes[0]!.id;
   const containers: Element[] = [];
@@ -81,7 +81,7 @@ function createBehavior(doc0: DiagramDocument, index: ModelIndex, root: Element,
 }
 
 /** A Sequence View: the participants as lifelines and the messages between them. */
-function createSequence(doc0: DiagramDocument, index: ModelIndex, root: Element, sourceOf: SourceMapper): DiagramDocument {
+function createSequence(doc0: DiagramDocument, index: ModelReader, root: Element, sourceOf: SourceMapper): DiagramDocument {
   let doc = doc0;
   const inter = interactionOf(index, root);
   for (const p of inter.participants) if (p.element) doc = addElement(doc, index, p.element, undefined, { sourceOf }).doc;
@@ -91,7 +91,7 @@ function createSequence(doc0: DiagramDocument, index: ModelIndex, root: Element,
 }
 
 /** Pre-populate a diagram with the root and its visible direct members; no positions are written. */
-export function createDiagram(index: ModelIndex, rootQualifiedName: string, kind: DiagramKind, options: CreateOptions = {}): DiagramDocument {
+export function createDiagram(index: ModelReader, rootQualifiedName: string, kind: DiagramKind, options: CreateOptions = {}): DiagramDocument {
   const sourceOf = options.sourceOf ?? makeSourceMapper();
   const root = index.findByQualifiedName(rootQualifiedName).length
     ? resolveReference({ ref: rootQualifiedName }, { sources: [] }, index, { sourceOf })
@@ -129,7 +129,7 @@ export function createDiagram(index: ModelIndex, rootQualifiedName: string, kind
 }
 
 /** A Requirements View shows the requirements and the elements that relationships tie them to. */
-function requirementsMembers(members: Element[], index: ModelIndex): Element[] {
+function requirementsMembers(members: Element[], index: ModelReader): Element[] {
   const related = new Set<Element>();
   for (const m of members) {
     const r = relationOf(m, index);
@@ -150,7 +150,7 @@ export interface AddResult {
 }
 
 /** Node id of the element an end of a relationship names (or, without text, its nearest shown owner). */
-function endNode(doc: DiagramDocument, index: ModelIndex, end: Parameters<typeof endElement>[1], opts: ResolveOptions & { resolution?: Resolution }): string | undefined {
+function endNode(doc: DiagramDocument, index: ModelReader, end: Parameters<typeof endElement>[1], opts: ResolveOptions & { resolution?: Resolution }): string | undefined {
   const res = opts.resolution ?? resolveDiagram(doc, index, opts);
   const shown = new Set<Element>();
   for (const nd of doc.nodes) { const el = res.get(nd.id); if (el) shown.add(el); }
@@ -162,7 +162,7 @@ function endNode(doc: DiagramDocument, index: ModelIndex, end: Parameters<typeof
  * Add an element as a node (relationship statements become edges when both ends are shown).
  * Adding an element that is already on the diagram is a no-op returning the existing item.
  */
-export function addElement(doc: DiagramDocument, index: ModelIndex, element: Element, parentNodeId?: string, opts: ResolveOptions & { resolution?: Resolution } = {}): AddResult {
+export function addElement(doc: DiagramDocument, index: ModelReader, element: Element, parentNodeId?: string, opts: ResolveOptions & { resolution?: Resolution } = {}): AddResult {
   const ref = referenceFor(element, index);
   if (!ref) return { doc, added: false };
   const key = referenceKey(ref);
@@ -199,7 +199,7 @@ export interface AddedElements {
  * the node of its owner when that is on an Interconnection View, otherwise at top level, plus the
  * relationship statements around it whose ends are both on the diagram. Touches only the diagram.
  */
-export function addElements(doc: DiagramDocument, index: ModelIndex, elements: readonly Element[], opts: ResolveOptions & { at?: { x: number; y: number } } = {}): AddedElements {
+export function addElements(doc: DiagramDocument, index: ModelReader, elements: readonly Element[], opts: ResolveOptions & { at?: { x: number; y: number } } = {}): AddedElements {
   const out: AddedElements = { doc, ids: [], added: [] };
   for (const element of elements) {
     if (relationOf(element, index)) {

@@ -8,7 +8,7 @@
  *   message     `message [name] [of T] from a to b;`, written as `then message ...;` directly after the last
  *               message in time order when there is one, which orders it after that message
  */
-import { analyze, virtualNode, stateActions, isStateKind, inheritedMembers, interactionOf, participantChain, isActionNode, isControlNode, isStateNode, isSynthetic, parseTransition, quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { analyze, virtualNode, stateActions, isStateKind, inheritedMembers, interactionOf, participantChain, isActionNode, isControlNode, isStateNode, isSynthetic, parseTransition, quoteName, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { insertDecls } from "./body.js";
 import { deleteEdit, planDeleteElement, refsAndImports } from "./delete.js";
 import { checkElement, describeElement } from "./guard.js";
@@ -684,7 +684,7 @@ export function planRemoveStateAction(index: ModelIndex, state: Element, kind: S
 }
 
 /** The entry, do or exit action text of a state, or undefined. */
-export function stateActionOf(index: ModelIndex, state: Element, kind: StateActionKind): string | undefined {
+export function stateActionOf(index: ModelReader, state: Element, kind: StateActionKind): string | undefined {
   return stateActions(index, state).find((a) => a.kind === kind)?.text;
 }
 

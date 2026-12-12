@@ -1,5 +1,5 @@
 /** Naming and choosing for "New Diagram…" and the element pickers. No `vscode` import. */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { isLibraryUri } from "../model/index.js";
 import { isVisible, workspaceUris } from "../tree/tree-model.js";
 import type { DiagramKind } from "./format.js";
@@ -55,7 +55,7 @@ export function fileNameProblem(name: string, exists: (candidate: string) => boo
 }
 
 /** Named, non-relationship elements of the workspace model (not the standard library), by qualified name. */
-export function listElements(index: ModelIndex): Element[] {
+export function listElements(index: ModelReader): Element[] {
   const seen = new Set<string>();
   const out: Element[] = [];
   const walk = (e: Element) => {
@@ -71,13 +71,13 @@ export function listElements(index: ModelIndex): Element[] {
 }
 
 /** Elements "Re-link…" offers: those of the kind the lost element had, when that is known. */
-export function relinkCandidates(index: ModelIndex, kind: string | undefined): Element[] {
+export function relinkCandidates(index: ModelReader, kind: string | undefined): Element[] {
   const all = listElements(index);
   return kind === undefined ? all : all.filter((e) => e.kind === kind);
 }
 
 /** Top-level named elements of a `.sysml` file that can be the root of a diagram, or why the file cannot be used ("New Diagram…" on a file). */
-export function fileRoots(index: ModelIndex, uri: string): { ok: true; roots: Element[] } | { ok: false; reason: string } {
+export function fileRoots(index: ModelReader, uri: string): { ok: true; roots: Element[] } | { ok: false; reason: string } {
   const state = index.getDocument(uri);
   const name = decodeURIComponent(uri.split(/[?#]/, 1)[0]!.split("/").pop() ?? uri);
   if (!state) return { ok: false, reason: `${name} is not in the model yet; try again in a moment.` };
