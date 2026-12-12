@@ -229,6 +229,35 @@ pub(super) fn allowed_child_kinds(p: &Project, owner: Eid) -> Vec<String> {
     out
 }
 
+/// The refusal of a second `subject` in `owner`, from `kindProblem` in `src/model-service/kinds.ts`:
+/// its own subject, or (a usage) one inherited from its definition.
+pub(super) fn subject_problem(p: &Project, owner: Eid) -> Option<String> {
+    let o = p.el(owner);
+    let own = p.ws.members(owner).any(|m| p.el(m).kind == "subject");
+    let inherited = !own
+        && crate::resolve::Resolver::new(&p.ws)
+            .inherited_members(owner)
+            .iter()
+            .any(|i| p.el(i.member).kind == "subject");
+    if !own && !inherited {
+        return None;
+    }
+    let name = match &o.name {
+        Some(n) => format!("{} '{n}'", o.kind),
+        None => o.kind.clone(),
+    };
+    Some(if own {
+        let what = if o.kind == "requirement" || o.kind == "requirement def" {
+            "a requirement"
+        } else {
+            "a use case"
+        };
+        format!("{name} already has a subject; {what} has one.")
+    } else {
+        format!("{name} inherits a subject from its definition; change the definition.")
+    })
+}
+
 /// `kindProblem` of `src/model-service/kinds.ts`.
 pub(super) fn kind_problem(p: &Project, owner: Eid, kind: &str) -> Option<String> {
     if kind.trim().is_empty() {
@@ -237,17 +266,11 @@ pub(super) fn kind_problem(p: &Project, owner: Eid, kind: &str) -> Option<String
     let allowed = allowed_child_kinds(p, owner);
     let o = p.el(owner);
     if allowed.iter().any(|k| k == kind) {
-        let has_subject = p.ws.members(owner).any(|m| p.el(m).kind == "subject");
-        return (kind == "subject" && has_subject).then(|| {
-            format!(
-                "{} {} already has a subject; a use case has one.",
-                o.kind,
-                o.name.clone().unwrap_or_default()
-            )
-            .split_whitespace()
-            .collect::<Vec<_>>()
-            .join(" ")
-        });
+        return if kind == "subject" {
+            subject_problem(p, owner)
+        } else {
+            None
+        };
     }
     let where_ = match &o.name {
         Some(n) => format!("{} '{n}'", o.kind),
