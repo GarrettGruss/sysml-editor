@@ -416,6 +416,7 @@ export class RequirementsEditor implements vscode.Disposable {
       const p = this.panels.get(scopeKey(scope));
       if (!p) throw new Error("no requirements editor for the scope");
       await this.service.ready();
+      await this.read.settled();
       clearTimeout(this.timer);
       await this.render(p);
       await this.request<"metricsResult">(scope, (requestId) => ({ type: "getMetrics", requestId }));

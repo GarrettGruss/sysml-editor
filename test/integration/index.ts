@@ -516,6 +516,15 @@ export async function run(): Promise<void> {
         await api.requirements.settled(scope);
         assert.ok((await api.requirements.metrics(scope)).document.items.length > 0, "the document shows requirements");
         assert.strictEqual(api2.indexBuilds?.(), 0, "opening the requirements editor built the TypeScript ModelIndex");
+        // After an edit, settled() waits for the server's model too: the rename shows at once.
+        const before = (await api.requirements.metrics(scope)).document.items.find((i) => i.name === "VehicleMass");
+        assert.ok(before, "VehicleMass is in the document");
+        const r = await api.requirements.intent(scope, { type: "setCell", qn: "Requirements::VehicleMass", field: "name", value: "VehicleMassX", expected: "VehicleMass" });
+        assert.ok(r.ok, r.message ?? "setCell refused");
+        await api.requirements.settled(scope);
+        assert.ok((await api.requirements.metrics(scope)).document.items.some((i) => i.name === "VehicleMassX"), "settled() returned before the server's model had the rename");
+        await api.requirements.intent(scope, { type: "setCell", qn: "Requirements::VehicleMassX", field: "name", value: "VehicleMass", expected: "VehicleMassX" });
+        await api.requirements.settled(scope);
       } finally {
         await api.requirements.close(scope).catch(() => undefined);
       }

@@ -101,12 +101,23 @@ export function derivationOf(index: ModelReader, conn: Element): Derivation | un
   const form = derivationForm(index, conn);
   if (!form) return undefined;
   const out: Derivation = { connection: conn, form, derived: [] };
+  const scope = conn.owner ?? conn;
+  // The owner's view first (an end never names its sibling ends); the server's table is per element, so a name the owner
+  // cannot see is asked of the end, whatever it finds outside the connection's own ends.
+  const targetOf = (ref: string, end: Element): Element | undefined => {
+    const own = index.resolve(ref, scope);
+    if (own) return own;
+    const hit = index.resolve(ref, end);
+    if (hit && hit !== conn && !conn.members.includes(hit)) return hit;
+    // The server resolves a name an end shares with its own requirement to the end; the owner's member of that name is meant.
+    return scope.members.find((m) => m.name === ref.replace(/^'(.*)'$/, "$1") && m !== conn);
+  };
   for (const end of conn.members) {
     if ((end.kind !== "extended" && end.kind !== "end") || end.references.length === 0) continue;
     const role = roleOf(index, conn, end);
     if (!role) continue;
     const ref = end.references[0]!;
-    const target = index.resolve(ref, end);
+    const target = targetOf(ref, end);
     const d: DerivationEnd = { end, ref, ...(target ? { target } : {}) };
     if (role === "original") out.original = d;
     else out.derived.push(d);

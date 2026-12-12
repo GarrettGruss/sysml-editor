@@ -6,6 +6,7 @@ import { ServerIndex, type DocumentsResult } from "../client/server-index.js";
 import { FakeHost } from "../model-service/fake-host.js";
 import { ModelService } from "../model-service/service.js";
 import { RequirementsController } from "./controller.js";
+import { allDerivations } from "./relations.js";
 import { matrixToCsv, matrixToMarkdown } from "./matrix.js";
 import { buildState, scopeRoot } from "./view-model.js";
 import type { RequirementsScope } from "./protocol.js";
@@ -17,15 +18,16 @@ import type { RequirementsScope } from "./protocol.js";
  * test of `crates/sysml-ls` (`UPDATE_DOCUMENTS_SNAPSHOT=1 cargo test -p sysml-ls --test model documents_snapshot_for_the_requirements`).
  */
 
-const dir = path.resolve(import.meta.dirname, "../../test/fixtures/requirements");
+const dirs = [path.resolve(import.meta.dirname, "../../test/fixtures/requirements"), path.resolve(import.meta.dirname, "testdata")];
 const snapshot = path.resolve(import.meta.dirname, "rust-documents.snapshot.json");
 const WS = "file:///ws";
-const files = readdirSync(dir).filter((n) => n.endsWith(".sysml"));
+const sources = dirs.flatMap((d) => readdirSync(d).filter((n) => n.endsWith(".sysml")).map((n) => path.join(d, n)));
+const files = sources.map((p) => path.basename(p));
 
 const ts = new ModelIndex();
 loadLibrary(ts, path.resolve(import.meta.dirname, "../../fixtures/sysml-v2-release/sysml.library"));
 ts.setDocument("sysml-library:///DocumentAnnotations.sysml", readFileSync(path.join(import.meta.dirname, "DocumentAnnotations.sysml"), "utf8"));
-for (const f of files) ts.setDocument(`${WS}/${f}`, readFileSync(path.join(dir, f), "utf8"));
+for (const p of sources) ts.setDocument(`${WS}/${path.basename(p)}`, readFileSync(p, "utf8"));
 
 if (!existsSync(snapshot)) throw new Error(`missing ${snapshot}: run UPDATE_DOCUMENTS_SNAPSHOT=1 cargo test -p sysml-ls --test model documents_snapshot_for_the_requirements`);
 const snap = JSON.parse(readFileSync(snapshot, "utf8")) as DocumentsResult;
@@ -64,6 +66,21 @@ describe("requirements views on the server's model (sysml.core rust)", () => {
     const all = JSON.stringify(scopes.map((s) => buildState(server, s).matrix?.rows));
     expect(all).toContain("verifiedBy");
     expect(all).toContain("satisfiedBy");
+  });
+
+  it("derivations resolve alike: named and crossed ends, imports, aliases and paths", async () => {
+    const server = await serverIndex();
+    const pairs = (ix: ModelIndex | ServerIndex) =>
+      allDerivations(ix, [`${WS}/derivation-ends.sysml`]).map((d) => [d.original?.target?.qualifiedName, d.derived.map((x) => x.target?.qualifiedName)]);
+    const want = pairs(ts);
+    expect(want).toEqual([
+      ["DerivationEnds::Named::r1", ["DerivationEnds::Named::r2"]],
+      ["DerivationEnds::Crossed::a", ["DerivationEnds::Crossed::b"]],
+      ["DerivationEnds::Base::baseReq", ["DerivationEnds::Reached::local"]],
+      ["DerivationEnds::Base::otherReq", ["DerivationEnds::Reached::local"]],
+      ["DerivationEnds::Base::baseReq", ["DerivationEnds::Named::r2"]],
+    ]);
+    expect(pairs(server)).toEqual(want);
   });
 
   it("the scope root is the same element by qualified name", async () => {

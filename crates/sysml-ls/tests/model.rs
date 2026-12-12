@@ -109,12 +109,13 @@ fn documents_snapshot_for_the_requirements_tests() {
         return;
     }
     let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let src = repo.join("test/fixtures/requirements");
     let dir = tmp("requirements-snapshot");
-    for f in std::fs::read_dir(&src).unwrap().flatten() {
-        let p = f.path();
-        if p.is_file() && p.extension().is_some_and(|e| e == "sysml") {
-            std::fs::copy(&p, dir.join(f.file_name())).unwrap();
+    for src in [repo.join("test/fixtures/requirements"), repo.join("src/requirements/testdata")] {
+        for f in std::fs::read_dir(&src).unwrap().flatten() {
+            let p = f.path();
+            if p.is_file() && p.extension().is_some_and(|e| e == "sysml") {
+                std::fs::copy(&p, dir.join(f.file_name())).unwrap();
+            }
         }
     }
     let mut c = Client::start(&dir);
