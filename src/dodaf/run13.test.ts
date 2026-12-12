@@ -20,11 +20,11 @@ describe("#228 run 13 tables", () => {
     expect(t.rows.map((r) => r[0])).toEqual(["AnswerCall", "CaptureIncidentDetails", "DispatchResponder", "SelectResponder", "TrackResponse"]);
     expect(t.gaps).toEqual([]);
   });
-  it("AV-2 omits wiring-only part defs and their flows", () => {
+  it("AV-2 omits wiring-only part defs but lists their untagged system-level flows (#584)", () => {
     const names = buildAv2(index, root).rows.map((r) => r[0]);
     expect(names).not.toContain("Model::DispatchSystems");
     expect(names).not.toContain("Model::OperationalNodes");
-    expect(names).not.toContain("Model::DispatchSystems::callData");
+    expect(names.filter((n) => /callData$/.test(n!)).length).toBeGreaterThan(0);
     expect(names).toContain("reportEmergency");
   });
 });

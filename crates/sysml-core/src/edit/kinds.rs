@@ -296,3 +296,40 @@ pub fn relationship_kinds(p: &Project, source: Eid, target: Eid, deep: bool) -> 
     );
     out
 }
+
+impl Project {
+    /// The workspace or library element with this qualified name; `uri` picks among merged declarations.
+    pub fn find_by_qualified_name(&self, qn: &str, uri: Option<&str>) -> Option<Eid> {
+        let all = self.ws.with_qualified_name(qn);
+        uri.and_then(|u| all.iter().copied().find(|e| self.ws.uri(e.doc) == u))
+            .or_else(|| all.first().copied())
+    }
+
+    /// The named elements of the workspace (library content left out, document order) that `from` can be
+    /// related to: at least one valid kind. As `(qualified name, uri)`, the candidates of Create Relationship.
+    pub fn relationship_candidates(&self, from: Eid) -> Vec<(String, String)> {
+        let mut out = Vec::new();
+        let docs: Vec<u32> = self.ws.workspace_docs().map(|(slot, _)| slot).collect();
+        for doc in docs {
+            let mut stack: Vec<Eid> = self.ws.doc_roots(doc).collect::<Vec<_>>();
+            stack.reverse();
+            while let Some(e) = stack.pop() {
+                let el = self.ws.el(e);
+                if e != from && el.name.is_some() {
+                    if let Some(qn) = &el.qualified_name {
+                        if relationship_kinds(self, from, e, false)
+                            .iter()
+                            .any(|k| k.valid)
+                        {
+                            out.push((qn.clone(), self.ws.uri(doc).to_string()));
+                        }
+                    }
+                }
+                let mut kids: Vec<Eid> = self.ws.members(e).collect();
+                kids.reverse();
+                stack.extend(kids);
+            }
+        }
+        out
+    }
+}

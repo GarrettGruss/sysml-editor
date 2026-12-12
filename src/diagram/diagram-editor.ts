@@ -9,7 +9,7 @@ import { chooseKind } from "../tree/create-relationship.js";
 import { randomBytes } from "node:crypto";
 import { describeWebviewMessage, logEvent, newId, noopLogger, relPath, startTimer, type Logger } from "../logger.js";
 import * as vscode from "vscode";
-import { isInheritedIn, isLibraryUri, isStateKind, isStateNode, isSynthetic, participantName, virtualNode, type Element } from "../model/index.js";
+import { interactionOf, isInheritedIn, isLibraryUri, isStateKind, isStateNode, isSynthetic, participantName, virtualNode, type Element } from "../model/index.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import { showFailure } from "../model-service/vscode-host.js";
 import type { OpFailure, OpResult } from "../model-service/service.js";
@@ -1002,6 +1002,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const root = resolveReference({ ref: d.root }, d, this.model.index, this.opts(doc));
         const parent = d.nodes.find((n) => n.id === intent.sourceId)?.parent;
         const known = new Set(d.edges.map((e) => e.id));
+        const knownNodes = new Set(d.nodes.map((n) => n.id));
         if (typeof intent.name === "string" && a.element.owner) {
           const problem = nameProblem(intent.name, a.element.owner, undefined, this.model.index);
           if (problem) return this.notice(doc, problem);
@@ -1009,6 +1010,44 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const r = await actions.service.addConnectedNode(a.element, intent.paletteKind, intent.relation, { ...origin, ...(typeof intent.name === "string" ? { name: intent.name } : {}), ...(root ? { context: root } : {}), placement: { diagram: origin.diagram, ...(parent !== undefined ? { parentNode: parent } : {}), x: intent.x, y: intent.y } });
         const shown = await actions.report(r, `Added ${intent.paletteKind} and ${intent.relation}`);
         if (!shown.ok) return this.notice(doc, shown.reason);
+        // A handle gesture (D152) selects the new node so the chain continues from it; the palette's quick bar selects the line.
+        const freshNodes = intent.focus === "node" ? (doc.state.doc?.nodes ?? []).filter((n) => !knownNodes.has(n.id)).map((n) => n.id) : [];
+        const fresh = freshNodes.length ? freshNodes : (doc.state.doc?.edges ?? []).filter((e) => !known.has(e.id)).map((e) => e.id);
+        if (fresh.length) this.selectIds(doc, [fresh[fresh.length - 1]!]);
+        return;
+      }
+      case "connectNewLifeline": {
+        // D154: a handle dragged to empty canvas in a Sequence View. Choose the part to show (parts of the interaction not yet shown, or a new one), show it, write the message after the last one.
+        const bad = badConnectIntent(intent);
+        if (bad) return this.notice(doc, bad);
+        const a = this.targetOf(doc, intent.sourceId);
+        const owner = resolveReference({ ref: d.root }, d, this.model.index, this.opts(doc));
+        if (!a || !owner) return this.notice(doc, "A message goes between two named lifelines of a resolved interaction.");
+        const refusal = actions.service.refuseIfInherited(a, "connected");
+        if (refusal) {
+          void actions.report(refusal, "");
+          return this.notice(doc, refusal.reason);
+        }
+        const from = participantName(a.element) ?? a.element.name;
+        if (!from) return this.notice(doc, "A message goes between two named lifelines of a resolved interaction.");
+        const shown = new Set(d.nodes.map((n) => n.ref));
+        const candidates = interactionOf(this.model.index, owner).participants.filter((p) => p.element?.qualifiedName !== undefined && !shown.has(p.element.qualifiedName));
+        const NEW = "New part usage";
+        const pick = await this.ui.pick([...candidates.map((p) => ({ label: p.name, description: p.element!.kind, element: p.element! })), { label: NEW, description: "add a part to the interaction", element: undefined }] as never[], { title: "Message to a new lifeline", placeHolder: "Choose the part to show" }) as { label: string; element?: Element } | undefined;
+        if (!pick) return;
+        const known = new Set((doc.state.doc?.edges ?? []).map((e) => e.id));
+        const makeNew = pick.label === NEW && pick.element === undefined;
+        // A new part is written with the message in one plan (one edit, one undo step); when it is refused nothing is left behind.
+        // An existing part is shown first: that is a layout change only, and it stays harmlessly if the message is refused.
+        const to = makeNew ? defaultNameFor(this.model.index, owner, "part") : pick.label;
+        if (!makeNew) this.addElementsTo(doc, [pick.element!], { x: intent.x, y: intent.y });
+        const r = await actions.service.addMessage(owner, from, to, makeNew ? { newPart: true } : {}, { ...origin, placement: { diagram: origin.diagram } });
+        const done = await actions.report(r, "Added message");
+        if (!done.ok) return this.notice(doc, done.reason);
+        if (makeNew) {
+          const made = owner.qualifiedName !== undefined ? this.model.index.findByQualifiedName(`${owner.qualifiedName}::${to}`)[0] : undefined;
+          if (made) this.addElementsTo(doc, [made], { x: intent.x, y: intent.y });
+        }
         const fresh = (doc.state.doc?.edges ?? []).filter((e) => !known.has(e.id)).map((e) => e.id);
         if (fresh.length) this.selectIds(doc, [fresh[fresh.length - 1]!]);
         return;

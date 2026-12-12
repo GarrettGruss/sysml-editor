@@ -33,6 +33,8 @@ export interface GenerateRequest {
   plan: boolean;
   /** Replace a document or images this generator did not write. */
   overwrite?: boolean;
+  /** Document title (the top heading). Default: the root name plus "DoDAF Architecture Description". */
+  title?: string;
   /** Recreate the diagrams the plan names even when their files exist (not those open in an editor); layout of a saved diagram is lost. */
   refresh?: boolean;
   /** Workspace-relative path of a document URI; undefined outside the workspace. */
@@ -368,6 +370,11 @@ function emptyReasonFor(missing: readonly string[]): string {
   return `No ${nouns.join(" or ")} are modelled.`;
 }
 
+/** A one-line heading: line breaks fold to single spaces (writeDocument escapes a leading `#`), so a title cannot add Markdown headings. */
+export function cleanTitle(t: string): string {
+  return t.replace(/[\r\n]+/g, " ").trim();
+}
+
 export async function generateDocument(req: GenerateRequest): Promise<GenerateReport> {
   if (!req.index.findByQualifiedName(DODAF_PACKAGE).some((e) => e.kind === "package")) throw new ToolError(MISSING_LIBRARY_MESSAGE);
   const plans = planViews(req.index, req.root, req.views);
@@ -551,7 +558,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         }
       }
     }
-    const title = `${req.root.name ?? "Architecture"} DoDAF Architecture Description`;
+    const title = req.title?.trim() ? cleanTitle(req.title) : `${req.root.name ?? "Architecture"} DoDAF Architecture Description`;
     // A partial run updates only its own sections and keeps the rest of the generated document.
     const previous = partial && ours ? new TextDecoder().decode(await req.files.readBytes(docPath).catch(() => new Uint8Array())) : "";
     // Never link an image that is not on disk (a failed export, or a link kept from an earlier run): say so in the document and report a gap.
