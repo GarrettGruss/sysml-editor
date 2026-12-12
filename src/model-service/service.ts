@@ -1360,7 +1360,9 @@ export class ModelService {
    * layer decides whether the pair is valid; connect, flow, succession and transition go in the nearest common owner.
    */
   relate(source: Element, target: Element, kind: RelationshipKind, origin?: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } }): Promise<OpResult> {
-    const entry = relationshipKinds(this.index, source, target, { deep: !this.srv }).find((k) => k.kind === kind);
+    // With the server's model the table reads that model's elements: the ends are mapped by qualified name, never matched by identity.
+    const [kindSource, kindTarget] = this.srv ? [this.fresh(source) ?? source, this.fresh(target) ?? target] : [source, target];
+    const entry = relationshipKinds(this.index, kindSource, kindTarget, { deep: !this.srv }).find((k) => k.kind === kind);
     if (!entry) return Promise.resolve({ ok: false, reason: `Unknown relationship kind ${kind}.` });
     if (!entry.valid) return Promise.resolve({ ok: false, reason: entry.reason ?? `A ${kind} is not valid for this pair.` });
     const isReq = (e: Element) => e.kind === "requirement" || e.kind === "requirement def";

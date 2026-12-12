@@ -4,7 +4,7 @@ import type { DiagramDocument, DiagramEdge, DiagramKind } from "../diagram/forma
 import { nodesWithMessages } from "../diagram/lint.js";
 import { relationOf } from "../diagram/relations.js";
 import { ownedCandidates, resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
-import { isActionLike, ownsMessages, type Element, type ModelIndex } from "../model/index.js";
+import { isActionLike, ownsMessages, type Element, type ModelReader } from "../model/index.js";
 import { functionHomes } from "./allocation.js";
 import { isRefUsage, selectByMetadata } from "./library.js";
 import { dodafNames } from "./tables/common.js";
@@ -72,7 +72,7 @@ function nestedParts(root: Element): Element[] {
 }
 
 /** Every element under `root`, itself included, that owns a flow or succession statement. */
-function statementOwners(index: ModelIndex, root: Element): Element[] {
+function statementOwners(index: ModelReader, root: Element): Element[] {
   const out: Element[] = [];
   const walk = (e: Element): void => {
     if (ownedCandidates(e, index).some((c) => (c.kind === "flow" || c.kind === "succession") && relationOf(c, index))) out.push(e);
@@ -94,13 +94,13 @@ function structuresHolding(root: Element, tagged: Element[]): Element[] {
 }
 
 /** The diagrams to try for view `id`, best first. `p.root` is the architecture root; the last candidate is the plain root. */
-export function candidateBuilds(index: ModelIndex, id: ViewId, kind: DiagramKind, root: Element, variant?: PlanVariant, systems?: readonly string[], arch?: Element): DiagramBuild[] {
+export function candidateBuilds(index: ModelReader, id: ViewId, kind: DiagramKind, root: Element, variant?: PlanVariant, systems?: readonly string[], arch?: Element): DiagramBuild[] {
   const builds = candidateBuildsOf(index, id, kind, root, variant, systems, arch);
   // SV-4 shows the systems and their functions, not the standard items they cite (#259).
   return id === "SV-4" ? builds.map((b) => ({ ...b, dropRefItems: true })) : builds;
 }
 
-function candidateBuildsOf(index: ModelIndex, id: ViewId, kind: DiagramKind, root: Element, variant?: PlanVariant, systems?: readonly string[], arch?: Element): DiagramBuild[] {
+function candidateBuildsOf(index: ModelReader, id: ViewId, kind: DiagramKind, root: Element, variant?: PlanVariant, systems?: readonly string[], arch?: Element): DiagramBuild[] {
   if (id === "OV-5b" && variant === "collapsed") return [{ root, kind, extra: [], collapse: true }];
   const under = (e: Element) => e.qualifiedName !== undefined && e.qualifiedName.startsWith(`${root.qualifiedName}::`);
   const tagged = (defs: readonly string[]) => defs.flatMap((d) => selectByMetadata(index, d).filter(under));
@@ -179,7 +179,7 @@ export function missingRootAdvice(id: ViewId): string | undefined {
 export const buildable = (b: DiagramBuild): boolean => rootProblem(b.kind, b.root) === undefined;
 
 /** `keepFrame`: keep a package root's frame node (the plan's size check counts it, so the split threshold stays as it was). */
-export function makeDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: SourceMapper, keepFrame = false): DiagramDocument {
+export function makeDiagram(index: ModelReader, b: DiagramBuild, sourceOf: SourceMapper, keepFrame = false): DiagramDocument {
   return tagKeywords(buildDiagram(index, b, sourceOf, keepFrame));
 }
 
@@ -188,7 +188,7 @@ function tagKeywords(doc: DiagramDocument): DiagramDocument {
   return { ...doc, dodaf: true };
 }
 
-function buildDiagram(index: ModelIndex, b: DiagramBuild, sourceOf: SourceMapper, keepFrame: boolean): DiagramDocument {
+function buildDiagram(index: ModelReader, b: DiagramBuild, sourceOf: SourceMapper, keepFrame: boolean): DiagramDocument {
   let doc = createDiagram(index, b.root.qualifiedName!, b.kind, { sourceOf, ...(b.only ? { elements: b.only } : {}) });
   if (b.extra.length) doc = addElements(doc, index, b.extra, { sourceOf }).doc;
   // Edges drawn while only the root's direct members were shown end on those members: draw them again once the nested ends are shown.
@@ -253,7 +253,7 @@ export function dropPackageFrame(doc: DiagramDocument, root: Pick<Element, "kind
 }
 
 /** Removes allocation edges whose target already contains the source node: the nesting shows it. */
-function dropContainerAllocations(doc: DiagramDocument, index: ModelIndex, sourceOf: SourceMapper): DiagramDocument {
+function dropContainerAllocations(doc: DiagramDocument, index: ModelReader, sourceOf: SourceMapper): DiagramDocument {
   if (!doc.edges.length) return doc;
   const res = resolveDiagram(doc, index, { sourceOf });
   const byId = new Map(doc.nodes.map((n) => [n.id, n]));
@@ -263,7 +263,7 @@ function dropContainerAllocations(doc: DiagramDocument, index: ModelIndex, sourc
 }
 
 /** Adds the nested elements, each inside its nearest shown owner, then the relationship statements the scanned owners hold. */
-function addNested(doc0: DiagramDocument, index: ModelIndex, b: DiagramBuild, sourceOf: SourceMapper): DiagramDocument {
+function addNested(doc0: DiagramDocument, index: ModelReader, b: DiagramBuild, sourceOf: SourceMapper): DiagramDocument {
   let doc = doc0;
   for (const el of b.deep ?? []) {
     const res = resolveDiagram(doc, index, { sourceOf });
@@ -332,7 +332,7 @@ function collapseNested(doc: DiagramDocument): DiagramDocument {
 
 /** Removes the nodes of `ref item` usages (and anything nested in them) with the edges that touch them. */
 /** Drops the `ref item` nodes that cite a #Standard; other ref items stay. */
-function dropRefItemNodes(doc: DiagramDocument, index: ModelIndex, sourceOf: SourceMapper): DiagramDocument {
+function dropRefItemNodes(doc: DiagramDocument, index: ModelReader, sourceOf: SourceMapper): DiagramDocument {
   const res = resolveDiagram(doc, index, { sourceOf });
   const drop = new Set(doc.nodes.filter((n) => ((e) => e !== undefined && (e.kind === "ref item" || (/(^|\s)item$/.test(e.kind) && isRefUsage(index, e))) && e.typeNames.some((t) => { const r = index.resolve(t, e); return r !== undefined && dodafNames(index, r).includes("Standard"); }))(res.get(n.id))).map((n) => n.id));
   if (drop.size === 0) return doc;

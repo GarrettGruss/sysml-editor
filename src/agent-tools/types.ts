@@ -1,4 +1,4 @@
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelIndex, ModelReader } from "../model/index.js";
 import type { DiagramDocument, DiagramProblem } from "../diagram/format.js";
 import type { CrossingMeasure } from "../diagram/crossing-store.js";
 import type { SourceMapper } from "../diagram/resolve.js";
@@ -9,6 +9,10 @@ import type { SurfaceSnapshot } from "./editor-surfaces.js";
 /** What a tool handler can use. Transport-free: adapters build one of these. */
 export interface ToolContext {
   index: ModelIndex;
+  /** The model the read-only DoDAF generator reads when it is not the TypeScript index (`sysml.core` rust: the server's model); absent: `index`. */
+  reader?: ModelReader;
+  /** Resolves when `reader` holds the editor's current text. */
+  readerReady?(): Promise<void>;
   /** Document URI to workspace-relative path (forward slashes); undefined if it is outside the workspace. */
   uriToPath(uri: string): string | undefined;
   /** Workspace-relative path to document URI; undefined if no such document is known. */

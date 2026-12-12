@@ -178,6 +178,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     diagramUri: (path) => diagramService.uriForPath(path),
   });
   void agent.apply();
+  // The in-process read tools (DoDAF generation) read the server's model, not the TypeScript index.
+  if (serverIndex) agent.useReader({ get ready() { return serverIndex.ready; }, index: serverIndex });
   // With sysml.core rust the agent channels (Language Model Tools and the MCP server, so the bridge too) send model tools to the server.
   if (rustClient && core === "rust")
     agent.useServer({

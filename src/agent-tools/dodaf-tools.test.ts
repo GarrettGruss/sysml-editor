@@ -53,6 +53,27 @@ describe("sysml_dodaf_generate", () => {
     expect(lmToolManifest().some((e) => e.name === "sysml_dodaf_generate" && !e.tags.includes("read-only"))).toBe(true);
   });
 
+  it("reads the server's reader, never the TypeScript index (sysml.core rust)", async () => {
+    const { ctx: base, index: ts } = setup();
+    // As `ServerIndex` offers it: only the `ModelReader` members. The context's `index` must not be read at all.
+    const allowed = new Set(["uris", "getDocument", "onDidChange", "resolve", "resolveAll", "findByQualifiedName", "isReadOnly", "settled", "pendingDetails", "revision"]);
+    const reader = new Proxy({}, {
+      get: (_t, k) => {
+        if (typeof k !== "string" || !allowed.has(k)) throw new Error(`the reader has no ${String(k)}`);
+        const v = (ts as unknown as Record<string, unknown>)[k];
+        return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(ts) : v;
+      },
+    }) as ToolContext["reader"];
+    let waited = 0;
+    const strict: ToolContext = { ...base, reader, readerReady: async () => void waited++ };
+    Object.defineProperty(strict, "index", { get: () => { throw new Error("the TypeScript index was read"); } });
+    const viaTs = (await call(base, { root: "M", plan: true })).json;
+    const { r, json } = await call(strict, { root: "M", plan: true });
+    expect(r.isError).toBeFalsy();
+    expect(waited).toBe(1);
+    expect(json).toEqual(viaTs);
+  });
+
   it("plan: true writes nothing and creates no diagram", async () => {
     const { ctx, diagrams, out } = setup();
     const { json } = await call(ctx, { root: "M", plan: true });

@@ -168,7 +168,7 @@ async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Prom
 
 /** Runs with `sysml.core: rust` in the user settings (see runTest.ts): the Rust server must publish the diagnostics and survive crashes (D127). */
 /** An edit, a relationship and a delete impact check go through the server and build no TypeScript ModelIndex (#617). */
-async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedName(qn: string): unknown[] }; indexBuilds(): number; edit: GroupApi["edit"] }): Promise<void> {
+async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedName(qn: string): unknown[] }; indexBuilds(): number; edit: GroupApi["edit"]; agent: { call(name: string, input: object): Promise<{ text: string; isError?: boolean }> } }): Promise<void> {
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   for (let i = 0; i < 100 && api.serverIndex.findByQualifiedName("G::Wheel").length === 0; i++) await sleep(200);
   const q = (qn: string): unknown => {
@@ -186,8 +186,12 @@ async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedNam
   await sleep(700);
   const impact = await (svc.deleteImpact as unknown as (e: unknown) => Promise<{ direct: unknown }>)(q("G::Vehicle"));
   assert.ok(impact.direct, "the server reports the delete impact");
-  assert.strictEqual(api.indexBuilds(), builds, "an edit, a relationship and a delete impact check built the TypeScript ModelIndex");
-  console.log("ok - rust core: edit, relationship and delete impact build no TypeScript index");
+  // DoDAF generation (an in-process tool) reads the server's model: a plan lists the views without building the TypeScript index.
+  const plan = await api.agent.call("sysml_dodaf_generate", { root: "G", plan: true });
+  assert.ok(!plan.isError, `dodaf plan: ${plan.text.slice(0, 300)}`);
+  assert.ok(JSON.parse(plan.text) !== null, "the DoDAF plan is JSON");
+  assert.strictEqual(api.indexBuilds(), builds, "an edit, a relationship, a delete impact check and a DoDAF plan built the TypeScript ModelIndex");
+  console.log("ok - rust core: edit, relationship, delete impact and DoDAF plan build no TypeScript index");
 }
 
 export async function run(): Promise<void> {
