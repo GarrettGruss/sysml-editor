@@ -1,7 +1,7 @@
 /** OV-4 and OV-5a as indented trees (D78). No `vscode` import. */
 import type { Element, ModelIndex } from "../../model/index.js";
 import type { Gap, Table } from "../render.js";
-import { annotated, descendants, doc, dodafNames, isElementLike, label } from "./common.js";
+import { annotated, descendants, doc, docOrDefinition, dodafNames, isElementLike, label } from "./common.js";
 
 const INDENT = "  ";
 
@@ -14,7 +14,7 @@ function walk(index: ModelIndex, tops: Element[], child: (e: Element) => boolean
   const emit = (e: Element, depth: number, path: Set<Element>): void => {
     // A usage typed by a tagged definition is shown as that definition, its own name in parentheses (#228).
     const def = view === "OV-5a" && e.isUsage ? e.typeNames.map((t) => index.resolve(t, e)).find((x) => x?.isDefinition && dodafNames(index, x).length > 0) : undefined;
-    const d = doc(e) || (def ? doc(def) : "");
+    const d = doc(e) || (def ? doc(def) : "") || docOrDefinition(index, e);
     if (!d) gaps.push({ view, element: label(e), message: "element has no documentation" });
     const typed = view === "OV-4" && e.isUsage && e.name && e.typeNames.length > 0 ? `${e.name} : ${e.typeNames.join(", ")}` : undefined;
     const name = typed ?? (def && e.name && def.name !== e.name ? `${def.name} (${e.name})` : (def?.name ?? e.name ?? e.kind));
