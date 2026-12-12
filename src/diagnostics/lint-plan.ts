@@ -1,5 +1,18 @@
 /** Pure scheduling decisions for the diagram linter (#344); no `vscode` import. */
 
+/**
+ * Whether the diagram linter may read the index now: after `ready` resolved, or when it rejected (a first load that gave up) but
+ * a later reload brought documents in (`hasData`). False means skip this lint; the next index change tries again.
+ */
+export async function indexUsable(ready: () => Promise<void>, hasData: () => boolean): Promise<boolean> {
+  try {
+    await ready();
+    return true;
+  } catch {
+    return hasData();
+  }
+}
+
 /** Files to lint when one `.sysmld` changed or was created. */
 export function planFileChange(uri: string): string[] {
   return [uri];

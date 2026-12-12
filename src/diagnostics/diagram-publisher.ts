@@ -5,7 +5,7 @@ import { DEFAULT_MAX_ELEMENTS, lintDiagram, type CrossingSeverity } from "../dia
 import { makeSourceMapper } from "../diagram/resolve.js";
 import type { ModelReader } from "../model/index.js";
 
-import { planFileChange, planIndexChange, runBatched } from "./lint-plan.js";
+import { indexUsable, planFileChange, planIndexChange, runBatched } from "./lint-plan.js";
 
 const DELAY_MS = 1000;
 const BATCH = 5;
@@ -19,7 +19,7 @@ export function registerDiagramDiagnostics(index: ModelReader, ready: () => Prom
   const publish = async (uri: vscode.Uri): Promise<void> => {
     if (disposed) return;
     try {
-      await ready();
+      if (!(await indexUsable(ready, () => index.uris().length > 0))) return;
       if (disposed) return;
       const text = new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
       const parsed = parseDiagram(text);
