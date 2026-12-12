@@ -655,6 +655,10 @@ impl Server {
         for d in due {
             if d.is_dir() {
                 self.scan_dir(&d, &mut changed, &mut affected);
+            } else if !d.exists() {
+                // The folder went away since it was queued, and no event said so (a folder removed with its files
+                // before the native watcher had its watch, whose own delete the client's file glob does not match).
+                self.remove_under(&d, &mut changed, &mut affected);
             }
         }
         self.finish(conn, changed, affected);
@@ -1024,11 +1028,16 @@ impl Server {
                     .and_then(Value::as_bool)
                     .unwrap_or(false);
                 let out = self.tool(name, &args, trusted);
+                // `tsPlan`: the same plan with UTF-16 offsets, the shape the editor's apply path
+                // takes (the extension applies it, as `sysml/applyPlan` does for socket clients).
+                let text_of = |uri: &str| self.text_of(&canonical(uri)).map(String::as_str);
                 Ok(serde_json::json!({
                     "text": out.result.text,
                     "isError": out.result.is_error,
                     "structured": out.result.structured(),
                     "plan": out.plan.as_ref().and_then(|p| serde_json::to_value(p).ok()),
+                    "needsEditor": out.result.is_error && sysml_core::tools::needs_editor(name, &args),
+                    "tsPlan": out.plan.as_ref().map(|p| plan::ts_plan(p, &text_of)),
                 }))
             }
             "textDocument/definition" => {

@@ -2,7 +2,7 @@
  * What the diagram webview draws (design D7): a plain-JSON view model computed from a diagram
  * document, its resolution and the model. No `vscode` import and no DOM.
  */
-import { analyze, inheritedFrom, inheritedMembers, interactionOf, isLibraryUri, isSynthetic, isVariant, isVariation, stateActions, isStateKind, type Element, type ModelIndex } from "../model/index.js";
+import { analyze, inheritedFrom, inheritedMembers, interactionOf, isLibraryUri, isSynthetic, isVariant, isVariation, stateActions, isStateKind, type Element, type ModelReader } from "../model/index.js";
 import { dodafTag, isRefUsage } from "../dodaf/library.js";
 import { dodafNames } from "../dodaf/tables/common.js";
 import type { DiagramDocument, DiagramKind, DiagramNode, EdgeSnaps, ElementReference, LabelLayout, Point } from "./format.js";
@@ -166,7 +166,7 @@ export const showsDescriptions = (doc: Pick<DiagramDocument, "style">): boolean 
 
 /** Human-readable form of a stored reference. */
 /** Whether a usage is declared with the `ref` keyword (a reference, not an owned part). */
-export function isReferenceUsage(index: ModelIndex, e: Element): boolean {
+export function isReferenceUsage(index: ModelReader, e: Element): boolean {
   const doc = index.getDocument(e.uri);
   const text = doc && "text" in doc && typeof doc.text === "string" ? doc.text.slice(e.range.start.offset, e.range.end.offset) : "";
   return /^\s*(?:(?:#\s*\w+|private|protected|public|abstract|readonly|derived|end|in|out|inout)\s+)*ref\b/.test(text);
@@ -224,7 +224,7 @@ function directed(e: Element): string {
 }
 
 /** Direct members that are not shown as their own nodes, grouped by kind. */
-function compartmentsOf(e: Element, shown: Set<Element>, index: ModelIndex, withOwn: boolean, inheritedOwner?: string, dodaf = false): Compartment[] {
+function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, withOwn: boolean, inheritedOwner?: string, dodaf = false): Compartment[] {
   // A DoDAF view does not list the standards a system cites (`ref item nena : NenaI3`, #259).
   const cited = (m: Element): boolean => dodaf && isRefUsage(index, m) && m.typeNames.some((t) => { const r = index.resolve(t, m); return r !== undefined && dodafNames(index, r).includes("Standard"); });
   const groups = new Map<string, { lines: string[]; inherited: Record<number, string> }>();
@@ -276,8 +276,18 @@ export function transitionLabel(name: string | undefined, t: { trigger?: string;
   return (n ? (body ? `${n}: ${body}` : n) : body).replace(/\s+/g, " ");
 }
 
+/**
+ * A message's label hides the generated uniqueness suffix: a flow and a message in one owner cannot share a name, so the message is
+ * written `callDataMsg` and shown as `callData : Item`. A name equal to the item type shows the type alone.
+ */
+export function messageLabel(name: string | undefined, itemType: string | undefined): string {
+  const shown = name !== undefined ? (/^(.+?)(?:Msg|Message)$/.exec(name)?.[1] ?? name) : undefined;
+  if (shown !== undefined && itemType !== undefined && shown === itemType) return itemType;
+  return [shown, itemType].filter((x) => x !== undefined).join(" : ");
+}
+
 /** Label and details of a succession, flow, transition or message edge, read from the statement's source text. */
-function behaviorEdge(index: ModelIndex, el: Element): Partial<VmEdge> {
+function behaviorEdge(index: ModelReader, el: Element): Partial<VmEdge> {
   const owner = el.owner;
   if (!owner) return {};
   if (el.kind === "succession") {
@@ -301,7 +311,7 @@ function behaviorEdge(index: ModelIndex, el: Element): Partial<VmEdge> {
   if (el.kind === "message") {
     const m = interactionOf(index, owner).messages.find((x) => x.statement === el);
     if (!m) return {};
-    const name = [m.name, m.itemType].filter((x) => x !== undefined).join(" : ");
+    const name = messageLabel(m.name, m.itemType);
     const reply = interactionOf(index, owner).messages.some((x) => x.order < m.order && x.fromParticipant === m.toParticipant && x.toParticipant === m.fromParticipant);
     return { fixed: true, order: m.order, unordered: m.unordered, label: name || "message", ...(reply ? { reply: true } : {}) };
   }
@@ -343,7 +353,7 @@ function sequenceFragments(edges: VmEdge[], resolution: Resolution, doc: Diagram
  * Parameter pins (D36): the directed features of every action node, own and inherited. One the diagram stores (a node of the
  * feature under the action) becomes the pin; the others are drawn from the model with ids that start with `pin:`.
  */
-function addPins(nodes: VmNode[], resolution: Resolution, index: ModelIndex): Map<string, Map<string, string>> {
+function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader): Map<string, Map<string, string>> {
   const out = new Map<string, Map<string, string>>();
   const byId = new Map(nodes.map((n) => [n.id, n] as const));
   for (const n of [...nodes]) {
@@ -382,7 +392,7 @@ function addPins(nodes: VmNode[], resolution: Resolution, index: ModelIndex): Ma
 }
 
 /** `readOnly` tells why an element's document must not be edited (see `ModelService.blockedReason`). */
-export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution, index: ModelIndex, readOnly?: (uri: string) => string | undefined): ViewModel {
+export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution, index: ModelReader, readOnly?: (uri: string) => string | undefined): ViewModel {
   // An applied aspect (D49) shows only the nodes it lists, and the lines among them.
   const doc = visibleDocument(fullDoc);
   const nodeOfElement = new Map<Element, string>();

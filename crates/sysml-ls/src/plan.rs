@@ -372,7 +372,8 @@ impl Server {
     }
 
     /// `model/preview`: read-only reports of the planner. `{kind: "findReplace", options}` is the list of
-    /// planned changes; `{kind: "deleteImpact", id, diagrams?, refs?}` is what deleting an element affects.
+    /// planned changes; `{kind: "deleteImpact", id, diagrams?, refs?}` is what deleting an element affects;
+    /// `{kind: "relationshipKinds", source, target?, deep?}` is the kinds between two elements (or the candidates for the other end).
     pub(crate) fn preview_request(&self, params: &Value) -> Result<Value, (ErrorCode, String)> {
         let project = self.project_of(params);
         match params.get("kind").and_then(Value::as_str) {
@@ -431,6 +432,48 @@ impl Server {
                     Ok(r) => serde_json::to_value(r)
                         .map_err(|e| (ErrorCode::InternalError, e.to_string())),
                     Err(r) => Ok(json!({"refused": r.refused})),
+                }
+            }
+            Some("relationshipKinds") => {
+                // `{source, target?, deep?}`: a reference is a qualified name or `{qualifiedName, uri?}`. With a
+                // target, the kinds from source to target; without, the candidates for the other end.
+                let find = |k: &str| -> Result<Option<sysml_core::workspace::Eid>, String> {
+                    let (qn, uri) = match params.get(k) {
+                        None | Some(Value::Null) => return Ok(None),
+                        Some(Value::String(q)) => (q.clone(), None),
+                        Some(o) => (
+                            o.get("qualifiedName")
+                                .and_then(Value::as_str)
+                                .unwrap_or("")
+                                .to_string(),
+                            o.get("uri").and_then(Value::as_str).map(str::to_string),
+                        ),
+                    };
+                    project
+                        .find_by_qualified_name(&qn, uri.as_deref())
+                        .map(Some)
+                        .ok_or(format!("No element with qualified name \"{qn}\"."))
+                };
+                let source = match find("source") {
+                    Ok(Some(s)) => s,
+                    Ok(None) => {
+                        return Err((ErrorCode::InvalidParams, "missing source".to_string()))
+                    }
+                    Err(e) => return Ok(json!({"refused": e})),
+                };
+                match find("target") {
+                    Err(e) => Ok(json!({"refused": e})),
+                    Ok(Some(t)) => {
+                        let deep = params.get("deep").and_then(Value::as_bool).unwrap_or(true);
+                        let kinds = sysml_core::edit::relationship_kinds(&project, source, t, deep);
+                        serde_json::to_value(json!({"kinds": kinds}))
+                            .map_err(|e| (ErrorCode::InternalError, e.to_string()))
+                    }
+                    Ok(None) => Ok(json!({
+                        "candidates": project.relationship_candidates(source).into_iter()
+                            .map(|(qn, uri)| json!({"qualifiedName": qn, "uri": uri}))
+                            .collect::<Vec<_>>()
+                    })),
                 }
             }
             _ => Err((ErrorCode::InvalidParams, "unknown preview kind".to_string())),

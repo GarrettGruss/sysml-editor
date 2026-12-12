@@ -11,6 +11,7 @@ use super::diagram_model::{
     add_element, add_elements, create_diagram, relation_of, resolve_doc, root_problem,
 };
 use super::diagram_tools::{diagram_paths, items, owned, root_of};
+use super::dodaf_checks::{declared_empty, measurable_gap, standard_gap, weak_flow_gap};
 use super::dodaf_tables::*;
 use crate::edit::behavior_model::{self as bm, N};
 use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
@@ -1681,7 +1682,12 @@ fn decode_uri(s: &str) -> Option<String> {
 }
 
 fn write_document(title: &str, sections: &[Section]) -> String {
-    let mut parts = vec![format!("# {}", escape_md(title))];
+    let escaped = escape_md(title);
+    let escaped = match escaped.strip_prefix('#') {
+        Some(rest) => format!("\\#{rest}"),
+        None => escaped,
+    };
+    let mut parts = vec![format!("# {escaped}")];
     for id in VIEW_IDS {
         let Some(s) = sections.iter().find(|x| x.id == id) else {
             continue;
@@ -1780,6 +1786,24 @@ fn drop_dangling_images(md: &str, exists: &dyn Fn(&str) -> bool) -> (String, Vec
 
 // ---------------------------------------------------------------- generate.ts
 
+/// A one-line heading: line breaks fold to single spaces (`write_document` escapes a leading `#`), so a title cannot add Markdown headings.
+pub(super) fn clean_title(t: &str) -> String {
+    let mut out = String::new();
+    let mut in_break = false;
+    for c in t.chars() {
+        if c == '\r' || c == '\n' {
+            if !in_break {
+                out.push(' ');
+            }
+            in_break = true;
+        } else {
+            out.push(c);
+            in_break = false;
+        }
+    }
+    out.trim().to_string()
+}
+
 pub(super) struct Request<'r> {
     pub root: Eid,
     pub folder: &'r str,
@@ -1787,6 +1811,7 @@ pub(super) struct Request<'r> {
     pub png: bool,
     pub plan: bool,
     pub refresh: bool,
+    pub title: Option<String>,
 }
 
 #[derive(Default)]
@@ -1798,6 +1823,7 @@ struct Report {
     diagram_created: Option<bool>,
     image: Option<String>,
     note: Option<String>,
+    reason: Option<String>,
 }
 
 impl Report {
@@ -1817,6 +1843,9 @@ impl Report {
         }
         if let Some(x) = &self.note {
             m.insert("note".into(), json!(x));
+        }
+        if let Some(x) = &self.reason {
+            m.insert("reason".into(), json!(x));
         }
         Value::Object(m)
     }
@@ -2384,9 +2413,21 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         }
     }
 
+    let (declared, unknown_views) = declared_empty(d, root);
+    let notes: Vec<String> = unknown_views
+        .iter()
+        .map(|v| {
+            format!(
+                "@IntentionallyEmpty names \"{v}\", which is not a DoDAF view id ({})",
+                VIEW_IDS.join(", ")
+            )
+        })
+        .collect();
+    let mut emptied: HashSet<&str> = HashSet::new();
     let ext = if req.png { "png" } else { "svg" };
     for p in &plans {
-        if !p.missing.is_empty() {
+        let intended = if p.empty { declared.get(p.id) } else { None };
+        if !p.missing.is_empty() && intended.is_none() {
             match missing.iter_mut().find(|m| m.0 == p.id) {
                 Some(m) => {
                     for x in &p.missing {
@@ -2424,7 +2465,13 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                 ..Section::default()
             },
         };
-        if p.empty && !p.missing.is_empty() {
+        if intended.is_some() {
+            emptied.insert(p.id);
+        }
+        if let Some(why) = intended {
+            section.empty_reason = Some(format!("Intentionally empty: {why}"));
+            report.reason = Some(why.clone());
+        } else if p.empty && !p.missing.is_empty() {
             section.empty_reason = Some(empty_reason_for(&p.missing));
         }
         let builder: Option<fn(&Dx, Eid) -> Table> = match p.id {
@@ -2556,7 +2603,7 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                         }
                         if p.id == "SV-2" {
                             if let Some(n) = sv2_note(d, root) {
-                                report.add_note(&n);
+                                run.gaps.push(Gap::new("SV-2", None, n));
                             }
                         }
                         if p.id == "SV-10c" {
@@ -2611,6 +2658,9 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         if p.id == "SV-1" && report.status == "written" && p.file_name.is_some() {
             structure = run.add_structure(p, &base_name, &mut report);
         }
+        if !p.empty && declared.contains_key(p.id) {
+            report.add_note("marked intentionally empty but has content");
+        }
         if req.plan && report.status == "written" {
             report.status = "planned";
         }
@@ -2627,12 +2677,37 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         }
     }
 
+    // Checks across the model; a view the author marked intentionally empty is reported with its
+    // reason instead of a gap.
+    let planned = |id: &str| plans.iter().any(|p| p.id == id);
+    let checks = [
+        if planned("SV-5a") {
+            measurable_gap(d, root)
+        } else {
+            None
+        },
+        if planned("StdV-1") {
+            standard_gap(d, root)
+        } else {
+            None
+        },
+        if planned("SV-4") {
+            weak_flow_gap(d, root)
+        } else {
+            None
+        },
+    ];
+    run.gaps.extend(checks.into_iter().flatten());
+    run.gaps.retain(|g| !emptied.contains(g.view.as_str()));
+
     let mut plan = None;
     if !req.plan {
-        let title = format!(
-            "{} DoDAF Architecture Description",
-            d.name(root).unwrap_or("Architecture")
-        );
+        let title = req.title.clone().unwrap_or_else(|| {
+            format!(
+                "{} DoDAF Architecture Description",
+                d.name(root).unwrap_or("Architecture")
+            )
+        });
         let body = write_document(&title, &sections);
         let known: HashSet<String> = run
             .existing
@@ -2704,6 +2779,9 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         "gaps": gaps,
         "missing": miss,
     });
+    if !notes.is_empty() {
+        out["notes"] = json!(notes);
+    }
     if total > GAP_CAP {
         out["gapsTruncated"] = json!(total);
     }

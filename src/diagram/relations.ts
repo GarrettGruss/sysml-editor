@@ -4,7 +4,7 @@
  * runs from the satisfying element to the requirement, a derivation edge from the derived
  * requirement to the original one.
  */
-import { behaviorEnds, interactionOf, isActionLike, type Element, type ModelIndex } from "../model/index.js";
+import { behaviorEnds, interactionOf, isActionLike, type Element, type ModelReader } from "../model/index.js";
 
 /** One end of a relationship: a name as written (resolved from `scope`), or the nearest shown owner of `scope`. */
 export interface RelationEnd {
@@ -20,13 +20,13 @@ export interface Relation {
   target: RelationEnd;
 }
 
-function sourceText(index: ModelIndex, e: Element): string {
+function sourceText(index: ModelReader, e: Element): string {
   const doc = index.getDocument(e.uri);
   return doc && "text" in doc && typeof doc.text === "string" ? doc.text.slice(e.range.start.offset, e.range.end.offset) : "";
 }
 
 /** The ends of `#derivation connection { end #original ::> a; end #derive ::> b; }` (binary: first derived end only). */
-function derivation(index: ModelIndex, e: Element): Relation | undefined {
+function derivation(index: ModelReader, e: Element): Relation | undefined {
   if (e.kind !== "connection" || e.name !== undefined) return undefined;
   if (!/^\s*#\s*derivation\b/.test(sourceText(index, e))) return undefined;
   const ends = e.members.filter((m) => m.references.length > 0);
@@ -38,7 +38,7 @@ function derivation(index: ModelIndex, e: Element): Relation | undefined {
 }
 
 /** The relationship an element expresses, or undefined when it is an ordinary node. */
-export function relationOf(e: Element, index: ModelIndex): Relation | undefined {
+export function relationOf(e: Element, index: ModelReader): Relation | undefined {
   const d = derivation(index, e);
   if (d) return d;
   const scope = e.owner ?? e;
@@ -70,10 +70,10 @@ export function relationOf(e: Element, index: ModelIndex): Relation | undefined 
   return undefined;
 }
 
-export const isRelationship = (e: Element, index: ModelIndex): boolean => relationOf(e, index) !== undefined;
+export const isRelationship = (e: Element, index: ModelReader): boolean => relationOf(e, index) !== undefined;
 
 /** Resolve one end to the element it names, or (without text) to the nearest owner for which `has` is true. */
-export function endElement(index: ModelIndex, end: RelationEnd, has: (e: Element) => boolean): Element | undefined {
+export function endElement(index: ModelReader, end: RelationEnd, has: (e: Element) => boolean): Element | undefined {
   if (end.element) return has(end.element) ? end.element : undefined;
   if (end.text === undefined) {
     for (let o: Element | undefined = end.scope; o; o = o.owner) if (has(o)) return o;
@@ -90,7 +90,7 @@ export function endElement(index: ModelIndex, end: RelationEnd, has: (e: Element
   return hit;
 }
 
-function memberOf(index: ModelIndex, el: Element, name: string, depth = 0): Element | undefined {
+function memberOf(index: ModelReader, el: Element, name: string, depth = 0): Element | undefined {
   const own = el.members.find((m) => m.name === name);
   if (own || depth > 5) return own;
   for (const t of [...el.typeNames, ...el.specializes]) {

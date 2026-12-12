@@ -118,6 +118,25 @@ fn check_unresolved_name_is_a_warning_and_exits_zero() {
 }
 
 #[test]
+fn check_strict_fails_on_warnings_only() {
+    let ws = Ws::new("strict");
+    ws.write("u.sysml", "package U {\n  part x : Missing;\n}\n");
+    let (c, _) = ws.json(&["check", "u.sysml"]);
+    assert_eq!(c, 0);
+    let (c, v) = ws.json(&["check", "--strict", "u.sysml"]);
+    assert_eq!(c, 1);
+    assert_eq!(codes(&v), ["unresolved-name"]);
+}
+
+#[test]
+fn check_strict_clean_exits_zero() {
+    let ws = Ws::new("strict-clean");
+    ws.write("c.sysml", "package C {\n  part def A;\n}\n");
+    let (c, _) = ws.json(&["check", "--strict"]);
+    assert_eq!(c, 0);
+}
+
+#[test]
 fn check_inherited_feature_changed_by_a_usage_is_an_error() {
     let ws = Ws::new("inherit");
     ws.write(

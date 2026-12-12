@@ -506,6 +506,33 @@ export async function run(): Promise<void> {
       await waitFor(() => JSON.stringify(api.properties.state() ?? null).includes("engine"), 3000, "the Properties view shows engine");
       assert.strictEqual(api2.model.indexBuilt, false, "browsing the Model view and the Properties view built the TypeScript ModelIndex");
       assert.strictEqual(api2.indexBuilds?.(), 0, "the TypeScript ModelIndex build counter stays 0 (sysml.core rust)");
+      // The Markdown preview resolves a linked diagram against the server's model too (#622).
+      const md = path.join(folder.fsPath, "tmp-rust-preview.md");
+      writeFileSync(md, "# Notes\n\n[Ports](ports-general.sysmld)\n");
+      try {
+        await eventually(async () => {
+          const html = String(await vscode.commands.executeCommand("markdown.api.render", await vscode.workspace.openTextDocument(md)));
+          assert.ok(html.includes('class="sysml-diagram"') && html.includes("data-sysml-vm="), `the diagram is drawn from the server's model: ${html.slice(0, 400)}`);
+        }, "the Markdown preview resolves the diagram", 30_000);
+        assert.strictEqual(api2.model.indexBuilt, false, "rendering a Markdown preview built the TypeScript ModelIndex");
+        assert.strictEqual(api2.indexBuilds?.(), 0, "the TypeScript ModelIndex build counter stays 0 after a preview render (sysml.core rust)");
+      } finally { rmSync(md, { force: true }); }
+    }],
+    ["the Model view and the Properties view stay off the TypeScript index while agent model tools run (sysml.core rust)", async () => {
+      if (process.env.SYSML_EXPECT_CORE !== "rust") return;
+      const api2 = api as TestApi & { indexBuilds?(): number };
+      const before = api2.indexBuilds?.();
+      assert.strictEqual(before, 0, "no TypeScript index was built before the agent calls");
+      // The agent path (Language Model Tools and MCP) sends model tools to the server's sysml/tool.
+      for (const [name, input] of [["sysml_list_files", {}], ["sysml_get_element_tree", { depth: 1 }], ["sysml_get_element", { qualifiedName: "Vehicle::Car" }], ["sysml_validate", {}]] as Array<[string, object]>) {
+        const a = await viaLm(name, input);
+        const b = await viaMcp(api, name, input);
+        assert.strictEqual(b.isError, false, `${name} over MCP`);
+        assert.strictEqual(a.text, b.text, `${name}: identical results`);
+      }
+      const car = JSON.parse((await viaLm("sysml_get_element", { qualifiedName: "Vehicle::Car" })).text) as { elements?: Array<{ qualifiedName?: string }> };
+      assert.strictEqual(car.elements?.[0]?.qualifiedName, "Vehicle::Car", "the server answered the element");
+      assert.strictEqual(api2.indexBuilds?.(), before, "model tool calls built the TypeScript ModelIndex");
     }],
     ["channel contract: every tool gives identical text over Language Model Tools and MCP", async () => {
       await api.agent.apply();

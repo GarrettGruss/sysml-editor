@@ -88,6 +88,9 @@ pub enum Command {
         /// Also report DoDAF plan gaps as warnings
         #[arg(long)]
         dodaf: bool,
+        /// Also exit 1 when there are warnings (default: only errors fail), for CI
+        #[arg(long)]
+        strict: bool,
     },
     /// Run tool operations from a JSON list as one all-or-nothing transaction
     Apply {

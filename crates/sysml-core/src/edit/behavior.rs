@@ -902,6 +902,8 @@ pub(super) struct MessageSpec {
     pub name: Option<String>,
     /// The item type: an element (written through the reference writer) or text.
     pub item_type: Option<EndArg>,
+    /// `to` names a part that does not exist yet: `part <to>;` is written in the same edit, after the message.
+    pub new_part: bool,
 }
 
 fn src_msgs(p: &Project, o: Eid) -> Vec<Eid> {
@@ -922,7 +924,30 @@ pub(super) fn plan_add_message(
     let doc = p.check_element(owner)?;
     let inter = interaction_of(p, owner);
     let known: Vec<&str> = inter.participants.iter().map(|x| x.name.as_str()).collect();
+    if spec.new_part {
+        let plain = to
+            .chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+            && to.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+        if !plain {
+            return refuse("The name of the new part must be a plain name.");
+        }
+        if known.contains(&to)
+            || members_of(p, owner).into_iter().any(|m| {
+                p.el(m).name.as_deref() == Some(to) || p.el(m).short_name.as_deref() == Some(to)
+            })
+        {
+            return refuse(format!(
+                "{} already has a member named '{to}'.",
+                p.describe(owner)
+            ));
+        }
+    }
     for (what, name) in [("sender", from), ("receiver", to)] {
+        if spec.new_part && what == "receiver" {
+            continue;
+        }
         if !known.contains(&name)
             && !(name.contains('.') && participant_chain(p, owner, name).is_some())
         {
@@ -1002,7 +1027,11 @@ pub(super) fn plan_add_message(
         ),
         None => (Position::End, None),
     };
-    let edits = insert_with_imports(p, owner, &[decl], &needs, &position, after_el)?;
+    let mut decls = vec![decl];
+    if spec.new_part {
+        decls.push(format!("part {};", quote_name(to)));
+    }
+    let edits = insert_with_imports(p, owner, &decls, &needs, &position, after_el)?;
     checked(p, owner, &edits)?;
     let bad = || refuse("The new message would not be read back as written; nothing was changed.");
     let Some((sp, so)) = after(p, owner, &edits) else {
@@ -2015,7 +2044,7 @@ pub(super) fn plan_add_connected_node(
 ) -> PlanResult {
     p.check_element(owner)?;
     let allowed: &[&str] = match relation {
-        "succession" => &["action", "fork", "join", "decide", "merge"],
+        "succession" => &["action", "fork", "join", "decide", "merge", "done"],
         "transition" => &["state"],
         _ => return refuse(format!("A {node_kind} cannot end a {relation}.")),
     };
@@ -2034,9 +2063,13 @@ pub(super) fn plan_add_connected_node(
     if relation == "succession" && kind(p, source) == "done" {
         return refuse("Nothing can follow the done node.");
     }
-    if members_of(p, owner).into_iter().any(|m| {
-        p.el(m).name.as_deref() == Some(name) || p.el(m).short_name.as_deref() == Some(name)
-    }) {
+    // `done` is the one final node of the action: no node is declared, the succession ends at it.
+    let is_done = node_kind == "done";
+    if !is_done
+        && members_of(p, owner).into_iter().any(|m| {
+            p.el(m).name.as_deref() == Some(name) || p.el(m).short_name.as_deref() == Some(name)
+        })
+    {
         return refuse(format!(
             "{} already has a member named '{name}'.",
             p.describe(owner)
@@ -2052,15 +2085,19 @@ pub(super) fn plan_add_connected_node(
     )?;
     let named = named_nodes(p, &nm);
     let ks = key_with(p, &nm, source);
-    let qn = quote_name(name);
-    let decls = [
-        format!("{node_kind} {qn};"),
-        if relation == "succession" {
-            format!("first {a} then {qn};")
-        } else {
-            transition_text(&a, &qn, &TParts::default(), None)
-        },
-    ];
+    let qn = if is_done {
+        "done".to_string()
+    } else {
+        quote_name(name)
+    };
+    let mut decls = vec![if relation == "succession" {
+        format!("first {a} then {qn};")
+    } else {
+        transition_text(&a, &qn, &TParts::default(), None)
+    }];
+    if !is_done {
+        decls.insert(0, format!("{node_kind} {qn};"));
+    }
     let anchor = match source.el() {
         Some(e) => N::El(member_of(p, owner, e)),
         None => source,
@@ -2076,7 +2113,13 @@ pub(super) fn plan_add_connected_node(
         }
         let found = after(p, owner, &edits).is_some_and(|(sp, so)| {
             let an = analyze(&sp, so);
-            let tname = |n: N| name_of(&sp, n).is_some_and(|x| x == name || x == qn);
+            let tname = |n: N| {
+                if is_done {
+                    kind(&sp, n) == "done"
+                } else {
+                    name_of(&sp, n).is_some_and(|x| x == name || x == qn)
+                }
+            };
             if relation == "succession" {
                 an.successions
                     .iter()
@@ -2093,15 +2136,23 @@ pub(super) fn plan_add_connected_node(
             return Ok(mk_plan(
                 p,
                 edits,
-                format!(
-                    "Add {node_kind} {name} and a {relation} to it in {}",
-                    p.describe(owner)
-                ),
+                if is_done {
+                    format!("Add done and a {relation} to it in {}", p.describe(owner))
+                } else {
+                    format!(
+                        "Add {node_kind} {name} and a {relation} to it in {}",
+                        p.describe(owner)
+                    )
+                },
                 &aff,
-                vec![
-                    create_of(p, owner, node_kind, Some(name)),
-                    create_of(p, owner, relation, None),
-                ],
+                if is_done {
+                    vec![create_of(p, owner, relation, None)]
+                } else {
+                    vec![
+                        create_of(p, owner, node_kind, Some(name)),
+                        create_of(p, owner, relation, None),
+                    ]
+                },
                 named,
             ));
         }

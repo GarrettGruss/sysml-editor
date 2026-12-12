@@ -108,7 +108,7 @@ pub fn render(
     )
 }
 
-pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool) -> Outcome {
+pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool, strict: bool) -> Outcome {
     let h = match headless::load(ws, false, false) {
         Ok(h) => h,
         Err(e) => return io_error(e),
@@ -145,7 +145,10 @@ pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool) -> Outcome {
         return io_error(e);
     }
     let n = only.as_ref().map_or(h.project.docs.len(), Vec::len);
-    let (exit, data, diagnostics, text) = render(n, &problems, &ids, json!({}));
+    let (mut exit, data, diagnostics, text) = render(n, &problems, &ids, json!({}));
+    if strict && exit == EXIT_OK && !problems.is_empty() {
+        exit = EXIT_FINDINGS;
+    }
     Outcome {
         exit,
         data,

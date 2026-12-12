@@ -370,6 +370,49 @@ fn doc_of<'a>(v: &'a Value, suffix: &str) -> &'a Value {
         .unwrap_or_else(|| panic!("no document {suffix}"))
 }
 
+#[test]
+fn documents_resolve_the_head_of_chained_ends() {
+    let dir = tmp("mchain");
+    std::fs::write(
+        dir.join("a.sysml"),
+        "package P {\n  part def Eng { port out1; }\n  part def Gb { port in1; }\n  part sys {\n    part e : Eng;\n    part g : Gb;\n    connect e.out1 to g.in1;\n    flow of Real from e.out1 to g.in1;\n  }\n  part def Sq {\n    part a : Eng;\n    part b : Gb;\n    message m of Real from a.out1 to b.in1;\n  }\n}\n",
+    )
+    .unwrap();
+    let mut c = Client::start(&dir);
+    let all = c.request("model/documents", json!({}));
+    let a = doc_of(&all, "a.sysml");
+    let mut checked = 0;
+    for e in a["elements"].as_array().unwrap() {
+        for n in e["ends"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+        {
+            if !n.contains('.') {
+                continue;
+            }
+            let head = n.split('.').next().unwrap();
+            assert!(
+                !e["resolved"][head].is_null(),
+                "head {head} of end {n} of {} {} not resolved: {}",
+                e["kind"],
+                e["name"],
+                e["resolved"]
+            );
+            let hit = &e["resolved"][head];
+            let target = &a["elements"][hit[1].as_u64().unwrap() as usize];
+            assert_eq!(
+                target["name"], head,
+                "head {head} resolves to the wrong element"
+            );
+            checked += 1;
+        }
+    }
+    assert!(checked >= 4, "only {checked} chained ends seen");
+    c.stop();
+}
+
 fn el_named<'a>(d: &'a Value, name: &str) -> (usize, &'a Value) {
     d["elements"]
         .as_array()

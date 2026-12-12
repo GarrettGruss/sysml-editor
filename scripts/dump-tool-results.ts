@@ -40,6 +40,8 @@ interface Workspace {
   diagramOnly?: boolean;
   /** Only sysml_dodaf_generate runs: a DoDAF fixture with the DoDAF library beside it. */
   dodafRoot?: string;
+  /** Only sysml_read_verification_matrix runs: attribute columns from requirement definitions. */
+  attrMatrix?: boolean;
 }
 const workspaces: Workspace[] = [];
 const examples = sysmlFiles(join(root, "fixtures/sysml-v2-release/sysml/src/examples")).filter((f) => {
@@ -54,6 +56,8 @@ for (const d of ["requirements", "dodaf-example", "run12", "run13", "plan-corpus
 }
 workspaces.push({ name: "test/fixtures/behavior-basic", files: ["actions", "states", "interaction"].map((n) => join(root, `test/fixtures/workspace-basic/${n}.sysml`)) });
 workspaces.push({ name: "test/fixtures/structure-basic", files: ["usecases", "ports", "requirements"].map((n) => join(root, `test/fixtures/workspace-basic/${n}.sysml`)) });
+
+workspaces.push({ name: "crates/sysml-core/tests/golden/tools/attr-matrix", files: [join(root, "crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml"), join(root, "resources/nasa-se/NasaSE.sysml")], attrMatrix: true });
 
 // Workspaces that have diagram files: the .sysmld files next to the models (the workspace-basic fixture is added
 // whole, with its models, so every diagram kind is covered).
@@ -205,6 +209,7 @@ for (const ws of workspaces) {
     // structure-basic exists for the structural write tools; its package names (Ports, Requirements) also name library packages, which the read tools resolve differently.
     if (ws.name === "test/fixtures/structure-basic" && !STRUCTURAL.has(tool)) return;
     if (ws.dodafRoot !== undefined && tool !== "sysml_dodaf_generate") return;
+    if (ws.attrMatrix && tool !== "sysml_read_verification_matrix") return;
     if (ws.diagramOnly && !/^sysml_(list_diagrams|read_diagram|layout_diagram|apply_diagram_aspect|remove_from_diagram|diagram_view|show_hide_diagram_members|create_diagram|add_to_diagram|shown_in|dodaf_generate)$/.test(tool)) return;
     const { host, ctx } = base;
     const r = await invokeTool(tool, args, ctx);
@@ -586,6 +591,7 @@ for (const ws of workspaces) {
     await record("sysml_read_verification_matrix", { package: qn(e), format: "markdown" });
     await record("sysml_read_verification_matrix", { package: qn(e), format: "csv" });
   }
+  if (ws.attrMatrix) for (const extra of [{}, { attributes: ["facility", "successCriteria"] }, { attributes: [] }, { attributes: ["nope"] }, { format: "csv", attributes: ["phase", "margin"] }, { format: "markdown" }]) await record("sysml_read_verification_matrix", { package: "Spec", ...extra });
   await record("sysml_read_requirements_document", { package: "Nope" });
   await record("sysml_read_verification_matrix", { package: "Nope" });
   // Diagram tools.

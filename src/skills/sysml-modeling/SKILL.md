@@ -20,7 +20,7 @@ New content is written as SysML text, several elements per file write, and then 
 
 1. Read what exists: `sysml_get_element_tree` (or `sysml query --name 'Eng*'`) and, for a package you extend, its file.
 2. Write or extend `.sysml` files with your file tools: packages, definitions, usages, connections, flows, messages, requirements and DoDAF metadata tags (`#Tag part x;`, `@Annotation { attr = "v"; }`). Write whole files, not half-finished ones. Name the root package after the system, not `Model`.
-3. Run `sysml check` (all files; or `sysml check FILE...`, names still resolve against the whole workspace). Each problem is `path:line:col severity code message (hint: ...)`; fix by the hint and run it again until it prints 0 errors. Exit 0 means no errors (warnings allowed), 1 errors, 2 a usage error, 3 an I/O error. `--dodaf` adds DoDAF plan gaps as warnings (`dodaf.*` codes). `--format json` gives the same list in `diagnostics`, with `data.ids`.
+3. Run `sysml check` (all files; or `sysml check FILE...`, names still resolve against the whole workspace). Each problem is `path:line:col severity code message (hint: ...)`; fix by the hint and run it again until it prints 0 errors. Exit 0 means no errors (warnings allowed), 1 errors, 2 a usage error, 3 an I/O error. `--dodaf` adds DoDAF plan gaps as warnings (`dodaf.*` codes). `--strict` also exits 1 on warnings (use it in CI). `--format json` gives the same list in `diagnostics`, with `data.ids`.
 4. No shell or no file write access: put the operations in a list and run `sysml apply --ops ops.json` (or `--ops -` for stdin): `[{ "tool": "sysml_create_element", "args": {...} }, ...]`. All operations run in order on one snapshot, each sees the result of the previous one, and if one fails nothing is written and the output names the failed index and error. Success prints the same problem list as `check`.
 
 `check` keeps element IDs by qualified name. Do not rename in text: it reads as one element removed and one added, so diagrams and references that name the element by ID lose the link (`check` reports a `probable-rename` warning with this hint). Rename with `sysml rename --qualified-name P::Old New`, which rewrites references and keeps the ID.
@@ -36,6 +36,7 @@ Read the model, check it and refactor it with the `sysml` command line (the rele
 ```
 sysml check
 sysml check model/vehicle.sysml --format json
+sysml check --strict
 sysml apply --ops ops.json --format json
 sysml validate
 sysml query --name 'Engine*' --format json
@@ -64,7 +65,7 @@ The sections below name the model tools; call each through `sysml tool NAME`, or
 1. `sysml_list_files`: files, root packages, syntax errors. Fix or report files with errors first; edits to them are refused.
 2. `sysml_get_element_tree` (subtree by qualified name; unnamed connect, flow, satisfy and allocate statements carry a `summary` such as `connect a to b`, and `metadata` lists the tags and annotations on an element) and `sysml_get_element` for details, relationships, file and lines.
 3. `sysml_validate` for syntax errors and unresolved names.
-4. Requirements: `sysml_read_requirements_document`, `sysml_read_verification_matrix`.
+4. Requirements: `sysml_read_requirements_document`, `sysml_read_verification_matrix` (attributes declared on the requirements' definitions are extra columns; `attributes` picks and orders them; `SysML: Add NASA SE Library` adds `NasaSE::NasaRequirement` for NASA Table D-1).
 5. What the user is looking at: `sysml_get_editor_context` (the diagram selection, plus `tree`, `requirements` and `text` selections; `lastSurface` says which one the user used last, so "the selected X" means that one).
 
 ## Edit with tools

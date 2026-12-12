@@ -1,6 +1,7 @@
 /** Thin VS Code glue of the Markdown preview (D120, #402): the markdown-it extension point and the refresh on change. Never writes. */
 import { readFileSync, statSync } from "node:fs";
 import * as vscode from "vscode";
+import type { ModelReader } from "../model/index.js";
 import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import { sysmldPlugin, type MarkdownItLike } from "./plugin.js";
 import { DiagramCache, linkTarget, resolveLinkedDiagram } from "./resolve.js";
@@ -10,17 +11,20 @@ export class MarkdownPreview implements vscode.Disposable {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private reporting = false;
 
-  constructor(private readonly model: WorkspaceModel) {
+  /** With `reader` (sysml.core rust) the preview reads the server's model mirror and never builds the TypeScript index. */
+  constructor(private readonly model: WorkspaceModel, private readonly reader?: { index: ModelReader; ready: Promise<void> }) {
     let ready = false;
     // A lazy model (sysml.core rust) is not built for the preview's sake; a preview that resolves a diagram builds it.
-    model.whenBuilt(() => void model.ready.then(() => { ready = true; this.refresh(); }, () => {}));
+    if (reader) void reader.ready.then(() => { ready = true; this.refresh(); }, () => {});
+    else model.whenBuilt(() => void model.ready.then(() => { ready = true; this.refresh(); }, () => {}));
     this.isReady = () => ready;
     const watcher = vscode.workspace.createFileSystemWatcher("**/*.sysmld");
     this.subs.push(
-      model.index.onDidChange(() => this.refresh()),
+      this.index.onDidChange(() => this.refresh()),
       watcher, watcher.onDidChange(() => this.refresh()), watcher.onDidCreate(() => this.refresh()), watcher.onDidDelete(() => this.refresh()),
     );
   }
+  private get index(): ModelReader { return this.reader?.index ?? this.model.index; }
   private cache = new DiagramCache();
   /** Diagnostics for tests: refresh commands issued, and what each render embedded (index revision, nodes, compartment lines). */
   private refreshes = 0;
@@ -39,7 +43,7 @@ export class MarkdownPreview implements vscode.Disposable {
       const current = (env as { currentDocument?: vscode.Uri } | undefined)?.currentDocument;
       if (!current) return { ok: false, message: "Diagram not shown: the Markdown file is unknown." };
       const ctx = {
-        markdownPath: current.fsPath, index: this.model.index, modelReady: this.isReady(),
+        markdownPath: current.fsPath, index: this.index, modelReady: this.isReady(),
         rootUri: vscode.workspace.getWorkspaceFolder(current)?.uri.toString(),
         roots: (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath),
         readFile: (f: string) => { try { return readFileSync(f, "utf8"); } catch { return undefined; } },
@@ -48,8 +52,8 @@ export class MarkdownPreview implements vscode.Disposable {
       const target = linkTarget(ctx.markdownPath, href, ctx.rootUri);
       let mtime = -1;
       try { if (target !== undefined) mtime = statSync(target).mtimeMs; } catch { /* missing: cached as -1 */ }
-      const linked = this.cache.get(`${ctx.markdownPath}\0${href}`, mtime, this.model.index.revision + (ctx.modelReady ? 0.5 : 0), () => resolveLinkedDiagram(href, ctx));
-      if (linked.ok) this.renders.push({ revision: this.model.index.revision, nodes: linked.viewModel.nodes.length, lines: linked.viewModel.nodes.reduce((n, v) => n + (v.compartments ?? []).reduce((m, c) => m + c.lines.length, 0), 0) });
+      const linked = this.cache.get(`${ctx.markdownPath}\0${href}`, mtime, this.index.revision + (ctx.modelReady ? 0.5 : 0), () => resolveLinkedDiagram(href, ctx));
+      if (linked.ok) this.renders.push({ revision: this.index.revision, nodes: linked.viewModel.nodes.length, lines: linked.viewModel.nodes.reduce((n, v) => n + (v.compartments ?? []).reduce((m, c) => m + c.lines.length, 0), 0) });
       return linked;
     }, () => this.reporting);
     return md;
