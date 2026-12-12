@@ -4,7 +4,7 @@
  * requirements -> items; other elements -> a compact model-elements listing; `@DocumentRoot` gives title and version;
  * packages annotated `@Appendix` render after all sections. Numbers and the table of contents are computed here.
  */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { unescapeTerminator } from "../edit/comment.js";
 import { buildRelations, describeRequirement, type Relations, type RequirementInfo } from "./queries.js";
 import { derivationOf, isRequirement } from "./relations.js";
@@ -75,7 +75,7 @@ export interface DocumentModel {
 const unquoteString = (s: string): string => s.replace(/\\(.)/g, (_m, c: string) => (c === "n" ? "\n" : c));
 
 /** The metadata annotations of a package as written: `@Name { attr = "value"; }`. */
-export function annotationsOf(index: ModelIndex, pkg: Element): { name: string; values: Map<string, string> }[] {
+export function annotationsOf(index: ModelReader, pkg: Element): { name: string; values: Map<string, string> }[] {
   const text = index.getDocument(pkg.uri)?.text ?? "";
   const out: { name: string; values: Map<string, string> }[] = [];
   for (const m of pkg.members) {
@@ -90,7 +90,7 @@ export function annotationsOf(index: ModelIndex, pkg: Element): { name: string; 
   return out;
 }
 
-export const isAppendix = (index: ModelIndex, pkg: Element): boolean => annotationsOf(index, pkg).some((a) => a.name === "Appendix");
+export const isAppendix = (index: ModelReader, pkg: Element): boolean => annotationsOf(index, pkg).some((a) => a.name === "Appendix");
 
 const EXCLUDED_FROM_LISTING = new Set(["import", "expose", "metadata", "comment", "doc", "satisfy", "verify"]);
 
@@ -98,7 +98,7 @@ const EXCLUDED_FROM_LISTING = new Set(["import", "expose", "metadata", "comment"
  * Numbers in source order: one counter over the members of an owner that are sections (packages) or requirements, so the
  * numbers read as the text does and adding a member only shifts the ones after it. Appendices of the root are lettered instead.
  */
-export function numbered(index: ModelIndex, owner: Element, prefix: string, root: boolean): Map<Element, string> {
+export function numbered(index: ModelReader, owner: Element, prefix: string, root: boolean): Map<Element, string> {
   const nums = new Map<Element, string>();
   let n = 0;
   let app = 0;
@@ -113,7 +113,7 @@ export function numbered(index: ModelIndex, owner: Element, prefix: string, root
 }
 
 /** The requirement items owned by `owner`, with the numbers from `nums`; they own requirements in turn. */
-function itemsOf(index: ModelIndex, owner: Element, rel: Relations, nums: Map<Element, string>): RequirementItem[] {
+function itemsOf(index: ModelReader, owner: Element, rel: Relations, nums: Map<Element, string>): RequirementItem[] {
   const out: RequirementItem[] = [];
   for (const m of owner.members) {
     if (!isRequirement(m)) continue;
@@ -136,7 +136,7 @@ function itemsOf(index: ModelIndex, owner: Element, rel: Relations, nums: Map<El
   return out;
 }
 
-function blocksOf(index: ModelIndex, pkg: Element, rel: Relations, nums: Map<Element, string>): SectionBlock[] {
+function blocksOf(index: ModelReader, pkg: Element, rel: Relations, nums: Map<Element, string>): SectionBlock[] {
   const blocks: SectionBlock[] = [];
   const listing: ModelElementsListing = { kind: "elements", items: [] };
   let items: RequirementItem[] | undefined;
@@ -157,7 +157,7 @@ function blocksOf(index: ModelIndex, pkg: Element, rel: Relations, nums: Map<Ele
   return blocks;
 }
 
-function sectionOf(index: ModelIndex, pkg: Element, level: number, number: string, appendix: boolean, rel: Relations): Section {
+function sectionOf(index: ModelReader, pkg: Element, level: number, number: string, appendix: boolean, rel: Relations): Section {
   const nums = numbered(index, pkg, number, false);
   const children = pkg.members.filter(isPackage);
   return {
@@ -178,7 +178,7 @@ export const letter = (i: number): string => {
   return s;
 };
 
-export function buildDocumentModel(index: ModelIndex, root: Element, rel: Relations = buildRelations(index)): DocumentModel {
+export function buildDocumentModel(index: ModelReader, root: Element, rel: Relations = buildRelations(index)): DocumentModel {
   const ann = annotationsOf(index, root).find((a) => a.name === "DocumentRoot");
   const title = ann?.values.get("title") ?? root.name ?? "Untitled";
   const version = ann?.values.get("version");

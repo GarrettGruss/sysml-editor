@@ -136,7 +136,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     refuse: (reason) => diagrams.ui.fail({ ok: false, reason }),
   };
   diagrams.modelActions = actions;
-  const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger);
+  const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger, serverIndex ? { get ready() { return serverIndex.ready; }, index: serverIndex } : undefined);
   const folders = () => (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
   const surfaces = new SurfaceTracker((qn) => treeIndex.findByQualifiedName(qn).length > 0);
   const diagramService = new VsCodeDiagramService(diagrams, files, folders, surfaces);
@@ -303,7 +303,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     files,
     ...registerDiagramCommands({ model, diagrams, files }),
     ...registerModelCommands({ model, ...(serverIndex ? { reader: { get ready() { return serverIndex.ready; }, index: serverIndex } } : {}), actions, diagrams, selection: () => view.selection, blockedReason: (uri) => edit.blockedReason(uri) }),
-    ...registerRequirementsCommands({ model, editor: requirements, extensionUri: context.extensionUri, selection: () => view.selection }),
+    ...registerRequirementsCommands({ model, ...(serverIndex ? { reader: { get ready() { return serverIndex.ready; }, index: serverIndex } } : {}), editor: requirements, extensionUri: context.extensionUri, selection: () => view.selection }),
     vscode.window.registerCustomEditorProvider(DIAGRAM_VIEW_TYPE, diagrams, {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: true,

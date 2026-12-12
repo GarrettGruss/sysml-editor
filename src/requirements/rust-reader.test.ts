@@ -1,0 +1,91 @@
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import * as path from "node:path";
+import { describe, expect, it } from "vitest";
+import { ModelIndex, loadLibrary } from "../model/index.js";
+import { ServerIndex, type DocumentsResult } from "../client/server-index.js";
+import { FakeHost } from "../model-service/fake-host.js";
+import { ModelService } from "../model-service/service.js";
+import { RequirementsController } from "./controller.js";
+import { matrixToCsv, matrixToMarkdown } from "./matrix.js";
+import { buildState, scopeRoot } from "./view-model.js";
+import type { RequirementsScope } from "./protocol.js";
+
+/**
+ * The requirements editor on the server's model (#620): the document, matrix and table of every `test/fixtures/requirements` model,
+ * built from a `ServerIndex` that is fed the Rust server's own `model/documents` answer, equal the ones the TypeScript index gives.
+ * The answer is the committed snapshot `rust-documents.snapshot.json`, written by the `documents_snapshot_for_the_requirements_tests`
+ * test of `crates/sysml-ls` (`UPDATE_DOCUMENTS_SNAPSHOT=1 cargo test -p sysml-ls --test model documents_snapshot_for_the_requirements`).
+ */
+
+const dir = path.resolve(import.meta.dirname, "../../test/fixtures/requirements");
+const snapshot = path.resolve(import.meta.dirname, "rust-documents.snapshot.json");
+const WS = "file:///ws";
+const files = readdirSync(dir).filter((n) => n.endsWith(".sysml"));
+
+const ts = new ModelIndex();
+loadLibrary(ts, path.resolve(import.meta.dirname, "../../fixtures/sysml-v2-release/sysml.library"));
+ts.setDocument("sysml-library:///DocumentAnnotations.sysml", readFileSync(path.join(import.meta.dirname, "DocumentAnnotations.sysml"), "utf8"));
+for (const f of files) ts.setDocument(`${WS}/${f}`, readFileSync(path.join(dir, f), "utf8"));
+
+if (!existsSync(snapshot)) throw new Error(`missing ${snapshot}: run UPDATE_DOCUMENTS_SNAPSHOT=1 cargo test -p sysml-ls --test model documents_snapshot_for_the_requirements`);
+const snap = JSON.parse(readFileSync(snapshot, "utf8")) as DocumentsResult;
+
+async function serverIndex(): Promise<ServerIndex> {
+  const s = new ServerIndex({ request: <T>() => Promise.resolve(snap as unknown as T), onChanged: () => () => {} }, { key: (u) => u, include: () => true });
+  await s.ready;
+  return s;
+}
+
+describe("requirements views on the server's model (sysml.core rust)", () => {
+  it("document, matrix and table equal the TypeScript index's for every requirements fixture, by file and by package", async () => {
+    const server = await serverIndex();
+    const scopes: RequirementsScope[] = [];
+    for (const f of files) {
+      scopes.push({ kind: "file", uri: `${WS}/${f}` });
+      for (const r of ts.getDocument(`${WS}/${f}`)!.model.roots) if (r.kind === "package" && r.qualifiedName) scopes.push({ kind: "package", qualifiedName: r.qualifiedName });
+    }
+    let requirements = 0, rows = 0, sections = 0;
+    for (const scope of scopes) {
+      const want = buildState(ts, scope);
+      const got = buildState(server, scope);
+      expect(got, JSON.stringify(scope)).toEqual(want);
+      requirements += want.table.rows.length;
+      rows += want.matrix?.rows.length ?? 0;
+      sections += want.document?.sections.length ?? 0;
+      if (want.matrix) {
+        expect(matrixToCsv(got.matrix!.rows)).toBe(matrixToCsv(want.matrix.rows));
+        expect(matrixToMarkdown(got.matrix!.rows)).toBe(matrixToMarkdown(want.matrix.rows));
+      }
+    }
+    expect(requirements).toBeGreaterThan(10);
+    expect(rows).toBeGreaterThan(10);
+    expect(sections).toBeGreaterThan(3);
+    // Satisfy, verify and verification-method links are among what was compared.
+    const all = JSON.stringify(scopes.map((s) => buildState(server, s).matrix?.rows));
+    expect(all).toContain("verifiedBy");
+    expect(all).toContain("satisfiedBy");
+  });
+
+  it("the scope root is the same element by qualified name", async () => {
+    const server = await serverIndex();
+    const scope: RequirementsScope = { kind: "package", qualifiedName: "VehicleSpec" };
+    expect(scopeRoot(server, scope)?.qualifiedName).toBe(scopeRoot(ts, scope)?.qualifiedName);
+  });
+});
+
+describe("the requirements controller without a reader (sysml.core default)", () => {
+  it("edits against the TypeScript index alone", async () => {
+    const host = new FakeHost();
+    host.addDocument("file:///w/spec.sysml", "package Spec {\n  requirement <'R1'> massLimit {\n    doc /* The mass shall be small. */\n  }\n}\n");
+    const ctl = new RequirementsController(
+      new ModelService(host),
+      host.index,
+      { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => {} },
+      { revealInTree: () => {}, goToText: () => {}, showInDiagram: () => {} },
+      () => "Spec",
+    );
+    const r = await ctl.handle({ type: "setCell", qn: "Spec::massLimit", field: "name", value: "massCap", expected: "massLimit" });
+    expect(r.ok).toBe(true);
+    expect(buildState(host.index, { kind: "package", qualifiedName: "Spec" }).table.rows.map((x) => x.name)).toEqual(["massCap"]);
+  });
+});

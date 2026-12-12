@@ -99,6 +99,62 @@ fn tmp(name: &str) -> std::path::PathBuf {
     d
 }
 
+/// Writes the `model/documents` answer for the `test/fixtures/requirements` models to `src/requirements/rust-documents.snapshot.json`
+/// (the workspace documents and the library documents they reach, library text left out) when `UPDATE_DOCUMENTS_SNAPSHOT`
+/// is set. The TypeScript requirements tests (#620) feed it to `ServerIndex`, so the document, matrix and table they compare
+/// come from the server's real output. Regenerate with `UPDATE_DOCUMENTS_SNAPSHOT=1 cargo test -p sysml-ls documents_snapshot_for_the_requirements`.
+#[test]
+fn documents_snapshot_for_the_requirements_tests() {
+    if std::env::var_os("UPDATE_DOCUMENTS_SNAPSHOT").is_none() {
+        return;
+    }
+    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let src = repo.join("test/fixtures/requirements");
+    let dir = tmp("requirements-snapshot");
+    for f in std::fs::read_dir(&src).unwrap().flatten() {
+        let p = f.path();
+        if p.is_file() && p.extension().is_some_and(|e| e == "sysml") {
+            std::fs::copy(&p, dir.join(f.file_name())).unwrap();
+        }
+    }
+    let mut c = Client::start(&dir);
+    let all = c.request("model/documents", json!({"library": true}));
+    c.stop();
+    let docs = all["documents"].as_array().unwrap();
+    let by_uri: std::collections::HashMap<&str, &Value> = docs
+        .iter()
+        .map(|d| (d["uri"].as_str().unwrap(), d))
+        .collect();
+    let mut keep: Vec<&str> = docs
+        .iter()
+        .filter(|d| d["library"] == false)
+        .map(|d| d["uri"].as_str().unwrap())
+        .collect();
+    // Only what the workspace documents resolve into directly: the requirements views need no deeper library.
+    let workspace = keep.len();
+    let mut i = 0;
+    while i < workspace {
+        for e in by_uri[keep[i]]["elements"].as_array().unwrap() {
+            for hit in e["resolved"].as_object().unwrap().values() {
+                let u = hit[0].as_str().unwrap();
+                if !keep.contains(&u) {
+                    keep.push(u);
+                }
+            }
+        }
+        i += 1;
+    }
+    let prefix = format!("file://{}", dir.display());
+    let out: Vec<&Value> = docs
+        .iter()
+        .filter(|d| keep.contains(&d["uri"].as_str().unwrap()))
+        .collect();
+    let text = serde_json::to_string(&json!({"revision": all["revision"], "documents": out, "missing": []}))
+        .unwrap()
+        .replace(&prefix, "file:///ws");
+    std::fs::write(repo.join("src/requirements/rust-documents.snapshot.json"), text).unwrap();
+}
+
 fn labels(v: &Value) -> Vec<String> {
     v["nodes"]
         .as_array()
