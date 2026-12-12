@@ -308,7 +308,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: true,
     }),
-    registerDodafCommands(context.extensionUri, agent, () => model.index),
+    registerDodafCommands(context.extensionUri, agent, () => treeIndex, treeReady),
     registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.tree.openRelated command")),
     registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.goToDefinition command")),
     registerCommand("sysml.tree.changeView", async (arg?: unknown) => {
@@ -386,7 +386,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     },
     setExpanded: (n: ModelNode, e: boolean) => provider.setExpanded(n, e),
   };
-  const markdown = new MarkdownPreview(model);
+  const markdown = new MarkdownPreview(model, serverIndex ? { index: serverIndex, ready: serverIndex.ready } : undefined);
   context.subscriptions.push(markdown);
   // With the server's model the tests read it where they read the TypeScript index (`model.index`, `model.ready`).
   const testModel = serverIndex

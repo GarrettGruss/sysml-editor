@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 /** Resolving diagram references to model elements and back (design D3). No `vscode` import. */
-import { cachedSynthetic, syntheticMembers, type Element, type ModelIndex } from "../model/index.js";
+import { cachedSynthetic, syntheticMembers, type Element, type ModelReader } from "../model/index.js";
 import type { DiagramDocument, ElementLocator, ElementReference } from "./format.js";
 
 /** Maps a model URI to the path stored in `sources`. May carry the URI of the diagram it serves (see `makeSourceMapper`). */
@@ -80,7 +80,7 @@ export function preferSources(cands: readonly Element[], sources: readonly strin
  * Elements a locator can match under an owner: its members, looking through unnamed members
  * (which cannot be an owner in a locator, so their children count as owned by the nearest named one).
  */
-export function ownedCandidates(owner: Element, index?: ModelIndex): Element[] {
+export function ownedCandidates(owner: Element, index?: ModelReader): Element[] {
   // `start`, `done` and the successions implied by `then` are not in the parse tree (see model/behavior.ts).
   const out: Element[] = [...(index ? syntheticMembers(index, owner) : cachedSynthetic(owner))];
   const walk = (e: Element) => {
@@ -108,7 +108,7 @@ export function importEnd(e: Element): string | undefined {
 export function resolveReference(
   ref: ElementReference,
   doc: Pick<DiagramDocument, "sources">,
-  index: ModelIndex,
+  index: ModelReader,
   opts: ResolveOptions = {},
 ): Element | undefined {
   const sourceOf = opts.sourceOf ?? makeSourceMapper();
@@ -132,14 +132,14 @@ export function resolveReference(
 }
 
 /** Resolve every node and edge; unresolved items map to `undefined`. */
-export function resolveDiagram(doc: DiagramDocument, index: ModelIndex, opts: ResolveOptions = {}): Resolution {
+export function resolveDiagram(doc: DiagramDocument, index: ModelReader, opts: ResolveOptions = {}): Resolution {
   const out: Resolution = new Map();
   for (const item of [...doc.nodes, ...doc.edges]) out.set(item.id, resolveReference(item, doc, index, opts));
   return out;
 }
 
 /** The reference for an element: `ref` when named, a locator otherwise (undefined if there is no named owner). */
-export function referenceFor(element: Element, index?: ModelIndex): ElementReference | undefined {
+export function referenceFor(element: Element, index?: ModelReader): ElementReference | undefined {
   if (element.qualifiedName !== undefined) return { ref: element.qualifiedName };
   const owner = namedOwner(element);
   if (!owner || owner.qualifiedName === undefined) return undefined;
@@ -161,7 +161,7 @@ export function referenceKey(r: ElementReference): string {
  * A short fingerprint of an unnamed statement: its source text and its ordinal among identical statements. A tool that is
  * given it together with a locator can tell that the locator now addresses a different statement than when it was read.
  */
-export function statementFingerprint(index: ModelIndex, element: Element, ordinal: number): string {
+export function statementFingerprint(index: ModelReader, element: Element, ordinal: number): string {
   const text = index.getDocument(element.uri)?.text.slice(element.range.start.offset, element.range.end.offset) ?? "";
   return createHash("sha1").update(`${text.replace(/\s+/g, " ").trim()}\u0000${ordinal}`).digest("hex").slice(0, 12);
 }
