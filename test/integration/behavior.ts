@@ -881,6 +881,8 @@ export function behaviorTests(c: Ctx): Test[] {
     })],
     ["Quick handles, activity: Alt+Down creates the default successor and Alt+Shift+Down opens the picker; Escape cancels and writes nothing", scenario("QhKey", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
       await gesture(diagram, { kind: "select", id: id("deliverOrder::retry") });
+      // The first key after the pointer gesture puts the canvas in keyboard mode: the selected node shows its handles.
+      await gesture(diagram, { kind: "key", key: "Shift" });
       await c.eventually(async () => assert.strictEqual((await metrics(diagram)).connectHandles, 4), "handles show on a keyboard-selected node");
       await gesture(diagram, { kind: "key", key: "ArrowDown", alt: true, shift: true });
       await c.eventually(async () => assert.deepStrictEqual((await metrics(diagram)).quickBar, ["action", "decide", "fork", "done"]), "Alt+Shift+Down opens the picker");

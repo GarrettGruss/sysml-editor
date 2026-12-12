@@ -999,7 +999,8 @@ export class SvgRenderer implements DiagramRenderer {
       }
     });
     svg.addEventListener("keydown", (e) => {
-      svg.removeAttribute("data-pointer");
+      // The first key after a pointer gesture: the selected node's quick-connect handles show (D152).
+      if (svg.hasAttribute("data-pointer")) { svg.removeAttribute("data-pointer"); this.repaintOverlay(); }
       // An inline input that lost focus after an error is still open: Escape cancels it (and so the ghost and the tool behind it).
       if (e.key === "Escape" && this.lasso) { this.cancelLasso(); e.preventDefault(); return; }
       if (e.key === "Escape" && this.editor) { this.editor.cancel(); e.preventDefault(); return; }
