@@ -174,6 +174,99 @@ fn dodaf_generate_without_a_live_editor_says_images_were_not_drawn() {
     assert!(!doc.contains("](images/"), "dangling image link:\n{doc}");
 }
 
+const NASA: &str = r#"package Spec {
+  package Types {
+    requirement def NasaRequirement {
+      attribute successCriteria : ScalarValues::String;
+      attribute facility : ScalarValues::String = "Lab A";
+      attribute acceptanceRequirement : ScalarValues::Boolean;
+    }
+    requirement def FlightRequirement :> NasaRequirement {
+      attribute :>> facility = "Pad 39"; // default for flight
+      attribute margin : ScalarValues::Real = 1.5 [1];
+      attribute turns : ScalarValues::Integer default 3;
+      attribute tag : ScalarValues::String default = "t";
+    }
+  }
+  requirement <'R1'> dispatchTime : Types::NasaRequirement {
+    attribute :>> successCriteria = "95% in \"60\" s, | piped";
+    attribute :>> acceptanceRequirement = true;
+  }
+  requirement <'R2'> boot : Types::FlightRequirement {
+    attribute :>> successCriteria = "boots";
+  }
+  requirement <'R3'> plain;
+}
+"#;
+
+#[test]
+fn matrix_has_one_column_per_declared_attribute() {
+    let p = project(NASA);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let run = |args: serde_json::Value| call(&ctx, "sysml_read_verification_matrix", &args);
+    let out = run(json!({"package": "Spec"}));
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    assert_eq!(
+        v["attributeColumns"],
+        json!([
+            "successCriteria",
+            "facility",
+            "acceptanceRequirement",
+            "margin",
+            "turns",
+            "tag"
+        ])
+    );
+    assert_eq!(v["columns"].as_array().unwrap().len(), 13);
+    let row = |id: &str| {
+        v["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(
+        row("R1")["attributes"],
+        json!({"successCriteria": "95% in \"60\" s, | piped", "facility": "Lab A", "acceptanceRequirement": "true"})
+    );
+    assert_eq!(
+        row("R2")["attributes"],
+        json!({"successCriteria": "boots", "facility": "Pad 39", "margin": "1.5 [1]", "turns": "3", "tag": "t"})
+    );
+    assert!(row("R3").get("attributes").is_none());
+
+    let pick = json!({"package": "Spec", "attributes": ["facility", "successCriteria"]});
+    let v: serde_json::Value = serde_json::from_str(&run(pick.clone()).result.text).unwrap();
+    assert_eq!(v["columns"][7], "facility");
+    assert_eq!(v["columns"][8], "successCriteria");
+    let mut csv_args = pick.clone();
+    csv_args["format"] = json!("csv");
+    let csv = run(csv_args).result.text;
+    let lines: Vec<&str> = csv.split("\r\n").collect();
+    assert_eq!(
+        lines[0],
+        "Number,Id,Name,Satisfied by,Verification method,Verified by,Status,facility,successCriteria"
+    );
+    assert!(lines
+        .iter()
+        .any(|l| l.contains(",dispatchTime,") && l.contains(",\"95% in \"\"60\"\" s, | piped\"")));
+    let mut md_args = pick;
+    md_args["format"] = json!("markdown");
+    assert!(run(md_args)
+        .result
+        .text
+        .contains("| Status | facility | successCriteria |"));
+    let bad = run(json!({"package": "Spec", "attributes": ["nope"]}));
+    assert!(bad.result.is_error);
+    assert!(bad.result.text.contains("Available: successCriteria"));
+}
+
 #[test]
 fn a_second_subject_is_refused_with_the_typescript_wording() {
     let p = project(
