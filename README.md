@@ -148,7 +148,7 @@ In a General diagram the **Use case def**, **Use case** and **Actor** palette it
 
 ### Work with AI agents
 
-Agents read, validate and edit the model and diagrams through MCP tools (`sysml_*`) with the same operations as the UI, and can ask what you are looking at; the guides ship in the server via `sysml_guide`. See [docs/agents.md](docs/agents.md).
+Agents write new content as SysML text and run `sysml check` (one problem list with line, column and fix hint; `sysml apply --ops` runs many tool operations as one transaction), and read, refactor and edit diagrams through MCP tools (`sysml_*`) with the same operations as the UI, and can ask what you are looking at; the guides ship in the server via `sysml_guide`. See [docs/agents.md](docs/agents.md).
 
 ```mermaid
 flowchart LR

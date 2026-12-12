@@ -120,7 +120,7 @@ and the model read tools) keep working.
 (Add Child, Rename, Delete) and the diagram editor (palette, connection tool, Delete from Model, inline rename, properties panel), so an agent and a
 person making the same edit produce byte-identical text (a parity test runs each operation both ways).
 
-- **One edit, saved at once.** Each call is applied as one VS Code workspace edit, with no approval prompt, and the changed
+- **One tool edit, saved at once.** Agents write new content as SysML text and run `sysml check` (or `sysml apply --ops` for many tool operations in one all-or-nothing call); the tools are for refactors. Each tool call is applied as one VS Code workspace edit, with no approval prompt, and the changed
   `.sysml` files are saved, because agents outside VS Code read from disk. The user can undo it with one Ctrl+Z in the text editor. If a
   file already had unsaved edits by the user, saving writes those too.
 - **Minimal text edits.** Only the needed spans change; formatting, comments and order are kept. Types and connection ends are
@@ -212,7 +212,7 @@ element, connecting, saving). Their steps complete when the user runs the matchi
 
 ## Guidance in the server
 
-Four guides are kept in `src/skills/` (as Claude skills) and are built into the MCP server, so an agent connected over MCP needs no skill install: `sysml-modeling` (read and edit the model and
+Four guides are kept in `src/skills/` (as Claude skills) and are built into the MCP server, so an agent connected over MCP needs no skill install: `sysml-modeling` (read the model, write new content as text and `sysml check` it, use tools for refactors and
 diagrams), `sysml-dodaf` (tag a model and generate a DoDAF document), `sysml-ui-testing` (drive and test the UI, record acceptance results) and `sysml-tutor` (teach with highlights). The server delivers them three ways: its
 instructions (sent on connect), the `sysml_guide` tool (`topic` is one of the four names; without it the topics are listed) and MCP prompts of the same names.
 

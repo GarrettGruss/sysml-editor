@@ -1,9 +1,9 @@
 ---
 name: sysml-modeling
-description: Read and edit a SysML v2 model and its diagrams through the SysML Editor MCP tools (sysml_*). Use when the user asks to inspect, create, change or verify SysML elements, relationships, requirements or .sysmld diagrams in a workspace open in VS Code.
+description: Read and edit a SysML v2 model and its diagrams: write new content as SysML text and run `sysml check`, use the SysML Editor tools (sysml_*) for refactors, diagrams and requirements. Use when the user asks to inspect, create, change or verify SysML elements, relationships, requirements or .sysmld diagrams in a workspace open in VS Code.
 ---
 
-# SysML modeling with the SysML Editor tools
+# SysML modeling: write text, check, use tools for refactors
 
 ## Alpha software: report what you find
 
@@ -14,11 +14,29 @@ The SysML Editor is in alpha. Expect gaps: SysML constructs it does not parse or
 3. Title it `fix(<area>): …` or `feat(<area>): …`. In the body give the editor version, the current behavior, the expected behavior, and a minimal example: a small `.sysml` file and, for diagrams, the `.sysmld` file, plus the steps to see it.
 4. File with `gh issue create --repo GarrettGruss/sysml-editor`, then give the user the issue link and carry on with the task.
 
+## Text first
+
+New content is written as SysML text, several elements per file write, and then checked once. This takes a handful of calls where one create call per element takes hundreds.
+
+1. Read what exists: `sysml_get_element_tree` (or `sysml query --name 'Eng*'`) and, for a package you extend, its file.
+2. Write or extend `.sysml` files with your file tools: packages, definitions, usages, connections, flows, messages, requirements and DoDAF metadata tags (`#Tag part x;`, `@Annotation { attr = "v"; }`). Write whole files, not half-finished ones. Name the root package after the system, not `Model`.
+3. Run `sysml check` (all files; or `sysml check FILE...`, names still resolve against the whole workspace). Each problem is `path:line:col severity code message (hint: ...)`; fix by the hint and run it again until it prints 0 errors. Exit 0 means no errors (warnings allowed), 1 errors, 2 a usage or I/O error. `--dodaf` adds DoDAF plan gaps as warnings (`dodaf.*` codes). `--format json` gives the same list in `diagnostics`, with `data.ids`.
+4. No shell or no file write access: put the operations in a list and run `sysml apply --ops ops.json` (or `--ops -` for stdin): `[{ "tool": "sysml_create_element", "args": {...} }, ...]`. All operations run in order on one snapshot, each sees the result of the previous one, and if one fails nothing is written and the output names the failed index and error. Success prints the same problem list as `check`.
+
+`check` keeps element IDs by qualified name. Do not rename in text: it reads as one element removed and one added, so diagrams and references that name the element by ID lose the link (`check` reports a `probable-rename` warning with this hint). Rename with `sysml rename --qualified-name P::Old New`, which rewrites references and keeps the ID.
+
+A usage must not change a feature it inherits from its definition: declaring `attribute mass;` in a usage typed by a definition that has `mass` is the error `inherited-feature`. Change the definition, or redefine in the usage with `:>> mass = 5;`.
+
+Use the tools (below) where a text edit is risky: `rename`, `delete` (with impact), move (`sysml_export_package`, drag in the tree), `sysml_redefine_feature`, find and replace, and everything about diagrams and the live editor. Each tool call is one edit saved at once.
+
 ## CLI first, MCP for the live session
 
-Read and edit the model with the `sysml` command line (the release binary, installed with the installer; there is no npm package). It costs fewer tokens than the MCP tool schemas and works in a shell, in CI and in scripts. Each call goes to the running VS Code server of the workspace when there is one, so it sees unsaved edits; otherwise it runs on the files on disk. `sysml mcp status` says which case applies. With no live server (the default `sysml.core` = `typescript` publishes none, even with the editor open), CLI edits are written to the files on disk and the open editor reloads them; they do not go through the editor. The CLI reaches the live editor only with `sysml.core` set to `rust` in the VS Code settings (check `sysml mcp status`), and anything that needs the editor (DoDAF document generation with images) must go through MCP when it is `typescript`. Learn a command from `sysml <command> -h`, which ends with examples. The `create` verb also takes `--doc TEXT`, `--metadata SPEC` (repeatable: `#Name`, `Pkg::Name` or `Name` tags; `Name:key=value;key=value` annotates, values typed like `--value`, a "double-quoted" value is text and may hold `;`), `--value VALUE` (an attribute: true/false or an exactly written number is typed, anything else is text), `--value-raw TEXT` (source text such as `10 [kg]` or an enum literal) and `--ref` (a ref usage). `--quiet` prints only the qualified name of the element that create, rename, delete, set or relate edited (nothing for other commands), for scripts. Add `--format json` to get data back; a refusal exits 1 with the reason and changes nothing.
+Read the model, check it and refactor it with the `sysml` command line (the release binary, installed with the installer; there is no npm package). It costs fewer tokens than the MCP tool schemas and works in a shell, in CI and in scripts. Each call goes to the running VS Code server of the workspace when there is one, so it sees unsaved edits; otherwise it runs on the files on disk. `sysml mcp status` says which case applies. With no live server (the default `sysml.core` = `typescript` publishes none, even with the editor open), CLI edits are written to the files on disk and the open editor reloads them; they do not go through the editor. The CLI reaches the live editor only with `sysml.core` set to `rust` in the VS Code settings (check `sysml mcp status`), and anything that needs the editor (DoDAF document generation with images) must go through MCP when it is `typescript`. Learn a command from `sysml <command> -h`, which ends with examples. The `create` verb also takes `--doc TEXT`, `--metadata SPEC` (repeatable: `#Name`, `Pkg::Name` or `Name` tags; `Name:key=value;key=value` annotates, values typed like `--value`, a "double-quoted" value is text and may hold `;`), `--value VALUE` (an attribute: true/false or an exactly written number is typed, anything else is text), `--value-raw TEXT` (source text such as `10 [kg]` or an enum literal) and `--ref` (a ref usage). `--quiet` prints only the qualified name of the element that create, rename, delete, set or relate edited (nothing for other commands), for scripts. Add `--format json` to get data back; a refusal exits 1 with the reason and changes nothing.
 
 ```
+sysml check
+sysml check model/vehicle.sysml --format json
+sysml apply --ops ops.json --format json
 sysml validate
 sysml query --name 'Engine*' --format json
 sysml query --qualified-name Vehicle::engine --format json
@@ -49,7 +67,7 @@ The sections below name the model tools; call each through `sysml tool NAME`, or
 4. Requirements: `sysml_read_requirements_document`, `sysml_read_verification_matrix`.
 5. What the user is looking at: `sysml_get_editor_context` (the diagram selection, plus `tree`, `requirements` and `text` selections; `lastSurface` says which one the user used last, so "the selected X" means that one).
 
-## Edit the model
+## Edit with tools
 
 The Properties view in the SysML sidebar shows and edits the selected element (name, type, multiplicity, documentation, relationships; inherited features are read-only with a Redefine button); there is no tool for the panel, because `sysml_set_element_properties` edits the same fields.
 
@@ -63,10 +81,10 @@ Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_eleme
 - An activity (`action def` or `action`) does not need a `done` succession: the validator does not ask for one and no tool adds one. Add `succession` from the last action to `done` (`sysml_create_relationship`, `target: "done"`) only when the flow should show an explicit end node in a diagram.
 - Requirement traceability is by model relation, not text alone: link each sub-budget requirement to the end-to-end requirement it divides with `sysml_create_relationship` kind `derivation` (or make it a `subrequirement` of it), and trace a requirement to the capability it supports with a relation (`dependency` or `satisfy`), not only a mention in its text or doc.
 - `satisfy` adds a wildcard `private import Pkg::*;` of the requirement's package when that does not change how existing names resolve (later requirements of that package then need no import); otherwise it falls back to a single-element `private import Pkg::Req;` per requirement. Do not add imports by hand.
-- Each call is one edit, saved at once to the `.sysml` files, with no approval prompt. Do not repeat an edit after a failed save; read `filesChanged`, `filesSaved`, `filesNotSaved` in the result.
+- Each tool call is one edit, saved at once to the `.sysml` files, with no approval prompt. Do not repeat an edit after a failed save; read `filesChanged`, `filesSaved`, `filesNotSaved` in the result.
 - A refusal is an error with a reason and nothing changed (syntax errors in the file, library content, a kind not allowed for the owner, a duplicate name, an untrusted workspace).
 - A feature a usage only inherits from its definition cannot be changed from the usage. The error names the declaring definition; use that definition's qualified name instead. A usage can instead redefine an inherited feature in its own body with `sysml_redefine_feature` (`usage`, `feature`, optional `type`, `multiplicity`, `value`): it inserts `:>> name;` into the usage and leaves the definition unchanged. `sysml_get_element` lists a usage's `inheritedFeatures`.
-- Tag and annotate with tools, not file edits: `metadata` on `sysml_create_element` and `addMetadata`/`removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `sysml_create_relationship` kinds `allocate` and `flow` (with `itemType`, `name`, `documentation`) write allocations and item flows (both, and `connection`, take `metadata` such as `[{ name: "OperationalExchange", hash: true }]`); `hash: true` writes a bare `#Tag` and takes no `values` (the call is refused if both are given), while `values` need `hash` left out or false and write an `@Annotation { attr = value; }`; `value` on `sysml_create_element` / `sysml_set_element_properties` sets an attribute value (`attribute id = "x";`); `ref: true` on `sysml_create_element` adds a ref usage citing an element.
+- Tag and annotate in the text (`#Tag part x;`, `@Annotation { attr = value; }`), or with tools on an element that already exists: `metadata` on `sysml_create_element` and `addMetadata`/`removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `sysml_create_relationship` kinds `allocate` and `flow` (with `itemType`, `name`, `documentation`) write allocations and item flows (both, and `connection`, take `metadata` such as `[{ name: "OperationalExchange", hash: true }]`); `hash: true` writes a bare `#Tag` and takes no `values` (the call is refused if both are given), while `values` need `hash` left out or false and write an `@Annotation { attr = value; }`; `value` on `sysml_create_element` / `sysml_set_element_properties` sets an attribute value (`attribute id = "x";`); `ref: true` on `sysml_create_element` adds a ref usage citing an element.
 - Requirement parts: `sysml_requirement_part` adds `require` or `assume` constraints (`expression`), a `stakeholder` that refers to an existing part usage (`partUsage`; anything else is refused) or a framed `concern`, and removes them with `op: "remove"`.
 - Occurrences and variability: `sysml_create_element` kinds `timeslice` and `snapshot` (members of an occurrence, item or part); `sysml_create_variation` creates `variation` elements with variants, adds variants, or marks an element; `sysml_set_variant` chooses a variant in a usage (`part :>> engine = engine::four;`) and never edits the definition of the variation point.
 - Use cases: `sysml_create_element` kinds `use case def` and `use case`; `sysml_add_case_member` adds an `actor` or the one `subject` (`subject s : S;`, `actor a : A;`); `sysml_create_relationship` kind `include` writes `include use case i : U;` in the including use case (target a use case definition).
@@ -102,4 +120,4 @@ Write tools: `sysml_create_element`, `sysml_delete_element`, `sysml_rename_eleme
 
 ## Verify
 
-After every edit: `sysml_validate`, then `sysml_get_element` (or `sysml_read_diagram`) on the changed element and check name, type, multiplicity and the `filesChanged` list. Report what you read, not what you assumed.
+After writing text: `sysml check`. After a tool edit: `sysml check` (or `sysml_validate`), then `sysml_get_element` (or `sysml_read_diagram`) on the changed element and check name, type, multiplicity and the `filesChanged` list. Report what you read, not what you assumed.

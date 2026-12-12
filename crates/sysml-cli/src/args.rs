@@ -81,6 +81,20 @@ pub enum Command {
         #[command(flatten)]
         server: ServerSel,
     },
+    /// Check files after writing SysML text: syntax, names, rules, optional DoDAF plan
+    Check {
+        /// Files to report on (default: the whole workspace); all files are still read so references resolve
+        files: Vec<PathBuf>,
+        /// Also report DoDAF plan gaps as warnings
+        #[arg(long)]
+        dodaf: bool,
+    },
+    /// Run tool operations from a JSON list as one all-or-nothing transaction
+    Apply {
+        /// File holding `[{ "tool": NAME, "args": {...} }, ...]`, or `-` for stdin
+        #[arg(long, value_name = "FILE|-")]
+        ops: String,
+    },
     /// Format files
     Format {
         files: Vec<PathBuf>,
@@ -285,6 +299,8 @@ impl Command {
         match self {
             Command::Parse { .. } => "parse",
             Command::Validate { .. } => "validate",
+            Command::Check { .. } => "check",
+            Command::Apply { .. } => "apply",
             Command::Format { .. } => "format",
             Command::Create { .. } => "create",
             Command::Index { .. } => "index",
