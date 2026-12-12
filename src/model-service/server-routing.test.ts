@@ -25,6 +25,9 @@ function setup(strict = false) {
     (host as { reader?: unknown }).reader = new Proxy({}, {
       get: (_t, k) => {
         if (typeof k !== "string" || !allowed.has(k)) throw new Error(`the reader has no ${String(k)}`);
+        // ServerIndex resolves only names the server resolved in existing text, never one that is about to be written.
+        if (k === "resolve") return () => undefined;
+        if (k === "resolveAll") return () => [];
         const v = (ix as unknown as Record<string, unknown>)[k];
         return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(ix) : v;
       },
@@ -102,6 +105,16 @@ describe("rust core routing", () => {
     await svc.relate(s1, s1, "transition");
     expect(sent.length).toBeGreaterThan(5);
     expect(ops(sent)[0]).toBe("specialize");
+  });
+
+  test("a subsetting to a sibling not yet referenced resolves by scope on a reader that resolves only written names", async () => {
+    const { svc, sent, q } = setup(true);
+    const r = await svc.setProperties({ element: q("P::w") }, { subsets: "v" });
+    expect(ops(sent)).toEqual(["setSubsetting"]);
+    expect(r.ok).toBe(false); // the stub plan refuses; the point is that the check did not
+    expect((r as { reason: string }).reason).not.toMatch(/does not resolve/);
+    const bad = await svc.setProperties({ element: q("P::w") }, { subsets: "nothere" });
+    expect((bad as { reason: string }).reason).toMatch(/does not resolve/);
   });
 
   test("a feature a usage inherits is not changed from the usage, and the server is not asked", async () => {

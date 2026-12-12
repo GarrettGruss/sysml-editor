@@ -278,6 +278,18 @@ export class ModelService {
     return r;
   }
 
+  /**
+   * Whether a name not yet written anywhere resolves from `el` by walking the owner scopes (`G::v` for `v` in `G::w`). The server's
+   * reader only knows names the server resolved for text that exists, so a name about to be written needs this.
+   */
+  private nameInScope(name: string, el: Element): boolean {
+    if (this.index.findByQualifiedName(name).length) return true;
+    for (let o = el.owner; o; o = o.owner) {
+      if (o.qualifiedName !== undefined && this.index.findByQualifiedName(`${o.qualifiedName}::${name.replace(/\./g, "::")}`).length) return true;
+    }
+    return false;
+  }
+
   /** The element as it is in the current model (it may have been re-parsed since the caller read it). */
   private fresh(el: Element): Element | undefined {
     const state = this.index.getDocument(el.uri);
@@ -809,7 +821,7 @@ export class ModelService {
               if (raw === undefined) continue;
               const refs = raw.split(",").map((x) => x.trim()).filter((x) => x !== "");
               if (refs.join(",") === cur.join(",")) continue;
-              const unresolved = refs.find((r) => this.index.resolve(r, el) === undefined && (el.owner ? this.index.resolve(r, el.owner) : undefined) === undefined && !inheritedPath(this.index, el, r));
+              const unresolved = refs.find((r) => this.index.resolve(r, el) === undefined && (el.owner ? this.index.resolve(r, el.owner) : undefined) === undefined && !inheritedPath(this.index, el, r) && !this.nameInScope(r, el));
               if (unresolved !== undefined) return fail(`'${unresolved}' does not resolve to a feature; nothing was changed.`);
               ops.push({ op, id, refs });
             }
