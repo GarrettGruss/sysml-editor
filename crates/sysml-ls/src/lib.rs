@@ -655,6 +655,10 @@ impl Server {
         for d in due {
             if d.is_dir() {
                 self.scan_dir(&d, &mut changed, &mut affected);
+            } else if !d.exists() {
+                // The folder went away since it was queued, and no event said so (a folder removed with its files
+                // before the native watcher had its watch, whose own delete the client's file glob does not match).
+                self.remove_under(&d, &mut changed, &mut affected);
             }
         }
         self.finish(conn, changed, affected);
