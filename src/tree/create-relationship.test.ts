@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { FakeHost } from "../model-service/fake-host.js";
 import { ModelService } from "../model-service/service.js";
-import { createRelationshipFromTree, relationCandidates, chooseKind, type Pick } from "./create-relationship.js";
+import { createRelationshipFromTree, relationCandidates, chooseKind, serverKinds, type Pick } from "./create-relationship.js";
 import { relationshipKinds } from "../edit/index.js";
 
 const URI = "file:///w/m.sysml";
@@ -80,5 +80,30 @@ describe("ModelService.relate and chooseKind", () => {
     expect(await chooseKind(never, q("P::r1"), q("P::sys"), entries, "satisfy")).toEqual({ kind: "satisfy" });
     const bad = await chooseKind(never, q("P::r1"), q("P::sys"), entries, "transition");
     expect(bad && "problem" in bad && bad.problem).toMatch(/transition cannot go/);
+  });
+});
+
+describe("serverKinds (sysml.core rust)", () => {
+  test("candidates and kinds come from the server's preview", async () => {
+    const { service, index, q } = setup();
+    const calls: Record<string, unknown>[] = [];
+    const preview = async (p: object) => {
+      calls.push(p as Record<string, unknown>);
+      if ((p as { target?: unknown }).target) return { kinds: [{ kind: "dependency", valid: true }, { kind: "satisfy", valid: false, reason: "no" }] };
+      return { candidates: [{ qualifiedName: "P::sys", uri: URI }, { qualifiedName: "P::gone", uri: URI }, { qualifiedName: "Lib::X", uri: "sysml-lib:/x.sysml" }] };
+    };
+    const { pick, offered } = picker(["sys", "dependency"]);
+    const r = await createRelationshipFromTree({ service, kinds: serverKinds(index, preview), pick }, q("P::r1"));
+    expect(offered[0]).toEqual(["sys"]);
+    expect(offered[1]).toEqual(["Dependency"]);
+    expect(calls[1]).toMatchObject({ kind: "relationshipKinds", target: { qualifiedName: "P::sys" }, deep: true });
+    expect(r).toBeDefined();
+  });
+
+  test("a refused source offers nothing", async () => {
+    const { service, index, q } = setup();
+    const { pick } = picker([]);
+    const r = await createRelationshipFromTree({ service, kinds: serverKinds(index, async () => ({ refused: "x" })), pick }, q("P::r1"));
+    expect(r).toMatchObject({ ok: false });
   });
 });

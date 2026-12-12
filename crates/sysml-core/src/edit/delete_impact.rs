@@ -29,6 +29,9 @@ pub struct DiagramNodes {
 pub struct DirectImpact {
     /// Qualified names (or kind and text) of the elements it owns, at any depth; they go with it.
     pub owned_members: Vec<String>,
+    /// How many elements go with it, counted as the editor's confirmation does: at any depth, documentation,
+    /// comments and imports included; 0 when it owns only imports. (`owned_members` is the readable list.)
+    pub owned_count: usize,
     /// References elsewhere that will no longer resolve.
     pub dangling_references: usize,
     pub locations: Vec<Location>,
@@ -45,6 +48,8 @@ pub struct IndirectImpact {
     pub relationships: Vec<String>,
     /// Requirements that stop being satisfied: `Requirement by element`.
     pub satisfied: Vec<String>,
+    /// The successions, transitions, flows and message orderings of a behavior node that are deleted with it, as text.
+    pub deleted_with: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -242,6 +247,15 @@ pub(super) fn plan_delete_impact(
         }
     }
     walk(p, el, &mut owned);
+    fn count_all(p: &Project, e: Eid) -> usize {
+        p.ws.members(e).map(|m| 1 + count_all(p, m)).sum()
+    }
+    let owned_count = if p.ws.members(el).any(|m| p.el(m).kind != "import") {
+        count_all(p, el)
+    } else {
+        0
+    };
+    let deleted_with = super::behavior::describe_dependents(p, el);
     let (count, locations, unjudged) = references_after_delete(p, el);
     let r = Resolver::new(&p.ws);
     let mut relationships: Vec<String> = Vec::new();
@@ -295,9 +309,9 @@ pub(super) fn plan_delete_impact(
             }
         }
     }
-    for s in super::behavior::describe_dependents(p, el) {
-        if !relationships.contains(&s) {
-            relationships.push(s);
+    for s in &deleted_with {
+        if !relationships.contains(s) {
+            relationships.push(s.clone());
         }
     }
     let mut diagram_nodes = Vec::new();
@@ -338,6 +352,7 @@ pub(super) fn plan_delete_impact(
         target: p.describe(el),
         direct: DirectImpact {
             owned_members: owned,
+            owned_count,
             dangling_references: count,
             locations,
             unjudged,
@@ -346,6 +361,7 @@ pub(super) fn plan_delete_impact(
             diagram_nodes,
             relationships,
             satisfied,
+            deleted_with,
         },
     }
 }

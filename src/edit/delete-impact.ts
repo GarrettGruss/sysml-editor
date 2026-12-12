@@ -13,6 +13,8 @@ export interface DeleteImpactReport {
   direct: {
     /** Qualified names (or kind and text) of the elements it owns, at any depth; they go with it. */
     ownedMembers: string[];
+    /** The Rust server's count of elements that go with it, as the confirmation counts them (documentation, comments and imports included). */
+    ownedCount?: number;
     /** References elsewhere that will no longer resolve. */
     danglingReferences: number;
     locations: SourceLocation[];
@@ -26,6 +28,8 @@ export interface DeleteImpactReport {
     relationships: string[];
     /** Requirements that stop being satisfied: `Requirement by element`. */
     satisfied: string[];
+    /** The Rust server's list of the statements of a behavior node that are deleted with it. */
+    deletedWith?: string[];
   };
 }
 

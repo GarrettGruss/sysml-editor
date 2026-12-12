@@ -19,7 +19,7 @@ import {
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
 import { libraryRefusal } from "../tree/filters.js";
-import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { ALL_KINDS, DEFINITION_KINDS, USAGE_KINDS, allowedChildKinds, kindProblem } from "./kinds.js";
 import { planFlow, planNest, relationshipKinds, type RelationshipKind } from "../edit/index.js";
 import { composeChanges, nestChange, nameNodesChange, placeElementChange, placeNodeAndLineChange, reconnectChange, addStatementChange, removeEntriesChange, retargetChange, type DiagramChange, type Placement } from "./diagram-changes.js";
@@ -91,6 +91,8 @@ export type ApplyOutcome = { ok: true; unsaved?: string[] } | { ok: false; stale
 /** What `ModelService` needs from its environment; the VS Code implementation is in `vscode-host.ts`. */
 export interface ModelHost {
   readonly index: ModelIndex;
+  /** What the service reads when it is set (the server's model with `sysml.core` rust, where the TypeScript index is never built). */
+  readonly reader?: ModelReader;
   /** Make the index reflect the open editors, and wait until syntax details have settled. */
   sync(): Promise<void>;
   /** The text of a document as it is now (the open buffer, else the file). */
@@ -253,7 +255,8 @@ export class ModelService {
   constructor(private readonly host: ModelHost, private readonly logger: Logger = noopLogger) {}
 
   private get index(): ModelIndex {
-    return this.host.index;
+    // With a server reader the TypeScript planners are not used (the server plans), so only its read methods are called.
+    return (this.host.reader ?? this.host.index) as ModelIndex;
   }
 
   /** Operations that were queued or are running, by the method that queued them (for hang diagnostics). */
@@ -273,6 +276,18 @@ export class ModelService {
     const r = this.queue.then(fn, fn);
     this.queue = r.then(() => undefined, () => undefined).finally(() => this.pending.delete(id));
     return r;
+  }
+
+  /**
+   * Whether a name not yet written anywhere resolves from `el` by walking the owner scopes (`G::v` for `v` in `G::w`). The server's
+   * reader only knows names the server resolved for text that exists, so a name about to be written needs this.
+   */
+  private nameInScope(name: string, el: Element): boolean {
+    if (this.index.findByQualifiedName(name).length) return true;
+    for (let o = el.owner; o; o = o.owner) {
+      if (o.qualifiedName !== undefined && this.index.findByQualifiedName(`${o.qualifiedName}::${name.replace(/\./g, "::")}`).length) return true;
+    }
+    return false;
   }
 
   /** The element as it is in the current model (it may have been re-parsed since the caller read it). */
@@ -806,7 +821,7 @@ export class ModelService {
               if (raw === undefined) continue;
               const refs = raw.split(",").map((x) => x.trim()).filter((x) => x !== "");
               if (refs.join(",") === cur.join(",")) continue;
-              const unresolved = refs.find((r) => this.index.resolve(r, el) === undefined && (el.owner ? this.index.resolve(r, el.owner) : undefined) === undefined && !inheritedPath(this.index, el, r));
+              const unresolved = refs.find((r) => this.index.resolve(r, el) === undefined && (el.owner ? this.index.resolve(r, el.owner) : undefined) === undefined && !inheritedPath(this.index, el, r) && !this.nameInScope(r, el));
               if (unresolved !== undefined) return fail(`'${unresolved}' does not resolve to a feature; nothing was changed.`);
               ops.push({ op, id, refs });
             }
@@ -1343,7 +1358,7 @@ export class ModelService {
    * layer decides whether the pair is valid; connect, flow, succession and transition go in the nearest common owner.
    */
   relate(source: Element, target: Element, kind: RelationshipKind, origin?: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } }): Promise<OpResult> {
-    const entry = relationshipKinds(this.index, source, target, { deep: true }).find((k) => k.kind === kind);
+    const entry = relationshipKinds(this.index, source, target, { deep: !this.srv }).find((k) => k.kind === kind);
     if (!entry) return Promise.resolve({ ok: false, reason: `Unknown relationship kind ${kind}.` });
     if (!entry.valid) return Promise.resolve({ ok: false, reason: entry.reason ?? `A ${kind} is not valid for this pair.` });
     const isReq = (e: Element) => e.kind === "requirement" || e.kind === "requirement def";
