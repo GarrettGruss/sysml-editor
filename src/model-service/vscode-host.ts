@@ -294,6 +294,8 @@ export async function showFailure(f: OpFailure, logger?: Logger): Promise<void> 
   if (f.goToError) actions.push("Go to error");
   if (f.goToDefinition) actions.push("Go to Definition");
   reportMessage("warning", f.reason);
+  // A message with no action is not waited for: an unanswered toast must not hold the edit (or the diagram intent) that failed.
+  if (!actions.length) { void vscode.window.showWarningMessage(f.reason); return; }
   const pick = await vscode.window.showWarningMessage(f.reason, ...actions);
   const spot = pick === "Go to error" ? f.goToError : pick === "Go to Definition" ? f.goToDefinition : undefined;
   if (!spot) return;

@@ -19,7 +19,7 @@ import {
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
 import { libraryRefusal } from "../tree/filters.js";
-import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { ALL_KINDS, DEFINITION_KINDS, USAGE_KINDS, allowedChildKinds, kindProblem } from "./kinds.js";
 import { planFlow, planNest, relationshipKinds, type RelationshipKind } from "../edit/index.js";
 import { composeChanges, nestChange, nameNodesChange, placeElementChange, placeNodeAndLineChange, reconnectChange, addStatementChange, removeEntriesChange, retargetChange, type DiagramChange, type Placement } from "./diagram-changes.js";
@@ -91,6 +91,8 @@ export type ApplyOutcome = { ok: true; unsaved?: string[] } | { ok: false; stale
 /** What `ModelService` needs from its environment; the VS Code implementation is in `vscode-host.ts`. */
 export interface ModelHost {
   readonly index: ModelIndex;
+  /** What targets were read from (the server's model with `sysml.core` rust, whose TypeScript index may not be built); defaults to `index`. */
+  readonly reader?: ModelReader;
   /** Make the index reflect the open editors, and wait until syntax details have settled. */
   sync(): Promise<void>;
   /** The text of a document as it is now (the open buffer, else the file). */
@@ -256,6 +258,11 @@ export class ModelService {
     return this.host.index;
   }
 
+  /** Where `fresh` finds an element again: the model the target came from. */
+  private get reading(): ModelReader {
+    return this.host.reader ?? this.host.index;
+  }
+
   /** Operations that were queued or are running, by the method that queued them (for hang diagnostics). */
   private readonly pending = new Map<number, { name: string; since: number }>();
   private opSeq = 0;
@@ -277,12 +284,12 @@ export class ModelService {
 
   /** The element as it is in the current model (it may have been re-parsed since the caller read it). */
   private fresh(el: Element): Element | undefined {
-    const state = this.index.getDocument(el.uri);
+    const state = this.reading.getDocument(el.uri);
     if (!state) return undefined;
     let root = el;
     while (root.owner) root = root.owner;
     if (state.model.roots.includes(root)) return el;
-    if (el.qualifiedName !== undefined) return this.index.findByQualifiedName(el.qualifiedName).find((x) => x.kind === el.kind && x.uri === el.uri);
+    if (el.qualifiedName !== undefined) return this.reading.findByQualifiedName(el.qualifiedName).find((x) => x.kind === el.kind && x.uri === el.uri);
     // An unnamed element of another model of the same text (the Rust server's mirror, #536): the one declared at the same place.
     if (state.text === undefined) return undefined;
     const at = (list: readonly Element[]): Element | undefined => {
@@ -506,7 +513,7 @@ export class ModelService {
     if (!t.context) return undefined;
     // A target built from another model of the same text (the server's mirror, #536) is looked up in this index: the walk compares by identity.
     const element = this.fresh(t.element) ?? t.element, context = this.fresh(t.context) ?? t.context;
-    const via = inheritedVia(this.index, element, context);
+    const via = inheritedVia(this.reading, element, context);
     if (!via) return undefined;
     const from = via.declaredIn;
     const def = from.name ?? from.kind;
