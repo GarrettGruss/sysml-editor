@@ -25,7 +25,7 @@ import { compartmentLabel, relatePair, showMenu, type MenuItem } from "./menu.js
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
-import { defaultNodeSize, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleRelation, handleSides, hasHandles, inHandleZone, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
+import { defaultNodeSize, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleKeyActs, handleRelation, handleSides, hasHandles, inHandleZone, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
 import { handlePickerItems, quickBarItems, type PaletteItem } from "../../diagram/palette.js";
 import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../edit/shorthand-parse.js";
@@ -1040,9 +1040,13 @@ export class SvgRenderer implements DiagramRenderer {
       // Alt+Arrow creates the default successor on that side, Alt+Shift+Arrow opens the picker there (D152). A side the node has no handle on does nothing.
       const hk = handleKey({ key: e.key, alt: e.altKey, shift: e.shiftKey, ctrl: e.ctrlKey, meta: e.metaKey });
       if (hk && !this.editor && !this.tool && this.selectedEdge === undefined && this.ia.selection.length === 1 && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
-        this.createFromHandle(this.ia.selection[0]!, hk.side, hk.action === "picker");
-        e.preventDefault();
-        return;
+        const sel = this.ia.selection[0]!;
+        // Only a key that acts is consumed; on a node without a handle there the workbench keeps it (Alt+Left and Alt+Right navigate).
+        if (this.vm && handleKeyActs(this.vm, this.vm.nodes.find((x) => x.id === sel), this.scene.get(sel)?.abs, hk.side)) {
+          this.createFromHandle(sel, hk.side, hk.action === "picker");
+          e.preventDefault();
+          return;
+        }
       }
       if (e.key === " ") { this.space = true; e.preventDefault(); return; }
       if (this.ia.keyDown({ key: e.key, shift: e.shiftKey, mod: e.ctrlKey || e.metaKey })) { e.preventDefault(); this.repaintOverlay(); }
@@ -1456,15 +1460,16 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   /**
-   * Ask the host for a node of `kind` and the line from `source` to it (one edit). A final node is the diagram's one done node: the line goes to it,
-   * and it is added at `at` when there is none yet. From a handle (`focus`) the new node ends up selected, and `rename` opens its name.
+   * Ask the host for a node of `kind` and the line from `source` to it (one edit). A final node is the diagram's one done node: the line goes to it, or
+   * the host adds it with the line as one edit (in the owner of the source) when there is none yet. From a handle (`focus`) the new node ends up selected, and `rename` opens its name.
    */
   private sendNewNode(source: string, relation: "succession" | "transition", kind: string, at: Pt, focus: boolean, rename: boolean, name?: string): void {
     const rel = this.relativeTo(source, at);
     if (kind === "done") {
       const done = this.vm?.nodes.find((n) => n.shape === "done" && n.resolved);
       if (done) this.cb.onModel({ kind: "connect", sourceId: source, targetId: done.id, relation });
-      else this.cb.onModel({ kind: "add", paletteKind: "done", ...rel });
+      else if (focus) this.pendingRename = { until: Date.now() + 5000, rename: false };
+      if (!done) this.cb.onModel({ kind: "connectNew", sourceId: source, relation, paletteKind: "done", ...rel, ...(focus ? { focus: "node" as const } : {}) });
       return;
     }
     if (focus) this.pendingRename = { until: Date.now() + 5000, rename: rename && !UNNAMED_KINDS.has(kind) };
@@ -1480,7 +1485,7 @@ export class SvgRenderer implements DiagramRenderer {
     const vm = this.vm;
     const n = vm?.nodes.find((x) => x.id === source);
     const box = this.scene.get(source)?.abs;
-    if (!vm || !n || !box || !hasHandles(vm, n) || !handleSides(n, box).includes(side)) return;
+    if (!vm || !n || !box || !handleKeyActs(vm, n, box, side)) return;
     const locked = this.lockedProblem(source);
     if (locked) { this.tools.notice(locked); return; }
     const relation = handleRelation(vm.kind);

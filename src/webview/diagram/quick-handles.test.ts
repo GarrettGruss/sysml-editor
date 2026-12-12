@@ -3,7 +3,7 @@ import { handlePickerItems } from "../../diagram/palette.js";
 import { badConnectIntent } from "../../diagram/intent-check.js";
 import type { ModelIntent } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
-import { defaultNodeSize, handleBoxesOf, handleKey, handleRelation, handleSides, hasHandles, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
+import { defaultNodeSize, handleBoxesOf, handleKey, handleKeyActs, handleRelation, handleSides, hasHandles, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
 
 const node = (id: string, shape: VmNode["shape"], extra: Partial<VmNode> = {}): VmNode => ({ id, shape, label: id, resolved: true, ...extra });
 const vm = (kind: string, nodes: VmNode[]): ViewModel => ({ kind, nodes, edges: [] }) as unknown as ViewModel;
@@ -129,5 +129,32 @@ describe("sequence handles (D154)", () => {
     expect(bad({ kind: "connectNewLifeline", sourceId: "l1", x: 1, y: 2 })).toBeUndefined();
     expect(bad({ kind: "connectNewLifeline", sourceId: "", x: 1, y: 2 })).toBeDefined();
     expect(bad({ kind: "connectNewLifeline", sourceId: "l1", x: NaN, y: 2 })).toBeDefined();
+  });
+});
+
+describe("Alt+Arrow is consumed only when it acts", () => {
+  const box = { x: 100, y: 100, w: 80, h: 40 };
+  const af = vm("actionFlow", [node("a", "action"), node("s", "start"), node("d", "done"), node("f", "fork")]);
+  test("a node with a handle on the side acts; a start node only below", () => {
+    expect(handleKeyActs(af, af.nodes[0], box, "L")).toBe(true);
+    expect(handleKeyActs(af, af.nodes[1], box, "D")).toBe(true);
+    expect(handleKeyActs(af, af.nodes[1], box, "L")).toBe(false);
+  });
+  test("a final node, a missing node or box, and a fork's short sides do not act", () => {
+    expect(handleKeyActs(af, af.nodes[2], box, "D")).toBe(false);
+    expect(handleKeyActs(af, undefined, box, "D")).toBe(false);
+    expect(handleKeyActs(af, af.nodes[0], undefined, "D")).toBe(false);
+    expect(handleKeyActs(af, af.nodes[3], { x: 0, y: 0, w: 80, h: 8 }, "L")).toBe(false);
+    expect(handleKeyActs(af, af.nodes[3], { x: 0, y: 0, w: 80, h: 8 }, "D")).toBe(true);
+  });
+});
+
+describe("connectNew focus", () => {
+  const bad = (i: unknown) => badConnectIntent(i as ModelIntent);
+  const base = { kind: "connectNew", sourceId: "n1", relation: "succession", paletteKind: "action", x: 1, y: 2 };
+  test("is absent or node", () => {
+    expect(bad(base)).toBeUndefined();
+    expect(bad({ ...base, focus: "node" })).toBeUndefined();
+    expect(bad({ ...base, focus: "edge" })).toMatch(/focus/);
   });
 });

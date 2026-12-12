@@ -85,7 +85,8 @@ pub fn build(p: &Project, c: &Value, id: &str, op: &str) -> Option<Value> {
             };
             json!({
                 "op": "addMessage", "owner": id, "from": a["from"], "to": a["to"],
-                "name": opt(&a["name"]), "itemType": item
+                "name": opt(&a["name"]), "itemType": item,
+                "newPart": a.get("newPart").and_then(|v| v.as_bool()).unwrap_or(false)
             })
         }
         "deleteBehavior" => {

@@ -1035,20 +1035,19 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const NEW = "New part usage";
         const pick = await this.ui.pick([...candidates.map((p) => ({ label: p.name, description: p.element!.kind, element: p.element! })), { label: NEW, description: "add a part to the interaction", element: undefined }] as never[], { title: "Message to a new lifeline", placeHolder: "Choose the part to show" }) as { label: string; element?: Element } | undefined;
         if (!pick) return;
-        let to: string;
-        if (pick.label === NEW && pick.element === undefined) {
-          const name = defaultNameFor(this.model.index, owner, "part");
-          const made = await actions.addChild(owner, { kind: "part", name, origin, placement: { diagram: origin.diagram, x: intent.x, y: intent.y } });
-          if (!made || !made.ok) return this.notice(doc, made && !made.ok ? made.reason : "The part could not be added.");
-          to = name;
-        } else {
-          this.addElementsTo(doc, [pick.element!], { x: intent.x, y: intent.y });
-          to = pick.label;
-        }
         const known = new Set((doc.state.doc?.edges ?? []).map((e) => e.id));
-        const r = await actions.service.addMessage(owner, from, to, {}, { ...origin, placement: { diagram: origin.diagram } });
+        const makeNew = pick.label === NEW && pick.element === undefined;
+        // A new part is written with the message in one plan (one edit, one undo step); when it is refused nothing is left behind.
+        // An existing part is shown first: that is a layout change only, and it stays harmlessly if the message is refused.
+        const to = makeNew ? defaultNameFor(this.model.index, owner, "part") : pick.label;
+        if (!makeNew) this.addElementsTo(doc, [pick.element!], { x: intent.x, y: intent.y });
+        const r = await actions.service.addMessage(owner, from, to, makeNew ? { newPart: true } : {}, { ...origin, placement: { diagram: origin.diagram } });
         const done = await actions.report(r, "Added message");
         if (!done.ok) return this.notice(doc, done.reason);
+        if (makeNew) {
+          const made = owner.qualifiedName !== undefined ? this.model.index.findByQualifiedName(`${owner.qualifiedName}::${to}`)[0] : undefined;
+          if (made) this.addElementsTo(doc, [made], { x: intent.x, y: intent.y });
+        }
         const fresh = (doc.state.doc?.edges ?? []).filter((e) => !known.has(e.id)).map((e) => e.id);
         if (fresh.length) this.selectIds(doc, [fresh[fresh.length - 1]!]);
         return;

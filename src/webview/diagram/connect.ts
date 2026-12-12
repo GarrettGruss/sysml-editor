@@ -114,7 +114,7 @@ export function defaultNodeSize(kind: string): { w: number; h: number } {
 
 /** The top-left corner of a node created a few grid steps (`step` each) from `src` in the direction of `side`, centred on the source across that direction. */
 export function successorPlacement(src: Box, side: Side, size: { w: number; h: number }, step: number): Pt {
-  const gap = step * 4;
+  const gap = step * 4; // four grid steps: one step (8) leaves no room to draw the line and its arrowhead
   const cx = src.x + src.w / 2, cy = src.y + src.h / 2;
   switch (side) {
     case "D": return { x: cx - size.w / 2, y: src.y + src.h + gap };
@@ -180,4 +180,9 @@ export function ghostSvg(pts: readonly Pt[], opt: { zoom: number; valid: boolean
   const d = pts.map((p, i) => `${i ? "L" : "M"}${f(p.x)} ${f(p.y)}`).join(" ");
   return `<path data-ghost="${opt.valid ? "valid" : "open"}" d="${d}" fill="none" stroke-width="${f(1.5 / k)}" stroke-dasharray="${f(6 / k)} ${f(4 / k)}"${stroke}/>` +
     `<polygon data-ghost-head="true" points="${f(b.x)},${f(b.y)} ${f(base.x - uy * w)},${f(base.y + ux * w)} ${f(base.x + uy * w)},${f(base.y - ux * w)}"${fill}/>`;
+}
+
+/** Whether Alt+Arrow on `side` of the selected node does anything: the node has handles and one on that side. Otherwise the key is left to the workbench (Alt+Left and Alt+Right navigate back and forward). */
+export function handleKeyActs(vm: ViewModel, n: VmNode | undefined, box: Box | undefined, side: Side): boolean {
+  return !!n && !!box && hasHandles(vm, n) && handleSides(n, box).includes(side);
 }
