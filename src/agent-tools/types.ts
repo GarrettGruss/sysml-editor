@@ -11,7 +11,7 @@ export interface ToolContext {
   index: ModelIndex;
   /** The model the read-only DoDAF generator reads when it is not the TypeScript index (`sysml.core` rust: the server's model); absent: `index`. */
   reader?: ModelReader;
-  /** Resolves when `reader` holds the editor's current text. */
+  /** Resolves when `reader` has loaded; the tool then also awaits `reader.settled()` so it holds the editor's current text. */
   readerReady?(): Promise<void>;
   /** Document URI to workspace-relative path (forward slashes); undefined if it is outside the workspace. */
   uriToPath(uri: string): string | undefined;

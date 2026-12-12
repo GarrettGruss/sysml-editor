@@ -49,6 +49,7 @@ const generate: ToolDefinition = {
     if (bad) throw new ToolError(`Invalid folder "${folder.slice(0, 100)}": ${bad}.`);
     const qn = input.root as string;
     await ctx.readerReady?.();
+    await ctx.reader?.settled();
     const index: ModelReader = ctx.reader ?? ctx.index;
     const root = index.findByQualifiedName(qn)[0];
     if (!root) throw new ToolError(`No element with qualified name "${qn}". Use sysml_get_element_tree to find qualified names.`);

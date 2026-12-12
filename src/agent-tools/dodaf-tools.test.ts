@@ -74,6 +74,18 @@ describe("sysml_dodaf_generate", () => {
     expect(json).toEqual(viaTs);
   });
 
+  it("waits for the reader to settle, so a plan right after an edit sees the edited model", async () => {
+    const { ctx: base, index: ts } = setup();
+    // The edit reaches the reader only when its `settled()` resolves (the server has not yet sent the new text).
+    const reader = new Proxy(ts, {
+      get: (t, k) => (k === "settled" ? async () => { await new Promise((r) => setTimeout(r, 20)); t.setDocument("file:///w/n.sysml", "package N { private import DoDAF::*; #OperationalActivity action n1; }"); } : Reflect.get(t, k, t) as unknown),
+    });
+    expect(ts.findByQualifiedName("N")).toEqual([]);
+    const { r, json } = await call({ ...base, reader }, { root: "N", plan: true });
+    expect(r.isError).toBeFalsy();
+    expect(json.planOnly).toBe(true);
+  });
+
   it("plan: true writes nothing and creates no diagram", async () => {
     const { ctx, diagrams, out } = setup();
     const { json } = await call(ctx, { root: "M", plan: true });
