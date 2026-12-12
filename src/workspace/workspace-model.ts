@@ -13,6 +13,7 @@ import { ParseWorkerClient } from "./parse-worker-client.js";
 import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "./exclude.js";
 import { ScanTracker } from "./scan-tracker.js";
 import { uriKey } from "./uri-key.js";
+import { mayIndex } from "./gone-file.js";
 import type { FolderChange } from "../tree/tree-model.js";
 import { noopLogger, startTimer, type Logger } from "../logger.js";
 
@@ -160,6 +161,15 @@ export class WorkspaceModel implements vscode.Disposable {
           for (const u of this.index.uris()) if (u.startsWith(prefix) && !open.has(u)) this.index.removeDocument(u);
         })();
       }
+      if (this.built) {
+        // Files under the folder that entered the model after the check above (a read still in flight, a scan) are
+        // swept once more shortly after, while the folder is still gone (#635).
+        const t = setTimeout(() => {
+          if (this.disposed || existsSync(uri.fsPath)) return;
+          for (const u of this.index.uris()) if (u.startsWith(prefix) && !this.mayIndex(vscode.Uri.parse(u))) this.index.removeDocument(u);
+        }, 1000);
+        this.subs.push({ dispose: () => clearTimeout(t) });
+      }
     } else if (this.built) {
       void this.loadCreatedFolder(uri);
     }
@@ -299,7 +309,8 @@ export class WorkspaceModel implements vscode.Disposable {
     if (!diskOnly) {
       const key = uriKey(uri);
       const doc = vscode.workspace.textDocuments.find((d) => uriKey(d.uri) === key);
-      if (doc) return doc.getText();
+      // A clean editor of a deleted file stays open in VS Code: its text is not the file's any more.
+      if (doc && (doc.isDirty || this.mayIndex(uri))) return doc.getText();
     }
     try {
       return new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
@@ -309,7 +320,7 @@ export class WorkspaceModel implements vscode.Disposable {
   }
 
   private openDoc(d: vscode.TextDocument): void {
-    if (!this.indexable(d.uri)) return;
+    if (!this.indexable(d.uri) || !this.mayIndex(d.uri)) return;
     const key = uriKey(d.uri);
     this.tracker.touch(key);
     this.index.setDocument(key, d.getText());
@@ -362,6 +373,12 @@ export class WorkspaceModel implements vscode.Disposable {
     const timer = startTimer(this.logger, "debug", "model.index reindex");
     const text = await this.read(uri);
     if (text !== undefined && !this.disposed) {
+      // Checked after the read, synchronously before the set: the file (or its folder) may have been deleted meanwhile,
+      // and its delete event already handled, which would leave the file in the model for good (#635).
+      if (!this.mayIndex(uri)) {
+        this.remove(uri);
+        return;
+      }
       this.index.setDocument(key, text);
       timer.end({ file: vscode.workspace.asRelativePath(uri, false), cause: "file changed on disk" });
     }
@@ -379,6 +396,13 @@ export class WorkspaceModel implements vscode.Disposable {
       if (uri.scheme !== "file" || !this.built.index.getDocument(key) || existsSync(uri.fsPath)) continue;
       this.remove(uri);
     }
+  }
+
+  /** Text read for `uri` may enter the model: unsaved editor text, or a file still on disk. */
+  private mayIndex(uri: vscode.Uri): boolean {
+    const key = uriKey(uri);
+    const dirtyOpen = vscode.workspace.textDocuments.some((d) => uriKey(d.uri) === key && !d.isClosed && d.isDirty);
+    return mayIndex({ scheme: uri.scheme, dirtyOpen, exists: () => existsSync(uri.fsPath) });
   }
 
   private remove(uri: vscode.Uri): void {
