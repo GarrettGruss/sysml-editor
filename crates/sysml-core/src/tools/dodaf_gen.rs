@@ -1682,7 +1682,12 @@ fn decode_uri(s: &str) -> Option<String> {
 }
 
 fn write_document(title: &str, sections: &[Section]) -> String {
-    let mut parts = vec![format!("# {}", escape_md(title))];
+    let escaped = escape_md(title);
+    let escaped = match escaped.strip_prefix('#') {
+        Some(rest) => format!("\\#{rest}"),
+        None => escaped,
+    };
+    let mut parts = vec![format!("# {escaped}")];
     for id in VIEW_IDS {
         let Some(s) = sections.iter().find(|x| x.id == id) else {
             continue;
@@ -1781,6 +1786,24 @@ fn drop_dangling_images(md: &str, exists: &dyn Fn(&str) -> bool) -> (String, Vec
 
 // ---------------------------------------------------------------- generate.ts
 
+/// A one-line heading: line breaks fold to single spaces (`write_document` escapes a leading `#`), so a title cannot add Markdown headings.
+pub(super) fn clean_title(t: &str) -> String {
+    let mut out = String::new();
+    let mut in_break = false;
+    for c in t.chars() {
+        if c == '\r' || c == '\n' {
+            if !in_break {
+                out.push(' ');
+            }
+            in_break = true;
+        } else {
+            out.push(c);
+            in_break = false;
+        }
+    }
+    out.trim().to_string()
+}
+
 pub(super) struct Request<'r> {
     pub root: Eid,
     pub folder: &'r str,
@@ -1788,6 +1811,7 @@ pub(super) struct Request<'r> {
     pub png: bool,
     pub plan: bool,
     pub refresh: bool,
+    pub title: Option<String>,
 }
 
 #[derive(Default)]
@@ -2678,10 +2702,12 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
 
     let mut plan = None;
     if !req.plan {
-        let title = format!(
-            "{} DoDAF Architecture Description",
-            d.name(root).unwrap_or("Architecture")
-        );
+        let title = req.title.clone().unwrap_or_else(|| {
+            format!(
+                "{} DoDAF Architecture Description",
+                d.name(root).unwrap_or("Architecture")
+            )
+        });
         let body = write_document(&title, &sections);
         let known: HashSet<String> = run
             .existing

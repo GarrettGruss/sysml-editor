@@ -101,3 +101,14 @@ export function metadataMember(index: ModelReader, el: Element, name: string): E
 export function doc(el: Element): string {
   return (el.documentation ?? "").trim();
 }
+
+/** `el`'s own documentation, or for a usage the documentation of the first definition it is typed by that has any (#587). */
+export function docOrDefinition(index: ModelReader, el: Element): string {
+  const own = doc(el);
+  if (own || !el.isUsage) return own;
+  for (const t of el.typeNames) {
+    const d = index.resolve(t, el);
+    if (d?.isDefinition && doc(d)) return doc(d);
+  }
+  return "";
+}
