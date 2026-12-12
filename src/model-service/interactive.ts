@@ -2,14 +2,14 @@
 import * as vscode from "vscode";
 import type { Element, ModelIndex, ModelReader } from "../model/index.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
-import { ADD_KINDS, confirmationText, definitionKindFor, deleteImpact, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
+import { ADD_KINDS, confirmationText, definitionKindFor, deleteImpact, impactFromReport, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
 import { allowedChildKinds, kindProblem } from "./kinds.js";
 import { convertTargets, duplicateOwnerProblem, expressionProblem, expressionSpan, formatDeleteImpact, redefinePathProblem, resolveRedefinePath, redefineProblem, type FindReplaceItem, type FindReplaceOptions } from "../edit/index.js";
 import { inheritedMembers, quoteName } from "../model/index.js";
 import { browseModel } from "./browser.js";
 import { type AddSpec, type ModelService, type Origin, type OpResult, type Target } from "./service.js";
 import type { Placement } from "./diagram-changes.js";
-import { createRelationshipFromTree } from "../tree/create-relationship.js";
+import { createRelationshipFromTree, serverKinds, type Pick } from "../tree/create-relationship.js";
 import { showInfo, showWarning } from "../ui-messages.js";
 import { FILE_TEMPLATES, freePackageName, packageNameFor, templateText } from "../tree/templates.js";
 
@@ -18,8 +18,10 @@ export class ModelActions {
     readonly service: ModelService,
     private readonly index: ModelReader,
     private readonly ui: () => DiagramUi,
-    /** The TypeScript index for the helpers that still plan on it (relationship kinds, delete impact); built on use. Migrated later (#513). */
-    private readonly planIndex: () => ModelIndex = () => index as ModelIndex,
+    /** typescript mode: the TypeScript index the relationship kinds and the delete summary are computed on. Absent in rust mode, where `preview` (the server) answers and no TypeScript index is built. */
+    private readonly planIndex?: () => ModelIndex,
+    /** rust mode: the server's `model/preview`. */
+    private readonly preview?: (params: object) => Promise<unknown>,
   ) {}
 
   /** Show a refusal (with its actions) or the warnings of a success. Returns the result. */
@@ -319,7 +321,8 @@ export class ModelActions {
     const refusal = this.service.refuseIfInherited(target, "related");
     if (refusal) return this.report(refusal, "");
     await this.service.ready();
-    const r = await createRelationshipFromTree({ service: this.service, index: this.planIndex(), pick: (items, o) => this.ui().pick(items as never, o) as never }, target.element);
+    const pick: Pick = (items, o) => this.ui().pick(items as never, o as never) as never;
+    const r = await createRelationshipFromTree(this.planIndex ? { service: this.service, index: this.planIndex(), pick } : { service: this.service, kinds: serverKinds(this.index, this.preview!), pick }, target.element);
     return r ? this.report(r, "Created the relationship") : undefined;
   }
 
@@ -334,8 +337,8 @@ export class ModelActions {
     const refusal = this.service.refuseIfInherited(target, "deleted");
     if (refusal) return this.report(refusal, "");
     await this.service.ready();
-    const impact = deleteImpact(this.planIndex(), el);
     const report = await this.service.deleteImpact(el);
+    const impact = this.planIndex ? deleteImpact(this.planIndex(), el) : impactFromReport(report, el, this.index);
     if (opts.alwaysConfirm || needsConfirmation(impact)) {
       const { message, detail: base } = confirmationText(el, impact);
       let detail = base;

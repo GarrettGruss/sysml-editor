@@ -1,5 +1,5 @@
 /** D97: Create Relationship from a tree element: pick the other end (only elements with a valid kind), then the kind. No `vscode`. */
-import { isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
+import { isLibraryUri, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { relationshipKinds, type RelationshipKind, type RelationshipKindEntry } from "../edit/index.js";
 import type { ModelService, OpResult } from "../model-service/service.js";
 
@@ -41,13 +41,44 @@ export function relationCandidates(index: ModelIndex, from: Element): Element[] 
   return out;
 }
 
+/** Where the candidates and kinds come from: the TypeScript tables or (rust mode) the server. */
+export interface KindsSource {
+  candidates(from: Element): Promise<Element[]>;
+  kinds(from: Element, to: Element): Promise<RelationshipKindEntry[]>;
+}
+
+/** The server's `model/preview` `relationshipKinds`: no TypeScript index is built. `reader` maps its answers to elements. */
+export function serverKinds(reader: ModelReader, preview: (params: object) => Promise<unknown>): KindsSource {
+  const ref = (e: Element) => ({ qualifiedName: e.qualifiedName, uri: e.uri });
+  return {
+    async candidates(from) {
+      const r = (await preview({ kind: "relationshipKinds", source: ref(from) })) as { refused?: string; candidates?: { qualifiedName: string; uri: string }[] };
+      if (r.refused !== undefined) return [];
+      const out: Element[] = [];
+      for (const c of r.candidates ?? []) {
+        if (isLibraryUri(c.uri) || reader.isReadOnly(c.uri)) continue;
+        const hits = reader.findByQualifiedName(c.qualifiedName);
+        const e = hits.find((h) => h.uri === c.uri) ?? hits[0];
+        if (e) out.push(e);
+      }
+      return out;
+    },
+    async kinds(from, to) {
+      const r = (await preview({ kind: "relationshipKinds", source: ref(from), target: ref(to), deep: true })) as { refused?: string; kinds?: RelationshipKindEntry[] };
+      if (r.refused !== undefined) throw new Error(r.refused);
+      return r.kinds ?? [];
+    },
+  };
+}
+
 /** Create Relationship... on a tree element. Undefined when cancelled; a refusal is returned as a failed result. */
-export async function createRelationshipFromTree(deps: { service: ModelService; index: ModelIndex; pick: Pick }, from: Element): Promise<OpResult | undefined> {
-  const candidates = relationCandidates(deps.index, from);
+export async function createRelationshipFromTree(deps: { service: ModelService; pick: Pick } & ({ index: ModelIndex; kinds?: undefined } | { kinds: KindsSource; index?: undefined }), from: Element): Promise<OpResult | undefined> {
+  const source: KindsSource = deps.kinds ?? { candidates: async (f) => relationCandidates(deps.index!, f), kinds: async (f, t) => relationshipKinds(deps.index!, f, t, { deep: true }) };
+  const candidates = await source.candidates(from);
   if (!candidates.length) return { ok: false, reason: `${name(from)} cannot be related to any other element: no relationship kind is valid for it.` };
   const other = await deps.pick(candidates.map((e) => ({ label: e.name ?? "", description: e.kind, detail: e.qualifiedName ?? "", element: e })), { title: `Create Relationship from ${name(from)}`, placeHolder: "Choose the other end", matchOnDescription: true, matchOnDetail: true });
   if (!other) return undefined;
-  const chosen = await chooseKind(deps.pick, from, other.element, relationshipKinds(deps.index, from, other.element, { deep: true }));
+  const chosen = await chooseKind(deps.pick, from, other.element, await source.kinds(from, other.element));
   if (!chosen) return undefined;
   if ("problem" in chosen) return { ok: false, reason: chosen.problem };
   return deps.service.relate(from, other.element, chosen.kind);
