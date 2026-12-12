@@ -117,7 +117,9 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const rustTree = rustClient && core === "rust" ? new RustTreeProvider(new RustModelTree(rustClient.requests)) : undefined;
   const view = vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
 
-  const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m), logger);
+  // Diagrams read the server's model with sysml.core rust (#618), so opening one builds no TypeScript index.
+  const diagramReader = serverIndex ? { get ready() { return serverIndex.ready; }, index: serverIndex } : undefined;
+  const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m), logger, diagramReader);
   const files = new DiagramFiles();
   const modelHost = new VsCodeModelHost(model, diagrams, files, (m) => log.warn(m), logger, treeIndex);
   const edit = new ModelService(modelHost, logger);
@@ -225,10 +227,10 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     if (diagrams.openDocuments().size === 0) return;
     const hits: { uri: string; itemId: string }[] = [];
     for (const n of nodes) {
-      const el = resolveNode(model.index, n);
+      const el = resolveNode(diagramReader?.index ?? model.index, n);
       if (!el) continue;
       const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
-      hits.push(...files.index.showing(el, model.index, sourceOf, diagrams.openDocuments()));
+      hits.push(...files.index.showing(el, diagramReader?.index ?? model.index, sourceOf, diagrams.openDocuments()));
     }
     for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) diagrams.selectIfOpen(uri, ids);
   };
@@ -276,8 +278,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     model,
     // With sysml.core rust the server owns text diagnostics; diagram diagnostics stay on the TS core for now.
     ...(core === "rust" ? [] : [registerDiagnostics(model.index)]),
-    // Diagram diagnostics lint against the TypeScript index: with a lazy model they start once something built it.
-    ...(core === "rust" && serverIndex ? [] : [registerDiagramDiagnostics(model.index)]),
+    // Diagram diagnostics lint against the server's index in rust mode (never building the TypeScript one), else the TypeScript index.
+    registerDiagramDiagnostics(treeIndex, ...(serverIndex ? [() => serverIndex.ready] : [])),
     promptReloadOnCoreChange(core),
     ...(rustClient ? [rustClient] : []),
     ...(rustTree ? [rustTree] : []),
@@ -301,7 +303,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     diagrams,
     requirements,
     files,
-    ...registerDiagramCommands({ model, diagrams, files }),
+    ...registerDiagramCommands({ model, ...(diagramReader ? { reader: diagramReader } : {}), diagrams, files }),
     ...registerModelCommands({ model, ...(serverIndex ? { reader: { get ready() { return serverIndex.ready; }, index: serverIndex } } : {}), actions, diagrams, selection: () => view.selection, blockedReason: (uri) => edit.blockedReason(uri) }),
     ...registerRequirementsCommands({ model, editor: requirements, extensionUri: context.extensionUri, selection: () => view.selection }),
     vscode.window.registerCustomEditorProvider(DIAGRAM_VIEW_TYPE, diagrams, {
@@ -386,7 +388,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     },
     setExpanded: (n: ModelNode, e: boolean) => provider.setExpanded(n, e),
   };
-  const markdown = new MarkdownPreview(model);
+  const markdown = new MarkdownPreview(model, serverIndex ? { index: serverIndex, ready: serverIndex.ready } : undefined);
   context.subscriptions.push(markdown);
   // With the server's model the tests read it where they read the TypeScript index (`model.index`, `model.ready`).
   const testModel = serverIndex

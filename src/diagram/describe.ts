@@ -1,5 +1,5 @@
 /** A bounded plain-JSON description of a diagram for agents. No `vscode` import. */
-import { analyze, interactionOf, isSynthetic, type Element, type ModelIndex } from "../model/index.js";
+import { analyze, interactionOf, isSynthetic, type Element, type ModelReader } from "../model/index.js";
 import type { DiagramDocument, ElementLocator, LabelLayout, Point } from "./format.js";
 import { routeFits, type Box } from "./route-fit.js";
 import { referenceFor, resolveDiagram, statementFingerprint, type Resolution, type ResolveOptions } from "./resolve.js";
@@ -61,7 +61,7 @@ export interface DiagramDescription {
   note?: string;
 }
 
-function behaviorOf(index: ModelIndex, el: Element): DescribedBehavior | undefined {
+function behaviorOf(index: ModelReader, el: Element): DescribedBehavior | undefined {
   const owner = el.owner;
   if (!owner) return undefined;
   if (el.kind === "succession") {
@@ -83,7 +83,7 @@ function behaviorOf(index: ModelIndex, el: Element): DescribedBehavior | undefin
   return undefined;
 }
 
-export function describeDiagram(doc: DiagramDocument, index: ModelIndex, opts: ResolveOptions & { resolution?: Resolution } = {}): DiagramDescription {
+export function describeDiagram(doc: DiagramDocument, index: ModelReader, opts: ResolveOptions & { resolution?: Resolution } = {}): DiagramDescription {
   const res = opts.resolution ?? resolveDiagram(doc, index, opts);
   const describe = (id: string): DescribedItem => {
     const el = res.get(id);

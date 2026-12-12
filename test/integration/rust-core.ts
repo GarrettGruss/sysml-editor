@@ -276,6 +276,12 @@ export async function run(): Promise<void> {
   await editsThroughTheServer(api as unknown as EditApi, folder, rc);
   await everyGroupThroughTheServer(api as unknown as GroupApi, folder);
 
+  // Diagram diagnostics (#619): the linter reads the server's index; the TypeScript index is never built in this window.
+  const seqUri = vscode.Uri.file(path.join(folder, "seq.sysmld"));
+  await until("the diagram problem in Problems", () => vscode.languages.getDiagnostics(seqUri).some((d) => d.source === "sysml" && d.code === "lifeline-without-messages"));
+  assert.strictEqual((api as unknown as { indexBuilds(): number }).indexBuilds(), 0, "the TypeScript index was not built for the diagram diagnostics");
+  console.log("ok - rust core: a diagram problem reaches Problems with no TypeScript index build");
+
   // One crash: the server restarts, the open buffer is re-sent, diagnostics come back.
   kill();
   await until("restart", () => rc.restarts() === 1 && rc.state() === "running");

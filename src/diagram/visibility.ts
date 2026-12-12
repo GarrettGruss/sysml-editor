@@ -2,7 +2,7 @@
  * Visibility controls kept in the `.sysmld` file (D111): hide, fade and pin per node, the icon and inherited-member toggles, and the
  * exposed package. Pure edits of a document; layout only, so the model is never touched. No `vscode` import.
  */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { addElements } from "./create.js";
 import type { DiagramDocument, DiagramNode } from "./format.js";
 import { endElement, relationOf } from "./relations.js";
@@ -127,7 +127,7 @@ export function applyFilterAction(doc: DiagramDocument, vm: ViewModel, ids: read
 export interface ExposeResult { doc: DiagramDocument; added: number; problem?: string }
 
 /** The named members of `pkg`, and with `recursive` those of the packages nested in it. */
-function exposedMembers(pkg: Element, recursive: boolean, index: ModelIndex): Element[] {
+function exposedMembers(pkg: Element, recursive: boolean, index: ModelReader): Element[] {
   const out: Element[] = [];
   const seen = new Set<Element>();
   const walk = (p: Element, depth: number) => {
@@ -147,7 +147,7 @@ function exposedMembers(pkg: Element, recursive: boolean, index: ModelIndex): El
  * Expose package `qn` (D111): store `expose` and `recursive` in the diagram style and draw the package's members as nodes
  * (those of nested packages too when recursive). A layout edit; the model is not touched.
  */
-export function exposePackage(doc: DiagramDocument, index: ModelIndex, qn: string, recursive: boolean, opts: ResolveOptions = {}): ExposeResult {
+export function exposePackage(doc: DiagramDocument, index: ModelReader, qn: string, recursive: boolean, opts: ResolveOptions = {}): ExposeResult {
   const pkg = resolveReference({ ref: qn }, doc, index, opts);
   if (!pkg || !isPackage(pkg)) return { doc, added: 0, problem: `No package named ${qn}.` };
   const members = exposedMembers(pkg, recursive, index);
@@ -164,7 +164,7 @@ export function clearExpose(doc: DiagramDocument): DiagramDocument | undefined {
 // ---- display paths -------------------------------------------------------------------------
 
 /** Add the relationship lines between the selected nodes that are in the model but not drawn. Returns the number of lines added. */
-export function displayPaths(doc: DiagramDocument, index: ModelIndex, ids: readonly string[], opts: ResolveOptions = {}): { doc: DiagramDocument; added: number } {
+export function displayPaths(doc: DiagramDocument, index: ModelReader, ids: readonly string[], opts: ResolveOptions = {}): { doc: DiagramDocument; added: number } {
   const res = resolveDiagram(doc, index, opts);
   const els = ids.map((id) => res.get(id)).filter((e): e is Element => !!e);
   const owners = new Set<Element>();

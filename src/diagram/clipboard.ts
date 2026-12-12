@@ -2,7 +2,7 @@
  * Copy and paste of diagram nodes (D47). The clipboard holds references to elements and lines, never model text, and is
  * shared by all open diagrams. Pasting is a layout edit. No `vscode` import.
  */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import type { DiagramDocument, ElementReference } from "./format.js";
 import { addElement, addElements } from "./create.js";
 import { canShow } from "./related.js";
@@ -49,7 +49,7 @@ const rectOf = (n: { x?: number; y?: number; w?: number; h?: number }): Rect => 
 const overlaps = (a: Rect, b: Rect): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /** Add nodes for the clip's elements (offset from where they were copied), skipping those drawn already, then the lines among them. */
-export function pasteNodes(doc: DiagramDocument, index: ModelIndex, clip: DiagramClip, opts: ResolveOptions = {}): PasteResult {
+export function pasteNodes(doc: DiagramDocument, index: ModelReader, clip: DiagramClip, opts: ResolveOptions = {}): PasteResult {
   const drawn = new Set(doc.nodes.map((n) => referenceKey(n)));
   let already = 0;
   let skipped = 0;

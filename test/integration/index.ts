@@ -506,6 +506,47 @@ export async function run(): Promise<void> {
       await waitFor(() => JSON.stringify(api.properties.state() ?? null).includes("engine"), 3000, "the Properties view shows engine");
       assert.strictEqual(api2.model.indexBuilt, false, "browsing the Model view and the Properties view built the TypeScript ModelIndex");
       assert.strictEqual(api2.indexBuilds?.(), 0, "the TypeScript ModelIndex build counter stays 0 (sysml.core rust)");
+      // The Markdown preview resolves a linked diagram against the server's model too (#622).
+      const md = path.join(folder.fsPath, "tmp-rust-preview.md");
+      writeFileSync(md, "# Notes\n\n[Ports](ports-general.sysmld)\n");
+      try {
+        await eventually(async () => {
+          const html = String(await vscode.commands.executeCommand("markdown.api.render", await vscode.workspace.openTextDocument(md)));
+          assert.ok(html.includes('class="sysml-diagram"') && html.includes("data-sysml-vm="), `the diagram is drawn from the server's model: ${html.slice(0, 400)}`);
+        }, "the Markdown preview resolves the diagram", 30_000);
+        assert.strictEqual(api2.model.indexBuilt, false, "rendering a Markdown preview built the TypeScript ModelIndex");
+        assert.strictEqual(api2.indexBuilds?.(), 0, "the TypeScript ModelIndex build counter stays 0 after a preview render (sysml.core rust)");
+      } finally { rmSync(md, { force: true }); }
+      // A structure diagram and a state diagram open and render on the server's model too (#618).
+      for (const [file, ids] of [["ports-general.sysmld", ["n1", "n2", "n3", "n4", "n5"]], ["lamp-state-transition.sysmld", []]] as const) {
+        const uri = diagramUri(file);
+        await api.diagram.open(uri);
+        await waitFor(() => api.diagram.openTiming(uri)?.rendered !== undefined, 30_000, `${file} rendered`);
+        if (ids.length) assert.ok(ids.every((id) => api.diagram.state(uri).doc?.nodes.some((n) => n.id === id)), `${file} drew its nodes`);
+        assert.strictEqual(api2.model.indexBuilt, false, `opening ${file} built the TypeScript ModelIndex`);
+        assert.strictEqual(api2.indexBuilds?.(), 0, `the TypeScript ModelIndex build counter stays 0 after opening ${file} (sysml.core rust)`);
+      }
+      // Diagram gestures read the server's model too (#618, part 2): add an element and show related elements on a copy of the diagram.
+      const gfile = "tmp-rust-gesture.sysmld";
+      writeFileSync(path.join(folder.fsPath, gfile), readFileSync(path.join(folder.fsPath, "ports-general.sysmld"), "utf8"));
+      try {
+        const guri = diagramUri(gfile);
+        await api.diagram.open(guri);
+        await waitFor(() => api.diagram.openTiming(guri)?.rendered !== undefined, 30_000, `${gfile} rendered`);
+        const before = api.diagram.state(guri).doc?.nodes.length ?? 0;
+        await api.diagram.gesture(guri, { kind: "drop", names: ["Vehicle::Car"] });
+        await waitFor(() => (api.diagram.state(guri).doc?.nodes.length ?? 0) > before, 10_000, "the dropped element is added");
+        api.diagram.setUi({ pickMany: async (items) => items, notify: () => {} });
+        const withCar = api.diagram.state(guri).doc?.nodes.length ?? 0;
+        await api.diagram.gesture(guri, { kind: "select", id: "n1" });
+        await api.diagram.gesture(guri, { kind: "menu", id: "n1", action: "displayRelated" });
+        await waitFor(() => (api.diagram.state(guri).doc?.nodes.length ?? 0) >= withCar, 10_000, "show related ran");
+        assert.strictEqual(api2.model.indexBuilt, false, "diagram gestures built the TypeScript ModelIndex");
+        assert.strictEqual(api2.indexBuilds?.(), 0, "the TypeScript ModelIndex build counter stays 0 after diagram gestures (sysml.core rust)");
+      } finally {
+        api.diagram.setUi(undefined);
+        rmSync(path.join(folder.fsPath, gfile), { force: true });
+      }
     }],
     ["channel contract: every tool gives identical text over Language Model Tools and MCP", async () => {
       await api.agent.apply();
