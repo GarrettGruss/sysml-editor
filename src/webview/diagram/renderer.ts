@@ -15,7 +15,7 @@ import { legendEntries } from "./legend.js";
 import { InlineInput } from "./inline-input.js";
 import { DOC_SHAPES, UNNAMED_KINDS, defaultStem, nextFreeName } from "../../diagram/authoring.js";
 import { addLoopPoint, lassoSelect, MIN_LASSO_POINTS } from "./lasso.js";
-import { DRAG_THRESHOLD, describeMove, handleBoxes, Interaction, snap, type DropFeedback, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
+import { DRAG_THRESHOLD, GRID, describeMove, handleBoxes, Interaction, snap, type DropFeedback, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
 import type { DragReport } from "../../ui-gestures.js";
 import type { LayoutResult } from "./layout.js";
 import { checkEdges, crossingPairs } from "./metrics.js";
@@ -25,8 +25,8 @@ import { compartmentLabel, relatePair, showMenu, type MenuItem } from "./menu.js
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
-import { endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleRelation, hasHandles, inHandleZone, sideAt } from "./connect.js";
-import { quickBarItems } from "../../diagram/palette.js";
+import { defaultNodeSize, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleRelation, handleSides, hasHandles, inHandleZone, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
+import { handlePickerItems, quickBarItems, type PaletteItem } from "../../diagram/palette.js";
 import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../edit/shorthand-parse.js";
 import { arrowPan, wheelFactor } from "./view-input.js";
@@ -97,6 +97,8 @@ export class SvgRenderer implements DiagramRenderer {
   private quick?: { el: HTMLElement; at: Pt; items: string[]; source: string; relation: "succession" | "transition"; side?: Side };
   /** The node whose quick-connect handles show (the pointer is over it or over a handle). */
   private handleNode?: string;
+  /** A node a handle gesture asked the host to create: when it appears its name opens for rename (D151), until the deadline. */
+  private pendingRename?: { until: number; rename: boolean };
   /** A line drawn from a handle: its route leaves from this side once the host has written it. */
   private pendingSide?: { source: string; target: string; side: Side };
   private readonly tip: HTMLElement;
@@ -172,6 +174,7 @@ export class SvgRenderer implements DiagramRenderer {
 
   render(viewModel: ViewModel, layout: LayoutResult): void {
     const known = new Set(this.vm?.edges.map((e) => e.id));
+    const knownNodes = new Set(this.vm?.nodes.map((n) => n.id));
     this.vm = viewModel;
     this.rel = new Map(layout.boxes);
     this.mins = new Map(layout.mins);
@@ -198,6 +201,22 @@ export class SvgRenderer implements DiagramRenderer {
     if (edge) this.tools.setEdgeSelection(edge);
     else this.tools.setSelection(viewModel, this.ia.selection);
     this.routeFromHandle(known);
+    this.followNewNode(knownNodes);
+  }
+
+  /** A node a handle gesture created has arrived: select it and, after a click or Alt+Arrow, open its name for rename (D151, D152). */
+  private followNewNode(known: ReadonlySet<string>): void {
+    const pend = this.pendingRename;
+    if (!pend || !this.vm) return;
+    if (Date.now() > pend.until) { this.pendingRename = undefined; return; }
+    const fresh = this.vm.nodes.find((n) => !known.has(n.id) && n.attachedTo === undefined);
+    if (!fresh) return;
+    this.pendingRename = undefined;
+    this.ia.setSelection([fresh.id], false);
+    this.tools.setSelection(this.vm, this.ia.selection);
+    this.repaintOverlay();
+    if (pend.rename && fresh.props?.name !== undefined) this.openEditor(fresh.id);
+    else this.svg.focus({ preventScroll: true });
   }
 
   /** Boxes as drawn now: the stored layout with the gesture's preview on top. */
@@ -1018,8 +1037,15 @@ export class SvgRenderer implements DiagramRenderer {
         return;
       }
       if (e.key === "F2" && this.ia.selection.length === 1) { this.openEditor(this.ia.selection[0]!); e.preventDefault(); return; }
+      // Alt+Arrow creates the default successor on that side, Alt+Shift+Arrow opens the picker there (D152). A side the node has no handle on does nothing.
+      const hk = handleKey({ key: e.key, alt: e.altKey, shift: e.shiftKey, ctrl: e.ctrlKey, meta: e.metaKey });
+      if (hk && !this.editor && !this.tool && this.selectedEdge === undefined && this.ia.selection.length === 1 && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
+        this.createFromHandle(this.ia.selection[0]!, hk.side, hk.action === "picker");
+        e.preventDefault();
+        return;
+      }
       if (e.key === " ") { this.space = true; e.preventDefault(); return; }
-      if (this.ia.keyDown({ key: e.key, shift: e.shiftKey, mod: e.ctrlKey || e.metaKey })) e.preventDefault();
+      if (this.ia.keyDown({ key: e.key, shift: e.shiftKey, mod: e.ctrlKey || e.metaKey })) { e.preventDefault(); this.repaintOverlay(); }
     });
     svg.addEventListener("keyup", (e) => { if (e.key === " ") this.space = false; });
     svg.addEventListener("blur", () => { this.space = false; this.ia.flushNudge(); });
@@ -1273,7 +1299,11 @@ export class SvgRenderer implements DiagramRenderer {
     const g = this.cg;
     if (!g || this.quick || !g.down) return;
     if (!g.moved) {
-      if (g.sticky) { g.down = false; this.repaintOverlay(); } else this.cancelConnect();
+      if (g.sticky) { g.down = false; this.repaintOverlay(); return; }
+      // A click on a quick-connect handle (a press and release within the drag threshold, also after a drag that came back) creates the default successor (D151).
+      const side = g.side, source = g.source;
+      this.cancelConnect();
+      if (side !== undefined && g.kind === "connect") this.createFromHandle(source, side, false);
       return;
     }
     this.finishConnect(p);
@@ -1328,11 +1358,28 @@ export class SvgRenderer implements DiagramRenderer {
       this.cancelConnect();
       return;
     }
+    // Released on the handle it left from: a drag that came back cancels and writes nothing (journey 4).
+    const home = g.kind === "connect" && g.side !== undefined ? this.scene.get(g.source)?.abs : undefined;
+    if (home && g.side !== undefined && sideAt(home, p, this.handleSize(), [g.side]) === g.side) {
+      this.cancelConnect();
+      return;
+    }
     // Empty canvas: a reconnect snaps back; a new line offers the node kinds that can end it.
     const relation = g.relation;
-    const items = g.kind === "connect" && this.vm && (relation === "succession" || relation === "transition") ? quickBarItems(this.vm.kind, relation) : [];
+    if (g.kind === "connect" && g.side !== undefined && this.vm?.kind === "sequence" && relation === "message") {
+      // A message to a lifeline that is not shown yet: the host asks which part (D154).
+      const source = g.source;
+      this.cancelConnect();
+      this.cb.onModel({ kind: "connectNewLifeline", sourceId: source, ...this.relativeTo(source, p) });
+      return;
+    }
+    // A handle drag offers what usually follows the source on that side (D150); a line from a palette tool offers the plain list.
+    const src = this.vm?.nodes.find((x) => x.id === g.source);
+    const items: PaletteItem[] = g.kind === "connect" && this.vm && (relation === "succession" || relation === "transition")
+      ? (g.side !== undefined && src ? handlePickerItems(this.vm.kind, { shape: src.shape, ...(src.variant !== undefined ? { variant: src.variant } : {}) }, g.side) : quickBarItems(this.vm.kind, relation))
+      : [];
     if (g.kind === "connect" && items.length && (relation === "succession" || relation === "transition")) {
-      this.openQuickBar(g, p, items.map((i) => i.kind), relation);
+      this.openQuickBar(g, p, items, relation);
       return;
     }
     if (g.sticky && !g.moved) return;
@@ -1340,24 +1387,37 @@ export class SvgRenderer implements DiagramRenderer {
     this.cancelConnect();
   }
 
-  private openQuickBar(g: ConnGesture, p: Pt, kinds: string[], relation: "succession" | "transition"): void {
+  /** The picker (D150): the node kinds that can end the line, most likely first, as a labelled listbox next to the drop point. */
+  private openQuickBar(g: ConnGesture, p: Pt, entries: readonly PaletteItem[], relation: "succession" | "transition"): void {
+    const kinds = entries.map((i) => i.kind);
     this.quick?.el.remove();
     const el = document.createElement("div");
     el.className = "quick-bar";
-    el.setAttribute("role", "toolbar");
+    el.setAttribute("role", "listbox");
     el.setAttribute("aria-label", "Add a node at the end of the line");
     const c = this.toClient(p);
     el.style.left = `${c.clientX + QUICK_GAP}px`;
     el.style.top = `${c.clientY}px`;
-    for (const k of kinds) {
+    const buttons: HTMLButtonElement[] = [];
+    for (const it of entries) {
       const b = document.createElement("button");
       b.type = "button";
-      b.dataset.kind = k;
-      b.textContent = k.charAt(0).toUpperCase() + k.slice(1);
-      b.addEventListener("click", () => this.chooseQuick(k));
+      b.setAttribute("role", "option");
+      b.dataset.kind = it.kind;
+      b.textContent = it.label;
+      b.addEventListener("click", () => this.chooseQuick(it.kind));
+      buttons.push(b);
       el.append(b);
     }
-    el.addEventListener("keydown", (e) => { if (e.key === "Escape") { this.cancelConnect(); this.svg.focus({ preventScroll: true }); e.preventDefault(); } e.stopPropagation(); });
+    // Up, Down and Tab move the highlight, Enter chooses (a button's own click), Escape cancels and returns the focus to the canvas (D152).
+    el.addEventListener("keydown", (e) => {
+      const at = Math.max(0, buttons.indexOf(document.activeElement as HTMLButtonElement));
+      const act = pickerKey(e.key, e.shiftKey, at, buttons.length);
+      if (act === "cancel") { this.cancelConnect(); this.svg.focus({ preventScroll: true }); e.preventDefault(); }
+      else if (act === "choose") { buttons[at]?.click(); e.preventDefault(); }
+      else if (act) { buttons[act.move]?.focus({ preventScroll: true }); e.preventDefault(); }
+      e.stopPropagation();
+    });
     g.down = false;
     this.svg.parentElement?.append(el);
     // Keep the bar on screen near the end of the line.
@@ -1374,13 +1434,10 @@ export class SvgRenderer implements DiagramRenderer {
   private chooseQuick(kind: string): void {
     const q = this.quick;
     if (!q) return;
-    const parent = this.scene.get(q.source)?.parent;
-    const base = parent !== undefined ? this.scene.get(parent)?.abs : undefined;
-    const rel = { x: Math.round(q.at.x - (base?.x ?? 0)), y: Math.round(q.at.y - (base?.y ?? 0)) };
     const send = (name?: string) => {
       this.setTool(undefined);
       this.cancelConnect();
-      this.cb.onModel({ kind: "connectNew", sourceId: q.source, relation: q.relation, paletteKind: kind, ...rel, ...(name !== undefined ? { name } : {}) });
+      this.sendNewNode(q.source, q.relation, kind, q.at, q.side !== undefined, false, name);
       this.svg.focus({ preventScroll: true });
     };
     if (UNNAMED_KINDS.has(kind)) return send();
@@ -1389,6 +1446,64 @@ export class SvgRenderer implements DiagramRenderer {
     this.pg = { kind, name: this.guessName(kind), at: q.at, placed: true, quick: true };
     this.repaintOverlay();
     this.openNameInput("quick", kind, q.at, { siblingOf: q.source }, send, () => { this.cancelConnect(); this.svg.focus({ preventScroll: true }); });
+  }
+
+  /** A position relative to the container of `source` (the host places nodes relative to it). */
+  private relativeTo(source: string, at: Pt): Pt {
+    const parent = this.scene.get(source)?.parent;
+    const base = parent !== undefined ? this.scene.get(parent)?.abs : undefined;
+    return { x: Math.round(at.x - (base?.x ?? 0)), y: Math.round(at.y - (base?.y ?? 0)) };
+  }
+
+  /**
+   * Ask the host for a node of `kind` and the line from `source` to it (one edit). A final node is the diagram's one done node: the line goes to it,
+   * and it is added at `at` when there is none yet. From a handle (`focus`) the new node ends up selected, and `rename` opens its name.
+   */
+  private sendNewNode(source: string, relation: "succession" | "transition", kind: string, at: Pt, focus: boolean, rename: boolean, name?: string): void {
+    const rel = this.relativeTo(source, at);
+    if (kind === "done") {
+      const done = this.vm?.nodes.find((n) => n.shape === "done" && n.resolved);
+      if (done) this.cb.onModel({ kind: "connect", sourceId: source, targetId: done.id, relation });
+      else this.cb.onModel({ kind: "add", paletteKind: "done", ...rel });
+      return;
+    }
+    if (focus) this.pendingRename = { until: Date.now() + 5000, rename: rename && !UNNAMED_KINDS.has(kind) };
+    this.cb.onModel({ kind: "connectNew", sourceId: source, relation, paletteKind: kind, ...rel, ...(name !== undefined ? { name } : {}), ...(focus ? { focus: "node" as const } : {}) });
+  }
+
+  /**
+   * A quick-connect handle was clicked, or Alt+Arrow (`picker` false) or Alt+Shift+Arrow (`picker` true) was pressed (D151, D152): create the first
+   * item of the picker one grid step away in that direction, or open the picker there. A Sequence View lifeline gets a message to the nearest
+   * lifeline on that side (D154).
+   */
+  private createFromHandle(source: string, side: Side, picker: boolean): void {
+    const vm = this.vm;
+    const n = vm?.nodes.find((x) => x.id === source);
+    const box = this.scene.get(source)?.abs;
+    if (!vm || !n || !box || !hasHandles(vm, n) || !handleSides(n, box).includes(side)) return;
+    const locked = this.lockedProblem(source);
+    if (locked) { this.tools.notice(locked); return; }
+    const relation = handleRelation(vm.kind);
+    if (relation === "message") {
+      const lifelines = vm.nodes.filter((x) => x.shape === "lifeline" && x.resolved).flatMap((x) => { const b = this.scene.get(x.id)?.abs; return b ? [{ id: x.id, box: b }] : []; });
+      const to = nearestLifeline({ id: source, box }, lifelines, side);
+      if (to === undefined) { this.tools.notice("There is no other lifeline on that side; drag the handle to empty canvas to add one."); return; }
+      this.cb.onModel({ kind: "connect", sourceId: source, targetId: to, relation: "message" });
+      return;
+    }
+    if (relation !== "succession" && relation !== "transition") return;
+    const items = handlePickerItems(vm.kind, { shape: n.shape, ...(n.variant !== undefined ? { variant: n.variant } : {}) }, side);
+    const first = items[0];
+    if (!first) return;
+    const at = successorPlacement(box, side, defaultNodeSize(first.kind), GRID);
+    if (picker) {
+      this.cancelConnect();
+      const g: ConnGesture = { kind: "connect", source, relation, side, at, start: at, down: false, moved: true, sticky: false };
+      this.cg = g;
+      this.openQuickBar(g, at, items, relation);
+      return;
+    }
+    this.sendNewNode(source, relation, first.kind, at, true, true);
   }
 
   /** Remove the ghost line, the quick bar and the tip; nothing was written. */
@@ -1453,13 +1568,23 @@ export class SvgRenderer implements DiagramRenderer {
     this.repaintOverlay();
   }
 
+  /** The node whose handles show: the hovered one, or the one node selected with the keyboard (D152). */
+  private handleHost(): string | undefined {
+    if (this.handleNode !== undefined) return this.handleNode;
+    const vm = this.vm;
+    if (!vm || this.svg.hasAttribute("data-pointer") || this.selectedEdge !== undefined || this.ia.selection.length !== 1 || this.tool) return undefined;
+    const n = vm.nodes.find((x) => x.id === this.ia.selection[0]);
+    return n && hasHandles(vm, n) ? n.id : undefined;
+  }
+
   /** A press on a quick-connect handle starts a line that leaves from that side. */
   private beginHandle(p: Pt): boolean {
     const vm = this.vm;
-    const id = this.handleNode;
+    const id = this.handleHost();
     if (!vm || id === undefined) return false;
     const box = this.scene.get(id)?.abs;
-    const side = box ? sideAt(box, p, this.handleSize()) : undefined;
+    const n = vm.nodes.find((x) => x.id === id);
+    const side = box && n ? sideAt(box, p, this.handleSize(), handleSides(n, box)) : undefined;
     const relation = handleRelation(vm.kind);
     if (!side || !relation) return false;
     this.cg = { kind: "connect", source: id, relation, side, at: p, start: p, down: true, moved: false, sticky: false };
@@ -1501,9 +1626,11 @@ export class SvgRenderer implements DiagramRenderer {
     const f = (n: number) => String(Math.round(n * 100) / 100);
     let out = "";
     const g = this.cg;
-    if (!g && this.handleNode !== undefined) {
-      const box = this.scene.get(this.handleNode)?.abs;
-      if (box) for (const [side, b] of Object.entries(handleBoxesOf(box, this.handleSize()))) out += `<rect data-connect-handle="${side}" x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}" fill-opacity="0.85"${fill}${bg}/>`;
+    const host = g ? undefined : this.handleHost();
+    if (host !== undefined) {
+      const box = this.scene.get(host)?.abs;
+      const hn = vm.nodes.find((x) => x.id === host);
+      if (box && hn) for (const [side, b] of Object.entries(handleBoxesOf(box, this.handleSize())).filter(([s]) => handleSides(hn, box).includes(s as Side))) out += `<rect data-connect-handle="${side}" x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}" fill-opacity="0.85"${fill}${bg}/>`;
     }
     if (!g && this.selectedEdge !== undefined && this.reconnectable(this.selectedEdge)) {
       const pts = this.drawn.routes.get(this.selectedEdge)!;
@@ -1925,6 +2052,17 @@ export class SvgRenderer implements DiagramRenderer {
         break;
       }
       case "connectRelease": this.fire("pointerup", this.lastPoint); break;
+      case "handleClick": {
+        const box = this.scene.get(g.source)?.abs;
+        if (!box) throw new Error(`no node ${g.source}`);
+        this.fire("pointermove", this.pointOn(g.source), { buttons: 0 });
+        const hb = handleBoxesOf(box, this.handleSize())[g.side];
+        const at = { x: hb.x + hb.w / 2, y: hb.y + hb.h / 2 };
+        this.fire("pointermove", at, { buttons: 0 });
+        this.fire("pointerdown", at);
+        this.fire("pointerup", at);
+        break;
+      }
       case "quickBar": {
         if (g.item === undefined) {
           this.svg.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
