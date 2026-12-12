@@ -439,3 +439,118 @@ fn two_servers_on_one_workspace_exit_4() {
     a.stop();
     b.stop();
 }
+
+/// `sysml apply --ops` with the ops file `ops`, as the CLI user would run it.
+fn cli_apply(ws: &Ws, ops: &Value) -> (i32, Value) {
+    let f = ws.0.join("ops.json");
+    std::fs::write(&f, ops.to_string()).unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args(["apply", "--ops", f.to_str().unwrap(), "--format", "json"])
+        .args(["--workspace", ws.path()])
+        .env_remove("SYSML_SERVER_PID")
+        .env_remove("SYSML_WORKSPACE_TRUSTED")
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(f);
+    (
+        out.status.code().unwrap(),
+        serde_json::from_slice(&out.stdout).unwrap_or(Value::Null),
+    )
+}
+
+#[test]
+fn apply_through_an_attached_editor_is_one_transaction_on_the_open_buffer() {
+    let ws = Ws::new("apply-attached");
+    let unsaved = "package P {\n    part def A;\n    part def Unsaved;\n}\n";
+    let ed = Editor::start(&ws, true, Some(unsaved));
+    wait_record(&ws.0, ed.pid());
+    let (c, v) = cli_apply(
+        &ws,
+        &json!([
+            {"tool": "sysml_create_element", "args": {"owner": "P", "kind": "part def", "name": "Wheel"}},
+            {"tool": "sysml_create_element", "args": {"owner": "P::Wheel", "kind": "attribute", "name": "radius"}},
+        ]),
+    );
+    assert_eq!(c, 0, "{v}");
+    assert_eq!(v["data"]["written"], true);
+    assert_eq!(v["data"]["operations"].as_array().unwrap().len(), 2);
+    // One reverse request carries the whole transaction, planned on the unsaved buffer.
+    let seen = ed.reverse_seen.lock().unwrap().clone();
+    let plans: Vec<&Value> = seen
+        .iter()
+        .filter(|s| s["method"] == "sysml/applyPlan")
+        .collect();
+    assert_eq!(plans.len(), 1, "{seen:?}");
+    assert_eq!(plans[0]["params"]["tool"], "sysml/applyOps");
+    let disk = std::fs::read_to_string(ws.0.join("a.sysml")).unwrap();
+    assert!(
+        disk.contains("Unsaved") && disk.contains("part def Wheel") && disk.contains("radius"),
+        "{disk}"
+    );
+    ed.stop();
+}
+
+#[test]
+fn apply_failure_through_a_server_changes_nothing() {
+    let ws = Ws::new("apply-fail");
+    let ed = Editor::start(&ws, true, None);
+    wait_record(&ws.0, ed.pid());
+    let (c, v) = cli_apply(
+        &ws,
+        &json!([
+            {"tool": "sysml_create_element", "args": {"owner": "P", "kind": "part def", "name": "Wheel"}},
+            {"tool": "sysml_create_element", "args": {"owner": "P::Nope", "kind": "part", "name": "x"}},
+        ]),
+    );
+    assert_eq!(c, 1, "{v}");
+    assert_eq!(v["data"]["written"], false);
+    assert_eq!(v["data"]["failed"]["index"], 2);
+    assert!(ed
+        .reverse_seen
+        .lock()
+        .unwrap()
+        .iter()
+        .all(|s| s["method"] != "sysml/applyPlan"));
+    assert_eq!(std::fs::read_to_string(ws.0.join("a.sysml")).unwrap(), SRC);
+    ed.stop();
+}
+
+#[test]
+fn apply_through_a_server_without_an_editor_writes_to_disk_and_keeps_ids() {
+    let ws = Ws::new("apply-detached");
+    let ed = Editor::start(&ws, false, None);
+    wait_record(&ws.0, ed.pid());
+    let (c, v) = cli_apply(
+        &ws,
+        &json!([
+            {"tool": "sysml_create_element", "args": {"owner": "P", "kind": "part def", "name": "Wheel"}},
+            {"tool": "sysml_create_element", "args": {"owner": "P::Wheel", "kind": "attribute", "name": "radius"}},
+        ]),
+    );
+    assert_eq!(c, 0, "{v}");
+    let disk = std::fs::read_to_string(ws.0.join("a.sysml")).unwrap();
+    assert!(
+        disk.contains("part def Wheel") && disk.contains("radius"),
+        "{disk}"
+    );
+    assert!(ed.reverse_seen.lock().unwrap().is_empty());
+    ed.stop();
+    let ids = std::fs::read_to_string(ws.0.join(".sysml/ids.json")).unwrap();
+    assert!(ids.contains("Wheel") && ids.contains("radius"), "{ids}");
+}
+
+#[test]
+fn apply_with_two_servers_and_no_choice_exits_4() {
+    let ws = Ws::new("apply-two");
+    let a = Editor::start(&ws, true, None);
+    wait_record(&ws.0, a.pid());
+    let b = Editor::start(&ws, true, None);
+    wait_record(&ws.0, b.pid());
+    let (c, _) = cli_apply(
+        &ws,
+        &json!([{"tool": "sysml_get_element", "args": {"qualifiedName": "P"}}]),
+    );
+    assert_eq!(c, 4);
+    a.stop();
+    b.stop();
+}

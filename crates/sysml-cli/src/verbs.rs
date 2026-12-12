@@ -93,6 +93,27 @@ fn changes_of_plan(root: &Path, plan: &Value) -> Vec<Value> {
 /// unsaved buffers and lands in the editor; `None` means no server, run headless on disk.
 /// Several servers and no choice (`--pid`, `--prefer-dev`, `SYSML_SERVER_PID`), a server the CLI
 /// cannot reach, or a lost connection after the request was sent fail with exit 4.
+/// The live server to use (`Ok(Some)`), none (`Ok(None)`: run headless), or the exit-4 outcome
+/// when several servers match with no choice, or the one found cannot be reached.
+pub(crate) fn pick_server(
+    ws: &Path,
+    sel: &ServerSel,
+) -> Result<Option<(discovery::Record, PathBuf)>, Outcome> {
+    let root = server_root(ws);
+    match discovery::select(discovery::live_records(&root), sel.pid, sel.prefer_dev) {
+        Selection::None => Ok(None),
+        Selection::One(r) if r.socket.is_none() => Err(fail(
+            EXIT_SERVER,
+            format!(
+                "server not reachable from the CLI: pid {} has no socket (transport {})",
+                r.pid, r.transport
+            ),
+        )),
+        Selection::One(r) => Ok(Some((r, root))),
+        Selection::Unavailable(msg) => Err(fail(EXIT_SERVER, msg)),
+    }
+}
+
 fn via_server(
     ws: &Path,
     sel: &ServerSel,
@@ -100,20 +121,10 @@ fn via_server(
     input: &Value,
     dry_run: bool,
 ) -> Option<Outcome> {
-    let root = server_root(ws);
-    let rec = match discovery::select(discovery::live_records(&root), sel.pid, sel.prefer_dev) {
-        Selection::None => return None,
-        Selection::One(r) if r.socket.is_none() => {
-            return Some(fail(
-                EXIT_SERVER,
-                format!(
-                    "server not reachable from the CLI: pid {} has no socket (transport {})",
-                    r.pid, r.transport
-                ),
-            ))
-        }
-        Selection::One(r) => r,
-        Selection::Unavailable(msg) => return Some(fail(EXIT_SERVER, msg)),
+    let (rec, root) = match pick_server(ws, sel) {
+        Ok(None) => return None,
+        Ok(Some(x)) => x,
+        Err(o) => return Some(o),
     };
     let (r, plan) = match mcp::call_once(&rec, &root, tool, input.clone(), !dry_run) {
         Ok(v) => v,
