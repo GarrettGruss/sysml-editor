@@ -11,17 +11,16 @@ import type { ModelActions } from "./interactive.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 
 export function registerModelCommands(deps: { model: WorkspaceModel; reader?: { ready: Promise<void>; index: ModelReader }; actions: ModelActions; diagrams: DiagramEditorProvider; selection: () => readonly ModelNode[]; blockedReason?: (uri: string) => string | undefined }): vscode.Disposable[] {
+  /** The model the Model view shows: the server's with sysml.core rust (the TypeScript index is not built for it), else the TypeScript index. */
+  const view = (): { ready: Promise<void>; index: ModelReader } => deps.reader ?? { ready: deps.model.ready, index: deps.model.index };
   const elementOf = async (node?: ModelNode) => {
     const n = node ?? deps.selection()[0];
     if (!n) return undefined;
-    await deps.model.ready;
     // The node is the Model view's: resolve it in the model the view shows (the server's with sysml.core rust); the edit
     // service looks the element up again in its own index.
-    if (deps.reader) {
-      await deps.reader.ready;
-      return resolveNode(deps.reader.index, n);
-    }
-    return resolveNode(deps.model.index, n);
+    const v = view();
+    await v.ready;
+    return resolveNode(v.index, n);
   };
   const noElement = () => void showInfo("Select an element in the SysML tree first.");
   return [
@@ -36,7 +35,7 @@ export function registerModelCommands(deps: { model: WorkspaceModel; reader?: { 
       await deps.actions.rename({ element: el });
     }),
     registerCommand("sysml.findReplace", async () => {
-      await deps.model.ready;
+      await view().ready;
       if (!vscode.workspace.isTrusted) return void showWarning("Find and Replace in Model is not available in an untrusted workspace.");
       await deps.actions.findReplace();
     }),
@@ -76,9 +75,10 @@ export function registerModelCommands(deps: { model: WorkspaceModel; reader?: { 
       await deps.actions.editExpression({ element: el }, typeof text === "string" ? { text } : {});
     }),
     registerCommand("sysml.tree.duplicate", async (node?: ModelNode, selected?: readonly ModelNode[]) => {
-      await deps.model.ready;
+      const v = view();
+      await v.ready;
       const nodes = selected && selected.length > 1 && node && selected.some((n) => n.id === node.id) ? selected : node ? [node] : deps.selection();
-      const els = nodes.map((n) => resolveNode(deps.model.index, n)).filter((e): e is NonNullable<typeof e> => e !== undefined);
+      const els = nodes.map((n) => resolveNode(v.index, n)).filter((e): e is NonNullable<typeof e> => e !== undefined);
       if (!els.length) return noElement();
       await deps.actions.duplicate(els, { ask: true });
     }),
@@ -93,7 +93,7 @@ export function registerModelCommands(deps: { model: WorkspaceModel; reader?: { 
       await deps.actions.importPackage(el);
     }),
     registerCommand("sysml.tree.newFromTemplate", async (node?: ModelNode) => {
-      await deps.model.ready;
+      await view().ready;
       const n = node ?? deps.selection()[0];
       const folders = vscode.workspace.workspaceFolders;
       const dir = n && (n.kind === "folder" || n.kind === "file") ? (n.kind === "file" ? vscode.Uri.joinPath(vscode.Uri.parse(n.uri), "..") : vscode.Uri.parse(n.uri)) : folders?.[0]?.uri;
