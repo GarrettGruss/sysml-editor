@@ -71,6 +71,8 @@ export interface ItemVM {
   children: ItemVM[];
   canMoveUp: boolean;
   canMoveDown: boolean;
+  /** The requirement has a subject, its own or inherited from its definition. */
+  hasSubject?: boolean;
 }
 export interface ParagraphVM {
   kind: "paragraph";
@@ -153,6 +155,8 @@ export type Intent =
   | { type: "deleteSection"; qn: string }
   /** Add a part to a requirement (D117): a require or assume constraint (`expression` or asked), a stakeholder (`partUsage` or picked) or a framed concern. */
   | { type: "addRequirementPart"; qn: string; part: RequirementPartVM["part"]; expression?: string; partUsage?: string }
+  /** Add a subject or an attribute to a requirement (D168); the name is asked when absent. */
+  | { type: "addRequirementMember"; qn: string; member: "subject" | "attribute"; name?: string }
   /** Remove a part of a requirement (the member itself is deleted). */
   | { type: "removeRequirementPart"; qn: string }
   /** Choose the variant of a variation point of the configurations table's root (a usage); without `variant` the choice is cleared. */

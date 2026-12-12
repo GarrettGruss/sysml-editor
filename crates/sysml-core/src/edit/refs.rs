@@ -190,6 +190,51 @@ fn collide(edits: &[TextEdit]) -> bool {
     false
 }
 
+/// Widens the single-element import `need` for `target` to one wildcard import of its package, so later references to
+/// siblings of `target` reuse it instead of adding an import each. Keeps `need` when the package is unnamed, when another
+/// member of that package shares the target's name, or when the wildcard would change how an existing name in the
+/// importing package resolves. Once the wildcard exists the short name resolves, so it is never added twice.
+pub(super) fn widen_to_package_import(p: &Project, target: Eid, need: ImportNeed) -> ImportNeed {
+    let Some(owner) = p.ws.owner(target) else {
+        return need;
+    };
+    let oe = p.el(owner);
+    let Some(qn) = oe.qualified_name.clone() else {
+        return need;
+    };
+    if !matches!(oe.kind.as_str(), "package" | "library package") {
+        return need;
+    }
+    let name = p.el(target).name.clone();
+    if p.ws
+        .members(owner)
+        .any(|m| m != target && p.el(m).name.is_some() && p.el(m).name == name)
+    {
+        return need;
+    }
+    let wide = ImportNeed {
+        pkg: need.pkg,
+        text: format!("private import {qn}::*;"),
+    };
+    let Ok(edits) = import_edits(p, std::slice::from_ref(&wide)) else {
+        return need;
+    };
+    let Ok(texts) = p.validate(&edits) else {
+        return need;
+    };
+    let pe = p.el(need.pkg);
+    let within = Within {
+        eid: need.pkg,
+        qn: pe.qualified_name.clone(),
+        kind: pe.kind.clone(),
+    };
+    if check_resolution_preserved(p, &edits, &texts, Some(&within)).is_ok() {
+        wide
+    } else {
+        need
+    }
+}
+
 /// Insert `decls` into `owner` together with the import edits they need.
 pub(super) fn insert_with_imports(
     p: &Project,

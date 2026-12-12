@@ -28,10 +28,10 @@ export function foldersTests(c: Ctx): Test[] {
     assert.ok(n, `tree node ${l}`);
     return n;
   };
-  const waitFor = async (cond: () => boolean | Promise<boolean>, ms: number, what: string) => {
+  const waitFor = async (cond: () => boolean | Promise<boolean>, ms: number, what: string | (() => string | Promise<string>)) => {
     const end = performance.now() + ms;
     while (!(await cond())) {
-      if (performance.now() > end) assert.fail(`timed out waiting for: ${what}`);
+      if (performance.now() > end) assert.fail(`timed out waiting for: ${typeof what === "string" ? what : await what()}`);
       await sleep(50);
     }
   };
@@ -59,8 +59,19 @@ export function foldersTests(c: Ctx): Test[] {
     }
   };
   const withFolders = (fn: () => Promise<void>) => withFilter("elements", fn);
-  const setup = () => {
+  /** Indexed files under tmp-tree, apart from unsaved editors (which outlive their file on disk). */
+  const tmpTreeUris = () => {
+    const dirty = new Set(vscode.workspace.textDocuments.filter((d) => d.isDirty).map((d) => d.uri.toString()));
+    return api.model.index.uris().filter((u) => u.includes("/tmp-tree/") && !dirty.has(u));
+  };
+  /**
+   * Recreate tmp-tree. The previous test's tmp-tree may still be leaving the model: the Rust server reads the disk in another
+   * process, so a late folder event of the old tree, seen between the rm and the re-create, drops the new files too, and a
+   * wait for "m.sysml indexed" could be met by the old file still listed (#559). So the old files must be gone first.
+   */
+  const setup = async () => {
     rmSync(dir(), { recursive: true, force: true });
+    await waitFor(() => tmpTreeUris().length === 0, 20000, () => `the previous tmp-tree leaves the model (still: ${tmpTreeUris().join(", ")})`);
     mkdirSync(dir("empty"), { recursive: true });
     mkdirSync(dir("Nest", "deep"), { recursive: true });
     mkdirSync(dir("docs", "sub"), { recursive: true });
@@ -80,12 +91,31 @@ export function foldersTests(c: Ctx): Test[] {
         const vehicle = await find(file, "Vehicle");
         const source = (await kids(vehicle)).map(label);
         assert.ok(source.length > 1, "Vehicle has members");
+        // Checked against the model's current member order, not a snapshot: the model may still be taking in an earlier
+        // test's edit or revert (with the Rust core it arrives a round trip later), which no setting change undoes (#559).
+        type El = { name?: string; shortName?: string; members: El[] };
+        const memberOrder = (): string[] => {
+          const key = api.model.index.uris().find((u) => u.endsWith("/vehicle.sysml"));
+          const roots = key ? ((api.model.index.getDocument(key) as { model?: { roots: El[] } } | undefined)?.model?.roots ?? []) : [];
+          return (roots.find((r) => r.name === "Vehicle")?.members ?? []).map((m) => m.name ?? m.shortName ?? "").filter((n) => n);
+        };
+        const inSourceOrder = (labels: string[]): boolean => {
+          const order = memberOrder();
+          const shown = labels.filter((x) => order.includes(x));
+          let at = -1;
+          for (const l of shown) {
+            at = order.indexOf(l, at + 1);
+            if (at < 0) return false;
+          }
+          return shown.length > 1;
+        };
+        const isSorted = (l: string[]) => l.join() === [...l].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base", numeric: true })).join();
+        const state = async (what: string) =>
+          `${what}: tree ${(await kids(vehicle)).map(label).join(", ")}; model ${memberOrder().join(", ")}; first read ${source.join(", ")}; setting ${String(vscode.workspace.getConfiguration("sysml").get("tree.sort"))}`;
         await set("tree.sort", "alphabetical");
-        await waitFor(async () => (await kids(vehicle)).map(label).join() !== source.join(), 3000, "sorted");
-        const sorted = (await kids(vehicle)).map(label);
-        assert.deepStrictEqual(sorted, [...sorted].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base", numeric: true })));
+        await waitFor(async () => { const l = (await kids(vehicle)).map(label); return isSorted(l) && !inSourceOrder(l); }, 10000, () => state("sorted"));
         await set("tree.sort", "source");
-        await waitFor(async () => (await kids(vehicle)).map(label).join() === source.join(), 3000, "source order again");
+        await waitFor(async () => inSourceOrder((await kids(vehicle)).map(label)), 10000, () => state("source order again"));
         await set("tree.qualifiedNames", true);
         await waitFor(async () => label((await kids(vehicle))[0]!).startsWith("Vehicle::"), 3000, "qualified names");
         await set("tree.qualifiedNames", false);
@@ -99,7 +129,7 @@ export function foldersTests(c: Ctx): Test[] {
       }
     })],
     ["Elements view: workspace folder, folders before files sorted by name, excluded folders hidden, empty folders marked", withFolders(async () => {
-      setup();
+      await setup();
       try {
         await waitFor(() => indexed("Nest/deep/m.sysml") && indexed("a.sysml") && indexed("b.sysml"), 20000, "the files are indexed");
         const roots = await kids();
@@ -191,7 +221,7 @@ export function foldersTests(c: Ctx): Test[] {
       }
     })],
     ["Elements view: creating and deleting folders refreshes only the parent node, and a deleted folder takes its files out of the model", withFolders(async () => {
-      setup();
+      await setup();
       const fired: unknown[] = [];
       const sub = api.provider.onDidChangeTreeData((e) => fired.push(e));
       try {
@@ -251,7 +281,7 @@ export function foldersTests(c: Ctx): Test[] {
       }
     }],
     ["Diagrams view: a diagram is a leaf with its kind, opens in the diagram editor, and folders without diagrams are marked 'no diagrams'", withFilter("diagrams", async () => {
-      setup();
+      await setup();
       writeFileSync(dir("Nest", "deep", "d.sysmld"), JSON.stringify({ version: 1, kind: "interconnection", root: "Deep", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "Deep" }], edges: [] }, null, 2) + "\n");
       writeFileSync(dir("Nest", "deep", "bad.sysmld"), "not json at all");
       try {
@@ -309,7 +339,7 @@ export function foldersTests(c: Ctx): Test[] {
       }
     })],
     ["Targeted refresh: a created and a deleted .sysml file in an expanded folder fire the folder object the tree handed out, not a full refresh", withFolders(async () => {
-      setup();
+      await setup();
       const events: unknown[] = [];
       let targetedFires = 0;
       const sub = api.provider.onDidChangeTreeData((e) => {
@@ -342,7 +372,7 @@ export function foldersTests(c: Ctx): Test[] {
       }
     })],
     ["Targeted refresh: a new .sysmld in an expanded folder of the Diagrams view fires handed-out folder objects, not a full refresh", withFilter("diagrams", async () => {
-      setup();
+      await setup();
       const diagram = JSON.stringify({ version: 1, kind: "interconnection", root: "Deep", sources: ["m.sysml"], nodes: [], edges: [] });
       writeFileSync(dir("Nest", "deep", "d.sysmld"), diagram);
       const events: unknown[] = [];
@@ -374,7 +404,7 @@ export function foldersTests(c: Ctx): Test[] {
     })],
     ["Elements view: a folder with no .sysml file below it expands to dimmed subfolders", withFolders(async () => {
       // The fixture workspace has models, so the rule is exercised on a folder with none below it (tmp-tree/docs); the workspace root itself is covered by a unit test with an empty index.
-      setup();
+      await setup();
       try {
         await waitFor(() => indexed("a.sysml"), 20000, "files indexed");
         const tmp = await find((await kids())[0]!, "tmp-tree");
@@ -389,7 +419,7 @@ export function foldersTests(c: Ctx): Test[] {
       }
     })],
     ["Diagrams view: folders that have no diagrams below them are shown with their subfolders, marked 'no diagrams'", withFilter("diagrams", async () => {
-      setup();
+      await setup();
       try {
         const root = (await kids())[0]!;
         await waitFor(async () => (await kids(root)).some((n) => label(n) === "tmp-tree"), 20000, "tmp-tree is listed");
@@ -405,7 +435,7 @@ export function foldersTests(c: Ctx): Test[] {
       }
     })],
     ["New SysML File: from a folder's context menu it is created in that folder, and the title bar offers it in the Elements view", withFolders(async () => {
-      setup();
+      await setup();
       try {
         await waitFor(() => indexed("a.sysml"), 20000, "files indexed");
         const root = (await kids())[0]!;
@@ -429,7 +459,7 @@ export function foldersTests(c: Ctx): Test[] {
       }
     })],
     ["Search: a query filters the Elements view to the path to matching elements, expanded, including folders never opened; selecting a match works as usual", withFolders(async () => {
-      setup();
+      await setup();
       let expandedTmp: ModelNode | undefined;
       try {
         await waitFor(() => indexed("Nest/deep/m.sysml"), 20000, "m.sysml indexed");
@@ -494,7 +524,7 @@ export function foldersTests(c: Ctx): Test[] {
       // once the folders are reported and the earlier re-reads are done, the Refresh command (a full scan of the workspace) makes the
       // tree read the disk.
       await waitFor(() => api.provider.pendingFolderRescans === 0, 30000, "earlier folder re-reads are done");
-      setup();
+      await setup();
       writeFileSync(dir("Nest", "deep", "state-one.sysmld"), JSON.stringify({ version: 1, kind: "stateTransition", root: "Deep", sources: ["m.sysml"], nodes: [], edges: [] }));
       try {
         await waitFor(() => indexed("Nest/deep/m.sysml"), 20000, "m.sysml indexed");
@@ -561,7 +591,7 @@ export function foldersTests(c: Ctx): Test[] {
       assert.strictEqual(api.provider.ioCalls, before, "no search or directory read while idle");
     })],
     ["All view: switching shows subfolders, then .sysml files, then diagrams; a diagram opens from it; empty folders are marked; search matches elements, files and diagrams", withFilter("all", async () => {
-      setup();
+      await setup();
       mkdirSync(dir("vacant")); // "empty" may still be indexed with the previous test's new file for a while, so a folder of our own is checked
       writeFileSync(dir("Nest", "deep", "d.sysmld"), JSON.stringify({ version: 1, kind: "interconnection", root: "Deep", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "Deep" }], edges: [] }, null, 2) + "\n");
       try {

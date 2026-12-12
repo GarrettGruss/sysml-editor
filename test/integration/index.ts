@@ -498,13 +498,25 @@ export async function run(): Promise<void> {
     }],
     ["the Model view and the Properties view read the server's model: no TypeScript index is built (sysml.core rust)", async () => {
       if (process.env.SYSML_EXPECT_CORE !== "rust") return;
-      const api2 = api as TestApi & { serverIndex?: unknown; model: { indexBuilt?: boolean } };
+      const api2 = api as TestApi & { serverIndex?: unknown; model: { indexBuilt?: boolean }; indexBuilds?(): number };
       assert.ok(api2.serverIndex, "the server's model mirror is on");
       const car = api.provider.getChildren(await rootOf("Vehicle")).find((n) => labelOf(n) === "Car")!;
       const engine = api.provider.getChildren(car)[0]!;
       api.properties.select(engine);
       await waitFor(() => JSON.stringify(api.properties.state() ?? null).includes("engine"), 3000, "the Properties view shows engine");
       assert.strictEqual(api2.model.indexBuilt, false, "browsing the Model view and the Properties view built the TypeScript ModelIndex");
+      assert.strictEqual(api2.indexBuilds?.(), 0, "the TypeScript ModelIndex build counter stays 0 (sysml.core rust)");
+      // The Markdown preview resolves a linked diagram against the server's model too (#622).
+      const md = path.join(folder.fsPath, "tmp-rust-preview.md");
+      writeFileSync(md, "# Notes\n\n[Ports](ports-general.sysmld)\n");
+      try {
+        await eventually(async () => {
+          const html = String(await vscode.commands.executeCommand("markdown.api.render", await vscode.workspace.openTextDocument(md)));
+          assert.ok(html.includes('class="sysml-diagram"') && html.includes("data-sysml-vm="), `the diagram is drawn from the server's model: ${html.slice(0, 400)}`);
+        }, "the Markdown preview resolves the diagram", 30_000);
+        assert.strictEqual(api2.model.indexBuilt, false, "rendering a Markdown preview built the TypeScript ModelIndex");
+        assert.strictEqual(api2.indexBuilds?.(), 0, "the TypeScript ModelIndex build counter stays 0 after a preview render (sysml.core rust)");
+      } finally { rmSync(md, { force: true }); }
     }],
     ["channel contract: every tool gives identical text over Language Model Tools and MCP", async () => {
       await api.agent.apply();
