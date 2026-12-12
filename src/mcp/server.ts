@@ -8,7 +8,7 @@ import type { AddressInfo } from "node:net";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { CallToolRequestSchema, GetPromptRequestSchema, ListPromptsRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import { callTool, toolDefinitions, type ToolContext } from "../agent-tools/index.js";
+import { callTool, toolDefinitions, type ToolContext, type ToolResult } from "../agent-tools/index.js";
 import { SKILLS } from "../skills/bundle.generated.js";
 import { SERVER_INSTRUCTIONS } from "../skills/instructions.js";
 import { removeDiscoveryFile, writeDiscoveryFile } from "./discovery.js";
@@ -19,6 +19,8 @@ const MAX_BODY = 1_000_000;
 export interface McpServerOptions {
   /** Called per tool call, so handlers always see the current model. */
   context: () => ToolContext;
+  /** Runs a tool call instead of the in-process handlers (`sysml.core` rust routes model tools to the server). */
+  call?: (name: string, input: object) => Promise<ToolResult>;
   /** Workspace folder paths; a discovery entry is written for each on start and removed on stop. */
   workspaces?: string[];
   /** Receives internal error detail (responses carry only a generic message). Default: discard. */
@@ -71,7 +73,7 @@ function createProtocolServer(opts: McpServerOptions): Server {
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     let r;
     try {
-      r = await callTool(req.params.name, req.params.arguments, opts.context());
+      r = opts.call ? await opts.call(req.params.name, (req.params.arguments ?? {}) as object) : await callTool(req.params.name, req.params.arguments, opts.context());
     } catch (e) {
       (opts.log ?? (() => {}))(`MCP tool call failed: ${e instanceof Error ? (e.stack ?? e.message) : String(e)}`);
       throw new Error("Internal error");
