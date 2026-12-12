@@ -70,4 +70,11 @@ package DoDAF {
         doc /* DoDAF OV-1 graphic. */
         attribute path : String;
     }
+
+    /* Marks a view as intentionally empty, with the reason; the plan reports the reason instead of a gap. Annotate any element under the architecture root: @IntentionallyEmpty { viewId = "OV-4"; reason = "No organizations: the system is operated by one team."; } */
+    metadata def IntentionallyEmpty {
+        doc /* DoDAF view left empty on purpose. */
+        attribute viewId : String;
+        attribute reason : String;
+    }
 }

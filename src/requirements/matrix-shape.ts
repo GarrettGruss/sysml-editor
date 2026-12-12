@@ -29,6 +29,8 @@ export interface MatrixRow {
   verifiedBy: MatrixLink[];
   /** Requirement rows only. */
   status?: MatrixStatus;
+  /** Values of the attribute columns (`MatrixVM.attributeColumns`): the requirement's redefined value, else the definition default. A column without a value is absent. Left out when there are none. */
+  attributes?: Record<string, string>;
   editable: boolean;
 }
 
@@ -45,6 +47,8 @@ export interface MatrixSummary {
 export interface MatrixVM {
   rows: MatrixRow[];
   summary: MatrixSummary;
+  /** Attributes declared on the requirements' definitions (union over the rows, in declaration order). Left out when there are none. */
+  attributeColumns?: string[];
 }
 
 export type MatrixFilter = "all" | "gaps" | MatrixStatus;
