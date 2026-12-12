@@ -282,6 +282,14 @@ fn parity_with_typescript_planner() {
                 .delete_impact(id, &[])
                 .map(|r| serde_json::to_value(r).unwrap())
                 .unwrap_or(Value::Null);
+            // The two counts for the editor's confirmation (ownedCount, deletedWith) are not in the TypeScript report.
+            let mut mine = mine;
+            if let Some(o) = mine["direct"].as_object_mut() {
+                o.remove("ownedCount");
+            }
+            if let Some(o) = mine["indirect"].as_object_mut() {
+                o.remove("deletedWith");
+            }
             if mine == *expect {
                 s.same_plan += 1;
             } else {

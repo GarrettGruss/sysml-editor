@@ -91,7 +91,7 @@ export type ApplyOutcome = { ok: true; unsaved?: string[] } | { ok: false; stale
 /** What `ModelService` needs from its environment; the VS Code implementation is in `vscode-host.ts`. */
 export interface ModelHost {
   readonly index: ModelIndex;
-  /** What targets were read from (the server's model with `sysml.core` rust, whose TypeScript index may not be built); defaults to `index`. */
+  /** What the service reads when it is set (the server's model with `sysml.core` rust, where the TypeScript index is never built). */
   readonly reader?: ModelReader;
   /** Make the index reflect the open editors, and wait until syntax details have settled. */
   sync(): Promise<void>;
@@ -255,12 +255,8 @@ export class ModelService {
   constructor(private readonly host: ModelHost, private readonly logger: Logger = noopLogger) {}
 
   private get index(): ModelIndex {
-    return this.host.index;
-  }
-
-  /** Where `fresh` finds an element again: the model the target came from. */
-  private get reading(): ModelReader {
-    return this.host.reader ?? this.host.index;
+    // With a server reader the TypeScript planners are not used (the server plans), so only its read methods are called.
+    return (this.host.reader ?? this.host.index) as ModelIndex;
   }
 
   /** Operations that were queued or are running, by the method that queued them (for hang diagnostics). */
@@ -282,14 +278,26 @@ export class ModelService {
     return r;
   }
 
+  /**
+   * Whether a name not yet written anywhere resolves from `el` by walking the owner scopes (`G::v` for `v` in `G::w`). The server's
+   * reader only knows names the server resolved for text that exists, so a name about to be written needs this.
+   */
+  private nameInScope(name: string, el: Element): boolean {
+    if (this.index.findByQualifiedName(name).length) return true;
+    for (let o = el.owner; o; o = o.owner) {
+      if (o.qualifiedName !== undefined && this.index.findByQualifiedName(`${o.qualifiedName}::${name.replace(/\./g, "::")}`).length) return true;
+    }
+    return false;
+  }
+
   /** The element as it is in the current model (it may have been re-parsed since the caller read it). */
   private fresh(el: Element): Element | undefined {
-    const state = this.reading.getDocument(el.uri);
+    const state = this.index.getDocument(el.uri);
     if (!state) return undefined;
     let root = el;
     while (root.owner) root = root.owner;
     if (state.model.roots.includes(root)) return el;
-    if (el.qualifiedName !== undefined) return this.reading.findByQualifiedName(el.qualifiedName).find((x) => x.kind === el.kind && x.uri === el.uri);
+    if (el.qualifiedName !== undefined) return this.index.findByQualifiedName(el.qualifiedName).find((x) => x.kind === el.kind && x.uri === el.uri);
     // An unnamed element of another model of the same text (the Rust server's mirror, #536): the one declared at the same place.
     if (state.text === undefined) return undefined;
     const at = (list: readonly Element[]): Element | undefined => {
@@ -513,7 +521,7 @@ export class ModelService {
     if (!t.context) return undefined;
     // A target built from another model of the same text (the server's mirror, #536) is looked up in this index: the walk compares by identity.
     const element = this.fresh(t.element) ?? t.element, context = this.fresh(t.context) ?? t.context;
-    const via = inheritedVia(this.reading, element, context);
+    const via = inheritedVia(this.index, element, context);
     if (!via) return undefined;
     const from = via.declaredIn;
     const def = from.name ?? from.kind;
@@ -815,7 +823,7 @@ export class ModelService {
               if (raw === undefined) continue;
               const refs = raw.split(",").map((x) => x.trim()).filter((x) => x !== "");
               if (refs.join(",") === cur.join(",")) continue;
-              const unresolved = refs.find((r) => this.index.resolve(r, el) === undefined && (el.owner ? this.index.resolve(r, el.owner) : undefined) === undefined && !inheritedPath(this.index, el, r));
+              const unresolved = refs.find((r) => this.index.resolve(r, el) === undefined && (el.owner ? this.index.resolve(r, el.owner) : undefined) === undefined && !inheritedPath(this.index, el, r) && !this.nameInScope(r, el));
               if (unresolved !== undefined) return fail(`'${unresolved}' does not resolve to a feature; nothing was changed.`);
               ops.push({ op, id, refs });
             }
@@ -1102,14 +1110,14 @@ export class ModelService {
   }
 
   /** `message [name] [of T] from a to b;` in the interaction `owner`, after its last message. */
-  addMessage(owner: Element, from: string, to: string, spec: { name?: string; itemType?: string } = {}, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
+  addMessage(owner: Element, from: string, to: string, spec: { name?: string; itemType?: string; /** `to` is a part to create in the same edit. */ newPart?: boolean } = {}, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
     return this.statementIn(owner, "message", (o) => {
-      const ms: MessageSpec = { ...(spec.name !== undefined && spec.name !== "" ? { name: spec.name } : {}) };
+      const ms: MessageSpec = { ...(spec.name !== undefined && spec.name !== "" ? { name: spec.name } : {}), ...(spec.newPart ? { newPart: true } : {}) };
       if (spec.itemType !== undefined && spec.itemType.trim() !== "") {
         const t = this.index.findByQualifiedName(spec.itemType.trim())[0] ?? this.index.resolve(spec.itemType.trim(), o);
         ms.itemType = t ?? spec.itemType.trim();
       }
-      if (this.srv) return this.srv({ op: "addMessage", owner: ref(o), from, to, ...(ms.name ? { name: ms.name } : {}), ...(ms.itemType ? { itemType: endOf(ms.itemType as Element | string) } : {}) });
+      if (this.srv) return this.srv({ op: "addMessage", owner: ref(o), from, to, ...(ms.newPart ? { newPart: true } : {}), ...(ms.name ? { name: ms.name } : {}), ...(ms.itemType ? { itemType: endOf(ms.itemType as Element | string) } : {}) });
       return planAddMessage(this.index, o, from, to, ms);
     }, opts, "Add message");
   }
@@ -1172,8 +1180,10 @@ export class ModelService {
       const findOwner = () => (ownerQn !== undefined ? this.index.findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.index.findByQualifiedName(ownerQn)[0] : this.fresh(owner));
       const label = `Add ${kind} and ${relation}`;
       // Looked up again on every apply, so a redo does not use elements of an older index.
-      const locateNode = () => findOwner()?.members.find((m) => m.name === name);
-      const locateStmt = () => (name === "" ? undefined : findOwner()?.members.find((m) => m.kind === relation && m.ends.some((e) => e.trim() === name)));
+      // `done` is the action's one final node (virtual, no declaration): the line is found by what is new.
+      const isDone = kind === "done";
+      const locateNode = () => (isDone ? (findOwner() ? virtualNode(findOwner()!, "done") : undefined) : findOwner()?.members.find((m) => m.name === name));
+      const locateStmt = () => (name === "" || isDone ? undefined : findOwner()?.members.find((m) => m.kind === relation && m.ends.some((e) => e.trim() === name)));
       return this.run(
         async () => {
           const o = findOwner();
@@ -1182,7 +1192,7 @@ export class ModelService {
           if (typeof src === "string") return fail(src);
           pre.clear();
           for (const m of o.members) pre.set(sig(m), (pre.get(sig(m)) ?? 0) + 1);
-          name = opts.name ?? freeNodeName(this.index, o, kind);
+          name = isDone ? "done" : opts.name ?? freeNodeName(this.index, o, kind);
           const p = this.srv ? await this.srv({ op: "addConnectedNode", owner: ref(o), source: endOf(src), kind, relation, name }) : planAddConnectedNode(this.index, o, src, kind, relation, name);
           named = p.ok ? p.namedNodes ?? [] : [];
           return p;
@@ -1352,7 +1362,7 @@ export class ModelService {
    * layer decides whether the pair is valid; connect, flow, succession and transition go in the nearest common owner.
    */
   relate(source: Element, target: Element, kind: RelationshipKind, origin?: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } }): Promise<OpResult> {
-    const entry = relationshipKinds(this.index, source, target, { deep: true }).find((k) => k.kind === kind);
+    const entry = relationshipKinds(this.index, source, target, { deep: !this.srv }).find((k) => k.kind === kind);
     if (!entry) return Promise.resolve({ ok: false, reason: `Unknown relationship kind ${kind}.` });
     if (!entry.valid) return Promise.resolve({ ok: false, reason: entry.reason ?? `A ${kind} is not valid for this pair.` });
     const isReq = (e: Element) => e.kind === "requirement" || e.kind === "requirement def";
