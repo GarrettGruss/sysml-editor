@@ -15,9 +15,21 @@ const MODEL = `package P {
 }`;
 
 /** With the Rust core every model edit is planned by the server: the service sends an operation and never plans in TypeScript. */
-function setup() {
+function setup(strict = false) {
   const host = new FakeHost();
   host.addDocument(U, MODEL);
+  // As `ServerIndex` does: the service reads through a reader that has no `withTexts`, `setDocument` or planning support.
+  if (strict) {
+    const ix = host.index;
+    const allowed = new Set(["uris", "getDocument", "onDidChange", "resolve", "resolveAll", "findByQualifiedName", "isReadOnly", "settled", "pendingDetails", "revision", "textOf", "referencesInto"]);
+    (host as { reader?: unknown }).reader = new Proxy({}, {
+      get: (_t, k) => {
+        if (typeof k !== "string" || !allowed.has(k)) throw new Error(`the reader has no ${String(k)}`);
+        const v = (ix as unknown as Record<string, unknown>)[k];
+        return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(ix) : v;
+      },
+    });
+  }
   const sent: (ServerIntent | ServerIntent[])[] = [];
   host.serverPlan = async (op) => {
     sent.push(op);
@@ -29,8 +41,8 @@ function setup() {
 const ops = (s: (ServerIntent | ServerIntent[])[]): string[] => s.map((o) => (Array.isArray(o) ? o.map((x) => x.op).join("+") : o.op));
 
 describe("rust core routing", () => {
-  test("every intent group goes to model/plan", async () => {
-    const { svc, sent, q } = setup();
+  test.each([false, true])("every intent group goes to model/plan (reader without withTexts: %s)", async (strict) => {
+    const { svc, sent, q } = setup(strict);
     const v = q("P::v"), w = q("P::w"), car = q("P::Car"), veh = q("P::Vehicle"), a1 = q("P::A::a1"), a2 = q("P::A::a2"), r1 = q("P::R1"), s1 = q("P::S::s1");
     await svc.rename({ element: v }, "x"); // edit
     await svc.deleteElement({ element: v });
@@ -72,6 +84,24 @@ describe("rust core routing", () => {
       "satisfy", "verify", "derivation", "addStateAction", "nest", "moveMember", "duplicate", "exportPackage", "importPackage",
       "addRequirementConstraint", "createVariation", "setVariation", "addParagraph", "addSection", "create", "findReplace", "convert", "reverse",
     ]);
+  });
+
+  test("relate plans every kind on the server and never needs the reader's texts", async () => {
+    const { svc, sent, q } = setup(true);
+    const [v, w, car, veh, r1] = [q("P::v"), q("P::w"), q("P::Car"), q("P::Vehicle"), q("P::R1")];
+    const a1 = q("P::A::a1"), a2 = q("P::A::a2"), s1 = q("P::S::s1");
+    await svc.relate(car, veh, "specialization");
+    await svc.relate(v, w, "subsetting");
+    await svc.relate(v, w, "dependency");
+    await svc.relate(v, w, "allocate");
+    await svc.relate(r1, v, "satisfy");
+    await svc.relate(r1, v, "verify");
+    await svc.relate(v, w, "connection");
+    await svc.relate(v, w, "binding");
+    await svc.relate(a1, a2, "succession");
+    await svc.relate(s1, s1, "transition");
+    expect(sent.length).toBeGreaterThan(5);
+    expect(ops(sent)[0]).toBe("specialize");
   });
 
   test("a feature a usage inherits is not changed from the usage, and the server is not asked", async () => {
