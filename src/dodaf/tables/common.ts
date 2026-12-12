@@ -1,5 +1,5 @@
 /** Helpers shared by the table builders. No `vscode` import. */
-import type { Element, ModelIndex } from "../../model/index.js";
+import type { Element, ModelReader } from "../../model/index.js";
 import { annotationNames, DODAF_PACKAGE, isRefUsage } from "../library.js";
 import { UAF_TO_DODAF } from "../mapping.js";
 
@@ -21,13 +21,13 @@ export function isElementLike(e: Element): boolean {
   return e.kind !== "metadata" && e.kind !== "doc" && e.kind !== "comment" && e.kind !== "import" && (e.isUsage || e.isDefinition || e.kind === "package");
 }
 
-function libraryName(index: ModelIndex, name: string, from: Element): string | undefined {
+function libraryName(index: ModelReader, name: string, from: Element): string | undefined {
   const r = index.resolve(name, from);
   return r && r.name && r.qualifiedName === `${DODAF_PACKAGE}::${r.name}` ? r.name : undefined;
 }
 
 /** The DoDAF library names (`Capability`, ...) `el` is annotated with, in written order, without duplicates. */
-export function dodafNames(index: ModelIndex, el: Element): string[] {
+export function dodafNames(index: ModelReader, el: Element): string[] {
   const out: string[] = [];
   for (const n of annotationNames(index, el)) {
     const r = libraryName(index, n, el);
@@ -49,7 +49,7 @@ export function sortByName(els: Element[]): Element[] {
 }
 
 /** Elements under `root` (including it) annotated with the DoDAF definition `name`, sorted by qualified name. */
-export function annotated(index: ModelIndex, root: Element, name: string): Element[] {
+export function annotated(index: ModelReader, root: Element, name: string): Element[] {
   const els = descendants(root).filter((e) => isElementLike(e));
   const own = els.filter((e) => dodafNames(index, e).includes(name));
   // A usage typed by a tagged definition counts as tagged (#193).
@@ -61,12 +61,12 @@ export function annotated(index: ModelIndex, root: Element, name: string): Eleme
 }
 
 /** The DoDAF 2.02 term for the first DoDAF annotation of `el`, or empty. */
-export function dodafKind(index: ModelIndex, el: Element): string {
+export function dodafKind(index: ModelReader, el: Element): string {
   const n = dodafNames(index, el)[0];
   return n ? (UAF_TO_DODAF.find((u) => u.uaf === n)?.dodaf ?? n) : "";
 }
 
-function textOf(index: ModelIndex, e: Element): string {
+function textOf(index: ModelReader, e: Element): string {
   return index.getDocument(e.uri)?.text.slice(e.range.start.offset, e.range.end.offset) ?? "";
 }
 
@@ -79,13 +79,13 @@ function unquote(v: string): string {
  * The value of attribute `attr` written in `el`'s source (`attr = "v";` in a metadata body, or
  * `attribute attr = v;`). Values are not in the model, so this reads the text. Undefined when absent.
  */
-export function attributeValue(index: ModelIndex, el: Element, attr: string): string | undefined {
+export function attributeValue(index: ModelReader, el: Element, attr: string): string | undefined {
   const m = new RegExp(`(?:^|[\\s{;])${attr}\\s*(?::[^=;{}]*)?=\\s*("(?:[^"\\\\]|\\\\.)*"|'[^']*'|[^;}]+)`).exec(textOf(index, el));
   return m ? unquote(m[1]!) : undefined;
 }
 
 /** The owned `@Name { ... }` metadata member of `el` for DoDAF definition `name`. */
-export function metadataMember(index: ModelIndex, el: Element, name: string): Element | undefined {
+export function metadataMember(index: ModelReader, el: Element, name: string): Element | undefined {
   for (const m of el.members) {
     if (m.kind !== "metadata" || m.uri !== el.uri) continue;
     const t = /^(?:@|metadata\b)\s*(?:[^\s;{}:]+\s*(?::|typed\s+by)\s*)?((?:[^\s;{}:]|::)+)/.exec(textOf(index, m));
@@ -99,7 +99,7 @@ export function doc(el: Element): string {
 }
 
 /** `el`'s own documentation, or for a usage the documentation of the first definition it is typed by that has any (#587). */
-export function docOrDefinition(index: ModelIndex, el: Element): string {
+export function docOrDefinition(index: ModelReader, el: Element): string {
   const own = doc(el);
   if (own || !el.isUsage) return own;
   for (const t of el.typeNames) {

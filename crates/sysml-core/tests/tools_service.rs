@@ -233,3 +233,29 @@ fn dodaf_av2_lists_attributes_system_flows_and_takes_a_title() {
         "{doc}"
     );
 }
+
+#[test]
+fn a_second_subject_is_refused_with_the_typescript_wording() {
+    let p = project(
+        "package M {\n  part def V;\n  use case def U { subject s : V; }\n  requirement def R { subject s : V; }\n  requirement r : R;\n}\n",
+    );
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let text = |owner: &str| {
+        let out = call(
+            &ctx,
+            "sysml_create_element",
+            &json!({"owner": owner, "kind": "subject", "name": "other", "type": "V"}),
+        );
+        assert!(out.result.is_error);
+        out.result.text
+    };
+    assert!(text("M::U").starts_with("use case def 'U' already has a subject; a use case has one."));
+    assert!(text("M::R")
+        .starts_with("requirement def 'R' already has a subject; a requirement has one."));
+    assert!(text("M::r").starts_with(
+        "requirement 'r' inherits a subject from its definition; change the definition."
+    ));
+}

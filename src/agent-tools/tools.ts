@@ -97,6 +97,12 @@ interface TreeNode {
   type?: string;
   /** The supertypes (`:>`) of a definition or usage, as written. */
   specializes?: readonly string[];
+  /** An unnamed statement read as text, such as `connect a to b`. */
+  summary?: string;
+  /** The item types a flow carries. */
+  items?: string[];
+  /** The metadata applied to the element (`#Tag`, `@Annotation`). */
+  metadata?: string[];
   children?: TreeNode[];
   childCount?: number;
   truncated?: boolean;
@@ -116,7 +122,39 @@ function treeNode(index: ModelIndex, e: Element): TreeNode {
   }
   if (t) n.type = t;
   if (e.specializes.length) n.specializes = e.specializes;
+  if (e.qualifiedName === undefined) {
+    const summary = statementSummary(e.kind, e.ends, e.payloadTypes ?? []);
+    if (summary) n.summary = summary;
+    if (e.kind === "flow" && e.payloadTypes?.length) n.items = [...e.payloadTypes];
+  }
+  if (e.kind !== "metadata") {
+    const names = annotationNames(index, e);
+    if (names.length) n.metadata = names;
+  }
   return n;
+}
+
+/** An unnamed relationship statement read as text: `connect a to b`, `satisfy R by s`, ... */
+function statementSummary(kind: string, ends: readonly string[], items: readonly string[]): string | undefined {
+  if (ends.length !== 2) return undefined;
+  const [a, b] = ends;
+  switch (kind) {
+    case "connect":
+    case "connection":
+      return `connect ${a} to ${b}`;
+    case "interface":
+      return `interface ${a} to ${b}`;
+    case "flow":
+      return items.length ? `flow of ${items.join(", ")} from ${a} to ${b}` : `flow from ${a} to ${b}`;
+    case "satisfy":
+      return `satisfy ${a} by ${b}`;
+    case "allocation":
+      return `allocate ${a} to ${b}`;
+    case "bind":
+      return `bind ${a} = ${b}`;
+    default:
+      return undefined;
+  }
 }
 
 function closestPrefixMessage(index: ModelIndex, qn: string): string {
@@ -146,7 +184,7 @@ const getElementTree: ToolDefinition = {
     `\`depth\` is the number of levels returned (root level counts as 1; default ${DEFAULT_DEPTH}, max ${MAX_DEPTH}). ` +
     "A node cut off by the depth limit has `truncated: true` and `childCount`; request that node's qualifiedName as `root` to go deeper. " +
     `At most ${NODE_CAP} nodes are returned; if that cap is hit the result says so, then request a subtree. ` +
-    "Imports, comments and documentation are not shown. Elements without a name have a `locator` (owner, kind, ends) instead of a qualifiedName. " +
+    "Imports, comments and documentation are not shown. Elements without a name have a `locator` (owner, kind, ends) instead of a qualifiedName. A `summary` reads such a statement as text (`connect a to b`, `flow of Fuel from a to b`, `satisfy R by s`, `allocate a to b`, `bind a = b`), and `items` lists the item types a flow carries. `metadata` lists the metadata applied to an element (`#Tag` and `@Annotation`). " +
     "`type` is the type of a usage or the metadata type of a metadata usage; `specializes` lists the supertypes (`:>`). Returns JSON: { nodes: [{ qualifiedName, kind, name, type?, specializes?, children? }] }.",
   inputSchema: {
     type: "object",
