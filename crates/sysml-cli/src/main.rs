@@ -1,6 +1,8 @@
 //! The `sysml` command line tool (D134: JSON envelope, exit codes, help with examples).
 
+mod apply_cmd;
 mod args;
+mod check_cmd;
 mod commands;
 mod discovery;
 mod envelope;

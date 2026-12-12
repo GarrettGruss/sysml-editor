@@ -43,6 +43,8 @@ pub fn run(cli: &Cli) -> i32 {
             max_diagnostics,
             ..
         } => validate(&ws, paths, *fail_on, rule, *max_diagnostics),
+        Command::Check { files, dodaf } => crate::check_cmd::run(&ws, files, *dodaf),
+        Command::Apply { ops, server } => crate::apply_cmd::run(&ws, ops, server),
         Command::Format {
             files,
             check,

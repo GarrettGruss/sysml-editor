@@ -34,7 +34,8 @@
         "severity": { "$ref": "#/$defs/Severity" },
         "code": { "type": "string", "minLength": 1 },
         "message": { "type": "string" },
-        "elementId": { "$ref": "#/$defs/ElementId" }
+        "elementId": { "$ref": "#/$defs/ElementId" },
+        "hint": { "type": "string", "description": "How to fix the problem; set by `check` and `apply`." }
       },
       "examples": [
         { "file": "model/vehicle.sysml", "range": { "start": { "line": 4, "character": 2 }, "end": { "line": 4, "character": 9 } }, "severity": "error", "code": "syntax", "message": "mismatched input '}' expecting ';'" }
@@ -67,7 +68,7 @@
       "properties": {
         "schemaVersion": { "$ref": "#/$defs/SchemaVersion" },
         "cliVersion": { "type": "string" },
-        "command": { "enum": ["parse", "validate", "create", "format", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "server", "mcp", "skills"] },
+        "command": { "enum": ["parse", "validate", "check", "apply", "create", "format", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "server", "mcp", "skills"] },
         "ok": { "type": "boolean" },
         "exitCode": { "$ref": "#/$defs/ExitCodes" },
         "data": { "type": "object" },
@@ -79,11 +80,13 @@
       ]
     },
     "Commands": {
-      "description": "Arguments and flags. Common flags on every command: --format text|json (default text), --workspace DIR (default cwd), -q/--quiet, -h/--help (ends with two or three described examples, Azure CLI style). Commands that reach a running server (query, create, rename, delete, set, relate, tool, validate, mcp) also accept --pid PID, --prefer-dev and the environment variable SYSML_SERVER_PID (D137); with no server they run headless on disk (D136). -V/--version prints the version.",
+      "description": "Arguments and flags. Common flags on every command: --format text|json (default text), --workspace DIR (default cwd), -q/--quiet, -h/--help (ends with two or three described examples, Azure CLI style). Commands that reach a running server (query, create, rename, delete, set, relate, tool, apply, validate, mcp) also accept --pid PID, --prefer-dev and the environment variable SYSML_SERVER_PID (D137); with no server they run headless on disk (D136). -V/--version prints the version.",
       "type": "object",
       "properties": {
         "parse": { "const": "sysml parse [FILE...] [--tree] [--no-libraries]" },
         "validate": { "const": "sysml validate [PATH...] [--fail-on error|warning|never] [--rule CODE]... [--max-diagnostics N]" },
+        "check": { "const": "sysml check [FILE...] [--dodaf] [--format json|text]" },
+        "apply": { "const": "sysml apply --ops (FILE | -) [--pid PID] [--prefer-dev]" },
         "create": { "const": "sysml create KIND NAME --in OWNER (--file FILE | --id ID) [--type TYPE] [--doc TEXT] [--metadata SPEC]... [--value VALUE] [--ref] [--dry-run]" },
         "rename": { "const": "sysml rename (--id ID | --qualified-name QN) NEW_NAME [--dry-run]" },
         "delete": { "const": "sysml delete (--id ID | --qualified-name QN) [--force] [--dry-run]" },
@@ -112,6 +115,8 @@
       "additionalProperties": false,
       "properties": {
         "parse": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Parse every file in the workspace and print the counts", "command": "sysml parse"}, {"description": "Parse one file and print its element tree as JSON", "command": "sysml parse model/vehicle.sysml --tree --format json"}, {"description": "Parse without loading the standard libraries", "command": "sysml parse model/vehicle.sysml --no-libraries --format json"}] },
+        "check": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Check the whole workspace after writing SysML text", "command": "sysml check"}, {"description": "Check two files (names still resolve against the whole workspace) and print the problem list as JSON", "command": "sysml check model/vehicle.sysml model/ops.sysml --format json"}, {"description": "Also list DoDAF plan gaps as warnings", "command": "sysml check --dodaf --format json"}] },
+        "apply": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Run the operations of a file as one transaction", "command": "sysml apply --ops ops.json --format json"}, {"description": "Read the operations from stdin", "command": "sysml apply --ops - --format json"}] },
         "validate": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Validate the whole workspace", "command": "sysml validate"}, {"description": "Validate one folder and print diagnostics as JSON for CI", "command": "sysml validate model --format json"}, {"description": "Fail the build on warnings too, and show at most 20 diagnostics", "command": "sysml validate --fail-on warning --max-diagnostics 20"}] },
         "create": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Add a part to Vehicle in a given file", "command": "sysml create part engine --in Vehicle --file model/vehicle.sysml"}, {"description": "Preview the text edit for a typed part without writing it", "command": "sysml create part wheel --in Vehicle --file model/vehicle.sysml --type Wheel --dry-run --format json"}, {"description": "Create with documentation and a DoDAF tag, printing only the new qualified name", "command": "sysml create 'part def' Dispatcher --in M::Ops --doc 'Routes calls.' --metadata '#OperationalPerformer' --quiet"}] },
         "rename": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Rename an element and every reference to it", "command": "sysml rename --qualified-name Vehicle::engine motor"}, {"description": "Preview the rename as JSON without changing any file", "command": "sysml rename --id e_a1b2c3d4e5f6 motor --dry-run --format json"}, {"description": "Rename against a workspace in another folder", "command": "sysml rename --qualified-name Vehicle::engine motor --workspace ../other-model"}] },
@@ -162,6 +167,44 @@
       "additionalProperties": false,
       "properties": { "files": { "type": "integer", "minimum": 0 }, "summary": { "$ref": "#/$defs/Summary", "description": "Counts after --rule filtering, before --max-diagnostics." }, "truncated": { "const": true, "description": "Present only when --max-diagnostics cut the diagnostics list." } },
       "examples": [{ "files": 12, "summary": { "errors": 1, "warnings": 2 } }]
+    },
+    "CheckResult": {
+      "description": "data of `check`, and of `apply` when its operations ran (the problem list is in `diagnostics`, each with a `hint`; the exit code is 1 when a problem is an error, 2 on a usage error, 3 on an I/O error).",
+      "type": "object",
+      "required": ["files", "summary", "ids"],
+      "additionalProperties": false,
+      "properties": {
+        "files": { "type": "integer", "minimum": 0 },
+        "summary": { "$ref": "#/$defs/Summary" },
+        "ids": {
+          "description": "What the ID reconciler did (D161). A probable rename is a rename done in text: use `sysml rename` to keep references and diagrams in step.",
+          "type": "object",
+          "required": ["kept", "added", "orphaned", "probableRenames"],
+          "additionalProperties": false,
+          "properties": {
+            "kept": { "type": "integer", "minimum": 0 },
+            "added": { "type": "integer", "minimum": 0 },
+            "orphaned": { "type": "integer", "minimum": 0 },
+            "probableRenames": { "type": "array", "items": { "type": "object", "required": ["file", "from", "to"], "additionalProperties": false, "properties": { "file": { "type": "string" }, "from": { "type": "string" }, "to": { "type": "string" } } } }
+          }
+        },
+        "written": { "type": "boolean", "description": "`apply` only." },
+        "operations": { "type": "array", "description": "`apply` only: the operations that ran.", "items": { "type": "object", "required": ["index", "tool", "summary"], "additionalProperties": false, "properties": { "index": { "type": "integer", "minimum": 1 }, "tool": { "type": "string" }, "summary": { "type": "string" } } } },
+        "filesWritten": { "type": "array", "description": "`apply` only.", "items": { "type": "string" } }
+      },
+      "examples": [{ "files": 3, "summary": { "errors": 0, "warnings": 1 }, "ids": { "kept": 40, "added": 6, "orphaned": 0, "probableRenames": [] } }]
+    },
+    "ApplyFailure": {
+      "description": "data of `apply` when an operation failed (nothing was written, exit 1, also the `apply.failed` diagnostic), when the server refused the transaction (exit 1), or when writing or the work after it failed (exit 3, `error` set: `written` is true when some file may have been changed, then `filesWritten` lists them).",
+      "type": "object",
+      "required": ["written"],
+      "additionalProperties": false,
+      "properties": {
+        "written": { "type": "boolean" },
+        "filesWritten": { "type": "array", "items": { "type": "string" } },
+        "failed": { "type": "object", "required": ["index", "tool", "error"], "additionalProperties": false, "properties": { "index": { "type": "integer", "minimum": 1 }, "tool": { "type": "string" }, "error": { "type": "string" } } }
+      },
+      "examples": [{ "written": false, "failed": { "index": 3, "tool": "sysml_create_element", "error": "No element with qualified name \"P::Nope\"." } }]
     },
     "CreateResult": {
       "description": "data of `create`.",

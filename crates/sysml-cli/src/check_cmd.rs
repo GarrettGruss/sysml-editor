@@ -1,0 +1,156 @@
+//! `sysml check` (D159, D160, D161): the one problem list after writing SysML text.
+
+use crate::commands::Outcome;
+use crate::envelope::{EXIT_FINDINGS, EXIT_OK};
+use crate::headless::{self, Headless};
+use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
+use sysml_core::check::{self, IdReport, Problem};
+use sysml_core::ids::Sidecar;
+use sysml_core::validate::Severity;
+
+/// Usage error of `check` and `apply` (D160); an I/O failure is exit 3.
+pub const EXIT_USAGE: i32 = 2;
+
+pub fn usage(msg: String) -> Outcome {
+    Outcome {
+        exit: EXIT_USAGE,
+        data: json!({}),
+        diagnostics: vec![],
+        error: Some(msg),
+        text: String::new(),
+    }
+}
+
+/// An I/O failure: exit 3, as for every command (`ExitCodes` of the schema).
+pub fn io_error(msg: String) -> Outcome {
+    Outcome {
+        exit: crate::envelope::EXIT_IO,
+        data: json!({}),
+        diagnostics: vec![],
+        error: Some(msg),
+        text: String::new(),
+    }
+}
+
+/// Save the reconciled sidecar when it changed, unless a file has syntax errors (the element
+/// trees of such a file are partial, so reconciling would orphan its IDs).
+pub fn save_sidecar_if_clean(h: &Headless) -> Result<(), String> {
+    if h.project.docs.iter().any(|d| d.errors > 0) {
+        return Ok(());
+    }
+    let path = Sidecar::path_for(&h.root);
+    let same = std::fs::read_to_string(&path).is_ok_and(|t| t == h.sidecar.to_text());
+    if !same {
+        h.sidecar
+            .save(&path)
+            .map_err(|e| format!("{}: {e}", path.display()))?;
+    }
+    Ok(())
+}
+
+/// Problems (with probable renames) and the ID report of a loaded workspace.
+pub fn analyse(
+    h: &Headless,
+    prev: &Sidecar,
+    only: Option<&[String]>,
+    dodaf: bool,
+    text_edits: bool,
+) -> (Vec<Problem>, IdReport) {
+    let mut problems = check::check_project(&h.project, only, dodaf);
+    // The ID report is only meaningful when every file parsed.
+    let clean = h.project.docs.iter().all(|d| d.errors == 0);
+    let mut ids = if clean {
+        check::id_report(prev, &h.sidecar)
+    } else {
+        IdReport::default()
+    };
+    // After tool operations (`apply`) a name change is a rename the tools did, not a text edit.
+    if !text_edits {
+        ids.probable_renames.clear();
+    }
+    for p in check::rename_problems(&h.project, &ids) {
+        if only.is_none_or(|o| o.contains(&p.file)) {
+            problems.push(p);
+        }
+    }
+    problems.sort_by(|a, b| {
+        (&a.file, a.line, a.column, &a.code).cmp(&(&b.file, b.line, b.column, &b.code))
+    });
+    (problems, ids)
+}
+
+/// The outcome shared by `check` and `apply`: exit code, data, diagnostics and the text list.
+pub fn render(
+    files: usize,
+    problems: &[Problem],
+    ids: &IdReport,
+    mut data: Value,
+) -> (i32, Value, Vec<Value>, String) {
+    let errors = problems
+        .iter()
+        .filter(|p| p.severity == Severity::Error)
+        .count();
+    let warnings = problems.len() - errors;
+    data["files"] = json!(files);
+    data["summary"] = json!({"errors": errors, "warnings": warnings});
+    data["ids"] = ids.to_json();
+    let mut lines: Vec<String> = problems.iter().map(Problem::to_line).collect();
+    lines.push(format!(
+        "{files} files, {errors} errors, {warnings} warnings; ids: {} kept, {} added, {} orphaned",
+        ids.kept, ids.added, ids.orphaned
+    ));
+    (
+        if errors > 0 { EXIT_FINDINGS } else { EXIT_OK },
+        data,
+        problems.iter().map(Problem::to_json).collect(),
+        lines.join("\n"),
+    )
+}
+
+pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool) -> Outcome {
+    let h = match headless::load(ws, false, false) {
+        Ok(h) => h,
+        Err(e) => return io_error(e),
+    };
+    let only: Option<Vec<String>> = if files.is_empty() {
+        None
+    } else {
+        let mut v = Vec::new();
+        for f in files {
+            let abs = if f.is_absolute() {
+                f.clone()
+            } else {
+                ws.join(f)
+            };
+            let rel = headless::canon(&abs)
+                .map(|c| headless::rel(&h.root, &c))
+                .unwrap_or_else(|_| headless::rel(&h.root, &abs));
+            if !h.project.docs.iter().any(|d| d.file == rel) {
+                return usage(format!(
+                    "{} is not a .sysml or .kerml file of the workspace.",
+                    f.display()
+                ));
+            }
+            v.push(rel);
+        }
+        Some(v)
+    };
+    let (prev, _) = match Sidecar::load(&Sidecar::path_for(&h.root), &h.root) {
+        Ok(p) => p,
+        Err(e) => return io_error(e),
+    };
+    let (problems, ids) = analyse(&h, &prev, only.as_deref(), dodaf, true);
+    if let Err(e) = save_sidecar_if_clean(&h) {
+        return io_error(e);
+    }
+    let n = only.as_ref().map_or(h.project.docs.len(), Vec::len);
+    let (exit, data, diagnostics, text) = render(n, &problems, &ids, json!({}));
+    Outcome {
+        exit,
+        data,
+        diagnostics,
+        error: None,
+        text,
+    }
+}

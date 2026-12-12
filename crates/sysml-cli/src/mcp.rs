@@ -276,6 +276,39 @@ pub(crate) fn call_once(
     Ok((reply, plan))
 }
 
+/// One `sysml/applyOps` call to the workspace server `rec`: the operations run as one transaction
+/// on the server's model and are applied once (by the editor, else to disk).
+pub(crate) fn apply_ops_once(
+    rec: &discovery::Record,
+    ws: &Path,
+    ops: Value,
+) -> Result<Reply, CallError> {
+    let mut link = Link::open(rec, ws).map_err(|e| {
+        CallError::Unreachable(format!(
+            "SysML server (pid {}) not reachable from the CLI: {e}",
+            rec.pid
+        ))
+    })?;
+    let r = link
+        .request_typed("sysml/applyOps", json!({ "ops": ops, "apply": true }))
+        .map_err(|e| match e {
+            LinkError::Lost(m) => CallError::OutcomeUnknown(format!(
+                "{m}; the outcome is unknown, check the model before retrying"
+            )),
+            LinkError::Rpc {
+                code: -32602,
+                message,
+            } => CallError::InvalidInput(message),
+            LinkError::Rpc { message, .. } => CallError::Server(message),
+        })?;
+    Ok(Reply {
+        text: r["text"].as_str().unwrap_or_default().to_string(),
+        is_error: r["isError"].as_bool().unwrap_or(false),
+        structured: r.get("structured").filter(|s| !s.is_null()).cloned(),
+        image: None,
+    })
+}
+
 // ---- The bridge ----
 
 struct Bridge {
