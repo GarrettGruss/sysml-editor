@@ -304,6 +304,37 @@ fn create_with_a_type_adds_the_import_and_previews_are_served() {
         json!({"kind": "deleteImpact", "id": {"$el": "Lib::Wheel"}}),
     );
     assert!(d["direct"].is_object(), "{d}");
+    let k = c.request(
+        "model/preview",
+        json!({"kind": "relationshipKinds", "source": "App::Car", "target": "Lib::Wheel"}),
+    );
+    assert!(
+        k["kinds"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["kind"] == "dependency" && e["valid"] == true),
+        "{k}"
+    );
+    let cand = c.request(
+        "model/preview",
+        json!({"kind": "relationshipKinds", "source": "App::Car"}),
+    );
+    let names: Vec<&str> = cand["candidates"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|c| c["qualifiedName"].as_str())
+        .collect();
+    assert!(
+        names.contains(&"Lib::Wheel") && !names.contains(&"App::Car"),
+        "{cand}"
+    );
+    let bad = c.request(
+        "model/preview",
+        json!({"kind": "relationshipKinds", "source": "Nope::X"}),
+    );
+    assert!(bad["refused"].is_string(), "{bad}");
     assert!(c
         .try_request("model/preview", json!({"kind": "nope"}))
         .is_err());
