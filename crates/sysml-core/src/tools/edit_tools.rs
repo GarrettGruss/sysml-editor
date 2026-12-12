@@ -205,6 +205,7 @@ fn allowed_child_kinds(p: &Project, owner: Eid) -> Vec<&'static str> {
         }
         if k == "requirement" || k == "requirement def" {
             v.extend(REQUIREMENT_PART_KINDS);
+            v.push("subject");
         }
         v.extend(portions);
     }
@@ -216,18 +217,11 @@ fn kind_problem(p: &Project, owner: Eid, kind: &str) -> Option<String> {
     let allowed = allowed_child_kinds(p, owner);
     let o = p.el(owner);
     if allowed.contains(&kind) {
-        return (kind == "subject" && p.ws.members(owner).any(|m| p.el(m).kind == "subject")).then(
-            || {
-                format!(
-                    "{} {} already has a subject; a use case has one.",
-                    o.kind,
-                    o.name.clone().unwrap_or_default()
-                )
-                .split_whitespace()
-                .collect::<Vec<_>>()
-                .join(" ")
-            },
-        );
+        return if kind == "subject" {
+            super::behavior_tools::subject_problem(p, owner)
+        } else {
+            None
+        };
     }
     let place = format!(
         "{}{}",

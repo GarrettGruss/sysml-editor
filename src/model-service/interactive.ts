@@ -1,6 +1,6 @@
 /** The questions and messages around model edits, shared by the tree commands and the diagram editor. */
 import * as vscode from "vscode";
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelIndex, ModelReader } from "../model/index.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
 import { ADD_KINDS, confirmationText, definitionKindFor, deleteImpact, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
 import { allowedChildKinds, kindProblem } from "./kinds.js";
@@ -16,8 +16,10 @@ import { FILE_TEMPLATES, freePackageName, packageNameFor, templateText } from ".
 export class ModelActions {
   constructor(
     readonly service: ModelService,
-    private readonly index: ModelIndex,
+    private readonly index: ModelReader,
     private readonly ui: () => DiagramUi,
+    /** The TypeScript index for the helpers that still plan on it (relationship kinds, delete impact); built on use. Migrated later (#513). */
+    private readonly planIndex: () => ModelIndex = () => index as ModelIndex,
   ) {}
 
   /** Show a refusal (with its actions) or the warnings of a success. Returns the result. */
@@ -317,7 +319,7 @@ export class ModelActions {
     const refusal = this.service.refuseIfInherited(target, "related");
     if (refusal) return this.report(refusal, "");
     await this.service.ready();
-    const r = await createRelationshipFromTree({ service: this.service, index: this.index, pick: (items, o) => this.ui().pick(items as never, o) as never }, target.element);
+    const r = await createRelationshipFromTree({ service: this.service, index: this.planIndex(), pick: (items, o) => this.ui().pick(items as never, o) as never }, target.element);
     return r ? this.report(r, "Created the relationship") : undefined;
   }
 
@@ -332,7 +334,7 @@ export class ModelActions {
     const refusal = this.service.refuseIfInherited(target, "deleted");
     if (refusal) return this.report(refusal, "");
     await this.service.ready();
-    const impact = deleteImpact(this.index, el);
+    const impact = deleteImpact(this.planIndex(), el);
     const report = await this.service.deleteImpact(el);
     if (opts.alwaysConfirm || needsConfirmation(impact)) {
       const { message, detail: base } = confirmationText(el, impact);

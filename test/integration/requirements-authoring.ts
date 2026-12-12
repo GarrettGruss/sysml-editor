@@ -93,7 +93,11 @@ export function requirementsAuthoringTests(c: Ctx): Test[] {
   };
   const gap = (owner: string, before?: string) => `[data-gap="requirement|${owner}|${before ?? "end"}"]`;
   const item = (qn: string) => `[data-testid=item][data-qn="${qn}"]`;
-  const head = (qn: string) => `${item(qn)} > .item-head`;
+  const head = (qn: string) => `${item(qn)} > .req-block .item-head`;
+  const menu = async (g: (x: any) => Promise<unknown>, qn: string, action: string) => {
+    await g({ kind: "mouse", type: "contextmenu", selector: head(qn) });
+    await g({ kind: "click", selector: `[data-testid=menu-${action}]` });
+  };
   const handle = (qn: string) => `${head(qn)} [data-testid=drag-handle]`;
   const owner = (n: string) => (api.model.index.findByQualifiedName(n)[0] as { owner?: { qualifiedName?: string } } | undefined)?.owner?.qualifiedName;
 
@@ -185,11 +189,11 @@ export function requirementsAuthoringTests(c: Ctx): Test[] {
       assert.deepStrictEqual(x.document.toc.filter((t) => t.kind === "requirement").map((t) => `${t.number} ${t.heading}`), ["1 MFRQ01 : OreExtractionEfficiencyRequirement", "1.1 MFRQ01_1 : ExtractorYield", "1.2 MFRQ01_2 : ExtractorWear", "2 MFRQ02 : CargoCapacityRequirement", "3 MFRQ03 : ShieldRequirement"]);
       assert.ok(x.document.items.every((i) => i.visible));
       assert.ok(x.document.items.every((i) => i.status === "not satisfied" && /Not satisfied yet · Not verified yet/.test(i.trace)), "each item shows the matrix status and the trace line");
-      await g({ kind: "click", selector: `${head(qn(ORE))} [data-testid=collapse]` });
+      await menu(g, qn(ORE), "hide-children");
       const y = await m();
       assert.strictEqual(y.document.items.find((i) => i.id === "MFRQ01")?.collapsed, true);
       assert.deepStrictEqual(y.document.items.filter((i) => !i.visible).map((i) => i.id), ["MFRQ01_1", "MFRQ01_2"], "the sub-headings are hidden");
-      await g({ kind: "click", selector: `${head(qn(ORE))} [data-testid=collapse]` });
+      await menu(g, qn(ORE), "show-children");
       assert.ok((await m()).document.items.every((i) => i.visible), "expanded again");
     })],
 
@@ -281,7 +285,7 @@ export function requirementsAuthoringTests(c: Ctx): Test[] {
       await parses(file);
       assert.deepStrictEqual(order(), ["MFRQ02", "MFRQ01", "MFRQ01_1", "MFRQ01_2", "MFRQ03"]);
       // Move down (button), then Alt+Down from the keyboard
-      await g({ kind: "click", selector: `${head(qn("CargoCapacityRequirement"))} [data-testid=req-move-down]` });
+      await menu(g, qn("CargoCapacityRequirement"), "move-down");
       await waitFor(() => order()[0] === "MFRQ01", 90000, "moved down");
       await g({ kind: "key", selector: `${head(qn("CargoCapacityRequirement"))} input.name`, key: "ArrowDown", alt: true });
       await waitFor(() => order().at(-1) === "MFRQ02", 90000, "moved down again");

@@ -5,7 +5,7 @@
  */
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ModelIndex } from "../model/index.js";
+import type { ModelReader } from "../model/index.js";
 import { DiagramState, refresh } from "../diagram/session.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { diagramPath, type LinkedDiagram } from "./plugin.js";
@@ -13,7 +13,7 @@ import { diagramPath, type LinkedDiagram } from "./plugin.js";
 export interface LinkContext {
   /** The Markdown file's path on disk. */
   markdownPath: string;
-  index: ModelIndex;
+  index: ModelReader;
   /** The model has finished its first load. */
   modelReady: boolean;
   /** Root folder of the workspace folder holding the Markdown file, as a URI string (a leading `/` in a link means this folder). */

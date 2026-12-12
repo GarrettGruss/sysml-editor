@@ -39,6 +39,9 @@ export function parseIntent(x: unknown): { ok: true; intent: Intent } | { ok: fa
     case "addRequirementPart":
       if (x.part !== "require" && x.part !== "assume" && x.part !== "stakeholder" && x.part !== "frame") return bad("part must be require, assume, stakeholder or frame");
       return need(["qn"]) || !optStr("partUsage") || !optStr("expression", MAX_TEXT) ? bad("qn must be text, partUsage and expression text when given") : ok();
+    case "addRequirementMember":
+      if (x.member !== "subject" && x.member !== "attribute") return bad("member must be subject or attribute");
+      return need(["qn"]) || !optStr("name") ? bad("qn must be text, name text when given") : ok();
     case "removeRequirementPart": return need(["qn"]) ? bad("qn must be text") : ok();
     case "setVariant": return need(["rootQn", "point"]) || !optStr("variant") ? bad("rootQn and point must be text, variant text when given") : ok();
     case "exportMatrix":

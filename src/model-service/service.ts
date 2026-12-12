@@ -548,7 +548,7 @@ export class ModelService {
         () => {
           ownerNow = findOwner();
           if (!ownerNow) return fail(gone("The element to add to", owner));
-          const kindWrong = kindProblem(ownerNow, spec.kind);
+          const kindWrong = kindProblem(ownerNow, spec.kind, this.index);
           if (kindWrong) return fail(kindWrong);
           if (spec.kind === "start" || spec.kind === "done") {
             const into = spec.target !== undefined && spec.kind === "start" ? ownerNow.members.find((m) => m.name === spec.target) : undefined;

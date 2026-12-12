@@ -654,11 +654,26 @@ describe("connect and satisfy", () => {
     });
     const p = planSatisfy(ix, el(ix, "Reqs::R1"), el(ix, "Design::Car::engine"));
     expectOk(p);
-    expect(texts(ix, p)[B]).toBe("package Design {\n    private import Reqs::R1;\n    part def Car {\n        part engine;\n    }\n    satisfy R1 by Car.engine;\n}\n");
+    expect(texts(ix, p)[B]).toBe("package Design {\n    private import Reqs::*;\n    part def Car {\n        part engine;\n    }\n    satisfy R1 by Car.engine;\n}\n");
     expect(planSatisfy(ix, el(ix, "Design::Car"), el(ix, "Design::Car::engine")).ok).toBe(false);
     const p2 = planSatisfy(ix, el(ix, "Reqs::R1"), el(ix, "Design::Car::engine"), el(ix, "Design::Car"));
     expectOk(p2);
     expect(texts(ix, p2)[B]).toContain("        satisfy R1 by engine;");
+  });
+
+  it("satisfy adds one wildcard import for the requirement package, not one per call", () => {
+    const ix = ws({
+      [A]: "package Reqs {\n    requirement def R1;\n    requirement def R2;\n}\n",
+      [B]: "package Design {\n    part def Car {\n        part engine;\n    }\n}\n",
+    });
+    const p = planSatisfy(ix, el(ix, "Reqs::R1"), el(ix, "Design::Car::engine"));
+    expectOk(p);
+    const ix2 = ws({ [A]: ix.getDocument(A)!.text, [B]: texts(ix, p)[B]! });
+    const p2 = planSatisfy(ix2, el(ix2, "Reqs::R2"), el(ix2, "Design::Car::engine"));
+    expectOk(p2);
+    const out = texts(ix2, p2)[B]!;
+    expect(out.match(/private import/g)?.length).toBe(1);
+    expect(out).toContain("satisfy R2 by Car.engine;");
   });
 });
 
