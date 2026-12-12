@@ -206,6 +206,7 @@ fn message_written_after_last_with_then() {
         to: "a".into(),
         name: Some("m2".into()),
         item_type: Some(txt("Order")),
+        new_part: false,
     })
     .unwrap();
     assert!(
@@ -218,6 +219,7 @@ fn message_written_after_last_with_then() {
         to: "a".into(),
         name: None,
         item_type: None,
+        new_part: false,
     });
     assert!(unknown.unwrap_err().contains("not a participant"));
     let dup = text_after(INTERACTION, |p| Op::AddMessage {
@@ -226,8 +228,44 @@ fn message_written_after_last_with_then() {
         to: "b".into(),
         name: Some("m1".into()),
         item_type: None,
+        new_part: false,
     });
     assert!(dup.unwrap_err().contains("already has a member"));
+}
+
+#[test]
+fn message_to_a_new_part_writes_both_in_one_plan() {
+    let out = text_after(INTERACTION, |p| Op::AddMessage {
+        owner: id_of(p, "P::I"),
+        from: "a".into(),
+        to: "part1".into(),
+        name: None,
+        item_type: None,
+        new_part: true,
+    })
+    .unwrap();
+    assert!(
+        out.contains("then message from a to part1;") && out.contains("part part1;"),
+        "{out}"
+    );
+    let taken = text_after(INTERACTION, |p| Op::AddMessage {
+        owner: id_of(p, "P::I"),
+        from: "a".into(),
+        to: "b".into(),
+        name: None,
+        item_type: None,
+        new_part: true,
+    });
+    assert!(taken.unwrap_err().contains("already has a member"));
+    let sender = text_after(INTERACTION, |p| Op::AddMessage {
+        owner: id_of(p, "P::I"),
+        from: "zz".into(),
+        to: "part1".into(),
+        name: None,
+        item_type: None,
+        new_part: true,
+    });
+    assert!(sender.unwrap_err().contains("not a participant"));
 }
 
 #[test]
@@ -239,6 +277,7 @@ fn first_message_has_no_then() {
             to: "b".into(),
             name: None,
             item_type: None,
+            new_part: false,
         }
     });
     // a part def is no interaction but its parts are participants
@@ -365,6 +404,26 @@ fn connected_node_and_reconnect() {
         name: "s".into(),
     });
     assert!(bad.unwrap_err().contains("cannot end"));
+    let done = text_after(ACTIONS, |p| Op::AddConnectedNode {
+        owner: id_of(p, "P::A"),
+        source: el(p, "P::A::a"),
+        kind: "done".into(),
+        relation: "succession".into(),
+        name: "ignored".into(),
+    })
+    .unwrap();
+    assert!(
+        done.contains("first a then done;") && !done.contains("ignored"),
+        "{done}"
+    );
+    let done_t = text_after(ACTIONS, |p| Op::AddConnectedNode {
+        owner: id_of(p, "P::A"),
+        source: el(p, "P::A::a"),
+        kind: "done".into(),
+        relation: "transition".into(),
+        name: "x".into(),
+    });
+    assert!(done_t.unwrap_err().contains("cannot end"));
     let src = "package P { action def A { action a; action b; action c; first a then b; } }";
     let moved = text_after(src, |p| {
         let d = &p.docs[0];

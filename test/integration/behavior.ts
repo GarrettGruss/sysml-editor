@@ -848,6 +848,66 @@ export function behaviorTests(c: Ctx): Test[] {
       await vscode.commands.executeCommand("undo");
       await settled(model, { equals: original }, 15000, "one undo removes both");
     })],
+    // ---- refine-quick-handles (D150 to D154) ---------------------------------------------------
+    ["Quick handles, activity: clicking the bottom handle creates the default successor, connected, and opens its name for rename; one undo removes both", scenario("QhClick", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
+      await gesture(diagram, { kind: "handleClick", source: id("deliverOrder::retry"), side: "D" });
+      await settled(model, { present: ["action action1;", "first retry then action1;"] }, 15000, "the action and the succession are on disk");
+      await savedAndClean(model);
+      await c.eventually(async () => { const m = await metrics(diagram); assert.strictEqual(m.inline?.purpose, "rename", "the new node's name is open for rename"); assert.strictEqual(m.inline?.value, "action1"); }, "the name opens for rename");
+      await gesture(diagram, { kind: "inline", text: "Check", end: "enter" });
+      await settled(model, { present: ["action Check;", "first retry then Check;"] }, 15000, "the rename is written");
+      await api.model.ready;
+      await vscode.commands.executeCommand("undo");
+      await vscode.commands.executeCommand("undo");
+      await settled(model, { equals: original }, 15000, "undo removes the node and the line");
+    })],
+    ["Quick handles, activity: dragging a handle to empty canvas opens the picker in the order of what follows an action; Decision writes the decision and the succession as one edit, one undo", scenario("QhDrag", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
+      const m0 = await metrics(diagram);
+      const right = Math.max(...m0.nodes.map((n) => n.x + n.w));
+      const retry = nodeOf(m0, id("deliverOrder::retry"));
+      await gesture(diagram, { kind: "connectDrag", source: id("deliverOrder::retry"), side: "R", x: right + 80, y: retry.y + retry.h / 2 });
+      await c.eventually(async () => assert.deepStrictEqual((await metrics(diagram)).quickBar, ["action", "decide", "fork", "done"]), "the picker lists what usually follows an action");
+      await gesture(diagram, { kind: "quickBar", item: "decide" });
+      await settled(model, { present: ["decide decide1;", "first retry then decide1;"] }, 15000, "the decision and the succession are on disk");
+      await savedAndClean(model);
+      await api.model.ready;
+      await vscode.commands.executeCommand("undo");
+      await settled(model, { equals: original }, 15000, "one undo removes both");
+    })],
+    ["Quick handles, activity: dragging a handle onto an existing node writes the succession like the palette tool", scenario("QhNode", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id }) => {
+      await gesture(diagram, { kind: "connectDrag", source: id("deliverOrder::retry"), side: "R", target: id("deliverOrder::ship") });
+      await settled(model, { present: ["first retry then ship;"] }, 15000, "the succession is on disk");
+      await savedAndClean(model);
+    })],
+    ["Quick handles, activity: Alt+Down creates the default successor and Alt+Shift+Down opens the picker; Escape cancels and writes nothing", scenario("QhKey", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
+      await gesture(diagram, { kind: "select", id: id("deliverOrder::retry") });
+      // The first key after the pointer gesture puts the canvas in keyboard mode: the selected node shows its handles.
+      await gesture(diagram, { kind: "key", key: "Shift" });
+      await c.eventually(async () => assert.strictEqual((await metrics(diagram)).connectHandles, 4), "handles show on a keyboard-selected node");
+      await gesture(diagram, { kind: "key", key: "ArrowDown", alt: true, shift: true });
+      await c.eventually(async () => assert.deepStrictEqual((await metrics(diagram)).quickBar, ["action", "decide", "fork", "done"]), "Alt+Shift+Down opens the picker");
+      await gesture(diagram, { kind: "quickBar" });
+      await c.eventually(async () => assert.deepStrictEqual((await metrics(diagram)).quickBar, []), "Escape closes the picker");
+      await sleep(300);
+      assert.strictEqual(onDisk(model), original, "nothing was written");
+      await gesture(diagram, { kind: "key", key: "ArrowDown", alt: true });
+      await settled(model, { present: ["action action1;", "first retry then action1;"] }, 15000, "Alt+Down wrote the default successor");
+      await savedAndClean(model);
+    })],
+    ["Quick handles, sequence: clicking a lifeline handle writes a message to the nearest lifeline on that side, after the last one", scenario("QhSeq", "interaction.sysml", "sequence", "OrderInteraction", async ({ model, diagram, id }) => {
+      script.input = "confirm";
+      await gesture(diagram, { kind: "handleClick", source: id("OrderInteraction::customer"), side: "R" });
+      await settled(model, { present: ["then message confirm from customer to shop;"] }, 15000, "the message is on disk");
+      await savedAndClean(model);
+    })],
+    ["Quick handles, sequence: dragging a lifeline handle to empty canvas asks for the part and writes the message after the previous one", scenario("QhSeqNew", "interaction.sysml", "sequence", "OrderInteraction", async ({ model, diagram, id }) => {
+      const m0 = await metrics(diagram);
+      const right = Math.max(...m0.nodes.map((n) => n.x + n.w));
+      const cust = nodeOf(m0, id("OrderInteraction::customer"));
+      await gesture(diagram, { kind: "connectDrag", source: id("OrderInteraction::customer"), side: "D", x: right + 120, y: cust.y + 200 });
+      await settledText(model, (t) => /message from customer to \w+;/.test(t), 15000, "a message to the chosen lifeline is on disk");
+      await savedAndClean(model);
+    })],
     ["Quick bar: Escape writes nothing", scenario("AuQuickEsc", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
       const m0 = await metrics(diagram);
       const right = Math.max(...m0.nodes.map((n) => n.x + n.w));

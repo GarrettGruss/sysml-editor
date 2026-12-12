@@ -585,6 +585,9 @@ pub enum Op {
         name: Option<String>,
         #[serde(rename = "itemType")]
         item_type: Option<End>,
+        /// `to` names a part to create in the same edit.
+        #[serde(rename = "newPart", default)]
+        new_part: bool,
     },
     /// Delete a node or message with the statements that connect it.
     DeleteBehavior {
@@ -1230,6 +1233,7 @@ impl Project {
                 to,
                 name,
                 item_type,
+                new_part,
             } => behavior::plan_add_message(
                 self,
                 by_id(owner)?,
@@ -1238,6 +1242,7 @@ impl Project {
                 &behavior::MessageSpec {
                     name: name.clone(),
                     item_type: item_type.as_ref().map(|e| end_arg(self, e)).transpose()?,
+                    new_part: *new_part,
                 },
             ),
             Op::DeleteBehavior { id } => behavior::plan_delete_behavior(self, by_id(id)?),

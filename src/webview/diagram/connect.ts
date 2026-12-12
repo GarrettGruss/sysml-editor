@@ -77,16 +77,28 @@ export function endProblem(vm: ViewModel | undefined, relation: ConnectRelation 
 }
 
 /** The relation a quick-connect handle draws on a diagram of this kind, or undefined when its nodes have no handles. */
-export function handleRelation(kind: string): "transition" | "succession" | undefined {
-  return kind === "stateTransition" ? "transition" : kind === "actionFlow" ? "succession" : undefined;
+export function handleRelation(kind: string): "transition" | "succession" | "message" | undefined {
+  return kind === "stateTransition" ? "transition" : kind === "actionFlow" ? "succession" : kind === "sequence" ? "message" : undefined;
 }
 
-/** Whether a quick-connect handle may leave this node: a state, or an Action Flow action, control or start node. */
+/** Whether a quick-connect handle may leave this node: a state, an Action Flow action, control or start node, or a Sequence View lifeline. A final node has none (D153). */
 export function hasHandles(vm: ViewModel, n: VmNode): boolean {
   if (!n.resolved || n.attachedTo !== undefined || n.props?.locked === "inherited" || n.props?.locked === "library") return false;
   if (vm.kind === "stateTransition") return isState(n) || n.shape === "start";
   if (vm.kind === "actionFlow") return isAction(n) || isControl(n) || n.shape === "start";
+  if (vm.kind === "sequence") return n.shape === "lifeline";
   return false;
+}
+
+/**
+ * The sides that carry a handle (D153, D154): a start node has one (below), a fork or join only the two long sides of its bar,
+ * a lifeline the bottom and the two sides a message can go to, everything else all four.
+ */
+export function handleSides(n: VmNode, b: Box): Side[] {
+  if (n.shape === "start") return ["D"];
+  if (n.shape === "fork") return b.w >= b.h ? ["U", "D"] : ["L", "R"];
+  if (n.shape === "lifeline") return ["D", "R", "L"];
+  return [...SIDES];
 }
 
 /** The four handle boxes (size `s`), at the middle of each side, just outside it so they never sit on a resize handle. */
@@ -95,15 +107,62 @@ export function handleBoxesOf(b: Box, s: number): Record<Side, Box> {
   return { R: at(sidePoint(b, "R"), 1, 0), L: at(sidePoint(b, "L"), -1, 0), U: at(sidePoint(b, "U"), 0, -1), D: at(sidePoint(b, "D"), 0, 1) };
 }
 
+/** The default size of a node a handle creates (the layout may adjust it); used to place it one grid step from the source. */
+export function defaultNodeSize(kind: string): { w: number; h: number } {
+  return kind === "fork" || kind === "join" ? { w: 80, h: 8 } : kind === "decide" || kind === "merge" || kind === "done" ? { w: 28, h: 28 } : { w: 120, h: 50 };
+}
+
+/** The top-left corner of a node created a few grid steps (`step` each) from `src` in the direction of `side`, centred on the source across that direction. */
+export function successorPlacement(src: Box, side: Side, size: { w: number; h: number }, step: number): Pt {
+  const gap = step * 4; // four grid steps: one step (8) leaves no room to draw the line and its arrowhead
+  const cx = src.x + src.w / 2, cy = src.y + src.h / 2;
+  switch (side) {
+    case "D": return { x: cx - size.w / 2, y: src.y + src.h + gap };
+    case "U": return { x: cx - size.w / 2, y: src.y - gap - size.h };
+    case "R": return { x: src.x + src.w + gap, y: cy - size.h / 2 };
+    case "L": return { x: src.x - gap - size.w, y: cy - size.h / 2 };
+  }
+}
+
+/** The side an Alt+Arrow or Alt+Shift+Arrow press means: `create` the default successor, or open the `picker`. Anything else is not a handle key. */
+export function handleKey(e: { key: string; alt: boolean; shift: boolean; ctrl?: boolean; meta?: boolean }): { side: Side; action: "create" | "picker" } | undefined {
+  if (!e.alt || e.ctrl || e.meta) return undefined;
+  const side: Side | undefined = e.key === "ArrowDown" ? "D" : e.key === "ArrowUp" ? "U" : e.key === "ArrowRight" ? "R" : e.key === "ArrowLeft" ? "L" : undefined;
+  return side ? { side, action: e.shift ? "picker" : "create" } : undefined;
+}
+
+/** What a key does in the picker: move the highlight (wrapping), choose the highlighted item or cancel; undefined for other keys. */
+export function pickerKey(key: string, shift: boolean, index: number, count: number): { move: number } | "choose" | "cancel" | undefined {
+  if (key === "Escape") return "cancel";
+  if (count <= 0) return undefined;
+  const wrap = (i: number) => (i + count) % count;
+  if (key === "Enter") return "choose";
+  if (key === "ArrowDown" || (key === "Tab" && !shift)) return { move: wrap(index + 1) };
+  if (key === "ArrowUp" || (key === "Tab" && shift)) return { move: wrap(index - 1) };
+  return undefined;
+}
+
+/** The lifeline nearest to `from` on the given side (L or R) by horizontal distance; for D or U both ways, right first. Undefined when there is none. */
+export function nearestLifeline(from: { id: string; box: Box }, others: readonly { id: string; box: Box }[], side: Side): string | undefined {
+  const cx = (b: Box) => b.x + b.w / 2;
+  const x = cx(from.box);
+  const nearest = (list: readonly { id: string; box: Box }[]) => [...list].sort((a, b) => Math.abs(cx(a.box) - x) - Math.abs(cx(b.box) - x))[0]?.id;
+  const rest = others.filter((o) => o.id !== from.id);
+  const right = rest.filter((o) => cx(o.box) > x), left = rest.filter((o) => cx(o.box) < x);
+  if (side === "R") return nearest(right);
+  if (side === "L") return nearest(left);
+  return nearest(right) ?? nearest(left);
+}
+
 /** The hover zone of a node's quick-connect handles (D141): its box grown by the handle offset plus size, so the pointer can travel to a square without the handles vanishing. */
 export function inHandleZone(b: Box, p: Pt, s: number): boolean {
   const m = 2 * s;
   return p.x >= b.x - m && p.x <= b.x + b.w + m && p.y >= b.y - m && p.y <= b.y + b.h + m;
 }
 
-export function sideAt(b: Box, p: Pt, s: number): Side | undefined {
+export function sideAt(b: Box, p: Pt, s: number, sides: readonly Side[] = SIDES): Side | undefined {
   const boxes = handleBoxesOf(b, s);
-  return SIDES.find((k) => p.x >= boxes[k].x && p.x <= boxes[k].x + boxes[k].w && p.y >= boxes[k].y && p.y <= boxes[k].y + boxes[k].h);
+  return sides.find((k) => { const h = boxes[k]; return p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h; });
 }
 
 /** Dashed polyline with an arrowhead at its end, as SVG (the colour is the selection colour). */
@@ -121,4 +180,9 @@ export function ghostSvg(pts: readonly Pt[], opt: { zoom: number; valid: boolean
   const d = pts.map((p, i) => `${i ? "L" : "M"}${f(p.x)} ${f(p.y)}`).join(" ");
   return `<path data-ghost="${opt.valid ? "valid" : "open"}" d="${d}" fill="none" stroke-width="${f(1.5 / k)}" stroke-dasharray="${f(6 / k)} ${f(4 / k)}"${stroke}/>` +
     `<polygon data-ghost-head="true" points="${f(b.x)},${f(b.y)} ${f(base.x - uy * w)},${f(base.y + ux * w)} ${f(base.x + uy * w)},${f(base.y - ux * w)}"${fill}/>`;
+}
+
+/** Whether Alt+Arrow on `side` of the selected node does anything: the node has handles and one on that side. Otherwise the key is left to the workbench (Alt+Left and Alt+Right navigate back and forward). */
+export function handleKeyActs(vm: ViewModel, n: VmNode | undefined, box: Box | undefined, side: Side): boolean {
+  return !!n && !!box && hasHandles(vm, n) && handleSides(n, box).includes(side);
 }

@@ -128,9 +128,10 @@ export function behaviorCases(c0: Ctx): void {
     const names = inter.participants.map((p) => p.name);
     if (names.length < 2) continue;
     const from = names[0]!, to = names[names.length - 1]!;
-    const add = (args: { from: string; to: string; name?: string; itemType?: { text: string } | { ref: Ref } }) => {
+    const add = (args: { from: string; to: string; name?: string; newPart?: boolean; itemType?: { text: string } | { ref: Ref } }) => {
       c.rec("addMessage", o, args, () => planAddMessage(ix, fresh(o), args.from, args.to, {
         ...(args.name !== undefined ? { name: args.name } : {}),
+        ...(args.newPart ? { newPart: true } : {}),
         ...(args.itemType ? { itemType: "text" in args.itemType ? args.itemType.text : c.freshRef(args.itemType.ref) } : {}),
       }));
     };
@@ -138,6 +139,9 @@ export function behaviorCases(c0: Ctx): void {
     add({ from: to, to: from, name: "zzPing", itemType: { text: "ScalarValues::Real" } });
     add({ from, to, name: "zzMsg" });
     add({ from: "nobody", to });
+    add({ from, to: "zzNewPart", newPart: true });
+    add({ from, to, newPart: true });
+    add({ from: "nobody", to: "zzNewPart", newPart: true });
     const existing = inter.messages.find((m) => m.name !== undefined)?.name;
     if (existing) add({ from, to, name: existing });
     const itemDef = all.find((x) => x.el.kind === "item def");
@@ -209,6 +213,9 @@ export function behaviorCases(c0: Ctx): void {
     const rec = (source: Node, kind: string, relation: "succession" | "transition", name: string) =>
       c.rec("addConnectedNode", o, { source, kind, relation, name }, () => planAddConnectedNode(ix, fresh(o), nodeEl(fresh(o), source), kind, relation, name));
     rec(src, "fork", "succession", "zzFork");
+    rec(src, "done", "succession", "zzDone");
+    rec({ text: "start" }, "done", "succession", "zzDone");
+    rec(src, "done", "transition", "zzDone");
     rec(src, "action", "succession", "zzAct");
     rec({ text: "start" }, "decide", "succession", "zzDec");
     rec(src, "state", "succession", "zzS");

@@ -321,6 +321,8 @@ export interface MessageSpec {
   name?: string;
   /** The item type: an element (written through the reference writer) or text. */
   itemType?: Element | string;
+  /** `to` names a part that does not exist yet: `part <to>;` is written in the same edit, after the message. */
+  newPart?: boolean;
 }
 
 /**
@@ -333,7 +335,12 @@ export function planAddMessage(index: ModelIndex, owner: Element, from: string, 
   if (!c.ok) return c;
   const inter = interactionOf(index, owner);
   const known = new Set(inter.participants.map((p) => p.name));
+  if (spec.newPart) {
+    if (!/^[A-Za-z_]\w*$/.test(to)) return fail("The name of the new part must be a plain name.");
+    if (known.has(to) || owner.members.some((m) => m.name === to || m.shortName === to)) return fail(`${describeElement(owner)} already has a member named '${to}'.`);
+  }
   for (const [what, name] of [["sender", from], ["receiver", to]] as const) {
+    if (spec.newPart && what === "receiver") continue;
     if (!known.has(name) && !(name.includes(".") && participantChain(index, owner, name))) return fail(`'${name}' is not a participant of ${describeElement(owner)} (${[...known].join(", ") || "it has no parts"}); the ${what} of a message must be one of its parts or a feature chain through one (\`a.b\`).`);
   }
   if (spec.name !== undefined && (spec.name === "" || /[\u0000-\u001f\u007f]/.test(spec.name))) return fail("The name must be a single line of text.");
@@ -361,7 +368,8 @@ export function planAddMessage(index: ModelIndex, owner: Element, from: string, 
       if (/\bthen\s*$/.test(gap)) return fail(`The statement after '${last.name ?? "the last message"}' starts with then, so a new message cannot be put there without changing what it follows; add it by hand.`);
     }
   }
-  const ins = insertWithImports(index, owner, [decl], needs, last ? { after: last.statement } : "end");
+  // A new part follows the message: a `then message` binds to the member before it, and the order of declarations does not matter to a reference.
+  const ins = insertWithImports(index, owner, [decl, ...(spec.newPart ? [`part ${quoteName(to)};`] : [])], needs, last ? { after: last.statement } : "end");
   if (!ins.ok) return ins;
   const edits = [...ins.edits];
   const v = checked(index, owner, { ok: true, edits, description: `Add message ${spec.name ?? ""} from ${from} to ${to} in ${describeElement(owner)}`.replace(/\s+/g, " ") });
@@ -698,7 +706,7 @@ export function freeNodeName(index: ModelIndex, owner: Element, kind: string): s
   return `${kind}${n}`;
 }
 
-const NEW_NODE_KINDS: Record<"succession" | "transition", readonly string[]> = { succession: ["action", "fork", "join", "decide", "merge"], transition: ["state"] };
+const NEW_NODE_KINDS: Record<"succession" | "transition", readonly string[]> = { succession: ["action", "fork", "join", "decide", "merge", "done"], transition: ["state"] };
 
 /**
  * A new node and the line from `source` to it, written together: `fork fork1;` and `first a then fork1;` (or
@@ -712,26 +720,28 @@ export function planAddConnectedNode(index: ModelIndex, owner: Element, source: 
   if (sp) return fail(sp);
   if (relation === "transition" && !(isStateNode(source) || source.kind === "start")) return fail(`${describeElement(source)} is not a state, so a transition cannot start there.`);
   if (relation === "succession" && source.kind === "done") return fail("Nothing can follow the done node.");
-  if (owner.members.some((m) => m.name === name || m.shortName === name)) return fail(`${describeElement(owner)} already has a member named '${name}'.`);
+  // `done` is the one final node of the action: no node is declared, the succession ends at it.
+  const isDone = kind === "done";
+  if (!isDone && owner.members.some((m) => m.name === name || m.shortName === name)) return fail(`${describeElement(owner)} already has a member named '${name}'.`);
   const nm = nameEnds(index, [source]);
   if (!(nm instanceof Map)) return nm;
   const a = nodeName(source, "source", owner, nm.get(source)?.name);
   if (typeof a !== "string") return a;
   const named = nm.size ? namedNodes(index, nm) : undefined;
   const key = (e: Element): string => { const n = nm.get(e); return n ? `${e.owner!.qualifiedName ?? ""}::${quoteName(n.name)}` : nodeKey(e); };
-  const qn = quoteName(name);
-  const decls = [`${kind} ${qn};`, relation === "succession" ? `first ${a} then ${qn};` : transitionText(a, qn, {})];
+  const qn = isDone ? "done" : quoteName(name);
+  const decls = [...(isDone ? [] : [`${kind} ${qn};`]), relation === "succession" ? `first ${a} then ${qn};` : transitionText(a, qn, {})];
   let first: PlanResult | undefined;
   for (const pos of positionsAfter([isSynthetic(source) ? source : memberOf(owner, source)])) {
     const r = insertDecls(index, owner, decls, pos);
     if (!r.ok) return r;
     const edits = [...[...nm.values()].map((n) => n.edit), ...r.edits];
-    const v = checked(index, owner, { ok: true, edits, ...(named ? { namedNodes: named } : {}), description: `Add ${kind} ${name} and a ${relation} to it in ${describeElement(owner)}` });
+    const v = checked(index, owner, { ok: true, edits, ...(named ? { namedNodes: named } : {}), description: isDone ? `Add done and a ${relation} to it in ${describeElement(owner)}` : `Add ${kind} ${name} and a ${relation} to it in ${describeElement(owner)}` });
     if (!v.ok) { first ??= v; continue; }
     const now = after(index, owner, edits);
     const an = now ? analyze(now.index, now.owner) : undefined;
     const found = relation === "succession"
-      ? an?.successions.some((s) => !s.implied && nodeKey(s.source) === key(source) && (s.target.name === name || s.target.name === qn))
+      ? an?.successions.some((s) => !s.implied && nodeKey(s.source) === key(source) && (isDone ? s.target.kind === "done" : s.target.name === name || s.target.name === qn))
       : an?.transitions.some((t) => nodeKey(t.source) === key(source) && (t.target.name === name || t.target.name === qn));
     if (found) return v;
     first ??= fail(`The new ${relation} would not be read back as written; nothing was changed.`);

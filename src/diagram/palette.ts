@@ -51,3 +51,27 @@ export function quickBarItems(kind: DiagramKind, relation: string | undefined): 
   if (kind === "stateTransition" && relation === "transition") return STATE_TRANSITION.filter((i) => !CONNECT_TOOLS.has(i.kind) && i.kind !== "start" && i.kind !== "done");
   return [];
 }
+
+/** What a quick-connect handle needs to know about its source node: the shape and, for control nodes, the element kind (`decide`, `merge`, `fork`, `join`). */
+export interface HandleSource { shape: string; variant?: string }
+export type HandleSide = "R" | "L" | "U" | "D";
+
+const entry = (kind: string, label: string): PaletteItem => ({ kind, label });
+const PICK = { action: entry("action", "Action"), decide: entry("decide", "Decision"), merge: entry("merge", "Merge"), fork: entry("fork", "Fork"), join: entry("join", "Join"), final: entry("done", "Final"), state: entry("state", "State") };
+
+/**
+ * The node kinds the picker offers at the end of a line leaving `source` through a handle (D150), most likely first. Ordering follows what usually
+ * comes next: an action goes to an action, a decision or a fork, or ends; a decision to guarded actions, a merge or an end; a fork to actions.
+ * Empty when no node can follow (a final node, an unsupported diagram kind). The side does not change the order today.
+ */
+export function handlePickerItems(kind: DiagramKind, source: HandleSource, _side?: HandleSide): PaletteItem[] {
+  if (kind === "stateTransition") return source.shape === "state" || source.shape === "start" ? [PICK.state] : [];
+  if (kind !== "actionFlow") return [];
+  switch (source.shape) {
+    case "start":
+    case "action": return [PICK.action, PICK.decide, PICK.fork, PICK.final];
+    case "decision": return source.variant === "merge" ? [PICK.action, PICK.decide, PICK.final] : [PICK.action, PICK.merge, PICK.final];
+    case "fork": return source.variant === "join" ? [PICK.action, PICK.decide, PICK.final] : [PICK.action, PICK.join];
+    default: return [];
+  }
+}

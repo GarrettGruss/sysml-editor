@@ -82,7 +82,9 @@ export type ModelIntent =
   /** Create Relationship... on two selected nodes (D97): the host asks the relationship-kind table, picks a valid kind (or uses `relation`) and writes it as one model edit. */
   | { kind: "relate"; sourceId: string; targetId: string; relation?: RelationshipKind }
   /** A node of `paletteKind` and the `relation` line from `sourceId` to it, as one edit; the node at (x, y) relative to the source's container. */
-  | { kind: "connectNew"; sourceId: string; relation: "succession" | "transition"; paletteKind: string; x: number; y: number; /** The name confirmed in the inline input (the next free one when absent). */ name?: string }
+  | { kind: "connectNew"; sourceId: string; relation: "succession" | "transition"; paletteKind: string; x: number; y: number; /** The name confirmed in the inline input (the next free one when absent). */ name?: string; /** `node`: select the new node afterwards (a quick handle gesture) instead of the line. */ focus?: "node" }
+  /** A message from lifeline `sourceId` to a lifeline the host adds (D154): it asks which part to show, shows it near (x, y) and writes the message after the previous one, as one model edit. */
+  | { kind: "connectNewLifeline"; sourceId: string; x: number; y: number }
   /** Rewrite one end of the line `id` to end at `nodeId`. */
   | { kind: "reconnect"; id: string; end: "source" | "target"; nodeId: string }
   /** Trigger, guard and effect of the transition edge `id`, as text (a missing field is left as it is). */

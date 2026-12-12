@@ -1093,14 +1093,14 @@ export class ModelService {
   }
 
   /** `message [name] [of T] from a to b;` in the interaction `owner`, after its last message. */
-  addMessage(owner: Element, from: string, to: string, spec: { name?: string; itemType?: string } = {}, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
+  addMessage(owner: Element, from: string, to: string, spec: { name?: string; itemType?: string; /** `to` is a part to create in the same edit. */ newPart?: boolean } = {}, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
     return this.statementIn(owner, "message", (o) => {
-      const ms: MessageSpec = { ...(spec.name !== undefined && spec.name !== "" ? { name: spec.name } : {}) };
+      const ms: MessageSpec = { ...(spec.name !== undefined && spec.name !== "" ? { name: spec.name } : {}), ...(spec.newPart ? { newPart: true } : {}) };
       if (spec.itemType !== undefined && spec.itemType.trim() !== "") {
         const t = this.index.findByQualifiedName(spec.itemType.trim())[0] ?? this.index.resolve(spec.itemType.trim(), o);
         ms.itemType = t ?? spec.itemType.trim();
       }
-      if (this.srv) return this.srv({ op: "addMessage", owner: ref(o), from, to, ...(ms.name ? { name: ms.name } : {}), ...(ms.itemType ? { itemType: endOf(ms.itemType as Element | string) } : {}) });
+      if (this.srv) return this.srv({ op: "addMessage", owner: ref(o), from, to, ...(ms.newPart ? { newPart: true } : {}), ...(ms.name ? { name: ms.name } : {}), ...(ms.itemType ? { itemType: endOf(ms.itemType as Element | string) } : {}) });
       return planAddMessage(this.index, o, from, to, ms);
     }, opts, "Add message");
   }
@@ -1163,8 +1163,10 @@ export class ModelService {
       const findOwner = () => (ownerQn !== undefined ? this.index.findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.index.findByQualifiedName(ownerQn)[0] : this.fresh(owner));
       const label = `Add ${kind} and ${relation}`;
       // Looked up again on every apply, so a redo does not use elements of an older index.
-      const locateNode = () => findOwner()?.members.find((m) => m.name === name);
-      const locateStmt = () => (name === "" ? undefined : findOwner()?.members.find((m) => m.kind === relation && m.ends.some((e) => e.trim() === name)));
+      // `done` is the action's one final node (virtual, no declaration): the line is found by what is new.
+      const isDone = kind === "done";
+      const locateNode = () => (isDone ? (findOwner() ? virtualNode(findOwner()!, "done") : undefined) : findOwner()?.members.find((m) => m.name === name));
+      const locateStmt = () => (name === "" || isDone ? undefined : findOwner()?.members.find((m) => m.kind === relation && m.ends.some((e) => e.trim() === name)));
       return this.run(
         async () => {
           const o = findOwner();
@@ -1173,7 +1175,7 @@ export class ModelService {
           if (typeof src === "string") return fail(src);
           pre.clear();
           for (const m of o.members) pre.set(sig(m), (pre.get(sig(m)) ?? 0) + 1);
-          name = opts.name ?? freeNodeName(this.index, o, kind);
+          name = isDone ? "done" : opts.name ?? freeNodeName(this.index, o, kind);
           const p = this.srv ? await this.srv({ op: "addConnectedNode", owner: ref(o), source: endOf(src), kind, relation, name }) : planAddConnectedNode(this.index, o, src, kind, relation, name);
           named = p.ok ? p.namedNodes ?? [] : [];
           return p;
