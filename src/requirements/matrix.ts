@@ -7,9 +7,11 @@ import type { Element, ModelIndex } from "../model/index.js";
 import { numbered } from "./document-model.js";
 import { buildRelations, type Relations } from "./queries.js";
 import { isRequirement } from "./relations.js";
+import { attributeValue, declaredAttributes, requirementDefinitionChain } from "./matrix-attributes.js";
 import { usagesText, VERIFICATION_METHODS, type MatrixLink, type MatrixRow, type MatrixSummary, type MatrixVM, type MatrixStatus, type VerificationMethod } from "./matrix-shape.js";
 
 export * from "./matrix-shape.js";
+export { selectAttributes } from "./matrix-attributes.js";
 
 const isPkg = (e: Element) => e.kind === "package" || e.kind === "library package";
 const keyOf = (e: Element): string => `${e.uri}#${e.range.start.offset}`;
@@ -149,13 +151,17 @@ export function buildMatrix(index: ModelIndex, scope: Element | string, editable
   };
 
   const rows: MatrixRow[] = [];
+  const attributeColumns: string[] = [];
+  const requirements: { row: MatrixRow; e: Element; chain: Element[] }[] = [];
   const addReq = (e: Element, number: string, depth: number) => {
     const sat = satisfyOf(e);
     const ver = verifyOf(e);
     const methods = new Set<VerificationMethod>();
     for (const v of ver.verifiers) methodsOf(v).forEach((m) => methods.add(m));
     const full = sat.links.length > 0 && (!sat.usages || sat.usages.satisfied === sat.usages.total);
-    rows.push({
+    const chain = requirementDefinitionChain(index, e);
+    for (const a of declaredAttributes(chain, e)) if (!attributeColumns.includes(a)) attributeColumns.push(a);
+    const row: MatrixRow = {
       kind: "requirement",
       number,
       depth,
@@ -168,7 +174,9 @@ export function buildMatrix(index: ModelIndex, scope: Element | string, editable
       verifiedBy: ver.links,
       status: !sat.links.length ? "not satisfied" : !full ? "partly satisfied" : ver.links.length === 0 ? "no verification" : "covered",
       editable: editable(e.uri),
-    });
+    };
+    rows.push(row);
+    requirements.push({ row, e, chain });
   };
   const walk = (owner: Element, prefix: string, depth: number, root = false) => {
     const nums = numbered(index, owner, prefix, root); // the same numbers as the document view
@@ -189,7 +197,15 @@ export function buildMatrix(index: ModelIndex, scope: Element | string, editable
     const decls = scope.qualifiedName !== undefined ? index.findByQualifiedName(scope.qualifiedName).filter((d) => d === scope || d.kind === scope.kind) : [scope];
     walk({ members: (decls.includes(scope) ? decls : [scope, ...decls]).flatMap((d) => d.members) } as unknown as Element, "", 0, true);
   }
-  return { rows, summary: summarize(rows) };
+  for (const { row, e, chain } of requirements) {
+    const attributes: Record<string, string> = {};
+    for (const a of attributeColumns) {
+      const v = attributeValue(index, e, chain, a);
+      if (v !== undefined) attributes[a] = v;
+    }
+    if (Object.keys(attributes).length) row.attributes = attributes;
+  }
+  return { rows, summary: summarize(rows), ...(attributeColumns.length ? { attributeColumns } : {}) };
 }
 
 function hasRequirement(p: Element): boolean {
@@ -211,8 +227,8 @@ const names = (l: readonly MatrixLink[]) => l.map((x) => (x.via ? `${x.label} (v
 const satisfiers = (r: MatrixRow): string => [names(r.satisfiedBy), r.usages ? `[${usagesText(r.usages)}]` : ""].filter(Boolean).join(" ");
 
 /** The cells of a row, as exported. Section rows have a number and a name only. */
-export function rowCells(r: MatrixRow): string[] {
-  return [r.number, r.id, r.name, satisfiers(r), r.methods.join(", "), names(r.verifiedBy), r.status ?? ""];
+export function rowCells(r: MatrixRow, attributes: readonly string[] = []): string[] {
+  return [r.number, r.id, r.name, satisfiers(r), r.methods.join(", "), names(r.verifiedBy), r.status ?? "", ...attributes.map((a) => r.attributes?.[a] ?? "")];
 }
 
 /** Quote a field; a cell that starts like a spreadsheet formula gets a leading `'` so it is shown, not run. */
@@ -221,15 +237,16 @@ const csvField = (raw: string) => {
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-export function matrixToCsv(rows: readonly MatrixRow[]): string {
-  return [MATRIX_COLUMNS.map(csvField).join(","), ...rows.map((r) => rowCells(r).map(csvField).join(","))].join("\r\n") + "\r\n";
+export function matrixToCsv(rows: readonly MatrixRow[], attributes: readonly string[] = []): string {
+  return [[...MATRIX_COLUMNS, ...attributes].map(csvField).join(","), ...rows.map((r) => rowCells(r, attributes).map(csvField).join(","))].join("\r\n") + "\r\n";
 }
 
 const mdCell = (s: string) => s.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/[\r\n]+/g, " ");
 
-export function matrixToMarkdown(rows: readonly MatrixRow[]): string {
+export function matrixToMarkdown(rows: readonly MatrixRow[], attributes: readonly string[] = []): string {
   const line = (cells: readonly string[]) => `| ${cells.map(mdCell).join(" | ")} |`;
-  return [line(MATRIX_COLUMNS), line(MATRIX_COLUMNS.map(() => "---")), ...rows.map((r) => line(rowCells(r)))].join("\n") + "\n";
+  const head = [...MATRIX_COLUMNS, ...attributes];
+  return [line(head), line(head.map(() => "---")), ...rows.map((r) => line(rowCells(r, attributes)))].join("\n") + "\n";
 }
 
 /** "Satisfied by: a, b · Verified by: c" with plain words for gaps, shown under a requirement in the document view. */

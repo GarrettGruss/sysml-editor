@@ -310,7 +310,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: true,
     }),
-    registerDodafCommands(context.extensionUri, agent, () => model.index),
+    registerDodafCommands(context.extensionUri, agent, () => treeIndex, treeReady),
     registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.tree.openRelated command")),
     registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.goToDefinition command")),
     registerCommand("sysml.tree.changeView", async (arg?: unknown) => {
