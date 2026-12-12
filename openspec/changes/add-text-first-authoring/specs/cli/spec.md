@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Check command
-The `sysml` CLI SHALL provide `check [files...] [--dodaf] [--format json|text]` that parses, resolves and runs the semantic rules, prints one problem list with file:line:col, code, message and fix hint, and exits 0 with no errors, 1 with errors, 2 on usage or I/O error.
+The `sysml` CLI SHALL provide `check [files...] [--dodaf] [--format json|text]` that parses, resolves and runs the semantic rules, prints one problem list with file:line:col, code, message and fix hint, and exits 0 with no errors, 1 with errors, 2 on a usage error, 3 on an I/O error.
 
 #### Scenario: Inherited feature changed
 - **WHEN** a usage changes a feature it inherits from its definition
@@ -12,7 +12,7 @@ The `sysml` CLI SHALL provide `check [files...] [--dodaf] [--format json|text]` 
 - **THEN** the gaps are listed as warnings and the exit status is 0
 
 ### Requirement: Apply command
-The `sysml` CLI SHALL provide `apply --ops <file.json|->` running tool operations in one transaction.
+The `sysml` CLI SHALL provide `apply --ops <file.json|->` running tool operations in one transaction, through the live workspace server when there is one (`--pid`, `--prefer-dev`).
 
 #### Scenario: Stdin
 - **WHEN** `--ops -` is given a JSON list on stdin

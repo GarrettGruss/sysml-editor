@@ -5,7 +5,68 @@ description: Detail for the sysml-dodaf skill, read only when needed - messages 
 
 # DoDAF reference detail
 
-Companion to the `sysml-dodaf` skill; the same rules apply. Each section is moved out of the main skill unchanged, except that the relationship kind `connection` is written `connection`.
+Companion to the `sysml-dodaf` skill; the same rules apply. The sections after the cheat-sheet are moved out of the main skill unchanged, except that the relationship kind `connection` is written `connection`; where they say "with the tools", the same statement can be written as text.
+
+## DoDAF tag patterns in text (cheat-sheet)
+
+The tags are metadata definitions of the DoDAF library package (`DoDAF.sysml`; add it with `sysml tool sysml_dodaf_generate --args '{"addLibrary":true}'`). Put `private import DoDAF::*;` in the package that uses them (the tools add it themselves; in text you write it). `#Tag` before a declaration tags it; `@Tag { attr = value; }` tags it with values. Write `doc /* ... */` in every tagged element. Names are examples. Run `sysml check --dodaf` after writing.
+
+```sysml
+package EmergencyDispatch {
+  private import DoDAF::*;
+  private import ScalarValues::*;
+  doc /* Emergency call handling and dispatch. */
+  @ArchitectureDescription { purpose = "Describe call handling"; scope = "One PSAP"; dateModified = "2026-12-01"; }   // AV-1
+
+  #Capability part def CallHandling { doc /* Answer and route calls. */ @Vision { text = "Every call is answered"; } }   // CV-1
+  #Capability part def Dispatching :> CallHandling { doc /* Send responders. */ @Vision { text = "Responders leave fast"; } }  // CV-2: :> is the hierarchy
+
+  #OperationalPerformer part def Caller { doc /* Reports an incident. */ }                          // OV-1, OV-2, OV-6c
+  #OperationalPerformer part def CallTaker { doc /* Takes the call. */ }
+  #Organization part def Psap { doc /* The call centre. */ part callTaker : CallTaker { doc /* Staff. */ } }   // OV-4
+
+  #OperationalActivity action def HandleIncident {                                                    // OV-5a, OV-5b: tag the container
+    doc /* Handle one incident. */
+    action answer { doc /* Answer. */ }
+    action dispatch { doc /* Dispatch. */ }
+    first answer then dispatch;
+    flow of Incident from answer to dispatch;
+  }
+  item def Incident { doc /* Incident data. */ attribute location : String; }                        // DIV-2: item def with typed attributes
+
+  part def Exchanges {                                                                                // owns the connections, flows, messages
+    doc /* Exchanges between the performers. */
+    part caller : Caller { doc /* A caller. */ }
+    part taker : CallTaker { doc /* A call taker. */ }
+    connect caller to taker;
+    #OperationalExchange flow callData of Incident from caller to taker { doc /* The call. */ }      // OV-2 flow
+    message callMsg of Incident from caller to taker;                                                // OV-6c
+  }
+  part exchanges : Exchanges { doc /* The exchanges. */ }
+
+  #System part def CallSystem { doc /* Receives calls. */ ref item std : NenaStd; }                  // SV-1, SV-2, SV-10c; StdV-1 citation
+  #System part def DispatchSystem { doc /* Assigns units. */ }
+  part def Systems {                                                                                  // owns the systems' connect, flow, message
+    doc /* The systems and their interfaces. */
+    part calls : CallSystem { doc /* Call intake. */ }
+    part dispatch : DispatchSystem { doc /* Dispatch. */ }
+    connect calls to dispatch;                                                                        // SV-1
+    flow incidentFlow of Incident from calls to dispatch { doc /* Incident data. */ }                 // SV-2
+    message incidentMsg of Incident from calls to dispatch;                                           // SV-10c
+  }
+  part systems : Systems { doc /* The systems. */ }
+  #SystemFunction action def Route { doc /* Route a call. */ }                                       // SV-4
+  #SystemFunction action def Assign { doc /* Assign a unit. */ }
+  flow routed of Incident from Route to Assign;                                                       // SV-4: package-level flow
+  #Standard item def NenaStd { doc /* NENA i3. */ attribute id = "NENA-i3"; }                         // StdV-1
+  allocate Route to CallSystem;                                                                       // SV-4: function to its system
+  allocate Assign to DispatchSystem;
+  allocate Route to HandleIncident;                                                                   // SV-5a: function to activity
+  allocate Assign to HandleIncident;
+}
+```
+
+Notes: a usage typed by a tagged definition counts as tagged. SV-1 needs `connect` between systems and SV-2 needs `flow` between them, inside one `part def` container that a `part` is typed by. Each requirement is `requirement <REQ-1> Name { doc /* shall ... (TBR) */ }` linked with `satisfy Name by CallSystem;` and `derivation`/`dependency` statements. A `ref item` goes in a part def or part, never a package. Avoid SysML keywords as names.
 
 ## Messages, flows and connections (OV-6c, SV-1, SV-2, SV-10c)
 
@@ -27,7 +88,7 @@ Optional `@OV1Graphic { path = "art/ov1.png"; }` links your own OV-1 picture ins
 
 ## Tagging details
 
-Tag and relate with the tools, never by hand-editing `.sysml`: `metadata` on `sysml_create_element` (`[{ name: "Capability", hash: true }, { name: "Vision", values: { text: "..." } }]`) and `addMetadata` / `removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `ref: true` on `sysml_create_element` adds a `ref item std : Standard;` usage; `sysml_create_relationship` with `kind: "allocate"` (`source`, `target`) and `kind: "flow"` (`owner`, `from`, `to`, `itemType`, `name`, `documentation`) writes `allocate a to b;` and `flow n of T from a to b { doc ... }`. Example: `sysml_create_element { owner: "M::Ops", kind: "part def", name: "Dispatcher", metadata: [{ name: "OperationalPerformer", hash: true }], documentation: "..." }`.
+Tag and relate in the text (see the cheat-sheet above), or with the tools on an element that already exists: `metadata` on `sysml_create_element` (`[{ name: "Capability", hash: true }, { name: "Vision", values: { text: "..." } }]`) and `addMetadata` / `removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `ref: true` on `sysml_create_element` adds a `ref item std : Standard;` usage; `sysml_create_relationship` with `kind: "allocate"` (`source`, `target`) and `kind: "flow"` (`owner`, `from`, `to`, `itemType`, `name`, `documentation`) writes `allocate a to b;` and `flow n of T from a to b { doc ... }`. Example: `sysml_create_element { owner: "M::Ops", kind: "part def", name: "Dispatcher", metadata: [{ name: "OperationalPerformer", hash: true }], documentation: "..." }`.
 
 Tag definitions or usages: a usage typed by a tagged definition counts as tagged (tag the definition once); tag a usage only for a one-off. `sysml_get_element` lists an element's `metadata` (its tags). Tagged container actions do not cause gaps. To change an element's kind, `sysml_repair_element` `replace` refuses: delete and recreate it with the right kind and tags.
 

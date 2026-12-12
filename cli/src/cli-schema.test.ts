@@ -154,6 +154,21 @@ describe.skipIf(!hasCargo)("sysml Rust CLI against schemas/cli.schema.json", () 
       expect(env.command).toBe("create");
       expect(readFileSync(join(mws, "m.sysml"), "utf8")).toContain("part engine");
     });
+    it("check data matches CheckResult and apply data matches CheckResult or ApplyFailure", () => {
+      const c = go("CheckResult", "check");
+      expect(c.command).toBe("check");
+      expect(c.exitCode).toBe(0);
+      const ops = join(mws, "ops.json");
+      writeFileSync(ops, JSON.stringify([{ tool: "sysml_create_element", args: { owner: "P", kind: "part def", name: "Wheel" } }]));
+      const ok = go("CheckResult", "apply", "--ops", ops);
+      expect(ok.command).toBe("apply");
+      expect(ok.data.written).toBe(true);
+      writeFileSync(ops, JSON.stringify([{ tool: "sysml_create_element", args: { owner: "P::Nope", kind: "part", name: "x" } }]));
+      const bad = go("ApplyFailure", "apply", "--ops", ops);
+      expect(bad.exitCode).toBe(1);
+      expect(bad.data.failed.index).toBe(1);
+      rmSync(ops);
+    });
     it("rename, set, relate, delete and tool envelopes validate", () => {
       expect(go("ToolResult", "rename", "--qualified-name", "P::Vehicle::engine", "motor").command).toBe("rename");
       expect(go("ToolResult", "set", "--qualified-name", "P::Vehicle::motor", "multiplicity=2").command).toBe("set");
@@ -168,7 +183,7 @@ describe.skipIf(!hasCargo)("sysml Rust CLI against schemas/cli.schema.json", () 
       expect(ui.exitCode).toBe(2);
       expect(ui.error).toContain("sysml_get_element");
     });
-    it.each(["create", "index", "query", "rename", "delete", "set", "relate", "tool"])("%s help has examples", (cmd) => {
+    it.each(["check", "apply", "create", "index", "query", "rename", "delete", "set", "relate", "tool"])("%s help has examples", (cmd) => {
       const help = run(cmd, "--help").stdout;
       expect(help).toContain("Examples:");
       expect(help).toContain(`sysml ${cmd}`);

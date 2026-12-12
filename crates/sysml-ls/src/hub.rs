@@ -30,8 +30,9 @@ use serde_json::{json, Value};
 use std::collections::HashMap;
 
 enum Kind {
-    /// The tool's own reply, sent once the editor applied the plan.
-    Apply(Value),
+    /// The tool's own reply, sent once the editor applied the plan; with the sidecar to go back
+    /// to when it did not (`sysml/applyOps` adopts the transaction's IDs before it applies).
+    Apply(Value, Option<sysml_core::ids::Sidecar>),
     Ui,
 }
 
@@ -90,6 +91,10 @@ impl Hub {
                         "serverInfo": { "name": "sysml", "version": env!("CARGO_PKG_VERSION") } }),
             ),
             "shutdown" => ok(&id, Value::Null),
+            "sysml/applyOps" => match self.apply_ops(server, conn, client, &id, &params) {
+                Some(v) => ok(&id, v),
+                None => return, // answered when the editor replies
+            },
             "sysml/tool" => match self.tool(server, conn, client, &id, &params) {
                 Some(v) => ok(&id, v),
                 None => return, // answered when the editor replies
@@ -177,7 +182,7 @@ impl Hub {
             let p = Pending {
                 client,
                 id: id.clone(),
-                kind: Kind::Apply(reply),
+                kind: Kind::Apply(reply, None),
             };
             self.reverse(conn, "sysml/applyPlan", params, p);
             return None;
@@ -188,20 +193,101 @@ impl Hub {
         }
     }
 
+    /// Answer `sysml/applyOps` `{ops, apply}` now (`Some`) or once the editor replies (`None`):
+    /// every operation runs on one snapshot, and the one resulting plan is applied once, by the
+    /// editor when one is attached, else to disk. Any failing operation changes nothing.
+    fn apply_ops(
+        &mut self,
+        server: &mut Server,
+        conn: &Connection,
+        client: u64,
+        id: &Value,
+        params: &Value,
+    ) -> Option<Value> {
+        let ops = match sysml_core::apply::parse_ops(
+            &params
+                .get("ops")
+                .cloned()
+                .unwrap_or(Value::Null)
+                .to_string(),
+        ) {
+            Ok(o) => o,
+            Err(e) => return Some(tool_error(e)),
+        };
+        let apply = params.get("apply").and_then(Value::as_bool).unwrap_or(true);
+        let done = match server.run_ops(&ops, Self::trusted(server)) {
+            Ok(d) => d,
+            Err(f) => {
+                return Some(json!({
+                    "text": format!("operation {} ({}) failed: {} Nothing was written.", f.index, f.tool, f.error),
+                    "isError": true,
+                    "structured": {"failed": {"index": f.index, "tool": f.tool, "error": f.error}},
+                }))
+            }
+        };
+        let mut reply = json!({
+            "text": format!("{} operations applied", done.results.len()),
+            "isError": false,
+            "structured": {
+                "operations": done.results.iter()
+                    .map(|r| json!({"index": r.index, "tool": r.tool, "summary": r.summary}))
+                    .collect::<Vec<_>>(),
+                "filesWritten": done.files.iter().map(|f| f.0.clone()).collect::<Vec<_>>(),
+            },
+        });
+        if done.files.is_empty() {
+            return Some(reply);
+        }
+        if !apply {
+            reply["plan"] = serde_json::to_value(&done.plan).unwrap_or(Value::Null);
+            return Some(reply);
+        }
+        let before = server.ids.sidecar().clone();
+        server.ids.adopt(done.sidecar.clone());
+        if server.reverse {
+            let text_of = |uri: &str| server.text_of(&crate::canonical(uri)).map(String::as_str);
+            let params = json!({ "tool": "sysml/applyOps", "plan": crate::plan::ts_plan(&done.plan, &text_of) });
+            let p = Pending {
+                client,
+                id: id.clone(),
+                kind: Kind::Apply(reply, Some(before)),
+            };
+            self.reverse(conn, "sysml/applyPlan", params, p);
+            return None;
+        }
+        match server.apply_to_disk(conn, &done.plan) {
+            Ok(()) => Some(reply),
+            Err(e) => {
+                server.ids.adopt(before);
+                Some(tool_error(format!("The edit was not applied: {e}")))
+            }
+        }
+    }
+
     /// The editor answered a reverse request.
-    pub(crate) fn response(&mut self, _server: &mut Server, resp: Response) {
+    pub(crate) fn response(&mut self, server: &mut Server, resp: Response) {
         let key = resp.id.to_string().trim_matches('"').to_string();
         let Some(p) = self.pending.remove(&key) else {
             return;
         };
         let result = match resp.response_result {
             Err(e) => match p.kind {
-                Kind::Apply(_) => tool_error(format!("The edit was not applied: {}", e.message)),
+                Kind::Apply(_, back) => {
+                    if let Some(b) = back {
+                        server.ids.adopt(b);
+                    }
+                    tool_error(format!("The edit was not applied: {}", e.message))
+                }
                 Kind::Ui => tool_error(e.message),
             },
             Ok(r) => match p.kind {
                 Kind::Ui => r,
-                Kind::Apply(mut reply) => {
+                Kind::Apply(mut reply, back) => {
+                    if r.get("ok").and_then(Value::as_bool) != Some(true) {
+                        if let Some(b) = back {
+                            server.ids.adopt(b);
+                        }
+                    }
                     if r.get("ok").and_then(Value::as_bool) == Some(true) {
                         if let Some(u) = r.get("unsaved").and_then(Value::as_array) {
                             if !u.is_empty() {
