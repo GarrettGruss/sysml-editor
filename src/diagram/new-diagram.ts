@@ -1,5 +1,5 @@
 /** Naming and choosing for "New Diagram…" and the element pickers. No `vscode` import. */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelIndex, ModelReader } from "../model/index.js";
 import { isLibraryUri } from "../model/index.js";
 import { isVisible, workspaceUris } from "../tree/tree-model.js";
 import type { DiagramKind } from "./format.js";
@@ -55,7 +55,7 @@ export function fileNameProblem(name: string, exists: (candidate: string) => boo
 }
 
 /** Named, non-relationship elements of the workspace model (not the standard library), by qualified name. */
-export function listElements(index: ModelIndex): Element[] {
+export function listElements(index: ModelReader): Element[] {
   const seen = new Set<string>();
   const out: Element[] = [];
   const walk = (e: Element) => {
@@ -71,7 +71,7 @@ export function listElements(index: ModelIndex): Element[] {
 }
 
 /** Elements "Re-link…" offers: those of the kind the lost element had, when that is known. */
-export function relinkCandidates(index: ModelIndex, kind: string | undefined): Element[] {
+export function relinkCandidates(index: ModelReader, kind: string | undefined): Element[] {
   const all = listElements(index);
   return kind === undefined ? all : all.filter((e) => e.kind === kind);
 }
