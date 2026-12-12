@@ -225,7 +225,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   modelActions?: ModelActions;
 
   /** What the diagrams read: the server's model with `sysml.core` rust, else the TypeScript index (built on use). */
-  private get readIndex(): ModelReader { return this.reader?.index ?? this.readIndex; }
+  private get readIndex(): ModelReader { return this.reader?.index ?? this.model.index; }
   private get readReady(): Promise<void> { return this.reader?.ready ?? this.model.ready; }
 
   constructor(private readonly extensionUri: vscode.Uri, private readonly model: WorkspaceModel, private readonly log: (m: string) => void = () => {}, private readonly logger: Logger = noopLogger, private readonly reader?: { readonly ready: Promise<void>; readonly index: ModelReader }) {
