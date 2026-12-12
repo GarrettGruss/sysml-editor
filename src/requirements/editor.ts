@@ -264,7 +264,7 @@ export class RequirementsEditor implements vscode.Disposable {
       return { ok: false, message: checked.reason };
     }
     try {
-      result = checked.intent.type === "exportMatrix" ? await this.exportMatrix(p, checked.intent.format) : await this.controller(p.scope).handle(checked.intent);
+      result = checked.intent.type === "exportMatrix" ? await this.exportMatrix(p, checked.intent.format, undefined, checked.intent.attributes) : await this.controller(p.scope).handle(checked.intent);
     } catch (e) {
       result = { ok: false, message: e instanceof Error ? e.message : String(e) };
     }
@@ -277,10 +277,12 @@ export class RequirementsEditor implements vscode.Disposable {
   }
 
   /** Write the matrix as CSV or Markdown to `target`, or to a file the user chooses. */
-  private async exportMatrix(p: Panel, format: "csv" | "markdown", target?: string): Promise<ControllerResult & { text?: string }> {
+  private async exportMatrix(p: Panel, format: "csv" | "markdown", target?: string, attributes?: readonly string[]): Promise<ControllerResult & { text?: string }> {
     const matrix = buildState(this.index, p.scope).matrix;
     if (!matrix) return { ok: false, message: "There is no matrix for this scope." };
-    const text = format === "csv" ? matrixToCsv(matrix.rows) : matrixToMarkdown(matrix.rows);
+    // The columns the user chose in the table, else all; a column that no longer exists is dropped.
+    const columns = attributes ? attributes.filter((a) => matrix.attributeColumns?.includes(a)) : (matrix.attributeColumns ?? []);
+    const text = format === "csv" ? matrixToCsv(matrix.rows, columns) : matrixToMarkdown(matrix.rows, columns);
     let path = target;
     if (path === undefined) {
       const base = p.scope.kind !== "file" ? p.scope.qualifiedName.replace(/[^A-Za-z0-9_.-]+/g, "-") : decodeURIComponent(p.scope.uri.split("/").pop() ?? "requirements").replace(/\.[^.]*$/, "");

@@ -1058,10 +1058,32 @@ struct Row {
     methods: Vec<&'static str>,
     verified_by: Vec<Link>,
     status: Option<&'static str>,
+    /// The attribute columns' values (column order); a column without a value is absent.
+    attributes: Vec<(String, String)>,
     editable: bool,
 }
 
 impl Row {
+    /// The attribute values as an object in column order, only those in `only` when given.
+    fn attributes_json(&self, only: Option<&[String]>) -> Value {
+        let mut o = serde_json::Map::new();
+        match only {
+            Some(cols) => {
+                for c in cols {
+                    if let Some((k, v)) = self.attributes.iter().find(|(k, _)| k == c) {
+                        o.insert(k.clone(), json!(v));
+                    }
+                }
+            }
+            None => {
+                for (k, v) in &self.attributes {
+                    o.insert(k.clone(), json!(v));
+                }
+            }
+        }
+        Value::Object(o)
+    }
+
     fn json(&self) -> Value {
         let mut m = serde_json::Map::new();
         m.insert(
@@ -1092,9 +1114,270 @@ impl Row {
         if let Some(s) = self.status {
             m.insert("status".into(), json!(s));
         }
+        if !self.attributes.is_empty() {
+            m.insert("attributes".into(), self.attributes_json(None));
+        }
         m.insert("editable".into(), json!(self.editable));
         Value::Object(m)
     }
+}
+
+// ---- matrix-attributes.ts -------------------------------------------------------------------
+
+/// The index of the quote that closes the string starting at `i` (the end when it never closes).
+fn skip_quoted(s: &[char], i: usize) -> usize {
+    let q = s[i];
+    let mut j = i + 1;
+    while j < s.len() {
+        if s[j] == '\\' {
+            j += 1;
+        } else if s[j] == q {
+            return j;
+        }
+        j += 1;
+    }
+    s.len()
+}
+
+/// The index of the last character of the comment starting at `i`, when one starts there.
+fn skip_comment(s: &[char], i: usize) -> Option<usize> {
+    if s[i] != '/' {
+        return None;
+    }
+    match s.get(i + 1) {
+        Some('/') => Some(
+            s[i..]
+                .iter()
+                .position(|&c| c == '\n')
+                .map_or(s.len(), |p| i + p),
+        ),
+        Some('*') => {
+            let mut j = i + 2;
+            while j + 1 < s.len() {
+                if s[j] == '*' && s[j + 1] == '/' {
+                    return Some(j + 1);
+                }
+                j += 1;
+            }
+            Some(s.len())
+        }
+        _ => None,
+    }
+}
+
+/// The text of a feature's value (`attribute x : T = 5;`, `attribute :>> x = "a";`): comments
+/// dropped, white space outside strings collapsed, a single string literal unquoted. `None` when the
+/// declaration has no value.
+fn feature_value_text(decl: &str) -> Option<String> {
+    let s: Vec<char> = decl.chars().collect();
+    let mut depth: i64 = 0;
+    let mut at: Option<usize> = None;
+    let mut i = 0;
+    while i < s.len() && at.is_none() {
+        let c = s[i];
+        if let Some(e) = skip_comment(&s, i) {
+            i = e;
+        } else if c == '"' || c == '\'' {
+            i = skip_quoted(&s, i);
+        } else if c == '(' || c == '[' {
+            depth += 1;
+        } else if c == ')' || c == ']' {
+            depth -= 1;
+        } else if (c == '{' || c == ';') && depth == 0 {
+            return None;
+        } else if depth == 0
+            && c == 'd'
+            && s[i..].starts_with(&['d', 'e', 'f', 'a', 'u', 'l', 't'])
+            && !(i > 0 && (s[i - 1].is_alphanumeric() || s[i - 1] == '_'))
+            && !s
+                .get(i + 7)
+                .is_some_and(|x| x.is_alphanumeric() || *x == '_')
+        {
+            // `default 3` and `default = 3`: the value starts after the keyword and an optional `=`.
+            let mut j = i + 7;
+            while j < s.len() && s[j].is_whitespace() {
+                j += 1;
+            }
+            at = Some(
+                if s.get(j) == Some(&'=')
+                    && s.get(j + 1) != Some(&'=')
+                    && s.get(j + 1) != Some(&'>')
+                {
+                    j
+                } else {
+                    i + 6
+                },
+            );
+        } else if c == '='
+            && depth == 0
+            && !(i > 0 && "=!<>".contains(s[i - 1]))
+            && s.get(i + 1) != Some(&'=')
+            && s.get(i + 1) != Some(&'>')
+        {
+            at = Some(i);
+        }
+        i += 1;
+    }
+    let at = at?;
+    let mut out = String::new();
+    let mut space = false;
+    depth = 0;
+    let mut i = at + 1;
+    while i < s.len() {
+        let c = s[i];
+        if let Some(e) = skip_comment(&s, i) {
+            i = e;
+            space = true;
+        } else if c == '"' || c == '\'' {
+            let end = skip_quoted(&s, i);
+            if space && !out.is_empty() {
+                out.push(' ');
+            }
+            space = false;
+            out.extend(&s[i..=end.min(s.len() - 1)]);
+            i = end;
+        } else if (c == ';' || c == '{') && depth == 0 {
+            break;
+        } else if c.is_whitespace() {
+            space = true;
+        } else {
+            if c == '(' || c == '[' {
+                depth += 1;
+            } else if c == ')' || c == ']' {
+                depth -= 1;
+            }
+            if space && !out.is_empty() {
+                out.push(' ');
+            }
+            space = false;
+            out.push(c);
+        }
+        i += 1;
+    }
+    if let Some(body) = out.strip_prefix('"').and_then(|r| r.strip_suffix('"')) {
+        // A single literal: no unescaped quote inside.
+        let mut it = body.chars();
+        let mut single = true;
+        while let Some(c) = it.next() {
+            if c == '\\' {
+                it.next();
+            } else if c == '"' {
+                single = false;
+                break;
+            }
+        }
+        if single && !out.is_empty() && out.len() >= 2 {
+            return Some(unquote_string(body));
+        }
+    }
+    Some(out)
+}
+
+fn is_attribute(cx: &Cx, m: Eid) -> bool {
+    let el = cx.el(m);
+    el.kind == "attribute" && el.name.is_some()
+}
+
+/// The requirement definitions `e` is typed by or specializes, nearest first (each once).
+/// Standard library definitions are not walked.
+fn requirement_chain(cx: &Cx, e: Eid) -> Vec<Eid> {
+    let mut out: Vec<Eid> = Vec::new();
+    let mut seen: HashSet<Eid> = HashSet::from([e]);
+    let mut level = vec![e];
+    let mut depth = 0;
+    while !level.is_empty() && depth < 20 {
+        let mut next = Vec::new();
+        for &x in &level {
+            let el = cx.el(x);
+            for n in el.type_names.iter().chain(el.specializes.iter()) {
+                let Some(def) = cx.resolve(n, cx.owner(x).unwrap_or(x)) else {
+                    continue;
+                };
+                if seen.contains(&def) || !cx.is_req(def) || cx.is_read_only(def.doc) {
+                    continue;
+                }
+                seen.insert(def);
+                out.push(def);
+                next.push(def);
+            }
+        }
+        level = next;
+        depth += 1;
+    }
+    out
+}
+
+/// The attribute names a requirement contributes as columns: declared (not redefined) on its
+/// definitions, most general first, then its own when it is a definition.
+fn declared_attributes(cx: &Cx, chain: &[Eid], e: Eid) -> Vec<String> {
+    let mut names: Vec<String> = Vec::new();
+    let mut sources: Vec<Eid> = chain.iter().rev().copied().collect();
+    if cx.el(e).is_definition {
+        sources.push(e);
+    }
+    for d in sources {
+        for m in cx.members(d) {
+            if is_attribute(cx, m) && cx.el(m).redefines.is_empty() {
+                let n = cx.el(m).name.clone().unwrap_or_default();
+                if !names.contains(&n) {
+                    names.push(n);
+                }
+            }
+        }
+    }
+    names
+}
+
+/// The value of attribute `name` for requirement `e`: its own, else the nearest definition's.
+fn attribute_value(cx: &Cx, e: Eid, chain: &[Eid], name: &str) -> Option<String> {
+    for d in std::iter::once(e).chain(chain.iter().copied()) {
+        for m in cx.members(d) {
+            if !is_attribute(cx, m) || cx.el(m).name.as_deref() != Some(name) {
+                continue;
+            }
+            if let Some(v) = feature_value_text(cx.text(m)) {
+                if !v.is_empty() {
+                    return Some(v);
+                }
+            }
+        }
+    }
+    None
+}
+
+/// The columns to show: all of `available` when `requested` is omitted, else exactly `requested`,
+/// in that order. An unknown name is an error that lists the attributes that exist.
+fn select_attributes(
+    available: &[String],
+    requested: Option<Vec<String>>,
+) -> Result<Vec<String>, String> {
+    let Some(req) = requested else {
+        return Ok(available.to_vec());
+    };
+    let unknown: Vec<&String> = req.iter().filter(|a| !available.contains(a)).collect();
+    if !unknown.is_empty() {
+        return Err(format!(
+            "Unknown attribute column{}: {}. {}",
+            if unknown.len() == 1 { "" } else { "s" },
+            unknown
+                .iter()
+                .map(|s| s.as_str())
+                .collect::<Vec<_>>()
+                .join(", "),
+            if available.is_empty() {
+                "The requirements declare no attributes.".to_string()
+            } else {
+                format!("Available: {}.", available.join(", "))
+            }
+        ));
+    }
+    let mut out: Vec<String> = Vec::new();
+    for a in req {
+        if !out.contains(&a) {
+            out.push(a);
+        }
+    }
+    Ok(out)
 }
 
 fn key_of(cx: &Cx, e: Eid) -> String {
@@ -1331,6 +1614,8 @@ fn has_requirement(cx: &Cx, p: Eid) -> bool {
 struct Matrix {
     rows: Vec<Row>,
     summary: Value,
+    /// Attributes declared on the requirements' definitions, in declaration order.
+    attribute_columns: Vec<String>,
 }
 
 fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
@@ -1491,6 +1776,9 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         verify_own: &'x dyn Fn(Eid) -> Vec<Link>,
         method_cache: &'x mut HashMap<Eid, Vec<&'static str>>,
         rows: &'x mut Vec<Row>,
+        attr_cols: &'x mut Vec<String>,
+        /// Requirement rows (index in `rows`), their element and definition chain.
+        reqs: &'x mut Vec<(usize, Eid, Vec<Eid>)>,
     }
     fn walk(w: &mut W, members: &[Eid], prefix: &str, depth: usize, root: bool) {
         let cx = w.cx;
@@ -1524,6 +1812,13 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
                 } else {
                     "covered"
                 };
+                let chain = requirement_chain(cx, m);
+                for a in declared_attributes(cx, &chain, m) {
+                    if !w.attr_cols.contains(&a) {
+                        w.attr_cols.push(a);
+                    }
+                }
+                w.reqs.push((w.rows.len(), m, chain));
                 w.rows.push(Row {
                     section: false,
                     number: number.clone(),
@@ -1544,6 +1839,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
                         .collect(),
                     verified_by: vlinks,
                     status: Some(status),
+                    attributes: Vec::new(),
                     editable,
                 });
                 let kids = cx.members(m);
@@ -1565,6 +1861,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
                     methods: Vec::new(),
                     verified_by: Vec::new(),
                     status: None,
+                    attributes: Vec::new(),
                     editable,
                 });
                 let kids = cx.members(m);
@@ -1572,6 +1869,8 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
             }
         }
     }
+    let mut attr_cols: Vec<String> = Vec::new();
+    let mut reqs: Vec<(usize, Eid, Vec<Eid>)> = Vec::new();
     let mut w = W {
         cx,
         usages_of: &usages_of,
@@ -1582,10 +1881,22 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         verify_own: &verify_own,
         method_cache: &mut method_cache,
         rows: &mut rows,
+        attr_cols: &mut attr_cols,
+        reqs: &mut reqs,
     };
     walk(&mut w, &root_members, "", 0, true);
+    for (i, e, chain) in &reqs {
+        rows[*i].attributes = attr_cols
+            .iter()
+            .filter_map(|a| attribute_value(cx, *e, chain, a).map(|v| (a.clone(), v)))
+            .collect();
+    }
     let summary = summarize(&rows);
-    Matrix { rows, summary }
+    Matrix {
+        rows,
+        summary,
+        attribute_columns: attr_cols,
+    }
 }
 
 fn summarize(rows: &[Row]) -> Value {
@@ -1631,7 +1942,7 @@ fn names(l: &[Link]) -> String {
         .join("; ")
 }
 
-fn row_cells(r: &Row) -> Vec<String> {
+fn row_cells(r: &Row, attributes: &[String]) -> Vec<String> {
     let sat = [
         names(&r.satisfied_by),
         r.usages
@@ -1642,7 +1953,7 @@ fn row_cells(r: &Row) -> Vec<String> {
     .filter(|x| !x.is_empty())
     .collect::<Vec<_>>()
     .join(" ");
-    vec![
+    let mut cells = vec![
         r.number.clone(),
         r.id.clone(),
         r.name.clone(),
@@ -1650,7 +1961,25 @@ fn row_cells(r: &Row) -> Vec<String> {
         r.methods.join(", "),
         names(&r.verified_by),
         r.status.unwrap_or("").to_string(),
-    ]
+    ];
+    for a in attributes {
+        cells.push(
+            r.attributes
+                .iter()
+                .find(|(k, _)| k == a)
+                .map(|(_, v)| v.clone())
+                .unwrap_or_default(),
+        );
+    }
+    cells
+}
+
+fn header(attributes: &[String]) -> Vec<String> {
+    COLUMNS
+        .iter()
+        .map(|c| c.to_string())
+        .chain(attributes.iter().cloned())
+        .collect()
 }
 
 fn csv_field(raw: &str) -> String {
@@ -1666,15 +1995,15 @@ fn csv_field(raw: &str) -> String {
     }
 }
 
-fn matrix_csv(rows: &[Row]) -> String {
-    let mut lines = vec![COLUMNS
+fn matrix_csv(rows: &[Row], attributes: &[String]) -> String {
+    let mut lines = vec![header(attributes)
         .iter()
         .map(|c| csv_field(c))
         .collect::<Vec<_>>()
         .join(",")];
     for r in rows {
         lines.push(
-            row_cells(r)
+            row_cells(r, attributes)
                 .iter()
                 .map(|c| csv_field(c))
                 .collect::<Vec<_>>()
@@ -1702,7 +2031,7 @@ fn md_cell(s: &str) -> String {
     out
 }
 
-fn matrix_markdown(rows: &[Row]) -> String {
+fn matrix_markdown(rows: &[Row], attributes: &[String]) -> String {
     let line = |cells: Vec<String>| {
         format!(
             "| {} |",
@@ -1714,11 +2043,16 @@ fn matrix_markdown(rows: &[Row]) -> String {
         )
     };
     let mut lines = vec![
-        line(COLUMNS.iter().map(|c| c.to_string()).collect()),
-        line(COLUMNS.iter().map(|_| "---".to_string()).collect()),
+        line(header(attributes)),
+        line(
+            header(attributes)
+                .iter()
+                .map(|_| "---".to_string())
+                .collect(),
+        ),
     ];
     for r in rows {
-        lines.push(line(row_cells(r)));
+        lines.push(line(row_cells(r, attributes)));
     }
     lines.join("\n") + "\n"
 }
@@ -1726,8 +2060,15 @@ fn matrix_markdown(rows: &[Row]) -> String {
 const MATRIX_ROW_CAP: usize = 1000;
 
 /// The `sysml_read_verification_matrix` result text.
-pub(super) fn matrix_text(cx: &Cx, pkg: Eid, qn: &str, format: &str) -> String {
+pub(super) fn matrix_text(
+    cx: &Cx,
+    pkg: Eid,
+    qn: &str,
+    format: &str,
+    requested: Option<Vec<String>>,
+) -> Result<String, String> {
     let m = build_matrix(cx, pkg);
+    let attrs = select_attributes(&m.attribute_columns, requested)?;
     let total = m.rows.len();
     let rows = &m.rows[..total.min(MATRIX_ROW_CAP)];
     let note = if total > rows.len() {
@@ -1735,22 +2076,40 @@ pub(super) fn matrix_text(cx: &Cx, pkg: Eid, qn: &str, format: &str) -> String {
     } else {
         String::new()
     };
-    match format {
-        "markdown" => matrix_markdown(rows) + &note,
-        "csv" => matrix_csv(rows) + &note.replace('\n', "\r\n"),
+    Ok(match format {
+        "markdown" => matrix_markdown(rows, &attrs) + &note,
+        "csv" => matrix_csv(rows, &attrs) + &note.replace('\n', "\r\n"),
         _ => {
             let mut o = serde_json::Map::new();
             o.insert("package".into(), json!(qn));
-            o.insert("columns".into(), json!(COLUMNS));
+            o.insert("columns".into(), json!(header(&attrs)));
+            if !m.attribute_columns.is_empty() {
+                o.insert("attributeColumns".into(), json!(m.attribute_columns));
+            }
             o.insert("summary".into(), m.summary);
             if total > rows.len() {
                 o.insert("truncated".into(), json!(true));
             }
-            o.insert(
-                "rows".into(),
-                Value::Array(rows.iter().map(Row::json).collect()),
-            );
+            let rows_json: Vec<Value> = rows
+                .iter()
+                .map(|r| {
+                    let mut v = r.json();
+                    if let Value::Object(m) = &mut v {
+                        let kept = r.attributes_json(Some(&attrs));
+                        match kept.as_object() {
+                            Some(k) if !k.is_empty() => {
+                                m.insert("attributes".into(), kept);
+                            }
+                            _ => {
+                                m.remove("attributes");
+                            }
+                        }
+                    }
+                    v
+                })
+                .collect();
+            o.insert("rows".into(), Value::Array(rows_json));
             serde_json::to_string_pretty(&Value::Object(o)).unwrap_or_default()
         }
-    }
+    })
 }
