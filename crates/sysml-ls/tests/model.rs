@@ -110,7 +110,10 @@ fn documents_snapshot_for_the_requirements_tests() {
     }
     let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let dir = tmp("requirements-snapshot");
-    for src in [repo.join("test/fixtures/requirements"), repo.join("src/requirements/testdata")] {
+    for src in [
+        repo.join("test/fixtures/requirements"),
+        repo.join("src/requirements/testdata"),
+    ] {
         for f in std::fs::read_dir(&src).unwrap().flatten() {
             let p = f.path();
             if p.is_file() && p.extension().is_some_and(|e| e == "sysml") {
@@ -150,10 +153,16 @@ fn documents_snapshot_for_the_requirements_tests() {
         .iter()
         .filter(|d| keep.contains(&d["uri"].as_str().unwrap()))
         .collect();
-    let text = serde_json::to_string(&json!({"revision": all["revision"], "documents": out, "missing": []}))
-        .unwrap()
-        .replace(&prefix, "file:///ws");
-    std::fs::write(repo.join("src/requirements/rust-documents.snapshot.json"), text).unwrap();
+    let text = serde_json::to_string(
+        &json!({"revision": all["revision"], "documents": out, "missing": []}),
+    )
+    .unwrap()
+    .replace(&prefix, "file:///ws");
+    std::fs::write(
+        repo.join("src/requirements/rust-documents.snapshot.json"),
+        text,
+    )
+    .unwrap();
 }
 
 fn labels(v: &Value) -> Vec<String> {
