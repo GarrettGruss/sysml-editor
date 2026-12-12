@@ -94,7 +94,19 @@ pub fn run(cli: &Cli) -> i32 {
             println!("{env}");
         }
         Format::Text => {
-            if !cli.quiet && !out.text.is_empty() {
+            if cli.quiet {
+                let edit = matches!(
+                    cli.command,
+                    Command::Create { .. }
+                        | Command::Rename { .. }
+                        | Command::Delete { .. }
+                        | Command::Set { .. }
+                        | Command::Relate { .. }
+                );
+                if let Some(qn) = quiet_name(&out.data).filter(|_| edit) {
+                    println!("{qn}");
+                }
+            } else if !out.text.is_empty() {
                 println!("{}", out.text);
             }
             if let Some(e) = &out.error {
@@ -103,6 +115,14 @@ pub fn run(cli: &Cli) -> i32 {
         }
     }
     out.exit
+}
+
+/// The qualified name of the edited element, for `--quiet`.
+fn quiet_name(data: &serde_json::Value) -> Option<&str> {
+    data["element"]["qualifiedName"]
+        .as_str()
+        .or_else(|| data["created"]["qualifiedName"].as_str())
+        .or_else(|| data["qualifiedName"].as_str())
 }
 
 fn io_error(msg: String) -> Outcome {
