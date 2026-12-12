@@ -548,8 +548,10 @@ fn documents_snapshot_for_the_diagram_tests() {
         .iter()
         .filter(|d| keep.contains(&d["uri"].as_str().unwrap()))
         .collect();
-    let text = serde_json::to_string(&json!({"revision": all["revision"], "documents": out, "missing": []}))
-        .unwrap()
-        .replace(&prefix, "file:///ws");
+    let text = serde_json::to_string(
+        &json!({"revision": all["revision"], "documents": out, "missing": []}),
+    )
+    .unwrap()
+    .replace(&prefix, "file:///ws");
     std::fs::write(repo.join("src/diagram/rust-documents.snapshot.json"), text).unwrap();
 }
