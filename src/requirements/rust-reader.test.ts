@@ -55,8 +55,9 @@ describe("requirements views on the server's model (sysml.core rust)", () => {
       rows += want.matrix?.rows.length ?? 0;
       sections += want.document?.sections.length ?? 0;
       if (want.matrix) {
-        expect(matrixToCsv(got.matrix!.rows)).toBe(matrixToCsv(want.matrix.rows));
-        expect(matrixToMarkdown(got.matrix!.rows)).toBe(matrixToMarkdown(want.matrix.rows));
+        const cols = want.matrix.attributeColumns ?? [];
+        expect(matrixToCsv(got.matrix!.rows, cols)).toBe(matrixToCsv(want.matrix.rows, cols));
+        expect(matrixToMarkdown(got.matrix!.rows, cols)).toBe(matrixToMarkdown(want.matrix.rows, cols));
       }
     }
     expect(requirements).toBeGreaterThan(10);

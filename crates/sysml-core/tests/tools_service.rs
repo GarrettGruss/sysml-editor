@@ -174,6 +174,99 @@ fn dodaf_generate_without_a_live_editor_says_images_were_not_drawn() {
     assert!(!doc.contains("](images/"), "dangling image link:\n{doc}");
 }
 
+const NASA: &str = r#"package Spec {
+  package Types {
+    requirement def NasaRequirement {
+      attribute successCriteria : ScalarValues::String;
+      attribute facility : ScalarValues::String = "Lab A";
+      attribute acceptanceRequirement : ScalarValues::Boolean;
+    }
+    requirement def FlightRequirement :> NasaRequirement {
+      attribute :>> facility = "Pad 39"; // default for flight
+      attribute margin : ScalarValues::Real = 1.5 [1];
+      attribute turns : ScalarValues::Integer default 3;
+      attribute tag : ScalarValues::String default = "t";
+    }
+  }
+  requirement <'R1'> dispatchTime : Types::NasaRequirement {
+    attribute :>> successCriteria = "95% in \"60\" s, | piped";
+    attribute :>> acceptanceRequirement = true;
+  }
+  requirement <'R2'> boot : Types::FlightRequirement {
+    attribute :>> successCriteria = "boots";
+  }
+  requirement <'R3'> plain;
+}
+"#;
+
+#[test]
+fn matrix_has_one_column_per_declared_attribute() {
+    let p = project(NASA);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let run = |args: serde_json::Value| call(&ctx, "sysml_read_verification_matrix", &args);
+    let out = run(json!({"package": "Spec"}));
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    assert_eq!(
+        v["attributeColumns"],
+        json!([
+            "successCriteria",
+            "facility",
+            "acceptanceRequirement",
+            "margin",
+            "turns",
+            "tag"
+        ])
+    );
+    assert_eq!(v["columns"].as_array().unwrap().len(), 13);
+    let row = |id: &str| {
+        v["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(
+        row("R1")["attributes"],
+        json!({"successCriteria": "95% in \"60\" s, | piped", "facility": "Lab A", "acceptanceRequirement": "true"})
+    );
+    assert_eq!(
+        row("R2")["attributes"],
+        json!({"successCriteria": "boots", "facility": "Pad 39", "margin": "1.5 [1]", "turns": "3", "tag": "t"})
+    );
+    assert!(row("R3").get("attributes").is_none());
+
+    let pick = json!({"package": "Spec", "attributes": ["facility", "successCriteria"]});
+    let v: serde_json::Value = serde_json::from_str(&run(pick.clone()).result.text).unwrap();
+    assert_eq!(v["columns"][7], "facility");
+    assert_eq!(v["columns"][8], "successCriteria");
+    let mut csv_args = pick.clone();
+    csv_args["format"] = json!("csv");
+    let csv = run(csv_args).result.text;
+    let lines: Vec<&str> = csv.split("\r\n").collect();
+    assert_eq!(
+        lines[0],
+        "Number,Id,Name,Satisfied by,Verification method,Verified by,Status,facility,successCriteria"
+    );
+    assert!(lines
+        .iter()
+        .any(|l| l.contains(",dispatchTime,") && l.contains(",\"95% in \"\"60\"\" s, | piped\"")));
+    let mut md_args = pick;
+    md_args["format"] = json!("markdown");
+    assert!(run(md_args)
+        .result
+        .text
+        .contains("| Status | facility | successCriteria |"));
+    let bad = run(json!({"package": "Spec", "attributes": ["nope"]}));
+    assert!(bad.result.is_error);
+    assert!(bad.result.text.contains("Available: successCriteria"));
+}
+
 #[test]
 fn a_second_subject_is_refused_with_the_typescript_wording() {
     let p = project(
@@ -198,4 +291,150 @@ fn a_second_subject_is_refused_with_the_typescript_wording() {
     assert!(text("M::r").starts_with(
         "requirement 'r' inherits a subject from its definition; change the definition."
     ));
+}
+
+fn dodaf_plan(body: &str) -> serde_json::Value {
+    let model = format!("package Model {{ private import DoDAF::*;\n{body}\n}}");
+    let files = [
+        (
+            "file:///ws/DoDAF.sysml",
+            "DoDAF.sysml",
+            include_str!("../../../resources/dodaf/DoDAF.sysml").to_string(),
+        ),
+        ("file:///ws/model.sysml", "model.sysml", model),
+    ]
+    .map(|(uri, file, text)| SourceFile {
+        uri: uri.into(),
+        file: file.into(),
+        text,
+    });
+    let p = Project::new(&files, &Sidecar::default());
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_dodaf_generate",
+        &json!({"root": "Model", "plan": true}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    serde_json::from_str(&out.result.text).unwrap()
+}
+
+fn gap_with<'a>(v: &'a serde_json::Value, view: &str, text: &str) -> Option<&'a serde_json::Value> {
+    v["gaps"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|g| g["view"] == view && g["message"].as_str().unwrap_or("").contains(text))
+}
+
+#[test]
+fn dodaf_plan_flags_measurable_standard_and_weak_flow_gaps() {
+    let v = dodaf_plan(
+        "requirement def Fast { doc /* Dispatch shall be fast. */ }\n#System part def A;",
+    );
+    assert!(gap_with(&v, "SV-5a", "measurable").is_some(), "{v}");
+    assert!(gap_with(&v, "StdV-1", "No @Standard").is_some(), "{v}");
+    let v =
+        dodaf_plan("requirement def Fast { doc /* Dispatch shall complete within 5 seconds. */ }");
+    assert!(gap_with(&v, "SV-5a", "measurable").is_none(), "{v}");
+
+    let model = |flow: &str| {
+        format!(
+            "item def Msg; item def Other;
+#SystemFunction action def F {{ out item o : Msg; }}
+#SystemFunction action def G {{ in item i : Msg; }}
+#SystemFunction action def H {{ in item i : Other; }}
+part def S {{ #SystemFunction action f : F; #SystemFunction action g : G; #SystemFunction action h : H; {flow} }}"
+        )
+    };
+    let v = dodaf_plan(&model("flow of Msg from f.o to g.i;"));
+    assert!(
+        gap_with(&v, "SV-4", "function chain is weak").is_none(),
+        "{v}"
+    );
+    let v = dodaf_plan(&model("flow from f to g;"));
+    assert!(
+        gap_with(&v, "SV-4", "f to g carries no item").is_some(),
+        "{v}"
+    );
+    let v = dodaf_plan(&model("flow of Msg from f.o to h.i;"));
+    assert!(
+        gap_with(&v, "SV-4", "f to h carries Msg but h.i is typed Other").is_some(),
+        "{v}"
+    );
+}
+
+#[test]
+fn dodaf_plan_reports_the_reason_of_an_intentionally_empty_view() {
+    let v = dodaf_plan(
+        "#System part def A;\npart def Marker { @IntentionallyEmpty { viewId = \"StdV-1, OV-4\"; reason = \"No standards apply to this study.\"; } }",
+    );
+    assert!(gap_with(&v, "StdV-1", "").is_none(), "{v}");
+    assert!(v["missing"]["StdV-1"].is_null(), "{v}");
+    let view = |id: &str| {
+        v["views"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|x| x["id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(view("StdV-1")["status"], "empty");
+    assert_eq!(
+        view("StdV-1")["reason"],
+        "No standards apply to this study."
+    );
+    assert_eq!(view("OV-4")["reason"], "No standards apply to this study.");
+    assert!(view("CV-1")["reason"].is_null());
+}
+
+#[test]
+fn dodaf_plan_makes_sv2_flows_without_an_sv4_flow_a_gap() {
+    let v = dodaf_plan(
+        "item def Pkt; #System part def A { doc /* a */ } #System part def B { doc /* b */ }
+#SystemFunction action fa { doc /* x */ } #SystemFunction action fb { doc /* y */ }
+part def Box { part a : A; part b : B; flow of Pkt from a to b; }
+allocate fa to A; allocate fb to B;",
+    );
+    assert!(
+        gap_with(&v, "SV-2", "no matching SV-4 function flow: A to B").is_some(),
+        "{v}"
+    );
+}
+
+#[test]
+fn dodaf_plan_marked_views_ignore_case_and_note_unknown_ids() {
+    let v = dodaf_plan(
+        "#System part def A;\n#OperationalPerformer part p;\npart def Marker { @IntentionallyEmpty { viewId = \"stdv-1, ov-1, nope\"; reason = \"Not needed.\"; } }",
+    );
+    let view = |id: &str| {
+        v["views"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|x| x["id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(view("StdV-1")["reason"], "Not needed.");
+    assert!(gap_with(&v, "StdV-1", "").is_none(), "{v}");
+    assert_eq!(v["notes"].as_array().unwrap().len(), 1, "{v}");
+    assert!(v["notes"][0].as_str().unwrap().contains("\"nope\""), "{v}");
+    assert!(view("OV-1")["note"]
+        .as_str()
+        .unwrap()
+        .contains("marked intentionally empty but has content"));
+    assert!(view("OV-1")["reason"].is_null());
+}
+
+#[test]
+fn dodaf_plan_marked_empty_sv5a_drops_the_measurable_gap() {
+    let v = dodaf_plan(
+        "requirement def Fast { doc /* Dispatch shall be fast. */ }\npart def Marker { @IntentionallyEmpty { viewId = \"SV-5a\"; reason = \"Traced elsewhere.\"; } }",
+    );
+    assert!(gap_with(&v, "SV-5a", "").is_none(), "{v}");
 }

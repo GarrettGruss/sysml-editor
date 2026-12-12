@@ -1,5 +1,5 @@
 /** The picker flow of `SysML: Generate DoDAF Document`, without `vscode`, so it runs under test. */
-import { isLibraryUri, type ModelIndex } from "../model/index.js";
+import { isLibraryUri, type ModelReader } from "../model/index.js";
 import type { ToolResult } from "../agent-tools/types.js";
 import { DEFAULT_FOLDER, MISSING_LIBRARY_MESSAGE } from "./generate.js";
 
@@ -16,7 +16,7 @@ export interface GenerateUi {
 }
 
 /** Non-library top-level packages, as qualified names. */
-export function rootCandidates(index: ModelIndex): string[] {
+export function rootCandidates(index: ModelReader): string[] {
   const out: string[] = [];
   for (const uri of index.uris()) {
     if (isLibraryUri(uri)) continue;
@@ -25,7 +25,7 @@ export function rootCandidates(index: ModelIndex): string[] {
   return out.sort();
 }
 
-export async function runGenerateCommand(index: ModelIndex, ui: GenerateUi): Promise<void> {
+export async function runGenerateCommand(index: ModelReader, ui: GenerateUi): Promise<void> {
   const roots = rootCandidates(index);
   if (roots.length === 0) {
     ui.warn("No package found in the workspace to generate a DoDAF document from.");
