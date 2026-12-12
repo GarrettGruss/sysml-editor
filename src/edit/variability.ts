@@ -2,7 +2,7 @@
  * Variability planners (D116): `variation` and `variant` declarations, marking an element a variation, and choosing a variant of
  * a variation point in a usage (`part :>> engine = engine::'4cylEngine';`). No `vscode`.
  */
-import { isVariant, isVariation, leadingWords, quoteName, splitQualified, variantName, variantsOf, type Element, type ModelIndex } from "../model/index.js";
+import { isVariant, isVariation, leadingWords, quoteName, splitQualified, variantName, variantsOf, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { planDeleteElement } from "./delete.js";
 import { checkElement, describeElement } from "./guard.js";
 import { buildDeclaration, insertWithImports, nameClash, type MemberSpec } from "./insert.js";
@@ -160,14 +160,14 @@ export function valueSpan(head: string): { from: number; valueFrom: number; to: 
   return { from, valueFrom, to: valueFrom + m[3]!.trimEnd().length };
 }
 
-export const headOf = (index: ModelIndex, el: Element): string => {
+export const headOf = (index: ModelReader, el: Element): string => {
   const text = index.getDocument(el.uri)?.text ?? "";
   const end = el.bodyRange?.start.offset ?? Math.max(el.range.start.offset, el.range.end.offset - 1);
   return text.slice(el.range.start.offset, end);
 };
 
 /** The variant `member` (a redefinition in a usage) chooses, by the last name of its `= point::variant` value. */
-export function chosenVariant(index: ModelIndex, member: Element | undefined, point: Element): Element | undefined {
+export function chosenVariant(index: ModelReader, member: Element | undefined, point: Element): Element | undefined {
   if (!member) return undefined;
   const head = headOf(index, member);
   const v = valueSpan(head);

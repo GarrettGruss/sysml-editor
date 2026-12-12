@@ -2,7 +2,7 @@
  * Attribute columns of the verification matrix: the attributes declared on the definitions of the requirements, and
  * the value of each for a requirement (its own redefinition, else the nearest definition default). No `vscode`, no DOM.
  */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { isLibraryUri } from "../model/library-uri.js";
 import { isRequirement } from "./relations.js";
 
@@ -85,7 +85,7 @@ export function featureValueText(decl: string): string | undefined {
 const isAttribute = (m: Element) => m.kind === "attribute" && m.name !== undefined;
 
 /** The requirement definitions `e` is typed by or specializes, nearest first (each once). Standard library definitions are not walked. */
-export function requirementDefinitionChain(index: ModelIndex, e: Element): Element[] {
+export function requirementDefinitionChain(index: ModelReader, e: Element): Element[] {
   const out: Element[] = [];
   const seen = new Set<Element>([e]);
   let level = [e];
@@ -115,7 +115,7 @@ export function declaredAttributes(chain: readonly Element[], e: Element): strin
 }
 
 /** The value of attribute `name` for requirement `e`: its own, else the nearest definition's. Undefined when none has one. */
-export function attributeValue(index: ModelIndex, e: Element, chain: readonly Element[], name: string): string | undefined {
+export function attributeValue(index: ModelReader, e: Element, chain: readonly Element[], name: string): string | undefined {
   for (const d of [e, ...chain]) {
     for (const m of d.members) {
       if (!isAttribute(m) || m.name !== name) continue;
