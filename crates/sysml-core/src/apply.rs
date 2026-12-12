@@ -2,7 +2,10 @@
 //! snapshot. Each operation is planned on the result of the previous ones; nothing here touches
 //! the disk, the caller writes [`Applied::files`] only when every operation succeeded.
 
-use crate::edit::{apply_edits, LoadedDiagram, Plan, Project, SourceFile, TextEdit};
+use crate::edit::{
+    apply_edits, source_of, DiagramUpdate, LoadedDiagram, NewFile, Plan, Project, SourceFile,
+    TextEdit,
+};
 use crate::ids::Sidecar;
 use crate::tools::{self, ToolContext};
 use serde_json::Value;
@@ -79,6 +82,41 @@ pub struct OpFailure {
 pub struct Applied {
     pub results: Vec<OpResult>,
     pub files: Vec<(String, String)>,
+    /// The sidecar of the final state: the IDs the operations minted or kept. Save this one, not
+    /// a reconcile of the old sidecar, so a diagram written in the transaction still resolves.
+    pub sidecar: Sidecar,
+    /// The whole transaction as one plan for a client that applies it (one minimal text edit per
+    /// changed source file, version 1 diagram updates, new files).
+    pub plan: Plan,
+}
+
+/// The one-edit text change from `old` to `new` (common prefix and suffix trimmed, byte offsets).
+fn minimal_edit(uri: &str, old: &str, new: &str) -> TextEdit {
+    let mut s = old
+        .bytes()
+        .zip(new.bytes())
+        .take_while(|(a, b)| a == b)
+        .count();
+    while !old.is_char_boundary(s) || !new.is_char_boundary(s) {
+        s -= 1;
+    }
+    let max = old.len().min(new.len()) - s;
+    let mut e = old
+        .bytes()
+        .rev()
+        .zip(new.bytes().rev())
+        .take(max)
+        .take_while(|(a, b)| a == b)
+        .count();
+    while !old.is_char_boundary(old.len() - e) || !new.is_char_boundary(new.len() - e) {
+        e -= 1;
+    }
+    TextEdit {
+        uri: uri.to_string(),
+        start: s,
+        end: old.len() - e,
+        new_text: new[s..new.len() - e].to_string(),
+    }
 }
 
 fn is_diagram(uri: &str) -> bool {
@@ -236,6 +274,7 @@ pub fn run_ops(
             output,
         });
     }
+    let final_sidecar = st.project(&sc).sidecar().clone();
     let mut files: Vec<(String, String)> = st
         .sources
         .iter()
@@ -244,5 +283,34 @@ pub fn run_ops(
         .filter(|(u, t)| original.get(u) != Some(t))
         .collect();
     files.sort();
-    Ok(Applied { results, files })
+    let mut plan = Plan {
+        description: format!("{} operations", results.len()),
+        ..Plan::default()
+    };
+    for (uri, text) in &files {
+        match original.get(uri) {
+            Some(old) if is_diagram(uri) => {
+                plan.diagram_updates.push(DiagramUpdate {
+                    uri: uri.clone(),
+                    text: text.clone(),
+                });
+                plan.sources.push(source_of(uri, old));
+            }
+            Some(old) => {
+                plan.edits.push(minimal_edit(uri, old, text));
+                plan.sources.push(source_of(uri, old));
+            }
+            None => plan.new_files.push(NewFile {
+                uri: uri.clone(),
+                text: text.clone(),
+                create_only: true,
+            }),
+        }
+    }
+    Ok(Applied {
+        results,
+        files,
+        sidecar: final_sidecar,
+        plan,
+    })
 }

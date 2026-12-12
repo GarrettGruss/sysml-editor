@@ -797,6 +797,38 @@ impl Server {
     /// Run an agent tool on the server's model (open buffers included). The IDs in plans are the
     /// server's: the project reconciles against its sidecar.
     fn tool(&self, name: &str, args: &Value, trusted: bool) -> sysml_core::tools::ToolOutcome {
+        let (files, diagrams) = self.snapshot();
+        let diagrams = diagrams
+            .into_iter()
+            .map(|(uri, text)| sysml_core::edit::LoadedDiagram::new(uri, text))
+            .collect();
+        let project =
+            sysml_core::edit::Project::new(&files, self.ids.sidecar()).with_diagrams(diagrams);
+        let ctx = sysml_core::tools::ToolContext {
+            project: &project,
+            trusted,
+        };
+        sysml_core::tools::call(&ctx, name, args)
+    }
+
+    /// `sysml/applyOps`: the operations as one transaction on the server's model (open buffers
+    /// included); the plan of the whole transaction and the sidecar it ended with.
+    fn run_ops(
+        &self,
+        ops: &[sysml_core::apply::Op],
+        trusted: bool,
+    ) -> Result<sysml_core::apply::Applied, sysml_core::apply::OpFailure> {
+        let (files, diagrams) = self.snapshot();
+        let root_uri = self
+            .roots
+            .first()
+            .and_then(|r| url::Url::from_directory_path(r).ok())
+            .map_or_else(|| "file:///".to_string(), |u| u.to_string());
+        sysml_core::apply::run_ops(&root_uri, files, diagrams, self.ids.sidecar(), ops, trusted)
+    }
+
+    /// The workspace files (open buffers included) and the version 1 diagram files on disk.
+    fn snapshot(&self) -> (Vec<sysml_core::edit::SourceFile>, Vec<(String, String)>) {
         let files: Vec<sysml_core::edit::SourceFile> = self
             .engine
             .ws
@@ -822,16 +854,10 @@ impl Server {
             .filter_map(|p| {
                 let text = std::fs::read_to_string(&p).ok()?;
                 let uri = url::Url::from_file_path(&p).ok()?.to_string();
-                Some(sysml_core::edit::LoadedDiagram::new(uri, text))
+                Some((uri, text))
             })
             .collect();
-        let project =
-            sysml_core::edit::Project::new(&files, self.ids.sidecar()).with_diagrams(diagrams);
-        let ctx = sysml_core::tools::ToolContext {
-            project: &project,
-            trusted,
-        };
-        sysml_core::tools::call(&ctx, name, args)
+        (files, diagrams)
     }
 
     /// Apply a plan to disk, for a server no editor is attached to (design D128): text edits,

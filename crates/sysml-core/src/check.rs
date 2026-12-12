@@ -5,6 +5,7 @@
 
 use crate::edit::{Doc, Project};
 use crate::ids::Sidecar;
+use crate::model::Visibility;
 use crate::resolve::Resolver;
 use crate::tools::{self, ToolContext};
 use crate::validate::{validate_document_with, Severity, SYNTAX_CODE, UNRESOLVED_CODE};
@@ -146,8 +147,17 @@ fn inherited_shadow(p: &Project, r: &Resolver, owner: Eid, m: Eid) -> Option<Eid
     if !me.redefines.is_empty() || me.name_implicit || !is_named_feature(p, m) {
         return None;
     }
-    let named = |x: Eid| x != m && is_named_feature(p, x) && p.el(x).name.as_deref() == Some(name);
+    // As the resolver's `inherited_members`: private features and library supertypes are not inherited.
+    let named = |x: Eid| {
+        x != m
+            && is_named_feature(p, x)
+            && p.el(x).visibility != Some(Visibility::Private)
+            && p.el(x).name.as_deref() == Some(name)
+    };
     for sup in r.supertypes_of(owner) {
+        if p.ws.is_library(sup) {
+            continue;
+        }
         if let Some(d) = p.ws.members(sup).find(|x| named(*x)) {
             return p.ws.owner(d);
         }

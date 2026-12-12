@@ -127,6 +127,17 @@ fn now() -> u64 {
 /// Load the workspace. `fresh` ignores the stored sidecar (all IDs minted again). With `write`
 /// the reconciled sidecar is saved when it changed.
 pub fn load(ws: &Path, fresh: bool, write: bool) -> Result<Headless, String> {
+    load_with(ws, fresh, write, None)
+}
+
+/// [`load`] reconciling against `basis` instead of the stored sidecar (a transaction's final
+/// sidecar, see `sysml apply`); the stored one still decides what "changed" means for `write`.
+pub fn load_with(
+    ws: &Path,
+    fresh: bool,
+    write: bool,
+    basis: Option<Sidecar>,
+) -> Result<Headless, String> {
     let root = canon(ws).map_err(|e| format!("{}: {e}", ws.display()))?;
     let mut paths = Vec::new();
     walk(&root, &mut paths, &["sysml", "kerml"]).map_err(|e| format!("{}: {e}", root.display()))?;
@@ -147,7 +158,7 @@ pub fn load(ws: &Path, fresh: bool, write: bool) -> Result<Headless, String> {
     let basis = if fresh {
         Sidecar::default()
     } else {
-        prev.clone()
+        basis.unwrap_or_else(|| prev.clone())
     };
     let inputs: Vec<FileInput> = files
         .iter()
@@ -249,10 +260,45 @@ pub fn apply(h: &Headless, plan: &Plan) -> Result<(), String> {
     for d in &plan.diagram_updates {
         writes.push((path_of(&d.uri), d.text.clone()));
     }
-    let mut tmps = Vec::new();
+    write_all(writes).map_err(|f| f.message)
+}
+
+/// Why [`write_all`] failed. `partial` is true when some target may hold new text although the
+/// call failed (a restore did not succeed).
+pub struct WriteFailure {
+    pub message: String,
+    pub partial: bool,
+}
+
+/// Write several files best-effort all-or-nothing: every temporary file first, then the renames;
+/// when a rename fails the targets already renamed are restored from backups taken before, and
+/// temporary files and directories this call created are removed.
+pub fn write_all(writes: Vec<(PathBuf, String)>) -> Result<(), WriteFailure> {
+    let fail = |message: String, partial: bool| WriteFailure { message, partial };
+    let mut created_dirs: Vec<PathBuf> = Vec::new();
+    let mut tmps: Vec<(PathBuf, PathBuf)> = Vec::new();
+    let cleanup = |tmps: &[(PathBuf, PathBuf)], dirs: &[PathBuf]| {
+        for (t, _) in tmps {
+            let _ = std::fs::remove_file(t);
+        }
+        for d in dirs.iter().rev() {
+            let _ = std::fs::remove_dir(d);
+        }
+    };
     for (p, text) in &writes {
         if let Some(dir) = p.parent() {
-            std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+            // Directories this call creates, outermost first, so they can be removed again.
+            let mut missing: Vec<PathBuf> = dir
+                .ancestors()
+                .take_while(|a| !a.as_os_str().is_empty() && !a.exists())
+                .map(Path::to_path_buf)
+                .collect();
+            missing.reverse();
+            if let Err(e) = std::fs::create_dir_all(dir) {
+                cleanup(&tmps, &created_dirs);
+                return Err(fail(format!("{}: {e}", dir.display()), false));
+            }
+            created_dirs.extend(missing);
         }
         let name = p
             .file_name()
@@ -260,15 +306,37 @@ pub fn apply(h: &Headless, plan: &Plan) -> Result<(), String> {
             .unwrap_or_default();
         let tmp = p.with_file_name(format!(".{name}.{}.tmp", std::process::id()));
         if let Err(e) = std::fs::write(&tmp, text) {
-            for (t, _) in &tmps {
-                let _ = std::fs::remove_file(t);
-            }
-            return Err(format!("{}: {e}", p.display()));
+            let _ = std::fs::remove_file(&tmp);
+            cleanup(&tmps, &created_dirs);
+            return Err(fail(format!("{}: {e}", p.display()), false));
         }
         tmps.push((tmp, p.clone()));
     }
-    for (tmp, p) in &tmps {
-        std::fs::rename(tmp, p).map_err(|e| format!("{}: {e}", p.display()))?;
+    // Originals, read before the first rename.
+    let mut backups: Vec<Option<Vec<u8>>> = Vec::new();
+    for (_, p) in &tmps {
+        match std::fs::read(p) {
+            Ok(b) => backups.push(Some(b)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => backups.push(None),
+            Err(e) => {
+                cleanup(&tmps, &created_dirs);
+                return Err(fail(format!("{}: {e}", p.display()), false));
+            }
+        }
+    }
+    for (i, (tmp, p)) in tmps.iter().enumerate() {
+        if let Err(e) = std::fs::rename(tmp, p) {
+            let mut partial = false;
+            for (j, (_, q)) in tmps.iter().enumerate().take(i) {
+                let ok = match &backups[j] {
+                    Some(b) => std::fs::write(q, b).is_ok(),
+                    None => std::fs::remove_file(q).is_ok(),
+                };
+                partial |= !ok;
+            }
+            cleanup(&tmps[i..], &created_dirs);
+            return Err(fail(format!("{}: {e}", p.display()), partial));
+        }
     }
     Ok(())
 }
@@ -340,6 +408,32 @@ mod tests {
         assert_eq!(plain_path(r"\\?\c:\Users\x"), r"C:\Users\x");
         assert_eq!(plain_path(r"\\?\UNC\srv\share\x"), r"\\srv\share\x");
         assert_eq!(plain_path("/home/x"), "/home/x");
+    }
+
+    #[test]
+    fn a_failed_rename_restores_the_originals_and_removes_what_was_created() {
+        let d = std::env::temp_dir().join(format!("sysml-write-all-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("blocked/inner")).unwrap();
+        std::fs::write(d.join("a.sysml"), "old").unwrap();
+        // `blocked` is a non-empty directory, so renaming a file over it fails after `a` and
+        // `new/b` were renamed into place.
+        let writes = vec![
+            (d.join("a.sysml"), "new".to_string()),
+            (d.join("new/b.sysml"), "b".to_string()),
+            (d.join("blocked"), "x".to_string()),
+        ];
+        let f = write_all(writes).expect_err("the last rename fails");
+        assert!(!f.partial, "{}", f.message);
+        assert_eq!(std::fs::read_to_string(d.join("a.sysml")).unwrap(), "old");
+        assert!(!d.join("new").exists());
+        let left: Vec<_> = std::fs::read_dir(&d)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .collect();
+        assert!(left.iter().all(|n| !n.ends_with(".tmp")), "{left:?}");
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]

@@ -9,12 +9,23 @@ use sysml_core::check::{self, IdReport, Problem};
 use sysml_core::ids::Sidecar;
 use sysml_core::validate::Severity;
 
-/// Usage or I/O error of `check` and `apply` (D160).
+/// Usage error of `check` and `apply` (D160); an I/O failure is exit 3.
 pub const EXIT_USAGE: i32 = 2;
 
 pub fn usage(msg: String) -> Outcome {
     Outcome {
         exit: EXIT_USAGE,
+        data: json!({}),
+        diagnostics: vec![],
+        error: Some(msg),
+        text: String::new(),
+    }
+}
+
+/// An I/O failure: exit 3, as for every command (`ExitCodes` of the schema).
+pub fn io_error(msg: String) -> Outcome {
+    Outcome {
+        exit: crate::envelope::EXIT_IO,
         data: json!({}),
         diagnostics: vec![],
         error: Some(msg),
@@ -44,15 +55,20 @@ pub fn analyse(
     prev: &Sidecar,
     only: Option<&[String]>,
     dodaf: bool,
+    text_edits: bool,
 ) -> (Vec<Problem>, IdReport) {
     let mut problems = check::check_project(&h.project, only, dodaf);
     // The ID report is only meaningful when every file parsed.
     let clean = h.project.docs.iter().all(|d| d.errors == 0);
-    let ids = if clean {
+    let mut ids = if clean {
         check::id_report(prev, &h.sidecar)
     } else {
         IdReport::default()
     };
+    // After tool operations (`apply`) a name change is a rename the tools did, not a text edit.
+    if !text_edits {
+        ids.probable_renames.clear();
+    }
     for p in check::rename_problems(&h.project, &ids) {
         if only.is_none_or(|o| o.contains(&p.file)) {
             problems.push(p);
@@ -95,7 +111,7 @@ pub fn render(
 pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool) -> Outcome {
     let h = match headless::load(ws, false, false) {
         Ok(h) => h,
-        Err(e) => return usage(e),
+        Err(e) => return io_error(e),
     };
     let only: Option<Vec<String>> = if files.is_empty() {
         None
@@ -122,11 +138,11 @@ pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool) -> Outcome {
     };
     let (prev, _) = match Sidecar::load(&Sidecar::path_for(&h.root), &h.root) {
         Ok(p) => p,
-        Err(e) => return usage(e),
+        Err(e) => return io_error(e),
     };
-    let (problems, ids) = analyse(&h, &prev, only.as_deref(), dodaf);
+    let (problems, ids) = analyse(&h, &prev, only.as_deref(), dodaf, true);
     if let Err(e) = save_sidecar_if_clean(&h) {
-        return usage(e);
+        return io_error(e);
     }
     let n = only.as_ref().map_or(h.project.docs.len(), Vec::len);
     let (exit, data, diagnostics, text) = render(n, &problems, &ids, json!({}));

@@ -80,13 +80,13 @@
       ]
     },
     "Commands": {
-      "description": "Arguments and flags. Common flags on every command: --format text|json (default text), --workspace DIR (default cwd), -q/--quiet, -h/--help (ends with two or three described examples, Azure CLI style). Commands that reach a running server (query, create, rename, delete, set, relate, tool, validate, mcp) also accept --pid PID, --prefer-dev and the environment variable SYSML_SERVER_PID (D137); with no server they run headless on disk (D136). -V/--version prints the version.",
+      "description": "Arguments and flags. Common flags on every command: --format text|json (default text), --workspace DIR (default cwd), -q/--quiet, -h/--help (ends with two or three described examples, Azure CLI style). Commands that reach a running server (query, create, rename, delete, set, relate, tool, apply, validate, mcp) also accept --pid PID, --prefer-dev and the environment variable SYSML_SERVER_PID (D137); with no server they run headless on disk (D136). -V/--version prints the version.",
       "type": "object",
       "properties": {
         "parse": { "const": "sysml parse [FILE...] [--tree] [--no-libraries]" },
         "validate": { "const": "sysml validate [PATH...] [--fail-on error|warning|never] [--rule CODE]... [--max-diagnostics N]" },
         "check": { "const": "sysml check [FILE...] [--dodaf] [--format json|text]" },
-        "apply": { "const": "sysml apply --ops (FILE | -)" },
+        "apply": { "const": "sysml apply --ops (FILE | -) [--pid PID] [--prefer-dev]" },
         "create": { "const": "sysml create KIND NAME --in OWNER (--file FILE | --id ID) [--type TYPE] [--doc TEXT] [--metadata SPEC]... [--value VALUE] [--ref] [--dry-run]" },
         "rename": { "const": "sysml rename (--id ID | --qualified-name QN) NEW_NAME [--dry-run]" },
         "delete": { "const": "sysml delete (--id ID | --qualified-name QN) [--force] [--dry-run]" },
@@ -169,7 +169,7 @@
       "examples": [{ "files": 12, "summary": { "errors": 1, "warnings": 2 } }]
     },
     "CheckResult": {
-      "description": "data of `check`, and of `apply` when its operations ran (the problem list is in `diagnostics`, each with a `hint`; the exit code is 1 when a problem is an error, 2 on a usage or I/O error).",
+      "description": "data of `check`, and of `apply` when its operations ran (the problem list is in `diagnostics`, each with a `hint`; the exit code is 1 when a problem is an error, 2 on a usage error, 3 on an I/O error).",
       "type": "object",
       "required": ["files", "summary", "ids"],
       "additionalProperties": false,
@@ -195,12 +195,13 @@
       "examples": [{ "files": 3, "summary": { "errors": 0, "warnings": 1 }, "ids": { "kept": 40, "added": 6, "orphaned": 0, "probableRenames": [] } }]
     },
     "ApplyFailure": {
-      "description": "data of `apply` when an operation failed: nothing was written, exit 1. The failure is also the `apply.failed` diagnostic.",
+      "description": "data of `apply` when an operation failed (nothing was written, exit 1, also the `apply.failed` diagnostic), when the server refused the transaction (exit 1), or when writing or the work after it failed (exit 3, `error` set: `written` is true when some file may have been changed, then `filesWritten` lists them).",
       "type": "object",
-      "required": ["written", "failed"],
+      "required": ["written"],
       "additionalProperties": false,
       "properties": {
-        "written": { "const": false },
+        "written": { "type": "boolean" },
+        "filesWritten": { "type": "array", "items": { "type": "string" } },
         "failed": { "type": "object", "required": ["index", "tool", "error"], "additionalProperties": false, "properties": { "index": { "type": "integer", "minimum": 1 }, "tool": { "type": "string" }, "error": { "type": "string" } } }
       },
       "examples": [{ "written": false, "failed": { "index": 3, "tool": "sysml_create_element", "error": "No element with qualified name \"P::Nope\"." } }]

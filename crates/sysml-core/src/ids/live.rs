@@ -67,6 +67,20 @@ impl IdTable {
         &self.sidecar
     }
 
+    /// Continue from `next`, the sidecar a transaction of several operations ended with, so the
+    /// IDs it minted (and the diagrams it wrote with them) survive the reload of the files it
+    /// changed. Elements of `next` that match by owner, kind and name keep their IDs when those
+    /// files are reconciled. The live per-file state is kept; the next save writes the table.
+    pub fn adopt(&mut self, next: Sidecar) {
+        let mut rel_ids: HashMap<String, Vec<String>> = HashMap::new();
+        for (id, e) in &next.elements {
+            rel_ids.entry(e.file.clone()).or_default().push(id.clone());
+        }
+        self.sidecar = next;
+        self.rel_ids = rel_ids;
+        self.dirty = true;
+    }
+
     /// Whether removed elements are still waiting out their window.
     pub fn has_pending(&self) -> bool {
         !self.pending.is_empty()

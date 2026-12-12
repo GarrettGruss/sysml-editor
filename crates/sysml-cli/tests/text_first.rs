@@ -399,6 +399,98 @@ fn apply_bad_operation_lists_are_usage_errors() {
         assert!(v["error"].is_string());
     }
     let (c, _) = ws.json(&["apply", "--ops", "/no/such/file.json"]);
-    assert_eq!(c, 2);
+    assert_eq!(c, 3);
     assert_eq!(ws.read("m.sysml"), MODEL);
+}
+
+// ------------------------------------------------------------- review fixes (#644)
+
+fn id_of(ws: &Ws, qn: &str) -> String {
+    let (_, v) = ws.json(&["query", "--qualified-name", qn]);
+    v["data"]["matches"][0]["id"].as_str().unwrap().to_string()
+}
+
+#[test]
+fn apply_keeps_the_ids_the_operations_minted_and_kept() {
+    let ws = Ws::new("apply-ids");
+    ws.json(&["check"]);
+    let engine = id_of(&ws, "P::Engine");
+    let (c, v) = ws.apply(&json!([
+        {"tool": "sysml_create_element", "args": {"owner": "P", "kind": "part def", "name": "Wheel"}},
+        {"tool": "sysml_create_diagram", "args": {"root": "P", "kind": "general", "path": "d.sysmld", "elements": ["P::Wheel"]}},
+        {"tool": "sysml_rename_element", "args": {"element": "P::Engine", "newName": "Motor"}},
+    ]));
+    assert_eq!(c, 0, "{v}");
+    // The rename keeps the ID and is no probable text rename.
+    assert_eq!(id_of(&ws, "P::Motor"), engine);
+    assert!(codes(&v).is_empty(), "{v}");
+    assert_eq!(v["data"]["ids"]["probableRenames"], json!([]));
+    // The ID stored for the new element is the one a later check keeps.
+    let wheel = id_of(&ws, "P::Wheel");
+    assert!(ws.read(".sysml/ids.json").contains(&wheel));
+    assert!(ws.read("d.sysmld").contains("P::Wheel"));
+    let (_, v) = ws.json(&["check"]);
+    assert_eq!(v["data"]["ids"]["added"], 0, "{v}");
+    assert_eq!(v["data"]["ids"]["orphaned"], 0, "{v}");
+    assert_eq!(id_of(&ws, "P::Wheel"), wheel);
+}
+
+#[test]
+fn apply_delete_tombstones_the_element() {
+    let ws = Ws::new("apply-delete");
+    ws.json(&["check"]);
+    let engine = id_of(&ws, "P::Engine");
+    let (c, v) = ws.apply(&json!([
+        {"tool": "sysml_delete_element", "args": {"element": "P::Engine"}},
+    ]));
+    assert_eq!(c, 0, "{v}");
+    assert_eq!(v["data"]["ids"]["orphaned"], 1);
+    let ids = ws.read(".sysml/ids.json");
+    assert!(ids.contains(&engine), "{ids}");
+    assert!(
+        ids.contains("tombstones") || ids.contains("deletedAt"),
+        "{ids}"
+    );
+}
+
+#[test]
+fn check_inherited_rule_ignores_private_and_library_features() {
+    let ws = Ws::new("inherit-scope");
+    ws.write(
+        "u.sysml",
+        "package U {\n  part def Base { private attribute secret; attribute shown; }\n  part a : Base { attribute secret; }\n  part d : Parts::Part { attribute ownedStates; }\n  part b : Base { attribute shown; }\n}\n",
+    );
+    let (c, v) = ws.json(&["check"]);
+    assert_eq!(c, 1, "{v}");
+    // Only the public inherited `shown` is reported: not the private `secret`, not the library's `ownedStates`.
+    assert_eq!(codes(&v), ["inherited-feature"]);
+    assert_eq!(v["diagnostics"][0]["range"]["start"]["line"], 4);
+}
+
+#[test]
+fn io_failures_exit_3() {
+    let ws = Ws::new("io");
+    let (c, v) = ws.json(&["apply", "--ops", "/no/such/file.json"]);
+    assert_eq!(c, 3, "{v}");
+    assert!(v["error"].is_string());
+}
+
+#[test]
+fn a_failed_write_leaves_every_file_as_it_was() {
+    let ws = Ws::new("atomic");
+    // `m.sysml` becomes a directory target that cannot be replaced by a file rename.
+    let ops = json!([
+        {"tool": "sysml_create_element", "args": {"owner": "P", "kind": "part def", "name": "Wheel"}},
+        {"tool": "sysml_export_package", "args": {"qualifiedName": "P", "path": "out/p.sysml", "mode": "copy"}},
+    ]);
+    std::fs::create_dir_all(ws.0.join("out/p.sysml")).unwrap();
+    let before = ws.read("m.sysml");
+    let (c, v) = ws.apply(&ops);
+    // Either the operation refused the occupied path (exit 1) or the write failed (exit 3);
+    // in both cases the model file is unchanged.
+    assert!(c == 1 || c == 3, "{c} {v}");
+    if c == 3 {
+        assert_eq!(v["data"]["written"], false, "{v}");
+    }
+    assert_eq!(ws.read("m.sysml"), before);
 }

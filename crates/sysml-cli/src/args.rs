@@ -94,6 +94,8 @@ pub enum Command {
         /// File holding `[{ "tool": NAME, "args": {...} }, ...]`, or `-` for stdin
         #[arg(long, value_name = "FILE|-")]
         ops: String,
+        #[command(flatten)]
+        server: ServerSel,
     },
     /// Format files
     Format {
