@@ -12,10 +12,17 @@ export class MarkdownPreview implements vscode.Disposable {
   private reporting = false;
 
   /** With `reader` (sysml.core rust) the preview reads the server's model mirror and never builds the TypeScript index. */
-  constructor(private readonly model: WorkspaceModel, private readonly reader?: { index: ModelReader; ready: Promise<void> }) {
+  constructor(private readonly model: WorkspaceModel, private readonly reader?: { index: ModelReader; ready: () => Promise<void> }) {
     let ready = false;
     // A lazy model (sysml.core rust) is not built for the preview's sake; a preview that resolves a diagram builds it.
-    if (reader) void reader.ready.then(() => { ready = true; this.refresh(); }, () => {});
+    // `reader.ready` is read per use: a server that was down answers a later call, which the index's first change triggers.
+    if (reader) {
+      const wait = (): void => void reader.ready().then(() => { ready = true; this.refresh(); }, () => {
+        const sub = reader.index.onDidChange(() => { sub.dispose(); wait(); });
+        this.subs.push(sub);
+      });
+      wait();
+    }
     else model.whenBuilt(() => void model.ready.then(() => { ready = true; this.refresh(); }, () => {}));
     this.isReady = () => ready;
     const watcher = vscode.workspace.createFileSystemWatcher("**/*.sysmld");

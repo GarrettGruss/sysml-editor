@@ -1,5 +1,5 @@
 /** Plans which DoDAF views to produce from a model (D80). Pure; no `vscode` import. */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import type { DiagramKind } from "../diagram/format.js";
 import { DEFAULT_MAX_ELEMENTS } from "../diagram/lint.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
@@ -45,7 +45,7 @@ function allUnder(root: Element, pred: (e: Element) => boolean): Element[] {
 }
 
 /** Nodes and edges of the first buildable diagram for view `id` rooted at `from`: what the lint counts. Zero when none can be built. */
-function sizeOf(index: ModelIndex, id: ViewId, kind: DiagramKind, from: Element, variant?: PlanVariant, systems?: readonly string[]): { n: number; e: number } {
+function sizeOf(index: ModelReader, id: ViewId, kind: DiagramKind, from: Element, variant?: PlanVariant, systems?: readonly string[]): { n: number; e: number } {
   try {
     const b = candidateBuilds(index, id, kind, from, variant, systems).find(buildable);
     const d = b ? makeDiagram(index, b, makeSourceMapper(), true) : undefined;
@@ -56,7 +56,7 @@ function sizeOf(index: ModelIndex, id: ViewId, kind: DiagramKind, from: Element,
 const baseName = (root: Element): string => (root.name ?? root.qualifiedName ?? "Architecture").replace(/[^\w.-]+/g, "_");
 
 /** The plan for `views` (all 17 when omitted, in DoDAF order) under `root`. Unknown ids are ignored. */
-export function planViews(index: ModelIndex, root: Element, views?: readonly string[]): ViewPlan[] {
+export function planViews(index: ModelReader, root: Element, views?: readonly string[]): ViewPlan[] {
   const wantedIds = views && views.includes("SV-1-Structure") ? [...views, "SV-1"] : views;
   const wanted = wantedIds ? VIEW_IDS.filter((v) => wantedIds.includes(v)) : VIEW_IDS;
   const annotated = new Set<Element>();

@@ -92,7 +92,14 @@ export interface ServerIndexOptions {
   /** Whether a workspace document belongs in the model (`.sysml`, not excluded). Library documents always do. */
   include(key: string): boolean;
   log?: (m: string) => void;
+  /** First-load attempts before `ready` reports the server as not ready (default 240). */
+  retries?: number;
+  /** Milliseconds between first-load attempts (default 250). */
+  retryDelayMs?: number;
 }
+
+/** What consumers see while the server has not answered the first load. */
+export const SERVER_NOT_READY = "SysML language server is not ready";
 
 interface Doc {
   state: DocumentState;
@@ -119,23 +126,49 @@ export class ServerIndex implements ModelReader {
   private readonly unsubscribe: () => void;
   private disposed = false;
   revision = 0;
-  /** Resolves when the first load (workspace and library) is in. */
-  readonly ready: Promise<void>;
+  /** Whether the first load (workspace and library) has come in. */
+  private loaded = false;
+  private readonly initial: Promise<void>;
+
+  /**
+   * Resolves when the first load (workspace and library) is in. Read per use: after the retries gave up it tries the load
+   * once more and rejects with "SysML language server is not ready" while the server is down, so a later call succeeds
+   * once the server has recovered.
+   */
+  get ready(): Promise<void> {
+    return this.whenReady();
+  }
+
+  async whenReady(): Promise<void> {
+    await this.initial;
+    if (!this.loaded) await this.enqueue(() => this.loadFirst());
+    if (!this.loaded) throw new Error(SERVER_NOT_READY);
+  }
+
+  /** One attempt at the first load; a failure is logged and leaves the index not loaded. */
+  private async loadFirst(): Promise<void> {
+    if (this.loaded || this.disposed) return;
+    try {
+      await this.load({ library: true }, true);
+      this.loaded = true;
+    } catch (err) {
+      this.opts.log?.(`model/documents failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
 
   constructor(private readonly source: ServerIndexSource, private readonly opts: ServerIndexOptions) {
-    // The server may still be starting: the first load tries again until it answers (or the index is disposed).
-    this.ready = this.enqueue(async () => {
-      for (let i = 0; ; i++) {
-        try {
-          return await this.load({ library: true }, true);
-        } catch (err) {
-          if (this.disposed || i >= 240) throw err;
-          await new Promise((r) => setTimeout(r, 250));
-        }
+    // The server may still be starting: the first load tries again until it answers (or the index is disposed, or the
+    // retries run out; a later call or a model/changed notification then tries again).
+    this.initial = this.enqueue(async () => {
+      for (let i = 0; i < (opts.retries ?? 240) && !this.loaded && !this.disposed; i++) {
+        if (i > 0) await new Promise((r) => setTimeout(r, opts.retryDelayMs ?? 250));
+        await this.loadFirst();
       }
     });
     this.unsubscribe = source.onChanged((e) => {
       const uris = [...new Set([...e.changed, ...e.affected])];
+      // Not loaded yet (the server was down): the notification is the sign it is back, so load everything.
+      if (!this.loaded) return void this.enqueue(() => this.loadFirst());
       // No documents named: a restarted server; the library is static, so only the workspace is fetched again.
       void this.enqueue(() => (uris.length ? this.load({ uris }, false) : this.load({ library: false }, true, true)));
     });

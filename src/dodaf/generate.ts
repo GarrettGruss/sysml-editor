@@ -1,5 +1,5 @@
 /** The DoDAF generator: creates or reuses diagrams, requests images, writes tables and the document (D80, D82, D83). No `vscode` import. */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
 import { buildable, candidateBuilds, makeDiagram, missingRootAdvice } from "./diagram-builds.js";
 import { ToolError, type DiagramService, type DodafFiles } from "../agent-tools/types.js";
@@ -18,12 +18,12 @@ import type { ViewId } from "./mapping.js";
 export const DEFAULT_FOLDER = "docs/dodaf";
 export const IMAGE_EXTENSIONS = ["png", "svg", "jpg", "jpeg", "gif"];
 
-const BUILDERS: Partial<Record<ViewId, (ix: ModelIndex, root: Element) => Table>> = {
+const BUILDERS: Partial<Record<ViewId, (ix: ModelReader, root: Element) => Table>> = {
   "AV-1": buildAv1, "AV-2": buildAv2, "CV-1": buildCv1, "OV-4": buildOv4, "OV-5a": buildOv5a, "SV-5a": buildSv5a, "StdV-1": buildStdV1, "DIV-2": buildDiv2,
 };
 
 export interface GenerateRequest {
-  index: ModelIndex;
+  index: ModelReader;
   root: Element;
   /** Workspace-relative folder, already validated. */
   folder: string;
@@ -80,7 +80,7 @@ const VIEW_PURPOSE = {
 const SV4_UNGROUPED = "The system functions and the functional flows between them. No system is recorded as performing them, so they are not drawn inside systems.";
 
 /** The caption under one OV-5b or SV-4 diagram: what that diagram shows. */
-function viewCaption(p: ViewPlan, index: ModelIndex, grouped?: boolean): string {
+function viewCaption(p: ViewPlan, index: ModelReader, grouped?: boolean): string {
   const name = index.findByQualifiedName(p.root)[0]?.name ?? p.root;
   if (p.variant === "overview") return "SV-4 overview: the systems and the functional flows between them (functions hidden; an arrow stands for one or more flows); see the detail diagrams for their functions.";
   if (p.variant === "group") return `SV-4 detail: other systems (${(p.systems ?? []).map((q) => q.split("::").pop()).join(", ")}), each with its one function.`;
@@ -109,7 +109,7 @@ export function validateFolder(folder: string): string | undefined {
 }
 
 /** The author's OV-1 picture (`@OV1Graphic { path }`) under `root`, when it names an image file. */
-function ov1Graphic(index: ModelIndex, root: Element): { path?: string; problem?: string } {
+function ov1Graphic(index: ModelReader, root: Element): { path?: string; problem?: string } {
   for (const el of annotated(index, root, "OV1Graphic")) {
     const p = attributeValue(index, el, "path");
     if (!p) continue;
@@ -122,7 +122,7 @@ function ov1Graphic(index: ModelIndex, root: Element): { path?: string; problem?
 }
 
 /** Whether any of the capabilities (qualified names) specialises another of them. */
-function capabilitiesSpecialise(index: ModelIndex, refs: readonly string[]): boolean {
+function capabilitiesSpecialise(index: ModelReader, refs: readonly string[]): boolean {
   const els = refs.flatMap((r) => index.findByQualifiedName(r).slice(0, 1));
   return els.some((e) => e.specializes.some((n) => { const t = index.resolve(n, e); return t !== undefined && t !== e && els.includes(t); }));
 }
@@ -164,7 +164,7 @@ async function restoreRefresh(req: GenerateRequest, rs: Refresh, path: string, e
 }
 
 /** A plan note naming systems that have flows but appear in no message: SV-10c shows only systems that exchange messages. */
-function sv10cNote(index: ModelIndex, root: Element): string | undefined {
+function sv10cNote(index: ModelReader, root: Element): string | undefined {
   const systems = annotated(index, root, "System");
   const of = (from: Element, n: string): Element | undefined => {
     const t = index.resolve(n, from);
@@ -179,7 +179,7 @@ function sv10cNote(index: ModelIndex, root: Element): string | undefined {
 }
 
 /** A plan note (not a gap) for SV-2 flows between systems whose functions have no SV-4 flow between them (either direction). */
-export function sv2Note(index: ModelIndex, root: Element): string | undefined {
+export function sv2Note(index: ModelReader, root: Element): string | undefined {
   const fns = annotated(index, root, "SystemFunction").filter((f) => f.kind.startsWith("action"));
   const homes = functionHomes(index, root, fns);
   // A usage stands for its definition on both sides of the comparison.
