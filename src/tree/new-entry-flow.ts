@@ -98,6 +98,14 @@ export class NewEntryFlow {
     box.show();
     this.provider.logger.debug(`reveal tree ${ph.id} (new ${kind} placeholder, select=true)`);
     await reveal();
+    // VS Code may not have the placeholder row yet (its folder's children are still being fetched): the reveal then
+    // selects nothing. Try again until the row is selected, within the settle window and while nothing else is.
+    for (let i = 0; i < 15 && !cur.done && Date.now() < settleUntil; i++) {
+      const sel = this.view.selection;
+      if (sel[0]?.kind === "placeholder") break;
+      await new Promise((r) => setTimeout(r, 200));
+      if (this.view.selection[0]?.kind !== "placeholder") await reveal();
+    }
   }
 
   private change(cur: NonNullable<NewEntryFlow["current"]>, text: string): void {
