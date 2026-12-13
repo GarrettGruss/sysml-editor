@@ -56,11 +56,11 @@ async function run(): Promise<void> {
       extensionDevelopmentPath: root,
       extensionTestsPath: path.resolve(__dirname, "index"),
       launchArgs: [workspace, "--disable-extensions", "--user-data-dir", userData, ...common],
-      extensionTestsEnv: { SYSML_EXPECT_EXTENSION_PATH: root, SYSML_TEST_ARTIFACTS: artifacts, SYSML_USER_DATA: userData },
+      extensionTestsEnv: { SYSML_EXPECT_EXTENSION_PATH: root, SYSML_TEST_ARTIFACTS: artifacts, SYSML_USER_DATA: userData, SYSML_EXPECT_CORE: "rust" },
     });
     await runRustCore(version, root);
     await runRustCore(version, root, "compare");
-    await runModelViewRust(version, root, pristine, artifacts);
+    await runModelView(version, root, pristine, artifacts, "typescript");
     return;
   }
 
@@ -123,20 +123,20 @@ async function runRustCore(version: string, root: string, core: "rust" | "compar
 /** Names (prefixes) of the Model view integration tests that run in both modes (#536). */
 const MODEL_VIEW_TESTS = "^(the tree starts|the Model view and the Properties view|the top-level elements|files under sysml.exclude|a file that never parsed|children of a part def|unsaved edit adds|syntax error keeps|sysml.goToDefinition selects|cursor on a declaration|Tree options|Elements view|Filter|Diagrams view|Targeted refresh|New SysML File|Search|All view|Delete File|Deleting a folder|New File|Refresh)";
 
-/** The Model view tests again in a window with `sysml.core: rust`: the same tests must pass in both modes. */
-async function runModelViewRust(version: string, root: string, fixture: string, artifacts: string): Promise<void> {
+/** The Model view tests again in a window with an explicit `sysml.core` (the opt-in `typescript` rollback, #513): the same tests must pass in both modes. */
+async function runModelView(version: string, root: string, fixture: string, artifacts: string, core: "rust" | "typescript"): Promise<void> {
   const tmp = mkdtempSync(path.join(os.tmpdir(), "sysml-model-view-rust-"));
   const workspace = path.join(tmp, "ws");
   const userData = path.join(tmp, "user-data");
   cpSync(fixture, workspace, { recursive: true });
   mkdirSync(path.join(userData, "User"), { recursive: true });
-  writeFileSync(path.join(userData, "User", "settings.json"), JSON.stringify({ "workbench.localHistory.enabled": false, "sysml.core": "rust" }, null, 2) + "\n");
+  writeFileSync(path.join(userData, "User", "settings.json"), JSON.stringify({ "workbench.localHistory.enabled": false, "sysml.core": core }, null, 2) + "\n");
   await runTests({
     version,
     extensionDevelopmentPath: root,
     extensionTestsPath: path.resolve(__dirname, "index"),
     launchArgs: [workspace, "--disable-extensions", "--user-data-dir", userData, "--disable-workspace-trust", "--no-sandbox", "--disable-gpu"],
-    extensionTestsEnv: { SYSML_EXPECT_EXTENSION_PATH: root, SYSML_TEST_ARTIFACTS: artifacts, SYSML_USER_DATA: userData, SYSML_TEST_GREP: MODEL_VIEW_TESTS, SYSML_EXPECT_CORE: "rust" },
+    extensionTestsEnv: { SYSML_EXPECT_EXTENSION_PATH: root, SYSML_TEST_ARTIFACTS: artifacts, SYSML_USER_DATA: userData, SYSML_TEST_GREP: MODEL_VIEW_TESTS, ...(core === "rust" ? { SYSML_EXPECT_CORE: "rust" } : {}) },
   });
 }
 
