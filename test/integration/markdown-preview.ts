@@ -14,6 +14,8 @@ export function markdownPreviewTests(c: Ctx): Test[] {
   const model = (attr: string) => `package PrevPkg {\n  part def Engine { attribute ${attr}; }\n}\n`;
   return [
     ["the Markdown preview draws a linked diagram read-only, shows a message for a missing file, and follows the model", async () => {
+      // Renders before this test (other Markdown files earlier in the session) are not compared.
+      const ownFrom = api.markdownPreview.renderLog().length;
       const files = ["tmp-prev.sysml", "tmp-prev.sysmld", "tmp-prev.md"];
       writeFileSync(file(files[0]!), model("mass"));
       writeFileSync(file(files[1]!), JSON.stringify({ version: 1, kind: "general", root: "PrevPkg", sources: [files[0]], nodes: [{ id: "n0", ref: "PrevPkg::Engine" }], edges: [] }, null, 2));
@@ -46,7 +48,7 @@ export function markdownPreviewTests(c: Ctx): Test[] {
         }, "the preview draws the diagram and the message", 30_000);
         // Live update: the model changes while the preview is open, so the drawing gets another line.
         const rev0 = api.model.index.revision;
-        const linesBefore = Math.max(...api.markdownPreview.renderLog().map((r) => r.lines));
+        const linesBefore = Math.max(...api.markdownPreview.renderLog().slice(ownFrom).map((r) => r.lines));
         writeFileSync(file(files[0]!), `package PrevPkg {\n  part def Engine { attribute mass; attribute torque; }\n}\n`);
         // A report opens a file in the preview's group, which hides the preview until the tab is closed, and a hidden preview drops
         // the update. So wait until the preview is showing, and ask for a refresh on every poll while it is not drawn yet.
