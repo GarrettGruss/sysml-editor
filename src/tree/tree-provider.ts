@@ -767,6 +767,9 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   async revealNode(view: vscode.TreeView<ModelNode>, node: ModelNode, log?: (m: string) => void, follow = false, cause = "reveal", corr?: string, file?: string): Promise<void> {
     logEvent(this.logger, "debug", "tree.reveal", { cause, node: node.id, file: file ?? (node.uri ? node.uri.split("/").pop() : undefined) }, corr);
     if (!follow) this.lastExplicitReveal = Date.now();
+    // While a new entry is being named its placeholder holds the selection: automatic reveals (cursor sync, selection
+    // restore after a refresh) must not move it.
+    if (follow && this.newEntry) return;
     const say = log ?? ((m: string) => console.warn(m));
     if (!this.isShown(node)) {
       say(`SysML tree: ${node.id} is hidden by the filter "${this.queryValue}"`);
