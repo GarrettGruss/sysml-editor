@@ -146,9 +146,31 @@ export class ServerIndex implements ModelReader {
     return this.enqueue(() => this.load({ library: false }, true, true));
   }
 
-  /** Resolves once every fetch started so far is applied. */
-  settled(): Promise<void> {
-    return this.queue;
+  /** Files the extension just created (true) or removed (false): `settled()` waits until the server's model reflects them. */
+  private readonly expected = new Map<string, boolean>();
+
+  /** The extension wrote or deleted these files; the server learns of them from the file watcher, so `settled()` waits for it. */
+  expectFiles(created: readonly string[], removed: readonly string[]): void {
+    for (const u of created) this.expected.set(u, true);
+    for (const u of removed) this.expected.set(u, false);
+  }
+
+  /** Resolves once every fetch started so far is applied and the files named by `expectFiles` are (or are no longer) in the model. */
+  async settled(timeoutMs = 5000): Promise<void> {
+    await this.queue;
+    const end = Date.now() + timeoutMs;
+    const met = (): boolean => {
+      for (const [u, want] of this.expected) if ((this.textOf(u) !== undefined) === want) this.expected.delete(u);
+      return this.expected.size === 0;
+    };
+    while (!met() && Date.now() < end && !this.disposed) {
+      await new Promise((r) => setTimeout(r, 20));
+      await this.queue;
+    }
+    if (this.expected.size) {
+      this.opts.log?.(`rust core: the server did not report ${[...this.expected.keys()].join(", ")} in time`);
+      this.expected.clear();
+    }
   }
 
   pendingDetails(): string[] {

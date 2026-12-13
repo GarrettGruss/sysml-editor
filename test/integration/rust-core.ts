@@ -111,6 +111,12 @@ async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Prom
     while (Date.now() < end && !(await f())) await sleep(100);
     assert.ok(await f(), `timeout waiting for ${what}`);
   };
+  // A step that never answers fails with its name instead of hanging the job.
+  const within = <T>(what: string, p: Promise<T>, ms = 60000): Promise<T> => {
+    let t: ReturnType<typeof setTimeout>;
+    const stop = new Promise<never>((_, rej) => { t = setTimeout(() => rej(new Error(`timeout waiting for ${what}`)), ms); });
+    return Promise.race([p, stop]).finally(() => clearTimeout(t));
+  };
   const model = vscode.Uri.file(path.join(folder, "edits.sysml"));
   const diagramUri = vscode.Uri.file(path.join(folder, "edits.sysmld"));
   const disk = (u: vscode.Uri): string => readFileSync(u.fsPath, "utf8");
@@ -119,13 +125,13 @@ async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Prom
   // The model is indexed (both by the TypeScript model the editors read and by the server) before the first intent.
   await sleep(3000);
   const before = api.planCount();
-  await api.diagram.open(diagramUri);
+  await within("the diagram to open", api.diagram.open(diagramUri));
   const layoutBefore = JSON.parse(disk(diagramUri)) as { nodes: { id: string; x: number }[] };
   // Move a node (layout stays in memory: the diagram is dirty), then rename the other node from the diagram.
   api.diagram.edit(diagramUri, [{ id: "n1", x: 500, y: 40 }]);
   assert.strictEqual(api.diagram.state(diagramUri).dirty, true, "the move is an unsaved change");
   const undoDepth = doc.version;
-  await api.diagram.intent(diagramUri, { kind: "rename", id: "n2", name: "Tire" });
+  await within("the diagram rename", api.diagram.intent(diagramUri, { kind: "rename", id: "n2", name: "Tire" }));
   await until("the rename is in the text", () => doc.getText().includes("part def Tire") && !doc.getText().includes("part def Wheel"));
   await until("the model file is saved", () => !doc.isDirty && disk(model).includes("part def Tire"));
   assert.ok(doc.getText().includes("part wheel : Tire"), "references follow the rename");
@@ -135,7 +141,7 @@ async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Prom
   const layoutAfter = JSON.parse(disk(diagramUri)) as { nodes: { id: string; x: number }[] };
   assert.strictEqual(layoutAfter.nodes.find((n) => n.id === "n1")!.x, layoutBefore.nodes.find((n) => n.id === "n1")!.x, "the moved node's layout was not written");
   console.log("ok - rust core: a diagram rename changes the text and is saved; the layout stays unsaved");
-  await api.diagram.closeAll();
+  await within("the diagrams to close", api.diagram.closeAll());
 
   // One undo reverts the whole edit.
   await vscode.window.showTextDocument(doc);
@@ -149,8 +155,8 @@ async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Prom
   // The requirements table edits a cell: planned by the server, saved at once.
   const scope = { kind: "package", qualifiedName: "Ed" };
   const planned = api.planCount();
-  await api.requirements.open(scope, "table");
-  await api.requirements.intent(scope, { type: "setCell", qn: "Ed::Braking", field: "text", value: "stop within 50 m", expected: "stop soon" });
+  await within("the requirements table to open", api.requirements.open(scope, "table"));
+  await within("the requirements edit", api.requirements.intent(scope, { type: "setCell", qn: "Ed::Braking", field: "text", value: "stop within 50 m", expected: "stop soon" }));
   await until("the requirement text is edited", () => doc.getText().includes("stop within 50 m"));
   await until("the requirement edit is saved", () => !doc.isDirty && disk(model).includes("stop within 50 m"));
   assert.ok(api.planCount() > planned, "the server planned the requirements edit");
@@ -167,6 +173,29 @@ async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Prom
 }
 
 /** Runs with `sysml.core: rust` in the user settings (see runTest.ts): the Rust server must publish the diagnostics and survive crashes (D127). */
+/** An edit, a relationship and a delete impact check go through the server and build no TypeScript ModelIndex (#617). */
+async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedName(qn: string): unknown[] }; indexBuilds(): number; edit: GroupApi["edit"] }): Promise<void> {
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  for (let i = 0; i < 100 && api.serverIndex.findByQualifiedName("G::Wheel").length === 0; i++) await sleep(200);
+  const q = (qn: string): unknown => {
+    const e = api.serverIndex.findByQualifiedName(qn)[0];
+    assert.ok(e, `${qn} is in the server's model`);
+    return e;
+  };
+  const builds = api.indexBuilds();
+  const svc = api.edit;
+  const edit = await svc.setProperties!({ element: q("G::Wheel") }, { documentation: "a wheel" });
+  assert.ok(edit.ok, `edit: ${edit.reason ?? "failed"}`);
+  await sleep(700);
+  const rel = await svc.relate!(q("G::Wheel"), q("G::Car"), "dependency");
+  assert.ok(rel.ok, `relationship: ${rel.reason ?? "failed"}`);
+  await sleep(700);
+  const impact = await (svc.deleteImpact as unknown as (e: unknown) => Promise<{ direct: unknown }>)(q("G::Vehicle"));
+  assert.ok(impact.direct, "the server reports the delete impact");
+  assert.strictEqual(api.indexBuilds(), builds, "an edit, a relationship and a delete impact check built the TypeScript ModelIndex");
+  console.log("ok - rust core: edit, relationship and delete impact build no TypeScript index");
+}
+
 export async function run(): Promise<void> {
   const ext = vscode.extensions.all.find((e) => e.id.toLowerCase().includes("sysml"));
   assert.ok(ext, "extension found");
@@ -273,6 +302,7 @@ export async function run(): Promise<void> {
     await until(`CLI rename to ${to} in the open editor`, () => vdoc.getText().includes(text) && !vdoc.isDirty);
   }
   console.log("ok - rust core: a CLI rename goes through the live server into the open editor");
+  await editServiceBuildsNoIndex(api as unknown as Parameters<typeof editServiceBuildsNoIndex>[0]);
   await editsThroughTheServer(api as unknown as EditApi, folder, rc);
   await everyGroupThroughTheServer(api as unknown as GroupApi, folder);
 

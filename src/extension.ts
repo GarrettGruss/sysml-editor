@@ -37,6 +37,7 @@ import { RustModelTree, type TreeNodeDto } from "./client/model-requests.js";
 import { ServerPlanner } from "./client/plan-requests.js";
 import { startCompare, type CompareHandle } from "./client/compare-glue.js";
 import { runUiTool } from "./client/reverse-requests.js";
+import type { ServerToolReply } from "./client/tool-routing.js";
 import { configuredCore, promptReloadOnCoreChange, startRustClient, type RustClient } from "./client/index.js";
 import { ServerIndex } from "./client/server-index.js";
 import { isLibraryUri, type Element, type ModelReader } from "./model/index.js";
@@ -131,14 +132,14 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   if (serverIndex) modelHost.serverText = (u) => serverIndex.textOf(u);
   provider.editBlocker = (uri) => edit.blockedReason(uri);
   diagrams.editBlocker = (uri) => edit.blockedReason(uri);
-  const actions = new ModelActions(edit, treeIndex, () => diagrams.ui, () => model.index);
+  const actions = new ModelActions(edit, treeIndex, () => diagrams.ui, serverIndex ? undefined : () => model.index, modelHost.serverPreview);
   dnd.drop = {
     libraryFolders: () => modelHost.libraryFolders(),
     move: async (element, owner) => actions.report(await edit.moveMember(element, { owner }), "Moved"),
     refuse: (reason) => diagrams.ui.fail({ ok: false, reason }),
   };
   diagrams.modelActions = actions;
-  const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger);
+  const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger, serverIndex ? { get ready() { return serverIndex.ready; }, index: serverIndex } : undefined);
   const folders = () => (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
   const surfaces = new SurfaceTracker((qn) => treeIndex.findByQualifiedName(qn).length > 0);
   const diagramService = new VsCodeDiagramService(diagrams, files, folders, surfaces);
@@ -179,6 +180,17 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     diagramUri: (path) => diagramService.uriForPath(path),
   });
   void agent.apply();
+  // With sysml.core rust the agent channels (Language Model Tools and the MCP server, so the bridge too) send model tools to the server.
+  if (rustClient && core === "rust")
+    agent.useServer({
+      request: (p) => rustClient.requests.raw<ServerToolReply>("sysml/tool", p),
+      applyPlan: async (plan) => {
+        const r = await edit.applyExternalPlan({ ...plan, ok: true });
+        return r.ok ? { ok: true, ...(r.saveError?.unsaved.length ? { unsaved: r.saveError.unsaved } : {}) } : { ok: false, reason: r.reason };
+      },
+      trusted: () => vscode.workspace.isTrusted,
+      ...(serverIndex ? { settled: () => serverIndex.settled() } : {}),
+    });
   if (rustClient)
     rustClient.reverse = {
       // The same apply path as every model edit (`model/plan` plans included): staleness, new files, saved edit, diagrams.
@@ -186,7 +198,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
         const r = await edit.applyExternalPlan({ ...plan, ok: true });
         return r.ok ? { ok: true, ...(r.saveError?.unsaved.length ? { unsaved: r.saveError.unsaved } : {}) } : { ok: false, reason: r.reason };
       },
-      uiTool: (p) => runUiTool(p, (name, input) => agent.call(name, input)),
+      uiTool: (p) => runUiTool(p, (name, input) => agent.callLocal(name, input)),
     };
   diagrams.revealInTree = (el, cause = "diagram selection", corr) => {
     const node = nodeForElement(treeIndex, treeElement(el));
@@ -305,12 +317,12 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     files,
     ...registerDiagramCommands({ model, ...(diagramReader ? { reader: diagramReader } : {}), diagrams, files }),
     ...registerModelCommands({ model, ...(serverIndex ? { reader: { get ready() { return serverIndex.ready; }, index: serverIndex } } : {}), actions, diagrams, selection: () => view.selection, blockedReason: (uri) => edit.blockedReason(uri) }),
-    ...registerRequirementsCommands({ model, editor: requirements, extensionUri: context.extensionUri, selection: () => view.selection }),
+    ...registerRequirementsCommands({ model, ...(serverIndex ? { reader: { get ready() { return serverIndex.ready; }, index: serverIndex } } : {}), editor: requirements, extensionUri: context.extensionUri, selection: () => view.selection }),
     vscode.window.registerCustomEditorProvider(DIAGRAM_VIEW_TYPE, diagrams, {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: true,
     }),
-    registerDodafCommands(context.extensionUri, agent, () => model.index),
+    registerDodafCommands(context.extensionUri, agent, () => treeIndex, treeReady),
     registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.tree.openRelated command")),
     registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.goToDefinition command")),
     registerCommand("sysml.tree.changeView", async (arg?: unknown) => {

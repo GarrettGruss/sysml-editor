@@ -3,7 +3,7 @@
  * Questions to the user and navigation are interfaces (`RequirementsUi`, `Navigation`), so this is testable without
  * VS Code. No `vscode`, no DOM.
  */
-import { findVariationPoint, variantName, variantsOf, type Element, type ModelIndex } from "../model/index.js";
+import { findVariationPoint, variantName, variantsOf, type Element, type ModelReader } from "../model/index.js";
 import type { ModelService, OpResult } from "../model-service/service.js";
 import { allowedChildKinds, kindProblem } from "../model-service/kinds.js";
 import type { Intent } from "./protocol.js";
@@ -52,7 +52,7 @@ const cancelled: ControllerResult = { ok: true, message: "cancelled" };
 export class RequirementsController {
   constructor(
     private readonly service: ModelService,
-    private readonly index: ModelIndex,
+    private readonly index: ModelReader,
     private readonly ui: RequirementsUi,
     private readonly nav: Navigation,
     /** The package of the editor's scope, for new requirements and sections. */

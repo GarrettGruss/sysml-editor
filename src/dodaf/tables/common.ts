@@ -66,7 +66,7 @@ export function dodafKind(index: ModelReader, el: Element): string {
   return n ? (UAF_TO_DODAF.find((u) => u.uaf === n)?.dodaf ?? n) : "";
 }
 
-function textOf(index: ModelReader, e: Element): string {
+export function textOf(index: ModelReader, e: Element): string {
   return index.getDocument(e.uri)?.text.slice(e.range.start.offset, e.range.end.offset) ?? "";
 }
 
@@ -84,16 +84,31 @@ export function attributeValue(index: ModelReader, el: Element, attr: string): s
   return m ? unquote(m[1]!) : undefined;
 }
 
-/** The owned `@Name { ... }` metadata member of `el` for DoDAF definition `name`. */
-export function metadataMember(index: ModelReader, el: Element, name: string): Element | undefined {
-  for (const m of el.members) {
-    if (m.kind !== "metadata" || m.uri !== el.uri) continue;
+/** The owned `@Name { ... }` metadata members of `el` for DoDAF definition `name`. */
+export function metadataMembers(index: ModelReader, el: Element, name: string): Element[] {
+  return el.members.filter((m) => {
+    if (m.kind !== "metadata" || m.uri !== el.uri) return false;
     const t = /^(?:@|metadata\b)\s*(?:[^\s;{}:]+\s*(?::|typed\s+by)\s*)?((?:[^\s;{}:]|::)+)/.exec(textOf(index, m));
-    if (t && libraryName(index, t[1]!, el) === name) return m;
-  }
-  return undefined;
+    return t !== null && libraryName(index, t[1]!, el) === name;
+  });
+}
+
+/** The first owned `@Name { ... }` metadata member of `el` for DoDAF definition `name`. */
+export function metadataMember(index: ModelReader, el: Element, name: string): Element | undefined {
+  return metadataMembers(index, el, name)[0];
 }
 
 export function doc(el: Element): string {
   return (el.documentation ?? "").trim();
+}
+
+/** `el`'s own documentation, or for a usage the documentation of the first definition it is typed by that has any (#587). */
+export function docOrDefinition(index: ModelReader, el: Element): string {
+  const own = doc(el);
+  if (own || !el.isUsage) return own;
+  for (const t of el.typeNames) {
+    const d = index.resolve(t, el);
+    if (d?.isDefinition && doc(d)) return doc(d);
+  }
+  return "";
 }

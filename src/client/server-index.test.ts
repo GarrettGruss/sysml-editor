@@ -100,6 +100,44 @@ describe("ServerIndex", () => {
   });
 });
 
+describe("ServerIndex expected files", () => {
+  const extra: ServerDocumentDto = { ...a(), uri: "file:///w/new.sysml" };
+  it("settled waits until a created file is in the server's model, and a removed one is gone", async () => {
+    let docs = [lib, a()];
+    const f = fake(() => docs);
+    const ix = new ServerIndex(f.source, opts);
+    await ix.ready;
+    ix.expectFiles(["file:///w/new.sysml"], []);
+    let done = false;
+    const s = ix.settled().then(() => (done = true));
+    await new Promise((r) => setTimeout(r, 80));
+    expect(done).toBe(false);
+    // The server learns of the file (its watcher) and announces it.
+    docs = [lib, a(), extra];
+    f.fire({ revision: 2, changed: ["file:///w/new.sysml"], affected: [] });
+    await s;
+    expect(ix.getDocument("file:///w/new.sysml")).toBeDefined();
+    ix.expectFiles([], ["file:///w/new.sysml"]);
+    docs = [lib, a()];
+    let gone = false;
+    const s2 = ix.settled().then(() => (gone = true));
+    await new Promise((r) => setTimeout(r, 60));
+    expect(gone).toBe(false);
+    f.fire({ revision: 3, changed: ["file:///w/new.sysml"], affected: [] });
+    await s2;
+    expect(ix.getDocument("file:///w/new.sysml")).toBeUndefined();
+  });
+
+  it("gives up after the timeout so an edit is never blocked", async () => {
+    const f = fake(() => [lib, a()]);
+    const ix = new ServerIndex(f.source, opts);
+    await ix.ready;
+    ix.expectFiles(["file:///w/never.sysml"], []);
+    await ix.settled(100);
+    await ix.settled(100);
+  });
+});
+
 describe("ServerIndex resolution", () => {
   const b = (target: [string, number] | undefined): ServerDocumentDto => ({ uri: "file:///w/b.sysml", library: false, text: "package B", errors: [], roots: [0], elements: [
     el({ kind: "package", name: "B", qualifiedName: "B", members: [1] }),

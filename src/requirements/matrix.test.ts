@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest";
 import { ModelIndex, loadLibrary } from "../model/index.js";
 import { buildState } from "./view-model.js";
 import { buildDocumentModel } from "./document-model.js";
+import { featureValueText } from "./matrix-attributes.js";
 import { buildMatrix, filterRows, matrixToCsv, matrixToMarkdown, traceLine, verificationMethodsOf } from "./matrix.js";
 
 const URI = "file:///w/matrix.sysml";
@@ -171,5 +172,51 @@ describe("verification matrix", () => {
       expect(it.status, it.qn).toBe(rows.get(it.qn)!.status);
       expect(it.trace, it.qn).toBe(traceLine(rows.get(it.qn)!));
     }
+  });
+});
+
+describe("attribute columns", () => {
+  const src = `package P {
+  requirement def Base { attribute a : ScalarValues::String; attribute b : ScalarValues::Integer = 3; }
+  requirement <'R1'> one : Base { attribute :>> a = "x"; }
+  requirement <'R2'> two : Base;
+}`;
+  test("collects declared attributes, redefinitions and defaults; exports them after the seven columns", () => {
+    const ix = new ModelIndex();
+    ix.setDocument("file:///w/p.sysml", src);
+    const m = buildMatrix(ix, ix.findByQualifiedName("P")[0]!, () => true);
+    expect(m.attributeColumns).toEqual(["a", "b"]);
+    const by = Object.fromEntries(m.rows.map((r) => [r.id || r.name, r.attributes]));
+    expect(by.R1).toEqual({ a: "x", b: "3" });
+    expect(by.R2).toEqual({ b: "3" });
+    const csv = matrixToCsv(m.rows, ["b", "a"]).split("\r\n");
+    expect(csv[0]).toBe("Number,Id,Name,Satisfied by,Verification method,Verified by,Status,b,a");
+    expect(csv.find((l) => l.includes(",R2,"))).toMatch(/,3,$/);
+    expect(matrixToMarkdown(m.rows, ["a"]).split("\n")[1]).toBe("| --- | --- | --- | --- | --- | --- | --- | --- |");
+    expect(matrixToCsv(m.rows).split("\r\n")[0]).toBe("Number,Id,Name,Satisfied by,Verification method,Verified by,Status");
+  });
+  test("featureValueText reads values and ignores comments", () => {
+    expect(featureValueText("attribute x : T = 5 /* c */ [kg]; // z")).toBe("5 [kg]");
+    expect(featureValueText('attribute :>> s = "a;b {c}";')).toBe("a;b {c}");
+    expect(featureValueText("attribute x : T;")).toBeUndefined();
+    expect(featureValueText("attribute x { attribute y = 1; }")).toBeUndefined();
+    expect(featureValueText("attribute x = a == b;")).toBe("a == b");
+    expect(featureValueText("attribute b : Integer default 3;")).toBe("3");
+    expect(featureValueText('attribute b : String default = "q r";')).toBe("q r");
+    expect(featureValueText("attribute b : Integer := 4;")).toBe("4");
+    expect(featureValueText("attribute defaultValue : Integer;")).toBeUndefined();
+  });
+});
+
+describe("NASA SE library", () => {
+  test("NasaRequirement gives the six Table D-1 columns, in declaration order", () => {
+    const ix = new ModelIndex();
+    const lib = readFileSync(resolve(__dirname, "../../resources/nasa-se/NasaSE.sysml"), "utf8");
+    ix.setDocument("file:///w/NasaSE.sysml", lib);
+    ix.setDocument("file:///w/m.sysml", `package M { requirement dispatchTime : NasaSE::NasaRequirement { attribute :>> successCriteria = "95% within 60 s"; attribute :>> phase = NasaSE::VerificationPhase::qualification; } }`);
+    expect(ix.getDocument("file:///w/NasaSE.sysml")!.errors).toEqual([]);
+    const m = buildMatrix(ix, ix.findByQualifiedName("M")[0]!, () => true);
+    expect(m.attributeColumns).toEqual(["successCriteria", "facility", "phase", "acceptanceRequirement", "preflightAcceptance", "performingOrganization"]);
+    expect(m.rows[0]!.attributes).toEqual({ successCriteria: "95% within 60 s", phase: "NasaSE::VerificationPhase::qualification" });
   });
 });

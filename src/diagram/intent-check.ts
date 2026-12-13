@@ -11,6 +11,10 @@ export function badConnectIntent(i: ModelIntent): string | undefined {
     if (!str(i.sourceId) || !str(i.paletteKind)) return "The request to add a node was malformed.";
     if (i.relation !== "succession" && i.relation !== "transition") return "The line kind must be a succession or a transition.";
     if (!num(i.x) || !num(i.y)) return "The position of the new node was malformed.";
+    if (i.focus !== undefined && i.focus !== "node") return "The focus of the new node was malformed.";
+  } else if (i.kind === "connectNewLifeline") {
+    if (!str(i.sourceId)) return "The request to add a lifeline was malformed.";
+    if (!num(i.x) || !num(i.y)) return "The position of the new lifeline was malformed.";
   } else if (i.kind === "relate") {
     if (!str(i.sourceId) || !str(i.targetId) || i.sourceId === i.targetId) return "Create Relationship needs two different selected elements.";
     if (i.relation !== undefined && !RELATE_KINDS.includes(i.relation)) return "The relationship kind is not known.";

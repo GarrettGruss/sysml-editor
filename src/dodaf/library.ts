@@ -4,6 +4,7 @@ import { supertypesOf, type ModelReader } from "../model/index.js";
 
 export const DODAF_PACKAGE = "DoDAF";
 export const DODAF_FILE_NAME = "DoDAF.sysml";
+export const NASA_SE_FILE_NAME = "NasaSE.sysml";
 
 /** The metadata annotations of `el` as written: `#Name` prefixes and owned `@Name` / `metadata Name` members. */
 export function annotationNames(index: ModelReader, el: Element): string[] {
@@ -71,13 +72,13 @@ export interface LibraryFs {
 
 export interface AddLibraryResult {
   status: "copied" | "exists";
-  /** Destination path of `DoDAF.sysml`. */
+  /** Destination path of the library file. */
   path: string;
 }
 
-/** Copy `DoDAF.sysml` from `source` into `destDir`. An existing file is never overwritten. */
-export async function addLibrary(fs: LibraryFs, source: string, destDir: string): Promise<AddLibraryResult> {
-  const path = `${destDir.replace(/\/+$/, "")}/${DODAF_FILE_NAME}`;
+/** Copy a shipped library file (`DoDAF.sysml` by default) from `source` into `destDir`. An existing file is never overwritten. */
+export async function addLibrary(fs: LibraryFs, source: string, destDir: string, fileName: string = DODAF_FILE_NAME): Promise<AddLibraryResult> {
+  const path = `${destDir.replace(/\/+$/, "")}/${fileName}`;
   if (await fs.exists(path)) return { status: "exists", path };
   const text = await fs.readText(source);
   await fs.mkdirs(destDir);

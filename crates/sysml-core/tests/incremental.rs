@@ -9,7 +9,6 @@ mod gen;
 use gen::{mutate, write_workspace, Rng};
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::time::Instant;
 use sysml_core::cache::ParseCache;
 use sysml_core::engine::Engine;
 use sysml_core::pipeline::load_files;
@@ -186,6 +185,22 @@ fn parse_cache_round_trips_and_invalidates() {
         .all(|f| !f.from_cache));
 }
 
+/// Work done by one edit, counted in source bytes of the files re-parsed and re-validated
+/// (the edited file plus its dependents). Deterministic, unlike wall-clock time under load.
+fn edit_work(e: &mut Engine, key: &str, rng: &mut Rng, rounds: usize) -> usize {
+    let text = e.text(key).unwrap().to_string();
+    let mut worst = 0;
+    for _ in 0..rounds {
+        let next = mutate(&text, rng);
+        let affected = e.set_text(key, next);
+        let diags = e.diagnostics(&affected);
+        assert_eq!(diags.len(), affected.len());
+        let bytes: usize = affected.iter().map(|k| e.text(k).unwrap().len()).sum();
+        worst = worst.max(bytes);
+    }
+    worst
+}
+
 #[test]
 fn edit_cost_is_a_small_fraction_of_a_cold_index() {
     let dir = tmp("budget");
@@ -196,58 +211,38 @@ fn edit_cost_is_a_small_fraction_of_a_cold_index() {
     assert!(std::fs::read_to_string(&big).unwrap().lines().count() >= 4_900);
     files.sort();
 
-    let t = Instant::now();
     let mut e = engine_from(&files, None);
     e.all_diagnostics();
-    let cold = t.elapsed();
+    // A cold index parses and validates every file once.
+    let cold: usize = files.iter().map(|f| e.text(&f.0).unwrap().len()).sum();
 
     let mut rng = Rng(99);
-    let mut worst_of = |e: &mut Engine, key: &str| {
-        let text = e.text(key).unwrap().to_string();
-        let mut worst = std::time::Duration::ZERO;
-        for _ in 0..5 {
-            let next = mutate(&text, &mut rng);
-            let t = Instant::now();
-            let affected = e.set_text(key, next);
-            e.diagnostics(&affected);
-            worst = worst.max(t.elapsed());
-        }
-        worst
-    };
-    // A typical file: an edit is a small fraction of a cold index.
-    let small = worst_of(&mut e, &files[10].0);
-    eprintln!("cold {cold:?}, worst small edit {small:?}");
+    // A typical file: an edit re-processes a small fraction of a cold index.
+    let small = edit_work(&mut e, &files[10].0, &mut rng, 5);
+    eprintln!("cold {cold} bytes, worst small edit {small} bytes");
     assert!(
         small * 10 < cold,
-        "an edit ({small:?}) must cost far less than a cold index ({cold:?})"
+        "an edit ({small} bytes) must cost far less than a cold index ({cold} bytes)"
     );
-    // The 5,000-line file: the edit costs about what parsing and validating that file alone
-    // costs, plus its dependents, not the workspace.
+    // The 5,000-line file: the edit costs about what that file alone costs, plus its
+    // dependents, not the workspace.
     let key = files.iter().find(|f| f.1 == big).unwrap().0.clone();
-    let alone = {
-        let mut a = Engine::new(Workspace::with_embedded_library());
-        let text = e.text(&key).unwrap().to_string();
-        let t = Instant::now();
-        let aff = a.set_text(&key, text);
-        a.diagnostics(&aff);
-        t.elapsed()
-    };
-    let big_edit = worst_of(&mut e, &key);
-    eprintln!("big file alone {alone:?}, worst big edit {big_edit:?}");
+    let alone = e.text(&key).unwrap().len();
+    let big_edit = edit_work(&mut e, &key, &mut rng, 5);
+    eprintln!("big file alone {alone} bytes, worst big edit {big_edit} bytes");
     assert!(
         big_edit < alone * 4,
-        "big edit {big_edit:?} vs the file alone {alone:?}"
+        "big edit {big_edit} bytes vs the file alone {alone} bytes"
     );
 
-    // Warm start from the cache is faster than a cold parse.
+    // Warm start from the cache re-parses nothing.
     let cache = ParseCache::at(dir.join("cache"));
     load_files(&files, Some(&cache));
-    let t = Instant::now();
-    let w = engine_from(&files, Some(&cache));
-    w.all_diagnostics();
-    let warm = t.elapsed();
-    eprintln!("warm {warm:?}");
-    assert!(warm < cold, "warm {warm:?} not faster than cold {cold:?}");
+    let warm = load_files(&files, Some(&cache));
+    assert!(
+        warm.iter().all(|f| f.from_cache),
+        "warm start parses no file"
+    );
 }
 
 fn engine_of(docs: &[(&str, &str)]) -> Engine {

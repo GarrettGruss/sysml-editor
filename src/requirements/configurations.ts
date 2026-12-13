@@ -3,7 +3,7 @@
  * and the variant the root chooses. Derived from the model on every render; only the choice of a variant is edited (`planSetVariant`).
  * No `vscode`, no DOM.
  */
-import { findVariationPoint, inheritedMembers, variantName, variantsOf, type Element, type ModelIndex } from "../model/index.js";
+import { findVariationPoint, inheritedMembers, variantName, variantsOf, type Element, type ModelReader } from "../model/index.js";
 import { choiceMember, chosenVariant, headOf, valueSpan } from "../edit/variability.js";
 import type { ConfigRowVM, ConfigurationsVM } from "./configurations-shape.js";
 
@@ -14,15 +14,15 @@ export const MAX_ROWS = 400;
 
 /** Kinds that are features of a root (parts, attributes, ports, ...); statements, comments and variants are not. */
 const FEATURE_KINDS = new Set(["part", "attribute", "item", "port", "action", "state", "ref", "occurrence", "timeslice", "snapshot", "calc", "constraint", "requirement", "verification", "connection", "interface"]);
-const isFeature = (index: ModelIndex, m: Element): boolean => m.isUsage && m.name !== undefined && FEATURE_KINDS.has(m.kind) && !isVariantMember(index, m);
+const isFeature = (index: ModelReader, m: Element): boolean => m.isUsage && m.name !== undefined && FEATURE_KINDS.has(m.kind) && !isVariantMember(index, m);
 
-function isVariantMember(index: ModelIndex, m: Element): boolean {
+function isVariantMember(index: ModelReader, m: Element): boolean {
   const o = m.owner;
   return o !== undefined && variantsOf(index, o).includes(m);
 }
 
 /** The features of `owner`: its own, and the inherited ones its own do not redefine or hide. */
-function featuresOf(index: ModelIndex, owner: Element): Element[] {
+function featuresOf(index: ModelReader, owner: Element): Element[] {
   const own = owner.members.filter((m) => isFeature(index, m));
   const taken = new Set(own.map((m) => m.name));
   const inherited = inheritedMembers(index, owner)
@@ -33,7 +33,7 @@ function featuresOf(index: ModelIndex, owner: Element): Element[] {
 
 const typeText = (f: Element): string => f.types.join(", ") + (f.multiplicity ? ` ${f.multiplicity}` : "");
 
-export function buildConfigurations(index: ModelIndex, root: Element, editable: (uri: string) => boolean): ConfigurationsVM {
+export function buildConfigurations(index: ModelReader, root: Element, editable: (uri: string) => boolean): ConfigurationsVM {
   const rows: ConfigRowVM[] = [];
   let truncated = false;
   const rootEditable = root.isUsage && editable(root.uri);
