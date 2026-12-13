@@ -96,9 +96,16 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       key: (u) => uriKey(vscode.Uri.parse(u)),
       include: (k) => model.indexable(vscode.Uri.parse(k)),
       log: (m) => log.warn(m),
+      readDisk: async (k) => { try { return new TextDecoder().decode(await vscode.workspace.fs.readFile(vscode.Uri.parse(k))); } catch { return undefined; } },
       editorTexts: () => new Map(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.uri.scheme === "file" && d.uri.path.toLowerCase().endsWith(".sysml")).map((d) => [uriKey(d.uri), d.getText()] as const)),
     })
     : undefined;
+  if (serverIndex) {
+    // A file written outside the editors reaches the server through its watcher: reads and plans wait for it (settled()).
+    const w = vscode.workspace.createFileSystemWatcher("**/*.{sysml,kerml}");
+    const note = (u: vscode.Uri) => serverIndex.changedOnDisk(uriKey(u));
+    context.subscriptions.push(w, w.onDidChange(note), w.onDidCreate(note));
+  }
   if (serverIndex) context.subscriptions.push(serverIndex.onDidChange((e) => model.forgetGone(e.uris.filter((u) => !serverIndex.getDocument(u)))));
   /** What the Model view, the Properties view and the element details read. */
   const treeIndex: ModelReader = serverIndex ?? model.index;

@@ -138,6 +138,11 @@ export interface ModelHost {
   serverPlan?(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[]): Promise<PlanResult>;
   /** With the Rust core: the text the server's model holds for a document (what a server plan was computed from). */
   planText?(uri: string): string | undefined;
+  /**
+   * With a planner that keeps its own copy of the text (the Rust server): wait until that copy of each document equals its
+   * current text (a file changed on disk reaches the server through the file watcher, later than the disk read here).
+   */
+  catchUp?(uris: readonly string[]): Promise<void>;
   /** How many plans the server has made, and a note that an edit was planned locally (it must not happen with the Rust core). */
   /** With `sysml.core` rust: a read-only report of the planner (`model/preview`: find and replace list, delete impact). */
   serverPreview?(params: object): Promise<unknown>;
@@ -387,6 +392,8 @@ export class ModelService {
       const written = new Set([...p.edits.map((e) => e.uri), ...(p.diagramUpdates?.map((u) => u.uri) ?? [])]);
       for (const s of sources) if (written.has(s.uri)) present.set(s.uri, await this.host.currentText(s.uri));
       if (!isPlanCurrent((u) => (present.has(u) ? present.get(u) : (this.host.planText?.(u) ?? this.index.getDocument(u)?.text)), p)) {
+        // The planner may have planned from text older than the file's: let it catch up before planning again.
+        await this.host.catchUp?.([...sources.map((s) => s.uri), ...written]);
         continue;
       }
       const base = new Map<string, string>();
@@ -408,7 +415,10 @@ export class ModelService {
       }
       const outcome: ApplyOutcome = p.edits.length === 0 ? { ok: true } : await this.host.applyAndSave(p.edits, sources);
       if (!outcome.ok && made.length) await this.host.removeFiles?.(made.map((f) => f.uri));
-      if (!outcome.ok && outcome.stale) continue;
+      if (!outcome.ok && outcome.stale) {
+        await this.host.catchUp?.([...written]);
+        continue;
+      }
       if (!outcome.ok) return fail(outcome.reason);
       timer.end({ intent: p.description.slice(0, 80), files: [...base.keys()].map(nameOfUri), from: origin?.diagram ? nameOfUri(origin.diagram) : undefined });
       // From here the edit IS applied (documents that could not be saved keep it as unsaved changes): everything

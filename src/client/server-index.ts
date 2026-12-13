@@ -97,6 +97,8 @@ export interface ServerIndexOptions {
    * that text for every document it already knows, so a read after an edit sees the edit, not the model before it.
    */
   editorTexts?(): ReadonlyMap<string, string>;
+  /** The text of a file on disk (for `changedOnDisk`); undefined when it cannot be read. */
+  readDisk?(key: string): Promise<string | undefined>;
   /** First-load attempts before `ready` reports the server as not ready (default 240). */
   retries?: number;
   /** Milliseconds between first-load attempts (default 250). */
@@ -193,6 +195,13 @@ export class ServerIndex implements ModelReader {
     for (const u of removed) this.expected.set(u, false);
   }
 
+  /** Files changed on disk (the file watcher): `settled()` waits until the server's model has their text. */
+  private readonly onDisk = new Set<string>();
+
+  changedOnDisk(key: string): void {
+    if (this.opts.readDisk) this.onDisk.add(key);
+  }
+
   /** Resolves once every fetch started so far is applied and the files named by `expectFiles` are (or are no longer) in the model. */
   async settled(timeoutMs = 5000): Promise<void> {
     await this.queue;
@@ -211,7 +220,16 @@ export class ServerIndex implements ModelReader {
       for (const [u, want] of this.expected) if ((this.textOf(u) !== undefined) === want) this.expected.delete(u);
       return this.expected.size === 0 && !behind();
     };
-    while (!met() && Date.now() < end && !this.disposed) {
+    // Files changed on disk and not open in an editor: the server reads them through its own watcher, later.
+    const disk = new Map<string, string>();
+    for (const u of [...this.onDisk]) {
+      this.onDisk.delete(u);
+      if (this.opts.editorTexts?.().has(u)) continue;
+      const t = await this.opts.readDisk?.(u);
+      if (t !== undefined && this.textOf(u) !== undefined) disk.set(u, t);
+    }
+    const diskBehind = (): boolean => [...disk].some(([u, t]) => this.textOf(u) !== undefined && this.textOf(u) !== t);
+    while ((!met() || diskBehind()) && Date.now() < end && !this.disposed) {
       await new Promise((r) => setTimeout(r, 20));
       await this.queue;
     }
