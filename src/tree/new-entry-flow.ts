@@ -73,9 +73,18 @@ export class NewEntryFlow {
       }
     };
     const sub = this.provider.onDidChangeTreeData(() => {
-      if (cur.done || Date.now() > settleUntil) return;
+      if (cur.done) return;
+      // A server-driven refresh (model/changed) can arrive late: while the box is open, an emptied selection is
+      // always restored; a selection of another node (the user's click) only within the settle window.
+      if (Date.now() > settleUntil && this.view.selection.length > 0) return;
       if (timer) clearTimeout(timer);
-      timer = setTimeout(() => { timer = undefined; if (this.view.selection[0]?.kind !== "placeholder") void reveal(); }, 300);
+      timer = setTimeout(() => {
+        timer = undefined;
+        const sel = this.view.selection;
+        if (sel[0]?.kind === "placeholder") return;
+        if (Date.now() > settleUntil && sel.length > 0) return;
+        void reveal();
+      }, 300);
     });
     box.onDidHide(() => {
       if (!cur.done) this.finish(cur);

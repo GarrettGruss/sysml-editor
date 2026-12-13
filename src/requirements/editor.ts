@@ -230,18 +230,27 @@ export class RequirementsEditor implements vscode.Disposable {
   private async drawSettled(scope: RequirementsScope): Promise<void> {
     const p = this.panels.get(scopeKey(scope));
     if (!p?.ready) return;
-    await this.read.settled();
-    if (this.timer !== undefined) {
-      clearTimeout(this.timer);
-      this.timer = undefined;
-      for (const q of this.panels.values()) await this.render(q);
+    // A late model change (the server's model/changed) can schedule a render after the first settle: repeat until
+    // nothing is pending, so no redraw closes a menu the gesture just opened.
+    for (let i = 0; i < 20; i++) {
+      await this.read.settled();
+      if (this.inflight) await this.inflight.catch(() => undefined);
+      if (this.timer === undefined && !this.inflight) return;
+      if (this.timer !== undefined) {
+        clearTimeout(this.timer);
+        this.timer = undefined;
+        for (const q of this.panels.values()) await this.render(q);
+      }
     }
   }
+  private inflight?: Promise<unknown>;
 
   private schedule(): void {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
-      for (const p of this.panels.values()) void this.render(p);
+      this.timer = undefined;
+      const run = Promise.all([...this.panels.values()].map((p) => this.render(p))).finally(() => { if (this.inflight === run) this.inflight = undefined; });
+      this.inflight = run;
     }, 120);
   }
 
