@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ServerIndex, type DocumentsResult, type ServerDocumentDto, type ServerElementDto } from "./server-index.js";
+import { SERVER_NOT_READY, ServerIndex, type DocumentsResult, type ServerDocumentDto, type ServerElementDto } from "./server-index.js";
 import type { ModelChanged } from "./model-requests.js";
 import { rootNodes, childNodes, nodeInfo, resolveNode } from "../tree/tree-model.js";
 import { inheritedMembers } from "../model/index.js";
@@ -202,5 +202,27 @@ describe("ServerIndex resolution", () => {
     f.fire({ revision: 3, changed: [], affected: ["file:///w/b.sysml"] });
     await ix.settled();
     expect(seen).toEqual([["file:///w/b.sysml"]]);
+  });
+
+  it("recovers when the server comes up after the first load gave up", async () => {
+    let up = false;
+    const f = fake(() => [lib, a()]);
+    const source = { ...f.source, request: <T>(m: string, p: unknown): Promise<T> => (up ? f.source.request<T>(m, p) : Promise.reject(new Error("connection refused"))) };
+    const ix = new ServerIndex(source, { ...opts, retries: 3, retryDelayMs: 1 });
+    await expect(ix.whenReady()).rejects.toThrow(SERVER_NOT_READY);
+    await expect(ix.ready).rejects.toThrow(SERVER_NOT_READY);
+    expect(ix.uris()).toEqual([]);
+    up = true;
+    f.fire({ revision: 1, changed: ["file:///w/a.sysml"], affected: [] } as ModelChanged);
+    await ix.whenReady();
+    expect(rootNodes(ix).map((n) => nodeInfo(ix, n)?.label)).toEqual(["A"]);
+    // Without a notification: the next call after recovery loads by itself.
+    const g = fake(() => [lib, a()]);
+    let up2 = false;
+    const ix2 = new ServerIndex({ ...g.source, request: <T>(m: string, p: unknown): Promise<T> => (up2 ? g.source.request<T>(m, p) : Promise.reject(new Error("down"))) }, { ...opts, retries: 2, retryDelayMs: 1 });
+    await expect(ix2.whenReady()).rejects.toThrow(SERVER_NOT_READY);
+    up2 = true;
+    await ix2.whenReady();
+    expect(ix2.uris().length).toBe(2);
   });
 });
