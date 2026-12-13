@@ -223,6 +223,21 @@ export class RequirementsEditor implements vscode.Disposable {
     this.post(p, { type: "render", state, scope: p.scope, view: p.view, generation: p.generation });
   }
 
+  /**
+   * The state as of now for the test hooks: a model change already made (the server's model follows the editors
+   * asynchronously) is drawn before the webview is read or driven.
+   */
+  private async drawSettled(scope: RequirementsScope): Promise<void> {
+    const p = this.panels.get(scopeKey(scope));
+    if (!p?.ready) return;
+    await this.read.settled();
+    if (this.timer !== undefined) {
+      clearTimeout(this.timer);
+      this.timer = undefined;
+      for (const q of this.panels.values()) await this.render(q);
+    }
+  }
+
   private schedule(): void {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
@@ -372,16 +387,7 @@ export class RequirementsEditor implements vscode.Disposable {
       this.panels.get(scopeKey(scope))?.panel.dispose();
     },
     metrics: async (scope) => {
-      // The state as of this call: a model change already made (the server's model follows the editors asynchronously) is drawn first.
-      const p = this.panels.get(scopeKey(scope));
-      if (p && p.ready) {
-        await this.read.settled();
-        if (this.timer !== undefined) {
-          clearTimeout(this.timer);
-          this.timer = undefined;
-          for (const q of this.panels.values()) await this.render(q);
-        }
-      }
+      await this.drawSettled(scope);
       return (await this.request<"metricsResult">(scope, (requestId) => ({ type: "getMetrics", requestId }))).metrics;
     },
     png: async (scope) => {
@@ -390,6 +396,7 @@ export class RequirementsEditor implements vscode.Disposable {
       return r.base64;
     },
     gesture: async (scope, gesture) => {
+      await this.drawSettled(scope);
       const r = await this.request<"gestureResult">(scope, (requestId) => ({ type: "testGesture", requestId, gesture }));
       if (r.error) throw new Error(`gesture ${gesture.kind} failed in the webview: ${r.error}`);
     },
