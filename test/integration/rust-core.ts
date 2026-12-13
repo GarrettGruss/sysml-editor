@@ -229,7 +229,7 @@ export async function run(): Promise<void> {
     while (Date.now() < end && JSON.stringify(await roots()) !== JSON.stringify(want)) await new Promise((r) => setTimeout(r, 100));
     assert.deepStrictEqual(await roots(), want, what);
   };
-  await untilRoots("root packages", ["Ed", "G", "P", "T", "Vehicle"]);
+  await untilRoots("root packages", ["Ed", "G", "P", "Seq", "T", "Vehicle"]);
   const top = await tree.getChildren();
   const vehicle = top.find((n) => n.label === "Vehicle")!;
   assert.deepStrictEqual((await tree.getChildren(vehicle)).map((n) => n.label), ["Car", "Wheel"]);
@@ -240,7 +240,7 @@ export async function run(): Promise<void> {
   add.insert(vdoc.uri, vdoc.lineAt(vdoc.lineCount - 1).range.end, "package Extra { part def Z :> Missing3; }\n");
   assert.ok(await vscode.workspace.applyEdit(add), "edit applied");
   assert.ok(vdoc.isDirty, "the buffer is unsaved");
-  await untilRoots("root packages after an edit", ["Ed", "Extra", "G", "P", "T", "Vehicle"]);
+  await untilRoots("root packages after an edit", ["Ed", "Extra", "G", "P", "Seq", "T", "Vehicle"]);
   assert.ok(tree.refreshes > before, "the view refreshed on model/changed");
   await until("diagnostic of the unsaved buffer", () => vscode.languages.getDiagnostics(vdoc.uri).some((d) => d.code === "unresolved-name"));
   assert.ok(vdoc.isDirty, "still unsaved");
