@@ -1025,7 +1025,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const bad = badConnectIntent(intent);
         if (bad) return this.notice(doc, bad);
         const a = this.targetOf(doc, intent.sourceId);
-        const owner = resolveReference({ ref: d.root }, d, this.model.index, this.opts(doc));
+        const owner = resolveReference({ ref: d.root }, d, this.readIndex, this.opts(doc));
         if (!a || !owner) return this.notice(doc, "A message goes between two named lifelines of a resolved interaction.");
         const refusal = actions.service.refuseIfInherited(a, "connected");
         if (refusal) {
@@ -1035,7 +1035,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const from = participantName(a.element) ?? a.element.name;
         if (!from) return this.notice(doc, "A message goes between two named lifelines of a resolved interaction.");
         const shown = new Set(d.nodes.map((n) => n.ref));
-        const candidates = interactionOf(this.model.index, owner).participants.filter((p) => p.element?.qualifiedName !== undefined && !shown.has(p.element.qualifiedName));
+        const candidates = interactionOf(this.readIndex, owner).participants.filter((p) => p.element?.qualifiedName !== undefined && !shown.has(p.element.qualifiedName));
         const NEW = "New part usage";
         const pick = await this.ui.pick([...candidates.map((p) => ({ label: p.name, description: p.element!.kind, element: p.element! })), { label: NEW, description: "add a part to the interaction", element: undefined }] as never[], { title: "Message to a new lifeline", placeHolder: "Choose the part to show" }) as { label: string; element?: Element } | undefined;
         if (!pick) return;
@@ -1043,13 +1043,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         const makeNew = pick.label === NEW && pick.element === undefined;
         // A new part is written with the message in one plan (one edit, one undo step); when it is refused nothing is left behind.
         // An existing part is shown first: that is a layout change only, and it stays harmlessly if the message is refused.
-        const to = makeNew ? defaultNameFor(this.model.index, owner, "part") : pick.label;
+        const to = makeNew ? defaultNameFor(this.readIndex, owner, "part") : pick.label;
         if (!makeNew) this.addElementsTo(doc, [pick.element!], { x: intent.x, y: intent.y });
         const r = await actions.service.addMessage(owner, from, to, makeNew ? { newPart: true } : {}, { ...origin, placement: { diagram: origin.diagram } });
         const done = await actions.report(r, "Added message");
         if (!done.ok) return this.notice(doc, done.reason);
         if (makeNew) {
-          const made = owner.qualifiedName !== undefined ? this.model.index.findByQualifiedName(`${owner.qualifiedName}::${to}`)[0] : undefined;
+          const made = owner.qualifiedName !== undefined ? this.readIndex.findByQualifiedName(`${owner.qualifiedName}::${to}`)[0] : undefined;
           if (made) this.addElementsTo(doc, [made], { x: intent.x, y: intent.y });
         }
         const fresh = (doc.state.doc?.edges ?? []).filter((e) => !known.has(e.id)).map((e) => e.id);
