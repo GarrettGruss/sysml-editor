@@ -2,7 +2,7 @@
  * Showing and hiding the parts and ports of a node, and pulling in related elements (D46). Layout edits only:
  * they add or remove nodes and lines of the diagram and never touch the model. No `vscode` import.
  */
-import { inheritedMembers, isActionNode, isLibraryUri, isStateNode, type Element, type ModelIndex } from "../model/index.js";
+import { inheritedMembers, isActionNode, isLibraryUri, isStateNode, type Element, type ModelReader } from "../model/index.js";
 import type { DiagramDocument, DiagramNode } from "./format.js";
 import { addElement } from "./create.js";
 import { removeItems } from "./edits.js";
@@ -34,13 +34,13 @@ const memberKind = (m: Element): "part" | "port" | undefined => {
   return w === "part" || w === "port" ? w : undefined;
 };
 
-function elementOfNode(doc: DiagramDocument, index: ModelIndex, nodeId: string, opts: ResolveOptions): Element | undefined {
+function elementOfNode(doc: DiagramDocument, index: ModelReader, nodeId: string, opts: ResolveOptions): Element | undefined {
   const n = doc.nodes.find((x) => x.id === nodeId);
   return n ? resolveReference(n, doc, index, opts) : undefined;
 }
 
 /** The direct parts and ports of the element of node `nodeId`, own first and then inherited, each marked as drawn or not. */
-export function memberChoices(doc: DiagramDocument, index: ModelIndex, nodeId: string, opts: ResolveOptions = {}): MemberChoice[] {
+export function memberChoices(doc: DiagramDocument, index: ModelReader, nodeId: string, opts: ResolveOptions = {}): MemberChoice[] {
   const el = elementOfNode(doc, index, nodeId, opts);
   if (!el) return [];
   const drawn = new Set(doc.nodes.map((n) => referenceKey(n)));
@@ -58,7 +58,7 @@ export function memberChoices(doc: DiagramDocument, index: ModelIndex, nodeId: s
 }
 
 /** Relationship statements around `owners` whose ends are both drawn become lines. */
-function addLinesAround(doc: DiagramDocument, index: ModelIndex, owners: readonly (Element | undefined)[], opts: ResolveOptions): { doc: DiagramDocument; added: string[] } {
+function addLinesAround(doc: DiagramDocument, index: ModelReader, owners: readonly (Element | undefined)[], opts: ResolveOptions): { doc: DiagramDocument; added: string[] } {
   let cur = doc;
   const added: string[] = [];
   for (const owner of new Set(owners.filter((o): o is Element => !!o))) {
@@ -78,7 +78,7 @@ export interface MembersResult { doc: DiagramDocument; added: number; removed: n
  * Make exactly the members in `wanted` (keys of `memberChoices`) drawn: tick adds the node (a port on the border of the
  * node, a part inside it on an Interconnection View) and its lines; untick removes only that node and its lines.
  */
-export function setMembers(doc: DiagramDocument, index: ModelIndex, nodeId: string, wanted: ReadonlySet<string>, opts: ResolveOptions = {}, vm?: ViewModel): MembersResult {
+export function setMembers(doc: DiagramDocument, index: ModelReader, nodeId: string, wanted: ReadonlySet<string>, opts: ResolveOptions = {}, vm?: ViewModel): MembersResult {
   const sel = elementOfNode(doc, index, nodeId, opts);
   let cur = doc;
   let added = 0;
@@ -127,7 +127,7 @@ export interface RelatedItem {
   relation?: Element;
 }
 
-function* allElements(index: ModelIndex): Generator<Element> {
+function* allElements(index: ModelReader): Generator<Element> {
   const walk = function* (e: Element): Generator<Element> {
     yield e;
     for (const m of e.members) yield* walk(m);
@@ -144,7 +144,7 @@ const drawable = (e: Element | undefined): e is Element => !!e && e.qualifiedNam
 const nodeWorthy = (e: Element): Element => (lastWord(e) === "port" && e.owner ? e.owner : e);
 
 /** What is related to `el`, by kind. A pure function of the model. */
-export function relatedElements(index: ModelIndex, el: Element): RelatedItem[] {
+export function relatedElements(index: ModelReader, el: Element): RelatedItem[] {
   const out: RelatedItem[] = [];
   const push = (kind: RelatedKind, element: Element | undefined, relation?: Element) => {
     if (!drawable(element) || element === el) return;
@@ -187,7 +187,7 @@ function drawnKeys(doc: DiagramDocument): Set<string> {
 const itemKey = (i: RelatedItem) => referenceKey(referenceFor(i.element) ?? { ref: "" });
 
 /** Related items, by kind, that are not drawn yet (the element or, for a bare line, the relationship). */
-export function missingRelated(doc: DiagramDocument, index: ModelIndex, nodeId: string, opts: ResolveOptions = {}): RelatedItem[] {
+export function missingRelated(doc: DiagramDocument, index: ModelReader, nodeId: string, opts: ResolveOptions = {}): RelatedItem[] {
   const el = elementOfNode(doc, index, nodeId, opts);
   if (!el || !FREE_KINDS.includes(doc.kind)) return [];
   const drawn = drawnKeys(doc);
@@ -197,7 +197,7 @@ export function missingRelated(doc: DiagramDocument, index: ModelIndex, nodeId: 
 export interface RelatedResult { doc: DiagramDocument; added: number }
 
 /** Add the not yet drawn related elements of the chosen kinds, with their lines, to the right of the source when its box is stored. */
-export function displayRelated(doc: DiagramDocument, index: ModelIndex, nodeId: string, kinds: ReadonlySet<RelatedKind>, opts: ResolveOptions = {}): RelatedResult {
+export function displayRelated(doc: DiagramDocument, index: ModelReader, nodeId: string, kinds: ReadonlySet<RelatedKind>, opts: ResolveOptions = {}): RelatedResult {
   const el = elementOfNode(doc, index, nodeId, opts);
   const source = doc.nodes.find((n) => n.id === nodeId);
   if (!el || !source) return { doc, added: 0 };

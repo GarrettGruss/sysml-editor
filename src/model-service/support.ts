@@ -111,7 +111,7 @@ export function definitionKindFor(usageKind: string): string | undefined {
 }
 
 /** Qualified names of model elements that can type an element of this kind, filtered by `query`. */
-export function typeCandidates(index: ModelIndex, el: Element, query: string, limit = 40): { name: string; qualifiedName: string; library: boolean }[] {
+export function typeCandidates(index: ModelReader, el: Element, query: string, limit = 40): { name: string; qualifiedName: string; library: boolean }[] {
   const want = definitionKindFor(el.kind);
   if (!want) return [];
   const q = query.trim().toLowerCase();

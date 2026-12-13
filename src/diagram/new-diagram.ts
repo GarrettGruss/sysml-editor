@@ -1,5 +1,5 @@
 /** Naming and choosing for "New Diagram…" and the element pickers. No `vscode` import. */
-import type { Element, ModelIndex, ModelReader } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { isLibraryUri } from "../model/index.js";
 import { isVisible, workspaceUris } from "../tree/tree-model.js";
 import type { DiagramKind } from "./format.js";
@@ -77,7 +77,7 @@ export function relinkCandidates(index: ModelReader, kind: string | undefined): 
 }
 
 /** Top-level named elements of a `.sysml` file that can be the root of a diagram, or why the file cannot be used ("New Diagram…" on a file). */
-export function fileRoots(index: ModelIndex, uri: string): { ok: true; roots: Element[] } | { ok: false; reason: string } {
+export function fileRoots(index: ModelReader, uri: string): { ok: true; roots: Element[] } | { ok: false; reason: string } {
   const state = index.getDocument(uri);
   const name = decodeURIComponent(uri.split(/[?#]/, 1)[0]!.split("/").pop() ?? uri);
   if (!state) return { ok: false, reason: `${name} is not in the model yet; try again in a moment.` };
