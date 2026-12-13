@@ -5,15 +5,76 @@ description: Detail for the sysml-dodaf skill, read only when needed - messages 
 
 # DoDAF reference detail
 
-Companion to the `sysml-dodaf` skill; the same rules apply. Each section is moved out of the main skill unchanged, except that the relationship kind `connection` is written `connection`.
+Companion to the `sysml-dodaf` skill; the same rules apply. The sections after the cheat-sheet are moved out of the main skill unchanged, except that the relationship kind `connection` is written `connection`; where they say "with the tools", the same statement can be written as text.
+
+## DoDAF tag patterns in text (cheat-sheet)
+
+The tags are metadata definitions of the DoDAF library package (`DoDAF.sysml`; add it with `sysml tool sysml_dodaf_generate --args '{"addLibrary":true}'`). Put `private import DoDAF::*;` in the package that uses them (the tools add it themselves; in text you write it). `#Tag` before a declaration tags it; `@Tag { attr = value; }` tags it with values. Write `doc /* ... */` in every tagged element. Names are examples. Run `sysml check --dodaf` after writing.
+
+```sysml
+package EmergencyDispatch {
+  private import DoDAF::*;
+  private import ScalarValues::*;
+  doc /* Emergency call handling and dispatch. */
+  @ArchitectureDescription { purpose = "Describe call handling"; scope = "One PSAP"; dateModified = "2026-12-01"; }   // AV-1
+
+  #Capability part def CallHandling { doc /* Answer and route calls. */ @Vision { text = "Every call is answered"; } }   // CV-1
+  #Capability part def Dispatching :> CallHandling { doc /* Send responders. */ @Vision { text = "Responders leave fast"; } }  // CV-2: :> is the hierarchy
+
+  #OperationalPerformer part def Caller { doc /* Reports an incident. */ }                          // OV-1, OV-2, OV-6c
+  #OperationalPerformer part def CallTaker { doc /* Takes the call. */ }
+  #Organization part def Psap { doc /* The call centre. */ part callTaker : CallTaker { doc /* Staff. */ } }   // OV-4
+
+  #OperationalActivity action def HandleIncident {                                                    // OV-5a, OV-5b: tag the container
+    doc /* Handle one incident. */
+    action answer { doc /* Answer. */ }
+    action dispatch { doc /* Dispatch. */ }
+    first answer then dispatch;
+    flow of Incident from answer to dispatch;
+  }
+  item def Incident { doc /* Incident data. */ attribute location : String; }                        // DIV-2: item def with typed attributes
+
+  part def Exchanges {                                                                                // owns the connections, flows, messages
+    doc /* Exchanges between the performers. */
+    part caller : Caller { doc /* A caller. */ }
+    part taker : CallTaker { doc /* A call taker. */ }
+    connect caller to taker;
+    #OperationalExchange flow callData of Incident from caller to taker { doc /* The call. */ }      // OV-2 flow
+    message callMsg of Incident from caller to taker;                                                // OV-6c
+  }
+  part exchanges : Exchanges { doc /* The exchanges. */ }
+
+  #System part def CallSystem { doc /* Receives calls. */ ref item std : NenaStd; }                  // SV-1, SV-2, SV-10c; StdV-1 citation
+  #System part def DispatchSystem { doc /* Assigns units. */ }
+  part def Systems {                                                                                  // owns the systems' connect, flow, message
+    doc /* The systems and their interfaces. */
+    part calls : CallSystem { doc /* Call intake. */ }
+    part dispatch : DispatchSystem { doc /* Dispatch. */ }
+    connect calls to dispatch;                                                                        // SV-1
+    flow incidentFlow of Incident from calls to dispatch { doc /* Incident data. */ }                 // SV-2
+    message incidentMsg of Incident from calls to dispatch;                                           // SV-10c
+  }
+  part systems : Systems { doc /* The systems. */ }
+  #SystemFunction action def Route { doc /* Route a call. */ }                                       // SV-4
+  #SystemFunction action def Assign { doc /* Assign a unit. */ }
+  flow routed of Incident from Route to Assign;                                                       // SV-4: package-level flow
+  #Standard item def NenaStd { doc /* NENA i3. */ attribute id = "NENA-i3"; }                         // StdV-1
+  allocate Route to CallSystem;                                                                       // SV-4: function to its system
+  allocate Assign to DispatchSystem;
+  allocate Route to HandleIncident;                                                                   // SV-5a: function to activity
+  allocate Assign to HandleIncident;
+}
+```
+
+Notes: a usage typed by a tagged definition counts as tagged. SV-1 needs `connect` between systems and SV-2 needs `flow` between them, inside one `part def` container that a `part` is typed by. Each requirement is `requirement <REQ-1> Name { doc /* shall ... (TBR) */ }` linked with `satisfy Name by CallSystem;` and `derivation`/`dependency` statements. A `ref item` goes in a part def or part, never a package. Avoid SysML keywords as names.
 
 ## Messages, flows and connections (OV-6c, SV-1, SV-2, SV-10c)
 
-Messages (OV-6c, SV-10c): the `message` must be owned by a part that is, or contains, a tagged performer/system (or the root package); create it with `sysml_create_relationship` `kind: "message"` and `owner` set to that part. Put `flow`/`connection` statements in the part that owns both ends. SV-1 draws only `connection` statements and interfaces between the systems; without any it has no edges and looks like SV-2, so add them. OV-1 shows the `connection` statements between performers; SV-2 needs `flow` statements between the systems (connects alone, as in SV-1, give it no exchanges). Create messages one at a time (sequentially, never in parallel tool calls): message order is the event order, and parallel calls do not keep it. A flow and a message in one owner cannot share a name (SysML names are unique per owner): suffix them, for example flow `callData`, message `callDataMsg`. SV-1 generates a second diagram, `SV-1-Structure`, and system specialisations (`part def X :> Y`) appear there. For a meaningful SV-1 structure, declare a system specialisation (for example `part def DispatchSystem :> EmergencySystem`) so the diagram has hierarchy to show. The generated views list has its own image entry for `SV-1-Structure`, and the document gives it a heading and caption. Standard citations (`ref item`) are left out of SV-1 and SV-2. In OV-2 a pair of performers that has a flow is drawn with the flow arrows only; its `connection` line is left out (it stays in the model, SV-1 and the tables), and a pair with a connect and no flow keeps the line. SV-2 draws flows only.
+Messages (OV-6c, SV-10c): the `message` must be owned by a part that is, or contains, a tagged performer/system (or the root package); create it with `sysml_create_relationship` `kind: "message"` and `owner` set to that part. Put `flow`/`connection` statements in the part that owns both ends. SV-1 draws only `connection` statements and interfaces between the systems; without any it has no edges and looks like SV-2, so add them. OV-1 shows the `connection` statements between performers; SV-2 needs `flow` statements between the systems (connects alone, as in SV-1, give it no exchanges). Create messages one at a time (sequentially, never in parallel tool calls): message order is the event order, and parallel calls do not keep it. A flow and a message in one owner cannot share a name (SysML names are unique per owner): suffix them, for example flow `callData`, message `callDataMsg` (sequence diagrams label the message `callData : Item`, hiding the `Msg` or `Message` suffix). SV-1 generates a second diagram, `SV-1-Structure`, and system specialisations (`part def X :> Y`) appear there. For a meaningful SV-1 structure, declare a system specialisation (for example `part def DispatchSystem :> EmergencySystem`) so the diagram has hierarchy to show. The generated views list has its own image entry for `SV-1-Structure`, and the document gives it a heading and caption. Standard citations (`ref item`) are left out of SV-1 and SV-2. In OV-2 a pair of performers that has a flow is drawn with the flow arrows only; its `connection` line is left out (it stays in the model, SV-1 and the tables), and a pair with a connect and no flow keeps the line. SV-2 draws flows only.
 
 ## Containers and documentation
 
-Give every usage a `doc`, even usages typed by a tagged definition (OV-5a falls back to the definition's doc for an undocumented usage, but other views and the plan flag it). Put the systems or performers in one `part def` container (for example `part def DispatchSystems { part a : A; part b : B; connect a to b; flow ...; message ...; }`) and declare one `part` typed by it. That container owns the `connection`, `flow` and `message` statements for OV-1, OV-2, OV-6c, SV-1, SV-2 and SV-10c. Systems that are parts of an untyped usage get no SV-1 composition edges (the plan reports a gap). SV-10c shows only the systems that exchange messages; a system that has flows but no `message` is left out (the plan notes it). AV-1 shows Viewpoint and Date created only when `@ArchitectureDescription` sets `viewpointName` and `dateCreated`.
+Give every definition a `doc`. A usage without its own `doc` falls back to the doc of the definition that types it (AV-2, CV-1, OV-4, OV-5a), so the plan flags only usages with no doc of their own and none from a definition. Put the systems or performers in one `part def` container (for example `part def DispatchSystems { part a : A; part b : B; connect a to b; flow ...; message ...; }`) and declare one `part` typed by it. That container owns the `connection`, `flow` and `message` statements for OV-1, OV-2, OV-6c, SV-1, SV-2 and SV-10c. Systems that are parts of an untyped usage get no SV-1 composition edges (the plan reports a gap). SV-10c shows only the systems that exchange messages; a system that has flows but no `message` is left out (the plan notes it). AV-1 shows Viewpoint and Date created only when `@ArchitectureDescription` sets `viewpointName` and `dateCreated`.
 
 ## SV-4, StdV-1 and the `ref item` citation
 
@@ -27,7 +88,7 @@ Optional `@OV1Graphic { path = "art/ov1.png"; }` links your own OV-1 picture ins
 
 ## Tagging details
 
-Tag and relate with the tools, never by hand-editing `.sysml`: `metadata` on `sysml_create_element` (`[{ name: "Capability", hash: true }, { name: "Vision", values: { text: "..." } }]`) and `addMetadata` / `removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `ref: true` on `sysml_create_element` adds a `ref item std : Standard;` usage; `sysml_create_relationship` with `kind: "allocate"` (`source`, `target`) and `kind: "flow"` (`owner`, `from`, `to`, `itemType`, `name`, `documentation`) writes `allocate a to b;` and `flow n of T from a to b { doc ... }`. Example: `sysml_create_element { owner: "M::Ops", kind: "part def", name: "Dispatcher", metadata: [{ name: "OperationalPerformer", hash: true }], documentation: "..." }`.
+Tag and relate in the text (see the cheat-sheet above), or with the tools on an element that already exists: `metadata` on `sysml_create_element` (`[{ name: "Capability", hash: true }, { name: "Vision", values: { text: "..." } }]`) and `addMetadata` / `removeMetadata` on `sysml_set_element_properties` write `#Tag` and `@Annotation { attr = value; }`; `ref: true` on `sysml_create_element` adds a `ref item std : Standard;` usage; `sysml_create_relationship` with `kind: "allocate"` (`source`, `target`) and `kind: "flow"` (`owner`, `from`, `to`, `itemType`, `name`, `documentation`) writes `allocate a to b;` and `flow n of T from a to b { doc ... }`. Example: `sysml_create_element { owner: "M::Ops", kind: "part def", name: "Dispatcher", metadata: [{ name: "OperationalPerformer", hash: true }], documentation: "..." }`.
 
 Tag definitions or usages: a usage typed by a tagged definition counts as tagged (tag the definition once); tag a usage only for a one-off. `sysml_get_element` lists an element's `metadata` (its tags). Tagged container actions do not cause gaps. To change an element's kind, `sysml_repair_element` `replace` refuses: delete and recreate it with the right kind and tags.
 
@@ -51,7 +112,7 @@ Capture measurable needs from the source (for example "dispatch within N seconds
 
 ## Gap handling in full
 
-**Fill the gaps.** Tag or document what is missing, or tell the user a view is intentionally empty. Plan again until the lists are acceptable. Do not invent content to silence a gap; ask the user. The SV views (SV-1, SV-2, SV-10c, SV-1 structure) describe how systems interact, so the model needs at least two systems connected by interfaces (`connection`) with resource flows and messages. Decomposing the named system into the subsystems its stated functions imply is normal modelling, not invention: "an emergency dispatch system that takes 911 calls and sends responders" becomes a call-handling system and a dispatch system under a common parent (composition and specialisation), with an interface and a flow between them. The no-invention rule still applies to what the input does not imply: organizations, standards, numbers, requirements and attribute values.
+**Fill the gaps.** Tag or document what is missing, or mark an intentionally empty view with `@IntentionallyEmpty { viewId = "OV-4"; reason = "..."; }` and tell the user (the plan then reports `reason` on that view, and drops its gap and `missing` entry; the library must contain the `IntentionallyEmpty` definition, so add the current library again if yours is older). Plan again until the lists are acceptable. Do not invent content to silence a gap; ask the user. The SV views (SV-1, SV-2, SV-10c, SV-1 structure) describe how systems interact, so the model needs at least two systems connected by interfaces (`connection`) with resource flows and messages. Decomposing the named system into the subsystems its stated functions imply is normal modelling, not invention: "an emergency dispatch system that takes 911 calls and sends responders" becomes a call-handling system and a dispatch system under a common parent (composition and specialisation), with an interface and a flow between them. The no-invention rule still applies to what the input does not imply: organizations, standards, numbers, requirements and attribute values.
 
 ## Generate step in full
 

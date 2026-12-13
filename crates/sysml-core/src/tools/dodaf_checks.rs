@@ -1,0 +1,295 @@
+//! Plan checks beyond the tables (port of `src/dodaf/checks.ts`): intentionally empty views, a
+//! missing measurable requirement, a missing Standard and weak SV-4 flows.
+
+use super::dodaf_gen::VIEW_IDS;
+use super::dodaf_tables::*;
+use crate::workspace::Eid;
+use std::collections::HashMap;
+
+/// Units that make a number a measurable target when it follows the number (lower case).
+const UNITS: &[&str] = &[
+    "ms", "us", "\u{b5}s", "\u{3bc}s", "s", "sec", "secs", "second", "seconds", "min", "mins",
+    "minute", "minutes", "h", "hr", "hrs", "hour", "hours", "hz", "khz", "mhz", "ghz", "kb", "mb",
+    "gb", "tb", "m", "km", "cm", "mm", "ft", "kg", "lb", "mph", "kph", "db", "percent", "fps",
+    "bps", "kbps", "mbps", "gbps", "n", "w", "kw", "k", "\u{b0}c",
+];
+
+fn is_word(c: Option<&char>) -> bool {
+    c.is_some_and(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '.')
+}
+
+fn is_space(c: Option<&char>) -> bool {
+    matches!(c, Some(' ' | '\t' | '\u{a0}'))
+}
+
+fn is_unit_char(c: char) -> bool {
+    c.is_ascii_alphabetic() || c == '\u{b5}' || c == '\u{3bc}' || c == '\u{b0}'
+}
+
+fn ends_word(c: Option<&char>) -> bool {
+    !c.is_some_and(|c| c.is_ascii_alphanumeric() || *c == '_')
+}
+
+fn is_unit(t: &[char], from: usize, to: usize) -> bool {
+    let w: String = t[from..to].iter().collect::<String>().to_lowercase();
+    UNITS.contains(&w.as_str())
+}
+
+fn starts_with_at(t: &[char], i: usize, w: &str) -> bool {
+    w.chars().enumerate().all(|(n, c)| t.get(i + n) == Some(&c))
+}
+
+/// `hasMeasurable`: `text` holds a number (or TBR / TBD) with a unit, or compared with `<` or `>`
+/// (not the arrow `->`).
+pub(super) fn has_measurable(text: &str) -> bool {
+    let t: Vec<char> = text.chars().collect();
+    let mut i = 0;
+    while i < t.len() {
+        let before = if i > 0 { t.get(i - 1) } else { None };
+        let mut j = i;
+        if t[i].is_ascii_digit() && !is_word(before) {
+            while j < t.len()
+                && (t[j].is_ascii_digit()
+                    || (t[j] == '.' && t.get(j + 1).is_some_and(|c| c.is_ascii_digit())))
+            {
+                j += 1;
+            }
+        } else if (starts_with_at(&t, i, "TBD") || starts_with_at(&t, i, "TBR"))
+            && !is_word(before)
+            && ends_word(t.get(i + 3))
+        {
+            j = i + 3;
+        } else {
+            i += 1;
+            continue;
+        }
+        let mut b = i as isize - 1;
+        while b >= 0 && is_space(t.get(b as usize)) {
+            b -= 1;
+        }
+        if b >= 0 && t[b as usize] == '=' {
+            b -= 1;
+        }
+        if b >= 0
+            && (t[b as usize] == '<' || t[b as usize] == '>')
+            && !(b >= 1 && t[b as usize - 1] == '-')
+        {
+            return true;
+        }
+        while is_space(t.get(j)) {
+            j += 1;
+        }
+        if t.get(j) == Some(&'[') || t.get(j) == Some(&'%') {
+            return true;
+        }
+        let mut k = j;
+        while k < t.len() && is_unit_char(t[k]) {
+            k += 1;
+        }
+        if k > j && ends_word(t.get(k)) && is_unit(&t, j, k) {
+            return true;
+        }
+        if t.get(k) == Some(&'/') {
+            let mut e = k + 1;
+            while e < t.len() && is_unit_char(t[e]) {
+                e += 1;
+            }
+            if e > k + 1 && ends_word(t.get(e)) && is_unit(&t, k + 1, e) {
+                return true;
+            }
+        }
+        i = j;
+    }
+    false
+}
+
+/// `measurableGap`: requirements exist under `root` but none states a measurable target.
+pub(super) fn measurable_gap(d: &Dx, root: Eid) -> Option<Gap> {
+    let reqs: Vec<Eid> = d
+        .descendants(root)
+        .into_iter()
+        .filter(|&e| matches!(d.el(e).kind.as_str(), "requirement" | "requirement def"))
+        .collect();
+    if reqs.is_empty() || reqs.iter().any(|&r| has_measurable(d.text(r))) {
+        return None;
+    }
+    Some(Gap::new("SV-5a", None, "No requirement states a measurable target (a number with a unit, such as `5 [s]` or `within 5 seconds`, or a comparison such as `< 5`): state a target value, using TBR for an estimate or TBD when unknown, for the timing or performance the architecture must meet".into()))
+}
+
+/// `standardGap`: no `@Standard` under `root`, so StdV-1 is empty.
+pub(super) fn standard_gap(d: &Dx, root: Eid) -> Option<Gap> {
+    if !d.annotated(root, "Standard").is_empty() {
+        return None;
+    }
+    Some(Gap::new("StdV-1", None, "No @Standard is modelled, so StdV-1 is empty: tag the standards the architecture follows with @Standard, or mark the view intentionally empty with @IntentionallyEmpty { viewId = \"StdV-1\"; reason = \"...\"; }".into()))
+}
+
+/// `declaredEmpty`: views marked `@IntentionallyEmpty { viewId = "OV-4"; reason = "..."; }` under
+/// `root` (case ignored), view id to reason, and the ids that name no view. The first reason given
+/// for a view wins.
+pub(super) fn declared_empty(d: &Dx, root: Eid) -> (HashMap<String, String>, Vec<String>) {
+    let mut out: HashMap<String, String> = HashMap::new();
+    let mut unknown: Vec<String> = Vec::new();
+    for el in d.descendants(root) {
+        for m in d.metadata_members(el, "IntentionallyEmpty") {
+            let view = d.attribute_value(m, "viewId").filter(|v| !v.is_empty());
+            let reason = d
+                .attribute_value(m, "reason")
+                .map(|r| r.trim().to_string())
+                .filter(|r| !r.is_empty());
+            let (Some(view), Some(reason)) = (view, reason) else {
+                continue;
+            };
+            for v in view
+                .split(|c: char| c == ',' || c.is_whitespace())
+                .filter(|v| !v.is_empty())
+            {
+                match VIEW_IDS.iter().find(|x| x.eq_ignore_ascii_case(v)) {
+                    None => {
+                        if !unknown.iter().any(|u| u == v) {
+                            unknown.push(v.to_string());
+                        }
+                    }
+                    Some(id) => {
+                        out.entry(id.to_string()).or_insert_with(|| reason.clone());
+                    }
+                }
+            }
+        }
+    }
+    (out, unknown)
+}
+
+/// `flowItem`: the item type named by `flow of X from ... to ...`.
+pub(super) fn flow_item(text: &str) -> Option<String> {
+    let mut clean = String::new();
+    let mut rest = text;
+    while let Some(a) = rest.find("/*") {
+        clean.push_str(&rest[..a]);
+        clean.push(' ');
+        match rest[a + 2..].find("*/") {
+            Some(e) => rest = &rest[a + 2 + e + 2..],
+            None => {
+                rest = "";
+                break;
+            }
+        }
+    }
+    clean.push_str(rest);
+    let t: Vec<&str> = clean.split_whitespace().collect();
+    let from = t.iter().position(|x| *x == "from");
+    let of = t.iter().position(|x| *x == "of")?;
+    let next = t.get(of + 1)?;
+    (from.is_none_or(|f| of < f) && *next != "from")
+        .then(|| next.trim_end_matches([';', ',']).to_string())
+}
+
+/// `weakFlowGap`: SV-4 flows between two system functions that only connect them (no item, or an
+/// item that is not the type of the output or input it joins).
+pub(super) fn weak_flow_gap(d: &Dx, root: Eid) -> Option<Gap> {
+    let fns: Vec<Eid> = d
+        .annotated(root, "SystemFunction")
+        .into_iter()
+        .filter(|&f| d.kind(f).starts_with("action"))
+        .collect();
+    if fns.len() < 2 {
+        return None;
+    }
+    let fn_of = |n: &str, from: Eid| -> Option<Eid> {
+        let f = d.resolve(n.split('.').next().unwrap_or(""), from)?;
+        fns.contains(&f).then_some(f)
+    };
+    let kin = |e: Eid| -> Vec<Eid> {
+        let mut v = vec![e];
+        v.extend(d.el(e).specializes.iter().filter_map(|s| d.resolve(s, e)));
+        v
+    };
+    let mut weak: Vec<String> = Vec::new();
+    for m in d.descendants(root) {
+        let x = d.el(m);
+        if x.kind != "flow" || x.ends.len() < 2 {
+            continue;
+        }
+        let (Some(a), Some(b)) = (fn_of(&x.ends[0], m), fn_of(&x.ends[1], m)) else {
+            continue;
+        };
+        if a == b {
+            continue;
+        }
+        let name = format!(
+            "{} to {}",
+            d.name(a).unwrap_or("undefined"),
+            d.name(b).unwrap_or("undefined")
+        );
+        let Some(item) = flow_item(d.text(m)) else {
+            weak.push(format!("{name} carries no item"));
+            continue;
+        };
+        let Some(it) = d.resolve(&item, m) else {
+            continue;
+        };
+        for end in &x.ends[..2] {
+            if !end.contains('.') {
+                continue;
+            }
+            let ft = d.resolve(end, m).map(|f| d.types(f)).unwrap_or_default();
+            if !ft.is_empty()
+                && !ft
+                    .iter()
+                    .any(|&t| kin(t).contains(&it) || kin(it).contains(&t))
+            {
+                let names: Vec<String> = ft
+                    .iter()
+                    .map(|&t| d.name(t).map(str::to_string).unwrap_or_else(|| d.label(t)))
+                    .collect();
+                weak.push(format!(
+                    "{name} carries {item} but {end} is typed {}",
+                    names.join(", ")
+                ));
+                break;
+            }
+        }
+    }
+    if weak.is_empty() {
+        return None;
+    }
+    let more = if weak.len() > 12 { "; ..." } else { "" };
+    Some(Gap::new("SV-4", None, format!(
+        "SV-4 function chain is weak: {}{more}. Give each flow between functions the item that one function outputs and the next takes in (matching types)",
+        weak.iter().take(12).cloned().collect::<Vec<_>>().join("; ")
+    )))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn measurable_numbers() {
+        assert!(has_measurable("within 5 seconds"));
+        assert!(has_measurable("latency <= 200 [ms]"));
+        assert!(has_measurable("uptime of 99.9%"));
+        assert!(has_measurable("value < 5"));
+        assert!(!has_measurable("shall dispatch quickly"));
+        assert!(!has_measurable("version2 and 3 units"));
+        assert!(has_measurable("within TBD s"));
+        assert!(has_measurable("latency TBD [ms]"));
+        assert!(!has_measurable("value is TBD"));
+        assert!(!has_measurable("a -> 5 b"));
+        assert!(has_measurable("x >= 5"));
+        assert!(has_measurable("5\u{a0}ms"));
+        assert!(has_measurable("10 calls/min"));
+        assert!(has_measurable("20 \u{b0}C"));
+        assert!(has_measurable("3 \u{b5}s"));
+        assert!(has_measurable("40 W"));
+    }
+
+    #[test]
+    fn flow_items() {
+        assert_eq!(
+            flow_item("flow of Msg from a.o to b.i;").as_deref(),
+            Some("Msg")
+        );
+        assert_eq!(flow_item("flow from a to b;"), None);
+    }
+}

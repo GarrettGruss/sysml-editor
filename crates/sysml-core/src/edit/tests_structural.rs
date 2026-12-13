@@ -546,6 +546,41 @@ fn move_member_to_another_owner() {
 // ---- delete impact
 
 #[test]
+fn delete_impact_counts_owned_elements_like_the_confirmation() {
+    let p = project(&[(
+        "a.sysml",
+        "package T {\n\tpart def A { doc /* d */ part x; part y; }\n\tpart def B { doc /* only */ }\n\tpart def C { }\n\tpart def D { import ScalarValues::*; }\n}\n",
+    )]);
+    let n = |qn: &str| {
+        p.delete_impact(&id_of(&p, qn), &[])
+            .unwrap()
+            .direct
+            .owned_count
+    };
+    assert_eq!(n("T::A"), 3);
+    assert_eq!(n("T::B"), 1);
+    assert_eq!(n("T::C"), 0);
+    assert_eq!(n("T::D"), 0);
+}
+
+#[test]
+fn delete_impact_lists_the_statements_deleted_with_a_node() {
+    let p = project(&[(
+        "a.sysml",
+        "package T {\n\taction def Run {\n\t\taction a1;\n\t\taction a2;\n\t\tfirst a1 then a2;\n\t}\n\tpart p; part q;\n\tconnect p to q;\n}\n",
+    )]);
+    let r = p.delete_impact(&id_of(&p, "T::Run::a1"), &[]).unwrap();
+    assert_eq!(
+        r.indirect.deleted_with,
+        vec!["first a1 then a2;".to_string()]
+    );
+    // A connection that touches a part is a relationship, but nothing else goes with the part.
+    let r = p.delete_impact(&id_of(&p, "T::p"), &[]).unwrap();
+    assert!(r.indirect.deleted_with.is_empty());
+    assert!(!r.indirect.relationships.is_empty());
+}
+
+#[test]
 fn delete_impact_reports_members_references_and_relationships() {
     let p = project(&[(
         "a.sysml",

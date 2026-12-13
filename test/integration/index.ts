@@ -548,6 +548,44 @@ export async function run(): Promise<void> {
         rmSync(path.join(folder.fsPath, gfile), { force: true });
       }
     }],
+    ["the requirements editor reads the server's model: opening it builds no TypeScript index (sysml.core rust)", async () => {
+      if (process.env.SYSML_EXPECT_CORE !== "rust") return;
+      const api2 = api as TestApi & { indexBuilds?(): number };
+      const scope = { kind: "package", qualifiedName: "Requirements" } as const;
+      await api.requirements.open(scope, "document");
+      try {
+        await api.requirements.settled(scope);
+        assert.ok((await api.requirements.metrics(scope)).document.items.length > 0, "the document shows requirements");
+        assert.strictEqual(api2.indexBuilds?.(), 0, "opening the requirements editor built the TypeScript ModelIndex");
+        // After an edit, settled() waits for the server's model too: the rename shows at once.
+        const before = (await api.requirements.metrics(scope)).document.items.find((i) => i.name === "VehicleMass");
+        assert.ok(before, "VehicleMass is in the document");
+        const r = await api.requirements.intent(scope, { type: "setCell", qn: "Requirements::VehicleMass", field: "name", value: "VehicleMassX", expected: "VehicleMass" });
+        assert.ok(r.ok, r.message ?? "setCell refused");
+        await api.requirements.settled(scope);
+        assert.ok((await api.requirements.metrics(scope)).document.items.some((i) => i.name === "VehicleMassX"), "settled() returned before the server's model had the rename");
+        await api.requirements.intent(scope, { type: "setCell", qn: "Requirements::VehicleMassX", field: "name", value: "VehicleMass", expected: "VehicleMassX" });
+        await api.requirements.settled(scope);
+      } finally {
+        await api.requirements.close(scope).catch(() => undefined);
+      }
+    }],
+    ["the Model view and the Properties view stay off the TypeScript index while agent model tools run (sysml.core rust)", async () => {
+      if (process.env.SYSML_EXPECT_CORE !== "rust") return;
+      const api2 = api as TestApi & { indexBuilds?(): number };
+      const before = api2.indexBuilds?.();
+      assert.strictEqual(before, 0, "no TypeScript index was built before the agent calls");
+      // The agent path (Language Model Tools and MCP) sends model tools to the server's sysml/tool.
+      for (const [name, input] of [["sysml_list_files", {}], ["sysml_get_element_tree", { depth: 1 }], ["sysml_get_element", { qualifiedName: "Vehicle::Car" }], ["sysml_validate", {}]] as Array<[string, object]>) {
+        const a = await viaLm(name, input);
+        const b = await viaMcp(api, name, input);
+        assert.strictEqual(b.isError, false, `${name} over MCP`);
+        assert.strictEqual(a.text, b.text, `${name}: identical results`);
+      }
+      const car = JSON.parse((await viaLm("sysml_get_element", { qualifiedName: "Vehicle::Car" })).text) as { elements?: Array<{ qualifiedName?: string }> };
+      assert.strictEqual(car.elements?.[0]?.qualifiedName, "Vehicle::Car", "the server answered the element");
+      assert.strictEqual(api2.indexBuilds?.(), before, "model tool calls built the TypeScript ModelIndex");
+    }],
     ["channel contract: every tool gives identical text over Language Model Tools and MCP", async () => {
       await api.agent.apply();
       assert.ok(api.agent.mcpEndpoint(), "MCP server is running under the default channels");

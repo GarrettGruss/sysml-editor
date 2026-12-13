@@ -2,7 +2,7 @@
 import * as vscode from "vscode";
 import { registerCommand } from "../command-events.js";
 import { createFileExclusive } from "../diagram/write-file.js";
-import { isLibraryUri } from "../model/index.js";
+import { isLibraryUri, type ModelReader } from "../model/index.js";
 import { resolveNode, type ModelNode } from "../tree/tree-model.js";
 import type { WorkspaceModel } from "../workspace/workspace-model.js";
 import { hasConfigurations } from "./configurations.js";
@@ -10,16 +10,18 @@ import type { RequirementsEditor } from "./editor.js";
 import type { RequirementsScope } from "./protocol.js";
 import { showError, showInfo, showWarning } from "../ui-messages.js";
 
-export function registerRequirementsCommands(deps: { model: WorkspaceModel; editor: RequirementsEditor; extensionUri: vscode.Uri; selection: () => readonly ModelNode[] }): vscode.Disposable[] {
+export function registerRequirementsCommands(deps: { model: WorkspaceModel; /** With sysml.core rust, the server's model: the commands read it and leave the TypeScript index unbuilt. */ reader?: { ready: Promise<void>; index: ModelReader }; editor: RequirementsEditor; extensionUri: vscode.Uri; selection: () => readonly ModelNode[] }): vscode.Disposable[] {
+  const ready = (): Promise<void> => deps.reader?.ready ?? deps.model.ready;
+  const readIndex = (): ModelReader => deps.reader?.index ?? deps.model.index;
   const pickPackage = async (): Promise<RequirementsScope | undefined> => {
-    await deps.model.ready;
+    await ready();
     const pkgs: { label: string; description: string; qn: string }[] = [];
-    for (const u of deps.model.index.uris().filter((x) => !isLibraryUri(x)).sort()) {
+    for (const u of readIndex().uris().filter((x) => !isLibraryUri(x)).sort()) {
       const walk = (e: import("../model/index.js").Element) => {
         if (e.kind === "package" && e.qualifiedName !== undefined) pkgs.push({ label: e.qualifiedName, description: vscode.workspace.asRelativePath(vscode.Uri.parse(u)), qn: e.qualifiedName });
         e.members.forEach(walk);
       };
-      deps.model.index.getDocument(u)?.model.roots.forEach(walk);
+      readIndex().getDocument(u)?.model.roots.forEach(walk);
     }
     if (!pkgs.length) {
       void showInfo("No SysML packages were found in the workspace.");
@@ -29,13 +31,13 @@ export function registerRequirementsCommands(deps: { model: WorkspaceModel; edit
     return pick ? { kind: "package", qualifiedName: pick.qn } : undefined;
   };
   const scopeFrom = async (arg: unknown): Promise<RequirementsScope | undefined> => {
-    await deps.model.ready;
+    await ready();
     if (arg instanceof vscode.Uri) return { kind: "file", uri: arg.toString() };
     const given = arg as { kind?: unknown; qualifiedName?: unknown } | undefined;
     if (given && given.kind === "package" && typeof given.qualifiedName === "string") return { kind: "package", qualifiedName: given.qualifiedName };
     const node = (arg as ModelNode | undefined) ?? deps.selection()[0];
     if (node && typeof (node as ModelNode).id === "string") {
-      const el = resolveNode(deps.model.index, node as ModelNode);
+      const el = resolveNode(readIndex(), node as ModelNode);
       const scope = deps.editor.scopeOf(el);
       if (scope) return scope;
       if (el) {
@@ -51,9 +53,9 @@ export function registerRequirementsCommands(deps: { model: WorkspaceModel; edit
       if (scope) await deps.editor.open(scope);
     }),
     registerCommand("sysml.openConfigurationsTable", async (arg?: unknown) => {
-      await deps.model.ready;
+      await ready();
       const node = (arg as ModelNode | undefined) ?? deps.selection()[0];
-      const el = node && typeof (node as ModelNode).id === "string" ? resolveNode(deps.model.index, node as ModelNode) : undefined;
+      const el = node && typeof (node as ModelNode).id === "string" ? resolveNode(readIndex(), node as ModelNode) : undefined;
       if (!el || !hasConfigurations(el)) {
         void showInfo("Select a part, item or other usage or definition in the Model view to open its configurations table.");
         return undefined;

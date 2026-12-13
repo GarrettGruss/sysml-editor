@@ -953,6 +953,7 @@ fn create_relationship(ctx: &ToolContext, a: &Value) -> Handled {
                     to: to.to_string(),
                     name: nonempty(a, "name").map(String::from),
                     item_type,
+                    new_part: false,
                 },
             )?;
             let mut created = Map::new();

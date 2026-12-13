@@ -162,7 +162,7 @@ export type Intent =
   /** Choose the variant of a variation point of the configurations table's root (a usage); without `variant` the choice is cleared. */
   | { type: "setVariant"; rootQn: string; point: string; variant?: string }
   /** Write the matrix as CSV or Markdown to a file the user chooses. */
-  | { type: "exportMatrix"; format: "csv" | "markdown" };
+  | { type: "exportMatrix"; format: "csv" | "markdown"; attributes?: string[] };
 
 export type Gesture = RequirementsGesture;
 
