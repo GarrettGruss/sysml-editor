@@ -4,7 +4,7 @@ import { writeFile } from "node:fs/promises";
 import * as vscode from "vscode";
 import { describeWebviewMessage, noopLogger, type Logger } from "../logger.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
-import type { Element, ModelIndex, ModelReader } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import type { ModelService } from "../model-service/service.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
@@ -99,11 +99,6 @@ export class RequirementsEditor implements vscode.Disposable {
     }));
   }
 
-  /** The TypeScript index: what edits plan against (built on first use when sysml.core is rust). */
-  private get index(): ModelIndex {
-    return this.model.index;
-  }
-
   /** What the views read: the reader when there is one, else the TypeScript index. */
   private get read(): ModelReader {
     return this.reader?.index ?? this.model.index;
@@ -167,7 +162,7 @@ export class RequirementsEditor implements vscode.Disposable {
   };
 
   private controller(scope: RequirementsScope): RequirementsController {
-    return new RequirementsController(this.service, this.index, this.ui, this.nav, () => scopeRoot(this.read, scope)?.qualifiedName);
+    return new RequirementsController(this.service, this.read, this.ui, this.nav, () => scopeRoot(this.read, scope)?.qualifiedName);
   }
 
   // ---- panels --------------------------------------------------------------------------------
