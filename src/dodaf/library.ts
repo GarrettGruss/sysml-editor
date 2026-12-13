@@ -43,7 +43,8 @@ export function scopedMetadataDef(index: ModelReader, name: string, el: Element)
     const whole = def(name);
     if (whole) return whole;
   }
-  for (let o: Element | undefined = el.owner; o; o = o.owner) {
+  // From the element itself: a metadata member of a package (`@ArchitectureDescription`) sees what the package imports.
+  for (let o: Element | undefined = el; o; o = o.owner) {
     if (o.qualifiedName !== undefined) {
       const own = def(`${o.qualifiedName}::${name}`);
       if (own) return own;

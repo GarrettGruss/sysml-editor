@@ -68,6 +68,12 @@ describe("resolveTag", () => {
     expect(selectByMetadata(server, "Capability").map((e) => e.qualifiedName)).toEqual(["P::Rescue"]);
   });
 
+  it("resolves a metadata member of the package that imports DoDAF (`@ArchitectureDescription`)", async () => {
+    const { ts, server } = await both("package P {\n  private import DoDAF::*;\n  @ArchitectureDescription;\n}\n");
+    expect(tagOf(ts, "P")).toBe("DoDAF::ArchitectureDescription");
+    expect(tagOf(server, "P")).toBe("DoDAF::ArchitectureDescription");
+  });
+
   it("leaves a tag unresolved when the file does not import DoDAF (the AV-2 gap still fires)", async () => {
     const { ts, server } = await both("package P {\n  #Capability part def Rescue;\n}\n");
     expect(tagOf(ts, "P::Rescue")).toBeUndefined();
