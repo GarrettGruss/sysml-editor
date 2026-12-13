@@ -896,6 +896,8 @@ function legendView(): HTMLElement {
 // ------------------------------------------------------------------ page
 
 function draw(): void {
+  // A redraw (a late model change, a pending edit) must not close a menu the user just opened; explicit closes clear itemMenuAt.
+  const reopen = itemMenuAt;
   closeItemMenu();
   const s = state;
   const scrollY = window.scrollY;
@@ -938,6 +940,7 @@ function draw(): void {
     }
   }
   if (focusKey && !pending.has(focusKey)) void focusKey;
+  if (reopen && view === "document") openItemMenu(reopen.qn, reopen.x, reopen.y);
 }
 
 // ------------------------------------------------------------------ responsive layout
@@ -1169,11 +1172,7 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
           vscode.postMessage({ type: "selected" });
         }
         persist();
-        {
-          const open = itemMenuAt;
-          draw();
-          if (open && view === "document") openItemMenu(open.qn, open.x, open.y);
-        }
+        draw();
         break;
       case "conflict":
         conflicts.set(m.fieldKey, { draft: sent.get(m.fieldKey) ?? pending.get(m.fieldKey)?.value ?? "", view });
