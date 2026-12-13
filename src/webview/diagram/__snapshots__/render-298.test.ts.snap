@@ -97,8 +97,8 @@ exports[`layout snapshots (#298, #299) > run21 SV-1-Structure 1`] = `
     "d:composition:n6:n4": "4: 253,146 -> 460,194",
     "d:composition:n6:n5": "4: 253,162 -> 463,305",
     "d:specialization:n3:n2": "4: 689,41 -> 761,173",
-    "d:specialization:n4:n2": "2: 691,173 -> 761,173",
-    "d:specialization:n5:n2": "4: 688,305 -> 761,173",
+    "d:specialization:n4:n2": "2: 691,194 -> 761,194",
+    "d:specialization:n5:n2": "4: 688,305 -> 761,215",
   },
 }
 `;
@@ -248,10 +248,10 @@ exports[`layout snapshots (#298, #299) > run25 SV-1-Structure 1`] = `
     "d:composition:n7:n4": "4: 223,150 -> 424,165",
     "d:composition:n7:n5": "4: 223,166 -> 440,289",
     "d:composition:n7:n6": "4: 223,182 -> 440,413",
-    "d:specialization:n3:n2": "4: 671,41 -> 749,173",
-    "d:specialization:n4:n2": "2: 679,173 -> 749,173",
-    "d:specialization:n5:n2": "4: 663,289 -> 749,173",
-    "d:specialization:n6:n2": "4: 664,413 -> 749,173",
+    "d:specialization:n3:n2": "4: 671,41 -> 749,169",
+    "d:specialization:n4:n2": "2: 679,186 -> 749,186",
+    "d:specialization:n5:n2": "4: 663,289 -> 749,202",
+    "d:specialization:n6:n2": "4: 664,413 -> 749,219",
   },
 }
 `;
@@ -404,10 +404,10 @@ exports[`layout snapshots (#298, #299) > run27 SV-1-Structure 1`] = `
     "d:composition:n7:n4": "4: 269,158 -> 484,210",
     "d:composition:n7:n5": "4: 269,174 -> 470,350",
     "d:composition:n7:n6": "4: 269,190 -> 475,461",
-    "d:specialization:n3:n2": "4: 711,70 -> 798,197",
-    "d:specialization:n4:n2": "2: 715,197 -> 798,197",
-    "d:specialization:n5:n2": "4: 728,350 -> 798,197",
-    "d:specialization:n6:n2": "4: 723,461 -> 798,197",
+    "d:specialization:n3:n2": "4: 711,70 -> 798,193",
+    "d:specialization:n4:n2": "2: 715,210 -> 798,210",
+    "d:specialization:n5:n2": "4: 728,350 -> 798,226",
+    "d:specialization:n6:n2": "4: 723,461 -> 798,243",
   },
 }
 `;

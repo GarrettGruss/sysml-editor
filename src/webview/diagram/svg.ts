@@ -12,7 +12,7 @@ import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
-import { contains, edgeRoute, generalizationTree, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
+import { contains, edgeRoute, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs } from "./routing.js";
 import { sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
@@ -565,6 +565,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const div = dividerEnd(pid);
     const keepOff = div ? div.dividers.map((y) => div.box.y + y) : [];
     const t = ds.length < 2 ? undefined : generalizationTree(ds.map((d) => ({ pts: d.pts, src: d.ends[0]!, ok: okFor(d) })), abs.get(pid)!, keepOff);
+    // Children to the left or right of the parent (a left-to-right layout): one head and one lane per line, no shared bus (#566).
+    if (!t && ds.length >= 2) separateHeads(ds.map((d) => ({ pts: d.pts, src: d.ends[0]!, ok: okFor(d) })), abs.get(pid)!, keepOff);
     if (!t) continue;
     // Every line of the tree is drawn without a head; the shared head is its own element, not part of any line.
     treeHeads.push({ parent: pid, ...t });
