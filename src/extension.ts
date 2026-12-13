@@ -187,6 +187,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       },
       trusted: () => vscode.workspace.isTrusted,
       ...(serverIndex ? { settled: () => serverIndex.settled() } : {}),
+      openDiagrams: () => diagramService.editorState().open,
     });
   if (rustClient)
     rustClient.reverse = {
