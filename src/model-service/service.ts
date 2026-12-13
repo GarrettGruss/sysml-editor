@@ -549,8 +549,21 @@ export class ModelService {
     return locate(this.index, qualifiedName);
   }
 
+  /**
+   * A name declared in an enclosing namespace of `from` (innermost first). The server's model resolves only the names the
+   * text already writes, so a new name typed by the user is looked up here.
+   */
+  private inScope(text: string, from: Element): Element | undefined {
+    for (let o: Element | undefined = from.owner; o; o = o.owner) {
+      if (o.qualifiedName === undefined) continue;
+      const hit = this.index.findByQualifiedName(`${o.qualifiedName}::${text}`)[0];
+      if (hit) return hit;
+    }
+    return undefined;
+  }
+
   private resolveType(text: string, from: Element): Element | OpFailure {
-    const direct = this.index.findByQualifiedName(text)[0] ?? this.index.resolve(text, from) ?? (/^\w+$/.test(text) ? this.index.findByQualifiedName(`ScalarValues::${text}`)[0] : undefined);
+    const direct = this.index.findByQualifiedName(text)[0] ?? this.index.resolve(text, from) ?? this.inScope(text, from) ?? (/^\w+$/.test(text) ? this.index.findByQualifiedName(`ScalarValues::${text}`)[0] : undefined);
     return direct ?? fail(`No element named '${text}' was found to use as a type.`);
   }
 
@@ -580,7 +593,8 @@ export class ModelService {
           if (spec.kind === "start" || spec.kind === "done") {
             const into = spec.target !== undefined && spec.kind === "start" ? ownerNow.members.find((m) => m.name === spec.target) : undefined;
             if (spec.target !== undefined && spec.kind === "start" && !into) return fail(`${ownerNow.name ?? ownerNow.kind} has no member named '${spec.target}' for the start to lead into.`);
-            if (this.srv) return this.srv({ op: "addPseudoNode", owner: ref(ownerNow), kind: spec.kind, ...(spec.target !== undefined ? { target: spec.target } : {}) });
+            // The server names the target state by its element id, not by its name.
+            if (this.srv) return this.srv({ op: "addPseudoNode", owner: ref(ownerNow), kind: spec.kind, ...(into ? { target: ref(into) } : {}) });
             return planAddPseudoNode(this.index, ownerNow, spec.kind, into);
           }
           pre.clear();
@@ -670,7 +684,9 @@ export class ModelService {
             const ref = d.qualifiedName === undefined ? referenceFor(d, this.index) : undefined;
             if (ref) keys.push(referenceKeyOf(ref));
           }
-          if (this.srv) return this.srv({ op: "deleteBehavior", id: ref(el) });
+          // Start, done and implied successions come from the client's behaviour analysis, not the server: refused as the planner does.
+          const implied = isSynthetic(el) || (el.kind === "succession" && el.owner !== undefined && analyze(this.index, el.owner).successions.some((x) => x.statement === el && x.implied));
+          if (this.srv && !implied) return this.srv({ op: "deleteBehavior", id: ref(el) });
           return planDeleteBehavior(this.index, el);
         },
         () => ({ ...(top.length || keys.length ? { change: () => removeEntriesChange(top, `Delete ${t.element.name ?? t.element.kind}`, keys) } : {}) }),
