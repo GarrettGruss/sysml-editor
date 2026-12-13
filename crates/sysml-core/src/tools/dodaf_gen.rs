@@ -1918,7 +1918,15 @@ impl Run<'_, '_> {
     /// Whether the diagram file at `path` draws only a comment (the note diagram of an empty view).
     fn is_note_only(&self, path: &str) -> bool {
         let uri = self.uri(path);
-        let Some(doc) = self.d.ctx.project.diagrams.iter().find(|x| x.uri == uri).and_then(|x| x.v1()) else {
+        let Some(doc) = self
+            .d
+            .ctx
+            .project
+            .diagrams
+            .iter()
+            .find(|x| x.uri == uri)
+            .and_then(|x| x.v1())
+        else {
             return false;
         };
         let nodes = items(doc, "nodes");
@@ -1929,7 +1937,10 @@ impl Run<'_, '_> {
         if let Some(k) = n.get("locator").and_then(|l| l["kind"].as_str()) {
             return k == "comment";
         }
-        n["ref"].as_str().and_then(|r| self.d.find(r)).is_some_and(|e| self.d.kind(e) == "comment")
+        n["ref"]
+            .as_str()
+            .and_then(|r| self.d.find(r))
+            .is_some_and(|e| self.d.kind(e) == "comment")
     }
 
     fn diagram_for(&mut self, p: &ViewPlan, note: Option<Eid>) -> Drawn {
@@ -1972,12 +1983,24 @@ impl Run<'_, '_> {
                     if !self.req.plan {
                         self.created.push((path.clone(), doc));
                     }
-                    Drawn::Made { path, created: !self.req.plan, flat: None, reader_flat: None, edges: None, grouped: None }
+                    Drawn::Made {
+                        path,
+                        created: !self.req.plan,
+                        flat: None,
+                        reader_flat: None,
+                        edges: None,
+                        grouped: None,
+                    }
                 }
                 other => {
-                    let why = other.err().unwrap_or_else(|| "the intentionally-empty comment cannot be referenced".into());
+                    let why = other.err().unwrap_or_else(|| {
+                        "the intentionally-empty comment cannot be referenced".into()
+                    });
                     self.restore_refresh(&path);
-                    Drawn::Skip { skip: format!("diagram not created: {why}"), reader: None }
+                    Drawn::Skip {
+                        skip: format!("diagram not created: {why}"),
+                        reader: None,
+                    }
                 }
             };
         }
@@ -2569,7 +2592,11 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                 ));
             }
         }
-        let note_el = if intended.is_some() { declared_notes.get(p.id).copied() } else { None };
+        let note_el = if intended.is_some() {
+            declared_notes.get(p.id).copied()
+        } else {
+            None
+        };
         if p.id == "OV-1" && note_el.is_none() {
             let n = d
                 .metadata_member(root, "ArchitectureDescription")
@@ -2627,7 +2654,10 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                         report.diagram = Some(path.clone());
                         report.diagram_created = Some(created);
                         if note_el.is_some() {
-                            section.narrative = section.empty_reason.as_ref().map(|r| format!("_{}_", escape_md(r)));
+                            section.narrative = section
+                                .empty_reason
+                                .as_ref()
+                                .map(|r| format!("_{}_", escape_md(r)));
                         }
                         if note_el.is_none() && p.id == "SV-2" && edges == Some(0) {
                             section.narrative = Some(cat(
