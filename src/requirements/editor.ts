@@ -371,7 +371,19 @@ export class RequirementsEditor implements vscode.Disposable {
     close: async (scope) => {
       this.panels.get(scopeKey(scope))?.panel.dispose();
     },
-    metrics: async (scope) => (await this.request<"metricsResult">(scope, (requestId) => ({ type: "getMetrics", requestId }))).metrics,
+    metrics: async (scope) => {
+      // The state as of this call: a model change already made (the server's model follows the editors asynchronously) is drawn first.
+      const p = this.panels.get(scopeKey(scope));
+      if (p && p.ready) {
+        await this.read.settled();
+        if (this.timer !== undefined) {
+          clearTimeout(this.timer);
+          this.timer = undefined;
+          for (const q of this.panels.values()) await this.render(q);
+        }
+      }
+      return (await this.request<"metricsResult">(scope, (requestId) => ({ type: "getMetrics", requestId }))).metrics;
+    },
     png: async (scope) => {
       const r = await this.request<"pngResult">(scope, (requestId) => ({ type: "exportPng", requestId }));
       if (r.error || !r.base64) throw new Error(r.error ?? "empty PNG");

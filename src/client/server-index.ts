@@ -365,9 +365,20 @@ export class ServerIndex implements ModelReader {
       const next = this.build(key, d, prev);
       // Same text, errors and resolutions (a document refetched because another changed): the views are not told, so a
       // refresh does not drop their selection for nothing.
-      if (!prev || prev.state.text !== next.state.text || JSON.stringify(prev.state.errors) !== JSON.stringify(d.errors) || prev.resolvedSig !== next.resolvedSig) changed.add(key);
-      else quiet = true;
-      this.docs.set(key, next);
+      if (!prev || prev.state.text !== next.state.text || JSON.stringify(prev.state.errors) !== JSON.stringify(d.errors) || prev.resolvedSig !== next.resolvedSig) {
+        changed.add(key);
+        this.docs.set(key, next);
+      } else {
+        // Unchanged: the elements stay the same objects, so a consumer holding them (a selection, a running generator,
+        // a set of elements compared by identity) still finds them in the model.
+        // Their resolutions (the same indices) are stamped with this load, as the targets may have been rebuilt by it.
+        quiet = true;
+        prev!.elements.forEach((e, i) => {
+          const r: Record<string, [string, number, number]> = {};
+          for (const [name, [u, idx]] of Object.entries(d.elements[i]?.resolved ?? {})) r[name] = [isLibraryUri(u) ? u : this.opts.key(u), idx, this.gen];
+          this.resolved.set(e, r);
+        });
+      }
     }
     const gone = full ? [...this.docs.keys()].filter((k) => !seen.has(k) && !(keepLibrary && isLibraryUri(k))) : res.missing.map((u) => this.opts.key(u));
     for (const k of gone) {
