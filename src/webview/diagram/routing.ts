@@ -856,6 +856,16 @@ export function generalizationTree(items: TreeItem[], parent: Box, keepOff: read
   return undefined;
 }
 
+/** Whether any segment of one orthogonal route meets (crosses, touches or overlaps) a segment of the other. */
+function routesTouch(a: Pt[], b: Pt[]): boolean {
+  for (let i = 1; i < a.length; i++) for (let j = 1; j < b.length; j++) {
+    const p = a[i - 1]!, q = a[i]!, r = b[j - 1]!, t = b[j]!;
+    if (Math.max(Math.min(p.x, q.x), Math.min(r.x, t.x)) <= Math.min(Math.max(p.x, q.x), Math.max(r.x, t.x)) &&
+        Math.max(Math.min(p.y, q.y), Math.min(r.y, t.y)) <= Math.min(Math.max(p.y, q.y), Math.max(r.y, t.y))) return true;
+  }
+  return false;
+}
+
 /**
  * Specialisations into one parent whose children all lie to its left or right (a left-to-right layout) are not drawn as
  * a shared bus (issues 566, 586): each line gets its own head, evenly spread over the parent's side, and its own vertical
@@ -874,14 +884,26 @@ export function separateHeads(items: TreeItem[], parent: Box, keepOff: readonly 
   const lane = (j: number) => edge + s * (24 + 8 * j);
   const mid = parent.y + parent.h / 2, gap = Math.max(MIN_END_GAP, Math.min(32, parent.h / (n + 1)));
   if ((n - 1) * gap > parent.h - 2 * CORNER_CLEAR) return false;
-  const order = items.map((it, i) => ({ it, i, y: it.pts[0]!.y })).sort((a, b) => a.y - b.y);
-  const heads = order.map((_, k) => mid + (k - (n - 1) / 2) * gap);
-  if (heads.some((y) => keepOff.some((d) => Math.abs(d - y) < 3))) return false;
+  // Each line starts on the face of its child that looks at the parent, clear of the corners.
+  const anchor = (it: TreeItem): Pt => {
+    const lo = it.src.y + CORNER_CLEAR, hi = it.src.y + it.src.h - CORNER_CLEAR;
+    return { x: face(it), y: lo > hi ? it.src.y + it.src.h / 2 : Math.min(Math.max(it.pts[0]!.y, lo), hi) };
+  };
+  const order = items.map((it, i) => ({ it, i, y: anchor(it).y })).sort((a, b) => a.y - b.y);
+  // The heads centre on the side; a divider in the way shifts the group a little, within the side's corner clearance.
+  const span = ((n - 1) * gap) / 2;
+  let heads: number[] | undefined;
+  for (const off of [0, 4, -4, 8, -8, 12, -12, 16, -16, 20, -20]) {
+    if (mid + off - span < parent.y + CORNER_CLEAR - 0.5 || mid + off + span > parent.y + parent.h - CORNER_CLEAR + 0.5) continue;
+    const hs = order.map((_, k) => mid + off + (k - (n - 1) / 2) * gap);
+    if (!hs.some((y) => keepOff.some((d) => Math.abs(d - y) < 3))) { heads = hs; break; }
+  }
+  if (!heads) return false;
   const out = new Array<Pt[]>(n);
   const above = order.filter((o, k) => o.y < heads[k]! - 0.5), below = order.filter((o, k) => o.y > heads[k]! + 0.5);
   for (let k = 0; k < n; k++) {
     const o = order[k]!, hy = heads[k]!, b = { x: edge, y: hy };
-    let a = { x: o.it.pts[0]!.x, y: o.y };
+    let a = { x: face(o.it), y: o.y };
     // The head's height meets the child's face (clear of its corners): the line runs straight across.
     if (hy > o.it.src.y + CORNER_CLEAR && hy < o.it.src.y + o.it.src.h - CORNER_CLEAR) a = { x: a.x, y: hy };
     if (Math.abs(a.y - hy) < 0.5) { out[o.i] = [a, b]; continue; }
@@ -892,6 +914,8 @@ export function separateHeads(items: TreeItem[], parent: Box, keepOff: readonly 
     out[o.i] = [a, { x: lx, y: a.y }, { x: lx, y: hy }, b];
   }
   if (items.some((it, i) => it.ok && !it.ok(out[i]!))) return false;
+  // A straight-across line moved to its head's height may meet another line's lane: no two routes may touch.
+  for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) if (routesTouch(out[i]!, out[k]!)) return false;
   items.forEach((it, i) => it.pts.splice(0, it.pts.length, ...out[i]!));
   return true;
 }

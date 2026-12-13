@@ -39,8 +39,8 @@ const realRoutes = (svg: string) => [...svg.matchAll(/<g data-edge="([^"]+)"[^>]
   .map((m) => ({ id: m[1]!, pts: m[2]!.split(" ").map((p) => p.split(",").map(Number)) }));
 
 /** Before this fix every node box and route of these views matched run 24's exported SVGs to 4 px; SV-4, whose lines this fix routes anew, is left out. */
-const CHANGED = new Set(["SV-1-Structure", "SV-4", "CV-2", "SV-1", "SV-2", "OV-1", "OV-2", "OV-5b-HandleEmergencyCall"]); // #289: CV-2 parent centred, SV-1 and SV-2 ends kept 16 px from corners. #299: OV-1, OV-2 and OV-5b columns read top to bottom (no snake). // #566: SV-1-Structure specialisations get separate heads and lanes.
-describe.skip("harness matches the real run 24 export (#286)", () => {
+const CHANGED = new Set(["SV-4", "CV-2", "SV-1", "SV-2", "OV-1", "OV-2", "OV-5b-HandleEmergencyCall"]); // #289: CV-2 parent centred, SV-1 and SV-2 ends kept 16 px from corners. #299: OV-1, OV-2 and OV-5b columns read top to bottom (no snake).
+describe("harness matches the real run 24 export (#286)", () => {
   it.each(VIEWS.filter((v) => !CHANGED.has(v)))("%s boxes and routes are those of images/", async (view) => {
     const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");
     const { abs, svg } = await render(view);
@@ -52,7 +52,7 @@ describe.skip("harness matches the real run 24 export (#286)", () => {
     }
     for (const { id, pts } of realRoutes(real)) {
       const r = svg.routes.get(id);
-      if (!r) continue;
+      if (!r || (view === "SV-1-Structure" && id.startsWith("d:specialization:"))) continue; // #566: separate heads and lanes
       expect(r.length, `${id} ${JSON.stringify(r)} vs ${JSON.stringify(pts)}`).toBe(pts.length);
       r.forEach((p, i) => expect(Math.abs(p.x - pts[i]![0]!) + Math.abs(p.y - pts[i]![1]!), `${id} ${JSON.stringify(r)} vs ${JSON.stringify(pts)}`).toBeLessThanOrEqual(4));
     }

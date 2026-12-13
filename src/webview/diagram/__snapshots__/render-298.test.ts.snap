@@ -96,9 +96,9 @@ exports[`layout snapshots (#298, #299) > run21 SV-1-Structure 1`] = `
     "d:composition:n6:n3": "4: 253,130 -> 462,41",
     "d:composition:n6:n4": "4: 253,146 -> 460,194",
     "d:composition:n6:n5": "4: 253,162 -> 463,305",
-    "d:specialization:n3:n2": "4: 689,41 -> 761,173",
-    "d:specialization:n4:n2": "2: 691,194 -> 761,194",
-    "d:specialization:n5:n2": "4: 688,305 -> 761,215",
+    "d:specialization:n3:n2": "4: 689,41 -> 761,177",
+    "d:specialization:n4:n2": "2: 691,198 -> 761,198",
+    "d:specialization:n5:n2": "4: 688,305 -> 761,219",
   },
 }
 `;
