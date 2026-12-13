@@ -1,6 +1,6 @@
 /** The SV-1 structure diagram: a general view of the #System definitions with composition, reference, specialisation and typing (#187). No `vscode` import. */
 import { rootProblem } from "../diagram/create.js";
-import { isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
+import { isLibraryUri, type Element, type ModelReader } from "../model/index.js";
 import type { DiagramBuild } from "./diagram-builds.js";
 import { selectByMetadata } from "./library.js";
 
@@ -17,7 +17,7 @@ const isDef = (e: Element) => e.isDefinition && e.qualifiedName !== undefined &&
 const inside = (root: Element) => (e: Element) => e.qualifiedName !== undefined && e.qualifiedName.startsWith(`${root.qualifiedName}::`);
 
 /** `sys`, then what it specialises, then the definitions its owned parts and references are typed by, then those systems' own content (breadth first, up to `limit`). */
-function closure(index: ModelIndex, sys: Element, systems: Set<Element>, limit: number, under: (e: Element) => boolean, truncated?: Element[]): Element[] {
+function closure(index: ModelReader, sys: Element, systems: Set<Element>, limit: number, under: (e: Element) => boolean, truncated?: Element[]): Element[] {
   const out: Element[] = [];
   const queue = [sys];
   while (queue.length && out.length < limit) {
@@ -60,7 +60,7 @@ function commonPackage(els: Element[], fallback: Element): Element {
 }
 
 /** The structure diagrams of the #System definitions under `root`: one, or one per top-level system when the whole set exceeds the lint limit. Empty when the model has no tagged system definition. */
-export function structureDiagrams(index: ModelIndex, root: Element, baseName: string, notes: string[] = []): StructureDiagram[] {
+export function structureDiagrams(index: ModelReader, root: Element, baseName: string, notes: string[] = []): StructureDiagram[] {
   const under = inside(root);
   const tagged = selectByMetadata(index, "System").filter(under);
   // A tagged usage stands for the definition that types it.
@@ -115,7 +115,7 @@ export function structureDiagrams(index: ModelIndex, root: Element, baseName: st
 }
 
 /** True when one shown element specialises another, or owns a part or item typed by another (#341). Read from the model, since derived lines are not stored in the diagram. */
-export function structureHasRelations(index: ModelIndex, shown: Element[]): boolean {
+export function structureHasRelations(index: ModelReader, shown: Element[]): boolean {
   const set = new Set(shown);
   return shown.some((el) =>
     el.specializes.some((s) => { const t = index.resolve(s, el); return t !== undefined && t !== el && set.has(t); }) ||

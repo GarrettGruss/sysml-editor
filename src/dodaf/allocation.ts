@@ -1,12 +1,12 @@
 /** Which system performs each system function (#199): the structure that owns it, else the system it is allocated to. No `vscode` import. */
 import { isStructure } from "../diagram/create.js";
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { selectByMetadata } from "./library.js";
 
 const within = (root: Element, el: Element): boolean => root.qualifiedName !== undefined && el.qualifiedName !== undefined && (el.qualifiedName === root.qualifiedName || el.qualifiedName.startsWith(`${root.qualifiedName}::`));
 
 /** The system of each function in `fns`: its owner when that is a structure, else the tagged system named by an `allocate fn to sys` statement under `scope`. Functions with neither are left out. */
-export function functionHomes(index: ModelIndex, scope: Element, fns: readonly Element[]): Map<Element, Element> {
+export function functionHomes(index: ModelReader, scope: Element, fns: readonly Element[]): Map<Element, Element> {
   const out = new Map<Element, Element>();
   const systems = new Set(selectByMetadata(index, "System").filter((s) => within(scope, s) && isStructure(s)));
   // A tagged definition is a performer too, even when usages typed by it exist (`allocate fn to SystemDef`).
