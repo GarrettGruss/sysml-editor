@@ -780,7 +780,36 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       this.revealTargets.delete(node.id);
       say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`);
     }
+    if (!follow) this.settleReveal(view, node, say);
   }
+
+  /** A refresh just after an explicit reveal drops its selection; reveal again once refreshes stop (for a short while only, and not after the user selected something else). */
+  private settleReveal(view: vscode.TreeView<ModelNode>, node: ModelNode, say: (m: string) => void): void {
+    this.settling?.dispose();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let moved = false;
+    const subs: vscode.Disposable[] = [];
+    const stop = () => {
+      if (timer) clearTimeout(timer);
+      for (const d of subs) d.dispose();
+      if (this.settling === handle) this.settling = undefined;
+    };
+    const handle = { dispose: stop };
+    subs.push(
+      view.onDidChangeSelection((e) => { if (e.selection.length && e.selection[0]!.id !== node.id) moved = true; }),
+      this.onDidChangeTreeData(() => {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          timer = undefined;
+          if (moved || (view.selection.length === 1 && view.selection[0]!.id === node.id) || !this.isShown(node)) return;
+          void view.reveal(node, { select: true, focus: false, expand: false }).then(undefined, (e: unknown) => say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`));
+        }, 300);
+      }),
+    );
+    this.settling = handle;
+    setTimeout(stop, 3000);
+  }
+  private settling?: { dispose(): void };
 
   getParent(node: ModelNode): ModelNode | undefined {
     if (isLibrariesNode(node)) return node.id === LIBRARIES_ID ? undefined : { id: LIBRARIES_ID, uri: "", kind: "libraries" };
