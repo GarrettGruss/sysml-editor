@@ -2414,15 +2414,7 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
     }
 
     let (declared, unknown_views) = declared_empty(d, root);
-    let notes: Vec<String> = unknown_views
-        .iter()
-        .map(|v| {
-            format!(
-                "@IntentionallyEmpty names \"{v}\", which is not a DoDAF view id ({})",
-                VIEW_IDS.join(", ")
-            )
-        })
-        .collect();
+    let notes: Vec<String> = unknown_views;
     let mut emptied: HashSet<&str> = HashSet::new();
     let ext = if req.png { "png" } else { "svg" };
     for p in &plans {
@@ -2659,7 +2651,7 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
             structure = run.add_structure(p, &base_name, &mut report);
         }
         if !p.empty && declared.contains_key(p.id) {
-            report.add_note("marked intentionally empty but has content");
+            report.add_note("has an intentionally-empty comment but also has content");
         }
         if req.plan && report.status == "written" {
             report.status = "planned";

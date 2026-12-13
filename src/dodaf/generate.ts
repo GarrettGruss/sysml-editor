@@ -56,7 +56,7 @@ export interface ViewReport {
   kept?: boolean;
   image?: string;
   note?: string;
-  /** The author's reason when the view is marked intentionally empty (@IntentionallyEmpty). */
+  /** The author's reason when the view is marked intentionally empty (a comment saying so). */
   reason?: string;
 }
 
@@ -67,7 +67,7 @@ export interface GenerateReport {
   gaps: Gap[];
   /** Metadata definitions no element uses, per view (D79). */
   missing: Record<string, string[]>;
-  /** Problems with the model markup itself, such as an @IntentionallyEmpty naming no view. */
+  /** Problems with the model markup itself, about the model markup. */
   notes?: string[];
   /** Existing files this generator did not write; only replaced with `overwrite: true`. */
   overwriteRefused?: string[];
@@ -404,7 +404,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
   };
   visitTags(req.root);
   const { reasons: declared, unknown: unknownViews } = declaredEmpty(req.index, req.root);
-  const notes = unknownViews.map((v) => `@IntentionallyEmpty names "${v}", which is not a DoDAF view id (${VIEW_IDS.join(", ")})`);
+  const notes: string[] = unknownViews.map((v) => v);
   const emptied = new Set<string>();
 
   for (const p of plans) {
@@ -508,7 +508,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
     }
     let structure: ViewReport[] = [];
     if (p.id === "SV-1" && report.status === "written" && p.fileName) structure = await addStructure(req, p, baseName, existing, rs, section, report, gaps, pending);
-    if (!p.empty && declared.has(p.id)) report.note = [report.note, "marked intentionally empty but has content"].filter(Boolean).join("; ");
+    if (!p.empty && declared.has(p.id)) report.note = [report.note, "has an intentionally-empty comment but also has content"].filter(Boolean).join("; ");
     if (req.plan && report.status === "written") report.status = "planned";
     views.push(report, ...structure.map((r) => (req.plan && r.status === "written" ? { ...r, status: "planned" as const } : r)));
     if (!prior) sections.push(section);

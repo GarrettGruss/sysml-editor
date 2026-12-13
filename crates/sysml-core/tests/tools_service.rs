@@ -430,7 +430,7 @@ part def S {{ #SystemFunction action f : F; #SystemFunction action g : G; #Syste
 #[test]
 fn dodaf_plan_reports_the_reason_of_an_intentionally_empty_view() {
     let v = dodaf_plan(
-        "#System part def A;\npart def Marker { @IntentionallyEmpty { viewId = \"StdV-1, OV-4\"; reason = \"No standards apply to this study.\"; } }",
+        "#System part def A;\npart def Marker { comment /* StdV-1, OV-4 intentionally left empty: No standards apply to this study. */ }",
     );
     assert!(gap_with(&v, "StdV-1", "").is_none(), "{v}");
     assert!(v["missing"]["StdV-1"].is_null(), "{v}");
@@ -467,9 +467,9 @@ allocate fa to A; allocate fb to B;",
 }
 
 #[test]
-fn dodaf_plan_marked_views_ignore_case_and_note_unknown_ids() {
+fn dodaf_plan_marked_views_ignore_case_and_note_views_with_content() {
     let v = dodaf_plan(
-        "#System part def A;\n#OperationalPerformer part p;\npart def Marker { @IntentionallyEmpty { viewId = \"stdv-1, ov-1, nope\"; reason = \"Not needed.\"; } }",
+        "#System part def A;\n#OperationalPerformer part p;\npart def Marker { comment /* stdv-1, ov-1 intentionally left empty: Not needed. */ }",
     );
     let view = |id: &str| {
         v["views"]
@@ -482,19 +482,17 @@ fn dodaf_plan_marked_views_ignore_case_and_note_unknown_ids() {
     };
     assert_eq!(view("StdV-1")["reason"], "Not needed.");
     assert!(gap_with(&v, "StdV-1", "").is_none(), "{v}");
-    assert_eq!(v["notes"].as_array().unwrap().len(), 1, "{v}");
-    assert!(v["notes"][0].as_str().unwrap().contains("\"nope\""), "{v}");
     assert!(view("OV-1")["note"]
         .as_str()
         .unwrap()
-        .contains("marked intentionally empty but has content"));
+        .contains("has an intentionally-empty comment but also has content"));
     assert!(view("OV-1")["reason"].is_null());
 }
 
 #[test]
 fn dodaf_plan_marked_empty_sv5a_drops_the_measurable_gap() {
     let v = dodaf_plan(
-        "requirement def Fast { doc /* Dispatch shall be fast. */ }\npart def Marker { @IntentionallyEmpty { viewId = \"SV-5a\"; reason = \"Traced elsewhere.\"; } }",
+        "requirement def Fast { doc /* Dispatch shall be fast. */ }\npart def Marker { comment /* SV-5a intentionally left empty: Traced elsewhere. */ }",
     );
     assert!(gap_with(&v, "SV-5a", "").is_none(), "{v}");
 }

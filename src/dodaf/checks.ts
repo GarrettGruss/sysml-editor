@@ -50,25 +50,30 @@ export function measurableGap(index: ModelReader, root: Element): Gap | undefine
 /** #570: no `@Standard` under `root`, so StdV-1 is empty. */
 export function standardGap(index: ModelReader, root: Element): Gap | undefined {
   if (annotated(index, root, "Standard").length > 0) return undefined;
-  return { view: "StdV-1", message: "No @Standard is modelled, so StdV-1 is empty: tag the standards the architecture follows with @Standard, or mark the view intentionally empty with @IntentionallyEmpty { viewId = \"StdV-1\"; reason = \"...\"; }" };
+  return { view: "StdV-1", message: "No @Standard is modelled, so StdV-1 is empty: tag the standards the architecture follows with @Standard, or mark the view intentionally empty with a comment: comment /* StdV-1 is intentionally left empty: <reason> */" };
 }
 
-/** #583: views the author marked intentionally empty with `@IntentionallyEmpty { viewId = "OV-4"; reason = "..."; }` anywhere under `root`: view id (several may be listed, separated by commas or spaces; case is ignored) to reason. The first reason given for a view wins. `unknown` lists ids that name no view. */
-export function declaredEmpty(index: ModelReader, root: Element): { reasons: Map<string, string>; unknown: string[] } {
+const EMPTY_PHRASE = "intentionally left empty";
+const isIdChar = (c: string | undefined): boolean => c !== undefined && /[A-Za-z0-9_-]/.test(c);
+
+/** #583: views the author marked intentionally empty with a standard SysML `comment` anywhere under `root`, whose text says a view id is "intentionally left empty" and why: view id (several may be named; case is ignored) to the comment's reason (the text after the phrase, or the whole text). The first comment for a view wins. `unknown` is always empty (kept for the shared result shape). */
+export function declaredEmpty(_index: ModelReader, root: Element): { reasons: Map<string, string>; unknown: string[] } {
   const reasons = new Map<string, string>();
-  const unknown: string[] = [];
   for (const el of descendants(root)) {
-    for (const m of metadataMembers(index, el, "IntentionallyEmpty")) {
-      const view = attributeValue(index, m, "viewId");
-      const reason = attributeValue(index, m, "reason")?.trim();
-      if (!view || !reason) continue;
-      for (const v of view.split(/[,\s]+/).filter(Boolean)) {
-        const id = VIEW_IDS.find((x) => x.toLowerCase() === v.toLowerCase());
-        if (!id) { if (!unknown.includes(v)) unknown.push(v); } else if (!reasons.has(id)) reasons.set(id, reason);
+    if (el.kind !== "comment") continue;
+    const text = (el.documentation ?? "").trim();
+    const lower = text.toLowerCase();
+    const at = lower.indexOf(EMPTY_PHRASE);
+    if (at < 0) continue;
+    const reason = text.slice(at + EMPTY_PHRASE.length).replace(/^[\s:;,.\-]+/, "").trim() || text;
+    for (const id of VIEW_IDS) {
+      const l = id.toLowerCase();
+      for (let i = lower.indexOf(l); i >= 0; i = lower.indexOf(l, i + 1)) {
+        if (!isIdChar(lower[i - 1]) && !isIdChar(lower[i + l.length])) { if (!reasons.has(id)) reasons.set(id, reason); break; }
       }
     }
   }
-  return { reasons, unknown };
+  return { reasons, unknown: [] };
 }
 
 /** The item type named by `flow of X from ... to ...` (or `flow name of X ...`), or undefined. */
