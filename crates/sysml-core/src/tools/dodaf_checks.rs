@@ -121,43 +121,54 @@ pub(super) fn standard_gap(d: &Dx, root: Eid) -> Option<Gap> {
     if !d.annotated(root, "Standard").is_empty() {
         return None;
     }
-    Some(Gap::new("StdV-1", None, "No @Standard is modelled, so StdV-1 is empty: tag the standards the architecture follows with @Standard, or mark the view intentionally empty with @IntentionallyEmpty { viewId = \"StdV-1\"; reason = \"...\"; }".into()))
+    Some(Gap::new("StdV-1", None, "No @Standard is modelled, so StdV-1 is empty: tag the standards the architecture follows with @Standard, or mark the view intentionally empty with a comment: comment /* StdV-1 is intentionally left empty: <reason> */".into()))
 }
 
-/// `declaredEmpty`: views marked `@IntentionallyEmpty { viewId = "OV-4"; reason = "..."; }` under
-/// `root` (case ignored), view id to reason, and the ids that name no view. The first reason given
-/// for a view wins.
-pub(super) fn declared_empty(d: &Dx, root: Eid) -> (HashMap<String, String>, Vec<String>) {
+const EMPTY_PHRASE: &str = "intentionally left empty";
+
+fn is_id_char(c: Option<char>) -> bool {
+    c.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+}
+
+/// `declaredEmpty`: views marked intentionally empty by a standard SysML `comment` under `root`
+/// whose text names a view id (case ignored) and says "intentionally left empty": view id to the
+/// reason (the text after the phrase, or the whole text). The first comment for a view wins. The
+/// second result holds the comment that gave each reason.
+pub(super) fn declared_empty(d: &Dx, root: Eid) -> (HashMap<String, String>, HashMap<String, Eid>) {
     let mut out: HashMap<String, String> = HashMap::new();
-    let mut unknown: Vec<String> = Vec::new();
+    let mut comments: HashMap<String, Eid> = HashMap::new();
     for el in d.descendants(root) {
-        for m in d.metadata_members(el, "IntentionallyEmpty") {
-            let view = d.attribute_value(m, "viewId").filter(|v| !v.is_empty());
-            let reason = d
-                .attribute_value(m, "reason")
-                .map(|r| r.trim().to_string())
-                .filter(|r| !r.is_empty());
-            let (Some(view), Some(reason)) = (view, reason) else {
-                continue;
-            };
-            for v in view
-                .split(|c: char| c == ',' || c.is_whitespace())
-                .filter(|v| !v.is_empty())
-            {
-                match VIEW_IDS.iter().find(|x| x.eq_ignore_ascii_case(v)) {
-                    None => {
-                        if !unknown.iter().any(|u| u == v) {
-                            unknown.push(v.to_string());
-                        }
-                    }
-                    Some(id) => {
-                        out.entry(id.to_string()).or_insert_with(|| reason.clone());
-                    }
-                }
+        if d.el(el).kind != "comment" {
+            continue;
+        }
+        let doc = d.doc(el);
+        let text = doc.trim();
+        let lower = text.to_lowercase();
+        let chars: Vec<char> = lower.chars().collect();
+        let phrase: Vec<char> = EMPTY_PHRASE.chars().collect();
+        let Some(at) = (0..chars.len()).find(|&i| chars[i..].starts_with(&phrase)) else {
+            continue;
+        };
+        let orig: Vec<char> = text.chars().collect();
+        let tail: String = orig.iter().skip(at + phrase.len()).collect();
+        let after = tail
+            .trim_start_matches(|c: char| c.is_whitespace() || ":;,.-".contains(c))
+            .trim();
+        let reason = if after.is_empty() { text } else { after };
+        for id in VIEW_IDS.iter() {
+            let l: Vec<char> = id.to_lowercase().chars().collect();
+            let found = (0..at.min(chars.len())).any(|i| {
+                chars[i..].starts_with(&l)
+                    && !is_id_char(i.checked_sub(1).map(|j| chars[j]))
+                    && !is_id_char(chars.get(i + l.len()).copied())
+            });
+            if found && !out.contains_key(*id) {
+                out.insert(id.to_string(), reason.to_string());
+                comments.insert(id.to_string(), el);
             }
         }
     }
-    (out, unknown)
+    (out, comments)
 }
 
 /// `flowItem`: the item type named by `flow of X from ... to ...`.

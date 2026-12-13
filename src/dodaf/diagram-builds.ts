@@ -3,7 +3,7 @@ import { createDiagram, addElement, addElements, isStructure, rootProblem } from
 import type { DiagramDocument, DiagramEdge, DiagramKind } from "../diagram/format.js";
 import { nodesWithMessages } from "../diagram/lint.js";
 import { relationOf } from "../diagram/relations.js";
-import { ownedCandidates, resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
+import { ownedCandidates, referenceFor, resolveDiagram, type SourceMapper } from "../diagram/resolve.js";
 import { isActionLike, ownsMessages, type Element, type ModelReader } from "../model/index.js";
 import { functionHomes } from "./allocation.js";
 import { isRefUsage, selectByMetadata } from "./library.js";
@@ -181,6 +181,13 @@ export const buildable = (b: DiagramBuild): boolean => rootProblem(b.kind, b.roo
 /** `keepFrame`: keep a package root's frame node (the plan's size check counts it, so the split threshold stays as it was). */
 export function makeDiagram(index: ModelReader, b: DiagramBuild, sourceOf: SourceMapper, keepFrame = false): DiagramDocument {
   return tagKeywords(buildDiagram(index, b, sourceOf, keepFrame));
+}
+
+/** The diagram of an intentionally empty view (#583): one node, the author's comment, drawn as a note. */
+export function noteDiagram(index: ModelReader, root: Element, note: Element, sourceOf: SourceMapper): DiagramDocument {
+  const ref = referenceFor(note, index);
+  if (!ref) throw new Error("the intentionally-empty comment cannot be referenced");
+  return tagKeywords({ version: 1, kind: "general", root: root.qualifiedName ?? "", sources: [sourceOf(note.uri)], nodes: [{ id: "n1", ...ref }], edges: [] });
 }
 
 /** Marks the diagram so the view shows DoDAF tags as node keywords, resolved from the model when drawn (#249). */

@@ -53,21 +53,20 @@ describe("StdV-1 gap (#570) and intentionally empty views (#583)", () => {
     expect(r.gaps.find((g) => g.view === "StdV-1")?.message).toContain("No @Standard");
     expect(r.missing["StdV-1"]).toEqual(["Standard"]);
   });
-  it("ignores case, notes unknown ids and views that have content", async () => {
-    const r = await plan(`#System part def A;\n#OperationalPerformer part p;\npart def Marker { @IntentionallyEmpty { viewId = "stdv-1, ov-1, nope"; reason = "Not needed."; } }`);
+  it("ignores case and notes views that have content", async () => {
+    const r = await plan(`#System part def A;\n#OperationalPerformer part p;\npart def Marker { comment /* stdv-1, ov-1 intentionally left empty: Not needed. */ }`);
     expect(r.views.find((v) => v.id === "StdV-1")?.reason).toBe("Not needed.");
     expect(r.gaps.some((g) => g.view === "StdV-1")).toBe(false);
-    expect(r.notes).toEqual([expect.stringContaining('"nope"')]);
-    expect(r.views.find((v) => v.id === "OV-1")).toMatchObject({ note: expect.stringContaining("marked intentionally empty but has content") });
+    expect(r.views.find((v) => v.id === "OV-1")).toMatchObject({ note: expect.stringContaining("has an intentionally-empty comment but also has content") });
     expect(r.views.find((v) => v.id === "OV-1")?.reason).toBeUndefined();
   });
   it("suppresses the measurable gap of a marked, empty SV-5a", async () => {
-    const r = await plan(`requirement def Fast { doc /* Dispatch shall be fast. */ }\npart def Marker { @IntentionallyEmpty { viewId = "SV-5a"; reason = "Traced elsewhere."; } }`);
+    const r = await plan(`requirement def Fast { doc /* Dispatch shall be fast. */ }\npart def Marker { comment /* SV-5a intentionally left empty: Traced elsewhere. */ }`);
     expect(r.views.find((v) => v.id === "SV-5a")).toMatchObject({ status: "empty", reason: "Traced elsewhere." });
     expect(r.gaps.some((g) => g.view === "SV-5a")).toBe(false);
   });
   it("reports the reason instead of a gap or missing for a marked view", async () => {
-    const r = await plan(`#System part def A;\npart def Marker { @IntentionallyEmpty { viewId = "StdV-1, OV-4"; reason = "No standards apply to this study."; } }`);
+    const r = await plan(`#System part def A;\npart def Marker { comment /* StdV-1, OV-4 intentionally left empty: No standards apply to this study. */ }`);
     expect(r.gaps.some((g) => g.view === "StdV-1")).toBe(false);
     expect(r.missing["StdV-1"]).toBeUndefined();
     expect(r.views.find((v) => v.id === "StdV-1")).toMatchObject({ status: "empty", reason: "No standards apply to this study." });
