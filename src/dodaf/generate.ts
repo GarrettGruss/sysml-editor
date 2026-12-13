@@ -204,6 +204,17 @@ export function sv2Note(index: ModelReader, root: Element): string | undefined {
   return `SV-2 flows with no matching SV-4 function flow: ${[...missing].slice(0, 12).join(", ")}`;
 }
 
+/** Whether the diagram file at `path` draws only a comment: the note diagram made for an intentionally empty view. */
+async function isNoteOnly(req: GenerateRequest, path: string): Promise<boolean> {
+  try {
+    const info = (await req.diagrams?.list())?.find((f) => f.path === path);
+    const doc = info?.doc as { nodes?: { ref?: string; locator?: { kind?: string } }[]; edges?: unknown[] } | undefined;
+    if (!doc?.nodes || doc.nodes.length !== 1 || (doc.edges?.length ?? 0) > 0) return false;
+    const n = doc.nodes[0]!;
+    return n.locator ? n.locator.kind === "comment" : n.ref !== undefined && req.index.findByQualifiedName(n.ref)[0]?.kind === "comment";
+  } catch { return false; }
+}
+
 async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, rs: Refresh, gaps: Gap[], note?: Element): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string; readerFlat?: string; edges?: number } | { skip: string; reader?: string }> {
   const svc = req.diagrams;
   if (!svc) return { skip: "the diagram view is not available" };
@@ -212,6 +223,15 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
   if (!rootEl || srcPath === undefined || !p.fileName || !p.diagramKind) return { skip: "the root has no source file in the workspace" };
   const path = join(dirname(srcPath), p.fileName);
   await dropForRefresh(req, rs, path, existing, gaps, p.id);
+  if (existing.has(path) && !note && !rs.openPaths.has(path) && (await isNoteOnly(req, path))) {
+    // The view now has content but its diagram still shows only the empty-view comment: draw it again.
+    if (!req.plan) {
+      const bytes = await req.files.readBytes(path).catch(() => undefined);
+      if (bytes) rs.backups.set(path, bytes);
+      await req.files.remove?.(path).catch(() => undefined);
+      if (!(await req.files.exists(path).catch(() => true))) existing.delete(path);
+    } else existing.delete(path);
+  }
   if (existing.has(path)) return { path, created: false };
   if (note) {
     try {

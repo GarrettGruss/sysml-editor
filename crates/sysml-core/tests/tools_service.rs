@@ -354,6 +354,10 @@ fn a_second_subject_is_refused_with_the_typescript_wording() {
 }
 
 fn dodaf_plan(body: &str) -> serde_json::Value {
+    dodaf_plan_with(body, &[])
+}
+
+fn dodaf_plan_with(body: &str, diagrams: &[(&str, &str)]) -> serde_json::Value {
     let model = format!("package Model {{ private import DoDAF::*;\n{body}\n}}");
     let files = [
         (
@@ -368,7 +372,12 @@ fn dodaf_plan(body: &str) -> serde_json::Value {
         file: file.into(),
         text,
     });
-    let p = Project::new(&files, &Sidecar::default());
+    let p = Project::new(&files, &Sidecar::default()).with_diagrams(
+        diagrams
+            .iter()
+            .map(|(path, text)| sysml_core::edit::LoadedDiagram::new(format!("file:///ws/{path}"), *text))
+            .collect(),
+    );
     let ctx = ToolContext {
         project: &p,
         trusted: true,
@@ -511,4 +520,36 @@ fn dodaf_plan_draws_an_intentionally_empty_diagram_view_as_its_comment() {
     assert_eq!(ov1["status"], "empty", "{v}");
     assert_eq!(ov1["reason"], "no concept needed.", "{v}");
     assert!(ov1["diagram"].as_str().is_some(), "{v}");
+}
+
+fn view_of(v: &serde_json::Value, id: &str) -> serde_json::Value {
+    v["views"].as_array().unwrap().iter().find(|x| x["id"] == id).unwrap().clone()
+}
+
+#[test]
+fn dodaf_plan_marks_only_view_ids_before_the_phrase() {
+    let v = dodaf_plan(
+        "#System part def A;\npart def Marker { comment /* SV-4 and OV-4 are intentionally left empty; functions are shown in OV-5a. Ünï */ }",
+    );
+    assert_eq!(view_of(&v, "SV-4")["status"], "empty", "{v}");
+    assert_eq!(view_of(&v, "OV-4")["status"], "empty", "{v}");
+    assert!(view_of(&v, "OV-5a")["reason"].is_null(), "{v}");
+    let v = dodaf_plan("part def Marker { comment /* Ünï OV-4 intentionally left empty: é reason. */ }");
+    assert_eq!(view_of(&v, "OV-4")["reason"], "é reason.", "{v}");
+}
+
+#[test]
+fn dodaf_plan_redraws_a_stale_note_diagram_and_keeps_a_current_one() {
+    let note = r#"{"version":1,"kind":"general","root":"Model","sources":[],"nodes":[{"id":"n1","locator":{"owner":"Model::Marker","kind":"comment","ends":[]}}],"edges":[]}"#;
+    let empty = "part def Marker { comment /* OV-1 is intentionally left empty: no concept. */ }";
+    let first = dodaf_plan(empty);
+    let path = first["views"].as_array().unwrap().iter().find(|x| x["id"] == "OV-1").unwrap()["diagram"].as_str().unwrap().to_string();
+    let name = path.rsplit('/').next().unwrap().to_string();
+    // Still empty: the note diagram is reused as it is.
+    let v = dodaf_plan_with(empty, &[(&name, note)]);
+    assert_eq!(view_of(&v, "OV-1")["diagram"], path.as_str(), "{v}");
+    // Now with content: the note diagram is drawn again as the normal view.
+    let v = dodaf_plan_with("#OperationalPerformer part p;", &[(&name, note)]);
+    let note_text = view_of(&v, "OV-1")["note"].as_str().unwrap_or("").to_string();
+    assert!(note_text.contains("drawn from the model"), "{v}");
 }

@@ -144,28 +144,27 @@ pub(super) fn declared_empty(d: &Dx, root: Eid) -> (HashMap<String, String>, Has
         let doc = d.doc(el);
         let text = doc.trim();
         let lower = text.to_lowercase();
-        let Some(at) = lower.find(EMPTY_PHRASE) else {
+        let chars: Vec<char> = lower.chars().collect();
+        let phrase: Vec<char> = EMPTY_PHRASE.chars().collect();
+        let Some(at) = (0..chars.len()).find(|&i| chars[i..].starts_with(&phrase)) else {
             continue;
         };
-        let after = text
-            .get(at + EMPTY_PHRASE.len()..)
-            .unwrap_or("")
+        let orig: Vec<char> = text.chars().collect();
+        let tail: String = orig.iter().skip(at + phrase.len()).collect();
+        let after = tail
             .trim_start_matches(|c: char| c.is_whitespace() || ":;,.-".contains(c))
             .trim();
         let reason = if after.is_empty() { text } else { after };
-        let chars: Vec<char> = lower.chars().collect();
         for id in VIEW_IDS.iter() {
             let l: Vec<char> = id.to_lowercase().chars().collect();
-            let found = (0..chars.len()).any(|i| {
+            let found = (0..at.min(chars.len())).any(|i| {
                 chars[i..].starts_with(&l)
                     && !is_id_char(i.checked_sub(1).map(|j| chars[j]))
                     && !is_id_char(chars.get(i + l.len()).copied())
             });
-            if found {
-                if !out.contains_key(*id) {
-                    out.insert(id.to_string(), reason.to_string());
-                    comments.insert(id.to_string(), el);
-                }
+            if found && !out.contains_key(*id) {
+                out.insert(id.to_string(), reason.to_string());
+                comments.insert(id.to_string(), el);
             }
         }
     }

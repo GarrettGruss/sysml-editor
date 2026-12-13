@@ -1915,6 +1915,23 @@ impl Run<'_, '_> {
         }
     }
 
+    /// Whether the diagram file at `path` draws only a comment (the note diagram of an empty view).
+    fn is_note_only(&self, path: &str) -> bool {
+        let uri = self.uri(path);
+        let Some(doc) = self.d.ctx.project.diagrams.iter().find(|x| x.uri == uri).and_then(|x| x.v1()) else {
+            return false;
+        };
+        let nodes = items(doc, "nodes");
+        if nodes.len() != 1 || !items(doc, "edges").is_empty() {
+            return false;
+        }
+        let n = &nodes[0];
+        if let Some(k) = n.get("locator").and_then(|l| l["kind"].as_str()) {
+            return k == "comment";
+        }
+        n["ref"].as_str().and_then(|r| self.d.find(r)).is_some_and(|e| self.d.kind(e) == "comment")
+    }
+
     fn diagram_for(&mut self, p: &ViewPlan, note: Option<Eid>) -> Drawn {
         let d = self.d;
         let root_el = d.find(&p.root);
@@ -1929,6 +1946,10 @@ impl Run<'_, '_> {
         };
         let path = join(&[dirname(src), file_name]);
         self.drop_for_refresh(&path);
+        if note.is_none() && self.existing.contains(&path) && self.is_note_only(&path) {
+            // The view now has content but its diagram still shows only the empty-view comment: draw it again.
+            self.existing.remove(&path);
+        }
         if self.existing.contains(&path) {
             return Drawn::Made {
                 path,
