@@ -23,6 +23,15 @@ export function annotationNames(index: ModelReader, el: Element): string[] {
   return out;
 }
 
+/**
+ * The metadata definition a tag name of `el` names. The model's own resolution first; the server's model (`sysml.core`
+ * rust) resolves only the names an element writes in its declaration, not a prefix `#Tag`, so a tag it leaves unresolved
+ * is looked up as a metadata definition by its qualified name or in the DoDAF library.
+ */
+export function resolveTag(index: ModelReader, name: string, el: Element): Element | undefined {
+  return index.resolve(name, el) ?? definitionOf(index, name);
+}
+
 /** Whether `el` is a reference usage (`ref item x : Def;`): it cites a definition, it is not an instance of it. */
 export function isRefUsage(index: ModelReader, el: Element): boolean {
   if (!el.isUsage) return false;
@@ -40,7 +49,7 @@ function definitionOf(index: ModelReader, def: string | Element): Element | unde
 export function selectByMetadata(index: ModelReader, def: string | Element, directOnly = false): Element[] {
   const target = definitionOf(index, def);
   if (!target) return [];
-  const tags = (el: Element): boolean => annotationNames(index, el).some((name) => index.resolve(name, el) === target);
+  const tags = (el: Element): boolean => annotationNames(index, el).some((name) => resolveTag(index, name, el) === target);
   const out: Element[] = [];
   const all: Element[] = [];
   const visit = (el: Element): void => {
@@ -91,7 +100,7 @@ export function dodafTag(index: ModelReader, el: Element, seen = new Set<Element
   if (seen.has(el)) return undefined;
   seen.add(el);
   for (const n of annotationNames(index, el)) {
-    const r = index.resolve(n, el);
+    const r = resolveTag(index, n, el);
     if (r?.name && r.qualifiedName === `${DODAF_PACKAGE}::${r.name}` && r.kind === "metadata def") return r.name;
   }
   for (const t of supertypesOf(index, el)) {

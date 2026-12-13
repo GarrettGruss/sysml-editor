@@ -4,7 +4,7 @@ import { makeSourceMapper } from "../diagram/resolve.js";
 import { buildable, candidateBuilds, makeDiagram, missingRootAdvice } from "./diagram-builds.js";
 import { ToolError, type DiagramService, type DodafFiles } from "../agent-tools/types.js";
 import { dropDanglingImages, encodeLink, mergeDocument, writeDocument, type DocumentSection } from "./document.js";
-import { annotationNames, DODAF_PACKAGE, selectByMetadata } from "./library.js";
+import { annotationNames, DODAF_PACKAGE, resolveTag, selectByMetadata } from "./library.js";
 import { functionHomes } from "./allocation.js";
 import { structureDiagrams, structureHasRelations } from "./structure.js";
 import { VIEWS, VIEW_IDS } from "./mapping.js";
@@ -399,7 +399,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
   const visitTags = (el: Element): void => {
     if (el.kind !== "metadata" && el.kind !== "doc" && el.kind !== "import" && (el.isUsage || el.isDefinition || el.kind === "package"))
       for (const name of annotationNames(req.index, el))
-        if (!req.index.resolve(name, el)) gaps.push({ view: "AV-2", ...(el.qualifiedName ? { element: el.qualifiedName } : {}), message: `Unresolved metadata tag "${name}": it names no definition, so this element is left out of every view. Check the spelling and that the file imports DoDAF::*.` });
+        if (!resolveTag(req.index, name, el)) gaps.push({ view: "AV-2", ...(el.qualifiedName ? { element: el.qualifiedName } : {}), message: `Unresolved metadata tag "${name}": it names no definition, so this element is left out of every view. Check the spelling and that the file imports DoDAF::*.` });
     for (const m of el.members) visitTags(m);
   };
   visitTags(req.root);
