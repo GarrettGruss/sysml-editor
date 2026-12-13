@@ -402,7 +402,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     },
     setExpanded: (n: ModelNode, e: boolean) => provider.setExpanded(n, e),
   };
-  const markdown = new MarkdownPreview(model, serverIndex ? { index: serverIndex, ready: serverIndex.ready } : undefined);
+  const markdown = new MarkdownPreview(model, serverIndex ? { index: serverIndex, ready: () => serverIndex.whenReady() } : undefined);
   context.subscriptions.push(markdown);
   // With the server's model the tests read it where they read the TypeScript index (`model.index`, `model.ready`).
   const testModel = serverIndex
