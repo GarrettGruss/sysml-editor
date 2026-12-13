@@ -13,6 +13,7 @@ import { routeTool, type ToolRouter } from "./client/tool-routing.js";
 import { McpServerController } from "./mcp/server-controller.js";
 import { startMcpServer } from "./mcp/server.js";
 import type { WorkspaceModel } from "./workspace/workspace-model.js";
+import type { ModelReader } from "./model/index.js";
 
 export const MCP_PROVIDER_ID = "sysml.mcpServer";
 const CHANNELS_SETTING = "sysml.agent.channels";
@@ -72,10 +73,14 @@ export class AgentIntegration implements vscode.Disposable {
     const folders = this.folders;
     const uriToPath = (uri: string): string | undefined =>
       uri.startsWith("file:") ? fsPathToToolPath(folders, vscode.Uri.parse(uri).fsPath) : undefined;
+    const model = this.model;
+    const reader = this.reader;
     return {
-      index: this.model.index,
+      // A getter: with the server's model nothing here builds the TypeScript index until a tool reads it.
+      get index() { return model.index; },
+      ...(reader ? { reader: reader.index, readerReady: () => reader.ready } : {}),
       uriToPath,
-      pathToUri: (p) => this.model.index.uris().find((u) => uriToPath(u) === p),
+      pathToUri: (p) => (reader?.index ?? this.model.index).uris().find((u) => uriToPath(u) === p),
       ...(this.diagrams ? { diagrams: this.diagrams } : {}),
       ...(this.edits ? { edits: this.edits } : {}),
       ...(this.ui ? { ui: this.ui } : {}),
@@ -99,6 +104,12 @@ export class AgentIntegration implements vscode.Disposable {
   }
 
   private router: ToolRouter | undefined;
+  private reader: { readonly ready: Promise<void>; readonly index: ModelReader } | undefined;
+
+  /** Set with `sysml.core` rust: the model the in-process read tools (DoDAF generation) read instead of the TypeScript index. */
+  useReader(r: { readonly ready: Promise<void>; readonly index: ModelReader }): void {
+    this.reader = r;
+  }
 
   /** Set with `sysml.core` rust: where model tools go. */
   useServer(r: Omit<ToolRouter, "local">): void {

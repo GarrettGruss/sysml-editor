@@ -1,5 +1,5 @@
 /** Plan checks beyond the tables: intentionally empty views (#583), a missing measurable requirement (#569), a missing Standard (#570) and weak SV-4 flows (#602). Mirrored in `crates/sysml-core/src/tools/dodaf_checks.rs`. No `vscode` import. */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { VIEW_IDS } from "./mapping.js";
 import type { Gap } from "./render.js";
 import { annotated, attributeValue, descendants, label, metadataMembers, textOf } from "./tables/common.js";
@@ -41,20 +41,20 @@ export function hasMeasurable(text: string): boolean {
 }
 
 /** #569: requirements exist under `root` but none states a measurable target. */
-export function measurableGap(index: ModelIndex, root: Element): Gap | undefined {
+export function measurableGap(index: ModelReader, root: Element): Gap | undefined {
   const reqs = descendants(root).filter((e) => e.kind === "requirement" || e.kind === "requirement def");
   if (reqs.length === 0 || reqs.some((r) => hasMeasurable(textOf(index, r)))) return undefined;
   return { view: "SV-5a", message: "No requirement states a measurable target (a number with a unit, such as `5 [s]` or `within 5 seconds`, or a comparison such as `< 5`): state a target value, using TBR for an estimate or TBD when unknown, for the timing or performance the architecture must meet" };
 }
 
 /** #570: no `@Standard` under `root`, so StdV-1 is empty. */
-export function standardGap(index: ModelIndex, root: Element): Gap | undefined {
+export function standardGap(index: ModelReader, root: Element): Gap | undefined {
   if (annotated(index, root, "Standard").length > 0) return undefined;
   return { view: "StdV-1", message: "No @Standard is modelled, so StdV-1 is empty: tag the standards the architecture follows with @Standard, or mark the view intentionally empty with @IntentionallyEmpty { viewId = \"StdV-1\"; reason = \"...\"; }" };
 }
 
 /** #583: views the author marked intentionally empty with `@IntentionallyEmpty { viewId = "OV-4"; reason = "..."; }` anywhere under `root`: view id (several may be listed, separated by commas or spaces; case is ignored) to reason. The first reason given for a view wins. `unknown` lists ids that name no view. */
-export function declaredEmpty(index: ModelIndex, root: Element): { reasons: Map<string, string>; unknown: string[] } {
+export function declaredEmpty(index: ModelReader, root: Element): { reasons: Map<string, string>; unknown: string[] } {
   const reasons = new Map<string, string>();
   const unknown: string[] = [];
   for (const el of descendants(root)) {
@@ -80,7 +80,7 @@ export function flowItem(text: string): string | undefined {
 }
 
 /** #602: SV-4 flows between two system functions that only connect them: no item, or an item that is not the type of the output or input it joins. One message listing them, or undefined. */
-export function weakFlowGap(index: ModelIndex, root: Element): Gap | undefined {
+export function weakFlowGap(index: ModelReader, root: Element): Gap | undefined {
   const fns = annotated(index, root, "SystemFunction").filter((f) => f.kind.startsWith("action"));
   if (fns.length < 2) return undefined;
   const fnOf = (n: string, from: Element): Element | undefined => {

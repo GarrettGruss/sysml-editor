@@ -1,5 +1,5 @@
 /** AV-1, AV-2 and CV-1 (D78). No `vscode` import. */
-import type { Element, ModelIndex } from "../../model/index.js";
+import type { Element, ModelReader } from "../../model/index.js";
 import type { Gap, Table } from "../render.js";
 import { isRefUsage } from "../library.js";
 import { supertypesOf } from "../../model/index.js";
@@ -13,7 +13,7 @@ const READER_KINDS: Record<string, string> = {
 };
 function readerKind(kind: string): string { return READER_KINDS[kind] ?? kind; }
 
-export function buildAv1(index: ModelIndex, root: Element): Table {
+export function buildAv1(index: ModelReader, root: Element): Table {
   const gaps: Gap[] = [];
   const el = root.qualifiedName ?? root.name;
   const md = metadataMember(index, root, "ArchitectureDescription");
@@ -41,7 +41,7 @@ function attributesOf(e: Element): string {
   return e.members.filter((m) => m.kind === "attribute" && m.name !== undefined).map((m) => (m.types.length > 0 ? `${m.name} : ${m.types.join(", ")}` : m.name!)).join("\n");
 }
 
-export function buildAv2(index: ModelIndex, root: Element): Table {
+export function buildAv2(index: ModelReader, root: Element): Table {
   const all = descendants(root);
   const listedDefs = new Set(all.filter((e) => e.isDefinition && e.name !== undefined).map((e) => e));
   const typedByListed = (e: Element) => e.typeNames.some((t) => { const r = index.resolve(t, e); return r !== undefined && listedDefs.has(r); });
@@ -71,7 +71,7 @@ export function buildAv2(index: ModelIndex, root: Element): Table {
 }
 
 /** CV-1: each `@Capability` with its documentation and `@Vision` text. */
-export function buildCv1(index: ModelIndex, root: Element): Table {
+export function buildCv1(index: ModelReader, root: Element): Table {
   const gaps: Gap[] = [];
   const caps = annotated(index, root, "Capability");
   // Parents before children (#239): each capability follows the capability it specialises.

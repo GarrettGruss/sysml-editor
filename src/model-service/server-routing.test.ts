@@ -89,6 +89,35 @@ describe("rust core routing", () => {
     ]);
   });
 
+  test("relate maps ends from another model onto the reader by qualified name", async () => {
+    const { svc, sent, q } = setup(true);
+    // Elements of a second parse of the same text (a diagram or requirements selection): not the reader's objects.
+    const other = new FakeHost();
+    other.addDocument(U, MODEL);
+    const o = (qn: string) => other.index.findByQualifiedName(qn)[0]!;
+    expect(o("P::v")).not.toBe(q("P::v"));
+    const kinds = await Promise.all([svc.relate(o("P::Car"), o("P::Vehicle"), "specialization"), svc.relate(o("P::v"), o("P::w"), "subsetting"), svc.relate(o("P::v"), o("P::w"), "dependency")]);
+    expect(kinds.map((r) => r.ok)).toEqual([false, false, false]); // the stub server refuses; the table did not
+    expect(kinds.map((r) => ("reason" in r ? r.reason : ""))).toEqual(["stub", "stub", "stub"]);
+    expect(ops(sent)).toEqual(["specialize", "subset", "dependency"]);
+  });
+
+  test("delete impact asks the server and maps a foreign element by qualified name", async () => {
+    const { host, svc, q } = setup(true);
+    const asked: { kind?: string; id?: { $el?: unknown } }[] = [];
+    host.serverPreview = async (p) => {
+      asked.push(p);
+      return { direct: [], indirect: [] };
+    };
+    const other = new FakeHost();
+    other.addDocument(U, MODEL);
+    const foreign = other.index.findByQualifiedName("P::Vehicle")[0]!;
+    expect(foreign).not.toBe(q("P::Vehicle"));
+    await svc.deleteImpact(foreign);
+    await svc.deleteImpact(q("P::v"));
+    expect(asked.map((a) => [a.kind, a.id?.$el])).toEqual([["deleteImpact", "P::Vehicle"], ["deleteImpact", "P::v"]]);
+  });
+
   test("relate plans every kind on the server and never needs the reader's texts", async () => {
     const { svc, sent, q } = setup(true);
     const [v, w, car, veh, r1] = [q("P::v"), q("P::w"), q("P::Car"), q("P::Vehicle"), q("P::R1")];
