@@ -619,7 +619,10 @@ function renameItem(qn: string): void {
   input?.select();
 }
 
+/** Where the open item menu is, so a re-render (a late model change) reopens it instead of closing it under the pointer. */
+let itemMenuAt: { qn: string; x: number; y: number } | undefined;
 function closeItemMenu(restore = false): void {
+  itemMenuAt = undefined;
   itemMenuEl?.remove();
   itemMenuEl = undefined;
   if (restore) itemMenuFocus?.focus();
@@ -632,6 +635,7 @@ function openItemMenu(qn: string, x: number, y: number): void {
   if (!ctx) return;
   const { item: i } = ctx;
   closeItemMenu();
+  itemMenuAt = { qn, x, y };
   removePalette();
   itemMenuFocus = (document.activeElement as HTMLElement | null) ?? undefined;
   const run = (action: MenuAction) => {
@@ -1163,7 +1167,11 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
           vscode.postMessage({ type: "selected" });
         }
         persist();
-        draw();
+        {
+          const open = itemMenuAt;
+          draw();
+          if (open && view === "document") openItemMenu(open.qn, open.x, open.y);
+        }
         break;
       case "conflict":
         conflicts.set(m.fieldKey, { draft: sent.get(m.fieldKey) ?? pending.get(m.fieldKey)?.value ?? "", view });
