@@ -234,7 +234,7 @@ export async function run(): Promise<void> {
     while (Date.now() < end && JSON.stringify(await roots()) !== JSON.stringify(want)) await new Promise((r) => setTimeout(r, 100));
     assert.deepStrictEqual(await roots(), want, what);
   };
-  await untilRoots("root packages", ["Ed", "G", "P", "T", "Vehicle"]);
+  await untilRoots("root packages", ["Ed", "G", "P", "Seq", "T", "Vehicle"]);
   const top = await tree.getChildren();
   const vehicle = top.find((n) => n.label === "Vehicle")!;
   assert.deepStrictEqual((await tree.getChildren(vehicle)).map((n) => n.label), ["Car", "Wheel"]);
@@ -245,7 +245,7 @@ export async function run(): Promise<void> {
   add.insert(vdoc.uri, vdoc.lineAt(vdoc.lineCount - 1).range.end, "package Extra { part def Z :> Missing3; }\n");
   assert.ok(await vscode.workspace.applyEdit(add), "edit applied");
   assert.ok(vdoc.isDirty, "the buffer is unsaved");
-  await untilRoots("root packages after an edit", ["Ed", "Extra", "G", "P", "T", "Vehicle"]);
+  await untilRoots("root packages after an edit", ["Ed", "Extra", "G", "P", "Seq", "T", "Vehicle"]);
   assert.ok(tree.refreshes > before, "the view refreshed on model/changed");
   await until("diagnostic of the unsaved buffer", () => vscode.languages.getDiagnostics(vdoc.uri).some((d) => d.code === "unresolved-name"));
   assert.ok(vdoc.isDirty, "still unsaved");
@@ -310,6 +310,12 @@ export async function run(): Promise<void> {
   await editServiceBuildsNoIndex(api as unknown as Parameters<typeof editServiceBuildsNoIndex>[0]);
   await editsThroughTheServer(api as unknown as EditApi, folder, rc);
   await everyGroupThroughTheServer(api as unknown as GroupApi, folder);
+
+  // Diagram diagnostics (#619): the linter reads the server's index; the TypeScript index is never built in this window.
+  const seqUri = vscode.Uri.file(path.join(folder, "seq.sysmld"));
+  await until("the diagram problem in Problems", () => vscode.languages.getDiagnostics(seqUri).some((d) => d.source === "sysml" && d.code === "lifeline-without-messages"));
+  assert.strictEqual((api as unknown as { indexBuilds(): number }).indexBuilds(), 0, "the TypeScript index was not built for the diagram diagnostics");
+  console.log("ok - rust core: a diagram problem reaches Problems with no TypeScript index build");
 
   // One crash: the server restarts, the open buffer is re-sent, diagnostics come back.
   kill();
