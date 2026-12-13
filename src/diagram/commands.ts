@@ -136,11 +136,11 @@ export function diagramTargetFolder(element: Element): { dir: vscode.Uri; folder
  * Nothing is written until the user saves; the intended path is next to the element's file.
  */
 export async function newDiagram(deps: DiagramCommandDeps, arg?: ModelNode | vscode.Uri): Promise<vscode.Uri | undefined> {
-  await deps.model.ready;
+  await readReady(deps);
   let element: Element | undefined;
   const fileUri = arg instanceof vscode.Uri ? uriKey(arg) : arg && arg.kind === "file" ? arg.uri : undefined;
   if (fileUri !== undefined) {
-    const found = fileRoots(deps.model.index, fileUri);
+    const found = fileRoots(readIndex(deps), fileUri);
     if (!found.ok) {
       void showWarning(`New Diagram: ${found.reason}`);
       return undefined;
@@ -148,7 +148,7 @@ export async function newDiagram(deps: DiagramCommandDeps, arg?: ModelNode | vsc
     element = found.roots.length === 1
       ? found.roots[0]
       : (await deps.diagrams.ui.pick(found.roots.map((e) => ({ label: e.name!, description: e.kind, detail: e.qualifiedName!, element: e })), { title: "New Diagram: choose the root", placeHolder: "Which element is the diagram of?" }))?.element;
-  } else element = arg && !(arg instanceof vscode.Uri) ? resolveNode(deps.model.index, arg) : await pickElement(deps, "New Diagram from Element");
+  } else element = arg && !(arg instanceof vscode.Uri) ? resolveNode(readIndex(deps), arg) : await pickElement(deps, "New Diagram from Element");
   if (!element) return undefined;
   if (element.qualifiedName === undefined) {
     void showWarning("A diagram needs a named element as its root.");
@@ -172,7 +172,7 @@ export async function newDiagram(deps: DiagramCommandDeps, arg?: ModelNode | vsc
   }
   const name = uniqueFileName(defaultDiagramFileName(element.name ?? "diagram"), (n) => taken.has(n));
   const uri = vscode.Uri.joinPath(dir, name);
-  const doc: DiagramDocument = createDiagram(deps.model.index, element.qualifiedName, kind, { sourceOf: makeSourceMapper(folder?.uri.toString()) });
+  const doc: DiagramDocument = createDiagram(readIndex(deps), element.qualifiedName, kind, { sourceOf: makeSourceMapper(folder?.uri.toString()) });
   await deps.diagrams.openNew(uri, serializeDiagram(doc));
   return uri;
 }

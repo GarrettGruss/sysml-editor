@@ -40,7 +40,7 @@ import { runUiTool } from "./client/reverse-requests.js";
 import type { ServerToolReply } from "./client/tool-routing.js";
 import { configuredCore, promptReloadOnCoreChange, startRustClient, type RustClient } from "./client/index.js";
 import { ServerIndex } from "./client/server-index.js";
-import { isLibraryUri, type Element, type ModelReader } from "./model/index.js";
+import type { ModelReader } from "./model/index.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
 export interface TestApi {
@@ -102,12 +102,6 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   /** What the Model view, the Properties view and the element details read. */
   const treeIndex: ModelReader = serverIndex ?? model.index;
   const treeReady = (): Promise<void> => serverIndex?.ready ?? model.ready;
-  /** The element of the tree's model that stands for `el` of the TypeScript index (a diagram or requirements selection). */
-  const treeElement = (el: Element): Element => {
-    if (!serverIndex || el.qualifiedName === undefined || isLibraryUri(el.uri)) return el;
-    const same = serverIndex.findByQualifiedName(el.qualifiedName).filter((x) => x.uri === el.uri);
-    return same.find((x) => x.kind === el.kind) ?? same[0] ?? el;
-  };
   const compare = core === "compare" && rustClient ? startCompare(model.index, rustClient, (m) => log.info(m)) : undefined;
   const provider = new ModelTreeProvider(treeIndex, undefined, context.workspaceState, model.onDidChangeFolders);
   provider.logger = logger;
@@ -203,7 +197,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       uiTool: (p) => runUiTool(p, (name, input) => agent.callLocal(name, input)),
     };
   diagrams.revealInTree = (el, cause = "diagram selection", corr) => {
-    const node = nodeForElement(treeIndex, treeElement(el));
+    const node = nodeForElement(treeIndex, el);
     const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.toString());
     const file = relPath(el.uri, roots);
     if (!node) logEvent(logger, "debug", "tree.reveal.skipped", { reason: "no tree node", cause, qn: el.qualifiedName, file }, corr);
@@ -213,7 +207,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
 
   // A diagram selection follows only into a tree that is showing; it must not open the view (#170).
   diagrams.followInTree = (el, cause = "diagram selection", corr) => {
-    const node = nodeForElement(treeIndex, treeElement(el));
+    const node = nodeForElement(treeIndex, el);
     const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.toString());
     const skip = (reason: string) => logEvent(logger, "debug", "tree.reveal.skipped", { reason, cause, qn: el.qualifiedName, file: relPath(el.uri, roots) }, corr);
     if (!node) skip("no tree node");
@@ -230,7 +224,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const diagramRevealOf = diagrams.revealInTree;
   const diagramFollowOf = diagrams.followInTree;
   const markDriven = (el: Parameters<NonNullable<typeof diagrams.revealInTree>>[0]) => {
-    const node = nodeForElement(treeIndex, treeElement(el));
+    const node = nodeForElement(treeIndex, el);
     diagramDriven.mark(node?.id);
   };
   diagrams.revealInTree = (...a) => { markDriven(a[0]); diagramRevealOf?.(...a); };
@@ -283,7 +277,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     logger,
   );
   const properties = wirePropertiesView({ index: treeIndex, provider: propertiesView, treeView: view, blocker: (uri) => edit.blockedReason(uri), logger });
-  diagrams.onSelectedElement = (el) => properties.selectElement(treeElement(el));
+  diagrams.onSelectedElement = (el) => properties.selectElement(el);
 
   context.subscriptions.push(
     properties.disposable,

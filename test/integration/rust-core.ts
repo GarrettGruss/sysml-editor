@@ -197,6 +197,8 @@ async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedNam
   // The workspace has no DoDAF library, so the generator refuses after it found the root in the server's model.
   assert.ok(plan.isError ? /DoDAF library package/.test(plan.text) : JSON.parse(plan.text) !== null, `dodaf plan: ${plan.text.slice(0, 300)}`);
   assert.ok(!/No element with qualified name/.test(plan.text), "the generator found G in the server's model");
+  const write = await api.agent.call("sysml_dodaf_generate", { root: "G", plan: false });
+  assert.ok(!/No element with qualified name/.test(write.text), `the non-plan generator found G in the server's model: ${write.text.slice(0, 200)}`);
   assert.strictEqual(api.indexBuilds(), builds, "an edit, a relationship, a delete impact check and a DoDAF plan built the TypeScript ModelIndex");
   console.log("ok - rust core: edit, relationship, delete impact and DoDAF plan build no TypeScript index");
 }
