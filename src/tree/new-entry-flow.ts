@@ -66,6 +66,8 @@ export class NewEntryFlow {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const reveal = async (): Promise<void> => {
       if (cur.done) return;
+      // An explicit reveal: the selection restore after a refresh must not put the previous selection back over it.
+      this.provider.lastExplicitReveal = Date.now();
       try {
         await this.view.reveal(placeholderNode(folderKey), { select: true, focus: false, expand: true });
       } catch (e) {

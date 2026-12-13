@@ -353,6 +353,7 @@ export class ServerIndex implements ModelReader {
     const changed = new Set<string>();
     let quiet = false;
     const seen = new Set<string>();
+    const built: { key: string; d: ServerDocumentDto; prev: Doc | undefined; next: Doc }[] = [];
     for (const d of res.documents) {
       const key = d.library ? d.uri : this.opts.key(d.uri);
       if (!d.library && !this.opts.include(key)) {
@@ -362,10 +363,29 @@ export class ServerIndex implements ModelReader {
       }
       seen.add(key);
       const prev = this.docs.get(key);
-      const next = this.build(key, d, prev);
+      built.push({ key, d, prev, next: this.build(key, d, prev) });
+    }
+    // What each resolution names, as the element it reaches (its qualified name, else its kind and index), not as the
+    // index: an edit that only moves the elements of a target document (one inserted above) leaves the documents that
+    // refer into it as they were, so they are not announced and their elements stay the same objects.
+    const fresh = new Map(built.map((b) => [b.key, b.next]));
+    const target = (u: string, idx: number): string => {
+      const k = isLibraryUri(u) ? u : this.opts.key(u);
+      const t = (fresh.get(k) ?? this.docs.get(k))?.elements[idx];
+      return `${k}|${t ? (t.qualifiedName ?? `${t.kind}#${idx}`) : `?${idx}`}`;
+    };
+    const sigOf = (d: ServerDocumentDto): string => JSON.stringify(d.elements.map((x) => Object.entries(x.resolved).map(([n, [u, i]]) => [n, target(u, i)])));
+    const sigs = new Map<string, string>();
+    for (const b of built) {
+      // The previous signature is computed with the targets as they were (before this load replaced any of them).
+      const sig = sigOf(b.d);
+      sigs.set(b.key, sig);
+      b.next.resolvedSig = sig;
+    }
+    for (const { key, d, prev, next } of built) {
       // Same text, errors and resolutions (a document refetched because another changed): the views are not told, so a
       // refresh does not drop their selection for nothing.
-      if (!prev || prev.state.text !== next.state.text || JSON.stringify(prev.state.errors) !== JSON.stringify(d.errors) || prev.resolvedSig !== next.resolvedSig) {
+      if (!prev || prev.state.text !== next.state.text || JSON.stringify(prev.state.errors) !== JSON.stringify(d.errors) || prev.resolvedSig !== sigs.get(key)) {
         changed.add(key);
         this.docs.set(key, next);
       } else {
@@ -373,7 +393,7 @@ export class ServerIndex implements ModelReader {
         // a set of elements compared by identity) still finds them in the model.
         // Their resolutions (the same indices) are stamped with this load, as the targets may have been rebuilt by it.
         quiet = true;
-        prev!.elements.forEach((e, i) => {
+        prev.elements.forEach((e, i) => {
           const r: Record<string, [string, number, number]> = {};
           for (const [name, [u, idx]] of Object.entries(d.elements[i]?.resolved ?? {})) r[name] = [isLibraryUri(u) ? u : this.opts.key(u), idx, this.gen];
           this.resolved.set(e, r);
@@ -453,7 +473,7 @@ export class ServerIndex implements ModelReader {
     };
     // Shown: the last good model while the text has errors. Looked up by index (other documents' resolutions): always
     // the elements of the server's current parse, which those indices refer to.
-    return { state, gen: this.gen, resolvedSig: JSON.stringify(d.elements.map((x) => x.resolved)), elements: els as unknown as Element[] };
+    return { state, gen: this.gen, resolvedSig: "", elements: els as unknown as Element[] };
   }
 }
 

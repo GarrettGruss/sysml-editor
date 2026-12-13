@@ -513,10 +513,8 @@ document.addEventListener("pointerup", () => {
     if (g) intent({ type: "moveRequirement", qn: a.qn, how: { ownerQn: g.ownerQn, ...(g.beforeQn ? { beforeQn: g.beforeQn } : {}) } });
   }
 });
-let menuDiag = "";
 document.addEventListener("contextmenu", (ev) => {
   const t = ev.target as Element | null;
-  menuDiag = `contextmenu: document=${!!state?.document} view=${view} auth=${auth.mode} blocked=${!!t?.closest("button, .palette, .item-menu, .toc, .conflict")} block=${!!t?.closest(".item > .req-block")} ctx=${itemCtx.has(t?.closest<HTMLElement>(".item")?.dataset.qn ?? "")}`;
   if (!state?.document || view !== "document" || t?.closest("button, .palette, .item-menu, .toc, .conflict")) return;
   const block = t?.closest<HTMLElement>(".item > .req-block");
   if (block) {
@@ -1118,7 +1116,7 @@ async function exportPng(): Promise<string> {
 async function gesture(g: Gesture): Promise<void> {
   const find = (sel: string): HTMLElement => {
     const e = document.querySelector<HTMLElement>(sel);
-    if (!e) throw new Error(`no element matches ${sel} (${menuDiag}; menus=${document.querySelectorAll(".item-menu").length}; auth=${auth.mode})`);
+    if (!e) throw new Error(`no element matches ${sel}`);
     return e;
   };
   switch (g.kind) {

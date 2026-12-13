@@ -1072,6 +1072,7 @@ export function registerCursorSync(index: ModelReader, view: vscode.TreeView<Mod
 export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log: (m: string) => void, onRestore?: (node: ModelNode) => void): vscode.Disposable {
   let last: readonly ModelNode[] = [];
   let lost: readonly ModelNode[] = [];
+  let lostAt = 0;
   let refreshedAt = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   // Reveal once refreshes stop (a reveal during one is dropped too); check again after it.
@@ -1080,7 +1081,8 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
     timer = setTimeout(() => {
       timer = undefined;
       const again = lost.filter((n) => isFolderNode(n) || isFileNode(n) || isDiagramNode(n) || resolveNode(index, n));
-      if (!again.length || view.selection.length) { lost = []; return; }
+      // A reveal made since the selection was lost (a navigation, a new entry's placeholder) wins over the old selection.
+      if (!again.length || view.selection.length || provider.lastExplicitReveal > lostAt) { lost = []; return; }
       if (!view.visible) { lost = []; return; }
       void (async () => {
         for (const n of again) {
@@ -1100,6 +1102,7 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
     view.onDidChangeSelection((e) => {
       if (e.selection.length === 0 && last.length && Date.now() - refreshedAt < 1000) {
         lost = last;
+        lostAt = Date.now();
         schedule();
         return;
       }
