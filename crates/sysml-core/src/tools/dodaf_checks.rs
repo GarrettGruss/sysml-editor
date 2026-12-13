@@ -133,9 +133,10 @@ fn is_id_char(c: Option<char>) -> bool {
 /// `declaredEmpty`: views marked intentionally empty by a standard SysML `comment` under `root`
 /// whose text names a view id (case ignored) and says "intentionally left empty": view id to the
 /// reason (the text after the phrase, or the whole text). The first comment for a view wins. The
-/// second result is always empty (kept for the shared result shape).
-pub(super) fn declared_empty(d: &Dx, root: Eid) -> (HashMap<String, String>, Vec<String>) {
+/// second result holds the comment that gave each reason.
+pub(super) fn declared_empty(d: &Dx, root: Eid) -> (HashMap<String, String>, HashMap<String, Eid>) {
     let mut out: HashMap<String, String> = HashMap::new();
+    let mut comments: HashMap<String, Eid> = HashMap::new();
     for el in d.descendants(root) {
         if d.el(el).kind != "comment" {
             continue;
@@ -161,11 +162,14 @@ pub(super) fn declared_empty(d: &Dx, root: Eid) -> (HashMap<String, String>, Vec
                     && !is_id_char(chars.get(i + l.len()).copied())
             });
             if found {
-                out.entry(id.to_string()).or_insert_with(|| reason.to_string());
+                if !out.contains_key(*id) {
+                    out.insert(id.to_string(), reason.to_string());
+                    comments.insert(id.to_string(), el);
+                }
             }
         }
     }
-    (out, Vec::new())
+    (out, comments)
 }
 
 /// `flowItem`: the item type named by `flow of X from ... to ...`.

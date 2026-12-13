@@ -56,9 +56,10 @@ export function standardGap(index: ModelReader, root: Element): Gap | undefined 
 const EMPTY_PHRASE = "intentionally left empty";
 const isIdChar = (c: string | undefined): boolean => c !== undefined && /[A-Za-z0-9_-]/.test(c);
 
-/** #583: views the author marked intentionally empty with a standard SysML `comment` anywhere under `root`, whose text says a view id is "intentionally left empty" and why: view id (several may be named; case is ignored) to the comment's reason (the text after the phrase, or the whole text). The first comment for a view wins. `unknown` is always empty (kept for the shared result shape). */
-export function declaredEmpty(_index: ModelReader, root: Element): { reasons: Map<string, string>; unknown: string[] } {
+/** #583: views the author marked intentionally empty with a standard SysML `comment` anywhere under `root`, whose text says a view id is "intentionally left empty" and why: view id (several may be named; case is ignored) to the comment's reason (the text after the phrase, or the whole text). The first comment for a view wins. `comments` holds the comment element that gave each reason. */
+export function declaredEmpty(_index: ModelReader, root: Element): { reasons: Map<string, string>; comments: Map<string, Element> } {
   const reasons = new Map<string, string>();
+  const comments = new Map<string, Element>();
   for (const el of descendants(root)) {
     if (el.kind !== "comment") continue;
     const text = (el.documentation ?? "").trim();
@@ -69,11 +70,11 @@ export function declaredEmpty(_index: ModelReader, root: Element): { reasons: Ma
     for (const id of VIEW_IDS) {
       const l = id.toLowerCase();
       for (let i = lower.indexOf(l); i >= 0; i = lower.indexOf(l, i + 1)) {
-        if (!isIdChar(lower[i - 1]) && !isIdChar(lower[i + l.length])) { if (!reasons.has(id)) reasons.set(id, reason); break; }
+        if (!isIdChar(lower[i - 1]) && !isIdChar(lower[i + l.length])) { if (!reasons.has(id)) { reasons.set(id, reason); comments.set(id, el); } break; }
       }
     }
   }
-  return { reasons, unknown: [] };
+  return { reasons, comments };
 }
 
 /** The item type named by `flow of X from ... to ...` (or `flow name of X ...`), or undefined. */

@@ -496,3 +496,19 @@ fn dodaf_plan_marked_empty_sv5a_drops_the_measurable_gap() {
     );
     assert!(gap_with(&v, "SV-5a", "").is_none(), "{v}");
 }
+
+#[test]
+fn dodaf_plan_draws_an_intentionally_empty_diagram_view_as_its_comment() {
+    let v = dodaf_plan(
+        "#System part def A;\npart def Marker { comment /* OV-1 is intentionally left empty: no concept needed. */ }",
+    );
+    let ov1 = v["views"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["id"] == "OV-1")
+        .unwrap();
+    assert_eq!(ov1["status"], "empty", "{v}");
+    assert_eq!(ov1["reason"], "no concept needed.", "{v}");
+    assert!(ov1["diagram"].as_str().is_some(), "{v}");
+}

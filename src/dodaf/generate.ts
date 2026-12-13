@@ -1,7 +1,7 @@
 /** The DoDAF generator: creates or reuses diagrams, requests images, writes tables and the document (D80, D82, D83). No `vscode` import. */
 import type { Element, ModelReader } from "../model/index.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
-import { buildable, candidateBuilds, makeDiagram, missingRootAdvice } from "./diagram-builds.js";
+import { buildable, candidateBuilds, makeDiagram, missingRootAdvice, noteDiagram } from "./diagram-builds.js";
 import { ToolError, type DiagramService, type DodafFiles } from "../agent-tools/types.js";
 import { dropDanglingImages, encodeLink, mergeDocument, writeDocument, type DocumentSection } from "./document.js";
 import { annotationNames, DODAF_PACKAGE, selectByMetadata } from "./library.js";
@@ -204,7 +204,7 @@ export function sv2Note(index: ModelReader, root: Element): string | undefined {
   return `SV-2 flows with no matching SV-4 function flow: ${[...missing].slice(0, 12).join(", ")}`;
 }
 
-async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, rs: Refresh, gaps: Gap[]): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string; readerFlat?: string; edges?: number } | { skip: string; reader?: string }> {
+async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<string>, rs: Refresh, gaps: Gap[], note?: Element): Promise<{ path: string; created: boolean; grouped?: boolean; flat?: string; readerFlat?: string; edges?: number } | { skip: string; reader?: string }> {
   const svc = req.diagrams;
   if (!svc) return { skip: "the diagram view is not available" };
   const rootEl = req.index.findByQualifiedName(p.root)[0];
@@ -213,6 +213,17 @@ async function diagramFor(req: GenerateRequest, p: ViewPlan, existing: Set<strin
   const path = join(dirname(srcPath), p.fileName);
   await dropForRefresh(req, rs, path, existing, gaps, p.id);
   if (existing.has(path)) return { path, created: false };
+  if (note) {
+    try {
+      const make = (sourceOf: ReturnType<typeof makeSourceMapper>) => noteDiagram(req.index, rootEl, note, sourceOf);
+      const r = req.plan ? { path, doc: make(makeSourceMapper()) } : await svc.create({ path, root: rootEl, make });
+      if (!req.plan) await reloadRefreshed(req, rs, r.path, gaps, p.id);
+      return { path: r.path, created: !req.plan };
+    } catch (e) {
+      await restoreRefresh(req, rs, path, existing);
+      return { skip: `diagram not created: ${e instanceof Error ? e.message : String(e)}` };
+    }
+  }
   // A package root cannot head an interconnection, action or sequence view: pick the tagged element that can.
   const candidates = candidateBuilds(req.index, p.id, p.diagramKind, rootEl, p.variant, p.systems, req.root).filter(buildable);
   if (candidates.length === 0) {
@@ -403,8 +414,8 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
     for (const m of el.members) visitTags(m);
   };
   visitTags(req.root);
-  const { reasons: declared, unknown: unknownViews } = declaredEmpty(req.index, req.root);
-  const notes: string[] = unknownViews.map((v) => v);
+  const { reasons: declared, comments: declaredNotes } = declaredEmpty(req.index, req.root);
+  const notes: string[] = [];
   const emptied = new Set<string>();
 
   for (const p of plans) {
@@ -437,19 +448,20 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
       gaps.push(...t.gaps);
       if (t.rows.length) section.markdown = [section.markdown, "**Functions per system**", renderMarkdown(t)].filter(Boolean).join("\n\n");
     }
-    if (p.id === "OV-1") {
+    const noteEl = intended !== undefined ? declaredNotes.get(p.id) : undefined;
+    if (p.id === "OV-1" && !noteEl) {
       const md = metadataMember(req.index, req.root, "ArchitectureDescription");
       const n = (md ? attributeValue(req.index, md, "purpose") : undefined) || doc(req.root);
       if (n) section.narrative = escapeMd(n);
     }
-    if (p.form === "diagram" && !p.empty) {
+    if (p.form === "diagram" && (!p.empty || noteEl)) {
       const prefix = `${baseName}-${p.id}`;
       const stem = (p.fileName ?? prefix).replace(/\.sysmld$/, "");
       const rel = `images/${p.id}${stem.slice(prefix.length)}`;
       let sv4Grouped: boolean | undefined;
       const link = (r: string) => (p.id === "OV-5b" || p.id === "SV-4" ? (section.markdown = [section.markdown, `![${p.id}](${encodeLink(r)})`, `_${escapeMd(viewCaption(p, req.index, sv4Grouped))}_`].filter(Boolean).join("\n\n")) : (section.image = r));
-      if (p.id === "OV-5b") section.narrative = VIEW_PURPOSE[p.id];
-      const g = p.id === "OV-1" ? ov1Graphic(req.index, req.root) : {};
+      if (p.id === "OV-5b" && !noteEl) section.narrative = VIEW_PURPOSE[p.id];
+      const g = p.id === "OV-1" && !noteEl ? ov1Graphic(req.index, req.root) : {};
       if ("problem" in g && g.problem) gaps.push({ view: "OV-1", message: g.problem });
       if ("path" in g && g.path) {
         const target = `${rel}.${g.path.split(".").pop()!.toLowerCase()}`;
@@ -458,7 +470,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         if (!req.plan) pending.push({ path: report.image, from: g.path, section });
         link(target);
       } else {
-        const d = await diagramFor(req, p, existing, rs, gaps);
+        const d = await diagramFor(req, p, existing, rs, gaps, noteEl);
         if ("skip" in d) {
           if (p.id === "SV-4") section.narrative = VIEW_PURPOSE["SV-4"];
           section.skipped = d.reader ?? "No diagram is shown for this view.";
@@ -467,14 +479,15 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
         } else {
           report.diagram = d.path;
           report.diagramCreated = d.created;
+          if (noteEl) section.narrative = `_${escapeMd(section.emptyReason ?? "")}_`;
           if (rs.reloaded.has(d.path)) report.reloaded = true;
           if (rs.kept.has(d.path)) report.kept = true;
-          if (p.id === "SV-2" && d.edges === 0) section.narrative = [section.narrative, "_No resource flows between systems are modelled._"].filter(Boolean).join("\n\n");
-          if (p.id === "SV-2") {
+          if (!noteEl && p.id === "SV-2" && d.edges === 0) section.narrative = [section.narrative, "_No resource flows between systems are modelled._"].filter(Boolean).join("\n\n");
+          if (!noteEl && p.id === "SV-2") {
             const note = sv2Note(req.index, req.root);
             if (note) gaps.push({ view: "SV-2", message: note });
           }
-          if (p.id === "SV-10c") {
+          if (!noteEl && p.id === "SV-10c") {
             const note = sv10cNote(req.index, req.root);
             if (note) report.note = [report.note, note].filter(Boolean).join("; ");
           }
@@ -483,7 +496,7 @@ export async function generateDocument(req: GenerateRequest): Promise<GenerateRe
             if (p.id !== "OV-1") section.narrative = [section.narrative, `_${d.readerFlat ?? d.flat}_`].filter(Boolean).join("\n\n");
           }
           if (p.id === "OV-1" && d.flat) section.narrative = [section.narrative, OV1_CAPTION].filter(Boolean).join("\n\n");
-          if (p.id === "SV-4") {
+          if (!noteEl && p.id === "SV-4") {
             sv4Grouped = d.grouped;
             section.narrative = d.grouped === false ? SV4_UNGROUPED : VIEW_PURPOSE["SV-4"];
           }

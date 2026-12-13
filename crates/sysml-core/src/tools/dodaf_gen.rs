@@ -8,7 +8,7 @@
 //! cannot draw) and the document says so; the tables and diagram files are still produced.
 
 use super::diagram_model::{
-    add_element, add_elements, create_diagram, relation_of, resolve_doc, root_problem,
+    add_element, add_elements, create_diagram, relation_of, resolve_doc, root_problem, source_file,
 };
 use super::diagram_tools::{diagram_paths, items, owned, root_of};
 use super::dodaf_checks::{declared_empty, measurable_gap, standard_gap, weak_flow_gap};
@@ -1915,7 +1915,7 @@ impl Run<'_, '_> {
         }
     }
 
-    fn diagram_for(&mut self, p: &ViewPlan) -> Drawn {
+    fn diagram_for(&mut self, p: &ViewPlan, note: Option<Eid>) -> Drawn {
         let d = self.d;
         let root_el = d.find(&p.root);
         let src = root_el.and_then(|e| d.file(e));
@@ -1940,6 +1940,26 @@ impl Run<'_, '_> {
             };
         }
         let uri = self.uri(&path);
+        if let Some(c) = note {
+            // An intentionally empty view (#583): one node, the author's comment.
+            let ctx = d.ctx;
+            let base = json!({"version": 1, "kind": "general", "root": p.root, "sources": [source_file(ctx, N::El(c))], "nodes": [], "edges": []});
+            return match add_elements(ctx, &d.r, &uri, &base, &[N::El(c)]) {
+                Ok(a) if !items(&a.doc, "nodes").is_empty() => {
+                    let mut doc = a.doc;
+                    doc["dodaf"] = json!(true);
+                    if !self.req.plan {
+                        self.created.push((path.clone(), doc));
+                    }
+                    Drawn::Made { path, created: !self.req.plan, flat: None, reader_flat: None, edges: None, grouped: None }
+                }
+                other => {
+                    let why = other.err().unwrap_or_else(|| "the intentionally-empty comment cannot be referenced".into());
+                    self.restore_refresh(&path);
+                    Drawn::Skip { skip: format!("diagram not created: {why}"), reader: None }
+                }
+            };
+        }
         let candidates: Vec<Build> = candidate_builds(
             d,
             p.id,
@@ -2413,8 +2433,8 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         }
     }
 
-    let (declared, unknown_views) = declared_empty(d, root);
-    let notes: Vec<String> = unknown_views;
+    let (declared, declared_notes) = declared_empty(d, root);
+    let notes: Vec<String> = Vec::new();
     let mut emptied: HashSet<&str> = HashSet::new();
     let ext = if req.png { "png" } else { "svg" };
     for p in &plans {
@@ -2528,7 +2548,8 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                 ));
             }
         }
-        if p.id == "OV-1" {
+        let note_el = if intended.is_some() { declared_notes.get(p.id).copied() } else { None };
+        if p.id == "OV-1" && note_el.is_none() {
             let n = d
                 .metadata_member(root, "ArchitectureDescription")
                 .and_then(|m| d.attribute_value(m, "purpose"))
@@ -2538,15 +2559,15 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                 section.narrative = Some(escape_md(&n));
             }
         }
-        if p.form == "diagram" && !p.empty {
+        if p.form == "diagram" && (!p.empty || note_el.is_some()) {
             let prefix = format!("{base_name}-{}", p.id);
             let stem = p.file_name.clone().unwrap_or_else(|| prefix.clone());
             let stem = stem.strip_suffix(".sysmld").unwrap_or(&stem);
             let rel = format!("images/{}{}", p.id, stem.get(prefix.len()..).unwrap_or(""));
-            if p.id == "OV-5b" {
+            if p.id == "OV-5b" && note_el.is_none() {
                 section.narrative = Some("Each diagram shows one operational activity: the activities it contains, the successions and item flows between them.".into());
             }
-            let (gpath, gproblem) = if p.id == "OV-1" {
+            let (gpath, gproblem) = if p.id == "OV-1" && note_el.is_none() {
                 ov1_graphic(d, root)
             } else {
                 (None, None)
@@ -2563,7 +2584,7 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                 report.note = Some("author-supplied graphic copied".into());
                 section.image = Some(target);
             } else {
-                match run.diagram_for(p) {
+                match run.diagram_for(p, note_el) {
                     Drawn::Skip { skip, reader } => {
                         if p.id == "SV-4" {
                             section.narrative = Some(SV4_PURPOSE.into());
@@ -2584,7 +2605,10 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                     } => {
                         report.diagram = Some(path.clone());
                         report.diagram_created = Some(created);
-                        if p.id == "SV-2" && edges == Some(0) {
+                        if note_el.is_some() {
+                            section.narrative = section.empty_reason.as_ref().map(|r| format!("_{}_", escape_md(r)));
+                        }
+                        if note_el.is_none() && p.id == "SV-2" && edges == Some(0) {
                             section.narrative = Some(cat(
                                 &[
                                     section.narrative.as_deref(),
@@ -2593,12 +2617,12 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                                 "\n\n",
                             ));
                         }
-                        if p.id == "SV-2" {
+                        if note_el.is_none() && p.id == "SV-2" {
                             if let Some(n) = sv2_note(d, root) {
                                 run.gaps.push(Gap::new("SV-2", None, n));
                             }
                         }
-                        if p.id == "SV-10c" {
+                        if note_el.is_none() && p.id == "SV-10c" {
                             if let Some(n) = sv10c_note(d, root) {
                                 report.add_note(&n);
                             }
@@ -2614,7 +2638,7 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                         if p.id == "OV-1" && flat.is_some() {
                             section.narrative = Some(cat(&[section.narrative.as_deref(), Some("_This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._")], "\n\n"));
                         }
-                        if p.id == "SV-4" {
+                        if note_el.is_none() && p.id == "SV-4" {
                             section.narrative = Some(
                                 if grouped == Some(false) {
                                     SV4_UNGROUPED
