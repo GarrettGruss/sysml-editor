@@ -92,6 +92,11 @@ export interface ServerIndexOptions {
   /** Whether a workspace document belongs in the model (`.sysml`, not excluded). Library documents always do. */
   include(key: string): boolean;
   log?: (m: string) => void;
+  /**
+   * The text the editors hold for each open document (key to text). `settled()` also waits until the server's model has
+   * that text for every document it already knows, so a read after an edit sees the edit, not the model before it.
+   */
+  editorTexts?(): ReadonlyMap<string, string>;
   /** First-load attempts before `ready` reports the server as not ready (default 240). */
   retries?: number;
   /** Milliseconds between first-load attempts (default 250). */
@@ -192,14 +197,25 @@ export class ServerIndex implements ModelReader {
   async settled(timeoutMs = 5000): Promise<void> {
     await this.queue;
     const end = Date.now() + timeoutMs;
+    // An edit reaches the server as a document change and comes back as `model/changed`: until then the model is the old one.
+    const behind = (): boolean => {
+      const texts = this.opts.editorTexts?.();
+      if (!texts) return false;
+      for (const [u, t] of texts) {
+        const have = this.textOf(u);
+        if (have !== undefined && have !== t) return true;
+      }
+      return false;
+    };
     const met = (): boolean => {
       for (const [u, want] of this.expected) if ((this.textOf(u) !== undefined) === want) this.expected.delete(u);
-      return this.expected.size === 0;
+      return this.expected.size === 0 && !behind();
     };
     while (!met() && Date.now() < end && !this.disposed) {
       await new Promise((r) => setTimeout(r, 20));
       await this.queue;
     }
+    if (behind()) this.opts.log?.("rust core: the server did not catch up with the editors in time");
     if (this.expected.size) {
       this.opts.log?.(`rust core: the server did not report ${[...this.expected.keys()].join(", ")} in time`);
       this.expected.clear();

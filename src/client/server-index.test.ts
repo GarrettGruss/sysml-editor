@@ -138,6 +138,34 @@ describe("ServerIndex expected files", () => {
   });
 });
 
+describe("ServerIndex editor texts", () => {
+  it("settled waits until the server's model holds the text the editors hold", async () => {
+    let docs = [lib, a()];
+    const f = fake(() => docs);
+    let editor = "package A";
+    const ix = new ServerIndex(f.source, { ...opts, editorTexts: () => new Map([["file:///w/a.sysml", editor]]) });
+    await ix.ready;
+    editor = "package A { }";
+    let done = false;
+    const s = ix.settled().then(() => (done = true));
+    await new Promise((r) => setTimeout(r, 80));
+    expect(done).toBe(false);
+    docs = [lib, { ...a(), text: editor }];
+    f.fire({ revision: 2, changed: ["file:///w/a.sysml"], affected: [] });
+    await s;
+    expect(ix.getDocument("file:///w/a.sysml")!.text).toBe(editor);
+  });
+
+  it("does not wait for a document the server does not know", async () => {
+    const f = fake(() => [lib, a()]);
+    const ix = new ServerIndex(f.source, { ...opts, editorTexts: () => new Map([["file:///w/unknown.sysml", "x"]]) });
+    await ix.ready;
+    const t = Date.now();
+    await ix.settled(2000);
+    expect(Date.now() - t).toBeLessThan(500);
+  });
+});
+
 describe("ServerIndex resolution", () => {
   const b = (target: [string, number] | undefined): ServerDocumentDto => ({ uri: "file:///w/b.sysml", library: false, text: "package B", errors: [], roots: [0], elements: [
     el({ kind: "package", name: "B", qualifiedName: "B", members: [1] }),

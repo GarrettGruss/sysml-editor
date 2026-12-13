@@ -96,6 +96,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       key: (u) => uriKey(vscode.Uri.parse(u)),
       include: (k) => model.indexable(vscode.Uri.parse(k)),
       log: (m) => log.warn(m),
+      editorTexts: () => new Map(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.uri.scheme === "file" && d.uri.path.toLowerCase().endsWith(".sysml")).map((d) => [uriKey(d.uri), d.getText()] as const)),
     })
     : undefined;
   if (serverIndex) context.subscriptions.push(serverIndex.onDidChange((e) => model.forgetGone(e.uris.filter((u) => !serverIndex.getDocument(u)))));
