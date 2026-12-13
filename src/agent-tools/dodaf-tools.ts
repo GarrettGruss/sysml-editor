@@ -1,5 +1,5 @@
 /** The DoDAF generator tool. Transport-free; files and diagrams are reached through the context. */
-import { isLibraryUri } from "../model/index.js";
+import { isLibraryUri, type ModelReader } from "../model/index.js";
 import { DEFAULT_FOLDER, generateDocument, validateFolder } from "../dodaf/generate.js";
 import { VIEW_IDS } from "../dodaf/mapping.js";
 import { ToolError, type ToolDefinition } from "./types.js";
@@ -48,12 +48,15 @@ const generate: ToolDefinition = {
     const bad = validateFolder(folder);
     if (bad) throw new ToolError(`Invalid folder "${folder.slice(0, 100)}": ${bad}.`);
     const qn = input.root as string;
-    const root = ctx.index.findByQualifiedName(qn)[0];
+    await ctx.readerReady?.();
+    await ctx.reader?.settled();
+    const index: ModelReader = ctx.reader ?? ctx.index;
+    const root = index.findByQualifiedName(qn)[0];
     if (!root) throw new ToolError(`No element with qualified name "${qn}". Use sysml_get_element_tree to find qualified names.`);
     if (isLibraryUri(root.uri)) throw new ToolError(`"${qn}" is standard library content and cannot be the architecture root.`);
     const views = input.views as string[] | undefined;
     const report = await generateDocument({
-      index: ctx.index,
+      index,
       root,
       folder,
       ...(views ? { views } : {}),

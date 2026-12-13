@@ -1,5 +1,5 @@
 /** SV-5a traceability matrix (D78). No `vscode` import. */
-import type { Element, ModelIndex } from "../../model/index.js";
+import type { Element, ModelReader } from "../../model/index.js";
 import type { Gap, Table } from "../render.js";
 import { functionHomes } from "../allocation.js";
 import { isActionLike } from "../../model/index.js";
@@ -10,13 +10,13 @@ export const MARK = "X";
 const nested = (a: Element, b: Element): boolean => { for (let o = b.owner; o; o = o.owner) if (o === a) return true; return false; };
 
 /** The usages typed by `el` when it is a definition, or the definitions `el` is typed by. */
-function peers(index: ModelIndex, root: Element, el: Element): Element[] {
+function peers(index: ModelReader, root: Element, el: Element): Element[] {
   if (el.isUsage) return el.typeNames.map((t) => index.resolve(t, el)).filter((d): d is Element => d !== undefined && d.isDefinition);
   return descendants(root).filter((u) => u.isUsage && u.typeNames.some((t) => index.resolve(t, u) === el));
 }
 
 /** Rows are operational activities, columns system functions; a cell is marked per `allocate` or `satisfy`. */
-export function buildSv5a(index: ModelIndex, root: Element): Table {
+export function buildSv5a(index: ModelReader, root: Element): Table {
   const tagAct = annotated(index, root, "OperationalActivity");
   const allFns = annotated(index, root, "SystemFunction");
   // A container (it owns another tagged element of its kind) is left out: its children are listed and carry the allocation.
@@ -70,7 +70,7 @@ export function buildSv5a(index: ModelIndex, root: Element): Table {
 }
 
 /** SV-4 companion: the system functions listed per system (owner or `allocate fn to sys`); functions with no system are a gap (#199). */
-export function buildSv4Functions(index: ModelIndex, root: Element): Table {
+export function buildSv4Functions(index: ModelReader, root: Element): Table {
   const fns = annotated(index, root, "SystemFunction").filter(isActionLike);
   const homes = functionHomes(index, root, fns);
   const bySystem = new Map<string, string[]>();
@@ -90,13 +90,13 @@ export function buildSv4Functions(index: ModelIndex, root: Element): Table {
 }
 
 /** The value of the requirement's own `attribute id` member (not one of a nested requirement). */
-function ownId(index: ModelIndex, r: Element): string {
+function ownId(index: ModelReader, r: Element): string {
   const m = r.members.find((x) => x.kind === "attribute" && x.name === "id");
   return m ? (attributeValue(index, m, "id") ?? "") : "";
 }
 
 /** Requirements and the elements that satisfy them (`satisfy req by x`). */
-export function buildRequirementTrace(index: ModelIndex, root: Element): Table {
+export function buildRequirementTrace(index: ModelReader, root: Element): Table {
   const reqs = descendants(root).filter((e) => e.kind === "requirement" || e.kind === "requirement def");
   const by = new Map<Element, string[]>();
   for (const e of descendants(root)) {
