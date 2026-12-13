@@ -1,6 +1,7 @@
 /** The DoDAF annotation library: selecting elements by metadata (D76) and copying the file (D85). No `vscode` import. */
 import type { Element } from "../model/index.js";
 import { supertypesOf, type ModelReader } from "../model/index.js";
+import { ServerIndex } from "../client/server-index.js";
 
 export const DODAF_PACKAGE = "DoDAF";
 export const DODAF_FILE_NAME = "DoDAF.sysml";
@@ -24,12 +25,37 @@ export function annotationNames(index: ModelReader, el: Element): string[] {
 }
 
 /**
- * The metadata definition a tag name of `el` names. The model's own resolution first; the server's model (`sysml.core`
- * rust) resolves only the names an element writes in its declaration, not a prefix `#Tag`, so a tag it leaves unresolved
- * is looked up as a metadata definition by its qualified name or in the DoDAF library.
+ * The metadata definition a tag name of `el` names: the model's own resolution. The server's model (`sysml.core` rust,
+ * `ServerIndex`) resolves only the names an element writes in its declaration, not a prefix `#Tag`; with it, a tag it
+ * leaves unresolved is looked up in the element's scopes as SysML does: each enclosing namespace (innermost first), then
+ * what that namespace imports. A tag that names nothing in scope stays unresolved (the AV-2 gap reports it).
  */
 export function resolveTag(index: ModelReader, name: string, el: Element): Element | undefined {
-  return index.resolve(name, el) ?? definitionOf(index, name);
+  const r = index.resolve(name, el);
+  if (r || !(index instanceof ServerIndex)) return r;
+  return scopedMetadataDef(index, name, el);
+}
+
+/** `name` looked up from `el` through its enclosing namespaces and their imports; only a `metadata def` is accepted. */
+export function scopedMetadataDef(index: ModelReader, name: string, el: Element): Element | undefined {
+  const def = (qn: string): Element | undefined => index.findByQualifiedName(qn).find((e) => e.kind === "metadata def");
+  if (name.includes("::")) {
+    const whole = def(name);
+    if (whole) return whole;
+  }
+  for (let o: Element | undefined = el.owner; o; o = o.owner) {
+    if (o.qualifiedName !== undefined) {
+      const own = def(`${o.qualifiedName}::${name}`);
+      if (own) return own;
+    }
+    for (const m of o.members) {
+      const imp = m.importInfo;
+      if (!imp) continue;
+      const hit = imp.wildcard ? def(`${imp.target}::${name}`) : imp.target === name || imp.target.endsWith(`::${name}`) ? def(imp.target) : undefined;
+      if (hit) return hit;
+    }
+  }
+  return undefined;
 }
 
 /** Whether `el` is a reference usage (`ref item x : Def;`): it cites a definition, it is not an instance of it. */
