@@ -53,9 +53,9 @@ describe("document title (#601)", () => {
 });
 
 describe("sequence message labels (#585)", () => {
-  it("hides the generated Msg suffix", () => {
-    expect(messageLabel("callDataMsg", "EmergencyCall")).toBe("callData : EmergencyCall");
-    expect(messageLabel("EmergencyCallMsg", "EmergencyCall")).toBe("EmergencyCall");
+  it("shows the exact name and the payload type", () => {
+    expect(messageLabel("callDataMsg", "EmergencyCall")).toBe("callDataMsg : EmergencyCall");
+    expect(messageLabel("reportIncident", "CallData")).toBe("reportIncident : CallData");
     expect(messageLabel("ping", undefined)).toBe("ping");
     expect(messageLabel("Msg", "T")).toBe("Msg : T");
   });

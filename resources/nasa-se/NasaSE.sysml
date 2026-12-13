@@ -20,10 +20,10 @@ package NasaSE {
     enum def VerificationPhase {
         doc /* Phase of the verification activity (Table D-1, "Phase"). */
         enum development;
+        enum integration;
         enum qualification;
         enum acceptance;
-        enum preLaunch;
-        enum onOrbit;
+        enum operational;
     }
 
     /* A requirement with the verification planning columns of Table D-1. */

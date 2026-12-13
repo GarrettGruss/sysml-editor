@@ -40,7 +40,7 @@ package EmergencyDispatch {
     part taker : CallTaker { doc /* A call taker. */ }
     connect caller to taker;
     #OperationalExchange flow callData of Incident from caller to taker { doc /* The call. */ }      // OV-2 flow
-    message callMsg of Incident from caller to taker;                                                // OV-6c
+    message reportCall of Incident from caller to taker;                                                // OV-6c
   }
   part exchanges : Exchanges { doc /* The exchanges. */ }
 
@@ -52,7 +52,7 @@ package EmergencyDispatch {
     part dispatch : DispatchSystem { doc /* Dispatch. */ }
     connect calls to dispatch;                                                                        // SV-1
     flow incidentFlow of Incident from calls to dispatch { doc /* Incident data. */ }                 // SV-2
-    message incidentMsg of Incident from calls to dispatch;                                           // SV-10c
+    message dispatchIncident of Incident from calls to dispatch;                                           // SV-10c
   }
   part systems : Systems { doc /* The systems. */ }
   #SystemFunction action def Route { doc /* Route a call. */ }                                       // SV-4
@@ -70,7 +70,7 @@ Notes: a usage typed by a tagged definition counts as tagged. SV-1 needs `connec
 
 ## Messages, flows and connections (OV-6c, SV-1, SV-2, SV-10c)
 
-Messages (OV-6c, SV-10c): the `message` must be owned by a part that is, or contains, a tagged performer/system (or the root package); create it with `sysml_create_relationship` `kind: "message"` and `owner` set to that part. Put `flow`/`connection` statements in the part that owns both ends. SV-1 draws only `connection` statements and interfaces between the systems; without any it has no edges and looks like SV-2, so add them. OV-1 shows the `connection` statements between performers; SV-2 needs `flow` statements between the systems (connects alone, as in SV-1, give it no exchanges). Create messages one at a time (sequentially, never in parallel tool calls): message order is the event order, and parallel calls do not keep it. A flow and a message in one owner cannot share a name (SysML names are unique per owner): suffix them, for example flow `callData`, message `callDataMsg` (sequence diagrams label the message `callData : Item`, hiding the `Msg` or `Message` suffix). SV-1 generates a second diagram, `SV-1-Structure`, and system specialisations (`part def X :> Y`) appear there. For a meaningful SV-1 structure, declare a system specialisation (for example `part def DispatchSystem :> EmergencySystem`) so the diagram has hierarchy to show. The generated views list has its own image entry for `SV-1-Structure`, and the document gives it a heading and caption. Standard citations (`ref item`) are left out of SV-1 and SV-2. In OV-2 a pair of performers that has a flow is drawn with the flow arrows only; its `connection` line is left out (it stays in the model, SV-1 and the tables), and a pair with a connect and no flow keeps the line. SV-2 draws flows only.
+Messages (OV-6c, SV-10c): the `message` must be owned by a part that is, or contains, a tagged performer/system (or the root package); create it with `sysml_create_relationship` `kind: "message"` and `owner` set to that part. Put `flow`/`connection` statements in the part that owns both ends. SV-1 draws only `connection` statements and interfaces between the systems; without any it has no edges and looks like SV-2, so add them. OV-1 shows the `connection` statements between performers; SV-2 needs `flow` statements between the systems (connects alone, as in SV-1, give it no exchanges). Create messages one at a time (sequentially, never in parallel tool calls): message order is the event order, and parallel calls do not keep it. A flow and a message in one owner cannot share a name (SysML names are unique per owner): give them different names: the flow a noun (`callData`), the message the event as a verb phrase (`reportIncident`); never a `Msg` or `Message` suffix (sequence diagrams label the message with its exact name plus ` : PayloadType`). SV-1 generates a second diagram, `SV-1-Structure`, and system specialisations (`part def X :> Y`) appear there. For a meaningful SV-1 structure, declare a system specialisation (for example `part def DispatchSystem :> EmergencySystem`) so the diagram has hierarchy to show. The generated views list has its own image entry for `SV-1-Structure`, and the document gives it a heading and caption. Standard citations (`ref item`) are left out of SV-1 and SV-2. In OV-2 a pair of performers that has a flow is drawn with the flow arrows only; its `connection` line is left out (it stays in the model, SV-1 and the tables), and a pair with a connect and no flow keeps the line. SV-2 draws flows only.
 
 ## Containers and documentation
 
