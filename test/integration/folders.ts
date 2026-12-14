@@ -764,7 +764,7 @@ export function foldersTests(c: Ctx): Test[] {
         assert.strictEqual(label(ph), "untitled.sysml");
         assert.strictEqual((await vkids(a)).findIndex((k) => k.kind === "placeholder"), 0, "first among a's entries (no subfolders)");
         assert.ok(!existsSync(dir("a", "untitled.sysml")), "nothing on disk yet");
-        await waitFor(() => api.view.selection[0]?.kind === "placeholder", 5000, `the placeholder is selected (selection: ${api.view.selection.map((n) => `${n.kind}:${n.id}`).join(",") || "none"})`).catch((e: unknown) => { throw new Error(`${String(e)}; now ${api.view.selection.map((n) => `${n.kind}:${n.id}`).join(",") || "none"}; ${api.newEntry.diag?.() ?? ""}`); });
+        await waitFor(() => api.view.selection[0]?.kind === "placeholder", 5000, `the placeholder is selected (selection: ${api.view.selection.map((n) => `${n.kind}:${n.id}`).join(",") || "none"})`);
         // Live label, staying in place while typing.
         api.newEntry.type("engine");
         assert.strictEqual(api.newEntry.active()!.label, "engine.sysml");

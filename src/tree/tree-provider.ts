@@ -193,6 +193,11 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     this.fullRefresh();
   }
 
+  /** A full refresh, for a reveal that VS Code could not resolve from the children it holds. */
+  refreshTree(): void {
+    this.fullRefresh();
+  }
+
   /** Refresh everything; VS Code asks for the children again, so what was handed out is forgotten. */
   private fullRefresh(): void {
     this.handed.clear();
