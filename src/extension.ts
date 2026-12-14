@@ -4,7 +4,7 @@ import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
 import { registerCommand } from "./command-events.js";
-import { DiagramDrivenGuard, selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
+import { DiagramDrivenGuard, PendingFollow, selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
@@ -239,16 +239,17 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const node = nodeForElement(treeIndex, el);
     diagramDriven.mark(node?.id);
   };
-  diagrams.revealInTree = (...a) => { markDriven(a[0]); diagramRevealOf?.(...a); };
-  diagrams.followInTree = (...a) => { markDriven(a[0]); diagramFollowOf?.(...a); };
   // A tree selection that found nothing to select yet (the diagrams' model has not caught up with the tree's, as with
   // sysml.core rust just after a file is written): it follows when that model changes, and a restore of it after a refresh
-  // is not ignored, as it was never followed.
-  let unfollowed: string | undefined;
-  let unfollowedTries = 0;
+  // is not ignored, as it was never followed. Only briefly and a few times (PendingFollow), and a selection made in a
+  // diagram ends it.
+  const unfollowed = new PendingFollow();
+  let unfollowedTimer: ReturnType<typeof setTimeout> | undefined;
+  diagrams.revealInTree = (...a) => { unfollowed.clear(); markDriven(a[0]); diagramRevealOf?.(...a); };
+  diagrams.followInTree = (...a) => { unfollowed.clear(); markDriven(a[0]); diagramFollowOf?.(...a); };
   const followTreeSelection = (nodes: readonly ModelNode[]): void => {
-    const pending = nodes.length === 1 && nodes[0]!.id === unfollowed;
-    unfollowed = undefined;
+    const pending = nodes.length === 1 && nodes[0]!.id === unfollowed.pending;
+    if (!pending) unfollowed.clear();
     if (diagramDriven.consume(nodes) || (restored.consume(nodes) && !pending) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
     // Nothing to select in: do not read (and, with a lazy model, build) the index the diagrams use.
     if (diagrams.openDocuments().size === 0) return;
@@ -260,14 +261,19 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       hits.push(...files.index.showing(el, diagramReader?.index ?? model.index, sourceOf, diagrams.openDocuments()));
     }
     if (!hits.length && nodes.length === 1) {
-      unfollowed = nodes[0]!.id;
-      // The diagram files' own index has no change event: look again shortly, a few times.
-      if (unfollowedTries < 5) { unfollowedTries++; setTimeout(followUnfollowed, 300); }
-    } else unfollowedTries = 0;
+      unfollowed.missed(nodes[0]!.id);
+      // The diagram files' own index has no change event: look again shortly (within the same window and retries).
+      if (unfollowedTimer) clearTimeout(unfollowedTimer);
+      unfollowedTimer = setTimeout(followUnfollowed, 300);
+    } else unfollowed.clear();
     for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) diagrams.selectIfOpen(uri, ids);
   };
   const followUnfollowed = (): void => {
-    if (unfollowed !== undefined && view.selection.length === 1 && view.selection[0]!.id === unfollowed) followTreeSelection(view.selection);
+    unfollowedTimer = undefined;
+    const id = unfollowed.pending;
+    if (id === undefined) return;
+    if (view.selection.length !== 1 || view.selection[0]!.id !== id) { unfollowed.clear(); return; }
+    if (unfollowed.retry(id)) followTreeSelection(view.selection);
   };
   requirements.revealInTree = diagrams.revealInTree;
   requirements.followInTree = diagrams.followInTree;
@@ -325,7 +331,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     provider,
     view,
     keepSelectionAcrossRefresh(treeIndex, view, provider, (m) => log.warn(m), (n) => restored.mark(n.id)),
-    view.onDidChangeSelection((e) => { unfollowedTries = 0; followTreeSelection(e.selection); }),
+    view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
+    { dispose: () => { if (unfollowedTimer) clearTimeout(unfollowedTimer); unfollowed.clear(); } },
     (diagramReader?.index ?? model.index).onDidChange(followUnfollowed),
     view.onDidChangeSelection((e) => noteTreeSelection(e.selection, provider.takeProgrammatic(e.selection))),
     vscode.window.onDidChangeTextEditorSelection((e) => void noteTextSelection(e)),
