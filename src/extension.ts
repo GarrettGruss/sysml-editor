@@ -86,8 +86,11 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const log = vscode.window.createOutputChannel("SysML", { log: true });
   const levelNo: Record<LogLevel, number> = { trace: vscode.LogLevel.Trace, debug: vscode.LogLevel.Debug, info: vscode.LogLevel.Info, warn: vscode.LogLevel.Warning, error: vscode.LogLevel.Error };
   const logger: Logger = { isEnabled: (l) => log.logLevel !== vscode.LogLevel.Off && log.logLevel <= levelNo[l], trace: (m) => log.trace(m), debug: (m) => log.debug(m), info: (m) => log.info(m), warn: (m) => log.warn(m), error: (m) => log.error(m) };
-  const core = configuredCore();
-  const rustClient: RustClient | undefined = core === "rust" || core === "compare" ? startRustClient(context, (m) => log.info(m), core === "compare") : undefined;
+  const requestedCore = configuredCore();
+  const rustClient: RustClient | undefined = requestedCore === "rust" || requestedCore === "compare" ? startRustClient(context, (m) => log.info(m), requestedCore === "compare") : undefined;
+  // No sysml binary (a platform-neutral vsix): the TypeScript core answers everything, diagnostics included, rather than nothing.
+  const core = requestedCore !== "typescript" && !rustClient ? "typescript" : requestedCore;
+  if (core !== requestedCore) log.warn(`sysml.core is ${requestedCore} but no sysml binary was found: using the TypeScript core.`);
   // With sysml.core rust the TypeScript index is lazy: the Model view, the Properties view and the element details read the
   // server's model through ServerIndex (#536); only the consumers not moved yet (diagrams, requirements, edits) build it on use.
   const model = new WorkspaceModel(context.extensionPath, (m) => log.warn(m), logger, { dir: context.globalStorageUri.fsPath, version: `${String(context.extension.packageJSON.version ?? "0")}+${bundleId()}` }, core === "rust" && !!rustClient);
@@ -297,7 +300,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     ...(core === "rust" ? [] : [registerDiagnostics(model.index)]),
     // Diagram diagnostics lint against the server's index in rust mode (never building the TypeScript one), else the TypeScript index.
     registerDiagramDiagnostics(treeIndex, ...(serverIndex ? [() => serverIndex.ready] : [])),
-    promptReloadOnCoreChange(core),
+    promptReloadOnCoreChange(requestedCore),
     ...(rustClient ? [rustClient] : []),
     ...(rustTree ? [rustTree] : []),
     ...(serverIndex ? [serverIndex] : []),
