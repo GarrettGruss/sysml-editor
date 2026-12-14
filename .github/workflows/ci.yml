@@ -158,6 +158,7 @@ jobs:
             vsix: false
           - name: minimum VS Code
             vsix: false
+            minimum: true
           - name: installed .vsix
             vsix: true
     name: integration (${{ matrix.name }})
@@ -180,7 +181,13 @@ jobs:
         run: chmod +x target/debug/sysml
       - name: Integration tests
         if: ${{ !matrix.vsix }}
-        run: xvfb-run -a npm run test:integration
+        run: |
+          # The minimum entry runs the engines.vscode floor from package.json (#661); the others use the pinned version.
+          if [ "${{ matrix.minimum }}" = "true" ]; then
+            export VSCODE_VERSION="$(node -p "require('./package.json').engines.vscode.replace(/^[^0-9]*/, '')")"
+          fi
+          echo "VS Code version: ${VSCODE_VERSION:-pinned}"
+          xvfb-run -a npm run test:integration
       - name: Integration tests against the installed .vsix
         if: ${{ matrix.vsix }}
         run: SYSML_VSIX="$(ls sysml-editor-*.vsix)" xvfb-run -a npm run test:integration
