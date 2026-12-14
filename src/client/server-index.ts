@@ -203,7 +203,7 @@ export class ServerIndex implements ModelReader {
   }
 
   /** Resolves once every fetch started so far is applied and the files named by `expectFiles` are (or are no longer) in the model. */
-  async settled(timeoutMs = 5000): Promise<void> {
+  async settled(timeoutMs = 5000, verifyDisk = false): Promise<void> {
     await this.queue;
     const end = Date.now() + timeoutMs;
     // An edit reaches the server as a document change and comes back as `model/changed`: until then the model is the old one.
@@ -222,6 +222,9 @@ export class ServerIndex implements ModelReader {
     };
     // Files changed on disk and not open in an editor: the server reads them through its own watcher, later.
     const disk = new Map<string, string>();
+    // A caller that must not plan from old text (the DoDAF plan) asks for every model file to be compared with disk: a file an
+    // agent wrote a moment ago may not have reached the watcher yet.
+    if (verifyDisk && this.opts.readDisk) for (const u of this.docs.keys()) if (!isLibraryUri(u)) this.onDisk.add(u);
     for (const u of [...this.onDisk]) {
       this.onDisk.delete(u);
       if (this.opts.editorTexts?.().has(u)) continue;

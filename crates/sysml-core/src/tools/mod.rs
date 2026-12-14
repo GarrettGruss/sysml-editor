@@ -18,6 +18,7 @@ mod dodaf;
 mod dodaf_checks;
 mod dodaf_gen;
 mod dodaf_tables;
+pub(crate) use dodaf_tables::tag_names;
 mod edit_tools;
 mod guide_tool;
 mod package_tools;
