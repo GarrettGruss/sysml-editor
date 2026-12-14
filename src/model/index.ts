@@ -232,7 +232,8 @@ export class ModelIndex {
   }
 
   /** Resolves when no detail request is outstanding (including ones started meanwhile). */
-  async settled(): Promise<void> {
+  /** The arguments are the server index's (timeout, check the files on disk); this index has neither. */
+  async settled(_timeoutMs?: number, _verifyDisk?: boolean): Promise<void> {
     while (this.inFlight.size > 0) await Promise.all([...this.inFlight]);
   }
 

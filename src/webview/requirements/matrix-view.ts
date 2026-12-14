@@ -15,6 +15,9 @@ export interface MatrixContext {
   hidden: ReadonlySet<string>;
   hierarchy: boolean;
   setHierarchy: (on: boolean) => void;
+  /** The attribute columns shown after the fixed ones, in order (a subset of `MatrixVM.attributeColumns`). */
+  attributes: readonly string[];
+  setAttributes: (a: string[]) => void;
   removeFromTable: (qn: string) => void;
   addBack: (qn: string | undefined) => void;
   /** Ask for a line of text next to `anchor`, then call `done`. */
@@ -45,7 +48,8 @@ export function matrixView(m: MatrixVM, c: MatrixContext): HTMLElement {
     b.addEventListener("click", () => c.setFilter(f.id));
     filters.append(b);
   }
-  bar.append(filters, h("span", { class: "matrix-export" }, c.button("Export CSV", "export-csv", () => c.intent({ type: "exportMatrix", format: "csv" })), c.button("Export Markdown", "export-markdown", () => c.intent({ type: "exportMatrix", format: "markdown" }))));
+  bar.append(filters, h("span", { class: "matrix-export" }, c.button("Export CSV", "export-csv", () => c.intent({ type: "exportMatrix", format: "csv", attributes: [...c.attributes] })), c.button("Export Markdown", "export-markdown", () => c.intent({ type: "exportMatrix", format: "markdown", attributes: [...c.attributes] }))));
+  if (m.attributeColumns?.length) bar.append(columnPicker(m.attributeColumns, c));
   const hier = h("label", { class: "matrix-hierarchy" }, h("input", { type: "checkbox", "data-testid": "toggle-hierarchy", ...(c.hierarchy ? { checked: true } : {}) }), " Hierarchy");
   hier.querySelector("input")!.addEventListener("change", (ev) => c.setHierarchy((ev.target as HTMLInputElement).checked));
   bar.append(hier);
@@ -60,13 +64,34 @@ export function matrixView(m: MatrixVM, c: MatrixContext): HTMLElement {
   const rows = filterRows(tableRows(m.rows, { hidden: c.hidden, hierarchy: c.hierarchy }), c.filter);
   if (!m.rows.length) wrap.append(h("p", { class: "empty" }, "No requirements in this scope yet."));
   else if (!rows.length) wrap.append(h("p", { class: "empty", "data-testid": "matrix-none" }, "No requirement matches this filter."));
-  const table = h("table", { class: "matrix", "data-testid": "matrix" });
-  table.append(h("thead", {}, h("tr", {}, ...["Requirement", "Satisfied by", "Verification method", "Verified by", "Status"].map((t) => h("th", { scope: "col" }, t)))));
+  const table = h("table", { class: c.attributes.length ? "matrix with-attrs" : "matrix", "data-testid": "matrix" });
+  table.append(h("thead", {}, h("tr", {}, ...["Requirement", "Satisfied by", "Verification method", "Verified by", "Status"].map((t) => h("th", { scope: "col" }, t)), ...c.attributes.map((a) => h("th", { scope: "col", "data-attr": a, "data-testid": "mx-attr-head" }, a)))));
   const body = h("tbody");
   for (const r of rows) body.append(r.kind === "section" ? sectionRow(r, c) : requirementRow(r, c));
   table.append(body);
   wrap.append(h("div", { class: "table-scroll" }, table));
   return wrap;
+}
+
+/** The column picker: which attribute columns show and in what order. Table-only state, never the model. */
+function columnPicker(all: readonly string[], c: MatrixContext): HTMLElement {
+  const { h } = c;
+  const shown = c.attributes;
+  const box = h("details", { class: "matrix-columns", "data-testid": "matrix-columns" }, h("summary", {}, `Columns (${shown.length} of ${all.length})`));
+  const items = [...shown, ...all.filter((a) => !shown.includes(a))];
+  for (const a of items) {
+    const on = shown.includes(a);
+    const i = shown.indexOf(a);
+    const check = h("input", { type: "checkbox", "data-testid": "column-toggle", "data-attr": a, ...(on ? { checked: true } : {}) });
+    check.addEventListener("change", () => c.setAttributes(check.checked ? [...shown, a] : shown.filter((x) => x !== a)));
+    const swap = (to: number) => () => {
+      const next = [...shown];
+      [next[i], next[to]] = [next[to]!, next[i]!];
+      c.setAttributes(next);
+    };
+    box.append(h("div", { class: "column-item" }, h("label", {}, check, " " + a), on ? c.button("Move up", "column-up", swap(i - 1), { title: `Move ${a} left`, disabled: i === 0, className: "icon" }) : undefined, on ? c.button("Move down", "column-down", swap(i + 1), { title: `Move ${a} right`, disabled: i === shown.length - 1, className: "icon" }) : undefined));
+  }
+  return box;
 }
 
 function link(l: MatrixLink, c: MatrixContext, remove?: () => void): HTMLElement {
@@ -86,7 +111,7 @@ function indent(cell: HTMLElement, depth: number): void {
 
 function sectionRow(r: MatrixRow, c: MatrixContext): HTMLElement {
   const { h } = c;
-  const tr = h("tr", { class: "mx-section", "data-testid": "mx-row", "data-qn": r.qn, "data-kind": "section" }, h("th", { colspan: "5", scope: "rowgroup", "data-depth": String(r.depth) }, h("span", { class: "num" }, r.number + " "), r.name));
+  const tr = h("tr", { class: "mx-section", "data-testid": "mx-row", "data-qn": r.qn, "data-kind": "section" }, h("th", { colspan: String(5 + c.attributes.length), scope: "rowgroup", "data-depth": String(r.depth) }, h("span", { class: "num" }, r.number + " "), r.name));
   indent(tr.firstElementChild as HTMLElement, r.depth);
   return tr;
 }
@@ -114,6 +139,7 @@ function requirementRow(r: MatrixRow, c: MatrixContext): HTMLElement {
     list(r.verifiedBy, "mx-verify", (l) => ({ type: "removeVerify", key: l.statementKey! }), { type: "addVerify", qn: r.qn }, `Add a verification case for ${r.name}`),
     h("td", { "data-cell": "mx-status" }, h("span", { class: "status status-" + (r.status ?? "").replace(/ /g, "-") }, r.status ?? "")),
   );
+  for (const a of c.attributes) tr.append(h("td", { "data-cell": "mx-attr", "data-attr": a }, r.attributes?.[a] ?? ""));
   tr.addEventListener("click", () => c.select(r.qn));
   return tr;
 }

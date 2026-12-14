@@ -4,7 +4,7 @@ import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
 import { registerCommand } from "./command-events.js";
-import { DiagramDrivenGuard, selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
+import { DiagramDrivenGuard, PendingFollow, selectionForOpenDiagrams, shouldFollowInTree } from "./diagram/selection-follow.js";
 import { ModelTreeDragAndDrop, ModelTreeProvider, type TreeFilter, VIEW_ID, goToDefinition, registerCursorSync, keepSelectionAcrossRefresh } from "./tree/tree-provider.js";
 import { NewEntryFlow, type NewEntryTestApi } from "./tree/new-entry-flow.js";
 import { newEntryTarget } from "./tree/new-entry.js";
@@ -37,9 +37,10 @@ import { RustModelTree, type TreeNodeDto } from "./client/model-requests.js";
 import { ServerPlanner } from "./client/plan-requests.js";
 import { startCompare, type CompareHandle } from "./client/compare-glue.js";
 import { runUiTool } from "./client/reverse-requests.js";
+import type { ServerToolReply } from "./client/tool-routing.js";
 import { configuredCore, promptReloadOnCoreChange, startRustClient, type RustClient } from "./client/index.js";
 import { ServerIndex } from "./client/server-index.js";
-import { isLibraryUri, type Element, type ModelReader } from "./model/index.js";
+import type { ModelReader } from "./model/index.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
 export interface TestApi {
@@ -57,6 +58,8 @@ export interface TestApi {
   diagram: DiagramTestApi;
   /** How many model/plan requests the Rust planner has sent (rust core only). */
   planCount(): number;
+  /** TypeScript `ModelIndex` builds while `sysml.core` is rust (0 once every consumer reads the server). */
+  indexBuilds(): number;
   /** Edits planned by the TypeScript planner while the Rust core is on (must stay empty). */
   localPlans(): string[];
   dnd: ModelTreeDragAndDrop;
@@ -83,8 +86,11 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const log = vscode.window.createOutputChannel("SysML", { log: true });
   const levelNo: Record<LogLevel, number> = { trace: vscode.LogLevel.Trace, debug: vscode.LogLevel.Debug, info: vscode.LogLevel.Info, warn: vscode.LogLevel.Warning, error: vscode.LogLevel.Error };
   const logger: Logger = { isEnabled: (l) => log.logLevel !== vscode.LogLevel.Off && log.logLevel <= levelNo[l], trace: (m) => log.trace(m), debug: (m) => log.debug(m), info: (m) => log.info(m), warn: (m) => log.warn(m), error: (m) => log.error(m) };
-  const core = configuredCore();
-  const rustClient: RustClient | undefined = core === "rust" || core === "compare" ? startRustClient(context, (m) => log.info(m), core === "compare") : undefined;
+  const requestedCore = configuredCore();
+  const rustClient: RustClient | undefined = requestedCore === "rust" || requestedCore === "compare" ? startRustClient(context, (m) => log.info(m), requestedCore === "compare") : undefined;
+  // No sysml binary (a platform-neutral vsix): the TypeScript core answers everything, diagnostics included, rather than nothing.
+  const core = requestedCore !== "typescript" && !rustClient ? "typescript" : requestedCore;
+  if (core !== requestedCore) log.warn(`sysml.core is ${requestedCore} but no sysml binary was found: using the TypeScript core.`);
   // With sysml.core rust the TypeScript index is lazy: the Model view, the Properties view and the element details read the
   // server's model through ServerIndex (#536); only the consumers not moved yet (diagrams, requirements, edits) build it on use.
   const model = new WorkspaceModel(context.extensionPath, (m) => log.warn(m), logger, { dir: context.globalStorageUri.fsPath, version: `${String(context.extension.packageJSON.version ?? "0")}+${bundleId()}` }, core === "rust" && !!rustClient);
@@ -93,18 +99,20 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       key: (u) => uriKey(vscode.Uri.parse(u)),
       include: (k) => model.indexable(vscode.Uri.parse(k)),
       log: (m) => log.warn(m),
+      readDisk: async (k) => { try { return new TextDecoder().decode(await vscode.workspace.fs.readFile(vscode.Uri.parse(k))); } catch { return undefined; } },
+      editorTexts: () => new Map(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.uri.scheme === "file" && d.uri.path.toLowerCase().endsWith(".sysml")).map((d) => [uriKey(d.uri), d.getText()] as const)),
     })
     : undefined;
+  if (serverIndex) {
+    // A file written outside the editors reaches the server through its watcher: reads and plans wait for it (settled()).
+    const w = vscode.workspace.createFileSystemWatcher("**/*.{sysml,kerml}");
+    const note = (u: vscode.Uri) => serverIndex.changedOnDisk(uriKey(u));
+    context.subscriptions.push(w, w.onDidChange(note), w.onDidCreate(note));
+  }
   if (serverIndex) context.subscriptions.push(serverIndex.onDidChange((e) => model.forgetGone(e.uris.filter((u) => !serverIndex.getDocument(u)))));
   /** What the Model view, the Properties view and the element details read. */
   const treeIndex: ModelReader = serverIndex ?? model.index;
   const treeReady = (): Promise<void> => serverIndex?.ready ?? model.ready;
-  /** The element of the tree's model that stands for `el` of the TypeScript index (a diagram or requirements selection). */
-  const treeElement = (el: Element): Element => {
-    if (!serverIndex || el.qualifiedName === undefined || isLibraryUri(el.uri)) return el;
-    const same = serverIndex.findByQualifiedName(el.qualifiedName).filter((x) => x.uri === el.uri);
-    return same.find((x) => x.kind === el.kind) ?? same[0] ?? el;
-  };
   const compare = core === "compare" && rustClient ? startCompare(model.index, rustClient, (m) => log.info(m)) : undefined;
   const provider = new ModelTreeProvider(treeIndex, undefined, context.workspaceState, model.onDidChangeFolders);
   provider.logger = logger;
@@ -115,9 +123,11 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const rustTree = rustClient && core === "rust" ? new RustTreeProvider(new RustModelTree(rustClient.requests)) : undefined;
   const view = vscode.window.createTreeView<ModelNode>(VIEW_ID, { treeDataProvider: provider, dragAndDropController: dnd, canSelectMany: true, showCollapseAll: true });
 
-  const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m), logger);
+  // Diagrams read the server's model with sysml.core rust (#618), so opening one builds no TypeScript index.
+  const diagramReader = serverIndex ? { get ready() { return serverIndex.ready; }, index: serverIndex } : undefined;
+  const diagrams = new DiagramEditorProvider(context.extensionUri, model, (m) => log.warn(m), logger, diagramReader);
   const files = new DiagramFiles();
-  const modelHost = new VsCodeModelHost(model, diagrams, files, (m) => log.warn(m), logger);
+  const modelHost = new VsCodeModelHost(model, diagrams, files, (m) => log.warn(m), logger, treeIndex);
   const edit = new ModelService(modelHost, logger);
   modelHost.service = edit;
   if (rustClient) diagrams.serverDiagramMs = async (uri) => (await rustClient.requests.raw<{ server_ms: number }>("model/diagram", { uri })).server_ms;
@@ -127,16 +137,16 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   if (serverIndex) modelHost.serverText = (u) => serverIndex.textOf(u);
   provider.editBlocker = (uri) => edit.blockedReason(uri);
   diagrams.editBlocker = (uri) => edit.blockedReason(uri);
-  const actions = new ModelActions(edit, model.index, () => diagrams.ui);
+  const actions = new ModelActions(edit, treeIndex, () => diagrams.ui, serverIndex ? undefined : () => model.index, modelHost.serverPreview);
   dnd.drop = {
     libraryFolders: () => modelHost.libraryFolders(),
     move: async (element, owner) => actions.report(await edit.moveMember(element, { owner }), "Moved"),
     refuse: (reason) => diagrams.ui.fail({ ok: false, reason }),
   };
   diagrams.modelActions = actions;
-  const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger);
+  const requirements = new RequirementsEditor(context.extensionUri, model, edit, actions, () => diagrams.ui, logger, serverIndex ? { get ready() { return serverIndex.ready; }, index: serverIndex } : undefined);
   const folders = () => (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
-  const surfaces = new SurfaceTracker((qn) => model.index.findByQualifiedName(qn).length > 0);
+  const surfaces = new SurfaceTracker((qn) => treeIndex.findByQualifiedName(qn).length > 0);
   const diagramService = new VsCodeDiagramService(diagrams, files, folders, surfaces);
   diagrams.onUserSelection = () => surfaces.noteDiagram();
   requirements.onSelection = (qn) => surfaces.setRequirements(qn);
@@ -175,6 +185,20 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     diagramUri: (path) => diagramService.uriForPath(path),
   });
   void agent.apply();
+  // The in-process read tools (DoDAF generation) read the server's model, not the TypeScript index.
+  if (serverIndex) agent.useReader({ get ready() { return serverIndex.ready; }, index: serverIndex });
+  // With sysml.core rust the agent channels (Language Model Tools and the MCP server, so the bridge too) send model tools to the server.
+  if (rustClient && core === "rust")
+    agent.useServer({
+      request: (p) => rustClient.requests.raw<ServerToolReply>("sysml/tool", p),
+      applyPlan: async (plan) => {
+        const r = await edit.applyExternalPlan({ ...plan, ok: true });
+        return r.ok ? { ok: true, ...(r.saveError?.unsaved.length ? { unsaved: r.saveError.unsaved } : {}) } : { ok: false, reason: r.reason };
+      },
+      trusted: () => vscode.workspace.isTrusted,
+      ...(serverIndex ? { settled: () => serverIndex.settled() } : {}),
+      openDiagrams: () => { const s = diagramService.editorState(); return s.active ? [...s.open, s.active.path] : s.open; },
+    });
   if (rustClient)
     rustClient.reverse = {
       // The same apply path as every model edit (`model/plan` plans included): staleness, new files, saved edit, diagrams.
@@ -182,10 +206,10 @@ export function activate(context: vscode.ExtensionContext): TestApi {
         const r = await edit.applyExternalPlan({ ...plan, ok: true });
         return r.ok ? { ok: true, ...(r.saveError?.unsaved.length ? { unsaved: r.saveError.unsaved } : {}) } : { ok: false, reason: r.reason };
       },
-      uiTool: (p) => runUiTool(p, (name, input) => agent.call(name, input)),
+      uiTool: (p) => runUiTool(p, (name, input) => agent.callLocal(name, input)),
     };
   diagrams.revealInTree = (el, cause = "diagram selection", corr) => {
-    const node = nodeForElement(treeIndex, treeElement(el));
+    const node = nodeForElement(treeIndex, el);
     const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.toString());
     const file = relPath(el.uri, roots);
     if (!node) logEvent(logger, "debug", "tree.reveal.skipped", { reason: "no tree node", cause, qn: el.qualifiedName, file }, corr);
@@ -195,7 +219,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
 
   // A diagram selection follows only into a tree that is showing; it must not open the view (#170).
   diagrams.followInTree = (el, cause = "diagram selection", corr) => {
-    const node = nodeForElement(treeIndex, treeElement(el));
+    const node = nodeForElement(treeIndex, el);
     const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.toString());
     const skip = (reason: string) => logEvent(logger, "debug", "tree.reveal.skipped", { reason, cause, qn: el.qualifiedName, file: relPath(el.uri, roots) }, corr);
     if (!node) skip("no tree node");
@@ -212,23 +236,44 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const diagramRevealOf = diagrams.revealInTree;
   const diagramFollowOf = diagrams.followInTree;
   const markDriven = (el: Parameters<NonNullable<typeof diagrams.revealInTree>>[0]) => {
-    const node = nodeForElement(treeIndex, treeElement(el));
+    const node = nodeForElement(treeIndex, el);
     diagramDriven.mark(node?.id);
   };
-  diagrams.revealInTree = (...a) => { markDriven(a[0]); diagramRevealOf?.(...a); };
-  diagrams.followInTree = (...a) => { markDriven(a[0]); diagramFollowOf?.(...a); };
+  // A tree selection that found nothing to select yet (the diagrams' model has not caught up with the tree's, as with
+  // sysml.core rust just after a file is written): it follows when that model changes, and a restore of it after a refresh
+  // is not ignored, as it was never followed. Only briefly and a few times (PendingFollow), and a selection made in a
+  // diagram ends it.
+  const unfollowed = new PendingFollow();
+  let unfollowedTimer: ReturnType<typeof setTimeout> | undefined;
+  diagrams.revealInTree = (...a) => { unfollowed.clear(); markDriven(a[0]); diagramRevealOf?.(...a); };
+  diagrams.followInTree = (...a) => { unfollowed.clear(); markDriven(a[0]); diagramFollowOf?.(...a); };
   const followTreeSelection = (nodes: readonly ModelNode[]): void => {
-    if (diagramDriven.consume(nodes) || restored.consume(nodes) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
+    const pending = nodes.length === 1 && nodes[0]!.id === unfollowed.pending;
+    if (!pending) unfollowed.clear();
+    if (diagramDriven.consume(nodes) || (restored.consume(nodes) && !pending) || !vscode.workspace.getConfiguration("sysml").get<boolean>("tree.selectInDiagrams", true)) return;
     // Nothing to select in: do not read (and, with a lazy model, build) the index the diagrams use.
     if (diagrams.openDocuments().size === 0) return;
     const hits: { uri: string; itemId: string }[] = [];
     for (const n of nodes) {
-      const el = resolveNode(model.index, n);
+      const el = resolveNode(diagramReader?.index ?? model.index, n);
       if (!el) continue;
       const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
-      hits.push(...files.index.showing(el, model.index, sourceOf, diagrams.openDocuments()));
+      hits.push(...files.index.showing(el, diagramReader?.index ?? model.index, sourceOf, diagrams.openDocuments()));
     }
+    if (!hits.length && nodes.length === 1) {
+      unfollowed.missed(nodes[0]!.id);
+      // The diagram files' own index has no change event: look again shortly (within the same window and retries).
+      if (unfollowedTimer) clearTimeout(unfollowedTimer);
+      unfollowedTimer = setTimeout(followUnfollowed, 300);
+    } else unfollowed.clear();
     for (const [uri, ids] of selectionForOpenDiagrams(hits, diagrams.openSelections())) diagrams.selectIfOpen(uri, ids);
+  };
+  const followUnfollowed = (): void => {
+    unfollowedTimer = undefined;
+    const id = unfollowed.pending;
+    if (id === undefined) return;
+    if (view.selection.length !== 1 || view.selection[0]!.id !== id) { unfollowed.clear(); return; }
+    if (unfollowed.retry(id)) followTreeSelection(view.selection);
   };
   requirements.revealInTree = diagrams.revealInTree;
   requirements.followInTree = diagrams.followInTree;
@@ -265,7 +310,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     logger,
   );
   const properties = wirePropertiesView({ index: treeIndex, provider: propertiesView, treeView: view, blocker: (uri) => edit.blockedReason(uri), logger });
-  diagrams.onSelectedElement = (el) => properties.selectElement(treeElement(el));
+  diagrams.onSelectedElement = (el) => properties.selectElement(el);
 
   context.subscriptions.push(
     properties.disposable,
@@ -274,9 +319,9 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     model,
     // With sysml.core rust the server owns text diagnostics; diagram diagnostics stay on the TS core for now.
     ...(core === "rust" ? [] : [registerDiagnostics(model.index)]),
-    // Diagram diagnostics lint against the TypeScript index: with a lazy model they start once something built it.
-    ...(core === "rust" && serverIndex ? [] : [registerDiagramDiagnostics(model.index)]),
-    promptReloadOnCoreChange(core),
+    // Diagram diagnostics lint against the server's index in rust mode (never building the TypeScript one), else the TypeScript index.
+    registerDiagramDiagnostics(treeIndex, ...(serverIndex ? [() => serverIndex.ready] : [])),
+    promptReloadOnCoreChange(requestedCore),
     ...(rustClient ? [rustClient] : []),
     ...(rustTree ? [rustTree] : []),
     ...(serverIndex ? [serverIndex] : []),
@@ -287,6 +332,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     view,
     keepSelectionAcrossRefresh(treeIndex, view, provider, (m) => log.warn(m), (n) => restored.mark(n.id)),
     view.onDidChangeSelection((e) => followTreeSelection(e.selection)),
+    { dispose: () => { if (unfollowedTimer) clearTimeout(unfollowedTimer); unfollowed.clear(); } },
+    (diagramReader?.index ?? model.index).onDidChange(followUnfollowed),
     view.onDidChangeSelection((e) => noteTreeSelection(e.selection, provider.takeProgrammatic(e.selection))),
     vscode.window.onDidChangeTextEditorSelection((e) => void noteTextSelection(e)),
     vscode.workspace.onDidCloseTextDocument((d) => surfaces.clearText(uriKey(d.uri))),
@@ -299,14 +346,14 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     diagrams,
     requirements,
     files,
-    ...registerDiagramCommands({ model, diagrams, files }),
+    ...registerDiagramCommands({ model, ...(diagramReader ? { reader: diagramReader } : {}), diagrams, files }),
     ...registerModelCommands({ model, ...(serverIndex ? { reader: { get ready() { return serverIndex.ready; }, index: serverIndex } } : {}), actions, diagrams, selection: () => view.selection, blockedReason: (uri) => edit.blockedReason(uri) }),
-    ...registerRequirementsCommands({ model, editor: requirements, extensionUri: context.extensionUri, selection: () => view.selection }),
+    ...registerRequirementsCommands({ model, ...(serverIndex ? { reader: { get ready() { return serverIndex.ready; }, index: serverIndex } } : {}), editor: requirements, extensionUri: context.extensionUri, selection: () => view.selection }),
     vscode.window.registerCustomEditorProvider(DIAGRAM_VIEW_TYPE, diagrams, {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: true,
     }),
-    registerDodafCommands(context.extensionUri, agent, () => model.index),
+    registerDodafCommands(context.extensionUri, agent, () => treeIndex, treeReady),
     registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.tree.openRelated command")),
     registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.goToDefinition command")),
     registerCommand("sysml.tree.changeView", async (arg?: unknown) => {
@@ -384,13 +431,13 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     },
     setExpanded: (n: ModelNode, e: boolean) => provider.setExpanded(n, e),
   };
-  const markdown = new MarkdownPreview(model);
+  const markdown = new MarkdownPreview(model, serverIndex ? { index: serverIndex, ready: () => serverIndex.whenReady() } : undefined);
   context.subscriptions.push(markdown);
   // With the server's model the tests read it where they read the TypeScript index (`model.index`, `model.ready`).
   const testModel = serverIndex
     ? new Proxy(model, { get: (t, p) => (p === "index" ? serverIndex : p === "ready" ? serverIndex.ready : Reflect.get(t, p, t) as unknown) })
     : model;
-  return { rustClient, compare, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, localPlans: () => [...modelHost.localPlans], extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  return { rustClient, compare, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, indexBuilds: () => model.lazyBuilds, localPlans: () => [...modelHost.localPlans], extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}

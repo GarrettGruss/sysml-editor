@@ -550,6 +550,28 @@ fn connection_documentation_is_written_in_a_body() {
 }
 
 #[test]
+fn satisfy_adds_one_wildcard_import_not_one_per_call() {
+    let reqs = "package Reqs {\n\trequirement def R1;\n\trequirement def R2;\n}\n";
+    let design = "package Design {\n\tpart def Car {\n\t\tpart engine;\n\t}\n}\n";
+    let run = |reqs: &str, design: &str, r: &str| -> String {
+        let p = project(&[("a.sysml", reqs), ("b.sysml", design)]);
+        let json = format!(
+            r#"{{"op":"satisfy","requirement":"{}","by":"{}"}}"#,
+            id(&p, r),
+            id(&p, "Design::Car::engine")
+        );
+        let op: Op = serde_json::from_str(&json).unwrap();
+        let plan = p.plan(&op).unwrap();
+        apply(&p, &plan).remove("b.sysml").unwrap()
+    };
+    let first = run(reqs, design, "Reqs::R1");
+    assert!(first.contains("private import Reqs::*;"), "{first}");
+    let second = run(reqs, &first, "Reqs::R2");
+    assert_eq!(second.matches("private import").count(), 1, "{second}");
+    assert!(second.contains("satisfy R2 by"), "{second}");
+}
+
+#[test]
 fn flow_allocate_satisfy_dependency() {
     let src = "package T {\n\tpart def A;\n\tpart def B;\n\trequirement def R;\n\tpart a : A;\n\tpart b : B;\n}\n";
     let flow = json_plan(src, |p| {

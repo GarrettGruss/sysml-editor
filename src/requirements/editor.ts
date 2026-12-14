@@ -4,7 +4,7 @@ import { writeFile } from "node:fs/promises";
 import * as vscode from "vscode";
 import { describeWebviewMessage, noopLogger, type Logger } from "../logger.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import type { ModelService } from "../model-service/service.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
@@ -84,8 +84,10 @@ export class RequirementsEditor implements vscode.Disposable {
     private readonly actions: ModelActions,
     private readonly diagramUi: () => DiagramUi,
     private readonly logger: Logger = noopLogger,
+    /** With sysml.core rust, the server's model: the document, matrix and table are built from it and the TypeScript index is not built to show them. */
+    private readonly reader?: { ready: Promise<void>; index: ModelReader },
   ) {
-    this.subs.push(this.model.index.onDidChange(() => this.schedule()));
+    this.subs.push(this.read.onDidChange(() => this.schedule()));
     this.subs.push(vscode.window.registerWebviewPanelSerializer(REQUIREMENTS_VIEW_TYPE, {
       deserializeWebviewPanel: async (panel, state: { scope?: RequirementsScope; view?: ViewMode } | undefined) => {
         if (!state?.scope) {
@@ -97,8 +99,20 @@ export class RequirementsEditor implements vscode.Disposable {
     }));
   }
 
-  private get index(): ModelIndex {
-    return this.model.index;
+  /** What the views read: the reader when there is one, else the TypeScript index. */
+  private get read(): ModelReader {
+    return this.reader?.index ?? this.model.index;
+  }
+
+  private get readReady(): Promise<void> {
+    return this.reader?.ready ?? this.model.ready;
+  }
+
+  /** The element of the read model that stands for `el` of the TypeScript index, matched by qualified name (identity does not carry across models). */
+  private fresh(el: Element): Element {
+    if (!this.reader || el.qualifiedName === undefined) return el;
+    const same = this.reader.index.findByQualifiedName(el.qualifiedName).filter((x) => x.uri === el.uri);
+    return same.find((x) => x.kind === el.kind) ?? same[0] ?? el;
   }
 
   // ---- questions and navigation --------------------------------------------------------------
@@ -142,13 +156,13 @@ export class RequirementsEditor implements vscode.Disposable {
     showInDiagram: (el) => {
       this.navLog.push(`diagram ${el.qualifiedName}`);
       this.logger.debug(`executeCommand sysml.showInDiagram (requirements editor, ${el.qualifiedName})`);
-      const node = nodeForElement(this.index, el);
+      const node = nodeForElement(this.read, this.fresh(el));
       if (node) void vscode.commands.executeCommand("sysml.showInDiagram", node);
     },
   };
 
   private controller(scope: RequirementsScope): RequirementsController {
-    return new RequirementsController(this.service, this.index, this.ui, this.nav, () => scopeRoot(this.index, scope)?.qualifiedName);
+    return new RequirementsController(this.service, this.read, this.ui, this.nav, () => scopeRoot(this.read, scope)?.qualifiedName);
   }
 
   // ---- panels --------------------------------------------------------------------------------
@@ -200,8 +214,8 @@ export class RequirementsEditor implements vscode.Disposable {
 
   private async render(p: Panel, force = false): Promise<void> {
     if (!p.ready) return;
-    await this.model.ready.catch(() => undefined);
-    const state = buildState(this.index, p.scope, (uri) => this.service.blockedReason(uri) === undefined);
+    await this.readReady.catch(() => undefined);
+    const state = buildState(this.read, p.scope, (uri) => this.service.blockedReason(uri) === undefined);
     const hash = JSON.stringify(state);
     if (!force && hash === p.lastHash) return;
     p.lastHash = hash;
@@ -209,10 +223,34 @@ export class RequirementsEditor implements vscode.Disposable {
     this.post(p, { type: "render", state, scope: p.scope, view: p.view, generation: p.generation });
   }
 
+  /**
+   * The state as of now for the test hooks: a model change already made (the server's model follows the editors
+   * asynchronously) is drawn before the webview is read or driven.
+   */
+  private async drawSettled(scope: RequirementsScope): Promise<void> {
+    const p = this.panels.get(scopeKey(scope));
+    if (!p?.ready) return;
+    // A late model change (the server's model/changed) can schedule a render after the first settle: repeat until
+    // nothing is pending, so no redraw closes a menu the gesture just opened.
+    for (let i = 0; i < 20; i++) {
+      await this.read.settled();
+      if (this.inflight) await this.inflight.catch(() => undefined);
+      if (this.timer === undefined && !this.inflight) return;
+      if (this.timer !== undefined) {
+        clearTimeout(this.timer);
+        this.timer = undefined;
+        for (const q of this.panels.values()) await this.render(q);
+      }
+    }
+  }
+  private inflight?: Promise<unknown>;
+
   private schedule(): void {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
-      for (const p of this.panels.values()) void this.render(p);
+      this.timer = undefined;
+      const run = Promise.all([...this.panels.values()].map((p) => this.render(p))).finally(() => { if (this.inflight === run) this.inflight = undefined; });
+      this.inflight = run;
     }, 120);
   }
 
@@ -264,7 +302,7 @@ export class RequirementsEditor implements vscode.Disposable {
       return { ok: false, message: checked.reason };
     }
     try {
-      result = checked.intent.type === "exportMatrix" ? await this.exportMatrix(p, checked.intent.format) : await this.controller(p.scope).handle(checked.intent);
+      result = checked.intent.type === "exportMatrix" ? await this.exportMatrix(p, checked.intent.format, undefined, checked.intent.attributes) : await this.controller(p.scope).handle(checked.intent);
     } catch (e) {
       result = { ok: false, message: e instanceof Error ? e.message : String(e) };
     }
@@ -277,10 +315,12 @@ export class RequirementsEditor implements vscode.Disposable {
   }
 
   /** Write the matrix as CSV or Markdown to `target`, or to a file the user chooses. */
-  private async exportMatrix(p: Panel, format: "csv" | "markdown", target?: string): Promise<ControllerResult & { text?: string }> {
-    const matrix = buildState(this.index, p.scope).matrix;
+  private async exportMatrix(p: Panel, format: "csv" | "markdown", target?: string, attributes?: readonly string[]): Promise<ControllerResult & { text?: string }> {
+    const matrix = buildState(this.read, p.scope).matrix;
     if (!matrix) return { ok: false, message: "There is no matrix for this scope." };
-    const text = format === "csv" ? matrixToCsv(matrix.rows) : matrixToMarkdown(matrix.rows);
+    // The columns the user chose in the table, else all; a column that no longer exists is dropped.
+    const columns = attributes ? attributes.filter((a) => matrix.attributeColumns?.includes(a)) : (matrix.attributeColumns ?? []);
+    const text = format === "csv" ? matrixToCsv(matrix.rows, columns) : matrixToMarkdown(matrix.rows, columns);
     let path = target;
     if (path === undefined) {
       const base = p.scope.kind !== "file" ? p.scope.qualifiedName.replace(/[^A-Za-z0-9_.-]+/g, "-") : decodeURIComponent(p.scope.uri.split("/").pop() ?? "requirements").replace(/\.[^.]*$/, "");
@@ -355,13 +395,17 @@ export class RequirementsEditor implements vscode.Disposable {
     close: async (scope) => {
       this.panels.get(scopeKey(scope))?.panel.dispose();
     },
-    metrics: async (scope) => (await this.request<"metricsResult">(scope, (requestId) => ({ type: "getMetrics", requestId }))).metrics,
+    metrics: async (scope) => {
+      await this.drawSettled(scope);
+      return (await this.request<"metricsResult">(scope, (requestId) => ({ type: "getMetrics", requestId }))).metrics;
+    },
     png: async (scope) => {
       const r = await this.request<"pngResult">(scope, (requestId) => ({ type: "exportPng", requestId }));
       if (r.error || !r.base64) throw new Error(r.error ?? "empty PNG");
       return r.base64;
     },
     gesture: async (scope, gesture) => {
+      await this.drawSettled(scope);
       const r = await this.request<"gestureResult">(scope, (requestId) => ({ type: "testGesture", requestId, gesture }));
       if (r.error) throw new Error(`gesture ${gesture.kind} failed in the webview: ${r.error}`);
     },
@@ -397,11 +441,12 @@ export class RequirementsEditor implements vscode.Disposable {
       const p = this.panels.get(scopeKey(scope));
       if (!p) throw new Error("no requirements editor for the scope");
       await this.service.ready();
+      await this.read.settled();
       clearTimeout(this.timer);
       await this.render(p);
       await this.request<"metricsResult">(scope, (requestId) => ({ type: "getMetrics", requestId }));
     },
-    scopeFromNode: (node) => this.scopeOf(resolveNode(this.index, node)),
+    scopeFromNode: (node) => this.scopeOf(resolveNode(this.read, node)),
   };
 
   /** The scope a command opens for an element: a package, or the file that holds the element. */

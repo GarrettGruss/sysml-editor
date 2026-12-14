@@ -263,14 +263,44 @@ describe("routes follow nodes moved through their container", () => {
   });
 });
 
+describe("derived edge layout (#675)", () => {
+  const base = parse("drivetrain-interconnection.sysmld");
+  const id = "d:specialization:a:b";
+  const vm = { edges: [{ id, derived: true }] } as unknown as ViewModel;
+  const route = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 5 }];
+  it("stores the route under the derived id and it survives save and reload", () => {
+    const r = applyEdgeLayout(base, [{ id, points: route }], vm)!;
+    expect(r.derivedEdges).toEqual({ [id]: { points: route } });
+    expect(r.edges).toEqual(base.edges);
+    const back = parseDiagram(serializeDiagram(r));
+    expect(back.ok).toBe(true);
+    if (back.ok) expect(back.doc.derivedEdges).toEqual({ [id]: { points: route } });
+  });
+  it("drops a stored route whose derived edge no longer exists, and resets with null", () => {
+    const r = applyEdgeLayout(base, [{ id, points: route }], vm)!;
+    const gone = applyEdgeLayout(r, [], { edges: [] } as unknown as ViewModel)!;
+    expect("derivedEdges" in gone).toBe(false);
+    const reset = applyEdgeLayout(r, [{ id, points: null }], vm)!;
+    expect("derivedEdges" in reset).toBe(false);
+  });
+  it("auto-layout replaces or drops a stored derived route, and a drop on move removes it", () => {
+    const r = applyEdgeLayout(base, [{ id, points: route }], vm)!;
+    const moved = [{ x: 1, y: 1 }, { x: 9, y: 1 }];
+    expect(applyAutoLayout(r, [], [{ id, points: moved }])!.derivedEdges).toEqual({ [id]: { points: moved } });
+    expect("derivedEdges" in applyAutoLayout(r, [], [])!).toBe(false);
+    const n = r.nodes[0]!;
+    const m = applyBoxPatches(r, [{ id: n.id, x: (n.x ?? 0) + 5, y: n.y ?? 0 }], { drop: [id] })!;
+    expect("derivedEdges" in m).toBe(false);
+    expect(applyBoxPatches(r, [{ id: n.id, x: (n.x ?? 0) + 5, y: n.y ?? 0 }], { routes: [{ id, points: moved }] })!.derivedEdges).toEqual({ [id]: { points: moved } });
+  });
+});
+
 describe("edge layout limits and exclusions", () => {
   const base = parse("drivetrain-interconnection.sysmld");
   const e0 = base.edges[0]!;
   const ok = [{ x: 0, y: 0 }, { x: 10, y: 0 }];
-  it("ignores patches for sequence messages and derived edges", () => {
+  it("ignores patches for sequence messages and fixed edges", () => {
     expect(applyEdgeLayout({ ...base, kind: "sequence" }, [{ id: e0.id, label: { dx: 1, dy: 1 } }])).toBeUndefined();
-    const vm = { edges: [{ id: e0.id, derived: true }] } as unknown as ViewModel;
-    expect(applyEdgeLayout(base, [{ id: e0.id, label: { dx: 1, dy: 1 }, points: ok }], vm)).toBeUndefined();
     expect(applyEdgeLayout(base, [{ id: e0.id, label: { dx: 1, dy: 1 } }], { edges: [{ id: e0.id, fixed: true }] } as unknown as ViewModel)).toBeUndefined();
   });
   it("is a no-op for a patch that only differs below the stored precision", () => {

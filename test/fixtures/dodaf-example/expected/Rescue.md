@@ -15,29 +15,29 @@
 
 ## AV-2 Integrated Dictionary
 
-| Name | Kind | Definition |
-| --- | --- | --- |
-| caller | Performer | Person who reports the incident. |
-| CallSystem | Part |  |
-| callSystem | System (resource performer) | Records calls. |
-| DispatchCapability | Capability | Assign the nearest team. |
-| DispatchCenter | Organization | Takes calls and assigns teams. |
-| dispatcher | Performer | Person who assigns the team. |
-| FieldDivision | Organization | Teams that go out. |
-| HandleIncident | Operational Activity | Receive, dispatch and resolve an incident. |
-| IncidentReport | Data item |  |
-| incidentReport | Resource Flow (OV-2) | The report that moves between performers. |
-| iso22320 | Standard | Emergency management standard. |
-| LocateCapability | Capability | Find the position of the caller. |
-| MapSystem | Part |  |
-| mapSystem | System (resource performer) | Shows positions. |
-| RecordCall | System Function (SV-4) | Store the call details. |
-| Rescue | Architectural Description (AV-1) | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |
-| RescueCapability | Capability | Recover people in distress quickly. |
-| RescueService | Organization | The regional rescue service. |
-| responder | Performer | Person who reaches the incident. |
-| ShowPosition | System Function (SV-4) | Display the caller position. |
-| Team1 | Organization | First response team. |
+| Name | Kind | Definition | Attributes |
+| --- | --- | --- | --- |
+| caller | Performer | Person who reports the incident. |  |
+| CallSystem | Part |  |  |
+| callSystem | System (resource performer) | Records calls. |  |
+| DispatchCapability | Capability | Assign the nearest team. |  |
+| DispatchCenter | Organization | Takes calls and assigns teams. |  |
+| dispatcher | Performer | Person who assigns the team. |  |
+| FieldDivision | Organization | Teams that go out. |  |
+| HandleIncident | Operational Activity | Receive, dispatch and resolve an incident. |  |
+| IncidentReport | Data item |  | id : String<br>location : String<br>notes : String |
+| incidentReport | Resource Flow (OV-2) | The report that moves between performers. |  |
+| iso22320 | Standard | Emergency management standard. |  |
+| LocateCapability | Capability | Find the position of the caller. |  |
+| MapSystem | Part |  |  |
+| mapSystem | System (resource performer) | Shows positions. |  |
+| RecordCall | System Function (SV-4) | Store the call details. |  |
+| Rescue | Architectural Description (AV-1) | A small search and rescue coordination architecture. Dispatch hears of an incident and sends a rescue team. |  |
+| RescueCapability | Capability | Recover people in distress quickly. |  |
+| RescueService | Organization | The regional rescue service. |  |
+| responder | Performer | Person who reaches the incident. |  |
+| ShowPosition | System Function (SV-4) | Display the caller position. |  |
+| Team1 | Organization | First response team. |  |
 
 ## CV-1 Vision
 

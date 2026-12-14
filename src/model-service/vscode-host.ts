@@ -11,6 +11,7 @@ import { makeSourceMapper } from "../diagram/resolve.js";
 import { writeDiagramFile } from "../diagram/write-uri.js";
 import { uriKey } from "../workspace/uri-key.js";
 import type { WorkspaceModel } from "../workspace/workspace-model.js";
+import type { ModelReader } from "../model/index.js";
 import type { DiagramChange } from "./diagram-changes.js";
 import { libraryFolderUris } from "../tree/filters.js";
 import { makeExcludeFilter } from "../workspace/exclude.js";
@@ -25,6 +26,7 @@ const nameOf = (uri: string) => decodeURIComponent(uri.split(/[?#]/, 1)[0]!.spli
 
 export class VsCodeModelHost implements ModelHost {
   readonly index;
+  private readonly serverReader: boolean;
   /** Set by the extension once the service exists (undo entries call back into it). */
   service?: ModelService;
   /** With `sysml.core` rust: the server's edit planner (`model/plan`); the plans it returns are applied by `applyAndSave`. */
@@ -33,6 +35,19 @@ export class VsCodeModelHost implements ModelHost {
   serverText?: (uri: string) => string | undefined;
   planText(uri: string): string | undefined {
     return this.planner ? this.serverText?.(uri) : undefined;
+  }
+  async catchUp(uris: readonly string[]): Promise<void> {
+    if (!this.planner || !this.serverText) return;
+    const end = Date.now() + 5000;
+    for (const u of new Set(uris)) {
+      if (!u.endsWith(".sysml") && !u.endsWith(".kerml")) continue;
+      while (Date.now() < end) {
+        const want = await this.currentText(u);
+        if (want === undefined || this.serverText(u) === undefined || this.serverText(u) === want) break;
+        await new Promise((r) => setTimeout(r, 25));
+      }
+    }
+    await this.reader.settled();
   }
   /** Plans made by the TypeScript planner while the Rust core is on (there must be none). */
   localPlans: string[] = [];
@@ -50,17 +65,30 @@ export class VsCodeModelHost implements ModelHost {
     private readonly files: DiagramFiles,
     private readonly log: (m: string) => void = () => {},
     private readonly logger: Logger = noopLogger,
+    /** What the host reads (the server's model with `sysml.core` rust); writes go to the TypeScript index. */
+    readonly reader: ModelReader = model.index,
   ) {
     this.index = model.index;
+    this.serverReader = reader !== model.index;
   }
 
   async sync(): Promise<void> {
+    // With a server reader (sysml.core rust) the model follows the editors through document sync: wait for it, and leave the TypeScript index (which this would build) alone.
+    if (this.serverReader) {
+      await this.reader.settled();
+      return;
+    }
     for (const d of vscode.workspace.textDocuments) {
       if (d.isClosed || d.uri.scheme !== "file" || !d.uri.path.toLowerCase().endsWith(".sysml")) continue;
       const key = uriKey(d.uri);
       if (this.index.getDocument(key)) this.index.setDocument(key, d.getText());
     }
     await this.index.settled();
+  }
+
+  /** With a server reader: the next `sync()` waits until the server's model has (or has dropped) this file. */
+  private expectFile(uri: string, present: boolean): void {
+    (this.reader as { expectFiles?(created: string[], removed: string[]): void }).expectFiles?.(present ? [uri] : [], present ? [] : [uri]);
   }
 
   async currentText(uri: string): Promise<string | undefined> {
@@ -207,7 +235,9 @@ export class VsCodeModelHost implements ModelHost {
     }
     for (const f of files) {
       await vscode.workspace.fs.writeFile(vscode.Uri.parse(f.uri), encoder.encode(f.text));
-      this.index.setDocument(f.uri, f.text);
+      this.expectFile(f.uri, true);
+      // With a server reader the Rust server learns of the file from the file watcher; the TypeScript index is not built.
+      if (!this.serverReader) this.index.setDocument(f.uri, f.text);
     }
   }
 
@@ -218,7 +248,8 @@ export class VsCodeModelHost implements ModelHost {
       } catch (e) {
         this.log(`removing ${uri} failed: ${String(e)}`);
       }
-      this.index.removeDocument(uri);
+      this.expectFile(uri, false);
+      if (!this.serverReader) this.index.removeDocument(uri);
     }
   }
 
@@ -284,6 +315,8 @@ export async function showFailure(f: OpFailure, logger?: Logger): Promise<void> 
   if (f.goToError) actions.push("Go to error");
   if (f.goToDefinition) actions.push("Go to Definition");
   reportMessage("warning", f.reason);
+  // A message with no action is not waited for: an unanswered toast must not hold the edit (or the diagram intent) that failed.
+  if (!actions.length) { void vscode.window.showWarningMessage(f.reason); return; }
   const pick = await vscode.window.showWarningMessage(f.reason, ...actions);
   const spot = pick === "Go to error" ? f.goToError : pick === "Go to Definition" ? f.goToDefinition : undefined;
   if (!spot) return;

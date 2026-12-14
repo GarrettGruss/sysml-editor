@@ -1,7 +1,7 @@
 /** The VS Code side of the diagram commands: tree actions, "New Diagram…", pickers and the diagram file watcher. */
 import * as vscode from "vscode";
 import { registerCommand } from "../command-events.js";
-import type { Element } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import { isLibraryUri } from "../model/index.js";
 import type { ModelNode } from "../tree/tree-model.js";
 import { resolveNode } from "../tree/tree-model.js";
@@ -96,21 +96,26 @@ export class DiagramFiles implements vscode.Disposable {
 
 export interface DiagramCommandDeps {
   model: WorkspaceModel;
+  /** What the commands read; with `sysml.core` rust the server's model, so no TypeScript index is built. */
+  reader?: { readonly ready: Promise<void>; readonly index: ModelReader };
   diagrams: DiagramEditorProvider;
   files: DiagramFiles;
 }
+
+const readIndex = (deps: DiagramCommandDeps): ModelReader => deps.reader?.index ?? deps.model.index;
+const readReady = (deps: DiagramCommandDeps): Promise<void> => deps.reader?.ready ?? deps.model.ready;
 
 /** Elements for a command invoked from the tree (clicked node plus the multi-selection), or chosen from a picker when invoked from the palette. */
 function elementsOf(deps: DiagramCommandDeps, clicked?: ModelNode, selected?: readonly ModelNode[]): Element[] {
   const nodes = selected?.length ? selected : clicked ? [clicked] : [];
   return nodes.flatMap((n) => {
-    const el = resolveNode(deps.model.index, n);
+    const el = resolveNode(readIndex(deps), n);
     return el ? [el] : [];
   });
 }
 
 async function pickElement(deps: DiagramCommandDeps, title: string): Promise<Element | undefined> {
-  const items = listElements(deps.model.index).map((e) => ({ label: e.name!, description: e.qualifiedName!, detail: e.kind, element: e }));
+  const items = listElements(readIndex(deps)).map((e) => ({ label: e.name!, description: e.qualifiedName!, detail: e.kind, element: e }));
   return (await deps.diagrams.ui.pick(items, { title, placeHolder: "Type the name of a model element", matchOnDescription: true }))?.element;
 }
 
@@ -131,11 +136,11 @@ export function diagramTargetFolder(element: Element): { dir: vscode.Uri; folder
  * Nothing is written until the user saves; the intended path is next to the element's file.
  */
 export async function newDiagram(deps: DiagramCommandDeps, arg?: ModelNode | vscode.Uri): Promise<vscode.Uri | undefined> {
-  await deps.model.ready;
+  await readReady(deps);
   let element: Element | undefined;
   const fileUri = arg instanceof vscode.Uri ? uriKey(arg) : arg && arg.kind === "file" ? arg.uri : undefined;
   if (fileUri !== undefined) {
-    const found = fileRoots(deps.model.index, fileUri);
+    const found = fileRoots(readIndex(deps), fileUri);
     if (!found.ok) {
       void showWarning(`New Diagram: ${found.reason}`);
       return undefined;
@@ -143,7 +148,7 @@ export async function newDiagram(deps: DiagramCommandDeps, arg?: ModelNode | vsc
     element = found.roots.length === 1
       ? found.roots[0]
       : (await deps.diagrams.ui.pick(found.roots.map((e) => ({ label: e.name!, description: e.kind, detail: e.qualifiedName!, element: e })), { title: "New Diagram: choose the root", placeHolder: "Which element is the diagram of?" }))?.element;
-  } else element = arg && !(arg instanceof vscode.Uri) ? resolveNode(deps.model.index, arg) : await pickElement(deps, "New Diagram from Element");
+  } else element = arg && !(arg instanceof vscode.Uri) ? resolveNode(readIndex(deps), arg) : await pickElement(deps, "New Diagram from Element");
   if (!element) return undefined;
   if (element.qualifiedName === undefined) {
     void showWarning("A diagram needs a named element as its root.");
@@ -167,18 +172,18 @@ export async function newDiagram(deps: DiagramCommandDeps, arg?: ModelNode | vsc
   }
   const name = uniqueFileName(defaultDiagramFileName(element.name ?? "diagram"), (n) => taken.has(n));
   const uri = vscode.Uri.joinPath(dir, name);
-  const doc: DiagramDocument = createDiagram(deps.model.index, element.qualifiedName, kind, { sourceOf: makeSourceMapper(folder?.uri.toString()) });
+  const doc: DiagramDocument = createDiagram(readIndex(deps), element.qualifiedName, kind, { sourceOf: makeSourceMapper(folder?.uri.toString()) });
   await deps.diagrams.openNew(uri, serializeDiagram(doc));
   return uri;
 }
 
 /** "Show in Diagram": the diagram files that show the element; pick one, open it and select the node. */
 export async function showInDiagram(deps: DiagramCommandDeps, node?: ModelNode): Promise<void> {
-  await Promise.all([deps.model.ready, deps.files.ready]);
-  const element = node ? resolveNode(deps.model.index, node) : await pickElement(deps, "Show Element in Diagram");
+  await Promise.all([readReady(deps), deps.files.ready]);
+  const element = node ? resolveNode(readIndex(deps), node) : await pickElement(deps, "Show Element in Diagram");
   if (!element) return;
   const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
-  const hits = deps.files.index.showing(element, deps.model.index, sourceOf, deps.diagrams.openDocuments());
+  const hits = deps.files.index.showing(element, readIndex(deps), sourceOf, deps.diagrams.openDocuments());
   if (!hits.length) {
     void showInfo(`No diagram shows ${element.qualifiedName ?? element.name ?? "this element"}.`);
     return;
@@ -194,11 +199,11 @@ export async function showInDiagram(deps: DiagramCommandDeps, node?: ModelNode):
  * (after confirming; only the .sysmld file is removed, never the model).
  */
 export async function shownInList(deps: DiagramCommandDeps, node?: ModelNode): Promise<void> {
-  await Promise.all([deps.model.ready, deps.files.ready]);
-  const element = node ? resolveNode(deps.model.index, node) : await pickElement(deps, "Shown In");
+  await Promise.all([readReady(deps), deps.files.ready]);
+  const element = node ? resolveNode(readIndex(deps), node) : await pickElement(deps, "Shown In");
   if (!element) return;
   const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
-  const hits = shownIn(deps.model.index, element, deps.files.index.entries(sourceOf, deps.diagrams.openDocuments()));
+  const hits = shownIn(readIndex(deps), element, deps.files.index.entries(sourceOf, deps.diagrams.openDocuments()));
   const name = element.qualifiedName ?? element.name ?? "this element";
   if (!hits.length) return void showInfo(`No diagram or table shows ${name}.`);
   const items = hits.map((h) => ({ label: h.kind === "diagram" ? vscode.workspace.asRelativePath(vscode.Uri.parse(h.key)) : `Requirements table of ${h.scope}`, description: h.kind, hit: h }));

@@ -4,6 +4,8 @@
  * import, no DOM.
  */
 import type { Element } from "../model/types.js";
+import { inheritedMembers } from "../model/inherited.js";
+import type { ModelReader } from "../model/index.js";
 
 export const DEFINITION_KINDS = ["package", "part def", "port def", "attribute def", "item def", "action def", "state def", "requirement def", "verification def", "use case def"];
 export const USAGE_KINDS = ["part", "port", "attribute", "item", "action", "state", "requirement", "verification", "use case"];
@@ -41,14 +43,25 @@ export function allowedChildKinds(owner: Element): string[] {
   if (isActionOwner(owner)) return [...USAGE_KINDS, ...CONTROL_KINDS, ...PSEUDO_KINDS];
   if (isStateOwner(owner)) return [...USAGE_KINDS, ...PSEUDO_KINDS];
   if (isUseCaseOwner(owner)) return [...USAGE_KINDS, ...CASE_MEMBER_KINDS, ...portions];
-  return [...USAGE_KINDS, ...(isPartOwner(owner) ? [EXHIBIT_KIND] : []), ...(isRequirementOwner(owner) ? REQUIREMENT_PART_KINDS : []), ...portions];
+  return [...USAGE_KINDS, ...(isPartOwner(owner) ? [EXHIBIT_KIND] : []), ...(isRequirementOwner(owner) ? [...REQUIREMENT_PART_KINDS, "subject"] : []), ...portions];
+}
+
+/** Whether `owner` has a subject: its own, or (a usage) one inherited from its definition. */
+export function hasSubject(index: ModelReader | undefined, owner: Element): boolean {
+  if (owner.members.some((m) => m.kind === "subject")) return true;
+  return index !== undefined && inheritedMembers(index, owner).some((m) => m.member.kind === "subject");
 }
 
 /** Why `kind` cannot be added to `owner`, or undefined when it can. The only check of a kind that comes from outside. */
-export function kindProblem(owner: Element, kind: unknown): string | undefined {
+export function kindProblem(owner: Element, kind: unknown, index?: ModelReader): string | undefined {
   if (typeof kind !== "string" || kind.trim() === "") return "Choose what to add.";
   const allowed = allowedChildKinds(owner);
-  if (allowed.includes(kind)) return kind === "subject" && owner.members.some((m) => m.kind === "subject") ? `${owner.kind} ${owner.name ?? ""} already has a subject; a use case has one.`.replace(/\s+/g, " ") : undefined;
+  if (allowed.includes(kind)) {
+    if (kind !== "subject" || !hasSubject(index, owner)) return undefined;
+    const name = `${owner.kind}${owner.name !== undefined ? ` '${owner.name}'` : ""}`;
+    if (owner.members.some((m) => m.kind === "subject")) return `${name} already has a subject; ${isRequirementOwner(owner) ? "a requirement" : "a use case"} has one.`;
+    return `${name} inherits a subject from its definition; change the definition.`;
+  }
   const where = `${owner.kind}${owner.name !== undefined ? ` '${owner.name}'` : ""}`;
   return allowed.length ? `A ${kind.length > 40 ? "kind of element" : `'${kind}'`} cannot be added to ${where}. Allowed: ${allowed.join(", ")}.` : `A ${owner.kind} cannot have members.`;
 }

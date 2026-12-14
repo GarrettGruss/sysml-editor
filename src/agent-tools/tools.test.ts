@@ -118,6 +118,40 @@ describe("sysml_get_element_tree", () => {
     ]);
     expect(unnamed[0].name).toBeUndefined();
   });
+  it("summarizes unnamed statements and lists applied metadata", () => {
+    const c = setup({
+      "rich.sysml": `package R {
+  metadata def Tag { attribute text : ScalarValues::String; }
+  metadata def Cap;
+  requirement def Req1;
+  item def Fuel;
+  part def A { port p1; port p2; }
+  #Cap part a : A { @Tag { text = "x"; } }
+  part sys {
+    part x : A;
+    part y : A;
+    connect x.p1 to y.p2;
+    flow of Fuel from x.p1 to y.p2;
+    satisfy Req1 by sys;
+    allocate x to y;
+    bind x.p1 = y.p2;
+  }
+}`,
+    });
+    const { nodes } = ok(run(c, "sysml_get_element_tree", { root: "R", depth: 3 }));
+    const byName = (n: string) => nodes[0].children.find((k: any) => k.name === n);
+    expect(byName("a").metadata).toEqual(["Cap", "Tag"]);
+    expect(byName("b")).toBeUndefined();
+    const stmts = byName("sys").children.filter((k: any) => k.qualifiedName === undefined);
+    expect(stmts.map((k: any) => k.summary)).toEqual([
+      "connect x.p1 to y.p2",
+      "flow of Fuel from x.p1 to y.p2",
+      "satisfy Req1 by sys",
+      "allocate x to y",
+      "bind x.p1 = y.p2",
+    ]);
+    expect(stmts[1].items).toEqual(["Fuel"]);
+  });
   it("returns library content only when root names it", () => {
     const { nodes } = ok(run(ctx(), "sysml_get_element_tree", { root: "Lib" }));
     expect(nodes[0].qualifiedName).toBe("Lib");

@@ -120,6 +120,27 @@ fn metadata_name(body: &str) -> Option<&str> {
     (n > 0).then(|| &rest[..n])
 }
 
+/// The metadata tags an element's own text names: its `#Name` prefixes, or for a `@Name { ... }` /
+/// `metadata Name` member the definition it names. The client resolves tags only through the model
+/// dump's `resolved` table, so the dump asks the resolver for these too.
+pub(crate) fn tag_names(text: &str, kind: &str) -> Vec<String> {
+    if kind == "metadata" {
+        return metadata_name(text).map(String::from).into_iter().collect();
+    }
+    let mut out = Vec::new();
+    let mut head = text;
+    while let Some(rest) = head.trim_start().strip_prefix('#') {
+        let rest = rest.trim_start();
+        let n = name_token(rest, false);
+        if n == 0 {
+            break;
+        }
+        out.push(rest[..n].to_string());
+        head = &rest[n..];
+    }
+    out
+}
+
 fn unquote(v: &str) -> String {
     let t = v.trim();
     let b = t.as_bytes();
@@ -285,6 +306,22 @@ impl<'a> Dx<'a> {
             .iter()
             .filter_map(|t| self.resolve(t, e))
             .collect()
+    }
+    /// `e`'s own documentation, or for a usage the documentation of the first definition it is typed by that has any (#587).
+    pub fn doc_or_definition(&self, e: Eid) -> String {
+        let own = self.doc(e);
+        if !own.is_empty() || !self.el(e).is_usage {
+            return own;
+        }
+        for t in self.types(e) {
+            if self.el(t).is_definition {
+                let d = self.doc(t);
+                if !d.is_empty() {
+                    return d;
+                }
+            }
+        }
+        String::new()
     }
     /// `a` owns `e` (at any depth, not itself).
     pub fn is_under(&self, a: Eid, e: Eid) -> bool {
@@ -571,14 +608,23 @@ impl<'a> Dx<'a> {
         attribute_in(self.text(e), attr)
     }
 
-    /// `metadataMember`: the owned `@Name { ... }` member for DoDAF definition `name`.
+    /// `metadataMembers`: the owned `@Name { ... }` members for DoDAF definition `name`.
+    pub fn metadata_members(&self, e: Eid, name: &str) -> Vec<Eid> {
+        self.p
+            .ws
+            .members(e)
+            .filter(|&m| {
+                self.el(m).kind == "metadata"
+                    && metadata_name(self.text(m))
+                        .and_then(|t| self.library_name(t, e))
+                        .is_some_and(|n| n == name)
+            })
+            .collect()
+    }
+
+    /// `metadataMember`: the first owned `@Name { ... }` member for DoDAF definition `name`.
     pub fn metadata_member(&self, e: Eid, name: &str) -> Option<Eid> {
-        self.p.ws.members(e).find(|&m| {
-            self.el(m).kind == "metadata"
-                && metadata_name(self.text(m))
-                    .and_then(|t| self.library_name(t, e))
-                    .is_some_and(|n| n == name)
-        })
+        self.metadata_members(e, name).into_iter().next()
     }
 
     /// `functionHomes`: the system of each function in `fns`.
@@ -739,6 +785,7 @@ fn reader_kind(kind: &str) -> &str {
         "attribute def" | "attribute" => "Attribute",
         "port def" | "port" => "Port",
         "requirement def" | "requirement" => "Requirement",
+        "flow" => "Flow",
         k => k,
     }
 }
@@ -790,6 +837,27 @@ pub(super) fn build_av1(d: &Dx, root: Eid) -> Table {
     }
 }
 
+/// A data item's own attributes, one `name : Type` per line (#578); empty for other elements.
+fn attributes_of(d: &Dx, e: Eid) -> String {
+    if !matches!(d.kind(e), "item def" | "item") {
+        return String::new();
+    }
+    d.members(e)
+        .into_iter()
+        .filter(|&m| d.kind(m) == "attribute" && d.name(m).is_some())
+        .map(|m| {
+            let n = d.name(m).unwrap_or("");
+            let t = &d.el(m).types;
+            if t.is_empty() {
+                n.to_string()
+            } else {
+                format!("{n} : {}", t.join(", "))
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 pub(super) fn build_av2(d: &Dx, root: Eid) -> Table {
     let all = d.descendants(root);
     let listed: HashSet<Eid> = all
@@ -825,6 +893,13 @@ pub(super) fn build_av2(d: &Dx, root: Eid) -> Table {
                         .any(|t| d.resolve(t, u) == Some(e))
             })
     };
+    // Untagged flows owned by a part or part def (system-level flows) are listed like the tagged ones (#584).
+    let system_flow = |e: Eid| -> bool {
+        d.kind(e) == "flow"
+            && d.name(e).is_some()
+            && d.owner(e)
+                .is_some_and(|o| matches!(d.kind(o), "part def" | "part"))
+    };
     let scaffold: HashSet<Eid> = all.iter().copied().filter(|&e| wiring(e)).collect();
     let mut els: Vec<Eid> = all
         .iter()
@@ -838,7 +913,8 @@ pub(super) fn build_av2(d: &Dx, root: Eid) -> Table {
                         && (k == "requirement def"
                             || k == "item def"
                             || k == "part def"
-                            || (k == "requirement" && !typed_by_listed(e)))))
+                            || (k == "requirement" && !typed_by_listed(e))
+                            || system_flow(e))))
         })
         .collect();
     let mut count: HashMap<String, usize> = HashMap::new();
@@ -863,7 +939,7 @@ pub(super) fn build_av2(d: &Dx, root: Eid) -> Table {
     let rows = els
         .iter()
         .map(|&e| {
-            let doc = d.doc(e);
+            let doc = d.doc_or_definition(e);
             if doc.is_empty() && !d.dodaf_names(e).is_empty() {
                 gaps.push(Gap::new(
                     "AV-2",
@@ -877,11 +953,11 @@ pub(super) fn build_av2(d: &Dx, root: Eid) -> Table {
             } else {
                 k
             };
-            vec![shown(e), k, doc]
+            vec![shown(e), k, doc, attributes_of(d, e)]
         })
         .collect();
     Table {
-        columns: cols(&["Name", "Kind", "Definition"]),
+        columns: cols(&["Name", "Kind", "Definition", "Attributes"]),
         rows,
         gaps,
     }
@@ -912,7 +988,7 @@ pub(super) fn build_cv1(d: &Dx, root: Eid) -> Table {
     let rows = ordered
         .iter()
         .map(|&c| {
-            let doc = d.doc(c);
+            let doc = d.doc_or_definition(c);
             let vision = d
                 .metadata_member(c, "Vision")
                 .and_then(|m| d.attribute_value(m, "text"))
@@ -975,6 +1051,9 @@ fn walk_tree(
             if let Some(df) = def {
                 doc = d.doc(df);
             }
+        }
+        if doc.is_empty() {
+            doc = d.doc_or_definition(e);
         }
         if doc.is_empty() {
             gaps.push(Gap::new(

@@ -1,7 +1,7 @@
 /** OV-4 and OV-5a as indented trees (D78). No `vscode` import. */
-import type { Element, ModelIndex } from "../../model/index.js";
+import type { Element, ModelReader } from "../../model/index.js";
 import type { Gap, Table } from "../render.js";
-import { annotated, descendants, doc, dodafNames, isElementLike, label } from "./common.js";
+import { annotated, descendants, doc, docOrDefinition, dodafNames, isElementLike, label } from "./common.js";
 
 const INDENT = "  ";
 
@@ -9,12 +9,12 @@ const INDENT = "  ";
  * Walk containment from `tops`. `child` says which members belong in the tree. A usage's definition
  * is expanded once per path, so a definition that contains itself terminates.
  */
-function walk(index: ModelIndex, tops: Element[], child: (e: Element) => boolean, view: string, gaps: Gap[]): string[][] {
+function walk(index: ModelReader, tops: Element[], child: (e: Element) => boolean, view: string, gaps: Gap[]): string[][] {
   const rows: string[][] = [];
   const emit = (e: Element, depth: number, path: Set<Element>): void => {
     // A usage typed by a tagged definition is shown as that definition, its own name in parentheses (#228).
     const def = view === "OV-5a" && e.isUsage ? e.typeNames.map((t) => index.resolve(t, e)).find((x) => x?.isDefinition && dodafNames(index, x).length > 0) : undefined;
-    const d = doc(e) || (def ? doc(def) : "");
+    const d = doc(e) || (def ? doc(def) : "") || docOrDefinition(index, e);
     if (!d) gaps.push({ view, element: label(e), message: "element has no documentation" });
     const typed = view === "OV-4" && e.isUsage && e.name && e.typeNames.length > 0 ? `${e.name} : ${e.typeNames.join(", ")}` : undefined;
     const name = typed ?? (def && e.name && def.name !== e.name ? `${def.name} (${e.name})` : (def?.name ?? e.name ?? e.kind));
@@ -34,7 +34,7 @@ function walk(index: ModelIndex, tops: Element[], child: (e: Element) => boolean
   return rows;
 }
 
-function topsOf(index: ModelIndex, root: Element, names: string[]): Element[] {
+function topsOf(index: ModelReader, root: Element, names: string[]): Element[] {
   const all = [...new Set(names.flatMap((n) => annotated(index, root, n)))];
   const set = new Set(all);
   const nested = (e: Element): boolean => {
@@ -44,10 +44,10 @@ function topsOf(index: ModelIndex, root: Element, names: string[]): Element[] {
   return all.filter((e) => !nested(e));
 }
 
-const typeOf = (index: ModelIndex, e: Element): Element[] => e.typeNames.map((t) => index.resolve(t, e)).filter((d): d is Element => !!d);
+const typeOf = (index: ModelReader, e: Element): Element[] => e.typeNames.map((t) => index.resolve(t, e)).filter((d): d is Element => !!d);
 
 /** OV-4: `@Organization` elements and what they contain: nested organizations and performers (tagged, or typed by a tagged definition). */
-export function buildOv4(index: ModelIndex, root: Element): Table {
+export function buildOv4(index: ModelReader, root: Element): Table {
   const gaps: Gap[] = [];
   // Model order, not alphabetical (#259).
   const order = descendants(root);
@@ -57,7 +57,7 @@ export function buildOv4(index: ModelIndex, root: Element): Table {
 }
 
 /** OV-5a: `@OperationalActivity` trees; nested actions are children. Capabilities belong to CV-1, not here. */
-export function buildOv5a(index: ModelIndex, root: Element): Table {
+export function buildOv5a(index: ModelReader, root: Element): Table {
   const gaps: Gap[] = [];
   const rows = walk(index, topsOf(index, root, ["OperationalActivity"]), (e) => !dodafNames(index, e).includes("Capability") && (e.kind.includes("action") || dodafNames(index, e).length > 0), "OV-5a", gaps);
   return { columns: ["Level", "Activity", "Description"], rows, gaps };

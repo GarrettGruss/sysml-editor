@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ServerIndex, type DocumentsResult, type ServerDocumentDto, type ServerElementDto } from "./server-index.js";
+import { SERVER_NOT_READY, ServerIndex, type DocumentsResult, type ServerDocumentDto, type ServerElementDto } from "./server-index.js";
 import type { ModelChanged } from "./model-requests.js";
 import { rootNodes, childNodes, nodeInfo, resolveNode } from "../tree/tree-model.js";
 import { inheritedMembers } from "../model/index.js";
@@ -100,6 +100,90 @@ describe("ServerIndex", () => {
   });
 });
 
+describe("ServerIndex expected files", () => {
+  const extra: ServerDocumentDto = { ...a(), uri: "file:///w/new.sysml" };
+  it("settled waits until a created file is in the server's model, and a removed one is gone", async () => {
+    let docs = [lib, a()];
+    const f = fake(() => docs);
+    const ix = new ServerIndex(f.source, opts);
+    await ix.ready;
+    ix.expectFiles(["file:///w/new.sysml"], []);
+    let done = false;
+    const s = ix.settled().then(() => (done = true));
+    await new Promise((r) => setTimeout(r, 80));
+    expect(done).toBe(false);
+    // The server learns of the file (its watcher) and announces it.
+    docs = [lib, a(), extra];
+    f.fire({ revision: 2, changed: ["file:///w/new.sysml"], affected: [] });
+    await s;
+    expect(ix.getDocument("file:///w/new.sysml")).toBeDefined();
+    ix.expectFiles([], ["file:///w/new.sysml"]);
+    docs = [lib, a()];
+    let gone = false;
+    const s2 = ix.settled().then(() => (gone = true));
+    await new Promise((r) => setTimeout(r, 60));
+    expect(gone).toBe(false);
+    f.fire({ revision: 3, changed: ["file:///w/new.sysml"], affected: [] });
+    await s2;
+    expect(ix.getDocument("file:///w/new.sysml")).toBeUndefined();
+  });
+
+  it("gives up after the timeout so an edit is never blocked", async () => {
+    const f = fake(() => [lib, a()]);
+    const ix = new ServerIndex(f.source, opts);
+    await ix.ready;
+    ix.expectFiles(["file:///w/never.sysml"], []);
+    await ix.settled(100);
+    await ix.settled(100);
+  });
+});
+
+describe("ServerIndex disk check", () => {
+  it("settled(verifyDisk) waits for the server to hold a file changed on disk that no watcher reported", async () => {
+    let docs = [lib, a()];
+    const f = fake(() => docs);
+    let disk = "package A { }";
+    const ix = new ServerIndex(f.source, { ...opts, readDisk: async () => disk });
+    await ix.ready;
+    let done = false;
+    const s = ix.settled(2000, true).then(() => (done = true));
+    await new Promise((r) => setTimeout(r, 80));
+    expect(done).toBe(false);
+    docs = [lib, { ...a(), text: disk }];
+    f.fire({ revision: 2, changed: ["file:///w/a.sysml"], affected: [] });
+    await s;
+    expect(ix.getDocument("file:///w/a.sysml")!.text).toBe(disk);
+  });
+});
+
+describe("ServerIndex editor texts", () => {
+  it("settled waits until the server's model holds the text the editors hold", async () => {
+    let docs = [lib, a()];
+    const f = fake(() => docs);
+    let editor = "package A";
+    const ix = new ServerIndex(f.source, { ...opts, editorTexts: () => new Map([["file:///w/a.sysml", editor]]) });
+    await ix.ready;
+    editor = "package A { }";
+    let done = false;
+    const s = ix.settled().then(() => (done = true));
+    await new Promise((r) => setTimeout(r, 80));
+    expect(done).toBe(false);
+    docs = [lib, { ...a(), text: editor }];
+    f.fire({ revision: 2, changed: ["file:///w/a.sysml"], affected: [] });
+    await s;
+    expect(ix.getDocument("file:///w/a.sysml")!.text).toBe(editor);
+  });
+
+  it("does not wait for a document the server does not know", async () => {
+    const f = fake(() => [lib, a()]);
+    const ix = new ServerIndex(f.source, { ...opts, editorTexts: () => new Map([["file:///w/unknown.sysml", "x"]]) });
+    await ix.ready;
+    const t = Date.now();
+    await ix.settled(2000);
+    expect(Date.now() - t).toBeLessThan(500);
+  });
+});
+
 describe("ServerIndex resolution", () => {
   const b = (target: [string, number] | undefined): ServerDocumentDto => ({ uri: "file:///w/b.sysml", library: false, text: "package B", errors: [], roots: [0], elements: [
     el({ kind: "package", name: "B", qualifiedName: "B", members: [1] }),
@@ -164,5 +248,51 @@ describe("ServerIndex resolution", () => {
     f.fire({ revision: 3, changed: [], affected: ["file:///w/b.sysml"] });
     await ix.settled();
     expect(seen).toEqual([["file:///w/b.sysml"]]);
+  });
+
+  it("a document whose resolutions only moved with their target (an element inserted above) is not announced and keeps its elements", async () => {
+    let at = a();
+    let bt = b(["file:///w/a.sysml", 1]);
+    const f = fake(() => [at, bt]);
+    const ix = new ServerIndex(f.source, opts);
+    await ix.ready;
+    const before = ix.findByQualifiedName("B::p")[0];
+    const seen: string[][] = [];
+    ix.onDidChange((e) => seen.push(e.uris));
+    // A new element first in A: Car moves from index 1 to 2, and B's resolution follows it.
+    const shifted = a(" ");
+    shifted.elements = [shifted.elements[0]!, el({ kind: "part def", name: "New", qualifiedName: "A::New", owner: 0 }), ...shifted.elements.slice(1)].map((e, i) =>
+      i === 0 ? { ...e, members: [1, 2, 3] }
+      : i >= 2 ? { ...e, owner: e.owner === 0 ? 0 : 2, members: e.members.map((m) => m + 1), resolved: Object.fromEntries(Object.entries(e.resolved).map(([k, [u, x]]) => [k, [u, u.includes("a.sysml") ? x + 1 : x]])) as Record<string, [string, number]> }
+      : e);
+    at = shifted;
+    bt = b(["file:///w/a.sysml", 2]);
+    f.fire({ revision: 2, changed: ["file:///w/a.sysml"], affected: ["file:///w/b.sysml"] });
+    await ix.settled();
+    expect(seen).toEqual([["file:///w/a.sysml"]]);
+    expect(ix.findByQualifiedName("B::p")[0]).toBe(before);
+    expect(ix.resolve("A::Car", before!)?.qualifiedName).toBe("A::Car");
+  });
+
+  it("recovers when the server comes up after the first load gave up", async () => {
+    let up = false;
+    const f = fake(() => [lib, a()]);
+    const source = { ...f.source, request: <T>(m: string, p: unknown): Promise<T> => (up ? f.source.request<T>(m, p) : Promise.reject(new Error("connection refused"))) };
+    const ix = new ServerIndex(source, { ...opts, retries: 3, retryDelayMs: 1 });
+    await expect(ix.whenReady()).rejects.toThrow(SERVER_NOT_READY);
+    await expect(ix.ready).rejects.toThrow(SERVER_NOT_READY);
+    expect(ix.uris()).toEqual([]);
+    up = true;
+    f.fire({ revision: 1, changed: ["file:///w/a.sysml"], affected: [] } as ModelChanged);
+    await ix.whenReady();
+    expect(rootNodes(ix).map((n) => nodeInfo(ix, n)?.label)).toEqual(["A"]);
+    // Without a notification: the next call after recovery loads by itself.
+    const g = fake(() => [lib, a()]);
+    let up2 = false;
+    const ix2 = new ServerIndex({ ...g.source, request: <T>(m: string, p: unknown): Promise<T> => (up2 ? g.source.request<T>(m, p) : Promise.reject(new Error("down"))) }, { ...opts, retries: 2, retryDelayMs: 1 });
+    await expect(ix2.whenReady()).rejects.toThrow(SERVER_NOT_READY);
+    up2 = true;
+    await ix2.whenReady();
+    expect(ix2.uris().length).toBe(2);
   });
 });

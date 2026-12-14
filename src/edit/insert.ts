@@ -1,4 +1,4 @@
-import { inheritedMembers, quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { inheritedMembers, quoteName, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { SYSML_KEYWORDS } from "../model/keywords.js";
 import { insertDecls, type EditsResult, type InsertPosition } from "./body.js";
 import { checkElement, describeElement } from "./guard.js";
@@ -121,7 +121,7 @@ export function buildDeclaration(
  * them), or undefined: a sibling in any declaration of the owner (a package declared in several
  * files), the other top-level elements when there is no owner, or a feature the owner inherits.
  */
-export function nameClash(index: ModelIndex, owner: Element | undefined, names: readonly (string | undefined)[], ignore?: Element): string | undefined {
+export function nameClash(index: ModelReader, owner: Element | undefined, names: readonly (string | undefined)[], ignore?: Element): string | undefined {
   const wanted = names.filter((n): n is string => n !== undefined);
   const taken = (m: Element) => m !== ignore && m.kind !== "import" && m.kind !== "expose";
   if (!owner) {

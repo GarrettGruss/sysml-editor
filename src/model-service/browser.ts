@@ -1,5 +1,5 @@
 /** The model browser (design D109): a quick-pick tree over the model index. `vscode`-free; the quick pick itself is injected. */
-import { isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
+import { isLibraryUri, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 
 export interface BrowserItem {
   label: string;
@@ -24,7 +24,7 @@ export type BrowsePick = (items: readonly BrowserItem[], o: { title: string; pla
 const named = (e: Element): boolean => e.name !== undefined && e.kind !== "import";
 
 /** The elements shown at the top: roots of every non-library document (and library ones on request), packages of the same name merged. */
-function rootsOf(index: ModelIndex, library: boolean): Element[] {
+function rootsOf(index: ModelReader, library: boolean): Element[] {
   const out: Element[] = [];
   const seen = new Set<string>();
   for (const uri of index.uris()) {
@@ -39,21 +39,21 @@ function rootsOf(index: ModelIndex, library: boolean): Element[] {
 }
 
 /** Members shown under `parent` (those of every declaration of a package split over files). */
-function childrenOf(index: ModelIndex, parent: Element): Element[] {
+function childrenOf(index: ModelReader, parent: Element): Element[] {
   const same = parent.qualifiedName !== undefined ? index.findByQualifiedName(parent.qualifiedName).filter((e) => e.kind === parent.kind) : [parent];
   const list = same.length ? same : [parent];
   return list.flatMap((p) => p.members).filter(named).sort((a, b) => a.name!.localeCompare(b.name!));
 }
 
 /** Whether `e`, or something below it, can be chosen (bounded by the depth). */
-function holds(index: ModelIndex, e: Element, accept: (x: Element) => boolean, depth = 0): boolean {
+function holds(index: ModelReader, e: Element, accept: (x: Element) => boolean, depth = 0): boolean {
   if (accept(e)) return true;
   if (depth > 6) return false;
   return childrenOf(index, e).some((c) => holds(index, c, accept, depth + 1));
 }
 
 /** The rows of one level: `parent` undefined is the top. A container offers `Select` for itself first when it can be chosen. */
-export function browserLevel(index: ModelIndex, parent: Element | undefined, o: Pick<BrowseOptions, "accept" | "library">): BrowserItem[] {
+export function browserLevel(index: ModelReader, parent: Element | undefined, o: Pick<BrowseOptions, "accept" | "library">): BrowserItem[] {
   const rows: BrowserItem[] = [];
   if (parent) {
     rows.push({ label: "$(arrow-up) Up", description: parent.owner ? (parent.owner.qualifiedName ?? parent.owner.name ?? "") : "top of the model", action: "up" });
@@ -69,7 +69,7 @@ export function browserLevel(index: ModelIndex, parent: Element | undefined, o: 
 }
 
 /** Browse the model level by level until the user selects an element or cancels. */
-export async function browseModel(index: ModelIndex, pick: BrowsePick, o: BrowseOptions): Promise<Element | undefined> {
+export async function browseModel(index: ModelReader, pick: BrowsePick, o: BrowseOptions): Promise<Element | undefined> {
   let at: Element | undefined;
   for (let guard = 0; guard < 200; guard++) {
     const rows = browserLevel(index, at, o);

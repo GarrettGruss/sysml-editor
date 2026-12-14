@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { quickBarItems } from "../../diagram/palette.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
-import { endProblem, freeRoute, facingSide, ghostRoute, handleBoxesOf, handleRelation, hasHandles, inHandleZone, sideAt, sidePoint } from "./connect.js";
+import { endProblem, freeRoute, facingSide, ghostRoute, handleBoxesOf, handleOwner, handleRelation, hasHandles, inHandleZone, sideAt, sidePoint } from "./connect.js";
 import { isOrthogonal } from "./routing.js";
 
 const node = (id: string, shape: VmNode["shape"], extra: Partial<VmNode> = {}): VmNode => ({ id, shape, label: id, resolved: true, ...extra });
@@ -99,5 +99,19 @@ describe("quick-connect hover zone (D141)", () => {
   test("ends beyond the handle squares", () => {
     expect(inHandleZone(box, { x: 100 + 80 + 21, y: 120 }, 10)).toBe(false);
     expect(inHandleZone(box, { x: 140, y: 100 - 21 }, 10)).toBe(false);
+  });
+});
+
+describe("handle owner", () => {
+  const nested = vm("actionFlow", [node("outer", "action"), node("inner", "action", { parent: "outer" })]);
+  test("hover over a nested action gives it the handles, not its container", () => {
+    expect(handleOwner(nested, undefined, "inner", false)).toBe("inner");
+    expect(handleOwner(nested, "outer", "inner", true)).toBe("inner");
+  });
+  test("the container keeps them over itself, and the child keeps them over the container's handle zone", () => {
+    expect(handleOwner(nested, "outer", "outer", true)).toBe("outer");
+    expect(handleOwner(nested, "inner", "outer", true)).toBe("inner");
+    expect(handleOwner(nested, "inner", undefined, true)).toBe("inner");
+    expect(handleOwner(nested, "inner", "outer", false)).toBe("outer");
   });
 });

@@ -640,7 +640,16 @@ pub fn serialize_v1(doc: &Value) -> String {
     let out = ordered(
         top,
         &[
-            "version", "kind", "root", "sources", "nodes", "edges", "frame", "banner", "style",
+            "version",
+            "kind",
+            "root",
+            "sources",
+            "nodes",
+            "edges",
+            "derivedEdges",
+            "frame",
+            "banner",
+            "style",
         ],
         &|k, v| match k {
             "sources" => {

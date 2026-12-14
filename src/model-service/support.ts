@@ -3,7 +3,8 @@ import { referencesAfterDelete } from "../edit/delete.js";
 import { nameClash } from "../edit/insert.js";
 import { describeDependents } from "../edit/behavior.js";
 import type { SourceLocation } from "../edit/types.js";
-import { isLibraryUri, type Element, type ModelIndex } from "../model/index.js";
+import type { DeleteImpactReport } from "../edit/delete-impact.js";
+import { isLibraryUri, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { ALL_KINDS, CASE_MEMBER_KINDS, CONTROL_KINDS, PORTION_KINDS, PSEUDO_KINDS, REQUIREMENT_PART_KINDS, USAGE_KINDS } from "./kinds.js";
 
 export interface KindChoice {
@@ -15,7 +16,7 @@ const LABELS: Record<string, string> = { package: "Package" };
 export const kindLabel = (kind: string): string => LABELS[kind] ?? kind.charAt(0).toUpperCase() + kind.slice(1);
 
 /** Why `name` cannot be used for a new or renamed member of `owner`, or undefined when it is fine. */
-export function nameProblem(name: string, owner: Element | undefined, renaming?: Element, index?: ModelIndex): string | undefined {
+export function nameProblem(name: string, owner: Element | undefined, renaming?: Element, index?: ModelReader): string | undefined {
   if (name.trim() === "") return "Enter a name.";
   if (/[\u0000-\u001f\u007f]/.test(name)) return "The name must be a single line without control characters (tabs included).";
   const taken = owner?.members.find((m) => m !== renaming && m.kind !== "import" && (m.name === name || m.shortName === name));
@@ -68,6 +69,14 @@ export function deleteImpact(index: ModelIndex, el: Element): DeleteImpact {
   return { ownedMembers: own, references, unjudged, locations, statements, ...(label ? { label } : {}) };
 }
 
+/** The same summary from the server's delete-impact report (`sysml.core` rust): nothing is read from a TypeScript index. */
+export function impactFromReport(report: DeleteImpactReport, el: Element, index: ModelReader): DeleteImpact {
+  let label: string | undefined;
+  const text = el.name === undefined ? index.getDocument(el.uri)?.text.slice(el.range.start.offset, el.range.end.offset).replace(/\s+/g, " ").trim() : undefined;
+  if (text) label = text.length > 70 ? text.slice(0, 67) + "..." : text;
+  return { ownedMembers: report.direct.ownedCount ?? report.direct.ownedMembers.length, references: report.direct.danglingReferences, unjudged: report.direct.unjudged, locations: report.direct.locations, statements: report.indirect.deletedWith ?? [], ...(label ? { label } : {}) };
+}
+
 /** `file.sysml:12` for a reference location. */
 export function spot(l: SourceLocation): string {
   const base = l.uri.split(/[?#]/, 1)[0]!.split("/").pop() ?? l.uri;
@@ -102,7 +111,7 @@ export function definitionKindFor(usageKind: string): string | undefined {
 }
 
 /** Qualified names of model elements that can type an element of this kind, filtered by `query`. */
-export function typeCandidates(index: ModelIndex, el: Element, query: string, limit = 40): { name: string; qualifiedName: string; library: boolean }[] {
+export function typeCandidates(index: ModelReader, el: Element, query: string, limit = 40): { name: string; qualifiedName: string; library: boolean }[] {
   const want = definitionKindFor(el.kind);
   if (!want) return [];
   const q = query.trim().toLowerCase();

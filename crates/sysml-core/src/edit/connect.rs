@@ -3,7 +3,10 @@
 
 use super::comment::{escape_terminator, new_comment_decl, trim_blank_lines};
 use super::insert::name_clash;
-use super::refs::{enclosing_package, insert_with_imports, reference_text, ImportNeed, RefText};
+use super::refs::{
+    enclosing_package, insert_with_imports, reference_text, widen_to_package_import, ImportNeed,
+    RefText,
+};
 use super::text::detect_indent_unit;
 use super::{refuse, PlanResult, Position, Project, Refused};
 use crate::model::names::quote_name;
@@ -155,7 +158,13 @@ pub(super) fn plan_satisfy(
     }
     let r = reference_text(p, requirement, target)?;
     let b = end_text(p, target, &EndArg::El(by))?;
-    let needs: Vec<ImportNeed> = r.need.iter().chain(b.need.iter()).cloned().collect();
+    // One wildcard import of the requirement's package, so later satisfy calls add no import of their own.
+    let needs: Vec<ImportNeed> = r
+        .need
+        .iter()
+        .map(|n| widen_to_package_import(p, requirement, n.clone()))
+        .chain(b.need.iter().cloned())
+        .collect();
     plan_in(
         p,
         target,

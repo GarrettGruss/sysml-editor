@@ -1,5 +1,5 @@
 /** StdV-1 and DIV-2 (D78). No `vscode` import. */
-import type { Element, ModelIndex } from "../../model/index.js";
+import type { Element, ModelReader } from "../../model/index.js";
 import type { Gap, Table } from "../render.js";
 import { isRefUsage } from "../library.js";
 import { annotated, attributeValue, cmp, descendants, doc, dodafNames, label, sortByName } from "./common.js";
@@ -11,7 +11,7 @@ function refs(e: Element): string[] {
 const short = (e: Element): string => e.name ?? e.kind;
 
 /** StdV-1: each `@Standard` with identifier, title and the elements that cite it. */
-export function buildStdV1(index: ModelIndex, root: Element): Table {
+export function buildStdV1(index: ModelReader, root: Element): Table {
   const gaps: Gap[] = [];
   const all = descendants(root);
   const rows = annotated(index, root, "Standard").map((s) => {
@@ -27,7 +27,7 @@ export function buildStdV1(index: ModelIndex, root: Element): Table {
 }
 
 /** DIV-2: entity, attribute, type and multiplicity for every `item def` and `attribute def` under `root`. */
-export function buildDiv2(index: ModelIndex, root: Element): Table {
+export function buildDiv2(index: ModelReader, root: Element): Table {
   const gaps: Gap[] = [];
   const rows: string[][] = [];
   const entities = sortByName(descendants(root).filter((e) => e.isDefinition && (e.kind === "item def" || e.kind === "attribute def") && !dodafNames(index, e).includes("Standard")));

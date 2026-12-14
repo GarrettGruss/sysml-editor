@@ -1,5 +1,5 @@
 /** The DoDAF generator tool. Transport-free; files and diagrams are reached through the context. */
-import { isLibraryUri } from "../model/index.js";
+import { isLibraryUri, type ModelReader } from "../model/index.js";
 import { DEFAULT_FOLDER, generateDocument, validateFolder } from "../dodaf/generate.js";
 import { VIEW_IDS } from "../dodaf/mapping.js";
 import { ToolError, type ToolDefinition } from "./types.js";
@@ -24,6 +24,7 @@ const generate: ToolDefinition = {
       overwrite: { type: "boolean", description: "Replace <folder>/<RootName>.md and images that were not written by this tool. Default false: such files make the call fail." },
       refresh: { type: "boolean", description: "Recreate the diagram files this call plans (<Root>-<VIEW>.sysmld) from the current model even when they exist, so model changes show; hand-made layout in those files is lost. A diagram open in an editor is recreated and its editor reloaded when it has no unsaved changes, and kept (with a gap) when it has. Default false: existing diagrams are never rewritten." },
       addLibrary: { type: "boolean", description: "Copy DoDAF.sysml into the workspace root (never overwrites) instead of generating; `root` is not needed." },
+      title: { type: "string", minLength: 1, maxLength: 200, description: "Document title (the top heading). Default: the root package name followed by \"DoDAF Architecture Description\"." },
       plan: { type: "boolean", description: "Only report what would be produced and the gaps; write nothing." },
     },
     additionalProperties: false,
@@ -47,18 +48,23 @@ const generate: ToolDefinition = {
     const bad = validateFolder(folder);
     if (bad) throw new ToolError(`Invalid folder "${folder.slice(0, 100)}": ${bad}.`);
     const qn = input.root as string;
-    const root = ctx.index.findByQualifiedName(qn)[0];
+    await ctx.readerReady?.();
+    // A plan reports the gaps of the files as they are now: wait for the server to hold what is on disk and in the editors.
+    await ctx.reader?.settled(undefined, true);
+    const index: ModelReader = ctx.reader ?? ctx.index;
+    const root = index.findByQualifiedName(qn)[0];
     if (!root) throw new ToolError(`No element with qualified name "${qn}". Use sysml_get_element_tree to find qualified names.`);
     if (isLibraryUri(root.uri)) throw new ToolError(`"${qn}" is standard library content and cannot be the architecture root.`);
     const views = input.views as string[] | undefined;
     const report = await generateDocument({
-      index: ctx.index,
+      index,
       root,
       folder,
       ...(views ? { views } : {}),
       imageFormat: input.format === "png" ? "png" : "svg",
       plan,
       ...(input.overwrite === true ? { overwrite: true } : {}),
+      ...(typeof input.title === "string" && input.title.trim() ? { title: input.title.trim() } : {}),
       ...(input.refresh === true ? { refresh: true } : {}),
       uriToPath: ctx.uriToPath,
       files,

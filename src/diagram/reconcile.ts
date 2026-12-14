@@ -2,7 +2,7 @@
  * Keeping a diagram in step with the model: unresolved entries, rename detection (design D3),
  * re-linking and removal. No `vscode` import. Documents are treated as immutable values.
  */
-import type { Element, ModelIndex } from "../model/index.js";
+import type { Element, ModelReader } from "../model/index.js";
 import type { DiagramDocument, DiagramEdge, DiagramNode, ElementReference } from "./format.js";
 import {
   makeSourceMapper, ownedCandidates, referenceFor, resolveDiagram, resolveReference,
@@ -62,7 +62,7 @@ function rewritePrefix(qn: string, old: string, neu: string): string | undefined
   return qn.startsWith(old + "::") ? neu + qn.slice(old.length) : undefined;
 }
 
-export function reconcile(doc: DiagramDocument, index: ModelIndex, previous?: Snapshot, opts: ResolveOptions = {}): ReconcileResult {
+export function reconcile(doc: DiagramDocument, index: ModelReader, previous?: Snapshot, opts: ResolveOptions = {}): ReconcileResult {
   const sourceOf = opts.sourceOf ?? makeSourceMapper();
   const resolution = resolveDiagram(doc, index, opts);
   const updates: ReferenceUpdate[] = [];

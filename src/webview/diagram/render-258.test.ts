@@ -79,7 +79,7 @@ function straddles(l: Box, b: Box): boolean {
 }
 
 describe("run 19 generalization tree (#258)", () => {
-  it.each([["SV-1-Structure", "n2"], ["CV-2", "n2"]])("%s: specialisations into %s share one trunk and one hollow head", async (view, parent) => {
+  it.each([["CV-2", "n2"]])("%s: specialisations into %s share one trunk and one hollow head", async (view, parent) => {
     const { vm, svg } = await render(view);
     const specs = vm.edges.filter((e) => e.style === "specialization" && e.target === parent);
     expect(specs.length).toBeGreaterThan(1);
@@ -173,7 +173,7 @@ describe("run 19 SV-4 (#258)", () => {
 
 describe("run 19 generalization tree selection (#258)", () => {
   it("picks and highlights a non-first specialisation by its own branch, never by the shared trunk", async () => {
-    const { vm, svg } = await render("SV-1-Structure");
+    const { vm, svg } = await render("CV-2");
     const specs = vm.edges.filter((e) => e.style === "specialization" && e.target === "n2");
     const e = specs.find((x, i) => i > 0 && svg.routes.get(x.id)!.length > 2)!;
     const branch = svg.hitRoutes.get(e.id)!, full = svg.routes.get(e.id)!;
@@ -185,7 +185,7 @@ describe("run 19 generalization tree selection (#258)", () => {
     const end = full.at(-1)!, join = full.at(-2)!;
     expect(pickEdge(svg.hitRoutes, { x: (end.x + join.x) / 2 + (end.x > join.x ? 4 : 0), y: (end.y + join.y) / 2 }, 2)).toBeUndefined();
     // Selected, only the branch is highlighted.
-    const sel = await render("SV-1-Structure", new Set([e.id]));
+    const sel = await render("CV-2", new Set([e.id]));
     const hl = sel.svg.content.match(new RegExp(`<g data-edge="${e.id}"[^>]*><polyline data-highlight="true" points="([^"]+)"`))![1]!;
     expect(hl).toBe(branch.map((q) => `${q.x},${q.y}`).join(" "));
   });

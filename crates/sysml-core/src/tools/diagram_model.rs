@@ -362,7 +362,7 @@ pub(super) fn next_id(doc: &Value, prefix: char) -> String {
 }
 
 /// The workspace-relative file of an element (`sourceOf(element.uri)`).
-fn source_file(ctx: &ToolContext, n: N) -> String {
+pub(super) fn source_file(ctx: &ToolContext, n: N) -> String {
     let at = n.el().or_else(|| bm::owner_of(ctx.project, n));
     at.and_then(|e| ctx.project.doc_of(e))
         .map(|d| d.file.clone())
@@ -1168,6 +1168,57 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
             .retain(|e| !gone.contains(&e.source) && !gone.contains(&e.target));
     }
     vm
+}
+
+/// The parameter pins an Action Flow view draws (`addPins`): the directed features of every action
+/// node, own and inherited, as `(node id, derived, attached to, element)`. A pin the diagram
+/// stores (a node of the feature under the action) is the pin and is not `derived`; the others
+/// get the id `pin:<action node>:<name>`.
+pub(super) fn pin_nodes(
+    ctx: &ToolContext,
+    doc: &Value,
+    res: &Resolution,
+) -> Vec<(String, bool, String, Value)> {
+    let mut out = Vec::new();
+    if doc["kind"] != "actionFlow" {
+        return out;
+    }
+    let p = ctx.project;
+    let r = Resolver::new(&p.ws);
+    for n in items(doc, "nodes") {
+        let id = id_of(n);
+        let Some(N::El(act)) = res.get(id).copied().flatten() else {
+            continue;
+        };
+        if !is_action_like(bm::kind(p, N::El(act))) {
+            continue;
+        }
+        let inherited = r.inherited_members(act).into_iter().map(|i| i.member);
+        for m in p.ws.members(act).chain(inherited) {
+            let e = p.el(m);
+            let (Some(dir), Some(name)) = (e.direction, &e.name) else {
+                continue;
+            };
+            let stored = items(doc, "nodes").iter().find(|x| {
+                x["parent"].as_str() == Some(id)
+                    && res.get(id_of(x)).copied().flatten() == Some(N::El(m))
+            });
+            let mut el =
+                json!({"kind": bm::kind(p, N::El(m)), "name": name, "direction": dir.as_str()});
+            if let Some(q) = &e.qualified_name {
+                el["qualifiedName"] = json!(q);
+            }
+            if !e.types.is_empty() {
+                el["type"] = json!(e.types.join(", "));
+            }
+            let (pid, derived) = match stored {
+                Some(x) => (id_of(x).to_string(), false),
+                None => (format!("pin:{id}:{name}"), true),
+            };
+            out.push((pid, derived, id.to_string(), el));
+        }
+    }
+    out
 }
 
 /// The derived lines of the view as `sysml_read_diagram` lists them (`derivedEdges`).

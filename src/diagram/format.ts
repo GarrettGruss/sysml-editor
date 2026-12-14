@@ -73,6 +73,13 @@ export interface DiagramEdge extends ElementReference {
   [extra: string]: unknown;
 }
 
+/** The layout kept for an edge the model derives (it has no statement of its own), keyed by its derived id `d:...` in `derivedEdges`. */
+export interface DerivedEdgeLayout {
+  points?: Point[];
+  label?: LabelLayout;
+  snap?: EdgeSnaps;
+}
+
 export interface DiagramDocument {
   version: 1;
   kind: DiagramKind;
@@ -80,6 +87,8 @@ export interface DiagramDocument {
   sources: string[];
   nodes: DiagramNode[];
   edges: DiagramEdge[];
+  /** Routes, labels and snap points of derived edges, by derived id; entries whose edge is gone are dropped on the next edge edit. */
+  derivedEdges?: Record<string, DerivedEdgeLayout>;
   style?: Record<string, unknown>;
   /** The frame drawn round the diagram (D112): a title and the kind of diagram it shows. */
   frame?: { title?: string; kind?: string };
@@ -127,6 +136,7 @@ export function parseDiagram(text: string): ParseResult {
     if (!isObj(raw.frame)) bad("$.frame", "Must be an object");
     else for (const k of ["title", "kind"]) if (raw.frame[k] !== undefined && typeof raw.frame[k] !== "string") bad(`$.frame.${k}`, "Must be a string");
   }
+  if (raw.derivedEdges !== undefined && !isObj(raw.derivedEdges)) bad("$.derivedEdges", "Must be an object");
   if (raw.banner !== undefined && typeof raw.banner !== "string") bad("$.banner", "Must be a string");
 
   const nodeIds = new Set<string>();
@@ -302,7 +312,7 @@ const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id 
 
 /** Canonical text: UTF-8, 2-space indent, fixed key order, items sorted by id, trailing newline. */
 export function serializeDiagram(doc: DiagramDocument): string {
-  const out = ordered(doc, ["version", "kind", "root", "sources", "nodes", "edges", "frame", "banner", "style"], (k, v) => {
+  const out = ordered(doc, ["version", "kind", "root", "sources", "nodes", "edges", "derivedEdges", "frame", "banner", "style"], (k, v) => {
     if (k === "sources") return [...new Set(v as string[])].sort();
     if (k === "nodes") return [...(v as DiagramNode[])].sort(byId).map((n) => canonicalItem(n, ["id", "ref", "locator", "x", "y", "w", "h"]));
     if (k === "edges") return [...(v as DiagramEdge[])].sort(byId).map((e) => canonicalItem(e, ["id", "ref", "locator", "source", "target", "points"]));

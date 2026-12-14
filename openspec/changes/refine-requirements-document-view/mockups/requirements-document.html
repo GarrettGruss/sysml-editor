@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Requirements document view</title>
+<style>
+body{margin:0}
+a{color:#4daafc}a:hover{color:#8cc8ff}
+.req{border-radius:3px;padding:0 8px 0 0;display:flex}
+.req>div{padding:2px 0}
+.g{width:16px;flex-shrink:0;position:relative}
+.g::before{content:"";position:absolute;left:6px;top:0;bottom:0;border-left:1px solid #6e7681}
+.gl::before{bottom:auto;height:12px}
+.gt::after,.gl::after{content:"";position:absolute;left:6px;top:12px;width:8px;border-top:1px solid #6e7681}
+.row{position:relative;display:flex;align-items:baseline;gap:6px;font-size:13px;line-height:20px}
+.num{color:#8b949e;font-variant-numeric:tabular-nums}
+.id{color:#9da5b4;font-family:Consolas,monospace;font-size:12px}
+.t{padding:0 4px;border-radius:3px;color:#e6e6e6}
+.doc{color:#a9b1bb;font-size:12px;line-height:17px;margin:0 0 2px}
+.sr{background:rgba(248,81,73,.12);box-shadow:inset 3px 0 0 #f85149}
+.sa{background:rgba(210,153,34,.12);box-shadow:inset 3px 0 0 #d29922}
+.sb{background:rgba(56,139,253,.12);box-shadow:inset 3px 0 0 #388bfd}
+.mi{display:flex;justify-content:space-between;gap:24px;width:100%;box-sizing:border-box;padding:5px 12px;background:none;border:0;color:#e6e6e6;font:inherit;font-size:13px;text-align:left}
+.mi:hover{background:#04395e}
+.k{color:#8b949e;font-size:12px}
+</style>
+</head>
+<body>
+<div style="width:1280px;height:800px;box-sizing:border-box;background:#1e1e1e;color:#e6e6e6;font-family:'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column">
+  <div style="height:35px;display:flex;align-items:center;gap:16px;padding:0 16px;background:#252526;border-bottom:1px solid #333;font-size:13px">
+    <span style="font-weight:600">Requirements.sysml: Dispatch Requirements</span>
+    <span style="color:#8b949e">Document · Matrix</span>
+  </div>
+  <div style="flex:1;display:flex;min-height:0">
+    <div style="flex:1;padding:16px 24px;position:relative;overflow:hidden">
+      <h1 style="margin:0 0 10px;font-size:20px;font-weight:600">Dispatch Requirements</h1>
+      <div style="display:flex;flex-direction:column;gap:0">
+        <div class="req" style="padding-left:8px"><div style="flex:1;min-width:0"><div class="row"><span class="num">1</span><div style="min-width:0"><div style="display:flex;align-items:baseline;gap:6px"><span class="id">REQ-1</span><span class="t" style="font-weight:600">Emergency call handling</span></div><p class="doc">The dispatch system shall answer every 911 call routed to the centre.</p></div></div></div></div>
+        <div class="req sr" style="padding-left:8px"><span class="g gt" aria-hidden="true"></span><div style="flex:1;min-width:0"><div class="row"><span class="num">1.1</span><div style="min-width:0"><div style="display:flex;align-items:baseline;gap:6px"><span class="id">REQ-2</span><span class="t">Responder assignment time</span></div><p class="doc">The dispatch system shall assign a responder within 60 s (TBR) after the call taker answers.</p></div></div></div></div>
+        <div class="req sa" style="padding-left:8px;outline:1px solid #0e639c"><span class="g gt" aria-hidden="true"></span><div style="flex:1;min-width:0"><div class="row"><span class="num">1.2</span><div style="min-width:0"><div style="display:flex;align-items:baseline;gap:6px"><span class="id">REQ-3</span><span class="t">Caller location capture</span></div><p class="doc">The dispatch system shall record the caller location to within 50 m (TBR).</p></div></div></div></div>
+        <div class="req" style="padding-left:8px"><span class="g gv" aria-hidden="true"></span><span class="g gt" aria-hidden="true"></span><div style="flex:1;min-width:0"><div class="row"><span class="num">1.2.1</span><div style="min-width:0"><div style="display:flex;align-items:baseline;gap:6px"><span class="id">REQ-4</span><span class="t">Wireless location lookup</span></div></div></div></div></div>
+        <div class="req sb" style="padding-left:8px"><span class="g gv" aria-hidden="true"></span><span class="g gl" aria-hidden="true"></span><div style="flex:1;min-width:0"><div class="row"><span class="num">1.2.2</span><div style="min-width:0"><div style="display:flex;align-items:baseline;gap:6px"><span class="id">REQ-5</span><span class="t">Manual address entry</span></div></div></div></div></div>
+        <div class="req" style="padding-left:8px"><span class="g gl" aria-hidden="true"></span><div style="flex:1;min-width:0"><div class="row"><span class="num">1.3</span><div style="min-width:0"><div style="display:flex;align-items:baseline;gap:6px"><span class="id">REQ-6</span><span class="t">Call recording retention</span></div></div></div></div></div>
+        <div class="req sr" style="padding-left:8px"><div style="flex:1;min-width:0"><div class="row"><span class="num">2</span><div style="min-width:0"><div style="display:flex;align-items:baseline;gap:6px"><span class="id">REQ-7</span><span class="t" style="font-weight:600">System availability</span></div><p class="doc">The dispatch system shall be available 99.99% (TBR) of each calendar month.</p></div></div></div></div>
+      </div>
+
+      <div role="menu" aria-label="Requirement actions" style="position:absolute;left:330px;top:146px;width:280px;background:#252526;border:1px solid #454545;border-radius:5px;box-shadow:0 6px 18px rgba(0,0,0,.5);padding:4px 0;font-size:13px">
+        <div style="padding:4px 12px;color:#8b949e;font-size:11px;letter-spacing:.04em">ADD</div>
+        <button class="mi" role="menuitem"><span>Child requirement</span><span class="k">Ctrl+Enter</span></button>
+        <button class="mi" role="menuitem"><span>Sibling requirement</span><span class="k">Enter</span></button>
+        <button class="mi" role="menuitem"><span>Assume constraint</span></button>
+        <button class="mi" role="menuitem"><span>Require constraint</span></button>
+        <button class="mi" role="menuitem"><span>Subject</span></button>
+        <button class="mi" role="menuitem"><span>Attribute</span></button>
+        <div style="height:1px;background:#454545;margin:4px 0"></div>
+        <div style="padding:4px 12px;color:#8b949e;font-size:11px;letter-spacing:.04em">TRACE</div>
+        <button class="mi" role="menuitem"><span>Satisfied by…</span></button>
+        <button class="mi" role="menuitem"><span>Verified by…</span></button>
+        <button class="mi" role="menuitem"><span>Derive from…</span></button>
+        <div style="height:1px;background:#454545;margin:4px 0"></div>
+        <button class="mi" role="menuitem"><span>Hide children</span></button>
+        <button class="mi" role="menuitem"><span>Show children</span></button>
+        <div style="height:1px;background:#454545;margin:4px 0"></div>
+        <button class="mi" role="menuitem"><span>Move up</span><span class="k">Alt+Up</span></button>
+        <button class="mi" role="menuitem"><span>Move down</span><span class="k">Alt+Down</span></button>
+        <button class="mi" role="menuitem"><span>Rename</span><span class="k">F2</span></button>
+        <button class="mi" role="menuitem"><span>Reveal in Model view</span></button>
+        <button class="mi" role="menuitem"><span>Delete</span><span class="k">Del</span></button>
+      </div>
+    </div>
+
+    <aside aria-label="Status legend" style="width:260px;flex-shrink:0;border-left:1px solid #333;background:#252526;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;font-size:13px">
+      <div style="font-weight:600">Legend</div>
+      <div style="color:#8b949e;font-size:12px;line-height:17px">The row tint and left border show trace status.</div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="t sr" style="padding:0 8px">Title</span><span>Not satisfied</span></div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="t sa" style="padding:0 8px">Title</span><span>Partly satisfied</span></div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="t sb" style="padding:0 8px">Title</span><span>Satisfied, no verification</span></div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="t">Title</span><span>Satisfied and verified</span></div>
+      <div style="height:1px;background:#333;margin:6px 0"></div>
+      <div style="font-weight:600">Notes</div>
+      <ul style="margin:0;padding-left:16px;color:#a9b1bb;font-size:12px;line-height:18px">
+        <li>Right-click a requirement for the action palette; no inline add handles.</li>
+        <li>Tree lines show each level (16 px per level).</li>
+        <li>Number, ID and title sit 6 px apart.</li>
+        <li>The legend can be collapsed.</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+</body>
+</html>

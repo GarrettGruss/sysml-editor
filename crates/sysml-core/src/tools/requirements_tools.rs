@@ -20,7 +20,15 @@ pub(super) fn call(ctx: &ToolContext, name: &str, a: &Value) -> Handled {
             let (cx, pkg) = package(ctx, a)?;
             let qn = a["package"].as_str().unwrap_or_default();
             let format = a["format"].as_str().unwrap_or("json");
-            Ok((Out::Text(matrix_text(&cx, pkg, qn, format)), None))
+            let requested = a["attributes"].as_array().map(|v| {
+                v.iter()
+                    .filter_map(|x| x.as_str().map(String::from))
+                    .collect::<Vec<_>>()
+            });
+            Ok((
+                Out::Text(matrix_text(&cx, pkg, qn, format, requested)?),
+                None,
+            ))
         }
         "sysml_create_requirement" => {
             guard(ctx)?;

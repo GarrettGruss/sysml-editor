@@ -12,7 +12,7 @@ pub struct Cli {
     /// Workspace folder (default: current directory)
     #[arg(long, value_name = "DIR", global = true)]
     pub workspace: Option<PathBuf>,
-    /// Suppress text output on stdout
+    /// Terse output: print only the qualified name of the element that create, rename, delete, set or relate edited (nothing for other commands)
     #[arg(short, long, global = true)]
     pub quiet: bool,
     #[command(subcommand)]
@@ -81,6 +81,25 @@ pub enum Command {
         #[command(flatten)]
         server: ServerSel,
     },
+    /// Check files after writing SysML text: syntax, names, rules, optional DoDAF plan
+    Check {
+        /// Files to report on (default: the whole workspace); all files are still read so references resolve
+        files: Vec<PathBuf>,
+        /// Also report DoDAF plan gaps as warnings
+        #[arg(long)]
+        dodaf: bool,
+        /// Also exit 1 when there are warnings (default: only errors fail), for CI
+        #[arg(long)]
+        strict: bool,
+    },
+    /// Run tool operations from a JSON list as one all-or-nothing transaction
+    Apply {
+        /// File holding `[{ "tool": NAME, "args": {...} }, ...]`, or `-` for stdin
+        #[arg(long, value_name = "FILE|-")]
+        ops: String,
+        #[command(flatten)]
+        server: ServerSel,
+    },
     /// Format files
     Format {
         files: Vec<PathBuf>,
@@ -108,6 +127,21 @@ pub enum Command {
         /// Type of the new usage
         #[arg(long = "type", value_name = "TYPE")]
         ty: Option<String>,
+        /// Documentation text (`doc /* ... */`)
+        #[arg(long, value_name = "TEXT")]
+        doc: Option<String>,
+        /// Metadata, repeatable: `Name` or `#Name` (a tag), `Name:key=value;key=value` (an annotation; values typed like --value, "quoted" forces text)
+        #[arg(long, value_name = "SPEC")]
+        metadata: Vec<String>,
+        /// Value of an attribute usage: true/false or an exactly written number, else text
+        #[arg(long, value_name = "VALUE")]
+        value: Option<String>,
+        /// Value written as source text, for an expression such as `10 [kg]` or an enum literal
+        #[arg(long, value_name = "TEXT", conflicts_with = "value")]
+        value_raw: Option<String>,
+        /// Create a ref usage that cites an element (`ref item x : T;`)
+        #[arg(long = "ref")]
+        is_ref: bool,
         #[arg(long)]
         dry_run: bool,
         #[command(flatten)]
@@ -270,6 +304,8 @@ impl Command {
         match self {
             Command::Parse { .. } => "parse",
             Command::Validate { .. } => "validate",
+            Command::Check { .. } => "check",
+            Command::Apply { .. } => "apply",
             Command::Format { .. } => "format",
             Command::Create { .. } => "create",
             Command::Index { .. } => "index",

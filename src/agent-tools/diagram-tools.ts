@@ -118,6 +118,27 @@ function derivedEdges(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMa
   }
 }
 
+/** Parameter pins the view draws (D36): `pin` is set on every pin node; a pin the diagram does not store has `derived: true`. */
+function pinItems(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMapper): Map<string, Record<string, unknown>> {
+  const out = new Map<string, Record<string, unknown>>();
+  if (doc.kind !== "actionFlow") return out;
+  try {
+    const stored = new Set(doc.nodes.map((n) => n.id));
+    const vm = buildViewModel(doc, resolveDiagram(doc, ctx.index, { sourceOf }), ctx.index);
+    for (const n of vm.nodes) {
+      if (!n.pin || n.attachedTo === undefined) continue;
+      const qn = n.pin.qualifiedName;
+      const el = qn !== undefined ? ctx.index.findByQualifiedName(qn)[0] : undefined;
+      out.set(n.id, {
+        id: n.id, type: "node", pin: true, ...(stored.has(n.id) ? {} : { derived: true }), attachedTo: n.attachedTo,
+        element: { kind: el?.kind ?? "reference usage", name: n.label, ...(qn !== undefined ? { qualifiedName: qn } : {}), direction: n.pin.direction, ...(n.pin.type ? { type: n.pin.type } : {}) },
+        resolved: true,
+      });
+    }
+  } catch { /* the stored items alone are reported */ }
+  return out;
+}
+
 // ------------------------------------------------------------------ sysml_read_diagram
 
 const readDiagram: ToolDefinition = {
@@ -125,7 +146,7 @@ const readDiagram: ToolDefinition = {
   description:
     "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), " +
     "containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes (`points`; `routeStale: true` when the route no longer joins its end boxes, so the renderer does not draw it as stored) and unresolved references (items whose element no longer exists). " +
-    "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved, crossings? } where `crossings` ({ count, lines: [{ a, b, aId, bId }], measuredWhileOpen }) lists the places where drawn lines cross, as the open diagram view last measured them (absent for a diagram that is not open); fix them by moving nodes or running sysml_layout_diagram. `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. " +
+    "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved, crossings? } where `crossings` ({ count, lines: [{ a, b, aId, bId }], measuredWhileOpen }) lists the places where drawn lines cross, as the open diagram view last measured them (absent for a diagram that is not open); fix them by moving nodes or running sysml_layout_diagram. `nodes` also lists the parameter pins an Action Flow view draws from the model (`pin: true`, `derived: true` when the diagram does not store them, `attachedTo` the action, and an `element` with kind, name, qualifiedName, direction and type). `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. " +
     "With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. " +
     "If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); " +
     "if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
@@ -145,7 +166,9 @@ const readDiagram: ToolDefinition = {
     const path = checkedPath(input);
     const c = await svc.read(path);
     const described = describeDiagram(c.doc, ctx.index, { sourceOf: c.sourceOf });
-    const out: Record<string, unknown> = { path: c.path, open: c.open, unsaved: c.unsaved, ...described, edges: [...described.edges, ...derivedEdges(ctx, c.doc, c.sourceOf, new Set(described.edges.map((e) => e.id)))], ...(c.crossings ? { crossings: { count: c.crossings.count, lines: c.crossings.pairs.map((p) => ({ a: p.a, b: p.b, aId: p.aId, bId: p.bId })), measuredWhileOpen: c.crossings.open } } : {}) };
+    const pins = pinItems(ctx, c.doc, c.sourceOf);
+    const nodes = [...described.nodes.map((n) => { const p = pins.get(n.id); return p ? { ...n, pin: true, attachedTo: p.attachedTo } : n; }), ...[...pins.values()].filter((p) => p.derived)];
+    const out: Record<string, unknown> = { path: c.path, open: c.open, unsaved: c.unsaved, ...described, nodes, edges: [...described.edges, ...derivedEdges(ctx, c.doc, c.sourceOf, new Set(described.edges.map((e) => e.id)))], ...(c.crossings ? { crossings: { count: c.crossings.count, lines: c.crossings.pairs.map((p) => ({ a: p.a, b: p.b, aId: p.aId, bId: p.bId })), measuredWhileOpen: c.crossings.open } } : {}) };
     if (input.includeImage !== true) return json(out);
     const format = input.format === "svg" ? "svg" : "png";
     const img = await svc.renderImage(path, format);
@@ -514,7 +537,7 @@ const getEditorContext: ToolDefinition = {
   description:
     "Read what the user is looking at in the diagram editor right now: the active diagram, the node or line under the pointer, the selected elements and the other open diagrams. " +
     "`focused` says whether that diagram is in the active tab; when the user is elsewhere (for example in the chat) it is the diagram they last used that is still visible. Use it to resolve \"this\", \"here\" or \"the selected part\" in the user's request. Returns JSON { activeDiagram: { path, kind, root, focused } | null, hovered: item | null, selected: item[], openDiagrams: string[] }. " +
-    "`activeDiagram` is null when no diagram is visible (then `hovered` is null and `selected` is empty). Each item is { id, type: node | edge, element?, resolved } as in sysml_read_diagram (a line the view derives from the model, such as typing or composition, has `derived: true` with its relationship and end node ids instead of an element): " +
+    "`activeDiagram` is null when no diagram is visible (then `hovered` is null and `selected` is empty). Each item is { id, type: node | edge, element?, resolved } as in sysml_read_diagram (a line the view derives from the model, such as typing or composition, has `derived: true` with its relationship and end node ids instead of an element; a parameter pin drawn from the model has `pin: true`, `derived: true`, `attachedTo` and the parameter's element): " +
     "`id` is the diagram node or edge id; `element` has the qualified name (or, for an unnamed statement such as a succession, a locator) to use with the other tools. " +
     "`hovered` is cleared when the pointer leaves the diagram or the diagram is hidden. `openDiagrams` lists the other diagrams open in editors. " +
     "It also reports the other places the user selects: `tree` (the elements selected in the Model tree, { qualifiedName, kind }), `requirements` (the requirement or section selected in the requirements editor), `text` ({ file, cursor, selection } for a .sysml text editor: the element at the cursor and the elements of the selected text; null when none) and `lastSurface` (diagram, tree, requirements or text: where the user selected last, so when the places disagree \"the selected X\" means the one named there; null when nothing was selected yet). Read-only.",
@@ -537,6 +560,7 @@ const getEditorContext: ToolDefinition = {
       const vm = buildViewModel(c.doc, resolveDiagram(c.doc, ctx.index, { sourceOf: c.sourceOf }), ctx.index);
       for (const e of vm.edges) if (e.derived && !items.has(e.id)) derived.set(e.id, { id: e.id, type: "edge", derived: true, ...(e.style !== undefined ? { relationship: e.style } : {}), source: e.source, target: e.target, resolved: true });
     } catch { /* the stored items alone are reported */ }
+    for (const [id, p] of pinItems(ctx, c.doc, c.sourceOf)) if (p.derived) derived.set(id, p);
     const item = (id: string) => items.get(id) ?? derived.get(id) ?? { id, resolved: false };
     return json({
       activeDiagram: { path: c.path, kind: c.doc.kind, root: c.doc.root, focused: st.active.focused },

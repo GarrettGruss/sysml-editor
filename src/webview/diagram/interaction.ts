@@ -366,7 +366,8 @@ export class Interaction {
 
   /** A new scene replaces the old (after a render); selection of items that are gone is dropped. */
   setScene(scene: Scene): void {
-    this.g = undefined;
+    // A gesture does not survive a new scene; end it cleanly so its drop feedback, guides and timers are not left behind.
+    this.cancel();
     this.scene = scene;
     const keep = [...this.sel].filter((id) => scene.get(id));
     if (keep.length !== this.sel.size) this.setSelection(keep);
