@@ -845,6 +845,19 @@ fn read(ctx: &ToolContext, a: &Value) -> Handled {
         })
         .unwrap_or_default();
     let derived = super::diagram_model::derived_edges(ctx, &f.uri, &doc, &known);
+    let pins = super::diagram_model::pin_nodes(ctx, &doc, &resolve_diagram(ctx, &f, &doc));
+    if let Some(Value::Array(nodes)) = out.get_mut("nodes") {
+        for (id, derived, attached, el) in pins {
+            if derived {
+                nodes.push(json!({"id": id, "type": "node", "pin": true, "derived": true, "attachedTo": attached, "element": el, "resolved": true}));
+            } else if let Some(Value::Object(o)) =
+                nodes.iter_mut().find(|n| n["id"].as_str() == Some(&id))
+            {
+                o.insert("pin".into(), json!(true));
+                o.insert("attachedTo".into(), json!(attached));
+            }
+        }
+    }
     if let Some(Value::Array(edges)) = out.get_mut("edges") {
         edges.extend(derived);
     }
