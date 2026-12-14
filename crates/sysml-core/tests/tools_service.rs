@@ -177,12 +177,27 @@ fn dodaf_generate_without_a_live_editor_says_images_were_not_drawn() {
 #[test]
 fn dodaf_generate_overwrite_or_refresh_replaces_the_document() {
     let files = [
-        ("file:///ws/DoDAF.sysml", "DoDAF.sysml", include_str!("../../../resources/dodaf/DoDAF.sysml")),
-        ("file:///ws/model.sysml", "model.sysml", include_str!("../../../test/fixtures/run26/model.sysml")),
+        (
+            "file:///ws/DoDAF.sysml",
+            "DoDAF.sysml",
+            include_str!("../../../resources/dodaf/DoDAF.sysml"),
+        ),
+        (
+            "file:///ws/model.sysml",
+            "model.sysml",
+            include_str!("../../../test/fixtures/run26/model.sysml"),
+        ),
     ]
-    .map(|(uri, file, text)| SourceFile { uri: uri.into(), file: file.into(), text: text.into() });
+    .map(|(uri, file, text)| SourceFile {
+        uri: uri.into(),
+        file: file.into(),
+        text: text.into(),
+    });
     let p = Project::new(&files, &Sidecar::default());
-    let ctx = ToolContext { project: &p, trusted: true };
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
     for (args, create_only) in [
         (json!({"root": "Model"}), true),
         (json!({"root": "Model", "overwrite": true}), false),
@@ -190,7 +205,11 @@ fn dodaf_generate_overwrite_or_refresh_replaces_the_document() {
     ] {
         let out = call(&ctx, "sysml_dodaf_generate", &args);
         let plan = out.plan.unwrap();
-        let doc = plan.new_files.iter().find(|f| f.uri.ends_with(".md")).unwrap();
+        let doc = plan
+            .new_files
+            .iter()
+            .find(|f| f.uri.ends_with(".md"))
+            .unwrap();
         assert_eq!(doc.create_only, create_only, "{args}");
     }
 }
