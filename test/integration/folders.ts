@@ -755,7 +755,7 @@ export function foldersTests(c: Ctx): Test[] {
         await waitFor(async () => {
           await api.view.reveal(part, { select: true, focus: false }).then(undefined, (e: unknown) => { lastErr = String(e); });
           return api.view.selection[0]?.id === part.id;
-        }, 10000, `the part is selected (reveal error: ${lastErr}; selection ${api.view.selection.map((n) => n.id).join(",")}; query "${api.provider.query}")`);
+        }, 10000, () => `the part is selected (reveal error: ${lastErr}; selection ${api.view.selection.map((n) => n.id).join(",")}; query "${api.provider.query}")`);
         // Selected element: the file is created in folder a. The placeholder shows there first among the files.
         await vscode.commands.executeCommand("sysml.tree.newFile");
         await waitFor(() => api.newEntry.active() !== undefined, 5000, "the input box opens");

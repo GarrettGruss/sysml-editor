@@ -210,3 +210,37 @@ describe("ModelTreeProvider large searches and capped folders", () => {
     p.dispose();
   });
 });
+
+describe("ModelTreeProvider model change during a fetch", () => {
+  it("refreshes a node again when the model changed while its children were being fetched", async () => {
+    const ix = new ModelIndex();
+    ix.setDocument(`${ROOT}/sub/a.sysml`, "package A;");
+    let hold = false;
+    let release: (() => void) | undefined;
+    const env: FolderEnv = {
+      roots: [{ name: "w", uri: ROOT }],
+      list: async (f) => {
+        if (f !== ROOT && hold) await new Promise<void>((r) => (release = r));
+        return f === ROOT ? [{ name: "sub", isDir: true }] : [{ name: "a.sysml", isDir: false }, { name: "b.sysml", isDir: false }];
+      },
+      child: (f, n) => `${f}/${n}`,
+      excluded: () => false,
+    };
+    const p = new ModelTreeProvider(ix, env);
+    const roots = await p.getChildren();
+    const sub = (await p.getChildren(roots[0]))[0]!;
+    const fired: unknown[] = [];
+    p.onDidChangeTreeData((e) => fired.push(e));
+    hold = true;
+    const pending = Promise.resolve(p.getChildren(sub));
+    await new Promise((r) => setTimeout(r, 0));
+    ix.setDocument(`${ROOT}/sub/b.sysml`, "package B;");
+    const before = fired.length;
+    release!();
+    await pending;
+    await new Promise((r) => setTimeout(r, 5));
+    expect(fired.length).toBeGreaterThan(before);
+    expect((fired[fired.length - 1] as ModelNode[]).map((n) => n.id)).toContain(sub.id);
+    p.dispose();
+  });
+});

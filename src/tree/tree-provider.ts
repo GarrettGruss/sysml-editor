@@ -497,6 +497,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   }
 
   private onModelChange(uris: string[]): void {
+    this.modelChanges++;
     const nodes = this.filterValue !== "diagrams" ? affectedFolderNodes(this.index, this.env, this.files, uris) : [];
     this.files = new Set(workspaceUris(this.index));
     this.elementFilterCache = undefined;
@@ -525,13 +526,33 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     };
     if (node?.kind === "placeholder") return [];
     if (node && isLibrariesNode(node)) return track(librariesChildren(node, this.librariesContent()));
+    // A model change while this fetch is pending (folder listings are async) refreshes only the nodes VS Code was handed,
+    // so its children may already be stale when they arrive and nothing would refresh them: VS Code then holds an old
+    // branch, and a reveal into it fails or does nothing. Refresh the node again once the fetch is recorded.
+    const changeAt = this.modelChanges;
+    const settle = <T>(r: T[] | Promise<T[]>): T[] | Promise<T[]> => {
+      if (!recordAsked || !(r instanceof Promise)) return r;
+      return r.then((kids) => {
+        if (record() && this.modelChanges !== changeAt) setTimeout(() => this.refetch(node), 0);
+        return kids;
+      });
+    };
     if (this.filterValue !== "diagrams" && !this.queryValue && !node) {
       const base = this.childrenOf(node, record);
       const cat = librariesRoot(this.librariesContent());
-      if (!cat) return base;
-      return Promise.resolve(base).then((roots) => track([...roots, cat]));
+      if (!cat) return settle(base);
+      return settle(Promise.resolve(base).then((roots) => track([...roots, cat])));
     }
-    return this.childrenOf(node, record);
+    return settle(this.childrenOf(node, record));
+  }
+
+  /** Model changes seen; a children fetch compares it before and after. */
+  private modelChanges = 0;
+
+  /** Ask VS Code for a node's children again (the roots: a full refresh). */
+  private refetch(node: ModelNode | undefined): void {
+    if (!node) this.fullRefresh();
+    else this.fireTargeted([node]);
   }
 
   /** The latest children fetch by VS Code, by parent id ("" for the roots). */
