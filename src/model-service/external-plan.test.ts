@@ -56,6 +56,16 @@ describe("applyExternalPlan (sysml/applyPlan shares the model edit path)", () =>
     expect(host.disk.get(U)).toBe(TEXT);
   });
 
+  test("a plan that only creates a new file is applied (its source is the empty text)", async () => {
+    const host = new FakeHost();
+    host.addDocument(U, TEXT);
+    const N = "file:///w/new.sysmld";
+    const plan: PlanOk = { ok: true, description: "Create Diagram", edits: [], newFiles: [{ uri: N, text: "{}", createOnly: true }], sources: [sourceOf(N, "")] };
+    const r = await new ModelService(host).applyExternalPlan(plan);
+    expect(r.ok).toBe(true);
+    expect(host.disk.get(N)).toBe("{}");
+  });
+
   test("createOnly is honoured, and a created file is removed when the edit then fails", async () => {
     const host = new FakeHost();
     host.addDocument(U, TEXT);
