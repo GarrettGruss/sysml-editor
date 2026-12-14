@@ -19,7 +19,7 @@ import {
   type DiagramUpdate, type LoadedDiagram, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences,
 } from "../edit/index.js";
 import { libraryRefusal } from "../tree/filters.js";
-import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { inheritedVia, isLibraryUri, locate, quoteName, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { ALL_KINDS, DEFINITION_KINDS, USAGE_KINDS, allowedChildKinds, kindProblem } from "./kinds.js";
 import { planFlow, planNest, relationshipKinds, type RelationshipKind } from "../edit/index.js";
 import { composeChanges, nestChange, nameNodesChange, placeElementChange, placeNodeAndLineChange, reconnectChange, addStatementChange, removeEntriesChange, retargetChange, type DiagramChange, type Placement } from "./diagram-changes.js";
@@ -91,6 +91,8 @@ export type ApplyOutcome = { ok: true; unsaved?: string[] } | { ok: false; stale
 /** What `ModelService` needs from its environment; the VS Code implementation is in `vscode-host.ts`. */
 export interface ModelHost {
   readonly index: ModelIndex;
+  /** What the service reads when it is set (the server's model with `sysml.core` rust, where the TypeScript index is never built). */
+  readonly reader?: ModelReader;
   /** Make the index reflect the open editors, and wait until syntax details have settled. */
   sync(): Promise<void>;
   /** The text of a document as it is now (the open buffer, else the file). */
@@ -136,6 +138,11 @@ export interface ModelHost {
   serverPlan?(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[]): Promise<PlanResult>;
   /** With the Rust core: the text the server's model holds for a document (what a server plan was computed from). */
   planText?(uri: string): string | undefined;
+  /**
+   * With a planner that keeps its own copy of the text (the Rust server): wait until that copy of each document equals its
+   * current text (a file changed on disk reaches the server through the file watcher, later than the disk read here).
+   */
+  catchUp?(uris: readonly string[]): Promise<void>;
   /** How many plans the server has made, and a note that an edit was planned locally (it must not happen with the Rust core). */
   /** With `sysml.core` rust: a read-only report of the planner (`model/preview`: find and replace list, delete impact). */
   serverPreview?(params: object): Promise<unknown>;
@@ -253,7 +260,8 @@ export class ModelService {
   constructor(private readonly host: ModelHost, private readonly logger: Logger = noopLogger) {}
 
   private get index(): ModelIndex {
-    return this.host.index;
+    // With a server reader the TypeScript planners are not used (the server plans), so only its read methods are called.
+    return (this.host.reader ?? this.host.index) as ModelIndex;
   }
 
   /** Operations that were queued or are running, by the method that queued them (for hang diagnostics). */
@@ -273,6 +281,18 @@ export class ModelService {
     const r = this.queue.then(fn, fn);
     this.queue = r.then(() => undefined, () => undefined).finally(() => this.pending.delete(id));
     return r;
+  }
+
+  /**
+   * Whether a name not yet written anywhere resolves from `el` by walking the owner scopes (`G::v` for `v` in `G::w`). The server's
+   * reader only knows names the server resolved for text that exists, so a name about to be written needs this.
+   */
+  private nameInScope(name: string, el: Element): boolean {
+    if (this.index.findByQualifiedName(name).length) return true;
+    for (let o = el.owner; o; o = o.owner) {
+      if (o.qualifiedName !== undefined && this.index.findByQualifiedName(`${o.qualifiedName}::${name.replace(/\./g, "::")}`).length) return true;
+    }
+    return false;
   }
 
   /** The element as it is in the current model (it may have been re-parsed since the caller read it). */
@@ -371,7 +391,12 @@ export class ModelService {
       const present = new Map<string, string | undefined>();
       const written = new Set([...p.edits.map((e) => e.uri), ...(p.diagramUpdates?.map((u) => u.uri) ?? [])]);
       for (const s of sources) if (written.has(s.uri)) present.set(s.uri, await this.host.currentText(s.uri));
-      if (!isPlanCurrent((u) => (present.has(u) ? present.get(u) : (this.host.planText?.(u) ?? this.index.getDocument(u)?.text)), p)) {
+      // A file the plan creates does not exist yet: its source is the empty text (createFiles refuses one that exists).
+      const created = new Set((p.newFiles ?? []).filter((f) => !written.has(f.uri)).map((f) => f.uri));
+      const read = (u: string): string | undefined => (present.has(u) ? present.get(u) : (this.host.planText?.(u) ?? this.index.getDocument(u)?.text));
+      if (!isPlanCurrent((u) => read(u) ?? (created.has(u) ? "" : undefined), p)) {
+        // The planner may have planned from text older than the file's: let it catch up before planning again.
+        await this.host.catchUp?.([...sources.map((s) => s.uri), ...written]);
         continue;
       }
       const base = new Map<string, string>();
@@ -393,7 +418,10 @@ export class ModelService {
       }
       const outcome: ApplyOutcome = p.edits.length === 0 ? { ok: true } : await this.host.applyAndSave(p.edits, sources);
       if (!outcome.ok && made.length) await this.host.removeFiles?.(made.map((f) => f.uri));
-      if (!outcome.ok && outcome.stale) continue;
+      if (!outcome.ok && outcome.stale) {
+        await this.host.catchUp?.([...written]);
+        continue;
+      }
       if (!outcome.ok) return fail(outcome.reason);
       timer.end({ intent: p.description.slice(0, 80), files: [...base.keys()].map(nameOfUri), from: origin?.diagram ? nameOfUri(origin.diagram) : undefined });
       // From here the edit IS applied (documents that could not be saved keep it as unsaved changes): everything
@@ -504,7 +532,9 @@ export class ModelService {
    */
   private inheritedRefusal(t: Target, what: string): OpFailure | undefined {
     if (!t.context) return undefined;
-    const via = inheritedVia(this.index, t.element, t.context);
+    // A target built from another model of the same text (the server's mirror, #536) is looked up in this index: the walk compares by identity.
+    const element = this.fresh(t.element) ?? t.element, context = this.fresh(t.context) ?? t.context;
+    const via = inheritedVia(this.index, element, context);
     if (!via) return undefined;
     const from = via.declaredIn;
     const def = from.name ?? from.kind;
@@ -522,8 +552,21 @@ export class ModelService {
     return locate(this.index, qualifiedName);
   }
 
+  /**
+   * A name declared in an enclosing namespace of `from` (innermost first). The server's model resolves only the names the
+   * text already writes, so a new name typed by the user is looked up here.
+   */
+  private inScope(text: string, from: Element): Element | undefined {
+    for (let o: Element | undefined = from.owner; o; o = o.owner) {
+      if (o.qualifiedName === undefined) continue;
+      const hit = this.index.findByQualifiedName(`${o.qualifiedName}::${text}`)[0];
+      if (hit) return hit;
+    }
+    return undefined;
+  }
+
   private resolveType(text: string, from: Element): Element | OpFailure {
-    const direct = this.index.findByQualifiedName(text)[0] ?? this.index.resolve(text, from) ?? (/^\w+$/.test(text) ? this.index.findByQualifiedName(`ScalarValues::${text}`)[0] : undefined);
+    const direct = this.index.findByQualifiedName(text)[0] ?? this.index.resolve(text, from) ?? this.inScope(text, from) ?? (/^\w+$/.test(text) ? this.index.findByQualifiedName(`ScalarValues::${text}`)[0] : undefined);
     return direct ?? fail(`No element named '${text}' was found to use as a type.`);
   }
 
@@ -548,12 +591,13 @@ export class ModelService {
         () => {
           ownerNow = findOwner();
           if (!ownerNow) return fail(gone("The element to add to", owner));
-          const kindWrong = kindProblem(ownerNow, spec.kind);
+          const kindWrong = kindProblem(ownerNow, spec.kind, this.index);
           if (kindWrong) return fail(kindWrong);
           if (spec.kind === "start" || spec.kind === "done") {
             const into = spec.target !== undefined && spec.kind === "start" ? ownerNow.members.find((m) => m.name === spec.target) : undefined;
             if (spec.target !== undefined && spec.kind === "start" && !into) return fail(`${ownerNow.name ?? ownerNow.kind} has no member named '${spec.target}' for the start to lead into.`);
-            if (this.srv) return this.srv({ op: "addPseudoNode", owner: ref(ownerNow), kind: spec.kind, ...(spec.target !== undefined ? { target: spec.target } : {}) });
+            // The server names the target state by its element id, not by its name.
+            if (this.srv) return this.srv({ op: "addPseudoNode", owner: ref(ownerNow), kind: spec.kind, ...(into ? { target: ref(into) } : {}) });
             return planAddPseudoNode(this.index, ownerNow, spec.kind, into);
           }
           pre.clear();
@@ -643,7 +687,9 @@ export class ModelService {
             const ref = d.qualifiedName === undefined ? referenceFor(d, this.index) : undefined;
             if (ref) keys.push(referenceKeyOf(ref));
           }
-          if (this.srv) return this.srv({ op: "deleteBehavior", id: ref(el) });
+          // Start, done and implied successions come from the client's behaviour analysis, not the server: refused as the planner does.
+          const implied = isSynthetic(el) || (el.kind === "succession" && el.owner !== undefined && analyze(this.index, el.owner).successions.some((x) => x.statement === el && x.implied));
+          if (this.srv && !implied) return this.srv({ op: "deleteBehavior", id: ref(el) });
           return planDeleteBehavior(this.index, el);
         },
         () => ({ ...(top.length || keys.length ? { change: () => removeEntriesChange(top, `Delete ${t.element.name ?? t.element.kind}`, keys) } : {}) }),
@@ -806,7 +852,7 @@ export class ModelService {
               if (raw === undefined) continue;
               const refs = raw.split(",").map((x) => x.trim()).filter((x) => x !== "");
               if (refs.join(",") === cur.join(",")) continue;
-              const unresolved = refs.find((r) => this.index.resolve(r, el) === undefined && (el.owner ? this.index.resolve(r, el.owner) : undefined) === undefined && !inheritedPath(this.index, el, r));
+              const unresolved = refs.find((r) => this.index.resolve(r, el) === undefined && (el.owner ? this.index.resolve(r, el.owner) : undefined) === undefined && !inheritedPath(this.index, el, r) && !this.nameInScope(r, el));
               if (unresolved !== undefined) return fail(`'${unresolved}' does not resolve to a feature; nothing was changed.`);
               ops.push({ op, id, refs });
             }
@@ -1093,14 +1139,14 @@ export class ModelService {
   }
 
   /** `message [name] [of T] from a to b;` in the interaction `owner`, after its last message. */
-  addMessage(owner: Element, from: string, to: string, spec: { name?: string; itemType?: string } = {}, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
+  addMessage(owner: Element, from: string, to: string, spec: { name?: string; itemType?: string; /** `to` is a part to create in the same edit. */ newPart?: boolean } = {}, opts: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } } = {}): Promise<OpResult> {
     return this.statementIn(owner, "message", (o) => {
-      const ms: MessageSpec = { ...(spec.name !== undefined && spec.name !== "" ? { name: spec.name } : {}) };
+      const ms: MessageSpec = { ...(spec.name !== undefined && spec.name !== "" ? { name: spec.name } : {}), ...(spec.newPart ? { newPart: true } : {}) };
       if (spec.itemType !== undefined && spec.itemType.trim() !== "") {
         const t = this.index.findByQualifiedName(spec.itemType.trim())[0] ?? this.index.resolve(spec.itemType.trim(), o);
         ms.itemType = t ?? spec.itemType.trim();
       }
-      if (this.srv) return this.srv({ op: "addMessage", owner: ref(o), from, to, ...(ms.name ? { name: ms.name } : {}), ...(ms.itemType ? { itemType: endOf(ms.itemType as Element | string) } : {}) });
+      if (this.srv) return this.srv({ op: "addMessage", owner: ref(o), from, to, ...(ms.newPart ? { newPart: true } : {}), ...(ms.name ? { name: ms.name } : {}), ...(ms.itemType ? { itemType: endOf(ms.itemType as Element | string) } : {}) });
       return planAddMessage(this.index, o, from, to, ms);
     }, opts, "Add message");
   }
@@ -1163,8 +1209,10 @@ export class ModelService {
       const findOwner = () => (ownerQn !== undefined ? this.index.findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.index.findByQualifiedName(ownerQn)[0] : this.fresh(owner));
       const label = `Add ${kind} and ${relation}`;
       // Looked up again on every apply, so a redo does not use elements of an older index.
-      const locateNode = () => findOwner()?.members.find((m) => m.name === name);
-      const locateStmt = () => (name === "" ? undefined : findOwner()?.members.find((m) => m.kind === relation && m.ends.some((e) => e.trim() === name)));
+      // `done` is the action's one final node (virtual, no declaration): the line is found by what is new.
+      const isDone = kind === "done";
+      const locateNode = () => (isDone ? (findOwner() ? virtualNode(findOwner()!, "done") : undefined) : findOwner()?.members.find((m) => m.name === name));
+      const locateStmt = () => (name === "" || isDone ? undefined : findOwner()?.members.find((m) => m.kind === relation && m.ends.some((e) => e.trim() === name)));
       return this.run(
         async () => {
           const o = findOwner();
@@ -1173,7 +1221,7 @@ export class ModelService {
           if (typeof src === "string") return fail(src);
           pre.clear();
           for (const m of o.members) pre.set(sig(m), (pre.get(sig(m)) ?? 0) + 1);
-          name = opts.name ?? freeNodeName(this.index, o, kind);
+          name = isDone ? "done" : opts.name ?? freeNodeName(this.index, o, kind);
           const p = this.srv ? await this.srv({ op: "addConnectedNode", owner: ref(o), source: endOf(src), kind, relation, name }) : planAddConnectedNode(this.index, o, src, kind, relation, name);
           named = p.ok ? p.namedNodes ?? [] : [];
           return p;
@@ -1343,7 +1391,9 @@ export class ModelService {
    * layer decides whether the pair is valid; connect, flow, succession and transition go in the nearest common owner.
    */
   relate(source: Element, target: Element, kind: RelationshipKind, origin?: Origin & { placement?: Omit<Placement, "diagram"> & { diagram?: string } }): Promise<OpResult> {
-    const entry = relationshipKinds(this.index, source, target, { deep: true }).find((k) => k.kind === kind);
+    // With the server's model the table reads that model's elements: the ends are mapped by qualified name, never matched by identity.
+    const [kindSource, kindTarget] = this.srv ? [this.fresh(source) ?? source, this.fresh(target) ?? target] : [source, target];
+    const entry = relationshipKinds(this.index, kindSource, kindTarget, { deep: !this.srv }).find((k) => k.kind === kind);
     if (!entry) return Promise.resolve({ ok: false, reason: `Unknown relationship kind ${kind}.` });
     if (!entry.valid) return Promise.resolve({ ok: false, reason: entry.reason ?? `A ${kind} is not valid for this pair.` });
     const isReq = (e: Element) => e.kind === "requirement" || e.kind === "requirement def";

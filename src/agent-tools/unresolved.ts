@@ -1,4 +1,4 @@
-import { splitQualified, type Element, type ModelIndex } from "../model/index.js";
+import { splitQualified, type Element, type ModelReader } from "../model/index.js";
 
 export interface UnresolvedName {
   uri: string;
@@ -42,7 +42,7 @@ const supertypesOf = (e: Element): string[] => [...e.typeNames, ...e.specializes
  * specialization, which the resolver does not follow. Conservative: an enclosing supertype that
  * cannot itself be resolved (or is not a plain name) means "could be", so nothing is reported.
  */
-function mayBeInherited(index: ModelIndex, name: string, el: Element, includeSelf = false): boolean {
+function mayBeInherited(index: ModelReader, name: string, el: Element, includeSelf = false): boolean {
   const first = splitQualified(name)[0]!;
   const seen = new Set<Element>();
   const declares = (t: Element): boolean => {
@@ -70,7 +70,7 @@ function mayBeInherited(index: ModelIndex, name: string, el: Element, includeSel
  * name inherited members, which the resolver does not follow), anything under `unknown` elements.
  * Documents whose text has syntax errors are skipped (their model is stale).
  */
-export function findUnresolvedNames(index: ModelIndex, uri: string): UnresolvedName[] {
+export function findUnresolvedNames(index: ModelReader, uri: string): UnresolvedName[] {
   const doc = index.getDocument(uri);
   if (!doc || doc.stale) return [];
   const out: UnresolvedName[] = [];
@@ -108,10 +108,10 @@ export function findUnresolvedNames(index: ModelIndex, uri: string): UnresolvedN
 
 const unquote = (n: string) => (n.startsWith("'") ? n.slice(1, -1).replace(/\\(.)/gs, "$1") : n);
 
-const declaredCache = new WeakMap<ModelIndex, { revision: number; names: Set<string> }>();
+const declaredCache = new WeakMap<ModelReader, { revision: number; names: Set<string> }>();
 
 /** Every name and short name declared in any indexed document (cached per index revision). */
-export function declaredNames(index: ModelIndex): Set<string> {
+export function declaredNames(index: ModelReader): Set<string> {
   const c = declaredCache.get(index);
   if (c && c.revision === index.revision) return c.names;
   const names = new Set<string>();
@@ -136,7 +136,7 @@ function inScopeNames(el: Element, name: string): boolean {
  * does not follow inherited or typed features, parameters or chains, so only a head name that no
  * indexed element is called anywhere is judged.
  */
-function findUnresolvedInExpressions(index: ModelIndex, roots: readonly Element[]): { name: string; start: number; end: number }[] {
+function findUnresolvedInExpressions(index: ModelReader, roots: readonly Element[]): { name: string; start: number; end: number }[] {
   const out: { name: string; start: number; end: number }[] = [];
   const walk = (el: Element) => {
     if (el.kind === "unknown") return;

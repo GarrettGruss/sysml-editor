@@ -29,7 +29,7 @@ export function planTreeDrop(index: ModelReader, names: readonly string[], targe
     for (let o: Element | undefined = owner.owner; o; o = o.owner) if (o === el) return { ok: false, reason: `${label} cannot be moved into its own content.` };
     for (let o: Element | undefined = owner; o; o = o.owner) if (o === el) return { ok: false, reason: `${label} cannot be moved into its own content.` };
     if (el.owner === owner) return { ok: false, reason: `${label} is already in ${owner.name ?? "that element"}.` };
-    const why = kindProblem(owner, el.kind);
+    const why = kindProblem(owner, el.kind, index);
     if (why) return { ok: false, reason: why };
     moves.push({ element: el, owner });
   }

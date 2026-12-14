@@ -34,7 +34,7 @@ export function architectureTests(c: Ctx): Test[] {
       await sleep(25);
     }
   };
-  const sysmlBytes = () => new Map(readdirSync(folder.fsPath).filter((f) => f.endsWith(".sysml") && !f.startsWith("tmp-")).map((f) => [f, readFileSync(path.join(folder.fsPath, f))] as const));
+  const sysmlBytes = () => new Map(readdirSync(folder.fsPath).filter((f) => f.endsWith(".sysml") && f !== ".sysml" && !f.startsWith("tmp-")).map((f) => [f, readFileSync(path.join(folder.fsPath, f))] as const));
   const diagramText = (d: object) => JSON.stringify(d, null, 2) + "\n";
   const has = (f: string, ref: string) => doc(f).nodes.some((n) => n.ref === ref);
   const close = async () => {
@@ -541,8 +541,12 @@ export function architectureTests(c: Ctx): Test[] {
       const loose = await nodeBox(f, "n1"), group = await nodeBox(f, "n2"), act = await nodeBox(f, "n3");
       const at = (t: { x: number; y: number; w: number; h: number }) => ({ dx: Math.round(t.x + t.w / 2 - (loose.x + loose.w / 2)), dy: Math.round(t.y + t.h / 2 - (loose.y + loose.h / 2)) });
       // Over the part: valid (outlined), the action is invalid (faded).
-      await api.diagram.gesture(uriOf(f), { kind: "dragHold", id: "n1", ...at(group) });
+      // A re-render of the diagram (the host's late layout answer) ends a drag: hold it again until the feedback shows.
       await c.eventually(async () => {
+        if (!(await metrics()).dropFeedback) {
+          await api.diagram.gesture(uriOf(f), { kind: "dragEnd", release: false }).catch(() => undefined);
+          await api.diagram.gesture(uriOf(f), { kind: "dragHold", id: "n1", ...at(group) });
+        }
         const fb = (await metrics()).dropFeedback;
         assert.ok(fb, "feedback is shown while dragging");
         assert.deepStrictEqual([fb.valid, fb.invalid, fb.hover], [["n2"], ["n3"], "valid"]);
@@ -551,8 +555,13 @@ export function architectureTests(c: Ctx): Test[] {
       await c.eventually(async () => assert.strictEqual((await metrics()).dropFeedback, undefined, "feedback is gone after cancelling"), "cancelled");
       assert.strictEqual((await nodeBox(f, "n1")).x, loose.x, "a cancelled drag moves nothing");
       // Over the action: invalid; releasing there changes nothing.
-      await api.diagram.gesture(uriOf(f), { kind: "dragHold", id: "n1", ...at(act) });
-      await c.eventually(async () => assert.strictEqual((await metrics()).dropFeedback?.hover, "invalid"), "the action under the pointer is invalid");
+      await c.eventually(async () => {
+        if (!(await metrics()).dropFeedback) {
+          await api.diagram.gesture(uriOf(f), { kind: "dragEnd", release: false }).catch(() => undefined);
+          await api.diagram.gesture(uriOf(f), { kind: "dragHold", id: "n1", ...at(act) });
+        }
+        assert.strictEqual((await metrics()).dropFeedback?.hover, "invalid");
+      }, "the action under the pointer is invalid");
       await api.diagram.gesture(uriOf(f), { kind: "dragEnd" });
       await c.eventually(async () => assert.strictEqual((await metrics()).dropFeedback, undefined), "released");
       await sleep(500);

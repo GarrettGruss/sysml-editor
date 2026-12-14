@@ -341,6 +341,16 @@ describe("view model: derived edges (D72, D73)", () => {
     nodes: [{ id: "n1", ref: "P::top" }, { id: "n2", ref: "P::top::x" }, { id: "n3", ref: "P::top::y" }].map((n, i) => (nested && i > 0 ? { ...n, parent: "n1" } : n)),
     edges: [], ...(style ? { style } : {}),
   });
+  it("#675: a derived edge carries its stored route; a stale entry is ignored", () => {
+    const ix = ixOf(text);
+    const route = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 5 }];
+    const plain = vmFor(ix, reqDoc({ containment: true }));
+    const id = plain.edges.find((e) => e.derived)!.id;
+    expect(plain.edges.find((e) => e.id === id)!.points).toBeUndefined();
+    const vm = vmFor(ix, { ...reqDoc({ containment: true }), derivedEdges: { [id]: { points: route }, "d:stale:n1:n9": { points: route } } });
+    expect(vm.edges.find((e) => e.id === id)!.points).toEqual(route);
+    expect(vm.edges.some((e) => e.id === "d:stale:n1:n9")).toBe(false);
+  });
   it("D73: containment edges only with style.containment and separate nodes", () => {
     const ix = ixOf(text);
     const comp = (d: DiagramDocument) => vmFor(ix, d).edges.filter((e) => e.style === "composition");

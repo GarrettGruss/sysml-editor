@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { planFileChange, planIndexChange, runBatched } from "./lint-plan.js";
+import { indexUsable, planFileChange, planIndexChange, runBatched } from "./lint-plan.js";
+
+describe("indexUsable", () => {
+  it("recovers after a rejected first load once a reload brought documents", async () => {
+    let docs = 0;
+    const ready = () => Promise.reject(new Error("server never answered"));
+    expect(await indexUsable(ready, () => docs > 0)).toBe(false);
+    docs = 3;
+    expect(await indexUsable(ready, () => docs > 0)).toBe(true);
+  });
+  it("is usable once ready resolves", async () => {
+    expect(await indexUsable(() => Promise.resolve(), () => false)).toBe(true);
+  });
+});
 
 const workspace = Array.from({ length: 500 }, (_, i) => `file:///w/d${i}.sysmld`);
 

@@ -2,7 +2,7 @@
 export type Core = "typescript" | "rust" | "compare";
 
 export function parseCore(value: unknown): Core {
-  return value === "rust" || value === "compare" ? value : "typescript";
+  return value === "typescript" || value === "compare" ? value : "rust";
 }
 
 /**

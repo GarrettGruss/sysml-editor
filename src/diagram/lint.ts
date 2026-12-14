@@ -1,5 +1,5 @@
 /** A basic diagram linter: warnings about diagrams that are too big or have idle lifelines (#175). No `vscode` import. */
-import type { ModelIndex } from "../model/index.js";
+import type { ModelReader } from "../model/index.js";
 import type { CrossingMeasure } from "./crossing-store.js";
 import type { DiagramDocument } from "./format.js";
 import { resolveDiagram, type SourceMapper } from "./resolve.js";
@@ -51,7 +51,7 @@ export function nodesWithMessages(doc: DiagramDocument): Set<string> {
  * Warnings for one diagram. Size uses only stored node positions and sizes (layout happens in
  * the webview): nodes without all of x, y, w, h are ignored, and with none the check is skipped.
  */
-export function lintDiagram(doc: DiagramDocument, index: ModelIndex, sourceOf: SourceMapper, options: LintOptions = {}): DiagramWarning[] {
+export function lintDiagram(doc: DiagramDocument, index: ModelReader, sourceOf: SourceMapper, options: LintOptions = {}): DiagramWarning[] {
   const out: DiagramWarning[] = [];
   const max = options.maxElements ?? DEFAULT_MAX_ELEMENTS;
   const resolution = resolveDiagram(doc, index, { sourceOf });

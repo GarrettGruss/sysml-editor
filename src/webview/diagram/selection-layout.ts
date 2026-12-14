@@ -142,7 +142,7 @@ export async function layoutSelection(vm: ViewModel, selected: readonly string[]
     }
     const inner = new Set(sub.edges.map((e) => e.id));
     for (const e of vm.edges) {
-      if (e.derived || !inner.has(e.id)) continue;
+      if (!inner.has(e.id)) continue;
       const pts = layout.routes.get(e.id);
       if (pts) edges.set(e.id, { id: e.id, points: pts.map((p) => ({ x: Math.round(p.x + shift.x), y: Math.round(p.y + shift.y) })) });
     }
@@ -150,7 +150,7 @@ export async function layoutSelection(vm: ViewModel, selected: readonly string[]
   for (const [id, b] of grown) if (!boxes.has(id)) boxes.set(id, { id, ...b });
   // Routes that stay: between two unselected nodes, unless the group now lies on them.
   for (const e of vm.edges) {
-    if (e.derived || edges.has(e.id) || inGroup(e.source) || inGroup(e.target) || !e.points?.length) continue;
+    if (edges.has(e.id) || inGroup(e.source) || inGroup(e.target) || !e.points?.length) continue;
     if (placedBoxes.some((b) => routeHitsBox(e.points!, b))) continue;
     edges.set(e.id, { id: e.id, points: e.points.map((p) => ({ x: p.x, y: p.y })) });
   }

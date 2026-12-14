@@ -27,6 +27,41 @@ describe("a node and its line, as one edit", () => {
     expect(t).toContain("first b then fork1;");
     expect(host.applied).toHaveLength(1);
   });
+  test("a final node: only the succession to done is written, in the owner of the source, as one edit", async () => {
+    const { host, svc, q } = setup(model);
+    ok(await svc.addConnectedNode(q("P::A::b"), "done", "succession"));
+    const t = host.disk.get(U)!;
+    expect(t).toContain("first b then done;");
+    expect(t).not.toMatch(/\bdone\d/);
+    expect(host.applied).toHaveLength(1);
+  });
+  test("a final node cannot end a transition and nothing follows done", async () => {
+    const { host, svc, q } = setup("package P { state def S { state idle; } }");
+    const r = await svc.addConnectedNode(q("P::S::idle"), "done", "transition");
+    expect(r.ok).toBe(false);
+    expect(host.applied).toHaveLength(0);
+  });
+  test("a message to a new part: the part and the message are one edit, one undo step", async () => {
+    const { host, svc, q } = setup("package P { occurrence def I { ref part a; message m1 from a to a; } }");
+    ok(await svc.addMessage(q("P::I"), "a", "part1", { newPart: true }));
+    const t = host.disk.get(U)!;
+    expect(t).toContain("then message from a to part1;");
+    expect(t).toContain("part part1;");
+    expect(host.applied).toHaveLength(1);
+  });
+  test("a message to a new part whose name is taken is refused and nothing is written", async () => {
+    const { host, svc, q } = setup("package P { occurrence def I { ref part a; ref part part1; message m1 from a to a; } }");
+    const r = await svc.addMessage(q("P::I"), "a", "part1", { newPart: true });
+    expect(r.ok).toBe(false);
+    expect(host.applied).toHaveLength(0);
+    expect(host.disk.get(U)).toContain("message m1 from a to a;");
+  });
+  test("the sender of a message to a new part must still exist", async () => {
+    const { host, svc, q } = setup("package P { occurrence def I { ref part a; message m1 from a to a; } }");
+    const r = await svc.addMessage(q("P::I"), "ghost", "part1", { newPart: true });
+    expect(r.ok).toBe(false);
+    expect(host.applied).toHaveLength(0);
+  });
   test("the node and the line land on the diagram at the placement", async () => {
     const d = diagram("actionFlow", "P::A", [{ id: "n1", ref: "P::A" }, { id: "n2", ref: "P::A::a", parent: "n1" }, { id: "n3", ref: "P::A::b", parent: "n1" }]);
     const { host, svc, q } = setup(model, d);

@@ -1,12 +1,12 @@
 /** Pure edits of a diagram document made by the user's layout actions. No `vscode` import. */
-import type { DiagramDocument } from "./format.js";
+import type { DerivedEdgeLayout, DiagramDocument, EdgeSnaps, LabelLayout, Point } from "./format.js";
 import type { BoxPatch, EdgePatch, EdgePoints, NodeBox } from "./protocol.js";
 import type { ViewModel } from "./view-model.js";
 import { adjustRoute } from "../webview/diagram/route-edit.js";
 import type { Box } from "../webview/diagram/geometry.js";
 import { MAX_COORD, validBox } from "./session.js";
 import { addElement } from "./create.js";
-import type { ModelIndex } from "../model/index.js";
+import type { ModelReader } from "../model/index.js";
 import type { SourceMapper } from "./resolve.js";
 
 const MAX_POINTS = 1000;
@@ -38,10 +38,13 @@ export function removeItems(doc: DiagramDocument, ids: readonly string[], vm?: V
   const goneEdges = new Set(wanted.filter((i) => doc.edges.some((e) => e.id === i)));
   // Edges the view model draws between removed nodes also go (their stored ends may differ from the drawn ones).
   for (const e of vm?.edges ?? []) if (gone.has(e.source) || gone.has(e.target)) goneEdges.add(e.id);
+  const { derivedEdges, ...rest } = doc;
+  const keptDerived = Object.entries(derivedEdges ?? {}).filter(([id]) => !goneEdges.has(id));
   return {
-    ...doc,
+    ...rest,
     nodes: doc.nodes.filter((n) => !gone.has(n.id)),
     edges: doc.edges.filter((e) => !goneEdges.has(e.id) && !gone.has(e.source) && !gone.has(e.target)),
+    ...(keptDerived.length ? { derivedEdges: Object.fromEntries(keptDerived) } : {}),
   };
 }
 
@@ -95,7 +98,27 @@ export function applyBoxPatches(doc: DiagramDocument, patches: readonly BoxPatch
     const { points: _p, snap: _s, ...rest } = e;
     return rest as typeof e;
   });
-  return { ...doc, nodes, edges };
+  // Derived edges keep their routes in `derivedEdges` (#675): they follow their ends the same way; the ends come from the view model.
+  let derivedEdges = doc.derivedEdges;
+  if (derivedEdges) {
+    const out: Record<string, DerivedEdgeLayout> = {};
+    for (const [id, l] of Object.entries(derivedEdges)) {
+      const drop = (): void => { const { points: _p, snap: _s, ...rest } = l; if (Object.keys(rest).length) out[id] = rest; };
+      if (!l.points) { out[id] = l; continue; }
+      if (dropped.has(id)) { drop(); continue; }
+      const p = sent.get(id);
+      if (p) { out[id] = { ...l, points: p.map((q) => ({ x: q.x, y: q.y })) }; continue; }
+      const v = vm?.edges.find((x) => x.id === id);
+      const os = v && absBox(doc.nodes, v.source, vm), ot = v && absBox(doc.nodes, v.target, vm), ns = v && absBox(nodes, v.source, vm), nt = v && absBox(nodes, v.target, vm);
+      if (!os || !ot || !ns || !nt || (sameBox(os, ns) && sameBox(ot, nt))) { out[id] = l; continue; }
+      const r = adjustRoute(l.points, os, ot, ns, nt);
+      if (r) out[id] = { ...l, points: r };
+      else drop();
+    }
+    derivedEdges = out;
+  }
+  const { derivedEdges: _d, ...base } = doc;
+  return { ...base, nodes, edges, ...(derivedEdges && Object.keys(derivedEdges).length ? { derivedEdges } : {}) };
 }
 
 /** Auto-layout: every node gets a new box and every listed edge a new route; routes of other edges are dropped. */
@@ -125,7 +148,25 @@ export function applyAutoLayout(doc: DiagramDocument, boxes: readonly NodeBox[],
     if (JSON.stringify(e.points) !== JSON.stringify(p)) changed = true;
     return { ...e, points: p.map((q) => ({ x: q.x, y: q.y })) };
   });
-  return changed ? { ...doc, nodes, edges } : undefined;
+  // Derived edges (#675): listed ones get the new route, the others lose theirs, as stored edges do.
+  let derivedEdges: Record<string, DerivedEdgeLayout> | undefined;
+  if (doc.derivedEdges) {
+    derivedEdges = {};
+    for (const [id, l] of Object.entries(doc.derivedEdges)) {
+      const p = doc.kind === "sequence" ? undefined : pts.get(id);
+      if (p) {
+        if (JSON.stringify(l.points) !== JSON.stringify(p)) changed = true;
+        derivedEdges[id] = { ...l, points: p.map((q) => ({ x: q.x, y: q.y })) };
+      } else if (l.points !== undefined) {
+        changed = true;
+        const { points: _p, ...rest } = l;
+        if (Object.keys(rest).length) derivedEdges[id] = rest;
+      } else derivedEdges[id] = l;
+    }
+  }
+  if (!changed) return undefined;
+  const { derivedEdges: _d, ...base } = doc;
+  return { ...base, nodes, edges, ...(derivedEdges && Object.keys(derivedEdges).length ? { derivedEdges } : {}) };
 }
 
 const r2 = (n: number): number => Math.round(n * 100) / 100;
@@ -143,17 +184,14 @@ const validSnap = (s: unknown): s is NonNullable<EdgePatch["snap"]> => {
 };
 
 /**
- * Hand-edited routes and label layouts of lines; layout only, so the edges' model references are untouched. Edges the model derives
- * and sequence messages are not adjustable (their patches are ignored). Undefined when nothing changes.
+ * Hand-edited routes and label layouts of lines; layout only, so the edges' model references are untouched. A derived edge's layout is kept
+ * in `derivedEdges` under its derived id, and an entry whose edge the model no longer derives is dropped (given `vm`). Sequence messages
+ * and fixed edges are not adjustable (their patches are ignored). Undefined when nothing changes.
  */
 export function applyEdgeLayout(doc: DiagramDocument, patches: readonly EdgePatch[], vm?: ViewModel): DiagramDocument | undefined {
   const byId = new Map(patches.filter((p) => p && typeof p.id === "string").map((p) => [p.id, p] as const));
   let changed = false;
-  const edges = doc.edges.map((e) => {
-    const p = byId.get(e.id);
-    if (!p) return e;
-    const v = vm?.edges.find((x) => x.id === e.id);
-    if (doc.kind === "sequence" || v?.derived || v?.fixed || e.locator?.kind === "message") return e;
+  const patchItem = <T extends { points?: Point[]; label?: LabelLayout; snap?: EdgeSnaps }>(e: T, p: EdgePatch): T => {
     let next = e;
     if (p.points === null && next.points !== undefined) { const { points: _p, ...rest } = next; next = rest as typeof e; }
     if (p.snap === null) { if (next.snap !== undefined) { const { snap: _s, ...rest } = next; next = rest as typeof e; } }
@@ -169,9 +207,34 @@ export function applyEdgeLayout(doc: DiagramDocument, patches: readonly EdgePatc
       const cur = next.label && { ...next.label, dx: r2(next.label.dx), dy: r2(next.label.dy) };
       if (JSON.stringify(l) !== JSON.stringify(cur)) next = { ...next, label: l };
     }
+    return next;
+  };
+  const edges = doc.edges.map((e) => {
+    const p = byId.get(e.id);
+    if (!p) return e;
+    const v = vm?.edges.find((x) => x.id === e.id);
+    if (doc.kind === "sequence" || v?.derived || v?.fixed || e.locator?.kind === "message") return e;
+    const next = patchItem(e, p);
     if (next !== e) changed = true;
     return next;
   });
+  if (vm && doc.kind !== "sequence") {
+    const live = new Set(vm.edges.filter((x) => x.derived && !x.fixed).map((x) => x.id));
+    const kept: Record<string, DerivedEdgeLayout> = {};
+    for (const [id, l] of Object.entries(doc.derivedEdges ?? {})) if (live.has(id)) kept[id] = l;
+    for (const id of live) {
+      const p = byId.get(id);
+      if (!p) continue;
+      const cur = kept[id] ?? {};
+      const next = patchItem(cur, p);
+      if (next !== cur) kept[id] = next;
+      if (kept[id] && !Object.keys(kept[id]!).length) delete kept[id];
+    }
+    if (JSON.stringify(kept) !== JSON.stringify(doc.derivedEdges ?? {})) {
+      const { derivedEdges: _d, ...rest } = doc;
+      return { ...rest, edges, ...(Object.keys(kept).length ? { derivedEdges: kept } : {}) } as DiagramDocument;
+    }
+  }
   return changed ? { ...doc, edges } : undefined;
 }
 
@@ -179,7 +242,7 @@ export function applyEdgeLayout(doc: DiagramDocument, patches: readonly EdgePatc
  * Pins the diagram does not store (ids start with `pin:`) get a node under their action when the user moves one: the patch then
  * addresses that node. Pins whose feature or action cannot be found are dropped from the patches.
  */
-export function materializePins(doc: DiagramDocument, patches: readonly BoxPatch[], vm: ViewModel | undefined, index: ModelIndex, sourceOf?: SourceMapper): { doc: DiagramDocument; boxes: BoxPatch[] } {
+export function materializePins(doc: DiagramDocument, patches: readonly BoxPatch[], vm: ViewModel | undefined, index: ModelReader, sourceOf?: SourceMapper): { doc: DiagramDocument; boxes: BoxPatch[] } {
   let cur = doc;
   const boxes: BoxPatch[] = [];
   for (const p of patches) {

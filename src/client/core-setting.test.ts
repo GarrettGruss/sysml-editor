@@ -3,11 +3,12 @@ import { join } from "node:path";
 import { parseCore, serverCandidates, serverEnv } from "./core-setting.js";
 
 describe("core setting", () => {
-  it("defaults to typescript", () => {
-    expect(parseCore(undefined)).toBe("typescript");
+  it("defaults to rust", () => {
+    expect(parseCore(undefined)).toBe("rust");
     expect(parseCore("rust")).toBe("rust");
+    expect(parseCore("typescript")).toBe("typescript");
     expect(parseCore("compare")).toBe("compare");
-    expect(parseCore("other")).toBe("typescript");
+    expect(parseCore("other")).toBe("rust");
   });
   it("orders the setting before dev builds", () => {
     expect(serverCandidates(" /x/sysml ", "/ext", join)).toEqual(["/x/sysml", "/ext/bin/sysml", "/ext/target/release/sysml", "/ext/target/debug/sysml"]);

@@ -1,4 +1,4 @@
-import { inheritedMembers, quoteName, type Element, type ModelIndex } from "../model/index.js";
+import { inheritedMembers, quoteName, type Element, type ModelIndex, type ModelReader } from "../model/index.js";
 import { declarationTokens, findRuns } from "./decl.js";
 import { checkElement, describeElement } from "./guard.js";
 import { importEdits, referenceText } from "./refs.js";
@@ -7,7 +7,7 @@ import { validatePlan } from "./validate.js";
 import { planSetSubsetting } from "./shorthand.js";
 
 /** Whether `start` already specializes `goal`, directly or through other definitions (a cycle check). */
-function reaches(index: ModelIndex, start: Element, goal: Element): boolean {
+function reaches(index: ModelReader, start: Element, goal: Element): boolean {
   const seen = new Set<Element>();
   const walk = (e: Element): boolean => {
     if (e === goal) return true;
@@ -19,6 +19,14 @@ function reaches(index: ModelIndex, start: Element, goal: Element): boolean {
     });
   };
   return walk(start);
+}
+
+/** The reader-only part of the specialization checks (same, cycle, duplicate): what the relationship-kind table shows without a planner. */
+export function specializationProblem(index: ModelReader, source: Element, target: Element): string | undefined {
+  if (source === target) return `${describeElement(source)} cannot specialize itself.`;
+  if (reaches(index, source, target)) return `${describeElement(source)} already specializes ${describeElement(target)}.`;
+  if (reaches(index, target, source)) return `${describeElement(target)} already specializes ${describeElement(source)}; the reverse would be a cycle.`;
+  return undefined;
 }
 
 /**
@@ -57,7 +65,7 @@ export function planSpecialize(index: ModelIndex, source: Element, target: Eleme
 const baseKind = (e: Element): string => e.kind.split(/\s+/).pop() ?? e.kind;
 
 /** Every definition `e` is typed by, with what those specialize (the types its features conform to). */
-function typesOf(index: ModelIndex, e: Element): Set<Element> {
+function typesOf(index: ModelReader, e: Element): Set<Element> {
   const out = new Set<Element>();
   const walk = (d: Element | undefined, depth: number): void => {
     if (!d || out.has(d) || depth > 20) return;
@@ -69,7 +77,7 @@ function typesOf(index: ModelIndex, e: Element): Set<Element> {
 }
 
 /** Whether usage `start` already subsets `goal`, directly or through other usages (a cycle check). */
-function subsetsReach(index: ModelIndex, start: Element, goal: Element): boolean {
+function subsetsReach(index: ModelReader, start: Element, goal: Element): boolean {
   const seen = new Set<Element>();
   const walk = (e: Element): boolean => {
     if (e === goal) return true;
@@ -84,7 +92,7 @@ function subsetsReach(index: ModelIndex, start: Element, goal: Element): boolean
 }
 
 /** Why usage `source` cannot subset `target`, or undefined (also the check behind the relationship-kind table). */
-export function subsettingProblem(index: ModelIndex, source: Element, target: Element): string | undefined {
+export function subsettingProblem(index: ModelReader, source: Element, target: Element): string | undefined {
   if (source === target) return "the two elements are the same";
   if (!source.isUsage || !target.isUsage) return "subsetting relates two usages";
   // A usage can subset any usage its type conforms to (SysML): the same kind of usage, or one whose types the source's types specialize.

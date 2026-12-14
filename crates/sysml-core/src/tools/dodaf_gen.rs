@@ -8,9 +8,10 @@
 //! cannot draw) and the document says so; the tables and diagram files are still produced.
 
 use super::diagram_model::{
-    add_element, add_elements, create_diagram, relation_of, resolve_doc, root_problem,
+    add_element, add_elements, create_diagram, relation_of, resolve_doc, root_problem, source_file,
 };
 use super::diagram_tools::{diagram_paths, items, owned, root_of};
+use super::dodaf_checks::{declared_empty, measurable_gap, standard_gap, weak_flow_gap};
 use super::dodaf_tables::*;
 use crate::edit::behavior_model::{self as bm, N};
 use crate::edit::{serialize_v1, source_of, DiagramUpdate, NewFile, Plan};
@@ -1681,7 +1682,12 @@ fn decode_uri(s: &str) -> Option<String> {
 }
 
 fn write_document(title: &str, sections: &[Section]) -> String {
-    let mut parts = vec![format!("# {}", escape_md(title))];
+    let escaped = escape_md(title);
+    let escaped = match escaped.strip_prefix('#') {
+        Some(rest) => format!("\\#{rest}"),
+        None => escaped,
+    };
+    let mut parts = vec![format!("# {escaped}")];
     for id in VIEW_IDS {
         let Some(s) = sections.iter().find(|x| x.id == id) else {
             continue;
@@ -1780,6 +1786,24 @@ fn drop_dangling_images(md: &str, exists: &dyn Fn(&str) -> bool) -> (String, Vec
 
 // ---------------------------------------------------------------- generate.ts
 
+/// A one-line heading: line breaks fold to single spaces (`write_document` escapes a leading `#`), so a title cannot add Markdown headings.
+pub(super) fn clean_title(t: &str) -> String {
+    let mut out = String::new();
+    let mut in_break = false;
+    for c in t.chars() {
+        if c == '\r' || c == '\n' {
+            if !in_break {
+                out.push(' ');
+            }
+            in_break = true;
+        } else {
+            out.push(c);
+            in_break = false;
+        }
+    }
+    out.trim().to_string()
+}
+
 pub(super) struct Request<'r> {
     pub root: Eid,
     pub folder: &'r str,
@@ -1787,6 +1811,9 @@ pub(super) struct Request<'r> {
     pub png: bool,
     pub plan: bool,
     pub refresh: bool,
+    /// `overwrite` or `refresh`: the generated document replaces an existing one.
+    pub replace_doc: bool,
+    pub title: Option<String>,
 }
 
 #[derive(Default)]
@@ -1798,6 +1825,7 @@ struct Report {
     diagram_created: Option<bool>,
     image: Option<String>,
     note: Option<String>,
+    reason: Option<String>,
 }
 
 impl Report {
@@ -1817,6 +1845,9 @@ impl Report {
         }
         if let Some(x) = &self.note {
             m.insert("note".into(), json!(x));
+        }
+        if let Some(x) = &self.reason {
+            m.insert("reason".into(), json!(x));
         }
         Value::Object(m)
     }
@@ -1886,7 +1917,35 @@ impl Run<'_, '_> {
         }
     }
 
-    fn diagram_for(&mut self, p: &ViewPlan) -> Drawn {
+    /// Whether the diagram file at `path` draws only a comment (the note diagram of an empty view).
+    fn is_note_only(&self, path: &str) -> bool {
+        let uri = self.uri(path);
+        let Some(doc) = self
+            .d
+            .ctx
+            .project
+            .diagrams
+            .iter()
+            .find(|x| x.uri == uri)
+            .and_then(|x| x.v1())
+        else {
+            return false;
+        };
+        let nodes = items(doc, "nodes");
+        if nodes.len() != 1 || !items(doc, "edges").is_empty() {
+            return false;
+        }
+        let n = &nodes[0];
+        if let Some(k) = n.get("locator").and_then(|l| l["kind"].as_str()) {
+            return k == "comment";
+        }
+        n["ref"]
+            .as_str()
+            .and_then(|r| self.d.find(r))
+            .is_some_and(|e| self.d.kind(e) == "comment")
+    }
+
+    fn diagram_for(&mut self, p: &ViewPlan, note: Option<Eid>) -> Drawn {
         let d = self.d;
         let root_el = d.find(&p.root);
         let src = root_el.and_then(|e| d.file(e));
@@ -1900,6 +1959,10 @@ impl Run<'_, '_> {
         };
         let path = join(&[dirname(src), file_name]);
         self.drop_for_refresh(&path);
+        if note.is_none() && self.existing.contains(&path) && self.is_note_only(&path) {
+            // The view now has content but its diagram still shows only the empty-view comment: draw it again.
+            self.existing.remove(&path);
+        }
         if self.existing.contains(&path) {
             return Drawn::Made {
                 path,
@@ -1911,6 +1974,38 @@ impl Run<'_, '_> {
             };
         }
         let uri = self.uri(&path);
+        if let Some(c) = note {
+            // An intentionally empty view (#583): one node, the author's comment.
+            let ctx = d.ctx;
+            let base = json!({"version": 1, "kind": "general", "root": p.root, "sources": [source_file(ctx, N::El(c))], "nodes": [], "edges": []});
+            return match add_elements(ctx, &d.r, &uri, &base, &[N::El(c)]) {
+                Ok(a) if !items(&a.doc, "nodes").is_empty() => {
+                    let mut doc = a.doc;
+                    doc["dodaf"] = json!(true);
+                    if !self.req.plan {
+                        self.created.push((path.clone(), doc));
+                    }
+                    Drawn::Made {
+                        path,
+                        created: !self.req.plan,
+                        flat: None,
+                        reader_flat: None,
+                        edges: None,
+                        grouped: None,
+                    }
+                }
+                other => {
+                    let why = other.err().unwrap_or_else(|| {
+                        "the intentionally-empty comment cannot be referenced".into()
+                    });
+                    self.restore_refresh(&path);
+                    Drawn::Skip {
+                        skip: format!("diagram not created: {why}"),
+                        reader: None,
+                    }
+                }
+            };
+        }
         let candidates: Vec<Build> = candidate_builds(
             d,
             p.id,
@@ -2384,9 +2479,13 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         }
     }
 
+    let (declared, declared_notes) = declared_empty(d, root);
+    let notes: Vec<String> = Vec::new();
+    let mut emptied: HashSet<&str> = HashSet::new();
     let ext = if req.png { "png" } else { "svg" };
     for p in &plans {
-        if !p.missing.is_empty() {
+        let intended = if p.empty { declared.get(p.id) } else { None };
+        if !p.missing.is_empty() && intended.is_none() {
             match missing.iter_mut().find(|m| m.0 == p.id) {
                 Some(m) => {
                     for x in &p.missing {
@@ -2424,7 +2523,13 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                 ..Section::default()
             },
         };
-        if p.empty && !p.missing.is_empty() {
+        if intended.is_some() {
+            emptied.insert(p.id);
+        }
+        if let Some(why) = intended {
+            section.empty_reason = Some(format!("Intentionally empty: {why}"));
+            report.reason = Some(why.clone());
+        } else if p.empty && !p.missing.is_empty() {
             section.empty_reason = Some(empty_reason_for(&p.missing));
         }
         let builder: Option<fn(&Dx, Eid) -> Table> = match p.id {
@@ -2489,7 +2594,12 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                 ));
             }
         }
-        if p.id == "OV-1" {
+        let note_el = if intended.is_some() {
+            declared_notes.get(p.id).copied()
+        } else {
+            None
+        };
+        if p.id == "OV-1" && note_el.is_none() {
             let n = d
                 .metadata_member(root, "ArchitectureDescription")
                 .and_then(|m| d.attribute_value(m, "purpose"))
@@ -2499,15 +2609,15 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                 section.narrative = Some(escape_md(&n));
             }
         }
-        if p.form == "diagram" && !p.empty {
+        if p.form == "diagram" && (!p.empty || note_el.is_some()) {
             let prefix = format!("{base_name}-{}", p.id);
             let stem = p.file_name.clone().unwrap_or_else(|| prefix.clone());
             let stem = stem.strip_suffix(".sysmld").unwrap_or(&stem);
             let rel = format!("images/{}{}", p.id, stem.get(prefix.len()..).unwrap_or(""));
-            if p.id == "OV-5b" {
+            if p.id == "OV-5b" && note_el.is_none() {
                 section.narrative = Some("Each diagram shows one operational activity: the activities it contains, the successions and item flows between them.".into());
             }
-            let (gpath, gproblem) = if p.id == "OV-1" {
+            let (gpath, gproblem) = if p.id == "OV-1" && note_el.is_none() {
                 ov1_graphic(d, root)
             } else {
                 (None, None)
@@ -2524,7 +2634,7 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                 report.note = Some("author-supplied graphic copied".into());
                 section.image = Some(target);
             } else {
-                match run.diagram_for(p) {
+                match run.diagram_for(p, note_el) {
                     Drawn::Skip { skip, reader } => {
                         if p.id == "SV-4" {
                             section.narrative = Some(SV4_PURPOSE.into());
@@ -2545,7 +2655,13 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                     } => {
                         report.diagram = Some(path.clone());
                         report.diagram_created = Some(created);
-                        if p.id == "SV-2" && edges == Some(0) {
+                        if note_el.is_some() {
+                            section.narrative = section
+                                .empty_reason
+                                .as_ref()
+                                .map(|r| format!("_{}_", escape_md(r)));
+                        }
+                        if note_el.is_none() && p.id == "SV-2" && edges == Some(0) {
                             section.narrative = Some(cat(
                                 &[
                                     section.narrative.as_deref(),
@@ -2554,12 +2670,12 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                                 "\n\n",
                             ));
                         }
-                        if p.id == "SV-2" {
+                        if note_el.is_none() && p.id == "SV-2" {
                             if let Some(n) = sv2_note(d, root) {
-                                report.add_note(&n);
+                                run.gaps.push(Gap::new("SV-2", None, n));
                             }
                         }
-                        if p.id == "SV-10c" {
+                        if note_el.is_none() && p.id == "SV-10c" {
                             if let Some(n) = sv10c_note(d, root) {
                                 report.add_note(&n);
                             }
@@ -2575,7 +2691,7 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
                         if p.id == "OV-1" && flat.is_some() {
                             section.narrative = Some(cat(&[section.narrative.as_deref(), Some("_This concept graphic is drawn from the model: the operational performers and the connections between them. The operational exchanges are shown in OV-2._")], "\n\n"));
                         }
-                        if p.id == "SV-4" {
+                        if note_el.is_none() && p.id == "SV-4" {
                             section.narrative = Some(
                                 if grouped == Some(false) {
                                     SV4_UNGROUPED
@@ -2611,6 +2727,9 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         if p.id == "SV-1" && report.status == "written" && p.file_name.is_some() {
             structure = run.add_structure(p, &base_name, &mut report);
         }
+        if !p.empty && declared.contains_key(p.id) {
+            report.add_note("has an intentionally-empty comment but also has content");
+        }
         if req.plan && report.status == "written" {
             report.status = "planned";
         }
@@ -2627,12 +2746,37 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         }
     }
 
+    // Checks across the model; a view the author marked intentionally empty is reported with its
+    // reason instead of a gap.
+    let planned = |id: &str| plans.iter().any(|p| p.id == id);
+    let checks = [
+        if planned("SV-5a") {
+            measurable_gap(d, root)
+        } else {
+            None
+        },
+        if planned("StdV-1") {
+            standard_gap(d, root)
+        } else {
+            None
+        },
+        if planned("SV-4") {
+            weak_flow_gap(d, root)
+        } else {
+            None
+        },
+    ];
+    run.gaps.extend(checks.into_iter().flatten());
+    run.gaps.retain(|g| !emptied.contains(g.view.as_str()));
+
     let mut plan = None;
     if !req.plan {
-        let title = format!(
-            "{} DoDAF Architecture Description",
-            d.name(root).unwrap_or("Architecture")
-        );
+        let title = req.title.clone().unwrap_or_else(|| {
+            format!(
+                "{} DoDAF Architecture Description",
+                d.name(root).unwrap_or("Architecture")
+            )
+        });
         let body = write_document(&title, &sections);
         let known: HashSet<String> = run
             .existing
@@ -2687,7 +2831,7 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         pl.new_files.push(NewFile {
             uri,
             text: format!("{GENERATED_MARKER}\n{text}"),
-            create_only: true,
+            create_only: !req.replace_doc,
         });
         plan = Some(pl);
     }
@@ -2704,6 +2848,9 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         "gaps": gaps,
         "missing": miss,
     });
+    if !notes.is_empty() {
+        out["notes"] = json!(notes);
+    }
     if total > GAP_CAP {
         out["gapsTruncated"] = json!(total);
     }

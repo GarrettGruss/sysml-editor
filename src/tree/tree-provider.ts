@@ -193,6 +193,11 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     this.fullRefresh();
   }
 
+  /** A full refresh, for a reveal that VS Code could not resolve from the children it holds. */
+  refreshTree(): void {
+    this.fullRefresh();
+  }
+
   /** Refresh everything; VS Code asks for the children again, so what was handed out is forgotten. */
   private fullRefresh(): void {
     this.handed.clear();
@@ -492,6 +497,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   }
 
   private onModelChange(uris: string[]): void {
+    this.modelChanges++;
     const nodes = this.filterValue !== "diagrams" ? affectedFolderNodes(this.index, this.env, this.files, uris) : [];
     this.files = new Set(workspaceUris(this.index));
     this.elementFilterCache = undefined;
@@ -520,13 +526,33 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     };
     if (node?.kind === "placeholder") return [];
     if (node && isLibrariesNode(node)) return track(librariesChildren(node, this.librariesContent()));
+    // A model change while this fetch is pending (folder listings are async) refreshes only the nodes VS Code was handed,
+    // so its children may already be stale when they arrive and nothing would refresh them: VS Code then holds an old
+    // branch, and a reveal into it fails or does nothing. Refresh the node again once the fetch is recorded.
+    const changeAt = this.modelChanges;
+    const settle = <T>(r: T[] | Promise<T[]>): T[] | Promise<T[]> => {
+      if (!recordAsked || !(r instanceof Promise)) return r;
+      return r.then((kids) => {
+        if (record() && this.modelChanges !== changeAt) setTimeout(() => this.refetch(node), 0);
+        return kids;
+      });
+    };
     if (this.filterValue !== "diagrams" && !this.queryValue && !node) {
       const base = this.childrenOf(node, record);
       const cat = librariesRoot(this.librariesContent());
-      if (!cat) return base;
-      return Promise.resolve(base).then((roots) => track([...roots, cat]));
+      if (!cat) return settle(base);
+      return settle(Promise.resolve(base).then((roots) => track([...roots, cat])));
     }
-    return this.childrenOf(node, record);
+    return settle(this.childrenOf(node, record));
+  }
+
+  /** Model changes seen; a children fetch compares it before and after. */
+  private modelChanges = 0;
+
+  /** Ask VS Code for a node's children again (the roots: a full refresh). */
+  private refetch(node: ModelNode | undefined): void {
+    if (!node) this.fullRefresh();
+    else this.fireTargeted([node]);
   }
 
   /** The latest children fetch by VS Code, by parent id ("" for the roots). */
@@ -600,11 +626,12 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   }
 
   /** The row being named by New File or New Folder (nothing is on disk yet). */
-  private newEntry: { folderUri: string; kind: NewEntryKind; text: string } | undefined;
+  private newEntry: { folderUri: string; kind: NewEntryKind; text: string; id: string } | undefined;
+  private newEntrySeq = 0;
 
   private withNewEntry(node: ModelNode, kids: ModelNode[]): ModelNode[] {
     const e = this.newEntry;
-    return e && e.folderUri === node.uri ? withPlaceholder(kids, node.uri, e.kind) : kids;
+    return e && e.folderUri === node.uri ? withPlaceholder(kids, node.uri, e.kind, e.id) : kids;
   }
 
   /** The workspace folders as index keys. */
@@ -614,17 +641,18 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
 
   /** Show the placeholder row in the folder; returns the node to reveal. */
   startNewEntry(folderUri: string, kind: NewEntryKind): ModelNode {
-    this.newEntry = { folderUri, kind, text: "" };
+    const id = `${PLACEHOLDER_ID}:${++this.newEntrySeq}`;
+    this.newEntry = { folderUri, kind, text: "", id };
     this.leafFolders.delete(folderUri);
     this.fireTargeted([folderNode(folderUri)]);
-    return placeholderNode(folderUri);
+    return placeholderNode(folderUri, id);
   }
 
   /** The placeholder label follows the typed text (one targeted refresh of the row). */
   updateNewEntry(text: string): void {
     if (!this.newEntry) return;
     this.newEntry.text = text;
-    this.fireTargeted([placeholderNode(this.newEntry.folderUri)]);
+    this.fireTargeted([placeholderNode(this.newEntry.folderUri, this.newEntry.id)]);
   }
 
   /** Remove the placeholder row and refresh its folder. */
@@ -632,7 +660,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     const e = this.newEntry;
     if (!e) return;
     this.newEntry = undefined;
-    this.handed.delete(PLACEHOLDER_ID);
+    this.handed.delete(e.id);
     this.leafFolders.delete(e.folderUri);
     this.fireTargeted([folderNode(e.folderUri)]);
   }
@@ -767,6 +795,9 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   async revealNode(view: vscode.TreeView<ModelNode>, node: ModelNode, log?: (m: string) => void, follow = false, cause = "reveal", corr?: string, file?: string): Promise<void> {
     logEvent(this.logger, "debug", "tree.reveal", { cause, node: node.id, file: file ?? (node.uri ? node.uri.split("/").pop() : undefined) }, corr);
     if (!follow) this.lastExplicitReveal = Date.now();
+    // While a new entry is being named its placeholder holds the selection: automatic reveals (cursor sync, selection
+    // restore after a refresh) must not move it.
+    if (follow && this.newEntry) return;
     const say = log ?? ((m: string) => console.warn(m));
     if (!this.isShown(node)) {
       say(`SysML tree: ${node.id} is hidden by the filter "${this.queryValue}"`);
@@ -780,7 +811,36 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
       this.revealTargets.delete(node.id);
       say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`);
     }
+    if (!follow) this.settleReveal(view, node, say);
   }
+
+  /** A refresh just after an explicit reveal drops its selection; reveal again once refreshes stop (for a short while only, and not after the user selected something else). */
+  private settleReveal(view: vscode.TreeView<ModelNode>, node: ModelNode, say: (m: string) => void): void {
+    this.settling?.dispose();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let moved = false;
+    const subs: vscode.Disposable[] = [];
+    const stop = () => {
+      if (timer) clearTimeout(timer);
+      for (const d of subs) d.dispose();
+      if (this.settling === handle) this.settling = undefined;
+    };
+    const handle = { dispose: stop };
+    subs.push(
+      view.onDidChangeSelection((e) => { if (e.selection.length && e.selection[0]!.id !== node.id) moved = true; }),
+      this.onDidChangeTreeData(() => {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          timer = undefined;
+          if (moved || (view.selection.length === 1 && view.selection[0]!.id === node.id) || !this.isShown(node)) return;
+          void view.reveal(node, { select: true, focus: false, expand: false }).then(undefined, (e: unknown) => say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`));
+        }, 300);
+      }),
+    );
+    this.settling = handle;
+    setTimeout(stop, 3000);
+  }
+  private settling?: { dispose(): void };
 
   getParent(node: ModelNode): ModelNode | undefined {
     if (isLibrariesNode(node)) return node.id === LIBRARIES_ID ? undefined : { id: LIBRARIES_ID, uri: "", kind: "libraries" };
@@ -828,7 +888,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     if (node.kind === "placeholder") {
       const e = this.newEntry;
       const item = new vscode.TreeItem(this.newEntryLabel ?? "", vscode.TreeItemCollapsibleState.None);
-      item.id = PLACEHOLDER_ID;
+      item.id = node.id;
       item.iconPath = new vscode.ThemeIcon(e?.kind === "folder" ? "new-folder" : "new-file", new vscode.ThemeColor("charts.blue"));
       item.contextValue = "sysmlNewEntry";
       item.tooltip = "Type a name in the input box above and press Enter";
@@ -1043,6 +1103,7 @@ export function registerCursorSync(index: ModelReader, view: vscode.TreeView<Mod
 export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.TreeView<ModelNode>, provider: ModelTreeProvider, log: (m: string) => void, onRestore?: (node: ModelNode) => void): vscode.Disposable {
   let last: readonly ModelNode[] = [];
   let lost: readonly ModelNode[] = [];
+  let lostAt = 0;
   let refreshedAt = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   // Reveal once refreshes stop (a reveal during one is dropped too); check again after it.
@@ -1051,7 +1112,8 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
     timer = setTimeout(() => {
       timer = undefined;
       const again = lost.filter((n) => isFolderNode(n) || isFileNode(n) || isDiagramNode(n) || resolveNode(index, n));
-      if (!again.length || view.selection.length) { lost = []; return; }
+      // A reveal made since the selection was lost (a navigation, a new entry's placeholder) wins over the old selection.
+      if (!again.length || view.selection.length || provider.lastExplicitReveal > lostAt) { lost = []; return; }
       if (!view.visible) { lost = []; return; }
       void (async () => {
         for (const n of again) {
@@ -1071,6 +1133,7 @@ export function keepSelectionAcrossRefresh(index: ModelReader, view: vscode.Tree
     view.onDidChangeSelection((e) => {
       if (e.selection.length === 0 && last.length && Date.now() - refreshedAt < 1000) {
         lost = last;
+        lostAt = Date.now();
         schedule();
         return;
       }

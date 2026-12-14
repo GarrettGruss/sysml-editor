@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "EmergencyDispatch",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::CallSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::DispatchSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::ResponderTerminal"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::AnswerCall",
+      "parent": "n2"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::RecordIncident",
+      "parent": "n2"
+    },
+    {
+      "id": "n7",
+      "ref": "EmergencyDispatch::SelectResponder",
+      "parent": "n3"
+    },
+    {
+      "id": "n8",
+      "ref": "EmergencyDispatch::NotifyResponder",
+      "parent": "n4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "EmergencyDispatch::callFlow",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e2",
+      "ref": "EmergencyDispatch::incidentFn",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e3",
+      "ref": "EmergencyDispatch::orderFn",
+      "source": "n7",
+      "target": "n8"
+    }
+  ],
+  "dodaf": true
+}

@@ -78,6 +78,8 @@ export type DiagramGesture =
    */
   | { kind: "connectDrag"; source: string; side?: "L" | "R" | "U" | "D"; relation?: ConnectRelation; target?: string; x?: number; y?: number; hold?: boolean }
   | { kind: "connectRelease" }
+  /** Click the quick-connect handle on `side` of a node: the default successor is created there and its name opens for rename. */
+  | { kind: "handleClick"; source: string; side: "L" | "R" | "U" | "D" }
   /** Choose a node kind on the open quick bar, or cancel it (no `kind`). */
   | { kind: "quickBar"; item?: string }
   /** Select the line `id`, then drag its `end` onto a node (`target`) or a canvas point (`x`, `y`). */

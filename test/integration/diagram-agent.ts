@@ -62,7 +62,7 @@ export function agentTests(c: Ctx): Test[] {
       await sleep(25);
     }
   };
-  const sysmlBytes = () => new Map(readdirSync(folder.fsPath).filter((f) => f.endsWith(".sysml") && !f.startsWith("tmp-")).map((f) => [f, readFileSync(path.join(folder.fsPath, f))] as const));
+  const sysmlBytes = () => new Map(readdirSync(folder.fsPath).filter((f) => f.endsWith(".sysml") && f !== ".sysml" && !f.startsWith("tmp-")).map((f) => [f, readFileSync(path.join(folder.fsPath, f))] as const));
   const sameSysml = (before: Map<string, Buffer>) => {
     const now = sysmlBytes();
     assert.deepStrictEqual([...now.keys()], [...before.keys()], "the set of .sysml files is unchanged");

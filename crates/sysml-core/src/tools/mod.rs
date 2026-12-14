@@ -15,8 +15,10 @@ mod behavior_tools;
 mod diagram_model;
 mod diagram_tools;
 mod dodaf;
+mod dodaf_checks;
 mod dodaf_gen;
 mod dodaf_tables;
+pub(crate) use dodaf_tables::tag_names;
 mod edit_tools;
 mod guide_tool;
 mod package_tools;
@@ -100,6 +102,13 @@ pub fn contract_tools() -> Vec<String> {
         .as_object()
         .map(|t| t.keys().cloned().collect())
         .unwrap_or_default()
+}
+
+/// Whether the core refused `name` with `args` only because it needs the open editor (`sysml_ui_*`,
+/// diagram images). A structured test: the refusal text is never searched, since it may echo input.
+pub fn needs_editor(name: &str, args: &Value) -> bool {
+    name.starts_with("sysml_ui_")
+        || (name == "sysml_read_diagram" && args["includeImage"].as_bool() == Some(true))
 }
 
 /// Whether the tool changes the model (the contract's `readOnly: false`).

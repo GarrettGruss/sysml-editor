@@ -75,6 +75,12 @@ pub(super) fn call(ctx: &ToolContext, a: &Value) -> Handled {
         png: a["format"] == "png",
         plan,
         refresh: a["refresh"] == true,
+        replace_doc: a["refresh"] == true || a["overwrite"] == true,
+        title: a["title"]
+            .as_str()
+            .map(str::trim)
+            .filter(|t| !t.is_empty())
+            .map(super::dodaf_gen::clean_title),
     };
     let d = super::dodaf_tables::Dx::new(ctx);
     let (out, plan) = super::dodaf_gen::generate(&d, &req)?;
