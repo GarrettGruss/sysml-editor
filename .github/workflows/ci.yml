@@ -90,11 +90,8 @@ jobs:
       - run: sh scripts/test-install.sh
       - run: shellcheck scripts/install.sh scripts/test-install.sh
 
-  check:
+  build:
     runs-on: ubuntu-latest
-    env:
-      # Hosted runners draw ~5-10% slower than a dev machine; the 500 ms open budget (#395) stays the default elsewhere.
-      SYSML_OPEN_BUDGET_MS: "750"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -110,22 +107,87 @@ jobs:
       - run: cargo build -p sysml-cli
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
-      - run: npm run gate:parser
-      - run: npm run check:dfa
       - run: npm run build
       - run: npm run package
       - run: npm run check:vsix
-      - run: xvfb-run -a npm run test:integration
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: |
+            dist
+            sysml-editor-*.vsix
+            target/debug/sysml
+          if-no-files-found: error
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run gate:parser
+      - run: npm run check:dfa
+
+  integration:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: dev host
+            vsix: false
+          - name: minimum VS Code
+            vsix: false
+          - name: installed .vsix
+            vsix: true
+    name: integration (${{ matrix.name }})
+    env:
+      # Hosted runners draw ~5-10% slower than a dev machine; the 500 ms open budget (#395) stays the default elsewhere.
+      SYSML_OPEN_BUDGET_MS: "750"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+      - name: Restore executable bits
+        run: chmod +x target/debug/sysml
+      - name: Integration tests
+        if: ${{ !matrix.vsix }}
+        run: xvfb-run -a npm run test:integration
+      - name: Integration tests against the installed .vsix
+        if: ${{ matrix.vsix }}
+        run: SYSML_VSIX="$(ls sysml-editor-*.vsix)" xvfb-run -a npm run test:integration
       - name: Upload diagram PNGs
-        if: always()
+        if: ${{ always() && matrix.name == 'dev host' }}
         uses: actions/upload-artifact@v4
         with:
           name: diagram-pngs
           path: out/test-artifacts
           if-no-files-found: warn
-      - name: Integration tests on minimum VS Code
-        run: xvfb-run -a npm run test:integration
-      - name: Integration tests against the installed .vsix
-        timeout-minutes: 15
-        run: SYSML_VSIX="$(ls sysml-editor-*.vsix)" xvfb-run -a npm run test:integration
