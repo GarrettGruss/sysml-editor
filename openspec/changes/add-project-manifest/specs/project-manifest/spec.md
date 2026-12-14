@@ -71,11 +71,15 @@ The system SHALL report `manifest-parse`, `dependency-unresolved`, `dependency-v
 - **THEN** the entry and its lock entry are gone
 
 ### Requirement: Lock file and sync
-`sysml lock` SHALL write `sysml.lock` with each resolved package's name, version, source and content hash. `sysml sync` SHALL verify the resolved dependencies against it into the local cache. With `--locked`, a command SHALL fail with `lock-stale` if the lock would change; with `--frozen`, it SHALL also refuse to resolve anything not in the lock.
+`sysml lock` SHALL write `sysml.lock` with each resolved package's name, version, source and content hash. `sysml sync` SHALL resolve and verify the dependencies and write `sysml.lock`, and SHALL NOT fill a cache. The package hash SHALL be SHA-256, and the bundled standard library version SHALL be pinned in the lock. With `--locked`, a command SHALL fail with `lock-stale` if the lock would change; with `--frozen`, it SHALL also refuse to resolve anything not in the lock.
 
 #### Scenario: Stale lock in CI
 - **WHEN** `sysml check --locked` runs after `sysml.toml` changed a dependency range without `sysml lock`
 - **THEN** it fails with `lock-stale`
+
+#### Scenario: Sync writes no cache
+- **WHEN** `sysml sync` runs in a project with a path dependency
+- **THEN** `sysml.lock` is written and no cache folder is created
 
 #### Scenario: Changed content
 - **WHEN** a path dependency's files change and `sysml sync --locked` runs
@@ -89,7 +93,7 @@ The system SHALL report `manifest-parse`, `dependency-unresolved`, `dependency-v
 - **THEN** both appear nested with name and version
 
 ### Requirement: Project selection in the CLI
-Commands SHALL find the nearest `sysml.toml` upward from the current directory. `--project DIR` SHALL start the search at DIR; `--workspace DIR` SHALL behave the same. `--no-project` SHALL ignore manifests.
+Commands SHALL find the nearest `sysml.toml` upward from the current directory. `--project DIR` SHALL start the search at DIR; `--workspace DIR` SHALL be kept as an alias of `--project`. `--no-project` SHALL ignore manifests.
 
 #### Scenario: From a subfolder
 - **WHEN** a command runs in a subfolder of a project
@@ -114,15 +118,23 @@ The editor SHALL offer "Initialise SysML Project", running the same logic as `sy
 - **THEN** ids are read from and written to the project root's `.sysml/ids.json`
 
 ### Requirement: KerML project interchange export
-`sysml export --kpar` SHALL write a ZIP archive with the project's `.sysml` files, a `.project.json` mapped from `sysml.toml` (name, version, description, license, website, maintainer, topic, usage with resource and versionConstraint) and a `.meta.json` with `index` and `created`.
+`sysml export --kpar` SHALL write a ZIP archive with the project's `.sysml` files, a `.project.json` mapped from `sysml.toml` (name, version, description, license, website, maintainer, topic, usage with resource and versionConstraint) and a `.meta.json` with `index`, `created` and SHA-256 `checksum` values. `.sysmld` diagrams and `.sysml/ids.json` SHALL be left out unless `--with-diagrams` is given.
 
 #### Scenario: Export
 - **WHEN** `sysml export --kpar` runs in a project with one dependency
 - **THEN** `.project.json` has one `usage` entry and `.meta.json` indexes each root namespace to its file
 
+#### Scenario: Diagrams opt in
+- **WHEN** `sysml export --kpar --with-diagrams` runs in a project with a `.sysmld` file
+- **THEN** the archive contains the diagram and `.sysml/ids.json`, and without the flag it does not
+
 ### Requirement: KerML project interchange import
-`sysml import FILE.kpar` SHALL create a folder with the archive's `.sysml` files and a `sysml.toml` converted from `.project.json`, and SHALL report what could not be mapped.
+`sysml import FILE.kpar` SHALL create a folder with the archive's `.sysml` files and a `sysml.toml` converted from `.project.json`, and SHALL report what could not be mapped. Only `.sysml` and `.kerml` model files SHALL be imported; `.json` and `.xmi` SHALL be reported unsupported.
 
 #### Scenario: Import
 - **WHEN** a `.kpar` with a `usage` entry is imported
 - **THEN** `sysml.toml` has the matching dependency, unresolved ones are diagnosed, and unsupported model file formats are reported
+
+#### Scenario: Unsupported model format
+- **WHEN** a `.kpar` holding a `.xmi` model file is imported
+- **THEN** the file is reported unsupported and skipped
