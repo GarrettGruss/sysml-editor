@@ -186,3 +186,20 @@ export function ghostSvg(pts: readonly Pt[], opt: { zoom: number; valid: boolean
 export function handleKeyActs(vm: ViewModel, n: VmNode | undefined, box: Box | undefined, side: Side): boolean {
   return !!n && !!box && hasHandles(vm, n) && handleSides(n, box).includes(side);
 }
+
+/**
+ * The node whose quick-connect handles show for a pointer at `hitId` (the innermost node under it). The current owner is kept only while the
+ * pointer is over it, over one of its ancestors inside its handle zone (the handle squares sit on the parent), or in its zone over nothing;
+ * a nested node with handles under the pointer always takes them from its container.
+ */
+export function handleOwner(vm: ViewModel, current: string | undefined, hitId: string | undefined, inZone: boolean): string | undefined {
+  const byId = new Map(vm.nodes.map((n) => [n.id, n]));
+  const hitNode = hitId !== undefined ? byId.get(hitId) : undefined;
+  if (current !== undefined) {
+    if (hitId === current) return current;
+    let isAncestor = false;
+    for (let a = byId.get(current)?.parent, i = 0; a !== undefined && i < 100; a = byId.get(a)?.parent, i++) if (a === hitId) isAncestor = true;
+    if (inZone && (hitId === undefined || isAncestor || !(hitNode && hasHandles(vm, hitNode)))) return current;
+  }
+  return hitNode && hasHandles(vm, hitNode) ? hitNode.id : undefined;
+}
