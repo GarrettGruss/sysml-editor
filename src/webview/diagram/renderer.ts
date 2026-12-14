@@ -284,10 +284,10 @@ export class SvgRenderer implements DiagramRenderer {
     return edgeHandlesSvg(this.routeOf(id)?.pts, this.labelOf(id)?.box, o, this.view.k);
   }
 
-  /** The route of a line the user may edit: stored routes only, so not derived lines, sequence messages or loops. */
+  /** The route of a line the user may edit (stored or derived lines, not sequence messages or loops). */
   private routeOf(id: string): { pts: Pt[]; src: Box; tgt: Box } | undefined {
     const e = this.vm?.edges.find((x) => x.id === id);
-    if (!e || e.derived || e.fixed || e.source === e.target) return undefined;
+    if (!e || e.fixed || e.source === e.target) return undefined;
     const pts = this.drawn.routes.get(id);
     const src = this.scene.get(e.source)?.abs, tgt = this.scene.get(e.target)?.abs;
     return pts && pts.length >= 2 && src && tgt ? { pts: clean(pts), src, tgt } : undefined;
@@ -296,7 +296,7 @@ export class SvgRenderer implements DiagramRenderer {
   /** The label of a line the user may adjust, as drawn. */
   private labelOf(id: string): { box: Box; pts: Pt[]; layout?: LabelLayout } | undefined {
     const e = this.vm?.edges.find((x) => x.id === id);
-    if (!e || e.derived || e.fixed || !e.label) return undefined;
+    if (!e || e.fixed || !e.label) return undefined;
     const box = this.drawn.labels.get(id), pts = this.drawn.routes.get(id);
     return box && pts ? { box, pts, ...(e.labelLayout ? { layout: e.labelLayout } : {}) } : undefined;
   }
@@ -327,7 +327,7 @@ export class SvgRenderer implements DiagramRenderer {
     const drop: string[] = [];
     const same = (a: Box | undefined, b: Box | undefined) => a !== undefined && b !== undefined && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
     for (const e of vm.edges) {
-      if (e.derived || e.fixed || !e.points?.length) continue;
+      if (e.fixed || !e.points?.length) continue;
       const os = old.get(e.source), ot = old.get(e.target), ns = now.get(e.source), nt = now.get(e.target);
       if (!os || !ot || !ns || !nt || (same(os, ns) && same(ot, nt))) continue;
       const r = adjustRoute(e.points, os, ot, ns, nt);
@@ -1142,7 +1142,7 @@ export class SvgRenderer implements DiagramRenderer {
     const e = this.vm?.edges.find((x) => x.id === id);
     if (!e) return;
     const modelEditable = e.resolved && !e.derived && !e.implied && e.locked === undefined;
-    const placed = !e.derived && !e.fixed && (!!e.points?.length || !!e.labelLayout || !!e.snap);
+    const placed = !e.fixed && (!!e.points?.length || !!e.labelLayout || !!e.snap);
     const items: { label: string; action: MenuAction }[] = [
       ...(placed ? [{ label: "Reset Position", action: "resetPosition" as const }] : []),
       ...(e.derived ? [] : [{ label: "Remove from Diagram", action: "remove" as const }]),

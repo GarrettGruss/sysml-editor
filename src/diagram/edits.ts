@@ -1,5 +1,5 @@
 /** Pure edits of a diagram document made by the user's layout actions. No `vscode` import. */
-import type { DiagramDocument } from "./format.js";
+import type { DerivedEdgeLayout, DiagramDocument, EdgeSnaps, LabelLayout, Point } from "./format.js";
 import type { BoxPatch, EdgePatch, EdgePoints, NodeBox } from "./protocol.js";
 import type { ViewModel } from "./view-model.js";
 import { adjustRoute } from "../webview/diagram/route-edit.js";
@@ -38,10 +38,13 @@ export function removeItems(doc: DiagramDocument, ids: readonly string[], vm?: V
   const goneEdges = new Set(wanted.filter((i) => doc.edges.some((e) => e.id === i)));
   // Edges the view model draws between removed nodes also go (their stored ends may differ from the drawn ones).
   for (const e of vm?.edges ?? []) if (gone.has(e.source) || gone.has(e.target)) goneEdges.add(e.id);
+  const { derivedEdges, ...rest } = doc;
+  const keptDerived = Object.entries(derivedEdges ?? {}).filter(([id]) => !goneEdges.has(id));
   return {
-    ...doc,
+    ...rest,
     nodes: doc.nodes.filter((n) => !gone.has(n.id)),
     edges: doc.edges.filter((e) => !goneEdges.has(e.id) && !gone.has(e.source) && !gone.has(e.target)),
+    ...(keptDerived.length ? { derivedEdges: Object.fromEntries(keptDerived) } : {}),
   };
 }
 
@@ -143,17 +146,14 @@ const validSnap = (s: unknown): s is NonNullable<EdgePatch["snap"]> => {
 };
 
 /**
- * Hand-edited routes and label layouts of lines; layout only, so the edges' model references are untouched. Edges the model derives
- * and sequence messages are not adjustable (their patches are ignored). Undefined when nothing changes.
+ * Hand-edited routes and label layouts of lines; layout only, so the edges' model references are untouched. A derived edge's layout is kept
+ * in `derivedEdges` under its derived id, and an entry whose edge the model no longer derives is dropped (given `vm`). Sequence messages
+ * and fixed edges are not adjustable (their patches are ignored). Undefined when nothing changes.
  */
 export function applyEdgeLayout(doc: DiagramDocument, patches: readonly EdgePatch[], vm?: ViewModel): DiagramDocument | undefined {
   const byId = new Map(patches.filter((p) => p && typeof p.id === "string").map((p) => [p.id, p] as const));
   let changed = false;
-  const edges = doc.edges.map((e) => {
-    const p = byId.get(e.id);
-    if (!p) return e;
-    const v = vm?.edges.find((x) => x.id === e.id);
-    if (doc.kind === "sequence" || v?.derived || v?.fixed || e.locator?.kind === "message") return e;
+  const patchItem = <T extends { points?: Point[]; label?: LabelLayout; snap?: EdgeSnaps }>(e: T, p: EdgePatch): T => {
     let next = e;
     if (p.points === null && next.points !== undefined) { const { points: _p, ...rest } = next; next = rest as typeof e; }
     if (p.snap === null) { if (next.snap !== undefined) { const { snap: _s, ...rest } = next; next = rest as typeof e; } }
@@ -169,9 +169,34 @@ export function applyEdgeLayout(doc: DiagramDocument, patches: readonly EdgePatc
       const cur = next.label && { ...next.label, dx: r2(next.label.dx), dy: r2(next.label.dy) };
       if (JSON.stringify(l) !== JSON.stringify(cur)) next = { ...next, label: l };
     }
+    return next;
+  };
+  const edges = doc.edges.map((e) => {
+    const p = byId.get(e.id);
+    if (!p) return e;
+    const v = vm?.edges.find((x) => x.id === e.id);
+    if (doc.kind === "sequence" || v?.derived || v?.fixed || e.locator?.kind === "message") return e;
+    const next = patchItem(e, p);
     if (next !== e) changed = true;
     return next;
   });
+  if (vm && doc.kind !== "sequence") {
+    const live = new Set(vm.edges.filter((x) => x.derived && !x.fixed).map((x) => x.id));
+    const kept: Record<string, DerivedEdgeLayout> = {};
+    for (const [id, l] of Object.entries(doc.derivedEdges ?? {})) if (live.has(id)) kept[id] = l;
+    for (const id of live) {
+      const p = byId.get(id);
+      if (!p) continue;
+      const cur = kept[id] ?? {};
+      const next = patchItem(cur, p);
+      if (next !== cur) kept[id] = next;
+      if (kept[id] && !Object.keys(kept[id]!).length) delete kept[id];
+    }
+    if (JSON.stringify(kept) !== JSON.stringify(doc.derivedEdges ?? {})) {
+      const { derivedEdges: _d, ...rest } = doc;
+      return { ...rest, edges, ...(Object.keys(kept).length ? { derivedEdges: kept } : {}) } as DiagramDocument;
+    }
+  }
   return changed ? { ...doc, edges } : undefined;
 }
 
