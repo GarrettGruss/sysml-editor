@@ -345,7 +345,12 @@ const setProperties: ToolDefinition = {
     if (add?.length) props.addMetadata = add;
     if (Array.isArray(input.removeMetadata) && input.removeMetadata.length) props.removeMetadata = input.removeMetadata.map(String);
     if (Object.keys(props).length === 0) throw new ToolError("Give at least one property to change: name, shortName, type, multiplicity, direction, documentation, value, addMetadata or removeMetadata.");
-    const r = ok(await ed.service.setProperties(t, props));
+    const res = await ed.service.setProperties(t, props);
+    // A no-op is not an error: the element already has these values.
+    if (!res.ok && res.reason.startsWith("Nothing to change")) {
+      return json({ description: "No change.", filesChanged: [], qualifiedName: t.element.qualifiedName, note: "Info: the element already has these values, so nothing was changed." });
+    }
+    const r = ok(res);
     return summary(ctx, r, {
       qualifiedName: r.element?.qualifiedName,
       ...(props.name !== undefined ? { referencesUpdated: r.referencesUpdated ?? 0, couldNotJudge: r.unjudged?.count ?? 0 } : {}),
