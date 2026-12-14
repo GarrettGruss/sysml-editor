@@ -64,12 +64,13 @@ export class NewEntryFlow {
     // reveal again once refreshes stop, for a short while only so a later click of the user is not overridden.
     const settleUntil = Date.now() + 3000;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let ph: ReturnType<typeof placeholderNode> | undefined;
     const reveal = async (): Promise<void> => {
       if (cur.done) return;
       // An explicit reveal: the selection restore after a refresh must not put the previous selection back over it.
       this.provider.lastExplicitReveal = Date.now();
       try {
-        await this.view.reveal(placeholderNode(folderKey), { select: true, focus: false, expand: true });
+        await this.view.reveal(ph ?? placeholderNode(folderKey), { select: true, focus: false, expand: true });
       } catch (e) {
         this.log(`SysML tree: reveal of the new entry failed: ${e instanceof Error ? e.message : String(e)}`);
       }
@@ -94,7 +95,7 @@ export class NewEntryFlow {
       sub.dispose();
       box.dispose();
     });
-    const ph = this.provider.startNewEntry(folderKey, kind);
+    ph = this.provider.startNewEntry(folderKey, kind);
     box.show();
     this.provider.logger.debug(`reveal tree ${ph.id} (new ${kind} placeholder, select=true)`);
     await reveal();

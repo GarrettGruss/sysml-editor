@@ -600,11 +600,12 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
   }
 
   /** The row being named by New File or New Folder (nothing is on disk yet). */
-  private newEntry: { folderUri: string; kind: NewEntryKind; text: string } | undefined;
+  private newEntry: { folderUri: string; kind: NewEntryKind; text: string; id: string } | undefined;
+  private newEntrySeq = 0;
 
   private withNewEntry(node: ModelNode, kids: ModelNode[]): ModelNode[] {
     const e = this.newEntry;
-    return e && e.folderUri === node.uri ? withPlaceholder(kids, node.uri, e.kind) : kids;
+    return e && e.folderUri === node.uri ? withPlaceholder(kids, node.uri, e.kind, e.id) : kids;
   }
 
   /** The workspace folders as index keys. */
@@ -614,17 +615,18 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
 
   /** Show the placeholder row in the folder; returns the node to reveal. */
   startNewEntry(folderUri: string, kind: NewEntryKind): ModelNode {
-    this.newEntry = { folderUri, kind, text: "" };
+    const id = `${PLACEHOLDER_ID}:${++this.newEntrySeq}`;
+    this.newEntry = { folderUri, kind, text: "", id };
     this.leafFolders.delete(folderUri);
     this.fireTargeted([folderNode(folderUri)]);
-    return placeholderNode(folderUri);
+    return placeholderNode(folderUri, id);
   }
 
   /** The placeholder label follows the typed text (one targeted refresh of the row). */
   updateNewEntry(text: string): void {
     if (!this.newEntry) return;
     this.newEntry.text = text;
-    this.fireTargeted([placeholderNode(this.newEntry.folderUri)]);
+    this.fireTargeted([placeholderNode(this.newEntry.folderUri, this.newEntry.id)]);
   }
 
   /** Remove the placeholder row and refresh its folder. */
@@ -632,7 +634,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     const e = this.newEntry;
     if (!e) return;
     this.newEntry = undefined;
-    this.handed.delete(PLACEHOLDER_ID);
+    this.handed.delete(e.id);
     this.leafFolders.delete(e.folderUri);
     this.fireTargeted([folderNode(e.folderUri)]);
   }
@@ -860,7 +862,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
     if (node.kind === "placeholder") {
       const e = this.newEntry;
       const item = new vscode.TreeItem(this.newEntryLabel ?? "", vscode.TreeItemCollapsibleState.None);
-      item.id = PLACEHOLDER_ID;
+      item.id = node.id;
       item.iconPath = new vscode.ThemeIcon(e?.kind === "folder" ? "new-folder" : "new-file", new vscode.ThemeColor("charts.blue"));
       item.contextValue = "sysmlNewEntry";
       item.tooltip = "Type a name in the input box above and press Enter";
