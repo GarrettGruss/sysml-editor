@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "EmergencyDispatch::SystemInterfaces",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::SystemInterfaces"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::SystemInterfaces::calls"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::SystemInterfaces::dispatch"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::SystemInterfaces::terminal"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "EmergencyDispatch::SystemInterfaces::passIncidentRecord",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "EmergencyDispatch::SystemInterfaces::issueOrder",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "EmergencyDispatch::SystemInterfaces::returnStatus",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}
