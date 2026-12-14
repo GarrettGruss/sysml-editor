@@ -619,7 +619,10 @@ function renameItem(qn: string): void {
   input?.select();
 }
 
+/** Where the open item menu is, so a re-render (a late model change) reopens it instead of closing it under the pointer. */
+let itemMenuAt: { qn: string; x: number; y: number } | undefined;
 function closeItemMenu(restore = false): void {
+  itemMenuAt = undefined;
   itemMenuEl?.remove();
   itemMenuEl = undefined;
   if (restore) itemMenuFocus?.focus();
@@ -632,6 +635,7 @@ function openItemMenu(qn: string, x: number, y: number): void {
   if (!ctx) return;
   const { item: i } = ctx;
   closeItemMenu();
+  itemMenuAt = { qn, x, y };
   removePalette();
   itemMenuFocus = (document.activeElement as HTMLElement | null) ?? undefined;
   const run = (action: MenuAction) => {
@@ -890,6 +894,8 @@ function legendView(): HTMLElement {
 // ------------------------------------------------------------------ page
 
 function draw(): void {
+  // A redraw (a late model change, a pending edit) must not close a menu the user just opened; explicit closes clear itemMenuAt.
+  const reopen = itemMenuAt;
   closeItemMenu();
   const s = state;
   const scrollY = window.scrollY;
@@ -932,6 +938,7 @@ function draw(): void {
     }
   }
   if (focusKey && !pending.has(focusKey)) void focusKey;
+  if (reopen && view === "document") openItemMenu(reopen.qn, reopen.x, reopen.y);
 }
 
 // ------------------------------------------------------------------ responsive layout

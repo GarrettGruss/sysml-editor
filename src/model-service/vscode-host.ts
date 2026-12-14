@@ -36,6 +36,19 @@ export class VsCodeModelHost implements ModelHost {
   planText(uri: string): string | undefined {
     return this.planner ? this.serverText?.(uri) : undefined;
   }
+  async catchUp(uris: readonly string[]): Promise<void> {
+    if (!this.planner || !this.serverText) return;
+    const end = Date.now() + 5000;
+    for (const u of new Set(uris)) {
+      if (!u.endsWith(".sysml") && !u.endsWith(".kerml")) continue;
+      while (Date.now() < end) {
+        const want = await this.currentText(u);
+        if (want === undefined || this.serverText(u) === undefined || this.serverText(u) === want) break;
+        await new Promise((r) => setTimeout(r, 25));
+      }
+    }
+    await this.reader.settled();
+  }
   /** Plans made by the TypeScript planner while the Rust core is on (there must be none). */
   localPlans: string[] = [];
   serverPlanCount(): number | undefined {

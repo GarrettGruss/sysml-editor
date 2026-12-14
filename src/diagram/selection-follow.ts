@@ -64,3 +64,42 @@ export class DiagramDrivenGuard {
     for (const [id, until] of this.pending) if (t >= until) this.pending.delete(id);
   }
 }
+
+/**
+ * A tree selection the open diagrams could not follow yet (their model had not caught up). It may be followed again only
+ * within a fixed window from that tree selection and a few times; later retries do not extend it.
+ */
+export class PendingFollow {
+  private id: string | undefined;
+  private until = 0;
+  private tries = 0;
+  constructor(private readonly now: () => number = Date.now, private readonly windowMs = 2000, private readonly maxTries = 5) {}
+
+  /** The follow of `id` found nothing. A new id starts the window; the same id keeps the window it has. */
+  missed(id: string): void {
+    if (this.id !== id) {
+      this.id = id;
+      this.until = this.now() + this.windowMs;
+      this.tries = 0;
+    }
+  }
+
+  /** The node still waiting to be followed, if its window is open. */
+  get pending(): string | undefined {
+    if (this.id !== undefined && this.now() >= this.until) this.clear();
+    return this.id;
+  }
+
+  /** Uses up one retry for `id`; false when it is no longer pending or the retries are spent (which ends it). */
+  retry(id: string): boolean {
+    if (this.pending !== id) return false;
+    if (this.tries >= this.maxTries) { this.clear(); return false; }
+    this.tries++;
+    return true;
+  }
+
+  clear(): void {
+    this.id = undefined;
+    this.tries = 0;
+  }
+}

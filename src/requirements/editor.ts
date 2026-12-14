@@ -223,10 +223,34 @@ export class RequirementsEditor implements vscode.Disposable {
     this.post(p, { type: "render", state, scope: p.scope, view: p.view, generation: p.generation });
   }
 
+  /**
+   * The state as of now for the test hooks: a model change already made (the server's model follows the editors
+   * asynchronously) is drawn before the webview is read or driven.
+   */
+  private async drawSettled(scope: RequirementsScope): Promise<void> {
+    const p = this.panels.get(scopeKey(scope));
+    if (!p?.ready) return;
+    // A late model change (the server's model/changed) can schedule a render after the first settle: repeat until
+    // nothing is pending, so no redraw closes a menu the gesture just opened.
+    for (let i = 0; i < 20; i++) {
+      await this.read.settled();
+      if (this.inflight) await this.inflight.catch(() => undefined);
+      if (this.timer === undefined && !this.inflight) return;
+      if (this.timer !== undefined) {
+        clearTimeout(this.timer);
+        this.timer = undefined;
+        for (const q of this.panels.values()) await this.render(q);
+      }
+    }
+  }
+  private inflight?: Promise<unknown>;
+
   private schedule(): void {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
-      for (const p of this.panels.values()) void this.render(p);
+      this.timer = undefined;
+      const run = Promise.all([...this.panels.values()].map((p) => this.render(p))).finally(() => { if (this.inflight === run) this.inflight = undefined; });
+      this.inflight = run;
     }, 120);
   }
 
@@ -371,13 +395,17 @@ export class RequirementsEditor implements vscode.Disposable {
     close: async (scope) => {
       this.panels.get(scopeKey(scope))?.panel.dispose();
     },
-    metrics: async (scope) => (await this.request<"metricsResult">(scope, (requestId) => ({ type: "getMetrics", requestId }))).metrics,
+    metrics: async (scope) => {
+      await this.drawSettled(scope);
+      return (await this.request<"metricsResult">(scope, (requestId) => ({ type: "getMetrics", requestId }))).metrics;
+    },
     png: async (scope) => {
       const r = await this.request<"pngResult">(scope, (requestId) => ({ type: "exportPng", requestId }));
       if (r.error || !r.base64) throw new Error(r.error ?? "empty PNG");
       return r.base64;
     },
     gesture: async (scope, gesture) => {
+      await this.drawSettled(scope);
       const r = await this.request<"gestureResult">(scope, (requestId) => ({ type: "testGesture", requestId, gesture }));
       if (r.error) throw new Error(`gesture ${gesture.kind} failed in the webview: ${r.error}`);
     },

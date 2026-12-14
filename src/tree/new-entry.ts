@@ -12,8 +12,9 @@ export function defaultName(kind: NewEntryKind): string {
   return kind === "file" ? "untitled.sysml" : "New Folder";
 }
 
-export function placeholderNode(folderUri: string): ModelNode {
-  return { id: PLACEHOLDER_ID, uri: folderUri, kind: "placeholder" };
+/** `id`: each New File or New Folder gets its own, so VS Code never matches it to a row an earlier one left behind. */
+export function placeholderNode(folderUri: string, id = PLACEHOLDER_ID): ModelNode {
+  return { id, uri: folderUri, kind: "placeholder" };
 }
 
 /** The folder URI for a new entry: the selected folder, else the folder of the selected file or element, else the first workspace folder. */
@@ -57,8 +58,8 @@ export function validateName(kind: NewEntryKind, text: string, existing: readonl
 }
 
 /** `kids` with the placeholder first among its kind: before the folders for a folder, before the files for a file. */
-export function withPlaceholder(kids: readonly ModelNode[], folderUri: string, kind: NewEntryKind): ModelNode[] {
-  const ph = placeholderNode(folderUri);
+export function withPlaceholder(kids: readonly ModelNode[], folderUri: string, kind: NewEntryKind, id = PLACEHOLDER_ID): ModelNode[] {
+  const ph = placeholderNode(folderUri, id);
   const at = kind === "folder" ? 0 : kids.findIndex((k) => k.kind === "file" || k.kind === "diagram");
   const i = at < 0 ? kids.length : at;
   return [...kids.slice(0, i), ph, ...kids.slice(i)];

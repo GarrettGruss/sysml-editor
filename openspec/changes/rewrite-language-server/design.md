@@ -135,6 +135,9 @@ When more than one live server matches the target workspace (two VS Code windows
 - [Two windows on one folder make discovery ambiguous] -> fail and list, never guess (D137).
 - [Shell-less agents] -> MCP keeps the full contract (D128, D136).
 
+### D131 override (issue #513, PR #658): the default flips to rust in v0.10.0
+The maintainer decided to make `rust` the default of `sysml.core` in v0.10.0 rather than after two consecutive releases that meet the D131 criteria. The other D131 terms stand: `typescript` and `compare` stay selectable as rollback, the compare job keeps running over the fixtures, and the removal of the TypeScript core remains its own PR one release after the flip. The main-window integration run uses `rust`; a second window runs `typescript` so the rollback stays tested. Failures on `rust` at the flip are fixed in the product, not by loosening tests.
+
 ## Settled decisions
 
 - CLAUDE.md wording in D132 is approved; it is applied by task 0.1, not by this change.

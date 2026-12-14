@@ -512,8 +512,10 @@ export function uiAgentTests(c: Ctx): Test[] {
       await waitFor(async () => (await read(f)).edges.some((e) => e.id === dep!.id), 10000, "undo brings the line back");
       // Delete from Model removes the statement
       await g(f, { kind: "menu", id: dep!.id, action: "deleteModel" });
-      const c0 = (await state()).prompts.find((x) => x.kind === "confirm");
-      if (c0) ok(await call("sysml_ui_answer", { prompt: c0.id, confirm: true }), "confirm");
+      // An edge is an unnamed statement: the confirmation always follows, once the server has answered the impact check.
+      let c0: { id: number } | undefined;
+      await waitFor(async () => !!(c0 = (await state()).prompts.find((x) => x.kind === "confirm")), 15000, "the delete confirmation is asked");
+      ok(await call("sysml_ui_answer", { prompt: c0!.id, confirm: true }), "confirm");
       await waitFor(() => !/dependency from/.test(text()), 15000, "the statement leaves the model");
       // text and diagram sync: a rename in the model shows in the open diagram
       ok(await call("sysml_rename_element", { element: "UiFleet::Ship", newName: "Hull" }), "rename");

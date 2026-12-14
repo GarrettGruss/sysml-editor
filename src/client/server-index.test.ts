@@ -138,6 +138,34 @@ describe("ServerIndex expected files", () => {
   });
 });
 
+describe("ServerIndex editor texts", () => {
+  it("settled waits until the server's model holds the text the editors hold", async () => {
+    let docs = [lib, a()];
+    const f = fake(() => docs);
+    let editor = "package A";
+    const ix = new ServerIndex(f.source, { ...opts, editorTexts: () => new Map([["file:///w/a.sysml", editor]]) });
+    await ix.ready;
+    editor = "package A { }";
+    let done = false;
+    const s = ix.settled().then(() => (done = true));
+    await new Promise((r) => setTimeout(r, 80));
+    expect(done).toBe(false);
+    docs = [lib, { ...a(), text: editor }];
+    f.fire({ revision: 2, changed: ["file:///w/a.sysml"], affected: [] });
+    await s;
+    expect(ix.getDocument("file:///w/a.sysml")!.text).toBe(editor);
+  });
+
+  it("does not wait for a document the server does not know", async () => {
+    const f = fake(() => [lib, a()]);
+    const ix = new ServerIndex(f.source, { ...opts, editorTexts: () => new Map([["file:///w/unknown.sysml", "x"]]) });
+    await ix.ready;
+    const t = Date.now();
+    await ix.settled(2000);
+    expect(Date.now() - t).toBeLessThan(500);
+  });
+});
+
 describe("ServerIndex resolution", () => {
   const b = (target: [string, number] | undefined): ServerDocumentDto => ({ uri: "file:///w/b.sysml", library: false, text: "package B", errors: [], roots: [0], elements: [
     el({ kind: "package", name: "B", qualifiedName: "B", members: [1] }),
@@ -202,6 +230,30 @@ describe("ServerIndex resolution", () => {
     f.fire({ revision: 3, changed: [], affected: ["file:///w/b.sysml"] });
     await ix.settled();
     expect(seen).toEqual([["file:///w/b.sysml"]]);
+  });
+
+  it("a document whose resolutions only moved with their target (an element inserted above) is not announced and keeps its elements", async () => {
+    let at = a();
+    let bt = b(["file:///w/a.sysml", 1]);
+    const f = fake(() => [at, bt]);
+    const ix = new ServerIndex(f.source, opts);
+    await ix.ready;
+    const before = ix.findByQualifiedName("B::p")[0];
+    const seen: string[][] = [];
+    ix.onDidChange((e) => seen.push(e.uris));
+    // A new element first in A: Car moves from index 1 to 2, and B's resolution follows it.
+    const shifted = a(" ");
+    shifted.elements = [shifted.elements[0]!, el({ kind: "part def", name: "New", qualifiedName: "A::New", owner: 0 }), ...shifted.elements.slice(1)].map((e, i) =>
+      i === 0 ? { ...e, members: [1, 2, 3] }
+      : i >= 2 ? { ...e, owner: e.owner === 0 ? 0 : 2, members: e.members.map((m) => m + 1), resolved: Object.fromEntries(Object.entries(e.resolved).map(([k, [u, x]]) => [k, [u, u.includes("a.sysml") ? x + 1 : x]])) as Record<string, [string, number]> }
+      : e);
+    at = shifted;
+    bt = b(["file:///w/a.sysml", 2]);
+    f.fire({ revision: 2, changed: ["file:///w/a.sysml"], affected: ["file:///w/b.sysml"] });
+    await ix.settled();
+    expect(seen).toEqual([["file:///w/a.sysml"]]);
+    expect(ix.findByQualifiedName("B::p")[0]).toBe(before);
+    expect(ix.resolve("A::Car", before!)?.qualifiedName).toBe("A::Car");
   });
 
   it("recovers when the server comes up after the first load gave up", async () => {

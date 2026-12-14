@@ -64,18 +64,37 @@ export class NewEntryFlow {
     // reveal again once refreshes stop, for a short while only so a later click of the user is not overridden.
     const settleUntil = Date.now() + 3000;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let ph: ReturnType<typeof placeholderNode> | undefined;
+    let refreshed = false;
     const reveal = async (): Promise<void> => {
       if (cur.done) return;
+      // An explicit reveal: the selection restore after a refresh must not put the previous selection back over it.
+      this.provider.lastExplicitReveal = Date.now();
       try {
-        await this.view.reveal(placeholderNode(folderKey), { select: true, focus: false, expand: true });
+        await this.view.reveal(ph ?? placeholderNode(folderKey), { select: true, focus: false, expand: true });
       } catch (e) {
         this.log(`SysML tree: reveal of the new entry failed: ${e instanceof Error ? e.message : String(e)}`);
+        // VS Code answered from children of the folder it fetched before the row was added (a targeted refresh it
+        // dropped): refresh the whole tree once so it fetches them again, and the retries below reveal the row.
+        if (!refreshed) {
+          refreshed = true;
+          this.provider.refreshTree();
+        }
       }
     };
     const sub = this.provider.onDidChangeTreeData(() => {
-      if (cur.done || Date.now() > settleUntil) return;
+      if (cur.done) return;
+      // A server-driven refresh (model/changed) can arrive late: while the box is open, an emptied selection is
+      // always restored; a selection of another node (the user's click) only within the settle window.
+      if (Date.now() > settleUntil && this.view.selection.length > 0) return;
       if (timer) clearTimeout(timer);
-      timer = setTimeout(() => { timer = undefined; if (this.view.selection[0]?.kind !== "placeholder") void reveal(); }, 300);
+      timer = setTimeout(() => {
+        timer = undefined;
+        const sel = this.view.selection;
+        if (sel[0]?.kind === "placeholder") return;
+        if (Date.now() > settleUntil && sel.length > 0) return;
+        void reveal();
+      }, 300);
     });
     box.onDidHide(() => {
       if (!cur.done) this.finish(cur);
@@ -83,10 +102,18 @@ export class NewEntryFlow {
       sub.dispose();
       box.dispose();
     });
-    const ph = this.provider.startNewEntry(folderKey, kind);
+    ph = this.provider.startNewEntry(folderKey, kind);
     box.show();
     this.provider.logger.debug(`reveal tree ${ph.id} (new ${kind} placeholder, select=true)`);
     await reveal();
+    // VS Code may not have the placeholder row yet (its folder's children are still being fetched): the reveal then
+    // selects nothing. Try again until the row is selected, within the settle window and while nothing else is.
+    for (let i = 0; i < 15 && !cur.done && Date.now() < settleUntil; i++) {
+      const sel = this.view.selection;
+      if (sel[0]?.kind === "placeholder") break;
+      await new Promise((r) => setTimeout(r, 200));
+      if (this.view.selection[0]?.kind !== "placeholder") await reveal();
+    }
   }
 
   private change(cur: NonNullable<NewEntryFlow["current"]>, text: string): void {

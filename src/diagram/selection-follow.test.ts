@@ -1,5 +1,35 @@
 import { describe, expect, it, test } from "vitest";
-import { DiagramDrivenGuard, selectionForOpenDiagrams, shouldFollowInTree } from "./selection-follow.js";
+import { DiagramDrivenGuard, PendingFollow, selectionForOpenDiagrams, shouldFollowInTree } from "./selection-follow.js";
+
+describe("PendingFollow", () => {
+  it("ends after its window from the first miss; a later miss of the same node does not extend it", () => {
+    let t = 0;
+    const p = new PendingFollow(() => t, 2000, 5);
+    p.missed("a");
+    t = 1500;
+    p.missed("a");
+    expect(p.pending).toBe("a");
+    t = 2000;
+    expect(p.pending).toBeUndefined();
+    expect(p.retry("a")).toBe(false);
+  });
+  it("allows a fixed number of retries, then ends", () => {
+    const p = new PendingFollow(() => 0, 2000, 2);
+    p.missed("a");
+    expect(p.retry("a")).toBe(true);
+    p.missed("a");
+    expect(p.retry("a")).toBe(true);
+    expect(p.retry("a")).toBe(false);
+    expect(p.pending).toBeUndefined();
+  });
+  it("a different node or clear ends it", () => {
+    const p = new PendingFollow(() => 0);
+    p.missed("a");
+    expect(p.retry("b")).toBe(false);
+    p.clear();
+    expect(p.pending).toBeUndefined();
+  });
+});
 
 describe("shouldFollowInTree", () => {
   const base = { enabled: true, treeVisible: true, selectedNodeId: "a", nodeId: "b" };

@@ -138,6 +138,11 @@ export interface ModelHost {
   serverPlan?(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[]): Promise<PlanResult>;
   /** With the Rust core: the text the server's model holds for a document (what a server plan was computed from). */
   planText?(uri: string): string | undefined;
+  /**
+   * With a planner that keeps its own copy of the text (the Rust server): wait until that copy of each document equals its
+   * current text (a file changed on disk reaches the server through the file watcher, later than the disk read here).
+   */
+  catchUp?(uris: readonly string[]): Promise<void>;
   /** How many plans the server has made, and a note that an edit was planned locally (it must not happen with the Rust core). */
   /** With `sysml.core` rust: a read-only report of the planner (`model/preview`: find and replace list, delete impact). */
   serverPreview?(params: object): Promise<unknown>;
@@ -387,6 +392,8 @@ export class ModelService {
       const written = new Set([...p.edits.map((e) => e.uri), ...(p.diagramUpdates?.map((u) => u.uri) ?? [])]);
       for (const s of sources) if (written.has(s.uri)) present.set(s.uri, await this.host.currentText(s.uri));
       if (!isPlanCurrent((u) => (present.has(u) ? present.get(u) : (this.host.planText?.(u) ?? this.index.getDocument(u)?.text)), p)) {
+        // The planner may have planned from text older than the file's: let it catch up before planning again.
+        await this.host.catchUp?.([...sources.map((s) => s.uri), ...written]);
         continue;
       }
       const base = new Map<string, string>();
@@ -408,7 +415,10 @@ export class ModelService {
       }
       const outcome: ApplyOutcome = p.edits.length === 0 ? { ok: true } : await this.host.applyAndSave(p.edits, sources);
       if (!outcome.ok && made.length) await this.host.removeFiles?.(made.map((f) => f.uri));
-      if (!outcome.ok && outcome.stale) continue;
+      if (!outcome.ok && outcome.stale) {
+        await this.host.catchUp?.([...written]);
+        continue;
+      }
       if (!outcome.ok) return fail(outcome.reason);
       timer.end({ intent: p.description.slice(0, 80), files: [...base.keys()].map(nameOfUri), from: origin?.diagram ? nameOfUri(origin.diagram) : undefined });
       // From here the edit IS applied (documents that could not be saved keep it as unsaved changes): everything
@@ -539,8 +549,21 @@ export class ModelService {
     return locate(this.index, qualifiedName);
   }
 
+  /**
+   * A name declared in an enclosing namespace of `from` (innermost first). The server's model resolves only the names the
+   * text already writes, so a new name typed by the user is looked up here.
+   */
+  private inScope(text: string, from: Element): Element | undefined {
+    for (let o: Element | undefined = from.owner; o; o = o.owner) {
+      if (o.qualifiedName === undefined) continue;
+      const hit = this.index.findByQualifiedName(`${o.qualifiedName}::${text}`)[0];
+      if (hit) return hit;
+    }
+    return undefined;
+  }
+
   private resolveType(text: string, from: Element): Element | OpFailure {
-    const direct = this.index.findByQualifiedName(text)[0] ?? this.index.resolve(text, from) ?? (/^\w+$/.test(text) ? this.index.findByQualifiedName(`ScalarValues::${text}`)[0] : undefined);
+    const direct = this.index.findByQualifiedName(text)[0] ?? this.index.resolve(text, from) ?? this.inScope(text, from) ?? (/^\w+$/.test(text) ? this.index.findByQualifiedName(`ScalarValues::${text}`)[0] : undefined);
     return direct ?? fail(`No element named '${text}' was found to use as a type.`);
   }
 
@@ -570,7 +593,8 @@ export class ModelService {
           if (spec.kind === "start" || spec.kind === "done") {
             const into = spec.target !== undefined && spec.kind === "start" ? ownerNow.members.find((m) => m.name === spec.target) : undefined;
             if (spec.target !== undefined && spec.kind === "start" && !into) return fail(`${ownerNow.name ?? ownerNow.kind} has no member named '${spec.target}' for the start to lead into.`);
-            if (this.srv) return this.srv({ op: "addPseudoNode", owner: ref(ownerNow), kind: spec.kind, ...(spec.target !== undefined ? { target: spec.target } : {}) });
+            // The server names the target state by its element id, not by its name.
+            if (this.srv) return this.srv({ op: "addPseudoNode", owner: ref(ownerNow), kind: spec.kind, ...(into ? { target: ref(into) } : {}) });
             return planAddPseudoNode(this.index, ownerNow, spec.kind, into);
           }
           pre.clear();
@@ -660,7 +684,9 @@ export class ModelService {
             const ref = d.qualifiedName === undefined ? referenceFor(d, this.index) : undefined;
             if (ref) keys.push(referenceKeyOf(ref));
           }
-          if (this.srv) return this.srv({ op: "deleteBehavior", id: ref(el) });
+          // Start, done and implied successions come from the client's behaviour analysis, not the server: refused as the planner does.
+          const implied = isSynthetic(el) || (el.kind === "succession" && el.owner !== undefined && analyze(this.index, el.owner).successions.some((x) => x.statement === el && x.implied));
+          if (this.srv && !implied) return this.srv({ op: "deleteBehavior", id: ref(el) });
           return planDeleteBehavior(this.index, el);
         },
         () => ({ ...(top.length || keys.length ? { change: () => removeEntriesChange(top, `Delete ${t.element.name ?? t.element.kind}`, keys) } : {}) }),

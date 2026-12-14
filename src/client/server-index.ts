@@ -92,6 +92,13 @@ export interface ServerIndexOptions {
   /** Whether a workspace document belongs in the model (`.sysml`, not excluded). Library documents always do. */
   include(key: string): boolean;
   log?: (m: string) => void;
+  /**
+   * The text the editors hold for each open document (key to text). `settled()` also waits until the server's model has
+   * that text for every document it already knows, so a read after an edit sees the edit, not the model before it.
+   */
+  editorTexts?(): ReadonlyMap<string, string>;
+  /** The text of a file on disk (for `changedOnDisk`); undefined when it cannot be read. */
+  readDisk?(key: string): Promise<string | undefined>;
   /** First-load attempts before `ready` reports the server as not ready (default 240). */
   retries?: number;
   /** Milliseconds between first-load attempts (default 250). */
@@ -188,18 +195,45 @@ export class ServerIndex implements ModelReader {
     for (const u of removed) this.expected.set(u, false);
   }
 
+  /** Files changed on disk (the file watcher): `settled()` waits until the server's model has their text. */
+  private readonly onDisk = new Set<string>();
+
+  changedOnDisk(key: string): void {
+    if (this.opts.readDisk) this.onDisk.add(key);
+  }
+
   /** Resolves once every fetch started so far is applied and the files named by `expectFiles` are (or are no longer) in the model. */
   async settled(timeoutMs = 5000): Promise<void> {
     await this.queue;
     const end = Date.now() + timeoutMs;
+    // An edit reaches the server as a document change and comes back as `model/changed`: until then the model is the old one.
+    const behind = (): boolean => {
+      const texts = this.opts.editorTexts?.();
+      if (!texts) return false;
+      for (const [u, t] of texts) {
+        const have = this.textOf(u);
+        if (have !== undefined && have !== t) return true;
+      }
+      return false;
+    };
     const met = (): boolean => {
       for (const [u, want] of this.expected) if ((this.textOf(u) !== undefined) === want) this.expected.delete(u);
-      return this.expected.size === 0;
+      return this.expected.size === 0 && !behind();
     };
-    while (!met() && Date.now() < end && !this.disposed) {
+    // Files changed on disk and not open in an editor: the server reads them through its own watcher, later.
+    const disk = new Map<string, string>();
+    for (const u of [...this.onDisk]) {
+      this.onDisk.delete(u);
+      if (this.opts.editorTexts?.().has(u)) continue;
+      const t = await this.opts.readDisk?.(u);
+      if (t !== undefined && this.textOf(u) !== undefined) disk.set(u, t);
+    }
+    const diskBehind = (): boolean => [...disk].some(([u, t]) => this.textOf(u) !== undefined && this.textOf(u) !== t);
+    while ((!met() || diskBehind()) && Date.now() < end && !this.disposed) {
       await new Promise((r) => setTimeout(r, 20));
       await this.queue;
     }
+    if (behind()) this.opts.log?.("rust core: the server did not catch up with the editors in time");
     if (this.expected.size) {
       this.opts.log?.(`rust core: the server did not report ${[...this.expected.keys()].join(", ")} in time`);
       this.expected.clear();
@@ -319,6 +353,7 @@ export class ServerIndex implements ModelReader {
     const changed = new Set<string>();
     let quiet = false;
     const seen = new Set<string>();
+    const built: { key: string; d: ServerDocumentDto; prev: Doc | undefined; next: Doc }[] = [];
     for (const d of res.documents) {
       const key = d.library ? d.uri : this.opts.key(d.uri);
       if (!d.library && !this.opts.include(key)) {
@@ -328,12 +363,42 @@ export class ServerIndex implements ModelReader {
       }
       seen.add(key);
       const prev = this.docs.get(key);
-      const next = this.build(key, d, prev);
+      built.push({ key, d, prev, next: this.build(key, d, prev) });
+    }
+    // What each resolution names, as the element it reaches (its qualified name, else its kind and index), not as the
+    // index: an edit that only moves the elements of a target document (one inserted above) leaves the documents that
+    // refer into it as they were, so they are not announced and their elements stay the same objects.
+    const fresh = new Map(built.map((b) => [b.key, b.next]));
+    const target = (u: string, idx: number): string => {
+      const k = isLibraryUri(u) ? u : this.opts.key(u);
+      const t = (fresh.get(k) ?? this.docs.get(k))?.elements[idx];
+      return `${k}|${t ? (t.qualifiedName ?? `${t.kind}#${idx}`) : `?${idx}`}`;
+    };
+    const sigOf = (d: ServerDocumentDto): string => JSON.stringify(d.elements.map((x) => Object.entries(x.resolved).map(([n, [u, i]]) => [n, target(u, i)])));
+    const sigs = new Map<string, string>();
+    for (const b of built) {
+      // The previous signature is computed with the targets as they were (before this load replaced any of them).
+      const sig = sigOf(b.d);
+      sigs.set(b.key, sig);
+      b.next.resolvedSig = sig;
+    }
+    for (const { key, d, prev, next } of built) {
       // Same text, errors and resolutions (a document refetched because another changed): the views are not told, so a
       // refresh does not drop their selection for nothing.
-      if (!prev || prev.state.text !== next.state.text || JSON.stringify(prev.state.errors) !== JSON.stringify(d.errors) || prev.resolvedSig !== next.resolvedSig) changed.add(key);
-      else quiet = true;
-      this.docs.set(key, next);
+      if (!prev || prev.state.text !== next.state.text || JSON.stringify(prev.state.errors) !== JSON.stringify(d.errors) || prev.resolvedSig !== sigs.get(key)) {
+        changed.add(key);
+        this.docs.set(key, next);
+      } else {
+        // Unchanged: the elements stay the same objects, so a consumer holding them (a selection, a running generator,
+        // a set of elements compared by identity) still finds them in the model.
+        // Their resolutions (the same indices) are stamped with this load, as the targets may have been rebuilt by it.
+        quiet = true;
+        prev.elements.forEach((e, i) => {
+          const r: Record<string, [string, number, number]> = {};
+          for (const [name, [u, idx]] of Object.entries(d.elements[i]?.resolved ?? {})) r[name] = [isLibraryUri(u) ? u : this.opts.key(u), idx, this.gen];
+          this.resolved.set(e, r);
+        });
+      }
     }
     const gone = full ? [...this.docs.keys()].filter((k) => !seen.has(k) && !(keepLibrary && isLibraryUri(k))) : res.missing.map((u) => this.opts.key(u));
     for (const k of gone) {
@@ -408,7 +473,7 @@ export class ServerIndex implements ModelReader {
     };
     // Shown: the last good model while the text has errors. Looked up by index (other documents' resolutions): always
     // the elements of the server's current parse, which those indices refer to.
-    return { state, gen: this.gen, resolvedSig: JSON.stringify(d.elements.map((x) => x.resolved)), elements: els as unknown as Element[] };
+    return { state, gen: this.gen, resolvedSig: "", elements: els as unknown as Element[] };
   }
 }
 

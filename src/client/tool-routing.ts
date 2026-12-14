@@ -28,6 +28,8 @@ export interface ToolRouter {
   trusted(): boolean;
   /** Waits until the server holds the editor's current text. */
   settled?(): Promise<void>;
+  /** Workspace-relative paths of the diagrams open in an editor (their state in memory is the extension's, not the server's). */
+  openDiagrams?(): readonly string[];
 }
 
 const tools = (contract as { tools: Record<string, { readOnly?: boolean }> }).tools;
@@ -47,8 +49,19 @@ export function isLocalTool(name: string, input: object): boolean {
   return name === "sysml_read_diagram" && (input as { includeImage?: unknown }).includeImage === true;
 }
 
+/**
+ * True when an open diagram editor is involved: the server reads diagram files from disk and plans no change to an open
+ * diagram's state in memory, so a read of an open diagram, and a model write while any diagram is open (placing the new
+ * node, dropping a deleted element's nodes), run here. Model edits made here are still planned by the server (`model/plan`).
+ */
+export function needsOpenEditor(name: string, input: object, open: readonly string[]): boolean {
+  if (open.length === 0) return false;
+  if (name === "sysml_read_diagram") return open.includes(String((input as { path?: unknown }).path ?? ""));
+  return tools[name]?.readOnly === false;
+}
+
 export async function routeTool(name: string, input: object, r: ToolRouter): Promise<ToolResult> {
-  if (isLocalTool(name, input)) return r.local(name, input);
+  if (isLocalTool(name, input) || needsOpenEditor(name, input, r.openDiagrams?.() ?? [])) return r.local(name, input);
   let reply: ServerToolReply;
   try {
     await r.settled?.();

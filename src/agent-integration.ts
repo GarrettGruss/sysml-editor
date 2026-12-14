@@ -13,7 +13,7 @@ import { routeTool, type ToolRouter } from "./client/tool-routing.js";
 import { McpServerController } from "./mcp/server-controller.js";
 import { startMcpServer } from "./mcp/server.js";
 import type { WorkspaceModel } from "./workspace/workspace-model.js";
-import type { ModelReader } from "./model/index.js";
+import type { ModelIndex, ModelReader } from "./model/index.js";
 
 export const MCP_PROVIDER_ID = "sysml.mcpServer";
 const CHANNELS_SETTING = "sysml.agent.channels";
@@ -77,7 +77,8 @@ export class AgentIntegration implements vscode.Disposable {
     const reader = this.reader;
     return {
       // A getter: with the server's model nothing here builds the TypeScript index until a tool reads it.
-      get index() { return model.index; },
+      // With the server's model the tools that run here (diagrams, DoDAF) read it too; the TypeScript index would be built in the background and answer "unresolved" until it finishes.
+      get index() { return (reader ? reader.index : model.index) as ModelIndex; },
       ...(reader ? { reader: reader.index, readerReady: () => reader.ready } : {}),
       uriToPath,
       pathToUri: (p) => (reader?.index ?? this.model.index).uris().find((u) => uriToPath(u) === p),
@@ -99,7 +100,12 @@ export class AgentIntegration implements vscode.Disposable {
   }
 
   /** Run a tool in-process with the TypeScript handlers. */
-  callLocal(name: string, input: object): Promise<ToolResult> {
+  async callLocal(name: string, input: object): Promise<ToolResult> {
+    // With the server's model: wait until it has loaded and holds the editors' current text, like the DoDAF generator does.
+    if (this.reader) {
+      await this.reader.ready;
+      await this.reader.index.settled();
+    }
     return callTool(name, input, this.context());
   }
 
