@@ -116,7 +116,9 @@ jobs:
       - run: npm run build
       - run: npm run package
       - run: npm run check:vsix
-      - run: xvfb-run -a npm run test:integration
+      - name: Integration tests
+        timeout-minutes: 30
+        run: xvfb-run -a npm run test:integration
       - name: Upload diagram PNGs
         if: always()
         uses: actions/upload-artifact@v4
@@ -125,6 +127,7 @@ jobs:
           path: out/test-artifacts
           if-no-files-found: warn
       - name: Integration tests on minimum VS Code
+        timeout-minutes: 30
         run: xvfb-run -a npm run test:integration
       - name: Integration tests against the installed .vsix
         timeout-minutes: 15

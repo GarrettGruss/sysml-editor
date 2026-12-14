@@ -140,9 +140,14 @@ async function runModelView(version: string, root: string, fixture: string, arti
   });
 }
 
-main().catch((err) => {
+main().then(
+  // Exit explicitly: a VS Code download attempt that aborted and was retried leaves its tar extraction running (#658 CI hung
+  // for hours after every suite passed), and that child keeps the event loop alive.
+  () => process.exit(0),
+  (err) => {
   // A suite that throws before or between its tests prints no `not ok` itself; the gate counts those lines.
   console.log(`not ok - integration suite failed: ${err instanceof Error ? err.message : String(err)}`);
   console.error(err);
   process.exit(1);
-});
+  },
+);
