@@ -391,7 +391,10 @@ export class ModelService {
       const present = new Map<string, string | undefined>();
       const written = new Set([...p.edits.map((e) => e.uri), ...(p.diagramUpdates?.map((u) => u.uri) ?? [])]);
       for (const s of sources) if (written.has(s.uri)) present.set(s.uri, await this.host.currentText(s.uri));
-      if (!isPlanCurrent((u) => (present.has(u) ? present.get(u) : (this.host.planText?.(u) ?? this.index.getDocument(u)?.text)), p)) {
+      // A file the plan creates does not exist yet: its source is the empty text (createFiles refuses one that exists).
+      const created = new Set((p.newFiles ?? []).filter((f) => !written.has(f.uri)).map((f) => f.uri));
+      const read = (u: string): string | undefined => (present.has(u) ? present.get(u) : (this.host.planText?.(u) ?? this.index.getDocument(u)?.text));
+      if (!isPlanCurrent((u) => read(u) ?? (created.has(u) ? "" : undefined), p)) {
         // The planner may have planned from text older than the file's: let it catch up before planning again.
         await this.host.catchUp?.([...sources.map((s) => s.uri), ...written]);
         continue;
