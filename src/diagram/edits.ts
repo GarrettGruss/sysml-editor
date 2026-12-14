@@ -98,7 +98,27 @@ export function applyBoxPatches(doc: DiagramDocument, patches: readonly BoxPatch
     const { points: _p, snap: _s, ...rest } = e;
     return rest as typeof e;
   });
-  return { ...doc, nodes, edges };
+  // Derived edges keep their routes in `derivedEdges` (#675): they follow their ends the same way; the ends come from the view model.
+  let derivedEdges = doc.derivedEdges;
+  if (derivedEdges) {
+    const out: Record<string, DerivedEdgeLayout> = {};
+    for (const [id, l] of Object.entries(derivedEdges)) {
+      const drop = (): void => { const { points: _p, snap: _s, ...rest } = l; if (Object.keys(rest).length) out[id] = rest; };
+      if (!l.points) { out[id] = l; continue; }
+      if (dropped.has(id)) { drop(); continue; }
+      const p = sent.get(id);
+      if (p) { out[id] = { ...l, points: p.map((q) => ({ x: q.x, y: q.y })) }; continue; }
+      const v = vm?.edges.find((x) => x.id === id);
+      const os = v && absBox(doc.nodes, v.source, vm), ot = v && absBox(doc.nodes, v.target, vm), ns = v && absBox(nodes, v.source, vm), nt = v && absBox(nodes, v.target, vm);
+      if (!os || !ot || !ns || !nt || (sameBox(os, ns) && sameBox(ot, nt))) { out[id] = l; continue; }
+      const r = adjustRoute(l.points, os, ot, ns, nt);
+      if (r) out[id] = { ...l, points: r };
+      else drop();
+    }
+    derivedEdges = out;
+  }
+  const { derivedEdges: _d, ...base } = doc;
+  return { ...base, nodes, edges, ...(derivedEdges && Object.keys(derivedEdges).length ? { derivedEdges } : {}) };
 }
 
 /** Auto-layout: every node gets a new box and every listed edge a new route; routes of other edges are dropped. */
@@ -128,7 +148,25 @@ export function applyAutoLayout(doc: DiagramDocument, boxes: readonly NodeBox[],
     if (JSON.stringify(e.points) !== JSON.stringify(p)) changed = true;
     return { ...e, points: p.map((q) => ({ x: q.x, y: q.y })) };
   });
-  return changed ? { ...doc, nodes, edges } : undefined;
+  // Derived edges (#675): listed ones get the new route, the others lose theirs, as stored edges do.
+  let derivedEdges: Record<string, DerivedEdgeLayout> | undefined;
+  if (doc.derivedEdges) {
+    derivedEdges = {};
+    for (const [id, l] of Object.entries(doc.derivedEdges)) {
+      const p = doc.kind === "sequence" ? undefined : pts.get(id);
+      if (p) {
+        if (JSON.stringify(l.points) !== JSON.stringify(p)) changed = true;
+        derivedEdges[id] = { ...l, points: p.map((q) => ({ x: q.x, y: q.y })) };
+      } else if (l.points !== undefined) {
+        changed = true;
+        const { points: _p, ...rest } = l;
+        if (Object.keys(rest).length) derivedEdges[id] = rest;
+      } else derivedEdges[id] = l;
+    }
+  }
+  if (!changed) return undefined;
+  const { derivedEdges: _d, ...base } = doc;
+  return { ...base, nodes, edges, ...(derivedEdges && Object.keys(derivedEdges).length ? { derivedEdges } : {}) };
 }
 
 const r2 = (n: number): number => Math.round(n * 100) / 100;

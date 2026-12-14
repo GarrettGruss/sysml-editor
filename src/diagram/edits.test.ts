@@ -283,6 +283,16 @@ describe("derived edge layout (#675)", () => {
     const reset = applyEdgeLayout(r, [{ id, points: null }], vm)!;
     expect("derivedEdges" in reset).toBe(false);
   });
+  it("auto-layout replaces or drops a stored derived route, and a drop on move removes it", () => {
+    const r = applyEdgeLayout(base, [{ id, points: route }], vm)!;
+    const moved = [{ x: 1, y: 1 }, { x: 9, y: 1 }];
+    expect(applyAutoLayout(r, [], [{ id, points: moved }])!.derivedEdges).toEqual({ [id]: { points: moved } });
+    expect("derivedEdges" in applyAutoLayout(r, [], [])!).toBe(false);
+    const n = r.nodes[0]!;
+    const m = applyBoxPatches(r, [{ id: n.id, x: (n.x ?? 0) + 5, y: n.y ?? 0 }], { drop: [id] })!;
+    expect("derivedEdges" in m).toBe(false);
+    expect(applyBoxPatches(r, [{ id: n.id, x: (n.x ?? 0) + 5, y: n.y ?? 0 }], { routes: [{ id, points: moved }] })!.derivedEdges).toEqual({ [id]: { points: moved } });
+  });
 });
 
 describe("edge layout limits and exclusions", () => {
