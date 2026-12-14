@@ -205429,6 +205429,36 @@
       },
       "resolved": true,
       "parent": "n1"
+     },
+     {
+      "id": "pin:n2:parcel",
+      "type": "node",
+      "pin": true,
+      "derived": true,
+      "attachedTo": "n2",
+      "element": {
+       "kind": "item",
+       "name": "parcel",
+       "qualifiedName": "Delivery::deliverOrder::pack::parcel",
+       "direction": "out",
+       "type": "Parcel"
+      },
+      "resolved": true
+     },
+     {
+      "id": "pin:n5:parcel",
+      "type": "node",
+      "pin": true,
+      "derived": true,
+      "attachedTo": "n5",
+      "element": {
+       "kind": "item",
+       "name": "parcel",
+       "qualifiedName": "Delivery::deliverOrder::ship::parcel",
+       "direction": "in",
+       "type": "Parcel"
+      },
+      "resolved": true
      }
     ],
     "edges": [

@@ -25,7 +25,7 @@ import { compartmentLabel, relatePair, showMenu, type MenuItem } from "./menu.js
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
-import { defaultNodeSize, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleKeyActs, handleRelation, handleSides, hasHandles, inHandleZone, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
+import { defaultNodeSize, handleOwner, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleKeyActs, handleRelation, handleSides, hasHandles, inHandleZone, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
 import { handlePickerItems, quickBarItems, type PaletteItem } from "../../diagram/palette.js";
 import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../edit/shorthand-parse.js";
@@ -1553,16 +1553,10 @@ export class SvgRenderer implements DiagramRenderer {
   private hoverHandles(p: Pt): void {
     const vm = this.vm;
     if (!vm) return;
-    let id = this.handleNode;
-    const box = id !== undefined ? this.scene.get(id)?.abs : undefined;
-    const keep = id !== undefined && box !== undefined && (hit(this.scene, p) === id || inHandleZone(box, p, this.handleSize()));
-    if (keep) {
-      if (this.handleGrace !== undefined) { clearTimeout(this.handleGrace); this.handleGrace = undefined; }
-      return;
-    }
-    const h = hit(this.scene, p);
-    const n = h !== undefined ? vm.nodes.find((x) => x.id === h) : undefined;
-    id = n && hasHandles(vm, n) ? n.id : undefined;
+    const cur = this.handleNode;
+    const box = cur !== undefined ? this.scene.get(cur)?.abs : undefined;
+    const id = handleOwner(vm, cur, hit(this.scene, p), box !== undefined && inHandleZone(box, p, this.handleSize()));
+    if (id !== undefined && id === cur && this.handleGrace !== undefined) { clearTimeout(this.handleGrace); this.handleGrace = undefined; }
     if (id === this.handleNode) return;
     if (id === undefined && this.handleNode !== undefined) {
       // A short grace before hiding covers a diagonal move towards a square.
