@@ -15,6 +15,8 @@ export interface NewEntryTestApi {
   cancel(): Promise<void>;
   /** Pretend the workspace is (not) trusted. */
   setTrusted(trusted: boolean | undefined): void;
+  /** Failure diagnostics (temporary). */
+  diag(): string;
 }
 
 /** New File and New Folder: a placeholder row in the tree, named through an input box at the top. */
@@ -69,10 +71,13 @@ export class NewEntryFlow {
       if (cur.done) return;
       // An explicit reveal: the selection restore after a refresh must not put the previous selection back over it.
       this.provider.lastExplicitReveal = Date.now();
+      this.diagLog.push(`reveal ${ph?.id} knows=${ph ? this.provider.viewKnows(ph.id) : "-"} folderKnown=${this.provider.viewKnows(folderKey)} sel=${this.view.selection.map((n) => n.id).join(",")} visible=${this.view.visible}`);
       try {
         await this.view.reveal(ph ?? placeholderNode(folderKey), { select: true, focus: false, expand: true });
+        this.diagLog.push(`revealed: sel=${this.view.selection.map((n) => n.id).join(",")} knows=${ph ? this.provider.viewKnows(ph.id) : "-"}`);
       } catch (e) {
         this.log(`SysML tree: reveal of the new entry failed: ${e instanceof Error ? e.message : String(e)}`);
+        this.diagLog.push(`reveal ${ph?.id} failed: ${e instanceof Error ? e.message : String(e)}`);
       }
     };
     const sub = this.provider.onDidChangeTreeData(() => {
@@ -172,7 +177,9 @@ export class NewEntryFlow {
     this.close();
   }
 
+  private readonly diagLog: string[] = [];
   readonly testApi: NewEntryTestApi = {
+    diag: () => this.diagLog.slice(-12).join(" | "),
     active: () => {
       const c = this.current;
       return c && !c.done ? { kind: c.kind, value: c.box.value, validation: c.check, label: this.provider.newEntryLabel } : undefined;
