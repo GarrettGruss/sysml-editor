@@ -726,6 +726,14 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       }
     }
   }
+  // Hand-edited layout of derived edges, stored by derived id; an entry whose edge is gone is ignored here and dropped on the next edge edit.
+  for (const e of edges) {
+    const l = e.derived ? doc.derivedEdges?.[e.id] : undefined;
+    if (!l) continue;
+    if (l.points?.length) e.points = l.points;
+    if (l.label !== undefined) e.labelLayout = l.label;
+    if (l.snap) e.snap = l.snap;
+  }
   const fragments = doc.kind === "sequence" ? sequenceFragments(edges, resolution, doc) : [];
   const hiddenCount = fullDoc.nodes.filter((n) => isFlagged(n, "hidden")).length;
   const options = { ...(showsIcons(doc) ? { icons: true } : {}), ...(hidesInherited(doc) ? { hideInherited: true } : {}), ...(exposedPackage(doc) ? { expose: exposedPackage(doc)! } : {}), ...(hiddenCount ? { hiddenCount } : {}) };

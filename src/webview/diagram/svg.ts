@@ -597,7 +597,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const layoutOf = (e: VmEdge): LabelLayout | undefined => {
     const ov = extras.overrides?.get(e.id);
     const l = ov && "label" in ov ? ov.label ?? undefined : e.labelLayout;
-    return e.fixed || e.derived ? undefined : l;
+    return e.fixed ? undefined : l;
   };
   for (const d of drawn) {
     const l = layoutOf(d.e);

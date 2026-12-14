@@ -125,7 +125,7 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
     const nodes: NodeBox[] = [...layout.placed].map((id) => ({ id, ...layout.boxes.get(id)! }));
     // A flow drawn on its succession's line stores no route of its own, so it stays merged (issue 248).
     const merged = mergeCandidates(vm);
-    const edges = [...layout.routes].filter(([id]) => !merged.has(id) && vm.edges.some((e) => e.id === id && !e.derived)).map(([id, points]) => ({ id, points }));
+    const edges = [...layout.routes].filter(([id]) => !merged.has(id) && vm.edges.some((e) => e.id === id)).map(([id, points]) => ({ id, points }));
     post({ type: "layoutChanged", nodes, edges });
   }
 }
@@ -154,7 +154,7 @@ async function autoLayout(whole = false): Promise<void> {
     return kept ? [{ id: n.id, ...kept }] : layout.boxes.has(n.id) ? [{ id: n.id, ...layout.boxes.get(n.id)! }] : [];
   });
   const merged = mergeCandidates(stripped);
-  const edges = vm.edges.filter((e) => !e.derived && !merged.has(e.id) && layout.routes.has(e.id) && !pinned.has(e.source) && !pinned.has(e.target)).map((e) => ({ id: e.id, points: layout.routes.get(e.id)! }));
+  const edges = vm.edges.filter((e) => !merged.has(e.id) && layout.routes.has(e.id) && !pinned.has(e.source) && !pinned.has(e.target)).map((e) => ({ id: e.id, points: layout.routes.get(e.id)! }));
   post({ type: "edit", edit: { kind: "autoLayout", boxes, edges }, ...(gen !== undefined ? { generation: gen } : {}) });
 }
 
