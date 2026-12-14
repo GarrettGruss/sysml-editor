@@ -66,6 +66,20 @@ package EmergencyDispatch {
 }
 ```
 
+Derivation (a requirement derived from another) is a standard-library tag, not a DoDAF one: import `RequirementDerivation::*` next to `DoDAF::*` and write the `#derivation` connection with one `#original` end and one or more `#derive` ends. The generator resolves it like a DoDAF tag, so it is not an AV-2 gap.
+
+```sysml
+package EmergencyDispatch {
+  private import DoDAF::*;
+  private import RequirementDerivation::*;
+  #derivation connection {
+    end #original ::> DispatchLatency;      // the source requirement
+    end #derive ::> SelectLatency;          // a requirement derived from it
+    end #derive ::> OrderDeliveryLatency;
+  }
+}
+```
+
 Notes: a usage typed by a tagged definition counts as tagged. SV-1 needs `connect` between systems and SV-2 needs `flow` between them, inside one `part def` container that a `part` is typed by. Each requirement is `requirement <'REQ-1'> Name { doc /* shall ... (TBR) */ }` linked with `satisfy Name by CallSystem;` and `derivation`/`dependency` statements. A `ref item` goes in a part def or part, never a package. Avoid SysML keywords as names.
 
 ## Messages, flows and connections (OV-6c, SV-1, SV-2, SV-10c)

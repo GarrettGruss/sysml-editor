@@ -120,6 +120,27 @@ fn metadata_name(body: &str) -> Option<&str> {
     (n > 0).then(|| &rest[..n])
 }
 
+/// The metadata tags an element's own text names: its `#Name` prefixes, or for a `@Name { ... }` /
+/// `metadata Name` member the definition it names. The client resolves tags only through the model
+/// dump's `resolved` table, so the dump asks the resolver for these too.
+pub(crate) fn tag_names(text: &str, kind: &str) -> Vec<String> {
+    if kind == "metadata" {
+        return metadata_name(text).map(String::from).into_iter().collect();
+    }
+    let mut out = Vec::new();
+    let mut head = text;
+    while let Some(rest) = head.trim_start().strip_prefix('#') {
+        let rest = rest.trim_start();
+        let n = name_token(rest, false);
+        if n == 0 {
+            break;
+        }
+        out.push(rest[..n].to_string());
+        head = &rest[n..];
+    }
+    out
+}
+
 fn unquote(v: &str) -> String {
     let t = v.trim();
     let b = t.as_bytes();

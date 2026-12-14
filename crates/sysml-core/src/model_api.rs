@@ -459,6 +459,21 @@ pub fn documents(
                                 resolved.insert(n, json!([client_uri(t.doc), t.el]));
                             }
                         }
+                        // Metadata tags (`#Tag` prefixes, `@Tag { }` members) are not in the lists above; the
+                        // client needs them (DoDAF tables, tag checks). A member's tag resolves from its owner.
+                        let src = text.and_then(|src| src.get(e.span.start..e.span.end));
+                        let scope = match (e.kind == "metadata", e.owner) {
+                            (true, Some(o)) => Eid { doc: slot, el: o as u32 },
+                            _ => me,
+                        };
+                        for n in src.map(|s| crate::tools::tag_names(s, &e.kind)).unwrap_or_default() {
+                            if resolved.contains_key(&n) {
+                                continue;
+                            }
+                            if let Some(t) = r.resolve(&n, scope) {
+                                resolved.insert(n, json!([client_uri(t.doc), t.el]));
+                            }
+                        }
                         let visibility = e.visibility.map(|v| match v {
                             crate::model::Visibility::Public => "public",
                             crate::model::Visibility::Private => "private",

@@ -49,7 +49,8 @@ const generate: ToolDefinition = {
     if (bad) throw new ToolError(`Invalid folder "${folder.slice(0, 100)}": ${bad}.`);
     const qn = input.root as string;
     await ctx.readerReady?.();
-    await ctx.reader?.settled();
+    // A plan reports the gaps of the files as they are now: wait for the server to hold what is on disk and in the editors.
+    await ctx.reader?.settled(undefined, true);
     const index: ModelReader = ctx.reader ?? ctx.index;
     const root = index.findByQualifiedName(qn)[0];
     if (!root) throw new ToolError(`No element with qualified name "${qn}". Use sysml_get_element_tree to find qualified names.`);

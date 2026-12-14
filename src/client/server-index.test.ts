@@ -138,6 +138,24 @@ describe("ServerIndex expected files", () => {
   });
 });
 
+describe("ServerIndex disk check", () => {
+  it("settled(verifyDisk) waits for the server to hold a file changed on disk that no watcher reported", async () => {
+    let docs = [lib, a()];
+    const f = fake(() => docs);
+    let disk = "package A { }";
+    const ix = new ServerIndex(f.source, { ...opts, readDisk: async () => disk });
+    await ix.ready;
+    let done = false;
+    const s = ix.settled(2000, true).then(() => (done = true));
+    await new Promise((r) => setTimeout(r, 80));
+    expect(done).toBe(false);
+    docs = [lib, { ...a(), text: disk }];
+    f.fire({ revision: 2, changed: ["file:///w/a.sysml"], affected: [] });
+    await s;
+    expect(ix.getDocument("file:///w/a.sysml")!.text).toBe(disk);
+  });
+});
+
 describe("ServerIndex editor texts", () => {
   it("settled waits until the server's model holds the text the editors hold", async () => {
     let docs = [lib, a()];
