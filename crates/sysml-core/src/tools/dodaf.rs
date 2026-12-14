@@ -75,6 +75,7 @@ pub(super) fn call(ctx: &ToolContext, a: &Value) -> Handled {
         png: a["format"] == "png",
         plan,
         refresh: a["refresh"] == true,
+        replace_doc: a["refresh"] == true || a["overwrite"] == true,
         title: a["title"]
             .as_str()
             .map(str::trim)

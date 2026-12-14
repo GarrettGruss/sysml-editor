@@ -137,7 +137,13 @@ impl Hub {
         };
         let args = params.get("arguments").cloned().unwrap_or(json!({}));
         let apply = params.get("apply").and_then(Value::as_bool).unwrap_or(true);
-        let ui = name.starts_with("sysml_ui_");
+        // DoDAF generation (not a plan, not the library copy) draws its images in the editor's diagram view, so with an
+        // editor attached it runs there, as it does over MCP; with none it runs here and links no images.
+        let draws_images = server.reverse
+            && name == "sysml_dodaf_generate"
+            && args["plan"].as_bool() != Some(true)
+            && args["addLibrary"].as_bool() != Some(true);
+        let ui = name.starts_with("sysml_ui_") || draws_images;
         let out = (!ui).then(|| server.tool(name, &args, Self::trusted(server)));
         let editor_only = ui
             || out
