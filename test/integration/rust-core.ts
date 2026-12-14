@@ -309,6 +309,13 @@ export async function run(): Promise<void> {
     await until(`CLI rename to ${to} in the open editor`, () => vdoc.getText().includes(text) && !vdoc.isDirty);
   }
   console.log("ok - rust core: a CLI rename goes through the live server into the open editor");
+  // CLI DoDAF generation reaches the editor's own handler (#668): it never answers with the headless "cannot draw images" notice.
+  const gen = await promisify(execFile)(exe, ["tool", "sysml_dodaf_generate", "--args", JSON.stringify({ root: "Vehicle" }), "--workspace", folder]).then(
+    (r) => `${r.stdout}${r.stderr}`,
+    (e: { stdout?: string; stderr?: string }) => `${e.stdout ?? ""}${e.stderr ?? ""}`,
+  );
+  assert.ok(!/Only the diagram view in VS Code draws images|No VS Code window is attached/.test(gen), `CLI dodaf generate was not routed to the editor: ${gen.slice(0, 300)}`);
+  console.log("ok - rust core: a CLI DoDAF generate runs in the live editor");
   await editServiceBuildsNoIndex(api as unknown as Parameters<typeof editServiceBuildsNoIndex>[0]);
   await editsThroughTheServer(api as unknown as EditApi, folder, rc);
   await everyGroupThroughTheServer(api as unknown as GroupApi, folder);
