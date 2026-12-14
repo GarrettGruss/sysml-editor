@@ -192,6 +192,14 @@ describe("edit tools", () => {
     expect((await call(ctx, "sysml_set_element_properties", { element: "VehicleModel::Car::gearbox" })).isError).toBe(true);
   });
 
+  it("set properties with the current values succeeds with an info note", async () => {
+    const { host, ctx } = setup();
+    const r = await call(ctx, "sysml_set_element_properties", { element: "VehicleModel::Car::gearbox", multiplicity: "" });
+    expect(r.isError).toBeUndefined();
+    expect(host.applied).toHaveLength(0);
+    expect(JSON.stringify(r)).toMatch(/Info: the element already has these values/);
+  });
+
   it("create-relationship adds a connection and a satisfy", async () => {
     const { host, ctx } = setup();
     const c = await call(ctx, "sysml_create_relationship", { kind: "connection", owner: "VehicleModel::Car", source: "VehicleModel::Car::engine", target: "VehicleModel::Car::gearbox" });

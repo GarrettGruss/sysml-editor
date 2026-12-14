@@ -597,7 +597,16 @@ fn set_properties(ctx: &ToolContext, a: &Value) -> Handled {
         }));
     }
     let Some(mut plan) = compose(p, &steps)? else {
-        return fail("Nothing to change: the element already has these values.");
+        // A no-op is not an error: the element already has these values.
+        return Ok((
+            Out::Json(json!({
+                "description": "No change.",
+                "filesChanged": [],
+                "qualifiedName": qn,
+                "note": "Info: the element already has these values, so nothing was changed.",
+            })),
+            None,
+        ));
     };
     if renamed {
         // The service plans every property on the element as it was before the rename.

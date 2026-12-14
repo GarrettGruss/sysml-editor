@@ -574,3 +574,23 @@ fn dodaf_plan_redraws_a_stale_note_diagram_and_keeps_a_current_one() {
         .to_string();
     assert!(note_text.contains("drawn from the model"), "{v}");
 }
+
+#[test]
+fn a_no_op_set_element_properties_succeeds_with_an_info_note() {
+    let p = project(MODEL);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_set_element_properties",
+        &json!({"element": "M::Vehicle::mass", "multiplicity": ""}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    assert!(out.plan.is_none());
+    assert!(out
+        .result
+        .text
+        .contains("Info: the element already has these values"));
+}
