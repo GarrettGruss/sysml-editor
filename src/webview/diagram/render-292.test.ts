@@ -100,7 +100,7 @@ describe("harness matches the real run 26 export (#292)", () => {
     }
     for (const { id, pts } of realRoutes(real)) {
       const r = svg.routes.get(id);
-      if (!r) continue;
+      if (!r || (view === "SV-1-Structure" && id.startsWith("d:specialization:"))) continue; // #566: separate heads and lanes
       expect(r.length, `${id} ${JSON.stringify(r)} vs ${JSON.stringify(pts)}`).toBe(pts.length);
       r.forEach((p, i) => expect(Math.abs(p.x - pts[i]![0]!) + Math.abs(p.y - pts[i]![1]!), `${id} ${JSON.stringify(r)} vs ${JSON.stringify(pts)}`).toBeLessThanOrEqual(4));
     }
@@ -144,5 +144,23 @@ describe("run 26 views (#292)", () => {
     const byParent = new Map<string, number[]>();
     for (const e of vm.edges) if (e.style === "specialization") byParent.set(e.target, [...(byParent.get(e.target) ?? []), abs.get(e.source)!.y]);
     for (const [p, ys] of byParent) expect(new Set(ys).size, `${p} ${ys}`).toBe(1);
+  });
+});
+
+describe("SV-1-Structure specialisations (#566)", () => {
+  it.each(["run21", "run25", "run27"])("%s: one distinct head per specialisation, and no two lines share a segment", async (run) => {
+    const { vm, svg } = await render(run, "SV-1-Structure");
+    const specs = vm.edges.filter((e) => e.style === "specialization");
+    expect(specs.length).toBeGreaterThan(1);
+    const routes = specs.map((e) => svg.routes.get(e.id)!);
+    const heads = routes.map((r) => `${r.at(-1)!.x},${r.at(-1)!.y}`);
+    expect(new Set(heads).size).toBe(heads.length);
+    const segs = routes.flatMap((r, n) => r.slice(1).map((q, i) => ({ n, a: r[i]!, b: q })));
+    for (const u of segs) for (const v of segs) {
+      if (u.n >= v.n) continue;
+      const ox = Math.min(Math.max(u.a.x, u.b.x), Math.max(v.a.x, v.b.x)) - Math.max(Math.min(u.a.x, u.b.x), Math.min(v.a.x, v.b.x));
+      const oy = Math.min(Math.max(u.a.y, u.b.y), Math.max(v.a.y, v.b.y)) - Math.max(Math.min(u.a.y, u.b.y), Math.min(v.a.y, v.b.y));
+      expect(ox >= 0 && oy >= 0 && (ox > 0 || oy > 0), `${JSON.stringify(u)} shares a segment with ${JSON.stringify(v)}`).toBe(false);
+    }
   });
 });

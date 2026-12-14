@@ -52,7 +52,7 @@ describe("harness matches the real run 24 export (#286)", () => {
     }
     for (const { id, pts } of realRoutes(real)) {
       const r = svg.routes.get(id);
-      if (!r) continue;
+      if (!r || (view === "SV-1-Structure" && id.startsWith("d:specialization:"))) continue; // #566: separate heads and lanes
       expect(r.length, `${id} ${JSON.stringify(r)} vs ${JSON.stringify(pts)}`).toBe(pts.length);
       r.forEach((p, i) => expect(Math.abs(p.x - pts[i]![0]!) + Math.abs(p.y - pts[i]![1]!), `${id} ${JSON.stringify(r)} vs ${JSON.stringify(pts)}`).toBeLessThanOrEqual(4));
     }

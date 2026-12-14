@@ -39,6 +39,7 @@ const realRoutes = (svg: string) => [...svg.matchAll(/<g data-edge="([^"]+)"[^>]
 
 /** Before this fix every node box and route matched run 23's exported SVGs to 4 px (Arial measure); SV-4, which this fix lays out anew, is left out. */
 const CHANGED = new Set(["SV-4", "CV-2", "SV-2", "OV-1", "OV-2", "OV-5b-HandleEmergency", "SV-1"]); // #289: CV-2 parent centred, SV-2 ends kept 16 px from corners. #299: OV-1, OV-2, OV-5b and SV-1 columns read top to bottom (no snake).
+// #566: SV-1-Structure specialisation routes are drawn with separate heads, so only those are not compared.
 describe("harness matches the real run 23 export (#281)", () => {
   it.each(VIEWS.filter((v) => !CHANGED.has(v)))("%s boxes and routes are those of images/", async (view) => {
     const real = readFileSync(new URL(`images/${view}.svg`, dir), "utf8");
@@ -51,7 +52,7 @@ describe("harness matches the real run 23 export (#281)", () => {
     }
     for (const { id, pts } of realRoutes(real)) {
       const r = svg.routes.get(id);
-      if (!r) continue;
+      if (!r || (view === "SV-1-Structure" && id.startsWith("d:specialization:"))) continue; // #566: separate heads and lanes
       expect(r.length, `${id} ${JSON.stringify(r)} vs ${JSON.stringify(pts)}`).toBe(pts.length);
       r.forEach((p, i) => expect(Math.abs(p.x - pts[i]![0]!) + Math.abs(p.y - pts[i]![1]!), `${id} ${JSON.stringify(r)} vs ${JSON.stringify(pts)}`).toBeLessThanOrEqual(4));
     }

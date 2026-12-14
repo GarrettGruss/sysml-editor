@@ -362,7 +362,7 @@ pub(super) fn next_id(doc: &Value, prefix: char) -> String {
 }
 
 /// The workspace-relative file of an element (`sourceOf(element.uri)`).
-fn source_file(ctx: &ToolContext, n: N) -> String {
+pub(super) fn source_file(ctx: &ToolContext, n: N) -> String {
     let at = n.el().or_else(|| bm::owner_of(ctx.project, n));
     at.and_then(|e| ctx.project.doc_of(e))
         .map(|d| d.file.clone())
