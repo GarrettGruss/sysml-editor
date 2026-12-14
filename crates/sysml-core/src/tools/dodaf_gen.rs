@@ -1811,6 +1811,8 @@ pub(super) struct Request<'r> {
     pub png: bool,
     pub plan: bool,
     pub refresh: bool,
+    /// `overwrite` or `refresh`: the generated document replaces an existing one.
+    pub replace_doc: bool,
     pub title: Option<String>,
 }
 
@@ -2829,7 +2831,7 @@ pub(super) fn generate(d: &Dx, req: &Request) -> Result<(Value, Option<Plan>), S
         pl.new_files.push(NewFile {
             uri,
             text: format!("{GENERATED_MARKER}\n{text}"),
-            create_only: true,
+            create_only: !req.replace_doc,
         });
         plan = Some(pl);
     }
