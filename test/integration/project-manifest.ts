@@ -13,6 +13,8 @@ export function projectManifestTests(c: Ctx): Test[] {
     [
       "editing sysml.toml changes which files the model holds",
       async () => {
+        // Only the Rust server reads sysml.toml (D161). The installed .vsix of the CI build bundles no bin/sysml, so that window runs the TypeScript core.
+        if (process.env.SYSML_EXPECT_CORE !== "rust") return;
         const root = vscode.workspace.workspaceFolders![0]!.uri.fsPath;
         const manifest = path.join(root, "sysml.toml");
         const dir = path.join(root, "tmp-manifest-scope");
@@ -29,6 +31,8 @@ export function projectManifestTests(c: Ctx): Test[] {
           await c.eventually(async () => assert.ok(inModel(), "back in scope after the exclude was removed"), "probe re-enters the scope", 20000);
         } finally {
           rmSync(manifest, { force: true });
+          // The server reloads the project when sysml.toml is gone; the next suite must not start before that.
+          await c.eventually(async () => assert.ok(inModel(), "probe in scope once sysml.toml is deleted"), "server reloaded after sysml.toml was deleted", 20000).catch(() => undefined);
           rmSync(dir, { recursive: true, force: true });
         }
       },
