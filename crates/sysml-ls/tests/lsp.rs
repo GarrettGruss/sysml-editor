@@ -702,3 +702,110 @@ fn folder_rename_keeps_element_ids() {
     assert_eq!(before, after, "IDs survive a folder rename");
     c.stop();
 }
+
+fn manifest(dir: &std::path::Path, body: &str) {
+    std::fs::create_dir_all(dir).unwrap();
+    std::fs::write(
+        dir.join("sysml.toml"),
+        format!("[project]\nname = \"p\"\nversion = \"0.1.0\"\n{body}"),
+    )
+    .unwrap();
+}
+
+fn put(p: &std::path::Path) {
+    std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+    std::fs::write(p, GOOD).unwrap();
+}
+
+#[test]
+fn opened_subfolder_loads_the_whole_project() {
+    let dir = tmp("mf-sub");
+    manifest(&dir, "");
+    put(&dir.join("a.sysml"));
+    put(&dir.join("sub/b.sysml"));
+    let mut c = Client::start(&dir.join("sub"));
+    let t = c.tree();
+    assert!(has(&t, &furi(&dir.join("a.sysml"))), "{t:?}");
+    assert!(has(&t, &furi(&dir.join("sub/b.sysml"))));
+    c.stop();
+}
+
+#[test]
+fn scope_and_nested_projects_filter_files() {
+    let dir = tmp("mf-scope");
+    manifest(
+        &dir,
+        "[scope]\ninclude = [\"src/**/*.sysml\"]\nexclude = [\"src/gen\"]\n",
+    );
+    put(&dir.join("src/a.sysml"));
+    put(&dir.join("src/gen/g.sysml"));
+    put(&dir.join("other/o.sysml"));
+    manifest(&dir.join("src/inner"), "");
+    put(&dir.join("src/inner/n.sysml"));
+    let mut c = Client::start(&dir);
+    let t = c.tree();
+    assert!(has(&t, &furi(&dir.join("src/a.sysml"))));
+    for out in ["src/gen/g.sysml", "other/o.sysml", "src/inner/n.sysml"] {
+        assert!(!has(&t, &furi(&dir.join(out))), "{out} loaded");
+    }
+    c.stop();
+}
+
+#[test]
+fn no_manifest_loads_everything_as_before() {
+    let dir = tmp("mf-none");
+    put(&dir.join("a.sysml"));
+    manifest(&dir.join("nested"), "");
+    put(&dir.join("nested/n.sysml"));
+    let mut c = Client::start(&dir);
+    let t = c.tree();
+    assert!(has(&t, &furi(&dir.join("a.sysml"))));
+    assert!(has(&t, &furi(&dir.join("nested/n.sysml"))));
+    c.stop();
+}
+
+#[test]
+fn path_dependency_files_are_loaded() {
+    let dir = tmp("mf-dep");
+    manifest(
+        &dir.join("app"),
+        "[dependencies]\nlib = { path = \"../lib\" }\n",
+    );
+    put(&dir.join("app/a.sysml"));
+    std::fs::create_dir_all(dir.join("lib")).unwrap();
+    std::fs::write(
+        dir.join("lib/sysml.toml"),
+        "[project]\nname = \"lib\"\nversion = \"1.0.0\"\n",
+    )
+    .unwrap();
+    put(&dir.join("lib/l.sysml"));
+    let mut c = Client::start(&dir.join("app"));
+    assert!(has(&c.tree(), &furi(&dir.join("lib/l.sysml"))));
+    c.stop();
+}
+
+#[test]
+fn manifest_change_reloads_scope_and_publishes_diagnostics() {
+    let dir = tmp("mf-reload");
+    manifest(&dir, "[dependencies]\nghost = \"1\"\n");
+    put(&dir.join("a.sysml"));
+    put(&dir.join("b/c.sysml"));
+    let (ua, uc, um) = (
+        furi(&dir.join("a.sysml")),
+        furi(&dir.join("b/c.sysml")),
+        furi(&dir.join("sysml.toml")),
+    );
+    let mut c = Client::start(&dir);
+    assert_eq!(codes(&c.diags(&um)), ["dependency-unresolved"]);
+    assert!(has(&c.tree(), &uc));
+    manifest(&dir, "[scope]\nexclude = [\"b\"]\n");
+    watched(&c, &um, 2);
+    assert!(c.diags(&um).is_empty());
+    c.until("c.sysml leaves the scope", |t, _| {
+        !has(t, &uc) && has(t, &ua)
+    });
+    manifest(&dir, "");
+    watched(&c, &um, 2);
+    c.until("c.sysml re-enters the scope", |t, _| has(t, &uc));
+    c.stop();
+}
