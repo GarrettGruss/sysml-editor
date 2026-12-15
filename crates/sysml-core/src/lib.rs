@@ -10,6 +10,7 @@ pub mod edit;
 pub mod engine;
 pub mod ids;
 pub mod lexer;
+pub mod manifest;
 pub mod model;
 pub mod model_api;
 pub mod nav;
