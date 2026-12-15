@@ -342,6 +342,20 @@ pub enum Command {
         #[arg(long)]
         no_checksum: bool,
     },
+    /// Import a KerML project archive (.kpar) into a new folder
+    Import {
+        /// The .kpar archive
+        file: PathBuf,
+        /// New folder to write (default: ./NAME from the archive's project name; must be empty or missing)
+        #[arg(
+            short = 'd',
+            long = "dir",
+            visible_alias = "output",
+            short_alias = 'o',
+            value_name = "DIR"
+        )]
+        dir: Option<PathBuf>,
+    },
     /// Work with the project manifest
     Project {
         #[command(subcommand)]
@@ -413,6 +427,7 @@ impl Command {
             Command::Sync { .. } => "sync",
             Command::Tree => "tree",
             Command::Export { .. } => "export",
+            Command::Import { .. } => "import",
             Command::Project { .. } => "project",
         }
     }

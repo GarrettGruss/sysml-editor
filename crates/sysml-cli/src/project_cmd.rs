@@ -692,6 +692,98 @@ pub fn export(
     }
 }
 
+fn import_diag(n: &sysml_core::kpar::ImportNote) -> Value {
+    json!({
+        "file": n.file,
+        "range": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 0}},
+        "severity": severity_name(n.severity),
+        "code": n.code,
+        "message": n.message,
+    })
+}
+
+fn import_failure(notes: &[sysml_core::kpar::ImportNote]) -> Outcome {
+    let mut lines: Vec<String> = notes
+        .iter()
+        .map(|n| format!("{} {}: {}", severity_name(n.severity), n.code, n.message))
+        .collect();
+    lines.push("nothing was written".to_string());
+    Outcome {
+        exit: EXIT_FINDINGS,
+        data: json!({"imported": false}),
+        diagnostics: notes.iter().map(import_diag).collect(),
+        error: None,
+        text: lines.join("\n"),
+    }
+}
+
+/// `sysml import FILE.kpar [-d DIR]` (D168, D169): a new project folder from an archive.
+pub fn import(file: &Path, dir: Option<&Path>, cwd: &Path) -> Outcome {
+    let bytes = match std::fs::read(file) {
+        Ok(b) => b,
+        Err(e) => return io_error(format!("cannot read {}: {e}", file.display())),
+    };
+    let imp = match sysml_core::kpar::import_kpar(&bytes) {
+        Ok(i) => i,
+        Err(notes) => return import_failure(&notes),
+    };
+    let target = dir
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| cwd.join(&imp.name));
+    if let Ok(mut rd) = std::fs::read_dir(&target) {
+        if rd.next().is_some() {
+            return usage(format!(
+                "{} is not empty; sysml import writes into a new or empty folder.",
+                target.display()
+            ));
+        }
+    }
+    let mut written = vec![MANIFEST_FILE.to_string()];
+    let write = |rel: &str, bytes: &[u8]| -> Result<(), String> {
+        let p = target.join(rel);
+        if let Some(parent) = p.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+        }
+        std::fs::write(&p, bytes).map_err(|e| format!("{}: {e}", p.display()))
+    };
+    if let Err(e) = write(MANIFEST_FILE, imp.manifest_text.as_bytes()) {
+        return io_error(e);
+    }
+    for (rel, b) in &imp.files {
+        if let Err(e) = write(rel, b) {
+            return io_error(e);
+        }
+        written.push(rel.clone());
+    }
+    let mut lines = vec![format!(
+        "imported {} {} into {} ({} files)",
+        imp.name,
+        imp.version,
+        target.display(),
+        written.len()
+    )];
+    lines.extend(
+        imp.notes
+            .iter()
+            .map(|n| format!("{} {}: {}", severity_name(n.severity), n.code, n.message)),
+    );
+    Outcome {
+        exit: EXIT_OK,
+        data: json!({
+            "imported": true,
+            "path": target.to_string_lossy(),
+            "name": imp.name,
+            "version": imp.version,
+            "files": written,
+            "dependencies": imp.dependencies,
+            "skipped": imp.skipped,
+        }),
+        diagnostics: imp.notes.iter().map(import_diag).collect(),
+        error: None,
+        text: lines.join("\n"),
+    }
+}
+
 /// `sysml project check`: manifest, resolution (D156) and lock freshness (warnings, as in
 /// `sysml check`).
 pub fn check(ws: &Path, lib: &[PathBuf]) -> Outcome {
