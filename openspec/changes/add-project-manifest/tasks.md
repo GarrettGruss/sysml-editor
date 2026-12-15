@@ -38,4 +38,4 @@ Each numbered group is sized for one agent PR. Groups 1 to 3 are sequential; 4 t
 
 ## 8. Docs and skills
 - [x] 8.1 Document in README and the sysml-modeling skill (manifest, lock, CLI commands, `.kpar`); confirm remote sources are out of scope (D167)
-- [ ] 8.2 Tell #591 the project is ready
+- [x] 8.2 Tell #591 the project is ready
