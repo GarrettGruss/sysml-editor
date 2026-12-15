@@ -371,6 +371,29 @@ fn project_roots(folders: &[PathBuf]) -> Vec<PathBuf> {
     out
 }
 
+/// A path spelled for comparison: `/` separators, and lower case on Windows, where paths (and
+/// document keys, see `key_of_uri`) are case-insensitive and the drive letter's case varies
+/// between client URIs and native watcher events.
+fn path_cmp_key(p: &Path) -> String {
+    let s = p.to_string_lossy().replace('\\', "/");
+    let s = s.trim_end_matches('/').to_string();
+    if cfg!(windows) {
+        s.to_lowercase()
+    } else {
+        s
+    }
+}
+
+fn same_path(a: &Path, b: &Path) -> bool {
+    path_cmp_key(a) == path_cmp_key(b)
+}
+
+/// Whether `p` is `root` or lies under it, compared as `path_cmp_key` spells them.
+fn path_under(p: &Path, root: &Path) -> bool {
+    let (p, r) = (path_cmp_key(p), path_cmp_key(root));
+    p == r || p.strip_prefix(&r).is_some_and(|t| t.starts_with('/'))
+}
+
 /// `sysml.toml` or `sysml.lock`: a change reloads the project scope and dependencies (D161).
 fn is_manifest_path(p: &Path) -> bool {
     p.file_name()
@@ -774,12 +797,12 @@ impl Server {
                 )
             })
         };
-        if let Some(ps) = self.projects.iter().find(|ps| ps.root == m) {
+        if let Some(ps) = self.projects.iter().find(|ps| same_path(&ps.root, &m)) {
             return scope_of(&ps.scope(), &self.extra_exclude);
         }
         for ps in &self.projects {
             for pkg in &ps.resolution.packages {
-                if pkg.root.as_deref() == Some(m.as_path()) {
+                if pkg.root.as_deref().is_some_and(|r| same_path(r, &m)) {
                     let scope = pkg
                         .manifest
                         .as_ref()
@@ -792,7 +815,7 @@ impl Server {
         // A nested project inside a folder with no manifest: today's behaviour.
         self.roots
             .iter()
-            .any(|r| p.starts_with(r) && !self.projects.iter().any(|ps| &ps.root == r))
+            .any(|r| path_under(p, r) && !self.projects.iter().any(|ps| same_path(&ps.root, r)))
     }
 
     /// Load one model file from disk into the model.
@@ -840,12 +863,13 @@ impl Server {
             return;
         }
         self.projects = load_projects(&self.roots, &self.library_paths);
-        let want: HashSet<PathBuf> = self.scope_files().into_iter().collect();
+        let wanted = self.scope_files();
+        let want: HashSet<String> = wanted.iter().map(|p| path_cmp_key(p)).collect();
         let gone: Vec<String> = self
             .paths
             .iter()
             .filter(|(k, p)| {
-                !want.contains(*p)
+                !want.contains(&path_cmp_key(p))
                     && !self.open.contains(*k)
                     && self.engine.text(k).is_some()
                     && !self.roots_without_manifest_hold(p)
@@ -857,9 +881,7 @@ impl Server {
             changed.push(key.clone());
             self.forget_if_gone(conn, &key);
         }
-        let mut sorted: Vec<PathBuf> = want.into_iter().collect();
-        sorted.sort();
-        for f in sorted {
+        for f in wanted {
             self.add_file(f, changed, affected);
         }
         self.publish_manifests(conn);
@@ -869,7 +891,7 @@ impl Server {
     fn roots_without_manifest_hold(&self, p: &Path) -> bool {
         self.roots
             .iter()
-            .any(|r| p.starts_with(r) && !self.projects.iter().any(|ps| &ps.root == r))
+            .any(|r| path_under(p, r) && !self.projects.iter().any(|ps| same_path(&ps.root, r)))
     }
 
     /// Publish the manifest and dependency diagnostics on each `sysml.toml` (D156).
@@ -1844,6 +1866,26 @@ fn canonical(uri: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn path_comparison() {
+        use std::path::Path;
+        assert!(super::path_under(
+            Path::new("/a/b/c.sysml"),
+            Path::new("/a/b")
+        ));
+        assert!(super::path_under(Path::new("/a/b"), Path::new("/a/b/")));
+        assert!(!super::path_under(
+            Path::new("/a/bc/x.sysml"),
+            Path::new("/a/b")
+        ));
+        assert!(super::same_path(Path::new("/a/b/"), Path::new("/a/b")));
+        assert_eq!(
+            super::path_cmp_key(Path::new("C:\\M\\x.sysml"))
+                == super::path_cmp_key(Path::new("c:/m/x.sysml")),
+            cfg!(windows)
+        );
+    }
+
     #[test]
     fn markdown_escaping() {
         assert!(super::fenced("a ``` b").starts_with("````sysml"));
