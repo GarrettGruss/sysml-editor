@@ -3,9 +3,9 @@
 Each numbered group is sized for one agent PR. Groups 1 to 3 are sequential; 4 to 7 depend on 1 to 3; 8 depends on all earlier groups. Decisions D162 to D173 are recorded in design.md.
 
 ## 1. Manifest parse and model (`sysml-core`)
-- [ ] 1.1 `sysml-core` manifest module: parse and validate `sysml.toml` (D151, D162), unknown-key warnings, semver ranges; unit tests
-- [ ] 1.2 Built-in table of bundled library names and versions (`dodaf`, `nasa-se`, standard library) (D170); the DoDAF and NASA SE libraries become named projects, the standard library stays implicit
-- [ ] 1.3 Manifest diagnostics `manifest-parse` and `dependency-name-mismatch` with key ranges (D156); one test per diagnostic
+- [x] 1.1 `sysml-core` manifest module: parse and validate `sysml.toml` (D151, D162), unknown-key warnings, semver ranges; unit tests
+- [x] 1.2 Built-in table of bundled library names and versions (`dodaf`, `nasa-se`, standard library) (D170); the DoDAF and NASA SE libraries become named projects, the standard library stays implicit
+- [x] 1.3 Manifest diagnostics `manifest-parse` and `dependency-name-mismatch` with key ranges (D156); one test per diagnostic
 
 ## 2. Discovery and scope (workspace scan, language server)
 - [ ] 2.1 Upward project discovery (nested projects, `--no-project`) and `[scope]` filtering in `workspace.rs` (D152, D163); tests for subfolder, nested, no manifest
