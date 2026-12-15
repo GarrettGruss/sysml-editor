@@ -3,7 +3,7 @@
 
 use crate::{Diagnostic, Position, Severity};
 use semver::{Version, VersionReq};
-use toml_edit::{ImDocument, Item, Table};
+use toml_edit::{ImDocument, Item, TableLike};
 
 pub const MANIFEST_FILE: &str = "sysml.toml";
 pub const CODE_MANIFEST_PARSE: &str = "manifest-parse";
@@ -27,18 +27,21 @@ pub struct BundledLibrary {
     pub kind: BundledKind,
 }
 
-/// Bundled libraries (D170). The standard library version is TBR against the shipped release.
+/// Bundled libraries (D170).
 pub const BUNDLED_LIBRARIES: &[BundledLibrary] = &[
+    // Maps the bundled SysML v2 release tag 2026-09.1 (fixtures/sysml-v2-release) to semver (TBR).
     BundledLibrary {
         name: "standard-library",
-        version: "2.1.0",
+        version: "2026.9.1",
         kind: BundledKind::StandardLibrary,
     },
+    // Version TBR.
     BundledLibrary {
         name: "dodaf",
         version: "2.2.0",
         kind: BundledKind::Project,
     },
+    // Version TBR.
     BundledLibrary {
         name: "nasa-se",
         version: "1.0.0",
@@ -215,7 +218,7 @@ impl Ctx<'_> {
         self.diags
             .push(diag(r, Severity::Error, CODE_MANIFEST_PARSE, msg));
     }
-    fn unknown_keys(&mut self, table: &Table, known: &[&str], section: &str) {
+    fn unknown_keys(&mut self, table: &dyn TableLike, known: &[&str], section: &str) {
         for (k, _) in table.iter() {
             if !known.contains(&k) {
                 let span = table.key(k).and_then(|key| key.span());
@@ -234,7 +237,7 @@ impl Ctx<'_> {
             }
         }
     }
-    fn string(&mut self, table: &Table, key: &str, section: &str) -> Option<String> {
+    fn string(&mut self, table: &dyn TableLike, key: &str, section: &str) -> Option<String> {
         let item = table.get(key)?;
         match item.as_str() {
             Some(s) => Some(s.to_string()),
@@ -247,7 +250,12 @@ impl Ctx<'_> {
             }
         }
     }
-    fn string_list(&mut self, table: &Table, key: &str, section: &str) -> Option<Vec<String>> {
+    fn string_list(
+        &mut self,
+        table: &dyn TableLike,
+        key: &str,
+        section: &str,
+    ) -> Option<Vec<String>> {
         let item = table.get(key)?;
         let Some(arr) = item.as_array() else {
             self.error(
@@ -271,10 +279,11 @@ impl Ctx<'_> {
         }
         Some(out)
     }
-    fn table<'t>(&mut self, root: &'t Table, key: &str) -> Option<&'t Table> {
+    /// A table, either a `[key]` header table or an inline `key = { ... }` table.
+    fn table<'t>(&mut self, root: &'t dyn TableLike, key: &str) -> Option<&'t dyn TableLike> {
         let item = root.get(key)?;
         match item.as_table_like() {
-            Some(_) => item.as_table(),
+            Some(t) => Some(t),
             None => {
                 self.error(item.span(), format!("[{key}] must be a table"));
                 None
@@ -301,7 +310,7 @@ pub fn parse_manifest(text: &str) -> ManifestParse {
             };
         }
     };
-    let root = doc.as_table();
+    let root: &dyn TableLike = doc.as_table();
     cx.unknown_keys(root, TOP_KEYS, "");
     let failed_before = |cx: &Ctx| {
         cx.diags
@@ -336,7 +345,10 @@ pub fn parse_manifest(text: &str) -> ManifestParse {
                 }
                 None => {
                     if t.get("name").is_none() {
-                        cx.error(t.span(), "[project] needs `name`".into());
+                        cx.error(
+                            root.get("project").and_then(Item::span),
+                            "[project] needs `name`".into(),
+                        );
                     }
                 }
             }
@@ -350,7 +362,10 @@ pub fn parse_manifest(text: &str) -> ManifestParse {
                 }
                 None => {
                     if t.get("version").is_none() {
-                        cx.error(t.span(), "[project] needs `version`".into());
+                        cx.error(
+                            root.get("project").and_then(Item::span),
+                            "[project] needs `version`".into(),
+                        );
                     }
                 }
             }
@@ -639,6 +654,18 @@ standard = true
             (d.start.line, d.start.character, d.end.character),
             (4, 0, 3)
         );
+    }
+
+    #[test]
+    fn inline_tables_are_read() {
+        let t = "project = { name = \"a\", version = \"1.0.0\" }\ndependencies = { dodaf = \"^2.2\" }\n";
+        let p = parse_manifest(t);
+        assert!(p.diagnostics.is_empty(), "{:?}", p.diagnostics);
+        let m = p.manifest.unwrap();
+        assert_eq!(m.project.name, "a");
+        assert_eq!(m.dependencies[0].name, "dodaf");
+        let p = parse_manifest("project = { name = \"a\" }\n");
+        assert!(p.manifest.is_none());
     }
 
     #[test]
