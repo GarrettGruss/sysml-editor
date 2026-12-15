@@ -12,6 +12,10 @@ struct Client {
 
 impl Client {
     fn start(root: &std::path::Path) -> Client {
+        Client::start_with(root, Value::Null)
+    }
+
+    fn start_with(root: &std::path::Path, options: Value) -> Client {
         let (server, conn) = Connection::memory();
         let handle = std::thread::spawn(move || {
             sysml_ls::run(&server).unwrap();
@@ -25,7 +29,7 @@ impl Client {
         let uri = furi(root);
         c.request(
             "initialize",
-            json!({"capabilities": {}, "workspaceFolders": [{"uri": uri, "name": "w"}]}),
+            json!({"capabilities": {}, "workspaceFolders": [{"uri": uri, "name": "w"}], "initializationOptions": options}),
         );
         c.notify("initialized", json!({}));
         c
@@ -845,6 +849,68 @@ fn lock_stale_is_published_on_the_manifest_and_clears_when_relocked() {
     std::fs::write(dir.join("lib/l.sysml"), "package L { part x; }").unwrap();
     watched(&c, &um, 2);
     assert_eq!(codes(&c.diags(&um)), ["lock-stale"]);
+    c.stop();
+}
+
+#[test]
+fn dependency_file_change_recomputes_lock_stale() {
+    let dir = tmp("mf-lock-dep");
+    manifest(
+        &dir.join("app"),
+        "[dependencies]\nlib = { path = \"../lib\" }\n",
+    );
+    put(&dir.join("app/a.sysml"));
+    std::fs::create_dir_all(dir.join("lib")).unwrap();
+    std::fs::write(
+        dir.join("lib/sysml.toml"),
+        "[project]\nname = \"lib\"\nversion = \"1.0.0\"\n",
+    )
+    .unwrap();
+    put(&dir.join("lib/l.sysml"));
+    let um = furi(&dir.join("app/sysml.toml"));
+    let c = Client::start(&dir.join("app"));
+    assert_eq!(codes(&c.diags(&um)), ["lock-stale"]);
+    let m = sysml_core::project::load_project(&dir.join("app"))
+        .unwrap()
+        .manifest
+        .unwrap();
+    let res = sysml_core::resolver::resolve_dependencies(&dir.join("app"), &m, &[]);
+    sysml_core::lock::write_lock(
+        &dir.join("app"),
+        &sysml_core::lock::lock_from_resolution(&res),
+    )
+    .unwrap();
+    watched(&c, &furi(&dir.join("app/sysml.lock")), 1);
+    assert!(c.diags(&um).is_empty());
+    // Only the dependency's file changes: no manifest event.
+    std::fs::write(dir.join("lib/l.sysml"), "package L { part x; }").unwrap();
+    watched(&c, &furi(&dir.join("lib/l.sysml")), 2);
+    assert_eq!(codes(&c.diags(&um)), ["lock-stale"]);
+    c.stop();
+}
+
+#[test]
+fn bundled_project_text_comes_from_the_extension_folder() {
+    let dir = tmp("mf-bundled");
+    manifest(&dir.join("app"), "[dependencies]\ndodaf = \"2\"\n");
+    put(&dir.join("app/a.sysml"));
+    put(&dir.join("res/dodaf/D.sysml"));
+    let mut c = Client::start_with(
+        &dir.join("app"),
+        json!({"bundledLibraries": {"dodaf": dir.join("res/dodaf").to_string_lossy()}}),
+    );
+    assert!(has(&c.tree(), &furi(&dir.join("res/dodaf/D.sysml"))));
+    let r = c.request("sysml/projects", json!({}));
+    assert_eq!(r["projects"][0]["dependencies"][0]["name"], "dodaf");
+    assert_eq!(r["projects"][0]["dependencies"][0]["source"], "bundled");
+    assert!(r["projects"][0]["dependencies"][0]["root"]
+        .as_str()
+        .unwrap()
+        .ends_with("dodaf"));
+    c.stop();
+    // Without the option the bundled text is not loaded.
+    let mut c = Client::start(&dir.join("app"));
+    assert!(!has(&c.tree(), &furi(&dir.join("res/dodaf/D.sysml"))));
     c.stop();
 }
 

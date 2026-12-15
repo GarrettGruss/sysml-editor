@@ -32,9 +32,9 @@ Each numbered group is sized for one agent PR. Groups 1 to 3 are sequential; 4 t
 - [x] 6.2 Accept `.sysml` and `.kerml` only; report `.json` and `.xmi` unsupported; non-round-trip report; round-trip test with a dependency and with `--with-diagrams` (D168, D169)
 
 ## 7. Extension integration and settings
-- [ ] 7.1 Command "Initialise SysML Project" calling the shared core logic; `sysml.libraryPaths` setting; `sysml.exclude` description updated; dependency elements read-only (D161)
-- [ ] 7.2 `ids.json` at project root with project-relative paths; diagram references into dependencies by qualified name, no `.sysmld` format bump (D154, D165)
-- [ ] 7.3 Integration test: edit `sysml.toml` in the editor and see the scope change (one VS Code run at a time)
+- [x] 7.1 Command "Initialise SysML Project" calling the shared core logic; `sysml.libraryPaths` setting; `sysml.exclude` description updated; dependency elements read-only (D161)
+- [x] 7.2 `ids.json` at project root with project-relative paths; diagram references into dependencies by qualified name, no `.sysmld` format bump (D154, D165)
+- [x] 7.3 Integration test: edit `sysml.toml` in the editor and see the scope change (one VS Code run at a time)
 
 ## 8. Docs and skills
 - [x] 8.1 Document in README and the sysml-modeling skill (manifest, lock, CLI commands, `.kpar`); confirm remote sources are out of scope (D167)

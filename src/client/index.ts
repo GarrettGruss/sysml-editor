@@ -6,6 +6,7 @@ import { CloseAction, ErrorAction, LanguageClient, State, type LanguageClientOpt
 import { parseCore, serverCandidates, serverEnv, type Core } from "./core-setting.js";
 import { ModelRequests, type ModelChanged } from "./model-requests.js";
 import type { ApplyPlanResult, ServerPlan, UiToolReply } from "./reverse-requests.js";
+import { affectsServerOptions, dependencyFolders, initializationOptions, type ProjectsReply } from "./project-options.js";
 import { versionMatches } from "./restart-policy.js";
 import { Supervisor, type ServerHandle, type SupState } from "./supervisor.js";
 
@@ -24,6 +25,10 @@ export interface RustClient extends vscode.Disposable {
   restarts(): number;
   /** Starts a fresh server after a failure (the "Restart" action). */
   restart(): void;
+  /** Path of the sysml binary the server runs from (also used by "SysML: Initialise Project"). */
+  readonly command: string;
+  /** Folders of the dependencies of the open projects, read-only like library content (D161). Refreshed after each model change. */
+  dependencyFolders(): string[];
   /** The model requests (`model/tree`, `model/element`, `model/validate`) and `model/changed`. */
   readonly requests: ModelRequests;
   /** Handlers of the server's reverse requests `sysml/applyPlan` and `sysml/uiTool` (D128), set once the editors exist. */
@@ -85,7 +90,18 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
   };
   const icons = { starting: "$(sync~spin)", running: "$(check)", restarting: "$(sync~spin)", failed: "$(error)", stopped: "$(circle-slash)" };
   const changedListeners = new Set<(e: ModelChanged) => void>();
+  let depFolders: string[] = [];
+  const refreshProjects = (): void => {
+    if (!client) return;
+    void client
+      .sendRequest<ProjectsReply>("sysml/projects", {})
+      .then((r) => {
+        depFolders = dependencyFolders(r);
+      })
+      .catch(() => undefined);
+  };
   const emitChanged = (e: ModelChanged): void => {
+    refreshProjects();
     for (const l of changedListeners) l(e);
   };
   const requests = new ModelRequests({
@@ -108,6 +124,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
   };
 
   const create = (closed: () => void): ServerHandle => {
+    const cfg = vscode.workspace.getConfiguration("sysml");
     const watcher = vscode.workspace.createFileSystemWatcher("**/*.{sysml,kerml}");
     const serverOptions: ServerOptions = () => {
       const cwd = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
@@ -121,7 +138,17 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
       documentSelector: [{ scheme: "file", pattern: "**/*.{sysml,kerml}" }, { language: "sysml" }, { language: "kerml" }],
       synchronize: { fileEvents: watcher },
       // This client answers the reverse requests, and socket clients (`sysml mcp`) inherit its workspace trust (D128).
-      initializationOptions: { reverseRequests: true, trusted: vscode.workspace.isTrusted },
+      initializationOptions: initializationOptions(
+        {
+          exclude: cfg.get<string[]>("exclude", ["**/node_modules/**"]),
+          libraryPaths: cfg.get<string[]>("libraryPaths", []),
+          ignoreManifest: cfg.get<boolean>("project.ignoreManifest", false),
+        },
+        { reverseRequests: true, trusted: vscode.workspace.isTrusted },
+        context.extensionPath,
+        vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
+        existsSync,
+      ),
       outputChannel: channel,
       // Compare mode (D131): the server only answers requests; the TypeScript core stays authoritative, so the server's
       // diagnostics and every language feature it registers are swallowed here.
@@ -172,11 +199,17 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
   });
   let disposed = false;
   const trustSub = vscode.workspace.onDidGrantWorkspaceTrust(() => void client?.sendNotification("sysml/trust", { trusted: true }));
+  // The server reads these settings once, at initialization (D161): a change starts a fresh server with the new options.
+  const settingsSub = vscode.workspace.onDidChangeConfiguration((e) => {
+    if (affectsServerOptions((k) => e.affectsConfiguration(k))) sup.restart();
+  });
 
   const api: RustClient = {
     get client() {
       return client;
     },
+    command,
+    dependencyFolders: () => depFolders,
     ready: () => sup.ready(),
     pid: () => pid,
     state: () => sup.state,
@@ -186,6 +219,7 @@ export function startRustClient(context: vscode.ExtensionContext, log: (m: strin
     dispose: () => {
       disposed = true;
       trustSub.dispose();
+      settingsSub.dispose();
       void sup.dispose().finally(() => {
         status.dispose();
         channel.dispose();
