@@ -337,6 +337,13 @@ fn nearest_manifest_upward_project_flag_alias_and_no_project() {
     let (code, v, _) = run(&sub, &["parse"]);
     assert_eq!(code, 0);
     assert_eq!(v["data"]["files"], 1, "parse runs on the project root: {v}");
+    // A relative FILE stays relative to the folder the command ran in, not the project root.
+    fs::write(sub.join("s.sysml"), "part def S;\n").unwrap();
+    let (code, v, _) = run(&sub, &["parse", "s.sysml"]);
+    assert_eq!((code, &v["data"]["files"]), (0, &Value::from(1)), "{v}");
+    let (code, v, _) = run(&sub, &["check", "s.sysml"]);
+    assert_eq!(code, 0, "{v}");
+    fs::remove_file(sub.join("s.sysml")).unwrap();
     // --project and its alias --workspace name the folder explicitly.
     let other = Tmp::new("upward-other");
     for flag in ["--project", "--workspace"] {

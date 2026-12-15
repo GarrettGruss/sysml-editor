@@ -18,6 +18,20 @@ pub struct Outcome {
 pub fn run(cli: &Cli) -> i32 {
     let given = cli.workspace.clone().unwrap_or_else(|| PathBuf::from("."));
     let ws = crate::project_cmd::project_root(&given, cli.no_project);
+    // Relative FILE arguments stay relative to the folder as given (the cwd or --project),
+    // not to the project root found above it, so a run in a subfolder means what it did.
+    let base = std::fs::canonicalize(&given).unwrap_or_else(|_| given.clone());
+    let rebase = |v: &[PathBuf]| -> Vec<PathBuf> {
+        v.iter()
+            .map(|f| {
+                if ws == given || f.is_absolute() {
+                    f.clone()
+                } else {
+                    base.join(f)
+                }
+            })
+            .collect()
+    };
     if let Command::Server {
         stdio: true,
         sub: None,
@@ -36,28 +50,28 @@ pub fn run(cli: &Cli) -> i32 {
     let out = match &cli.command {
         Command::Mcp { sub: Some(sub), .. } => crate::mcp::sub_command(&ws, sub),
         Command::Server { sub: Some(_), .. } => crate::server_cmd::status(&ws),
-        Command::Parse { files, tree, .. } => parse(&ws, files, *tree),
+        Command::Parse { files, tree, .. } => parse(&ws, &rebase(files), *tree),
         Command::Validate {
             paths,
             fail_on,
             rule,
             max_diagnostics,
             ..
-        } => validate(&ws, paths, *fail_on, rule, *max_diagnostics),
+        } => validate(&ws, &rebase(paths), *fail_on, rule, *max_diagnostics),
         Command::Check {
             files,
             dodaf,
             strict,
-        } => crate::check_cmd::run(&ws, files, *dodaf, *strict),
+        } => crate::check_cmd::run(&ws, &rebase(files), *dodaf, *strict),
         Command::Apply { ops, server } => crate::apply_cmd::run(&ws, ops, server),
         Command::Format {
             files,
             check,
             write,
-        } => format(&ws, files, *check, *write),
+        } => format(&ws, &rebase(files), *check, *write),
         Command::Diagram {
             action: DiagramAction::Migrate { files },
-        } => diagram_migrate(&ws, files),
+        } => diagram_migrate(&ws, &rebase(files)),
         Command::Skills {
             project,
             dir,
