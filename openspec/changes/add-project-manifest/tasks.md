@@ -17,11 +17,11 @@ Each numbered group is sized for one agent PR. Groups 1 to 3 are sequential; 4 t
 - [x] 3.2 Pin the bundled standard library version in the lock (D166); `lock-stale` diagnostic; tests for stale manifest, changed hash, upgraded extension
 
 ## 4. CLI commands
-- [ ] 4.1 `sysml init [DIR] [--name] [--lib] [--from-folder]` with starter `model.sysml` and `.gitignore` entry; refuses to overwrite (D159)
-- [ ] 4.2 `sysml add` and `sysml remove` editing `[dependencies]` with `toml_edit`, preserving comments and formatting, then re-resolve and lock; golden-file tests on a commented manifest
-- [ ] 4.3 `sysml lock` and `sysml sync` (resolve, verify, write the lock; no cache, D172), `--locked`, `--frozen`; tests for stale manifest, changed hash, frozen with unlocked dependency
-- [ ] 4.4 `sysml tree` (text and `--json`) and `sysml project check`
-- [ ] 4.5 Nearest-manifest-upward lookup from the cwd, `--project DIR`, `--workspace` kept as alias (D173), `--no-project`; `discovery.rs` keyed on project root
+- [x] 4.1 `sysml init [DIR] [--name] [--lib] [--from-folder]` with starter `model.sysml` and `.gitignore` entry; refuses to overwrite (D159)
+- [x] 4.2 `sysml add` and `sysml remove` editing `[dependencies]` with `toml_edit`, preserving comments and formatting, then re-resolve and lock; golden-file tests on a commented manifest
+- [x] 4.3 `sysml lock` and `sysml sync` (resolve, verify, write the lock; no cache, D172), `--locked`, `--frozen`; tests for stale manifest, changed hash, frozen with unlocked dependency
+- [x] 4.4 `sysml tree` (text and `--json`) and `sysml project check`
+- [x] 4.5 Nearest-manifest-upward lookup from the cwd, `--project DIR`, `--workspace` kept as alias (D173), `--no-project`; `discovery.rs` keyed on project root
 
 ## 5. `.kpar` export
 - [ ] 5.1 `sysml export --kpar` with `.project.json` and `.meta.json` (index, created, SHA-256 checksums by default, `--no-checksum`) (D157, D171); deterministic test

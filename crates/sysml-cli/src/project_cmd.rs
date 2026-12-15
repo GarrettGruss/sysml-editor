@@ -1,0 +1,675 @@
+//! Project manifest commands (D159, D160): `init`, `add`, `remove`, `lock`/`sync`, `tree` and
+//! `project check`. The logic lives in `sysml-core` (manifest, project, resolver, lock); this
+//! module only reads and writes files and renders output.
+
+use crate::check_cmd::{io_error, usage};
+use crate::commands::Outcome;
+use crate::envelope::{EXIT_FINDINGS, EXIT_OK};
+use serde_json::{json, Value};
+use std::path::{Component, Path, PathBuf};
+use sysml_core::lock::{
+    check_lock, lock_from_resolution, read_lock, write_lock, CODE_LOCK_STALE, LOCK_FILE,
+    STANDARD_LIBRARY,
+};
+use sysml_core::manifest::Manifest;
+use sysml_core::manifest::{bundled_library, is_valid_project_name, parse_manifest, MANIFEST_FILE};
+use sysml_core::project::{load_project, skipped_dir};
+use sysml_core::resolver::{resolve_dependencies, PackageSource, Resolution};
+use sysml_core::{Diagnostic, Position, Severity};
+use toml_edit::{DocumentMut, InlineTable, Item, Table, Value as TomlValue};
+
+/// The folder commands work in (D159): the nearest ancestor of `given` with a `sysml.toml`, else
+/// `given` unchanged, so folders without a manifest behave as before. `no_project` skips the
+/// search.
+pub fn project_root(given: &Path, no_project: bool) -> PathBuf {
+    if no_project {
+        return given.to_path_buf();
+    }
+    std::fs::canonicalize(given)
+        .ok()
+        .and_then(|c| sysml_core::project::find_project_root(&c))
+        .unwrap_or_else(|| given.to_path_buf())
+}
+
+fn severity_name(s: Severity) -> &'static str {
+    match s {
+        Severity::Error => "error",
+        Severity::Warning => "warning",
+        Severity::Information => "information",
+        Severity::Hint => "hint",
+    }
+}
+
+fn diag_json(d: &Diagnostic) -> Value {
+    json!({
+        "file": MANIFEST_FILE,
+        "range": {
+            "start": {"line": d.start.line, "character": d.start.character},
+            "end": {"line": d.end.line, "character": d.end.character},
+        },
+        "severity": severity_name(d.severity),
+        "code": d.code,
+        "message": d.message,
+    })
+}
+
+fn diag_line(d: &Diagnostic) -> String {
+    format!(
+        "{MANIFEST_FILE}:{}:{} {} {} {}",
+        d.start.line + 1,
+        d.start.character + 1,
+        severity_name(d.severity),
+        d.code,
+        d.message
+    )
+}
+
+fn findings(diags: &[Diagnostic], data: Value, head: Option<String>) -> Outcome {
+    let mut lines: Vec<String> = head.into_iter().collect();
+    lines.extend(diags.iter().map(diag_line));
+    Outcome {
+        exit: EXIT_FINDINGS,
+        data,
+        diagnostics: diags.iter().map(diag_json).collect(),
+        error: None,
+        text: lines.join("\n"),
+    }
+}
+
+fn top() -> Position {
+    Position {
+        line: 0,
+        character: 0,
+    }
+}
+
+fn stale(message: String) -> Diagnostic {
+    Diagnostic {
+        start: top(),
+        end: top(),
+        severity: Severity::Error,
+        code: CODE_LOCK_STALE.to_string(),
+        message,
+    }
+}
+
+struct Loaded {
+    root: PathBuf,
+    text: String,
+    manifest: Manifest,
+}
+
+/// Read the manifest of the project folder `ws`. `Err` is the outcome to return.
+fn load(ws: &Path) -> Result<Loaded, Outcome> {
+    let Some(p) = load_project(ws) else {
+        return Err(usage(format!(
+            "No {MANIFEST_FILE} at or above {}. Run `sysml init` to create one.",
+            ws.display()
+        )));
+    };
+    match p.manifest {
+        Some(manifest) => Ok(Loaded {
+            root: p.root,
+            text: p.text,
+            manifest,
+        }),
+        None => Err(findings(&p.diagnostics, json!({}), None)),
+    }
+}
+
+// ---------------------------------------------------------------------------------- init
+
+fn sanitize_name(raw: &str) -> String {
+    let mut s: String = raw
+        .to_lowercase()
+        .chars()
+        .map(|c| {
+            if c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '.' | '_' | '-') {
+                c
+            } else {
+                '-'
+            }
+        })
+        .collect();
+    s = s
+        .trim_matches(|c: char| !(c.is_ascii_lowercase() || c.is_ascii_digit()))
+        .to_string();
+    if s.is_empty() {
+        "project".to_string()
+    } else {
+        s
+    }
+}
+
+fn pascal(name: &str) -> String {
+    let s: String = name
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|p| !p.is_empty())
+        .map(|p| {
+            let mut cs = p.chars();
+            cs.next()
+                .map(|f| f.to_ascii_uppercase().to_string() + cs.as_str())
+                .unwrap_or_default()
+        })
+        .collect();
+    if s.chars().next().is_none_or(|c| c.is_ascii_digit()) {
+        format!("P{s}")
+    } else {
+        s
+    }
+}
+
+fn model_files(dir: &Path, rel: &str, out: &mut Vec<String>) {
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let mut entries: Vec<_> = rd.flatten().collect();
+    entries.sort_by_key(|e| e.file_name());
+    for e in entries {
+        let name = e.file_name().to_string_lossy().to_string();
+        let r = if rel.is_empty() {
+            name.clone()
+        } else {
+            format!("{rel}/{name}")
+        };
+        let Ok(t) = e.file_type() else { continue };
+        if t.is_dir() {
+            if !skipped_dir(&name) {
+                model_files(&e.path(), &r, out);
+            }
+        } else if name.ends_with(".sysml") || name.ends_with(".kerml") {
+            out.push(r);
+        }
+    }
+}
+
+/// `[scope].include` globs covering exactly the folders that hold model files.
+fn infer_globs(files: &[String]) -> Vec<String> {
+    let mut globs: Vec<String> = Vec::new();
+    for f in files {
+        let ext = f.rsplit('.').next().unwrap_or("sysml");
+        let g = match f.split_once('/') {
+            None => format!("*.{ext}"),
+            Some((first, _)) => format!("{first}/**/*.{ext}"),
+        };
+        if !globs.contains(&g) {
+            globs.push(g);
+        }
+    }
+    globs.sort();
+    globs
+}
+
+pub fn init(dir: &Path, name: Option<&str>, lib: bool, from_folder: bool) -> Outcome {
+    if let Err(e) = std::fs::create_dir_all(dir) {
+        return io_error(format!("{}: {e}", dir.display()));
+    }
+    let abs = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+    let manifest_path = abs.join(MANIFEST_FILE);
+    if manifest_path.exists() {
+        return usage(format!(
+            "{} already exists; sysml init does not overwrite it.",
+            manifest_path.display()
+        ));
+    }
+    let name = match name {
+        Some(n) if is_valid_project_name(n) => n.to_string(),
+        Some(n) => {
+            return usage(format!(
+                "`{n}` is not a valid project name (lowercase letters, digits, `.`, `_` and `-`, starting with a letter or digit)."
+            ))
+        }
+        None => sanitize_name(
+            &abs.file_name()
+                .map(|n| n.to_string_lossy().to_string())
+                .unwrap_or_default(),
+        ),
+    };
+    let mut existing = Vec::new();
+    model_files(&abs, "", &mut existing);
+    let mut text = format!(
+        "[project]\nname = \"{name}\"\nversion = \"0.1.0\"\n\n[dependencies]\n# Add dependencies with `sysml add NAME`.\n"
+    );
+    if from_folder && !existing.is_empty() {
+        let globs: Vec<String> = infer_globs(&existing)
+            .iter()
+            .map(|g| format!("\"{g}\""))
+            .collect();
+        text.push_str(&format!("\n[scope]\ninclude = [{}]\n", globs.join(", ")));
+    }
+    let mut created = vec![MANIFEST_FILE.to_string()];
+    if let Err(e) = std::fs::write(&manifest_path, &text) {
+        return io_error(format!("{}: {e}", manifest_path.display()));
+    }
+    if existing.is_empty() {
+        let pkg = pascal(&name);
+        let body = if lib {
+            format!("library package {pkg} {{\n    // Reusable definitions for projects that depend on {name}.\n}}\n")
+        } else {
+            format!("package {pkg} {{\n    // Model elements go here.\n}}\n")
+        };
+        let p = abs.join("model.sysml");
+        if let Err(e) = std::fs::write(&p, body) {
+            return io_error(format!("{}: {e}", p.display()));
+        }
+        created.push("model.sysml".to_string());
+    }
+    Outcome {
+        exit: EXIT_OK,
+        data: json!({"root": abs.to_string_lossy(), "name": name, "library": lib, "created": created}),
+        diagnostics: vec![],
+        error: None,
+        text: format!(
+            "Created project `{name}` in {}: {}",
+            abs.display(),
+            created.join(", ")
+        ),
+    }
+}
+
+// ------------------------------------------------------------------------ add / remove
+
+fn resolve(root: &Path, m: &Manifest, lib: &[PathBuf]) -> Resolution {
+    resolve_dependencies(root, m, lib)
+}
+
+/// Where `target` is, written relative to `base` with `/` separators.
+fn relative_to(base: &Path, target: &Path) -> String {
+    let base = std::fs::canonicalize(base).unwrap_or_else(|_| base.to_path_buf());
+    let target = std::fs::canonicalize(target).unwrap_or_else(|_| target.to_path_buf());
+    let b: Vec<Component> = base.components().collect();
+    let t: Vec<Component> = target.components().collect();
+    let common = b.iter().zip(&t).take_while(|(x, y)| x == y).count();
+    let mut parts: Vec<String> = vec!["..".to_string(); b.len() - common];
+    parts.extend(
+        t[common..]
+            .iter()
+            .map(|c| c.as_os_str().to_string_lossy().to_string()),
+    );
+    if parts.is_empty() {
+        ".".to_string()
+    } else {
+        parts.join("/")
+    }
+}
+
+/// Resolve `dep` as an unconstrained dependency to find which version `add` should pin.
+fn found_version(dep: &str, lib: &[PathBuf]) -> Result<String, Vec<Diagnostic>> {
+    let text =
+        format!("[project]\nname = \"x\"\nversion = \"0.0.0\"\n\n[dependencies]\n{dep} = \"*\"\n");
+    let m = parse_manifest(&text)
+        .manifest
+        .expect("synthetic manifest is valid");
+    let res = resolve(Path::new("."), &m, lib);
+    match res.packages.iter().find(|p| p.name == dep) {
+        Some(p) if res.diagnostics.is_empty() => Ok(p.version.clone()),
+        _ => Err(res.diagnostics),
+    }
+}
+
+fn dependencies_table(doc: &mut DocumentMut) -> &mut dyn toml_edit::TableLike {
+    if doc.get("dependencies").is_none_or(|i| !i.is_table_like()) {
+        let mut t = Table::new();
+        t.decor_mut().set_prefix("\n");
+        doc.insert("dependencies", Item::Table(t));
+    }
+    doc["dependencies"]
+        .as_table_like_mut()
+        .expect("dependencies is a table")
+}
+
+/// Write the edited manifest and the lock after checking that the new manifest parses and its
+/// dependencies resolve; nothing is written otherwise.
+fn commit(ws: &Loaded, new_text: &str, lib: &[PathBuf], mut data: Value, head: String) -> Outcome {
+    let parsed = parse_manifest(new_text);
+    let Some(m) = parsed.manifest else {
+        return findings(&parsed.diagnostics, data, None);
+    };
+    let res = resolve(&ws.root, &m, lib);
+    if !res.diagnostics.is_empty() {
+        data["written"] = json!(false);
+        return findings(
+            &res.diagnostics,
+            data,
+            Some("sysml.toml not changed".into()),
+        );
+    }
+    if let Err(e) = std::fs::write(ws.root.join(MANIFEST_FILE), new_text) {
+        return io_error(format!("{MANIFEST_FILE}: {e}"));
+    }
+    let lock = lock_from_resolution(&res);
+    let lock_written = match write_lock(&ws.root, &lock) {
+        Ok(w) => w,
+        Err(e) => return io_error(format!("{LOCK_FILE}: {e}")),
+    };
+    data["written"] = json!(true);
+    data["lockWritten"] = json!(lock_written);
+    data["packages"] = packages_json(&res);
+    let mut text = head;
+    if lock_written {
+        text.push_str(&format!("\nUpdated {LOCK_FILE}"));
+    }
+    Outcome {
+        exit: EXIT_OK,
+        data,
+        diagnostics: vec![],
+        error: None,
+        text,
+    }
+}
+
+pub fn add(
+    ws: &Path,
+    lib: &[PathBuf],
+    dep: &str,
+    path: Option<&Path>,
+    version: Option<&str>,
+) -> Outcome {
+    let loaded = match load(ws) {
+        Ok(l) => l,
+        Err(o) => return o,
+    };
+    if !is_valid_project_name(dep) || dep == STANDARD_LIBRARY {
+        return usage(format!(
+            "`{dep}` cannot be a dependency name (the standard library is implicit)."
+        ));
+    }
+    if let Some(v) = version {
+        if semver::VersionReq::parse(v).is_err() {
+            return usage(format!(
+                "`{v}` is not a version range in Cargo syntax, for example `^2.2.0`."
+            ));
+        }
+    }
+    let rel_path = path.map(|p| relative_to(&loaded.root, p));
+    let version_text = match (version, &rel_path) {
+        (Some(v), _) => Some(v.to_string()),
+        (None, Some(_)) => None,
+        (None, None) => match found_version(dep, lib) {
+            Ok(v) => Some(format!("^{v}")),
+            Err(d) => return findings(&d, json!({"dependency": dep}), None),
+        },
+    };
+    let mut doc: DocumentMut = match loaded.text.parse() {
+        Ok(d) => d,
+        Err(e) => return usage(format!("{MANIFEST_FILE}: {e}")),
+    };
+    let deps = dependencies_table(&mut doc);
+    let suffix = deps
+        .get(dep)
+        .and_then(Item::as_value)
+        .and_then(|v| v.decor().suffix().cloned());
+    let mut value: TomlValue = match (&rel_path, &version_text) {
+        (Some(p), v) => {
+            let mut t = InlineTable::new();
+            t.insert("path", p.as_str().into());
+            if let Some(v) = v {
+                t.insert("version", v.as_str().into());
+            }
+            TomlValue::InlineTable(t)
+        }
+        (None, Some(v)) => v.as_str().into(),
+        (None, None) => unreachable!("a version is found or a path is given"),
+    };
+    if let Some(s) = suffix {
+        value.decor_mut().set_suffix(s);
+    }
+    match deps.get_mut(dep) {
+        // Keep the key with the comments above it.
+        Some(item) => *item = Item::Value(value),
+        None => {
+            deps.insert(dep, Item::Value(value));
+        }
+    }
+    let new_text = doc.to_string();
+    let data = json!({"dependency": dep, "version": version_text, "path": rel_path});
+    let what = match (&rel_path, &version_text) {
+        (Some(p), _) => format!("path `{p}`"),
+        (None, Some(v)) => format!("`{v}`"),
+        _ => String::new(),
+    };
+    commit(
+        &loaded,
+        &new_text,
+        lib,
+        data,
+        format!("Added `{dep}` {what} to {MANIFEST_FILE}"),
+    )
+}
+
+pub fn remove(ws: &Path, lib: &[PathBuf], dep: &str) -> Outcome {
+    let loaded = match load(ws) {
+        Ok(l) => l,
+        Err(o) => return o,
+    };
+    let mut doc: DocumentMut = match loaded.text.parse() {
+        Ok(d) => d,
+        Err(e) => return usage(format!("{MANIFEST_FILE}: {e}")),
+    };
+    let present = doc
+        .get("dependencies")
+        .and_then(Item::as_table_like)
+        .is_some_and(|t| t.contains_key(dep));
+    if !present {
+        return usage(format!("`{dep}` is not a dependency of this project."));
+    }
+    dependencies_table(&mut doc).remove(dep);
+    commit(
+        &loaded,
+        &doc.to_string(),
+        lib,
+        json!({"dependency": dep}),
+        format!("Removed `{dep}` from {MANIFEST_FILE}"),
+    )
+}
+
+// ------------------------------------------------------------------------- lock / sync
+
+fn source_name(s: PackageSource) -> &'static str {
+    match s {
+        PackageSource::Path => "path",
+        PackageSource::Library => "library",
+        PackageSource::Bundled => "bundled",
+    }
+}
+
+fn packages_json(res: &Resolution) -> Value {
+    let mut v: Vec<Value> = res
+        .packages
+        .iter()
+        .map(|p| json!({"name": p.name, "version": p.version, "source": source_name(p.source)}))
+        .collect();
+    if let Some(s) = bundled_library(STANDARD_LIBRARY) {
+        v.push(json!({"name": s.name, "version": s.version, "source": "bundled"}));
+    }
+    v.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
+    Value::Array(v)
+}
+
+/// `sysml lock` and `sysml sync` (D160, D172): both resolve, verify and write the lock file; no
+/// cache is filled, so they do the same.
+pub fn lock(ws: &Path, lib: &[PathBuf], locked: bool, frozen: bool) -> Outcome {
+    let loaded = match load(ws) {
+        Ok(l) => l,
+        Err(o) => return o,
+    };
+    let existing = read_lock(&loaded.root);
+    if frozen {
+        let mut ds = Vec::new();
+        match &existing {
+            None => ds.push(stale(format!(
+                "--frozen needs {LOCK_FILE}; run `sysml lock` first"
+            ))),
+            Some(Err(e)) => ds.push(stale(format!("{LOCK_FILE} is not valid: {e}"))),
+            Some(Ok(l)) => {
+                for d in &loaded.manifest.dependencies {
+                    if l.find(&d.name).is_none() {
+                        let mut s = stale(format!(
+                            "`{}` is not in {LOCK_FILE} and --frozen forbids resolving it",
+                            d.name
+                        ));
+                        s.start = d.key_range.start;
+                        s.end = d.key_range.end;
+                        ds.push(s);
+                    }
+                }
+            }
+        }
+        if !ds.is_empty() {
+            return findings(&ds, json!({"written": false}), None);
+        }
+    }
+    let res = resolve(&loaded.root, &loaded.manifest, lib);
+    if !res.diagnostics.is_empty() {
+        return findings(&res.diagnostics, json!({"written": false}), None);
+    }
+    let lock = lock_from_resolution(&res);
+    let packages = packages_json(&res);
+    if locked || frozen {
+        let mut ds = check_lock(&loaded.manifest, &res, existing.as_ref(), Severity::Error);
+        let on_disk = std::fs::read_to_string(loaded.root.join(LOCK_FILE)).ok();
+        if ds.is_empty() && on_disk.as_deref() != Some(lock.to_toml().as_str()) {
+            ds.push(stale(format!(
+                "{LOCK_FILE} would change; run `sysml lock` to update it"
+            )));
+        }
+        if !ds.is_empty() {
+            return findings(
+                &ds,
+                json!({"written": false, "packages": packages}),
+                Some(format!("{LOCK_FILE} is out of date")),
+            );
+        }
+        return Outcome {
+            exit: EXIT_OK,
+            data: json!({"written": false, "packages": packages}),
+            diagnostics: vec![],
+            error: None,
+            text: format!("{LOCK_FILE} is up to date"),
+        };
+    }
+    let written = match write_lock(&loaded.root, &lock) {
+        Ok(w) => w,
+        Err(e) => return io_error(format!("{LOCK_FILE}: {e}")),
+    };
+    let n = packages.as_array().map_or(0, Vec::len);
+    Outcome {
+        exit: EXIT_OK,
+        data: json!({"written": written, "packages": packages}),
+        diagnostics: vec![],
+        error: None,
+        text: if written {
+            format!("Wrote {LOCK_FILE} ({n} packages)")
+        } else {
+            format!("{LOCK_FILE} is up to date ({n} packages)")
+        },
+    }
+}
+
+// ------------------------------------------------------------------------ tree / check
+
+fn node(res: &Resolution, name: &str, stack: &mut Vec<String>) -> Value {
+    let Some(p) = res.packages.iter().find(|p| p.name == name) else {
+        return json!({"name": name, "version": null, "source": null, "dependencies": []});
+    };
+    let mut children = Vec::new();
+    if !stack.contains(&p.name) {
+        stack.push(p.name.clone());
+        if let Some(m) = &p.manifest {
+            for d in &m.dependencies {
+                children.push(node(res, &d.name, stack));
+            }
+        }
+        stack.pop();
+    }
+    json!({"name": p.name, "version": p.version, "source": source_name(p.source), "dependencies": children})
+}
+
+fn render(n: &Value, prefix: &str, last: bool, out: &mut Vec<String>) {
+    let label = format!(
+        "{} {} ({})",
+        n["name"].as_str().unwrap_or(""),
+        n["version"].as_str().unwrap_or("?"),
+        n["source"].as_str().unwrap_or("unresolved")
+    );
+    out.push(format!(
+        "{prefix}{}{label}",
+        if last { "└── " } else { "├── " }
+    ));
+    let kids = n["dependencies"].as_array().cloned().unwrap_or_default();
+    let next = format!("{prefix}{}", if last { "    " } else { "│   " });
+    for (i, k) in kids.iter().enumerate() {
+        render(k, &next, i + 1 == kids.len(), out);
+    }
+}
+
+pub fn tree(ws: &Path, lib: &[PathBuf]) -> Outcome {
+    let loaded = match load(ws) {
+        Ok(l) => l,
+        Err(o) => return o,
+    };
+    let res = resolve(&loaded.root, &loaded.manifest, lib);
+    let m = &loaded.manifest;
+    let mut stack = vec![m.project.name.clone()];
+    let mut kids: Vec<Value> = m
+        .dependencies
+        .iter()
+        .map(|d| node(&res, &d.name, &mut stack))
+        .collect();
+    if let Some(s) = bundled_library(STANDARD_LIBRARY).filter(|_| m.library.standard) {
+        kids.push(json!({"name": s.name, "version": s.version, "source": "bundled", "implicit": true, "dependencies": []}));
+    }
+    let mut lines = vec![format!("{} {}", m.project.name, m.project.version)];
+    for (i, k) in kids.iter().enumerate() {
+        render(k, "", i + 1 == kids.len(), &mut lines);
+    }
+    let diags = res.diagnostics;
+    if !diags.is_empty() {
+        lines.extend(diags.iter().map(diag_line));
+    }
+    Outcome {
+        exit: if diags.is_empty() {
+            EXIT_OK
+        } else {
+            EXIT_FINDINGS
+        },
+        data: json!({"name": m.project.name, "version": m.project.version, "dependencies": kids}),
+        diagnostics: diags.iter().map(diag_json).collect(),
+        error: None,
+        text: lines.join("\n"),
+    }
+}
+
+/// `sysml project check`: manifest, resolution (D156) and lock freshness (warnings, as in
+/// `sysml check`).
+pub fn check(ws: &Path, lib: &[PathBuf]) -> Outcome {
+    let Some(p) = load_project(ws) else {
+        return usage(format!(
+            "No {MANIFEST_FILE} at or above {}. Run `sysml init` to create one.",
+            ws.display()
+        ));
+    };
+    let mut diags = p.diagnostics.clone();
+    let mut packages = json!([]);
+    if let Some(m) = &p.manifest {
+        let res = resolve(&p.root, m, lib);
+        packages = packages_json(&res);
+        diags.extend(res.diagnostics.clone());
+        let lock = read_lock(&p.root);
+        diags.extend(check_lock(m, &res, lock.as_ref(), Severity::Warning));
+    }
+    let errors = diags
+        .iter()
+        .filter(|d| d.severity == Severity::Error)
+        .count();
+    let warnings = diags.len() - errors;
+    let mut lines: Vec<String> = diags.iter().map(diag_line).collect();
+    lines.push(format!("{errors} errors, {warnings} warnings"));
+    Outcome {
+        exit: if errors > 0 { EXIT_FINDINGS } else { EXIT_OK },
+        data: json!({"summary": {"errors": errors, "warnings": warnings}, "packages": packages}),
+        diagnostics: diags.iter().map(diag_json).collect(),
+        error: None,
+        text: lines.join("\n"),
+    }
+}

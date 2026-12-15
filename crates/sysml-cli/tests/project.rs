@@ -1,0 +1,377 @@
+//! Project manifest commands (tasks 4.1 to 4.5): init, add, remove, lock, sync, tree and
+//! `project check`, run through the real binary.
+
+use assert_cmd::Command;
+use serde_json::Value;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+fn sysml(dir: &Path) -> Command {
+    let mut c = Command::cargo_bin("sysml").unwrap();
+    c.current_dir(dir);
+    c
+}
+
+fn run(dir: &Path, args: &[&str]) -> (i32, Value, String) {
+    let out = sysml(dir)
+        .args(args)
+        .args(["--format", "json"])
+        .output()
+        .unwrap();
+    let v: Value = serde_json::from_slice(&out.stdout)
+        .unwrap_or_else(|e| panic!("not JSON ({e}): {}", String::from_utf8_lossy(&out.stdout)));
+    (
+        out.status.code().unwrap(),
+        v,
+        String::from_utf8_lossy(&out.stderr).to_string(),
+    )
+}
+
+struct Tmp(PathBuf);
+impl Tmp {
+    fn new(tag: &str) -> Self {
+        let p = std::env::temp_dir().join(format!("sysml-project-{}-{tag}", std::process::id()));
+        let _ = fs::remove_dir_all(&p);
+        fs::create_dir_all(&p).unwrap();
+        Tmp(fs::canonicalize(p).unwrap())
+    }
+    fn join(&self, s: &str) -> PathBuf {
+        self.0.join(s)
+    }
+}
+impl Drop for Tmp {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+const COMMENTED: &str = "# My vehicle model\n[project]\nname = \"app\" # the name\nversion = \"0.1.0\"\n\n# Libraries\n[dependencies]\n# keep this note\nnasa-se = \"^1.0.0\"   # pinned by the lead\n\n[scope]\nexclude = [\"build/**\"]\n";
+
+fn app(tag: &str, manifest: &str) -> Tmp {
+    let t = Tmp::new(tag);
+    fs::write(t.join("sysml.toml"), manifest).unwrap();
+    fs::write(t.join("model.sysml"), "package P {}\n").unwrap();
+    t
+}
+
+fn make_lib(root: &Path, dir: &str, name: &str, version: &str) {
+    fs::create_dir_all(root.join(dir)).unwrap();
+    fs::write(
+        root.join(dir).join("sysml.toml"),
+        format!("[project]\nname = \"{name}\"\nversion = \"{version}\"\n"),
+    )
+    .unwrap();
+    fs::write(root.join(dir).join("lib.sysml"), "package L {}\n").unwrap();
+}
+
+#[test]
+fn init_creates_manifest_and_starter_and_refuses_overwrite() {
+    let t = Tmp::new("init");
+    let dir = t.join("My Vehicle");
+    let (code, v, _) = run(&t.0, &["init", dir.to_str().unwrap()]);
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(v["data"]["name"], "my-vehicle");
+    let text = fs::read_to_string(dir.join("sysml.toml")).unwrap();
+    assert!(text.contains("name = \"my-vehicle\"") && text.contains("version = \"0.1.0\""));
+    assert!(fs::read_to_string(dir.join("model.sysml"))
+        .unwrap()
+        .contains("package MyVehicle"));
+    // The generated manifest is valid.
+    let (code, _, _) = run(&dir, &["project", "check"]);
+    assert_eq!(code, 0);
+    let (code, v, _) = run(&dir, &["init"]);
+    assert_eq!(code, 2);
+    assert!(v["error"].as_str().unwrap().contains("already exists"));
+}
+
+#[test]
+fn init_lib_name_and_from_folder() {
+    let t = Tmp::new("init2");
+    fs::create_dir_all(t.join("src/deep")).unwrap();
+    fs::write(t.join("src/deep/a.sysml"), "package A {}\n").unwrap();
+    fs::write(t.join("top.kerml"), "package K {}\n").unwrap();
+    let (code, _, _) = run(&t.0, &["init", "--from-folder", "--name", "demo"]);
+    assert_eq!(code, 0);
+    let text = fs::read_to_string(t.join("sysml.toml")).unwrap();
+    assert!(
+        text.contains("include = [\"*.kerml\", \"src/**/*.sysml\"]"),
+        "{text}"
+    );
+    // Existing model files: no starter written.
+    assert!(!t.join("model.sysml").exists());
+    let l = Tmp::new("init3");
+    let (code, _, _) = run(&l.0, &["init", "--lib", "--name", "vlib"]);
+    assert_eq!(code, 0);
+    assert!(fs::read_to_string(l.join("model.sysml"))
+        .unwrap()
+        .starts_with("library package Vlib"));
+    let (code, _, _) = run(&l.0, &["init", "x", "--name", "Bad Name"]);
+    assert_eq!(code, 2);
+}
+
+#[test]
+fn add_bundled_writes_caret_range_keeps_comments_and_locks() {
+    let t = app("add", COMMENTED);
+    let (code, v, _) = run(&t.0, &["add", "dodaf"]);
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(v["data"]["version"], "^2.2.0");
+    let text = fs::read_to_string(t.join("sysml.toml")).unwrap();
+    let golden = COMMENTED.replace(
+        "nasa-se = \"^1.0.0\"   # pinned by the lead\n",
+        "nasa-se = \"^1.0.0\"   # pinned by the lead\ndodaf = \"^2.2.0\"\n",
+    );
+    assert_eq!(text, golden);
+    let lock = fs::read_to_string(t.join("sysml.lock")).unwrap();
+    assert!(lock.contains("name = \"dodaf\"") && lock.contains("name = \"nasa-se\""));
+}
+
+#[test]
+fn add_replaces_existing_range_and_keeps_trailing_comment() {
+    let t = app("replace", COMMENTED);
+    let (code, _, _) = run(&t.0, &["add", "nasa-se", "--version", "^1"]);
+    assert_eq!(code, 0);
+    let text = fs::read_to_string(t.join("sysml.toml")).unwrap();
+    assert!(
+        text.contains("nasa-se = \"^1\"   # pinned by the lead\n"),
+        "{text}"
+    );
+    assert!(text.contains("# keep this note\n"));
+}
+
+#[test]
+fn add_path_dependency_is_relative_to_the_project_and_remove_undoes_it() {
+    let t = Tmp::new("path");
+    make_lib(&t.0, "libs/vlib", "vlib", "1.2.0");
+    fs::create_dir_all(t.join("app")).unwrap();
+    fs::write(
+        t.join("app/sysml.toml"),
+        "[project]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\n",
+    )
+    .unwrap();
+    let app = t.join("app");
+    let (code, v, _) = run(&app, &["add", "vlib", "--path", "../libs/vlib"]);
+    assert_eq!(code, 0, "{v}");
+    let text = fs::read_to_string(app.join("sysml.toml")).unwrap();
+    assert!(
+        text.contains("vlib = { path = \"../libs/vlib\" }"),
+        "{text}"
+    );
+    assert!(fs::read_to_string(app.join("sysml.lock"))
+        .unwrap()
+        .contains("name = \"vlib\""));
+    let (code, v, _) = run(&app, &["tree"]);
+    assert_eq!(code, 0);
+    assert_eq!(v["data"]["dependencies"][0]["name"], "vlib");
+    assert_eq!(v["data"]["dependencies"][0]["version"], "1.2.0");
+    let (code, _, _) = run(&app, &["remove", "vlib"]);
+    assert_eq!(code, 0);
+    let text = fs::read_to_string(app.join("sysml.toml")).unwrap();
+    assert!(!text.contains("vlib"));
+    assert!(!fs::read_to_string(app.join("sysml.lock"))
+        .unwrap()
+        .contains("vlib"));
+    let (code, _, _) = run(&app, &["remove", "vlib"]);
+    assert_eq!(code, 2);
+}
+
+#[test]
+fn add_unknown_or_unsatisfied_changes_nothing() {
+    let t = app("bad", COMMENTED);
+    let (code, v, _) = run(&t.0, &["add", "no-such-lib"]);
+    assert_eq!(code, 1);
+    assert_eq!(v["diagnostics"][0]["code"], "dependency-unresolved");
+    let (code, v, _) = run(&t.0, &["add", "dodaf", "--version", "^9"]);
+    assert_eq!(code, 1);
+    assert_eq!(v["diagnostics"][0]["code"], "dependency-version");
+    let (code, _, _) = run(&t.0, &["add", "dodaf", "--version", "not a range"]);
+    assert_eq!(code, 2);
+    assert_eq!(fs::read_to_string(t.join("sysml.toml")).unwrap(), COMMENTED);
+    assert!(!t.join("sysml.lock").exists());
+}
+
+#[test]
+fn add_from_library_path() {
+    let t = Tmp::new("libpath");
+    make_lib(&t.0, "libs/vlib-1", "vlib", "1.0.0");
+    make_lib(&t.0, "libs/vlib-2", "vlib", "1.4.0");
+    fs::create_dir_all(t.join("app")).unwrap();
+    fs::write(
+        t.join("app/sysml.toml"),
+        "[project]\nname = \"app\"\nversion = \"0.1.0\"\n",
+    )
+    .unwrap();
+    let (code, v, _) = run(
+        &t.join("app"),
+        &[
+            "add",
+            "vlib",
+            "--library-path",
+            t.join("libs").to_str().unwrap(),
+        ],
+    );
+    assert_eq!(code, 0, "{v}");
+    let text = fs::read_to_string(t.join("app/sysml.toml")).unwrap();
+    assert!(text.contains("[dependencies]\nvlib = \"^1.4.0\""), "{text}");
+}
+
+#[test]
+fn lock_sync_locked_and_frozen() {
+    let t = app(
+        "lock",
+        "[project]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\ndodaf = \"^2\"\n",
+    );
+    // Nothing locked yet.
+    let (code, v, _) = run(&t.0, &["lock", "--locked"]);
+    assert_eq!(code, 1);
+    assert_eq!(v["diagnostics"][0]["code"], "lock-stale");
+    assert!(!t.join("sysml.lock").exists());
+    let (code, v, _) = run(&t.0, &["sync", "--frozen"]);
+    assert_eq!(code, 1);
+    assert_eq!(v["diagnostics"][0]["code"], "lock-stale");
+    // Write, then locked passes and never writes.
+    let (code, v, _) = run(&t.0, &["sync"]);
+    assert_eq!(code, 0);
+    assert_eq!(v["data"]["written"], true);
+    let (code, v, _) = run(&t.0, &["lock"]);
+    assert_eq!((code, &v["data"]["written"]), (0, &Value::Bool(false)));
+    assert_eq!(run(&t.0, &["lock", "--locked"]).0, 0);
+    assert_eq!(run(&t.0, &["sync", "--frozen"]).0, 0);
+    // A new dependency in the manifest makes the lock stale; frozen refuses to resolve it.
+    let m = fs::read_to_string(t.join("sysml.toml")).unwrap();
+    fs::write(t.join("sysml.toml"), format!("{m}nasa-se = \"^1\"\n")).unwrap();
+    let before = fs::read_to_string(t.join("sysml.lock")).unwrap();
+    let (code, v, _) = run(&t.0, &["lock", "--locked"]);
+    assert_eq!(code, 1);
+    assert!(v["diagnostics"][0]["message"]
+        .as_str()
+        .unwrap()
+        .contains("nasa-se"));
+    let (code, v, _) = run(&t.0, &["lock", "--frozen"]);
+    assert_eq!(code, 1);
+    assert!(v["diagnostics"][0]["message"]
+        .as_str()
+        .unwrap()
+        .contains("--frozen"));
+    assert_eq!(fs::read_to_string(t.join("sysml.lock")).unwrap(), before);
+}
+
+#[test]
+fn locked_fails_when_a_dependency_changed() {
+    let t = Tmp::new("hash");
+    make_lib(&t.0, "libs/vlib", "vlib", "1.0.0");
+    fs::create_dir_all(t.join("app")).unwrap();
+    fs::write(
+        t.join("app/sysml.toml"),
+        "[project]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\nvlib = { path = \"../libs/vlib\" }\n",
+    )
+    .unwrap();
+    let app = t.join("app");
+    assert_eq!(run(&app, &["lock"]).0, 0);
+    assert_eq!(run(&app, &["lock", "--locked"]).0, 0);
+    fs::write(t.join("libs/vlib/lib.sysml"), "package L { part def X; }\n").unwrap();
+    let (code, v, _) = run(&app, &["sync", "--locked"]);
+    assert_eq!(code, 1);
+    assert!(v["diagnostics"][0]["message"]
+        .as_str()
+        .unwrap()
+        .contains("hash differs"));
+    // project check reports it as a warning only.
+    let (code, v, _) = run(&app, &["project", "check"]);
+    assert_eq!(code, 0);
+    assert_eq!(v["data"]["summary"]["warnings"], 1);
+}
+
+#[test]
+fn tree_text_shows_nested_dependencies() {
+    let t = Tmp::new("tree");
+    make_lib(&t.0, "libs/inner", "inner", "0.3.0");
+    fs::create_dir_all(t.join("libs/outer")).unwrap();
+    fs::write(
+        t.join("libs/outer/sysml.toml"),
+        "[project]\nname = \"outer\"\nversion = \"1.0.0\"\n\n[dependencies]\ninner = { path = \"../inner\" }\n",
+    )
+    .unwrap();
+    fs::create_dir_all(t.join("app")).unwrap();
+    fs::write(
+        t.join("app/sysml.toml"),
+        "[project]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\nouter = { path = \"../libs/outer\" }\n",
+    )
+    .unwrap();
+    let out = sysml(&t.join("app")).arg("tree").output().unwrap();
+    assert_eq!(out.status.code(), Some(0));
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.starts_with("app 0.1.0\n"), "{text}");
+    assert!(
+        text.contains("├── outer 1.0.0 (path)\n│   └── inner 0.3.0 (path)\n"),
+        "{text}"
+    );
+    assert!(text.contains("└── standard-library "), "{text}");
+}
+
+#[test]
+fn project_check_reports_manifest_and_resolution_errors() {
+    let t = app(
+        "check",
+        "[project]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\nghost = \"^1\"\n",
+    );
+    let (code, v, _) = run(&t.0, &["project", "check"]);
+    assert_eq!(code, 1);
+    assert_eq!(v["data"]["summary"]["errors"], 1);
+    assert_eq!(v["diagnostics"][0]["code"], "dependency-unresolved");
+    assert_eq!(v["diagnostics"][0]["file"], "sysml.toml");
+    let b = app("check2", "[project\n");
+    let (code, v, _) = run(&b.0, &["project", "check"]);
+    assert_eq!(code, 1);
+    assert_eq!(v["diagnostics"][0]["code"], "manifest-parse");
+}
+
+#[test]
+fn nearest_manifest_upward_project_flag_alias_and_no_project() {
+    let t = app("upward", "[project]\nname = \"app\"\nversion = \"0.1.0\"\n");
+    fs::create_dir_all(t.join("sub/deeper")).unwrap();
+    let sub = t.join("sub/deeper");
+    // From a subfolder the project root is found upward.
+    let (code, v, _) = run(&sub, &["tree"]);
+    assert_eq!(code, 0);
+    assert_eq!(v["data"]["name"], "app");
+    let (code, v, _) = run(&sub, &["parse"]);
+    assert_eq!(code, 0);
+    assert_eq!(v["data"]["files"], 1, "parse runs on the project root: {v}");
+    // A relative FILE stays relative to the folder the command ran in, not the project root.
+    fs::write(sub.join("s.sysml"), "part def S;\n").unwrap();
+    let (code, v, _) = run(&sub, &["parse", "s.sysml"]);
+    assert_eq!((code, &v["data"]["files"]), (0, &Value::from(1)), "{v}");
+    let (code, v, _) = run(&sub, &["check", "s.sysml"]);
+    assert_eq!(code, 0, "{v}");
+    fs::remove_file(sub.join("s.sysml")).unwrap();
+    // --project and its alias --workspace name the folder explicitly.
+    let other = Tmp::new("upward-other");
+    for flag in ["--project", "--workspace"] {
+        let (code, v, _) = run(&other.0, &["tree", flag, t.0.to_str().unwrap()]);
+        assert_eq!(
+            (code, v["data"]["name"].as_str()),
+            (0, Some("app")),
+            "{flag}"
+        );
+    }
+    // --no-project keeps the folder as given.
+    let (code, v, _) = run(&sub, &["parse", "--no-project"]);
+    assert_eq!(code, 0);
+    assert_eq!(v["data"]["files"], 0);
+    // No manifest anywhere: project commands say so, other commands are unchanged.
+    let (code, v, _) = run(&other.0, &["tree"]);
+    assert_eq!(code, 2);
+    assert!(v["error"].as_str().unwrap().contains("sysml init"));
+    fs::write(other.join("a.sysml"), "part def A;\n").unwrap();
+    let (code, v, _) = run(&other.0, &["parse"]);
+    assert_eq!((code, &v["data"]["files"]), (0, &Value::from(1)));
+}
+
+#[test]
+fn help_has_examples() {
+    for cmd in ["init", "add", "remove", "lock", "sync", "tree"] {
+        let out = sysml(Path::new(".")).args([cmd, "-h"]).output().unwrap();
+        let text = String::from_utf8(out.stdout).unwrap();
+        assert!(text.contains("Examples:"), "{cmd}: {text}");
+    }
+}
