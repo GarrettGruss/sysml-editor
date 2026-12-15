@@ -398,6 +398,16 @@ fn read_entries(bytes: &[u8]) -> Result<BTreeMap<String, Vec<u8>>, Vec<ImportNot
     read_entries_capped(bytes, MAX_IMPORT_BYTES)
 }
 
+/// Entry count from the ZIP end-of-central-directory record (None when not found).
+fn declared_entry_count(bytes: &[u8]) -> Option<usize> {
+    let start = bytes.len().checked_sub(22)?;
+    let low = start.saturating_sub(u16::MAX as usize);
+    (low..=start).rev().find_map(|i| {
+        (bytes[i..i + 4] == [0x50, 0x4b, 0x05, 0x06])
+            .then(|| u16::from_le_bytes([bytes[i + 10], bytes[i + 11]]) as usize)
+    })
+}
+
 fn read_entries_capped(
     bytes: &[u8],
     cap: u64,
@@ -405,6 +415,16 @@ fn read_entries_capped(
     let invalid = |m: String| vec![note("", Severity::Error, CODE_KPAR_INVALID, m)];
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes))
         .map_err(|e| invalid(format!("not a readable ZIP archive: {e}")))?;
+    // The zip reader keeps one entry per name (the last), so a repeated name shows up as fewer
+    // entries than the end-of-central-directory record declares.
+    if let Some(declared) = declared_entry_count(bytes) {
+        if declared != zip.len() && declared != u16::MAX as usize {
+            return Err(invalid(format!(
+                "archive has {declared} entries but {} distinct names: two entries share a name; archive rejected",
+                zip.len()
+            )));
+        }
+    }
     let mut entries = BTreeMap::new();
     let mut errors = Vec::new();
     let mut folded: BTreeMap<String, String> = BTreeMap::new();
@@ -887,6 +907,29 @@ mod tests {
         }
         zip.finish().unwrap();
         buf.into_inner()
+    }
+
+    #[test]
+    fn import_rejects_two_entries_with_the_same_name() {
+        let mut z = zip_of(&[("a.sysml", b"package A;"), ("b.sysml", b"package B;")]);
+        // Rename the second entry in its local header and central directory.
+        let mut n = 0;
+        let pat = b"b.sysml";
+        let mut i = 0;
+        while i + pat.len() <= z.len() {
+            if &z[i..i + pat.len()] == pat {
+                z[i] = b'a';
+                n += 1;
+            }
+            i += 1;
+        }
+        assert_eq!(n, 2);
+        let errs = read_entries(&z).unwrap_err();
+        assert!(
+            errs.iter()
+                .any(|e| e.code == CODE_KPAR_INVALID && e.message.contains("share a name")),
+            "{errs:?}"
+        );
     }
 
     #[test]
