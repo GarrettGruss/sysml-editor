@@ -242,7 +242,7 @@ mod tests {
     }
 
     #[test]
-    fn default_scope_is_every_sysml_file() {
+    fn default_scope_is_every_sysml_and_kerml_file() {
         let d = tmp("default");
         manifest(&d, "");
         touch(&d.join("a.sysml"));
@@ -250,6 +250,6 @@ mod tests {
         touch(&d.join("b/c.kerml"));
         let m = load_project(&d).unwrap().manifest.unwrap();
         let files = collect_project_files(&d, &m.scope, &[]);
-        assert_eq!(rels(&d, &files), vec!["a.sysml", "b/c.sysml"]);
+        assert_eq!(rels(&d, &files), vec!["a.sysml", "b/c.kerml", "b/c.sysml"]);
     }
 }

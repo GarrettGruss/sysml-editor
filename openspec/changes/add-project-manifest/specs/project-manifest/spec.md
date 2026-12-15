@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Project manifest and discovery
-A folder containing a `sysml.toml` with a `[project]` table that has `name` and `version` SHALL be a project root. The editor, language server and CLI SHALL load only the `.sysml` files selected by `[scope]` and the files of the transitive dependencies, whichever folder or file inside the project is opened. Files of a nested project SHALL belong to that project only. With no `sysml.toml` at or above the opened folder, behaviour SHALL be unchanged from before the manifest existed.
+A folder containing a `sysml.toml` with a `[project]` table that has `name` and `version` SHALL be a project root. The editor, language server and CLI SHALL load only the `.sysml` and `.kerml` files selected by `[scope]` and the files of the transitive dependencies, whichever folder or file inside the project is opened. Files of a nested project SHALL belong to that project only. With no `sysml.toml` at or above the opened folder, behaviour SHALL be unchanged from before the manifest existed.
 
 #### Scenario: Opened subfolder
 - **WHEN** a subfolder of a project is opened
@@ -16,7 +16,7 @@ A folder containing a `sysml.toml` with a `[project]` table that has `name` and 
 - **THEN** scope is the opened folder, `sysml.exclude` and the standard library
 
 ### Requirement: Scope settings
-`[scope].include` and `[scope].exclude` SHALL be globs relative to the project root. `sysml.exclude` SHALL apply in addition to `[scope].exclude`. Hidden folders SHALL stay skipped.
+`[scope].include` and `[scope].exclude` SHALL be globs relative to the project root. The default `[scope].include` SHALL be `**/*.sysml` and `**/*.kerml`, so adding a manifest does not drop `.kerml` files. `sysml.exclude` SHALL apply in addition to `[scope].exclude`. Hidden folders SHALL stay skipped.
 
 #### Scenario: Union of excludes
 - **WHEN** `[scope].exclude` and `sysml.exclude` list different globs

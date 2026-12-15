@@ -8,13 +8,13 @@ Each numbered group is sized for one agent PR. Groups 1 to 3 are sequential; 4 t
 - [x] 1.3 Manifest diagnostics `manifest-parse` and `dependency-name-mismatch` with key ranges (D156); one test per diagnostic
 
 ## 2. Discovery and scope (workspace scan, language server)
-- [x] 2.1 Upward project discovery (nested projects, `--no-project`) and `[scope]` filtering in `workspace.rs` (D152, D163); tests for subfolder, nested, no manifest
+- [x] 2.1 Upward project discovery (nested projects, `--no-project`) and `[scope]` filtering in `crates/sysml-core/src/project.rs` (D152, D163); tests for subfolder, nested, no manifest
 - [x] 2.2 Dependency resolver: path, library folders, bundled projects, one version per name, cycles (D153, D156); one test per diagnostic
 - [x] 2.3 Language server loads project scope and dependencies, one language-server workspace per project root in a multi-root workspace (D163), reloads on `sysml.toml` or `sysml.lock` change, publishes D156 diagnostics on `sysml.toml` (D161)
 
 ## 3. Lock file
-- [ ] 3.1 `sysml.lock` writer and reader with SHA-256 package hashes reusing the checksum scheme (D160, D171); deterministic output test
-- [ ] 3.2 Pin the bundled standard library version in the lock (D166); `lock-stale` diagnostic; tests for stale manifest, changed hash, upgraded extension
+- [x] 3.1 `sysml.lock` writer and reader with SHA-256 package hashes reusing the checksum scheme (D160, D171); deterministic output test
+- [x] 3.2 Pin the bundled standard library version in the lock (D166); `lock-stale` diagnostic; tests for stale manifest, changed hash, upgraded extension
 
 ## 4. CLI commands
 - [ ] 4.1 `sysml init [DIR] [--name] [--lib] [--from-folder]` with starter `model.sysml` and `.gitignore` entry; refuses to overwrite (D159)
