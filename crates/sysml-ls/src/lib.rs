@@ -177,7 +177,13 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
         .and_then(|w| w.did_change_watched_files.as_ref())
         .and_then(|d| d.dynamic_registration)
         .unwrap_or(false);
-    let mut server = Server::new(roots.clone(), extra_exclude, library_paths, no_project);
+    let mut server = Server::new(
+        roots.clone(),
+        extra_exclude,
+        library_paths,
+        no_project,
+        bundled_dirs(&opts),
+    );
     // Reverse requests and workspace trust as the client declares them (design D128).
     server.reverse = opts
         .get("reverseRequests")
@@ -390,6 +396,19 @@ fn excluded(p: &Path) -> bool {
     })
 }
 
+/// The folders the extension ships the bundled projects in (`bundledLibraries`: name to folder).
+/// The core has no path to them (D170), so their text is loaded from here.
+fn bundled_dirs(opts: &Value) -> HashMap<String, PathBuf> {
+    opts.get("bundledLibraries")
+        .and_then(Value::as_object)
+        .map(|o| {
+            o.iter()
+                .filter_map(|(k, v)| v.as_str().map(|d| (k.clone(), PathBuf::from(d))))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 /// Map each opened folder to its project root and drop duplicates (D163). A folder with no
 /// manifest at or above it stays as it is.
 fn project_roots(folders: &[PathBuf]) -> Vec<PathBuf> {
@@ -451,6 +470,24 @@ impl ProjectState {
     }
 }
 
+/// `lock-stale` diagnostics of a project: `sysml.lock` against the resolution, hashing the
+/// dependency files as they are on disk now.
+fn lock_diagnostics_of(
+    root: &Path,
+    project: &sysml_core::project::Project,
+    resolution: &sysml_core::resolver::Resolution,
+) -> Vec<sysml_core::Diagnostic> {
+    match &project.manifest {
+        Some(m) => sysml_core::lock::check_lock(
+            m,
+            resolution,
+            sysml_core::lock::read_lock(root).as_ref(),
+            sysml_core::Severity::Warning,
+        ),
+        None => Vec::new(),
+    }
+}
+
 /// The projects among `roots` (those with a `sysml.toml`), with their dependencies resolved.
 fn load_projects(roots: &[PathBuf], library_paths: &[PathBuf]) -> Vec<ProjectState> {
     roots
@@ -462,15 +499,7 @@ fn load_projects(roots: &[PathBuf], library_paths: &[PathBuf]) -> Vec<ProjectSta
                 .as_ref()
                 .map(|m| sysml_core::resolver::resolve_dependencies(r, m, library_paths))
                 .unwrap_or_default();
-            let lock_diagnostics = match &project.manifest {
-                Some(m) => sysml_core::lock::check_lock(
-                    m,
-                    &resolution,
-                    sysml_core::lock::read_lock(r).as_ref(),
-                    sysml_core::Severity::Warning,
-                ),
-                None => Vec::new(),
-            };
+            let lock_diagnostics = lock_diagnostics_of(r, &project, &resolution);
             Some(ProjectState {
                 root: r.clone(),
                 project,
@@ -548,6 +577,8 @@ struct Server {
     extra_exclude: Vec<String>,
     library_paths: Vec<PathBuf>,
     no_project: bool,
+    /// Folder of each bundled project the extension ships, by name.
+    bundled: HashMap<String, PathBuf>,
     /// Last diagnostics sent per `sysml.toml`.
     manifest_published: HashMap<PathBuf, Vec<Diagnostic>>,
 }
@@ -561,6 +592,7 @@ impl Server {
         extra_exclude: Vec<String>,
         library_paths: Vec<PathBuf>,
         no_project: bool,
+        bundled: HashMap<String, PathBuf>,
     ) -> Server {
         let cache = match std::env::var_os("SYSML_CACHE_DIR") {
             Some(d) if !d.is_empty() => Some(ParseCache::at(d)),
@@ -593,6 +625,7 @@ impl Server {
             extra_exclude,
             library_paths,
             no_project,
+            bundled,
             manifest_published: HashMap::new(),
         };
         let found = s.scope_files();
@@ -644,6 +677,14 @@ impl Server {
         let mut present: Vec<(String, String)> = Vec::new();
         let mut removed: Vec<(String, String)> = Vec::new();
         for k in &keys {
+            // The sidecar covers the project's own files only (D154): dependency and bundled files are skipped.
+            if self
+                .paths
+                .get(k)
+                .is_some_and(|p| !self.roots.iter().any(|r| path_under(p, r)))
+            {
+                continue;
+            }
             let rel = self.rel_of(k);
             if self.engine.ws.slot_of(k).is_some() && self.engine.text(k).is_some() {
                 present.push((k.clone(), rel));
@@ -785,6 +826,17 @@ impl Server {
                         &self.extra_exclude,
                     ));
                     for pkg in &p.resolution.packages {
+                        if pkg.root.is_none()
+                            && pkg.source == sysml_core::resolver::PackageSource::Bundled
+                        {
+                            if let Some(dir) = self.bundled.get(&pkg.name) {
+                                found.extend(sysml_core::project::collect_project_files(
+                                    dir,
+                                    &Default::default(),
+                                    &[],
+                                ));
+                            }
+                        }
                         if let Some(dir) = &pkg.root {
                             let scope = pkg
                                 .manifest
@@ -805,6 +857,25 @@ impl Server {
         found.sort();
         found.dedup();
         found
+    }
+
+    /// Whether `p` lies in the folder of a path or library dependency of some project.
+    fn in_dependency(&self, p: &Path) -> bool {
+        self.projects.iter().any(|ps| {
+            ps.resolution
+                .packages
+                .iter()
+                .any(|pkg| pkg.root.as_deref().is_some_and(|r| path_under(p, r)))
+        })
+    }
+
+    /// A file inside a dependency changed: its hash may differ from the lock, so the
+    /// `lock-stale` diagnostics are computed again and published when they changed.
+    fn refresh_lock(&mut self, conn: &Connection) {
+        for ps in &mut self.projects {
+            ps.lock_diagnostics = lock_diagnostics_of(&ps.root, &ps.project, &ps.resolution);
+        }
+        self.publish_manifests(conn);
     }
 
     /// Roots of the dependencies that lie outside `roots` (watched for changes too).
@@ -1059,11 +1130,14 @@ impl Server {
     fn watched(&mut self, conn: &Connection, paths: BTreeSet<PathBuf>) {
         let mut changed = Vec::new();
         let mut affected = Vec::new();
+        let mut dep_touched = false;
         for p in paths {
             if is_manifest_path(&p) {
                 self.reload_projects(conn, &mut changed, &mut affected);
+                dep_touched = false;
                 continue;
             }
+            dep_touched |= self.in_dependency(&p);
             if !watched_file(&p) {
                 self.folder_event(&p, &mut changed, &mut affected);
                 continue;
@@ -1092,6 +1166,9 @@ impl Server {
             self.forget_if_gone(conn, &key);
         }
         self.finish(conn, changed, affected);
+        if dep_touched {
+            self.refresh_lock(conn);
+        }
     }
 
     /// Publish the diagnostics of the edited documents at once and announce the change; the
@@ -1353,6 +1430,39 @@ impl Server {
             (key, off)
         };
         match method {
+            // The projects and the folders of their dependencies; the extension treats those folders as
+            // read-only library content (D161).
+            "sysml/projects" => {
+                let projects: Vec<Value> = self
+                    .projects
+                    .iter()
+                    .map(|p| {
+                        let deps: Vec<Value> = p
+                            .resolution
+                            .packages
+                            .iter()
+                            .map(|d| {
+                                let folder = d
+                                    .root
+                                    .clone()
+                                    .or_else(|| self.bundled.get(&d.name).cloned());
+                                serde_json::json!({
+                                    "name": d.name,
+                                    "version": d.version,
+                                    "source": format!("{:?}", d.source).to_lowercase(),
+                                    "root": folder.map(|f| f.to_string_lossy().to_string()),
+                                })
+                            })
+                            .collect();
+                        serde_json::json!({
+                            "root": p.root.to_string_lossy(),
+                            "name": p.project.manifest.as_ref().map(|m| m.project.name.clone()),
+                            "dependencies": deps,
+                        })
+                    })
+                    .collect();
+                Ok(serde_json::json!({ "projects": projects }))
+            }
             "model/documents" => {
                 let uri_of = |k: &str| {
                     self.lsp_uri(k)
@@ -1611,6 +1721,7 @@ impl Server {
     fn notification(&mut self, conn: &Connection, n: Notification) {
         let mut changed = Vec::new();
         let mut affected = Vec::new();
+        let mut dep_touched = false;
         match n.method.as_str() {
             "sysml/trust" => {
                 self.client_trust = n.params.get("trusted").and_then(Value::as_bool);
@@ -1693,6 +1804,7 @@ impl Server {
                                 self.reload_projects(conn, &mut changed, &mut affected);
                                 continue;
                             }
+                            dep_touched |= self.in_dependency(&path);
                             if watched_file(&path) && !self.file_allowed(&path) {
                                 continue;
                             }
@@ -1731,6 +1843,9 @@ impl Server {
             _ => return,
         }
         self.finish(conn, changed, affected);
+        if dep_touched {
+            self.refresh_lock(conn);
+        }
     }
 
     /// Validate `keys` and publish those whose diagnostics changed, then announce the change

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { registerProjectCommands } from "./client/project-commands.js";
 import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
@@ -132,6 +133,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   modelHost.service = edit;
   if (rustClient) diagrams.serverDiagramMs = async (uri) => (await rustClient.requests.raw<{ server_ms: number }>("model/diagram", { uri })).server_ms;
   // With sysml.core rust the Rust server plans the model edits (D133); the apply, save and undo path stays this one.
+  if (rustClient) modelHost.dependencyFolders = () => rustClient.dependencyFolders();
   if (rustClient) modelHost.planner = new ServerPlanner((m, p) => rustClient.requests.raw(m, p), () => Object.fromEntries(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.uri.scheme === "file" && /\.(sysml|kerml)$/i.test(d.uri.path)).map((d) => [d.uri.toString(), d.version])));
   // A server plan is checked against the text the server planned from, not against the (lazy) TypeScript index.
   if (serverIndex) modelHost.serverText = (u) => serverIndex.textOf(u);
@@ -354,6 +356,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       supportsMultipleEditorsPerDocument: true,
     }),
     registerDodafCommands(context.extensionUri, agent, () => treeIndex, treeReady),
+    registerProjectCommands(rustClient),
     registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.tree.openRelated command")),
     registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.goToDefinition command")),
     registerCommand("sysml.tree.changeView", async (arg?: unknown) => {
