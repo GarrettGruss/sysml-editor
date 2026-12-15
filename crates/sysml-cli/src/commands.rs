@@ -16,7 +16,8 @@ pub struct Outcome {
 }
 
 pub fn run(cli: &Cli) -> i32 {
-    let ws = cli.workspace.clone().unwrap_or_else(|| PathBuf::from("."));
+    let given = cli.workspace.clone().unwrap_or_else(|| PathBuf::from("."));
+    let ws = crate::project_cmd::project_root(&given, cli.no_project);
     if let Command::Server {
         stdio: true,
         sub: None,
@@ -63,6 +64,39 @@ pub fn run(cli: &Cli) -> i32 {
             force,
             dry_run,
         } => crate::skills_cmd::run(*project, dir.as_deref(), *force, *dry_run),
+        Command::Init {
+            dir,
+            name,
+            lib,
+            from_folder,
+        } => crate::project_cmd::init(
+            dir.as_deref().unwrap_or(&given),
+            name.as_deref(),
+            *lib,
+            *from_folder,
+        ),
+        Command::Add {
+            dep,
+            path,
+            version_req,
+        } => crate::project_cmd::add(
+            &ws,
+            &cli.library_path,
+            dep,
+            path.as_deref(),
+            version_req.as_deref(),
+        ),
+        Command::Remove { dep } => crate::project_cmd::remove(&ws, &cli.library_path, dep),
+        Command::Lock { locked, frozen } => {
+            crate::project_cmd::lock(&ws, &cli.library_path, *locked, *frozen)
+        }
+        Command::Sync { locked, frozen } => {
+            crate::project_cmd::lock(&ws, &cli.library_path, *locked, *frozen)
+        }
+        Command::Tree => crate::project_cmd::tree(&ws, &cli.library_path),
+        Command::Project {
+            action: crate::args::ProjectAction::Check,
+        } => crate::project_cmd::check(&ws, &cli.library_path),
         Command::Index { check, rebuild_ids } => crate::index_cmd::run(&ws, *check, *rebuild_ids),
         Command::Query {
             name,
