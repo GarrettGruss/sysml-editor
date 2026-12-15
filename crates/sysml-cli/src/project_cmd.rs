@@ -640,6 +640,58 @@ pub fn tree(ws: &Path, lib: &[PathBuf]) -> Outcome {
     }
 }
 
+/// `sysml export --kpar` (D157, D169, D171).
+pub fn export(
+    ws: &Path,
+    kpar: bool,
+    output: Option<&Path>,
+    with_diagrams: bool,
+    checksum: bool,
+) -> Outcome {
+    if !kpar {
+        return usage("sysml export needs a format; use --kpar".to_string());
+    }
+    let loaded = match load(ws) {
+        Ok(l) => l,
+        Err(o) => return o,
+    };
+    let opts = sysml_core::kpar::KparOptions {
+        with_diagrams,
+        checksum,
+        created: sysml_core::kpar::created_now(),
+    };
+    let x = match sysml_core::kpar::export_kpar(&loaded.root, &loaded.manifest, &opts) {
+        Ok(x) => x,
+        Err(e) => return io_error(e),
+    };
+    let p = &loaded.manifest.project;
+    let out = output
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| loaded.root.join(format!("{}-{}.kpar", p.name, p.version)));
+    if let Err(e) = std::fs::write(&out, &x.bytes) {
+        return io_error(format!("cannot write {}: {e}", out.display()));
+    }
+    let mut lines = vec![format!(
+        "wrote {} ({} files)",
+        out.display(),
+        x.entries.len()
+    )];
+    lines.extend(x.warnings.iter().map(|w| format!("warning: {w}")));
+    Outcome {
+        exit: EXIT_OK,
+        data: json!({
+            "path": out.to_string_lossy(),
+            "entries": x.entries,
+            "checksums": checksum,
+            "withDiagrams": with_diagrams,
+            "warnings": x.warnings,
+        }),
+        diagnostics: vec![],
+        error: None,
+        text: lines.join("\n"),
+    }
+}
+
 /// `sysml project check`: manifest, resolution (D156) and lock freshness (warnings, as in
 /// `sysml check`).
 pub fn check(ws: &Path, lib: &[PathBuf]) -> Outcome {

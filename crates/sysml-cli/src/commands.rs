@@ -108,6 +108,14 @@ pub fn run(cli: &Cli) -> i32 {
             crate::project_cmd::lock(&ws, &cli.library_path, *locked, *frozen)
         }
         Command::Tree => crate::project_cmd::tree(&ws, &cli.library_path),
+        Command::Export {
+            kpar,
+            output,
+            with_diagrams,
+            no_checksum,
+        } => {
+            crate::project_cmd::export(&ws, *kpar, output.as_deref(), *with_diagrams, !*no_checksum)
+        }
         Command::Project {
             action: crate::args::ProjectAction::Check,
         } => crate::project_cmd::check(&ws, &cli.library_path),

@@ -24,8 +24,8 @@ Each numbered group is sized for one agent PR. Groups 1 to 3 are sequential; 4 t
 - [x] 4.5 Nearest-manifest-upward lookup from the cwd, `--project DIR`, `--workspace` kept as alias (D173), `--no-project`; `discovery.rs` keyed on project root
 
 ## 5. `.kpar` export
-- [ ] 5.1 `sysml export --kpar` with `.project.json` and `.meta.json` (index, created, SHA-256 checksums by default, `--no-checksum`) (D157, D171); deterministic test
-- [ ] 5.2 Diagrams and `.sysml/ids.json` excluded by default, `--with-diagrams` includes them (D169); IRIs and `metamodel` follow the KerML 1.0 text, unsettled values marked TBR (D164)
+- [x] 5.1 `sysml export --kpar` with `.project.json` and `.meta.json` (index, created, SHA-256 checksums by default, `--no-checksum`) (D157, D171); deterministic test
+- [x] 5.2 Diagrams and `.sysml/ids.json` excluded by default, `--with-diagrams` includes them (D169); IRIs and `metamodel` follow the KerML 1.0 text, unsettled values marked TBR (D164)
 
 ## 6. `.kpar` import
 - [ ] 6.1 `sysml import FILE.kpar [-d dir]`: unzip, validate, write `sysml.toml` from `.project.json`, dependencies from `usage` (D158)

@@ -327,6 +327,21 @@ pub enum Command {
     },
     /// Print the resolved dependency tree
     Tree,
+    /// Export the project as a KerML project archive (.kpar)
+    Export {
+        /// Write a .kpar archive (.project.json, .meta.json and the model files)
+        #[arg(long)]
+        kpar: bool,
+        /// Archive path (default: NAME-VERSION.kpar in the project folder)
+        #[arg(short, long, value_name = "FILE")]
+        output: Option<PathBuf>,
+        /// Also include .sysmld diagrams and .sysml/ids.json
+        #[arg(long)]
+        with_diagrams: bool,
+        /// Leave the SHA-256 checksums out of .meta.json
+        #[arg(long)]
+        no_checksum: bool,
+    },
     /// Work with the project manifest
     Project {
         #[command(subcommand)]
@@ -397,6 +412,7 @@ impl Command {
             Command::Lock { .. } => "lock",
             Command::Sync { .. } => "sync",
             Command::Tree => "tree",
+            Command::Export { .. } => "export",
             Command::Project { .. } => "project",
         }
     }
