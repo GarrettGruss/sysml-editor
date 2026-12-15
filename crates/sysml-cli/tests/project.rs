@@ -369,9 +369,80 @@ fn nearest_manifest_upward_project_flag_alias_and_no_project() {
 
 #[test]
 fn help_has_examples() {
-    for cmd in ["init", "add", "remove", "lock", "sync", "tree"] {
+    for cmd in ["init", "add", "remove", "lock", "sync", "tree", "export"] {
         let out = sysml(Path::new(".")).args([cmd, "-h"]).output().unwrap();
         let text = String::from_utf8(out.stdout).unwrap();
         assert!(text.contains("Examples:"), "{cmd}: {text}");
     }
+}
+
+fn kpar_project(tag: &str) -> Tmp {
+    let t = Tmp::new(tag);
+    fs::write(
+        t.join("sysml.toml"),
+        "[project]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\ndodaf = \"^2.2.0\"\n",
+    )
+    .unwrap();
+    fs::write(t.join("model.sysml"), "package App { part def X; }\n").unwrap();
+    fs::create_dir_all(t.join("d")).unwrap();
+    fs::write(t.join("d/v.sysmld"), "{}").unwrap();
+    fs::create_dir_all(t.join(".sysml")).unwrap();
+    fs::write(t.join(".sysml/ids.json"), "{}").unwrap();
+    t
+}
+
+fn entries(v: &Value) -> Vec<String> {
+    v["data"]["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e.as_str().unwrap().to_string())
+        .collect()
+}
+
+#[test]
+fn export_kpar_writes_a_readable_deterministic_archive() {
+    let t = kpar_project("kpar");
+    let run_export = |args: &[&str]| {
+        let out = sysml(&t.0)
+            .env("SOURCE_DATE_EPOCH", "1700000000")
+            .arg("export")
+            .args(args)
+            .args(["--format", "json"])
+            .output()
+            .unwrap();
+        (
+            out.status.code().unwrap(),
+            serde_json::from_slice::<Value>(&out.stdout).unwrap(),
+        )
+    };
+    let (code, v) = run_export(&["--kpar"]);
+    assert_eq!(code, 0, "{v}");
+    let path = t.join("app-0.1.0.kpar");
+    assert!(path.is_file());
+    assert_eq!(entries(&v), [".project.json", ".meta.json", "model.sysml"]);
+    let first = fs::read(&path).unwrap();
+    assert_eq!(&first[..2], b"PK");
+    let (_, _) = run_export(&["--kpar"]);
+    assert_eq!(first, fs::read(&path).unwrap());
+
+    let (_, v) = run_export(&[
+        "--kpar",
+        "--with-diagrams",
+        "--no-checksum",
+        "-o",
+        "out.kpar",
+    ]);
+    assert_eq!(v["data"]["checksums"], false);
+    assert!(entries(&v).contains(&"d/v.sysmld".to_string()));
+    assert!(entries(&v).contains(&".sysml/ids.json".to_string()));
+    assert!(t.join("out.kpar").is_file());
+}
+
+#[test]
+fn export_needs_a_format_and_a_manifest() {
+    let t = kpar_project("kpar-usage");
+    assert_eq!(run(&t.0, &["export"]).0, 2);
+    let bare = Tmp::new("kpar-bare");
+    assert_eq!(run(&bare.0, &["export", "--kpar"]).0, 2);
 }

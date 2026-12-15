@@ -68,7 +68,7 @@
       "properties": {
         "schemaVersion": { "$ref": "#/$defs/SchemaVersion" },
         "cliVersion": { "type": "string" },
-        "command": { "enum": ["parse", "validate", "check", "apply", "create", "format", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "server", "mcp", "skills", "init", "add", "remove", "lock", "sync", "tree", "project"] },
+        "command": { "enum": ["parse", "validate", "check", "apply", "create", "format", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "server", "mcp", "skills", "init", "add", "remove", "lock", "sync", "tree", "export", "project"] },
         "ok": { "type": "boolean" },
         "exitCode": { "$ref": "#/$defs/ExitCodes" },
         "data": { "type": "object" },
@@ -106,6 +106,7 @@
         "lock": { "const": "sysml lock [--locked] [--frozen]" },
         "sync": { "const": "sysml sync [--locked] [--frozen]" },
         "tree": { "const": "sysml tree" },
+        "export": { "const": "sysml export --kpar [-o FILE] [--with-diagrams] [--no-checksum]" },
         "project": { "const": "sysml project check" }
       }
     },
@@ -140,6 +141,7 @@
         "lock": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Resolve the dependencies and write sysml.lock", "command": "sysml lock"}, {"description": "Fail in CI when sysml.lock would change", "command": "sysml lock --locked --format json"}, {"description": "Fail when anything would be resolved that is not in sysml.lock", "command": "sysml lock --frozen"}] },
         "sync": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Resolve, verify and write sysml.lock (no cache is filled)", "command": "sysml sync"}, {"description": "Fail in CI when sysml.lock is out of date", "command": "sysml sync --locked --format json"}] },
         "tree": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Print the resolved dependency tree", "command": "sysml tree"}, {"description": "Print it as JSON", "command": "sysml tree --format json"}] },
+        "export": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Write NAME-VERSION.kpar with .project.json, .meta.json and the model files", "command": "sysml export --kpar"}, {"description": "Write to a chosen file and include diagrams and .sysml/ids.json", "command": "sysml export --kpar -o dist/app.kpar --with-diagrams"}, {"description": "Leave the SHA-256 checksums out and print the entries as JSON", "command": "sysml export --kpar --no-checksum --format json"}] },
         "project": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Validate the manifest, the dependencies and sysml.lock", "command": "sysml project check"}, {"description": "Print the problems as JSON", "command": "sysml project check --format json"}] },
         "project check": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Validate the manifest, the dependencies and sysml.lock", "command": "sysml project check"}, {"description": "Print the problems as JSON for CI", "command": "sysml project check --format json"}] },
         "diagram migrate": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Migrate one diagram to version 2", "command": "sysml diagram migrate diagrams/vehicle.sysmld"}, {"description": "Migrate several diagrams and report unresolved references as JSON", "command": "sysml diagram migrate diagrams/a.sysmld diagrams/b.sysmld --format json"}, {"description": "Migrate a diagram of another workspace", "command": "sysml diagram migrate diagrams/vehicle.sysmld --workspace ../other-model"}] },

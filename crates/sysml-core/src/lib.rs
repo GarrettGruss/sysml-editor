@@ -9,6 +9,7 @@ pub mod diagram;
 pub mod edit;
 pub mod engine;
 pub mod ids;
+pub mod kpar;
 pub mod lexer;
 pub mod lock;
 pub mod manifest;
