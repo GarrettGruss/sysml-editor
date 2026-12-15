@@ -28,8 +28,8 @@ Each numbered group is sized for one agent PR. Groups 1 to 3 are sequential; 4 t
 - [x] 5.2 Diagrams and `.sysml/ids.json` excluded by default, `--with-diagrams` includes them (D169); IRIs and `metamodel` follow the KerML 1.0 text, unsettled values marked TBR (D164)
 
 ## 6. `.kpar` import
-- [ ] 6.1 `sysml import FILE.kpar [-d dir]`: unzip, validate, write `sysml.toml` from `.project.json`, dependencies from `usage` (D158)
-- [ ] 6.2 Accept `.sysml` and `.kerml` only; report `.json` and `.xmi` unsupported; non-round-trip report; round-trip test with a dependency and with `--with-diagrams` (D168, D169)
+- [x] 6.1 `sysml import FILE.kpar [-d dir]`: unzip, validate, write `sysml.toml` from `.project.json`, dependencies from `usage` (D158)
+- [x] 6.2 Accept `.sysml` and `.kerml` only; report `.json` and `.xmi` unsupported; non-round-trip report; round-trip test with a dependency and with `--with-diagrams` (D168, D169)
 
 ## 7. Extension integration and settings
 - [ ] 7.1 Command "Initialise SysML Project" calling the shared core logic; `sysml.libraryPaths` setting; `sysml.exclude` description updated; dependency elements read-only (D161)

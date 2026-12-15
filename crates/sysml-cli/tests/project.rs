@@ -369,7 +369,9 @@ fn nearest_manifest_upward_project_flag_alias_and_no_project() {
 
 #[test]
 fn help_has_examples() {
-    for cmd in ["init", "add", "remove", "lock", "sync", "tree", "export"] {
+    for cmd in [
+        "init", "add", "remove", "lock", "sync", "tree", "export", "import",
+    ] {
         let out = sysml(Path::new(".")).args([cmd, "-h"]).output().unwrap();
         let text = String::from_utf8(out.stdout).unwrap();
         assert!(text.contains("Examples:"), "{cmd}: {text}");
@@ -445,4 +447,100 @@ fn export_needs_a_format_and_a_manifest() {
     assert_eq!(run(&t.0, &["export"]).0, 2);
     let bare = Tmp::new("kpar-bare");
     assert_eq!(run(&bare.0, &["export", "--kpar"]).0, 2);
+}
+
+fn zip_of(entries: &[(&str, &[u8])]) -> Vec<u8> {
+    use std::io::Write;
+    let mut buf = std::io::Cursor::new(Vec::new());
+    let mut z = zip::ZipWriter::new(&mut buf);
+    let o = zip::write::SimpleFileOptions::default();
+    for (n, b) in entries {
+        z.start_file(*n, o).unwrap();
+        z.write_all(b).unwrap();
+    }
+    z.finish().unwrap();
+    buf.into_inner()
+}
+
+fn import(dir: &Path, args: &[&str]) -> (i32, Value) {
+    let (c, v, _) = run(dir, &[&["import"], args].concat());
+    (c, v)
+}
+
+#[test]
+fn import_round_trips_an_export_with_diagrams() {
+    let t = kpar_project("imp-rt");
+    let out = sysml(&t.0)
+        .args(["export", "--kpar", "--with-diagrams", "-o", "out.kpar"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(0));
+    let (code, v) = import(&t.0, &["out.kpar", "-d", "restored"]);
+    assert_eq!(code, 0, "{v}");
+    let r = t.join("restored");
+    assert_eq!(v["data"]["dependencies"][0], "dodaf");
+    assert_eq!(
+        fs::read_to_string(r.join("model.sysml")).unwrap(),
+        "package App { part def X; }\n"
+    );
+    assert!(r.join("d/v.sysmld").is_file());
+    assert!(r.join(".sysml/ids.json").is_file());
+    let manifest = fs::read_to_string(r.join("sysml.toml")).unwrap();
+    assert!(manifest.contains("dodaf = \"^2.2.0\""), "{manifest}");
+    // The restored project is a valid project and exports the same model files.
+    let (code, _, _) = run(&r, &["project", "check"]);
+    assert_eq!(code, 0);
+    // A second import into the same folder is refused.
+    assert_eq!(import(&t.0, &["out.kpar", "-d", "restored"]).0, 2);
+}
+
+#[test]
+fn import_rejects_unsafe_paths_and_bad_checksums_and_reports_unsupported() {
+    let t = Tmp::new("imp-bad");
+    let proj: &[u8] = br#"{"name":"p","version":"1.0.0"}"#;
+    fs::write(
+        t.join("slip.kpar"),
+        zip_of(&[
+            (".project.json", proj),
+            (".meta.json", b"{}"),
+            ("../evil.sysml", b"x"),
+        ]),
+    )
+    .unwrap();
+    let (code, v) = import(&t.0, &["slip.kpar", "-d", "slip"]);
+    assert_eq!(code, 1, "{v}");
+    assert_eq!(v["diagnostics"][0]["code"], "kpar-unsafe-path");
+    assert!(!t.join("slip").exists());
+    assert!(!t.0.parent().unwrap().join("evil.sysml").exists());
+
+    let meta = br#"{"checksum":{"a.sysml":[{"value":"00","algorithm":"SHA256"}]}}"#;
+    fs::write(
+        t.join("sum.kpar"),
+        zip_of(&[
+            (".project.json", proj),
+            (".meta.json", meta),
+            ("a.sysml", b"package A;"),
+        ]),
+    )
+    .unwrap();
+    let (code, v) = import(&t.0, &["sum.kpar", "-d", "sum"]);
+    assert_eq!(code, 1);
+    assert_eq!(v["diagnostics"][0]["code"], "kpar-checksum-mismatch");
+    assert!(!t.join("sum").exists());
+
+    fs::write(
+        t.join("fmt.kpar"),
+        zip_of(&[
+            (".project.json", proj),
+            (".meta.json", b"{}"),
+            ("a.sysml", b"package A;"),
+            ("m.xmi", b"<xmi/>"),
+        ]),
+    )
+    .unwrap();
+    let (code, v) = import(&t.0, &["fmt.kpar", "-d", "fmt"]);
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(v["data"]["skipped"][0], "m.xmi");
+    assert_eq!(v["diagnostics"][0]["code"], "kpar-unsupported-format");
+    assert!(!t.join("fmt/m.xmi").exists());
 }

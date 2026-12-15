@@ -116,6 +116,21 @@ pub fn run(cli: &Cli) -> i32 {
         } => {
             crate::project_cmd::export(&ws, *kpar, output.as_deref(), *with_diagrams, !*no_checksum)
         }
+        Command::Import { file, dir } => {
+            let file = if file.is_absolute() {
+                file.clone()
+            } else {
+                base.join(file)
+            };
+            let dir = dir.as_ref().map(|d| {
+                if d.is_absolute() {
+                    d.clone()
+                } else {
+                    base.join(d)
+                }
+            });
+            crate::project_cmd::import(&file, dir.as_deref(), &base)
+        }
         Command::Project {
             action: crate::args::ProjectAction::Check,
         } => crate::project_cmd::check(&ws, &cli.library_path),

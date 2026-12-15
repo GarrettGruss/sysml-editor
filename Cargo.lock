@@ -1397,6 +1397,7 @@ dependencies = [
  "sysml-core",
  "sysml-ls",
  "toml_edit",
+ "zip",
 ]
 
 [[package]]
