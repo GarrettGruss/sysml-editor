@@ -37,5 +37,5 @@ Each numbered group is sized for one agent PR. Groups 1 to 3 are sequential; 4 t
 - [x] 7.3 Integration test: edit `sysml.toml` in the editor and see the scope change (one VS Code run at a time)
 
 ## 8. Docs and skills
-- [ ] 8.1 Document in README and the sysml-modeling skill (manifest, lock, CLI commands, `.kpar`); confirm remote sources are out of scope (D167)
-- [ ] 8.2 Tell #591 the project is ready
+- [x] 8.1 Document in README and the sysml-modeling skill (manifest, lock, CLI commands, `.kpar`); confirm remote sources are out of scope (D167)
+- [x] 8.2 Tell #591 the project is ready
