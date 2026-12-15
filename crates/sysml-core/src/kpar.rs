@@ -290,8 +290,9 @@ pub const CODE_KPAR_UNSUPPORTED: &str = "kpar-unsupported-format";
 pub const CODE_KPAR_NOT_MAPPED: &str = "kpar-not-mapped";
 const CODE_DEP_UNRESOLVED: &str = "dependency-unresolved";
 
-/// Upper bound of the expanded archive, against decompression bombs.
-const MAX_IMPORT_BYTES: u64 = 1 << 30;
+/// Upper bound of the expanded archive, against decompression bombs. Counted on the bytes
+/// actually inflated, not on the sizes the archive declares.
+const MAX_IMPORT_BYTES: u64 = 256 << 20;
 
 /// The result of reading a `.kpar` (D168, D169): the project files to write and the report.
 #[derive(Debug, Clone)]
@@ -323,13 +324,14 @@ fn warn(file: &str, code: &'static str, message: String) -> ImportNote {
 }
 
 /// Whether an archive entry path is safe to extract: relative, forward slashes, no `..`, no
-/// drive letter and no empty or `.` components.
+/// `:` (drive letters, NTFS streams), no control characters and no empty or `.` components.
 pub fn is_safe_entry_path(name: &str) -> bool {
-    if name.is_empty() || name.contains('\\') || name.contains('\0') || name.starts_with('/') {
-        return false;
-    }
-    let bytes = name.as_bytes();
-    if bytes.len() >= 2 && bytes[1] == b':' && bytes[0].is_ascii_alphabetic() {
+    if name.is_empty()
+        || name.starts_with('/')
+        || name
+            .chars()
+            .any(|c| c == '\\' || c == ':' || c.is_control())
+    {
         return false;
     }
     name.trim_end_matches('/')
@@ -393,11 +395,19 @@ fn str_list(v: Option<&Value>) -> Vec<String> {
 }
 
 fn read_entries(bytes: &[u8]) -> Result<BTreeMap<String, Vec<u8>>, Vec<ImportNote>> {
+    read_entries_capped(bytes, MAX_IMPORT_BYTES)
+}
+
+fn read_entries_capped(
+    bytes: &[u8],
+    cap: u64,
+) -> Result<BTreeMap<String, Vec<u8>>, Vec<ImportNote>> {
     let invalid = |m: String| vec![note("", Severity::Error, CODE_KPAR_INVALID, m)];
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes))
         .map_err(|e| invalid(format!("not a readable ZIP archive: {e}")))?;
     let mut entries = BTreeMap::new();
     let mut errors = Vec::new();
+    let mut folded: BTreeMap<String, String> = BTreeMap::new();
     let mut total = 0u64;
     for i in 0..zip.len() {
         let mut f = zip
@@ -410,25 +420,63 @@ fn read_entries(bytes: &[u8]) -> Result<BTreeMap<String, Vec<u8>>, Vec<ImportNot
                 Severity::Error,
                 CODE_KPAR_UNSAFE_PATH,
                 format!(
-                    "unsafe archive path `{name}` (absolute, `..` or backslash); archive rejected"
+                    "unsafe archive path `{name}` (absolute, `..`, backslash, `:` or control character); archive rejected"
                 ),
+            ));
+            continue;
+        }
+        if f.is_symlink() {
+            errors.push(note(
+                &name,
+                Severity::Error,
+                CODE_KPAR_UNSAFE_PATH,
+                format!("archive entry `{name}` is a symbolic link; archive rejected"),
             ));
             continue;
         }
         if f.is_dir() {
             continue;
         }
-        total += f.size();
-        if total > MAX_IMPORT_BYTES {
-            return Err(invalid(format!(
-                "archive expands past {} MiB",
-                MAX_IMPORT_BYTES >> 20
-            )));
+        let key = name.to_lowercase();
+        if let Some(prev) = folded.insert(key, name.clone()) {
+            errors.push(note(
+                &name,
+                Severity::Error,
+                CODE_KPAR_UNSAFE_PATH,
+                format!("archive entries `{prev}` and `{name}` name the same file (case-insensitive); archive rejected"),
+            ));
+            continue;
         }
+        let remaining = cap - total;
         let mut buf = Vec::new();
-        std::io::Read::read_to_end(&mut std::io::Read::take(&mut f, MAX_IMPORT_BYTES), &mut buf)
+        std::io::Read::read_to_end(&mut std::io::Read::take(&mut f, remaining + 1), &mut buf)
             .map_err(|e| invalid(format!("cannot read `{name}`: {e}")))?;
+        total += buf.len() as u64;
+        if total > cap {
+            return Err(invalid(format!("archive expands past {} MiB", cap >> 20)));
+        }
         entries.insert(name, buf);
+    }
+    // A file that is also the parent folder of another entry cannot be written.
+    for name in entries.keys() {
+        let mut prefix = String::new();
+        for c in name
+            .split('/')
+            .collect::<Vec<_>>()
+            .split_last()
+            .map_or(&[][..], |(_, p)| p)
+        {
+            prefix.push_str(c);
+            if let Some(file) = folded.get(&prefix.to_lowercase()) {
+                errors.push(note(
+                    name,
+                    Severity::Error,
+                    CODE_KPAR_UNSAFE_PATH,
+                    format!("archive entry `{file}` is a file and also the folder of `{name}`; archive rejected"),
+                ));
+            }
+            prefix.push('/');
+        }
     }
     if errors.is_empty() {
         Ok(entries)
@@ -952,6 +1000,8 @@ mod tests {
             "a/../../b.sysml",
             "C:/x.sysml",
             "a\\b.sysml",
+            "a:stream.sysml",
+            "a\nb.sysml",
         ] {
             let z = zip_of(&[
                 (".project.json", br#"{"name":"p","version":"1.0.0"}"#),
@@ -962,6 +1012,46 @@ mod tests {
             assert_eq!(e[0].code, CODE_KPAR_UNSAFE_PATH, "{bad}");
         }
         assert!(is_safe_entry_path("a/b.sysml"));
+    }
+
+    #[test]
+    fn import_rejects_colliding_entries_and_symlinks() {
+        let head: [(&str, &[u8]); 2] = [
+            (".project.json", br#"{"name":"p","version":"1.0.0"}"#),
+            (".meta.json", b"{}"),
+        ];
+        for pair in [["A.sysml", "a.sysml"], ["m.sysml", "m.sysml/x.sysml"]] {
+            let mut e: Vec<(&str, &[u8])> = head.to_vec();
+            e.push((pair[0], b"package A;"));
+            e.push((pair[1], b"package B;"));
+            let err = import_kpar(&zip_of(&e)).unwrap_err();
+            assert_eq!(err[0].code, CODE_KPAR_UNSAFE_PATH, "{pair:?}");
+        }
+        let mut buf = std::io::Cursor::new(Vec::new());
+        let mut zip = zip::ZipWriter::new(&mut buf);
+        let o = zip::write::SimpleFileOptions::default();
+        for (n, b) in head {
+            zip.start_file(n, o).unwrap();
+            zip.write_all(b).unwrap();
+        }
+        zip.add_symlink("link.sysml", "/etc/passwd", o).unwrap();
+        zip.finish().unwrap();
+        let err = import_kpar(&buf.into_inner()).unwrap_err();
+        assert_eq!(err[0].code, CODE_KPAR_UNSAFE_PATH);
+    }
+
+    #[test]
+    fn import_caps_the_inflated_size() {
+        let big = vec![0u8; (1 << 20) + 1];
+        let z = zip_of(&[
+            (".project.json", br#"{"name":"p","version":"1.0.0"}"#),
+            (".meta.json", b"{}"),
+            ("a.sysml", &big),
+            ("b.sysml", &big),
+        ]);
+        let err = read_entries_capped(&z, 2 << 20).unwrap_err();
+        assert!(err[0].message.contains("expands past"), "{err:?}");
+        assert!(read_entries_capped(&z, 3 << 20).is_ok());
     }
 
     #[test]
