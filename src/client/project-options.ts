@@ -1,0 +1,65 @@
+/** Initialization options and helpers of the `sysml.toml` project support (D161, D163). Pure, no `vscode` import. */
+import * as path from "node:path";
+
+export interface ProjectSettings {
+  exclude: string[];
+  libraryPaths: string[];
+  ignoreManifest: boolean;
+}
+
+/** Bundled projects the extension ships: name (as in the core's built-in table, D170) to folder, relative to the extension. */
+export const BUNDLED_FOLDERS: Readonly<Record<string, string>> = { dodaf: "resources/dodaf", "nasa-se": "resources/nasa-se" };
+
+/** The folders the bundled projects' text is loaded from: `dist/resources` in a built extension, `resources` in a development host. */
+export function bundledLibraries(extensionPath: string, exists: (p: string) => boolean): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [name, rel] of Object.entries(BUNDLED_FOLDERS)) {
+    const built = path.join(extensionPath, "dist", rel);
+    const dev = path.join(extensionPath, rel);
+    const dir = exists(built) ? built : exists(dev) ? dev : undefined;
+    if (dir) out[name] = dir;
+  }
+  return out;
+}
+
+/** Library folders (`sysml.libraryPaths`): absolute as written, relative ones against the first workspace folder. */
+export function resolveLibraryPaths(entries: readonly string[], firstRoot: string | undefined): string[] {
+  const out: string[] = [];
+  for (const raw of entries) {
+    const e = raw.trim();
+    if (!e) continue;
+    out.push(path.isAbsolute(e) ? e : firstRoot ? path.join(firstRoot, e) : e);
+  }
+  return out;
+}
+
+export function initializationOptions(s: ProjectSettings, base: { reverseRequests: boolean; trusted: boolean }, extensionPath: string, firstRoot: string | undefined, exists: (p: string) => boolean): Record<string, unknown> {
+  return {
+    ...base,
+    exclude: s.exclude,
+    libraryPaths: resolveLibraryPaths(s.libraryPaths, firstRoot),
+    bundledLibraries: bundledLibraries(extensionPath, exists),
+    ...(s.ignoreManifest ? { noProject: true } : {}),
+  };
+}
+
+/** Whether a settings change needs the server restarted (these are read once, at initialization). */
+export function affectsServerOptions(affects: (key: string) => boolean): boolean {
+  return ["sysml.exclude", "sysml.libraryPaths", "sysml.project.ignoreManifest"].some(affects);
+}
+
+/** Folders the dependencies of the open projects live in, as `sysml/projects` reports them. */
+export interface ProjectsReply {
+  projects: { root: string; name?: string | null; dependencies: { name: string; version: string; source: string; root?: string | null }[] }[];
+}
+
+export function dependencyFolders(r: ProjectsReply | undefined): string[] {
+  const out = new Set<string>();
+  for (const p of r?.projects ?? []) for (const d of p.dependencies) if (d.root) out.add(d.root);
+  return [...out];
+}
+
+/** Arguments of `sysml init` for the "Initialise SysML Project" command (D159, D161). */
+export function initArgs(dir: string, name: string, fromFolder: boolean): string[] {
+  return ["init", dir, ...(name ? ["--name", name] : []), ...(fromFolder ? ["--from-folder"] : [])];
+}
