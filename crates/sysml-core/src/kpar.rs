@@ -16,12 +16,23 @@ pub const META_JSON: &str = ".meta.json";
 /// Project-relative path of the identifier sidecar (D154).
 pub const IDS_FILE: &str = ".sysml/ids.json";
 
-/// `metamodel` value of `.meta.json` (TBR: confirm against the KerML 1.0 `ModelInterchange.json`).
-pub const METAMODEL_IRI: &str = "https://www.omg.org/spec/SysML/20250201"; // TBR
+/// `metamodel` of `.meta.json` for a SysML project, as in the bundled release's `.meta.json`
+/// files (KerML 1.1 10.3, Table 13, Note 3).
+pub const METAMODEL_IRI: &str = "https://www.omg.org/spec/SysML/20250201";
+/// `metamodel` for a project whose model files are all `.kerml` (one language per archive).
+pub const KERML_METAMODEL_IRI: &str = "https://www.omg.org/spec/KerML/20250201";
+/// `usage.resource` IRIs of the implicit standard library, as the bundled release's own
+/// `.project.json` files name them. Domain libraries are not listed (their IRIs are TBR).
+pub const STANDARD_LIBRARY_IRIS: &[&str] = &[
+    "https://www.omg.org/spec/KerML/20250201/Semantic-Library.kpar",
+    "https://www.omg.org/spec/KerML/20250201/Data-Type-Library.kpar",
+    "https://www.omg.org/spec/KerML/20250201/Function-Library.kpar",
+    "https://www.omg.org/spec/SysML/20250201/Systems-Library.kpar",
+];
 /// IRI of a path or bundled dependency (TBR, D164).
 pub const PROJECT_IRI_PREFIX: &str = "urn:sysml-editor:project:"; // TBR
-/// Checksum algorithm name written to `.meta.json` (KerML 1.0 name for SHA-256; TBR).
-pub const CHECKSUM_ALGORITHM: &str = "SHA256"; // TBR
+/// Checksum algorithm name for SHA-256 (KerML 1.1 10.3, Table 13, Note 6).
+pub const CHECKSUM_ALGORITHM: &str = "SHA256";
 
 #[derive(Debug, Clone)]
 pub struct KparOptions {
@@ -99,7 +110,7 @@ pub fn project_json(m: &Manifest) -> (Value, Vec<String>) {
     if !p.topics.is_empty() {
         o.insert("topic".into(), json!(p.topics));
     }
-    let usage: Vec<Value> = m
+    let mut usage: Vec<Value> = m
         .dependencies
         .iter()
         .map(|d| {
@@ -122,6 +133,11 @@ pub fn project_json(m: &Manifest) -> (Value, Vec<String>) {
             Value::Object(u)
         })
         .collect();
+    if m.library.standard {
+        for iri in STANDARD_LIBRARY_IRIS {
+            usage.push(json!({ "resource": iri }));
+        }
+    }
     o.insert("usage".into(), Value::Array(usage));
     (Value::Object(o), warnings)
 }
@@ -164,7 +180,17 @@ pub fn meta_json(files: &[(String, Vec<u8>)], opts: &KparOptions) -> Value {
     let mut o = Map::new();
     o.insert("index".into(), json!(index_of(files)));
     o.insert("created".into(), json!(opts.created));
-    o.insert("metamodel".into(), json!(METAMODEL_IRI));
+    let all_kerml = files
+        .iter()
+        .filter(|(r, _)| is_model_file(r))
+        .all(|(r, _)| r.ends_with(".kerml"))
+        && files.iter().any(|(r, _)| is_model_file(r));
+    let metamodel = if all_kerml {
+        KERML_METAMODEL_IRI
+    } else {
+        METAMODEL_IRI
+    };
+    o.insert("metamodel".into(), json!(metamodel));
     if opts.checksum {
         let mut sums = Map::new();
         for (rel, bytes) in files {
@@ -172,7 +198,8 @@ pub fn meta_json(files: &[(String, Vec<u8>)], opts: &KparOptions) -> Value {
             let hex = label.strip_prefix("sha256:").unwrap_or(&label);
             sums.insert(
                 rel.clone(),
-                json!({"value": hex, "algorithm": CHECKSUM_ALGORITHM}),
+                // A list of checksum objects per path (Table 13).
+                json!([{"value": hex, "algorithm": CHECKSUM_ALGORITHM}]),
             );
         }
         o.insert("checksum".into(), Value::Object(sums));
@@ -314,7 +341,11 @@ mod tests {
         let p: Value = serde_json::from_slice(&f[PROJECT_JSON]).unwrap();
         assert_eq!(p["name"], "app");
         assert_eq!(p["maintainer"][0], "Ann");
-        assert_eq!(p["usage"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            p["usage"].as_array().unwrap().len(),
+            1 + STANDARD_LIBRARY_IRIS.len()
+        );
+        assert_eq!(p["usage"][4]["resource"], STANDARD_LIBRARY_IRIS[3]);
         assert_eq!(p["usage"][0]["resource"], "urn:sysml-editor:project:dodaf");
         assert_eq!(p["usage"][0]["versionConstraint"], "^2.2.0");
         let meta: Value = serde_json::from_slice(&f[META_JSON]).unwrap();
@@ -323,6 +354,7 @@ mod tests {
         assert_eq!(meta["index"]["b1"], "model/b.sysml");
         assert_eq!(meta["created"], "2026-01-02T03:04:05Z");
         assert_eq!(meta["includesDerived"], false);
+        assert_eq!(meta["metamodel"], METAMODEL_IRI);
     }
 
     #[test]
@@ -340,10 +372,10 @@ mod tests {
         let meta: Value = serde_json::from_slice(&f[META_JSON]).unwrap();
         let want = sha256_label(b"package A { part def X; }\n");
         assert_eq!(
-            meta["checksum"]["model/a.sysml"]["value"],
+            meta["checksum"]["model/a.sysml"][0]["value"],
             want.trim_start_matches("sha256:")
         );
-        assert_eq!(meta["checksum"]["model/a.sysml"]["algorithm"], "SHA256");
+        assert_eq!(meta["checksum"]["model/a.sysml"][0]["algorithm"], "SHA256");
         let f = read(&export_kpar(&d, &m, &opts(false, false)).unwrap().bytes);
         let meta: Value = serde_json::from_slice(&f[META_JSON]).unwrap();
         assert!(meta.get("checksum").is_none());
