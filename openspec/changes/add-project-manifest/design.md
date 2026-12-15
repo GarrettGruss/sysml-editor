@@ -32,7 +32,7 @@ website = "https://example.org"
 topics = ["automotive"]
 
 [scope]
-include = ["**/*.sysml"]           # default; relative to the project root
+include = ["**/*.sysml", "**/*.kerml"]   # default; relative to the project root
 exclude = ["**/node_modules/**"]   # same meaning as sysml.exclude
 
 [dependencies]

@@ -809,3 +809,53 @@ fn manifest_change_reloads_scope_and_publishes_diagnostics() {
     c.until("c.sysml re-enters the scope", |t, _| has(t, &uc));
     c.stop();
 }
+
+#[test]
+fn lock_stale_is_published_on_the_manifest_and_clears_when_relocked() {
+    let dir = tmp("mf-lock");
+    manifest(
+        &dir.join("app"),
+        "[dependencies]\nlib = { path = \"../lib\" }\n",
+    );
+    put(&dir.join("app/a.sysml"));
+    std::fs::create_dir_all(dir.join("lib")).unwrap();
+    std::fs::write(
+        dir.join("lib/sysml.toml"),
+        "[project]\nname = \"lib\"\nversion = \"1.0.0\"\n",
+    )
+    .unwrap();
+    put(&dir.join("lib/l.sysml"));
+    let um = furi(&dir.join("app/sysml.toml"));
+    let c = Client::start(&dir.join("app"));
+    // No lock yet: a warning, not an error.
+    let d = c.diags(&um);
+    assert_eq!(codes(&d), ["lock-stale"]);
+    assert_eq!(d[0]["severity"], 2);
+    // Write the lock: the warning goes.
+    let m = sysml_core::project::load_project(&dir.join("app"))
+        .unwrap()
+        .manifest
+        .unwrap();
+    let res = sysml_core::resolver::resolve_dependencies(&dir.join("app"), &m, &[]);
+    let lock = sysml_core::lock::lock_from_resolution(&res);
+    sysml_core::lock::write_lock(&dir.join("app"), &lock).unwrap();
+    watched(&c, &furi(&dir.join("app/sysml.lock")), 1);
+    assert!(c.diags(&um).is_empty());
+    // A dependency file changes: the hash differs.
+    std::fs::write(dir.join("lib/l.sysml"), "package L { part x; }").unwrap();
+    watched(&c, &um, 2);
+    assert_eq!(codes(&c.diags(&um)), ["lock-stale"]);
+    c.stop();
+}
+
+#[test]
+fn kerml_files_stay_in_the_default_scope() {
+    let dir = tmp("mf-kerml");
+    manifest(&dir, "");
+    put(&dir.join("a.sysml"));
+    put(&dir.join("k.kerml"));
+    let mut c = Client::start(&dir);
+    let t = c.tree();
+    assert!(has(&t, &furi(&dir.join("k.kerml"))), "{t:?}");
+    c.stop();
+}

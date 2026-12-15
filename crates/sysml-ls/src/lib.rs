@@ -221,7 +221,8 @@ fn serve_loop(
     let (watch_tx, watch_rx) = crossbeam_channel::unbounded::<PathBuf>();
     let mut watch_roots = roots.to_vec();
     watch_roots.extend(server.dependency_roots(roots));
-    let _watcher = start_watcher(&watch_roots, watch_tx);
+    let mut watcher = start_watcher(&watch_roots, watch_tx.clone());
+    let mut watched_roots = watch_roots;
     let mut pending: BTreeSet<PathBuf> = BTreeSet::new();
     let mut deadline: Option<Instant> = None;
     loop {
@@ -290,6 +291,7 @@ fn serve_loop(
                             }
                         }
                         server.notification(conn, n);
+                        sync_watches(server, roots, &mut watcher, &mut watched_roots, &watch_tx);
                     }
                     Message::Response(resp) => hub.response(server, resp),
                 }
@@ -313,9 +315,39 @@ fn serve_loop(
                 deadline = None;
                 let paths = std::mem::take(&mut pending);
                 server.watched(conn, paths);
+                sync_watches(server, roots, &mut watcher, &mut watched_roots, &watch_tx);
             }
         }
     }
+}
+
+/// Watch the dependency folders outside the workspace that a manifest or lock reload newly
+/// resolved (the folder list at startup is not enough, D161).
+fn sync_watches(
+    server: &Server,
+    roots: &[PathBuf],
+    watcher: &mut Option<notify::RecommendedWatcher>,
+    watched: &mut Vec<PathBuf>,
+    tx: &crossbeam_channel::Sender<PathBuf>,
+) {
+    use notify::Watcher;
+    let new: Vec<PathBuf> = server
+        .dependency_roots(roots)
+        .into_iter()
+        .filter(|d| !watched.contains(d))
+        .collect();
+    if new.is_empty() {
+        return;
+    }
+    match watcher {
+        Some(w) => {
+            for d in &new {
+                let _ = w.watch(d, notify::RecursiveMode::Recursive);
+            }
+        }
+        None => *watcher = start_watcher(&new, tx.clone()),
+    }
+    watched.extend(new);
 }
 
 /// Watch the workspace roots recursively; every changed path is sent on `tx`. `None` when the
@@ -405,6 +437,8 @@ struct ProjectState {
     root: PathBuf,
     project: sysml_core::project::Project,
     resolution: sysml_core::resolver::Resolution,
+    /// `lock-stale` diagnostics: `sysml.lock` against the fresh resolution (D160, D166).
+    lock_diagnostics: Vec<sysml_core::Diagnostic>,
 }
 
 impl ProjectState {
@@ -428,10 +462,20 @@ fn load_projects(roots: &[PathBuf], library_paths: &[PathBuf]) -> Vec<ProjectSta
                 .as_ref()
                 .map(|m| sysml_core::resolver::resolve_dependencies(r, m, library_paths))
                 .unwrap_or_default();
+            let lock_diagnostics = match &project.manifest {
+                Some(m) => sysml_core::lock::check_lock(
+                    m,
+                    &resolution,
+                    sysml_core::lock::read_lock(r).as_ref(),
+                    sysml_core::Severity::Warning,
+                ),
+                None => Vec::new(),
+            };
             Some(ProjectState {
                 root: r.clone(),
                 project,
                 resolution,
+                lock_diagnostics,
             })
         })
         .collect()
@@ -881,8 +925,17 @@ impl Server {
             changed.push(key.clone());
             self.forget_if_gone(conn, &key);
         }
+        // Only files that are not loaded yet: those whose scope status did not change keep their model.
+        let loaded: HashSet<String> = self
+            .paths
+            .iter()
+            .filter(|(k, _)| self.engine.text(k).is_some())
+            .map(|(_, p)| path_cmp_key(p))
+            .collect();
         for f in wanted {
-            self.add_file(f, changed, affected);
+            if !loaded.contains(&path_cmp_key(&f)) {
+                self.add_file(f, changed, affected);
+            }
         }
         self.publish_manifests(conn);
     }
@@ -903,6 +956,7 @@ impl Server {
                 .diagnostics
                 .iter()
                 .chain(&p.resolution.diagnostics)
+                .chain(&p.lock_diagnostics)
                 .map(|d| Diagnostic {
                     range: Range::new(
                         Position::new(d.start.line, d.start.character),

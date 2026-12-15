@@ -91,7 +91,7 @@ pub struct Scope {
 impl Default for Scope {
     fn default() -> Self {
         Scope {
-            include: vec!["**/*.sysml".to_string()],
+            include: vec!["**/*.sysml".to_string(), "**/*.kerml".to_string()],
             exclude: Vec::new(),
         }
     }
