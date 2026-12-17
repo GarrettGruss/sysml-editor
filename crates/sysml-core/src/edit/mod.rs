@@ -678,6 +678,7 @@ pub struct End {
 }
 
 /// One source file of a project.
+#[derive(Clone)]
 pub struct SourceFile {
     pub uri: String,
     /// Workspace-relative path stored in the sidecar.
@@ -705,6 +706,9 @@ pub struct Project {
     pub docs: Vec<Doc>,
     /// Loaded diagram files whose references a plan keeps in step (see `with_diagrams`).
     pub diagrams: Vec<LoadedDiagram>,
+    /// Files of manifest dependencies: indexed for name resolution, queries and the DoDAF checks,
+    /// but not documents of the project (never checked, edited or given IDs).
+    pub dependencies: Vec<SourceFile>,
     by_id: HashMap<String, (usize, ElementId)>,
     /// The sidecar after reconciling, so `with_texts` keeps the IDs of unchanged elements.
     sidecar: Sidecar,
@@ -760,9 +764,22 @@ impl Project {
             ws,
             docs,
             diagrams: Vec::new(),
+            dependencies: Vec::new(),
             by_id,
             sidecar,
         }
+    }
+
+    /// The same project with the files of its manifest dependencies indexed on top of the
+    /// workspace files (see [`crate::dependencies::dependency_sources`]).
+    pub fn with_dependencies(mut self, deps: Vec<SourceFile>) -> Project {
+        for f in &deps {
+            let parsed = parse_with(&f.text, dialect_of(&f.uri));
+            self.ws
+                .set_document(&f.uri, ElementTree::build(&parsed.cst));
+        }
+        self.dependencies = deps;
+        self
     }
 
     /// The same project with diagram files loaded: version 1 files (qualified names) are rewritten by
@@ -810,7 +827,7 @@ impl Project {
                 text: text.clone(),
             });
         }
-        Project::new(&files, &self.sidecar)
+        Project::new(&files, &self.sidecar).with_dependencies(self.dependencies.clone())
     }
 
     pub fn doc_by_uri(&self, uri: &str) -> Option<&Doc> {

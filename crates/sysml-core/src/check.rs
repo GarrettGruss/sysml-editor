@@ -239,6 +239,7 @@ pub fn check_project(p: &Project, only: Option<&[String]>, dodaf: bool) -> Vec<P
             walk_inherited(p, &r, d, root, &mut out);
         }
     }
+    shadow_problems(p, only, &mut out);
     if dodaf {
         dodaf_problems(p, only, &mut out);
     }
@@ -246,6 +247,55 @@ pub fn check_project(p: &Project, only: Option<&[String]>, dodaf: bool) -> Vec<P
         (&a.file, a.line, a.column, &a.code).cmp(&(&b.file, b.line, b.column, &b.code))
     });
     out
+}
+
+/// A workspace package with the name of a dependency package makes the names of both ambiguous.
+fn shadow_problems(p: &Project, only: Option<&[String]>, out: &mut Vec<Problem>) {
+    let mut dep_roots: Vec<(String, String)> = Vec::new();
+    for f in &p.dependencies {
+        let Some(slot) = p.ws.slot_of(&f.uri) else {
+            continue;
+        };
+        for r in p.ws.doc_roots(slot) {
+            let e = p.el(r);
+            if e.kind == "package" {
+                if let Some(n) = &e.name {
+                    dep_roots.push((n.clone(), f.file.clone()));
+                }
+            }
+        }
+    }
+    if dep_roots.is_empty() {
+        return;
+    }
+    for d in &p.docs {
+        if only.is_some_and(|o| !o.contains(&d.file)) {
+            continue;
+        }
+        for r in p.ws.doc_roots(d.slot) {
+            let e = p.el(r);
+            let Some(n) = &e.name else { continue };
+            if e.kind != "package" {
+                continue;
+            }
+            if let Some((_, from)) = dep_roots.iter().find(|(dn, _)| dn == n) {
+                let s = e.name_span.unwrap_or(e.span);
+                out.push(Problem {
+                    file: d.file.clone(),
+                    line: s.start_pos.line,
+                    column: s.start_pos.column,
+                    end_line: s.end_pos.line,
+                    end_column: s.end_pos.column,
+                    severity: Severity::Warning,
+                    code: "dependency-shadowed".into(),
+                    message: format!(
+                        "package '{n}' has the name of a package of the dependency file '{from}', so names from both are ambiguous"
+                    ),
+                    hint: "rename or remove the workspace package, or remove the dependency from sysml.toml".into(),
+                });
+            }
+        }
+    }
 }
 
 type Pos = (String, u32, u32, u32, u32);

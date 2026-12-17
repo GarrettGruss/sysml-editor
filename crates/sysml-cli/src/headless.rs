@@ -11,6 +11,25 @@ use sysml_core::ids::{reconcile, Ambiguity, FileInput, Sidecar};
 use sysml_core::model::ElementTree;
 use sysml_core::parser::{parse_with, Dialect};
 
+static LIBRARY_PATHS: std::sync::OnceLock<Vec<PathBuf>> = std::sync::OnceLock::new();
+
+/// The `--library-path` folders, used to find path and library dependencies.
+pub fn set_library_paths(paths: Vec<PathBuf>) {
+    let _ = LIBRARY_PATHS.set(paths);
+}
+
+/// Source files of the manifest dependencies of the project at or above `ws`.
+pub fn dependency_files(ws: &Path) -> Vec<SourceFile> {
+    let Some(root) = sysml_core::project::find_project_root(ws) else {
+        return Vec::new();
+    };
+    let Some(m) = sysml_core::project::load_project(&root).and_then(|p| p.manifest) else {
+        return Vec::new();
+    };
+    let lib = LIBRARY_PATHS.get().map(Vec::as_slice).unwrap_or(&[]);
+    sysml_core::dependencies::dependency_sources(&root, &m, lib)
+}
+
 pub struct Headless {
     pub root: PathBuf,
     pub project: Project,
@@ -184,7 +203,9 @@ pub fn load_with(
             diagrams.push(LoadedDiagram::new(uri_of(&p), t));
         }
     }
-    let project = Project::new(&files, &r.sidecar).with_diagrams(diagrams);
+    let project = Project::new(&files, &r.sidecar)
+        .with_diagrams(diagrams)
+        .with_dependencies(dependency_files(&root));
     Ok(Headless {
         root,
         project,
@@ -207,7 +228,7 @@ pub fn line_col(text: &str, offset: usize) -> (usize, usize) {
     (line, text[start..o].encode_utf16().count())
 }
 
-fn range_json(text: &str, s: usize, e: usize) -> Value {
+pub fn range_json(text: &str, s: usize, e: usize) -> Value {
     let (sl, sc) = line_col(text, s);
     let (el, ec) = line_col(text, e);
     json!({"start": {"line": sl, "character": sc}, "end": {"line": el, "character": ec}})

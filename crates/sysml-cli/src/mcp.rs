@@ -506,7 +506,9 @@ fn headless_call(ws: &Path, trusted: bool, name: &str, args: &Value) -> Reply {
         ));
     }
     let files = load_files(ws);
-    let project = Project::new(&files, &load_sidecar(ws)).with_diagrams(load_diagrams(ws));
+    let project = Project::new(&files, &load_sidecar(ws))
+        .with_diagrams(load_diagrams(ws))
+        .with_dependencies(crate::headless::dependency_files(ws));
     let ctx = ToolContext {
         project: &project,
         trusted,
@@ -576,7 +578,8 @@ fn apply_plan(ws: &Path, project: &Project, plan: &Plan) -> Result<(), String> {
     }
     // IDs: reconcile the new texts against the sidecar the call used, then save it.
     let files = load_files(ws);
-    let after = Project::new(&files, project.sidecar());
+    let after =
+        Project::new(&files, project.sidecar()).with_dependencies(project.dependencies.clone());
     after
         .sidecar()
         .save(&Sidecar::path_for(ws))

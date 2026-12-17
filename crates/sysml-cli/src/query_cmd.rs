@@ -82,6 +82,45 @@ pub fn run(
             }
         }
     }
+    // Dependency elements have no stable ID; they are found by name, kind and qualified name.
+    if id.is_none() {
+        for f in &h.project.dependencies {
+            let Some(slot) = h.project.ws.slot_of(&f.uri) else {
+                continue;
+            };
+            for e in &h.project.ws.tree(slot).elements {
+                let Some(eq) = &e.qualified_name else {
+                    continue;
+                };
+                if qn.is_some_and(|q| eq != q) {
+                    continue;
+                }
+                if let Some(p) = &pat {
+                    let n: Vec<char> = e.name.clone().unwrap_or_default().chars().collect();
+                    if e.name.is_none() || !glob(p, &n) {
+                        continue;
+                    }
+                }
+                if let Some(k) = &want_kind {
+                    if *k != norm(&headless::kind_name(e)) && *k != norm(&e.kind) {
+                        continue;
+                    }
+                }
+                total += 1;
+                if matches.len() < limit {
+                    matches.push(json!({
+                        "id": format!("qn:{eq}"),
+                        "kind": headless::kind_name(e),
+                        "name": e.name,
+                        "qualifiedName": eq,
+                        "file": f.file,
+                        "dependency": true,
+                        "range": headless::range_json(&f.text, e.span.start, e.span.end),
+                    }));
+                }
+            }
+        }
+    }
     let truncated = total > matches.len();
     let mut lines: Vec<String> = matches
         .iter()
