@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "EmergencyDispatch::SystemExchanges",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::SystemExchanges"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::SystemExchanges::callHandling",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::SystemExchanges::dispatch",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::SystemExchanges::terminal",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e3",
+      "ref": "EmergencyDispatch::SystemExchanges::incidentFlow",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "EmergencyDispatch::SystemExchanges::orderFlow",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "EmergencyDispatch::SystemExchanges::statusFlow",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "dodaf": true
+}

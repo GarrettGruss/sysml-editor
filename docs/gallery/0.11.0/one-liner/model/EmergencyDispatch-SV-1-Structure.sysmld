@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "EmergencyDispatch",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::EmergencyDispatchSystem"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::CallHandlingSystem"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::DispatchSystem"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::ResponderTerminal"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::SystemExchanges"
+    }
+  ],
+  "edges": [],
+  "dodaf": true
+}
