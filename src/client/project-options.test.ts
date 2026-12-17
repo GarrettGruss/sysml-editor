@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initializationOptions, resolveLibraryPaths } from "./project-options.js";
+import { workspaceUris } from "../tree/tree-model.js";
+import { rootCandidates } from "../dodaf/command-flow.js";
+import { ServerIndex, type ServerDocumentDto } from "./server-index.js";
+import { isDependencyUri, affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initializationOptions, resolveLibraryPaths } from "./project-options.js";
 
 describe("project options", () => {
   it("passes exclude, library paths, bundled folders and noProject to the server", () => {
@@ -26,5 +29,45 @@ describe("project options", () => {
   it("builds the init arguments", () => {
     expect(initArgs("/p", "n", true)).toEqual(["init", "/p", "--name", "n", "--from-folder"]);
     expect(initArgs("/p", "", false)).toEqual(["init", "/p"]);
+  });
+});
+
+describe("dependency documents in the extension index (#704)", () => {
+  const rng = { start: { offset: 0, line: 0, column: 0 }, end: { offset: 1, line: 0, column: 0 } };
+  const pkg = (uri: string): ServerDocumentDto => ({ uri, library: false, text: "package DoDAF {}", errors: [], roots: [0], elements: [{
+    kind: "package", isDefinition: false, isUsage: false, isReference: false, name: "DoDAF", shortName: null, nameImplicit: false, qualifiedName: "DoDAF", owner: null, members: [],
+    types: [], typeNames: [], typeConjugated: [], payloadTypes: [], specializes: [], subsets: [], redefines: [], references: [], ends: [], multiplicity: null, direction: null,
+    visibility: null, aliasFor: null, importInfo: null, documentation: null, range: rng, nameRange: null, shortNameRange: null, bodyRange: null, expressionRefs: [], scopeNames: [], resolved: {},
+  }] } as ServerDocumentDto);
+  const find = async (uri: string, include: (k: string) => boolean) => {
+    const ix = new ServerIndex({ request: <T,>() => Promise.resolve({ revision: 1, documents: [pkg(uri)], missing: [] } as T), onChanged: () => () => undefined }, { key: (u) => u, include });
+    await ix.ready;
+    return ix.findByQualifiedName("DoDAF").some((e) => e.kind === "package");
+  };
+  // The workspace filter: only file: documents inside the workspace (the old behaviour refused the dependency package).
+  const workspaceOnly = (k: string) => k.startsWith("file:///w/");
+  const withDeps = (k: string) => workspaceOnly(k) || isDependencyUri(k, !k.startsWith("file:///w/") ? false : true);
+  it("keeps bundled and out-of-workspace dependency files", async () => {
+    for (const uri of ["sysml-dependency:///dodaf/DoDAF.sysml", "file:///home/u/.vscode/extensions/x/dist/resources/dodaf/DoDAF.sysml"]) {
+      expect(await find(uri, workspaceOnly)).toBe(false);
+      expect(await find(uri, withDeps)).toBe(true);
+    }
+  });
+  it("does not widen the filter for workspace files", () => {
+    expect(isDependencyUri("file:///w/a.sysml", true)).toBe(false);
+    expect(isDependencyUri("file:///x/a.txt", false)).toBe(false);
+  });
+  it("marks dependency documents read-only and keeps them out of the workspace listings", async () => {
+    const dep = "sysml-dependency:///dodaf/DoDAF.sysml";
+    const ws = "file:///w/m.sysml";
+    const ix = new ServerIndex({ request: <T,>() => Promise.resolve({ revision: 1, documents: [pkg(dep), { ...pkg(ws), elements: [{ ...pkg(ws).elements[0]!, name: "M", qualifiedName: "M" }] }], missing: [] } as T), onChanged: () => () => undefined },
+      { key: (u) => u, include: withDeps, dependency: (k) => isDependencyUri(k, k.startsWith("file:///w/")), readDisk: (k) => { if (k.startsWith("sysml-dependency:")) throw new Error("read " + k); return Promise.resolve(undefined); } });
+    await ix.ready;
+    expect(ix.isReadOnly(dep)).toBe(true);
+    expect(ix.isReadOnly(ws)).toBe(false);
+    expect(ix.findByQualifiedName("DoDAF")).toHaveLength(1);
+    expect(workspaceUris(ix)).toEqual([ws]);
+    expect(rootCandidates(ix)).toEqual(["M"]);
+    await ix.settled(200, true);
   });
 });

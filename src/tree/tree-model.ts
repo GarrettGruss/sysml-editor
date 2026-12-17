@@ -95,7 +95,8 @@ function makeId(uri: string, path: string[]): string {
 }
 
 export function workspaceUris(index: ModelReader): string[] {
-  return index.uris().filter((u) => !isLibraryUri(u)).sort();
+  // Read-only documents (the standard library, manifest dependencies) are not workspace content.
+  return index.uris().filter((u) => !isLibraryUri(u) && !index.isReadOnly(u)).sort();
 }
 
 /** Path segment of the placeholder root for a file that never parsed cleanly. */
