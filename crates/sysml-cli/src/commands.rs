@@ -16,6 +16,7 @@ pub struct Outcome {
 }
 
 pub fn run(cli: &Cli) -> i32 {
+    crate::headless::set_library_paths(cli.library_path.clone());
     let given = cli.workspace.clone().unwrap_or_else(|| PathBuf::from("."));
     let ws = crate::project_cmd::project_root(&given, cli.no_project);
     // Relative FILE arguments stay relative to the folder as given (the cwd or --project),

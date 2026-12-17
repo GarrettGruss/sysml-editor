@@ -544,3 +544,67 @@ fn import_rejects_unsafe_paths_and_bad_checksums_and_reports_unsupported() {
     assert_eq!(v["diagnostics"][0]["code"], "kpar-unsupported-format");
     assert!(!t.join("fmt/m.xmi").exists());
 }
+
+// ------------------------------------------------------------- bundled dependency resolution (#704)
+
+const DEP_MODEL: &str =
+    "package Arch {\n  private import DoDAF::*;\n  #Capability part def Respond;\n}\n";
+
+fn dodaf_app(tag: &str) -> Tmp {
+    let t = app(
+        tag,
+        "[project]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\ndodaf = \"*\"\n",
+    );
+    fs::write(t.join("model.sysml"), DEP_MODEL).unwrap();
+    t
+}
+
+#[test]
+fn dependency_packages_resolve_in_check_query_and_dodaf_generate() {
+    let t = dodaf_app("dep-resolve");
+    let (c, v, _) = run(&t.0, &["check", "--strict"]);
+    let diags = v["diagnostics"].to_string();
+    assert_eq!(c, 0, "{v}");
+    assert!(!diags.contains("unresolved-name"), "{diags}");
+    let (_, v, _) = run(&t.0, &["check", "--dodaf"]);
+    assert!(
+        !v["diagnostics"].to_string().contains("library-missing"),
+        "{v}"
+    );
+    let (_, v, _) = run(&t.0, &["query", "--name", "Capability"]);
+    assert_eq!(
+        v["data"]["matches"][0]["qualifiedName"], "DoDAF::Capability",
+        "{v}"
+    );
+    let out = sysml(&t.0)
+        .args([
+            "tool",
+            "sysml_dodaf_generate",
+            "--args",
+            "{\"root\":\"Arch\"}",
+            "--format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(!text.contains("not in the model"), "{text}");
+}
+
+#[test]
+fn workspace_package_shadowing_a_dependency_is_reported() {
+    let t = dodaf_app("dep-shadow");
+    fs::write(
+        t.join("DoDAF.sysml"),
+        "package DoDAF {\n  metadata def Capability;\n}\n",
+    )
+    .unwrap();
+    let (c, v, _) = run(&t.0, &["check"]);
+    assert_eq!(c, 0, "{v}");
+    let d = v["diagnostics"].as_array().unwrap();
+    assert!(
+        d.iter()
+            .any(|x| x["code"] == "dependency-shadowed" && x["severity"] == "warning"),
+        "{v}"
+    );
+}

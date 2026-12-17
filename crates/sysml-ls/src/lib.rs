@@ -859,6 +859,50 @@ impl Server {
         found
     }
 
+    /// Split model files into the project's own and its dependencies' (files outside every root:
+    /// bundled and outside path or library folders), so tools resolve names in dependencies but
+    /// never edit them or give them IDs. A bundled dependency the client gave no folder for is
+    /// added from the text built into the core, as the headless CLI does.
+    pub(crate) fn split_dependencies(
+        &self,
+        files: Vec<sysml_core::edit::SourceFile>,
+    ) -> (
+        Vec<sysml_core::edit::SourceFile>,
+        Vec<sysml_core::edit::SourceFile>,
+    ) {
+        let (deps, own): (Vec<_>, Vec<_>) = files.into_iter().partition(|f| {
+            !self.roots.is_empty()
+                && url::Url::parse(&f.uri)
+                    .ok()
+                    .and_then(|u| u.to_file_path().ok())
+                    .is_some_and(|p| !self.roots.iter().any(|r| path_under(&p, r)))
+        });
+        let mut deps = deps;
+        let mut seen = HashSet::new();
+        for p in &self.projects {
+            for pkg in &p.resolution.packages {
+                if pkg.root.is_none()
+                    && pkg.source == sysml_core::resolver::PackageSource::Bundled
+                    && !self.bundled.contains_key(&pkg.name)
+                    && seen.insert(pkg.name.clone())
+                {
+                    for (file, text) in sysml_core::dependencies::bundled_files(&pkg.name) {
+                        deps.push(sysml_core::edit::SourceFile {
+                            uri: format!(
+                                "{}{}/{file}",
+                                sysml_core::dependencies::BUNDLED_URI_PREFIX,
+                                pkg.name
+                            ),
+                            file: format!("{}/{file}", pkg.name),
+                            text: text.to_string(),
+                        });
+                    }
+                }
+            }
+        }
+        (own, deps)
+    }
+
     /// Whether `p` lies in the folder of a path or library dependency of some project.
     fn in_dependency(&self, p: &Path) -> bool {
         self.projects.iter().any(|ps| {
@@ -1281,8 +1325,10 @@ impl Server {
             .into_iter()
             .map(|(uri, text)| sysml_core::edit::LoadedDiagram::new(uri, text))
             .collect();
-        let project =
-            sysml_core::edit::Project::new(&files, self.ids.sidecar()).with_diagrams(diagrams);
+        let (files, deps) = self.split_dependencies(files);
+        let project = sysml_core::edit::Project::new(&files, self.ids.sidecar())
+            .with_dependencies(deps)
+            .with_diagrams(diagrams);
         let ctx = sysml_core::tools::ToolContext {
             project: &project,
             trusted,

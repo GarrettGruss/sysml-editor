@@ -5,6 +5,7 @@ pub mod assist;
 pub mod cache;
 pub mod check;
 pub mod cst;
+pub mod dependencies;
 pub mod diagram;
 pub mod edit;
 pub mod engine;
