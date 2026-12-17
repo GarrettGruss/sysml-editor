@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "EmergencyDispatch::OperationalExchanges",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::OperationalExchanges"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::OperationalExchanges::caller",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::OperationalExchanges::callTaker",
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::OperationalExchanges::dispatcher",
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::OperationalExchanges::responder",
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "EmergencyDispatch::OperationalExchanges",
+        "kind": "connect",
+        "ends": [
+          "caller",
+          "callTaker"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "EmergencyDispatch::OperationalExchanges",
+        "kind": "connect",
+        "ends": [
+          "callTaker",
+          "dispatcher"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "EmergencyDispatch::OperationalExchanges",
+        "kind": "connect",
+        "ends": [
+          "dispatcher",
+          "responder"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    }
+  ],
+  "dodaf": true
+}
