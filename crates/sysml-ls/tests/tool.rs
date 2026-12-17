@@ -172,3 +172,47 @@ fn read_tool_has_no_plan() {
     assert_eq!(echo["needsEditor"], false);
     c.stop();
 }
+
+#[test]
+fn bundled_dependency_resolves_for_tools_but_is_not_editable() {
+    // #704: no bundledLibraries folder from the client, so the core's built-in text is used.
+    let dir = tmp("tdep");
+    std::fs::write(
+        dir.join("sysml.toml"),
+        "[project]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\ndodaf = \"*\"\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("model.sysml"),
+        "package Arch {\n  private import DoDAF::*;\n  #Capability part def Respond;\n}\n",
+    )
+    .unwrap();
+    let mut c = Client::start(&dir);
+    let r = c.request(
+        "sysml/tool",
+        json!({"name": "sysml_get_element", "arguments": {"qualifiedName": "DoDAF::Capability"}}),
+    );
+    assert_eq!(r["isError"], false, "{}", r["text"]);
+    let r = c.request(
+        "sysml/tool",
+        json!({"name": "sysml_dodaf_generate", "arguments": {"root": "Arch"}, "trusted": true}),
+    );
+    assert!(
+        !r["text"]
+            .as_str()
+            .unwrap_or("")
+            .contains("not in the model"),
+        "{}",
+        r["text"]
+    );
+    let r = c.request(
+        "sysml/tool",
+        json!({"name": "sysml_rename_element", "arguments": {"element": "DoDAF::Capability", "newName": "X"}, "trusted": true}),
+    );
+    let plan = r["plan"].to_string();
+    assert!(
+        r["isError"] == true || !plan.contains("sysml-dependency"),
+        "{r}"
+    );
+    c.stop();
+}

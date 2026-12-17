@@ -124,11 +124,14 @@ fn resolve_names(
 /// changed file, relative to the text the request started from.
 fn plan_all(
     files: &[SourceFile],
+    deps: &[SourceFile],
     sidecar: &sysml_core::ids::Sidecar,
     diagrams: Vec<LoadedDiagram>,
     ops: &[Op],
 ) -> sysml_core::edit::PlanResult {
-    let first = Project::new(files, sidecar).with_diagrams(diagrams.clone());
+    let first = Project::new(files, sidecar)
+        .with_dependencies(deps.to_vec())
+        .with_diagrams(diagrams.clone());
     if let [op] = ops {
         return first.plan(op);
     }
@@ -155,7 +158,9 @@ fn plan_all(
                         .unwrap_or_default(),
                 })
                 .collect();
-            project = Project::new(&now, sidecar).with_diagrams(diags.clone());
+            project = Project::new(&now, sidecar)
+                .with_dependencies(deps.to_vec())
+                .with_diagrams(diags.clone());
         }
         let p = project.plan(op)?;
         let mut by_uri: Vec<(String, Vec<&sysml_core::edit::TextEdit>)> = Vec::new();
@@ -368,7 +373,10 @@ impl Server {
     /// The project the request works on.
     fn project_of(&self, params: &Value) -> Project {
         let (files, diagrams) = self.inputs_of(params);
-        Project::new(&files, self.ids.sidecar()).with_diagrams(diagrams)
+        let (files, deps) = self.split_dependencies(files);
+        Project::new(&files, self.ids.sidecar())
+            .with_dependencies(deps)
+            .with_diagrams(diagrams)
     }
 
     /// `model/preview`: read-only reports of the planner. `{kind: "findReplace", options}` is the list of
@@ -556,8 +564,11 @@ impl Server {
             .collect::<Result<_, _>>()
             .map_err(|e| (ErrorCode::InvalidParams, format!("invalid intent: {e}")))?;
         let (files, diagrams) = self.inputs_of(params);
-        let project = Project::new(&files, self.ids.sidecar()).with_diagrams(diagrams.clone());
-        match plan_all(&files, self.ids.sidecar(), diagrams, &ops) {
+        let (files, deps) = self.split_dependencies(files);
+        let project = Project::new(&files, self.ids.sidecar())
+            .with_dependencies(deps.clone())
+            .with_diagrams(diagrams.clone());
+        match plan_all(&files, &deps, self.ids.sidecar(), diagrams, &ops) {
             Err(r) => Ok(json!({"refused": r.refused})),
             Ok(plan) => {
                 if let Some(why) = self.stale_reason(params, &plan) {
