@@ -16,7 +16,7 @@ export function registerRequirementsCommands(deps: { model: WorkspaceModel; /** 
   const pickPackage = async (): Promise<RequirementsScope | undefined> => {
     await ready();
     const pkgs: { label: string; description: string; qn: string }[] = [];
-    for (const u of readIndex().uris().filter((x) => !isLibraryUri(x)).sort()) {
+    for (const u of readIndex().uris().filter((x) => !isLibraryUri(x) && !readIndex().isReadOnly(x)).sort()) {
       const walk = (e: import("../model/index.js").Element) => {
         if (e.kind === "package" && e.qualifiedName !== undefined) pkgs.push({ label: e.qualifiedName, description: vscode.workspace.asRelativePath(vscode.Uri.parse(u)), qn: e.qualifiedName });
         e.members.forEach(walk);

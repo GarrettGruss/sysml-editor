@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { workspaceUris } from "../tree/tree-model.js";
+import { rootCandidates } from "../dodaf/command-flow.js";
 import { ServerIndex, type ServerDocumentDto } from "./server-index.js";
 import { isDependencyUri, affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initializationOptions, resolveLibraryPaths } from "./project-options.js";
 
@@ -54,5 +56,18 @@ describe("dependency documents in the extension index (#704)", () => {
   it("does not widen the filter for workspace files", () => {
     expect(isDependencyUri("file:///w/a.sysml", true)).toBe(false);
     expect(isDependencyUri("file:///x/a.txt", false)).toBe(false);
+  });
+  it("marks dependency documents read-only and keeps them out of the workspace listings", async () => {
+    const dep = "sysml-dependency:///dodaf/DoDAF.sysml";
+    const ws = "file:///w/m.sysml";
+    const ix = new ServerIndex({ request: <T,>() => Promise.resolve({ revision: 1, documents: [pkg(dep), { ...pkg(ws), elements: [{ ...pkg(ws).elements[0]!, name: "M", qualifiedName: "M" }] }], missing: [] } as T), onChanged: () => () => undefined },
+      { key: (u) => u, include: withDeps, dependency: (k) => isDependencyUri(k, k.startsWith("file:///w/")), readDisk: (k) => { if (k.startsWith("sysml-dependency:")) throw new Error("read " + k); return Promise.resolve(undefined); } });
+    await ix.ready;
+    expect(ix.isReadOnly(dep)).toBe(true);
+    expect(ix.isReadOnly(ws)).toBe(false);
+    expect(ix.findByQualifiedName("DoDAF")).toHaveLength(1);
+    expect(workspaceUris(ix)).toEqual([ws]);
+    expect(rootCandidates(ix)).toEqual(["M"]);
+    await ix.settled(200, true);
   });
 });
