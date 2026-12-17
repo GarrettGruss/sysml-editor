@@ -63,3 +63,13 @@ export function dependencyFolders(r: ProjectsReply | undefined): string[] {
 export function initArgs(dir: string, name: string, fromFolder: boolean): string[] {
   return ["init", dir, ...(name ? ["--name", name] : []), ...(fromFolder ? ["--from-folder"] : [])];
 }
+
+/**
+ * Whether a document the server reports is a manifest dependency (bundled `sysml-dependency:` text, or a model file outside
+ * every workspace folder such as the shipped `dodaf` folder or a path dependency). The extension's index keeps these, read-only,
+ * so name lookup and DoDAF tags resolve; the workspace filters (`sysml.exclude`, hidden folders) do not apply to them.
+ */
+export function isDependencyUri(uri: string, inWorkspace: boolean): boolean {
+  if (uri.startsWith("sysml-dependency:")) return true;
+  return uri.startsWith("file:") && !inWorkspace && /\.(sysml|kerml)$/i.test(uri);
+}
