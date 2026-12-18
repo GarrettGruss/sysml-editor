@@ -6,7 +6,7 @@ pub mod allocate;
 pub mod check;
 pub mod config;
 pub mod extract;
-pub mod glob;
+pub use sysml_core::glob;
 pub mod ids;
 pub mod library;
 pub mod model;

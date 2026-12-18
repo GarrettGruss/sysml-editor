@@ -8,6 +8,7 @@ import { dodafNames } from "../dodaf/tables/common.js";
 import type { DiagramDocument, DiagramKind, DiagramNode, EdgeSnaps, ElementReference, LabelLayout, Point } from "./format.js";
 import type { Resolution } from "./resolve.js";
 import { endElement, relationOf } from "./relations.js";
+import { allocationLines, type IdResolver } from "./allocation-lines.js";
 import { nestFamily } from "../edit/nest.js";
 import { unescapeTerminator } from "../edit/comment.js";
 import { DOC_SHAPES } from "./authoring.js";
@@ -387,7 +388,7 @@ function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader): M
 }
 
 /** `readOnly` tells why an element's document must not be edited (see `ModelService.blockedReason`). */
-export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution, index: ModelReader, readOnly?: (uri: string) => string | undefined): ViewModel {
+export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution, index: ModelReader, readOnly?: (uri: string) => string | undefined, elementOfId?: IdResolver): ViewModel {
   // An applied aspect (D49) shows only the nodes it lists, and the lines among them.
   const doc = visibleDocument(fullDoc);
   const nodeOfElement = new Map<Element, string>();
@@ -643,6 +644,8 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
         // A line into the container that already holds the source would run along its frame, so it is not drawn.
         if (a !== undefined && b !== undefined && !inside(a, b) && !inside(b, a)) add("allocation", a, b, "«allocate»");
       }
+      // `@Allocation` records keyed by element ID (D176, #731): a line from the source to the target, or to each drawn part whose @CodeRef path matches the glob.
+      if (elementOfId) for (const [a, b] of allocationLines(index, allocations, nodeOfElement, elementOfId)) add("allocation", a, b, "«allocate»");
     }
     for (const [el, id] of general ? nodeOfElement : []) {
       const nodeParent = byId.get(id)?.parent;

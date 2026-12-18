@@ -6,6 +6,7 @@ import { reconcile } from "./reconcile.js";
 import { resolveDiagram } from "./resolve.js";
 import { DiagramState, applyLayout, decideSave, followRename, hashViewModel, noteExternalChange, refresh, validBox } from "./session.js";
 import { buildViewModel } from "./view-model.js";
+import { idResolverFromSidecar } from "./allocation-lines.js";
 
 const dir = new URL("../../test/fixtures/workspace-basic/", import.meta.url);
 const read = (n: string) => readFileSync(new URL(n, dir), "utf8");
@@ -448,3 +449,37 @@ describe("derived allocation and subsetting edges (#449)", () => {
   });
 });
 
+
+describe("derived allocation lines from @Allocation records (#731)", () => {
+  const sidecar = JSON.stringify({ version: 1, elements: {
+    e_fn: { path: ["e_l", "Fn"] }, e_l: { path: ["L"] }, e_ph: { path: ["Ph"] },
+    e_m1: { path: ["e_ph", "m1"] }, e_m2: { path: ["e_ph", "m2"] }, e_m3: { path: ["e_ph", "m3"] },
+  } });
+  const model = (alloc: string): ModelIndex => {
+    const ix = new ModelIndex();
+    ix.setDocument("file:///m.sysml", `package L { part def Fn; }
+package Ph { part m1 { @CodeRef { path = "src/a/x.rs"; } } part m2 { @CodeRef { path = "src/a/y.rs"; } } part m3 { @CodeRef { path = "lib/z.rs"; } } }
+package A { ${alloc} }`);
+    return ix;
+  };
+  const lines = (alloc: string, refs: string[]): string[] => {
+    const ix = model(alloc);
+    const doc: DiagramDocument = { version: 1, kind: "general", root: "L", sources: ["m.sysml"], nodes: refs.map((ref, i) => ({ id: `n${i}`, ref })), edges: [] };
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix, undefined, idResolverFromSidecar(sidecar, ix));
+    return vm.edges.filter((e) => e.style === "allocation").map((e) => `${e.source}->${e.target}${e.derived ? "" : " stored"} ${e.label}`);
+  };
+  const rec = (tail: string, n = "a1") => `allocation ${n} { @Allocation { source = "e_fn"; ${tail} } }`;
+  it("single target", () => {
+    expect(lines(rec('target = "e_m1";'), ["L::Fn", "Ph::m1"])).toEqual(["n0->n1 «allocate»"]);
+  });
+  it("several targets", () => {
+    expect(lines(rec('target = "e_m1";') + rec('target = "e_m2";', "a2"), ["L::Fn", "Ph::m1", "Ph::m2"])).toEqual(["n0->n1 «allocate»", "n0->n2 «allocate»"]);
+  });
+  it("glob: each drawn part whose CodeRef path matches", () => {
+    expect(lines(rec('targetGlob = "src/**";'), ["L::Fn", "Ph::m1", "Ph::m2", "Ph::m3"])).toEqual(["n0->n1 «allocate»", "n0->n2 «allocate»"]);
+  });
+  it("only one end drawn gives no line", () => {
+    expect(lines(rec('target = "e_m1";'), ["L::Fn"])).toEqual([]);
+    expect(lines(rec('targetGlob = "src/**";'), ["L::Fn", "Ph::m3"])).toEqual([]);
+  });
+});

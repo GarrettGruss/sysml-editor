@@ -961,6 +961,7 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                 }
                 false
             };
+            let allocations_of_records = allocations.clone();
             for m in allocations {
                 let ends = &p.ws.el(m).ends;
                 if ends.len() < 2 {
@@ -975,6 +976,43 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                 if let (Some(a), Some(b)) = (at(&ends[0]), at(&ends[1])) {
                     if !inside(&a, &b) && !inside(&b, &a) {
                         add(&mut vm.edges, "allocation", &a, &b);
+                    }
+                }
+            }
+            // `@Allocation { source; target | targetGlob; }` records (D176): a line from the source
+            // to the target, or to each physical part drawn whose `@CodeRef` path matches the glob.
+            let text_of = |e: Eid| -> Option<&str> {
+                let d = p.doc_of(e)?;
+                let sp = &p.ws.el(e).span;
+                d.text.get(sp.start..sp.end)
+            };
+            let mut code_paths: Vec<(String, String)> = Vec::new();
+            for (el, id) in &order {
+                let Some(e) = el.el() else { continue };
+                if bm::eff_kind(p.ws.el(e)) == "part" {
+                    if let Some(path) = text_of(e).and_then(crate::alloc_record::code_ref_path) {
+                        code_paths.push((id.clone(), path));
+                    }
+                }
+            }
+            for m in allocations_of_records {
+                let Some(rec) = text_of(m).and_then(crate::alloc_record::record_in) else {
+                    continue;
+                };
+                let node = |id: &str| {
+                    p.eid_of_id(id)
+                        .and_then(|x| node_of.get(&N::El(x)).cloned())
+                };
+                let Some(a) = node(&rec.source) else { continue };
+                if let Some(t) = rec.target.as_deref() {
+                    if let Some(b) = node(t) {
+                        add(&mut vm.edges, "allocation", &a, &b);
+                    }
+                } else if let Some(g) = rec.target_glob.as_deref() {
+                    for (b, path) in &code_paths {
+                        if crate::glob::glob_match(g, path) {
+                            add(&mut vm.edges, "allocation", &a, b);
+                        }
                     }
                 }
             }
