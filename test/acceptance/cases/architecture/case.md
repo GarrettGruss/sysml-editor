@@ -40,16 +40,23 @@ Behaviour (user flows)
 Traceability
 - every function is performed by exactly one component; every flow step names a function
 - every CLI command, MCP tool and VS Code command traces to the function that implements it
-- requirements: the architecture constraints of `CLAUDE.md` and one requirement per capability area in `openspec/specs/`, each satisfied by a component
+- the architecture constraints of `CLAUDE.md` as requirements, each satisfied by a component
 - `sysml physical check --project architecture`: 0 errors, `untraced = "error"`; the only warnings allowed are the 4 `physical-allocation-glob-empty` ones for build functions whose code is not TypeScript, Rust or Python (`esbuild.mjs`, `cli/build.mjs`, `install.sh`, a workflow step), until #729 lands in v0.13.0
 - `sysml check --strict --project architecture`: 0 errors, 0 warnings
 
+Requirements (decomposition and satisfaction)
+- source: every requirement in `openspec/specs/*/spec.md`, plus the delta specs of the changes not yet archived (`openspec/changes/*/specs/`, with ADDED, MODIFIED, REMOVED and RENAMED applied); each OpenSpec requirement appears exactly once
+- decomposition: one capability requirement per capability (its text is the spec's Purpose) → one requirement per `### Requirement:` (its text is the requirement statement, SHALL kept) → one acceptance-criterion requirement per `#### Scenario:` (its text is the WHEN/THEN); each has an ID as short name (`<CAP>-NN`, `<CAP>-NN.k`) and a reference to its source (spec path and requirement title)
+- status: a requirement whose change is not implemented yet (open tasks, or no code) is marked proposed with the change named, and needs no satisfy link
+- satisfaction: every implemented requirement is satisfied (`satisfy ... by ...`) by the leaf components, or the subsystem for a cross-cutting requirement (with the reason in a comment), whose code implements it; acceptance criteria are covered through their parent
+- requirements document per capability (Markdown, from the requirements document tool) and a satisfaction matrix (requirement × satisfying component) in the gallery
+
 Diagrams (`.sysmld` with SVG in the gallery)
-- context; one per decomposition level (system, each subsystem); interface overview per surface (CLI, MCP, VS Code, LSP); one per user flow; the three state machines; allocation overviews
+- context; one per decomposition level (system, each subsystem); interface overview per surface (CLI, MCP, VS Code, LSP); one per user flow; the three state machines; allocation overviews; one requirements tree per capability; one satisfaction view per subsystem (requirements to the components that satisfy them)
 
 ## Grading
 
-The grader builds its own inventory from the code (not from the builders' notes) and reports, per must-contain group, found / partly / missing with element paths, plus coverage counts (for example "CLI commands 31/31", "VS Code commands 88/90"). Scores 0 to 5 with one-line reasons: completeness, traceability (flow → function → component → code), decomposition sanity, interface consistency, diagram readability. No threshold applies; the maintainer reviews the result before the deploy PR is merged.
+The grader builds its own inventory from the code (not from the builders' notes) and reports, per must-contain group, found / partly / missing with element paths, plus coverage counts (for example "CLI commands 31/31", "VS Code commands 88/90", "OpenSpec requirements 290/290", "scenarios 450/450", "implemented requirements satisfied 270/270"). It samples at least 20 requirement texts against the source and 25 satisfy links against the code (correct / coarse / wrong). Scores 0 to 5 with one-line reasons: completeness, traceability (flow → function → component → code), decomposition sanity, interface consistency, diagram readability. No threshold applies; the maintainer reviews the result before the deploy PR is merged.
 
 ## Runs
 
