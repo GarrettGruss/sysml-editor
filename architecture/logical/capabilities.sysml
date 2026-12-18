@@ -1,4 +1,4 @@
-/* Capabilities the SysML Editor gives its users, in plain language (DoDAF CV-2). */
+/* Capabilities the SysML Editor gives its users, in plain language (DoDAF CV-2). Owner: B5. */
 package SysMLEditorCapabilities {
     private import DoDAF::*;
 

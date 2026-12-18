@@ -1,4 +1,4 @@
-/* Logical functions of the SysML Editor. Each is performed by a component in components.sysml. */
+/* Logical functions of the SysML Editor. Each is performed by exactly one component in structure/system.sysml. Owner: B4 (add, refine; never rename or delete an existing function). */
 package SysMLEditorFunctions {
     private import SysMLEditorData::*;
     private import DoDAF::*;
@@ -129,6 +129,245 @@ package SysMLEditorFunctions {
         doc /* Report what the user is looking at: the diagram selection, the tree, requirements and text selections, and which surface was used last. */
         in call : ToolCall;
         out result : ToolResult;
+    }
+
+    /* ---- Core ---- */
+    #SystemFunction action def FormatSource {
+        doc /* Rewrite source text in the canonical layout, keeping comments. */
+        in text : SysmlText;
+        out formatted : SysmlText;
+    }
+    #SystemFunction action def QueryModel {
+        doc /* Find elements by name pattern, qualified name or kind and return their tree and details. */
+        in call : ToolCall;
+        out result : ToolResult;
+    }
+    #SystemFunction action def ReconcileIds {
+        doc /* Give every element a stable ID in the sidecar and keep it across edits, renames and moves. */
+        in model : ModelSnapshot;
+        out ids : ModelSnapshot;
+    }
+    #SystemFunction action def HoldWorkspace {
+        doc /* Load the project files, keep the parsed workspace and re-parse incrementally; cache the snapshot. */
+        in manifest : ProjectManifest;
+        out model : ModelSnapshot;
+    }
+    #SystemFunction action def ProvideEditorAssist {
+        doc /* Answer completion, hover, definition, references, symbol and token queries for the editor. */
+        in request : LspMessage;
+        out response : LspMessage;
+    }
+    #SystemFunction action def AnalyzeImpact {
+        doc /* List what a delete or rename would affect, and the elements related to one element. */
+        in intent : EditIntent;
+        out impact : ToolResult;
+    }
+    #SystemFunction action def FindReplace {
+        doc /* Preview and apply a find and replace over element names and documentation as one edit. */
+        in intent : EditIntent;
+        out plan : EditPlan;
+    }
+    #SystemFunction action def ExportPackage {
+        doc /* Move a package into its own file, rewriting imports. */
+        in intent : EditIntent;
+        out plan : EditPlan;
+    }
+    #SystemFunction action def PlanBehaviorEdit {
+        doc /* Plan edits to states, transitions, actions and use case members. */
+        in intent : EditIntent;
+        out plan : EditPlan;
+    }
+    #SystemFunction action def MigrateDiagram {
+        doc /* Upgrade an older diagram file to the current .sysmld version. */
+        in document : DiagramDocument;
+        out migrated : DiagramDocument;
+    }
+    #SystemFunction action def ResolveDependencies {
+        doc /* Resolve the dependencies of sysml.toml from paths, library folders and bundled libraries, and write sysml.lock. */
+        in manifest : ProjectManifest;
+        out lock : ProjectManifest;
+    }
+    #SystemFunction action def InitProject {
+        doc /* Create a sysml.toml project manifest, optionally inferring the scope from a folder. */
+        in args : ToolCall;
+        out manifest : ProjectManifest;
+    }
+    #SystemFunction action def ExportArchive {
+        doc /* Write a project as a KerML project archive (.kpar), optionally with diagrams. */
+        in manifest : ProjectManifest;
+        out archive : SysmlText;
+    }
+    #SystemFunction action def ImportArchive {
+        doc /* Unpack a .kpar archive into a new folder. */
+        in archive : SysmlText;
+        out text : SysmlText;
+    }
+
+    /* ---- Language server ---- */
+    #SystemFunction action def ShareWorkspaceModel {
+        doc /* Hold one workspace model for every connection of a server process. */
+        in request : LspMessage;
+        out model : ModelSnapshot;
+    }
+    #SystemFunction action def ServePlans {
+        doc /* Answer sysml/plan requests with the edit plan for an intent. */
+        in intent : EditIntent;
+        out plan : EditPlan;
+    }
+    #SystemFunction action def PublishServerEndpoint {
+        doc /* Listen on stdio, a socket or a pipe and publish the live endpoint that the command line discovers. */
+    }
+
+    /* ---- Command line ---- */
+    #SystemFunction action def WriteEnvelope {
+        doc /* Print a command result as text or as the JSON envelope and set the exit code. */
+        in result : ToolResult;
+        out output : ToolResult;
+    }
+    #SystemFunction action def SelectBackend {
+        doc /* Choose a live language server or a headless run on the files on disk. */
+        in args : ToolCall;
+        out backend : ToolCall;
+    }
+
+    /* ---- Physical model ---- */
+    #SystemFunction action def AllocateLogical {
+        doc /* Write or remove an allocation from a logical element to a physical element or folder glob. */
+        in request : ToolCall;
+        out allocations : AllocationFile;
+    }
+    #SystemFunction action def RunPhysicalVerb {
+        doc /* Read the [physical] settings and run extract, check or allocate for the command line and the agent tools. */
+        in request : ToolCall;
+        out report : ToolResult;
+    }
+
+    /* ---- Extension host ---- */
+    #SystemFunction action def ActivateExtension {
+        doc /* Register commands, views, custom editors, the Markdown plugin and the MCP provider when VS Code activates the extension. */
+    }
+    #SystemFunction action def SelectCore {
+        doc /* Choose the Rust or the TypeScript core by the sysml.core setting and find the server binary. */
+    }
+    #SystemFunction action def SuperviseServer {
+        doc /* Start the language server, restart it after a crash and stop it on deactivate. */
+    }
+    #SystemFunction action def ScanWorkspace {
+        doc /* Scan the workspace files in a parse worker and keep documents in step with disk and editors. */
+        in text : SysmlText;
+        out model : ModelSnapshot;
+    }
+    #SystemFunction action def AuthorDiagram {
+        doc /* Create a diagram, add and remove nodes, connect elements and apply aspects, from commands or tools. */
+        in intent : EditIntent;
+        out document : DiagramDocument;
+    }
+    #SystemFunction action def StyleDiagram {
+        doc /* Hide, fade, pin, expose and style diagram nodes, frame and banner; view state only. */
+        in intent : EditIntent;
+        out document : DiagramDocument;
+    }
+    #SystemFunction action def CreateFromTemplate {
+        doc /* Create a new file or element from a template, or add a library folder, from the model tree. */
+        in intent : EditIntent;
+        out plan : EditPlan;
+    }
+    #SystemFunction action def EditProperties {
+        doc /* Show and edit the selected element in the Properties view. */
+        in model : ModelSnapshot;
+        out intent : EditIntent;
+    }
+    #SystemFunction action def SearchModel {
+        doc /* Find elements under a package from the search view and step through the results. */
+        in model : ModelSnapshot;
+        out intent : EditIntent;
+    }
+    #SystemFunction action def GuideUser {
+        doc /* Highlight an element for the tutor and wait until the user acts. */
+        in call : ToolCall;
+        out result : ToolResult;
+    }
+    #SystemFunction action def HighlightElement {
+        doc /* Draw the tutor highlight and callout in a webview. */
+        in call : ToolCall;
+        out result : ToolResult;
+    }
+    #SystemFunction action def AddDoDAFLibrary {
+        doc /* Add the DoDAF library project to the workspace. */
+    }
+    #SystemFunction action def CheckDoDAFPlan {
+        doc /* Report DoDAF plan gaps: missing tags, views and traceability. */
+        in model : ModelSnapshot;
+        out problems : Diagnostic;
+    }
+
+    /* ---- Diagram webview ---- */
+    #SystemFunction action def HandleDiagramGesture {
+        doc /* Turn selection, drag, resize, connect, route, drop, menu and keyboard gestures into diagram edits and edit intents. */
+        in scene : DiagramScene;
+        out intent : EditIntent;
+    }
+    #SystemFunction action def ExportDiagramImage {
+        doc /* Save or copy a diagram as an SVG or PNG image. */
+        in scene : DiagramScene;
+        out image : DiagramScene;
+    }
+
+    /* ---- Requirements editor ---- */
+    #SystemFunction action def BuildRequirementsDocument {
+        doc /* Build the requirements document, with its numbering and annotations, from the model. */
+        in model : ModelSnapshot;
+        out document : MarkdownDocument;
+    }
+    #SystemFunction action def BuildVerificationMatrix {
+        doc /* Build the verification matrix and the configurations table from the model. */
+        in model : ModelSnapshot;
+        out result : ToolResult;
+    }
+    #SystemFunction action def ExportRequirementsMarkdown {
+        doc /* Write the requirements document as Markdown. */
+        in document : MarkdownDocument;
+        out saved : MarkdownDocument;
+    }
+
+    /* ---- Markdown preview ---- */
+    #SystemFunction action def RenderMarkdownDiagram {
+        doc /* Draw the diagram linked from a Markdown file in the preview webview. */
+        in scene : DiagramScene;
+        out shown : DiagramScene;
+    }
+
+    /* ---- MCP ---- */
+    #SystemFunction action def ServeMcpSession {
+        doc /* Run the MCP server loop on stdio: list the tools and forward each call to the tool handlers. */
+        in call : ToolCall;
+        out result : ToolResult;
+    }
+    #SystemFunction action def RegisterAgentChannels {
+        doc /* Register the MCP server and the skills with the agent clients named by sysml.agent.channels. */
+    }
+    #SystemFunction action def InstallAgentSkills {
+        doc /* Copy the bundled skill texts into an agent skills folder. */
+    }
+
+    /* ---- Build, test and release ---- */
+    #SystemFunction action def BundleExtension {
+        doc /* Generate the parser, skills and manifest and bundle the extension, webviews, MCP bridge and binaries. */
+    }
+    #SystemFunction action def RunTestSuites {
+        doc /* Run the unit, cargo, integration and acceptance tests. */
+    }
+    #SystemFunction action def GateParser {
+        doc /* Compare the parser with the vendored grammar and the official example models. */
+    }
+    #SystemFunction action def RunCiChecks {
+        doc /* Run the pull request checks, including the architecture model check and the drift check. */
+    }
+    #SystemFunction action def PublishRelease {
+        doc /* Build the platform binaries and the VSIX on a version tag and publish the GitHub release. */
+    }
+    #SystemFunction action def BuildGallery {
+        doc /* Build the acceptance gallery and deploy it to GitHub Pages. */
     }
 
     /* The edit pipeline as one behaviour: every model edit is planned, applied and saved at once. */

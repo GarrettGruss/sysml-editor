@@ -4,9 +4,9 @@ A logical model of this repository, written by hand in SysML v2 under `logical/`
 
 | File | Content |
 |---|---|
-| `logical/data.sysml` | Items, ports and interface definitions (LSP, postMessage, MCP stdio, CLI, files, in-process model access) |
+| `logical/data/items.sysml` | Shared items, ports and interface definitions (LSP, postMessage, MCP stdio, CLI, files, in-process model access, VS Code API, GitHub) |
 | `logical/functions.sysml` | Logical functions as `action def` (parse, index, validate, plan and apply an edit, lay out and render a diagram, serve tools, generate DoDAF, extract physical, check drift, ...) and two pipelines (`EditModel`, `CheckModel`) |
-| `logical/components.sysml` | Logical parts: the Rust core and its subcomponents, language server, CLI, MCP server and bridge, the VS Code extension host, the diagram and requirements webviews, the model tree, the DoDAF generator; the connections between them; the actors (AI agent, CI) |
+| `logical/structure/system.sysml` | Logical parts (ten subsystems and their components): the Rust core and its subcomponents, language server, CLI, MCP server and bridge, the VS Code extension host, the diagram and requirements webviews, the model tree, the DoDAF generator; the connections between them; the actors (AI agent, CI) |
 | `logical/capabilities.sysml` | Capabilities (DoDAF `#Capability`) in plain language |
 | `logical/requirements.sysml` | The architecture constraints of `CLAUDE.md` as requirements, with `satisfy` links; numbers marked TBR are estimates |
 
@@ -65,3 +65,5 @@ CI (`.github/workflows/ci.yml`) runs the first command, fails if `git status` sh
 ## Untraced code fails CI
 
 `untraced = "error"` in `[physical]` turns rule 2 (an untraced physical element) into an error. A new module or public entry point that is neither allocated nor covered by an `infrastructure` glob makes `sysml physical check` exit 1, so CI fails until the author allocates it (`sysml physical allocate`) or marks it infrastructure. With the current allocations the check reports 0 errors and 0 warnings. Granularity is coarse on purpose: a new file in a folder that a component owns by `targetGlob` is traced at once; a new folder must be allocated explicitly.
+
+The files under `logical/` are laid out and named by the contract in `logical/CONVENTIONS.md` (package names, owners, qualified-name patterns for commands, tools, messages, formats, flows and state machines).

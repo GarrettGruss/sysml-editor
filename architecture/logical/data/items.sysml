@@ -1,4 +1,4 @@
-/* Logical data and interface vocabulary of the SysML Editor (what flows between components). */
+/* Shared items, ports and interface definitions of the SysML Editor (what flows between components). Owner: B4 (add; do not rename existing elements). */
 package SysMLEditorData {
     private import ScalarValues::*;
 
@@ -22,6 +22,11 @@ package SysMLEditorData {
     item def WebviewMessage { doc /* A postMessage payload between the extension host and a webview. */ }
     item def MarkdownDocument { doc /* A Markdown file that links to diagram files. */ }
     item def LspMessage { doc /* A Language Server Protocol or custom sysml/* request, response or notification. */ }
+
+    /* Items that cross the system boundary to external systems. */
+    item def UserGesture { doc /* A click, key press, drag or text input of a human user in VS Code. */ }
+    item def VsCodeApiCall { doc /* A call or event of the VS Code extension API (commands, workspace edits, webviews, diagnostics, file watchers). */ }
+    item def GitHubRequest { doc /* A request to or response from GitHub: workflow run, release asset, Pages deployment, pull request. */ }
 
     /* Ports at the component boundaries. */
     port def LspPort {
@@ -60,6 +65,22 @@ package SysMLEditorData {
         out item current : ModelSnapshot;
     }
 
+    port def UiPort {
+        doc /* The user interface in VS Code: gestures in, drawn views and messages out. */
+        in item gesture : UserGesture;
+        out item display : UserGesture;
+    }
+    port def VsCodeApiPort {
+        doc /* The VS Code extension API between the extension host process and VS Code. */
+        out item call : VsCodeApiCall;
+        in item incoming : VsCodeApiCall;
+    }
+    port def GitHubPort {
+        doc /* GitHub: Actions workflows, Releases, Pages and pull requests. */
+        out item request : GitHubRequest;
+        in item response : GitHubRequest;
+    }
+
     /* Interfaces. The first end is the client side, the second the provider side. */
     interface def LspLink {
         end client : LspPort;
@@ -88,5 +109,17 @@ package SysMLEditorData {
     interface def PhysicalLink {
         end caller : PhysicalPort;
         end modeler : ~PhysicalPort;
+    }
+    interface def UiLink {
+        end person : UiPort;
+        end surface : ~UiPort;
+    }
+    interface def VsCodeApiLink {
+        end extension : VsCodeApiPort;
+        end host : ~VsCodeApiPort;
+    }
+    interface def GitHubLink {
+        end client : GitHubPort;
+        end service : ~GitHubPort;
     }
 }

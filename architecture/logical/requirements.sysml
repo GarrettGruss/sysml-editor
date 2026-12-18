@@ -1,4 +1,4 @@
-/* Architecture constraints of the SysML Editor as requirements, with the components that satisfy them. */
+/* Architecture constraints of the SysML Editor as requirements, with the components that satisfy them. Owner: B1. */
 package SysMLEditorRequirements {
     private import SysMLEditorComponents::*;
     private import ScalarValues::*;
@@ -54,10 +54,10 @@ package SysMLEditorRequirements {
     /* Which component satisfies which requirement. */
     satisfy coreIndependence by SysMLEditor::core;
     satisfy physicalOutsideCore by SysMLEditor::physicalModeler;
-    satisfy singleRenderer by SysMLEditor::extension::diagramEditor;
-    satisfy webviewMessagesOnly by SysMLEditor::extension::host;
+    satisfy singleRenderer by SysMLEditor::diagramWebview;
+    satisfy webviewMessagesOnly by SysMLEditor::extensionHost::host;
     satisfy saveEveryEdit by SysMLEditor::core::editPlanner;
-    satisfy layoutStaysInMemory by SysMLEditor::extension::diagramEditor;
+    satisfy layoutStaysInMemory by SysMLEditor::diagramWebview;
     satisfy fullGrammar by SysMLEditor::core::parser;
     satisfy headlessTools by SysMLEditor::cli;
     satisfy checkLatency by SysMLEditor::core::modelIndex;
