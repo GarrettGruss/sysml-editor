@@ -19,7 +19,7 @@ mod tests {
         let (_, text) = library_file();
         assert!(text.contains("library package Physical"));
         assert!(text.contains("metadata def CodeRef"));
-        for a in ["path", "symbol", "language"] {
+        for a in ["path", "symbol", "'language'"] {
             assert!(text.contains(&format!("attribute {a} ")), "{a}");
         }
         assert!(text.contains("metadata def Infrastructure"));

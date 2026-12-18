@@ -1,8 +1,15 @@
-//! Physical model support: the `CodeRef` metadata library and the `[physical]` config.
-//! No LSP or VS Code types.
+//! Physical model support: the `CodeRef` metadata library, the `[physical]` config, source
+//! extraction (tree-sitter), SysML rendering and stable IDs. No LSP or VS Code types.
 
 pub mod config;
+pub mod extract;
+pub mod glob;
+pub mod ids;
 pub mod library;
+pub mod model;
 
 pub use config::{parse_physical, Depth, PhysicalConfig, PhysicalParse, CODE_PHYSICAL_VALUE};
+pub use extract::{extractor_for, Extractor, FileFacts, Symbol};
+pub use ids::{assign_ids, Change, IdAssignment, Removed, Reused};
 pub use library::{library_file, LIBRARY_FILE_NAME, LIBRARY_PACKAGE};
+pub use model::{extract, extract_files, PhysicalModel};

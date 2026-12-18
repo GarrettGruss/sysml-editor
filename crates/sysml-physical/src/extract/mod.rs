@@ -1,0 +1,168 @@
+//! Source extraction: one [`Extractor`] per language, behind tree-sitter (D181).
+
+mod python;
+mod rust;
+mod typescript;
+
+use std::collections::BTreeMap;
+
+pub use python::PythonExtractor;
+pub use rust::RustExtractor;
+pub use typescript::TypeScriptExtractor;
+
+/// A named code symbol found in a file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Symbol {
+    pub name: String,
+    /// Language-qualified name, used as `@CodeRef.symbol`.
+    pub qualified: String,
+    pub public: bool,
+    /// Declared at module level (not a method or nested item).
+    pub top_level: bool,
+    /// Hash of the symbol text with its own name removed (rename matching, D177).
+    pub hash: String,
+    /// Simple names of called functions, in source order, unique.
+    pub calls: Vec<String>,
+}
+
+/// What an extractor learned about one source file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileFacts {
+    pub path: String,
+    pub language: &'static str,
+    /// Module symbol, used as `@CodeRef.symbol` of the module part.
+    pub module: String,
+    /// Key other files use to import this one.
+    pub key: String,
+    /// Each import is a list of candidate module keys, most specific first.
+    pub imports: Vec<Vec<String>>,
+    pub symbols: Vec<Symbol>,
+    pub hash: String,
+}
+
+pub trait Extractor {
+    fn language(&self) -> &'static str;
+    fn extensions(&self) -> &'static [&'static str];
+    fn extract(&self, path: &str, source: &str) -> Result<FileFacts, String>;
+    /// Python keys match by dotted suffix because source roots are not known.
+    fn suffix_match(&self) -> bool {
+        false
+    }
+}
+
+pub fn extractor_for(language: &str) -> Option<Box<dyn Extractor>> {
+    match language {
+        "python" => Some(Box::new(PythonExtractor)),
+        "typescript" => Some(Box::new(TypeScriptExtractor)),
+        "rust" => Some(Box::new(RustExtractor)),
+        _ => None,
+    }
+}
+
+/// FNV-1a 64 as 16 hex digits.
+pub(crate) fn fnv_hex(text: &str) -> String {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in text.bytes() {
+        h ^= b as u64;
+        h = h.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    format!("{h:016x}")
+}
+
+pub(crate) fn norm_ws(s: &str) -> String {
+    s.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+pub(crate) fn symbol_hash(text: &str, name: &str) -> String {
+    fnv_hex(&norm_ws(&text.replacen(name, "", 1)))
+}
+
+pub(crate) fn text<'a>(n: tree_sitter::Node, src: &'a str) -> &'a str {
+    &src[n.byte_range()]
+}
+
+/// Collect the simple names of call targets below `node`.
+pub(crate) fn collect_calls(
+    node: tree_sitter::Node,
+    src: &str,
+    call_kind: &str,
+    out: &mut Vec<String>,
+) {
+    if node.kind() == call_kind {
+        if let Some(f) = node.child_by_field_name("function") {
+            if let Some(n) = callee_name(f, src) {
+                if !out.contains(&n) {
+                    out.push(n);
+                }
+            }
+        }
+    }
+    let mut c = node.walk();
+    for ch in node.children(&mut c) {
+        collect_calls(ch, src, call_kind, out);
+    }
+}
+
+fn callee_name(n: tree_sitter::Node, src: &str) -> Option<String> {
+    match n.kind() {
+        "identifier" | "property_identifier" | "field_identifier" => Some(text(n, src).into()),
+        "attribute" => callee_name(n.child_by_field_name("attribute")?, src),
+        "member_expression" => callee_name(n.child_by_field_name("property")?, src),
+        "field_expression" => callee_name(n.child_by_field_name("field")?, src),
+        "scoped_identifier" => callee_name(n.child_by_field_name("name")?, src),
+        "generic_function" => callee_name(n.child_by_field_name("function")?, src),
+        _ => None,
+    }
+}
+
+pub(crate) fn parse_with(
+    lang: tree_sitter::Language,
+    src: &str,
+) -> Result<tree_sitter::Tree, String> {
+    let mut p = tree_sitter::Parser::new();
+    p.set_language(&lang).map_err(|e| e.to_string())?;
+    p.parse(src, None).ok_or_else(|| "parse failed".to_string())
+}
+
+/// Resolve each file's imports to other files of the same language. Returns, per file index,
+/// the sorted unique indexes it imports (never itself).
+pub fn resolve_imports(files: &[FileFacts]) -> Vec<Vec<usize>> {
+    let mut by_lang: BTreeMap<&str, BTreeMap<&str, usize>> = BTreeMap::new();
+    for (i, f) in files.iter().enumerate() {
+        by_lang.entry(f.language).or_default().insert(&f.key, i);
+    }
+    files
+        .iter()
+        .enumerate()
+        .map(|(i, f)| {
+            let keys = &by_lang[f.language];
+            let suffix = extractor_for(f.language).is_some_and(|e| e.suffix_match());
+            let mut out: Vec<usize> = Vec::new();
+            for cands in &f.imports {
+                let hit = cands.iter().find_map(|c| {
+                    if let Some(&j) = keys.get(c.as_str()) {
+                        return Some(j);
+                    }
+                    if suffix {
+                        let tail = format!(".{c}");
+                        let mut m: Vec<(&str, usize)> = keys
+                            .iter()
+                            .filter(|(k, _)| k.ends_with(&tail))
+                            .map(|(k, &j)| (*k, j))
+                            .collect();
+                        m.sort();
+                        return m.first().map(|x| x.1);
+                    }
+                    None
+                });
+                if let Some(j) = hit {
+                    if j != i && !out.contains(&j) {
+                        out.push(j);
+                    }
+                }
+            }
+            out.sort_by(|a, b| files[*a].path.cmp(&files[*b].path));
+            out
+        })
+        .collect()
+}
