@@ -10,12 +10,15 @@
 //! 3. `physical-allocation-removed` (error): an allocation targets a symbol that is gone. Also
 //!    `physical-allocation-source-missing` (error) for a missing source, and
 //!    `physical-allocation-format` for a malformed allocation.
+//!    An allocation may name `targetGlob` instead of one target: every module and entry point whose
+//!    path matches is traced (rule 2); rule 3 does not apply, but a glob that matches nothing is
+//!    `physical-allocation-glob-empty` (warning).
 //! 4. Optional (`architecture-check = true`): `physical-interface-unrealized` and
 //!    `physical-architecture-violation` (warnings).
 
 use crate::alloc::{has_allocations, parse_allocations, Allocation};
 use crate::config::PhysicalConfig;
-use crate::glob::any_match;
+use crate::glob::{any_match, glob_match};
 use std::collections::{BTreeMap, BTreeSet};
 use sysml_core::ids::{reconcile, FileInput, Sidecar};
 use sysml_core::model::{ElementTree, Span};
@@ -26,6 +29,7 @@ pub const CODE_UNALLOCATED: &str = "physical-unallocated-function";
 pub const CODE_UNTRACED: &str = "physical-untraced-element";
 pub const CODE_REMOVED: &str = "physical-allocation-removed";
 pub const CODE_SOURCE_MISSING: &str = "physical-allocation-source-missing";
+pub const CODE_GLOB_EMPTY: &str = "physical-allocation-glob-empty";
 pub const CODE_INTERFACE: &str = "physical-interface-unrealized";
 pub const CODE_VIOLATION: &str = "physical-architecture-violation";
 
@@ -92,7 +96,7 @@ struct Logical {
     span: Span,
 }
 
-fn field(text: &str, key: &str) -> String {
+pub(crate) fn field(text: &str, key: &str) -> String {
     let pat = format!("{key} = \"");
     let Some(i) = text.find(&pat) else {
         return String::new();
@@ -109,7 +113,7 @@ fn field(text: &str, key: &str) -> String {
     out
 }
 
-fn dialect(file: &str) -> Dialect {
+pub(crate) fn dialect(file: &str) -> Dialect {
     Dialect::from_extension(file.rsplit('.').next().unwrap_or(""))
 }
 
@@ -235,6 +239,11 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
     }
     let sources: BTreeSet<&str> = allocs.iter().map(|(_, a)| a.source.as_str()).collect();
     let targets: BTreeSet<&str> = allocs.iter().map(|(_, a)| a.target.as_str()).collect();
+    let globs: Vec<&str> = allocs
+        .iter()
+        .filter_map(|(_, a)| a.target_glob.as_deref())
+        .collect();
+    let in_glob = |path: &str| globs.iter().any(|g| glob_match(g, path));
 
     // Rule 1.
     for l in &logical {
@@ -267,6 +276,7 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
         .collect();
     for p in &phys {
         let traced = targets.contains(p.id.as_str())
+            || in_glob(&p.path)
             || traced_parts.contains(p.id.as_str())
             || p.owner_part.as_deref().is_some_and(|o| targets.contains(o));
         if !traced && !p.infra {
@@ -294,7 +304,17 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
             code: code.to_string(),
             message: msg,
         };
-        if !all_ids.contains_key(&a.target) {
+        if let Some(g) = &a.target_glob {
+            if !phys.iter().any(|p| glob_match(g, &p.path)) {
+                out.push(Finding {
+                    severity: Severity::Warning,
+                    ..at(
+                        format!("Allocation glob `{g}` matches no physical module or entry point."),
+                        CODE_GLOB_EMPTY,
+                    )
+                });
+            }
+        } else if !all_ids.contains_key(&a.target) {
             let old = rec
                 .sidecar
                 .tombstones
@@ -330,8 +350,20 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
             ));
         }
     }
-    // Rule 4.
+    // Rule 4. A glob counts as an allocation to every module it matches.
     if cfg.architecture_check {
+        let expanded: Vec<(usize, Allocation)> = allocs
+            .iter()
+            .flat_map(|(fi, a)| match &a.target_glob {
+                None => vec![(*fi, a.clone())],
+                Some(g) => phys
+                    .iter()
+                    .filter(|p| p.is_part && glob_match(g, &p.path))
+                    .map(|p| (*fi, Allocation::new(&a.source, &p.id)))
+                    .collect(),
+            })
+            .collect();
+        let allocs = expanded;
         architecture(
             files,
             &trees,
