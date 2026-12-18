@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowRelease::ReleaseVersionFlow",
+  "sources": [
+    "logical/context.sysml",
+    "logical/flows/release.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowRelease::ReleaseVersionFlow"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowRelease::ReleaseVersionFlow::person",
+      "x": 20,
+      "w": 172
+    },
+    {
+      "id": "n3",
+      "ref": "FlowRelease::ReleaseVersionFlow::github",
+      "x": 227,
+      "w": 172
+    },
+    {
+      "id": "n4",
+      "ref": "FlowRelease::ReleaseVersionFlow::checks",
+      "x": 434,
+      "w": 172
+    },
+    {
+      "id": "n5",
+      "ref": "FlowRelease::ReleaseVersionFlow::bundler",
+      "x": 1469,
+      "w": 172
+    },
+    {
+      "id": "n6",
+      "ref": "FlowRelease::ReleaseVersionFlow::release",
+      "x": 641,
+      "w": 172
+    },
+    {
+      "id": "n7",
+      "ref": "FlowRelease::ReleaseVersionFlow::gallery",
+      "x": 1055,
+      "w": 172
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorSystemContext::GitHub::releases",
+      "x": 848,
+      "w": 172
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorSystemContext::GitHub::pages",
+      "x": 1262,
+      "w": 172
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowRelease::ReleaseVersionFlow::msgOpenDeployPr",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowRelease::ReleaseVersionFlow::msgChecksRun",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowRelease::ReleaseVersionFlow::msgHumanMerge",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowRelease::ReleaseVersionFlow::msgPushTag",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowRelease::ReleaseVersionFlow::msgReleaseRun",
+      "source": "n3",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowRelease::ReleaseVersionFlow::msgCreateRelease",
+      "source": "n6",
+      "target": "n8"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowRelease::ReleaseVersionFlow::msgDeployPages",
+      "source": "n7",
+      "target": "n9"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

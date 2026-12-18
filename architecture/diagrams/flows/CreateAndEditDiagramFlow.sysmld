@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowCreateEditDiagram::CreateAndEditDiagramFlow",
+  "sources": [
+    "logical/flows/create-edit-diagram.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow"
+    },
+    {
+      "id": "n10",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramWebview",
+      "x": 2860,
+      "w": 305
+    },
+    {
+      "id": "n2",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::person",
+      "x": 20,
+      "w": 305
+    },
+    {
+      "id": "n3",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::vscode",
+      "x": 1795,
+      "w": 305
+    },
+    {
+      "id": "n4",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost",
+      "x": 375,
+      "w": 305
+    },
+    {
+      "id": "n5",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::layout",
+      "x": 730,
+      "w": 305
+    },
+    {
+      "id": "n6",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::renderer",
+      "x": 1085,
+      "w": 305
+    },
+    {
+      "id": "n7",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::'interaction'",
+      "x": 1440,
+      "w": 305
+    },
+    {
+      "id": "n8",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::store",
+      "x": 2150,
+      "w": 305
+    },
+    {
+      "id": "n9",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::files",
+      "x": 2505,
+      "w": 305
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::msgNewDiagram",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e10",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::msgWriteDiagramFile",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::msgRender",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::msgRendered",
+      "source": "n6",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::msgDrop",
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::msgEditStyle",
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::msgEditRoute",
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::msgCommandAutoLayout",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::msgEditAutoLayout",
+      "source": "n5",
+      "target": "n4"
+    },
+    {
+      "id": "e9",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::msgSaveRequest",
+      "source": "n3",
+      "target": "n4"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

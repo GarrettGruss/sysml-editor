@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "SysMLEditorVsCode",
+  "sources": [
+    "logical/interfaces/vscode.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorVsCode",
+      "x": 20,
+      "y": 20,
+      "w": 990,
+      "h": 636
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorVsCode::VsCodeTreeCommands",
+      "x": 30,
+      "y": 88,
+      "w": 315,
+      "h": 538,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorVsCode::VsCodeRequirementsCommands",
+      "x": 385,
+      "y": 88,
+      "w": 356,
+      "h": 170,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorVsCode::VsCodeDodafCommands",
+      "x": 385,
+      "y": 298,
+      "w": 269,
+      "h": 170,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorVsCode::VsCodeProjectCommands",
+      "x": 694,
+      "y": 298,
+      "w": 266,
+      "h": 170,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

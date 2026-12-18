@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "SysMLEditorMcp",
+  "sources": [
+    "logical/interfaces/mcp.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorMcp",
+      "x": 20,
+      "y": 20,
+      "w": 1317,
+      "h": 814
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorMcp::McpReadTools",
+      "x": 30,
+      "y": 88,
+      "w": 255,
+      "h": 266,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorMcp::McpEditTools",
+      "x": 325,
+      "y": 88,
+      "w": 308,
+      "h": 394,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorMcp::McpDiagramTools",
+      "x": 673,
+      "y": 88,
+      "w": 380,
+      "h": 266,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorMcp::McpRequirementsTools",
+      "x": 30,
+      "y": 522,
+      "w": 381,
+      "h": 186,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorMcp::McpDodafTools",
+      "x": 451,
+      "y": 522,
+      "w": 251,
+      "h": 138,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorMcp::McpPhysicalTools",
+      "x": 742,
+      "y": 522,
+      "w": 245,
+      "h": 170,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorMcp::McpUiTools",
+      "x": 1027,
+      "y": 522,
+      "w": 260,
+      "h": 282,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

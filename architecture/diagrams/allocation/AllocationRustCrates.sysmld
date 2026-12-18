@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "SysMLEditorComponents::SysmlCore",
+  "sources": [
+    "logical/structure/system.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::SysmlCore",
+      "x": 20,
+      "y": 20,
+      "w": 247,
+      "h": 336
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::LanguageServer",
+      "x": 307,
+      "y": 20,
+      "w": 255,
+      "h": 272
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::Cli",
+      "x": 602,
+      "y": 20,
+      "w": 330,
+      "h": 368
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::PhysicalModeler",
+      "x": 20,
+      "y": 428,
+      "w": 254,
+      "h": 256
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::crates__sysml_core",
+      "x": 314,
+      "y": 428,
+      "w": 135,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::crates__sysml_ls",
+      "x": 338,
+      "y": 514,
+      "w": 120,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::crates__sysml_cli",
+      "x": 314,
+      "y": 624,
+      "w": 123,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::crates__sysml_physical",
+      "x": 477,
+      "y": 624,
+      "w": 158,
+      "h": 46
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "PhysicalModel::call_crates__sysml_ls_run_stdio_to_crates__sysml_ls_run_stdio_with",
+      "source": "n6",
+      "target": "n6"
+    },
+    {
+      "id": "e2",
+      "ref": "PhysicalModel::call_crates__sysml_ls_run_stdio_with_to_crates__sysml_ls_run_with",
+      "source": "n6",
+      "target": "n6"
+    },
+    {
+      "id": "e3",
+      "ref": "PhysicalModel::call_crates__sysml_ls_run_to_crates__sysml_ls_run_with",
+      "source": "n6",
+      "target": "n6"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

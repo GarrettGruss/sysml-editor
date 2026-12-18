@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowProjectManifest::ManageProjectFlow",
+  "sources": [
+    "logical/flows/project-manifest.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowProjectManifest::ManageProjectFlow"
+    },
+    {
+      "id": "n10",
+      "ref": "FlowProjectManifest::ManageProjectFlow::cli",
+      "x": 2106,
+      "w": 274
+    },
+    {
+      "id": "n2",
+      "ref": "FlowProjectManifest::ManageProjectFlow::person",
+      "x": 20,
+      "w": 274
+    },
+    {
+      "id": "n3",
+      "ref": "FlowProjectManifest::ManageProjectFlow::files",
+      "x": 1212,
+      "w": 274
+    },
+    {
+      "id": "n4",
+      "ref": "FlowProjectManifest::ManageProjectFlow::host",
+      "x": 318,
+      "w": 274
+    },
+    {
+      "id": "n5",
+      "ref": "FlowProjectManifest::ManageProjectFlow::frontEnd",
+      "x": 616,
+      "w": 274
+    },
+    {
+      "id": "n6",
+      "ref": "FlowProjectManifest::ManageProjectFlow::project",
+      "x": 2404,
+      "w": 274
+    },
+    {
+      "id": "n7",
+      "ref": "FlowProjectManifest::ManageProjectFlow::manifest",
+      "x": 914,
+      "w": 274
+    },
+    {
+      "id": "n8",
+      "ref": "FlowProjectManifest::ManageProjectFlow::archive",
+      "x": 1510,
+      "w": 274
+    },
+    {
+      "id": "n9",
+      "ref": "FlowProjectManifest::ManageProjectFlow::envelope",
+      "x": 1808,
+      "w": 274
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgInitProject",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgSpawnInit",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgManifestFile",
+      "source": "n7",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgLockFile",
+      "source": "n7",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgArchiveFile",
+      "source": "n8",
+      "target": "n3"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgImportedFiles",
+      "source": "n8",
+      "target": "n3"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgResult",
+      "source": "n9",
+      "target": "n2"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

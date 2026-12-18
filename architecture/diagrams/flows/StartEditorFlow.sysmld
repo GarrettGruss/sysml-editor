@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowActivationCoreSelection::StartEditorFlow",
+  "sources": [
+    "logical/flows/activation-core-selection.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::vscode",
+      "x": 270,
+      "w": 215
+    },
+    {
+      "id": "n3",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::files",
+      "x": 1020,
+      "w": 215
+    },
+    {
+      "id": "n4",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::host",
+      "x": 520,
+      "w": 215
+    },
+    {
+      "id": "n5",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::transport",
+      "x": 770,
+      "w": 215
+    },
+    {
+      "id": "n6",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::channels",
+      "x": 20,
+      "w": 215
+    },
+    {
+      "id": "n7",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::server",
+      "x": 1270,
+      "w": 215
+    },
+    {
+      "id": "n8",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::languageServer",
+      "x": 1520,
+      "w": 215
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::msgActivationEvent",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::msgSpawnServer",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::msgServerRecord",
+      "source": "n5",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::msgRegisterTools",
+      "source": "n6",
+      "target": "n2"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::msgMcpDiscoveryFile",
+      "source": "n7",
+      "target": "n3"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

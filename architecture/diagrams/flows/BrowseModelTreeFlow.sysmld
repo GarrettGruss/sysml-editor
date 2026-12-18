@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+  "sources": [
+    "logical/flows/open-workspace-browse-tree.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow"
+    },
+    {
+      "id": "n10",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::transport",
+      "x": 1749,
+      "w": 177
+    },
+    {
+      "id": "n11",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::router",
+      "x": 761,
+      "w": 177
+    },
+    {
+      "id": "n12",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree",
+      "x": 1255,
+      "w": 177
+    },
+    {
+      "id": "n13",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::search",
+      "x": 1502,
+      "w": 177
+    },
+    {
+      "id": "n14",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::properties",
+      "x": 1996,
+      "w": 177
+    },
+    {
+      "id": "n2",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::person",
+      "x": 1008,
+      "w": 177
+    },
+    {
+      "id": "n3",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::vscode",
+      "x": 20,
+      "w": 177
+    },
+    {
+      "id": "n4",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::host",
+      "x": 267,
+      "w": 177
+    },
+    {
+      "id": "n5",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::manifest",
+      "x": 2243,
+      "w": 177
+    },
+    {
+      "id": "n6",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::engine",
+      "x": 514,
+      "w": 177
+    },
+    {
+      "id": "n7",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::syntax",
+      "x": 2490,
+      "w": 177
+    },
+    {
+      "id": "n8",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::resolver",
+      "x": 2737,
+      "w": 177
+    },
+    {
+      "id": "n9",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::ids",
+      "x": 2984,
+      "w": 177
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgActivationEvent",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgInitialize",
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgModelDocuments",
+      "source": "n4",
+      "target": "n11"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgModelDocumentsResult",
+      "source": "n11",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgOpenFolder",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgSelectNode",
+      "source": "n2",
+      "target": "n12"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::msgSearchText",
+      "source": "n2",
+      "target": "n13"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}
