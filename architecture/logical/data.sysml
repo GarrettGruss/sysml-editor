@@ -1,0 +1,92 @@
+/* Logical data and interface vocabulary of the SysML Editor (what flows between components). */
+package SysMLEditorData {
+    private import ScalarValues::*;
+
+    doc /* Items, ports and interfaces shared by the logical components of the SysML Editor. */
+
+    /* Items that flow between components. */
+    item def SysmlText { doc /* SysML v2 or KerML source text of one file. */ }
+    item def SyntaxTree { doc /* Lossless concrete syntax tree of one source file. */ }
+    item def ModelSnapshot { doc /* Resolved element graph with stable element IDs. */ }
+    item def Diagnostic { doc /* One problem: file, position, severity, code and message. */ }
+    item def EditIntent { doc /* A user or agent request to change the model, such as rename, delete or create. */ }
+    item def EditPlan { doc /* Text edits that realise an EditIntent, computed by the server and applied by the client. */ }
+    item def DiagramDocument { doc /* A diagram file: nodes, edges, layout and style. */ }
+    item def DiagramScene { doc /* Laid-out and styled drawing of a diagram, held in the webview. */ }
+    item def ToolCall { doc /* One agent tool invocation with JSON arguments. */ }
+    item def ToolResult { doc /* The JSON result of a ToolCall. */ }
+    item def DoDAFDocument { doc /* A generated DoDAF 2.02 architecture description. */ }
+    item def ProjectManifest { doc /* The sysml.toml project description with its lock file. */ }
+    item def PhysicalModel { doc /* SysML text generated from source code, anchored by CodeRef metadata. */ }
+    item def AllocationFile { doc /* Reviewed allocations from logical elements to physical elements, keyed by element ID. */ }
+    item def WebviewMessage { doc /* A postMessage payload between the extension host and a webview. */ }
+    item def MarkdownDocument { doc /* A Markdown file that links to diagram files. */ }
+    item def LspMessage { doc /* A Language Server Protocol or custom sysml/* request, response or notification. */ }
+
+    /* Ports at the component boundaries. */
+    port def LspPort {
+        doc /* Language Server Protocol over stdio or a local socket. */
+        in item request : LspMessage;
+        out item response : LspMessage;
+    }
+    port def WebviewPort {
+        doc /* postMessage channel between the extension host and one webview. */
+        in item fromHost : WebviewMessage;
+        out item intent : WebviewMessage;
+    }
+    port def McpStdioPort {
+        doc /* Model Context Protocol over stdio. */
+        in item call : ToolCall;
+        out item result : ToolResult;
+    }
+    port def CliPort {
+        doc /* Command-line invocation: arguments in, text or JSON and an exit code out. */
+        in item args : ToolCall;
+        out item output : ToolResult;
+    }
+    port def FilePort {
+        doc /* Reading and writing project files on disk. */
+        in item content : SysmlText;
+        out item edit : SysmlText;
+    }
+    port def PhysicalPort {
+        doc /* Physical model verbs: extract and check, from the command line or an agent tool. */
+        in item request : ToolCall;
+        out item report : Diagnostic;
+    }
+    port def ModelPort {
+        doc /* In-process access to the model for callers inside one process. */
+        in item request : EditIntent;
+        out item current : ModelSnapshot;
+    }
+
+    /* Interfaces. The first end is the client side, the second the provider side. */
+    interface def LspLink {
+        end client : LspPort;
+        end server : ~LspPort;
+    }
+    interface def PostMessageLink {
+        end host : WebviewPort;
+        end view : ~WebviewPort;
+    }
+    interface def McpLink {
+        end agent : McpStdioPort;
+        end server : ~McpStdioPort;
+    }
+    interface def CliLink {
+        end caller : CliPort;
+        end tool : ~CliPort;
+    }
+    interface def FileLink {
+        end user : FilePort;
+        end store : ~FilePort;
+    }
+    interface def ModelLink {
+        end caller : ModelPort;
+        end model : ~ModelPort;
+    }
+    interface def PhysicalLink {
+        end caller : PhysicalPort;
+        end modeler : ~PhysicalPort;
+    }
+}
