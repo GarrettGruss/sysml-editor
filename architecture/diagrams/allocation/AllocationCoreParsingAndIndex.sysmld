@@ -8,31 +8,31 @@
   ],
   "nodes": [
     {
-      "id": "n16",
+      "id": "n24",
       "ref": "StructureCore::SyntaxTreeParser",
-      "x": 1089,
-      "y": 20,
+      "x": 151,
+      "y": 1138,
       "w": 254,
       "h": 256
     },
     {
-      "id": "n17",
+      "id": "n25",
       "ref": "StructureCore::Lexer",
-      "x": 319,
-      "y": 531,
+      "x": 1938,
+      "y": 20,
       "w": 249,
       "h": 224
     },
     {
-      "id": "n18",
+      "id": "n26",
       "ref": "StructureCore::SourceFormatter",
-      "x": 1363,
+      "x": 1089,
       "y": 20,
       "w": 257,
       "h": 256
     },
     {
-      "id": "n19",
+      "id": "n27",
       "ref": "StructureCore::ModelNavigator",
       "x": 809,
       "y": 20,
@@ -40,23 +40,23 @@
       "h": 240
     },
     {
-      "id": "n20",
+      "id": "n28",
       "ref": "StructureCore::RuleValidator",
-      "x": 20,
-      "y": 531,
+      "x": 1639,
+      "y": 20,
       "w": 253,
       "h": 288
     },
     {
-      "id": "n21",
+      "id": "n29",
       "ref": "StructureCore::ElementGraph",
-      "x": 1183,
-      "y": 531,
+      "x": 30,
+      "y": 547,
       "w": 245,
       "h": 368
     },
     {
-      "id": "n22",
+      "id": "n30",
       "ref": "StructureCore::ModelQueryApi",
       "x": 290,
       "y": 20,
@@ -64,7 +64,7 @@
       "h": 224
     },
     {
-      "id": "n23",
+      "id": "n31",
       "ref": "StructureCore::NameResolver",
       "x": 560,
       "y": 20,
@@ -72,7 +72,7 @@
       "h": 288
     },
     {
-      "id": "n24",
+      "id": "n32",
       "ref": "StructureCore::IdSidecarStore",
       "x": 20,
       "y": 20,
@@ -80,55 +80,119 @@
       "h": 192
     },
     {
-      "id": "n25",
+      "id": "n33",
       "ref": "StructureCore::LiveIdTable",
-      "x": 749,
-      "y": 531,
+      "x": 2368,
+      "y": 20,
       "w": 245,
       "h": 304
     },
     {
-      "id": "n26",
+      "id": "n34",
       "ref": "StructureCore::IdReconciler",
-      "x": 1640,
+      "x": 1366,
       "y": 20,
       "w": 253,
       "h": 272
     },
     {
-      "id": "n27",
+      "id": "n35",
+      "ref": "PhysicalModel::crates__sysml_core__parser__grammar__behavior",
+      "x": 20,
+      "y": 1571,
+      "w": 313,
+      "h": 46
+    },
+    {
+      "id": "n36",
+      "ref": "PhysicalModel::crates__sysml_core__parser__grammar__declarations",
+      "x": 373,
+      "y": 1571,
+      "w": 334,
+      "h": 46
+    },
+    {
+      "id": "n37",
+      "ref": "PhysicalModel::crates__sysml_core__parser__grammar__expressions",
+      "x": 747,
+      "y": 1571,
+      "w": 333,
+      "h": 46
+    },
+    {
+      "id": "n38",
+      "ref": "PhysicalModel::crates__sysml_core__parser__grammar__members",
+      "x": 1120,
+      "y": 1571,
+      "w": 317,
+      "h": 46
+    },
+    {
+      "id": "n39",
+      "ref": "PhysicalModel::crates__sysml_core__parser__grammar",
+      "x": 1477,
+      "y": 1571,
+      "w": 250,
+      "h": 46
+    },
+    {
+      "id": "n40",
+      "ref": "PhysicalModel::crates__sysml_core__parser__grammar__names",
+      "x": 1767,
+      "y": 1571,
+      "w": 301,
+      "h": 46
+    },
+    {
+      "id": "n41",
+      "ref": "PhysicalModel::crates__sysml_core__parser__grammar__requirements",
+      "x": 2108,
+      "y": 1571,
+      "w": 339,
+      "h": 46
+    },
+    {
+      "id": "n42",
+      "ref": "PhysicalModel::crates__sysml_core__parser",
+      "x": 2487,
+      "y": 1571,
+      "w": 185,
+      "h": 46
+    },
+    {
+      "id": "n43",
       "ref": "PhysicalModel::crates__sysml_core__cst",
-      "x": 1133,
-      "y": 433,
+      "x": 2712,
+      "y": 1571,
       "w": 166,
       "h": 46
     },
     {
-      "id": "n28",
+      "id": "n44",
       "ref": "PhysicalModel::crates__sysml_core__syntax_kind",
-      "x": 293,
-      "y": 912,
+      "x": 1912,
+      "y": 401,
       "w": 218,
       "h": 46
     },
     {
-      "id": "n29",
+      "id": "n45",
       "ref": "PhysicalModel::crates__sysml_core__lexer",
-      "x": 551,
-      "y": 912,
+      "x": 2170,
+      "y": 401,
       "w": 177,
       "h": 46
     },
     {
-      "id": "n30",
+      "id": "n46",
       "ref": "PhysicalModel::crates__sysml_core",
-      "x": 1424,
+      "x": 1150,
       "y": 433,
       "w": 135,
       "h": 46
     },
     {
-      "id": "n31",
+      "id": "n47",
       "ref": "PhysicalModel::crates__sysml_core__nav",
       "x": 855,
       "y": 417,
@@ -136,31 +200,31 @@
       "h": 46
     },
     {
-      "id": "n32",
+      "id": "n48",
       "ref": "PhysicalModel::crates__sysml_core__validate",
-      "x": 50,
-      "y": 976,
+      "x": 1669,
+      "y": 465,
       "w": 193,
       "h": 46
     },
     {
-      "id": "n33",
+      "id": "n49",
       "ref": "PhysicalModel::crates__sysml_core__model",
-      "x": 1173,
-      "y": 1056,
+      "x": 20,
+      "y": 1072,
       "w": 184,
       "h": 46
     },
     {
-      "id": "n34",
+      "id": "n50",
       "ref": "PhysicalModel::crates__sysml_core__model__names",
-      "x": 1397,
-      "y": 1056,
+      "x": 244,
+      "y": 1072,
       "w": 235,
       "h": 46
     },
     {
-      "id": "n35",
+      "id": "n51",
       "ref": "PhysicalModel::crates__sysml_core__model_api",
       "x": 311,
       "y": 401,
@@ -168,7 +232,7 @@
       "h": 46
     },
     {
-      "id": "n36",
+      "id": "n52",
       "ref": "PhysicalModel::crates__sysml_core__resolve",
       "x": 579,
       "y": 465,
@@ -176,7 +240,7 @@
       "h": 46
     },
     {
-      "id": "n37",
+      "id": "n53",
       "ref": "PhysicalModel::crates__sysml_core__ids__sidecar",
       "x": 35,
       "y": 369,
@@ -184,25 +248,25 @@
       "h": 46
     },
     {
-      "id": "n38",
+      "id": "n54",
       "ref": "PhysicalModel::crates__sysml_core__ids",
-      "x": 748,
-      "y": 992,
+      "x": 2367,
+      "y": 481,
       "w": 166,
       "h": 46
     },
     {
-      "id": "n39",
+      "id": "n55",
       "ref": "PhysicalModel::crates__sysml_core__ids__live",
-      "x": 954,
-      "y": 992,
+      "x": 2573,
+      "y": 481,
       "w": 199,
       "h": 46
     },
     {
-      "id": "n40",
+      "id": "n56",
       "ref": "PhysicalModel::crates__sysml_core__ids__reconcile",
-      "x": 1651,
+      "x": 1377,
       "y": 449,
       "w": 232,
       "h": 46

@@ -97,7 +97,7 @@
     },
     {
       "id": "n9",
-      "ref": "SysMLEditorComponents::BuildToolchain::toCore",
+      "ref": "SysMLEditorComponents::BuildToolchain::toTypeScriptCore",
       "x": 878,
       "y": 275,
       "w": 14,
@@ -273,8 +273,8 @@
         "owner": "SysMLEditorComponents::BuildToolchain",
         "kind": "bind",
         "ends": [
-          "toCore",
-          "bundler.toCore"
+          "toTypeScriptCore",
+          "bundler.toTypeScriptCore"
         ]
       },
       "source": "n9",
@@ -286,8 +286,8 @@
         "owner": "SysMLEditorComponents::BuildToolchain",
         "kind": "bind",
         "ends": [
-          "toCore",
-          "parserGate.toCore"
+          "toTypeScriptCore",
+          "parserGate.toTypeScriptCore"
         ]
       },
       "source": "n9",

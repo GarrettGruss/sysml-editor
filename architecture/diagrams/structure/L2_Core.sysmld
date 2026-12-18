@@ -116,169 +116,169 @@
   ],
   "edges": [
     {
-      "id": "e38",
+      "id": "e24",
       "ref": "SysMLEditorComponents::SysmlCore::editPlannerToDiagramSerializer",
       "source": "n7",
       "target": "n8"
     },
     {
-      "id": "e39",
+      "id": "e25",
       "ref": "SysMLEditorComponents::SysmlCore::diagramSerializerToElementIds",
       "source": "n8",
       "target": "n4"
     },
     {
-      "id": "e40",
+      "id": "e26",
       "ref": "SysMLEditorComponents::SysmlCore::diagramSerializerToModelIndex",
       "source": "n8",
       "target": "n3"
     },
     {
-      "id": "e41",
+      "id": "e27",
       "ref": "SysMLEditorComponents::SysmlCore::diagramSerializerToParser",
       "source": "n8",
       "target": "n2"
     },
     {
-      "id": "e42",
+      "id": "e28",
       "ref": "SysMLEditorComponents::SysmlCore::diagramSerializerToWorkspaceEngine",
       "source": "n8",
       "target": "n5"
     },
     {
-      "id": "e43",
+      "id": "e29",
       "ref": "SysMLEditorComponents::SysmlCore::editPlannerToElementIds",
       "source": "n7",
       "target": "n4"
     },
     {
-      "id": "e44",
+      "id": "e30",
       "ref": "SysMLEditorComponents::SysmlCore::manifestLoaderToEditPlanner",
       "source": "n10",
       "target": "n7"
     },
     {
-      "id": "e45",
+      "id": "e31",
       "ref": "SysMLEditorComponents::SysmlCore::modelCheckerToEditPlanner",
       "source": "n12",
       "target": "n7"
     },
     {
-      "id": "e46",
+      "id": "e32",
       "ref": "SysMLEditorComponents::SysmlCore::editPlannerToModelIndex",
       "source": "n7",
       "target": "n3"
     },
     {
-      "id": "e47",
+      "id": "e33",
       "ref": "SysMLEditorComponents::SysmlCore::editPlannerToParser",
       "source": "n7",
       "target": "n2"
     },
     {
-      "id": "e48",
+      "id": "e34",
       "ref": "SysMLEditorComponents::SysmlCore::toolHandlersToEditPlanner",
       "source": "n9",
       "target": "n7"
     },
     {
-      "id": "e49",
+      "id": "e35",
       "ref": "SysMLEditorComponents::SysmlCore::editPlannerToWorkspaceEngine",
       "source": "n7",
       "target": "n5"
     },
     {
-      "id": "e50",
+      "id": "e36",
       "ref": "SysMLEditorComponents::SysmlCore::editorAssistToModelIndex",
       "source": "n6",
       "target": "n3"
     },
     {
-      "id": "e51",
+      "id": "e37",
       "ref": "SysMLEditorComponents::SysmlCore::editorAssistToWorkspaceEngine",
       "source": "n6",
       "target": "n5"
     },
     {
-      "id": "e52",
+      "id": "e38",
       "ref": "SysMLEditorComponents::SysmlCore::modelCheckerToElementIds",
       "source": "n12",
       "target": "n4"
     },
     {
-      "id": "e53",
+      "id": "e39",
       "ref": "SysMLEditorComponents::SysmlCore::elementIdsToModelIndex",
       "source": "n4",
       "target": "n3"
     },
     {
-      "id": "e54",
+      "id": "e40",
       "ref": "SysMLEditorComponents::SysmlCore::parserToManifestLoader",
       "source": "n2",
       "target": "n10"
     },
     {
-      "id": "e55",
+      "id": "e41",
       "ref": "SysMLEditorComponents::SysmlCore::projectArchiveToManifestLoader",
       "source": "n11",
       "target": "n10"
     },
     {
-      "id": "e56",
+      "id": "e42",
       "ref": "SysMLEditorComponents::SysmlCore::modelCheckerToModelIndex",
       "source": "n12",
       "target": "n3"
     },
     {
-      "id": "e57",
+      "id": "e43",
       "ref": "SysMLEditorComponents::SysmlCore::modelCheckerToToolHandlers",
       "source": "n12",
       "target": "n9"
     },
     {
-      "id": "e58",
+      "id": "e44",
       "ref": "SysMLEditorComponents::SysmlCore::modelCheckerToWorkspaceEngine",
       "source": "n12",
       "target": "n5"
     },
     {
-      "id": "e59",
+      "id": "e45",
       "ref": "SysMLEditorComponents::SysmlCore::modelIndexToParser",
       "source": "n3",
       "target": "n2"
     },
     {
-      "id": "e60",
+      "id": "e46",
       "ref": "SysMLEditorComponents::SysmlCore::toolHandlersToModelIndex",
       "source": "n9",
       "target": "n3"
     },
     {
-      "id": "e61",
+      "id": "e47",
       "ref": "SysMLEditorComponents::SysmlCore::workspaceEngineToModelIndex",
       "source": "n5",
       "target": "n3"
     },
     {
-      "id": "e62",
+      "id": "e48",
       "ref": "SysMLEditorComponents::SysmlCore::parserToProjectArchive",
       "source": "n2",
       "target": "n11"
     },
     {
-      "id": "e63",
+      "id": "e49",
       "ref": "SysMLEditorComponents::SysmlCore::parserToWorkspaceEngine",
       "source": "n2",
       "target": "n5"
     },
     {
-      "id": "e64",
+      "id": "e50",
       "ref": "SysMLEditorComponents::SysmlCore::projectArchiveToWorkspaceEngine",
       "source": "n11",
       "target": "n5"
     },
     {
-      "id": "e65",
+      "id": "e51",
       "ref": "SysMLEditorComponents::SysmlCore::toolHandlersToWorkspaceEngine",
       "source": "n9",
       "target": "n5"

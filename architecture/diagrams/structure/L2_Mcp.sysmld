@@ -88,7 +88,7 @@
     },
     {
       "id": "n9",
-      "ref": "SysMLEditorComponents::McpIntegration::toCore",
+      "ref": "SysMLEditorComponents::McpIntegration::toTypeScriptCore",
       "x": 723,
       "y": 443,
       "w": 14,
@@ -171,8 +171,8 @@
         "owner": "SysMLEditorComponents::McpIntegration",
         "kind": "bind",
         "ends": [
-          "toCore",
-          "channels.toCore"
+          "toTypeScriptCore",
+          "channels.toTypeScriptCore"
         ]
       },
       "source": "n9",
@@ -184,8 +184,8 @@
         "owner": "SysMLEditorComponents::McpIntegration",
         "kind": "bind",
         "ends": [
-          "toCore",
-          "server.toCore"
+          "toTypeScriptCore",
+          "server.toTypeScriptCore"
         ]
       },
       "source": "n9",

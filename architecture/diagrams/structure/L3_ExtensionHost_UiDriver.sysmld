@@ -34,7 +34,7 @@
     },
     {
       "id": "n12",
-      "ref": "SysMLEditorComponents::UiDriver::toCore",
+      "ref": "SysMLEditorComponents::UiDriver::toTypeScriptCore",
       "x": -7,
       "y": 223,
       "w": 14,
@@ -276,8 +276,8 @@
         "owner": "SysMLEditorComponents::UiDriver",
         "kind": "bind",
         "ends": [
-          "toCore",
-          "uiCommandRunner.toCore"
+          "toTypeScriptCore",
+          "uiCommandRunner.toTypeScriptCore"
         ]
       },
       "source": "n12",

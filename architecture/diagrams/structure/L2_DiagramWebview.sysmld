@@ -61,7 +61,7 @@
     },
     {
       "id": "n7",
-      "ref": "SysMLEditorComponents::DiagramEditor::toCore",
+      "ref": "SysMLEditorComponents::DiagramEditor::toTypeScriptCore",
       "x": 643,
       "y": 404,
       "w": 14,
@@ -115,8 +115,8 @@
         "owner": "SysMLEditorComponents::DiagramEditor",
         "kind": "bind",
         "ends": [
-          "toCore",
-          "renderer.toCore"
+          "toTypeScriptCore",
+          "renderer.toTypeScriptCore"
         ]
       },
       "source": "n7",

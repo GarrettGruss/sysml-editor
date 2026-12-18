@@ -11,13 +11,13 @@
       "ref": "SysMLEditorComponents::SysMLEditor",
       "x": 20,
       "y": 20,
-      "w": 1721,
-      "h": 1181
+      "w": 1778,
+      "h": 1161
     },
     {
       "id": "n10",
       "ref": "SysMLEditorComponents::SysMLEditor::mcp",
-      "x": 841,
+      "x": 1225,
       "y": 699,
       "w": 142,
       "h": 46,
@@ -26,17 +26,26 @@
     {
       "id": "n11",
       "ref": "SysMLEditorComponents::SysMLEditor::toolchain",
-      "x": 251,
+      "x": 516,
       "y": 90,
       "w": 170,
       "h": 46,
       "parent": "n1"
     },
     {
+      "id": "n12",
+      "ref": "SysMLEditorComponents::SysMLEditor::typeScriptCore",
+      "x": 555,
+      "y": 902,
+      "w": 206,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
       "id": "n2",
       "ref": "SysMLEditorComponents::SysMLEditor::core",
-      "x": 105,
-      "y": 1125,
+      "x": 56,
+      "y": 1105,
       "w": 119,
       "h": 46,
       "parent": "n1"
@@ -44,7 +53,7 @@
     {
       "id": "n3",
       "ref": "SysMLEditorComponents::SysMLEditor::languageServer",
-      "x": 1134,
+      "x": 328,
       "y": 699,
       "w": 215,
       "h": 46,
@@ -53,7 +62,7 @@
     {
       "id": "n4",
       "ref": "SysMLEditorComponents::SysMLEditor::cli",
-      "x": 1452,
+      "x": 134,
       "y": 496,
       "w": 90,
       "h": 46,
@@ -62,7 +71,7 @@
     {
       "id": "n5",
       "ref": "SysMLEditorComponents::SysMLEditor::physicalModeler",
-      "x": 1312,
+      "x": 106,
       "y": 902,
       "w": 220,
       "h": 46,
@@ -71,7 +80,7 @@
     {
       "id": "n6",
       "ref": "SysMLEditorComponents::SysMLEditor::extensionHost",
-      "x": 825,
+      "x": 1086,
       "y": 496,
       "w": 216,
       "h": 46,
@@ -80,7 +89,7 @@
     {
       "id": "n7",
       "ref": "SysMLEditorComponents::SysMLEditor::diagramWebview",
-      "x": 545,
+      "x": 1407,
       "y": 699,
       "w": 212,
       "h": 46,
@@ -89,7 +98,7 @@
     {
       "id": "n8",
       "ref": "SysMLEditorComponents::SysMLEditor::requirementsWebview",
-      "x": 182,
+      "x": 697,
       "y": 293,
       "w": 273,
       "h": 46,
@@ -98,7 +107,7 @@
     {
       "id": "n9",
       "ref": "SysMLEditorComponents::SysMLEditor::markdownPreview",
-      "x": 495,
+      "x": 1428,
       "y": 293,
       "w": 241,
       "h": 46,
@@ -107,538 +116,522 @@
   ],
   "edges": [
     {
-      "id": "e1",
+      "id": "e14",
       "ref": "SysMLEditorComponents::SysMLEditor::cliToCore",
       "source": "n4",
       "target": "n2",
       "points": [
         {
-          "x": 1539,
+          "x": 177,
           "y": 562
         },
         {
-          "x": 1539,
+          "x": 177,
           "y": 572
         },
         {
-          "x": 1584,
+          "x": 106,
           "y": 572
         },
         {
-          "x": 1584,
-          "y": 1135
-        },
-        {
-          "x": 232,
-          "y": 1135
-        },
-        {
-          "x": 232,
-          "y": 1145
-        }
-      ]
-    },
-    {
-      "id": "e10",
-      "ref": "SysMLEditorComponents::SysMLEditor::physicalModelerToCore",
-      "source": "n5",
-      "target": "n2",
-      "points": [
-        {
-          "x": 1442,
-          "y": 968
-        },
-        {
-          "x": 1442,
+          "x": 106,
           "y": 1125
-        },
-        {
-          "x": 220,
-          "y": 1125
-        },
-        {
-          "x": 220,
-          "y": 1145
-        }
-      ]
-    },
-    {
-      "id": "e11",
-      "ref": "SysMLEditorComponents::SysMLEditor::requirementsWebviewToCore",
-      "source": "n8",
-      "target": "n2",
-      "points": [
-        {
-          "x": 293,
-          "y": 359
-        },
-        {
-          "x": 293,
-          "y": 1065
-        },
-        {
-          "x": 149,
-          "y": 1065
-        },
-        {
-          "x": 149,
-          "y": 1145
-        }
-      ]
-    },
-    {
-      "id": "e12",
-      "ref": "SysMLEditorComponents::SysMLEditor::toolchainToCore",
-      "source": "n11",
-      "target": "n2",
-      "points": [
-        {
-          "x": 305,
-          "y": 156
-        },
-        {
-          "x": 305,
-          "y": 166
-        },
-        {
-          "x": 137,
-          "y": 166
-        },
-        {
-          "x": 137,
-          "y": 1145
-        }
-      ]
-    },
-    {
-      "id": "e13",
-      "ref": "SysMLEditorComponents::SysMLEditor::extensionHostToDiagramWebview",
-      "source": "n6",
-      "target": "n7",
-      "points": [
-        {
-          "x": 888,
-          "y": 562
-        },
-        {
-          "x": 888,
-          "y": 572
-        },
-        {
-          "x": 814,
-          "y": 572
-        },
-        {
-          "x": 814,
-          "y": 659
-        },
-        {
-          "x": 706,
-          "y": 659
-        },
-        {
-          "x": 706,
-          "y": 719
-        }
-      ]
-    },
-    {
-      "id": "e14",
-      "ref": "SysMLEditorComponents::SysMLEditor::markdownPreviewToDiagramWebview",
-      "source": "n9",
-      "target": "n7",
-      "points": [
-        {
-          "x": 636,
-          "y": 359
-        },
-        {
-          "x": 636,
-          "y": 719
         }
       ]
     },
     {
       "id": "e15",
-      "ref": "SysMLEditorComponents::SysMLEditor::extensionHostToLanguageServer",
-      "source": "n6",
+      "ref": "SysMLEditorComponents::SysMLEditor::cliToLanguageServer",
+      "source": "n4",
       "target": "n3",
       "points": [
         {
-          "x": 1018,
+          "x": 222,
           "y": 562
         },
         {
-          "x": 1018,
+          "x": 222,
           "y": 572
         },
         {
-          "x": 1226,
+          "x": 420,
           "y": 572
         },
         {
-          "x": 1226,
+          "x": 420,
           "y": 719
         }
       ]
     },
     {
       "id": "e16",
-      "ref": "SysMLEditorComponents::SysMLEditor::markdownPreviewToExtensionHost",
-      "source": "n9",
-      "target": "n6",
-      "points": [
-        {
-          "x": 696,
-          "y": 359
-        },
-        {
-          "x": 696,
-          "y": 369
-        },
-        {
-          "x": 1081,
-          "y": 369
-        },
-        {
-          "x": 1081,
-          "y": 456
-        },
-        {
-          "x": 953,
-          "y": 456
-        },
-        {
-          "x": 953,
-          "y": 516
-        }
-      ]
-    },
-    {
-      "id": "e17",
-      "ref": "SysMLEditorComponents::SysMLEditor::extensionHostToMcp",
-      "source": "n6",
-      "target": "n10",
-      "points": [
-        {
-          "x": 932,
-          "y": 562
-        },
-        {
-          "x": 932,
-          "y": 719
-        }
-      ]
-    },
-    {
-      "id": "e18",
-      "ref": "SysMLEditorComponents::SysMLEditor::requirementsWebviewToExtensionHost",
-      "source": "n8",
-      "target": "n6",
-      "points": [
-        {
-          "x": 384,
-          "y": 359
-        },
-        {
-          "x": 384,
-          "y": 379
-        },
-        {
-          "x": 899,
-          "y": 379
-        },
-        {
-          "x": 899,
-          "y": 516
-        }
-      ]
-    },
-    {
-      "id": "e19",
-      "ref": "SysMLEditorComponents::SysMLEditor::toolchainToExtensionHost",
-      "source": "n11",
-      "target": "n6",
-      "points": [
-        {
-          "x": 373,
-          "y": 156
-        },
-        {
-          "x": 373,
-          "y": 176
-        },
-        {
-          "x": 1092,
-          "y": 176
-        },
-        {
-          "x": 1092,
-          "y": 466
-        },
-        {
-          "x": 1007,
-          "y": 466
-        },
-        {
-          "x": 1007,
-          "y": 516
-        }
-      ]
-    },
-    {
-      "id": "e2",
-      "ref": "SysMLEditorComponents::SysMLEditor::cliToLanguageServer",
-      "source": "n4",
-      "target": "n3",
-      "points": [
-        {
-          "x": 1494,
-          "y": 562
-        },
-        {
-          "x": 1494,
-          "y": 572
-        },
-        {
-          "x": 1345,
-          "y": 572
-        },
-        {
-          "x": 1345,
-          "y": 659
-        },
-        {
-          "x": 1297,
-          "y": 659
-        },
-        {
-          "x": 1297,
-          "y": 719
-        }
-      ]
-    },
-    {
-      "id": "e20",
-      "ref": "SysMLEditorComponents::SysMLEditor::languageServerToPhysicalModeler",
-      "source": "n3",
-      "target": "n5",
-      "points": [
-        {
-          "x": 1297,
-          "y": 765
-        },
-        {
-          "x": 1297,
-          "y": 775
-        },
-        {
-          "x": 1406,
-          "y": 775
-        },
-        {
-          "x": 1406,
-          "y": 922
-        }
-      ]
-    },
-    {
-      "id": "e21",
-      "ref": "SysMLEditorComponents::SysMLEditor::toolchainToRequirementsWebview",
-      "source": "n11",
-      "target": "n8",
-      "points": [
-        {
-          "x": 339,
-          "y": 156
-        },
-        {
-          "x": 339,
-          "y": 313
-        }
-      ]
-    },
-    {
-      "id": "e3",
       "ref": "SysMLEditorComponents::SysMLEditor::cliToPhysicalModeler",
       "source": "n4",
       "target": "n5",
       "points": [
         {
-          "x": 1517,
+          "x": 199,
           "y": 562
         },
         {
-          "x": 1517,
-          "y": 862
-        },
-        {
-          "x": 1479,
-          "y": 862
-        },
-        {
-          "x": 1479,
+          "x": 199,
           "y": 922
         }
       ]
     },
     {
-      "id": "e4",
+      "id": "e17",
       "ref": "SysMLEditorComponents::SysMLEditor::toolchainToCli",
       "source": "n11",
       "target": "n4",
       "points": [
         {
-          "x": 407,
+          "x": 570,
           "y": 156
         },
         {
-          "x": 407,
+          "x": 570,
           "y": 166
         },
         {
-          "x": 1517,
+          "x": 199,
           "y": 166
         },
         {
-          "x": 1517,
+          "x": 199,
           "y": 516
         }
       ]
     },
     {
-      "id": "e5",
-      "ref": "SysMLEditorComponents::SysMLEditor::diagramWebviewToCore",
+      "id": "e18",
+      "ref": "SysMLEditorComponents::SysMLEditor::diagramWebviewToTypeScriptCore",
       "source": "n7",
-      "target": "n2",
+      "target": "n12",
       "points": [
         {
-          "x": 671,
+          "x": 1533,
           "y": 765
         },
         {
-          "x": 671,
-          "y": 1085
+          "x": 1533,
+          "y": 892
         },
         {
-          "x": 173,
-          "y": 1085
+          "x": 722,
+          "y": 892
         },
         {
-          "x": 173,
-          "y": 1145
+          "x": 722,
+          "y": 922
         }
       ]
     },
     {
-      "id": "e6",
-      "ref": "SysMLEditorComponents::SysMLEditor::extensionHostToCore",
+      "id": "e19",
+      "ref": "SysMLEditorComponents::SysMLEditor::extensionHostToTypeScriptCore",
       "source": "n6",
-      "target": "n2",
+      "target": "n12",
       "points": [
         {
-          "x": 975,
+          "x": 1192,
           "y": 562
         },
         {
-          "x": 975,
-          "y": 582
+          "x": 1192,
+          "y": 872
         },
         {
-          "x": 1053,
-          "y": 582
+          "x": 663,
+          "y": 872
         },
         {
-          "x": 1053,
-          "y": 1105
-        },
-        {
-          "x": 197,
-          "y": 1105
-        },
-        {
-          "x": 197,
-          "y": 1145
+          "x": 663,
+          "y": 922
         }
       ]
     },
     {
-      "id": "e7",
+      "id": "e20",
       "ref": "SysMLEditorComponents::SysMLEditor::languageServerToCore",
       "source": "n3",
       "target": "n2",
       "points": [
         {
-          "x": 1226,
+          "x": 492,
           "y": 765
         },
         {
-          "x": 1226,
-          "y": 1115
+          "x": 492,
+          "y": 775
         },
         {
-          "x": 208,
-          "y": 1115
+          "x": 503,
+          "y": 775
         },
         {
-          "x": 208,
-          "y": 1145
+          "x": 503,
+          "y": 1075
+        },
+        {
+          "x": 166,
+          "y": 1075
+        },
+        {
+          "x": 166,
+          "y": 1125
         }
       ]
     },
     {
-      "id": "e8",
-      "ref": "SysMLEditorComponents::SysMLEditor::markdownPreviewToCore",
+      "id": "e21",
+      "ref": "SysMLEditorComponents::SysMLEditor::markdownPreviewToTypeScriptCore",
       "source": "n9",
-      "target": "n2",
+      "target": "n12",
       "points": [
         {
-          "x": 575,
+          "x": 1629,
           "y": 359
         },
         {
-          "x": 575,
+          "x": 1629,
           "y": 369
         },
         {
-          "x": 432,
+          "x": 1756,
           "y": 369
         },
         {
-          "x": 432,
-          "y": 1075
+          "x": 1756,
+          "y": 902
         },
         {
-          "x": 161,
-          "y": 1075
+          "x": 751,
+          "y": 902
         },
         {
-          "x": 161,
-          "y": 1145
+          "x": 751,
+          "y": 922
         }
       ]
     },
     {
-      "id": "e9",
-      "ref": "SysMLEditorComponents::SysMLEditor::mcpToCore",
+      "id": "e22",
+      "ref": "SysMLEditorComponents::SysMLEditor::mcpToTypeScriptCore",
       "source": "n10",
-      "target": "n2",
+      "target": "n12",
       "points": [
         {
-          "x": 932,
+          "x": 1316,
           "y": 765
         },
         {
-          "x": 932,
-          "y": 1095
+          "x": 1316,
+          "y": 882
         },
         {
-          "x": 185,
-          "y": 1095
+          "x": 692,
+          "y": 882
         },
         {
-          "x": 185,
-          "y": 1145
+          "x": 692,
+          "y": 922
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "ref": "SysMLEditorComponents::SysMLEditor::physicalModelerToCore",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 236,
+          "y": 968
+        },
+        {
+          "x": 236,
+          "y": 1065
+        },
+        {
+          "x": 136,
+          "y": 1065
+        },
+        {
+          "x": 136,
+          "y": 1125
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "ref": "SysMLEditorComponents::SysMLEditor::requirementsWebviewToTypeScriptCore",
+      "source": "n8",
+      "target": "n12",
+      "points": [
+        {
+          "x": 808,
+          "y": 359
+        },
+        {
+          "x": 808,
+          "y": 862
+        },
+        {
+          "x": 633,
+          "y": 862
+        },
+        {
+          "x": 633,
+          "y": 922
+        }
+      ]
+    },
+    {
+      "id": "e25",
+      "ref": "SysMLEditorComponents::SysMLEditor::toolchainToTypeScriptCore",
+      "source": "n11",
+      "target": "n12",
+      "points": [
+        {
+          "x": 604,
+          "y": 156
+        },
+        {
+          "x": 604,
+          "y": 922
+        }
+      ]
+    },
+    {
+      "id": "e26",
+      "ref": "SysMLEditorComponents::SysMLEditor::extensionHostToDiagramWebview",
+      "source": "n6",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1279,
+          "y": 562
+        },
+        {
+          "x": 1279,
+          "y": 572
+        },
+        {
+          "x": 1498,
+          "y": 572
+        },
+        {
+          "x": 1498,
+          "y": 719
+        }
+      ]
+    },
+    {
+      "id": "e27",
+      "ref": "SysMLEditorComponents::SysMLEditor::markdownPreviewToDiagramWebview",
+      "source": "n9",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1569,
+          "y": 359
+        },
+        {
+          "x": 1569,
+          "y": 719
+        }
+      ]
+    },
+    {
+      "id": "e28",
+      "ref": "SysMLEditorComponents::SysMLEditor::extensionHostToLanguageServer",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1149,
+          "y": 562
+        },
+        {
+          "x": 1149,
+          "y": 572
+        },
+        {
+          "x": 593,
+          "y": 572
+        },
+        {
+          "x": 593,
+          "y": 659
+        },
+        {
+          "x": 492,
+          "y": 659
+        },
+        {
+          "x": 492,
+          "y": 719
+        }
+      ]
+    },
+    {
+      "id": "e29",
+      "ref": "SysMLEditorComponents::SysMLEditor::markdownPreviewToExtensionHost",
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1508,
+          "y": 359
+        },
+        {
+          "x": 1508,
+          "y": 369
+        },
+        {
+          "x": 1541,
+          "y": 369
+        },
+        {
+          "x": 1541,
+          "y": 466
+        },
+        {
+          "x": 1268,
+          "y": 466
+        },
+        {
+          "x": 1268,
+          "y": 516
+        }
+      ]
+    },
+    {
+      "id": "e30",
+      "ref": "SysMLEditorComponents::SysMLEditor::extensionHostToMcp",
+      "source": "n6",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1236,
+          "y": 562
+        },
+        {
+          "x": 1236,
+          "y": 582
+        },
+        {
+          "x": 1316,
+          "y": 582
+        },
+        {
+          "x": 1316,
+          "y": 719
+        }
+      ]
+    },
+    {
+      "id": "e31",
+      "ref": "SysMLEditorComponents::SysMLEditor::requirementsWebviewToExtensionHost",
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 899,
+          "y": 359
+        },
+        {
+          "x": 899,
+          "y": 369
+        },
+        {
+          "x": 1359,
+          "y": 369
+        },
+        {
+          "x": 1359,
+          "y": 456
+        },
+        {
+          "x": 1214,
+          "y": 456
+        },
+        {
+          "x": 1214,
+          "y": 516
+        }
+      ]
+    },
+    {
+      "id": "e32",
+      "ref": "SysMLEditorComponents::SysMLEditor::toolchainToExtensionHost",
+      "source": "n11",
+      "target": "n6",
+      "points": [
+        {
+          "x": 672,
+          "y": 156
+        },
+        {
+          "x": 672,
+          "y": 166
+        },
+        {
+          "x": 1160,
+          "y": 166
+        },
+        {
+          "x": 1160,
+          "y": 516
+        }
+      ]
+    },
+    {
+      "id": "e33",
+      "ref": "SysMLEditorComponents::SysMLEditor::languageServerToPhysicalModeler",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 420,
+          "y": 765
+        },
+        {
+          "x": 420,
+          "y": 862
+        },
+        {
+          "x": 273,
+          "y": 862
+        },
+        {
+          "x": 273,
+          "y": 922
+        }
+      ]
+    },
+    {
+      "id": "e34",
+      "ref": "SysMLEditorComponents::SysMLEditor::toolchainToRequirementsWebview",
+      "source": "n11",
+      "target": "n8",
+      "points": [
+        {
+          "x": 638,
+          "y": 156
+        },
+        {
+          "x": 638,
+          "y": 176
+        },
+        {
+          "x": 854,
+          "y": 176
+        },
+        {
+          "x": 854,
+          "y": 313
         }
       ]
     }

@@ -18,7 +18,7 @@
       "id": "n2",
       "ref": "SysMLEditorComponents::AllocationManager::files",
       "x": -7,
-      "y": 121,
+      "y": 129,
       "w": 14,
       "h": 14,
       "parent": "n1"
@@ -54,31 +54,22 @@
       "id": "n6",
       "ref": "SysMLEditorComponents::AllocationManager::fromDriftChecker",
       "x": -7,
-      "y": 153,
+      "y": 169,
       "w": 14,
       "h": 14,
       "parent": "n1"
     },
     {
       "id": "n7",
-      "ref": "SysMLEditorComponents::AllocationManager::fromExtractor",
+      "ref": "SysMLEditorComponents::AllocationManager::fromRunner",
       "x": -7,
-      "y": 185,
+      "y": 209,
       "w": 14,
       "h": 14,
       "parent": "n1"
     },
     {
       "id": "n8",
-      "ref": "SysMLEditorComponents::AllocationManager::fromRunner",
-      "x": -7,
-      "y": 217,
-      "w": 14,
-      "h": 14,
-      "parent": "n1"
-    },
-    {
-      "id": "n9",
       "ref": "SysMLEditorComponents::AllocationManager::toCore",
       "x": 1008,
       "y": 169,
@@ -100,30 +91,6 @@
       },
       "source": "n2",
       "target": "n3"
-    },
-    {
-      "id": "e10",
-      "ref": "SysMLEditorComponents::AllocationManager::allocationEditorToAllocationFileCodec",
-      "source": "n4",
-      "target": "n3",
-      "points": [
-        {
-          "x": 678,
-          "y": 172
-        },
-        {
-          "x": 678,
-          "y": 182
-        },
-        {
-          "x": 456,
-          "y": 182
-        },
-        {
-          "x": 456,
-          "y": 220
-        }
-      ]
     },
     {
       "id": "e2",
@@ -157,12 +124,12 @@
         "owner": "SysMLEditorComponents::AllocationManager",
         "kind": "bind",
         "ends": [
-          "fromExtractor",
-          "globMatcher.fromExtractor"
+          "fromRunner",
+          "allocationEditor.fromRunner"
         ]
       },
       "source": "n7",
-      "target": "n5"
+      "target": "n4"
     },
     {
       "id": "e5",
@@ -171,11 +138,11 @@
         "kind": "bind",
         "ends": [
           "fromRunner",
-          "allocationEditor.fromRunner"
+          "allocationFileCodec.fromRunner"
         ]
       },
-      "source": "n8",
-      "target": "n4"
+      "source": "n7",
+      "target": "n3"
     },
     {
       "id": "e6",
@@ -184,27 +151,14 @@
         "kind": "bind",
         "ends": [
           "fromRunner",
-          "allocationFileCodec.fromRunner"
-        ]
-      },
-      "source": "n8",
-      "target": "n3"
-    },
-    {
-      "id": "e7",
-      "locator": {
-        "owner": "SysMLEditorComponents::AllocationManager",
-        "kind": "bind",
-        "ends": [
-          "fromRunner",
           "globMatcher.fromRunner"
         ]
       },
-      "source": "n8",
+      "source": "n7",
       "target": "n5"
     },
     {
-      "id": "e8",
+      "id": "e7",
       "locator": {
         "owner": "SysMLEditorComponents::AllocationManager",
         "kind": "bind",
@@ -213,11 +167,11 @@
           "allocationEditor.toCore"
         ]
       },
-      "source": "n9",
+      "source": "n8",
       "target": "n4"
     },
     {
-      "id": "e9",
+      "id": "e8",
       "locator": {
         "owner": "SysMLEditorComponents::AllocationManager",
         "kind": "bind",
@@ -226,8 +180,32 @@
           "allocationFileCodec.toCore"
         ]
       },
-      "source": "n9",
+      "source": "n8",
       "target": "n3"
+    },
+    {
+      "id": "e9",
+      "ref": "SysMLEditorComponents::AllocationManager::allocationEditorToAllocationFileCodec",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 678,
+          "y": 172
+        },
+        {
+          "x": 678,
+          "y": 182
+        },
+        {
+          "x": 456,
+          "y": 182
+        },
+        {
+          "x": 456,
+          "y": 220
+        }
+      ]
     }
   ],
   "style": {

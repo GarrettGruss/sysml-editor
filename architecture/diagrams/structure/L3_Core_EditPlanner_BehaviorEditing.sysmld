@@ -1,0 +1,447 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::EditPlanner",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::EditPlanner",
+      "x": 20,
+      "y": 20,
+      "w": 2533,
+      "h": 365
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::EditPlanner::planEngine",
+      "x": 1614,
+      "y": 309,
+      "w": 250,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::EditPlanner::memberEditor",
+      "x": 1904,
+      "y": 309,
+      "w": 282,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::EditPlanner::refactorEditor",
+      "x": 1291,
+      "y": 309,
+      "w": 283,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::EditPlanner::propertyEditor",
+      "x": 55,
+      "y": 309,
+      "w": 287,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::EditPlanner::connectionEditor",
+      "x": 932,
+      "y": 309,
+      "w": 319,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::EditPlanner::behaviorEditor",
+      "x": 1033,
+      "y": 106,
+      "w": 291,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::EditPlanner::requirementEditor",
+      "x": 143,
+      "y": 106,
+      "w": 332,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::EditPlanner::variabilityEditor",
+      "x": 2165,
+      "y": 106,
+      "w": 302,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "SysMLEditorComponents::EditPlanner::behaviorEditorToConnectionEditor",
+      "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1111,
+          "y": 172
+        },
+        {
+          "x": 1111,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "SysMLEditorComponents::EditPlanner::variabilityEditorToPlanEngine",
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 2366,
+          "y": 172
+        },
+        {
+          "x": 2366,
+          "y": 192
+        },
+        {
+          "x": 2569,
+          "y": 192
+        },
+        {
+          "x": 2569,
+          "y": 299
+        },
+        {
+          "x": 1821,
+          "y": 299
+        },
+        {
+          "x": 1821,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "SysMLEditorComponents::EditPlanner::requirementEditorToPropertyEditor",
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 218,
+          "y": 172
+        },
+        {
+          "x": 218,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "SysMLEditorComponents::EditPlanner::requirementEditorToRefactorEditor",
+      "source": "n8",
+      "target": "n4",
+      "points": [
+        {
+          "x": 329,
+          "y": 172
+        },
+        {
+          "x": 329,
+          "y": 202
+        },
+        {
+          "x": 589,
+          "y": 202
+        },
+        {
+          "x": 589,
+          "y": 309
+        },
+        {
+          "x": 1381,
+          "y": 309
+        },
+        {
+          "x": 1381,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "SysMLEditorComponents::EditPlanner::variabilityEditorToRefactorEditor",
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 2306,
+          "y": 172
+        },
+        {
+          "x": 2306,
+          "y": 202
+        },
+        {
+          "x": 2414,
+          "y": 202
+        },
+        {
+          "x": 2414,
+          "y": 289
+        },
+        {
+          "x": 1523,
+          "y": 289
+        },
+        {
+          "x": 1523,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "SysMLEditorComponents::EditPlanner::behaviorEditorToMemberEditor",
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1286,
+          "y": 172
+        },
+        {
+          "x": 1286,
+          "y": 182
+        },
+        {
+          "x": 2065,
+          "y": 182
+        },
+        {
+          "x": 2065,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "SysMLEditorComponents::EditPlanner::behaviorEditorToPlanEngine",
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1227,
+          "y": 172
+        },
+        {
+          "x": 1227,
+          "y": 192
+        },
+        {
+          "x": 1759,
+          "y": 192
+        },
+        {
+          "x": 1759,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "SysMLEditorComponents::EditPlanner::behaviorEditorToRefactorEditor",
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1169,
+          "y": 172
+        },
+        {
+          "x": 1169,
+          "y": 202
+        },
+        {
+          "x": 1452,
+          "y": 202
+        },
+        {
+          "x": 1452,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "SysMLEditorComponents::EditPlanner::requirementEditorToConnectionEditor",
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 273,
+          "y": 172
+        },
+        {
+          "x": 273,
+          "y": 212
+        },
+        {
+          "x": 410,
+          "y": 212
+        },
+        {
+          "x": 410,
+          "y": 319
+        },
+        {
+          "x": 1031,
+          "y": 319
+        },
+        {
+          "x": 1031,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "SysMLEditorComponents::EditPlanner::variabilityEditorToConnectionEditor",
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 2246,
+          "y": 172
+        },
+        {
+          "x": 2246,
+          "y": 279
+        },
+        {
+          "x": 1191,
+          "y": 279
+        },
+        {
+          "x": 1191,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "SysMLEditorComponents::EditPlanner::requirementEditorToMemberEditor",
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 439,
+          "y": 172
+        },
+        {
+          "x": 439,
+          "y": 182
+        },
+        {
+          "x": 934,
+          "y": 182
+        },
+        {
+          "x": 934,
+          "y": 269
+        },
+        {
+          "x": 1994,
+          "y": 269
+        },
+        {
+          "x": 1994,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "SysMLEditorComponents::EditPlanner::variabilityEditorToMemberEditor",
+      "source": "n9",
+      "target": "n3",
+      "points": [
+        {
+          "x": 2427,
+          "y": 172
+        },
+        {
+          "x": 2427,
+          "y": 182
+        },
+        {
+          "x": 2736,
+          "y": 182
+        },
+        {
+          "x": 2736,
+          "y": 309
+        },
+        {
+          "x": 2135,
+          "y": 309
+        },
+        {
+          "x": 2135,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "SysMLEditorComponents::EditPlanner::requirementEditorToPlanEngine",
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 384,
+          "y": 172
+        },
+        {
+          "x": 384,
+          "y": 192
+        },
+        {
+          "x": 756,
+          "y": 192
+        },
+        {
+          "x": 756,
+          "y": 299
+        },
+        {
+          "x": 1696,
+          "y": 299
+        },
+        {
+          "x": 1696,
+          "y": 329
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

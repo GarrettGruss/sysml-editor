@@ -8,7 +8,7 @@
   ],
   "nodes": [
     {
-      "id": "n21",
+      "id": "n20",
       "ref": "StructureCore::RequirementsToolHandlers",
       "x": 635,
       "y": 20,
@@ -16,7 +16,7 @@
       "h": 240
     },
     {
-      "id": "n22",
+      "id": "n21",
       "ref": "StructureCore::ToolDispatcher",
       "x": 56,
       "y": 962,
@@ -24,7 +24,7 @@
       "h": 336
     },
     {
-      "id": "n23",
+      "id": "n22",
       "ref": "StructureCore::EditToolHandlers",
       "x": 1314,
       "y": 20,
@@ -32,15 +32,15 @@
       "h": 240
     },
     {
-      "id": "n24",
+      "id": "n23",
       "ref": "StructureCore::DodafToolHandlers",
-      "x": 1180,
+      "x": 966,
       "y": 483,
       "w": 256,
       "h": 240
     },
     {
-      "id": "n25",
+      "id": "n24",
       "ref": "StructureCore::ToolInputValidator",
       "x": 20,
       "y": 20,
@@ -48,15 +48,15 @@
       "h": 138
     },
     {
-      "id": "n26",
+      "id": "n25",
       "ref": "StructureCore::DiagramToolHandlers",
-      "x": 107,
+      "x": 94,
       "y": 483,
       "w": 249,
       "h": 256
     },
     {
-      "id": "n27",
+      "id": "n26",
       "ref": "StructureCore::ReadToolHandlers",
       "x": 294,
       "y": 20,
@@ -64,7 +64,7 @@
       "h": 240
     },
     {
-      "id": "n28",
+      "id": "n27",
       "ref": "PhysicalModel::crates__sysml_core__tools__requirements_model",
       "x": 570,
       "y": 417,
@@ -72,7 +72,7 @@
       "h": 46
     },
     {
-      "id": "n29",
+      "id": "n28",
       "ref": "PhysicalModel::crates__sysml_core__tools__requirements_tools",
       "x": 919,
       "y": 417,
@@ -80,7 +80,7 @@
       "h": 46
     },
     {
-      "id": "n30",
+      "id": "n29",
       "ref": "PhysicalModel::crates__sysml_core__tools",
       "x": 20,
       "y": 1455,
@@ -88,7 +88,7 @@
       "h": 46
     },
     {
-      "id": "n31",
+      "id": "n30",
       "ref": "PhysicalModel::crates__sysml_core__tools__service",
       "x": 237,
       "y": 1455,
@@ -96,7 +96,7 @@
       "h": 46
     },
     {
-      "id": "n32",
+      "id": "n31",
       "ref": "PhysicalModel::crates__sysml_core__tools__write",
       "x": 509,
       "y": 1455,
@@ -104,7 +104,7 @@
       "h": 46
     },
     {
-      "id": "n33",
+      "id": "n32",
       "ref": "PhysicalModel::crates__sysml_core__tools__guide_tool",
       "x": 768,
       "y": 1455,
@@ -112,7 +112,7 @@
       "h": 46
     },
     {
-      "id": "n34",
+      "id": "n33",
       "ref": "PhysicalModel::crates__sysml_core__tools__behavior_tools",
       "x": 1241,
       "y": 417,
@@ -120,7 +120,7 @@
       "h": 46
     },
     {
-      "id": "n35",
+      "id": "n34",
       "ref": "PhysicalModel::crates__sysml_core__tools__edit_tools",
       "x": 1557,
       "y": 417,
@@ -128,7 +128,7 @@
       "h": 46
     },
     {
-      "id": "n36",
+      "id": "n35",
       "ref": "PhysicalModel::crates__sysml_core__tools__package_tools",
       "x": 1844,
       "y": 417,
@@ -136,39 +136,39 @@
       "h": 46
     },
     {
-      "id": "n37",
+      "id": "n36",
       "ref": "PhysicalModel::crates__sysml_core__tools__dodaf_gen",
-      "x": 1106,
+      "x": 892,
       "y": 880,
       "w": 251,
       "h": 46
     },
     {
-      "id": "n38",
+      "id": "n37",
       "ref": "PhysicalModel::crates__sysml_core__tools__dodaf",
-      "x": 1397,
+      "x": 1183,
       "y": 880,
       "w": 223,
       "h": 46
     },
     {
-      "id": "n39",
+      "id": "n38",
       "ref": "PhysicalModel::crates__sysml_core__tools__dodaf_checks",
-      "x": 1660,
+      "x": 1446,
       "y": 880,
       "w": 271,
       "h": 46
     },
     {
-      "id": "n40",
+      "id": "n39",
       "ref": "PhysicalModel::crates__sysml_core__tools__dodaf_tables",
-      "x": 1971,
+      "x": 1757,
       "y": 880,
       "w": 265,
       "h": 46
     },
     {
-      "id": "n41",
+      "id": "n40",
       "ref": "PhysicalModel::crates__sysml_core__tools__schema",
       "x": 30,
       "y": 315,
@@ -176,7 +176,7 @@
       "h": 46
     },
     {
-      "id": "n42",
+      "id": "n41",
       "ref": "PhysicalModel::crates__sysml_core__tools__diagram_tools",
       "x": 20,
       "y": 896,
@@ -184,31 +184,23 @@
       "h": 46
     },
     {
-      "id": "n43",
-      "ref": "PhysicalModel::crates__sysml_core__glob",
-      "x": 333,
-      "y": 896,
-      "w": 174,
-      "h": 46
-    },
-    {
-      "id": "n44",
+      "id": "n42",
       "ref": "PhysicalModel::crates__sysml_core__tools__diagram_model",
-      "x": 547,
+      "x": 333,
       "y": 896,
       "w": 279,
       "h": 46
     },
     {
-      "id": "n45",
+      "id": "n43",
       "ref": "PhysicalModel::crates__sysml_core__alloc_record",
-      "x": 866,
+      "x": 652,
       "y": 896,
       "w": 220,
       "h": 46
     },
     {
-      "id": "n46",
+      "id": "n44",
       "ref": "PhysicalModel::crates__sysml_core__tools__read",
       "x": 314,
       "y": 417,

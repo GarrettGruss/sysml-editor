@@ -11,7 +11,7 @@
       "ref": "SysMLEditorComponents::PhysicalModeler",
       "x": 20,
       "y": 20,
-      "w": 1008,
+      "w": 998,
       "h": 568
     },
     {
@@ -26,7 +26,7 @@
     {
       "id": "n3",
       "ref": "SysMLEditorComponents::PhysicalModeler::files",
-      "x": 1001,
+      "x": 991,
       "y": 325,
       "w": 14,
       "h": 14,
@@ -35,7 +35,7 @@
     {
       "id": "n4",
       "ref": "SysMLEditorComponents::PhysicalModeler::extractor",
-      "x": 575,
+      "x": 565,
       "y": 309,
       "w": 184,
       "h": 46,
@@ -44,7 +44,7 @@
     {
       "id": "n5",
       "ref": "SysMLEditorComponents::PhysicalModeler::allocations",
-      "x": 347,
+      "x": 243,
       "y": 512,
       "w": 201,
       "h": 46,
@@ -53,7 +53,7 @@
     {
       "id": "n6",
       "ref": "SysMLEditorComponents::PhysicalModeler::driftChecker",
-      "x": 361,
+      "x": 351,
       "y": 309,
       "w": 174,
       "h": 46,
@@ -103,30 +103,6 @@
     },
     {
       "id": "e10",
-      "ref": "SysMLEditorComponents::PhysicalModeler::extractorToAllocations",
-      "source": "n4",
-      "target": "n5",
-      "points": [
-        {
-          "x": 687,
-          "y": 375
-        },
-        {
-          "x": 687,
-          "y": 472
-        },
-        {
-          "x": 518,
-          "y": 472
-        },
-        {
-          "x": 518,
-          "y": 532
-        }
-      ]
-    },
-    {
-      "id": "e11",
       "ref": "SysMLEditorComponents::PhysicalModeler::runnerToAllocations",
       "source": "n7",
       "target": "n5",
@@ -137,20 +113,12 @@
         },
         {
           "x": 330,
-          "y": 472
-        },
-        {
-          "x": 417,
-          "y": 472
-        },
-        {
-          "x": 417,
           "y": 532
         }
       ]
     },
     {
-      "id": "e12",
+      "id": "e11",
       "ref": "SysMLEditorComponents::PhysicalModeler::runnerToDriftChecker",
       "source": "n7",
       "target": "n6",
@@ -164,17 +132,17 @@
           "y": 192
         },
         {
-          "x": 468,
+          "x": 458,
           "y": 192
         },
         {
-          "x": 468,
+          "x": 458,
           "y": 329
         }
       ]
     },
     {
-      "id": "e13",
+      "id": "e12",
       "ref": "SysMLEditorComponents::PhysicalModeler::runnerToExtractor",
       "source": "n7",
       "target": "n4",
@@ -188,11 +156,11 @@
           "y": 182
         },
         {
-          "x": 687,
+          "x": 677,
           "y": 182
         },
         {
-          "x": 687,
+          "x": 677,
           "y": 329
         }
       ]
@@ -295,11 +263,19 @@
       "target": "n5",
       "points": [
         {
-          "x": 468,
+          "x": 458,
           "y": 375
         },
         {
-          "x": 468,
+          "x": 458,
+          "y": 472
+        },
+        {
+          "x": 397,
+          "y": 472
+        },
+        {
+          "x": 397,
           "y": 532
         }
       ]

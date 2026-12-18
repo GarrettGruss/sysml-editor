@@ -11,14 +11,14 @@
       "ref": "SysMLEditorComponents::MarkdownPlugin",
       "x": 20,
       "y": 20,
-      "w": 802,
-      "h": 350
+      "w": 977,
+      "h": 568
     },
     {
       "id": "n2",
       "ref": "SysMLEditorComponents::MarkdownPlugin::vscodeApi",
-      "x": 795,
-      "y": 140,
+      "x": -7,
+      "y": 183,
       "w": 14,
       "h": 14,
       "parent": "n1"
@@ -26,8 +26,8 @@
     {
       "id": "n3",
       "ref": "SysMLEditorComponents::MarkdownPlugin::linkDecorator",
-      "x": 270,
-      "y": 294,
+      "x": 199,
+      "y": 512,
       "w": 356,
       "h": 46,
       "parent": "n1"
@@ -35,8 +35,8 @@
     {
       "id": "n4",
       "ref": "SysMLEditorComponents::MarkdownPlugin::diagramLinkResolver",
-      "x": 167,
-      "y": 200,
+      "x": 358,
+      "y": 309,
       "w": 443,
       "h": 46,
       "parent": "n1"
@@ -44,7 +44,7 @@
     {
       "id": "n5",
       "ref": "SysMLEditorComponents::MarkdownPlugin::previewHost",
-      "x": 275,
+      "x": 204,
       "y": 106,
       "w": 341,
       "h": 46,
@@ -53,17 +53,17 @@
     {
       "id": "n6",
       "ref": "SysMLEditorComponents::MarkdownPlugin::embed",
-      "x": 795,
-      "y": 191,
+      "x": -7,
+      "y": 278,
       "w": 14,
       "h": 14,
       "parent": "n1"
     },
     {
       "id": "n7",
-      "ref": "SysMLEditorComponents::MarkdownPlugin::toCore",
-      "x": 795,
-      "y": 241,
+      "ref": "SysMLEditorComponents::MarkdownPlugin::toTypeScriptCore",
+      "x": -7,
+      "y": 372,
       "w": 14,
       "h": 14,
       "parent": "n1"
@@ -71,8 +71,8 @@
     {
       "id": "n8",
       "ref": "SysMLEditorComponents::MarkdownPlugin::toExtensionHost",
-      "x": 795,
-      "y": 292,
+      "x": -7,
+      "y": 467,
       "w": 14,
       "h": 14,
       "parent": "n1"
@@ -99,28 +99,12 @@
       "target": "n3",
       "points": [
         {
-          "x": 522,
+          "x": 337,
           "y": 172
         },
         {
-          "x": 522,
-          "y": 182
-        },
-        {
-          "x": 640,
-          "y": 182
-        },
-        {
-          "x": 640,
-          "y": 276
-        },
-        {
-          "x": 527,
-          "y": 276
-        },
-        {
-          "x": 527,
-          "y": 314
+          "x": 337,
+          "y": 532
         }
       ]
     },
@@ -130,8 +114,8 @@
         "owner": "SysMLEditorComponents::MarkdownPlugin",
         "kind": "bind",
         "ends": [
-          "toCore",
-          "diagramLinkResolver.toCore"
+          "toTypeScriptCore",
+          "diagramLinkResolver.toTypeScriptCore"
         ]
       },
       "source": "n7",
@@ -143,8 +127,8 @@
         "owner": "SysMLEditorComponents::MarkdownPlugin",
         "kind": "bind",
         "ends": [
-          "toCore",
-          "previewHost.toCore"
+          "toTypeScriptCore",
+          "previewHost.toTypeScriptCore"
         ]
       },
       "source": "n7",
@@ -209,12 +193,20 @@
       "target": "n3",
       "points": [
         {
-          "x": 408,
-          "y": 266
+          "x": 600,
+          "y": 375
         },
         {
-          "x": 408,
-          "y": 314
+          "x": 600,
+          "y": 472
+        },
+        {
+          "x": 456,
+          "y": 472
+        },
+        {
+          "x": 456,
+          "y": 532
         }
       ]
     },
@@ -225,17 +217,25 @@
       "target": "n4",
       "points": [
         {
-          "x": 408,
+          "x": 451,
           "y": 172
         },
         {
-          "x": 408,
-          "y": 220
+          "x": 451,
+          "y": 182
+        },
+        {
+          "x": 600,
+          "y": 182
+        },
+        {
+          "x": 600,
+          "y": 329
         }
       ]
     }
   ],
   "style": {
-    "layoutDirection": "right"
+    "layoutDirection": "down"
   }
 }

@@ -3,13 +3,13 @@
   "kind": "general",
   "root": "PhysicalModel",
   "sources": [
-    "logical/structure/core.sysml",
+    "logical/structure/system.sysml",
     "physical/model.sysml"
   ],
   "nodes": [
     {
       "id": "n32",
-      "ref": "StructureCore::TsToolHandlers",
+      "ref": "SysMLEditorComponents::TsToolHandlers",
       "x": 112,
       "y": 20,
       "w": 255,
