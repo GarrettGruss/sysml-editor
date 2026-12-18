@@ -12,11 +12,14 @@ package StructureToolchain {
         doc /* Bundles the extension host, the parse worker, the MCP bridge and the webviews with esbuild and copies the Rust binary next to them.
             Code: esbuild.mjs. */
         perform action bundle : BundleExtension;
+        port fromCi : ~CliPort;
+        port fromRelease : ~CliPort;
     }
     #System part def SourceGenerators {
         doc /* Generates the DFA snapshot of the TypeScript parser, the skills bundle and the package manifest contributions.
             Code: scripts/{generate-dfa-snapshot,generate-skills,generate-manifest}.ts; scripts/dfa-training/{build-snippets,measure,snippets}.ts. */
         perform action generate : GenerateSources;
+        port toCore : ModelPort;
     }
     #System part def CliPackager {
         doc /* Builds the Node installer package of the command line that installs the agent skills.
@@ -27,6 +30,8 @@ package StructureToolchain {
         doc /* Packages one VSIX per VS Code target, each holding exactly one sysml binary.
             Code: scripts/package-targets.ts. */
         perform action packageTargets : PackageTargets;
+        port fromCi : ~CliPort;
+        port fromRelease : ~CliPort;
     }
 
     /* ---- ParserGate ---- */
@@ -34,18 +39,29 @@ package StructureToolchain {
         doc /* Compares the TypeScript parser with the vendored ANTLR grammar and the official example models, with the DFA snapshot check.
             Code: scripts/{parser-gate,check-dfa-snapshot,reference-dump,parser-bench}.ts. */
         perform action gate : GateParser;
+        port fromCi : ~CliPort;
+        port fromRustParserGate : ~CallPort;
+        port toCore : ModelPort;
+        port toExtensionHost : CallPort;
     }
     #System part def RustParserGate {
         doc /* Compares the Rust parser with the TypeScript parser over the same models, with recorded gaps and an allow list.
             Code: scripts/parser-gate-rust.ts. */
         perform action gateRust : GateRustParser;
         port cli : CliPort;
+        port fromCi : ~CliPort;
+        port toCore : ModelPort;
+        port toTsParserGate : CallPort;
     }
     #System part def CoreComparison {
         doc /* The nightly report of differences between the Rust core and the TypeScript core over the fixture corpus, and the dump scripts that feed it.
             Code: scripts/{compare-cores,compare-diagnostics,dump-element-tree,dump-plan-edits,dump-rename-edits,dump-tool-results}.ts; scripts/plan-corpus/{behavior,ctx,diagrams,packages,requirements,structural}.ts. */
         perform action compare : ReportCoreDifferences;
         port cli : CliPort;
+        port fromCi : ~CliPort;
+        port toCore : ModelPort;
+        port toExtensionHost : CallPort;
+        port toRequirementsWebview : CallPort;
     }
 
     /* ---- CiWorkflow ---- */
@@ -55,6 +71,8 @@ package StructureToolchain {
         perform action checks : RunCiChecks;
         port github : GitHubPort;
         port cli : CliPort;
+        port toBundler : CliPort;
+        port toParserGate : CliPort;
     }
     #System part def DeployBranchGuard {
         doc /* Fails a pull request that targets main from anything but a deploy branch.
@@ -67,6 +85,7 @@ package StructureToolchain {
             Code: .github/workflows/nightly-compare.yml. */
         perform action nightly : RunNightlyCompare;
         port github : GitHubPort;
+        port toParserGate : CliPort;
     }
 
     /* ---- ReleaseWorkflow ---- */
@@ -75,6 +94,8 @@ package StructureToolchain {
             Code: .github/workflows/release.yml. */
         perform action release : PublishRelease;
         port github : GitHubPort;
+        port toBundler : CliPort;
+        port toGallery : CliPort;
     }
     #System part def VsixChecker {
         doc /* Inspects the packaged VSIX: required files present, source and test material absent.
@@ -93,11 +114,14 @@ package StructureToolchain {
             Code: scripts/{gallery-build,gallery-lib}.ts. */
         perform action gallery : BuildGallery;
         port github : GitHubPort;
+        port fromGalleryAdder : ~CallPort;
+        port fromRelease : ~CliPort;
     }
     #System part def GalleryAdder {
         doc /* Copies a curated acceptance run into the gallery folder and refuses a document without SVG images or with unresolved image links.
             Code: scripts/gallery-add.ts. */
         perform action add : AddGalleryRun;
+        port toGalleryBuilder : CallPort;
     }
 
 }

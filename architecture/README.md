@@ -6,7 +6,8 @@ A logical model of this repository, written by hand in SysML v2 under `logical/`
 |---|---|
 | `logical/data/items.sysml` | Shared items, ports and interface definitions (LSP, postMessage, MCP stdio, CLI, files, in-process model access, VS Code API, GitHub) |
 | `logical/functions.sysml` | Logical functions as `action def` (parse, index, validate, plan and apply an edit, lay out and render a diagram, serve tools, generate DoDAF, extract physical, check drift, ...) and two pipelines (`EditModel`, `CheckModel`) |
-| `logical/structure/system.sysml` | Logical parts (ten subsystems and their components): the Rust core and its subcomponents, language server, CLI, MCP server and bridge, the VS Code extension host, the diagram and requirements webviews, the model tree, the DoDAF generator; the connections between them; the actors (AI agent, CI) |
+| `logical/structure/system.sysml` | Logical parts (ten subsystems and their components): the Rust core and its subcomponents, language server, CLI, MCP server and bridge, the VS Code extension host, the diagram and requirements webviews, the model tree, the DoDAF generator; one interface per pair of interacting sibling components at each level, with the detail delegated down by `bind` (see CONVENTIONS.md, section 3a); the actors (AI agent, CI) |
+| `logical/structure/links.sysml` | The interface definitions of those pairs, named for the pair (`ExtensionHostToLanguageServer`); each says what crosses it and which code edges lie behind it |
 | `logical/capabilities.sysml` | Capabilities (DoDAF `#Capability`) in plain language |
 | `logical/requirements.sysml` | The architecture constraints of `CLAUDE.md` as requirements, with `satisfy` links; numbers marked TBR are estimates |
 

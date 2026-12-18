@@ -5,7 +5,7 @@ The logical model is the SysML v2 description of the SysML Editor itself: who us
 ## How to read this model
 
 1. Start at `context.sysml`: the actors (`Modeler`, `AiAgent`, `CiPipeline`, `Maintainer`) and the external systems (`VsCode`, `WorkspaceFiles`, `GitHub`) the editor talks to.
-2. Read `structure/system.sysml` for levels 0 to 2: `SysMLEditor`, its ten subsystems (level 1) and their components (level 2), with ports and connections. The table in section 2 lists them.
+2. Read `structure/system.sysml` for levels 0 to 2: `SysMLEditor`, its ten subsystems (level 1) and their components (level 2), with ports, pair interfaces and delegation (section 3a). The table in section 2 lists them.
 3. Read the subsystem files `structure/<subsystem>.sysml` for level 3: the small parts that own source files. The `doc` of each part ends with a `Code:` line naming its source files; every source file belongs to exactly one leaf part.
 4. Read `functions.sysml` for what the system does. It has two layers. The coarse functions at the top (`PlanEdit`, `ServeTools`, `RouteLspRequest`, ...) say what a whole component does. The finer functions from the section "Core subcomponents" on say what one level 3 part does. A coarse function is a decomposition: its nested action usages are typed by the finer functions it is made of. Every top-level function is performed by exactly one component (`perform action` in its part def).
 5. Read the interface files for the surfaces: `interfaces/cli.sysml` (commands), `interfaces/mcp.sysml` (agent tools), `interfaces/vscode.sysml` (commands, settings, views, language model tool contributions), `interfaces/webview.sysml` (postMessage protocols), `interfaces/lsp.sysml` (language server methods). Each command or tool is an `action def` with a nested `action implementedBy : <Function>;`.
@@ -24,7 +24,8 @@ Every file holds exactly one top-level package. A package cannot be split over t
 | `context.sysml` | `SysMLEditorSystemContext` | Actors (`Modeler`, `AiAgent`, `CiPipeline`, `Maintainer`), external systems (`VsCode`, `WorkspaceFiles`, `GitHub` with `actions`, `releases`, `pages`), part def `SysMLEditorContext` |
 | `data/items.sysml` | `SysMLEditorData` | Shared items, shared port defs and interface defs (`LspPort`, `WebviewPort`, `McpStdioPort`, `CliPort`, `FilePort`, `PhysicalPort`, `ModelPort`, `UiPort`, `VsCodeApiPort`, `GitHubPort` and their `...Link` interface defs) |
 | `data/formats.sysml` | `SysMLEditorFormats` | File formats and the CLI envelope |
-| `structure/system.sysml` | `SysMLEditorComponents` | Levels 0 to 2 of the decomposition, ports, connections |
+| `structure/system.sysml` | `SysMLEditorComponents` | Levels 0 to 2 of the decomposition, ports, pair interfaces, `bind` delegation |
+| `structure/links.sysml` | `SysMLEditorLinks` | One interface def per interacting pair of sibling components (also in the context); imports only `SysMLEditorData` |
 | `structure/<subsystem>.sysml` | `StructureCore`, `StructureLanguageServer`, `StructureCli`, `StructurePhysical`, `StructureExtensionHost`, `StructureDiagramWebview`, `StructureRequirementsWebview`, `StructureMarkdownPreview`, `StructureMcp`, `StructureToolchain` | Level 3 subcomponents of that subsystem and their ports |
 | `functions.sysml` | `SysMLEditorFunctions` | Logical functions (top-level `action def`), the two pipelines |
 | `interfaces/cli.sysml` | `SysMLEditorCli` | CLI commands, the CLI port and interface defs, the five command groups |
@@ -210,16 +211,76 @@ Qualified name: `SysMLEditorFunctions::PlanEdit`.
 
 ### Component
 
-A `#System part def` in `SysMLEditorComponents` (levels 1 and 2) or in a `Structure...` package (level 3), named by a noun phrase, with `doc` that names the code ("Code: crates/...") and `perform action` lines for its functions. Ports: `port lsp : LspPort;` (client side) or `port lsp : ~LspPort;` (provider side). Connections go in the owning subsystem part def or `SysMLEditor`:
+A `#System part def` in `SysMLEditorComponents` (levels 1 and 2) or in a `Structure...` package (level 3), named by a noun phrase, with `doc` that names the code ("Code: crates/...") and `perform action` lines for its functions. Ports: `port lsp : LspPort;` (client side) or `port lsp : ~LspPort;` (provider side). Interfaces and `bind` go in the part def that owns both ends, as described in section 3a.
 
-```sysml
-interface lspLink : LspLink
-    connect extensionHost.host.lsp to languageServer.lsp;
-```
-
-A connection exists for every runtime interaction: LSP, postMessage, MCP, CLI invocation, file access, in-process model access, VS Code API, GitHub. `McpStdioPort` is only the leg between an agent and the stdio bridge process (`src/mcp/bridge-main.ts`) or `sysml mcp`; the MCP server hosted in the extension host is reached over HTTP (`McpHttpPort`, `McpHttpLink`) on 127.0.0.1 with a bearer token.
+An interface exists for every runtime interaction: LSP, postMessage, MCP, CLI invocation, file access, in-process model access, VS Code API, GitHub. `McpStdioPort` is only the leg between an agent and the stdio bridge process (`src/mcp/bridge-main.ts`) or `sysml mcp`; the MCP server hosted in the extension host is reached over HTTP (`McpHttpPort`, `McpHttpLink`) on 127.0.0.1 with a bearer token.
 
 Qualified names: `SysMLEditorComponents::ModelHost`; usage path `SysMLEditor::extensionHost::modelHost`.
+
+### 3a. Interfaces: one per pair, detail underneath
+
+Connections follow the hierarchy. An `interface ... connect`, or a `connect`, joins only two direct children of the part def that owns it, and each end is a short path `child.port`:
+
+- in `SysMLEditor` (level 0) the ends are subsystem usages (`cli`, `core`, `extensionHost`, ...);
+- in a subsystem part def (`Cli`, `SysmlCore`, `VsCodeExtension`, ...) they are level 2 components;
+- in a level 2 part def (`EditPlanner`, `ModelHost`, ...) they are its level 3 leaves;
+- in `SysMLEditorContext` they are the system, the actors and the external systems.
+
+For each pair of interacting siblings there is exactly one interface usage, typed by an interface def named for the pair (`ExtensionHostToLanguageServer`, `ModelHostToDiagramHost`, `SysMLEditorToVsCode`), client first. The defs are in `structure/links.sysml` (package `SysMLEditorLinks`). A def specialises the link def of its transport: a runtime protocol pair specialises `LspLink`, `PostMessageLink`, `McpHttpLink`, `PhysicalLink`, `CliLink`, `EmbedLink` or `WorkerLink` (context pairs also `McpLink`, `FileLink`, `VsCodeApiLink`, `GitHubLink`, `UiLink`); an in-process pair specialises `ModelLink` (access to the model of the core) or `CallLink`. The `doc` of the def says what the pair is and lists the code behind it ("Code: N import and call edges from A to B (child -> child; ...)", plus the edges back and examples). The nested `item` usages of a protocol def name what crosses it: the LSP methods (`SysMLEditorLsp`), the webview messages (`SysMLEditorWebview`), the tool calls and commands.
+
+```sysml
+interface def ExtensionHostToLanguageServer :> LspLink {
+    doc /* The extension host starts the Rust server over stdio. */
+    item 'sysml/plan' : SysMLEditorLsp::'sysml/plan';
+}
+// in SysMLEditor
+interface extensionHostToLanguageServer : ExtensionHostToLanguageServer
+    connect extensionHost.lsp to languageServer.lsp;
+```
+
+The ends are boundary ports of the two children. Each child delegates its boundary port to the component or components inside it that implement it, with `bind <boundaryPort> = <grandchild>.<port>;` in its own part def, and so on down to the leaf that holds the code. Ports of a pair use the names `toB` (client side, facing sibling B) and `fromA` (provider side); a runtime protocol port keeps its protocol name (`lsp`, `diagramView`, `socket`, `panel`, `host`, `embed`, `files`, `vscodeApi`). The same name is used on every part down the path, except that a leaf keeps an existing port name.
+
+```sysml
+// in Cli: the interface to the core is delegated to the children that use the core
+port toCore : ModelPort;
+bind toCore = frontEnd.toCore;
+bind toCore = backend.toCore;
+```
+
+Rules:
+
+1. **Derive pairs from the code.** A pair of siblings gets an interface when the physical model has at least one `dependency` (import or call edge) between a module of one subtree and a module of the other, after each module is rolled up to its leaf (`allocations.sysml`) and the leaves to their ancestors. The client side is the side with more edges. Edges the other way are listed in the def's `doc`. The cross-crate Rust edges (`cli` to `core`, `languageServer` to `core`, `physicalModeler` to `core`, and so on) are not in `physical/model.sysml` (the extractor does not follow `use sysml_core::...`); they were taken from the `use` statements of the crates.
+2. **Protocol pairs need no code edge** (nothing imports across a process boundary). They are the list below. Every other interface needs at least one code edge.
+3. **A pair has one interface.** The only exception is `AiAgentToSysMLEditor` (MCP on stdio) and `AiAgentToSysMLEditorCli` (shell), two protocols between the same two parts.
+4. **No leaf-to-leaf connection across levels.** To add an interaction between two leaves of different components, add the interface at the level of their closest common owner and bind the ports down to the two leaves.
+5. **The client side holds the boundary port** `toB`; delegating binds list every part of the child that takes part. Reverse-direction calls are described in the `doc` of the def, not by a second interface.
+
+#### Protocol interface defs
+
+These defs are the runtime protocol pairs (they will carry `@Protocol`, then the drift checker needs no code edge behind them):
+
+| Interface def | Owner | Link def | What |
+|---|---|---|---|
+| `ExtensionHostToLanguageServer` | `SysMLEditor` | `LspLink` | LSP over stdio between `ServerSupervisor` and `LspRouter` |
+| `CliToLanguageServer` | `SysMLEditor` | `LspLink` | the CLI as a socket client of a live server (`sysml/tool`, `sysml/applyOps`) |
+| `ExtensionHostToDiagramWebview` | `SysMLEditor` | `PostMessageLink` | diagram custom editor and the diagram webview (postMessage) |
+| `CliToPhysicalModeler` | `SysMLEditor` | `PhysicalLink` | the physical commands call the physical runner |
+| `LanguageServerToPhysicalModeler` | `SysMLEditor` | `PhysicalLink` | the workspace hub serves the physical tools of `sysml/tool` |
+| `ToolchainToCli` | `SysMLEditor` | `CliLink` | CI and the parser gates spawn the sysml binary |
+| `BridgeToServer` | `McpIntegration` | `McpHttpLink` | stdio bridge to the hosted MCP server over loopback HTTP |
+| `RequirementsHostToRequirementsView` | `RequirementsEditor` | `PostMessageLink` | requirements panel and its webview |
+| `PluginToWebview` | `MarkdownPreview` | `EmbedLink` | view model embedded in the rendered HTML |
+| `WorkspaceModelToParseWorker` | `ModelHost` | `WorkerLink` | the parse worker thread |
+| `PropertiesPanelHostToPropertiesWebview` | `PropertiesView` | `PostMessageLink` | properties view and its webview |
+| `SearchBoxHostToSearchWebview` | `SearchView` | `PostMessageLink` | search box and its webview |
+| `CiToBundler`, `ReleaseToBundler`, `CiToParserGate`, `ReleaseToGallery` | `BuildToolchain` | `CliLink` | workflows run build, gate and gallery scripts |
+| `ModelerToVsCode` | `SysMLEditorContext` | `UiLink` | gestures in VS Code |
+| `SysMLEditorToVsCode` | `SysMLEditorContext` | `VsCodeApiLink` | the VS Code extension API |
+| `AiAgentToSysMLEditor` | `SysMLEditorContext` | `McpLink` | MCP on stdio: bridge process or `sysml mcp` |
+| `AiAgentToSysMLEditorCli` | `SysMLEditorContext` | `CliLink` | the agent runs the CLI from a shell |
+| `CiPipelineToSysMLEditor` | `SysMLEditorContext` | `CliLink` | CI runs the CLI |
+| `SysMLEditorToWorkspaceFiles` | `SysMLEditorContext` | `FileLink` | project files on disk |
+| `SysMLEditorToGitHub`, `CiPipelineToGitHub`, `MaintainerToGitHub` | `SysMLEditorContext` | `GitHubLink` | Actions, Releases, Pages, pull requests |
 
 ### Port def and interface def per surface
 

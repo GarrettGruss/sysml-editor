@@ -12,28 +12,35 @@ package StructureDiagramWebview {
         doc /* Bottom-up layout of the structure views through ELK, one level at a time: nodes with stored positions stay put; plain geometry and text fitting; self-transition loops.
             Code: src/webview/diagram/{layout,geometry,loops}.ts. */
         perform action layOut : LayOutDiagram;
-        port callApi : ~CallPort;
-        port call : CallPort;
+        port fromEdgeRouter : ~CallPort;
+        port fromInteraction : ~CallPort;
+        port fromMarkdownPreview : ~CallPort;
+        port fromRenderer : ~CallPort;
+        port fromSelectionLayout : ~CallPort;
+        port fromSequenceLayout : ~CallPort;
     }
     #System part def SelectionLayout {
         doc /* Auto-layout of the selection only, arrange in a row, column or grid, same size, align and distribute.
             Code: src/webview/diagram/{selection-layout,arrange,align}.ts. */
         perform action arrange : ArrangeSelection;
-        port call : CallPort;
+        port fromInteraction : ~CallPort;
+        port fromRenderer : ~CallPort;
+        port toStructureLayout : CallPort;
     }
     #System part def SequenceLayout {
         doc /* Layout of a sequence view: lifelines as columns whose order and widths are stored, messages as rows.
             Code: src/webview/diagram/sequence-layout.ts. */
         perform action sequence : LayOutSequence;
-        port callApi : ~CallPort;
-        port call : CallPort;
+        port fromRenderer : ~CallPort;
+        port toStructureLayout : CallPort;
     }
     #System part def EdgeRouter {
         doc /* Orthogonal edge routes and label placement, hand editing of a route by segment and bend drags, and the detector of line crossings.
             Code: src/webview/diagram/{routing,route-edit,crossings,labels}.ts. */
         perform action route : RouteEdges;
-        port callApi : ~CallPort;
-        port call : CallPort;
+        port fromInteraction : ~CallPort;
+        port fromRenderer : ~CallPort;
+        port toStructureLayout : CallPort;
     }
 
     /* ---- DiagramRenderer ---- */
@@ -41,11 +48,16 @@ package StructureDiagramWebview {
         doc /* Draws the SysML notation as an SVG string for the live view and for export, with the legend, viewport culling and geometric metrics.
             Code: src/webview/diagram/{svg,renderer,legend,cull,metrics,arial-measure}.ts; src/webview/diagram/diagram.css. */
         perform action draw : RenderDiagram;
+        port fromMarkdownPreview : ~CallPort;
+        port toCore : ModelPort;
+        port toInteraction : CallPort;
+        port toLayout : CallPort;
     }
     #System part def ImageExporter {
         doc /* Maps node boxes into the window export so a diagram saves or copies as an SVG or PNG image.
             Code: src/webview/diagram/export-map.ts. */
         perform action exportImage : ExportDiagramImage;
+        port toLayout : CallPort;
     }
 
     /* ---- DiagramInteraction ---- */
@@ -53,12 +65,16 @@ package StructureDiagramWebview {
         doc /* The logic of the diagram gestures without a DOM: interaction scene, selection, move, resize, rubber band, lasso, helper guides, connection snap points, the ghost line of connecting, wheel zoom and arrow panning.
             Code: src/webview/diagram/{interaction,scene,view-input,lasso,guides,snap,connect}.ts. */
         perform action gesture : HandleDiagramGesture;
+        port fromRenderer : ~CallPort;
+        port toLayout : CallPort;
     }
     #System part def DiagramShell {
         doc /* The webview entry point and its controls: the palette and properties panel, the context menu, the one inline input for naming and renaming, find in diagram and the message exchange with the host.
             Code: src/webview/diagram/{main,tools,menu,inline-input,find}.ts. */
         perform action shell : OperateDiagramControls;
         port host : ~WebviewPort;
+        port fromRenderer : ~CallPort;
+        port toLayout : CallPort;
     }
 
 }

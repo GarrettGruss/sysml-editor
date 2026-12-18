@@ -12,22 +12,29 @@ package StructureMarkdownPreview {
         doc /* The markdown-it plugin: a link to a .sysmld file keeps its link and gets a placeholder after it that carries the view model.
             Code: src/markdown/plugin.ts. */
         perform action decorate : DecorateDiagramLinks;
-        port callApi : ~CallPort;
         port embed : EmbedPort;
+        port fromDiagramLinkResolver : ~CallPort;
+        port fromPreviewHost : ~CallPort;
+        port toExtensionHost : CallPort;
     }
     #System part def DiagramLinkResolver {
         doc /* Resolves a diagram linked from a Markdown file: reads the file, resolves it against the model and builds its view model, read-only.
             Code: src/markdown/resolve.ts. */
         perform action resolve : ResolveLinkedDiagram;
-        port api : ~ModelPort;
-        port call : CallPort;
+        port fromPreviewHost : ~ModelPort;
+        port toCore : ModelPort;
+        port toExtensionHost : CallPort;
+        port toLinkDecorator : CallPort;
     }
     #System part def PreviewHost {
         doc /* The glue to the VS Code Markdown preview: the markdown-it extension point and the refresh on change; it never writes.
             Code: src/markdown/preview.ts. */
         perform action preview : PreviewMarkdownDiagram;
-        port call : CallPort;
-        port model : ModelPort;
+        port toCore : ModelPort;
+        port toDiagramLinkResolver : ModelPort;
+        port toExtensionHost : CallPort;
+        port toLinkDecorator : CallPort;
+        port vscodeApi : VsCodeApiPort;
     }
 
 }

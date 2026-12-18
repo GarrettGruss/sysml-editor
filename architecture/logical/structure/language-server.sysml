@@ -12,13 +12,14 @@ package StructureLanguageServer {
         doc /* Listens on a local socket (Unix socket) so socket clients such as sysml mcp share the model, and publishes the discovery record the CLI finds.
             Code: crates/sysml-ls/src/socket.rs. */
         perform action publish : PublishServerEndpoint;
-        port call : CallPort;
+        port fromLspRouter : ~CallPort;
+        port fromWorkspaceHub : ~CallPort;
     }
     #System part def WindowsPipeTransport {
         doc /* The Windows named-pipe listener and client connect that replace the Unix socket on Windows.
             Code: crates/sysml-ls/src/winpipe.rs. */
         perform action listenPipe : ListenOnWindowsPipe;
-        port callApi : ~CallPort;
+        port fromLspRouter : ~CallPort;
     }
 
 }

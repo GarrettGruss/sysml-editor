@@ -12,58 +12,93 @@ package StructureExtensionHost {
         doc /* The extension entry point: wires the model host, tree, diagram and requirements editors, views, commands, diagnostics, the Markdown plugin and the agent integration, and returns the test API.
             Code: src/extension.ts. */
         perform action activate : ActivateExtension;
-        port call : CallPort;
-        port model : ModelPort;
+        port toCompareMode : CallPort;
+        port toCore : ModelPort;
+        port toDiagramHost : CallPort;
+        port toMcp : CallPort;
+        port toModelHost : ModelPort;
+        port toModelTree : ModelPort;
+        port toPlanClient : CallPort;
+        port toProjectSupport : CallPort;
+        port toPropertiesView : CallPort;
+        port toReverseRequestHandler : CallPort;
+        port toSearchView : CallPort;
+        port toServerModelClient : ModelPort;
+        port toServerSupervisor : CallPort;
+        port toToolRouter : CallPort;
+        port toUiDriver : CallPort;
+        port vscodeApi : VsCodeApiPort;
     }
     #System part def CoreSelector {
         doc /* Reads the sysml.core setting (rust, typescript or compare) and prompts to reload when it changes.
             Code: src/client/core-setting.ts. */
         perform action select : SelectCore;
-        port callApi : ~CallPort;
+        port fromServerSupervisor : ~CallPort;
     }
     #System part def CompareMode {
         doc /* Compare mode: both cores answer, the TypeScript answer is used and every difference between the diagnostics and trees is logged; local only.
             Code: src/client/{compare,compare-glue,compare-runner}.ts. */
         perform action compare : CompareCores;
-        port callApi : ~CallPort;
+        port fromActivation : ~CallPort;
+        port fromToolchain : ~CallPort;
+        port toCore : ModelPort;
+        port toModelHost : ModelPort;
+        port toServerModelClient : CallPort;
+        port toServerSupervisor : CallPort;
     }
     #System part def ServerSupervisor {
         doc /* Starts the Rust language server over stdio with its initialization options, restarts it after a crash (3 restarts in 60 s with backoff), registers the reverse requests and stops it on deactivate.
             Code: src/client/{index,supervisor,restart-policy}.ts. */
         perform action supervise : SuperviseServer;
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
         port lsp : LspPort;
+        port fromActivation : ~CallPort;
+        port fromCompareMode : ~CallPort;
+        port fromProjectSupport : ~CallPort;
+        port toCoreSelector : CallPort;
+        port toReverseRequestHandler : CallPort;
+        port toServerModelClient : ModelPort;
     }
     #System part def ProjectSupport {
         doc /* Project support of the extension: the sysml.toml initialization options, dependency folders as read-only library content, and the init and add commands.
             Code: src/client/{project-options,project-commands}.ts. */
         perform action project : SupportProjectManifest;
-        port callApi : ~CallPort;
+        port fromActivation : ~CallPort;
+        port toServerSupervisor : CallPort;
+        port toUiDriver : CallPort;
     }
     #System part def ServerModelClient {
         doc /* The client mirror of the server model: the server index with lazy fetch on model/changed, the model/tree, model/element and model/validate requests and the Rust-backed tree provider.
             Code: src/client/{server-index,model-requests,model-tree}.ts. */
         perform action mirror : MirrorServerModel;
-        port api : ~ModelPort;
+        port fromActivation : ~ModelPort;
+        port fromCompareMode : ~CallPort;
+        port fromDodafGenerator : ~CallPort;
+        port fromServerSupervisor : ~ModelPort;
+        port toCore : ModelPort;
     }
     #System part def PlanClient {
         doc /* Sends edit intents to the server as model/plan, model/preview and model/diagram requests and hands back the plan with the document versions it was planned against.
             Code: src/client/plan-requests.ts. */
         perform action forward : RouteIntentToServer;
-        port callApi : ~CallPort;
+        port fromActivation : ~CallPort;
+        port toCore : ModelPort;
     }
     #System part def ToolRouter {
         doc /* Routes every agent tool call to the server's sysml/tool request, serves the editor-only tools locally and applies the returned plan.
             Code: src/client/tool-routing.ts. */
         perform action route : RouteToolCall;
+        port fromActivation : ~CallPort;
+        port toCore : ModelPort;
+        port toReverseRequestHandler : CallPort;
     }
     #System part def ReverseRequestHandler {
         doc /* Answers the server's reverse requests sysml/applyPlan and sysml/uiTool: applies a plan from a socket client through the editor's apply path, or runs a UI tool.
             Code: src/client/reverse-requests.ts. */
         perform action reverse : HandleReverseRequest;
-        port callApi : ~CallPort;
+        port fromActivation : ~CallPort;
+        port fromServerSupervisor : ~CallPort;
+        port fromToolRouter : ~CallPort;
+        port toCore : ModelPort;
     }
 
     /* ---- ModelHost ---- */
@@ -71,43 +106,83 @@ package StructureExtensionHost {
         doc /* The one set of model-changing operations used by the tree, the diagram editor, the requirements editor and the agent tools: builds intents, asks the planner, applies the plan; plus the add-kinds table, the model browser and delete-file helpers.
             Code: src/model-service/{service,kinds,index,server-ops,support,browser,delete-file}.ts. */
         perform action operate : RunModelOperation;
-        port api : ~ModelPort;
-        port model : ModelPort;
+        port fromHost : ~ModelPort;
+        port fromModelInteraction : ~ModelPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port fromToolchain : ~CallPort;
+        port toCore : ModelPort;
+        port toDiagramHost : ModelPort;
+        port toEditApplier : ModelPort;
+        port toModelTree : ModelPort;
     }
     #System part def EditApplier {
         doc /* Applies an edit plan as one workspace edit, saves at once, forces the diagram changes and computes undo and redo as new text edits.
             Code: src/model-service/{vscode-host,undo,diagram-changes}.ts. */
         perform action apply : ApplyEdit;
         perform action undo : UndoEdit;
-        port api : ~ModelPort;
+        port fromHost : ~ModelPort;
+        port fromModelInteraction : ~CallPort;
+        port fromModelService : ~ModelPort;
+        port fromToolchain : ~CallPort;
+        port toCore : ModelPort;
+        port toDiagramHost : ModelPort;
+        port toModelTree : ModelPort;
+        port toWorkspaceModel : CallPort;
+        port vscodeApi : VsCodeApiPort;
     }
     #System part def ModelInteraction {
         doc /* The questions, confirmations and messages around model edits and the tree edit commands, shared by the tree and the diagram editor; the state of the Properties panel.
             Code: src/model-service/{interactive,commands,properties}.ts. */
         perform action ask : RunModelEditCommand;
-        port model : ModelPort;
+        port fromHost : ~ModelPort;
+        port fromPropertiesView : ~ModelPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port toCore : ModelPort;
+        port toDiagramHost : ModelPort;
+        port toEditApplier : CallPort;
+        port toModelService : ModelPort;
+        port toModelTree : ModelPort;
+        port toUiDriver : CallPort;
+        port toWorkspaceModel : CallPort;
     }
     #System part def WorkspaceModel {
         doc /* Keeps one shared model index in step with the workspace: initial scan with a progress tracker, file events, open documents and the main-thread side of the parse worker.
             Code: src/workspace/{workspace-model,scan-tracker,gone-file,parse-worker-client,parse-worker-protocol}.ts. */
         perform action scan : ScanWorkspace;
         port worker : WorkerPort;
+        port fromEditApplier : ~CallPort;
+        port fromHost : ~ModelPort;
+        port fromMarkdownPreview : ~CallPort;
+        port fromModelInteraction : ~CallPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port fromToolchain : ~CallPort;
+        port toCore : ModelPort;
+        port toModelTree : ModelPort;
     }
     #System part def ParseWorker {
         doc /* The parse worker thread: gives precise syntax errors and the model of a file without blocking the extension host.
             Code: src/parse-worker.ts. */
         perform action parseInWorker : ParseInWorker;
         port host : ~WorkerPort;
+        port toCore : ModelPort;
     }
     #System part def ProblemsPublisher {
         doc /* Publishes each file's problems, syntax errors and specification-rule results, to the Problems panel and keeps them current, with a cache per text and index revision.
             Code: src/diagnostics/{publisher,problems,spec-cache,spec-rules}.ts. */
         perform action publish : PublishProblems;
+        port fromHost : ~ModelPort;
+        port fromToolchain : ~CallPort;
+        port toCore : ModelPort;
+        port vscodeApi : VsCodeApiPort;
     }
     #System part def DiagramLintPublisher {
         doc /* Runs the diagram linter (diagrams that are too big, idle lifelines) for saved .sysmld files and publishes its warnings to the Problems panel.
             Code: src/diagnostics/{diagram-publisher,lint-plan}.ts; src/diagram/lint.ts. */
         perform action lint : PublishDiagramLint;
+        port fromDodafGenerator : ~ModelPort;
+        port fromHost : ~ModelPort;
+        port toCore : ModelPort;
+        port toDiagramHost : ModelPort;
     }
 
     /* ---- DiagramHost ---- */
@@ -115,64 +190,125 @@ package StructureExtensionHost {
         doc /* Reads and writes .sysmld files atomically (a reader never sees a partial file), parses and canonicalises the format and detects a complete file.
             Code: src/diagram/{format,write-file,write-uri,read-settled}.ts. */
         perform action store : StoreDiagramFile;
-        port callApi : ~CallPort;
+        port files : FilePort;
+        port fromDiagramAgentService : ~CallPort;
+        port fromDiagramAuthoring : ~CallPort;
+        port fromDiagramCommandBinding : ~CallPort;
+        port fromDiagramCustomEditor : ~CallPort;
+        port fromDiagramIndex : ~CallPort;
+        port fromDiagramStyleEditor : ~CallPort;
+        port fromDiagramViewModelBuilder : ~CallPort;
+        port fromDodafGenerator : ~CallPort;
+        port fromModelHost : ~ModelPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port fromToolchain : ~CallPort;
     }
     #System part def DiagramIndex {
         doc /* An index of the diagram files in the workspace: which diagram shows which element, and where an element is shown.
             Code: src/diagram/{diagram-index,shown-in}.ts. */
         perform action index : IndexDiagrams;
-        port api : ~ModelPort;
-        port call : CallPort;
-        port model : ModelPort;
+        port fromDiagramCommandBinding : ~ModelPort;
+        port toCore : ModelPort;
+        port toDiagramFileStore : CallPort;
+        port toDiagramViewModelBuilder : ModelPort;
     }
     #System part def DiagramCustomEditor {
         doc /* The .sysmld custom editor: the VS Code adapter around the document session, with the message protocol to the webview, intent checks, selection following and back and forward history.
             Code: src/diagram/{diagram-editor,session,open-phases,protocol,intent-check,crossing-store,selection-follow,gesture-drop,nav-history}.ts. */
         perform action host : HostDiagram;
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
         port panel : WebviewPort;
+        port fromDiagramAgentService : ~CallPort;
+        port fromDiagramCommandBinding : ~CallPort;
+        port fromHost : ~CallPort;
+        port fromMarkdownPreview : ~CallPort;
+        port fromModelHost : ~ModelPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port toCore : ModelPort;
+        port toDiagramAuthoring : CallPort;
+        port toDiagramFileStore : CallPort;
+        port toDiagramStyleEditor : CallPort;
+        port toDiagramViewModelBuilder : ModelPort;
+        port toModelTree : ModelPort;
+        port toUiDriver : CallPort;
+        port vscodeApi : VsCodeApiPort;
     }
     #System part def DiagramViewModelBuilder {
         doc /* Computes the plain-JSON view model the webview draws from a diagram and the model, resolves diagram references to elements and back, and reconciles a diagram with the model after edits.
             Code: src/diagram/{view-model,relations,resolve,reconcile,route-fit,related}.ts. */
         perform action viewModel : BuildDiagramViewModel;
         perform action reconcile : ReconcileDiagram;
-        port api : ~ModelPort;
-        port call : CallPort;
+        port fromDiagramAgentService : ~ModelPort;
+        port fromDiagramAuthoring : ~ModelPort;
+        port fromDiagramCommandBinding : ~ModelPort;
+        port fromDiagramCustomEditor : ~ModelPort;
+        port fromDiagramIndex : ~ModelPort;
+        port fromDiagramStyleEditor : ~ModelPort;
+        port fromDodafGenerator : ~CallPort;
+        port fromHost : ~CallPort;
+        port fromMarkdownPreview : ~CallPort;
+        port fromModelHost : ~ModelPort;
+        port fromToolchain : ~CallPort;
+        port toCore : ModelPort;
+        port toDiagramFileStore : CallPort;
     }
     #System part def DiagramAuthoring {
         doc /* Authoring helpers shared with the webview: creating a diagram from the model, the palette of valid kinds per diagram kind, default names, New Diagram naming, layout edits and copy and paste of nodes.
             Code: src/diagram/{authoring,create,palette,naming,new-diagram,edits,clipboard}.ts. */
         perform action author : AuthorDiagram;
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
+        port fromDiagramAgentService : ~CallPort;
+        port fromDiagramCommandBinding : ~CallPort;
+        port fromDiagramCustomEditor : ~CallPort;
+        port fromDiagramStyleEditor : ~CallPort;
+        port fromDodafGenerator : ~CallPort;
+        port fromModelHost : ~ModelPort;
+        port fromToolchain : ~CallPort;
+        port toCore : ModelPort;
+        port toDiagramFileStore : CallPort;
+        port toDiagramViewModelBuilder : ModelPort;
+        port toModelTree : ModelPort;
     }
     #System part def DiagramStyleEditor {
         doc /* View state kept in the .sysmld file: style, frame, banner, hide, fade, pin, expose, legend and aspects, and the commands that ask for their values.
             Code: src/diagram/{style,style-commands,visibility,visibility-commands}.ts. */
         perform action style : StyleDiagram;
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
+        port fromDiagramAgentService : ~CallPort;
+        port fromDiagramCustomEditor : ~CallPort;
+        port fromToolchain : ~CallPort;
+        port toCore : ModelPort;
+        port toDiagramAuthoring : CallPort;
+        port toDiagramFileStore : CallPort;
+        port toDiagramViewModelBuilder : ModelPort;
+        port toUiDriver : CallPort;
     }
     #System part def DiagramCommandBinding {
         doc /* Registers the diagram commands: tree actions, New Diagram, pickers and the diagram file watcher.
             Code: src/diagram/commands.ts. */
         perform action register : RegisterDiagramCommands;
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
+        port fromDiagramAgentService : ~CallPort;
+        port fromHost : ~CallPort;
+        port fromModelHost : ~ModelPort;
+        port toCore : ModelPort;
+        port toDiagramAuthoring : CallPort;
+        port toDiagramCustomEditor : CallPort;
+        port toDiagramFileStore : CallPort;
+        port toDiagramIndex : ModelPort;
+        port toDiagramViewModelBuilder : ModelPort;
+        port toModelTree : ModelPort;
+        port toUiDriver : CallPort;
     }
     #System part def DiagramAgentService {
         doc /* The VS Code implementation of the diagram service the agent tools use: renders a diagram to an image, describes it as bounded JSON and guards the render queue and changed-on-disk writes.
             Code: src/diagram/{agent-service,agent-guards,describe}.ts. */
         perform action serveAgent : ServeDiagramToolsInEditor;
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
+        port fromHost : ~CallPort;
+        port toCore : ModelPort;
+        port toDiagramAuthoring : CallPort;
+        port toDiagramCommandBinding : CallPort;
+        port toDiagramCustomEditor : CallPort;
+        port toDiagramFileStore : CallPort;
+        port toDiagramStyleEditor : CallPort;
+        port toDiagramViewModelBuilder : ModelPort;
+        port toMcp : CallPort;
     }
 
     /* ---- UiDriver ---- */
@@ -181,19 +317,30 @@ package StructureExtensionHost {
             Code: src/agent-ui-driver.ts. */
         perform action drive : DriveEditorUi;
         perform action context : ReportEditorContext;
-        port call : CallPort;
+        port fromHost : ~CallPort;
+        port toCore : ModelPort;
+        port toModelTree : CallPort;
+        port toUserActionRecorder : CallPort;
+        port vscodeApi : VsCodeApiPort;
     }
     #System part def UserActionRecorder {
         doc /* Records the sysml.* commands that run and what the user did, so sysml_ui_wait_for_user can wait for the user's action and the tutor can guide.
             Code: src/command-events.ts. */
         perform action record : RecordUserAction;
         perform action guide : GuideUser;
-        port callApi : ~CallPort;
+        port fromDiagramHost : ~CallPort;
+        port fromDodafGenerator : ~CallPort;
+        port fromHost : ~CallPort;
+        port fromModelHost : ~CallPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port fromUiCommandRunner : ~CallPort;
     }
     #System part def GestureReplayer {
         doc /* Replays the test gestures of the diagram and requirements webviews for the integration tests and the agent UI driver.
             Code: src/ui-gestures.ts. */
         perform action replay : ReplayUiGesture;
+        port fromDiagramHost : ~CallPort;
+        port fromRequirementsWebview : ~ModelPort;
     }
 
     /* ---- ModelTree ---- */
@@ -201,26 +348,44 @@ package StructureExtensionHost {
         doc /* Pure mapping from the model to tree nodes: filters, the Libraries category, sort and name options, inheritance and related branches and workspace symbols.
             Code: src/tree/{tree-model,filters,options,related,symbols}.ts. */
         perform action browse : BrowseModel;
-        port api : ~ModelPort;
+        port fromDiagramHost : ~ModelPort;
+        port fromHost : ~ModelPort;
+        port fromModelHost : ~ModelPort;
+        port fromNewEntryFlow : ~ModelPort;
+        port fromPropertiesView : ~ModelPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port fromTreeProvider : ~ModelPort;
+        port fromUiDriver : ~CallPort;
+        port toCore : ModelPort;
     }
     #System part def TreeProvider {
         doc /* The VS Code adapter that renders the tree, handles drag and drop moves and keeps selection across refresh, with the delayed rescan of new folders.
             Code: src/tree/{tree-provider,drop,rescan-scheduler}.ts. */
         perform action renderTree : RenderModelTree;
-        port call : CallPort;
-        port model : ModelPort;
+        port fromHost : ~ModelPort;
+        port fromNewEntryFlow : ~CallPort;
+        port fromUiDriver : ~CallPort;
+        port toCore : ModelPort;
+        port toTreeModel : ModelPort;
+        port vscodeApi : VsCodeApiPort;
     }
     #System part def NewEntryFlow {
         doc /* New File, New Folder and New from Template commands of the tree: where the entry goes and how typed text becomes a name.
             Code: src/tree/{new-entry,new-entry-flow,templates}.ts. */
         perform action create : CreateFromTemplate;
-        port callApi : ~CallPort;
-        port model : ModelPort;
+        port fromHost : ~ModelPort;
+        port fromModelHost : ~ModelPort;
+        port fromUiDriver : ~CallPort;
+        port toTreeModel : ModelPort;
+        port toTreeProvider : CallPort;
     }
     #System part def RelationshipCreator {
         doc /* Create Relationship from a tree element: pick the other end among elements with a valid kind, then the kind.
             Code: src/tree/create-relationship.ts. */
         perform action relate : CreateRelationshipFromTree;
+        port fromDiagramHost : ~ModelPort;
+        port fromModelHost : ~ModelPort;
+        port toCore : ModelPort;
     }
 
     /* ---- PropertiesView ---- */
@@ -229,12 +394,18 @@ package StructureExtensionHost {
             Code: src/tree/properties-view.ts. */
         perform action host : HostPropertiesPanel;
         port panel : WebviewPort;
+        port fromHost : ~CallPort;
+        port toCore : ModelPort;
+        port toModelHost : ModelPort;
+        port toModelTree : ModelPort;
+        port vscodeApi : VsCodeApiPort;
     }
     #System part def PropertiesWebview {
         doc /* The Properties webview: renders the host's state as HTML and posts edits and clicks; it never reads the model itself.
             Code: src/webview/properties/**. */
         perform action edit : EditProperties;
         port host : ~WebviewPort;
+        port toModelHost : ModelPort;
     }
 
     /* ---- SearchView ---- */
@@ -243,6 +414,8 @@ package StructureExtensionHost {
             Code: src/tree/search-view.ts. */
         perform action host : HostSearchBox;
         port panel : WebviewPort;
+        port fromHost : ~CallPort;
+        port vscodeApi : VsCodeApiPort;
     }
     #System part def SearchWebview {
         doc /* The search webview: one input with a clear button that posts its text.
@@ -256,37 +429,56 @@ package StructureExtensionHost {
         doc /* Plans which DoDAF views to produce from a model, the view mapping as data, the plan checks (empty views, missing measurable requirement, missing standard), allocation of functions to systems and the SV-1 structure.
             Code: src/dodaf/{plan,mapping,checks,diagram-builds,allocation,structure}.ts. */
         perform action plan : CheckDoDAFPlan;
-        port api : ~ModelPort;
-        port call : CallPort;
-        port model : ModelPort;
+        port fromDodafDocumentWriter : ~ModelPort;
+        port toCore : ModelPort;
+        port toDiagramHost : CallPort;
+        port toDodafLibrary : CallPort;
+        port toDodafTableBuilder : ModelPort;
+        port toModelHost : ModelPort;
     }
     #System part def DodafTableBuilder {
         doc /* Builds the DoDAF tables (AV, CV, OV-4, OV-5a, SV-5a, StdV-1, DIV-2 and the dictionaries) and renders them as Markdown and CSV.
             Code: src/dodaf/tables/**; src/dodaf/render.ts. */
         perform action tables : BuildDodafTables;
-        port api : ~ModelPort;
-        port call : CallPort;
-        port model : ModelPort;
+        port fromDodafDocumentWriter : ~ModelPort;
+        port fromDodafPlanner : ~ModelPort;
+        port toCore : ModelPort;
+        port toDodafLibrary : CallPort;
     }
     #System part def DodafDocumentWriter {
         doc /* Generates the DoDAF document: creates or reuses diagrams, requests images, writes tables and the document from rendered sections.
             Code: src/dodaf/{generate,document,workspace-files}.ts. */
         perform action generate : GenerateDoDAF;
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
+        port files : FilePort;
+        port fromDodafCommandFlow : ~CallPort;
+        port toCore : ModelPort;
+        port toDiagramHost : CallPort;
+        port toDodafLibrary : CallPort;
+        port toDodafPlanner : ModelPort;
+        port toDodafTableBuilder : ModelPort;
+        port toMcp : CallPort;
     }
     #System part def DodafLibrary {
         doc /* The DoDAF annotation library: selects elements by metadata and copies the bundled library files (DoDAF.sysml, NasaSE.sysml) into the workspace.
             Code: src/dodaf/library.ts. */
         perform action addLibrary : CopyBundledLibrary;
-        port callApi : ~CallPort;
+        port fromDodafCommandFlow : ~CallPort;
+        port fromDodafDocumentWriter : ~CallPort;
+        port fromDodafPlanner : ~CallPort;
+        port fromDodafTableBuilder : ~CallPort;
+        port toCore : ModelPort;
+        port toHost : CallPort;
     }
     #System part def DodafCommandFlow {
         doc /* The picker flow and registration of the DoDAF commands.
             Code: src/dodaf/{command-flow,commands}.ts. */
         perform action commands : RunDodafCommand;
-        port call : CallPort;
+        port toCore : ModelPort;
+        port toDodafDocumentWriter : CallPort;
+        port toDodafLibrary : CallPort;
+        port toMcp : CallPort;
+        port toUiDriver : CallPort;
+        port vscodeApi : VsCodeApiPort;
     }
 
 }

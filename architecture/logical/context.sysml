@@ -3,6 +3,7 @@ package SysMLEditorSystemContext {
     private import SysMLEditorData::*;
     private import SysMLEditorComponents::*;
     private import DoDAF::*;
+    private import SysMLEditorLinks::*;
 
     doc /* The system of interest SysMLEditor, the people and agents that use it and the systems it runs in or talks to. Every external interface is typed by a port definition and an interface definition from SysMLEditorData. */
 
@@ -69,69 +70,23 @@ package SysMLEditorSystemContext {
         part workspace : WorkspaceFiles;
         part github : GitHub;
 
-        interface modelerUi : UiLink
+        interface modelerToVsCode : ModelerToVsCode
             connect modeler.ui to vscode.ui;
-        interface extensionApi : VsCodeApiLink
-            connect editor.extensionHost.host.vscodeApi to vscode.api;
-        interface agentMcp : McpLink
-            connect agent.mcp to editor.mcp.bridge.agent;
-        interface ciCli : CliLink
-            connect ci.shell to editor.cli.invocation;
-        interface agentCli : CliLink
-            connect agent.shell to editor.cli.invocation;
-        interface cliFiles : FileLink
-            connect editor.cli.files to workspace.store;
-        interface ciGitHub : GitHubLink
+        interface sysMLEditorToVsCode : SysMLEditorToVsCode
+            connect editor.vscodeApi to vscode.api;
+        interface aiAgentToSysMLEditor : AiAgentToSysMLEditor
+            connect agent.mcp to editor.mcpStdio;
+        interface aiAgentToSysMLEditorCli : AiAgentToSysMLEditorCli
+            connect agent.shell to editor.cliInvocation;
+        interface ciPipelineToSysMLEditor : CiPipelineToSysMLEditor
+            connect ci.shell to editor.cliInvocation;
+        interface sysMLEditorToWorkspaceFiles : SysMLEditorToWorkspaceFiles
+            connect editor.files to workspace.store;
+        interface sysMLEditorToGitHub : SysMLEditorToGitHub
+            connect editor.github to github.api;
+        interface ciPipelineToGitHub : CiPipelineToGitHub
             connect ci.github to github.api;
-        interface maintainerGitHub : GitHubLink
+        interface maintainerToGitHub : MaintainerToGitHub
             connect maintainer.github to github.api;
-        interface languageServerFiles : FileLink
-            connect editor.languageServer.files to workspace.store;
-        interface physicalFiles : FileLink
-            connect editor.physicalModeler.files to workspace.store;
-        interface physicalExtractorFiles : FileLink
-            connect editor.physicalModeler.extractor.files to workspace.store;
-        interface physicalAllocationFiles : FileLink
-            connect editor.physicalModeler.allocations.files to workspace.store;
-        interface diagramHostFiles : FileLink
-            connect editor.extensionHost.diagramHost.files to workspace.store;
-        interface dodafFiles : FileLink
-            connect editor.extensionHost.dodafGenerator.files to workspace.store;
-        interface mcpServerFiles : FileLink
-            connect editor.mcp.server.files to workspace.store;
-        interface mcpBridgeFiles : FileLink
-            connect editor.mcp.bridge.files to workspace.store;
-        interface modelHostApi : VsCodeApiLink
-            connect editor.extensionHost.modelHost.vscodeApi to vscode.api;
-        interface diagramHostApi : VsCodeApiLink
-            connect editor.extensionHost.diagramHost.vscodeApi to vscode.api;
-        interface uiDriverApi : VsCodeApiLink
-            connect editor.extensionHost.uiDriver.vscodeApi to vscode.api;
-        interface modelTreeApi : VsCodeApiLink
-            connect editor.extensionHost.modelTree.vscodeApi to vscode.api;
-        interface propertiesViewApi : VsCodeApiLink
-            connect editor.extensionHost.propertiesView.vscodeApi to vscode.api;
-        interface searchViewApi : VsCodeApiLink
-            connect editor.extensionHost.searchView.vscodeApi to vscode.api;
-        interface dodafGeneratorApi : VsCodeApiLink
-            connect editor.extensionHost.dodafGenerator.vscodeApi to vscode.api;
-        interface requirementsHostApi : VsCodeApiLink
-            connect editor.requirementsWebview.requirementsHost.vscodeApi to vscode.api;
-        interface markdownPluginApi : VsCodeApiLink
-            connect editor.markdownPreview.plugin.vscodeApi to vscode.api;
-        interface agentChannelsApi : VsCodeApiLink
-            connect editor.mcp.channels.vscodeApi to vscode.api;
-        interface agentMcpCli : McpLink
-            connect agent.mcp to editor.cli.mcpStdio;
-        interface pullRequestChecksGitHub : GitHubLink
-            connect editor.toolchain.ci.pullRequestChecks.github to github.api;
-        interface deployBranchGuardGitHub : GitHubLink
-            connect editor.toolchain.ci.deployBranchGuard.github to github.api;
-        interface nightlyCompareGitHub : GitHubLink
-            connect editor.toolchain.ci.nightlyCompare.github to github.api;
-        interface releaseBuildGitHub : GitHubLink
-            connect editor.toolchain.release.releaseBuild.github to github.api;
-        interface galleryBuilderGitHub : GitHubLink
-            connect editor.toolchain.gallery.galleryBuilder.github to github.api;
     }
 }

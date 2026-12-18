@@ -3,6 +3,7 @@ package SysMLEditorComponents {
     private import SysMLEditorData::*;
     private import SysMLEditorFunctions::*;
     private import DoDAF::*;
+    private import SysMLEditorLinks::*;
 
     doc /* Decomposition of the SysML Editor.
         Level 0: SysMLEditor, the system of interest.
@@ -17,89 +18,216 @@ package SysMLEditorComponents {
     #System part def Parser {
         doc /* Lexer, concrete syntax tree and parser for the full SysML v2 and KerML grammar; the formatter works on the same tree.
             Subcomponents (level 3): Lexer, SyntaxTreeParser, SourceFormatter, TsParser. The code is listed in each of them. */
-        port api : ~ModelPort;
         part lexer : StructureCore::Lexer;
         part syntaxTreeParser : StructureCore::SyntaxTreeParser;
         part sourceFormatter : StructureCore::SourceFormatter;
         part tsParser : StructureCore::TsParser;
-        interface syntaxTreeParserUsesLexer : ModelLink
-            connect syntaxTreeParser.model to lexer.api;
+        port fromCli : ~ModelPort;
+        port fromDiagramSerializer : ~ModelPort;
+        port fromEditPlanner : ~ModelPort;
+        port fromExtensionHost : ~ModelPort;
+        port fromLanguageServer : ~ModelPort;
+        port fromModelIndex : ~ModelPort;
+        port fromPhysicalModeler : ~ModelPort;
+        port fromToolchain : ~ModelPort;
+        port toEditorAssist : ModelPort;
+        port toElementIds : ModelPort;
+        port toManifestLoader : ModelPort;
+        port toModelChecker : ModelPort;
+        port toProjectArchive : ModelPort;
+        port toToolHandlers : ModelPort;
+        port toWorkspaceEngine : ModelPort;
+        bind fromCli = lexer.fromCli;
+        bind fromCli = sourceFormatter.fromCli;
+        bind fromCli = syntaxTreeParser.fromCli;
+        bind fromDiagramSerializer = syntaxTreeParser.fromDiagramSerializer;
+        bind fromEditPlanner = lexer.fromEditPlanner;
+        bind fromEditPlanner = syntaxTreeParser.fromEditPlanner;
+        bind fromEditPlanner = tsParser.fromEditPlanner;
+        bind fromExtensionHost = tsParser.fromExtensionHost;
+        bind fromLanguageServer = sourceFormatter.fromLanguageServer;
+        bind fromModelIndex = lexer.fromModelIndex;
+        bind fromModelIndex = syntaxTreeParser.fromModelIndex;
+        bind fromModelIndex = tsParser.fromModelIndex;
+        bind fromPhysicalModeler = sourceFormatter.fromPhysicalModeler;
+        bind fromPhysicalModeler = syntaxTreeParser.fromPhysicalModeler;
+        bind fromToolchain = tsParser.fromToolchain;
+        bind toEditorAssist = sourceFormatter.toEditorAssist;
+        bind toElementIds = sourceFormatter.toElementIds;
+        bind toManifestLoader = sourceFormatter.toManifestLoader;
+        bind toModelChecker = sourceFormatter.toModelChecker;
+        bind toProjectArchive = sourceFormatter.toProjectArchive;
+        bind toToolHandlers = sourceFormatter.toToolHandlers;
+        bind toWorkspaceEngine = sourceFormatter.toWorkspaceEngine;
+        interface sourceFormatterToLexer : SourceFormatterToLexer
+            connect sourceFormatter.toLexer to lexer.fromSourceFormatter;
+        interface syntaxTreeParserToLexer : SyntaxTreeParserToLexer
+            connect syntaxTreeParser.toLexer to lexer.fromSyntaxTreeParser;
+        interface sourceFormatterToSyntaxTreeParser : SourceFormatterToSyntaxTreeParser
+            connect sourceFormatter.toSyntaxTreeParser to syntaxTreeParser.fromSourceFormatter;
     }
     #System part def ModelIndex {
         doc /* Name resolution, the element graph, queries, validation rules and navigation helpers.
             Subcomponents (level 3): ElementGraph, NameResolver, RuleValidator, ModelNavigator, ModelQueryApi, TsModelIndex. The code is listed in each of them. */
-        port api : ~ModelPort;
-        port model : ModelPort;
         part elementGraph : StructureCore::ElementGraph;
         part nameResolver : StructureCore::NameResolver;
         part ruleValidator : StructureCore::RuleValidator;
         part modelNavigator : StructureCore::ModelNavigator;
         part modelQueryApi : StructureCore::ModelQueryApi;
         part tsModelIndex : StructureCore::TsModelIndex;
-        interface modelNavigatorUsesElementGraph : ModelLink
-            connect modelNavigator.model to elementGraph.api;
-        interface modelNavigatorUsesNameResolver : ModelLink
-            connect modelNavigator.model to nameResolver.api;
-        interface modelQueryApiUsesElementGraph : ModelLink
-            connect modelQueryApi.model to elementGraph.api;
-        interface modelQueryApiUsesRuleValidator : ModelLink
-            connect modelQueryApi.model to ruleValidator.api;
-        interface nameResolverUsesElementGraph : ModelLink
-            connect nameResolver.model to elementGraph.api;
-        interface nameResolverUsesModelNavigator : ModelLink
-            connect nameResolver.model to modelNavigator.api;
-        interface ruleValidatorUsesElementGraph : ModelLink
-            connect ruleValidator.model to elementGraph.api;
-        interface ruleValidatorUsesNameResolver : ModelLink
-            connect ruleValidator.model to nameResolver.api;
+        port fromCli : ~ModelPort;
+        port fromDiagramSerializer : ~ModelPort;
+        port fromEditPlanner : ~ModelPort;
+        port fromEditorAssist : ~ModelPort;
+        port fromElementIds : ~ModelPort;
+        port fromExtensionHost : ~ModelPort;
+        port fromLanguageServer : ~ModelPort;
+        port fromMarkdownPreview : ~ModelPort;
+        port fromMcp : ~ModelPort;
+        port fromModelChecker : ~ModelPort;
+        port fromPhysicalModeler : ~ModelPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port fromToolHandlers : ~ModelPort;
+        port fromToolchain : ~ModelPort;
+        port fromWorkspaceEngine : ~ModelPort;
+        port toParser : ModelPort;
+        bind fromCli = elementGraph.fromCli;
+        bind fromCli = ruleValidator.fromCli;
+        bind fromDiagramSerializer = elementGraph.fromDiagramSerializer;
+        bind fromEditPlanner = elementGraph.fromEditPlanner;
+        bind fromEditPlanner = nameResolver.fromEditPlanner;
+        bind fromEditPlanner = tsModelIndex.fromEditPlanner;
+        bind fromEditorAssist = modelNavigator.fromEditorAssist;
+        bind fromEditorAssist = nameResolver.fromEditorAssist;
+        bind fromElementIds = elementGraph.fromElementIds;
+        bind fromExtensionHost = tsModelIndex.fromExtensionHost;
+        bind fromLanguageServer = modelNavigator.fromLanguageServer;
+        bind fromLanguageServer = modelQueryApi.fromLanguageServer;
+        bind fromLanguageServer = ruleValidator.fromLanguageServer;
+        bind fromMarkdownPreview = tsModelIndex.fromMarkdownPreview;
+        bind fromMcp = tsModelIndex.fromMcp;
+        bind fromModelChecker = elementGraph.fromModelChecker;
+        bind fromModelChecker = nameResolver.fromModelChecker;
+        bind fromModelChecker = ruleValidator.fromModelChecker;
+        bind fromPhysicalModeler = elementGraph.fromPhysicalModeler;
+        bind fromRequirementsWebview = tsModelIndex.fromRequirementsWebview;
+        bind fromToolHandlers = elementGraph.fromToolHandlers;
+        bind fromToolHandlers = modelQueryApi.fromToolHandlers;
+        bind fromToolHandlers = nameResolver.fromToolHandlers;
+        bind fromToolHandlers = tsModelIndex.fromToolHandlers;
+        bind fromToolchain = tsModelIndex.fromToolchain;
+        bind fromWorkspaceEngine = elementGraph.fromWorkspaceEngine;
+        bind fromWorkspaceEngine = nameResolver.fromWorkspaceEngine;
+        bind fromWorkspaceEngine = ruleValidator.fromWorkspaceEngine;
+        bind toParser = elementGraph.toParser;
+        bind toParser = modelNavigator.toParser;
+        bind toParser = ruleValidator.toParser;
+        bind toParser = tsModelIndex.toParser;
+        interface modelNavigatorToElementGraph : ModelNavigatorToElementGraph
+            connect modelNavigator.toElementGraph to elementGraph.fromModelNavigator;
+        interface modelQueryApiToElementGraph : ModelQueryApiToElementGraph
+            connect modelQueryApi.toElementGraph to elementGraph.fromModelQueryApi;
+        interface nameResolverToElementGraph : NameResolverToElementGraph
+            connect nameResolver.toElementGraph to elementGraph.fromNameResolver;
+        interface ruleValidatorToElementGraph : RuleValidatorToElementGraph
+            connect ruleValidator.toElementGraph to elementGraph.fromRuleValidator;
+        interface modelNavigatorToNameResolver : ModelNavigatorToNameResolver
+            connect modelNavigator.toNameResolver to nameResolver.fromModelNavigator;
+        interface modelQueryApiToRuleValidator : ModelQueryApiToRuleValidator
+            connect modelQueryApi.toRuleValidator to ruleValidator.fromModelQueryApi;
+        interface ruleValidatorToNameResolver : RuleValidatorToNameResolver
+            connect ruleValidator.toNameResolver to nameResolver.fromRuleValidator;
     }
     #System part def ElementIds {
         doc /* Stable element IDs kept in the .sysml/ids.json sidecar and reconciled by qualified name, rename and move.
             Subcomponents (level 3): IdSidecarStore, IdReconciler, LiveIdTable. The code is listed in each of them. */
-        port api : ~ModelPort;
-        port model : ModelPort;
         part idSidecarStore : StructureCore::IdSidecarStore;
         part idReconciler : StructureCore::IdReconciler;
         part liveIdTable : StructureCore::LiveIdTable;
-        interface idReconcilerUsesIdSidecarStore : ModelLink
-            connect idReconciler.model to idSidecarStore.api;
-        interface liveIdTableUsesIdReconciler : ModelLink
-            connect liveIdTable.model to idReconciler.api;
-        interface liveIdTableUsesIdSidecarStore : ModelLink
-            connect liveIdTable.model to idSidecarStore.api;
+        port fromCli : ~ModelPort;
+        port fromDiagramSerializer : ~ModelPort;
+        port fromEditPlanner : ~ModelPort;
+        port fromLanguageServer : ~ModelPort;
+        port fromModelChecker : ~ModelPort;
+        port fromParser : ~ModelPort;
+        port fromPhysicalModeler : ~ModelPort;
+        port toModelIndex : ModelPort;
+        bind fromCli = idReconciler.fromCli;
+        bind fromCli = liveIdTable.fromCli;
+        bind fromDiagramSerializer = idReconciler.fromDiagramSerializer;
+        bind fromDiagramSerializer = liveIdTable.fromDiagramSerializer;
+        bind fromEditPlanner = idReconciler.fromEditPlanner;
+        bind fromEditPlanner = liveIdTable.fromEditPlanner;
+        bind fromLanguageServer = liveIdTable.fromLanguageServer;
+        bind fromModelChecker = liveIdTable.fromModelChecker;
+        bind fromParser = liveIdTable.fromParser;
+        bind fromPhysicalModeler = idReconciler.fromPhysicalModeler;
+        bind fromPhysicalModeler = liveIdTable.fromPhysicalModeler;
+        bind toModelIndex = idReconciler.toModelIndex;
+        bind toModelIndex = liveIdTable.toModelIndex;
+        interface idReconcilerToIdSidecarStore : IdReconcilerToIdSidecarStore
+            connect idReconciler.toIdSidecarStore to idSidecarStore.fromIdReconciler;
+        interface liveIdTableToIdReconciler : LiveIdTableToIdReconciler
+            connect liveIdTable.toIdReconciler to idReconciler.fromLiveIdTable;
+        interface liveIdTableToIdSidecarStore : LiveIdTableToIdSidecarStore
+            connect liveIdTable.toIdSidecarStore to idSidecarStore.fromLiveIdTable;
     }
     #System part def WorkspaceEngine {
         doc /* Loads the project files, keeps the parsed workspace and re-parses incrementally; caches and serializes snapshots.
             Subcomponents (level 3): WorkspaceIndex, IncrementalEngine, ParseCache, LibrarySnapshot. The code is listed in each of them. */
-        port api : ~ModelPort;
-        port model : ModelPort;
         part workspaceIndex : StructureCore::WorkspaceIndex;
         part incrementalEngine : StructureCore::IncrementalEngine;
         part parseCache : StructureCore::ParseCache;
         part librarySnapshot : StructureCore::LibrarySnapshot;
-        interface incrementalEngineUsesParseCache : ModelLink
-            connect incrementalEngine.model to parseCache.api;
-        interface incrementalEngineUsesWorkspaceIndex : ModelLink
-            connect incrementalEngine.model to workspaceIndex.api;
-        interface librarySnapshotUsesWorkspaceIndex : ModelLink
-            connect librarySnapshot.model to workspaceIndex.api;
-        interface parseCacheUsesLibrarySnapshot : ModelLink
-            connect parseCache.model to librarySnapshot.api;
-        interface workspaceIndexUsesLibrarySnapshot : ModelLink
-            connect workspaceIndex.model to librarySnapshot.api;
+        port fromCli : ~ModelPort;
+        port fromDiagramSerializer : ~ModelPort;
+        port fromEditPlanner : ~ModelPort;
+        port fromEditorAssist : ~ModelPort;
+        port fromLanguageServer : ~ModelPort;
+        port fromModelChecker : ~ModelPort;
+        port fromParser : ~ModelPort;
+        port fromProjectArchive : ~ModelPort;
+        port fromToolHandlers : ~ModelPort;
+        port toModelIndex : ModelPort;
+        bind fromCli = workspaceIndex.fromCli;
+        bind fromDiagramSerializer = librarySnapshot.fromDiagramSerializer;
+        bind fromEditPlanner = workspaceIndex.fromEditPlanner;
+        bind fromEditorAssist = workspaceIndex.fromEditorAssist;
+        bind fromLanguageServer = incrementalEngine.fromLanguageServer;
+        bind fromLanguageServer = parseCache.fromLanguageServer;
+        bind fromLanguageServer = workspaceIndex.fromLanguageServer;
+        bind fromModelChecker = workspaceIndex.fromModelChecker;
+        bind fromParser = incrementalEngine.fromParser;
+        bind fromParser = librarySnapshot.fromParser;
+        bind fromParser = parseCache.fromParser;
+        bind fromParser = workspaceIndex.fromParser;
+        bind fromProjectArchive = incrementalEngine.fromProjectArchive;
+        bind fromToolHandlers = workspaceIndex.fromToolHandlers;
+        bind toModelIndex = incrementalEngine.toModelIndex;
+        bind toModelIndex = librarySnapshot.toModelIndex;
+        bind toModelIndex = parseCache.toModelIndex;
+        bind toModelIndex = workspaceIndex.toModelIndex;
+        interface incrementalEngineToParseCache : IncrementalEngineToParseCache
+            connect incrementalEngine.toParseCache to parseCache.fromIncrementalEngine;
+        interface incrementalEngineToWorkspaceIndex : IncrementalEngineToWorkspaceIndex
+            connect incrementalEngine.toWorkspaceIndex to workspaceIndex.fromIncrementalEngine;
+        interface parseCacheToLibrarySnapshot : ParseCacheToLibrarySnapshot
+            connect parseCache.toLibrarySnapshot to librarySnapshot.fromParseCache;
+        interface librarySnapshotToWorkspaceIndex : LibrarySnapshotToWorkspaceIndex
+            connect librarySnapshot.toWorkspaceIndex to workspaceIndex.fromLibrarySnapshot;
     }
     #System part def EditorAssist {
         doc /* Completion, hover, go to definition, references, symbols and semantic tokens for the editor.
             Code: crates/sysml-core/src/assist.rs. */
         perform action assist : ProvideEditorAssist;
-        port api : ~ModelPort;
-        port model : ModelPort;
+        port fromLanguageServer : ~ModelPort;
+        port fromParser : ~ModelPort;
+        port toModelIndex : ModelPort;
+        port toWorkspaceEngine : ModelPort;
     }
     #System part def EditPlanner {
         doc /* Plans text edits for rename, delete, create, move, redefine, duplicate, connect, find and replace, package export and behavior edits; applies text edits to sources.
             Subcomponents (level 3): PlanEngine, OperationBatch, MemberEditor, RefactorEditor, PropertyEditor, ConnectionEditor, BehaviorEditor, RequirementEditor, VariabilityEditor, DiagramSyncEditor, DeleteImpactAnalyzer, FindReplaceEngine, PackageExporter, TsEditPlanner. The code is listed in each of them. */
-        port model : ModelPort;
-        port api : ~ModelPort;
         part planEngine : StructureCore::PlanEngine;
         part operationBatch : StructureCore::OperationBatch;
         part memberEditor : StructureCore::MemberEditor;
@@ -114,112 +242,171 @@ package SysMLEditorComponents {
         part findReplaceEngine : StructureCore::FindReplaceEngine;
         part packageExporter : StructureCore::PackageExporter;
         part tsEditPlanner : StructureCore::TsEditPlanner;
-        interface behaviorEditorUsesConnectionEditor : ModelLink
-            connect behaviorEditor.model to connectionEditor.api;
-        interface behaviorEditorUsesMemberEditor : ModelLink
-            connect behaviorEditor.model to memberEditor.api;
-        interface behaviorEditorUsesPlanEngine : ModelLink
-            connect behaviorEditor.model to planEngine.api;
-        interface behaviorEditorUsesRefactorEditor : ModelLink
-            connect behaviorEditor.model to refactorEditor.api;
-        interface connectionEditorUsesMemberEditor : ModelLink
-            connect connectionEditor.model to memberEditor.api;
-        interface connectionEditorUsesPlanEngine : ModelLink
-            connect connectionEditor.model to planEngine.api;
-        interface connectionEditorUsesPropertyEditor : ModelLink
-            connect connectionEditor.model to propertyEditor.api;
-        interface connectionEditorUsesRefactorEditor : ModelLink
-            connect connectionEditor.model to refactorEditor.api;
-        interface deleteImpactAnalyzerUsesBehaviorEditor : ModelLink
-            connect deleteImpactAnalyzer.model to behaviorEditor.api;
-        interface deleteImpactAnalyzerUsesDiagramSyncEditor : ModelLink
-            connect deleteImpactAnalyzer.model to diagramSyncEditor.api;
-        interface deleteImpactAnalyzerUsesPropertyEditor : ModelLink
-            connect deleteImpactAnalyzer.model to propertyEditor.api;
-        interface deleteImpactAnalyzerUsesRefactorEditor : ModelLink
-            connect deleteImpactAnalyzer.model to refactorEditor.api;
-        interface diagramSyncEditorUsesRefactorEditor : ModelLink
-            connect diagramSyncEditor.model to refactorEditor.api;
-        interface findReplaceEngineUsesDiagramSyncEditor : ModelLink
-            connect findReplaceEngine.model to diagramSyncEditor.api;
-        interface findReplaceEngineUsesPlanEngine : ModelLink
-            connect findReplaceEngine.model to planEngine.api;
-        interface findReplaceEngineUsesPropertyEditor : ModelLink
-            connect findReplaceEngine.model to propertyEditor.api;
-        interface findReplaceEngineUsesRefactorEditor : ModelLink
-            connect findReplaceEngine.model to refactorEditor.api;
-        interface memberEditorUsesConnectionEditor : ModelLink
-            connect memberEditor.model to connectionEditor.api;
-        interface memberEditorUsesDiagramSyncEditor : ModelLink
-            connect memberEditor.model to diagramSyncEditor.api;
-        interface memberEditorUsesPlanEngine : ModelLink
-            connect memberEditor.model to planEngine.api;
-        interface memberEditorUsesPropertyEditor : ModelLink
-            connect memberEditor.model to propertyEditor.api;
-        interface memberEditorUsesRefactorEditor : ModelLink
-            connect memberEditor.model to refactorEditor.api;
-        interface operationBatchUsesPlanEngine : ModelLink
-            connect operationBatch.model to planEngine.api;
-        interface packageExporterUsesDiagramSyncEditor : ModelLink
-            connect packageExporter.model to diagramSyncEditor.api;
-        interface packageExporterUsesMemberEditor : ModelLink
-            connect packageExporter.model to memberEditor.api;
-        interface packageExporterUsesPlanEngine : ModelLink
-            connect packageExporter.model to planEngine.api;
-        interface packageExporterUsesPropertyEditor : ModelLink
-            connect packageExporter.model to propertyEditor.api;
-        interface packageExporterUsesRefactorEditor : ModelLink
-            connect packageExporter.model to refactorEditor.api;
-        interface propertyEditorUsesMemberEditor : ModelLink
-            connect propertyEditor.model to memberEditor.api;
-        interface propertyEditorUsesPlanEngine : ModelLink
-            connect propertyEditor.model to planEngine.api;
-        interface propertyEditorUsesRefactorEditor : ModelLink
-            connect propertyEditor.model to refactorEditor.api;
-        interface propertyEditorUsesRequirementEditor : ModelLink
-            connect propertyEditor.model to requirementEditor.api;
-        interface refactorEditorUsesConnectionEditor : ModelLink
-            connect refactorEditor.model to connectionEditor.api;
-        interface refactorEditorUsesDiagramSyncEditor : ModelLink
-            connect refactorEditor.model to diagramSyncEditor.api;
-        interface refactorEditorUsesMemberEditor : ModelLink
-            connect refactorEditor.model to memberEditor.api;
-        interface refactorEditorUsesPlanEngine : ModelLink
-            connect refactorEditor.model to planEngine.api;
-        interface refactorEditorUsesPropertyEditor : ModelLink
-            connect refactorEditor.model to propertyEditor.api;
-        interface requirementEditorUsesConnectionEditor : ModelLink
-            connect requirementEditor.model to connectionEditor.api;
-        interface requirementEditorUsesMemberEditor : ModelLink
-            connect requirementEditor.model to memberEditor.api;
-        interface requirementEditorUsesPlanEngine : ModelLink
-            connect requirementEditor.model to planEngine.api;
-        interface requirementEditorUsesPropertyEditor : ModelLink
-            connect requirementEditor.model to propertyEditor.api;
-        interface requirementEditorUsesRefactorEditor : ModelLink
-            connect requirementEditor.model to refactorEditor.api;
-        interface variabilityEditorUsesConnectionEditor : ModelLink
-            connect variabilityEditor.model to connectionEditor.api;
-        interface variabilityEditorUsesMemberEditor : ModelLink
-            connect variabilityEditor.model to memberEditor.api;
-        interface variabilityEditorUsesPlanEngine : ModelLink
-            connect variabilityEditor.model to planEngine.api;
-        interface variabilityEditorUsesRefactorEditor : ModelLink
-            connect variabilityEditor.model to refactorEditor.api;
+        port fromCli : ~ModelPort;
+        port fromDiagramWebview : ~ModelPort;
+        port fromExtensionHost : ~ModelPort;
+        port fromLanguageServer : ~ModelPort;
+        port fromManifestLoader : ~ModelPort;
+        port fromModelChecker : ~ModelPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port fromToolHandlers : ~ModelPort;
+        port fromToolchain : ~ModelPort;
+        port toDiagramSerializer : ModelPort;
+        port toElementIds : ModelPort;
+        port toModelIndex : ModelPort;
+        port toParser : ModelPort;
+        port toWorkspaceEngine : ModelPort;
+        bind fromCli = operationBatch.fromCli;
+        bind fromCli = planEngine.fromCli;
+        bind fromDiagramWebview = tsEditPlanner.fromDiagramWebview;
+        bind fromExtensionHost = tsEditPlanner.fromExtensionHost;
+        bind fromLanguageServer = operationBatch.fromLanguageServer;
+        bind fromLanguageServer = planEngine.fromLanguageServer;
+        bind fromManifestLoader = planEngine.fromManifestLoader;
+        bind fromModelChecker = planEngine.fromModelChecker;
+        bind fromRequirementsWebview = tsEditPlanner.fromRequirementsWebview;
+        bind fromToolHandlers = behaviorEditor.fromToolHandlers;
+        bind fromToolHandlers = planEngine.fromToolHandlers;
+        bind fromToolHandlers = refactorEditor.fromToolHandlers;
+        bind fromToolHandlers = tsEditPlanner.fromToolHandlers;
+        bind fromToolchain = tsEditPlanner.fromToolchain;
+        bind toDiagramSerializer = diagramSyncEditor.toDiagramSerializer;
+        bind toElementIds = operationBatch.toElementIds;
+        bind toElementIds = planEngine.toElementIds;
+        bind toModelIndex = behaviorEditor.toModelIndex;
+        bind toModelIndex = connectionEditor.toModelIndex;
+        bind toModelIndex = deleteImpactAnalyzer.toModelIndex;
+        bind toModelIndex = diagramSyncEditor.toModelIndex;
+        bind toModelIndex = findReplaceEngine.toModelIndex;
+        bind toModelIndex = memberEditor.toModelIndex;
+        bind toModelIndex = packageExporter.toModelIndex;
+        bind toModelIndex = planEngine.toModelIndex;
+        bind toModelIndex = propertyEditor.toModelIndex;
+        bind toModelIndex = refactorEditor.toModelIndex;
+        bind toModelIndex = requirementEditor.toModelIndex;
+        bind toModelIndex = tsEditPlanner.toModelIndex;
+        bind toModelIndex = variabilityEditor.toModelIndex;
+        bind toParser = behaviorEditor.toParser;
+        bind toParser = memberEditor.toParser;
+        bind toParser = planEngine.toParser;
+        bind toParser = propertyEditor.toParser;
+        bind toParser = refactorEditor.toParser;
+        bind toParser = tsEditPlanner.toParser;
+        bind toWorkspaceEngine = behaviorEditor.toWorkspaceEngine;
+        bind toWorkspaceEngine = connectionEditor.toWorkspaceEngine;
+        bind toWorkspaceEngine = deleteImpactAnalyzer.toWorkspaceEngine;
+        bind toWorkspaceEngine = findReplaceEngine.toWorkspaceEngine;
+        bind toWorkspaceEngine = memberEditor.toWorkspaceEngine;
+        bind toWorkspaceEngine = packageExporter.toWorkspaceEngine;
+        bind toWorkspaceEngine = planEngine.toWorkspaceEngine;
+        bind toWorkspaceEngine = propertyEditor.toWorkspaceEngine;
+        bind toWorkspaceEngine = refactorEditor.toWorkspaceEngine;
+        bind toWorkspaceEngine = requirementEditor.toWorkspaceEngine;
+        bind toWorkspaceEngine = variabilityEditor.toWorkspaceEngine;
+        interface behaviorEditorToConnectionEditor : BehaviorEditorToConnectionEditor
+            connect behaviorEditor.toConnectionEditor to connectionEditor.fromBehaviorEditor;
+        interface behaviorEditorToMemberEditor : BehaviorEditorToMemberEditor
+            connect behaviorEditor.toMemberEditor to memberEditor.fromBehaviorEditor;
+        interface behaviorEditorToPlanEngine : BehaviorEditorToPlanEngine
+            connect behaviorEditor.toPlanEngine to planEngine.fromBehaviorEditor;
+        interface behaviorEditorToRefactorEditor : BehaviorEditorToRefactorEditor
+            connect behaviorEditor.toRefactorEditor to refactorEditor.fromBehaviorEditor;
+        interface memberEditorToConnectionEditor : MemberEditorToConnectionEditor
+            connect memberEditor.toConnectionEditor to connectionEditor.fromMemberEditor;
+        interface connectionEditorToPlanEngine : ConnectionEditorToPlanEngine
+            connect connectionEditor.toPlanEngine to planEngine.fromConnectionEditor;
+        interface connectionEditorToPropertyEditor : ConnectionEditorToPropertyEditor
+            connect connectionEditor.toPropertyEditor to propertyEditor.fromConnectionEditor;
+        interface connectionEditorToRefactorEditor : ConnectionEditorToRefactorEditor
+            connect connectionEditor.toRefactorEditor to refactorEditor.fromConnectionEditor;
+        interface requirementEditorToConnectionEditor : RequirementEditorToConnectionEditor
+            connect requirementEditor.toConnectionEditor to connectionEditor.fromRequirementEditor;
+        interface variabilityEditorToConnectionEditor : VariabilityEditorToConnectionEditor
+            connect variabilityEditor.toConnectionEditor to connectionEditor.fromVariabilityEditor;
+        interface deleteImpactAnalyzerToPlanEngine : DeleteImpactAnalyzerToPlanEngine
+            connect deleteImpactAnalyzer.toPlanEngine to planEngine.fromDeleteImpactAnalyzer;
+        interface deleteImpactAnalyzerToPropertyEditor : DeleteImpactAnalyzerToPropertyEditor
+            connect deleteImpactAnalyzer.toPropertyEditor to propertyEditor.fromDeleteImpactAnalyzer;
+        interface deleteImpactAnalyzerToRefactorEditor : DeleteImpactAnalyzerToRefactorEditor
+            connect deleteImpactAnalyzer.toRefactorEditor to refactorEditor.fromDeleteImpactAnalyzer;
+        interface findReplaceEngineToDiagramSyncEditor : FindReplaceEngineToDiagramSyncEditor
+            connect findReplaceEngine.toDiagramSyncEditor to diagramSyncEditor.fromFindReplaceEngine;
+        interface memberEditorToDiagramSyncEditor : MemberEditorToDiagramSyncEditor
+            connect memberEditor.toDiagramSyncEditor to diagramSyncEditor.fromMemberEditor;
+        interface packageExporterToDiagramSyncEditor : PackageExporterToDiagramSyncEditor
+            connect packageExporter.toDiagramSyncEditor to diagramSyncEditor.fromPackageExporter;
+        interface diagramSyncEditorToPlanEngine : DiagramSyncEditorToPlanEngine
+            connect diagramSyncEditor.toPlanEngine to planEngine.fromDiagramSyncEditor;
+        interface diagramSyncEditorToRefactorEditor : DiagramSyncEditorToRefactorEditor
+            connect diagramSyncEditor.toRefactorEditor to refactorEditor.fromDiagramSyncEditor;
+        interface findReplaceEngineToPlanEngine : FindReplaceEngineToPlanEngine
+            connect findReplaceEngine.toPlanEngine to planEngine.fromFindReplaceEngine;
+        interface findReplaceEngineToPropertyEditor : FindReplaceEngineToPropertyEditor
+            connect findReplaceEngine.toPropertyEditor to propertyEditor.fromFindReplaceEngine;
+        interface findReplaceEngineToRefactorEditor : FindReplaceEngineToRefactorEditor
+            connect findReplaceEngine.toRefactorEditor to refactorEditor.fromFindReplaceEngine;
+        interface packageExporterToMemberEditor : PackageExporterToMemberEditor
+            connect packageExporter.toMemberEditor to memberEditor.fromPackageExporter;
+        interface memberEditorToPlanEngine : MemberEditorToPlanEngine
+            connect memberEditor.toPlanEngine to planEngine.fromMemberEditor;
+        interface memberEditorToPropertyEditor : MemberEditorToPropertyEditor
+            connect memberEditor.toPropertyEditor to propertyEditor.fromMemberEditor;
+        interface memberEditorToRefactorEditor : MemberEditorToRefactorEditor
+            connect memberEditor.toRefactorEditor to refactorEditor.fromMemberEditor;
+        interface requirementEditorToMemberEditor : RequirementEditorToMemberEditor
+            connect requirementEditor.toMemberEditor to memberEditor.fromRequirementEditor;
+        interface variabilityEditorToMemberEditor : VariabilityEditorToMemberEditor
+            connect variabilityEditor.toMemberEditor to memberEditor.fromVariabilityEditor;
+        interface operationBatchToPlanEngine : OperationBatchToPlanEngine
+            connect operationBatch.toPlanEngine to planEngine.fromOperationBatch;
+        interface packageExporterToPlanEngine : PackageExporterToPlanEngine
+            connect packageExporter.toPlanEngine to planEngine.fromPackageExporter;
+        interface packageExporterToPropertyEditor : PackageExporterToPropertyEditor
+            connect packageExporter.toPropertyEditor to propertyEditor.fromPackageExporter;
+        interface packageExporterToRefactorEditor : PackageExporterToRefactorEditor
+            connect packageExporter.toRefactorEditor to refactorEditor.fromPackageExporter;
+        interface propertyEditorToPlanEngine : PropertyEditorToPlanEngine
+            connect propertyEditor.toPlanEngine to planEngine.fromPropertyEditor;
+        interface refactorEditorToPlanEngine : RefactorEditorToPlanEngine
+            connect refactorEditor.toPlanEngine to planEngine.fromRefactorEditor;
+        interface requirementEditorToPlanEngine : RequirementEditorToPlanEngine
+            connect requirementEditor.toPlanEngine to planEngine.fromRequirementEditor;
+        interface variabilityEditorToPlanEngine : VariabilityEditorToPlanEngine
+            connect variabilityEditor.toPlanEngine to planEngine.fromVariabilityEditor;
+        interface propertyEditorToRefactorEditor : PropertyEditorToRefactorEditor
+            connect propertyEditor.toRefactorEditor to refactorEditor.fromPropertyEditor;
+        interface requirementEditorToPropertyEditor : RequirementEditorToPropertyEditor
+            connect requirementEditor.toPropertyEditor to propertyEditor.fromRequirementEditor;
+        interface requirementEditorToRefactorEditor : RequirementEditorToRefactorEditor
+            connect requirementEditor.toRefactorEditor to refactorEditor.fromRequirementEditor;
+        interface variabilityEditorToRefactorEditor : VariabilityEditorToRefactorEditor
+            connect variabilityEditor.toRefactorEditor to refactorEditor.fromVariabilityEditor;
     }
     #System part def DiagramSerializer {
         doc /* Reads and writes .sysmld diagram files (v2), migrates older files and keeps their element references valid.
             Subcomponents (level 3): DiagramFileCodec, DiagramMigrator. The code is listed in each of them. */
-        port api : ~ModelPort;
-        port model : ModelPort;
         part diagramFileCodec : StructureCore::DiagramFileCodec;
         part diagramMigrator : StructureCore::DiagramMigrator;
+        port fromCli : ~ModelPort;
+        port fromEditPlanner : ~ModelPort;
+        port fromLanguageServer : ~ModelPort;
+        port toElementIds : ModelPort;
+        port toModelIndex : ModelPort;
+        port toParser : ModelPort;
+        port toWorkspaceEngine : ModelPort;
+        bind fromCli = diagramFileCodec.fromCli;
+        bind fromEditPlanner = diagramFileCodec.fromEditPlanner;
+        bind fromLanguageServer = diagramFileCodec.fromLanguageServer;
+        bind toElementIds = diagramMigrator.toElementIds;
+        bind toModelIndex = diagramMigrator.toModelIndex;
+        bind toParser = diagramMigrator.toParser;
+        bind toWorkspaceEngine = diagramMigrator.toWorkspaceEngine;
+        interface diagramFileCodecToDiagramMigrator : DiagramFileCodecToDiagramMigrator
+            connect diagramFileCodec.toDiagramMigrator to diagramMigrator.fromDiagramFileCodec;
     }
     #System part def ToolHandlers {
         doc /* The agent tools: one handler per tool, shared by MCP, the CLI and the editor.
             Subcomponents (level 3): ToolDispatcher, ToolInputValidator, ReadToolHandlers, EditToolHandlers, DiagramToolHandlers, RequirementsToolHandlers, DodafToolHandlers, TsToolHandlers. The code is listed in each of them. */
-        port model : ~ModelPort;
-        port uses : ModelPort;
         part readTools : SysMLEditorMcp::McpReadTools;
         part editTools : SysMLEditorMcp::McpEditTools;
         part diagramTools : SysMLEditorMcp::McpDiagramTools;
@@ -232,55 +419,127 @@ package SysMLEditorComponents {
         part requirementsToolHandlers : StructureCore::RequirementsToolHandlers;
         part dodafToolHandlers : StructureCore::DodafToolHandlers;
         part tsToolHandlers : StructureCore::TsToolHandlers;
-        interface diagramToolHandlersUsesDodafToolHandlers : ModelLink
-            connect diagramToolHandlers.model to dodafToolHandlers.api;
-        interface dodafToolHandlersUsesDiagramToolHandlers : ModelLink
-            connect dodafToolHandlers.model to diagramToolHandlers.api;
-        interface editToolHandlersUsesToolDispatcher : ModelLink
-            connect editToolHandlers.model to toolDispatcher.api;
-        interface requirementsToolHandlersUsesEditToolHandlers : ModelLink
-            connect requirementsToolHandlers.model to editToolHandlers.api;
-        interface requirementsToolHandlersUsesToolDispatcher : ModelLink
-            connect requirementsToolHandlers.model to toolDispatcher.api;
+        port fromCli : ~ModelPort;
+        port fromExtensionHost : ~ModelPort;
+        port fromLanguageServer : ~ModelPort;
+        port fromMcp : ~ModelPort;
+        port fromModelChecker : ~ModelPort;
+        port fromParser : ~ModelPort;
+        port fromToolchain : ~ModelPort;
+        port toEditPlanner : ModelPort;
+        port toModelIndex : ModelPort;
+        port toWorkspaceEngine : ModelPort;
+        bind fromCli = toolDispatcher.fromCli;
+        bind fromExtensionHost = tsToolHandlers.fromExtensionHost;
+        bind fromLanguageServer = toolDispatcher.fromLanguageServer;
+        bind fromMcp = tsToolHandlers.fromMcp;
+        bind fromModelChecker = toolDispatcher.fromModelChecker;
+        bind fromParser = toolDispatcher.fromParser;
+        bind fromToolchain = tsToolHandlers.fromToolchain;
+        bind toEditPlanner = diagramToolHandlers.toEditPlanner;
+        bind toEditPlanner = dodafToolHandlers.toEditPlanner;
+        bind toEditPlanner = editToolHandlers.toEditPlanner;
+        bind toEditPlanner = readToolHandlers.toEditPlanner;
+        bind toEditPlanner = requirementsToolHandlers.toEditPlanner;
+        bind toEditPlanner = toolDispatcher.toEditPlanner;
+        bind toEditPlanner = tsToolHandlers.toEditPlanner;
+        bind toModelIndex = diagramToolHandlers.toModelIndex;
+        bind toModelIndex = dodafToolHandlers.toModelIndex;
+        bind toModelIndex = editToolHandlers.toModelIndex;
+        bind toModelIndex = readToolHandlers.toModelIndex;
+        bind toModelIndex = requirementsToolHandlers.toModelIndex;
+        bind toModelIndex = toolDispatcher.toModelIndex;
+        bind toModelIndex = tsToolHandlers.toModelIndex;
+        bind toWorkspaceEngine = diagramToolHandlers.toWorkspaceEngine;
+        bind toWorkspaceEngine = dodafToolHandlers.toWorkspaceEngine;
+        bind toWorkspaceEngine = editToolHandlers.toWorkspaceEngine;
+        bind toWorkspaceEngine = readToolHandlers.toWorkspaceEngine;
+        bind toWorkspaceEngine = requirementsToolHandlers.toWorkspaceEngine;
+        bind toWorkspaceEngine = toolDispatcher.toWorkspaceEngine;
+        interface dodafToolHandlersToDiagramToolHandlers : DodafToolHandlersToDiagramToolHandlers
+            connect dodafToolHandlers.toDiagramToolHandlers to diagramToolHandlers.fromDodafToolHandlers;
+        interface diagramToolHandlersToToolDispatcher : DiagramToolHandlersToToolDispatcher
+            connect diagramToolHandlers.toToolDispatcher to toolDispatcher.fromDiagramToolHandlers;
+        interface toolDispatcherToDodafToolHandlers : ToolDispatcherToDodafToolHandlers
+            connect toolDispatcher.toDodafToolHandlers to dodafToolHandlers.fromToolDispatcher;
+        interface requirementsToolHandlersToEditToolHandlers : RequirementsToolHandlersToEditToolHandlers
+            connect requirementsToolHandlers.toEditToolHandlers to editToolHandlers.fromRequirementsToolHandlers;
+        interface editToolHandlersToToolDispatcher : EditToolHandlersToToolDispatcher
+            connect editToolHandlers.toToolDispatcher to toolDispatcher.fromEditToolHandlers;
+        interface readToolHandlersToToolDispatcher : ReadToolHandlersToToolDispatcher
+            connect readToolHandlers.toToolDispatcher to toolDispatcher.fromReadToolHandlers;
+        interface requirementsToolHandlersToToolDispatcher : RequirementsToolHandlersToToolDispatcher
+            connect requirementsToolHandlers.toToolDispatcher to toolDispatcher.fromRequirementsToolHandlers;
+        interface toolDispatcherToToolInputValidator : ToolDispatcherToToolInputValidator
+            connect toolDispatcher.toToolInputValidator to toolInputValidator.fromToolDispatcher;
     }
     #System part def ManifestLoader {
         doc /* Project manifest (sysml.toml), lock file (sysml.lock), dependency resolution and project scope.
             Subcomponents (level 3): ManifestParser, LockFileManager, DependencyResolver, ProjectScope. The code is listed in each of them. */
-        port api : ~ModelPort;
-        port model : ModelPort;
         part manifestParser : StructureCore::ManifestParser;
         part lockFileManager : StructureCore::LockFileManager;
         part dependencyResolver : StructureCore::DependencyResolver;
         part projectScope : StructureCore::ProjectScope;
-        interface dependencyResolverUsesManifestParser : ModelLink
-            connect dependencyResolver.model to manifestParser.api;
-        interface dependencyResolverUsesProjectScope : ModelLink
-            connect dependencyResolver.model to projectScope.api;
-        interface lockFileManagerUsesDependencyResolver : ModelLink
-            connect lockFileManager.model to dependencyResolver.api;
-        interface lockFileManagerUsesManifestParser : ModelLink
-            connect lockFileManager.model to manifestParser.api;
-        interface lockFileManagerUsesProjectScope : ModelLink
-            connect lockFileManager.model to projectScope.api;
-        interface projectScopeUsesManifestParser : ModelLink
-            connect projectScope.model to manifestParser.api;
+        port fromCli : ~ModelPort;
+        port fromLanguageServer : ~ModelPort;
+        port fromParser : ~ModelPort;
+        port fromPhysicalModeler : ~ModelPort;
+        port fromProjectArchive : ~ModelPort;
+        port toEditPlanner : ModelPort;
+        bind fromCli = dependencyResolver.fromCli;
+        bind fromCli = lockFileManager.fromCli;
+        bind fromCli = manifestParser.fromCli;
+        bind fromCli = projectScope.fromCli;
+        bind fromLanguageServer = dependencyResolver.fromLanguageServer;
+        bind fromLanguageServer = lockFileManager.fromLanguageServer;
+        bind fromLanguageServer = manifestParser.fromLanguageServer;
+        bind fromLanguageServer = projectScope.fromLanguageServer;
+        bind fromParser = dependencyResolver.fromParser;
+        bind fromParser = lockFileManager.fromParser;
+        bind fromParser = manifestParser.fromParser;
+        bind fromParser = projectScope.fromParser;
+        bind fromPhysicalModeler = manifestParser.fromPhysicalModeler;
+        bind fromProjectArchive = lockFileManager.fromProjectArchive;
+        bind fromProjectArchive = manifestParser.fromProjectArchive;
+        bind fromProjectArchive = projectScope.fromProjectArchive;
+        bind toEditPlanner = dependencyResolver.toEditPlanner;
+        interface lockFileManagerToDependencyResolver : LockFileManagerToDependencyResolver
+            connect lockFileManager.toDependencyResolver to dependencyResolver.fromLockFileManager;
+        interface dependencyResolverToManifestParser : DependencyResolverToManifestParser
+            connect dependencyResolver.toManifestParser to manifestParser.fromDependencyResolver;
+        interface dependencyResolverToProjectScope : DependencyResolverToProjectScope
+            connect dependencyResolver.toProjectScope to projectScope.fromDependencyResolver;
+        interface lockFileManagerToManifestParser : LockFileManagerToManifestParser
+            connect lockFileManager.toManifestParser to manifestParser.fromLockFileManager;
+        interface lockFileManagerToProjectScope : LockFileManagerToProjectScope
+            connect lockFileManager.toProjectScope to projectScope.fromLockFileManager;
+        interface projectScopeToManifestParser : ProjectScopeToManifestParser
+            connect projectScope.toManifestParser to manifestParser.fromProjectScope;
     }
     #System part def ProjectArchive {
         doc /* Exports a project as a KerML project archive (.kpar) and imports one into a new folder.
             Code: crates/sysml-core/src/kpar.rs. */
         perform action exportArchive : ExportArchive;
         perform action importArchive : ImportArchive;
-        port model : ModelPort;
+        port fromCli : ~ModelPort;
+        port fromParser : ~ModelPort;
+        port toManifestLoader : ModelPort;
+        port toWorkspaceEngine : ModelPort;
     }
     #System part def ModelChecker {
         doc /* The headless check: parse, index and validate a project and report diagnostics, with optional DoDAF plan gaps.
             Code: crates/sysml-core/src/check.rs. */
         perform action check : CheckModel;
-        port model : ModelPort;
+        port fromCli : ~ModelPort;
+        port fromParser : ~ModelPort;
+        port toEditPlanner : ModelPort;
+        port toElementIds : ModelPort;
+        port toModelIndex : ModelPort;
+        port toToolHandlers : ModelPort;
+        port toWorkspaceEngine : ModelPort;
     }
     part def SysmlCore {
         doc /* Subsystem 1, the Rust core library crates/sysml-core: no LSP or VS Code types, so it runs in tests, the CLI and the server. */
-        port api : ModelPort;
         part parser : Parser;
         part modelIndex : ModelIndex;
         part elementIds : ElementIds;
@@ -292,78 +551,116 @@ package SysMLEditorComponents {
         part manifestLoader : ManifestLoader;
         part projectArchive : ProjectArchive;
         part modelChecker : ModelChecker;
-        interface diagramSerializerUsesElementIds : ModelLink
-            connect diagramSerializer.model to elementIds.api;
-        interface diagramSerializerUsesModelIndex : ModelLink
-            connect diagramSerializer.model to modelIndex.api;
-        interface diagramSerializerUsesParser : ModelLink
-            connect diagramSerializer.model to parser.api;
-        interface diagramSerializerUsesWorkspaceEngine : ModelLink
-            connect diagramSerializer.model to workspaceEngine.api;
-        interface editPlannerUsesDiagramSerializer : ModelLink
-            connect editPlanner.model to diagramSerializer.api;
-        interface editPlannerUsesElementIds : ModelLink
-            connect editPlanner.model to elementIds.api;
-        interface editPlannerUsesManifestLoader : ModelLink
-            connect editPlanner.model to manifestLoader.api;
-        interface editPlannerUsesModelIndex : ModelLink
-            connect editPlanner.model to modelIndex.api;
-        interface editPlannerUsesParser : ModelLink
-            connect editPlanner.model to parser.api;
-        interface editPlannerUsesToolHandlers : ModelLink
-            connect editPlanner.model to toolHandlers.model;
-        interface editPlannerUsesWorkspaceEngine : ModelLink
-            connect editPlanner.model to workspaceEngine.api;
-        interface editorAssistUsesModelIndex : ModelLink
-            connect editorAssist.model to modelIndex.api;
-        interface editorAssistUsesParser : ModelLink
-            connect editorAssist.model to parser.api;
-        interface editorAssistUsesWorkspaceEngine : ModelLink
-            connect editorAssist.model to workspaceEngine.api;
-        interface elementIdsUsesModelIndex : ModelLink
-            connect elementIds.model to modelIndex.api;
-        interface manifestLoaderUsesEditPlanner : ModelLink
-            connect manifestLoader.model to editPlanner.api;
-        interface modelCheckerUsesEditPlanner : ModelLink
-            connect modelChecker.model to editPlanner.api;
-        interface modelCheckerUsesElementIds : ModelLink
-            connect modelChecker.model to elementIds.api;
-        interface modelCheckerUsesModelIndex : ModelLink
-            connect modelChecker.model to modelIndex.api;
-        interface modelCheckerUsesParser : ModelLink
-            connect modelChecker.model to parser.api;
-        interface modelCheckerUsesToolHandlers : ModelLink
-            connect modelChecker.model to toolHandlers.model;
-        interface modelCheckerUsesWorkspaceEngine : ModelLink
-            connect modelChecker.model to workspaceEngine.api;
-        interface modelIndexUsesEditPlanner : ModelLink
-            connect modelIndex.model to editPlanner.api;
-        interface modelIndexUsesElementIds : ModelLink
-            connect modelIndex.model to elementIds.api;
-        interface modelIndexUsesParser : ModelLink
-            connect modelIndex.model to parser.api;
-        interface modelIndexUsesToolHandlers : ModelLink
-            connect modelIndex.model to toolHandlers.model;
-        interface modelIndexUsesWorkspaceEngine : ModelLink
-            connect modelIndex.model to workspaceEngine.api;
-        interface projectArchiveUsesManifestLoader : ModelLink
-            connect projectArchive.model to manifestLoader.api;
-        interface projectArchiveUsesWorkspaceEngine : ModelLink
-            connect projectArchive.model to workspaceEngine.api;
-        interface toolHandlersUsesEditPlanner : ModelLink
-            connect toolHandlers.uses to editPlanner.api;
-        interface toolHandlersUsesModelIndex : ModelLink
-            connect toolHandlers.uses to modelIndex.api;
-        interface toolHandlersUsesParser : ModelLink
-            connect toolHandlers.uses to parser.api;
-        interface toolHandlersUsesWorkspaceEngine : ModelLink
-            connect toolHandlers.uses to workspaceEngine.api;
-        interface workspaceEngineUsesEditorAssist : ModelLink
-            connect workspaceEngine.model to editorAssist.api;
-        interface workspaceEngineUsesModelIndex : ModelLink
-            connect workspaceEngine.model to modelIndex.api;
-        interface workspaceEngineUsesParser : ModelLink
-            connect workspaceEngine.model to parser.api;
+        port fromCli : ~ModelPort;
+        port fromDiagramWebview : ~ModelPort;
+        port fromExtensionHost : ~ModelPort;
+        port fromLanguageServer : ~ModelPort;
+        port fromMarkdownPreview : ~ModelPort;
+        port fromMcp : ~ModelPort;
+        port fromPhysicalModeler : ~ModelPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port fromToolchain : ~ModelPort;
+        bind fromCli = diagramSerializer.fromCli;
+        bind fromCli = editPlanner.fromCli;
+        bind fromCli = elementIds.fromCli;
+        bind fromCli = manifestLoader.fromCli;
+        bind fromCli = modelChecker.fromCli;
+        bind fromCli = modelIndex.fromCli;
+        bind fromCli = parser.fromCli;
+        bind fromCli = projectArchive.fromCli;
+        bind fromCli = toolHandlers.fromCli;
+        bind fromCli = workspaceEngine.fromCli;
+        bind fromDiagramWebview = editPlanner.fromDiagramWebview;
+        bind fromExtensionHost = editPlanner.fromExtensionHost;
+        bind fromExtensionHost = modelIndex.fromExtensionHost;
+        bind fromExtensionHost = parser.fromExtensionHost;
+        bind fromExtensionHost = toolHandlers.fromExtensionHost;
+        bind fromLanguageServer = diagramSerializer.fromLanguageServer;
+        bind fromLanguageServer = editPlanner.fromLanguageServer;
+        bind fromLanguageServer = editorAssist.fromLanguageServer;
+        bind fromLanguageServer = elementIds.fromLanguageServer;
+        bind fromLanguageServer = manifestLoader.fromLanguageServer;
+        bind fromLanguageServer = modelIndex.fromLanguageServer;
+        bind fromLanguageServer = parser.fromLanguageServer;
+        bind fromLanguageServer = toolHandlers.fromLanguageServer;
+        bind fromLanguageServer = workspaceEngine.fromLanguageServer;
+        bind fromMarkdownPreview = modelIndex.fromMarkdownPreview;
+        bind fromMcp = modelIndex.fromMcp;
+        bind fromMcp = toolHandlers.fromMcp;
+        bind fromPhysicalModeler = elementIds.fromPhysicalModeler;
+        bind fromPhysicalModeler = manifestLoader.fromPhysicalModeler;
+        bind fromPhysicalModeler = modelIndex.fromPhysicalModeler;
+        bind fromPhysicalModeler = parser.fromPhysicalModeler;
+        bind fromRequirementsWebview = editPlanner.fromRequirementsWebview;
+        bind fromRequirementsWebview = modelIndex.fromRequirementsWebview;
+        bind fromToolchain = editPlanner.fromToolchain;
+        bind fromToolchain = modelIndex.fromToolchain;
+        bind fromToolchain = parser.fromToolchain;
+        bind fromToolchain = toolHandlers.fromToolchain;
+        interface editPlannerToDiagramSerializer : EditPlannerToDiagramSerializer
+            connect editPlanner.toDiagramSerializer to diagramSerializer.fromEditPlanner;
+        interface diagramSerializerToElementIds : DiagramSerializerToElementIds
+            connect diagramSerializer.toElementIds to elementIds.fromDiagramSerializer;
+        interface diagramSerializerToModelIndex : DiagramSerializerToModelIndex
+            connect diagramSerializer.toModelIndex to modelIndex.fromDiagramSerializer;
+        interface diagramSerializerToParser : DiagramSerializerToParser
+            connect diagramSerializer.toParser to parser.fromDiagramSerializer;
+        interface diagramSerializerToWorkspaceEngine : DiagramSerializerToWorkspaceEngine
+            connect diagramSerializer.toWorkspaceEngine to workspaceEngine.fromDiagramSerializer;
+        interface editPlannerToElementIds : EditPlannerToElementIds
+            connect editPlanner.toElementIds to elementIds.fromEditPlanner;
+        interface manifestLoaderToEditPlanner : ManifestLoaderToEditPlanner
+            connect manifestLoader.toEditPlanner to editPlanner.fromManifestLoader;
+        interface modelCheckerToEditPlanner : ModelCheckerToEditPlanner
+            connect modelChecker.toEditPlanner to editPlanner.fromModelChecker;
+        interface editPlannerToModelIndex : EditPlannerToModelIndex
+            connect editPlanner.toModelIndex to modelIndex.fromEditPlanner;
+        interface editPlannerToParser : EditPlannerToParser
+            connect editPlanner.toParser to parser.fromEditPlanner;
+        interface toolHandlersToEditPlanner : ToolHandlersToEditPlanner
+            connect toolHandlers.toEditPlanner to editPlanner.fromToolHandlers;
+        interface editPlannerToWorkspaceEngine : EditPlannerToWorkspaceEngine
+            connect editPlanner.toWorkspaceEngine to workspaceEngine.fromEditPlanner;
+        interface editorAssistToModelIndex : EditorAssistToModelIndex
+            connect editorAssist.toModelIndex to modelIndex.fromEditorAssist;
+        interface parserToEditorAssist : ParserToEditorAssist
+            connect parser.toEditorAssist to editorAssist.fromParser;
+        interface editorAssistToWorkspaceEngine : EditorAssistToWorkspaceEngine
+            connect editorAssist.toWorkspaceEngine to workspaceEngine.fromEditorAssist;
+        interface modelCheckerToElementIds : ModelCheckerToElementIds
+            connect modelChecker.toElementIds to elementIds.fromModelChecker;
+        interface elementIdsToModelIndex : ElementIdsToModelIndex
+            connect elementIds.toModelIndex to modelIndex.fromElementIds;
+        interface parserToElementIds : ParserToElementIds
+            connect parser.toElementIds to elementIds.fromParser;
+        interface parserToManifestLoader : ParserToManifestLoader
+            connect parser.toManifestLoader to manifestLoader.fromParser;
+        interface projectArchiveToManifestLoader : ProjectArchiveToManifestLoader
+            connect projectArchive.toManifestLoader to manifestLoader.fromProjectArchive;
+        interface modelCheckerToModelIndex : ModelCheckerToModelIndex
+            connect modelChecker.toModelIndex to modelIndex.fromModelChecker;
+        interface parserToModelChecker : ParserToModelChecker
+            connect parser.toModelChecker to modelChecker.fromParser;
+        interface modelCheckerToToolHandlers : ModelCheckerToToolHandlers
+            connect modelChecker.toToolHandlers to toolHandlers.fromModelChecker;
+        interface modelCheckerToWorkspaceEngine : ModelCheckerToWorkspaceEngine
+            connect modelChecker.toWorkspaceEngine to workspaceEngine.fromModelChecker;
+        interface modelIndexToParser : ModelIndexToParser
+            connect modelIndex.toParser to parser.fromModelIndex;
+        interface toolHandlersToModelIndex : ToolHandlersToModelIndex
+            connect toolHandlers.toModelIndex to modelIndex.fromToolHandlers;
+        interface workspaceEngineToModelIndex : WorkspaceEngineToModelIndex
+            connect workspaceEngine.toModelIndex to modelIndex.fromWorkspaceEngine;
+        interface parserToProjectArchive : ParserToProjectArchive
+            connect parser.toProjectArchive to projectArchive.fromParser;
+        interface parserToToolHandlers : ParserToToolHandlers
+            connect parser.toToolHandlers to toolHandlers.fromParser;
+        interface parserToWorkspaceEngine : ParserToWorkspaceEngine
+            connect parser.toWorkspaceEngine to workspaceEngine.fromParser;
+        interface projectArchiveToWorkspaceEngine : ProjectArchiveToWorkspaceEngine
+            connect projectArchive.toWorkspaceEngine to workspaceEngine.fromProjectArchive;
+        interface toolHandlersToWorkspaceEngine : ToolHandlersToWorkspaceEngine
+            connect toolHandlers.toWorkspaceEngine to workspaceEngine.fromToolHandlers;
     }
 
     /* ================= Subsystem 2: language server (crates/sysml-ls) ================= */
@@ -377,21 +674,23 @@ package SysMLEditorComponents {
         perform action watch : WatchWorkspaceFiles;
         perform action applyToDisk : ApplyPlanToDisk;
         perform action announce : AnnounceModelChange;
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
         port lsp : ~LspPort;
+        port files : FilePort;
+        port toCore : ModelPort;
+        port toPlanService : CallPort;
+        port toServerTransport : CallPort;
+        port toWorkspaceHub : CallPort;
     }
     #System part def WorkspaceHub {
         doc /* Holds the one workspace model that all connections of a server process share: socket clients such as sysml mcp call sysml/tool and sysml/applyOps on the editor's model, and plans are applied by the attached editor through reverse requests or written to disk when none is attached.
             Code: crates/sysml-ls/src/hub.rs. */
         perform action share : ShareWorkspaceModel;
         perform action serveSockets : ServeSocketClients;
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
         port socket : ~LspPort;
         port physical : PhysicalPort;
+        port fromLspRouter : ~CallPort;
+        port toCore : ModelPort;
+        port toServerTransport : CallPort;
     }
     #System part def PlanService {
         doc /* Computes edit plans and read-only previews for model/plan, model/preview and model/diagram requests: the server plans, the client applies. Documents that changed since the client planned are refused as stale.
@@ -399,41 +698,46 @@ package SysMLEditorComponents {
         perform action servePlans : ServePlans;
         perform action preview : PreviewEdit;
         perform action readDiagram : ReadDiagramFile;
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
+        port fromLspRouter : ~CallPort;
+        port toCore : ModelPort;
     }
     #System part def ServerTransport {
         doc /* Listens on stdio, a local socket or a Windows pipe and publishes the live server endpoint that the CLI discovers.
             Subcomponents (level 3): SocketListener, WindowsPipeTransport. The code is listed in each of them. */
-        port callApi : ~CallPort;
         part socketListener : StructureLanguageServer::SocketListener;
         part windowsPipeTransport : StructureLanguageServer::WindowsPipeTransport;
-        interface socketListenerUsesWindowsPipeTransport : CallLink
-            connect socketListener.call to windowsPipeTransport.callApi;
+        port fromLspRouter : ~CallPort;
+        port fromWorkspaceHub : ~CallPort;
+        bind fromLspRouter = socketListener.fromLspRouter;
+        bind fromLspRouter = windowsPipeTransport.fromLspRouter;
+        bind fromWorkspaceHub = socketListener.fromWorkspaceHub;
     }
     #System part def LanguageServer {
         doc /* Subsystem 2, the language server crates/sysml-ls: holds the workspace model, answers the extension over LSP and publishes the live server for the CLI. */
         port lsp : ~LspPort;
         port files : FilePort;
-        port core : ~ModelPort;
         port socket : ~LspPort;
         part lspRouter : LspRouter;
         part workspaceHub : WorkspaceHub;
         part planService : PlanService;
         part serverTransport : ServerTransport;
-        interface lspRouterUsesPlanService : CallLink
-            connect lspRouter.call to planService.callApi;
-        interface lspRouterUsesServerTransport : CallLink
-            connect lspRouter.call to serverTransport.callApi;
-        interface lspRouterUsesWorkspaceHub : CallLink
-            connect lspRouter.call to workspaceHub.callApi;
-        interface planServiceUsesLspRouter : CallLink
-            connect planService.call to lspRouter.callApi;
-        interface workspaceHubUsesPlanService : CallLink
-            connect workspaceHub.call to planService.callApi;
-        interface workspaceHubUsesServerTransport : CallLink
-            connect workspaceHub.call to serverTransport.callApi;
+        port physical : PhysicalPort;
+        port toCore : ModelPort;
+        bind files = lspRouter.files;
+        bind lsp = lspRouter.lsp;
+        bind physical = workspaceHub.physical;
+        bind socket = workspaceHub.socket;
+        bind toCore = lspRouter.toCore;
+        bind toCore = planService.toCore;
+        bind toCore = workspaceHub.toCore;
+        interface lspRouterToPlanService : LspRouterToPlanService
+            connect lspRouter.toPlanService to planService.fromLspRouter;
+        interface lspRouterToServerTransport : LspRouterToServerTransport
+            connect lspRouter.toServerTransport to serverTransport.fromLspRouter;
+        interface lspRouterToWorkspaceHub : LspRouterToWorkspaceHub
+            connect lspRouter.toWorkspaceHub to workspaceHub.fromLspRouter;
+        interface workspaceHubToServerTransport : WorkspaceHubToServerTransport
+            connect workspaceHub.toServerTransport to serverTransport.fromWorkspaceHub;
     }
 
     /* ================= Subsystem 3: command line (crates/sysml-cli) ================= */
@@ -441,44 +745,83 @@ package SysMLEditorComponents {
     #System part def CliFrontEnd {
         doc /* Parses the arguments and flags, prints help and sets the exit code; dispatches to a command group.
             Subcomponents (level 3): ArgumentParser, HelpRenderer, CommandDispatcher, VerbComposer. The code is listed in each of them. */
-        port call : CallPort;
-        port model : ModelPort;
         part argumentParser : StructureCli::ArgumentParser;
         part helpRenderer : StructureCli::HelpRenderer;
         part commandDispatcher : StructureCli::CommandDispatcher;
         part verbComposer : StructureCli::VerbComposer;
-        interface commandDispatcherUsesArgumentParser : CallLink
-            connect commandDispatcher.call to argumentParser.callApi;
-        interface commandDispatcherUsesVerbComposer : CallLink
-            connect commandDispatcher.call to verbComposer.callApi;
-        interface helpRendererUsesArgumentParser : CallLink
-            connect helpRenderer.call to argumentParser.callApi;
-        interface verbComposerUsesArgumentParser : CallLink
-            connect verbComposer.call to argumentParser.callApi;
-        interface verbComposerUsesCommandDispatcher : CallLink
-            connect verbComposer.call to commandDispatcher.callApi;
+        port fromEditCommands : ~CallPort;
+        port fromPhysicalCommands : ~CallPort;
+        port invocation : ~CliPort;
+        port server : LspPort;
+        port toBackend : CallPort;
+        port toCore : ModelPort;
+        port toEnvelope : CallPort;
+        port toInspectCommands : CallPort;
+        port toProjectCommands : CallPort;
+        port toServerCommands : CallPort;
+        bind fromEditCommands = argumentParser.fromEditCommands;
+        bind fromEditCommands = commandDispatcher.fromEditCommands;
+        bind fromEditCommands = verbComposer.fromEditCommands;
+        bind fromPhysicalCommands = argumentParser.fromPhysicalCommands;
+        bind fromPhysicalCommands = commandDispatcher.fromPhysicalCommands;
+        bind invocation = argumentParser.invocation;
+        bind server = verbComposer.server;
+        bind toBackend = argumentParser.toBackend;
+        bind toBackend = verbComposer.toBackend;
+        bind toCore = commandDispatcher.toCore;
+        bind toCore = helpRenderer.toCore;
+        bind toCore = verbComposer.toCore;
+        bind toEnvelope = argumentParser.toEnvelope;
+        bind toEnvelope = commandDispatcher.toEnvelope;
+        bind toEnvelope = verbComposer.toEnvelope;
+        bind toInspectCommands = argumentParser.toInspectCommands;
+        bind toProjectCommands = argumentParser.toProjectCommands;
+        bind toServerCommands = argumentParser.toServerCommands;
+        bind toServerCommands = verbComposer.toServerCommands;
+        interface argumentParserToCommandDispatcher : ArgumentParserToCommandDispatcher
+            connect argumentParser.toCommandDispatcher to commandDispatcher.fromArgumentParser;
+        interface argumentParserToHelpRenderer : ArgumentParserToHelpRenderer
+            connect argumentParser.toHelpRenderer to helpRenderer.fromArgumentParser;
+        interface argumentParserToVerbComposer : ArgumentParserToVerbComposer
+            connect argumentParser.toVerbComposer to verbComposer.fromArgumentParser;
+        interface verbComposerToCommandDispatcher : VerbComposerToCommandDispatcher
+            connect verbComposer.toCommandDispatcher to commandDispatcher.fromVerbComposer;
     }
     #System part def CliEnvelope {
         doc /* Writes the result of a command as text or as the JSON envelope.
             Code: crates/sysml-cli/src/envelope.rs. */
         perform action write : WriteEnvelope;
-        port callApi : ~CallPort;
+        port fromEditCommands : ~CallPort;
+        port fromFrontEnd : ~CallPort;
+        port fromInspectCommands : ~CallPort;
+        port fromPhysicalCommands : ~CallPort;
+        port fromProjectCommands : ~CallPort;
+        port fromServerCommands : ~CallPort;
     }
     #System part def CliBackend {
         doc /* Chooses between a live language server and a headless run on the files on disk; finds live servers.
             Subcomponents (level 3): HeadlessModel, ServerDiscovery. The code is listed in each of them. */
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
         part headlessModel : StructureCli::HeadlessModel;
         part serverDiscovery : StructureCli::ServerDiscovery;
+        port files : FilePort;
+        port fromEditCommands : ~CallPort;
+        port fromFrontEnd : ~CallPort;
+        port fromInspectCommands : ~CallPort;
+        port fromServerCommands : ~CallPort;
+        port toCore : ModelPort;
+        bind files = headlessModel.files;
+        bind fromEditCommands = headlessModel.fromEditCommands;
+        bind fromFrontEnd = headlessModel.fromFrontEnd;
+        bind fromFrontEnd = serverDiscovery.fromFrontEnd;
+        bind fromInspectCommands = headlessModel.fromInspectCommands;
+        bind fromServerCommands = serverDiscovery.fromServerCommands;
+        bind toCore = headlessModel.toCore;
     }
     #System part def Cli {
         doc /* Subsystem 3, the sysml command line crates/sysml-cli: check, query, edit, project, physical, server and agent verbs, headless or against a live editor. The command groups are the level 2 components InspectCommands to ServerCommands, defined in interfaces/cli.sysml. */
         port invocation : ~CliPort;
         port physical : PhysicalPort;
         port files : FilePort;
-        port core : ~ModelPort;
         port server : LspPort;
         port mcpStdio : ~McpStdioPort;
         part frontEnd : CliFrontEnd;
@@ -489,10 +832,58 @@ package SysMLEditorComponents {
         part projectCommands : SysMLEditorCli::ProjectCommands;
         part physicalCommands : SysMLEditorCli::PhysicalCommands;
         part serverCommands : SysMLEditorCli::ServerCommands;
-        interface frontEndUsesCliBackend : CallLink
-            connect frontEnd.call to backend.callApi;
-        interface frontEndUsesCliEnvelope : CallLink
-            connect frontEnd.call to envelope.callApi;
+        port toCore : ModelPort;
+        bind files = backend.files;
+        bind invocation = frontEnd.invocation;
+        bind mcpStdio = serverCommands.mcpStdio;
+        bind physical = physicalCommands.physical;
+        bind server = frontEnd.server;
+        bind server = serverCommands.server;
+        bind toCore = backend.toCore;
+        bind toCore = editCommands.toCore;
+        bind toCore = frontEnd.toCore;
+        bind toCore = inspectCommands.toCore;
+        bind toCore = physicalCommands.toCore;
+        bind toCore = projectCommands.toCore;
+        bind toCore = serverCommands.toCore;
+        interface editCommandsToBackend : EditCommandsToBackend
+            connect editCommands.toBackend to backend.fromEditCommands;
+        interface frontEndToBackend : FrontEndToBackend
+            connect frontEnd.toBackend to backend.fromFrontEnd;
+        interface inspectCommandsToBackend : InspectCommandsToBackend
+            connect inspectCommands.toBackend to backend.fromInspectCommands;
+        interface serverCommandsToBackend : ServerCommandsToBackend
+            connect serverCommands.toBackend to backend.fromServerCommands;
+        interface editCommandsToEnvelope : EditCommandsToEnvelope
+            connect editCommands.toEnvelope to envelope.fromEditCommands;
+        interface editCommandsToFrontEnd : EditCommandsToFrontEnd
+            connect editCommands.toFrontEnd to frontEnd.fromEditCommands;
+        interface editCommandsToInspectCommands : EditCommandsToInspectCommands
+            connect editCommands.toInspectCommands to inspectCommands.fromEditCommands;
+        interface editCommandsToServerCommands : EditCommandsToServerCommands
+            connect editCommands.toServerCommands to serverCommands.fromEditCommands;
+        interface frontEndToEnvelope : FrontEndToEnvelope
+            connect frontEnd.toEnvelope to envelope.fromFrontEnd;
+        interface inspectCommandsToEnvelope : InspectCommandsToEnvelope
+            connect inspectCommands.toEnvelope to envelope.fromInspectCommands;
+        interface physicalCommandsToEnvelope : PhysicalCommandsToEnvelope
+            connect physicalCommands.toEnvelope to envelope.fromPhysicalCommands;
+        interface projectCommandsToEnvelope : ProjectCommandsToEnvelope
+            connect projectCommands.toEnvelope to envelope.fromProjectCommands;
+        interface serverCommandsToEnvelope : ServerCommandsToEnvelope
+            connect serverCommands.toEnvelope to envelope.fromServerCommands;
+        interface frontEndToInspectCommands : FrontEndToInspectCommands
+            connect frontEnd.toInspectCommands to inspectCommands.fromFrontEnd;
+        interface physicalCommandsToFrontEnd : PhysicalCommandsToFrontEnd
+            connect physicalCommands.toFrontEnd to frontEnd.fromPhysicalCommands;
+        interface frontEndToProjectCommands : FrontEndToProjectCommands
+            connect frontEnd.toProjectCommands to projectCommands.fromFrontEnd;
+        interface frontEndToServerCommands : FrontEndToServerCommands
+            connect frontEnd.toServerCommands to serverCommands.fromFrontEnd;
+        interface physicalCommandsToInspectCommands : PhysicalCommandsToInspectCommands
+            connect physicalCommands.toInspectCommands to inspectCommands.fromPhysicalCommands;
+        interface projectCommandsToInspectCommands : ProjectCommandsToInspectCommands
+            connect projectCommands.toInspectCommands to inspectCommands.fromProjectCommands;
     }
 
     /* ================= Subsystem 4: sysml-physical (crates/sysml-physical) ================= */
@@ -500,9 +891,6 @@ package SysMLEditorComponents {
     #System part def PhysicalExtractor {
         doc /* Generates the physical SysML model from Rust and TypeScript source, with @CodeRef anchors, reusing element IDs across moves.
             Subcomponents (level 3): ExtractorFramework, RustExtractor, TypeScriptExtractor, PythonExtractor, PhysicalModelBuilder, PhysicalIdAssigner. The code is listed in each of them. */
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
         port files : FilePort;
         part extractorFramework : StructurePhysical::ExtractorFramework;
         part rustExtractor : StructurePhysical::RustExtractor;
@@ -510,74 +898,110 @@ package SysMLEditorComponents {
         part pythonExtractor : StructurePhysical::PythonExtractor;
         part physicalModelBuilder : StructurePhysical::PhysicalModelBuilder;
         part physicalIdAssigner : StructurePhysical::PhysicalIdAssigner;
-        interface physicalIdAssignerUsesPhysicalModelBuilder : CallLink
-            connect physicalIdAssigner.call to physicalModelBuilder.callApi;
-        interface physicalModelBuilderUsesExtractorFramework : CallLink
-            connect physicalModelBuilder.call to extractorFramework.callApi;
+        port fromRunner : ~CallPort;
+        port toAllocations : CallPort;
+        port toCore : ModelPort;
+        bind files = extractorFramework.files;
+        bind fromRunner = extractorFramework.fromRunner;
+        bind fromRunner = physicalIdAssigner.fromRunner;
+        bind fromRunner = physicalModelBuilder.fromRunner;
+        bind toAllocations = physicalModelBuilder.toAllocations;
+        bind toCore = physicalIdAssigner.toCore;
+        bind toCore = physicalModelBuilder.toCore;
+        interface physicalModelBuilderToExtractorFramework : PhysicalModelBuilderToExtractorFramework
+            connect physicalModelBuilder.toExtractorFramework to extractorFramework.fromPhysicalModelBuilder;
+        interface extractorFrameworkToPythonExtractor : ExtractorFrameworkToPythonExtractor
+            connect extractorFramework.toPythonExtractor to pythonExtractor.fromExtractorFramework;
+        interface extractorFrameworkToRustExtractor : ExtractorFrameworkToRustExtractor
+            connect extractorFramework.toRustExtractor to rustExtractor.fromExtractorFramework;
+        interface extractorFrameworkToTypeScriptExtractor : ExtractorFrameworkToTypeScriptExtractor
+            connect extractorFramework.toTypeScriptExtractor to typeScriptExtractor.fromExtractorFramework;
+        interface physicalIdAssignerToPhysicalModelBuilder : PhysicalIdAssignerToPhysicalModelBuilder
+            connect physicalIdAssigner.toPhysicalModelBuilder to physicalModelBuilder.fromPhysicalIdAssigner;
     }
     #System part def AllocationManager {
         doc /* Reads and writes allocations.sysml: single targets by element ID, folder globs, removal.
             Subcomponents (level 3): AllocationFileCodec, AllocationEditor, GlobMatcher. The code is listed in each of them. */
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
         port files : FilePort;
         part allocationFileCodec : StructurePhysical::AllocationFileCodec;
         part allocationEditor : StructurePhysical::AllocationEditor;
         part globMatcher : StructurePhysical::GlobMatcher;
-        interface allocationEditorUsesAllocationFileCodec : CallLink
-            connect allocationEditor.call to allocationFileCodec.callApi;
+        port fromDriftChecker : ~CallPort;
+        port fromExtractor : ~CallPort;
+        port fromRunner : ~CallPort;
+        port toCore : ModelPort;
+        bind files = allocationFileCodec.files;
+        bind fromDriftChecker = allocationFileCodec.fromDriftChecker;
+        bind fromDriftChecker = globMatcher.fromDriftChecker;
+        bind fromExtractor = globMatcher.fromExtractor;
+        bind fromRunner = allocationEditor.fromRunner;
+        bind fromRunner = allocationFileCodec.fromRunner;
+        bind fromRunner = globMatcher.fromRunner;
+        bind toCore = allocationEditor.toCore;
+        bind toCore = allocationFileCodec.toCore;
+        interface allocationEditorToAllocationFileCodec : AllocationEditorToAllocationFileCodec
+            connect allocationEditor.toAllocationFileCodec to allocationFileCodec.fromAllocationEditor;
     }
     #System part def DriftChecker {
         doc /* Reports logical functions without allocation, untraced code and allocations to removed code.
             Code: crates/sysml-physical/src/check.rs. */
         perform action check : CheckDrift;
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
+        port fromRunner : ~CallPort;
+        port toAllocations : CallPort;
+        port toCore : ModelPort;
     }
     #System part def PhysicalRunner {
         doc /* Reads the [physical] table of sysml.toml and runs extract, check and allocate for the CLI and the agent tools.
             Subcomponents (level 3): PhysicalConfigReader, PhysicalVerbRunner, PhysicalToolHandlers. The code is listed in each of them. */
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
         part physicalTools : SysMLEditorMcp::McpPhysicalTools;
         part physicalConfigReader : StructurePhysical::PhysicalConfigReader;
         part physicalVerbRunner : StructurePhysical::PhysicalVerbRunner;
         part physicalToolHandlers : StructurePhysical::PhysicalToolHandlers;
-        interface physicalToolHandlersUsesPhysicalVerbRunner : CallLink
-            connect physicalToolHandlers.call to physicalVerbRunner.callApi;
-        interface physicalVerbRunnerUsesPhysicalConfigReader : CallLink
-            connect physicalVerbRunner.call to physicalConfigReader.callApi;
+        port fromLanguageServer : ~PhysicalPort;
+        port invocation : ~PhysicalPort;
+        port toAllocations : CallPort;
+        port toCore : ModelPort;
+        port toDriftChecker : CallPort;
+        port toExtractor : CallPort;
+        bind toAllocations = physicalToolHandlers.toAllocations;
+        bind toAllocations = physicalVerbRunner.toAllocations;
+        bind toCore = physicalConfigReader.toCore;
+        bind toCore = physicalVerbRunner.toCore;
+        bind toDriftChecker = physicalVerbRunner.toDriftChecker;
+        bind toExtractor = physicalVerbRunner.toExtractor;
+        interface physicalVerbRunnerToPhysicalConfigReader : PhysicalVerbRunnerToPhysicalConfigReader
+            connect physicalVerbRunner.toPhysicalConfigReader to physicalConfigReader.fromPhysicalVerbRunner;
+        interface physicalToolHandlersToPhysicalVerbRunner : PhysicalToolHandlersToPhysicalVerbRunner
+            connect physicalToolHandlers.toPhysicalVerbRunner to physicalVerbRunner.fromPhysicalToolHandlers;
     }
     #System part def PhysicalModeler {
         doc /* Subsystem 4, the crate sysml-physical: a client of the core, reached from the CLI and the agent tools; the core does not depend on it. */
-        port core : ~ModelPort;
         port invocation : ~PhysicalPort;
         port files : FilePort;
         part extractor : PhysicalExtractor;
         part allocations : AllocationManager;
         part driftChecker : DriftChecker;
         part runner : PhysicalRunner;
-        interface allocationsUsesDriftChecker : CallLink
-            connect allocations.call to driftChecker.callApi;
-        interface allocationsUsesPhysicalRunner : CallLink
-            connect allocations.call to runner.callApi;
-        interface driftCheckerUsesAllocationManager : CallLink
-            connect driftChecker.call to allocations.callApi;
-        interface driftCheckerUsesPhysicalRunner : CallLink
-            connect driftChecker.call to runner.callApi;
-        interface extractorUsesAllocationManager : CallLink
-            connect extractor.call to allocations.callApi;
-        interface extractorUsesPhysicalRunner : CallLink
-            connect extractor.call to runner.callApi;
-        interface runnerUsesAllocationManager : CallLink
-            connect runner.call to allocations.callApi;
-        interface runnerUsesDriftChecker : CallLink
-            connect runner.call to driftChecker.callApi;
-        interface runnerUsesPhysicalExtractor : CallLink
-            connect runner.call to extractor.callApi;
+        port fromLanguageServer : ~PhysicalPort;
+        port toCore : ModelPort;
+        bind files = allocations.files;
+        bind files = extractor.files;
+        bind fromLanguageServer = runner.fromLanguageServer;
+        bind invocation = runner.invocation;
+        bind toCore = allocations.toCore;
+        bind toCore = driftChecker.toCore;
+        bind toCore = extractor.toCore;
+        bind toCore = runner.toCore;
+        interface driftCheckerToAllocations : DriftCheckerToAllocations
+            connect driftChecker.toAllocations to allocations.fromDriftChecker;
+        interface extractorToAllocations : ExtractorToAllocations
+            connect extractor.toAllocations to allocations.fromExtractor;
+        interface runnerToAllocations : RunnerToAllocations
+            connect runner.toAllocations to allocations.fromRunner;
+        interface runnerToDriftChecker : RunnerToDriftChecker
+            connect runner.toDriftChecker to driftChecker.fromRunner;
+        interface runnerToExtractor : RunnerToExtractor
+            connect runner.toExtractor to extractor.fromRunner;
     }
 
     /* ================= Subsystem 5: VS Code extension host (src/) ================= */
@@ -586,11 +1010,7 @@ package SysMLEditorComponents {
         doc /* Activates the extension, selects the Rust or TypeScript core, finds and supervises the language server, forwards intents of the webviews, the tree and the agent tools to it.
             Subcomponents (level 3): Activation, CoreSelector, CompareMode, ServerSupervisor, ProjectSupport, ServerModelClient, PlanClient, ToolRouter, ReverseRequestHandler. The code is listed in each of them. */
         port lsp : LspPort;
-        port requirementsView : WebviewPort;
         port vscodeApi : VsCodeApiPort;
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
         part projectCommands : SysMLEditorVsCode::VsCodeProjectCommands;
         part activation : StructureExtensionHost::Activation;
         part coreSelector : StructureExtensionHost::CoreSelector;
@@ -601,31 +1021,67 @@ package SysMLEditorComponents {
         part planClient : StructureExtensionHost::PlanClient;
         part toolRouter : StructureExtensionHost::ToolRouter;
         part reverseRequestHandler : StructureExtensionHost::ReverseRequestHandler;
-        interface activationUsesCompareMode : CallLink
-            connect activation.call to compareMode.callApi;
-        interface activationUsesPlanClient : CallLink
-            connect activation.call to planClient.callApi;
-        interface activationUsesProjectSupport : CallLink
-            connect activation.call to projectSupport.callApi;
-        interface activationUsesReverseRequestHandler : CallLink
-            connect activation.call to reverseRequestHandler.callApi;
-        interface activationUsesServerModelClient : ModelLink
-            connect activation.model to serverModelClient.api;
-        interface activationUsesServerSupervisor : CallLink
-            connect activation.call to serverSupervisor.callApi;
-        interface serverSupervisorUsesCoreSelector : CallLink
-            connect serverSupervisor.call to coreSelector.callApi;
-        interface serverSupervisorUsesProjectSupport : CallLink
-            connect serverSupervisor.call to projectSupport.callApi;
-        interface serverSupervisorUsesServerModelClient : ModelLink
-            connect serverSupervisor.model to serverModelClient.api;
+        port fromDodafGenerator : ~CallPort;
+        port fromToolchain : ~CallPort;
+        port toCore : ModelPort;
+        port toDiagramHost : CallPort;
+        port toMcp : CallPort;
+        port toModelHost : ModelPort;
+        port toModelTree : ModelPort;
+        port toPropertiesView : CallPort;
+        port toSearchView : CallPort;
+        port toUiDriver : CallPort;
+        bind fromDodafGenerator = serverModelClient.fromDodafGenerator;
+        bind fromToolchain = compareMode.fromToolchain;
+        bind lsp = serverSupervisor.lsp;
+        bind toCore = activation.toCore;
+        bind toCore = compareMode.toCore;
+        bind toCore = planClient.toCore;
+        bind toCore = reverseRequestHandler.toCore;
+        bind toCore = serverModelClient.toCore;
+        bind toCore = toolRouter.toCore;
+        bind toDiagramHost = activation.toDiagramHost;
+        bind toMcp = activation.toMcp;
+        bind toModelHost = activation.toModelHost;
+        bind toModelHost = compareMode.toModelHost;
+        bind toModelTree = activation.toModelTree;
+        bind toPropertiesView = activation.toPropertiesView;
+        bind toSearchView = activation.toSearchView;
+        bind toUiDriver = activation.toUiDriver;
+        bind toUiDriver = projectSupport.toUiDriver;
+        bind vscodeApi = activation.vscodeApi;
+        interface activationToCompareMode : ActivationToCompareMode
+            connect activation.toCompareMode to compareMode.fromActivation;
+        interface activationToPlanClient : ActivationToPlanClient
+            connect activation.toPlanClient to planClient.fromActivation;
+        interface activationToProjectSupport : ActivationToProjectSupport
+            connect activation.toProjectSupport to projectSupport.fromActivation;
+        interface activationToReverseRequestHandler : ActivationToReverseRequestHandler
+            connect activation.toReverseRequestHandler to reverseRequestHandler.fromActivation;
+        interface activationToServerModelClient : ActivationToServerModelClient
+            connect activation.toServerModelClient to serverModelClient.fromActivation;
+        interface activationToServerSupervisor : ActivationToServerSupervisor
+            connect activation.toServerSupervisor to serverSupervisor.fromActivation;
+        interface activationToToolRouter : ActivationToToolRouter
+            connect activation.toToolRouter to toolRouter.fromActivation;
+        interface compareModeToServerModelClient : CompareModeToServerModelClient
+            connect compareMode.toServerModelClient to serverModelClient.fromCompareMode;
+        interface compareModeToServerSupervisor : CompareModeToServerSupervisor
+            connect compareMode.toServerSupervisor to serverSupervisor.fromCompareMode;
+        interface serverSupervisorToCoreSelector : ServerSupervisorToCoreSelector
+            connect serverSupervisor.toCoreSelector to coreSelector.fromServerSupervisor;
+        interface projectSupportToServerSupervisor : ProjectSupportToServerSupervisor
+            connect projectSupport.toServerSupervisor to serverSupervisor.fromProjectSupport;
+        interface serverSupervisorToReverseRequestHandler : ServerSupervisorToReverseRequestHandler
+            connect serverSupervisor.toReverseRequestHandler to reverseRequestHandler.fromServerSupervisor;
+        interface toolRouterToReverseRequestHandler : ToolRouterToReverseRequestHandler
+            connect toolRouter.toReverseRequestHandler to reverseRequestHandler.fromToolRouter;
+        interface serverSupervisorToServerModelClient : ServerSupervisorToServerModelClient
+            connect serverSupervisor.toServerModelClient to serverModelClient.fromServerSupervisor;
     }
     #System part def ModelHost {
         doc /* Keeps the workspace documents in step with disk and editors, scans the workspace in a parse worker, applies edit plans as one workspace edit with undo, and publishes problems.
             Subcomponents (level 3): ModelService, EditApplier, ModelInteraction, WorkspaceModel, ParseWorker, ProblemsPublisher, DiagramLintPublisher. The code is listed in each of them. */
-        port api : ~ModelPort;
-        port call : CallPort;
-        port model : ModelPort;
         port vscodeApi : VsCodeApiPort;
         part modelService : StructureExtensionHost::ModelService;
         part editApplier : StructureExtensionHost::EditApplier;
@@ -634,20 +1090,67 @@ package SysMLEditorComponents {
         part parseWorker : StructureExtensionHost::ParseWorker;
         part problemsPublisher : StructureExtensionHost::ProblemsPublisher;
         part diagramLintPublisher : StructureExtensionHost::DiagramLintPublisher;
-        interface workerLink : WorkerLink
+        port fromDodafGenerator : ~ModelPort;
+        port fromHost : ~ModelPort;
+        port fromMarkdownPreview : ~CallPort;
+        port fromPropertiesView : ~ModelPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port fromToolchain : ~CallPort;
+        port toCore : ModelPort;
+        port toDiagramHost : ModelPort;
+        port toModelTree : ModelPort;
+        port toUiDriver : CallPort;
+        bind fromDodafGenerator = diagramLintPublisher.fromDodafGenerator;
+        bind fromHost = diagramLintPublisher.fromHost;
+        bind fromHost = editApplier.fromHost;
+        bind fromHost = modelInteraction.fromHost;
+        bind fromHost = modelService.fromHost;
+        bind fromHost = problemsPublisher.fromHost;
+        bind fromHost = workspaceModel.fromHost;
+        bind fromMarkdownPreview = workspaceModel.fromMarkdownPreview;
+        bind fromPropertiesView = modelInteraction.fromPropertiesView;
+        bind fromRequirementsWebview = modelInteraction.fromRequirementsWebview;
+        bind fromRequirementsWebview = modelService.fromRequirementsWebview;
+        bind fromRequirementsWebview = workspaceModel.fromRequirementsWebview;
+        bind fromToolchain = editApplier.fromToolchain;
+        bind fromToolchain = modelService.fromToolchain;
+        bind fromToolchain = problemsPublisher.fromToolchain;
+        bind fromToolchain = workspaceModel.fromToolchain;
+        bind toCore = diagramLintPublisher.toCore;
+        bind toCore = editApplier.toCore;
+        bind toCore = modelInteraction.toCore;
+        bind toCore = modelService.toCore;
+        bind toCore = parseWorker.toCore;
+        bind toCore = problemsPublisher.toCore;
+        bind toCore = workspaceModel.toCore;
+        bind toDiagramHost = diagramLintPublisher.toDiagramHost;
+        bind toDiagramHost = editApplier.toDiagramHost;
+        bind toDiagramHost = modelInteraction.toDiagramHost;
+        bind toDiagramHost = modelService.toDiagramHost;
+        bind toModelTree = editApplier.toModelTree;
+        bind toModelTree = modelInteraction.toModelTree;
+        bind toModelTree = modelService.toModelTree;
+        bind toModelTree = workspaceModel.toModelTree;
+        bind toUiDriver = modelInteraction.toUiDriver;
+        bind vscodeApi = editApplier.vscodeApi;
+        bind vscodeApi = problemsPublisher.vscodeApi;
+        interface modelInteractionToEditApplier : ModelInteractionToEditApplier
+            connect modelInteraction.toEditApplier to editApplier.fromModelInteraction;
+        interface modelServiceToEditApplier : ModelServiceToEditApplier
+            connect modelService.toEditApplier to editApplier.fromModelService;
+        interface editApplierToWorkspaceModel : EditApplierToWorkspaceModel
+            connect editApplier.toWorkspaceModel to workspaceModel.fromEditApplier;
+        interface modelInteractionToModelService : ModelInteractionToModelService
+            connect modelInteraction.toModelService to modelService.fromModelInteraction;
+        interface modelInteractionToWorkspaceModel : ModelInteractionToWorkspaceModel
+            connect modelInteraction.toWorkspaceModel to workspaceModel.fromModelInteraction;
+        interface workspaceModelToParseWorker : WorkspaceModelToParseWorker
             connect workspaceModel.worker to parseWorker.host;
-        interface modelInteractionUsesModelService : ModelLink
-            connect modelInteraction.model to modelService.api;
-        interface modelServiceUsesEditApplier : ModelLink
-            connect modelService.model to editApplier.api;
     }
     #System part def DiagramHost {
         doc /* Host side of the diagram editor: opens diagram files, talks to the webview, resolves elements against the model, serves the diagram tools and keeps layout and style in memory until the user saves.
             Subcomponents (level 3): DiagramFileStore, DiagramIndex, DiagramCustomEditor, DiagramViewModelBuilder, DiagramAuthoring, DiagramStyleEditor, DiagramCommandBinding, DiagramAgentService. The code is listed in each of them. */
         port diagramView : WebviewPort;
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
         port vscodeApi : VsCodeApiPort;
         port files : FilePort;
         part diagramCommands : SysMLEditorVsCode::VsCodeDiagramCommands;
@@ -659,120 +1162,209 @@ package SysMLEditorComponents {
         part diagramStyleEditor : StructureExtensionHost::DiagramStyleEditor;
         part diagramCommandBinding : StructureExtensionHost::DiagramCommandBinding;
         part diagramAgentService : StructureExtensionHost::DiagramAgentService;
-        interface diagramAgentServiceUsesDiagramAuthoring : CallLink
-            connect diagramAgentService.call to diagramAuthoring.callApi;
-        interface diagramAgentServiceUsesDiagramCommandBinding : CallLink
-            connect diagramAgentService.call to diagramCommandBinding.callApi;
-        interface diagramAgentServiceUsesDiagramCustomEditor : CallLink
-            connect diagramAgentService.call to diagramCustomEditor.callApi;
-        interface diagramAgentServiceUsesDiagramFileStore : CallLink
-            connect diagramAgentService.call to diagramFileStore.callApi;
-        interface diagramAgentServiceUsesDiagramStyleEditor : CallLink
-            connect diagramAgentService.call to diagramStyleEditor.callApi;
-        interface diagramAgentServiceUsesDiagramViewModelBuilder : ModelLink
-            connect diagramAgentService.model to diagramViewModelBuilder.api;
-        interface diagramAuthoringUsesDiagramCustomEditor : CallLink
-            connect diagramAuthoring.call to diagramCustomEditor.callApi;
-        interface diagramAuthoringUsesDiagramViewModelBuilder : ModelLink
-            connect diagramAuthoring.model to diagramViewModelBuilder.api;
-        interface diagramCommandBindingUsesDiagramAuthoring : CallLink
-            connect diagramCommandBinding.call to diagramAuthoring.callApi;
-        interface diagramCommandBindingUsesDiagramCustomEditor : CallLink
-            connect diagramCommandBinding.call to diagramCustomEditor.callApi;
-        interface diagramCommandBindingUsesDiagramFileStore : CallLink
-            connect diagramCommandBinding.call to diagramFileStore.callApi;
-        interface diagramCommandBindingUsesDiagramIndex : ModelLink
-            connect diagramCommandBinding.model to diagramIndex.api;
-        interface diagramCommandBindingUsesDiagramViewModelBuilder : ModelLink
-            connect diagramCommandBinding.model to diagramViewModelBuilder.api;
-        interface diagramCustomEditorUsesDiagramAgentService : CallLink
-            connect diagramCustomEditor.call to diagramAgentService.callApi;
-        interface diagramCustomEditorUsesDiagramAuthoring : CallLink
-            connect diagramCustomEditor.call to diagramAuthoring.callApi;
-        interface diagramCustomEditorUsesDiagramFileStore : CallLink
-            connect diagramCustomEditor.call to diagramFileStore.callApi;
-        interface diagramCustomEditorUsesDiagramStyleEditor : CallLink
-            connect diagramCustomEditor.call to diagramStyleEditor.callApi;
-        interface diagramCustomEditorUsesDiagramViewModelBuilder : ModelLink
-            connect diagramCustomEditor.model to diagramViewModelBuilder.api;
-        interface diagramIndexUsesDiagramFileStore : CallLink
-            connect diagramIndex.call to diagramFileStore.callApi;
-        interface diagramIndexUsesDiagramViewModelBuilder : ModelLink
-            connect diagramIndex.model to diagramViewModelBuilder.api;
-        interface diagramStyleEditorUsesDiagramAuthoring : CallLink
-            connect diagramStyleEditor.call to diagramAuthoring.callApi;
-        interface diagramStyleEditorUsesDiagramViewModelBuilder : ModelLink
-            connect diagramStyleEditor.model to diagramViewModelBuilder.api;
-        interface diagramViewModelBuilderUsesDiagramAuthoring : CallLink
-            connect diagramViewModelBuilder.call to diagramAuthoring.callApi;
-        interface diagramViewModelBuilderUsesDiagramStyleEditor : CallLink
-            connect diagramViewModelBuilder.call to diagramStyleEditor.callApi;
+        port fromDodafGenerator : ~CallPort;
+        port fromHost : ~CallPort;
+        port fromMarkdownPreview : ~CallPort;
+        port fromModelHost : ~ModelPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port fromToolchain : ~CallPort;
+        port toCore : ModelPort;
+        port toMcp : CallPort;
+        port toModelTree : ModelPort;
+        port toUiDriver : CallPort;
+        bind diagramView = diagramCustomEditor.panel;
+        bind files = diagramFileStore.files;
+        bind fromDodafGenerator = diagramAuthoring.fromDodafGenerator;
+        bind fromDodafGenerator = diagramFileStore.fromDodafGenerator;
+        bind fromDodafGenerator = diagramViewModelBuilder.fromDodafGenerator;
+        bind fromHost = diagramAgentService.fromHost;
+        bind fromHost = diagramCommandBinding.fromHost;
+        bind fromHost = diagramCustomEditor.fromHost;
+        bind fromHost = diagramViewModelBuilder.fromHost;
+        bind fromMarkdownPreview = diagramCustomEditor.fromMarkdownPreview;
+        bind fromMarkdownPreview = diagramViewModelBuilder.fromMarkdownPreview;
+        bind fromModelHost = diagramAuthoring.fromModelHost;
+        bind fromModelHost = diagramCommandBinding.fromModelHost;
+        bind fromModelHost = diagramCustomEditor.fromModelHost;
+        bind fromModelHost = diagramFileStore.fromModelHost;
+        bind fromModelHost = diagramViewModelBuilder.fromModelHost;
+        bind fromRequirementsWebview = diagramCustomEditor.fromRequirementsWebview;
+        bind fromRequirementsWebview = diagramFileStore.fromRequirementsWebview;
+        bind fromToolchain = diagramAuthoring.fromToolchain;
+        bind fromToolchain = diagramFileStore.fromToolchain;
+        bind fromToolchain = diagramStyleEditor.fromToolchain;
+        bind fromToolchain = diagramViewModelBuilder.fromToolchain;
+        bind toCore = diagramAgentService.toCore;
+        bind toCore = diagramAuthoring.toCore;
+        bind toCore = diagramCommandBinding.toCore;
+        bind toCore = diagramCustomEditor.toCore;
+        bind toCore = diagramIndex.toCore;
+        bind toCore = diagramStyleEditor.toCore;
+        bind toCore = diagramViewModelBuilder.toCore;
+        bind toMcp = diagramAgentService.toMcp;
+        bind toModelTree = diagramAuthoring.toModelTree;
+        bind toModelTree = diagramCommandBinding.toModelTree;
+        bind toModelTree = diagramCustomEditor.toModelTree;
+        bind toUiDriver = diagramCommandBinding.toUiDriver;
+        bind toUiDriver = diagramCustomEditor.toUiDriver;
+        bind toUiDriver = diagramStyleEditor.toUiDriver;
+        bind vscodeApi = diagramCustomEditor.vscodeApi;
+        interface diagramAgentServiceToDiagramAuthoring : DiagramAgentServiceToDiagramAuthoring
+            connect diagramAgentService.toDiagramAuthoring to diagramAuthoring.fromDiagramAgentService;
+        interface diagramAgentServiceToDiagramCommandBinding : DiagramAgentServiceToDiagramCommandBinding
+            connect diagramAgentService.toDiagramCommandBinding to diagramCommandBinding.fromDiagramAgentService;
+        interface diagramAgentServiceToDiagramCustomEditor : DiagramAgentServiceToDiagramCustomEditor
+            connect diagramAgentService.toDiagramCustomEditor to diagramCustomEditor.fromDiagramAgentService;
+        interface diagramAgentServiceToDiagramFileStore : DiagramAgentServiceToDiagramFileStore
+            connect diagramAgentService.toDiagramFileStore to diagramFileStore.fromDiagramAgentService;
+        interface diagramAgentServiceToDiagramStyleEditor : DiagramAgentServiceToDiagramStyleEditor
+            connect diagramAgentService.toDiagramStyleEditor to diagramStyleEditor.fromDiagramAgentService;
+        interface diagramAgentServiceToDiagramViewModelBuilder : DiagramAgentServiceToDiagramViewModelBuilder
+            connect diagramAgentService.toDiagramViewModelBuilder to diagramViewModelBuilder.fromDiagramAgentService;
+        interface diagramCommandBindingToDiagramAuthoring : DiagramCommandBindingToDiagramAuthoring
+            connect diagramCommandBinding.toDiagramAuthoring to diagramAuthoring.fromDiagramCommandBinding;
+        interface diagramCustomEditorToDiagramAuthoring : DiagramCustomEditorToDiagramAuthoring
+            connect diagramCustomEditor.toDiagramAuthoring to diagramAuthoring.fromDiagramCustomEditor;
+        interface diagramAuthoringToDiagramFileStore : DiagramAuthoringToDiagramFileStore
+            connect diagramAuthoring.toDiagramFileStore to diagramFileStore.fromDiagramAuthoring;
+        interface diagramStyleEditorToDiagramAuthoring : DiagramStyleEditorToDiagramAuthoring
+            connect diagramStyleEditor.toDiagramAuthoring to diagramAuthoring.fromDiagramStyleEditor;
+        interface diagramAuthoringToDiagramViewModelBuilder : DiagramAuthoringToDiagramViewModelBuilder
+            connect diagramAuthoring.toDiagramViewModelBuilder to diagramViewModelBuilder.fromDiagramAuthoring;
+        interface diagramCommandBindingToDiagramCustomEditor : DiagramCommandBindingToDiagramCustomEditor
+            connect diagramCommandBinding.toDiagramCustomEditor to diagramCustomEditor.fromDiagramCommandBinding;
+        interface diagramCommandBindingToDiagramFileStore : DiagramCommandBindingToDiagramFileStore
+            connect diagramCommandBinding.toDiagramFileStore to diagramFileStore.fromDiagramCommandBinding;
+        interface diagramCommandBindingToDiagramIndex : DiagramCommandBindingToDiagramIndex
+            connect diagramCommandBinding.toDiagramIndex to diagramIndex.fromDiagramCommandBinding;
+        interface diagramCommandBindingToDiagramViewModelBuilder : DiagramCommandBindingToDiagramViewModelBuilder
+            connect diagramCommandBinding.toDiagramViewModelBuilder to diagramViewModelBuilder.fromDiagramCommandBinding;
+        interface diagramCustomEditorToDiagramFileStore : DiagramCustomEditorToDiagramFileStore
+            connect diagramCustomEditor.toDiagramFileStore to diagramFileStore.fromDiagramCustomEditor;
+        interface diagramCustomEditorToDiagramStyleEditor : DiagramCustomEditorToDiagramStyleEditor
+            connect diagramCustomEditor.toDiagramStyleEditor to diagramStyleEditor.fromDiagramCustomEditor;
+        interface diagramCustomEditorToDiagramViewModelBuilder : DiagramCustomEditorToDiagramViewModelBuilder
+            connect diagramCustomEditor.toDiagramViewModelBuilder to diagramViewModelBuilder.fromDiagramCustomEditor;
+        interface diagramIndexToDiagramFileStore : DiagramIndexToDiagramFileStore
+            connect diagramIndex.toDiagramFileStore to diagramFileStore.fromDiagramIndex;
+        interface diagramStyleEditorToDiagramFileStore : DiagramStyleEditorToDiagramFileStore
+            connect diagramStyleEditor.toDiagramFileStore to diagramFileStore.fromDiagramStyleEditor;
+        interface diagramViewModelBuilderToDiagramFileStore : DiagramViewModelBuilderToDiagramFileStore
+            connect diagramViewModelBuilder.toDiagramFileStore to diagramFileStore.fromDiagramViewModelBuilder;
+        interface diagramIndexToDiagramViewModelBuilder : DiagramIndexToDiagramViewModelBuilder
+            connect diagramIndex.toDiagramViewModelBuilder to diagramViewModelBuilder.fromDiagramIndex;
+        interface diagramStyleEditorToDiagramViewModelBuilder : DiagramStyleEditorToDiagramViewModelBuilder
+            connect diagramStyleEditor.toDiagramViewModelBuilder to diagramViewModelBuilder.fromDiagramStyleEditor;
     }
     #System part def UiDriver {
         doc /* The editor-side half of the sysml_ui_* tools: runs allowlisted commands, answers prompts, replays gestures, records what the user did and selected, and guides the user for the tutor.
             Subcomponents (level 3): UiCommandRunner, UserActionRecorder, GestureReplayer. The code is listed in each of them. */
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
         port vscodeApi : VsCodeApiPort;
         part uiTools : SysMLEditorMcp::McpUiTools;
         part uiCommandRunner : StructureExtensionHost::UiCommandRunner;
         part userActionRecorder : StructureExtensionHost::UserActionRecorder;
         part gestureReplayer : StructureExtensionHost::GestureReplayer;
-        interface uiCommandRunnerUsesUserActionRecorder : CallLink
-            connect uiCommandRunner.call to userActionRecorder.callApi;
+        port fromDiagramHost : ~CallPort;
+        port fromDodafGenerator : ~CallPort;
+        port fromHost : ~CallPort;
+        port fromModelHost : ~CallPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port toCore : ModelPort;
+        port toModelTree : CallPort;
+        bind fromDiagramHost = gestureReplayer.fromDiagramHost;
+        bind fromDiagramHost = userActionRecorder.fromDiagramHost;
+        bind fromDodafGenerator = userActionRecorder.fromDodafGenerator;
+        bind fromHost = uiCommandRunner.fromHost;
+        bind fromHost = userActionRecorder.fromHost;
+        bind fromModelHost = userActionRecorder.fromModelHost;
+        bind fromRequirementsWebview = gestureReplayer.fromRequirementsWebview;
+        bind fromRequirementsWebview = userActionRecorder.fromRequirementsWebview;
+        bind toCore = uiCommandRunner.toCore;
+        bind toModelTree = uiCommandRunner.toModelTree;
+        bind vscodeApi = uiCommandRunner.vscodeApi;
+        interface uiCommandRunnerToUserActionRecorder : UiCommandRunnerToUserActionRecorder
+            connect uiCommandRunner.toUserActionRecorder to userActionRecorder.fromUiCommandRunner;
     }
     #System part def ModelTree {
         doc /* The Model view in the sidebar, with file and element actions, filters, templates and library folders.
             Subcomponents (level 3): TreeModel, TreeProvider, NewEntryFlow, RelationshipCreator. The code is listed in each of them. */
-        port api : ~ModelPort;
-        port call : CallPort;
-        port model : ModelPort;
         port vscodeApi : VsCodeApiPort;
         part treeCommands : SysMLEditorVsCode::VsCodeTreeCommands;
         part treeModel : StructureExtensionHost::TreeModel;
         part treeProvider : StructureExtensionHost::TreeProvider;
         part newEntryFlow : StructureExtensionHost::NewEntryFlow;
         part relationshipCreator : StructureExtensionHost::RelationshipCreator;
-        interface newEntryFlowUsesTreeModel : ModelLink
-            connect newEntryFlow.model to treeModel.api;
-        interface treeProviderUsesNewEntryFlow : CallLink
-            connect treeProvider.call to newEntryFlow.callApi;
-        interface treeProviderUsesTreeModel : ModelLink
-            connect treeProvider.model to treeModel.api;
+        port fromDiagramHost : ~ModelPort;
+        port fromHost : ~ModelPort;
+        port fromModelHost : ~ModelPort;
+        port fromPropertiesView : ~ModelPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port fromUiDriver : ~CallPort;
+        port toCore : ModelPort;
+        bind fromDiagramHost = relationshipCreator.fromDiagramHost;
+        bind fromDiagramHost = treeModel.fromDiagramHost;
+        bind fromHost = newEntryFlow.fromHost;
+        bind fromHost = treeModel.fromHost;
+        bind fromHost = treeProvider.fromHost;
+        bind fromModelHost = newEntryFlow.fromModelHost;
+        bind fromModelHost = relationshipCreator.fromModelHost;
+        bind fromModelHost = treeModel.fromModelHost;
+        bind fromPropertiesView = treeModel.fromPropertiesView;
+        bind fromRequirementsWebview = treeModel.fromRequirementsWebview;
+        bind fromUiDriver = newEntryFlow.fromUiDriver;
+        bind fromUiDriver = treeModel.fromUiDriver;
+        bind fromUiDriver = treeProvider.fromUiDriver;
+        bind toCore = relationshipCreator.toCore;
+        bind toCore = treeModel.toCore;
+        bind toCore = treeProvider.toCore;
+        bind vscodeApi = treeProvider.vscodeApi;
+        interface newEntryFlowToTreeModel : NewEntryFlowToTreeModel
+            connect newEntryFlow.toTreeModel to treeModel.fromNewEntryFlow;
+        interface newEntryFlowToTreeProvider : NewEntryFlowToTreeProvider
+            connect newEntryFlow.toTreeProvider to treeProvider.fromNewEntryFlow;
+        interface treeProviderToTreeModel : TreeProviderToTreeModel
+            connect treeProvider.toTreeModel to treeModel.fromTreeProvider;
     }
     #System part def PropertiesView {
         doc /* The Properties webview in the sidebar: shows and edits the selected element.
             Subcomponents (level 3): PropertiesPanelHost, PropertiesWebview. The code is listed in each of them. */
-        port callApi : ~CallPort;
-        port model : ModelPort;
         port vscodeApi : VsCodeApiPort;
         part propertiesPanelHost : StructureExtensionHost::PropertiesPanelHost;
         part propertiesWebview : StructureExtensionHost::PropertiesWebview;
-        interface panelLink : PostMessageLink
+        port fromHost : ~CallPort;
+        port toCore : ModelPort;
+        port toModelHost : ModelPort;
+        port toModelTree : ModelPort;
+        bind fromHost = propertiesPanelHost.fromHost;
+        bind toCore = propertiesPanelHost.toCore;
+        bind toModelHost = propertiesPanelHost.toModelHost;
+        bind toModelHost = propertiesWebview.toModelHost;
+        bind toModelTree = propertiesPanelHost.toModelTree;
+        bind vscodeApi = propertiesPanelHost.vscodeApi;
+        interface propertiesPanelHostToPropertiesWebview : PropertiesPanelHostToPropertiesWebview
             connect propertiesPanelHost.panel to propertiesWebview.host;
     }
     #System part def SearchView {
         doc /* The search webview in the sidebar: finds elements under a package.
             Subcomponents (level 3): SearchBoxHost, SearchWebview. The code is listed in each of them. */
-        port callApi : ~CallPort;
         port vscodeApi : VsCodeApiPort;
         part searchBoxHost : StructureExtensionHost::SearchBoxHost;
         part searchWebview : StructureExtensionHost::SearchWebview;
-        interface searchLink : PostMessageLink
+        port fromHost : ~CallPort;
+        bind fromHost = searchBoxHost.fromHost;
+        bind vscodeApi = searchBoxHost.vscodeApi;
+        interface searchBoxHostToSearchWebview : SearchBoxHostToSearchWebview
             connect searchBoxHost.panel to searchWebview.host;
     }
     #System part def WebviewHighlighter {
         doc /* Draws the tutor highlight and callouts inside the webviews.
             Code: src/webview/shared/**. */
         perform action highlight : HighlightElement;
+        port fromRequirementsWebview : ~ModelPort;
     }
     #System part def DodafGenerator {
         doc /* Adds the DoDAF library, checks the DoDAF plan and builds the DoDAF 2.02 views and exported diagram images from annotated elements. The extension host does this in TypeScript; the Rust implementation of the sysml_dodaf_generate tool is DodafToolHandlers in the core.
             Subcomponents (level 3): DodafPlanner, DodafTableBuilder, DodafDocumentWriter, DodafLibrary, DodafCommandFlow. The code is listed in each of them. */
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
         port vscodeApi : VsCodeApiPort;
         port files : FilePort;
         part dodafTools : SysMLEditorMcp::McpDodafTools;
@@ -782,24 +1374,42 @@ package SysMLEditorComponents {
         part dodafDocumentWriter : StructureExtensionHost::DodafDocumentWriter;
         part dodafLibrary : StructureExtensionHost::DodafLibrary;
         part dodafCommandFlow : StructureExtensionHost::DodafCommandFlow;
-        interface dodafCommandFlowUsesDodafDocumentWriter : CallLink
-            connect dodafCommandFlow.call to dodafDocumentWriter.callApi;
-        interface dodafCommandFlowUsesDodafLibrary : CallLink
-            connect dodafCommandFlow.call to dodafLibrary.callApi;
-        interface dodafDocumentWriterUsesDodafLibrary : CallLink
-            connect dodafDocumentWriter.call to dodafLibrary.callApi;
-        interface dodafDocumentWriterUsesDodafPlanner : ModelLink
-            connect dodafDocumentWriter.model to dodafPlanner.api;
-        interface dodafDocumentWriterUsesDodafTableBuilder : ModelLink
-            connect dodafDocumentWriter.model to dodafTableBuilder.api;
-        interface dodafPlannerUsesDodafLibrary : CallLink
-            connect dodafPlanner.call to dodafLibrary.callApi;
-        interface dodafPlannerUsesDodafTableBuilder : ModelLink
-            connect dodafPlanner.model to dodafTableBuilder.api;
-        interface dodafTableBuilderUsesDodafLibrary : CallLink
-            connect dodafTableBuilder.call to dodafLibrary.callApi;
-        interface dodafTableBuilderUsesDodafPlanner : ModelLink
-            connect dodafTableBuilder.model to dodafPlanner.api;
+        port toCore : ModelPort;
+        port toDiagramHost : CallPort;
+        port toHost : CallPort;
+        port toMcp : CallPort;
+        port toModelHost : ModelPort;
+        port toUiDriver : CallPort;
+        bind files = dodafDocumentWriter.files;
+        bind toCore = dodafCommandFlow.toCore;
+        bind toCore = dodafDocumentWriter.toCore;
+        bind toCore = dodafLibrary.toCore;
+        bind toCore = dodafPlanner.toCore;
+        bind toCore = dodafTableBuilder.toCore;
+        bind toDiagramHost = dodafDocumentWriter.toDiagramHost;
+        bind toDiagramHost = dodafPlanner.toDiagramHost;
+        bind toHost = dodafLibrary.toHost;
+        bind toMcp = dodafCommandFlow.toMcp;
+        bind toMcp = dodafDocumentWriter.toMcp;
+        bind toModelHost = dodafPlanner.toModelHost;
+        bind toUiDriver = dodafCommandFlow.toUiDriver;
+        bind vscodeApi = dodafCommandFlow.vscodeApi;
+        interface dodafCommandFlowToDodafDocumentWriter : DodafCommandFlowToDodafDocumentWriter
+            connect dodafCommandFlow.toDodafDocumentWriter to dodafDocumentWriter.fromDodafCommandFlow;
+        interface dodafCommandFlowToDodafLibrary : DodafCommandFlowToDodafLibrary
+            connect dodafCommandFlow.toDodafLibrary to dodafLibrary.fromDodafCommandFlow;
+        interface dodafDocumentWriterToDodafLibrary : DodafDocumentWriterToDodafLibrary
+            connect dodafDocumentWriter.toDodafLibrary to dodafLibrary.fromDodafDocumentWriter;
+        interface dodafDocumentWriterToDodafPlanner : DodafDocumentWriterToDodafPlanner
+            connect dodafDocumentWriter.toDodafPlanner to dodafPlanner.fromDodafDocumentWriter;
+        interface dodafDocumentWriterToDodafTableBuilder : DodafDocumentWriterToDodafTableBuilder
+            connect dodafDocumentWriter.toDodafTableBuilder to dodafTableBuilder.fromDodafDocumentWriter;
+        interface dodafPlannerToDodafLibrary : DodafPlannerToDodafLibrary
+            connect dodafPlanner.toDodafLibrary to dodafLibrary.fromDodafPlanner;
+        interface dodafTableBuilderToDodafLibrary : DodafTableBuilderToDodafLibrary
+            connect dodafTableBuilder.toDodafLibrary to dodafLibrary.fromDodafTableBuilder;
+        interface dodafPlannerToDodafTableBuilder : DodafPlannerToDodafTableBuilder
+            connect dodafPlanner.toDodafTableBuilder to dodafTableBuilder.fromDodafPlanner;
     }
     part def VsCodeExtension {
         doc /* Subsystem 5, the VS Code extension host (src/): activation, model and diagram hosts, the model tree and sidebar views, the UI driver and the DoDAF generator. The diagram and requirements webviews and the Markdown preview are their own subsystems. */
@@ -812,56 +1422,83 @@ package SysMLEditorComponents {
         part searchView : SearchView;
         part webviewHighlighter : WebviewHighlighter;
         part dodafGenerator : DodafGenerator;
-        interface diagramHostUsesDodafGenerator : CallLink
-            connect diagramHost.call to dodafGenerator.callApi;
-        interface diagramHostUsesModelHost : ModelLink
-            connect diagramHost.model to modelHost.api;
-        interface diagramHostUsesModelTree : ModelLink
-            connect diagramHost.model to modelTree.api;
-        interface diagramHostUsesUiDriver : CallLink
-            connect diagramHost.call to uiDriver.callApi;
-        interface dodafGeneratorUsesDiagramHost : CallLink
-            connect dodafGenerator.call to diagramHost.callApi;
-        interface dodafGeneratorUsesExtensionHost : CallLink
-            connect dodafGenerator.call to host.callApi;
-        interface dodafGeneratorUsesModelHost : ModelLink
-            connect dodafGenerator.model to modelHost.api;
-        interface dodafGeneratorUsesUiDriver : CallLink
-            connect dodafGenerator.call to uiDriver.callApi;
-        interface hostUsesDiagramHost : CallLink
-            connect host.call to diagramHost.callApi;
-        interface hostUsesDodafGenerator : CallLink
-            connect host.call to dodafGenerator.callApi;
-        interface hostUsesModelHost : ModelLink
-            connect host.model to modelHost.api;
-        interface hostUsesModelTree : ModelLink
-            connect host.model to modelTree.api;
-        interface hostUsesPropertiesView : CallLink
-            connect host.call to propertiesView.callApi;
-        interface hostUsesSearchView : CallLink
-            connect host.call to searchView.callApi;
-        interface hostUsesUiDriver : CallLink
-            connect host.call to uiDriver.callApi;
-        interface modelHostUsesDiagramHost : CallLink
-            connect modelHost.call to diagramHost.callApi;
-        interface modelHostUsesExtensionHost : CallLink
-            connect modelHost.call to host.callApi;
-        interface modelHostUsesModelTree : ModelLink
-            connect modelHost.model to modelTree.api;
-        interface modelHostUsesUiDriver : CallLink
-            connect modelHost.call to uiDriver.callApi;
-        interface modelTreeUsesDiagramHost : CallLink
-            connect modelTree.call to diagramHost.callApi;
-        interface modelTreeUsesModelHost : ModelLink
-            connect modelTree.model to modelHost.api;
-        interface modelTreeUsesUiDriver : CallLink
-            connect modelTree.call to uiDriver.callApi;
-        interface propertiesViewUsesModelHost : ModelLink
-            connect propertiesView.model to modelHost.api;
-        interface propertiesViewUsesModelTree : ModelLink
-            connect propertiesView.model to modelTree.api;
-        interface uiDriverUsesDiagramHost : CallLink
-            connect uiDriver.call to diagramHost.callApi;
+        port diagramView : WebviewPort;
+        port files : FilePort;
+        port fromMarkdownPreview : ~CallPort;
+        port fromRequirementsWebview : ~ModelPort;
+        port fromToolchain : ~CallPort;
+        port lsp : LspPort;
+        port toCore : ModelPort;
+        port toMcp : CallPort;
+        port vscodeApi : VsCodeApiPort;
+        bind diagramView = diagramHost.diagramView;
+        bind files = diagramHost.files;
+        bind files = dodafGenerator.files;
+        bind fromMarkdownPreview = diagramHost.fromMarkdownPreview;
+        bind fromMarkdownPreview = modelHost.fromMarkdownPreview;
+        bind fromRequirementsWebview = diagramHost.fromRequirementsWebview;
+        bind fromRequirementsWebview = modelHost.fromRequirementsWebview;
+        bind fromRequirementsWebview = modelTree.fromRequirementsWebview;
+        bind fromRequirementsWebview = uiDriver.fromRequirementsWebview;
+        bind fromRequirementsWebview = webviewHighlighter.fromRequirementsWebview;
+        bind fromToolchain = diagramHost.fromToolchain;
+        bind fromToolchain = host.fromToolchain;
+        bind fromToolchain = modelHost.fromToolchain;
+        bind lsp = host.lsp;
+        bind toCore = diagramHost.toCore;
+        bind toCore = dodafGenerator.toCore;
+        bind toCore = host.toCore;
+        bind toCore = modelHost.toCore;
+        bind toCore = modelTree.toCore;
+        bind toCore = propertiesView.toCore;
+        bind toCore = uiDriver.toCore;
+        bind toMcp = diagramHost.toMcp;
+        bind toMcp = dodafGenerator.toMcp;
+        bind toMcp = host.toMcp;
+        bind vscodeApi = diagramHost.vscodeApi;
+        bind vscodeApi = dodafGenerator.vscodeApi;
+        bind vscodeApi = host.vscodeApi;
+        bind vscodeApi = modelHost.vscodeApi;
+        bind vscodeApi = modelTree.vscodeApi;
+        bind vscodeApi = propertiesView.vscodeApi;
+        bind vscodeApi = searchView.vscodeApi;
+        bind vscodeApi = uiDriver.vscodeApi;
+        interface dodafGeneratorToDiagramHost : DodafGeneratorToDiagramHost
+            connect dodafGenerator.toDiagramHost to diagramHost.fromDodafGenerator;
+        interface hostToDiagramHost : HostToDiagramHost
+            connect host.toDiagramHost to diagramHost.fromHost;
+        interface modelHostToDiagramHost : ModelHostToDiagramHost
+            connect modelHost.toDiagramHost to diagramHost.fromModelHost;
+        interface diagramHostToModelTree : DiagramHostToModelTree
+            connect diagramHost.toModelTree to modelTree.fromDiagramHost;
+        interface diagramHostToUiDriver : DiagramHostToUiDriver
+            connect diagramHost.toUiDriver to uiDriver.fromDiagramHost;
+        interface dodafGeneratorToHost : DodafGeneratorToHost
+            connect dodafGenerator.toHost to host.fromDodafGenerator;
+        interface dodafGeneratorToModelHost : DodafGeneratorToModelHost
+            connect dodafGenerator.toModelHost to modelHost.fromDodafGenerator;
+        interface dodafGeneratorToUiDriver : DodafGeneratorToUiDriver
+            connect dodafGenerator.toUiDriver to uiDriver.fromDodafGenerator;
+        interface hostToModelHost : HostToModelHost
+            connect host.toModelHost to modelHost.fromHost;
+        interface hostToModelTree : HostToModelTree
+            connect host.toModelTree to modelTree.fromHost;
+        interface hostToPropertiesView : HostToPropertiesView
+            connect host.toPropertiesView to propertiesView.fromHost;
+        interface hostToSearchView : HostToSearchView
+            connect host.toSearchView to searchView.fromHost;
+        interface hostToUiDriver : HostToUiDriver
+            connect host.toUiDriver to uiDriver.fromHost;
+        interface modelHostToModelTree : ModelHostToModelTree
+            connect modelHost.toModelTree to modelTree.fromModelHost;
+        interface propertiesViewToModelHost : PropertiesViewToModelHost
+            connect propertiesView.toModelHost to modelHost.fromPropertiesView;
+        interface modelHostToUiDriver : ModelHostToUiDriver
+            connect modelHost.toUiDriver to uiDriver.fromModelHost;
+        interface propertiesViewToModelTree : PropertiesViewToModelTree
+            connect propertiesView.toModelTree to modelTree.fromPropertiesView;
+        interface uiDriverToModelTree : UiDriverToModelTree
+            connect uiDriver.toModelTree to modelTree.fromUiDriver;
     }
 
     /* ================= Subsystem 6: diagram webview (src/webview/diagram) ================= */
@@ -869,38 +1506,56 @@ package SysMLEditorComponents {
     #System part def DiagramLayoutEngine {
         doc /* Computes node positions and edge routes: structure, selection and sequence layouts, arrange and align.
             Subcomponents (level 3): StructureLayout, SelectionLayout, SequenceLayout, EdgeRouter. The code is listed in each of them. */
-        port callApi : ~CallPort;
-        port call : CallPort;
         part structureLayout : StructureDiagramWebview::StructureLayout;
         part selectionLayout : StructureDiagramWebview::SelectionLayout;
         part sequenceLayout : StructureDiagramWebview::SequenceLayout;
         part edgeRouter : StructureDiagramWebview::EdgeRouter;
-        interface edgeRouterUsesStructureLayout : CallLink
-            connect edgeRouter.call to structureLayout.callApi;
-        interface selectionLayoutUsesStructureLayout : CallLink
-            connect selectionLayout.call to structureLayout.callApi;
-        interface sequenceLayoutUsesStructureLayout : CallLink
-            connect sequenceLayout.call to structureLayout.callApi;
-        interface structureLayoutUsesEdgeRouter : CallLink
-            connect structureLayout.call to edgeRouter.callApi;
-        interface structureLayoutUsesSequenceLayout : CallLink
-            connect structureLayout.call to sequenceLayout.callApi;
+        port fromInteraction : ~CallPort;
+        port fromMarkdownPreview : ~CallPort;
+        port fromRenderer : ~CallPort;
+        bind fromInteraction = edgeRouter.fromInteraction;
+        bind fromInteraction = selectionLayout.fromInteraction;
+        bind fromInteraction = structureLayout.fromInteraction;
+        bind fromMarkdownPreview = structureLayout.fromMarkdownPreview;
+        bind fromRenderer = edgeRouter.fromRenderer;
+        bind fromRenderer = selectionLayout.fromRenderer;
+        bind fromRenderer = sequenceLayout.fromRenderer;
+        bind fromRenderer = structureLayout.fromRenderer;
+        interface edgeRouterToStructureLayout : EdgeRouterToStructureLayout
+            connect edgeRouter.toStructureLayout to structureLayout.fromEdgeRouter;
+        interface selectionLayoutToStructureLayout : SelectionLayoutToStructureLayout
+            connect selectionLayout.toStructureLayout to structureLayout.fromSelectionLayout;
+        interface sequenceLayoutToStructureLayout : SequenceLayoutToStructureLayout
+            connect sequenceLayout.toStructureLayout to structureLayout.fromSequenceLayout;
     }
     #System part def DiagramRenderer {
         doc /* Draws a laid-out diagram as SVG, with labels, legend, frame and export to image.
             Subcomponents (level 3): SvgNotation, ImageExporter. The code is listed in each of them. */
-        port callApi : ~CallPort;
-        port call : CallPort;
         part svgNotation : StructureDiagramWebview::SvgNotation;
         part imageExporter : StructureDiagramWebview::ImageExporter;
+        port fromMarkdownPreview : ~CallPort;
+        port toCore : ModelPort;
+        port toInteraction : CallPort;
+        port toLayout : CallPort;
+        bind fromMarkdownPreview = svgNotation.fromMarkdownPreview;
+        bind toCore = svgNotation.toCore;
+        bind toInteraction = svgNotation.toInteraction;
+        bind toLayout = imageExporter.toLayout;
+        bind toLayout = svgNotation.toLayout;
     }
     #System part def DiagramInteraction {
         doc /* Turns pointer and keyboard gestures into diagram edits and edit intents: select, move, resize, connect, route, drop, menu, snap, guides, inline rename, find.
             Subcomponents (level 3): GestureEngine, DiagramShell. The code is listed in each of them. */
-        port callApi : ~CallPort;
-        port call : CallPort;
         part gestureEngine : StructureDiagramWebview::GestureEngine;
         part diagramShell : StructureDiagramWebview::DiagramShell;
+        port fromRenderer : ~CallPort;
+        port host : ~WebviewPort;
+        port toLayout : CallPort;
+        bind fromRenderer = diagramShell.fromRenderer;
+        bind fromRenderer = gestureEngine.fromRenderer;
+        bind host = diagramShell.host;
+        bind toLayout = diagramShell.toLayout;
+        bind toLayout = gestureEngine.toLayout;
     }
     part def DiagramEditor {
         doc /* Subsystem 6, the diagram webview: lays out and draws diagrams in a browser sandbox and sends gestures to the host by postMessage. Source folder: src/webview/diagram. */
@@ -908,16 +1563,18 @@ package SysMLEditorComponents {
         part layout : DiagramLayoutEngine;
         part renderer : DiagramRenderer;
         part interaction : DiagramInteraction;
-        interface interactionUsesDiagramLayoutEngine : CallLink
-            connect interaction.call to layout.callApi;
-        interface interactionUsesDiagramRenderer : CallLink
-            connect interaction.call to renderer.callApi;
-        interface layoutUsesDiagramInteraction : CallLink
-            connect layout.call to interaction.callApi;
-        interface rendererUsesDiagramInteraction : CallLink
-            connect renderer.call to interaction.callApi;
-        interface rendererUsesDiagramLayoutEngine : CallLink
-            connect renderer.call to layout.callApi;
+        port fromMarkdownPreview : ~CallPort;
+        port toCore : ModelPort;
+        bind fromMarkdownPreview = layout.fromMarkdownPreview;
+        bind fromMarkdownPreview = renderer.fromMarkdownPreview;
+        bind host = 'interaction'.host;
+        bind toCore = renderer.toCore;
+        interface interactionToLayout : InteractionToLayout
+            connect 'interaction'.toLayout to layout.fromInteraction;
+        interface rendererToInteraction : RendererToInteraction
+            connect renderer.toInteraction to 'interaction'.fromRenderer;
+        interface rendererToLayout : RendererToLayout
+            connect renderer.toLayout to layout.fromRenderer;
     }
 
     /* ================= Subsystem 7: requirements webview ================= */
@@ -925,9 +1582,6 @@ package SysMLEditorComponents {
     #System part def RequirementsHost {
         doc /* Host side of the requirements editor: builds the requirements document, verification matrix and configurations from the model, guards intents and exports Markdown.
             Subcomponents (level 3): RequirementsEditorPanel, RequirementsDocumentModel, VerificationMatrixBuilder, ConfigurationsTable, RequirementsCommandSet. The code is listed in each of them. */
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
         port vscodeApi : VsCodeApiPort;
         port panel : WebviewPort;
         part requirementsCommands : SysMLEditorVsCode::VsCodeRequirementsCommands;
@@ -936,16 +1590,31 @@ package SysMLEditorComponents {
         part verificationMatrixBuilder : StructureRequirementsWebview::VerificationMatrixBuilder;
         part configurationsTable : StructureRequirementsWebview::ConfigurationsTable;
         part requirementsCommandSet : StructureRequirementsWebview::RequirementsCommandSet;
-        interface requirementsCommandSetUsesConfigurationsTable : ModelLink
-            connect requirementsCommandSet.model to configurationsTable.api;
-        interface requirementsEditorPanelUsesConfigurationsTable : ModelLink
-            connect requirementsEditorPanel.model to configurationsTable.api;
-        interface requirementsEditorPanelUsesRequirementsDocumentModel : ModelLink
-            connect requirementsEditorPanel.model to requirementsDocumentModel.api;
-        interface requirementsEditorPanelUsesVerificationMatrixBuilder : ModelLink
-            connect requirementsEditorPanel.model to verificationMatrixBuilder.api;
-        interface verificationMatrixBuilderUsesRequirementsDocumentModel : ModelLink
-            connect verificationMatrixBuilder.model to requirementsDocumentModel.api;
+        port fromToolchain : ~CallPort;
+        port toCore : ModelPort;
+        port toExtensionHost : ModelPort;
+        bind fromToolchain = requirementsDocumentModel.fromToolchain;
+        bind panel = requirementsEditorPanel.panel;
+        bind toCore = configurationsTable.toCore;
+        bind toCore = requirementsCommandSet.toCore;
+        bind toCore = requirementsDocumentModel.toCore;
+        bind toCore = requirementsEditorPanel.toCore;
+        bind toCore = verificationMatrixBuilder.toCore;
+        bind toExtensionHost = requirementsCommandSet.toExtensionHost;
+        bind toExtensionHost = requirementsEditorPanel.toExtensionHost;
+        bind vscodeApi = requirementsEditorPanel.vscodeApi;
+        interface requirementsCommandSetToConfigurationsTable : RequirementsCommandSetToConfigurationsTable
+            connect requirementsCommandSet.toConfigurationsTable to configurationsTable.fromRequirementsCommandSet;
+        interface requirementsEditorPanelToConfigurationsTable : RequirementsEditorPanelToConfigurationsTable
+            connect requirementsEditorPanel.toConfigurationsTable to configurationsTable.fromRequirementsEditorPanel;
+        interface requirementsCommandSetToRequirementsEditorPanel : RequirementsCommandSetToRequirementsEditorPanel
+            connect requirementsCommandSet.toRequirementsEditorPanel to requirementsEditorPanel.fromRequirementsCommandSet;
+        interface requirementsEditorPanelToRequirementsDocumentModel : RequirementsEditorPanelToRequirementsDocumentModel
+            connect requirementsEditorPanel.toRequirementsDocumentModel to requirementsDocumentModel.fromRequirementsEditorPanel;
+        interface verificationMatrixBuilderToRequirementsDocumentModel : VerificationMatrixBuilderToRequirementsDocumentModel
+            connect verificationMatrixBuilder.toRequirementsDocumentModel to requirementsDocumentModel.fromVerificationMatrixBuilder;
+        interface requirementsEditorPanelToVerificationMatrixBuilder : RequirementsEditorPanelToVerificationMatrixBuilder
+            connect requirementsEditorPanel.toVerificationMatrixBuilder to verificationMatrixBuilder.fromRequirementsEditorPanel;
     }
     #System part def RequirementsView {
         doc /* The webview with the requirements document, Document view palette, verification matrix and configurations table.
@@ -954,16 +1623,31 @@ package SysMLEditorComponents {
         part requirementsDocumentView : StructureRequirementsWebview::RequirementsDocumentView;
         part matrixView : StructureRequirementsWebview::MatrixView;
         part configurationsView : StructureRequirementsWebview::ConfigurationsView;
-        interface requirementsDocumentViewUsesConfigurationsView : CallLink
-            connect requirementsDocumentView.call to configurationsView.callApi;
-        interface requirementsDocumentViewUsesMatrixView : CallLink
-            connect requirementsDocumentView.call to matrixView.callApi;
+        port toExtensionHost : ModelPort;
+        bind host = configurationsView.host;
+        bind host = matrixView.host;
+        bind host = requirementsDocumentView.host;
+        bind toExtensionHost = requirementsDocumentView.toExtensionHost;
+        interface requirementsDocumentViewToConfigurationsView : RequirementsDocumentViewToConfigurationsView
+            connect requirementsDocumentView.toConfigurationsView to configurationsView.fromRequirementsDocumentView;
+        interface requirementsDocumentViewToMatrixView : RequirementsDocumentViewToMatrixView
+            connect requirementsDocumentView.toMatrixView to matrixView.fromRequirementsDocumentView;
     }
     part def RequirementsEditor {
         doc /* Subsystem 7, the requirements editor: a host side and a webview that talk by postMessage. */
-        port host : ~WebviewPort;
         part requirementsHost : RequirementsHost;
         part requirementsView : RequirementsView;
+        port fromToolchain : ~CallPort;
+        port toCore : ModelPort;
+        port toExtensionHost : ModelPort;
+        port vscodeApi : VsCodeApiPort;
+        bind fromToolchain = requirementsHost.fromToolchain;
+        bind toCore = requirementsHost.toCore;
+        bind toExtensionHost = requirementsHost.toExtensionHost;
+        bind toExtensionHost = requirementsView.toExtensionHost;
+        bind vscodeApi = requirementsHost.vscodeApi;
+        interface requirementsHostToRequirementsView : RequirementsHostToRequirementsView
+            connect requirementsHost.panel to requirementsView.host;
     }
 
     /* ================= Subsystem 8: Markdown preview ================= */
@@ -971,32 +1655,50 @@ package SysMLEditorComponents {
     #System part def MarkdownPlugin {
         doc /* The markdown-it plugin and host that find diagram links in a Markdown file and resolve them against the model, read-only.
             Subcomponents (level 3): LinkDecorator, DiagramLinkResolver, PreviewHost. The code is listed in each of them. */
-        port callApi : ~CallPort;
-        port call : CallPort;
         port vscodeApi : VsCodeApiPort;
         part linkDecorator : StructureMarkdownPreview::LinkDecorator;
         part diagramLinkResolver : StructureMarkdownPreview::DiagramLinkResolver;
         part previewHost : StructureMarkdownPreview::PreviewHost;
-        interface diagramLinkResolverUsesLinkDecorator : CallLink
-            connect diagramLinkResolver.call to linkDecorator.callApi;
-        interface previewHostUsesDiagramLinkResolver : ModelLink
-            connect previewHost.model to diagramLinkResolver.api;
-        interface previewHostUsesLinkDecorator : CallLink
-            connect previewHost.call to linkDecorator.callApi;
+        port embed : EmbedPort;
+        port toCore : ModelPort;
+        port toExtensionHost : CallPort;
+        bind embed = linkDecorator.embed;
+        bind toCore = diagramLinkResolver.toCore;
+        bind toCore = previewHost.toCore;
+        bind toExtensionHost = diagramLinkResolver.toExtensionHost;
+        bind toExtensionHost = linkDecorator.toExtensionHost;
+        bind toExtensionHost = previewHost.toExtensionHost;
+        bind vscodeApi = previewHost.vscodeApi;
+        interface diagramLinkResolverToLinkDecorator : DiagramLinkResolverToLinkDecorator
+            connect diagramLinkResolver.toLinkDecorator to linkDecorator.fromDiagramLinkResolver;
+        interface previewHostToDiagramLinkResolver : PreviewHostToDiagramLinkResolver
+            connect previewHost.toDiagramLinkResolver to diagramLinkResolver.fromPreviewHost;
+        interface previewHostToLinkDecorator : PreviewHostToLinkDecorator
+            connect previewHost.toLinkDecorator to linkDecorator.fromPreviewHost;
     }
     #System part def MarkdownWebview {
         doc /* The preview script that draws the linked diagram inside the Markdown preview.
             Code: src/webview/markdown/**. */
         perform action drawPreview : RenderMarkdownDiagram;
-        port call : CallPort;
         port embed : ~EmbedPort;
+        port toDiagramWebview : CallPort;
+        port toExtensionHost : CallPort;
     }
     part def MarkdownPreview {
         doc /* Subsystem 8, the Markdown preview: shows diagrams linked from Markdown files; writes nothing. */
         part plugin : MarkdownPlugin;
         part webview : MarkdownWebview;
-        interface embedLink : EmbedLink
-            connect plugin.linkDecorator.embed to webview.embed;
+        port toCore : ModelPort;
+        port toDiagramWebview : CallPort;
+        port toExtensionHost : CallPort;
+        port vscodeApi : VsCodeApiPort;
+        bind toCore = plugin.toCore;
+        bind toDiagramWebview = webview.toDiagramWebview;
+        bind toExtensionHost = plugin.toExtensionHost;
+        bind toExtensionHost = webview.toExtensionHost;
+        bind vscodeApi = plugin.vscodeApi;
+        interface pluginToWebview : PluginToWebview
+            connect plugin.embed to webview.embed;
     }
 
     /* ================= Subsystem 9: MCP server and bridge ================= */
@@ -1005,15 +1707,23 @@ package SysMLEditorComponents {
         doc /* Serves agent tools over MCP from the model server of the open workspace.
             Subcomponents (level 3): McpHttpServer, McpServerController, McpDiscoveryFile. The code is listed in each of them. */
         port mcp : ~McpHttpPort;
-        port core : ~ModelPort;
-        port callApi : ~CallPort;
-        port model : ModelPort;
         port files : FilePort;
         part mcpHttpServer : StructureMcp::McpHttpServer;
         part mcpServerController : StructureMcp::McpServerController;
         part mcpDiscoveryFile : StructureMcp::McpDiscoveryFile;
-        interface mcpHttpServerUsesMcpDiscoveryFile : CallLink
-            connect mcpHttpServer.call to mcpDiscoveryFile.callApi;
+        port fromChannels : ~CallPort;
+        port toCore : ModelPort;
+        port toSkills : CallPort;
+        bind files = mcpDiscoveryFile.files;
+        bind fromChannels = mcpHttpServer.fromChannels;
+        bind fromChannels = mcpServerController.fromChannels;
+        bind mcp = mcpHttpServer.mcp;
+        bind toCore = mcpHttpServer.toCore;
+        bind toSkills = mcpHttpServer.toSkills;
+        interface mcpHttpServerToMcpDiscoveryFile : McpHttpServerToMcpDiscoveryFile
+            connect mcpHttpServer.toMcpDiscoveryFile to mcpDiscoveryFile.fromMcpHttpServer;
+        interface mcpServerControllerToMcpHttpServer : McpServerControllerToMcpHttpServer
+            connect mcpServerController.toMcpHttpServer to mcpHttpServer.fromMcpServerController;
     }
     #System part def McpBridge {
         doc /* The stdio script an agent starts; it relays calls to the VS Code server of its workspace.
@@ -1023,25 +1733,35 @@ package SysMLEditorComponents {
         port files : FilePort;
         part bridgeRelay : StructureMcp::BridgeRelay;
         part bridgeProcess : StructureMcp::BridgeProcess;
-        interface bridgeProcessUsesBridgeRelay : CallLink
-            connect bridgeProcess.call to bridgeRelay.callApi;
+        bind agent = bridgeProcess.agent;
+        bind files = bridgeRelay.files;
+        bind server = bridgeRelay.server;
+        interface bridgeProcessToBridgeRelay : BridgeProcessToBridgeRelay
+            connect bridgeProcess.toBridgeRelay to bridgeRelay.fromBridgeProcess;
     }
     #System part def AgentChannels {
         doc /* Registers the MCP server and the skills with agent clients, per the sysml.agent.channels setting.
             Subcomponents (level 3): ChannelPlanner, AgentIntegrationAdapter. The code is listed in each of them. */
-        port callApi : ~CallPort;
-        port call : CallPort;
-        port model : ModelPort;
         port vscodeApi : VsCodeApiPort;
         part channelPlanner : StructureMcp::ChannelPlanner;
         part agentIntegrationAdapter : StructureMcp::AgentIntegrationAdapter;
-        interface agentIntegrationAdapterUsesChannelPlanner : CallLink
-            connect agentIntegrationAdapter.call to channelPlanner.callApi;
+        port fromExtensionHost : ~CallPort;
+        port toCore : ModelPort;
+        port toServer : CallPort;
+        bind fromExtensionHost = agentIntegrationAdapter.fromExtensionHost;
+        bind fromExtensionHost = channelPlanner.fromExtensionHost;
+        bind toCore = agentIntegrationAdapter.toCore;
+        bind toCore = channelPlanner.toCore;
+        bind toServer = agentIntegrationAdapter.toServer;
+        bind vscodeApi = agentIntegrationAdapter.vscodeApi;
+        interface agentIntegrationAdapterToChannelPlanner : AgentIntegrationAdapterToChannelPlanner
+            connect agentIntegrationAdapter.toChannelPlanner to channelPlanner.fromAgentIntegrationAdapter;
     }
     #System part def AgentSkills {
         doc /* The skill texts bundled in the extension and the binary, installed by sysml skills.
             Code: src/skills/**. */
         perform action install : InstallAgentSkills;
+        port fromServer : ~CallPort;
     }
     part def McpIntegration {
         doc /* Subsystem 9, MCP server and bridge: the way an AI agent reaches the model of the open workspace. */
@@ -1049,8 +1769,24 @@ package SysMLEditorComponents {
         part bridge : McpBridge;
         part channels : AgentChannels;
         part skills : AgentSkills;
-        interface channelsUsesMcpServer : CallLink
-            connect channels.call to server.callApi;
+        port agent : ~McpStdioPort;
+        port files : FilePort;
+        port fromExtensionHost : ~CallPort;
+        port toCore : ModelPort;
+        port vscodeApi : VsCodeApiPort;
+        bind agent = bridge.agent;
+        bind files = bridge.files;
+        bind files = server.files;
+        bind fromExtensionHost = channels.fromExtensionHost;
+        bind toCore = channels.toCore;
+        bind toCore = server.toCore;
+        bind vscodeApi = channels.vscodeApi;
+        interface bridgeToServer : BridgeToServer
+            connect bridge.server to server.mcp;
+        interface channelsToServer : ChannelsToServer
+            connect channels.toServer to server.fromChannels;
+        interface serverToSkills : ServerToSkills
+            connect server.toSkills to skills.fromServer;
     }
 
     /* ================= Subsystem 10: build, test and release tooling ================= */
@@ -1058,42 +1794,86 @@ package SysMLEditorComponents {
     #System part def Bundler {
         doc /* Builds the extension, the webviews, the MCP bridge and the Rust binaries; generates the parser, skills and manifest.
             Subcomponents (level 3): ExtensionBundler, SourceGenerators, CliPackager, TargetPackager. The code is listed in each of them. */
-        port callApi : ~CallPort;
         part extensionBundler : StructureToolchain::ExtensionBundler;
         part sourceGenerators : StructureToolchain::SourceGenerators;
         part cliPackager : StructureToolchain::CliPackager;
         part targetPackager : StructureToolchain::TargetPackager;
+        port fromCi : ~CliPort;
+        port fromRelease : ~CliPort;
+        port toCore : ModelPort;
+        bind fromCi = extensionBundler.fromCi;
+        bind fromCi = targetPackager.fromCi;
+        bind fromRelease = extensionBundler.fromRelease;
+        bind fromRelease = targetPackager.fromRelease;
+        bind toCore = sourceGenerators.toCore;
     }
     #System part def ParserGate {
         doc /* Checks the parser against the vendored ANTLR grammar and the official example models, for the TypeScript and the Rust parser.
             Subcomponents (level 3): TsParserGate, RustParserGate, CoreComparison. The code is listed in each of them. */
-        port callApi : ~CallPort;
         part tsParserGate : StructureToolchain::TsParserGate;
         part rustParserGate : StructureToolchain::RustParserGate;
         part coreComparison : StructureToolchain::CoreComparison;
+        port cli : CliPort;
+        port fromCi : ~CliPort;
+        port toCore : ModelPort;
+        port toExtensionHost : CallPort;
+        port toRequirementsWebview : CallPort;
+        bind cli = coreComparison.cli;
+        bind cli = rustParserGate.cli;
+        bind fromCi = coreComparison.fromCi;
+        bind fromCi = rustParserGate.fromCi;
+        bind fromCi = tsParserGate.fromCi;
+        bind toCore = coreComparison.toCore;
+        bind toCore = rustParserGate.toCore;
+        bind toCore = tsParserGate.toCore;
+        bind toExtensionHost = coreComparison.toExtensionHost;
+        bind toExtensionHost = tsParserGate.toExtensionHost;
+        bind toRequirementsWebview = coreComparison.toRequirementsWebview;
+        interface rustParserGateToTsParserGate : RustParserGateToTsParserGate
+            connect rustParserGate.toTsParserGate to tsParserGate.fromRustParserGate;
     }
     #System part def CiWorkflow {
         doc /* The pull request checks: type check, tests, cargo tests, parser gate, check of the architecture model and drift, deploy-branch-only guard, nightly core comparison.
             Subcomponents (level 3): PullRequestChecks, DeployBranchGuard, NightlyCompare. The code is listed in each of them. */
-        port call : CallPort;
         part pullRequestChecks : StructureToolchain::PullRequestChecks;
         part deployBranchGuard : StructureToolchain::DeployBranchGuard;
         part nightlyCompare : StructureToolchain::NightlyCompare;
+        port cli : CliPort;
+        port github : GitHubPort;
+        port toBundler : CliPort;
+        port toParserGate : CliPort;
+        bind cli = pullRequestChecks.cli;
+        bind github = deployBranchGuard.github;
+        bind github = nightlyCompare.github;
+        bind github = pullRequestChecks.github;
+        bind toBundler = pullRequestChecks.toBundler;
+        bind toParserGate = nightlyCompare.toParserGate;
+        bind toParserGate = pullRequestChecks.toParserGate;
     }
     #System part def ReleaseWorkflow {
         doc /* On a version tag: builds the platform binaries and the VSIX, checks the package and publishes the GitHub release and the installer.
             Subcomponents (level 3): ReleaseBuild, VsixChecker, Installer. The code is listed in each of them. */
-        port call : CallPort;
         part releaseBuild : StructureToolchain::ReleaseBuild;
         part vsixChecker : StructureToolchain::VsixChecker;
         part installer : StructureToolchain::Installer;
+        port github : GitHubPort;
+        port toBundler : CliPort;
+        port toGallery : CliPort;
+        bind github = releaseBuild.github;
+        bind toBundler = releaseBuild.toBundler;
+        bind toGallery = releaseBuild.toGallery;
     }
     #System part def GalleryPublisher {
         doc /* Builds the acceptance gallery and deploys it to GitHub Pages.
             Subcomponents (level 3): GalleryBuilder, GalleryAdder. The code is listed in each of them. */
-        port callApi : ~CallPort;
         part galleryBuilder : StructureToolchain::GalleryBuilder;
         part galleryAdder : StructureToolchain::GalleryAdder;
+        port fromRelease : ~CliPort;
+        port github : GitHubPort;
+        bind fromRelease = galleryBuilder.fromRelease;
+        bind github = galleryBuilder.github;
+        interface galleryAdderToGalleryBuilder : GalleryAdderToGalleryBuilder
+            connect galleryAdder.toGalleryBuilder to galleryBuilder.fromGalleryAdder;
     }
     part def BuildToolchain {
         doc /* Subsystem 10, build, test and release tooling: not shipped to users. */
@@ -1102,14 +1882,28 @@ package SysMLEditorComponents {
         part ci : CiWorkflow;
         part release : ReleaseWorkflow;
         part gallery : GalleryPublisher;
-        interface ciUsesBundler : CallLink
-            connect ci.call to bundler.callApi;
-        interface ciUsesParserGate : CallLink
-            connect ci.call to parserGate.callApi;
-        interface releaseUsesBundler : CallLink
-            connect release.call to bundler.callApi;
-        interface releaseUsesGalleryPublisher : CallLink
-            connect release.call to gallery.callApi;
+        port cli : CliPort;
+        port github : GitHubPort;
+        port toCore : ModelPort;
+        port toExtensionHost : CallPort;
+        port toRequirementsWebview : CallPort;
+        bind cli = ci.cli;
+        bind cli = parserGate.cli;
+        bind github = ci.github;
+        bind github = gallery.github;
+        bind github = release.github;
+        bind toCore = bundler.toCore;
+        bind toCore = parserGate.toCore;
+        bind toExtensionHost = parserGate.toExtensionHost;
+        bind toRequirementsWebview = parserGate.toRequirementsWebview;
+        interface ciToBundler : CiToBundler
+            connect ci.toBundler to bundler.fromCi;
+        interface releaseToBundler : ReleaseToBundler
+            connect release.toBundler to bundler.fromRelease;
+        interface ciToParserGate : CiToParserGate
+            connect ci.toParserGate to parserGate.fromCi;
+        interface releaseToGallery : ReleaseToGallery
+            connect release.toGallery to gallery.fromRelease;
     }
 
     /* ================= Level 0: the system ================= */
@@ -1127,187 +1921,65 @@ package SysMLEditorComponents {
         part markdownPreview : MarkdownPreview;
         part mcp : McpIntegration;
         part toolchain : BuildToolchain;
-        interface lspLink : LspLink
-            connect extensionHost.host.lsp to languageServer.lsp;
-        interface diagramLink : PostMessageLink
-            connect extensionHost.diagramHost.diagramView to diagramWebview.host;
-        interface requirementsLink : PostMessageLink
-            connect extensionHost.host.requirementsView to requirementsWebview.host;
-        interface bridgeLink : McpHttpLink
-            connect mcp.bridge.server to mcp.server.mcp;
-        interface physicalCore : ModelLink
-            connect physicalModeler.core to core.api;
-        interface cliPhysical : PhysicalLink
-            connect cli.physical to physicalModeler.invocation;
-        interface lsCore : ModelLink
-            connect languageServer.core to core.api;
-        interface cliCore : ModelLink
-            connect cli.core to core.api;
-        interface mcpCore : ModelLink
-            connect mcp.server.core to core.api;
-        interface requirementsPanelLink : PostMessageLink
-            connect requirementsWebview.requirementsHost.panel to requirementsWebview.requirementsView.host;
-        interface lspClientLink : LspLink
-            connect extensionHost.host.serverSupervisor.lsp to languageServer.lspRouter.lsp;
-        interface socketLink : LspLink
+        port cliInvocation : ~CliPort;
+        port files : FilePort;
+        port github : GitHubPort;
+        port mcpStdio : ~McpStdioPort;
+        port vscodeApi : VsCodeApiPort;
+        bind cliInvocation = cli.invocation;
+        bind files = cli.files;
+        bind files = extensionHost.files;
+        bind files = languageServer.files;
+        bind files = mcp.files;
+        bind files = physicalModeler.files;
+        bind github = toolchain.github;
+        bind mcpStdio = cli.mcpStdio;
+        bind mcpStdio = mcp.agent;
+        bind vscodeApi = extensionHost.vscodeApi;
+        bind vscodeApi = markdownPreview.vscodeApi;
+        bind vscodeApi = mcp.vscodeApi;
+        bind vscodeApi = requirementsWebview.vscodeApi;
+        interface cliToCore : CliToCore
+            connect cli.toCore to core.fromCli;
+        interface cliToLanguageServer : CliToLanguageServer
             connect cli.server to languageServer.socket;
-        interface hubPhysical : PhysicalLink
-            connect languageServer.workspaceHub.physical to physicalModeler.invocation;
-        interface diagramViewLink : PostMessageLink
-            connect extensionHost.diagramHost.diagramCustomEditor.panel to diagramWebview.'interaction'.diagramShell.host;
-        interface cli_backendUses_core_editPlanner : ModelLink
-            connect cli.backend.model to core.editPlanner.api;
-        interface cli_backendUses_core_elementIds : ModelLink
-            connect cli.backend.model to core.elementIds.api;
-        interface cli_backendUses_core_manifestLoader : ModelLink
-            connect cli.backend.model to core.manifestLoader.api;
-        interface cli_backendUses_core_modelIndex : ModelLink
-            connect cli.backend.model to core.modelIndex.api;
-        interface cli_backendUses_core_parser : ModelLink
-            connect cli.backend.model to core.parser.api;
-        interface cli_backendUses_languageServer_serverTransport : CallLink
-            connect cli.backend.call to languageServer.serverTransport.callApi;
-        interface cli_frontEndUses_core_diagramSerializer : ModelLink
-            connect cli.frontEnd.model to core.diagramSerializer.api;
-        interface cli_frontEndUses_core_editPlanner : ModelLink
-            connect cli.frontEnd.model to core.editPlanner.api;
-        interface cli_frontEndUses_core_elementIds : ModelLink
-            connect cli.frontEnd.model to core.elementIds.api;
-        interface cli_frontEndUses_core_modelIndex : ModelLink
-            connect cli.frontEnd.model to core.modelIndex.api;
-        interface cli_frontEndUses_core_parser : ModelLink
-            connect cli.frontEnd.model to core.parser.api;
-        interface cli_frontEndUses_core_toolHandlers : ModelLink
-            connect cli.frontEnd.model to core.toolHandlers.model;
-        interface cli_frontEndUses_core_workspaceEngine : ModelLink
-            connect cli.frontEnd.model to core.workspaceEngine.api;
-        interface cli_frontEndUses_physicalModeler_driftChecker : CallLink
-            connect cli.frontEnd.call to physicalModeler.driftChecker.callApi;
-        interface cli_frontEndUses_physicalModeler_runner : CallLink
-            connect cli.frontEnd.call to physicalModeler.runner.callApi;
-        interface extensionHost_diagramHostUses_core_editPlanner : ModelLink
-            connect extensionHost.diagramHost.model to core.editPlanner.api;
-        interface extensionHost_diagramHostUses_core_modelIndex : ModelLink
-            connect extensionHost.diagramHost.model to core.modelIndex.api;
-        interface extensionHost_diagramHostUses_core_toolHandlers : ModelLink
-            connect extensionHost.diagramHost.model to core.toolHandlers.model;
-        interface extensionHost_diagramHostUses_diagramWebview_layout : CallLink
-            connect extensionHost.diagramHost.call to diagramWebview.layout.callApi;
-        interface extensionHost_diagramHostUses_mcp_channels : CallLink
-            connect extensionHost.diagramHost.call to mcp.channels.callApi;
-        interface extensionHost_dodafGeneratorUses_core_modelIndex : ModelLink
-            connect extensionHost.dodafGenerator.model to core.modelIndex.api;
-        interface extensionHost_dodafGeneratorUses_core_toolHandlers : ModelLink
-            connect extensionHost.dodafGenerator.model to core.toolHandlers.model;
-        interface extensionHost_dodafGeneratorUses_mcp_channels : CallLink
-            connect extensionHost.dodafGenerator.call to mcp.channels.callApi;
-        interface extensionHost_hostUses_core_modelIndex : ModelLink
-            connect extensionHost.host.model to core.modelIndex.api;
-        interface extensionHost_hostUses_core_toolHandlers : ModelLink
-            connect extensionHost.host.model to core.toolHandlers.model;
-        interface extensionHost_hostUses_mcp_channels : CallLink
-            connect extensionHost.host.call to mcp.channels.callApi;
-        interface extensionHost_hostUses_markdownPreview_plugin : CallLink
-            connect extensionHost.host.call to markdownPreview.plugin.callApi;
-        interface extensionHost_hostUses_requirementsWebview_requirementsHost : CallLink
-            connect extensionHost.host.call to requirementsWebview.requirementsHost.callApi;
-        interface extensionHost_modelHostUses_core_editPlanner : ModelLink
-            connect extensionHost.modelHost.model to core.editPlanner.api;
-        interface extensionHost_modelHostUses_core_modelIndex : ModelLink
-            connect extensionHost.modelHost.model to core.modelIndex.api;
-        interface extensionHost_modelHostUses_core_parser : ModelLink
-            connect extensionHost.modelHost.model to core.parser.api;
-        interface extensionHost_modelHostUses_core_toolHandlers : ModelLink
-            connect extensionHost.modelHost.model to core.toolHandlers.model;
-        interface extensionHost_modelTreeUses_core_editPlanner : ModelLink
-            connect extensionHost.modelTree.model to core.editPlanner.api;
-        interface extensionHost_modelTreeUses_core_modelIndex : ModelLink
-            connect extensionHost.modelTree.model to core.modelIndex.api;
-        interface extensionHost_uiDriverUses_core_toolHandlers : ModelLink
-            connect extensionHost.uiDriver.model to core.toolHandlers.model;
-        interface languageServer_lspRouterUses_core_editPlanner : ModelLink
-            connect languageServer.lspRouter.model to core.editPlanner.api;
-        interface languageServer_lspRouterUses_core_editorAssist : ModelLink
-            connect languageServer.lspRouter.model to core.editorAssist.api;
-        interface languageServer_lspRouterUses_core_elementIds : ModelLink
-            connect languageServer.lspRouter.model to core.elementIds.api;
-        interface languageServer_lspRouterUses_core_manifestLoader : ModelLink
-            connect languageServer.lspRouter.model to core.manifestLoader.api;
-        interface languageServer_lspRouterUses_core_modelIndex : ModelLink
-            connect languageServer.lspRouter.model to core.modelIndex.api;
-        interface languageServer_lspRouterUses_core_toolHandlers : ModelLink
-            connect languageServer.lspRouter.model to core.toolHandlers.model;
-        interface languageServer_lspRouterUses_core_workspaceEngine : ModelLink
-            connect languageServer.lspRouter.model to core.workspaceEngine.api;
-        interface languageServer_planServiceUses_core_diagramSerializer : ModelLink
-            connect languageServer.planService.model to core.diagramSerializer.api;
-        interface languageServer_planServiceUses_core_editPlanner : ModelLink
-            connect languageServer.planService.model to core.editPlanner.api;
-        interface languageServer_planServiceUses_core_elementIds : ModelLink
-            connect languageServer.planService.model to core.elementIds.api;
-        interface languageServer_planServiceUses_core_workspaceEngine : ModelLink
-            connect languageServer.planService.model to core.workspaceEngine.api;
-        interface languageServer_workspaceHubUses_core_editPlanner : ModelLink
-            connect languageServer.workspaceHub.model to core.editPlanner.api;
-        interface languageServer_workspaceHubUses_core_elementIds : ModelLink
-            connect languageServer.workspaceHub.model to core.elementIds.api;
-        interface languageServer_workspaceHubUses_core_toolHandlers : ModelLink
-            connect languageServer.workspaceHub.model to core.toolHandlers.model;
-        interface languageServer_workspaceHubUses_physicalModeler_runner : CallLink
-            connect languageServer.workspaceHub.call to physicalModeler.runner.callApi;
-        interface mcp_channelsUses_core_toolHandlers : ModelLink
-            connect mcp.channels.model to core.toolHandlers.model;
-        interface mcp_channelsUses_extensionHost_dodafGenerator : CallLink
-            connect mcp.channels.call to extensionHost.dodafGenerator.callApi;
-        interface mcp_channelsUses_extensionHost_host : CallLink
-            connect mcp.channels.call to extensionHost.host.callApi;
-        interface mcp_serverUses_core_toolHandlers : ModelLink
-            connect mcp.server.model to core.toolHandlers.model;
-        interface markdownPreview_pluginUses_extensionHost_diagramHost : CallLink
-            connect markdownPreview.plugin.call to extensionHost.diagramHost.callApi;
-        interface markdownPreview_webviewUses_diagramWebview_layout : CallLink
-            connect markdownPreview.webview.call to diagramWebview.layout.callApi;
-        interface markdownPreview_webviewUses_diagramWebview_renderer : CallLink
-            connect markdownPreview.webview.call to diagramWebview.renderer.callApi;
-        interface physicalModeler_allocationsUses_core_elementIds : ModelLink
-            connect physicalModeler.allocations.model to core.elementIds.api;
-        interface physicalModeler_allocationsUses_core_modelIndex : ModelLink
-            connect physicalModeler.allocations.model to core.modelIndex.api;
-        interface physicalModeler_allocationsUses_core_parser : ModelLink
-            connect physicalModeler.allocations.model to core.parser.api;
-        interface physicalModeler_driftCheckerUses_core_elementIds : ModelLink
-            connect physicalModeler.driftChecker.model to core.elementIds.api;
-        interface physicalModeler_driftCheckerUses_core_modelIndex : ModelLink
-            connect physicalModeler.driftChecker.model to core.modelIndex.api;
-        interface physicalModeler_driftCheckerUses_core_parser : ModelLink
-            connect physicalModeler.driftChecker.model to core.parser.api;
-        interface physicalModeler_extractorUses_core_elementIds : ModelLink
-            connect physicalModeler.extractor.model to core.elementIds.api;
-        interface physicalModeler_extractorUses_core_modelIndex : ModelLink
-            connect physicalModeler.extractor.model to core.modelIndex.api;
-        interface physicalModeler_extractorUses_core_parser : ModelLink
-            connect physicalModeler.extractor.model to core.parser.api;
-        interface physicalModeler_runnerUses_core_elementIds : ModelLink
-            connect physicalModeler.runner.model to core.elementIds.api;
-        interface physicalModeler_runnerUses_core_manifestLoader : ModelLink
-            connect physicalModeler.runner.model to core.manifestLoader.api;
-        interface requirementsWebview_requirementsHostUses_core_editPlanner : ModelLink
-            connect requirementsWebview.requirementsHost.model to core.editPlanner.api;
-        interface requirementsWebview_requirementsHostUses_core_modelIndex : ModelLink
-            connect requirementsWebview.requirementsHost.model to core.modelIndex.api;
-        interface requirementsWebview_requirementsHostUses_extensionHost_diagramHost : CallLink
-            connect requirementsWebview.requirementsHost.call to extensionHost.diagramHost.callApi;
-        interface requirementsWebview_requirementsHostUses_extensionHost_modelHost : ModelLink
-            connect requirementsWebview.requirementsHost.model to extensionHost.modelHost.api;
-        interface requirementsWebview_requirementsHostUses_extensionHost_modelTree : ModelLink
-            connect requirementsWebview.requirementsHost.model to extensionHost.modelTree.api;
-        interface requirementsWebview_requirementsHostUses_extensionHost_uiDriver : CallLink
-            connect requirementsWebview.requirementsHost.call to extensionHost.uiDriver.callApi;
-        interface ciChecksCli : CliLink
-            connect toolchain.ci.pullRequestChecks.cli to cli.invocation;
-        interface rustGateCli : CliLink
-            connect toolchain.parserGate.rustParserGate.cli to cli.invocation;
-        interface comparisonCli : CliLink
-            connect toolchain.parserGate.coreComparison.cli to cli.invocation;
+        interface cliToPhysicalModeler : CliToPhysicalModeler
+            connect cli.physical to physicalModeler.invocation;
+        interface toolchainToCli : ToolchainToCli
+            connect toolchain.cli to cli.invocation;
+        interface diagramWebviewToCore : DiagramWebviewToCore
+            connect diagramWebview.toCore to core.fromDiagramWebview;
+        interface extensionHostToCore : ExtensionHostToCore
+            connect extensionHost.toCore to core.fromExtensionHost;
+        interface languageServerToCore : LanguageServerToCore
+            connect languageServer.toCore to core.fromLanguageServer;
+        interface markdownPreviewToCore : MarkdownPreviewToCore
+            connect markdownPreview.toCore to core.fromMarkdownPreview;
+        interface mcpToCore : McpToCore
+            connect mcp.toCore to core.fromMcp;
+        interface physicalModelerToCore : PhysicalModelerToCore
+            connect physicalModeler.toCore to core.fromPhysicalModeler;
+        interface requirementsWebviewToCore : RequirementsWebviewToCore
+            connect requirementsWebview.toCore to core.fromRequirementsWebview;
+        interface toolchainToCore : ToolchainToCore
+            connect toolchain.toCore to core.fromToolchain;
+        interface extensionHostToDiagramWebview : ExtensionHostToDiagramWebview
+            connect extensionHost.diagramView to diagramWebview.host;
+        interface markdownPreviewToDiagramWebview : MarkdownPreviewToDiagramWebview
+            connect markdownPreview.toDiagramWebview to diagramWebview.fromMarkdownPreview;
+        interface extensionHostToLanguageServer : ExtensionHostToLanguageServer
+            connect extensionHost.lsp to languageServer.lsp;
+        interface markdownPreviewToExtensionHost : MarkdownPreviewToExtensionHost
+            connect markdownPreview.toExtensionHost to extensionHost.fromMarkdownPreview;
+        interface extensionHostToMcp : ExtensionHostToMcp
+            connect extensionHost.toMcp to mcp.fromExtensionHost;
+        interface requirementsWebviewToExtensionHost : RequirementsWebviewToExtensionHost
+            connect requirementsWebview.toExtensionHost to extensionHost.fromRequirementsWebview;
+        interface toolchainToExtensionHost : ToolchainToExtensionHost
+            connect toolchain.toExtensionHost to extensionHost.fromToolchain;
+        interface languageServerToPhysicalModeler : LanguageServerToPhysicalModeler
+            connect languageServer.physical to physicalModeler.fromLanguageServer;
+        interface toolchainToRequirementsWebview : ToolchainToRequirementsWebview
+            connect toolchain.toRequirementsWebview to requirementsWebview.fromToolchain;
     }
 }

@@ -482,6 +482,13 @@ package SysMLEditorCli {
         perform action format : 'sysml format';
         perform action index : 'sysml index';
         perform action query : 'sysml query';
+        port fromEditCommands : ~CallPort;
+        port fromFrontEnd : ~CallPort;
+        port fromPhysicalCommands : ~CallPort;
+        port fromProjectCommands : ~CallPort;
+        port toBackend : CallPort;
+        port toCore : ModelPort;
+        port toEnvelope : CallPort;
     }
 
     #System part def EditCommands {
@@ -495,6 +502,12 @@ package SysMLEditorCli {
         perform action diagram : 'sysml diagram';
         perform action diagramMigrate : 'sysml diagram migrate';
         perform action tool : 'sysml tool';
+        port toBackend : CallPort;
+        port toCore : ModelPort;
+        port toEnvelope : CallPort;
+        port toFrontEnd : CallPort;
+        port toInspectCommands : CallPort;
+        port toServerCommands : CallPort;
     }
 
     #System part def ProjectCommands {
@@ -509,6 +522,10 @@ package SysMLEditorCli {
         perform action importArchive : 'sysml import';
         perform action project : 'sysml project';
         perform action projectCheck : 'sysml project check';
+        port fromFrontEnd : ~CallPort;
+        port toCore : ModelPort;
+        port toEnvelope : CallPort;
+        port toInspectCommands : CallPort;
     }
 
     #System part def PhysicalCommands {
@@ -517,6 +534,11 @@ package SysMLEditorCli {
         perform action physicalExtract : 'sysml physical extract';
         perform action physicalAllocate : 'sysml physical allocate';
         perform action physicalCheck : 'sysml physical check';
+        port physical : PhysicalPort;
+        port toCore : ModelPort;
+        port toEnvelope : CallPort;
+        port toFrontEnd : CallPort;
+        port toInspectCommands : CallPort;
     }
 
     #System part def ServerCommands {
@@ -528,6 +550,13 @@ package SysMLEditorCli {
         perform action mcp : 'sysml mcp';
         perform action mcpInstall : 'sysml mcp install';
         perform action mcpStatus : 'sysml mcp status';
+        port fromEditCommands : ~CallPort;
+        port fromFrontEnd : ~CallPort;
+        port mcpStdio : ~McpStdioPort;
+        port server : LspPort;
+        port toBackend : CallPort;
+        port toCore : ModelPort;
+        port toEnvelope : CallPort;
     }
 
 }
