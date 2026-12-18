@@ -42,7 +42,7 @@ Logical functions and components SHALL be linked to physical elements by SysML `
 
 #### Scenario: Hierarchical architecture check
 - **WHEN** `architecture-check = true` and an interface joins two subsystems
-- **THEN** it covers the code dependencies between the components beneath them, an edge between two components inside one subsystem needs an interface below their common ancestor, and an interface is reported as unrealised only when no code dependency runs between the two subtrees, unless its definition carries `@Protocol`
+- **THEN** it covers the code dependencies between the components beneath them, an edge between two components inside one subsystem needs an interface below their common ancestor, an edge between a component and one of its own descendants is internal and not reported, and an interface is reported as unrealised only when no code dependency runs between the two subtrees, unless its definition carries `@Protocol`
 
 ### Requirement: Rust implementation only
 The feature SHALL be implemented in a Rust crate extending the core library and exposed through the `sysml` CLI and agent tools.

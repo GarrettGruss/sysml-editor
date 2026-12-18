@@ -485,6 +485,16 @@ impl<'a> Components<'a> {
     /// port is not a part), then to that usage's definition.
     fn end(&self, text: &str, scope: Eid) -> Option<Eid> {
         let segs = split_qualified(text.trim());
+        // The whole path must resolve: falling back to a shorter prefix when a segment is
+        // missing would silently attribute the end to an ancestor.
+        let full = segs
+            .iter()
+            .map(|s| quote_seg(s))
+            .collect::<Vec<_>>()
+            .join(".");
+        if self.res.resolve_all(&full, scope).is_empty() {
+            return None;
+        }
         for k in (1..=segs.len()).rev() {
             let path = segs[..k]
                 .iter()
@@ -511,11 +521,7 @@ impl<'a> Components<'a> {
             self.ws.members(x).any(|m| {
                 let el = self.ws.el(m);
                 el.kind == "metadata"
-                    && text
-                        .get(el.span.start..el.span.end)
-                        .unwrap_or("")
-                        .split(|c: char| !(c.is_alphanumeric() || c == '_'))
-                        .any(|w| w == "Protocol")
+                    && metadata_type_is_protocol(text.get(el.span.start..el.span.end).unwrap_or(""))
             })
         };
         let mut seen = BTreeSet::new();
@@ -531,6 +537,22 @@ impl<'a> Components<'a> {
         }
         false
     }
+}
+
+/// Whether a metadata usage's text (`@Protocol;`, `@P::Protocol { .. }`,
+/// `metadata m : Protocol;`) names the type `Protocol`. Only the header before any body is
+/// read, and only its last qualified name, so doc text or names like `ProtocolX` do not match.
+fn metadata_type_is_protocol(text: &str) -> bool {
+    let head = text
+        .split(['{', ';'])
+        .next()
+        .unwrap_or("")
+        .replace("::", "\u{1}");
+    let last = head
+        .split(|c: char| c.is_whitespace() || c == ':' || c == '@')
+        .rfind(|w| !w.is_empty())
+        .unwrap_or("");
+    last.rsplit('\u{1}').next().unwrap_or("").trim_matches('\'') == "Protocol"
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -790,25 +812,40 @@ fn architecture(
             .find(|p| p.id == id)
             .map_or(id.to_string(), |p| p.symbol.clone())
     };
+    let mut owners_of: BTreeMap<&str, BTreeSet<(u32, u32)>> = BTreeMap::new();
+    for (c, parts) in &comp_parts {
+        for p in parts {
+            owners_of.entry(*p).or_default().insert(*c);
+        }
+    }
+    let mut up_memo: BTreeMap<(u32, u32), BTreeSet<(u32, u32)>> = BTreeMap::new();
+    let mut up = |o: &BTreeSet<(u32, u32)>| -> BTreeSet<(u32, u32)> {
+        let mut all = BTreeSet::new();
+        for c in o {
+            all.extend(
+                up_memo
+                    .entry(*c)
+                    .or_insert_with(|| comps.ancestors_or_self(unkey(*c)))
+                    .iter()
+                    .copied(),
+            );
+        }
+        all
+    };
+    let empty = BTreeSet::new();
     let mut seen = BTreeSet::new();
     for (a, b, fi, line, dep) in &edges {
-        let owners = |p: &str| -> BTreeSet<(u32, u32)> {
-            comp_parts
-                .iter()
-                .filter(|(_, s)| s.contains(p))
-                .map(|(c, _)| *c)
-                .collect()
-        };
-        let (oa, ob) = (owners(a), owners(b));
-        if oa.is_empty() || ob.is_empty() || oa.intersection(&ob).next().is_some() {
+        let oa = owners_of.get(a).unwrap_or(&empty);
+        let ob = owners_of.get(b).unwrap_or(&empty);
+        if oa.is_empty() || ob.is_empty() || oa.intersection(ob).next().is_some() {
             continue;
         }
-        let up = |o: &BTreeSet<(u32, u32)>| -> BTreeSet<(u32, u32)> {
-            o.iter()
-                .flat_map(|c| comps.ancestors_or_self(unkey(*c)))
-                .collect()
-        };
-        let (ua, ub) = (up(&oa), up(&ob));
+        let (ua, ub) = (up(oa), up(ob));
+        // An edge between a component and its own descendant (for example code of a function
+        // performed by a non-leaf component) is internal: no interface can join the two.
+        if oa.iter().any(|c| ub.contains(c)) || ob.iter().any(|c| ua.contains(c)) {
+            continue;
+        }
         let covered = interfaces.iter().any(|i| {
             let (x, y) = (key(i.a), key(i.b));
             (ua.contains(&x) && ub.contains(&y)) || (ua.contains(&y) && ub.contains(&x))
@@ -830,9 +867,9 @@ fn architecture(
             format!(
                 "Physical dependency `{dep}` from module `{}` (component `{}`) to module `{}` (component `{}`) joins components that no logical interface connects.",
                 name_of(a),
-                list(&oa),
+                list(oa),
                 name_of(b),
-                list(&ob)
+                list(ob)
             ),
         ));
     }
@@ -1082,6 +1119,42 @@ mod arch_tests {
             &[("m1", "m2")],
             &allocs,
         );
+        assert_eq!(of(&f, CODE_VIOLATION).len(), 1, "{f:?}");
+    }
+    #[test]
+    fn protocol_match_reads_only_the_metadata_type() {
+        assert!(metadata_type_is_protocol("@Protocol;"));
+        assert!(metadata_type_is_protocol("@P::Protocol { }"));
+        assert!(metadata_type_is_protocol(
+            "metadata m : Physical::Protocol;"
+        ));
+        assert!(!metadata_type_is_protocol("@ProtocolX;"));
+        assert!(!metadata_type_is_protocol(
+            "@Note { doc /* uses a Protocol */ }"
+        ));
+        assert!(!metadata_type_is_protocol("@Protocols::Other;"));
+    }
+
+    #[test]
+    fn edge_between_a_component_and_its_descendant_is_internal() {
+        let m = "package P {
+            action def Sys;
+            part def Leaf;
+            part def Root { perform action s : Sys; part l : Leaf; }
+        }";
+        let allocs = [("P::Sys", "mr"), ("P::Leaf", "ml")];
+        let f = run(m, &["mr", "ml"], &[("mr", "ml"), ("ml", "mr")], &allocs);
+        assert!(of(&f, CODE_VIOLATION).is_empty(), "{f:?}");
+    }
+
+    #[test]
+    fn unresolved_end_segment_does_not_fall_back_to_the_ancestor() {
+        let m = "package P {
+            part def A; part def B; part def S { part a : A; }
+            part def Root { part s : S; part b : B; interface i connect s.missing to b; }
+        }";
+        let allocs = [("P::A", "ma"), ("P::B", "mb")];
+        let f = run(m, &["ma", "mb"], &[("ma", "mb")], &allocs);
         assert_eq!(of(&f, CODE_VIOLATION).len(), 1, "{f:?}");
     }
 }
