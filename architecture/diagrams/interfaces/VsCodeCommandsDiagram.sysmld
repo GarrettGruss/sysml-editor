@@ -3,7 +3,8 @@
   "kind": "general",
   "root": "SysMLEditorVsCode",
   "sources": [
-    "logical/interfaces/vscode.sysml"
+    "logical/interfaces/vscode.sysml",
+    "logical/structure/extension-host.sysml"
   ],
   "nodes": [
     {
@@ -11,17 +12,16 @@
       "ref": "SysMLEditorVsCode",
       "x": 20,
       "y": 20,
-      "w": 444,
-      "h": 1116
+      "w": 260,
+      "h": 82
     },
     {
       "id": "n2",
-      "ref": "SysMLEditorVsCode::VsCodeDiagramCommands",
-      "x": 30,
-      "y": 88,
-      "w": 384,
-      "h": 1018,
-      "parent": "n1"
+      "ref": "StructureExtensionHost::DiagramCommandBinding",
+      "x": 320,
+      "y": 20,
+      "w": 501,
+      "h": 1184
     }
   ],
   "edges": [],

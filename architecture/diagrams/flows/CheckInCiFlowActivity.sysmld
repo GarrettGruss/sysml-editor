@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowHeadlessCheckCi::CheckInCiFlow::workflow::stepRunChecks",
+  "sources": [
+    "logical/flows/headless-check-ci.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::workflow::stepRunChecks",
+      "x": 20,
+      "y": 156,
+      "w": 200,
+      "h": 46,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::frontEnd::stepRun",
+      "x": 40,
+      "y": 272,
+      "w": 161,
+      "h": 94,
+      "style": {
+        "fill": "lightgreen"
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::backend::stepSelect",
+      "x": 32,
+      "y": 436,
+      "w": 177,
+      "h": 94,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::inspect::stepCheck",
+      "x": 261,
+      "y": 20,
+      "w": 266,
+      "h": 182,
+      "style": {
+        "fill": "pink"
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::manifest::stepLoadProject",
+      "x": 297,
+      "y": 272,
+      "w": 195,
+      "h": 94,
+      "style": {
+        "fill": "plum"
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::checker::stepCheckModel",
+      "x": 568,
+      "y": 64,
+      "w": 197,
+      "h": 94,
+      "style": {
+        "fill": "paleturquoise"
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::ids::stepReconcile",
+      "x": 573,
+      "y": 272,
+      "w": 187,
+      "h": 94,
+      "style": {
+        "fill": "lightsalmon"
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::envelope::stepWrite",
+      "x": 582,
+      "y": 436,
+      "w": 169,
+      "h": 94,
+      "style": {
+        "fill": "lightgray"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowHeadlessCheckCi::CheckInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "workflow.stepRunChecks",
+          "frontEnd.stepRun"
+        ]
+      },
+      "source": "n1",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "FlowHeadlessCheckCi::CheckInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "frontEnd.stepRun",
+          "backend.stepSelect"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowHeadlessCheckCi::CheckInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "backend.stepSelect",
+          "inspect.stepCheck"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowHeadlessCheckCi::CheckInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "inspect.stepCheck",
+          "manifest.stepLoadProject"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowHeadlessCheckCi::CheckInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "manifest.stepLoadProject",
+          "checker.stepCheckModel"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowHeadlessCheckCi::CheckInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "checker.stepCheckModel",
+          "ids.stepReconcile"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowHeadlessCheckCi::CheckInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "ids.stepReconcile",
+          "envelope.stepWrite"
+        ]
+      },
+      "source": "n7",
+      "target": "n8"
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "title": "CheckInCi activity"
+  },
+  "banner": "lightblue=workflow; lightgreen=frontEnd; khaki=backend; pink=inspect; plum=manifest; paleturquoise=checker; lightsalmon=ids; lightgray=envelope",
+  "style": {
+    "layoutDirection": "down"
+  }
+}

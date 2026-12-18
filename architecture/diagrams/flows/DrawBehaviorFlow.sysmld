@@ -13,25 +13,31 @@
     {
       "id": "n10",
       "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::planner",
-      "x": 1994,
+      "x": 2276,
       "w": 212
     },
     {
       "id": "n11",
       "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::modelHost",
-      "x": 2276,
+      "x": 2558,
       "w": 212
     },
     {
       "id": "n12",
       "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::vscode",
-      "x": 2558,
+      "x": 3122,
       "w": 212
     },
     {
       "id": "n13",
-      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::diagramWebview",
+      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::files",
       "x": 2840,
+      "w": 212
+    },
+    {
+      "id": "n14",
+      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::diagramWebview",
+      "x": 3404,
       "w": 212
     },
     {
@@ -55,31 +61,31 @@
     {
       "id": "n5",
       "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::renderer",
-      "x": 3122,
+      "x": 866,
       "w": 212
     },
     {
       "id": "n6",
       "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::'interaction'",
-      "x": 866,
+      "x": 1148,
       "w": 212
     },
     {
       "id": "n7",
       "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::host",
-      "x": 1148,
+      "x": 1430,
       "w": 212
     },
     {
       "id": "n8",
       "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::router",
-      "x": 1430,
+      "x": 1712,
       "w": 212
     },
     {
       "id": "n9",
       "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::planService",
-      "x": 1712,
+      "x": 1994,
       "w": 212
     }
   ],
@@ -91,46 +97,94 @@
       "target": "n3"
     },
     {
-      "id": "e2",
-      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgRender",
-      "source": "n3",
-      "target": "n4"
-    },
-    {
-      "id": "e3",
-      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgConnectNew",
-      "source": "n6",
-      "target": "n3"
-    },
-    {
-      "id": "e4",
-      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgModelPlan",
-      "source": "n7",
-      "target": "n8"
-    },
-    {
-      "id": "e5",
+      "id": "e10",
       "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgBehaviorOps",
       "source": "n9",
       "target": "n10"
     },
     {
-      "id": "e6",
+      "id": "e11",
       "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgEditPlan",
       "source": "n10",
       "target": "n11"
     },
     {
-      "id": "e7",
+      "id": "e12",
+      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgSavedText",
+      "source": "n11",
+      "target": "n13"
+    },
+    {
+      "id": "e13",
       "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgModelChanged",
       "source": "n8",
       "target": "n7"
     },
     {
-      "id": "e8",
+      "id": "e14",
+      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgRefresh",
+      "source": "n7",
+      "target": "n3"
+    },
+    {
+      "id": "e15",
       "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgRenderAgain",
       "source": "n3",
       "target": "n4"
+    },
+    {
+      "id": "e16",
+      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgSceneAgain",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgNewDiagramFile",
+      "source": "n3",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgRender",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgScene",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgGesture",
+      "source": "n2",
+      "target": "n6"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgConnectNew",
+      "source": "n6",
+      "target": "n3"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgIntent",
+      "source": "n3",
+      "target": "n7"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgModelPlan",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e9",
+      "ref": "FlowBehaviorDiagrams::DrawBehaviorFlow::msgPlanIntent",
+      "source": "n8",
+      "target": "n9"
     }
   ],
   "style": {

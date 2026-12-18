@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowRelease::ReleaseVersionFlow::checks::stepChecks",
+  "sources": [
+    "logical/flows/release.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowRelease::ReleaseVersionFlow::checks::stepChecks",
+      "x": 29,
+      "y": 20,
+      "w": 177,
+      "h": 46,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "FlowRelease::ReleaseVersionFlow::bundler::stepBundle",
+      "x": 20,
+      "y": 136,
+      "w": 195,
+      "h": 46,
+      "style": {
+        "fill": "lightgreen"
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "FlowRelease::ReleaseVersionFlow::release::stepPublish",
+      "x": 24,
+      "y": 252,
+      "w": 188,
+      "h": 46,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "FlowRelease::ReleaseVersionFlow::gallery::stepGallery",
+      "x": 34,
+      "y": 368,
+      "w": 167,
+      "h": 46,
+      "style": {
+        "fill": "pink"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowRelease::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "checks.stepChecks",
+          "bundler.stepBundle"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 118,
+          "y": 66
+        },
+        {
+          "x": 118,
+          "y": 136
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "FlowRelease::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "bundler.stepBundle",
+          "release.stepPublish"
+        ]
+      },
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 118,
+          "y": 182
+        },
+        {
+          "x": 118,
+          "y": 252
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowRelease::ReleaseVersionFlow",
+        "kind": "succession",
+        "ends": [
+          "release.stepPublish",
+          "gallery.stepGallery"
+        ]
+      },
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 118,
+          "y": 298
+        },
+        {
+          "x": 118,
+          "y": 368
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "title": "ReleaseVersion activity"
+  },
+  "banner": "lightblue=checks; lightgreen=bundler; khaki=release; pink=gallery",
+  "style": {
+    "layoutDirection": "down"
+  }
+}

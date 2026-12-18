@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDodaf::DescribeWithDodafFlow::generator::stepAddLibrary",
+  "sources": [
+    "logical/flows/dodaf.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDodaf::DescribeWithDodafFlow::generator::stepAddLibrary",
+      "x": 20,
+      "y": 64,
+      "w": 387,
+      "h": 72,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDodaf::DescribeWithDodafFlow::generator::stepCopyLibrary",
+      "x": 91,
+      "y": 406,
+      "w": 245,
+      "h": 46,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDodaf::DescribeWithDodafFlow::generator::stepPlan",
+      "x": 122,
+      "y": 886,
+      "w": 183,
+      "h": 94,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDodaf::DescribeWithDodafFlow::generator::stepGenerateCommand",
+      "x": 448,
+      "y": 20,
+      "w": 422,
+      "h": 116,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDodaf::DescribeWithDodafFlow::generator::stepGenerateTool",
+      "x": 475,
+      "y": 206,
+      "w": 368,
+      "h": 446,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDodaf::DescribeWithDodafFlow::generator::stepGenerate",
+      "x": 929,
+      "y": 31,
+      "w": 201,
+      "h": 94,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDodaf::DescribeWithDodafFlow::resolver::stepValidateTags",
+      "x": 110,
+      "y": 722,
+      "w": 208,
+      "h": 94,
+      "style": {
+        "fill": "lightgreen"
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDodaf::DescribeWithDodafFlow::serializer::stepWriteDiagrams",
+      "x": 911,
+      "y": 206,
+      "w": 237,
+      "h": 94,
+      "style": {
+        "fill": "khaki"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDodaf::DescribeWithDodafFlow",
+        "kind": "succession",
+        "ends": [
+          "generator.stepAddLibrary",
+          "generator.stepCopyLibrary"
+        ]
+      },
+      "source": "n1",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "FlowDodaf::DescribeWithDodafFlow",
+        "kind": "succession",
+        "ends": [
+          "generator.stepCopyLibrary",
+          "resolver.stepValidateTags"
+        ]
+      },
+      "source": "n2",
+      "target": "n7"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowDodaf::DescribeWithDodafFlow",
+        "kind": "succession",
+        "ends": [
+          "resolver.stepValidateTags",
+          "generator.stepPlan"
+        ]
+      },
+      "source": "n7",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowDodaf::DescribeWithDodafFlow",
+        "kind": "succession",
+        "ends": [
+          "generator.stepPlan",
+          "generator.stepGenerateCommand"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowDodaf::DescribeWithDodafFlow",
+        "kind": "succession",
+        "ends": [
+          "generator.stepGenerateCommand",
+          "generator.stepGenerateTool"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowDodaf::DescribeWithDodafFlow",
+        "kind": "succession",
+        "ends": [
+          "generator.stepGenerateTool",
+          "generator.stepGenerate"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowDodaf::DescribeWithDodafFlow",
+        "kind": "succession",
+        "ends": [
+          "generator.stepGenerate",
+          "serializer.stepWriteDiagrams"
+        ]
+      },
+      "source": "n6",
+      "target": "n8"
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "title": "DescribeWithDodaf activity"
+  },
+  "banner": "lightblue=generator; lightgreen=resolver; khaki=serializer",
+  "style": {
+    "layoutDirection": "down"
+  }
+}

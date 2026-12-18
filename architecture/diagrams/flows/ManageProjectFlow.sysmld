@@ -13,7 +13,7 @@
     {
       "id": "n10",
       "ref": "FlowProjectManifest::ManageProjectFlow::cli",
-      "x": 2106,
+      "x": 2668,
       "w": 274
     },
     {
@@ -25,43 +25,43 @@
     {
       "id": "n3",
       "ref": "FlowProjectManifest::ManageProjectFlow::files",
-      "x": 1212,
+      "x": 1675,
       "w": 274
     },
     {
       "id": "n4",
       "ref": "FlowProjectManifest::ManageProjectFlow::host",
-      "x": 318,
+      "x": 351,
       "w": 274
     },
     {
       "id": "n5",
       "ref": "FlowProjectManifest::ManageProjectFlow::frontEnd",
-      "x": 616,
+      "x": 682,
       "w": 274
     },
     {
       "id": "n6",
       "ref": "FlowProjectManifest::ManageProjectFlow::project",
-      "x": 2404,
+      "x": 1013,
       "w": 274
     },
     {
       "id": "n7",
       "ref": "FlowProjectManifest::ManageProjectFlow::manifest",
-      "x": 914,
+      "x": 1344,
       "w": 274
     },
     {
       "id": "n8",
       "ref": "FlowProjectManifest::ManageProjectFlow::archive",
-      "x": 1510,
+      "x": 2006,
       "w": 274
     },
     {
       "id": "n9",
       "ref": "FlowProjectManifest::ManageProjectFlow::envelope",
-      "x": 1808,
+      "x": 2337,
       "w": 274
     }
   ],
@@ -73,40 +73,130 @@
       "target": "n4"
     },
     {
+      "id": "e10",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgLockRequest",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e11",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgLockFile",
+      "source": "n7",
+      "target": "n3"
+    },
+    {
+      "id": "e12",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgSyncCommand",
+      "source": "n2",
+      "target": "n6"
+    },
+    {
+      "id": "e13",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgSyncRequest",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e14",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgSyncedLockFile",
+      "source": "n7",
+      "target": "n3"
+    },
+    {
+      "id": "e15",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgExportCommand",
+      "source": "n2",
+      "target": "n6"
+    },
+    {
+      "id": "e16",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgExportRequest",
+      "source": "n6",
+      "target": "n8"
+    },
+    {
+      "id": "e17",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgArchiveFile",
+      "source": "n8",
+      "target": "n3"
+    },
+    {
+      "id": "e18",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgImportCommand",
+      "source": "n2",
+      "target": "n6"
+    },
+    {
+      "id": "e19",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgImportRequest",
+      "source": "n6",
+      "target": "n8"
+    },
+    {
       "id": "e2",
       "ref": "FlowProjectManifest::ManageProjectFlow::msgSpawnInit",
       "source": "n4",
       "target": "n5"
     },
     {
-      "id": "e3",
-      "ref": "FlowProjectManifest::ManageProjectFlow::msgManifestFile",
-      "source": "n7",
-      "target": "n3"
-    },
-    {
-      "id": "e4",
-      "ref": "FlowProjectManifest::ManageProjectFlow::msgLockFile",
-      "source": "n7",
-      "target": "n3"
-    },
-    {
-      "id": "e5",
-      "ref": "FlowProjectManifest::ManageProjectFlow::msgArchiveFile",
-      "source": "n8",
-      "target": "n3"
-    },
-    {
-      "id": "e6",
+      "id": "e20",
       "ref": "FlowProjectManifest::ManageProjectFlow::msgImportedFiles",
       "source": "n8",
       "target": "n3"
     },
     {
-      "id": "e7",
+      "id": "e21",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgImportOutcome",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e22",
       "ref": "FlowProjectManifest::ManageProjectFlow::msgResult",
       "source": "n9",
       "target": "n2"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgInitDispatch",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgInitRequest",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgManifestFile",
+      "source": "n7",
+      "target": "n3"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgAddCommand",
+      "source": "n2",
+      "target": "n6"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgAddDependency",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgAddedManifest",
+      "source": "n7",
+      "target": "n3"
+    },
+    {
+      "id": "e9",
+      "ref": "FlowProjectManifest::ManageProjectFlow::msgLockCommand",
+      "source": "n2",
+      "target": "n6"
     }
   ],
   "style": {

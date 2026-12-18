@@ -12,95 +12,86 @@
       "x": 20,
       "y": 20,
       "w": 2172,
-      "h": 866
+      "h": 800
     },
     {
       "id": "n10",
-      "ref": "SysMLEditorComponents::ExtensionHost::serverModelClient",
-      "x": 1084,
-      "y": 810,
-      "w": 386,
-      "h": 46,
-      "parent": "n1"
-    },
-    {
-      "id": "n11",
       "ref": "SysMLEditorComponents::ExtensionHost::planClient",
       "x": 468,
-      "y": 375,
+      "y": 309,
       "w": 293,
       "h": 46,
       "parent": "n1"
     },
     {
-      "id": "n12",
+      "id": "n11",
       "ref": "SysMLEditorComponents::ExtensionHost::toolRouter",
       "x": 1776,
-      "y": 491,
+      "y": 425,
       "w": 300,
       "h": 46,
       "parent": "n1"
     },
     {
-      "id": "n13",
+      "id": "n12",
       "ref": "SysMLEditorComponents::ExtensionHost::reverseRequestHandler",
       "x": 1510,
-      "y": 810,
+      "y": 744,
       "w": 450,
       "h": 46,
       "parent": "n1"
     },
     {
       "id": "n4",
-      "ref": "SysMLEditorComponents::ExtensionHost::projectCommands",
-      "x": 30,
-      "y": 106,
-      "w": 413,
-      "h": 46,
-      "parent": "n1"
-    },
-    {
-      "id": "n5",
       "ref": "SysMLEditorComponents::ExtensionHost::activation",
       "x": 221,
-      "y": 172,
+      "y": 106,
       "w": 291,
       "h": 46,
       "parent": "n1"
     },
     {
-      "id": "n6",
+      "id": "n5",
       "ref": "SysMLEditorComponents::ExtensionHost::coreSelector",
       "x": 720,
-      "y": 810,
+      "y": 744,
       "w": 324,
       "h": 46,
       "parent": "n1"
     },
     {
-      "id": "n7",
+      "id": "n6",
       "ref": "SysMLEditorComponents::ExtensionHost::compareMode",
       "x": 87,
-      "y": 375,
+      "y": 309,
       "w": 341,
       "h": 46,
       "parent": "n1"
     },
     {
-      "id": "n8",
+      "id": "n7",
       "ref": "SysMLEditorComponents::ExtensionHost::serverSupervisor",
       "x": 788,
-      "y": 607,
+      "y": 541,
       "w": 375,
       "h": 46,
       "parent": "n1"
     },
     {
-      "id": "n9",
+      "id": "n8",
       "ref": "SysMLEditorComponents::ExtensionHost::projectSupport",
       "x": 801,
-      "y": 375,
+      "y": 309,
       "w": 349,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::ExtensionHost::serverModelClient",
+      "x": 1084,
+      "y": 744,
+      "w": 386,
       "h": 46,
       "parent": "n1"
     }
@@ -109,352 +100,352 @@
     {
       "id": "e20",
       "ref": "SysMLEditorComponents::ExtensionHost::activationToCompareMode",
-      "source": "n5",
-      "target": "n7",
+      "source": "n4",
+      "target": "n6",
       "points": [
         {
           "x": 278,
-          "y": 238
+          "y": 172
         },
         {
           "x": 278,
-          "y": 395
+          "y": 329
         }
       ]
     },
     {
       "id": "e21",
       "ref": "SysMLEditorComponents::ExtensionHost::activationToPlanClient",
-      "source": "n5",
-      "target": "n11",
+      "source": "n4",
+      "target": "n10",
       "points": [
         {
           "x": 314,
-          "y": 238
+          "y": 172
         },
         {
           "x": 314,
-          "y": 298
+          "y": 232
         },
         {
           "x": 635,
-          "y": 298
+          "y": 232
         },
         {
           "x": 635,
-          "y": 395
+          "y": 329
         }
       ]
     },
     {
       "id": "e22",
       "ref": "SysMLEditorComponents::ExtensionHost::activationToProjectSupport",
-      "source": "n5",
-      "target": "n9",
+      "source": "n4",
+      "target": "n8",
       "points": [
         {
           "x": 351,
-          "y": 238
+          "y": 172
         },
         {
           "x": 351,
-          "y": 288
+          "y": 222
         },
         {
           "x": 996,
-          "y": 288
+          "y": 222
         },
         {
           "x": 996,
-          "y": 395
+          "y": 329
         }
       ]
     },
     {
       "id": "e23",
       "ref": "SysMLEditorComponents::ExtensionHost::activationToReverseRequestHandler",
-      "source": "n5",
-      "target": "n13",
+      "source": "n4",
+      "target": "n12",
       "points": [
         {
           "x": 460,
-          "y": 238
+          "y": 172
         },
         {
           "x": 460,
-          "y": 258
+          "y": 192
         },
         {
           "x": 1755,
-          "y": 258
+          "y": 192
         },
         {
           "x": 1755,
-          "y": 830
+          "y": 764
         }
       ]
     },
     {
       "id": "e24",
       "ref": "SysMLEditorComponents::ExtensionHost::activationToServerModelClient",
-      "source": "n5",
-      "target": "n10",
+      "source": "n4",
+      "target": "n9",
       "points": [
         {
           "x": 423,
-          "y": 238
+          "y": 172
         },
         {
           "x": 423,
-          "y": 268
+          "y": 202
         },
         {
           "x": 1516,
-          "y": 268
+          "y": 202
         },
         {
           "x": 1516,
-          "y": 770
+          "y": 704
         },
         {
           "x": 1394,
-          "y": 770
+          "y": 704
         },
         {
           "x": 1394,
-          "y": 830
+          "y": 764
         }
       ]
     },
     {
       "id": "e25",
       "ref": "SysMLEditorComponents::ExtensionHost::activationToServerSupervisor",
-      "source": "n5",
-      "target": "n8",
+      "source": "n4",
+      "target": "n7",
       "points": [
         {
           "x": 387,
-          "y": 238
+          "y": 172
         },
         {
           "x": 387,
-          "y": 278
+          "y": 212
         },
         {
           "x": 1355,
-          "y": 278
+          "y": 212
         },
         {
           "x": 1355,
-          "y": 567
+          "y": 501
         },
         {
           "x": 1090,
-          "y": 567
+          "y": 501
         },
         {
           "x": 1090,
-          "y": 627
+          "y": 561
         }
       ]
     },
     {
       "id": "e26",
       "ref": "SysMLEditorComponents::ExtensionHost::activationToToolRouter",
-      "source": "n5",
-      "target": "n12",
+      "source": "n4",
+      "target": "n11",
       "points": [
         {
           "x": 496,
-          "y": 238
+          "y": 172
         },
         {
           "x": 496,
-          "y": 248
+          "y": 182
         },
         {
           "x": 1946,
-          "y": 248
+          "y": 182
         },
         {
           "x": 1946,
-          "y": 511
+          "y": 445
         }
       ]
     },
     {
       "id": "e27",
       "ref": "SysMLEditorComponents::ExtensionHost::compareModeToServerModelClient",
-      "source": "n7",
-      "target": "n10",
+      "source": "n6",
+      "target": "n9",
       "points": [
         {
           "x": 221,
-          "y": 441
+          "y": 375
         },
         {
           "x": 221,
-          "y": 683
+          "y": 617
         },
         {
           "x": 913,
-          "y": 683
+          "y": 617
         },
         {
           "x": 913,
-          "y": 770
+          "y": 704
         },
         {
           "x": 1201,
-          "y": 770
+          "y": 704
         },
         {
           "x": 1201,
-          "y": 830
+          "y": 764
         }
       ]
     },
     {
       "id": "e28",
       "ref": "SysMLEditorComponents::ExtensionHost::compareModeToServerSupervisor",
-      "source": "n7",
-      "target": "n8",
+      "source": "n6",
+      "target": "n7",
       "points": [
         {
           "x": 335,
-          "y": 441
+          "y": 375
         },
         {
           "x": 335,
-          "y": 451
+          "y": 385
         },
         {
           "x": 398,
-          "y": 451
+          "y": 385
         },
         {
           "x": 398,
-          "y": 567
+          "y": 501
         },
         {
           "x": 902,
-          "y": 567
+          "y": 501
         },
         {
           "x": 902,
-          "y": 627
+          "y": 561
         }
       ]
     },
     {
       "id": "e29",
       "ref": "SysMLEditorComponents::ExtensionHost::serverSupervisorToCoreSelector",
-      "source": "n8",
-      "target": "n6",
+      "source": "n7",
+      "target": "n5",
       "points": [
         {
           "x": 902,
-          "y": 673
+          "y": 607
         },
         {
           "x": 902,
-          "y": 830
+          "y": 764
         }
       ]
     },
     {
       "id": "e30",
       "ref": "SysMLEditorComponents::ExtensionHost::projectSupportToServerSupervisor",
-      "source": "n9",
-      "target": "n8",
+      "source": "n8",
+      "target": "n7",
       "points": [
         {
           "x": 996,
-          "y": 441
+          "y": 375
         },
         {
           "x": 996,
-          "y": 627
+          "y": 561
         }
       ]
     },
     {
       "id": "e31",
       "ref": "SysMLEditorComponents::ExtensionHost::serverSupervisorToReverseRequestHandler",
-      "source": "n8",
-      "target": "n13",
+      "source": "n7",
+      "target": "n12",
       "points": [
         {
           "x": 1090,
-          "y": 673
+          "y": 607
         },
         {
           "x": 1090,
-          "y": 683
+          "y": 617
         },
         {
           "x": 1737,
-          "y": 683
+          "y": 617
         },
         {
           "x": 1737,
-          "y": 770
+          "y": 704
         },
         {
           "x": 1643,
-          "y": 770
+          "y": 704
         },
         {
           "x": 1643,
-          "y": 830
+          "y": 764
         }
       ]
     },
     {
       "id": "e32",
       "ref": "SysMLEditorComponents::ExtensionHost::toolRouterToReverseRequestHandler",
-      "source": "n12",
-      "target": "n13",
+      "source": "n11",
+      "target": "n12",
       "points": [
         {
           "x": 1946,
-          "y": 557
+          "y": 491
         },
         {
           "x": 1946,
-          "y": 770
+          "y": 704
         },
         {
           "x": 1868,
-          "y": 770
+          "y": 704
         },
         {
           "x": 1868,
-          "y": 830
+          "y": 764
         }
       ]
     },
     {
       "id": "e33",
       "ref": "SysMLEditorComponents::ExtensionHost::serverSupervisorToServerModelClient",
-      "source": "n8",
-      "target": "n10",
+      "source": "n7",
+      "target": "n9",
       "points": [
         {
           "x": 996,
-          "y": 673
+          "y": 607
         },
         {
           "x": 996,
-          "y": 693
+          "y": 627
         },
         {
           "x": 1297,
-          "y": 693
+          "y": 627
         },
         {
           "x": 1297,
-          "y": 830
+          "y": 764
         }
       ]
     }

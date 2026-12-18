@@ -12,40 +12,31 @@
       "x": 20,
       "y": 20,
       "w": 865,
-      "h": 497
+      "h": 431
     },
     {
       "id": "n10",
-      "ref": "SysMLEditorComponents::UiDriver::fromModelHost",
+      "ref": "SysMLEditorComponents::UiDriver::fromRequirementsWebview",
       "x": -7,
-      "y": 134,
+      "y": 126,
       "w": 14,
       "h": 14,
       "parent": "n1"
     },
     {
       "id": "n11",
-      "ref": "SysMLEditorComponents::UiDriver::fromRequirementsWebview",
+      "ref": "SysMLEditorComponents::UiDriver::toTypeScriptCore",
       "x": -7,
-      "y": 178,
+      "y": 163,
       "w": 14,
       "h": 14,
       "parent": "n1"
     },
     {
       "id": "n12",
-      "ref": "SysMLEditorComponents::UiDriver::toTypeScriptCore",
-      "x": -7,
-      "y": 223,
-      "w": 14,
-      "h": 14,
-      "parent": "n1"
-    },
-    {
-      "id": "n13",
       "ref": "SysMLEditorComponents::UiDriver::toModelTree",
       "x": -7,
-      "y": 267,
+      "y": 201,
       "w": 14,
       "h": 14,
       "parent": "n1"
@@ -54,70 +45,70 @@
       "id": "n2",
       "ref": "SysMLEditorComponents::UiDriver::vscodeApi",
       "x": -7,
-      "y": 312,
+      "y": 238,
       "w": 14,
       "h": 14,
       "parent": "n1"
     },
     {
       "id": "n3",
-      "ref": "SysMLEditorComponents::UiDriver::uiTools",
-      "x": 226,
-      "y": 106,
-      "w": 245,
-      "h": 46,
-      "parent": "n1"
-    },
-    {
-      "id": "n4",
       "ref": "SysMLEditorComponents::UiDriver::uiCommandRunner",
       "x": 230,
-      "y": 238,
+      "y": 172,
       "w": 401,
       "h": 46,
       "parent": "n1"
     },
     {
-      "id": "n5",
+      "id": "n4",
       "ref": "SysMLEditorComponents::UiDriver::userActionRecorder",
       "x": 226,
-      "y": 441,
+      "y": 375,
       "w": 409,
       "h": 46,
       "parent": "n1"
     },
     {
-      "id": "n6",
+      "id": "n5",
       "ref": "SysMLEditorComponents::UiDriver::gestureReplayer",
       "x": 226,
-      "y": 172,
+      "y": 106,
       "w": 367,
       "h": 46,
       "parent": "n1"
     },
     {
-      "id": "n7",
+      "id": "n6",
       "ref": "SysMLEditorComponents::UiDriver::fromDiagramHost",
       "x": -7,
-      "y": 356,
+      "y": 275,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::UiDriver::fromDodafGenerator",
+      "x": -7,
+      "y": 312,
       "w": 14,
       "h": 14,
       "parent": "n1"
     },
     {
       "id": "n8",
-      "ref": "SysMLEditorComponents::UiDriver::fromDodafGenerator",
+      "ref": "SysMLEditorComponents::UiDriver::fromHost",
       "x": -7,
-      "y": 401,
+      "y": 350,
       "w": 14,
       "h": 14,
       "parent": "n1"
     },
     {
       "id": "n9",
-      "ref": "SysMLEditorComponents::UiDriver::fromHost",
+      "ref": "SysMLEditorComponents::UiDriver::fromModelHost",
       "x": -7,
-      "y": 445,
+      "y": 387,
       "w": 14,
       "h": 14,
       "parent": "n1"
@@ -134,8 +125,8 @@
           "gestureReplayer.fromDiagramHost"
         ]
       },
-      "source": "n7",
-      "target": "n6"
+      "source": "n6",
+      "target": "n5"
     },
     {
       "id": "e10",
@@ -147,8 +138,8 @@
           "uiCommandRunner.toModelTree"
         ]
       },
-      "source": "n13",
-      "target": "n4"
+      "source": "n12",
+      "target": "n3"
     },
     {
       "id": "e11",
@@ -161,21 +152,21 @@
         ]
       },
       "source": "n2",
-      "target": "n4"
+      "target": "n3"
     },
     {
       "id": "e12",
       "ref": "SysMLEditorComponents::UiDriver::uiCommandRunnerToUserActionRecorder",
-      "source": "n4",
-      "target": "n5",
+      "source": "n3",
+      "target": "n4",
       "points": [
         {
           "x": 451,
-          "y": 304
+          "y": 238
         },
         {
           "x": 451,
-          "y": 461
+          "y": 395
         }
       ]
     },
@@ -189,8 +180,8 @@
           "userActionRecorder.fromDiagramHost"
         ]
       },
-      "source": "n7",
-      "target": "n5"
+      "source": "n6",
+      "target": "n4"
     },
     {
       "id": "e3",
@@ -202,8 +193,8 @@
           "userActionRecorder.fromDodafGenerator"
         ]
       },
-      "source": "n8",
-      "target": "n5"
+      "source": "n7",
+      "target": "n4"
     },
     {
       "id": "e4",
@@ -215,8 +206,8 @@
           "uiCommandRunner.fromHost"
         ]
       },
-      "source": "n9",
-      "target": "n4"
+      "source": "n8",
+      "target": "n3"
     },
     {
       "id": "e5",
@@ -228,8 +219,8 @@
           "userActionRecorder.fromHost"
         ]
       },
-      "source": "n9",
-      "target": "n5"
+      "source": "n8",
+      "target": "n4"
     },
     {
       "id": "e6",
@@ -241,8 +232,8 @@
           "userActionRecorder.fromModelHost"
         ]
       },
-      "source": "n10",
-      "target": "n5"
+      "source": "n9",
+      "target": "n4"
     },
     {
       "id": "e7",
@@ -254,8 +245,8 @@
           "gestureReplayer.fromRequirementsWebview"
         ]
       },
-      "source": "n11",
-      "target": "n6"
+      "source": "n10",
+      "target": "n5"
     },
     {
       "id": "e8",
@@ -267,8 +258,8 @@
           "userActionRecorder.fromRequirementsWebview"
         ]
       },
-      "source": "n11",
-      "target": "n5"
+      "source": "n10",
+      "target": "n4"
     },
     {
       "id": "e9",
@@ -280,8 +271,8 @@
           "uiCommandRunner.toTypeScriptCore"
         ]
       },
-      "source": "n12",
-      "target": "n4"
+      "source": "n11",
+      "target": "n3"
     }
   ],
   "style": {

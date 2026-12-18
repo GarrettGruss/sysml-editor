@@ -1,0 +1,367 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowProjectManifest::ManageProjectFlow::host::stepInitCommand",
+  "sources": [
+    "logical/flows/project-manifest.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowProjectManifest::ManageProjectFlow::host::stepInitCommand",
+      "x": 20,
+      "y": 64,
+      "w": 360,
+      "h": 138,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n10",
+      "ref": "FlowProjectManifest::ManageProjectFlow::manifest::stepResolveAdd",
+      "x": 423,
+      "y": 272,
+      "w": 253,
+      "h": 94,
+      "style": {
+        "fill": "pink"
+      }
+    },
+    {
+      "id": "n11",
+      "ref": "FlowProjectManifest::ManageProjectFlow::manifest::stepResolveLock",
+      "x": 421,
+      "y": 710,
+      "w": 257,
+      "h": 94,
+      "style": {
+        "fill": "pink"
+      }
+    },
+    {
+      "id": "n12",
+      "ref": "FlowProjectManifest::ManageProjectFlow::manifest::stepResolveSync",
+      "x": 725,
+      "y": 272,
+      "w": 258,
+      "h": 94,
+      "style": {
+        "fill": "pink"
+      }
+    },
+    {
+      "id": "n13",
+      "ref": "FlowProjectManifest::ManageProjectFlow::archive::stepExportArchive",
+      "x": 744,
+      "y": 710,
+      "w": 220,
+      "h": 94,
+      "style": {
+        "fill": "plum"
+      }
+    },
+    {
+      "id": "n14",
+      "ref": "FlowProjectManifest::ManageProjectFlow::archive::stepImportArchive",
+      "x": 1056,
+      "y": 272,
+      "w": 219,
+      "h": 94,
+      "style": {
+        "fill": "plum"
+      }
+    },
+    {
+      "id": "n15",
+      "ref": "FlowProjectManifest::ManageProjectFlow::envelope::stepWrite",
+      "x": 1081,
+      "y": 436,
+      "w": 169,
+      "h": 94,
+      "style": {
+        "fill": "paleturquoise"
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "FlowProjectManifest::ManageProjectFlow::frontEnd::stepRun",
+      "x": 120,
+      "y": 272,
+      "w": 161,
+      "h": 94,
+      "style": {
+        "fill": "lightgreen"
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "FlowProjectManifest::ManageProjectFlow::project::stepInit",
+      "x": 84,
+      "y": 436,
+      "w": 232,
+      "h": 204,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "FlowProjectManifest::ManageProjectFlow::project::stepAdd",
+      "x": 430,
+      "y": 20,
+      "w": 240,
+      "h": 182,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "FlowProjectManifest::ManageProjectFlow::project::stepLock",
+      "x": 426,
+      "y": 458,
+      "w": 248,
+      "h": 160,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "FlowProjectManifest::ManageProjectFlow::project::stepSync",
+      "x": 728,
+      "y": 31,
+      "w": 252,
+      "h": 160,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "FlowProjectManifest::ManageProjectFlow::project::stepExport",
+      "x": 719,
+      "y": 436,
+      "w": 270,
+      "h": 204,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "FlowProjectManifest::ManageProjectFlow::project::stepImport",
+      "x": 1030,
+      "y": 31,
+      "w": 270,
+      "h": 160,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "FlowProjectManifest::ManageProjectFlow::manifest::stepInitProject",
+      "x": 114,
+      "y": 710,
+      "w": 173,
+      "h": 94,
+      "style": {
+        "fill": "pink"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowProjectManifest::ManageProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "host.stepInitCommand",
+          "frontEnd.stepRun"
+        ]
+      },
+      "source": "n1",
+      "target": "n2"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowProjectManifest::ManageProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "manifest.stepResolveSync",
+          "project.stepExport"
+        ]
+      },
+      "source": "n12",
+      "target": "n7"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowProjectManifest::ManageProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "project.stepExport",
+          "archive.stepExportArchive"
+        ]
+      },
+      "source": "n7",
+      "target": "n13"
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowProjectManifest::ManageProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "archive.stepExportArchive",
+          "project.stepImport"
+        ]
+      },
+      "source": "n13",
+      "target": "n8"
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowProjectManifest::ManageProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "project.stepImport",
+          "archive.stepImportArchive"
+        ]
+      },
+      "source": "n8",
+      "target": "n14"
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowProjectManifest::ManageProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "archive.stepImportArchive",
+          "envelope.stepWrite"
+        ]
+      },
+      "source": "n14",
+      "target": "n15"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "FlowProjectManifest::ManageProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "frontEnd.stepRun",
+          "project.stepInit"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowProjectManifest::ManageProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "project.stepInit",
+          "manifest.stepInitProject"
+        ]
+      },
+      "source": "n3",
+      "target": "n9"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowProjectManifest::ManageProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "manifest.stepInitProject",
+          "project.stepAdd"
+        ]
+      },
+      "source": "n9",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowProjectManifest::ManageProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "project.stepAdd",
+          "manifest.stepResolveAdd"
+        ]
+      },
+      "source": "n4",
+      "target": "n10"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowProjectManifest::ManageProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "manifest.stepResolveAdd",
+          "project.stepLock"
+        ]
+      },
+      "source": "n10",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowProjectManifest::ManageProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "project.stepLock",
+          "manifest.stepResolveLock"
+        ]
+      },
+      "source": "n5",
+      "target": "n11"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowProjectManifest::ManageProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "manifest.stepResolveLock",
+          "project.stepSync"
+        ]
+      },
+      "source": "n11",
+      "target": "n6"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowProjectManifest::ManageProjectFlow",
+        "kind": "succession",
+        "ends": [
+          "project.stepSync",
+          "manifest.stepResolveSync"
+        ]
+      },
+      "source": "n6",
+      "target": "n12"
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "title": "ManageProject activity"
+  },
+  "banner": "lightblue=host; lightgreen=frontEnd; khaki=project; pink=manifest; plum=archive; paleturquoise=envelope",
+  "style": {
+    "layoutDirection": "down"
+  }
+}

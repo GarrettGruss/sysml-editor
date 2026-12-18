@@ -12,58 +12,49 @@
       "x": 20,
       "y": 20,
       "w": 1475,
-      "h": 837
+      "h": 771
     },
     {
       "id": "n4",
-      "ref": "SysMLEditorComponents::RequirementsHost::requirementsCommands",
-      "x": 30,
-      "y": 106,
-      "w": 489,
-      "h": 46,
-      "parent": "n1"
-    },
-    {
-      "id": "n5",
       "ref": "SysMLEditorComponents::RequirementsHost::requirementsEditorPanel",
       "x": 370,
-      "y": 375,
+      "y": 309,
       "w": 513,
       "h": 46,
       "parent": "n1"
     },
     {
-      "id": "n6",
+      "id": "n5",
       "ref": "SysMLEditorComponents::RequirementsHost::requirementsDocumentModel",
       "x": 686,
-      "y": 781,
+      "y": 715,
       "w": 566,
       "h": 46,
       "parent": "n1"
     },
     {
-      "id": "n7",
+      "id": "n6",
       "ref": "SysMLEditorComponents::RequirementsHost::verificationMatrixBuilder",
       "x": 916,
-      "y": 578,
+      "y": 512,
       "w": 506,
       "h": 46,
       "parent": "n1"
     },
     {
-      "id": "n8",
+      "id": "n7",
       "ref": "SysMLEditorComponents::RequirementsHost::configurationsTable",
       "x": 112,
-      "y": 578,
+      "y": 512,
       "w": 453,
       "h": 46,
       "parent": "n1"
     },
     {
-      "id": "n9",
+      "id": "n8",
       "ref": "SysMLEditorComponents::RequirementsHost::requirementsCommandSet",
       "x": 85,
-      "y": 172,
+      "y": 106,
       "w": 534,
       "h": 46,
       "parent": "n1"
@@ -73,136 +64,136 @@
     {
       "id": "e11",
       "ref": "SysMLEditorComponents::RequirementsHost::requirementsCommandSetToConfigurationsTable",
-      "source": "n9",
-      "target": "n8",
+      "source": "n8",
+      "target": "n7",
       "points": [
         {
           "x": 283,
-          "y": 238
+          "y": 172
         },
         {
           "x": 283,
-          "y": 598
+          "y": 532
         }
       ]
     },
     {
       "id": "e12",
       "ref": "SysMLEditorComponents::RequirementsHost::requirementsEditorPanelToConfigurationsTable",
-      "source": "n5",
-      "target": "n8",
+      "source": "n4",
+      "target": "n7",
       "points": [
         {
           "x": 518,
-          "y": 441
+          "y": 375
         },
         {
           "x": 518,
-          "y": 538
+          "y": 472
         },
         {
           "x": 434,
-          "y": 538
+          "y": 472
         },
         {
           "x": 434,
-          "y": 598
+          "y": 532
         }
       ]
     },
     {
       "id": "e13",
       "ref": "SysMLEditorComponents::RequirementsHost::requirementsCommandSetToRequirementsEditorPanel",
-      "source": "n9",
-      "target": "n5",
+      "source": "n8",
+      "target": "n4",
       "points": [
         {
           "x": 461,
-          "y": 238
+          "y": 172
         },
         {
           "x": 461,
-          "y": 248
+          "y": 182
         },
         {
           "x": 646,
-          "y": 248
+          "y": 182
         },
         {
           "x": 646,
-          "y": 395
+          "y": 329
         }
       ]
     },
     {
       "id": "e14",
       "ref": "SysMLEditorComponents::RequirementsHost::requirementsEditorPanelToRequirementsDocumentModel",
-      "source": "n5",
-      "target": "n6",
+      "source": "n4",
+      "target": "n5",
       "points": [
         {
           "x": 646,
-          "y": 441
+          "y": 375
         },
         {
           "x": 646,
-          "y": 461
+          "y": 395
         },
         {
           "x": 895,
-          "y": 461
+          "y": 395
         },
         {
           "x": 895,
-          "y": 801
+          "y": 735
         }
       ]
     },
     {
       "id": "e15",
       "ref": "SysMLEditorComponents::RequirementsHost::verificationMatrixBuilderToRequirementsDocumentModel",
-      "source": "n7",
-      "target": "n6",
+      "source": "n6",
+      "target": "n5",
       "points": [
         {
           "x": 1189,
-          "y": 644
+          "y": 578
         },
         {
           "x": 1189,
-          "y": 741
+          "y": 675
         },
         {
           "x": 1084,
-          "y": 741
+          "y": 675
         },
         {
           "x": 1084,
-          "y": 801
+          "y": 735
         }
       ]
     },
     {
       "id": "e16",
       "ref": "SysMLEditorComponents::RequirementsHost::requirementsEditorPanelToVerificationMatrixBuilder",
-      "source": "n5",
-      "target": "n7",
+      "source": "n4",
+      "target": "n6",
       "points": [
         {
           "x": 775,
-          "y": 441
+          "y": 375
         },
         {
           "x": 775,
-          "y": 451
+          "y": 385
         },
         {
           "x": 1189,
-          "y": 451
+          "y": 385
         },
         {
           "x": 1189,
-          "y": 598
+          "y": 532
         }
       ]
     }

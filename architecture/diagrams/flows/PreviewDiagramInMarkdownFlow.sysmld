@@ -25,7 +25,7 @@
     {
       "id": "n4",
       "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::files",
-      "x": 1268,
+      "x": 1684,
       "w": 392
     },
     {
@@ -37,7 +37,7 @@
     {
       "id": "n6",
       "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::linkResolver",
-      "x": 1684,
+      "x": 1268,
       "w": 392
     },
     {
@@ -67,6 +67,18 @@
       "target": "n3"
     },
     {
+      "id": "e10",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgDrawn",
+      "source": "n9",
+      "target": "n5"
+    },
+    {
+      "id": "e11",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgRefreshCommand",
+      "source": "n5",
+      "target": "n3"
+    },
+    {
       "id": "e2",
       "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgRenderMarkdown",
       "source": "n3",
@@ -74,33 +86,45 @@
     },
     {
       "id": "e3",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgDecorateLinks",
+      "source": "n5",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgResolveLink",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e5",
       "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgReadDiagram",
       "source": "n4",
       "target": "n6"
     },
     {
-      "id": "e4",
+      "id": "e6",
       "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgViewModel",
       "source": "n6",
       "target": "n5"
     },
     {
-      "id": "e5",
+      "id": "e7",
       "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgPlaceholder",
       "source": "n5",
       "target": "n7"
     },
     {
-      "id": "e6",
+      "id": "e8",
+      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgLayoutRequest",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e9",
       "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgScene",
       "source": "n8",
       "target": "n9"
-    },
-    {
-      "id": "e7",
-      "ref": "FlowMarkdownPreview::PreviewDiagramInMarkdownFlow::msgRefreshCommand",
-      "source": "n5",
-      "target": "n3"
     }
   ],
   "style": {

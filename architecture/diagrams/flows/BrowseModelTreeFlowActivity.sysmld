@@ -1,0 +1,415 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::host::stepActivate",
+  "sources": [
+    "logical/flows/open-workspace-browse-tree.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::host::stepActivate",
+      "x": 21,
+      "y": 68,
+      "w": 207,
+      "h": 46,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n10",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::ids::stepReconcile",
+      "x": 292,
+      "y": 348,
+      "w": 187,
+      "h": 94,
+      "style": {
+        "fill": "paleturquoise"
+      }
+    },
+    {
+      "id": "n11",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::transport::stepPublish",
+      "x": 269,
+      "y": 536,
+      "w": 232,
+      "h": 46,
+      "style": {
+        "fill": "lightsalmon"
+      }
+    },
+    {
+      "id": "n12",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::router::stepRoute",
+      "x": 641,
+      "y": 20,
+      "w": 193,
+      "h": 94,
+      "style": {
+        "fill": "lightgray"
+      }
+    },
+    {
+      "id": "n13",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree::stepBrowse",
+      "x": 649,
+      "y": 348,
+      "w": 177,
+      "h": 94,
+      "style": {
+        "fill": "wheat"
+      }
+    },
+    {
+      "id": "n14",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree::stepChangeView",
+      "x": 542,
+      "y": 512,
+      "w": 391,
+      "h": 94,
+      "style": {
+        "fill": "wheat"
+      }
+    },
+    {
+      "id": "n15",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree::stepOpenSource",
+      "x": 974,
+      "y": 184,
+      "w": 394,
+      "h": 94,
+      "style": {
+        "fill": "wheat"
+      }
+    },
+    {
+      "id": "n16",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::search::stepSearch",
+      "x": 1086,
+      "y": 20,
+      "w": 171,
+      "h": 94,
+      "style": {
+        "fill": "thistle"
+      }
+    },
+    {
+      "id": "n17",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::properties::stepShowProperties",
+      "x": 1057,
+      "y": 348,
+      "w": 229,
+      "h": 94,
+      "style": {
+        "fill": "lavender"
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::host::stepSelectCore",
+      "x": 34,
+      "y": 208,
+      "w": 181,
+      "h": 46,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::host::stepSupervise",
+      "x": 20,
+      "y": 372,
+      "w": 208,
+      "h": 46,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::host::stepFetch",
+      "x": 640,
+      "y": 184,
+      "w": 195,
+      "h": 94,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::manifest::stepLoadProject",
+      "x": 27,
+      "y": 512,
+      "w": 195,
+      "h": 94,
+      "style": {
+        "fill": "lightgreen"
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::engine::stepHold",
+      "x": 38,
+      "y": 676,
+      "w": 173,
+      "h": 94,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::syntax::stepParse",
+      "x": 325,
+      "y": 20,
+      "w": 121,
+      "h": 94,
+      "style": {
+        "fill": "pink"
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::resolver::stepIndex",
+      "x": 309,
+      "y": 184,
+      "w": 153,
+      "h": 94,
+      "style": {
+        "fill": "plum"
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::resolver::stepValidate",
+      "x": 295,
+      "y": 676,
+      "w": 181,
+      "h": 94,
+      "style": {
+        "fill": "plum"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "host.stepActivate",
+          "host.stepSelectCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n2"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "resolver.stepValidate",
+          "router.stepRoute"
+        ]
+      },
+      "source": "n9",
+      "target": "n12"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "router.stepRoute",
+          "host.stepFetch"
+        ]
+      },
+      "source": "n12",
+      "target": "n4"
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "host.stepFetch",
+          "tree.stepBrowse"
+        ]
+      },
+      "source": "n4",
+      "target": "n13"
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "tree.stepBrowse",
+          "tree.stepChangeView"
+        ]
+      },
+      "source": "n13",
+      "target": "n14"
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "tree.stepChangeView",
+          "search.stepSearch"
+        ]
+      },
+      "source": "n14",
+      "target": "n16"
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "search.stepSearch",
+          "tree.stepOpenSource"
+        ]
+      },
+      "source": "n16",
+      "target": "n15"
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "tree.stepOpenSource",
+          "properties.stepShowProperties"
+        ]
+      },
+      "source": "n15",
+      "target": "n17"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "host.stepSelectCore",
+          "host.stepSupervise"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "host.stepSupervise",
+          "manifest.stepLoadProject"
+        ]
+      },
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "manifest.stepLoadProject",
+          "engine.stepHold"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "engine.stepHold",
+          "syntax.stepParse"
+        ]
+      },
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "syntax.stepParse",
+          "resolver.stepIndex"
+        ]
+      },
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "resolver.stepIndex",
+          "ids.stepReconcile"
+        ]
+      },
+      "source": "n8",
+      "target": "n10"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "ids.stepReconcile",
+          "transport.stepPublish"
+        ]
+      },
+      "source": "n10",
+      "target": "n11"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "transport.stepPublish",
+          "resolver.stepValidate"
+        ]
+      },
+      "source": "n11",
+      "target": "n9"
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "title": "BrowseModelTree activity"
+  },
+  "banner": "lightblue=host; lightgreen=manifest; khaki=engine; pink=syntax; plum=resolver; paleturquoise=ids; lightsalmon=transport; lightgray=router; wheat=tree; thistle=search; lavender=properties",
+  "style": {
+    "layoutDirection": "down"
+  }
+}

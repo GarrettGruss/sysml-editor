@@ -25,19 +25,19 @@
     {
       "id": "n12",
       "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::ids",
-      "x": 3788,
+      "x": 3160,
       "w": 290
     },
     {
       "id": "n13",
       "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::drift",
-      "x": 3160,
+      "x": 3474,
       "w": 290
     },
     {
       "id": "n14",
       "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::envelope",
-      "x": 3474,
+      "x": 3788,
       "w": 290
     },
     {
@@ -67,7 +67,7 @@
     {
       "id": "n4",
       "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::files",
-      "x": 1276,
+      "x": 1590,
       "w": 290
     },
     {
@@ -97,7 +97,7 @@
     {
       "id": "n9",
       "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::extractor",
-      "x": 1590,
+      "x": 1276,
       "w": 290
     }
   ],
@@ -110,81 +110,159 @@
     },
     {
       "id": "e10",
-      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgCheckVerb",
-      "source": "n7",
-      "target": "n8"
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgAllocateRequest",
+      "source": "n8",
+      "target": "n10"
     },
     {
       "id": "e11",
-      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgLogicalAndPhysical",
-      "source": "n4",
-      "target": "n11"
-    },
-    {
-      "id": "e12",
-      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgAllocations",
-      "source": "n4",
-      "target": "n13"
-    },
-    {
-      "id": "e13",
-      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgDrift",
-      "source": "n13",
-      "target": "n14"
-    },
-    {
-      "id": "e14",
-      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgExitCode",
-      "source": "n14",
-      "target": "n5"
-    },
-    {
-      "id": "e2",
-      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgExtractVerb",
-      "source": "n7",
-      "target": "n8"
-    },
-    {
-      "id": "e3",
-      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgSourceFiles",
-      "source": "n4",
-      "target": "n9"
-    },
-    {
-      "id": "e4",
-      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgPhysicalModel",
-      "source": "n9",
-      "target": "n4"
-    },
-    {
-      "id": "e5",
-      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgAllocateVerb",
-      "source": "n7",
-      "target": "n8"
-    },
-    {
-      "id": "e6",
       "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgAllocationFile",
       "source": "n10",
       "target": "n4"
     },
     {
-      "id": "e7",
+      "id": "e12",
       "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgCiTrigger",
       "source": "n3",
       "target": "n5"
     },
     {
-      "id": "e8",
+      "id": "e13",
       "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgCiExtract",
       "source": "n5",
       "target": "n6"
     },
     {
-      "id": "e9",
+      "id": "e14",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgCiExtractDispatch",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e15",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgCiExtractVerb",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e16",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgCiExtractRequest",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e17",
       "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgRegenerated",
       "source": "n9",
       "target": "n4"
+    },
+    {
+      "id": "e18",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgCheckCommand",
+      "source": "n5",
+      "target": "n7"
+    },
+    {
+      "id": "e19",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgCheckVerb",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgExtractDispatch",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e20",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgLogicalFiles",
+      "source": "n4",
+      "target": "n11"
+    },
+    {
+      "id": "e21",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgPhysicalFile",
+      "source": "n4",
+      "target": "n11"
+    },
+    {
+      "id": "e22",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgReconcileTree",
+      "source": "n11",
+      "target": "n12"
+    },
+    {
+      "id": "e23",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgIdsRead",
+      "source": "n4",
+      "target": "n12"
+    },
+    {
+      "id": "e24",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgModelIds",
+      "source": "n12",
+      "target": "n13"
+    },
+    {
+      "id": "e25",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgAllocations",
+      "source": "n4",
+      "target": "n13"
+    },
+    {
+      "id": "e26",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgDrift",
+      "source": "n13",
+      "target": "n14"
+    },
+    {
+      "id": "e27",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgExitCode",
+      "source": "n14",
+      "target": "n5"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgExtractVerb",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgExtractRequest",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgSourceFiles",
+      "source": "n4",
+      "target": "n9"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgPhysicalModel",
+      "source": "n9",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgExtractedIds",
+      "source": "n9",
+      "target": "n4"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgAllocateCommand",
+      "source": "n2",
+      "target": "n7"
+    },
+    {
+      "id": "e9",
+      "ref": "FlowLogicalPhysical::TraceCodeToLogicalModelFlow::msgAllocateVerb",
+      "source": "n7",
+      "target": "n8"
     }
   ],
   "style": {

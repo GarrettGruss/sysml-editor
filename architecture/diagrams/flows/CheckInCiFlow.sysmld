@@ -13,19 +13,19 @@
     {
       "id": "n10",
       "ref": "FlowHeadlessCheckCi::CheckInCiFlow::envelope",
-      "x": 2127,
+      "x": 2729,
       "w": 277
     },
     {
       "id": "n11",
       "ref": "FlowHeadlessCheckCi::CheckInCiFlow::files",
-      "x": 1224,
+      "x": 1525,
       "w": 277
     },
     {
       "id": "n12",
       "ref": "FlowHeadlessCheckCi::CheckInCiFlow::cli",
-      "x": 2729,
+      "x": 3030,
       "w": 277
     },
     {
@@ -49,25 +49,25 @@
     {
       "id": "n5",
       "ref": "FlowHeadlessCheckCi::CheckInCiFlow::backend",
-      "x": 3030,
+      "x": 923,
       "w": 277
     },
     {
       "id": "n6",
       "ref": "FlowHeadlessCheckCi::CheckInCiFlow::inspect",
-      "x": 923,
+      "x": 1224,
       "w": 277
     },
     {
       "id": "n7",
       "ref": "FlowHeadlessCheckCi::CheckInCiFlow::manifest",
-      "x": 1525,
+      "x": 1826,
       "w": 277
     },
     {
       "id": "n8",
       "ref": "FlowHeadlessCheckCi::CheckInCiFlow::checker",
-      "x": 1826,
+      "x": 2127,
       "w": 277
     },
     {
@@ -85,6 +85,24 @@
       "target": "n3"
     },
     {
+      "id": "e10",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::msgProblems",
+      "source": "n8",
+      "target": "n10"
+    },
+    {
+      "id": "e11",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::msgOutcome",
+      "source": "n9",
+      "target": "n10"
+    },
+    {
+      "id": "e12",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::msgEnvelope",
+      "source": "n10",
+      "target": "n3"
+    },
+    {
       "id": "e2",
       "ref": "FlowHeadlessCheckCi::CheckInCiFlow::msgInvoke",
       "source": "n3",
@@ -92,39 +110,45 @@
     },
     {
       "id": "e3",
-      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::msgDispatch",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::msgSelectBackend",
       "source": "n4",
-      "target": "n6"
+      "target": "n5"
     },
     {
       "id": "e4",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::msgDispatch",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::msgReadManifest",
+      "source": "n11",
+      "target": "n7"
+    },
+    {
+      "id": "e6",
       "ref": "FlowHeadlessCheckCi::CheckInCiFlow::msgReadFiles",
       "source": "n11",
       "target": "n7"
     },
     {
-      "id": "e5",
+      "id": "e7",
       "ref": "FlowHeadlessCheckCi::CheckInCiFlow::msgProject",
       "source": "n7",
       "target": "n8"
     },
     {
-      "id": "e6",
-      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::msgProblems",
+      "id": "e8",
+      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::msgReconcile",
       "source": "n8",
-      "target": "n10"
+      "target": "n9"
     },
     {
-      "id": "e7",
+      "id": "e9",
       "ref": "FlowHeadlessCheckCi::CheckInCiFlow::msgIdsFile",
       "source": "n9",
       "target": "n11"
-    },
-    {
-      "id": "e8",
-      "ref": "FlowHeadlessCheckCi::CheckInCiFlow::msgEnvelope",
-      "source": "n10",
-      "target": "n3"
     }
   ],
   "style": {
