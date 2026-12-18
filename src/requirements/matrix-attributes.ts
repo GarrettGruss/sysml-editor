@@ -84,6 +84,9 @@ export function featureValueText(decl: string): string | undefined {
 
 const isAttribute = (m: Element) => m.kind === "attribute" && m.name !== undefined;
 
+/** An attribute, or the unkeyworded redefinition of one (`:>> status = x;` is a `ref` that redefines it). */
+const isValueFeature = (m: Element) => isAttribute(m) || (m.kind === "ref" && m.name !== undefined && m.redefines.length > 0);
+
 /** The requirement definitions `e` is typed by or specializes, nearest first (each once). Standard library definitions are not walked. */
 export function requirementDefinitionChain(index: ModelReader, e: Element): Element[] {
   const out: Element[] = [];
@@ -118,7 +121,7 @@ export function declaredAttributes(chain: readonly Element[], e: Element): strin
 export function attributeValue(index: ModelReader, e: Element, chain: readonly Element[], name: string): string | undefined {
   for (const d of [e, ...chain]) {
     for (const m of d.members) {
-      if (!isAttribute(m) || m.name !== name) continue;
+      if (!isValueFeature(m) || m.name !== name) continue;
       const text = index.getDocument(m.uri)?.text.slice(m.range.start.offset, m.range.end.offset);
       const v = text === undefined ? undefined : featureValueText(text);
       if (v !== undefined && v !== "") return v;

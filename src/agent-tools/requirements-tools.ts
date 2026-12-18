@@ -4,16 +4,16 @@
  */
 import { buildDocumentModel } from "../requirements/document-model.js";
 import { documentToMarkdown } from "../requirements/document-markdown.js";
-import { buildMatrix, matrixToCsv, matrixToMarkdown, MATRIX_COLUMNS, selectAttributes } from "../requirements/matrix.js";
+import { attributeHeader, buildMatrix, matrixToCsv, matrixToMarkdown, MATRIX_COLUMNS, selectAttributes } from "../requirements/matrix.js";
 import { ToolError, type ToolDefinition } from "./types.js";
 import { summary, editing, locate, ok } from "./edit-tools.js";
 
 const readRequirementsDocument: ToolDefinition = {
   name: "sysml_read_requirements_document",
   description:
-    "Read a package as a specification document, the same projection the requirements editor's Document view shows, as Markdown: the title (from a @DocumentRoot annotation, else the package name), a table of contents, numbered sections (1, 1.1, ...; nested packages), their paragraphs (doc and comment text), requirement items (id, name, text, satisfied by / verified by / derived from) and appendices (packages annotated @Appendix, lettered A, B, ...). " +
+    "Read a package as a specification document, the same projection the requirements editor's Document view shows, as Markdown: the title (from a @DocumentRoot annotation, else the package name), a table of contents, numbered sections (1, 1.1, ...; nested packages), their paragraphs (doc and comment text), requirement items (number, id, name, text, satisfied by / verified by / derived from; requirements nested in a requirement follow their parent, numbered 1, 1.1, 1.1.1 like the matrix) and appendices (packages annotated @Appendix, lettered A, B, ...). " +
     "Section numbers are generated from the nesting and source order and are not stored in the model. Each heading and each requirement is followed by a marker such as `<!-- qn: VehicleSpec::Performance::accel -->` with the qualified name to pass to the edit tools (sysml_set_element_properties, sysml_create_requirement, sysml_create_relationship, ...). " +
-    "`package` is the qualified name of the root package (a nested package reads just that part). Output is limited to 60000 characters; the end then says it was truncated. Read-only.",
+    "`package` is the qualified name of the root package (a nested package reads just that part; a requirement's qualified name is refused). Output is limited to 60000 characters; the end then says it was truncated. Read-only.",
   inputSchema: {
     type: "object",
     properties: { package: { type: "string", minLength: 1, maxLength: 4096, description: "Qualified name of the package, e.g. VehicleSpec." } },
@@ -104,7 +104,7 @@ const readVerificationMatrix: ToolDefinition = {
     const note = m.rows.length > rows.length ? `\ntruncated: showing ${rows.length} of ${m.rows.length} rows\n` : "";
     if (format === "markdown") return { text: matrixToMarkdown(rows, attrs) + note };
     if (format === "csv") return { text: matrixToCsv(rows, attrs) + note.replace(/\n/g, "\r\n") };
-    return { text: JSON.stringify({ package: qn, columns: [...MATRIX_COLUMNS, ...attrs], ...(m.attributeColumns ? { attributeColumns: m.attributeColumns } : {}), summary: m.summary, ...(m.rows.length > rows.length ? { truncated: true } : {}), rows }, null, 2) };
+    return { text: JSON.stringify({ package: qn, columns: [...MATRIX_COLUMNS, ...attrs.map(attributeHeader)], ...(m.attributeColumns ? { attributeColumns: m.attributeColumns } : {}), summary: m.summary, ...(m.rows.length > rows.length ? { truncated: true } : {}), rows }, null, 2) };
   },
 };
 

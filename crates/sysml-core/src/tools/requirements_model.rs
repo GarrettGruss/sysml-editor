@@ -671,6 +671,8 @@ fn numbered(cx: &Cx, members: &[Eid], prefix: &str, root: bool) -> HashMap<Eid, 
 
 struct Item {
     info: RequirementInfo,
+    number: String,
+    children: Vec<Item>,
     satisfied_by: Vec<String>,
     verified_by: Vec<String>,
     derived_from: Vec<String>,
@@ -714,14 +716,18 @@ fn label(cx: &Cx, e: Option<Eid>, fallback: &str) -> String {
     }
 }
 
-fn items_of(cx: &Cx, owner: Eid, rel: &Relations) -> Vec<Item> {
+fn items_of(cx: &Cx, owner: Eid, rel: &Relations, nums: &HashMap<Eid, String>) -> Vec<Item> {
     let mut out = Vec::new();
     for m in cx.members(owner) {
         if !cx.is_req(m) {
             continue;
         }
         let info = describe_requirement(cx, m, rel);
+        let number = nums.get(&m).cloned().unwrap_or_default();
+        let sub = numbered(cx, &cx.members(m), &number, false);
         out.push(Item {
+            children: items_of(cx, m, rel, &sub),
+            number,
             satisfied_by: info
                 .satisfied_by
                 .iter()
@@ -753,7 +759,7 @@ const EXCLUDED_FROM_LISTING: [&str; 7] = [
     "import", "expose", "metadata", "comment", "doc", "satisfy", "verify",
 ];
 
-fn blocks_of(cx: &Cx, pkg: Eid, rel: &Relations) -> Vec<Block> {
+fn blocks_of(cx: &Cx, pkg: Eid, rel: &Relations, nums: &HashMap<Eid, String>) -> Vec<Block> {
     let mut blocks = Vec::new();
     let mut listing: Vec<(String, String)> = Vec::new();
     let mut queue: Option<std::collections::VecDeque<Item>> = None;
@@ -764,7 +770,7 @@ fn blocks_of(cx: &Cx, pkg: Eid, rel: &Relations) -> Vec<Block> {
                 &cx.documentation(m).unwrap_or_default(),
             )));
         } else if cx.is_req(m) {
-            let q = queue.get_or_insert_with(|| items_of(cx, pkg, rel).into());
+            let q = queue.get_or_insert_with(|| items_of(cx, pkg, rel, nums).into());
             if let Some(item) = q.pop_front() {
                 blocks.push(Block::Item(Box::new(item)));
             }
@@ -814,7 +820,7 @@ fn section_of(
         level,
         number: number.to_string(),
         appendix,
-        blocks: blocks_of(cx, pkg, rel),
+        blocks: blocks_of(cx, pkg, rel, &nums),
         children: members
             .iter()
             .filter(|&&m| cx.is_pkg(m))
@@ -862,7 +868,14 @@ fn block_lines(b: &Block, out: &mut Vec<String>) {
             ));
             out.push(String::new());
         }
-        Block::Item(it) => {
+        Block::Item(it) => item_lines(it, out),
+    }
+}
+
+/// A requirement, then the requirements it owns, depth first; the number carries the nesting.
+fn item_lines(it: &Item, out: &mut Vec<String>) {
+    {
+        {
             let i = &it.info;
             let head_name = [i.short_name.as_deref(), i.name.as_deref()]
                 .iter()
@@ -876,7 +889,12 @@ fn block_lines(b: &Block, out: &mut Vec<String>) {
                 head_name
             };
             out.push(format!(
-                "**{}** ({}) {}",
+                "{}**{}** ({}) {}",
+                if it.number.is_empty() {
+                    String::new()
+                } else {
+                    format!("{} ", it.number)
+                },
                 one_line(&head_name),
                 i.kind,
                 marker(&i.qualified_name)
@@ -906,6 +924,9 @@ fn block_lines(b: &Block, out: &mut Vec<String>) {
             }
             if rel.iter().any(|(_, n)| !n.is_empty()) {
                 out.push(String::new());
+            }
+            for c in &it.children {
+                item_lines(c, out);
             }
         }
     }
@@ -970,7 +991,7 @@ pub(super) fn document_markdown(cx: &Cx, root: Eid) -> String {
         .filter(|&&p| is_appendix(cx, p))
         .map(|&p| section_of(cx, p, 1, &root_nums[&p], true, &rel))
         .collect();
-    let root_blocks = blocks_of(cx, root, &rel);
+    let root_blocks = blocks_of(cx, root, &rel, &root_nums);
     let qn = el
         .qualified_name
         .clone()
@@ -1278,6 +1299,13 @@ fn is_attribute(cx: &Cx, m: Eid) -> bool {
     el.kind == "attribute" && el.name.is_some()
 }
 
+/// An attribute, or the unkeyworded redefinition of one (`:>> status = x;` is a `ref` that
+/// redefines it).
+fn is_value_feature(cx: &Cx, m: Eid) -> bool {
+    let el = cx.el(m);
+    is_attribute(cx, m) || (el.kind == "ref" && el.name.is_some() && !el.redefines.is_empty())
+}
+
 /// The requirement definitions `e` is typed by or specializes, nearest first (each once).
 /// Standard library definitions are not walked.
 fn requirement_chain(cx: &Cx, e: Eid) -> Vec<Eid> {
@@ -1332,7 +1360,7 @@ fn declared_attributes(cx: &Cx, chain: &[Eid], e: Eid) -> Vec<String> {
 fn attribute_value(cx: &Cx, e: Eid, chain: &[Eid], name: &str) -> Option<String> {
     for d in std::iter::once(e).chain(chain.iter().copied()) {
         for m in cx.members(d) {
-            if !is_attribute(cx, m) || cx.el(m).name.as_deref() != Some(name) {
+            if !is_value_feature(cx, m) || cx.el(m).name.as_deref() != Some(name) {
                 continue;
             }
             if let Some(v) = feature_value_text(cx.text(m)) {
@@ -1766,6 +1794,45 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
     };
     let root_members: Vec<Eid> = decls.iter().flat_map(|&d| cx.members(d)).collect();
 
+    /// A parent with no satisfaction of its own: what its child requirements (and theirs, when
+    /// they have none) are satisfied by, each link once, with how many children are satisfied.
+    fn roll_up(cx: &Cx, e: Eid, depth: usize, own: &dyn Fn(Eid) -> Vec<Link>) -> Sat {
+        let kids: Vec<Eid> = cx
+            .members(e)
+            .into_iter()
+            .filter(|&k| cx.is_req(k))
+            .collect();
+        let mut links: Vec<Link> = Vec::new();
+        let mut ok = 0;
+        for &k in &kids {
+            let mut l = own(k);
+            if l.is_empty() && depth < 20 {
+                l = roll_up(cx, k, depth + 1, own).links;
+            }
+            if !l.is_empty() {
+                ok += 1;
+            }
+            for x in l {
+                if !links.iter().any(|y| y.label == x.label && y.qn == x.qn) {
+                    links.push(Link {
+                        label: x.label,
+                        qn: x.qn,
+                        statement_key: None,
+                        via: Some("children".into()),
+                    });
+                }
+            }
+        }
+        if ok > 0 {
+            Sat {
+                links,
+                usages: Some((ok, kids.len())),
+            }
+        } else {
+            Sat::default()
+        }
+    }
+
     struct W<'x, 'a> {
         cx: &'x Cx<'a>,
         usages_of: &'x HashMap<Eid, Vec<Eid>>,
@@ -1791,7 +1858,10 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
             let el = cx.el(m);
             let editable = !cx.is_read_only(m.doc);
             if cx.is_req(m) {
-                let sat = satisfy_of(cx, m, 0, w.usages_of, w.own_sat, w.by_label, w.sat_memo);
+                let mut sat = satisfy_of(cx, m, 0, w.usages_of, w.own_sat, w.by_label, w.sat_memo);
+                if sat.links.is_empty() && sat.usages.is_none() {
+                    sat = roll_up(cx, m, 0, w.own_sat);
+                }
                 let (vlinks, verifiers) = verify_of(cx, m, 0, w.rel, w.verify_own, w.by_label);
                 let mut methods: HashSet<&'static str> = HashSet::new();
                 for v in &verifiers {
@@ -1928,8 +1998,15 @@ const COLUMNS: [&str; 7] = [
     "Status",
 ];
 
-fn usages_text(s: usize, t: usize) -> String {
-    format!("{s} of {t} usage{}", if t == 1 { "" } else { "s" })
+/// "1 of 2 usages"; "1 of 2 child requirements" when rolled up from the children (every link
+/// via "children").
+fn usages_text(s: usize, t: usize, links: &[Link]) -> String {
+    let noun = if !links.is_empty() && links.iter().all(|l| l.via.as_deref() == Some("children")) {
+        "child requirement"
+    } else {
+        "usage"
+    };
+    format!("{s} of {t} {noun}{}", if t == 1 { "" } else { "s" })
 }
 
 fn names(l: &[Link]) -> String {
@@ -1946,7 +2023,7 @@ fn row_cells(r: &Row, attributes: &[String]) -> Vec<String> {
     let sat = [
         names(&r.satisfied_by),
         r.usages
-            .map(|(s, t)| format!("[{}]", usages_text(s, t)))
+            .map(|(s, t)| format!("[{}]", usages_text(s, t, &r.satisfied_by)))
             .unwrap_or_default(),
     ]
     .into_iter()
@@ -1978,7 +2055,14 @@ fn header(attributes: &[String]) -> Vec<String> {
     COLUMNS
         .iter()
         .map(|c| c.to_string())
-        .chain(attributes.iter().cloned())
+        .chain(attributes.iter().map(|a| {
+            // An attribute named like a fixed column (`status`) would read as a second one.
+            if COLUMNS.iter().any(|c| c.eq_ignore_ascii_case(a)) {
+                format!("{a} (attribute)")
+            } else {
+                a.clone()
+            }
+        }))
         .collect()
 }
 
