@@ -180,5 +180,44 @@ package SysMLEditorRequirements {
                 }
             }
         }
+        /* Satisfaction: the components whose code implements each requirement (one comment per requirement names the code). */
+        /* crates/sysml-cli/src/commands.rs (parse, validate, format, diagram, diagram migrate), verbs.rs (create, rename, delete, set, relate, tool), check_cmd.rs, index_cmd.rs and query_cmd.rs, and server_cmd.rs, skills_cmd.rs and mcp.rs (server, skills, mcp); main implementers listed, headless.rs runs them without VS Code */
+        satisfy cliCapability::cliCommands by SysMLEditor::cli::frontEnd::commandDispatcher;
+        satisfy cliCapability::cliCommands by SysMLEditor::cli::frontEnd::verbComposer;
+        satisfy cliCapability::cliCommands by SysMLEditor::cli::inspectCommands;
+        satisfy cliCapability::cliCommands by SysMLEditor::cli::serverCommands;
+        /* crates/sysml-cli/src/envelope.rs writes the one JSON object (schemaVersion, command, ok, data, diagnostics) and keeps logs on stderr */
+        satisfy cliCapability::machineReadableOutput by SysMLEditor::cli::envelope;
+        /* crates/sysml-cli/src/commands.rs diagnostic JSON (file, range, severity, code, message) and crates/sysml-core/src/check.rs Problem::to_json, carried in the envelope diagnostics list */
+        satisfy cliCapability::diagnosticObject by SysMLEditor::cli::frontEnd::commandDispatcher;
+        satisfy cliCapability::diagnosticObject by SysMLEditor::core::modelChecker;
+        satisfy cliCapability::diagnosticObject by SysMLEditor::cli::envelope;
+        /* crates/sysml-cli/src/main.rs and args.rs map the outcome to exit codes 0 to 4 and usage errors to 2 */
+        satisfy cliCapability::exitCodes by SysMLEditor::cli::frontEnd::argumentParser;
+        /* crates/sysml-cli/src/mcp.rs, server_cmd.rs and skills_cmd.rs keep the mcp and skills commands and options */
+        satisfy cliCapability::existingCommandsKept by SysMLEditor::cli::serverCommands;
+        /* crates/sysml-cli/src/verbs.rs verbs and `tool NAME` call crates/sysml-core/src/tools/service.rs; headless.rs runs on disk and discovery.rs finds the workspace server */
+        satisfy cliCapability::cliAsTheAgentInterfaceForModelWork by SysMLEditor::cli::frontEnd::verbComposer;
+        satisfy cliCapability::cliAsTheAgentInterfaceForModelWork by SysMLEditor::core::toolHandlers::toolDispatcher;
+        satisfy cliCapability::cliAsTheAgentInterfaceForModelWork by SysMLEditor::cli::backend::headlessModel;
+        satisfy cliCapability::cliAsTheAgentInterfaceForModelWork by SysMLEditor::cli::backend::serverDiscovery;
+        /* crates/sysml-cli/src/verbs.rs returns the tool output as data (commands.rs for query, create and validate); the same handlers in crates/sysml-core/src/tools/service.rs apply the same validation and refusals as MCP */
+        satisfy cliCapability::cliOutputEqualsMCPOutput by SysMLEditor::cli::frontEnd::verbComposer;
+        satisfy cliCapability::cliOutputEqualsMCPOutput by SysMLEditor::cli::frontEnd::commandDispatcher;
+        satisfy cliCapability::cliOutputEqualsMCPOutput by SysMLEditor::core::toolHandlers::toolDispatcher;
+        /* crates/sysml-cli/src/args.rs defines --pid, --prefer-dev and SYSML_SERVER_PID; discovery.rs picks the server and lists the live ones when several match (exit 4) */
+        satisfy cliCapability::explicitServerSelection by SysMLEditor::cli::backend::serverDiscovery;
+        satisfy cliCapability::explicitServerSelection by SysMLEditor::cli::frontEnd::argumentParser;
+        /* crates/sysml-cli/src/server_cmd.rs status lists the live servers read by discovery.rs */
+        satisfy cliCapability::serverStatusListing by SysMLEditor::cli::serverCommands;
+        satisfy cliCapability::serverStatusListing by SysMLEditor::cli::backend::serverDiscovery;
+        /* crates/sysml-cli/src/help.rs appends the Examples section to every help text and publishes the examples (HelpExamples) */
+        satisfy cliCapability::helpWithExamples by SysMLEditor::cli::frontEnd::helpRenderer;
+        /* crates/sysml-cli/src/check_cmd.rs runs crates/sysml-core/src/check.rs (parse, resolve, rules, problem list) and sets the exit code */
+        satisfy cliCapability::checkCommand by SysMLEditor::cli::inspectCommands;
+        satisfy cliCapability::checkCommand by SysMLEditor::core::modelChecker;
+        /* crates/sysml-cli/src/apply_cmd.rs reads --ops; crates/sysml-core/src/apply.rs run_ops runs the operations as one transaction */
+        satisfy cliCapability::applyCommand by SysMLEditor::cli::editCommands;
+        satisfy cliCapability::applyCommand by SysMLEditor::core::editPlanner::operationBatch;
     }
 }

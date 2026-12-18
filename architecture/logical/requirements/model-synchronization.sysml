@@ -194,5 +194,60 @@ package SysMLEditorRequirements {
                 }
             }
         }
+        /* Satisfaction: the components whose code implements each requirement (one comment per requirement names the code). */
+        /* crates/sysml-core/src/workspace.rs WorkspaceIndex builds the model only from the parsed files; crates/sysml-core/src/edit/mod.rs plans every change as text edits, so no view keeps a separate copy */
+        satisfy modelSynchronizationCapability::sysMLTextIsTheSourceOfTruth by SysMLEditor::core::workspaceEngine::workspaceIndex;
+        satisfy modelSynchronizationCapability::sysMLTextIsTheSourceOfTruth by SysMLEditor::core::editPlanner::planEngine;
+        /* crates/sysml-core/src/parser/grammar and cst.rs accept the full SysML v2 grammar (gate:parser:rust); lexer.rs tokenizes it */
+        satisfy modelSynchronizationCapability::fullLanguageCoverage by SysMLEditor::core::parser::syntaxTreeParser;
+        satisfy modelSynchronizationCapability::fullLanguageCoverage by SysMLEditor::core::parser::lexer;
+        /* crates/sysml-core/src/snapshot.rs LibrarySnapshot holds the standard library; resolve.rs resolves references into it; edit/mod.rs refuses edits to library content */
+        satisfy modelSynchronizationCapability::standardLibraryResolution by SysMLEditor::core::workspaceEngine::librarySnapshot;
+        satisfy modelSynchronizationCapability::standardLibraryResolution by SysMLEditor::core::modelIndex::nameResolver;
+        satisfy modelSynchronizationCapability::standardLibraryResolution by SysMLEditor::core::editPlanner::planEngine;
+        /* crates/sysml-core/src/engine.rs re-parses incrementally; crates/sysml-ls/src/lib.rs sends model/changed; src/client/server-index.ts applies it to every view */
+        satisfy modelSynchronizationCapability::textEditsPropagateToViews by SysMLEditor::core::workspaceEngine::incrementalEngine;
+        satisfy modelSynchronizationCapability::textEditsPropagateToViews by SysMLEditor::languageServer::lspRouter;
+        satisfy modelSynchronizationCapability::textEditsPropagateToViews by SysMLEditor::extensionHost::host::serverModelClient;
+        /* src/client/server-index.ts keeps the last good model of a file with syntax errors; src/tree/tree-model.ts isErrorNode and firstErrorPosition and tree-provider.ts buildItem show the error indicator and link */
+        satisfy modelSynchronizationCapability::displayWithSyntaxErrors by SysMLEditor::extensionHost::host::serverModelClient;
+        satisfy modelSynchronizationCapability::displayWithSyntaxErrors by SysMLEditor::extensionHost::modelTree::treeModel;
+        satisfy modelSynchronizationCapability::displayWithSyntaxErrors by SysMLEditor::extensionHost::modelTree::treeProvider;
+        /* crates/sysml-core/src/edit/mod.rs and edit/text.rs splice only the needed spans; src/model-service/vscode-host.ts applies them as one workspace edit */
+        satisfy modelSynchronizationCapability::guiEditsProduceMinimalTextEdits by SysMLEditor::core::editPlanner::planEngine;
+        satisfy modelSynchronizationCapability::guiEditsProduceMinimalTextEdits by SysMLEditor::extensionHost::modelHost::editApplier;
+        /* crates/sysml-core/src/edit/mod.rs re-parses every changed document and refuses a plan that leaves more syntax errors than before */
+        satisfy modelSynchronizationCapability::generatedTextIsValidSysMLV2 by SysMLEditor::core::editPlanner::planEngine;
+        /* src/model-service/undo.ts makeRecord, planUndo and planRedo and vscode-host.ts undo the text and diagram edits as one step; src/model-service/diagram-changes.ts restores the view state */
+        satisfy modelSynchronizationCapability::undoAndRedoAcrossViews by SysMLEditor::extensionHost::modelHost::editApplier;
+        satisfy modelSynchronizationCapability::undoAndRedoAcrossViews by SysMLEditor::extensionHost::modelHost::modelService;
+        /* crates/sysml-core/src/edit/mod.rs refuses a plan on a file with syntax errors; src/model-service/vscode-host.ts showFailure shows the message */
+        satisfy modelSynchronizationCapability::editsBlockedOnSyntaxErrors by SysMLEditor::core::editPlanner::planEngine;
+        satisfy modelSynchronizationCapability::editsBlockedOnSyntaxErrors by SysMLEditor::extensionHost::modelHost::editApplier;
+        /* crates/sysml-core/src/edit/rename.rs and refs.rs rename the declaration and its references; edit/diagrams.rs updates the diagram file references */
+        satisfy modelSynchronizationCapability::renameRefactoring by SysMLEditor::core::editPlanner::refactorEditor;
+        satisfy modelSynchronizationCapability::renameRefactoring by SysMLEditor::core::editPlanner::diagramSyncEditor;
+        /* Cross-cutting rule carried by the edit path: crates/sysml-ls/src/plan.rs plans, crates/sysml-core/src/edit/mod.rs builds the text edits, src/model-service/vscode-host.ts applies and saves them at once */
+        satisfy modelSynchronizationCapability::editorsAndTextStayInSync by SysMLEditor::languageServer::planService;
+        satisfy modelSynchronizationCapability::editorsAndTextStayInSync by SysMLEditor::core::editPlanner::planEngine;
+        satisfy modelSynchronizationCapability::editorsAndTextStayInSync by SysMLEditor::extensionHost::modelHost::editApplier;
+        /* crates/sysml-core/src/edit/refs.rs writes a reference by short name or adds an import and checks it resolves to the same element */
+        satisfy modelSynchronizationCapability::referencesInGeneratedText by SysMLEditor::core::editPlanner::refactorEditor;
+        /* crates/sysml-core/src/model/names.rs quote_name quotes reserved words and names with spaces; edit/refs.rs uses it */
+        satisfy modelSynchronizationCapability::namesAreQuotedWhenNeeded by SysMLEditor::core::modelIndex::elementGraph;
+        satisfy modelSynchronizationCapability::namesAreQuotedWhenNeeded by SysMLEditor::core::editPlanner::refactorEditor;
+        /* crates/sysml-core/benches/pipeline.rs and tests/incremental.rs check the 150,000-element budget (engine.rs, workspace.rs); src/diagram/open-budget.test.ts and src/diagram/diagram-index.ts cover the 1,000-element diagram and 2,000 diagrams. Main implementers only */
+        satisfy modelSynchronizationCapability::scaleBudgets by SysMLEditor::core::workspaceEngine::incrementalEngine;
+        satisfy modelSynchronizationCapability::scaleBudgets by SysMLEditor::core::workspaceEngine::workspaceIndex;
+        satisfy modelSynchronizationCapability::scaleBudgets by SysMLEditor::extensionHost::diagramHost::diagramCustomEditor;
+        satisfy modelSynchronizationCapability::scaleBudgets by SysMLEditor::extensionHost::diagramHost::diagramIndex;
+        /* src/client/core-setting.ts parseCore and serverCandidates; src/client/compare.ts and compare-runner.ts log the differences; .github/workflows/nightly-compare.yml runs the comparison nightly (all removed by #514 in v0.13.0) */
+        satisfy modelSynchronizationCapability::coreSelectionAndParity by SysMLEditor::extensionHost::host::coreSelector;
+        satisfy modelSynchronizationCapability::coreSelectionAndParity by SysMLEditor::extensionHost::host::compareMode;
+        satisfy modelSynchronizationCapability::coreSelectionAndParity by SysMLEditor::toolchain::ci::nightlyCompare;
+        /* src/client/plan-requests.ts ServerPlanner asks the server; crates/sysml-ls/src/plan.rs computes the plan; src/model-service/vscode-host.ts applies it as one undoable step and saves */
+        satisfy modelSynchronizationCapability::editsFlowThroughTheServer by SysMLEditor::extensionHost::host::planClient;
+        satisfy modelSynchronizationCapability::editsFlowThroughTheServer by SysMLEditor::languageServer::planService;
+        satisfy modelSynchronizationCapability::editsFlowThroughTheServer by SysMLEditor::extensionHost::modelHost::editApplier;
     }
 }

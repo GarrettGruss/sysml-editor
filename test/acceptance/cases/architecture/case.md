@@ -47,7 +47,7 @@ Traceability
 Requirements (decomposition and satisfaction)
 - source: every requirement in `openspec/specs/*/spec.md`, plus the delta specs of the changes not yet archived (`openspec/changes/*/specs/`, with ADDED, MODIFIED, REMOVED and RENAMED applied); each OpenSpec requirement appears exactly once
 - decomposition: one capability requirement per capability (its text is the spec's Purpose) → one requirement per `### Requirement:` (its text is the requirement statement, SHALL kept) → one acceptance-criterion requirement per `#### Scenario:` (its text is the WHEN/THEN); each has an ID as short name (`<CAP>-NN`, `<CAP>-NN.k`) and a reference to its source (spec path and requirement title)
-- status: a requirement whose change is not implemented yet (open tasks, or no code) is marked proposed with the change named, and needs no satisfy link
+- status: a requirement whose change is not implemented yet (open tasks, or no code) is marked proposed with the change named; a test, acceptance-tooling or process requirement is marked out of scope (tests are outside this model); neither needs a satisfy link
 - satisfaction: every implemented requirement is satisfied (`satisfy ... by ...`) by the leaf components, or the subsystem for a cross-cutting requirement (with the reason in a comment), whose code implements it; acceptance criteria are covered through their parent
 - requirements document per capability (Markdown, from the requirements document tool) and a satisfaction matrix (requirement × satisfying component) in the gallery
 

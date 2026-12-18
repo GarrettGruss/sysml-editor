@@ -74,5 +74,23 @@ package SysMLEditorRequirements {
                 }
             }
         }
+        /* Satisfaction: the components whose code implements each requirement (one comment per requirement names the code). */
+        /* crates/sysml-physical/src/extract/mod.rs (framework), rust.rs and typescript.rs (python.rs too) find modules and entry points; model.rs builds the generated part and action tree with @CodeRef; main implementers only */
+        satisfy physicalModelCapability::generatedPhysicalModel by SysMLEditor::physicalModeler::extractor::extractorFramework;
+        satisfy physicalModelCapability::generatedPhysicalModel by SysMLEditor::physicalModeler::extractor::rustExtractor;
+        satisfy physicalModelCapability::generatedPhysicalModel by SysMLEditor::physicalModeler::extractor::typeScriptExtractor;
+        satisfy physicalModelCapability::generatedPhysicalModel by SysMLEditor::physicalModeler::extractor::physicalModelBuilder;
+        /* crates/sysml-physical/src/ids.rs reuses the e_ ID when a symbol moved or was renamed */
+        satisfy physicalModelCapability::stableIDsAcrossMovesAndRenames by SysMLEditor::physicalModeler::extractor::physicalIdAssigner;
+        /* crates/sysml-physical/src/alloc.rs reads and writes the allocations file; allocate.rs adds and removes allocations by ID */
+        satisfy physicalModelCapability::allocationLink by SysMLEditor::physicalModeler::allocations::allocationFileCodec;
+        satisfy physicalModelCapability::allocationLink by SysMLEditor::physicalModeler::allocations::allocationEditor;
+        /* crates/sysml-physical/src/check.rs reports unallocated functions, untraced physical elements and allocations to removed symbols; crates/sysml-physical/src/run.rs check_dir runs `sysml physical check` */
+        satisfy physicalModelCapability::driftChecks by SysMLEditor::physicalModeler::driftChecker;
+        satisfy physicalModelCapability::driftChecks by SysMLEditor::physicalModeler::runner::physicalVerbRunner;
+        /* Cross-cutting: the whole crates/sysml-physical crate (no TypeScript implementation) is exposed through crates/sysml-cli/src/physical_cmd.rs and crates/sysml-physical/src/tools.rs */
+        satisfy physicalModelCapability::rustImplementationOnly by SysMLEditor::physicalModeler;
+        satisfy physicalModelCapability::rustImplementationOnly by SysMLEditor::cli::physicalCommands;
+        satisfy physicalModelCapability::rustImplementationOnly by SysMLEditor::physicalModeler::runner::physicalToolHandlers;
     }
 }

@@ -186,5 +186,49 @@ package SysMLEditorRequirements {
                 }
             }
         }
+        /* Satisfaction: the components whose code implements each requirement (one comment per requirement names the code). */
+        /* crates/sysml-core/src/manifest.rs parse_manifest reads [project]; project.rs find_project_root and load_project select the project; resolver.rs adds the transitive dependencies; crates/sysml-ls/src/lib.rs loads only those files */
+        satisfy projectManifestCapability::projectManifestAndDiscovery by SysMLEditor::core::manifestLoader::manifestParser;
+        satisfy projectManifestCapability::projectManifestAndDiscovery by SysMLEditor::core::manifestLoader::projectScope;
+        satisfy projectManifestCapability::projectManifestAndDiscovery by SysMLEditor::core::manifestLoader::dependencyResolver;
+        satisfy projectManifestCapability::projectManifestAndDiscovery by SysMLEditor::languageServer::lspRouter;
+        /* crates/sysml-core/src/project.rs in_scope, glob_match and collect_project_files apply [scope] and the default globs; src/workspace/exclude.ts applies sysml.exclude */
+        satisfy projectManifestCapability::scopeSettings by SysMLEditor::core::manifestLoader::projectScope;
+        satisfy projectManifestCapability::scopeSettings by SysMLEditor::extensionHost::modelHost::workspaceModel;
+        /* crates/sysml-core/src/manifest.rs parses the dependency forms; resolver.rs and dependencies.rs resolve path, library folders and bundled projects with one version per name */
+        satisfy projectManifestCapability::dependencies by SysMLEditor::core::manifestLoader::manifestParser;
+        satisfy projectManifestCapability::dependencies by SysMLEditor::core::manifestLoader::dependencyResolver;
+        /* crates/sysml-core/src/manifest.rs (manifest-parse), resolver.rs (dependency-*), lock.rs check_lock (lock-stale); crates/sysml-ls/src/lib.rs publishes them on sysml.toml; project_cmd.rs check sets the exit code */
+        satisfy projectManifestCapability::dependencyDiagnostics by SysMLEditor::core::manifestLoader::manifestParser;
+        satisfy projectManifestCapability::dependencyDiagnostics by SysMLEditor::core::manifestLoader::dependencyResolver;
+        satisfy projectManifestCapability::dependencyDiagnostics by SysMLEditor::core::manifestLoader::lockFileManager;
+        satisfy projectManifestCapability::dependencyDiagnostics by SysMLEditor::languageServer::lspRouter;
+        /* crates/sysml-cli/src/project_cmd.rs init (name from folder, starter model, .gitignore, --from-folder, refuses an existing manifest) */
+        satisfy projectManifestCapability::projectInitialisation by SysMLEditor::cli::projectCommands;
+        /* crates/sysml-cli/src/project_cmd.rs add and remove edit [dependencies] in place with toml_edit and re-resolve; crates/sysml-core/src/lock.rs writes sysml.lock */
+        satisfy projectManifestCapability::editingDependenciesFromTheCLI by SysMLEditor::cli::projectCommands;
+        satisfy projectManifestCapability::editingDependenciesFromTheCLI by SysMLEditor::core::manifestLoader::lockFileManager;
+        /* crates/sysml-core/src/lock.rs sha256, package_hash, lock_from_resolution and write_lock; crates/sysml-cli/src/project_cmd.rs lock and sync */
+        satisfy projectManifestCapability::lockFileAndSync by SysMLEditor::core::manifestLoader::lockFileManager;
+        satisfy projectManifestCapability::lockFileAndSync by SysMLEditor::cli::projectCommands;
+        /* crates/sysml-cli/src/project_cmd.rs tree and check; crates/sysml-core/src/resolver.rs provides the resolution they print and validate */
+        satisfy projectManifestCapability::dependencyTreeAndProjectCheck by SysMLEditor::cli::projectCommands;
+        satisfy projectManifestCapability::dependencyTreeAndProjectCheck by SysMLEditor::core::manifestLoader::dependencyResolver;
+        /* crates/sysml-cli/src/args.rs defines --project, --workspace and --no-project; crates/sysml-cli/src/project_cmd.rs project_root and crates/sysml-core/src/project.rs find_project_root search upward */
+        satisfy projectManifestCapability::projectSelectionInTheCLI by SysMLEditor::cli::frontEnd::argumentParser;
+        satisfy projectManifestCapability::projectSelectionInTheCLI by SysMLEditor::cli::projectCommands;
+        satisfy projectManifestCapability::projectSelectionInTheCLI by SysMLEditor::core::manifestLoader::projectScope;
+        /* src/client/project-commands.ts Initialise Project and src/client/project-options.ts; crates/sysml-ls/src/lib.rs reloads the project scope when sysml.toml or sysml.lock changes */
+        satisfy projectManifestCapability::editorProjectSupport by SysMLEditor::extensionHost::host::projectSupport;
+        satisfy projectManifestCapability::editorProjectSupport by SysMLEditor::languageServer::lspRouter;
+        /* crates/sysml-core/src/ids/sidecar.rs stores project-relative paths for the project own files; crates/sysml-core/src/project.rs scope excludes dependency files */
+        satisfy projectManifestCapability::stableIdsAndDiagramsInAProject by SysMLEditor::core::elementIds::idSidecarStore;
+        satisfy projectManifestCapability::stableIdsAndDiagramsInAProject by SysMLEditor::core::manifestLoader::projectScope;
+        /* crates/sysml-core/src/kpar.rs project_json, meta_json and export_kpar (ZIP, .project.json, .meta.json with SHA-256); crates/sysml-cli/src/project_cmd.rs export */
+        satisfy projectManifestCapability::kerMLProjectInterchangeExport by SysMLEditor::core::projectArchive;
+        satisfy projectManifestCapability::kerMLProjectInterchangeExport by SysMLEditor::cli::projectCommands;
+        /* crates/sysml-core/src/kpar.rs import_kpar (converts .project.json to sysml.toml, reports what could not be mapped); crates/sysml-cli/src/project_cmd.rs import */
+        satisfy projectManifestCapability::kerMLProjectInterchangeImport by SysMLEditor::core::projectArchive;
+        satisfy projectManifestCapability::kerMLProjectInterchangeImport by SysMLEditor::cli::projectCommands;
     }
 }

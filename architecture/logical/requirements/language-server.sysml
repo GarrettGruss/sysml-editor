@@ -150,5 +150,41 @@ package SysMLEditorRequirements {
                 }
             }
         }
+        /* Satisfaction: the components whose code implements each requirement (one comment per requirement names the code). */
+        /* src/client/supervisor.ts starts the server over stdio and restarts it; src/client/restart-policy.ts allows 3 restarts in 60 s; crates/sysml-ls/src/lib.rs serves the stdio connection */
+        satisfy languageServerCapability::languageServerProcess by SysMLEditor::extensionHost::host::serverSupervisor;
+        satisfy languageServerCapability::languageServerProcess by SysMLEditor::languageServer::lspRouter;
+        /* crates/sysml-ls/src/lib.rs answers the standard methods from open documents; crates/sysml-core/src/assist.rs (hover, completion, symbols) and nav.rs (definition, references) */
+        satisfy languageServerCapability::languageFeaturesOverLSP by SysMLEditor::languageServer::lspRouter;
+        satisfy languageServerCapability::languageFeaturesOverLSP by SysMLEditor::core::editorAssist;
+        satisfy languageServerCapability::languageFeaturesOverLSP by SysMLEditor::core::modelIndex::modelNavigator;
+        /* crates/sysml-ls/src/lib.rs routes model/tree, element, validate and notifies model/changed; crates/sysml-core/src/model_api.rs builds them; plan.rs serves model/plan and model/diagram; tools/service.rs serves sysml/tool */
+        satisfy languageServerCapability::customModelRequests by SysMLEditor::languageServer::lspRouter;
+        satisfy languageServerCapability::customModelRequests by SysMLEditor::core::modelIndex::modelQueryApi;
+        satisfy languageServerCapability::customModelRequests by SysMLEditor::languageServer::planService;
+        satisfy languageServerCapability::customModelRequests by SysMLEditor::core::toolHandlers::toolDispatcher;
+        /* crates/sysml-ls/src/plan.rs returns the plan or the refusal without writing a file; src/client/plan-requests.ts ServerPlanner asks for it; crates/sysml-core/src/edit/mod.rs validates by re-parsing */
+        satisfy languageServerCapability::editPlannerReturnsTextEdits by SysMLEditor::languageServer::planService;
+        satisfy languageServerCapability::editPlannerReturnsTextEdits by SysMLEditor::extensionHost::host::planClient;
+        satisfy languageServerCapability::editPlannerReturnsTextEdits by SysMLEditor::core::editPlanner::planEngine;
+        /* crates/sysml-core/src/ids/sidecar.rs keeps .sysml/ids.json; ids/reconcile.rs keeps the IDs across rename, move and outside edits; ids/live.rs hands them out; crates/sysml-cli/src/index_cmd.rs index --check */
+        satisfy languageServerCapability::stableElementIDs by SysMLEditor::core::elementIds::idSidecarStore;
+        satisfy languageServerCapability::stableElementIDs by SysMLEditor::core::elementIds::idReconciler;
+        satisfy languageServerCapability::stableElementIDs by SysMLEditor::core::elementIds::liveIdTable;
+        satisfy languageServerCapability::stableElementIDs by SysMLEditor::cli::inspectCommands;
+        /* scripts/parser-gate-rust.ts (npm run gate:parser:rust) compares the Rust parser in crates/sysml-core/src/parser with the ANTLR grammar */
+        satisfy languageServerCapability::parserConformance by SysMLEditor::toolchain::parserGate::rustParserGate;
+        satisfy languageServerCapability::parserConformance by SysMLEditor::core::parser::syntaxTreeParser;
+        /* crates/sysml-core/benches/pipeline.rs and crates/sysml-core/src/engine.rs (incremental pipeline), crates/sysml-core/src/snapshot.rs (library snapshot), crates/sysml-ls/benches/diagram.rs; main implementers only */
+        satisfy languageServerCapability::performanceBudget by SysMLEditor::core::workspaceEngine::incrementalEngine;
+        satisfy languageServerCapability::performanceBudget by SysMLEditor::core::workspaceEngine::librarySnapshot;
+        satisfy languageServerCapability::performanceBudget by SysMLEditor::languageServer::lspRouter;
+        /* scripts/package-targets.ts builds the platform vsix; .github/workflows/release.yml builds the six targets; src/client/restart-policy.ts versionMatches refuses a different version */
+        satisfy languageServerCapability::distribution by SysMLEditor::toolchain::bundler::targetPackager;
+        satisfy languageServerCapability::distribution by SysMLEditor::toolchain::release::releaseBuild;
+        satisfy languageServerCapability::distribution by SysMLEditor::extensionHost::host::serverSupervisor;
+        /* crates/sysml-cli/src/discovery.rs Record, is_live and the record path handle the discovery record; crates/sysml-ls/src/socket.rs gives the socket entered in it */
+        satisfy languageServerCapability::discoveryRecord by SysMLEditor::cli::backend::serverDiscovery;
+        satisfy languageServerCapability::discoveryRecord by SysMLEditor::languageServer::serverTransport::socketListener;
     }
 }

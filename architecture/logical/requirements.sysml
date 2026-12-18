@@ -15,8 +15,8 @@ package SysMLEditorRequirements {
         attribute spec : String;
     }
     enum def SpecStatus {
-        doc /* Whether the change that holds a requirement is implemented: implemented (shipped, or archived), or proposed (open tasks or no code yet; it needs no satisfy link). */
-        implemented; proposed;
+        doc /* Whether the change that holds a requirement is implemented: implemented (shipped, or archived), proposed (open tasks or no code yet), or outOfScope (a test, acceptance or process requirement: tests and test tooling are outside this model by maintainer decision). Only implemented requirements need a satisfy link. */
+        implemented; proposed; outOfScope;
     }
     requirement def SpecRequirement :> ArchitectureRequirement {
         doc /* One "### Requirement:" of a spec: its text is the statement of the requirement, SHALL kept. Nested in it are its AcceptanceCriterion requirements. The source is the OpenSpecSource metadata. */

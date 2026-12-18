@@ -143,5 +143,38 @@ package SysMLEditorRequirements {
                 }
             }
         }
+        /* Satisfaction: the components whose code implements each requirement (one comment per requirement names the code). */
+        /* crates/sysml-core/src/edit/kinds.rs lists the valid relationship kinds with a reason per refused kind and connect.rs rejects invalid pairs; src/tree/create-relationship.ts serverKinds and chooseKind offer only the valid kinds */
+        satisfy modelEditingCapability::validRelationshipKindsOnly by SysMLEditor::core::editPlanner::connectionEditor;
+        satisfy modelEditingCapability::validRelationshipKindsOnly by SysMLEditor::extensionHost::modelTree::relationshipCreator;
+        /* crates/sysml-core/src/edit/connect.rs plans the relationship text; src/model-service/vscode-host.ts and undo.ts save at once and undo as one step */
+        satisfy modelEditingCapability::relationshipIsSavedAtOnceAndUndoable by SysMLEditor::core::editPlanner::connectionEditor;
+        satisfy modelEditingCapability::relationshipIsSavedAtOnceAndUndoable by SysMLEditor::extensionHost::modelHost::editApplier;
+        /* crates/sysml-core/src/edit/redefine.rs inserts the redefinition into the usage body and leaves the inherited feature alone */
+        satisfy modelEditingCapability::redefineAnInheritedFeature by SysMLEditor::core::editPlanner::refactorEditor;
+        /* crates/sysml-core/src/edit/find_replace.rs plans the preview and edits (name replacement reuses edit/rename.rs); src/model-service/commands.ts sysml.findReplace shows the preview */
+        satisfy modelEditingCapability::findAndReplaceWithPreview by SysMLEditor::core::editPlanner::findReplaceEngine;
+        satisfy modelEditingCapability::findAndReplaceWithPreview by SysMLEditor::extensionHost::modelHost::modelInteraction;
+        /* crates/sysml-core/src/edit/duplicate.rs copies owned members with unique names; src/model-service/commands.ts sysml.tree.duplicate asks for the owner */
+        satisfy modelEditingCapability::duplicateAnElement by SysMLEditor::core::editPlanner::memberEditor;
+        satisfy modelEditingCapability::duplicateAnElement by SysMLEditor::extensionHost::modelHost::modelInteraction;
+        /* crates/sysml-core/src/edit/shorthand.rs parses name, short name, type, multiplicity, subsetting and redefinition shorthand and reports the invalid part */
+        satisfy modelEditingCapability::labelShorthand by SysMLEditor::core::editPlanner::propertyEditor;
+        /* crates/sysml-core/src/edit/props.rs sets visibility; src/model-service/browser.ts browseModel is the model browser; src/model-service/properties.ts buildProperties offers it in the Properties view */
+        satisfy modelEditingCapability::visibilityAndModelBrowser by SysMLEditor::core::editPlanner::propertyEditor;
+        satisfy modelEditingCapability::visibilityAndModelBrowser by SysMLEditor::extensionHost::modelHost::modelService;
+        satisfy modelEditingCapability::visibilityAndModelBrowser by SysMLEditor::extensionHost::modelHost::modelInteraction;
+        /* crates/sysml-core/src/edit/redefine.rs resolves a nested path such as engine.power and writes the nested redefinition in the usage */
+        satisfy modelEditingCapability::nestedRedefinition by SysMLEditor::core::editPlanner::refactorEditor;
+        /* crates/sysml-core/src/edit/expression.rs creates and edits expressions and refuses invalid text; src/model-service/commands.ts sysml.tree.editExpression applies them */
+        satisfy modelEditingCapability::editExpressions by SysMLEditor::core::editPlanner::propertyEditor;
+        satisfy modelEditingCapability::editExpressions by SysMLEditor::extensionHost::modelHost::modelInteraction;
+        /* crates/sysml-core/src/edit/export_package.rs moves or copies a package to its own file; src/model-service/commands.ts sysml.tree.exportPackage and newFromTemplate; src/tree/templates.ts creates a file from a template */
+        satisfy modelEditingCapability::exportAPackage by SysMLEditor::core::editPlanner::packageExporter;
+        satisfy modelEditingCapability::exportAPackage by SysMLEditor::extensionHost::modelHost::modelInteraction;
+        satisfy modelEditingCapability::exportAPackage by SysMLEditor::extensionHost::modelTree::newEntryFlow;
+        /* crates/sysml-core/src/edit/variability.rs creates variation and variant members; edit/requirement_parts.rs creates require and assume constraints, stakeholders and frame concerns */
+        satisfy modelEditingCapability::variabilityAndRequirementParts by SysMLEditor::core::editPlanner::variabilityEditor;
+        satisfy modelEditingCapability::variabilityAndRequirementParts by SysMLEditor::core::editPlanner::requirementEditor;
     }
 }

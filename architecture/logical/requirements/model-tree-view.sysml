@@ -356,5 +356,86 @@ package SysMLEditorRequirements {
                 }
             }
         }
+        /* Satisfaction: the components whose code implements each requirement (one comment per requirement names the code). */
+        /* src/tree/tree-model.ts rootNodes and childNodes build the folder, file and element hierarchy; src/tree/tree-provider.ts ModelTreeProvider (setFilter, VIEW_ID sysmlModel) is the native view with the three filters */
+        satisfy modelTreeViewCapability::nativeTreeViewOfModelHierarchy by SysMLEditor::extensionHost::modelTree::treeModel;
+        satisfy modelTreeViewCapability::nativeTreeViewOfModelHierarchy by SysMLEditor::extensionHost::modelTree::treeProvider;
+        /* src/tree/tree-model.ts FolderEnv and rootNodes list folders without SysML files; src/tree/tree-provider.ts folderItem marks them empty ("no SysML files", dimmed icon) */
+        satisfy modelTreeViewCapability::foldersWithoutSysMLFiles by SysMLEditor::extensionHost::modelTree::treeModel;
+        satisfy modelTreeViewCapability::foldersWithoutSysMLFiles by SysMLEditor::extensionHost::modelTree::treeProvider;
+        /* src/tree/tree-model.ts labelOf, descriptionOf and iconKeyOf give name, type description and kind icon; tree-provider.ts buildItem sets them on the TreeItem */
+        satisfy modelTreeViewCapability::elementPresentation by SysMLEditor::extensionHost::modelTree::treeModel;
+        satisfy modelTreeViewCapability::elementPresentation by SysMLEditor::extensionHost::modelTree::treeProvider;
+        /* src/tree/tree-provider.ts goToDefinition opens the declaration in the text editor (registered for sysml.goToDefinition in src/extension.ts) */
+        satisfy modelTreeViewCapability::navigationFromTree by SysMLEditor::extensionHost::modelTree::treeProvider;
+        satisfy modelTreeViewCapability::navigationFromTree by SysMLEditor::extensionHost::host::activation;
+        /* src/tree/tree-provider.ts onModelChange and fireTargeted refresh affected nodes only; src/client/server-index.ts ServerIndex reports the changed documents from model/changed */
+        satisfy modelTreeViewCapability::treeReflectsModelChanges by SysMLEditor::extensionHost::modelTree::treeProvider;
+        satisfy modelTreeViewCapability::treeReflectsModelChanges by SysMLEditor::extensionHost::host::serverModelClient;
+        /* src/tree/tree-provider.ts registerCursorSync reveals the tree node of the declaration under the cursor */
+        satisfy modelTreeViewCapability::treeAndTextSelectionSync by SysMLEditor::extensionHost::modelTree::treeProvider;
+        /* src/tree/tree-provider.ts onDiagramFile, rescanCreatedFolder and runScan keep the diagram list from file events; src/tree/rescan-scheduler.ts RescanScheduler limits the re-reads of a new folder */
+        satisfy modelTreeViewCapability::diagramListKeptCurrentWithoutPollingTheWorkspace by SysMLEditor::extensionHost::modelTree::treeProvider;
+        /* src/tree/search-view.ts SearchViewProvider takes the text; src/tree/tree-provider.ts setQuery, elementFilterNow and stepMatch filter and expand the matches; src/webview/search draws the box */
+        satisfy modelTreeViewCapability::searchAboveTheTree by SysMLEditor::extensionHost::searchView::searchBoxHost;
+        satisfy modelTreeViewCapability::searchAboveTheTree by SysMLEditor::extensionHost::searchView::searchWebview;
+        satisfy modelTreeViewCapability::searchAboveTheTree by SysMLEditor::extensionHost::modelTree::treeProvider;
+        /* src/model-service/commands.ts registers sysml.tree.deleteFile; src/model-service/delete-file.ts referencesToFile and deleteFileConfirmation count the references that stop resolving */
+        satisfy modelTreeViewCapability::deleteASysMLFileFromTheTree by SysMLEditor::extensionHost::modelHost::modelInteraction;
+        satisfy modelTreeViewCapability::deleteASysMLFileFromTheTree by SysMLEditor::extensionHost::modelHost::modelService;
+        /* src/diagram/commands.ts showInDiagram, addToActiveDiagram and newDiagram; src/diagram/selection-follow.ts and src/diagram/diagram-editor.ts report a diagram selection that tree-provider.ts revealNode follows */
+        satisfy modelTreeViewCapability::diagramActionsFromTree by SysMLEditor::extensionHost::diagramHost::diagramCommandBinding;
+        satisfy modelTreeViewCapability::diagramActionsFromTree by SysMLEditor::extensionHost::diagramHost::diagramCustomEditor;
+        satisfy modelTreeViewCapability::diagramActionsFromTree by SysMLEditor::extensionHost::modelTree::treeProvider;
+        /* src/model-service/commands.ts registers sysml.tree.addChild, rename and delete; src/model-service/service.ts ModelService sends them as intents to the planner */
+        satisfy modelTreeViewCapability::treeActionsEditTheModel by SysMLEditor::extensionHost::modelHost::modelInteraction;
+        satisfy modelTreeViewCapability::treeActionsEditTheModel by SysMLEditor::extensionHost::modelHost::modelService;
+        /* src/diagram/commands.ts addToActiveDiagram ("Add to Diagram") places the element without a model edit */
+        satisfy modelTreeViewCapability::addToDiagram by SysMLEditor::extensionHost::diagramHost::diagramCommandBinding;
+        /* src/tree/tree-provider.ts ModelTreeDragAndDrop.handleDrag puts the element on the data transfer; src/diagram/diagram-editor.ts takes the drop at the pointer position */
+        satisfy modelTreeViewCapability::treeDragIsTestedEndToEnd by SysMLEditor::extensionHost::modelTree::treeProvider;
+        satisfy modelTreeViewCapability::treeDragIsTestedEndToEnd by SysMLEditor::extensionHost::diagramHost::diagramCustomEditor;
+        /* src/diagram/commands.ts newDiagram (on file nodes and Explorer files) and src/diagram/new-diagram.ts choose the root and the fitting kinds */
+        satisfy modelTreeViewCapability::newDiagramOnAFile by SysMLEditor::extensionHost::diagramHost::diagramCommandBinding;
+        satisfy modelTreeViewCapability::newDiagramOnAFile by SysMLEditor::extensionHost::diagramHost::diagramAuthoring;
+        /* src/extension.ts registers sysml.tree.newFile, newFolder, refresh and clearSearch; src/tree/tree-provider.ts refreshAll does the full rescan */
+        satisfy modelTreeViewCapability::titleBarActions by SysMLEditor::extensionHost::host::activation;
+        satisfy modelTreeViewCapability::titleBarActions by SysMLEditor::extensionHost::modelTree::treeProvider;
+        /* src/tree/new-entry.ts newEntryTarget picks the folder; src/tree/new-entry-flow.ts NewEntryFlow creates the entry */
+        satisfy modelTreeViewCapability::newFileAndNewFolderTarget by SysMLEditor::extensionHost::modelTree::newEntryFlow;
+        /* src/tree/new-entry.ts placeholderNode and withPlaceholder; src/tree/new-entry-flow.ts shows the input box; tree-provider.ts startNewEntry and updateNewEntry follow the typed text */
+        satisfy modelTreeViewCapability::placeholderRowWithLiveName by SysMLEditor::extensionHost::modelTree::newEntryFlow;
+        satisfy modelTreeViewCapability::placeholderRowWithLiveName by SysMLEditor::extensionHost::modelTree::treeProvider;
+        /* src/tree/new-entry.ts validateName and effectiveName (duplicate name, invalid characters, .sysml suffix) */
+        satisfy modelTreeViewCapability::nameValidation by SysMLEditor::extensionHost::modelTree::newEntryFlow;
+        /* src/tree/create-relationship.ts createRelationshipFromTree, chooseKind and relationCandidates */
+        satisfy modelTreeViewCapability::createRelationshipInTheTree by SysMLEditor::extensionHost::modelTree::relationshipCreator;
+        /* src/model-service/commands.ts sysml.tree.redefine and src/tree/related.ts inherited features; crates/sysml-core/src/edit/redefine.rs plans the redefinition */
+        satisfy modelTreeViewCapability::redefineActionOnInheritedFeatures by SysMLEditor::extensionHost::modelHost::modelInteraction;
+        satisfy modelTreeViewCapability::redefineActionOnInheritedFeatures by SysMLEditor::core::editPlanner::refactorEditor;
+        satisfy modelTreeViewCapability::redefineActionOnInheritedFeatures by SysMLEditor::extensionHost::modelTree::treeModel;
+        /* src/model-service/commands.ts sysml.findReplace shows the preview; crates/sysml-core/src/edit/find_replace.rs plans the edits */
+        satisfy modelTreeViewCapability::findAndReplaceInModel by SysMLEditor::extensionHost::modelHost::modelInteraction;
+        satisfy modelTreeViewCapability::findAndReplaceInModel by SysMLEditor::core::editPlanner::findReplaceEngine;
+        /* src/diagram/selection-follow.ts selectionForOpenDiagrams selects the node in each open diagram without saving the layout */
+        satisfy modelTreeViewCapability::selectionFollowsIntoOpenDiagrams by SysMLEditor::extensionHost::diagramHost::diagramCustomEditor;
+        /* src/tree/filters.ts TreeFilters, librariesRoot and libraryRefusal (read-only libraries); tree-provider.ts librariesContent reads them */
+        satisfy modelTreeViewCapability::treeFiltersAndLibraries by SysMLEditor::extensionHost::modelTree::treeModel;
+        satisfy modelTreeViewCapability::treeFiltersAndLibraries by SysMLEditor::extensionHost::modelTree::treeProvider;
+        /* src/tree/drop.ts planTreeDrop and tree-provider.ts handleDrop refuse invalid targets; crates/sysml-core/src/edit/move_member.rs plans the move */
+        satisfy modelTreeViewCapability::dragAndDropMove by SysMLEditor::extensionHost::modelTree::treeProvider;
+        satisfy modelTreeViewCapability::dragAndDropMove by SysMLEditor::core::editPlanner::memberEditor;
+        /* src/tree/tree-model.ts childNodes (specializations, usages, type chain) and src/tree/related.ts relatedGroups (Related Elements) */
+        satisfy modelTreeViewCapability::inheritanceAndStructureTrees by SysMLEditor::extensionHost::modelTree::treeModel;
+        /* src/tree/options.ts TreeOptions (sort, qualifiedNames, relations) read by tree-provider.ts loadOptions */
+        satisfy modelTreeViewCapability::treeOptions by SysMLEditor::extensionHost::modelTree::treeModel;
+        satisfy modelTreeViewCapability::treeOptions by SysMLEditor::extensionHost::modelTree::treeProvider;
+        /* src/tree/options.ts relationLines and tree-model.ts isVisible hide expression internals */
+        satisfy modelTreeViewCapability::expressionsInTheTree by SysMLEditor::extensionHost::modelTree::treeModel;
+        /* src/tree/tree-model.ts and search-view.ts parse the under: scope; src/diagram/shown-in.ts shownIn and src/diagram/commands.ts shownInList open or delete a diagram file */
+        satisfy modelTreeViewCapability::scopedSearchAndShownIn by SysMLEditor::extensionHost::modelTree::treeModel;
+        satisfy modelTreeViewCapability::scopedSearchAndShownIn by SysMLEditor::extensionHost::searchView::searchBoxHost;
+        satisfy modelTreeViewCapability::scopedSearchAndShownIn by SysMLEditor::extensionHost::diagramHost::diagramIndex;
+        satisfy modelTreeViewCapability::scopedSearchAndShownIn by SysMLEditor::extensionHost::diagramHost::diagramCommandBinding;
     }
 }
