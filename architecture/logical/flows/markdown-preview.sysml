@@ -7,5 +7,56 @@ package FlowMarkdownPreview {
     private import SysMLEditorSystemContext::*;
     private import DoDAF::*;
 
-    doc /* Use case and action flow for: Markdown preview of a diagram. See CONVENTIONS.md, section Use case and flow. */
+    doc /* Use case and action flow for: see a diagram inside the Markdown preview.
+        Traced through src/markdown/plugin.ts (the markdown-it plugin: a link to a .sysmld file keeps its link and gets a placeholder carrying the resolved view model), resolve.ts (resolveLinkedDiagram: reads the diagram file and resolves its references against the model), preview.ts (MarkdownPreview: extendMarkdownIt, refresh) and src/webview/markdown/preview.ts (draws the placeholder with the diagram webview's layout and SVG code: layoutDiagram, buildSvg).
+        The preview never writes: it reads the diagram file and the model only. VS Code's built-in Markdown preview calls extendMarkdownIt (contributed as markdown.markdownItPlugins) when it renders a file, and loads dist/webview/markdown-preview.js (markdown.previewScripts) into the preview. A change of the model or of a .sysmld file refreshes the open preview through the command markdown.preview.refresh, debounced, and only when a drawn link would draw differently. Layout runs in the preview script, in the browser sandbox, not in the extension host. */
+
+    #Capability use case def PreviewDiagramInMarkdown {
+        doc /* The modeler links a diagram file from a Markdown file and sees it drawn in the Markdown preview. */
+        subject editor : SysMLEditor;
+        actor modeler : Modeler;
+        objective { doc /* The preview shows the current diagram, drawn from the current model, and stays in step with changes. */ }
+    }
+
+    part def PreviewDiagramInMarkdownFlow {
+        doc /* Action flow and sequence view of PreviewDiagramInMarkdown. Steps are nested performs, so they are not counted as top-level functions. */
+        @UserFlow { title = "Markdown preview of a diagram"; }
+
+        part person : Modeler;
+        part vscode : VsCode;
+        part files : WorkspaceFiles;
+        part plugin : MarkdownPlugin {
+            doc /* The plugin and the resolver run in the extension host while VS Code renders the Markdown. */
+            perform action stepPreview : PreviewMarkdownDiagram;
+            perform action stepRefresh : PreviewMarkdownDiagram;
+        }
+        part serializer : DiagramSerializer { perform action stepRead : SerializeDiagram; }
+        part resolver : ModelIndex {
+            doc /* The model mirror (ServerIndex with sysml.core rust) answers the lookups; QueryModel is the nearest function. */
+            perform action stepLookup : QueryModel;
+        }
+        part webview : MarkdownWebview { perform action stepDrawPreview : RenderMarkdownDiagram; }
+        part layout : DiagramLayoutEngine { perform action stepLayout : LayOutDiagram; }
+        part renderer : DiagramRenderer { perform action stepDraw : RenderDiagram; }
+
+
+        interface modelerUi : UiLink connect person.ui to vscode.ui;
+        interface pluginApi : VsCodeApiLink connect plugin.vscodeApi to vscode.api;
+
+        first plugin.stepPreview then serializer.stepRead;
+        first serializer.stepRead then resolver.stepLookup;
+        first resolver.stepLookup then webview.stepDrawPreview;
+        first webview.stepDrawPreview then layout.stepLayout;
+        first layout.stepLayout then renderer.stepDraw;
+        first renderer.stepDraw then plugin.stepRefresh;
+
+        /* Wire names: extendMarkdownIt, read of the .sysmld file, HTML placeholder with data-sysml-vm, markdown.preview.refresh. */
+        message msgOpenPreview of UserGesture from person to vscode;
+        message msgRenderMarkdown of MarkdownDocument from vscode to plugin.stepPreview;
+        message msgReadDiagram of DiagramDocument from files to serializer.stepRead;
+        message msgLookup of ModelSnapshot from resolver.stepLookup to plugin.stepPreview;
+        message msgPlaceholder of SysMLEditorWebview::MarkdownDiagramPlaceholder from plugin.stepPreview to webview.stepDrawPreview;
+        message msgScene of DiagramScene from layout.stepLayout to renderer.stepDraw;
+        message msgRefreshCommand of VsCodeApiCall from plugin.stepRefresh to vscode;
+    }
 }
