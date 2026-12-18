@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/extension-host.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n19",
+      "ref": "StructureExtensionHost::TreeModel",
+      "x": 784,
+      "y": 379,
+      "w": 258,
+      "h": 320
+    },
+    {
+      "id": "n20",
+      "ref": "StructureExtensionHost::TreeProvider",
+      "x": 20,
+      "y": 344,
+      "w": 370,
+      "h": 288
+    },
+    {
+      "id": "n21",
+      "ref": "StructureExtensionHost::NewEntryFlow",
+      "x": 20,
+      "y": 754,
+      "w": 383,
+      "h": 304
+    },
+    {
+      "id": "n22",
+      "ref": "StructureExtensionHost::RelationshipCreator",
+      "x": 20,
+      "y": 20,
+      "w": 243,
+      "h": 208
+    },
+    {
+      "id": "n23",
+      "ref": "StructureExtensionHost::ProblemsPublisher",
+      "x": 665,
+      "y": 39,
+      "w": 258,
+      "h": 224
+    },
+    {
+      "id": "n24",
+      "ref": "PhysicalModel::src_tree_filters",
+      "x": 1240,
+      "y": 602,
+      "w": 107,
+      "h": 46
+    },
+    {
+      "id": "n25",
+      "ref": "PhysicalModel::src_tree_symbols",
+      "x": 1240,
+      "y": 688,
+      "w": 123,
+      "h": 46
+    },
+    {
+      "id": "n26",
+      "ref": "PhysicalModel::src_tree_related",
+      "x": 1240,
+      "y": 344,
+      "w": 113,
+      "h": 46
+    },
+    {
+      "id": "n27",
+      "ref": "PhysicalModel::src_tree_options",
+      "x": 1240,
+      "y": 430,
+      "w": 117,
+      "h": 46
+    },
+    {
+      "id": "n28",
+      "ref": "PhysicalModel::src_tree_tree_model",
+      "x": 1240,
+      "y": 516,
+      "w": 138,
+      "h": 46
+    },
+    {
+      "id": "n29",
+      "ref": "PhysicalModel::src_tree_tree_provider",
+      "x": 588,
+      "y": 479,
+      "w": 151,
+      "h": 46
+    },
+    {
+      "id": "n30",
+      "ref": "PhysicalModel::src_tree_drop",
+      "x": 588,
+      "y": 565,
+      "w": 101,
+      "h": 46
+    },
+    {
+      "id": "n31",
+      "ref": "PhysicalModel::src_tree_rescan_scheduler",
+      "x": 588,
+      "y": 393,
+      "w": 176,
+      "h": 46
+    },
+    {
+      "id": "n32",
+      "ref": "PhysicalModel::src_tree_new_entry",
+      "x": 601,
+      "y": 767,
+      "w": 133,
+      "h": 46
+    },
+    {
+      "id": "n33",
+      "ref": "PhysicalModel::src_tree_new_entry_flow",
+      "x": 601,
+      "y": 853,
+      "w": 164,
+      "h": 46
+    },
+    {
+      "id": "n34",
+      "ref": "PhysicalModel::src_tree_templates",
+      "x": 601,
+      "y": 939,
+      "w": 130,
+      "h": 46
+    },
+    {
+      "id": "n35",
+      "ref": "PhysicalModel::src_tree_library_commands",
+      "x": 601,
+      "y": 1025,
+      "w": 181,
+      "h": 46
+    },
+    {
+      "id": "n36",
+      "ref": "PhysicalModel::src_tree_create_relationship",
+      "x": 461,
+      "y": 101,
+      "w": 184,
+      "h": 46
+    },
+    {
+      "id": "n37",
+      "ref": "PhysicalModel::src_diagnostics_publisher",
+      "x": 1121,
+      "y": 106,
+      "w": 173,
+      "h": 46
+    },
+    {
+      "id": "n38",
+      "ref": "PhysicalModel::src_diagnostics_problems",
+      "x": 1121,
+      "y": 192,
+      "w": 173,
+      "h": 46
+    },
+    {
+      "id": "n39",
+      "ref": "PhysicalModel::src_diagnostics_spec_rules",
+      "x": 1121,
+      "y": 278,
+      "w": 181,
+      "h": 46
+    },
+    {
+      "id": "n40",
+      "ref": "PhysicalModel::src_diagnostics_spec_cache",
+      "x": 1121,
+      "y": 20,
+      "w": 187,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

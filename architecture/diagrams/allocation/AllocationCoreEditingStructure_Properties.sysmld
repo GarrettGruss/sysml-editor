@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/core.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::crates__sysml_core__edit__direction",
+      "x": 20,
+      "y": 513,
+      "w": 234,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::crates__sysml_core__edit__comment",
+      "x": 294,
+      "y": 513,
+      "w": 237,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::crates__sysml_core__edit__shorthand",
+      "x": 571,
+      "y": 513,
+      "w": 242,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::crates__sysml_core__edit__expression",
+      "x": 853,
+      "y": 513,
+      "w": 247,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::crates__sysml_core__edit__tagging",
+      "x": 1140,
+      "y": 513,
+      "w": 227,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "PhysicalModel::crates__sysml_core__edit__decl",
+      "x": 1407,
+      "y": 513,
+      "w": 207,
+      "h": 46
+    },
+    {
+      "id": "n16",
+      "ref": "PhysicalModel::crates__sysml_core__edit__props",
+      "x": 1654,
+      "y": 513,
+      "w": 217,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "StructureCore::PropertyEditor",
+      "x": 105,
+      "y": 20,
+      "w": 259,
+      "h": 336
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

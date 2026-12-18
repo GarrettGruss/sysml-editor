@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowRequirementsAuthoring::AuthorRequirementsFlow",
+  "sources": [
+    "logical/flows/requirements-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow"
+    },
+    {
+      "id": "n10",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::modelHost",
+      "x": 1544,
+      "w": 184
+    },
+    {
+      "id": "n2",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::person",
+      "x": 20,
+      "w": 184
+    },
+    {
+      "id": "n3",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::vscode",
+      "x": 2052,
+      "w": 184
+    },
+    {
+      "id": "n4",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::files",
+      "x": 1798,
+      "w": 184
+    },
+    {
+      "id": "n5",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqHost",
+      "x": 274,
+      "w": 184
+    },
+    {
+      "id": "n6",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::reqView",
+      "x": 528,
+      "w": 184
+    },
+    {
+      "id": "n7",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::host",
+      "x": 782,
+      "w": 184
+    },
+    {
+      "id": "n8",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::router",
+      "x": 1036,
+      "w": 184
+    },
+    {
+      "id": "n9",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::planner",
+      "x": 1290,
+      "w": 184
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgOpenEditor",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e10",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgSavedText",
+      "source": "n10",
+      "target": "n4"
+    },
+    {
+      "id": "e11",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgRebuild",
+      "source": "n10",
+      "target": "n5"
+    },
+    {
+      "id": "e12",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgRenderAgain",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e13",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgTraceGesture",
+      "source": "n2",
+      "target": "n6"
+    },
+    {
+      "id": "e14",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgAddSatisfy",
+      "source": "n6",
+      "target": "n5"
+    },
+    {
+      "id": "e15",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgAddSatisfyIntent",
+      "source": "n5",
+      "target": "n7"
+    },
+    {
+      "id": "e16",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgModelPlanTrace",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e17",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgPlanTraceIntent",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e18",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgEditPlanTrace",
+      "source": "n9",
+      "target": "n10"
+    },
+    {
+      "id": "e19",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgSavedTextTrace",
+      "source": "n10",
+      "target": "n4"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgBuildDocument",
+      "source": "n5",
+      "target": "n5"
+    },
+    {
+      "id": "e20",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgMatrixTabGesture",
+      "source": "n2",
+      "target": "n6"
+    },
+    {
+      "id": "e21",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgViewChanged",
+      "source": "n6",
+      "target": "n5"
+    },
+    {
+      "id": "e22",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgRenderMatrix",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e23",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgExportMatrix",
+      "source": "n6",
+      "target": "n5"
+    },
+    {
+      "id": "e24",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgMatrixFile",
+      "source": "n5",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgRender",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgPaletteGesture",
+      "source": "n2",
+      "target": "n6"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgAddRequirement",
+      "source": "n6",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgAddRequirementIntent",
+      "source": "n5",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgModelPlan",
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgPlanIntent",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e9",
+      "ref": "FlowRequirementsAuthoring::AuthorRequirementsFlow::msgEditPlan",
+      "source": "n9",
+      "target": "n10"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

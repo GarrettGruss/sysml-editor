@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::ModelTree",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::ModelTree",
+      "x": 20,
+      "y": 20,
+      "w": 557,
+      "h": 634
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::ModelTree::treeModel",
+      "x": 67,
+      "y": 578,
+      "w": 293,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::ModelTree::treeProvider",
+      "x": 206,
+      "y": 375,
+      "w": 321,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::ModelTree::newEntryFlow",
+      "x": 51,
+      "y": 172,
+      "w": 341,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::ModelTree::relationshipCreator",
+      "x": 30,
+      "y": 106,
+      "w": 402,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e18",
+      "ref": "SysMLEditorComponents::ModelTree::newEntryFlowToTreeModel",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 185,
+          "y": 238
+        },
+        {
+          "x": 185,
+          "y": 598
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "ref": "SysMLEditorComponents::ModelTree::newEntryFlowToTreeProvider",
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 299,
+          "y": 238
+        },
+        {
+          "x": 299,
+          "y": 248
+        },
+        {
+          "x": 387,
+          "y": 248
+        },
+        {
+          "x": 387,
+          "y": 395
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "ref": "SysMLEditorComponents::ModelTree::treeProviderToTreeModel",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 387,
+          "y": 441
+        },
+        {
+          "x": 387,
+          "y": 538
+        },
+        {
+          "x": 283,
+          "y": 538
+        },
+        {
+          "x": 283,
+          "y": 598
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

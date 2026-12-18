@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/system.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::src_edit_behavior",
+      "x": 20,
+      "y": 433,
+      "w": 123,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::src_edit_guard",
+      "x": 183,
+      "y": 433,
+      "w": 107,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::src_edit_direction",
+      "x": 330,
+      "y": 433,
+      "w": 124,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::src_edit_expression",
+      "x": 494,
+      "y": 433,
+      "w": 137,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::src_edit_use_case",
+      "x": 671,
+      "y": 433,
+      "w": 127,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "PhysicalModel::src_edit_variability",
+      "x": 838,
+      "y": 433,
+      "w": 129,
+      "h": 46
+    },
+    {
+      "id": "n16",
+      "ref": "PhysicalModel::src_edit_body",
+      "x": 1007,
+      "y": 433,
+      "w": 102,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::TsEditPlanner",
+      "x": 49,
+      "y": 20,
+      "w": 257,
+      "h": 256
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

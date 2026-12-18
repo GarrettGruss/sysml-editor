@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::PhysicalExtractor",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::PhysicalExtractor",
+      "x": 20,
+      "y": 20,
+      "w": 1318,
+      "h": 374
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::toCore",
+      "x": -7,
+      "y": 159,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::files",
+      "x": -7,
+      "y": 228,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::extractorFramework",
+      "x": 156,
+      "y": 318,
+      "w": 373,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::rustExtractor",
+      "x": 840,
+      "y": 106,
+      "w": 296,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::typeScriptExtractor",
+      "x": 805,
+      "y": 212,
+      "w": 366,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::pythonExtractor",
+      "x": 825,
+      "y": 318,
+      "w": 327,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::physicalModelBuilder",
+      "x": 147,
+      "y": 212,
+      "w": 390,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::physicalIdAssigner",
+      "x": 161,
+      "y": 106,
+      "w": 362,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::fromRunner",
+      "x": -7,
+      "y": 298,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalExtractor",
+        "kind": "bind",
+        "ends": [
+          "files",
+          "extractorFramework.files"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e10",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::extractorFrameworkToTypeScriptExtractor",
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e11",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::physicalIdAssignerToPhysicalModelBuilder",
+      "source": "n8",
+      "target": "n7"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalExtractor",
+        "kind": "bind",
+        "ends": [
+          "fromRunner",
+          "extractorFramework.fromRunner"
+        ]
+      },
+      "source": "n9",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalExtractor",
+        "kind": "bind",
+        "ends": [
+          "fromRunner",
+          "physicalIdAssigner.fromRunner"
+        ]
+      },
+      "source": "n9",
+      "target": "n8"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalExtractor",
+        "kind": "bind",
+        "ends": [
+          "fromRunner",
+          "physicalModelBuilder.fromRunner"
+        ]
+      },
+      "source": "n9",
+      "target": "n7"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalExtractor",
+        "kind": "bind",
+        "ends": [
+          "toCore",
+          "physicalIdAssigner.toCore"
+        ]
+      },
+      "source": "n10",
+      "target": "n8"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalExtractor",
+        "kind": "bind",
+        "ends": [
+          "toCore",
+          "physicalModelBuilder.toCore"
+        ]
+      },
+      "source": "n10",
+      "target": "n7"
+    },
+    {
+      "id": "e7",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::physicalModelBuilderToExtractorFramework",
+      "source": "n7",
+      "target": "n3"
+    },
+    {
+      "id": "e8",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::extractorFrameworkToPythonExtractor",
+      "source": "n3",
+      "target": "n6"
+    },
+    {
+      "id": "e9",
+      "ref": "SysMLEditorComponents::PhysicalExtractor::extractorFrameworkToRustExtractor",
+      "source": "n3",
+      "target": "n4"
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

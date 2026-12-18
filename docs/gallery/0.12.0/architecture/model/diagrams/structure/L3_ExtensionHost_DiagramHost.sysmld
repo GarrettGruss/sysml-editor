@@ -1,0 +1,292 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::DiagramHost",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::DiagramHost",
+      "x": 20,
+      "y": 20,
+      "w": 1273,
+      "h": 974
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramCustomEditor",
+      "x": 570,
+      "y": 512,
+      "w": 430,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramAuthoring",
+      "x": 309,
+      "y": 918,
+      "w": 386,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramStyleEditor",
+      "x": 799,
+      "y": 715,
+      "w": 398,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramCommandBinding",
+      "x": 304,
+      "y": 309,
+      "w": 478,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramAgentService",
+      "x": 146,
+      "y": 106,
+      "w": 425,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramAgentServiceToDiagramAuthoring",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 251,
+          "y": 172
+        },
+        {
+          "x": 251,
+          "y": 878
+        },
+        {
+          "x": 406,
+          "y": 878
+        },
+        {
+          "x": 406,
+          "y": 938
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramAgentServiceToDiagramCommandBinding",
+      "source": "n6",
+      "target": "n5",
+      "points": [
+        {
+          "x": 336,
+          "y": 172
+        },
+        {
+          "x": 336,
+          "y": 202
+        },
+        {
+          "x": 563,
+          "y": 202
+        },
+        {
+          "x": 563,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramAgentServiceToDiagramCustomEditor",
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 421,
+          "y": 172
+        },
+        {
+          "x": 421,
+          "y": 192
+        },
+        {
+          "x": 1061,
+          "y": 192
+        },
+        {
+          "x": 1061,
+          "y": 472
+        },
+        {
+          "x": 876,
+          "y": 472
+        },
+        {
+          "x": 876,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramAgentServiceToDiagramStyleEditor",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 506,
+          "y": 172
+        },
+        {
+          "x": 506,
+          "y": 182
+        },
+        {
+          "x": 1279,
+          "y": 182
+        },
+        {
+          "x": 1279,
+          "y": 675
+        },
+        {
+          "x": 1085,
+          "y": 675
+        },
+        {
+          "x": 1085,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramCommandBindingToDiagramAuthoring",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 483,
+          "y": 375
+        },
+        {
+          "x": 483,
+          "y": 938
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramCustomEditorToDiagramAuthoring",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 733,
+          "y": 578
+        },
+        {
+          "x": 733,
+          "y": 878
+        },
+        {
+          "x": 560,
+          "y": 878
+        },
+        {
+          "x": 560,
+          "y": 938
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramStyleEditorToDiagramAuthoring",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1018,
+          "y": 781
+        },
+        {
+          "x": 1018,
+          "y": 888
+        },
+        {
+          "x": 637,
+          "y": 888
+        },
+        {
+          "x": 637,
+          "y": 938
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramCommandBindingToDiagramCustomEditor",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 642,
+          "y": 375
+        },
+        {
+          "x": 642,
+          "y": 385
+        },
+        {
+          "x": 733,
+          "y": 385
+        },
+        {
+          "x": 733,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramCustomEditorToDiagramStyleEditor",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 876,
+          "y": 578
+        },
+        {
+          "x": 876,
+          "y": 588
+        },
+        {
+          "x": 952,
+          "y": 588
+        },
+        {
+          "x": 952,
+          "y": 735
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

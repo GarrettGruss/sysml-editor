@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::MarkdownPlugin",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::MarkdownPlugin",
+      "x": 20,
+      "y": 20,
+      "w": 977,
+      "h": 568
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::MarkdownPlugin::vscodeApi",
+      "x": -7,
+      "y": 183,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::MarkdownPlugin::linkDecorator",
+      "x": 199,
+      "y": 512,
+      "w": 356,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::MarkdownPlugin::diagramLinkResolver",
+      "x": 358,
+      "y": 309,
+      "w": 443,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::MarkdownPlugin::previewHost",
+      "x": 204,
+      "y": 106,
+      "w": 341,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::MarkdownPlugin::embed",
+      "x": -7,
+      "y": 278,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::MarkdownPlugin::toTypeScriptCore",
+      "x": -7,
+      "y": 372,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::MarkdownPlugin::toExtensionHost",
+      "x": -7,
+      "y": 467,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorComponents::MarkdownPlugin",
+        "kind": "bind",
+        "ends": [
+          "embed",
+          "linkDecorator.embed"
+        ]
+      },
+      "source": "n6",
+      "target": "n3"
+    },
+    {
+      "id": "e10",
+      "ref": "SysMLEditorComponents::MarkdownPlugin::previewHostToLinkDecorator",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 337,
+          "y": 172
+        },
+        {
+          "x": 337,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorComponents::MarkdownPlugin",
+        "kind": "bind",
+        "ends": [
+          "toTypeScriptCore",
+          "diagramLinkResolver.toTypeScriptCore"
+        ]
+      },
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorComponents::MarkdownPlugin",
+        "kind": "bind",
+        "ends": [
+          "toTypeScriptCore",
+          "previewHost.toTypeScriptCore"
+        ]
+      },
+      "source": "n7",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorComponents::MarkdownPlugin",
+        "kind": "bind",
+        "ends": [
+          "toExtensionHost",
+          "diagramLinkResolver.toExtensionHost"
+        ]
+      },
+      "source": "n8",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorComponents::MarkdownPlugin",
+        "kind": "bind",
+        "ends": [
+          "toExtensionHost",
+          "linkDecorator.toExtensionHost"
+        ]
+      },
+      "source": "n8",
+      "target": "n3"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorComponents::MarkdownPlugin",
+        "kind": "bind",
+        "ends": [
+          "toExtensionHost",
+          "previewHost.toExtensionHost"
+        ]
+      },
+      "source": "n8",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorComponents::MarkdownPlugin",
+        "kind": "bind",
+        "ends": [
+          "vscodeApi",
+          "previewHost.vscodeApi"
+        ]
+      },
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e8",
+      "ref": "SysMLEditorComponents::MarkdownPlugin::diagramLinkResolverToLinkDecorator",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 600,
+          "y": 375
+        },
+        {
+          "x": 600,
+          "y": 472
+        },
+        {
+          "x": 456,
+          "y": 472
+        },
+        {
+          "x": 456,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "SysMLEditorComponents::MarkdownPlugin::previewHostToDiagramLinkResolver",
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 451,
+          "y": 172
+        },
+        {
+          "x": 451,
+          "y": 182
+        },
+        {
+          "x": 600,
+          "y": 182
+        },
+        {
+          "x": 600,
+          "y": 329
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

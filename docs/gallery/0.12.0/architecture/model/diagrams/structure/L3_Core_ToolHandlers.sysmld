@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::ToolHandlers",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::ToolHandlers",
+      "x": 20,
+      "y": 20,
+      "w": 1205,
+      "h": 664
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::ToolHandlers::toolDispatcher",
+      "x": 885,
+      "y": 340,
+      "w": 290,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::ToolHandlers::toolInputValidator",
+      "x": 30,
+      "y": 106,
+      "w": 326,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::ToolHandlers::readToolHandlers",
+      "x": 171,
+      "y": 265,
+      "w": 326,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::ToolHandlers::editToolHandlers",
+      "x": 126,
+      "y": 351,
+      "w": 315,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::ToolHandlers::diagramToolHandlers",
+      "x": 70,
+      "y": 608,
+      "w": 366,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::ToolHandlers::requirementsToolHandlers",
+      "x": 70,
+      "y": 172,
+      "w": 427,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::ToolHandlers::dodafToolHandlers",
+      "x": 517,
+      "y": 510,
+      "w": 338,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e22",
+      "ref": "SysMLEditorComponents::ToolHandlers::dodafToolHandlersToDiagramToolHandlers",
+      "source": "n8",
+      "target": "n6"
+    },
+    {
+      "id": "e23",
+      "ref": "SysMLEditorComponents::ToolHandlers::diagramToolHandlersToToolDispatcher",
+      "source": "n6",
+      "target": "n2"
+    },
+    {
+      "id": "e24",
+      "ref": "SysMLEditorComponents::ToolHandlers::toolDispatcherToDodafToolHandlers",
+      "source": "n2",
+      "target": "n8"
+    },
+    {
+      "id": "e25",
+      "ref": "SysMLEditorComponents::ToolHandlers::requirementsToolHandlersToEditToolHandlers",
+      "source": "n7",
+      "target": "n5"
+    },
+    {
+      "id": "e26",
+      "ref": "SysMLEditorComponents::ToolHandlers::editToolHandlersToToolDispatcher",
+      "source": "n5",
+      "target": "n2"
+    },
+    {
+      "id": "e27",
+      "ref": "SysMLEditorComponents::ToolHandlers::readToolHandlersToToolDispatcher",
+      "source": "n4",
+      "target": "n2"
+    },
+    {
+      "id": "e28",
+      "ref": "SysMLEditorComponents::ToolHandlers::requirementsToolHandlersToToolDispatcher",
+      "source": "n7",
+      "target": "n2"
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

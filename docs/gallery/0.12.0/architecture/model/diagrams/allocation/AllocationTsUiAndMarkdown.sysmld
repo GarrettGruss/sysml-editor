@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/extension-host.sysml",
+    "logical/structure/markdown-preview.sysml",
+    "logical/structure/system.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n13",
+      "ref": "StructureExtensionHost::PropertiesPanelHost",
+      "x": 579,
+      "y": 467,
+      "w": 255,
+      "h": 256
+    },
+    {
+      "id": "n14",
+      "ref": "StructureExtensionHost::SearchBoxHost",
+      "x": 1100,
+      "y": 20,
+      "w": 257,
+      "h": 208
+    },
+    {
+      "id": "n15",
+      "ref": "StructureExtensionHost::PropertiesWebview",
+      "x": 1426,
+      "y": 467,
+      "w": 251,
+      "h": 192
+    },
+    {
+      "id": "n16",
+      "ref": "StructureExtensionHost::SearchWebview",
+      "x": 20,
+      "y": 20,
+      "w": 250,
+      "h": 176
+    },
+    {
+      "id": "n17",
+      "ref": "StructureExtensionHost::UiCommandRunner",
+      "x": 854,
+      "y": 467,
+      "w": 258,
+      "h": 256
+    },
+    {
+      "id": "n18",
+      "ref": "StructureExtensionHost::GestureReplayer",
+      "x": 821,
+      "y": 20,
+      "w": 259,
+      "h": 192
+    },
+    {
+      "id": "n19",
+      "ref": "StructureExtensionHost::UserActionRecorder",
+      "x": 1132,
+      "y": 467,
+      "w": 260,
+      "h": 272
+    },
+    {
+      "id": "n20",
+      "ref": "StructureMarkdownPreview::LinkDecorator",
+      "x": 20,
+      "y": 467,
+      "w": 260,
+      "h": 224
+    },
+    {
+      "id": "n21",
+      "ref": "StructureMarkdownPreview::PreviewHost",
+      "x": 300,
+      "y": 467,
+      "w": 259,
+      "h": 240
+    },
+    {
+      "id": "n22",
+      "ref": "StructureMarkdownPreview::DiagramLinkResolver",
+      "x": 1377,
+      "y": 20,
+      "w": 259,
+      "h": 224
+    },
+    {
+      "id": "n23",
+      "ref": "PhysicalModel::src_tree_properties_view",
+      "x": 624,
+      "y": 880,
+      "w": 165,
+      "h": 46
+    },
+    {
+      "id": "n24",
+      "ref": "PhysicalModel::src_tree_search_view",
+      "x": 1156,
+      "y": 385,
+      "w": 145,
+      "h": 46
+    },
+    {
+      "id": "n25",
+      "ref": "PhysicalModel::src_webview_properties_main",
+      "x": 1412,
+      "y": 816,
+      "w": 195,
+      "h": 46
+    },
+    {
+      "id": "n26",
+      "ref": "PhysicalModel::src_webview_properties_render",
+      "x": 1647,
+      "y": 816,
+      "w": 204,
+      "h": 46
+    },
+    {
+      "id": "n27",
+      "ref": "PhysicalModel::src_webview_search_main",
+      "x": 58,
+      "y": 353,
+      "w": 175,
+      "h": 46
+    },
+    {
+      "id": "n28",
+      "ref": "PhysicalModel::src_agent_ui_driver",
+      "x": 916,
+      "y": 880,
+      "w": 135,
+      "h": 46
+    },
+    {
+      "id": "n29",
+      "ref": "PhysicalModel::src_ui_gestures",
+      "x": 894,
+      "y": 369,
+      "w": 113,
+      "h": 46
+    },
+    {
+      "id": "n30",
+      "ref": "PhysicalModel::src_command_events",
+      "x": 1189,
+      "y": 896,
+      "w": 147,
+      "h": 46
+    },
+    {
+      "id": "n31",
+      "ref": "PhysicalModel::src_markdown_plugin",
+      "x": 76,
+      "y": 848,
+      "w": 148,
+      "h": 46
+    },
+    {
+      "id": "n32",
+      "ref": "PhysicalModel::src_markdown_preview",
+      "x": 351,
+      "y": 864,
+      "w": 157,
+      "h": 46
+    },
+    {
+      "id": "n33",
+      "ref": "PhysicalModel::src_markdown_resolve",
+      "x": 1430,
+      "y": 401,
+      "w": 154,
+      "h": 46
+    },
+    {
+      "id": "n34",
+      "ref": "SysMLEditorComponents::WebviewHighlighter",
+      "x": 290,
+      "y": 20,
+      "w": 252,
+      "h": 176
+    },
+    {
+      "id": "n35",
+      "ref": "SysMLEditorComponents::MarkdownWebview",
+      "x": 562,
+      "y": 20,
+      "w": 239,
+      "h": 208
+    },
+    {
+      "id": "n36",
+      "ref": "PhysicalModel::src_webview_shared_highlight",
+      "x": 317,
+      "y": 353,
+      "w": 198,
+      "h": 46
+    },
+    {
+      "id": "n37",
+      "ref": "PhysicalModel::src_webview_markdown_preview",
+      "x": 575,
+      "y": 385,
+      "w": 213,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

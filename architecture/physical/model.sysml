@@ -2558,6 +2558,190 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-physical/src/tools.rs"; symbol = "crates::sysml-physical::tools::is_physical_tool"; 'language' = "rust"; }
         }
     }
+    part scripts_check_dfa_snapshot {
+        // hash: c4588280980c7461
+        @CodeRef { path = "scripts/check-dfa-snapshot.ts"; symbol = "scripts/check-dfa-snapshot"; 'language' = "typescript"; }
+    }
+    part scripts_check_vsix {
+        // hash: 3e4bb98df07fae7f
+        @CodeRef { path = "scripts/check-vsix.ts"; symbol = "scripts/check-vsix"; 'language' = "typescript"; }
+    }
+    part scripts_compare_cores {
+        // hash: 907b1a5bd23ae30e
+        @CodeRef { path = "scripts/compare-cores.ts"; symbol = "scripts/compare-cores"; 'language' = "typescript"; }
+    }
+    part scripts_compare_diagnostics {
+        // hash: dd74bb54825ea4e8
+        @CodeRef { path = "scripts/compare-diagnostics.ts"; symbol = "scripts/compare-diagnostics"; 'language' = "typescript"; }
+    }
+    part scripts_dfa_training_build_snippets {
+        // hash: 429944c4404223cc
+        @CodeRef { path = "scripts/dfa-training/build-snippets.ts"; symbol = "scripts/dfa-training/build-snippets"; 'language' = "typescript"; }
+    }
+    part scripts_dfa_training_measure {
+        // hash: d0c4bd73629399e3
+        @CodeRef { path = "scripts/dfa-training/measure.ts"; symbol = "scripts/dfa-training/measure"; 'language' = "typescript"; }
+    }
+    part scripts_dfa_training_snippets {
+        // hash: 59af17f9ccac2fbe
+        @CodeRef { path = "scripts/dfa-training/snippets.ts"; symbol = "scripts/dfa-training/snippets"; 'language' = "typescript"; }
+        action decl {
+            // hash: 37c1d4ba70ec4652
+            @CodeRef { path = "scripts/dfa-training/snippets.ts"; symbol = "scripts/dfa-training/snippets#decl"; 'language' = "typescript"; }
+        }
+        action heldOutSnippets {
+            // hash: 18751cbdbdb9062d
+            @CodeRef { path = "scripts/dfa-training/snippets.ts"; symbol = "scripts/dfa-training/snippets#heldOutSnippets"; 'language' = "typescript"; }
+        }
+        action shapeSnippets {
+            // hash: 8201aac1b8fa96fe
+            @CodeRef { path = "scripts/dfa-training/snippets.ts"; symbol = "scripts/dfa-training/snippets#shapeSnippets"; 'language' = "typescript"; }
+        }
+        action trainingSnippets {
+            // hash: e1dae37f1f703c5c
+            @CodeRef { path = "scripts/dfa-training/snippets.ts"; symbol = "scripts/dfa-training/snippets#trainingSnippets"; 'language' = "typescript"; }
+        }
+    }
+    part scripts_dump_element_tree {
+        // hash: 8d6d176cb76a6d34
+        @CodeRef { path = "scripts/dump-element-tree.ts"; symbol = "scripts/dump-element-tree"; 'language' = "typescript"; }
+    }
+    part scripts_dump_plan_edits {
+        // hash: 5f3a362cff5dcf42
+        @CodeRef { path = "scripts/dump-plan-edits.ts"; symbol = "scripts/dump-plan-edits"; 'language' = "typescript"; }
+    }
+    part scripts_dump_rename_edits {
+        // hash: b25bf33af0b9c11a
+        @CodeRef { path = "scripts/dump-rename-edits.ts"; symbol = "scripts/dump-rename-edits"; 'language' = "typescript"; }
+    }
+    part scripts_dump_tool_results {
+        // hash: 4559810829d82f20
+        @CodeRef { path = "scripts/dump-tool-results.ts"; symbol = "scripts/dump-tool-results"; 'language' = "typescript"; }
+    }
+    part scripts_gallery_add {
+        // hash: d8e1eca9fc93de3a
+        @CodeRef { path = "scripts/gallery-add.ts"; symbol = "scripts/gallery-add"; 'language' = "typescript"; }
+    }
+    part scripts_gallery_build {
+        // hash: b18cfdcbe43fb58b
+        @CodeRef { path = "scripts/gallery-build.ts"; symbol = "scripts/gallery-build"; 'language' = "typescript"; }
+        action galleryBuild {
+            // hash: c6583b40d70c25cd
+            @CodeRef { path = "scripts/gallery-build.ts"; symbol = "scripts/gallery-build#galleryBuild"; 'language' = "typescript"; }
+        }
+    }
+    part scripts_gallery_lib {
+        // hash: 2b357cec5974ab22
+        @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib"; 'language' = "typescript"; }
+        action esc {
+            // hash: a5318adddf74f117
+            @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib#esc"; 'language' = "typescript"; }
+        }
+        action galleryAdd {
+            // hash: cb1e9d7e9579e8f6
+            @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib#galleryAdd"; 'language' = "typescript"; }
+        }
+        action imageLinks {
+            // hash: ef5dbf04807c80ac
+            @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib#imageLinks"; 'language' = "typescript"; }
+        }
+        action parseScores {
+            // hash: 6d85fa7c6f346b5b
+            @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib#parseScores"; 'language' = "typescript"; }
+        }
+        action renderMarkdown {
+            // hash: 98173d4b1307fc09
+            @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib#renderMarkdown"; 'language' = "typescript"; }
+        }
+        action walk {
+            // hash: a6c8e3849c5cfd6e
+            @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib#walk"; 'language' = "typescript"; }
+        }
+        action writeText {
+            // hash: 075b3d5185fa19b3
+            @CodeRef { path = "scripts/gallery-lib.ts"; symbol = "scripts/gallery-lib#writeText"; 'language' = "typescript"; }
+        }
+    }
+    part scripts_generate_dfa_snapshot {
+        // hash: 62ff89d92a918b46
+        @CodeRef { path = "scripts/generate-dfa-snapshot.ts"; symbol = "scripts/generate-dfa-snapshot"; 'language' = "typescript"; }
+    }
+    part scripts_generate_manifest {
+        // hash: b432d41eb0172a4b
+        @CodeRef { path = "scripts/generate-manifest.ts"; symbol = "scripts/generate-manifest"; 'language' = "typescript"; }
+    }
+    part scripts_generate_skills {
+        // hash: c30d73051efb2def
+        @CodeRef { path = "scripts/generate-skills.ts"; symbol = "scripts/generate-skills"; 'language' = "typescript"; }
+    }
+    part scripts_package_targets {
+        // hash: 93f0ccf6bd95a749
+        @CodeRef { path = "scripts/package-targets.ts"; symbol = "scripts/package-targets"; 'language' = "typescript"; }
+    }
+    part scripts_parser_bench {
+        // hash: 192ba5633df7b6d9
+        @CodeRef { path = "scripts/parser-bench.ts"; symbol = "scripts/parser-bench"; 'language' = "typescript"; }
+    }
+    part scripts_parser_gate_rust {
+        // hash: 4e9164528fa0a3e2
+        @CodeRef { path = "scripts/parser-gate-rust.ts"; symbol = "scripts/parser-gate-rust"; 'language' = "typescript"; }
+    }
+    part scripts_parser_gate {
+        // hash: 0f27b60e992375e6
+        @CodeRef { path = "scripts/parser-gate.ts"; symbol = "scripts/parser-gate"; 'language' = "typescript"; }
+    }
+    part scripts_plan_corpus_behavior {
+        // hash: 5bda4b9dc7884da7
+        @CodeRef { path = "scripts/plan-corpus/behavior.ts"; symbol = "scripts/plan-corpus/behavior"; 'language' = "typescript"; }
+        action behaviorCases {
+            // hash: 49a33ca685fffe8f
+            @CodeRef { path = "scripts/plan-corpus/behavior.ts"; symbol = "scripts/plan-corpus/behavior#behaviorCases"; 'language' = "typescript"; }
+        }
+    }
+    part scripts_plan_corpus_ctx {
+        // hash: 06e48b23d34f37a0
+        @CodeRef { path = "scripts/plan-corpus/ctx.ts"; symbol = "scripts/plan-corpus/ctx"; 'language' = "typescript"; }
+    }
+    part scripts_plan_corpus_diagrams {
+        // hash: 3d917d864cdf0430
+        @CodeRef { path = "scripts/plan-corpus/diagrams.ts"; symbol = "scripts/plan-corpus/diagrams"; 'language' = "typescript"; }
+        action diagramCases {
+            // hash: 1b0d9663b67dd3d5
+            @CodeRef { path = "scripts/plan-corpus/diagrams.ts"; symbol = "scripts/plan-corpus/diagrams#diagramCases"; 'language' = "typescript"; }
+        }
+    }
+    part scripts_plan_corpus_packages {
+        // hash: 7292f0bf71dbef5f
+        @CodeRef { path = "scripts/plan-corpus/packages.ts"; symbol = "scripts/plan-corpus/packages"; 'language' = "typescript"; }
+        action packageCases {
+            // hash: 5bf4b279277fd895
+            @CodeRef { path = "scripts/plan-corpus/packages.ts"; symbol = "scripts/plan-corpus/packages#packageCases"; 'language' = "typescript"; }
+        }
+    }
+    part scripts_plan_corpus_requirements {
+        // hash: 56d5793f6cb28183
+        @CodeRef { path = "scripts/plan-corpus/requirements.ts"; symbol = "scripts/plan-corpus/requirements"; 'language' = "typescript"; }
+        action requirementsCases {
+            // hash: 33a8801c3392804a
+            @CodeRef { path = "scripts/plan-corpus/requirements.ts"; symbol = "scripts/plan-corpus/requirements#requirementsCases"; 'language' = "typescript"; }
+        }
+    }
+    part scripts_plan_corpus_structural {
+        // hash: f635bd68fed9b2e8
+        @CodeRef { path = "scripts/plan-corpus/structural.ts"; symbol = "scripts/plan-corpus/structural"; 'language' = "typescript"; }
+        action structuralCases {
+            // hash: 692ec6da30701f10
+            @CodeRef { path = "scripts/plan-corpus/structural.ts"; symbol = "scripts/plan-corpus/structural#structuralCases"; 'language' = "typescript"; }
+        }
+    }
+    part scripts_reference_dump {
+        // hash: 3ee09ce43d266f98
+        @CodeRef { path = "scripts/reference-dump.ts"; symbol = "scripts/reference-dump"; 'language' = "typescript"; }
+        action referenceOf {
+            // hash: aac211adae8d4a82
+            @CodeRef { path = "scripts/reference-dump.ts"; symbol = "scripts/reference-dump#referenceOf"; 'language' = "typescript"; }
+        }
+    }
     part src_agent_channels {
         // hash: 4aea4ea6701d9633
         @CodeRef { path = "src/agent-channels.ts"; symbol = "src/agent-channels"; 'language' = "typescript"; }
@@ -8824,6 +9008,146 @@ package PhysicalModel {
     /* import edge */
     dependency import_crates__sysml_physical_to_crates__sysml_core__glob from crates__sysml_physical to crates__sysml_core__glob;
     /* import edge */
+    dependency import_scripts_compare_cores_to_src_client_compare from scripts_compare_cores to src_client_compare;
+    /* import edge */
+    dependency import_scripts_compare_cores_to_src_diagnostics_problems from scripts_compare_cores to src_diagnostics_problems;
+    /* import edge */
+    dependency import_scripts_compare_cores_to_src_model from scripts_compare_cores to src_model;
+    /* import edge */
+    dependency import_scripts_compare_diagnostics_to_src_diagnostics_problems from scripts_compare_diagnostics to src_diagnostics_problems;
+    /* import edge */
+    dependency import_scripts_compare_diagnostics_to_src_model from scripts_compare_diagnostics to src_model;
+    /* import edge */
+    dependency import_scripts_dfa_training_build_snippets_to_scripts_dfa_training_snippets from scripts_dfa_training_build_snippets to scripts_dfa_training_snippets;
+    /* import edge */
+    dependency import_scripts_dfa_training_build_snippets_to_src_parser_parse_core from scripts_dfa_training_build_snippets to src_parser_parse_core;
+    /* import edge */
+    dependency import_scripts_dfa_training_measure_to_src_parser_parse from scripts_dfa_training_measure to src_parser_parse;
+    /* import edge */
+    dependency import_scripts_dump_element_tree_to_src_model_antlr_parser from scripts_dump_element_tree to src_model_antlr_parser;
+    /* import edge */
+    dependency import_scripts_dump_element_tree_to_src_model_types from scripts_dump_element_tree to src_model_types;
+    /* import edge */
+    dependency import_scripts_dump_plan_edits_to_scripts_plan_corpus_behavior from scripts_dump_plan_edits to scripts_plan_corpus_behavior;
+    /* import edge */
+    dependency import_scripts_dump_plan_edits_to_scripts_plan_corpus_ctx from scripts_dump_plan_edits to scripts_plan_corpus_ctx;
+    /* import edge */
+    dependency import_scripts_dump_plan_edits_to_scripts_plan_corpus_diagrams from scripts_dump_plan_edits to scripts_plan_corpus_diagrams;
+    /* import edge */
+    dependency import_scripts_dump_plan_edits_to_scripts_plan_corpus_packages from scripts_dump_plan_edits to scripts_plan_corpus_packages;
+    /* import edge */
+    dependency import_scripts_dump_plan_edits_to_scripts_plan_corpus_requirements from scripts_dump_plan_edits to scripts_plan_corpus_requirements;
+    /* import edge */
+    dependency import_scripts_dump_plan_edits_to_scripts_plan_corpus_structural from scripts_dump_plan_edits to scripts_plan_corpus_structural;
+    /* import edge */
+    dependency import_scripts_dump_plan_edits_to_src_diagram_format from scripts_dump_plan_edits to src_diagram_format;
+    /* import edge */
+    dependency import_scripts_dump_plan_edits_to_src_edit from scripts_dump_plan_edits to src_edit;
+    /* import edge */
+    dependency import_scripts_dump_plan_edits_to_src_edit_hash from scripts_dump_plan_edits to src_edit_hash;
+    /* import edge */
+    dependency import_scripts_dump_plan_edits_to_src_model from scripts_dump_plan_edits to src_model;
+    /* import edge */
+    dependency import_scripts_dump_plan_edits_to_src_model_library from scripts_dump_plan_edits to src_model_library;
+    /* import edge */
+    dependency import_scripts_dump_rename_edits_to_src_edit_rename from scripts_dump_rename_edits to src_edit_rename;
+    /* import edge */
+    dependency import_scripts_dump_rename_edits_to_src_model from scripts_dump_rename_edits to src_model;
+    /* import edge */
+    dependency import_scripts_dump_tool_results_to_src_agent_tools from scripts_dump_tool_results to src_agent_tools;
+    /* import edge */
+    dependency import_scripts_dump_tool_results_to_src_agent_tools_types from scripts_dump_tool_results to src_agent_tools_types;
+    /* import edge */
+    dependency import_scripts_dump_tool_results_to_src_diagram_edits from scripts_dump_tool_results to src_diagram_edits;
+    /* import edge */
+    dependency import_scripts_dump_tool_results_to_src_diagram_format from scripts_dump_tool_results to src_diagram_format;
+    /* import edge */
+    dependency import_scripts_dump_tool_results_to_src_diagram_new_diagram from scripts_dump_tool_results to src_diagram_new_diagram;
+    /* import edge */
+    dependency import_scripts_dump_tool_results_to_src_diagram_related from scripts_dump_tool_results to src_diagram_related;
+    /* import edge */
+    dependency import_scripts_dump_tool_results_to_src_diagram_resolve from scripts_dump_tool_results to src_diagram_resolve;
+    /* import edge */
+    dependency import_scripts_dump_tool_results_to_src_diagram_visibility from scripts_dump_tool_results to src_diagram_visibility;
+    /* import edge */
+    dependency import_scripts_dump_tool_results_to_src_model from scripts_dump_tool_results to src_model;
+    /* import edge */
+    dependency import_scripts_dump_tool_results_to_src_model_library from scripts_dump_tool_results to src_model_library;
+    /* import edge */
+    dependency import_scripts_dump_tool_results_to_src_model_service_fake_host from scripts_dump_tool_results to src_model_service_fake_host;
+    /* import edge */
+    dependency import_scripts_dump_tool_results_to_src_model_service_service from scripts_dump_tool_results to src_model_service_service;
+    /* import edge */
+    dependency import_scripts_gallery_add_to_scripts_gallery_lib from scripts_gallery_add to scripts_gallery_lib;
+    /* import edge */
+    dependency import_scripts_gallery_build_to_scripts_gallery_lib from scripts_gallery_build to scripts_gallery_lib;
+    /* import edge */
+    dependency import_scripts_generate_manifest_to_src_agent_tools_manifest from scripts_generate_manifest to src_agent_tools_manifest;
+    /* import edge */
+    dependency import_scripts_parser_bench_to_src_model from scripts_parser_bench to src_model;
+    /* import edge */
+    dependency import_scripts_parser_bench_to_src_parser_parse from scripts_parser_bench to src_parser_parse;
+    /* import edge */
+    dependency import_scripts_parser_bench_to_src_workspace_parse_worker_client from scripts_parser_bench to src_workspace_parse_worker_client;
+    /* import edge */
+    dependency import_scripts_parser_gate_rust_to_scripts_reference_dump from scripts_parser_gate_rust to scripts_reference_dump;
+    /* import edge */
+    dependency import_scripts_parser_gate_rust_to_src_parser_exact_reference from scripts_parser_gate_rust to src_parser_exact_reference;
+    /* import edge */
+    dependency import_scripts_parser_gate_rust_to_src_parser_parse from scripts_parser_gate_rust to src_parser_parse;
+    /* import edge */
+    dependency import_scripts_parser_gate_rust_to_src_parser_parse_core from scripts_parser_gate_rust to src_parser_parse_core;
+    /* import edge */
+    dependency import_scripts_parser_gate_to_src_parser_exact_reference from scripts_parser_gate to src_parser_exact_reference;
+    /* import edge */
+    dependency import_scripts_parser_gate_to_src_parser_parse from scripts_parser_gate to src_parser_parse;
+    /* import edge */
+    dependency import_scripts_parser_gate_to_src_parser_parse_core from scripts_parser_gate to src_parser_parse_core;
+    /* import edge */
+    dependency import_scripts_plan_corpus_behavior_to_scripts_plan_corpus_ctx from scripts_plan_corpus_behavior to scripts_plan_corpus_ctx;
+    /* import edge */
+    dependency import_scripts_plan_corpus_behavior_to_src_edit from scripts_plan_corpus_behavior to src_edit;
+    /* import edge */
+    dependency import_scripts_plan_corpus_behavior_to_src_model from scripts_plan_corpus_behavior to src_model;
+    /* import edge */
+    dependency import_scripts_plan_corpus_ctx_to_src_edit from scripts_plan_corpus_ctx to src_edit;
+    /* import edge */
+    dependency import_scripts_plan_corpus_ctx_to_src_model from scripts_plan_corpus_ctx to src_model;
+    /* import edge */
+    dependency import_scripts_plan_corpus_diagrams_to_scripts_plan_corpus_ctx from scripts_plan_corpus_diagrams to scripts_plan_corpus_ctx;
+    /* import edge */
+    dependency import_scripts_plan_corpus_diagrams_to_src_diagram_format from scripts_plan_corpus_diagrams to src_diagram_format;
+    /* import edge */
+    dependency import_scripts_plan_corpus_diagrams_to_src_edit from scripts_plan_corpus_diagrams to src_edit;
+    /* import edge */
+    dependency import_scripts_plan_corpus_diagrams_to_src_edit_hash from scripts_plan_corpus_diagrams to src_edit_hash;
+    /* import edge */
+    dependency import_scripts_plan_corpus_diagrams_to_src_model from scripts_plan_corpus_diagrams to src_model;
+    /* import edge */
+    dependency import_scripts_plan_corpus_diagrams_to_src_model_service_diagram_changes from scripts_plan_corpus_diagrams to src_model_service_diagram_changes;
+    /* import edge */
+    dependency import_scripts_plan_corpus_packages_to_scripts_plan_corpus_ctx from scripts_plan_corpus_packages to scripts_plan_corpus_ctx;
+    /* import edge */
+    dependency import_scripts_plan_corpus_packages_to_src_edit from scripts_plan_corpus_packages to src_edit;
+    /* import edge */
+    dependency import_scripts_plan_corpus_requirements_to_scripts_plan_corpus_ctx from scripts_plan_corpus_requirements to scripts_plan_corpus_ctx;
+    /* import edge */
+    dependency import_scripts_plan_corpus_requirements_to_src_edit from scripts_plan_corpus_requirements to src_edit;
+    /* import edge */
+    dependency import_scripts_plan_corpus_requirements_to_src_model from scripts_plan_corpus_requirements to src_model;
+    /* import edge */
+    dependency import_scripts_plan_corpus_requirements_to_src_requirements_relations from scripts_plan_corpus_requirements to src_requirements_relations;
+    /* import edge */
+    dependency import_scripts_plan_corpus_structural_to_scripts_plan_corpus_ctx from scripts_plan_corpus_structural to scripts_plan_corpus_ctx;
+    /* import edge */
+    dependency import_scripts_plan_corpus_structural_to_src_edit from scripts_plan_corpus_structural to src_edit;
+    /* import edge */
+    dependency import_scripts_plan_corpus_structural_to_src_model from scripts_plan_corpus_structural to src_model;
+    /* import edge */
+    dependency import_scripts_reference_dump_to_src_model_antlr_parser from scripts_reference_dump to src_model_antlr_parser;
+    /* import edge */
+    dependency import_scripts_reference_dump_to_src_model_types from scripts_reference_dump to src_model_types;
+    /* import edge */
     dependency import_src_agent_integration_to_src_agent_channels from src_agent_integration to src_agent_channels;
     /* import edge */
     dependency import_src_agent_integration_to_src_agent_paths from src_agent_integration to src_agent_paths;
@@ -12727,6 +13051,40 @@ package PhysicalModel {
     dependency call_crates__sysml_physical__tools_call_to_crates__sysml_physical__run_check_dir from crates__sysml_physical__tools::call to crates__sysml_physical__run::check_dir;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_physical__tools_call_to_crates__sysml_physical__run_extract_to_disk from crates__sysml_physical__tools::call to crates__sysml_physical__run::extract_to_disk;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_dfa_training_snippets_heldOutSnippets_to_scripts_dfa_training_snippets_decl from scripts_dfa_training_snippets::heldOutSnippets to scripts_dfa_training_snippets::decl;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_dfa_training_snippets_trainingSnippets_to_scripts_dfa_training_snippets_decl from scripts_dfa_training_snippets::trainingSnippets to scripts_dfa_training_snippets::decl;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_dfa_training_snippets_trainingSnippets_to_scripts_dfa_training_snippets_shapeSnippets from scripts_dfa_training_snippets::trainingSnippets to scripts_dfa_training_snippets::shapeSnippets;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_gallery_build_galleryBuild_to_scripts_gallery_lib_esc from scripts_gallery_build::galleryBuild to scripts_gallery_lib::esc;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_gallery_build_galleryBuild_to_scripts_gallery_lib_parseScores from scripts_gallery_build::galleryBuild to scripts_gallery_lib::parseScores;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_gallery_build_galleryBuild_to_scripts_gallery_lib_renderMarkdown from scripts_gallery_build::galleryBuild to scripts_gallery_lib::renderMarkdown;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_gallery_build_galleryBuild_to_scripts_gallery_lib_walk from scripts_gallery_build::galleryBuild to scripts_gallery_lib::walk;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_gallery_build_galleryBuild_to_scripts_gallery_lib_writeText from scripts_gallery_build::galleryBuild to scripts_gallery_lib::writeText;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_gallery_lib_galleryAdd_to_scripts_gallery_lib_imageLinks from scripts_gallery_lib::galleryAdd to scripts_gallery_lib::imageLinks;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_gallery_lib_galleryAdd_to_scripts_gallery_lib_walk from scripts_gallery_lib::galleryAdd to scripts_gallery_lib::walk;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_gallery_lib_renderMarkdown_to_scripts_gallery_lib_esc from scripts_gallery_lib::renderMarkdown to scripts_gallery_lib::esc;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_plan_corpus_diagrams_diagramCases_to_src_diagram_format_serializeDiagram from scripts_plan_corpus_diagrams::diagramCases to src_diagram_format::serializeDiagram;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_plan_corpus_diagrams_diagramCases_to_src_edit_hash_sourceOf from scripts_plan_corpus_diagrams::diagramCases to src_edit_hash::sourceOf;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_plan_corpus_diagrams_diagramCases_to_src_model_service_diagram_changes_nestChange from scripts_plan_corpus_diagrams::diagramCases to src_model_service_diagram_changes::nestChange;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_plan_corpus_requirements_requirementsCases_to_src_requirements_relations_isVerifyStatement from scripts_plan_corpus_requirements::requirementsCases to src_requirements_relations::isVerifyStatement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_plan_corpus_requirements_requirementsCases_to_src_requirements_relations_verifiedRequirement from scripts_plan_corpus_requirements::requirementsCases to src_requirements_relations::verifiedRequirement;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_scripts_reference_dump_referenceOf_to_src_model_antlr_parser_antlrDocumentParser from scripts_reference_dump::referenceOf to src_model_antlr_parser::antlrDocumentParser;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_agent_channels_planChannels_to_src_agent_channels_parseChannels from src_agent_channels::planChannels to src_agent_channels::parseChannels;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

@@ -11,10 +11,10 @@ source = ".."
 # `source` is the repository root (relative to this folder); roots, include and @CodeRef paths are
 # relative to it. The sources live outside this project, so the roots cannot name `../crates`.
 languages = ["rust", "typescript"]
-roots = ["crates", "src"]
-include = ["crates/*/src/**", "src/**"]
+roots = ["crates", "src", "scripts"]
+include = ["crates/*/src/**", "src/**", "scripts/**"]
 # The defaults (dependencies, build output, tests) plus the generated ANTLR parser, which is
-# gitignored: without it, a checkout that ran `npm run build` extracts files CI does not have.
+# gitignored: without it, a checkout that ran `npm run build` extracts files CI does not have (#748).
 exclude = [
   "**/node_modules/**", "**/target/**", "**/.git/**", "**/dist/**",
   "**/tests.rs", "**/tests_*.rs", "**/tests/**",
@@ -37,3 +37,5 @@ infrastructure = [
 # A physical module or entry point that traces to no logical element fails CI instead of warning:
 # new code must be allocated or marked infrastructure.
 untraced = "error"
+# Rule 4 (D178): every code edge between components needs an interface, and every interface a code edge or @Protocol.
+architecture-check = true
