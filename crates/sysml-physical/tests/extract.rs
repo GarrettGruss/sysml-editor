@@ -240,3 +240,69 @@ fn removed_symbol_is_dropped_and_tombstoned() {
     assert_ne!(id_of(&r3, "a.delta"), beta);
     assert!(a3.reused.is_empty());
 }
+
+#[test]
+fn reserved_and_colliding_names_parse() {
+    let d = tempfile::tempdir().unwrap();
+    // Module and symbol names that are SysML/KerML reserved words, plus sanitizing collisions.
+    write(
+        d.path(),
+        "class.py",
+        "def language():\n    return struct()\n\ndef struct():\n    return 1\n\nclass function:\n    def type(self):\n        return language()\n",
+    );
+    write(
+        d.path(),
+        "class_.py",
+        "from class import language\n\ndef var():\n    return language()\n",
+    );
+    write(d.path(), "my-mod.py", "def x():\n    return 1\n");
+    write(d.path(), "my_mod.py", "def x():\n    return 2\n");
+    let (r1, _) = step(d.path(), None);
+    clean(&r1.text);
+    let (r2, a2) = step(d.path(), Some(&r1));
+    assert_eq!(r1.ids, r2.ids);
+    assert!(a2.reused.is_empty() && a2.removed.is_empty());
+    let mut deep = String::from("def f():\n    return ");
+    deep.push_str(&"g(".repeat(5000));
+    deep.push_str(&")".repeat(5000));
+    deep.push('\n');
+    write(d.path(), "deep.py", &deep);
+    let (r3, _) = step(d.path(), Some(&r2));
+    clean(&r3.text);
+}
+
+#[test]
+fn root_outside_project_is_an_error() {
+    let d = tempfile::tempdir().unwrap();
+    let proj = d.path().join("proj");
+    write(&proj, "a.py", A);
+    write(d.path(), "other/b.py", B);
+    let mut cfg = PhysicalConfig {
+        roots: vec!["../other".into()],
+        ..PhysicalConfig::default()
+    };
+    let e = extract(&proj, &cfg, &["python".into()], "Phys").unwrap_err();
+    assert!(e.contains("physical-value") && e.contains("outside"), "{e}");
+    cfg.roots = vec![d.path().join("other").to_string_lossy().into_owned()];
+    assert!(extract(&proj, &cfg, &["python".into()], "Phys").is_err());
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink(d.path().join("other"), proj.join("link")).unwrap();
+        cfg.roots = vec!["link".into()];
+        assert!(extract(&proj, &cfg, &["python".into()], "Phys").is_err());
+    }
+    cfg.roots = vec![".".into()];
+    assert!(extract(&proj, &cfg, &["python".into()], "Phys").is_ok());
+}
+
+#[test]
+fn trivial_files_do_not_match_by_hash() {
+    let d = tempfile::tempdir().unwrap();
+    write(d.path(), "a/__init__.py", "");
+    write(d.path(), "a/m.py", A);
+    let (r1, _) = step(d.path(), None);
+    std::fs::remove_file(d.path().join("a/__init__.py")).unwrap();
+    write(d.path(), "b/__init__.py", "");
+    let (_r2, a2) = step(d.path(), Some(&r1));
+    assert!(a2.reused.is_empty(), "{:?}", a2.reused);
+}

@@ -73,33 +73,95 @@ pub(crate) fn norm_ws(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// Source shorter than this (ignoring whitespace and comments) is too trivial for hash-based
+/// move and rename matching (D177): an empty `__init__.py` must not inherit another's ID.
+const MIN_HASH_CHARS: usize = 12;
+
+/// Count of non-whitespace characters outside comments. `hash_comment` selects `#` comments,
+/// otherwise `//` and `/* */`.
+fn meaningful_chars(src: &str, hash_comment: bool) -> usize {
+    let b = src.as_bytes();
+    let (mut i, mut n) = (0, 0);
+    while i < b.len() {
+        let line_comment = if hash_comment {
+            b[i] == b'#'
+        } else {
+            b[i] == b'/' && b.get(i + 1) == Some(&b'/')
+        };
+        if line_comment {
+            while i < b.len() && b[i] != b'\n' {
+                i += 1;
+            }
+        } else if !hash_comment && b[i] == b'/' && b.get(i + 1) == Some(&b'*') {
+            i += 2;
+            while i < b.len() && !(b[i] == b'*' && b.get(i + 1) == Some(&b'/')) {
+                i += 1;
+            }
+            i += 2;
+        } else {
+            if !b[i].is_ascii_whitespace() {
+                n += 1;
+            }
+            i += 1;
+        }
+    }
+    n
+}
+
+/// Hash of a whole file; empty (never matched by hash) when the file is trivial.
+pub(crate) fn file_hash(source: &str, hash_comment: bool) -> String {
+    if meaningful_chars(source, hash_comment) < MIN_HASH_CHARS {
+        return String::new();
+    }
+    fnv_hex(&norm_ws(source))
+}
+
 pub(crate) fn symbol_hash(text: &str, name: &str) -> String {
-    fnv_hex(&norm_ws(&text.replacen(name, "", 1)))
+    let body = text.replacen(name, "", 1);
+    if body.chars().filter(|c| !c.is_whitespace()).count() < MIN_HASH_CHARS {
+        return String::new();
+    }
+    fnv_hex(&norm_ws(&body))
 }
 
 pub(crate) fn text<'a>(n: tree_sitter::Node, src: &'a str) -> &'a str {
     &src[n.byte_range()]
 }
 
-/// Collect the simple names of call targets below `node`.
+/// Collect the simple names of call targets below `node`. Iterative, so deeply nested source
+/// cannot overflow the stack.
 pub(crate) fn collect_calls(
     node: tree_sitter::Node,
     src: &str,
     call_kind: &str,
     out: &mut Vec<String>,
 ) {
-    if node.kind() == call_kind {
-        if let Some(f) = node.child_by_field_name("function") {
-            if let Some(n) = callee_name(f, src) {
-                if !out.contains(&n) {
-                    out.push(n);
+    let mut cur = node.walk();
+    loop {
+        let n = cur.node();
+        if n.kind() == call_kind {
+            if let Some(f) = n.child_by_field_name("function") {
+                if let Some(name) = callee_name(f, src) {
+                    if !out.contains(&name) {
+                        out.push(name);
+                    }
                 }
             }
         }
-    }
-    let mut c = node.walk();
-    for ch in node.children(&mut c) {
-        collect_calls(ch, src, call_kind, out);
+        if cur.goto_first_child() {
+            continue;
+        }
+        loop {
+            if cur.node() == node {
+                return;
+            }
+            if cur.goto_next_sibling() {
+                break;
+            }
+            if !cur.goto_parent() {
+                return;
+            }
+        }
     }
 }
 

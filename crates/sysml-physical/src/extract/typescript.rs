@@ -49,7 +49,7 @@ impl Extractor for TypeScriptExtractor {
             key: module.clone(),
             imports: Vec::new(),
             symbols: Vec::new(),
-            hash: fnv_hex(&norm_ws(source)),
+            hash: file_hash(source, false),
         };
         let root = tree.root_node();
         let mut c = root.walk();
