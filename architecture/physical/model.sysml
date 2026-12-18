@@ -5765,22 +5765,6 @@ package PhysicalModel {
             @CodeRef { path = "src/parser/exact-reference.ts"; symbol = "src/parser/exact-reference#seededRandom"; 'language' = "typescript"; }
         }
     }
-    part src_parser_generated_SysMLv2Lexer {
-        // hash: 96469f2ad42393b3
-        @CodeRef { path = "src/parser/generated/SysMLv2Lexer.ts"; symbol = "src/parser/generated/SysMLv2Lexer"; 'language' = "typescript"; }
-    }
-    part src_parser_generated_SysMLv2Parser {
-        // hash: a9694fa9d228f0b2
-        @CodeRef { path = "src/parser/generated/SysMLv2Parser.ts"; symbol = "src/parser/generated/SysMLv2Parser"; 'language' = "typescript"; }
-    }
-    part src_parser_generated_SysMLv2ParserListener {
-        // hash: 8afd5c7f750c972d
-        @CodeRef { path = "src/parser/generated/SysMLv2ParserListener.ts"; symbol = "src/parser/generated/SysMLv2ParserListener"; 'language' = "typescript"; }
-    }
-    part src_parser_generated_SysMLv2ParserVisitor {
-        // hash: 0e55057cd199ab2d
-        @CodeRef { path = "src/parser/generated/SysMLv2ParserVisitor.ts"; symbol = "src/parser/generated/SysMLv2ParserVisitor"; 'language' = "typescript"; }
-    }
     part src_parser_parse_core {
         // hash: 1574c4241a4eec4e
         @CodeRef { path = "src/parser/parse-core.ts"; symbol = "src/parser/parse-core"; 'language' = "typescript"; }
@@ -10024,8 +10008,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_edit_text_to_src_edit_types from src_edit_text to src_edit_types;
     /* import edge */
-    dependency import_src_edit_text_to_src_parser_generated_SysMLv2Lexer from src_edit_text to src_parser_generated_SysMLv2Lexer;
-    /* import edge */
     dependency import_src_edit_to_src_edit_behavior from src_edit to src_edit_behavior;
     /* import edge */
     dependency import_src_edit_to_src_edit_body from src_edit to src_edit_body;
@@ -10249,8 +10231,6 @@ package PhysicalModel {
     dependency import_src_model_antlr_builder_to_src_model_names from src_model_antlr_builder to src_model_names;
     /* import edge */
     dependency import_src_model_antlr_builder_to_src_model_types from src_model_antlr_builder to src_model_types;
-    /* import edge */
-    dependency import_src_model_antlr_builder_to_src_parser_generated_SysMLv2Parser from src_model_antlr_builder to src_parser_generated_SysMLv2Parser;
     /* import edge */
     dependency import_src_model_antlr_builder_to_src_parser_parse_core from src_model_antlr_builder to src_parser_parse_core;
     /* import edge */
@@ -10508,27 +10488,9 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_parse_worker_to_src_workspace_parse_worker_protocol from src_parse_worker to src_workspace_parse_worker_protocol;
     /* import edge */
-    dependency import_src_parser_dfa_snapshot_to_src_parser_generated_SysMLv2Parser from src_parser_dfa_snapshot to src_parser_generated_SysMLv2Parser;
-    /* import edge */
-    dependency import_src_parser_exact_reference_to_src_parser_generated_SysMLv2Lexer from src_parser_exact_reference to src_parser_generated_SysMLv2Lexer;
-    /* import edge */
-    dependency import_src_parser_exact_reference_to_src_parser_generated_SysMLv2Parser from src_parser_exact_reference to src_parser_generated_SysMLv2Parser;
-    /* import edge */
     dependency import_src_parser_exact_reference_to_src_parser_parse from src_parser_exact_reference to src_parser_parse;
     /* import edge */
     dependency import_src_parser_exact_reference_to_src_parser_parse_core from src_parser_exact_reference to src_parser_parse_core;
-    /* import edge */
-    dependency import_src_parser_generated_SysMLv2ParserListener_to_src_parser_generated_SysMLv2Parser from src_parser_generated_SysMLv2ParserListener to src_parser_generated_SysMLv2Parser;
-    /* import edge */
-    dependency import_src_parser_generated_SysMLv2ParserVisitor_to_src_parser_generated_SysMLv2Parser from src_parser_generated_SysMLv2ParserVisitor to src_parser_generated_SysMLv2Parser;
-    /* import edge */
-    dependency import_src_parser_generated_SysMLv2Parser_to_src_parser_generated_SysMLv2ParserListener from src_parser_generated_SysMLv2Parser to src_parser_generated_SysMLv2ParserListener;
-    /* import edge */
-    dependency import_src_parser_generated_SysMLv2Parser_to_src_parser_generated_SysMLv2ParserVisitor from src_parser_generated_SysMLv2Parser to src_parser_generated_SysMLv2ParserVisitor;
-    /* import edge */
-    dependency import_src_parser_parse_core_to_src_parser_generated_SysMLv2Lexer from src_parser_parse_core to src_parser_generated_SysMLv2Lexer;
-    /* import edge */
-    dependency import_src_parser_parse_core_to_src_parser_generated_SysMLv2Parser from src_parser_parse_core to src_parser_generated_SysMLv2Parser;
     /* import edge */
     dependency import_src_parser_parse_to_src_parser_dfa_snapshot from src_parser_parse to src_parser_dfa_snapshot;
     /* import edge */

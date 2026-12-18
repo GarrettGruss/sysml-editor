@@ -13,6 +13,14 @@ source = ".."
 languages = ["rust", "typescript"]
 roots = ["crates", "src"]
 include = ["crates/*/src/**", "src/**"]
+# The defaults (dependencies, build output, tests) plus the generated ANTLR parser, which is
+# gitignored: without it, a checkout that ran `npm run build` extracts files CI does not have.
+exclude = [
+  "**/node_modules/**", "**/target/**", "**/.git/**", "**/dist/**",
+  "**/tests.rs", "**/tests_*.rs", "**/tests/**",
+  "**/*.test.ts", "**/*.spec.ts", "**/test/**",
+  "src/parser/generated/**",
+]
 depth = "public"
 # Test files are excluded by the default `exclude` (tests.rs, tests_*.rs, tests/, *.test.ts, test/).
 # Code that implements no logical function: tests, test helpers, generated or bundled text, and the
