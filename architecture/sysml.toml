@@ -1,0 +1,21 @@
+[project]
+name = "sysml-editor-architecture"
+version = "0.1.0"
+
+[dependencies]
+dodaf = "^2.2.0"
+# Add dependencies with `sysml add NAME`.
+
+[physical]
+# Paths are relative to the source folder given on the command line:
+#   sysml physical extract .. --project architecture
+# (the repository root). The sources live outside this project, so the roots cannot be
+# resolved against the project folder itself.
+languages = ["rust", "typescript"]
+roots = ["crates", "src"]
+include = ["crates/*/src/**", "src/**"]
+exclude = [
+  "**/node_modules/**", "**/target/**", "**/.git/**", "**/dist/**",
+  "**/*.test.ts", "**/test/**", "**/tests/**", "**/*.generated.ts",
+]
+depth = "public"
