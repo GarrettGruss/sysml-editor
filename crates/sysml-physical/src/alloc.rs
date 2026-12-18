@@ -3,6 +3,7 @@
 //! hand-maintained part of the physical side. Parsing and writing are text based and
 //! deterministic (sorted, one allocation per element).
 
+use sysml_core::alloc_record::{block_end, field};
 use sysml_core::Severity;
 
 pub const CODE_ALLOCATION_FORMAT: &str = "physical-allocation-format";
@@ -82,63 +83,6 @@ fn fnv(s: &str) -> u32 {
 
 fn q(s: &str) -> String {
     s.replace('\\', "\\\\").replace('"', "\\\"")
-}
-
-/// Value of `key = "..."` in a block, unescaped.
-fn field(block: &str, key: &str) -> Option<String> {
-    let mut from = 0;
-    while let Some(i) = block[from..].find(key) {
-        let at = from + i;
-        from = at + key.len();
-        let before_ok = block[..at]
-            .chars()
-            .next_back()
-            .is_none_or(|c| !(c.is_ascii_alphanumeric() || c == '_'));
-        let rest = block[from..].trim_start();
-        let Some(rest) = rest.strip_prefix('=') else {
-            continue;
-        };
-        let Some(rest) = rest.trim_start().strip_prefix('"') else {
-            continue;
-        };
-        if !before_ok {
-            continue;
-        }
-        let mut out = String::new();
-        let mut chars = rest.chars();
-        while let Some(c) = chars.next() {
-            match c {
-                '\\' => out.push(chars.next()?),
-                '"' => return Some(out),
-                c => out.push(c),
-            }
-        }
-        return None;
-    }
-    None
-}
-
-/// End (exclusive) of the `{ ... }` block that starts at or after `from`, skipping quoted text.
-fn block_end(text: &str, from: usize) -> Option<(usize, usize)> {
-    let open = from + text[from..].find('{')?;
-    let mut in_str = false;
-    let mut esc = false;
-    for (i, c) in text[open..].char_indices() {
-        if in_str {
-            if esc {
-                esc = false;
-            } else if c == '\\' {
-                esc = true;
-            } else if c == '"' {
-                in_str = false;
-            }
-        } else if c == '"' {
-            in_str = true;
-        } else if c == '}' {
-            return Some((open, open + i + 1));
-        }
-    }
-    None
 }
 
 fn line_col(text: &str, off: usize) -> (u32, u32) {

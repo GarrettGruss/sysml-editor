@@ -322,6 +322,26 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-cli/src/verbs.rs"; symbol = "crates::sysml-cli::verbs::run"; 'language' = "rust"; }
         }
     }
+    part crates__sysml_core__alloc_record {
+        // hash: 4ce70405a85098ef
+        @CodeRef { path = "crates/sysml-core/src/alloc_record.rs"; symbol = "crates::sysml-core::alloc_record"; 'language' = "rust"; }
+        action block_end {
+            // hash: 64a3d52b1d0030e6
+            @CodeRef { path = "crates/sysml-core/src/alloc_record.rs"; symbol = "crates::sysml-core::alloc_record::block_end"; 'language' = "rust"; }
+        }
+        action code_ref_path {
+            // hash: 1916ad5b8447404f
+            @CodeRef { path = "crates/sysml-core/src/alloc_record.rs"; symbol = "crates::sysml-core::alloc_record::code_ref_path"; 'language' = "rust"; }
+        }
+        action field {
+            // hash: ac68ce379a5803ce
+            @CodeRef { path = "crates/sysml-core/src/alloc_record.rs"; symbol = "crates::sysml-core::alloc_record::field"; 'language' = "rust"; }
+        }
+        action record_in {
+            // hash: cd0ce535887eb989
+            @CodeRef { path = "crates/sysml-core/src/alloc_record.rs"; symbol = "crates::sysml-core::alloc_record::record_in"; 'language' = "rust"; }
+        }
+    }
     part crates__sysml_core__apply {
         // hash: 18bda45738ed80fd
         @CodeRef { path = "crates/sysml-core/src/apply.rs"; symbol = "crates::sysml-core::apply"; 'language' = "rust"; }
@@ -1374,6 +1394,18 @@ package PhysicalModel {
         // hash: 79b7d36c79e1608c
         @CodeRef { path = "crates/sysml-core/src/engine.rs"; symbol = "crates::sysml-core::engine"; 'language' = "rust"; }
     }
+    part crates__sysml_core__glob {
+        // hash: bd948c938ce65c22
+        @CodeRef { path = "crates/sysml-core/src/glob.rs"; symbol = "crates::sysml-core::glob"; 'language' = "rust"; }
+        action any_match {
+            // hash: fe3afe6f9cbc866f
+            @CodeRef { path = "crates/sysml-core/src/glob.rs"; symbol = "crates::sysml-core::glob::any_match"; 'language' = "rust"; }
+        }
+        action glob_match {
+            // hash: 192178bf3a748ea7
+            @CodeRef { path = "crates/sysml-core/src/glob.rs"; symbol = "crates::sysml-core::glob::glob_match"; 'language' = "rust"; }
+        }
+    }
     part crates__sysml_core__ids__live {
         // hash: 3252bd88382b07e1
         @CodeRef { path = "crates/sysml-core/src/ids/live.rs"; symbol = "crates::sysml-core::ids::live"; 'language' = "rust"; }
@@ -1459,7 +1491,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core {
-        // hash: 63dce49c9a453004
+        // hash: 3fead4490c1ef59d
         @CodeRef { path = "crates/sysml-core/src/lib.rs"; symbol = "crates::sysml-core"; 'language' = "rust"; }
         action format_stub {
             // hash: e81bc3a3be69581c
@@ -1791,7 +1823,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_model {
-        // hash: 5b40018dad43be55
+        // hash: 870ef8916773f456
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model"; 'language' = "rust"; }
         action add_element {
             // hash: 14737d67042f998f
@@ -1878,7 +1910,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::source_file"; 'language' = "rust"; }
         }
         action view_model {
-            // hash: 25a99711e5786b0b
+            // hash: 757f4c543ca33d9e
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::view_model"; 'language' = "rust"; }
         }
         action with_descendants {
@@ -2339,7 +2371,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_physical__alloc {
-        // hash: 80c94e89fb9a87f8
+        // hash: 04ec4c41fb032a07
         @CodeRef { path = "crates/sysml-physical/src/alloc.rs"; symbol = "crates::sysml-physical::alloc"; 'language' = "rust"; }
         action has_allocations {
             // hash: 46864b5364fda843
@@ -2454,18 +2486,6 @@ package PhysicalModel {
         // hash: eec3501bdca7a6ae
         @CodeRef { path = "crates/sysml-physical/src/extract/typescript.rs"; symbol = "crates::sysml-physical::extract::typescript"; 'language' = "rust"; }
     }
-    part crates__sysml_physical__glob {
-        // hash: bd948c938ce65c22
-        @CodeRef { path = "crates/sysml-physical/src/glob.rs"; symbol = "crates::sysml-physical::glob"; 'language' = "rust"; }
-        action any_match {
-            // hash: fe3afe6f9cbc866f
-            @CodeRef { path = "crates/sysml-physical/src/glob.rs"; symbol = "crates::sysml-physical::glob::any_match"; 'language' = "rust"; }
-        }
-        action glob_match {
-            // hash: 192178bf3a748ea7
-            @CodeRef { path = "crates/sysml-physical/src/glob.rs"; symbol = "crates::sysml-physical::glob::glob_match"; 'language' = "rust"; }
-        }
-    }
     part crates__sysml_physical__ids {
         // hash: 4ca8e5826f1f9cbc
         @CodeRef { path = "crates/sysml-physical/src/ids.rs"; symbol = "crates::sysml-physical::ids"; 'language' = "rust"; }
@@ -2475,7 +2495,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_physical {
-        // hash: 354a30f4df6d5110
+        // hash: 1183fdc381c6d62d
         @CodeRef { path = "crates/sysml-physical/src/lib.rs"; symbol = "crates::sysml-physical"; 'language' = "rust"; }
     }
     part crates__sysml_physical__library {
@@ -3134,6 +3154,26 @@ package PhysicalModel {
         // hash: 24ec1ee1ba6f8fb0
         @CodeRef { path = "src/diagram/agent-service.ts"; symbol = "src/diagram/agent-service"; 'language' = "typescript"; }
     }
+    part src_diagram_allocation_lines {
+        // hash: 861b2abe0aca7395
+        @CodeRef { path = "src/diagram/allocation-lines.ts"; symbol = "src/diagram/allocation-lines"; 'language' = "typescript"; }
+        action allocationLines {
+            // hash: 06b0400f5a0003d5
+            @CodeRef { path = "src/diagram/allocation-lines.ts"; symbol = "src/diagram/allocation-lines#allocationLines"; 'language' = "typescript"; }
+        }
+        action globMatch {
+            // hash: cd42d646a6b531fd
+            @CodeRef { path = "src/diagram/allocation-lines.ts"; symbol = "src/diagram/allocation-lines#globMatch"; 'language' = "typescript"; }
+        }
+        action idResolverFromSidecar {
+            // hash: f59f72024bff56ab
+            @CodeRef { path = "src/diagram/allocation-lines.ts"; symbol = "src/diagram/allocation-lines#idResolverFromSidecar"; 'language' = "typescript"; }
+        }
+        action sidecarResolverCache {
+            // hash: b275f9b671016c70
+            @CodeRef { path = "src/diagram/allocation-lines.ts"; symbol = "src/diagram/allocation-lines#sidecarResolverCache"; 'language' = "typescript"; }
+        }
+    }
     part src_diagram_authoring {
         // hash: a4d3e40001b320d8
         @CodeRef { path = "src/diagram/authoring.ts"; symbol = "src/diagram/authoring"; 'language' = "typescript"; }
@@ -3235,7 +3275,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: 4dbc6b2390fe7f47
+        // hash: 1a53e55b6231475c
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -3569,7 +3609,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_session {
-        // hash: b532d3d4e281fe5f
+        // hash: e7b6fec6801382be
         @CodeRef { path = "src/diagram/session.ts"; symbol = "src/diagram/session"; 'language' = "typescript"; }
         action applyLayout {
             // hash: eed3f92f32d37dd3
@@ -3604,7 +3644,7 @@ package PhysicalModel {
             @CodeRef { path = "src/diagram/session.ts"; symbol = "src/diagram/session#noteExternalChange"; 'language' = "typescript"; }
         }
         action refresh {
-            // hash: 3f542101e4203cc7
+            // hash: 4e26745f31ef5601
             @CodeRef { path = "src/diagram/session.ts"; symbol = "src/diagram/session#refresh"; 'language' = "typescript"; }
         }
         action restorable {
@@ -3737,10 +3777,10 @@ package PhysicalModel {
         }
     }
     part src_diagram_view_model {
-        // hash: c2abc8f4a94ad79f
+        // hash: b680a457300e1403
         @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model"; 'language' = "typescript"; }
         action buildViewModel {
-            // hash: 39c0f6dc7d68e311
+            // hash: e7bba0520c76164d
             @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model#buildViewModel"; 'language' = "typescript"; }
         }
         action isReferenceUsage {
@@ -8616,6 +8656,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_crates__sysml_physical__alloc_to_crates__sysml_core from crates__sysml_physical__alloc to crates__sysml_core;
     /* import edge */
+    dependency import_crates__sysml_physical__alloc_to_crates__sysml_core__alloc_record from crates__sysml_physical__alloc to crates__sysml_core__alloc_record;
+    /* import edge */
     dependency import_crates__sysml_physical__allocate_to_crates__sysml_core__ids from crates__sysml_physical__allocate to crates__sysml_core__ids;
     /* import edge */
     dependency import_crates__sysml_physical__allocate_to_crates__sysml_core__ids__reconcile from crates__sysml_physical__allocate to crates__sysml_core__ids__reconcile;
@@ -8652,8 +8694,6 @@ package PhysicalModel {
     /* import edge */
     dependency import_crates__sysml_physical__check_to_crates__sysml_physical__config from crates__sysml_physical__check to crates__sysml_physical__config;
     /* import edge */
-    dependency import_crates__sysml_physical__check_to_crates__sysml_physical__glob from crates__sysml_physical__check to crates__sysml_physical__glob;
-    /* import edge */
     dependency import_crates__sysml_physical__config_to_crates__sysml_core from crates__sysml_physical__config to crates__sysml_core;
     /* import edge */
     dependency import_crates__sysml_physical__config_to_crates__sysml_core__manifest from crates__sysml_physical__config to crates__sysml_core__manifest;
@@ -8676,11 +8716,11 @@ package PhysicalModel {
     /* import edge */
     dependency import_crates__sysml_physical__model_to_crates__sysml_core__model__names from crates__sysml_physical__model to crates__sysml_core__model__names;
     /* import edge */
+    dependency import_crates__sysml_physical__model_to_crates__sysml_physical from crates__sysml_physical__model to crates__sysml_physical;
+    /* import edge */
     dependency import_crates__sysml_physical__model_to_crates__sysml_physical__config from crates__sysml_physical__model to crates__sysml_physical__config;
     /* import edge */
     dependency import_crates__sysml_physical__model_to_crates__sysml_physical__extract from crates__sysml_physical__model to crates__sysml_physical__extract;
-    /* import edge */
-    dependency import_crates__sysml_physical__model_to_crates__sysml_physical__glob from crates__sysml_physical__model to crates__sysml_physical__glob;
     /* import edge */
     dependency import_crates__sysml_physical__run_to_crates__sysml_core from crates__sysml_physical__run to crates__sysml_core;
     /* import edge */
@@ -8701,6 +8741,8 @@ package PhysicalModel {
     dependency import_crates__sysml_physical__tools_to_crates__sysml_physical__allocate from crates__sysml_physical__tools to crates__sysml_physical__allocate;
     /* import edge */
     dependency import_crates__sysml_physical__tools_to_crates__sysml_physical__run from crates__sysml_physical__tools to crates__sysml_physical__run;
+    /* import edge */
+    dependency import_crates__sysml_physical_to_crates__sysml_core__glob from crates__sysml_physical to crates__sysml_core__glob;
     /* import edge */
     dependency import_src_agent_integration_to_src_agent_channels from src_agent_integration to src_agent_channels;
     /* import edge */
@@ -9106,6 +9148,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_diagram_agent_service_to_src_workspace_exclude from src_diagram_agent_service to src_workspace_exclude;
     /* import edge */
+    dependency import_src_diagram_allocation_lines_to_src_model from src_diagram_allocation_lines to src_model;
+    /* import edge */
     dependency import_src_diagram_clipboard_to_src_diagram_create from src_diagram_clipboard to src_diagram_create;
     /* import edge */
     dependency import_src_diagram_clipboard_to_src_diagram_format from src_diagram_clipboard to src_diagram_format;
@@ -9169,6 +9213,8 @@ package PhysicalModel {
     dependency import_src_diagram_describe_to_src_model from src_diagram_describe to src_model;
     /* import edge */
     dependency import_src_diagram_diagram_editor_to_src_diagram_agent_guards from src_diagram_diagram_editor to src_diagram_agent_guards;
+    /* import edge */
+    dependency import_src_diagram_diagram_editor_to_src_diagram_allocation_lines from src_diagram_diagram_editor to src_diagram_allocation_lines;
     /* import edge */
     dependency import_src_diagram_diagram_editor_to_src_diagram_authoring from src_diagram_diagram_editor to src_diagram_authoring;
     /* import edge */
@@ -9330,6 +9376,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_diagram_resolve_to_src_model from src_diagram_resolve to src_model;
     /* import edge */
+    dependency import_src_diagram_session_to_src_diagram_allocation_lines from src_diagram_session to src_diagram_allocation_lines;
+    /* import edge */
     dependency import_src_diagram_session_to_src_diagram_edits from src_diagram_session to src_diagram_edits;
     /* import edge */
     dependency import_src_diagram_session_to_src_diagram_format from src_diagram_session to src_diagram_format;
@@ -9361,6 +9409,8 @@ package PhysicalModel {
     dependency import_src_diagram_style_commands_to_src_ui_gestures from src_diagram_style_commands to src_ui_gestures;
     /* import edge */
     dependency import_src_diagram_style_to_src_diagram_format from src_diagram_style to src_diagram_format;
+    /* import edge */
+    dependency import_src_diagram_view_model_to_src_diagram_allocation_lines from src_diagram_view_model to src_diagram_allocation_lines;
     /* import edge */
     dependency import_src_diagram_view_model_to_src_diagram_authoring from src_diagram_view_model to src_diagram_authoring;
     /* import edge */
@@ -11098,6 +11148,14 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_cli__verbs_pick_server_to_crates__sysml_cli__discovery_select from crates__sysml_cli__verbs::pick_server to crates__sysml_cli__discovery::select;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__alloc_record_code_ref_path_to_crates__sysml_core__alloc_record_block_end from crates__sysml_core__alloc_record::code_ref_path to crates__sysml_core__alloc_record::block_end;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__alloc_record_code_ref_path_to_crates__sysml_core__alloc_record_field from crates__sysml_core__alloc_record::code_ref_path to crates__sysml_core__alloc_record::field;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__alloc_record_record_in_to_crates__sysml_core__alloc_record_block_end from crates__sysml_core__alloc_record::record_in to crates__sysml_core__alloc_record::block_end;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__alloc_record_record_in_to_crates__sysml_core__alloc_record_field from crates__sysml_core__alloc_record::record_in to crates__sysml_core__alloc_record::field;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__apply_run_ops_to_crates__sysml_core__tools_call from crates__sysml_core__apply::run_ops to crates__sysml_core__tools::call;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__assist_complete_to_crates__sysml_core__assist_complete_with from crates__sysml_core__assist::complete to crates__sysml_core__assist::complete_with;
@@ -12088,6 +12146,8 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__variability_variants_of_to_crates__sysml_core__edit__variability_is_variation from crates__sysml_core__edit__variability::variants_of to crates__sysml_core__edit__variability::is_variation;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__glob_any_match_to_crates__sysml_core__glob_glob_match from crates__sysml_core__glob::any_match to crates__sysml_core__glob::glob_match;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__ids__reconcile_reconcile_to_crates__sysml_core__ids_mint_id from crates__sysml_core__ids__reconcile::reconcile to crates__sysml_core__ids::mint_id;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__ids_library_id_to_crates__sysml_core__ids_hash64 from crates__sysml_core__ids::library_id to crates__sysml_core__ids::hash64;
@@ -12458,6 +12518,10 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_ls_run_to_crates__sysml_ls_run_with from crates__sysml_ls::run to crates__sysml_ls::run_with;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_physical__alloc_parse_allocations_to_crates__sysml_core__alloc_record_block_end from crates__sysml_physical__alloc::parse_allocations to crates__sysml_core__alloc_record::block_end;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_physical__alloc_parse_allocations_to_crates__sysml_core__alloc_record_field from crates__sysml_physical__alloc::parse_allocations to crates__sysml_core__alloc_record::field;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_physical__allocate_allocate_to_crates__sysml_core__ids__reconcile_reconcile from crates__sysml_physical__allocate::'allocate' to crates__sysml_core__ids__reconcile::reconcile;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_physical__allocate_allocate_to_crates__sysml_core__parser_parse_with from crates__sysml_physical__allocate::'allocate' to crates__sysml_core__parser::parse_with;
@@ -12496,10 +12560,6 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_physical__check_check_to_crates__sysml_physical__check_is_physical_file from crates__sysml_physical__check::check to crates__sysml_physical__check::is_physical_file;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_crates__sysml_physical__check_check_to_crates__sysml_physical__glob_any_match from crates__sysml_physical__check::check to crates__sysml_physical__glob::any_match;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_crates__sysml_physical__check_check_to_crates__sysml_physical__glob_glob_match from crates__sysml_physical__check::check to crates__sysml_physical__glob::glob_match;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_physical__config_parse_physical_to_crates__sysml_core__manifest_parse_manifest from crates__sysml_physical__config::parse_physical to crates__sysml_core__manifest::parse_manifest;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_physical__config_parse_physical_to_crates__sysml_physical__config_root_escapes from crates__sysml_physical__config::parse_physical to crates__sysml_physical__config::root_escapes;
@@ -12514,8 +12574,6 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_physical__extract_symbol_hash_to_crates__sysml_physical__extract_norm_ws from crates__sysml_physical__extract::symbol_hash to crates__sysml_physical__extract::norm_ws;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_crates__sysml_physical__glob_any_match_to_crates__sysml_physical__glob_glob_match from crates__sysml_physical__glob::any_match to crates__sysml_physical__glob::glob_match;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_physical__ids_assign_ids_to_crates__sysml_core__ids__reconcile_reconcile from crates__sysml_physical__ids::assign_ids to crates__sysml_core__ids__reconcile::reconcile;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_physical__ids_assign_ids_to_crates__sysml_core__ids_mint_id from crates__sysml_physical__ids::assign_ids to crates__sysml_core__ids::mint_id;
@@ -12525,8 +12583,6 @@ package PhysicalModel {
     dependency call_crates__sysml_physical__model_extract_files_to_crates__sysml_physical__config_root_escapes from crates__sysml_physical__model::extract_files to crates__sysml_physical__config::root_escapes;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_physical__model_extract_files_to_crates__sysml_physical__extract_extractor_for from crates__sysml_physical__model::extract_files to crates__sysml_physical__extract::extractor_for;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_crates__sysml_physical__model_extract_files_to_crates__sysml_physical__glob_any_match from crates__sysml_physical__model::extract_files to crates__sysml_physical__glob::any_match;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_physical__model_extract_files_to_crates__sysml_physical__model_extract from crates__sysml_physical__model::extract_files to crates__sysml_physical__model::extract;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -12657,6 +12713,10 @@ package PhysicalModel {
     dependency call_src_diagnostics_spec_rules_checkSpecRules_to_src_agent_tools_unresolved_declaredNames from src_diagnostics_spec_rules::checkSpecRules to src_agent_tools_unresolved::declaredNames;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_agent_guards_exportWithinLimit_to_src_diagram_agent_guards_pngWidth from src_diagram_agent_guards::exportWithinLimit to src_diagram_agent_guards::pngWidth;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_allocation_lines_allocationLines_to_src_diagram_allocation_lines_globMatch from src_diagram_allocation_lines::allocationLines to src_diagram_allocation_lines::globMatch;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_allocation_lines_sidecarResolverCache_to_src_diagram_allocation_lines_idResolverFromSidecar from src_diagram_allocation_lines::sidecarResolverCache to src_diagram_allocation_lines::idResolverFromSidecar;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_authoring_defaultStem_to_src_diagram_authoring_directedKind from src_diagram_authoring::defaultStem to src_diagram_authoring::directedKind;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -12944,6 +13004,8 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_style_visibleDocument_to_src_diagram_style_aspectsOf from src_diagram_style::visibleDocument to src_diagram_style::aspectsOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_view_model_buildViewModel_to_src_diagram_allocation_lines_allocationLines from src_diagram_view_model::buildViewModel to src_diagram_allocation_lines::allocationLines;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_view_model_buildViewModel_to_src_diagram_relations_endElement from src_diagram_view_model::buildViewModel to src_diagram_relations::endElement;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_view_model_buildViewModel_to_src_diagram_relations_relationOf from src_diagram_view_model::buildViewModel to src_diagram_relations::relationOf;
@@ -12981,8 +13043,6 @@ package PhysicalModel {
     dependency call_src_diagram_view_model_buildViewModel_to_src_diagram_view_model_transitionLabel from src_diagram_view_model::buildViewModel to src_diagram_view_model::transitionLabel;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_view_model_buildViewModel_to_src_dodaf_library_dodafTag from src_diagram_view_model::buildViewModel to src_dodaf_library::dodafTag;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_diagram_view_model_buildViewModel_to_src_edit_comment_unescapeTerminator from src_diagram_view_model::buildViewModel to src_edit_comment::unescapeTerminator;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_visibility_applyContent_to_src_diagram_style_applyCompartments from src_diagram_visibility::applyContent to src_diagram_style::applyCompartments;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
