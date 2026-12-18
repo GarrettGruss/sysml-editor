@@ -260,10 +260,146 @@ impl Validator<'_> {
                     self.check(id, s, "supertype", scope, start, end, out);
                 }
             }
+            for t in &e.payload_types {
+                self.check(id, t, "payload type", scope, start, end, out);
+            }
+            for r in &e.references {
+                self.check_chain(id, r, "reference", scope, out);
+            }
+            let what = match e.kind.as_str() {
+                "satisfy" => "satisfy end",
+                "connect" | "bind" | "binding" | "flow" | "message" => "connector end",
+                "first" | "then" | "succession" => "succession end",
+                "dependency" => "dependency end",
+                "perform" => "perform target",
+                _ => "relationship end",
+            };
+            for t in &e.ends {
+                self.check_chain(id, t, what, scope, out);
+            }
         }
         for m in self.ws.members(id) {
             self.walk_unresolved(m, out);
         }
+    }
+
+    /// Check a relationship end written as a plain name or a feature chain (`a.b::c.d`): the
+    /// first segment must resolve like a type name, each later segment must be a member of
+    /// the previous one (only judged when that element's supertypes are all known).
+    fn check_chain(&self, id: Eid, text: &str, what: &str, scope: Eid, out: &mut Vec<Diagnostic>) {
+        let mut t = text.trim();
+        if let Some(i) = t.rfind("::>") {
+            t = t[i + 3..].trim();
+        }
+        // `bead references t.bead` (the CST text has no spaces): the reference is the right side.
+        if let Some(i) = t.find("references") {
+            t = &t[i + "references".len()..];
+        }
+        let Some(segs) = split_chain(t) else { return };
+        let e = self.el(id);
+        let base = self.text[e.span.start..e.span.end]
+            .find(text.trim())
+            .map_or(e.span.start, |i| e.span.start + i);
+        let first = &segs[0];
+        if !is_plain_qualified(first) {
+            return;
+        }
+        // The declaring name of a named end (`x ::> a.b`) is not a reference; implicit features
+        // of actions and states exist without declaration.
+        let tail = &self.text[(base + text.trim().len()).min(self.text.len())..];
+        if tail.trim_start().starts_with("::>")
+            || (segs.len() == 1 && IMPLICIT_FEATURES.contains(&first.as_str()))
+        {
+            return;
+        }
+        if self.in_scope_names(id, &unquote_name(first)) || self.declared_end(id, first) {
+            return;
+        }
+        let before = out.len();
+        self.check(id, first, what, scope, base, e.span.end, out);
+        if out.len() > before {
+            return;
+        }
+        let Some(mut cur) = self.r.resolve(first, scope) else {
+            return;
+        };
+        for seg in &segs[1..] {
+            let name = unquote_name(seg);
+            // Only plain structural elements are judged: behaviors, redefinitions and
+            // subsettings bring members in ways the closure does not see.
+            let c = self.el(cur);
+            if !CHAIN_KINDS.contains(&c.kind.as_str())
+                || !(c.redefines.is_empty() && c.subsets.is_empty() && c.references.is_empty())
+            {
+                return;
+            }
+            let (all, complete) = self.closure(cur);
+            let mut found = None;
+            for t in all {
+                let named = |m: Eid| {
+                    let x = self.el(m);
+                    x.name.as_deref() == Some(&name)
+                        || x.short_name.as_deref() == Some(&name)
+                        // `perform a.b;` declares a feature named `b` without writing a name.
+                        || (x.name.is_none()
+                            && x.ends.iter().chain(&x.references).any(|r| {
+                                split_chain(r).and_then(|v| v.last().map(|l| unquote_name(l)))
+                                    == Some(name.clone())
+                            }))
+                };
+                found = self.ws.members(t).find(|m| named(*m)).or_else(|| {
+                    self.r
+                        .inherited_members(t)
+                        .into_iter()
+                        .map(|i| i.member)
+                        .find(|m| named(*m))
+                });
+                if found.is_some() {
+                    break;
+                }
+            }
+            match found {
+                Some(m) => cur = m,
+                None if !complete => return,
+                None => {
+                    let off = find_token(self.text, &name, base, e.span.end).unwrap_or(base);
+                    let p = self.lines.pos(off);
+                    out.push(Diagnostic {
+                        code: UNRESOLVED_CODE.to_string(),
+                        severity: Severity::Warning,
+                        message: format!(
+                            "Unresolved {what} '{text}': '{name}' is not a member of the preceding element"
+                        ),
+                        start: p,
+                        end: Position {
+                            line: p.line,
+                            column: p.column + utf16_len(&name),
+                        },
+                        element: None,
+                    });
+                    return;
+                }
+            }
+        }
+    }
+
+    /// True when an enclosing element's header names an end `first ::> ...` (as in
+    /// `connect a ::> x.p to b ::> y.q { flow a.v to b.v; }`).
+    fn declared_end(&self, id: Eid, first: &str) -> bool {
+        let mut cur = Some(id);
+        while let Some(c) = cur {
+            let e = self.el(c);
+            let end = e.body_span.map_or(e.span.end, |b| b.start);
+            let header = &self.text[e.span.start..end.max(e.span.start)];
+            for (i, _) in header.match_indices("::>") {
+                let w = header[..i].trim_end();
+                if w.ends_with(first) && !is_word(w.as_bytes()[..w.len() - first.len()].last()) {
+                    return true;
+                }
+            }
+            cur = self.ws.owner(c);
+        }
+        false
     }
 
     fn walk_expression_refs(&self, id: Eid, out: &mut Vec<(String, usize)>) {
@@ -725,3 +861,46 @@ fn bounds(m: Option<&str>) -> Option<(f64, f64)> {
         }
     }
 }
+
+/// Split `a::b.c[1].d` into `["a::b", "c", "d"]` (multiplicities dropped); `None` when the text
+/// is not a plain feature chain (expressions, arguments, `~`, `@`).
+fn split_chain(t: &str) -> Option<Vec<String>> {
+    let mut segs = vec![String::new()];
+    let mut quoted = false;
+    let mut depth = 0u32;
+    for c in t.chars() {
+        match c {
+            '\'' => {
+                quoted = !quoted;
+                if depth == 0 {
+                    segs.last_mut()?.push(c);
+                }
+            }
+            _ if quoted => segs.last_mut()?.push(c),
+            '[' => depth += 1,
+            ']' => depth = depth.checked_sub(1)?,
+            _ if depth > 0 => {}
+            '.' => segs.push(String::new()),
+            c if c.is_alphanumeric() || c == '_' || c == ':' || c == '$' => {
+                segs.last_mut()?.push(c)
+            }
+            _ => return None,
+        }
+    }
+    (!quoted && segs.iter().all(|s| !s.is_empty())).then_some(segs)
+}
+
+/// Features every action, state or transition has without declaring them.
+const IMPLICIT_FEATURES: &[&str] = &["start", "done", "initial", "entry", "exit", "do"];
+
+/// Kinds whose members are exactly what they, their types and supertypes declare.
+const CHAIN_KINDS: &[&str] = &[
+    "part",
+    "part def",
+    "item",
+    "item def",
+    "port",
+    "port def",
+    "attribute",
+    "attribute def",
+];
