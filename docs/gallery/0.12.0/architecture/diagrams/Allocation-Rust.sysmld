@@ -1,0 +1,517 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "AllocationView::'crates/sysml-cli'",
+  "sources": [
+    "logical/components.sysml",
+    "views/allocation-view.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "AllocationView::'crates/sysml-cli'",
+      "x": 891,
+      "y": 684,
+      "w": 165,
+      "h": 68
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorComponents::Parser",
+      "x": 20,
+      "y": 599,
+      "w": 90,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs"
+        ]
+      }
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorComponents::PhysicalModeler",
+      "x": 20,
+      "y": 119,
+      "w": 115,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorComponents::ToolHandlers",
+      "x": 20,
+      "y": 391,
+      "w": 96,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n13",
+      "ref": "AllocationView::'crates/sysml-core/src/diagram'",
+      "x": 340,
+      "y": 196,
+      "w": 243,
+      "h": 68
+    },
+    {
+      "id": "n14",
+      "ref": "AllocationView::'crates/sysml-core/src/edit'",
+      "x": 804,
+      "y": 20,
+      "w": 219,
+      "h": 68
+    },
+    {
+      "id": "n15",
+      "ref": "AllocationView::'crates/sysml-core/src/manifest'",
+      "x": 327,
+      "y": 684,
+      "w": 256,
+      "h": 84
+    },
+    {
+      "id": "n16",
+      "ref": "AllocationView::'crates/sysml-core/src/model'",
+      "x": 308,
+      "y": 476,
+      "w": 244,
+      "h": 84
+    },
+    {
+      "id": "n17",
+      "ref": "AllocationView::'crates/sysml-core/src/parser'",
+      "x": 308,
+      "y": 580,
+      "w": 245,
+      "h": 84
+    },
+    {
+      "id": "n18",
+      "ref": "AllocationView::'crates/sysml-core/src/tools'",
+      "x": 314,
+      "y": 372,
+      "w": 236,
+      "h": 84
+    },
+    {
+      "id": "n19",
+      "ref": "AllocationView::'crates/sysml-core/src/tools/dodaf'",
+      "x": 330,
+      "y": 284,
+      "w": 259,
+      "h": 68
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::Cli",
+      "x": 603,
+      "y": 684,
+      "w": 90,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n20",
+      "ref": "AllocationView::'crates/sysml-ls'",
+      "x": 333,
+      "y": 20,
+      "w": 163,
+      "h": 68
+    },
+    {
+      "id": "n21",
+      "ref": "AllocationView::'crates/sysml-physical'",
+      "x": 333,
+      "y": 108,
+      "w": 197,
+      "h": 68
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::DiagramSerializer",
+      "x": 20,
+      "y": 207,
+      "w": 122,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::DodafGenerator",
+      "x": 20,
+      "y": 295,
+      "w": 112,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::EditPlanner",
+      "x": 516,
+      "y": 31,
+      "w": 90,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::LanguageServer",
+      "x": 20,
+      "y": 31,
+      "w": 115,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::ManifestLoader",
+      "x": 20,
+      "y": 703,
+      "w": 109,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs"
+        ]
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::McpBridge",
+      "x": 603,
+      "y": 770,
+      "w": 90,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::ModelIndex",
+      "x": 20,
+      "y": 495,
+      "w": 90,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs"
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::DiagramSerializer",
+          "'crates/sysml-core/src/diagram'"
+        ]
+      },
+      "source": "n3",
+      "target": "n13",
+      "points": [
+        {
+          "x": 142,
+          "y": 230
+        },
+        {
+          "x": 340,
+          "y": 230
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::LanguageServer",
+          "'crates/sysml-ls'"
+        ]
+      },
+      "source": "n6",
+      "target": "n20",
+      "points": [
+        {
+          "x": 135,
+          "y": 54
+        },
+        {
+          "x": 333,
+          "y": 54
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::PhysicalModeler",
+          "'crates/sysml-physical'"
+        ]
+      },
+      "source": "n11",
+      "target": "n21",
+      "points": [
+        {
+          "x": 135,
+          "y": 142
+        },
+        {
+          "x": 333,
+          "y": 142
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::McpBridge",
+          "'crates/sysml-cli'"
+        ]
+      },
+      "source": "n8",
+      "target": "n1",
+      "points": [
+        {
+          "x": 693,
+          "y": 793
+        },
+        {
+          "x": 831,
+          "y": 793
+        },
+        {
+          "x": 831,
+          "y": 730
+        },
+        {
+          "x": 891,
+          "y": 730
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::Cli",
+          "'crates/sysml-cli'"
+        ]
+      },
+      "source": "n2",
+      "target": "n1",
+      "points": [
+        {
+          "x": 693,
+          "y": 707
+        },
+        {
+          "x": 891,
+          "y": 707
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::EditPlanner",
+          "'crates/sysml-core/src/edit'"
+        ]
+      },
+      "source": "n5",
+      "target": "n14",
+      "points": [
+        {
+          "x": 606,
+          "y": 54
+        },
+        {
+          "x": 804,
+          "y": 54
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::ManifestLoader",
+          "'crates/sysml-core/src/manifest'"
+        ]
+      },
+      "source": "n7",
+      "target": "n15",
+      "points": [
+        {
+          "x": 129,
+          "y": 726
+        },
+        {
+          "x": 327,
+          "y": 726
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::ModelIndex",
+          "'crates/sysml-core/src/model'"
+        ]
+      },
+      "source": "n9",
+      "target": "n16",
+      "points": [
+        {
+          "x": 110,
+          "y": 518
+        },
+        {
+          "x": 308,
+          "y": 518
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::Parser",
+          "'crates/sysml-core/src/parser'"
+        ]
+      },
+      "source": "n10",
+      "target": "n17",
+      "points": [
+        {
+          "x": 110,
+          "y": 622
+        },
+        {
+          "x": 308,
+          "y": 622
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::ToolHandlers",
+          "'crates/sysml-core/src/tools'"
+        ]
+      },
+      "source": "n12",
+      "target": "n18",
+      "points": [
+        {
+          "x": 116,
+          "y": 414
+        },
+        {
+          "x": 314,
+          "y": 414
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::DodafGenerator",
+          "'crates/sysml-core/src/tools/dodaf'"
+        ]
+      },
+      "source": "n4",
+      "target": "n19",
+      "points": [
+        {
+          "x": 132,
+          "y": 318
+        },
+        {
+          "x": 330,
+          "y": 318
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "SysMLEditorComponents::VsCodeExtension",
+  "sources": [
+    "logical/components.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::VsCodeExtension",
+      "x": 20,
+      "y": 20,
+      "w": 743,
+      "h": 594
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorComponents::VsCodeExtension::dodafGenerator",
+      "x": 30,
+      "y": 106,
+      "w": 213,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::VsCodeExtension::host",
+      "x": 280,
+      "y": 106,
+      "w": 197,
+      "h": 138,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::VsCodeExtension::modelHost",
+      "x": 520,
+      "y": 106,
+      "w": 159,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::VsCodeExtension::diagramHost",
+      "x": 30,
+      "y": 284,
+      "w": 179,
+      "h": 122,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::VsCodeExtension::markdownPreview",
+      "x": 249,
+      "y": 284,
+      "w": 241,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::VsCodeExtension::uiDriver",
+      "x": 530,
+      "y": 284,
+      "w": 178,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::VsCodeExtension::diagramEditor",
+      "x": 30,
+      "y": 446,
+      "w": 195,
+      "h": 138,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::VsCodeExtension::requirementsEditor",
+      "x": 265,
+      "y": 446,
+      "w": 257,
+      "h": 122,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::VsCodeExtension::modelTree",
+      "x": 562,
+      "y": 446,
+      "w": 151,
+      "h": 84,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}
