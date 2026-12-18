@@ -261,6 +261,53 @@ fn document_renders_nested_requirements_numbered_under_their_parent() {
     assert!(at("1.2 **b**") > at("1.1.1 **a1**"));
 }
 
+const ROLLUP: &str = r#"package Spec {
+  part def Impl;
+  enum def St { done; todo; }
+  requirement def Cap { attribute area : ScalarValues::String; }
+  requirement def Sp { attribute status : St; }
+  part impl : Impl;
+  requirement <'C'> cap : Cap {
+    :>> area = "tables";
+    requirement <'C1'> one : Sp { :>> status = St::done; requirement <'C1.1'> crit : Sp { :>> status = St::todo; } }
+    requirement <'C2'> two : Sp { :>> status = St::done; }
+  }
+  satisfy cap::one by impl;
+  satisfy cap::two by impl;
+}
+"#;
+
+#[test]
+fn matrix_rolls_up_children_and_shows_redefined_attribute_values() {
+    let p = project(ROLLUP);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_verification_matrix",
+        &json!({"package": "Spec"}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
+    let rows = v["rows"].as_array().unwrap();
+    let row = |id: &str| rows.iter().find(|r| r["id"] == id).unwrap();
+    assert_eq!(row("C")["status"], "no verification", "{v}");
+    assert_eq!(row("C")["satisfiedBy"][0]["via"], "children", "{v}");
+    assert_eq!(row("C")["attributes"]["area"], "tables");
+    assert_eq!(row("C1")["attributes"]["status"], "St::done");
+    assert_eq!(row("C1.1")["attributes"]["status"], "St::todo");
+    let cols = v["columns"].as_array().unwrap();
+    assert_eq!(
+        cols.iter()
+            .filter(|c| c.as_str().unwrap().eq_ignore_ascii_case("status"))
+            .count(),
+        1,
+        "{v}"
+    );
+}
+
 #[test]
 fn matrix_has_one_column_per_declared_attribute() {
     let p = project(NASA);

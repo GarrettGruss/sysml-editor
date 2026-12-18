@@ -122,6 +122,20 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
     return r;
   };
 
+  /** A parent with no satisfaction of its own: what its child requirements (and theirs, when they have none) are satisfied by, each link once, with how many children are satisfied. */
+  const rollUp = (e: Element, depth = 0): Sat => {
+    const kids = e.members.filter(isRequirement);
+    const links: MatrixLink[] = [];
+    let ok = 0;
+    for (const k of kids) {
+      let own: MatrixLink[] = ownSatisfy(k);
+      if (!own.length && depth < 20) own = rollUp(k, depth + 1).links;
+      if (own.length) ok++;
+      for (const l of own) if (!links.some((x) => x.label === l.label && x.qn === l.qn)) links.push({ label: l.label, ...(l.qn ? { qn: l.qn } : {}), via: "children" });
+    }
+    return ok ? { links, usages: { satisfied: ok, total: kids.length } } : { links: [] };
+  };
+
   const verifyOwn = (e: Element): MatrixLink[] => {
     const seen = new Set<Element>();
     const out: MatrixLink[] = [];
@@ -154,7 +168,8 @@ export function buildMatrix(index: ModelReader, scope: Element | string, editabl
   const attributeColumns: string[] = [];
   const requirements: { row: MatrixRow; e: Element; chain: Element[] }[] = [];
   const addReq = (e: Element, number: string, depth: number) => {
-    const sat = satisfyOf(e);
+    let sat = satisfyOf(e);
+    if (!sat.links.length && !sat.usages) sat = rollUp(e);
     const ver = verifyOf(e);
     const methods = new Set<VerificationMethod>();
     for (const v of ver.verifiers) methodsOf(v).forEach((m) => methods.add(m));
@@ -221,6 +236,8 @@ export function summarize(rows: readonly MatrixRow[]): MatrixSummary {
 
 // ------------------------------------------------------------------ export and the trace line
 
+/** The header of an attribute column: an attribute named like a fixed column (`status`) would read as a second one. */
+export const attributeHeader = (a: string): string => (MATRIX_COLUMNS.some((c) => c.toLowerCase() === a.toLowerCase()) ? `${a} (attribute)` : a);
 export const MATRIX_COLUMNS = ["Number", "Id", "Name", "Satisfied by", "Verification method", "Verified by", "Status"] as const;
 
 const names = (l: readonly MatrixLink[]) => l.map((x) => (x.via ? `${x.label} (via ${x.via})` : x.label)).join("; ");
@@ -238,14 +255,14 @@ const csvField = (raw: string) => {
 };
 
 export function matrixToCsv(rows: readonly MatrixRow[], attributes: readonly string[] = []): string {
-  return [[...MATRIX_COLUMNS, ...attributes].map(csvField).join(","), ...rows.map((r) => rowCells(r, attributes).map(csvField).join(","))].join("\r\n") + "\r\n";
+  return [[...MATRIX_COLUMNS, ...attributes.map(attributeHeader)].map(csvField).join(","), ...rows.map((r) => rowCells(r, attributes).map(csvField).join(","))].join("\r\n") + "\r\n";
 }
 
 const mdCell = (s: string) => s.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/[\r\n]+/g, " ");
 
 export function matrixToMarkdown(rows: readonly MatrixRow[], attributes: readonly string[] = []): string {
   const line = (cells: readonly string[]) => `| ${cells.map(mdCell).join(" | ")} |`;
-  const head = [...MATRIX_COLUMNS, ...attributes];
+  const head = [...MATRIX_COLUMNS, ...attributes.map(attributeHeader)];
   return [line(head), line(head.map(() => "---")), ...rows.map((r) => line(rowCells(r, attributes)))].join("\n") + "\n";
 }
 

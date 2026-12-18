@@ -212,12 +212,19 @@ fn render(structured: Value, has_plan: bool, changes: Vec<Value>, dry_run: bool)
         data["dryRun"] = json!(true);
         data["changes"] = json!(changes);
     }
+    // A read tool that answers with data (the verification matrix in JSON) prints that data, not "done".
+    let fallback = match data.as_object() {
+        Some(o) if !has_plan && !o.is_empty() => {
+            serde_json::to_string_pretty(&data).unwrap_or_else(|_| "done".into())
+        }
+        _ => "done".to_string(),
+    };
     let desc = data
         .get("description")
         .and_then(Value::as_str)
         .or_else(|| data.get("text").and_then(Value::as_str))
-        .unwrap_or("done")
-        .to_string();
+        .map(String::from)
+        .unwrap_or(fallback);
     let text = if dry_run && has_plan {
         let mut t = format!("Dry run, nothing written: {desc}");
         for c in &changes {

@@ -4,7 +4,7 @@
  */
 import { buildDocumentModel } from "../requirements/document-model.js";
 import { documentToMarkdown } from "../requirements/document-markdown.js";
-import { buildMatrix, matrixToCsv, matrixToMarkdown, MATRIX_COLUMNS, selectAttributes } from "../requirements/matrix.js";
+import { attributeHeader, buildMatrix, matrixToCsv, matrixToMarkdown, MATRIX_COLUMNS, selectAttributes } from "../requirements/matrix.js";
 import { ToolError, type ToolDefinition } from "./types.js";
 import { summary, editing, locate, ok } from "./edit-tools.js";
 
@@ -104,7 +104,7 @@ const readVerificationMatrix: ToolDefinition = {
     const note = m.rows.length > rows.length ? `\ntruncated: showing ${rows.length} of ${m.rows.length} rows\n` : "";
     if (format === "markdown") return { text: matrixToMarkdown(rows, attrs) + note };
     if (format === "csv") return { text: matrixToCsv(rows, attrs) + note.replace(/\n/g, "\r\n") };
-    return { text: JSON.stringify({ package: qn, columns: [...MATRIX_COLUMNS, ...attrs], ...(m.attributeColumns ? { attributeColumns: m.attributeColumns } : {}), summary: m.summary, ...(m.rows.length > rows.length ? { truncated: true } : {}), rows }, null, 2) };
+    return { text: JSON.stringify({ package: qn, columns: [...MATRIX_COLUMNS, ...attrs.map(attributeHeader)], ...(m.attributeColumns ? { attributeColumns: m.attributeColumns } : {}), summary: m.summary, ...(m.rows.length > rows.length ? { truncated: true } : {}), rows }, null, 2) };
   },
 };
 

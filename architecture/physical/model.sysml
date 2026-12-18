@@ -311,7 +311,7 @@ package PhysicalModel {
         @Infrastructure;
     }
     part crates__sysml_cli__verbs {
-        // hash: b349c0a3447b83cc
+        // hash: a821491924104e0e
         @CodeRef { path = "crates/sysml-cli/src/verbs.rs"; symbol = "crates::sysml-cli::verbs"; 'language' = "rust"; }
         action pick_server {
             // hash: 146f39c4b6532660
@@ -2175,7 +2175,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__requirements_model {
-        // hash: 04070fc4cb759e65
+        // hash: 7048be916e3e9312
         @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model"; 'language' = "rust"; }
         action build_relations {
             // hash: eb16c7ebb67a2c0e
@@ -2903,7 +2903,7 @@ package PhysicalModel {
         @CodeRef { path = "src/agent-tools/requirement-part-tool.ts"; symbol = "src/agent-tools/requirement-part-tool"; 'language' = "typescript"; }
     }
     part src_agent_tools_requirements_tools {
-        // hash: c6bb76124faa7948
+        // hash: f4e2882546817dd5
         @CodeRef { path = "src/agent-tools/requirements-tools.ts"; symbol = "src/agent-tools/requirements-tools"; 'language' = "typescript"; }
     }
     part src_agent_tools_schema {
@@ -6126,10 +6126,10 @@ package PhysicalModel {
         }
     }
     part src_requirements_matrix_attributes {
-        // hash: 33bb5e74ae1cde00
+        // hash: f3a075d7b86488f6
         @CodeRef { path = "src/requirements/matrix-attributes.ts"; symbol = "src/requirements/matrix-attributes"; 'language' = "typescript"; }
         action attributeValue {
-            // hash: 5eef542a9438eaad
+            // hash: 38092947ddb4af40
             @CodeRef { path = "src/requirements/matrix-attributes.ts"; symbol = "src/requirements/matrix-attributes#attributeValue"; 'language' = "typescript"; }
         }
         action declaredAttributes {
@@ -6166,18 +6166,22 @@ package PhysicalModel {
         }
     }
     part src_requirements_matrix {
-        // hash: 2f3e054e676e857d
+        // hash: 1e422768fdb1e519
         @CodeRef { path = "src/requirements/matrix.ts"; symbol = "src/requirements/matrix"; 'language' = "typescript"; }
+        action attributeHeader {
+            // hash: 7982592ecfe32f86
+            @CodeRef { path = "src/requirements/matrix.ts"; symbol = "src/requirements/matrix#attributeHeader"; 'language' = "typescript"; }
+        }
         action buildMatrix {
-            // hash: 12fb20dad19ba9ed
+            // hash: 7264296cb50d7b74
             @CodeRef { path = "src/requirements/matrix.ts"; symbol = "src/requirements/matrix#buildMatrix"; 'language' = "typescript"; }
         }
         action matrixToCsv {
-            // hash: 08995a554781c5f6
+            // hash: bcf456cfb3c96644
             @CodeRef { path = "src/requirements/matrix.ts"; symbol = "src/requirements/matrix#matrixToCsv"; 'language' = "typescript"; }
         }
         action matrixToMarkdown {
-            // hash: 632d1f941122045d
+            // hash: 0996064cf00faaaf
             @CodeRef { path = "src/requirements/matrix.ts"; symbol = "src/requirements/matrix#matrixToMarkdown"; 'language' = "typescript"; }
         }
         action rowCells {

@@ -74,6 +74,32 @@ describe("sysml_read_requirements_document", () => {
     expect(at("1.1.1 **a1**")).toBeGreaterThan(at("1.1 **a**"));
     expect(at("1.2 **b**")).toBeGreaterThan(at("1.1.1 **a1**"));
   });
+  it("matrix rolls up children and shows redefined attribute values once", async () => {
+    const host = new FakeHost();
+    host.addDocument(URI, `package Spec {
+  part def Impl;
+  enum def St { done; todo; }
+  requirement def Cap { attribute area : ScalarValues::String; }
+  requirement def Sp { attribute status : St; }
+  part impl : Impl;
+  requirement <'C'> cap : Cap {
+    :>> area = "tables";
+    requirement <'C1'> one : Sp { :>> status = St::done; requirement <'C1.1'> crit : Sp { :>> status = St::todo; } }
+    requirement <'C2'> two : Sp { :>> status = St::done; }
+  }
+  satisfy cap::one by impl;
+  satisfy cap::two by impl;
+}`);
+    const ctx: ToolContext = { index: host.index, uriToPath: () => undefined, pathToUri: () => undefined };
+    const v = JSON.parse((await call(ctx, "sysml_read_verification_matrix", { package: "Spec" })).text);
+    const row = (id: string) => v.rows.find((r: { id: string }) => r.id === id);
+    expect(row("C").status).toBe("no verification");
+    expect(row("C").satisfiedBy[0].via).toBe("children");
+    expect(row("C").attributes.area).toBe("tables");
+    expect(row("C1").attributes.status).toBe("St::done");
+    expect(row("C1.1").attributes.status).toBe("St::todo");
+    expect(v.columns.filter((c: string) => c.toLowerCase() === "status")).toHaveLength(1);
+  });
   it("works in an untrusted workspace and refuses unknown packages", async () => {
     const { ctx } = setup(false);
     expect((await call(ctx, "sysml_read_requirements_document", { package: "VehicleSpec" })).isError).toBeUndefined();
