@@ -16,7 +16,7 @@ Every generated `part` and `action` carries `@CodeRef { path; symbol; language; 
 `allocate` relationships from logical functions and components to physical parts and actions are kept in their own `.sysml` file, the only hand-maintained part of the physical side. Targets are referenced by `e_` ID (through `ids.json`), not by name, so a rename does not break them.
 
 ### D177: ID reuse across moves and renames
-On regeneration the extractor matches old to new elements by `@CodeRef` first, then by a content hash of the symbol and its owner. A symbol that only moved or was renamed keeps its `e_` ID and its allocations; an unmatched old symbol is reported as removed, an unmatched new symbol gets a new ID through the v0.9.0 reconciler.
+On regeneration the extractor matches old to new elements by `@CodeRef` first, then by a content hash of the symbol and its owner. A symbol that only moved or was renamed keeps its `e_` ID and its allocations; an unmatched old symbol is reported as removed, an unmatched new symbol gets a new ID through the v0.9.0 reconciler. Trivial source (empty, only whitespace or comments, or under 12 non-blank characters) is excluded from hash-based move and rename matching and gets a new ID, so an empty `__init__.py` deleted in one place and added in another does not inherit the old ID (lead default, pending maintainer review).
 
 ### D178: Drift checks are validation rules
 Run by `sysml validate` (headless, so CI can use it) and by `sysml physical check`:
@@ -29,7 +29,7 @@ Run by `sysml validate` (headless, so CI can use it) and by `sysml physical chec
 New crate `sysml-physical` depends on `sysml-core`; it does not change core. The CLI gains `sysml physical extract <src> --lang <lang>` and `sysml physical check`. Agent tools call the same functions. There is no TypeScript implementation and no standalone mode beyond the CLI that v0.9.0 already provides.
 
 ### D180: Granularity is module level plus public entry points by default
-Configured in a `[physical]` table of the project's `sysml.toml` (manifest format and discovery: add-project-manifest D151, D152), not a standalone file: `languages`, `roots` (source roots), `include` and `exclude` globs, `infrastructure` globs, `depth` (module, public symbol, all) and the call-edge limit. Defaults keep the output reviewable. The table is optional; without it `sysml physical` needs `--lang` and a source path.
+Configured in a `[physical]` table of the project's `sysml.toml` (manifest format and discovery: add-project-manifest D151, D152), not a standalone file: `languages`, `roots` (source roots), `include` and `exclude` globs, `infrastructure` globs, `depth` (module, public symbol, all) and the call-edge limit. Defaults keep the output reviewable. The table is optional; without it `sysml physical` needs `--lang` and a source path. A root must stay inside the project directory: one that is absolute, climbs out with `..`, or resolves outside through a symlink is a `physical-value` error. Symlinks are not followed while walking the roots.
 
 ### D181: Language support through tree-sitter
 Supported languages: Python, TypeScript and Rust (maintainer decision, 2026-12-10), using tree-sitter grammars behind one extractor trait, so later languages add a module only. `--lang` accepts `python`, `typescript` and `rust`.

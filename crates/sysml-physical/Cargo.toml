@@ -9,3 +9,11 @@ publish.workspace = true
 [dependencies]
 sysml-core = { path = "../sysml-core" }
 toml_edit = { version = "0.22", default-features = false, features = ["parse"] }
+tree-sitter = "0.25"
+tree-sitter-python = "0.23"
+tree-sitter-typescript = "0.23"
+tree-sitter-rust = "0.23"
+walkdir = "2.5"
+
+[dev-dependencies]
+tempfile = "3"
