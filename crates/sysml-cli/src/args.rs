@@ -385,7 +385,7 @@ pub enum ProjectAction {
 pub enum PhysicalAction {
     /// Generate the physical SysML model from source code (python, typescript, rust)
     Extract {
-        /// Source folder that @CodeRef paths and the `roots` of [physical] are relative to (default: the project folder)
+        /// Source folder that @CodeRef paths and the `roots` of [physical] are relative to (relative to --project when given; default: the project folder)
         src: Option<PathBuf>,
         /// Language to read (repeatable); default: `languages` of [physical]
         #[arg(long = "lang", value_name = "LANG")]

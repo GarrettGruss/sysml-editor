@@ -189,8 +189,14 @@ fn check_reports_each_rule_with_codes_and_exit_codes() {
     assert!(out.contains("0 errors, 0 warnings"), "{out}");
 
     // New code is untraced: a warning (exit 0), and an error with --strict (exit 1).
+    let compute = id_of(&t.0, "logical.sysml", "action", "compute");
     fs::write(t.0.join("src/extra.rs"), "pub fn more() {}\n").unwrap();
     run(&t.0, &["physical", "extract"]);
+    // Extract replaces only the generated file's entries of ids.json.
+    assert_eq!(id_of(&t.0, "logical.sysml", "action", "compute"), compute);
+    assert!(fs::read_to_string(t.0.join(".sysml/ids.json"))
+        .unwrap()
+        .contains("allocations.sysml"));
     let (code, v) = run(&t.0, &["physical", "check"]);
     assert_eq!(code, 0, "{v}");
     assert_eq!(v["data"]["summary"]["warnings"], 2);

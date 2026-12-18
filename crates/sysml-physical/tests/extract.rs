@@ -177,6 +177,21 @@ fn ids_are_stable_without_changes() {
     assert!(r1.ids.iter().all(|i| i.starts_with("e_")));
 }
 
+/// Duplicate `@CodeRef`s (a symbol defined twice, as `#[cfg]` variants are) keep their IDs on
+/// an unchanged re-run and are not reported as renamed or moved.
+#[test]
+fn duplicate_code_refs_are_stable() {
+    let d = tempfile::tempdir().unwrap();
+    let dup = "def f(x):\n    return x + 1000\n\ndef f(x):\n    return x + 2000\n\n\
+               def g(y):\n    return y * 3000\n\ndef g(y):\n    return y * 3000\n";
+    write(d.path(), "a.py", dup);
+    let (r1, _) = step(d.path(), None);
+    let (r2, a2) = step(d.path(), Some(&r1));
+    assert_eq!(r1.ids, r2.ids);
+    assert!(a2.reused.is_empty(), "{:?}", a2.reused);
+    assert!(a2.removed.is_empty(), "{:?}", a2.removed);
+}
+
 #[test]
 fn id_survives_move() {
     let d = tempfile::tempdir().unwrap();

@@ -30,10 +30,11 @@ jobs:
             exit 0
           fi
           cargo build -p sysml-cli
-          # Regenerate from the repository sources; the committed files must not change.
-          target/debug/sysml physical extract . --project architecture
+          # Regenerate from the repository sources (SRC is relative to --project, so `..` is the
+          # repository root); the committed files must not change.
+          target/debug/sysml physical extract .. --project architecture
           if [ -n "$(git status --porcelain -- architecture)" ]; then
-            echo "architecture/ differs after regeneration: run 'sysml physical extract . --project architecture' and commit"
+            echo "architecture/ differs after regeneration: run 'sysml physical extract .. --project architecture' and commit"
             git status --short -- architecture
             git diff -- architecture | head -200
             exit 1
