@@ -6070,7 +6070,7 @@ package PhysicalModel {
         }
     }
     part src_skills_bundle_generated {
-        // hash: 4a78d4c61adb8456
+        // hash: 904c1c386f5e790a
         @CodeRef { path = "src/skills/bundle.generated.ts"; symbol = "src/skills/bundle.generated"; 'language' = "typescript"; }
         @Infrastructure;
     }
