@@ -394,3 +394,26 @@ fn rust_external_crate_and_mod_decl_give_no_edges() {
     let m = rust_imports(&with_user("mod x;\n"), "app/src/main.rs");
     assert!(m.is_empty(), "{m:?}");
 }
+
+#[test]
+fn rust_path_qualified_crate_edges() {
+    let call = rust_imports(
+        &with_user("fn f() { my_core::a::run(1); }\n"),
+        "app/src/main.rs",
+    );
+    assert_eq!(firsts(&call), vec!["crates/core::a::run"]);
+    assert!(call[0].contains(&"crates/core::a".to_string()));
+    let ty = rust_imports(
+        &with_user("fn f(x: &my_core::a::T) -> Option<oth::U> { None }\n"),
+        "app/src/main.rs",
+    );
+    assert_eq!(firsts(&ty), vec!["crates/core::a::T", "crates/other::U"]);
+    let root = rust_imports(&with_user("fn f() { oth::top(); }\n"), "app/src/main.rs");
+    assert_eq!(firsts(&root), vec!["crates/other::top"]);
+    assert_eq!(root[0].last().unwrap(), "crates/other::");
+    let dup = rust_imports(
+        &with_user("use my_core::a::run;\nfn f() { my_core::a::run(); my_core::a::run(); }\n"),
+        "app/src/main.rs",
+    );
+    assert_eq!(dup.len(), 1, "{dup:?}");
+}

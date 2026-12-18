@@ -93,17 +93,58 @@ fn line_col(text: &str, off: usize) -> (u32, u32) {
     (line as u32, col as u32)
 }
 
-/// Whether `text` holds at least one `@Allocation` annotation outside a line comment.
+/// Blank out comments (line, block, `doc /* */`) and string literals, keeping offsets and newlines.
+/// `'...'` quoted names are kept but skipped, so a `"` inside one (`'5"'`) does not open a string. Allocation `source`/`target` strings sit inside `{ }` bodies
+/// that are read from the original text, so only the `@Allocation` search uses the stripped copy.
+fn strip_non_code(text: &str) -> String {
+    let b = text.as_bytes();
+    let mut out = b.to_vec();
+    let blank = |out: &mut Vec<u8>, from: usize, to: usize| {
+        for x in &mut out[from..to] {
+            if *x != b'\n' {
+                *x = b' ';
+            }
+        }
+    };
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'/' && b.get(i + 1) == Some(&b'/') {
+            let e = text[i..].find('\n').map_or(b.len(), |n| i + n);
+            blank(&mut out, i, e);
+            i = e;
+        } else if b[i] == b'/' && b.get(i + 1) == Some(&b'*') {
+            let e = text[i + 2..].find("*/").map_or(b.len(), |n| i + 2 + n + 2);
+            blank(&mut out, i, e);
+            i = e;
+        } else if b[i] == b'"' || b[i] == b'\'' {
+            let q = b[i];
+            let mut j = i + 1;
+            while j < b.len() && b[j] != q {
+                j += if b[j] == b'\\' { 2 } else { 1 };
+            }
+            let e = (j + 1).min(b.len());
+            if q == b'"' {
+                blank(&mut out, i, e);
+            }
+            i = e;
+        } else {
+            i += 1;
+        }
+    }
+    String::from_utf8(out).unwrap_or_else(|_| text.to_string())
+}
+
+/// Whether `text` holds at least one `@Allocation` annotation in code (not in comments, docs or strings).
 pub fn has_allocations(text: &str) -> bool {
-    text.lines()
-        .any(|l| !l.trim_start().starts_with("//") && l.contains(ALLOCATION_MARKER))
+    strip_non_code(text).contains(ALLOCATION_MARKER)
 }
 
 /// Parse the allocations of one file. Malformed ones are reported in `problems`, never guessed.
 pub fn parse_allocations(text: &str) -> AllocationFile {
     let mut out = AllocationFile::default();
+    let code = strip_non_code(text);
     let mut from = 0;
-    while let Some(i) = text[from..].find(ALLOCATION_MARKER) {
+    while let Some(i) = code[from..].find(ALLOCATION_MARKER) {
         let at = from + i;
         from = at + ALLOCATION_MARKER.len();
         let line_start = text[..at].rfind('\n').map_or(0, |n| n + 1);
@@ -229,6 +270,24 @@ pub fn write_allocations(package: &str, allocations: &[Allocation]) -> String {
 mod tests {
     use super::*;
     use sysml_core::parser::parse;
+
+    #[test]
+    fn marker_in_docs_comments_and_strings_is_not_an_allocation_file() {
+        let logical = "part def A {\n  doc /* uses @Allocation records */\n  // @Allocation { }\n  /* @Allocation { } */\n  attribute s = \"@Allocation\";\n}\n";
+        assert!(!has_allocations(logical));
+        assert!(parse_allocations(logical).allocations.is_empty());
+        let real = write_allocations("Allocations", &[Allocation::new("e_a1", "e_p2")]);
+        assert!(has_allocations(&real));
+        assert_eq!(parse_allocations(&real).allocations.len(), 1);
+    }
+
+    #[test]
+    fn double_quote_inside_quoted_name_does_not_hide_a_record() {
+        let real = write_allocations("Allocations", &[Allocation::new("e_a1", "e_p2")]);
+        let text = format!("part def '5\"' {{ }}\r\n{}", real.replace('\n', "\r\n"));
+        assert!(has_allocations(&text));
+        assert_eq!(parse_allocations(&text).allocations.len(), 1);
+    }
 
     #[test]
     fn write_then_parse_round_trips_and_is_valid_sysml() {
