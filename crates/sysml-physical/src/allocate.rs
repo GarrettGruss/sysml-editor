@@ -101,6 +101,21 @@ fn package_name(text: &str) -> String {
     }
 }
 
+/// `a/./b//c` -> `a/b/c`, `a/../b` -> `b` (escapes are refused before this).
+fn normalize(f: &str) -> String {
+    let mut parts: Vec<&str> = Vec::new();
+    for c in f.split(['/', '\\']) {
+        match c {
+            "" | "." => {}
+            ".." => {
+                parts.pop();
+            }
+            c => parts.push(c),
+        }
+    }
+    parts.join("/")
+}
+
 fn pick<'a>(what: &str, spec: &str, found: Vec<&'a El>) -> Result<&'a El, AllocateError> {
     match found.as_slice() {
         [one] => Ok(one),
@@ -128,7 +143,7 @@ pub fn allocate(root: &Path, o: &AllocateOptions) -> Result<AllocateReport, Allo
         ));
     }
     if let Some(f) = &o.file {
-        if crate::config::root_escapes(f) || f.is_empty() {
+        if crate::config::root_escapes(f) || normalize(f).is_empty() {
             return Err(AllocateError::Usage(format!(
                 "`file` must be a path inside the project folder: {f}"
             )));
@@ -276,8 +291,9 @@ pub fn allocate(root: &Path, o: &AllocateOptions) -> Result<AllocateReport, Allo
         wanted.push(a);
     }
 
-    // Allocation files: every file with allocations plus the one to write to.
-    let file = o.file.clone().unwrap_or_else(|| DEFAULT_FILE.to_string());
+    // Allocation files: every file with allocations plus the one to write to. The path is
+    // normalised so `./allocations.sysml` names the same file as `allocations.sysml`.
+    let file = normalize(o.file.as_deref().unwrap_or(DEFAULT_FILE));
     let mut state: BTreeMap<String, (String, Vec<Allocation>)> = BTreeMap::new();
     for (rel, text) in &files {
         if has_allocations(text) && !is_physical_file(text) {
@@ -295,6 +311,12 @@ pub fn allocate(root: &Path, o: &AllocateOptions) -> Result<AllocateReport, Allo
     let target_exists = root.join(&file).is_file();
     if !state.contains_key(&file) && target_exists {
         let text = std::fs::read_to_string(root.join(&file)).map_err(|e| io(e.to_string()))?;
+        // Never overwrite a file that holds anything but allocations.
+        if !text.trim().is_empty() && text != write_allocations(&package_name(&text), &[]) {
+            return Err(AllocateError::Usage(format!(
+                "{file} holds model content other than allocations; give another `file`."
+            )));
+        }
         state.insert(file.clone(), (text, Vec::new()));
     }
     state

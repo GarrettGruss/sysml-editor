@@ -497,6 +497,28 @@ fn allocate_resolves_names_paths_and_ids_and_is_idempotent() {
 }
 
 #[test]
+fn allocate_normalises_the_file_and_never_overwrites_model_content() {
+    let p = Project::new("", LOGICAL);
+    let keep = p.id("logical.sysml", "action", "keep");
+    allocate(p.root(), &alloc_opts(&keep, &["src/lib.rs"], false)).unwrap();
+    // `./allocations.sysml` is the same file: the existing allocation is kept.
+    let mut o = alloc_opts(&keep, &["src/**"], false);
+    o.file = Some("./allocations.sysml".into());
+    allocate(p.root(), &o).unwrap();
+    assert_eq!(alloc_file(&p).len(), 2);
+    // A file with model content is refused, not overwritten.
+    let before = std::fs::read_to_string(p.root().join("logical.sysml")).unwrap();
+    o.file = Some("logical.sysml".into());
+    assert!(allocate(p.root(), &o).is_err());
+    assert_eq!(
+        std::fs::read_to_string(p.root().join("logical.sysml")).unwrap(),
+        before
+    );
+    o.file = Some(".".into());
+    assert!(allocate(p.root(), &o).is_err());
+}
+
+#[test]
 fn allocate_reports_unresolved_and_ambiguous_specs() {
     let p = Project::new("", LOGICAL);
     for (logical, phys) in [
