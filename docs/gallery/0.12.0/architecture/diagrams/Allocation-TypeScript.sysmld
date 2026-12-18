@@ -1,0 +1,1072 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "AllocationView::'src/agent-paths+channels+integration'",
+  "sources": [
+    "logical/components.sysml",
+    "views/allocation-view.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "AllocationView::'src/agent-paths+channels+integration'",
+      "x": 1438,
+      "y": 444,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorComponents::McpServer",
+      "x": 1150,
+      "y": 479,
+      "w": 90,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorComponents::ModelHost",
+      "x": 20,
+      "y": 471,
+      "w": 90,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs"
+        ]
+      }
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorComponents::ModelIndex",
+      "x": 593,
+      "y": 535,
+      "w": 90,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs"
+        ]
+      }
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorComponents::ModelTree",
+      "x": 1060,
+      "y": 235,
+      "w": 90,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs"
+        ]
+      }
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorComponents::Parser",
+      "x": 593,
+      "y": 621,
+      "w": 90,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs"
+        ]
+      }
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorComponents::RequirementsEditor",
+      "x": 532,
+      "y": 243,
+      "w": 135,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n16",
+      "ref": "SysMLEditorComponents::ToolHandlers",
+      "x": 46,
+      "y": 838,
+      "w": 96,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n17",
+      "ref": "SysMLEditorComponents::UiDriver",
+      "x": 52,
+      "y": 995,
+      "w": 90,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs"
+        ]
+      }
+    },
+    {
+      "id": "n18",
+      "ref": "AllocationView::'src/agent-tools'",
+      "x": 340,
+      "y": 828,
+      "w": 210,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "AllocationView::'src/client'",
+      "x": 1380,
+      "y": 20,
+      "w": 235,
+      "h": 68
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::DiagramEditor",
+      "x": 587,
+      "y": 39,
+      "w": 103,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n20",
+      "ref": "AllocationView::'src/diagram'",
+      "x": 340,
+      "y": 1115,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n21",
+      "ref": "AllocationView::'src/dodaf'",
+      "x": 330,
+      "y": 20,
+      "w": 237,
+      "h": 68
+    },
+    {
+      "id": "n22",
+      "ref": "AllocationView::'src/edit'",
+      "x": 881,
+      "y": 444,
+      "w": 227,
+      "h": 84
+    },
+    {
+      "id": "n23",
+      "ref": "AllocationView::'src/extension.ts'",
+      "x": 1380,
+      "y": 128,
+      "w": 259,
+      "h": 68
+    },
+    {
+      "id": "n24",
+      "ref": "AllocationView::'src/markdown'",
+      "x": 343,
+      "y": 216,
+      "w": 169,
+      "h": 84
+    },
+    {
+      "id": "n25",
+      "ref": "AllocationView::'src/mcp'",
+      "x": 1438,
+      "y": 584,
+      "w": 238,
+      "h": 100
+    },
+    {
+      "id": "n26",
+      "ref": "AllocationView::'src/mcp-bridge.ts'",
+      "x": 1438,
+      "y": 724,
+      "w": 169,
+      "h": 84
+    },
+    {
+      "id": "n27",
+      "ref": "AllocationView::'src/model'",
+      "x": 881,
+      "y": 568,
+      "w": 249,
+      "h": 84
+    },
+    {
+      "id": "n28",
+      "ref": "AllocationView::'src/model-service+workspace+diagnostics'",
+      "x": 308,
+      "y": 568,
+      "w": 265,
+      "h": 100
+    },
+    {
+      "id": "n29",
+      "ref": "AllocationView::'src/parse-worker.ts'",
+      "x": 308,
+      "y": 444,
+      "w": 169,
+      "h": 84
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::DiagramHost",
+      "x": 47,
+      "y": 1167,
+      "w": 95,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n30",
+      "ref": "AllocationView::'src/parser'",
+      "x": 881,
+      "y": 692,
+      "w": 241,
+      "h": 68
+    },
+    {
+      "id": "n31",
+      "ref": "AllocationView::'src/requirements'",
+      "x": 865,
+      "y": 216,
+      "w": 169,
+      "h": 84
+    },
+    {
+      "id": "n32",
+      "ref": "AllocationView::'src/tree'",
+      "x": 1348,
+      "y": 216,
+      "w": 228,
+      "h": 68
+    },
+    {
+      "id": "n33",
+      "ref": "AllocationView::'src/ui-gestures+command-events+agent-ui-driver'",
+      "x": 340,
+      "y": 968,
+      "w": 303,
+      "h": 100
+    },
+    {
+      "id": "n34",
+      "ref": "AllocationView::'src/webview/diagram'",
+      "x": 888,
+      "y": 20,
+      "w": 169,
+      "h": 84
+    },
+    {
+      "id": "n35",
+      "ref": "AllocationView::'src/webview/markdown'",
+      "x": 343,
+      "y": 340,
+      "w": 169,
+      "h": 84
+    },
+    {
+      "id": "n36",
+      "ref": "AllocationView::'src/webview/properties+search+shared'",
+      "x": 1348,
+      "y": 324,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n37",
+      "ref": "AllocationView::'src/webview/requirements'",
+      "x": 865,
+      "y": 340,
+      "w": 175,
+      "h": 84
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::DiagramSerializer",
+      "x": 20,
+      "y": 1081,
+      "w": 122,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::DodafGenerator",
+      "x": 20,
+      "y": 31,
+      "w": 112,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs"
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::EditPlanner",
+      "x": 593,
+      "y": 449,
+      "w": 90,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::ExtensionHost",
+      "x": 1077,
+      "y": 39,
+      "w": 105,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::MarkdownPreview",
+      "x": 20,
+      "y": 243,
+      "w": 125,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs"
+        ]
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::McpBridge",
+      "x": 1150,
+      "y": 635,
+      "w": 90,
+      "h": 46,
+      "style": {
+        "hiddenCompartments": [
+          "doc",
+          "performs",
+          "ports"
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::ToolHandlers",
+          "'src/agent-tools'"
+        ]
+      },
+      "source": "n16",
+      "target": "n18",
+      "points": [
+        {
+          "x": 142,
+          "y": 861
+        },
+        {
+          "x": 340,
+          "y": 861
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::EditPlanner",
+          "'src/edit'"
+        ]
+      },
+      "source": "n6",
+      "target": "n22",
+      "points": [
+        {
+          "x": 683,
+          "y": 472
+        },
+        {
+          "x": 881,
+          "y": 472
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::MarkdownPreview",
+          "'src/markdown'"
+        ]
+      },
+      "source": "n8",
+      "target": "n24",
+      "points": [
+        {
+          "x": 145,
+          "y": 258
+        },
+        {
+          "x": 343,
+          "y": 258
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::McpBridge",
+          "'src/mcp'"
+        ]
+      },
+      "source": "n9",
+      "target": "n25",
+      "points": [
+        {
+          "x": 1240,
+          "y": 651
+        },
+        {
+          "x": 1438,
+          "y": 651
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::McpServer",
+          "'src/mcp'"
+        ]
+      },
+      "source": "n10",
+      "target": "n25",
+      "points": [
+        {
+          "x": 1240,
+          "y": 509
+        },
+        {
+          "x": 1250,
+          "y": 509
+        },
+        {
+          "x": 1250,
+          "y": 617
+        },
+        {
+          "x": 1438,
+          "y": 617
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::Parser",
+          "'src/model'"
+        ]
+      },
+      "source": "n14",
+      "target": "n27",
+      "points": [
+        {
+          "x": 683,
+          "y": 636
+        },
+        {
+          "x": 821,
+          "y": 636
+        },
+        {
+          "x": 821,
+          "y": 624
+        },
+        {
+          "x": 881,
+          "y": 624
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::ModelIndex",
+          "'src/model'"
+        ]
+      },
+      "source": "n12",
+      "target": "n27",
+      "points": [
+        {
+          "x": 683,
+          "y": 566
+        },
+        {
+          "x": 693,
+          "y": 566
+        },
+        {
+          "x": 693,
+          "y": 596
+        },
+        {
+          "x": 881,
+          "y": 596
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::ModelHost",
+          "'src/model-service+workspace+diagnostics'"
+        ]
+      },
+      "source": "n11",
+      "target": "n28",
+      "points": [
+        {
+          "x": 110,
+          "y": 501
+        },
+        {
+          "x": 120,
+          "y": 501
+        },
+        {
+          "x": 120,
+          "y": 618
+        },
+        {
+          "x": 308,
+          "y": 618
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::Parser",
+          "'src/parser'"
+        ]
+      },
+      "source": "n14",
+      "target": "n30",
+      "points": [
+        {
+          "x": 683,
+          "y": 652
+        },
+        {
+          "x": 693,
+          "y": 652
+        },
+        {
+          "x": 693,
+          "y": 726
+        },
+        {
+          "x": 881,
+          "y": 726
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::RequirementsEditor",
+          "'src/requirements'"
+        ]
+      },
+      "source": "n15",
+      "target": "n31",
+      "points": [
+        {
+          "x": 667,
+          "y": 258
+        },
+        {
+          "x": 865,
+          "y": 258
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::ModelTree",
+          "'src/tree'"
+        ]
+      },
+      "source": "n13",
+      "target": "n32",
+      "points": [
+        {
+          "x": 1150,
+          "y": 250
+        },
+        {
+          "x": 1348,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::McpServer",
+          "'src/agent-paths+channels+integration'"
+        ]
+      },
+      "source": "n10",
+      "target": "n1",
+      "points": [
+        {
+          "x": 1240,
+          "y": 494
+        },
+        {
+          "x": 1438,
+          "y": 494
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::UiDriver",
+          "'src/ui-gestures+command-events+agent-ui-driver'"
+        ]
+      },
+      "source": "n17",
+      "target": "n33",
+      "points": [
+        {
+          "x": 142,
+          "y": 1018
+        },
+        {
+          "x": 340,
+          "y": 1018
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::DiagramEditor",
+          "'src/webview/diagram'"
+        ]
+      },
+      "source": "n2",
+      "target": "n34",
+      "points": [
+        {
+          "x": 690,
+          "y": 62
+        },
+        {
+          "x": 888,
+          "y": 62
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::MarkdownPreview",
+          "'src/webview/markdown'"
+        ]
+      },
+      "source": "n8",
+      "target": "n35",
+      "points": [
+        {
+          "x": 145,
+          "y": 273
+        },
+        {
+          "x": 155,
+          "y": 273
+        },
+        {
+          "x": 155,
+          "y": 382
+        },
+        {
+          "x": 343,
+          "y": 382
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::ModelTree",
+          "'src/webview/properties+search+shared'"
+        ]
+      },
+      "source": "n13",
+      "target": "n36",
+      "points": [
+        {
+          "x": 1150,
+          "y": 265
+        },
+        {
+          "x": 1160,
+          "y": 265
+        },
+        {
+          "x": 1160,
+          "y": 374
+        },
+        {
+          "x": 1348,
+          "y": 374
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::RequirementsEditor",
+          "'src/webview/requirements'"
+        ]
+      },
+      "source": "n15",
+      "target": "n37",
+      "points": [
+        {
+          "x": 667,
+          "y": 273
+        },
+        {
+          "x": 677,
+          "y": 273
+        },
+        {
+          "x": 677,
+          "y": 382
+        },
+        {
+          "x": 865,
+          "y": 382
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::UiDriver",
+          "'src/agent-tools'"
+        ]
+      },
+      "source": "n17",
+      "target": "n18",
+      "points": [
+        {
+          "x": 142,
+          "y": 1007
+        },
+        {
+          "x": 152,
+          "y": 1007
+        },
+        {
+          "x": 152,
+          "y": 895
+        },
+        {
+          "x": 340,
+          "y": 895
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::ExtensionHost",
+          "'src/client'"
+        ]
+      },
+      "source": "n7",
+      "target": "n19",
+      "points": [
+        {
+          "x": 1182,
+          "y": 54
+        },
+        {
+          "x": 1380,
+          "y": 54
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::DiagramHost",
+          "'src/diagram'"
+        ]
+      },
+      "source": "n3",
+      "target": "n20",
+      "points": [
+        {
+          "x": 142,
+          "y": 1190
+        },
+        {
+          "x": 340,
+          "y": 1190
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::DiagramSerializer",
+          "'src/diagram'"
+        ]
+      },
+      "source": "n4",
+      "target": "n20",
+      "points": [
+        {
+          "x": 142,
+          "y": 1104
+        },
+        {
+          "x": 280,
+          "y": 1104
+        },
+        {
+          "x": 280,
+          "y": 1165
+        },
+        {
+          "x": 340,
+          "y": 1165
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::UiDriver",
+          "'src/diagram'"
+        ]
+      },
+      "source": "n17",
+      "target": "n20",
+      "points": [
+        {
+          "x": 142,
+          "y": 1030
+        },
+        {
+          "x": 152,
+          "y": 1030
+        },
+        {
+          "x": 152,
+          "y": 1073
+        },
+        {
+          "x": 290,
+          "y": 1073
+        },
+        {
+          "x": 290,
+          "y": 1140
+        },
+        {
+          "x": 340,
+          "y": 1140
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::DodafGenerator",
+          "'src/dodaf'"
+        ]
+      },
+      "source": "n5",
+      "target": "n21",
+      "points": [
+        {
+          "x": 132,
+          "y": 54
+        },
+        {
+          "x": 330,
+          "y": 54
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "AllocationView",
+        "kind": "allocation",
+        "ends": [
+          "SysMLEditorComponents::ModelIndex",
+          "'src/edit'"
+        ]
+      },
+      "source": "n12",
+      "target": "n22",
+      "points": [
+        {
+          "x": 683,
+          "y": 550
+        },
+        {
+          "x": 821,
+          "y": 550
+        },
+        {
+          "x": 821,
+          "y": 500
+        },
+        {
+          "x": 881,
+          "y": 500
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}
