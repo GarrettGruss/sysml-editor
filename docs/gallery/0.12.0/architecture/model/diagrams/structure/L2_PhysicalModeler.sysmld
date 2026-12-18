@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::PhysicalModeler",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::PhysicalModeler",
+      "x": 20,
+      "y": 20,
+      "w": 998,
+      "h": 568
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::PhysicalModeler::invocation",
+      "x": -7,
+      "y": 207,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::PhysicalModeler::files",
+      "x": 991,
+      "y": 325,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::PhysicalModeler::extractor",
+      "x": 565,
+      "y": 309,
+      "w": 184,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::PhysicalModeler::allocations",
+      "x": 243,
+      "y": 512,
+      "w": 201,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::PhysicalModeler::driftChecker",
+      "x": 351,
+      "y": 309,
+      "w": 174,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::PhysicalModeler::runner",
+      "x": 270,
+      "y": 106,
+      "w": 160,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::PhysicalModeler::fromLanguageServer",
+      "x": -7,
+      "y": 325,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::PhysicalModeler::toCore",
+      "x": -7,
+      "y": 443,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalModeler",
+        "kind": "bind",
+        "ends": [
+          "files",
+          "allocations.files"
+        ]
+      },
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e10",
+      "ref": "SysMLEditorComponents::PhysicalModeler::runnerToAllocations",
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 330,
+          "y": 172
+        },
+        {
+          "x": 330,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "SysMLEditorComponents::PhysicalModeler::runnerToDriftChecker",
+      "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 370,
+          "y": 172
+        },
+        {
+          "x": 370,
+          "y": 192
+        },
+        {
+          "x": 458,
+          "y": 192
+        },
+        {
+          "x": 458,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "SysMLEditorComponents::PhysicalModeler::runnerToExtractor",
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 410,
+          "y": 172
+        },
+        {
+          "x": 410,
+          "y": 182
+        },
+        {
+          "x": 677,
+          "y": 182
+        },
+        {
+          "x": 677,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalModeler",
+        "kind": "bind",
+        "ends": [
+          "files",
+          "extractor.files"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalModeler",
+        "kind": "bind",
+        "ends": [
+          "fromLanguageServer",
+          "runner.fromLanguageServer"
+        ]
+      },
+      "source": "n8",
+      "target": "n7"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalModeler",
+        "kind": "bind",
+        "ends": [
+          "invocation",
+          "runner.invocation"
+        ]
+      },
+      "source": "n2",
+      "target": "n7"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalModeler",
+        "kind": "bind",
+        "ends": [
+          "toCore",
+          "allocations.toCore"
+        ]
+      },
+      "source": "n9",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalModeler",
+        "kind": "bind",
+        "ends": [
+          "toCore",
+          "driftChecker.toCore"
+        ]
+      },
+      "source": "n9",
+      "target": "n6"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalModeler",
+        "kind": "bind",
+        "ends": [
+          "toCore",
+          "extractor.toCore"
+        ]
+      },
+      "source": "n9",
+      "target": "n4"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalModeler",
+        "kind": "bind",
+        "ends": [
+          "toCore",
+          "runner.toCore"
+        ]
+      },
+      "source": "n9",
+      "target": "n7"
+    },
+    {
+      "id": "e9",
+      "ref": "SysMLEditorComponents::PhysicalModeler::driftCheckerToAllocations",
+      "source": "n6",
+      "target": "n5",
+      "points": [
+        {
+          "x": 458,
+          "y": 375
+        },
+        {
+          "x": 458,
+          "y": 472
+        },
+        {
+          "x": 397,
+          "y": 472
+        },
+        {
+          "x": 397,
+          "y": 532
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

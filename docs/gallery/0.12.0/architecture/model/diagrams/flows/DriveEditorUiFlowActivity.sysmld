@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowAgentUiTutor::DriveEditorUiFlow::bridge::stepBridge",
+  "sources": [
+    "logical/flows/agent-ui-tutor.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::bridge::stepBridge",
+      "x": 110,
+      "y": 262,
+      "w": 156,
+      "h": 94,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n10",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::highlighter::stepHighlight",
+      "x": 1221,
+      "y": 141,
+      "w": 206,
+      "h": 94,
+      "style": {
+        "fill": "paleturquoise"
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::server::stepServe",
+      "x": 92,
+      "y": 437,
+      "w": 191,
+      "h": 94,
+      "style": {
+        "fill": "lightgreen"
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepCommand",
+      "x": 20,
+      "y": 656,
+      "w": 335,
+      "h": 182,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepGestureTool",
+      "x": 396,
+      "y": 20,
+      "w": 336,
+      "h": 336,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepScreenshot",
+      "x": 773,
+      "y": 108,
+      "w": 349,
+      "h": 160,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepHighlightTool",
+      "x": 775,
+      "y": 612,
+      "w": 346,
+      "h": 270,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::uiDriver::stepWait",
+      "x": 1163,
+      "y": 426,
+      "w": 322,
+      "h": 116,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::'interaction'::stepGesture",
+      "x": 447,
+      "y": 437,
+      "w": 235,
+      "h": 94,
+      "style": {
+        "fill": "pink"
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::renderer::stepExportImage",
+      "x": 823,
+      "y": 437,
+      "w": 249,
+      "h": 94,
+      "style": {
+        "fill": "plum"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowAgentUiTutor::DriveEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "bridge.stepBridge",
+          "server.stepServe"
+        ]
+      },
+      "source": "n1",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "FlowAgentUiTutor::DriveEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "server.stepServe",
+          "uiDriver.stepCommand"
+        ]
+      },
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowAgentUiTutor::DriveEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "uiDriver.stepCommand",
+          "uiDriver.stepGestureTool"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowAgentUiTutor::DriveEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "uiDriver.stepGestureTool",
+          "interaction.stepGesture"
+        ]
+      },
+      "source": "n4",
+      "target": "n8"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowAgentUiTutor::DriveEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "interaction.stepGesture",
+          "uiDriver.stepScreenshot"
+        ]
+      },
+      "source": "n8",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowAgentUiTutor::DriveEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "uiDriver.stepScreenshot",
+          "renderer.stepExportImage"
+        ]
+      },
+      "source": "n5",
+      "target": "n9"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowAgentUiTutor::DriveEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "renderer.stepExportImage",
+          "uiDriver.stepHighlightTool"
+        ]
+      },
+      "source": "n9",
+      "target": "n6"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowAgentUiTutor::DriveEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "uiDriver.stepHighlightTool",
+          "highlighter.stepHighlight"
+        ]
+      },
+      "source": "n6",
+      "target": "n10"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowAgentUiTutor::DriveEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "highlighter.stepHighlight",
+          "uiDriver.stepWait"
+        ]
+      },
+      "source": "n10",
+      "target": "n7"
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "title": "lightblue=bridge; lightgreen=server; khaki=uiDriver; pink=interaction; plum=renderer; paleturquoise=highlighter"
+  },
+  "style": {
+    "layoutDirection": "down"
+  }
+}

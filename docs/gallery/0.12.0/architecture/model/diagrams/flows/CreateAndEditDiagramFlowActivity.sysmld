@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepNew",
+  "sources": [
+    "logical/flows/create-edit-diagram.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepNew",
+      "x": 20,
+      "y": 20,
+      "w": 321,
+      "h": 116,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n10",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::layout::stepAutoLayout",
+      "x": 509,
+      "y": 698,
+      "w": 212,
+      "h": 94,
+      "style": {
+        "fill": "lightgreen"
+      }
+    },
+    {
+      "id": "n11",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::renderer::stepDraw",
+      "x": 93,
+      "y": 534,
+      "w": 175,
+      "h": 94,
+      "style": {
+        "fill": "khaki"
+      }
+    },
+    {
+      "id": "n12",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::'interaction'::stepGesture",
+      "x": 63,
+      "y": 698,
+      "w": 235,
+      "h": 94,
+      "style": {
+        "fill": "pink"
+      }
+    },
+    {
+      "id": "n13",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::store::stepStore",
+      "x": 913,
+      "y": 370,
+      "w": 186,
+      "h": 94,
+      "style": {
+        "fill": "plum"
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepOpen",
+      "x": 100,
+      "y": 206,
+      "w": 161,
+      "h": 94,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepAdd",
+      "x": 531,
+      "y": 31,
+      "w": 167,
+      "h": 94,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepStyle",
+      "x": 534,
+      "y": 206,
+      "w": 161,
+      "h": 94,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepRouteEdit",
+      "x": 521,
+      "y": 370,
+      "w": 187,
+      "h": 94,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepAutoLayoutCommand",
+      "x": 382,
+      "y": 545,
+      "w": 465,
+      "h": 72,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepAutoLayoutStored",
+      "x": 888,
+      "y": 31,
+      "w": 235,
+      "h": 94,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::diagramHost::stepSave",
+      "x": 926,
+      "y": 206,
+      "w": 159,
+      "h": 94,
+      "style": {
+        "fill": "lightblue"
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "FlowCreateEditDiagram::CreateAndEditDiagramFlow::layout::stepLayout",
+      "x": 88,
+      "y": 370,
+      "w": 185,
+      "h": 94,
+      "style": {
+        "fill": "lightgreen"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowCreateEditDiagram::CreateAndEditDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramHost.stepNew",
+          "diagramHost.stepOpen"
+        ]
+      },
+      "source": "n1",
+      "target": "n2"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowCreateEditDiagram::CreateAndEditDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "layout.stepAutoLayout",
+          "diagramHost.stepAutoLayoutStored"
+        ]
+      },
+      "source": "n10",
+      "target": "n7"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowCreateEditDiagram::CreateAndEditDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramHost.stepAutoLayoutStored",
+          "diagramHost.stepSave"
+        ]
+      },
+      "source": "n7",
+      "target": "n8"
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowCreateEditDiagram::CreateAndEditDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramHost.stepSave",
+          "store.stepStore"
+        ]
+      },
+      "source": "n8",
+      "target": "n13"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "FlowCreateEditDiagram::CreateAndEditDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramHost.stepOpen",
+          "layout.stepLayout"
+        ]
+      },
+      "source": "n2",
+      "target": "n9"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowCreateEditDiagram::CreateAndEditDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "layout.stepLayout",
+          "renderer.stepDraw"
+        ]
+      },
+      "source": "n9",
+      "target": "n11"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowCreateEditDiagram::CreateAndEditDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "renderer.stepDraw",
+          "interaction.stepGesture"
+        ]
+      },
+      "source": "n11",
+      "target": "n12"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowCreateEditDiagram::CreateAndEditDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "interaction.stepGesture",
+          "diagramHost.stepAdd"
+        ]
+      },
+      "source": "n12",
+      "target": "n3"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowCreateEditDiagram::CreateAndEditDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramHost.stepAdd",
+          "diagramHost.stepStyle"
+        ]
+      },
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowCreateEditDiagram::CreateAndEditDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramHost.stepStyle",
+          "diagramHost.stepRouteEdit"
+        ]
+      },
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowCreateEditDiagram::CreateAndEditDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramHost.stepRouteEdit",
+          "diagramHost.stepAutoLayoutCommand"
+        ]
+      },
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowCreateEditDiagram::CreateAndEditDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramHost.stepAutoLayoutCommand",
+          "layout.stepAutoLayout"
+        ]
+      },
+      "source": "n6",
+      "target": "n10"
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "title": "lightblue=diagramHost; lightgreen=layout; khaki=renderer; pink=interaction; plum=store"
+  },
+  "style": {
+    "layoutDirection": "down"
+  }
+}

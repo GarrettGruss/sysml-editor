@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::RequirementsHost",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::RequirementsHost",
+      "x": 20,
+      "y": 20,
+      "w": 1475,
+      "h": 771
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::RequirementsHost::requirementsEditorPanel",
+      "x": 370,
+      "y": 309,
+      "w": 513,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::RequirementsHost::requirementsDocumentModel",
+      "x": 686,
+      "y": 715,
+      "w": 566,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::RequirementsHost::verificationMatrixBuilder",
+      "x": 916,
+      "y": 512,
+      "w": 506,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::RequirementsHost::configurationsTable",
+      "x": 112,
+      "y": 512,
+      "w": 453,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::RequirementsHost::requirementsCommandSet",
+      "x": 85,
+      "y": 106,
+      "w": 534,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e11",
+      "ref": "SysMLEditorComponents::RequirementsHost::requirementsCommandSetToConfigurationsTable",
+      "source": "n8",
+      "target": "n7",
+      "points": [
+        {
+          "x": 283,
+          "y": 172
+        },
+        {
+          "x": 283,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "SysMLEditorComponents::RequirementsHost::requirementsEditorPanelToConfigurationsTable",
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 518,
+          "y": 375
+        },
+        {
+          "x": 518,
+          "y": 472
+        },
+        {
+          "x": 434,
+          "y": 472
+        },
+        {
+          "x": 434,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "SysMLEditorComponents::RequirementsHost::requirementsCommandSetToRequirementsEditorPanel",
+      "source": "n8",
+      "target": "n4",
+      "points": [
+        {
+          "x": 461,
+          "y": 172
+        },
+        {
+          "x": 461,
+          "y": 182
+        },
+        {
+          "x": 646,
+          "y": 182
+        },
+        {
+          "x": 646,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "SysMLEditorComponents::RequirementsHost::requirementsEditorPanelToRequirementsDocumentModel",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 646,
+          "y": 375
+        },
+        {
+          "x": 646,
+          "y": 395
+        },
+        {
+          "x": 895,
+          "y": 395
+        },
+        {
+          "x": 895,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "SysMLEditorComponents::RequirementsHost::verificationMatrixBuilderToRequirementsDocumentModel",
+      "source": "n6",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1189,
+          "y": 578
+        },
+        {
+          "x": 1189,
+          "y": 675
+        },
+        {
+          "x": 1084,
+          "y": 675
+        },
+        {
+          "x": 1084,
+          "y": 735
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "ref": "SysMLEditorComponents::RequirementsHost::requirementsEditorPanelToVerificationMatrixBuilder",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 775,
+          "y": 375
+        },
+        {
+          "x": 775,
+          "y": 385
+        },
+        {
+          "x": 1189,
+          "y": 385
+        },
+        {
+          "x": 1189,
+          "y": 532
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

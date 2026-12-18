@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/cli.sysml",
+    "logical/structure/language-server.sysml",
+    "logical/structure/system.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n15",
+      "ref": "SysMLEditorComponents::WorkspaceHub",
+      "x": 831,
+      "y": 20,
+      "w": 231,
+      "h": 256
+    },
+    {
+      "id": "n16",
+      "ref": "StructureCli::CommandDispatcher",
+      "x": 1208,
+      "y": 499,
+      "w": 328,
+      "h": 352
+    },
+    {
+      "id": "n17",
+      "ref": "StructureCli::ArgumentParser",
+      "x": 859,
+      "y": 499,
+      "w": 255,
+      "h": 320
+    },
+    {
+      "id": "n18",
+      "ref": "StructureCli::ServerDiscovery",
+      "x": 1346,
+      "y": 20,
+      "w": 256,
+      "h": 224
+    },
+    {
+      "id": "n19",
+      "ref": "StructureCli::HelpRenderer",
+      "x": 297,
+      "y": 20,
+      "w": 243,
+      "h": 176
+    },
+    {
+      "id": "n20",
+      "ref": "StructureCli::VerbComposer",
+      "x": 582,
+      "y": 499,
+      "w": 257,
+      "h": 384
+    },
+    {
+      "id": "n21",
+      "ref": "SysMLEditorComponents::CliEnvelope",
+      "x": 20,
+      "y": 499,
+      "w": 255,
+      "h": 256
+    },
+    {
+      "id": "n22",
+      "ref": "SysMLEditorComponents::PlanService",
+      "x": 1622,
+      "y": 20,
+      "w": 257,
+      "h": 224
+    },
+    {
+      "id": "n23",
+      "ref": "StructureLanguageServer::SocketListener",
+      "x": 560,
+      "y": 20,
+      "w": 251,
+      "h": 176
+    },
+    {
+      "id": "n24",
+      "ref": "StructureCli::HeadlessModel",
+      "x": 1082,
+      "y": 20,
+      "w": 244,
+      "h": 240
+    },
+    {
+      "id": "n25",
+      "ref": "SysMLEditorComponents::LspRouter",
+      "x": 295,
+      "y": 499,
+      "w": 267,
+      "h": 320
+    },
+    {
+      "id": "n26",
+      "ref": "StructureLanguageServer::WindowsPipeTransport",
+      "x": 20,
+      "y": 20,
+      "w": 257,
+      "h": 138
+    },
+    {
+      "id": "n27",
+      "ref": "PhysicalModel::crates__sysml_ls__hub",
+      "x": 869,
+      "y": 433,
+      "w": 155,
+      "h": 46
+    },
+    {
+      "id": "n28",
+      "ref": "PhysicalModel::crates__sysml_cli__commands",
+      "x": 1272,
+      "y": 1008,
+      "w": 200,
+      "h": 46
+    },
+    {
+      "id": "n29",
+      "ref": "PhysicalModel::crates__sysml_cli__args",
+      "x": 863,
+      "y": 976,
+      "w": 162,
+      "h": 46
+    },
+    {
+      "id": "n30",
+      "ref": "PhysicalModel::crates__sysml_cli",
+      "x": 1065,
+      "y": 976,
+      "w": 123,
+      "h": 46
+    },
+    {
+      "id": "n31",
+      "ref": "PhysicalModel::crates__sysml_cli__discovery",
+      "x": 1378,
+      "y": 401,
+      "w": 193,
+      "h": 46
+    },
+    {
+      "id": "n32",
+      "ref": "PhysicalModel::crates__sysml_cli__help",
+      "x": 338,
+      "y": 353,
+      "w": 161,
+      "h": 46
+    },
+    {
+      "id": "n33",
+      "ref": "PhysicalModel::crates__sysml_cli__verbs",
+      "x": 626,
+      "y": 1040,
+      "w": 169,
+      "h": 46
+    },
+    {
+      "id": "n34",
+      "ref": "PhysicalModel::crates__sysml_cli__envelope",
+      "x": 53,
+      "y": 912,
+      "w": 189,
+      "h": 46
+    },
+    {
+      "id": "n35",
+      "ref": "PhysicalModel::crates__sysml_ls__plan",
+      "x": 1672,
+      "y": 401,
+      "w": 158,
+      "h": 46
+    },
+    {
+      "id": "n36",
+      "ref": "PhysicalModel::crates__sysml_ls__socket",
+      "x": 600,
+      "y": 353,
+      "w": 171,
+      "h": 46
+    },
+    {
+      "id": "n37",
+      "ref": "PhysicalModel::crates__sysml_cli__headless",
+      "x": 1110,
+      "y": 417,
+      "w": 188,
+      "h": 46
+    },
+    {
+      "id": "n38",
+      "ref": "PhysicalModel::crates__sysml_ls",
+      "x": 369,
+      "y": 976,
+      "w": 120,
+      "h": 46
+    },
+    {
+      "id": "n39",
+      "ref": "PhysicalModel::crates__sysml_ls__winpipe",
+      "x": 60,
+      "y": 315,
+      "w": 178,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

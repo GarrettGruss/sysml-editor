@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::DiagramEditor",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::DiagramEditor",
+      "x": 20,
+      "y": 20,
+      "w": 650,
+      "h": 568
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::DiagramEditor::host",
+      "x": -7,
+      "y": 325,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::DiagramEditor::layout",
+      "x": 241,
+      "y": 512,
+      "w": 194,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::DiagramEditor::renderer",
+      "x": 245,
+      "y": 106,
+      "w": 181,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::DiagramEditor::'interaction'",
+      "x": 204,
+      "y": 309,
+      "w": 202,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::DiagramEditor::fromMarkdownPreview",
+      "x": 643,
+      "y": 246,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::DiagramEditor::toTypeScriptCore",
+      "x": 643,
+      "y": 404,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorComponents::DiagramEditor",
+        "kind": "bind",
+        "ends": [
+          "fromMarkdownPreview",
+          "layout.fromMarkdownPreview"
+        ]
+      },
+      "source": "n6",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorComponents::DiagramEditor",
+        "kind": "bind",
+        "ends": [
+          "fromMarkdownPreview",
+          "renderer.fromMarkdownPreview"
+        ]
+      },
+      "source": "n6",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorComponents::DiagramEditor",
+        "kind": "bind",
+        "ends": [
+          "host",
+          "'interaction'.host"
+        ]
+      },
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorComponents::DiagramEditor",
+        "kind": "bind",
+        "ends": [
+          "toTypeScriptCore",
+          "renderer.toTypeScriptCore"
+        ]
+      },
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "SysMLEditorComponents::DiagramEditor::interactionToLayout",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 325,
+          "y": 375
+        },
+        {
+          "x": 325,
+          "y": 532
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "SysMLEditorComponents::DiagramEditor::rendererToInteraction",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 325,
+          "y": 172
+        },
+        {
+          "x": 325,
+          "y": 329
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "SysMLEditorComponents::DiagramEditor::rendererToLayout",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 386,
+          "y": 172
+        },
+        {
+          "x": 386,
+          "y": 182
+        },
+        {
+          "x": 466,
+          "y": 182
+        },
+        {
+          "x": 466,
+          "y": 472
+        },
+        {
+          "x": 390,
+          "y": 472
+        },
+        {
+          "x": 390,
+          "y": 532
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}
