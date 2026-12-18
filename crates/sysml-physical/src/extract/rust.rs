@@ -159,6 +159,18 @@ impl Extractor for RustExtractor {
             hash: file_hash(source, false),
         };
         let root = tree.root_node();
+        let mut paths = Vec::new();
+        collect_crate_paths(root, source, &self.crates, &mut paths);
+        for segs in paths {
+            let Some(first) = segs.first() else { continue };
+            let Some(pfx) = self.crates.get(first) else {
+                continue;
+            };
+            let cands = import_cands(pfx, &[], &segs[1..]);
+            if !f.imports.contains(&cands) {
+                f.imports.push(cands);
+            }
+        }
         let mut c = root.walk();
         for n in root.children(&mut c) {
             visit(
@@ -174,6 +186,59 @@ impl Extractor for RustExtractor {
             );
         }
         Ok(f)
+    }
+}
+
+/// Candidate module keys for a path, deepest module first.
+fn import_cands(pfx: &str, base: &[String], rest: &[String]) -> Vec<String> {
+    (0..=rest.len())
+        .rev()
+        .map(|k| {
+            let mut l = base.to_vec();
+            l.extend(rest[..k].iter().cloned());
+            key_of(pfx, &l)
+        })
+        .collect()
+}
+
+/// Path expressions and type paths outside `use` whose first segment is a workspace crate.
+fn collect_crate_paths(
+    n: Node,
+    src: &str,
+    crates: &std::collections::BTreeMap<String, String>,
+    out: &mut Vec<Vec<String>>,
+) {
+    match n.kind() {
+        "use_declaration" => return,
+        "mod_item"
+            if n.child_by_field_name("name")
+                .is_some_and(|x| text(x, src) == "tests") =>
+        {
+            return
+        }
+        "scoped_identifier" | "scoped_type_identifier" => {
+            let segs: Vec<String> = text(n, src)
+                .split("::")
+                .map(|x| x.trim().to_string())
+                .filter(|x| !x.is_empty())
+                .collect();
+            if segs.len() > 1 && crates.contains_key(&segs[0]) {
+                out.push(segs);
+            }
+            // Only the outermost path counts; arguments inside it may hold other paths.
+            let mut c = n.walk();
+            for ch in n.named_children(&mut c) {
+                if !matches!(ch.kind(), "scoped_identifier" | "scoped_type_identifier") {
+                    collect_crate_paths(ch, src, crates, out);
+                }
+            }
+            return;
+        }
+        _ => {}
+    }
+    let mut c = n.walk();
+    for ch in n.children(&mut c) {
+        collect_crate_paths(ch, src, crates, out);
     }
 }
 
@@ -277,13 +342,10 @@ fn visit(
                     i += 1;
                 }
                 let rest = &segs[i..];
-                let mut cands = Vec::new();
-                for k in (0..=rest.len()).rev() {
-                    let mut l = base.clone();
-                    l.extend(rest[..k].iter().cloned());
-                    cands.push(key_of(pfx, &l));
+                let cands = import_cands(pfx, &base, rest);
+                if !f.imports.contains(&cands) {
+                    f.imports.push(cands);
                 }
-                f.imports.push(cands);
             }
         }
         "mod_item" => {
