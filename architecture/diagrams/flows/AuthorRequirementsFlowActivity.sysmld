@@ -478,9 +478,8 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "AuthorRequirements activity"
+    "title": "lightblue=reqHost; lightgreen=reqView; khaki=host; pink=router; plum=planner; paleturquoise=modelHost"
   },
-  "banner": "lightblue=reqHost; lightgreen=reqView; khaki=host; pink=router; plum=planner; paleturquoise=modelHost",
   "style": {
     "layoutDirection": "down"
   }

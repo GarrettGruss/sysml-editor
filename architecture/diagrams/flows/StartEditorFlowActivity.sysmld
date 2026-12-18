@@ -18,10 +18,21 @@
       }
     },
     {
+      "id": "n10",
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::server::stepPublishDiscovery",
+      "x": 601,
+      "y": 136,
+      "w": 281,
+      "h": 46,
+      "style": {
+        "fill": "plum"
+      }
+    },
+    {
       "id": "n2",
       "ref": "FlowActivationCoreSelection::StartEditorFlow::host::stepSelectCore",
       "x": 45,
-      "y": 136,
+      "y": 160,
       "w": 181,
       "h": 46,
       "style": {
@@ -32,7 +43,7 @@
       "id": "n3",
       "ref": "FlowActivationCoreSelection::StartEditorFlow::host::stepCheckVersion",
       "x": 20,
-      "y": 252,
+      "y": 300,
       "w": 230,
       "h": 46,
       "style": {
@@ -42,8 +53,8 @@
     {
       "id": "n4",
       "ref": "FlowActivationCoreSelection::StartEditorFlow::host::stepSupervise",
-      "x": 322,
-      "y": 20,
+      "x": 31,
+      "y": 416,
       "w": 208,
       "h": 46,
       "style": {
@@ -54,7 +65,7 @@
       "id": "n5",
       "ref": "FlowActivationCoreSelection::StartEditorFlow::transport::stepPublishServer",
       "x": 291,
-      "y": 136,
+      "y": 20,
       "w": 269,
       "h": 46,
       "style": {
@@ -63,32 +74,32 @@
     },
     {
       "id": "n6",
-      "ref": "FlowActivationCoreSelection::StartEditorFlow::channels::stepPlan",
-      "x": 328,
-      "y": 252,
-      "w": 195,
-      "h": 46,
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::backend::stepWriteRecord",
+      "x": 308,
+      "y": 136,
+      "w": 235,
+      "h": 94,
       "style": {
         "fill": "khaki"
       }
     },
     {
       "id": "n7",
-      "ref": "FlowActivationCoreSelection::StartEditorFlow::channels::stepRegister",
-      "x": 622,
-      "y": 20,
-      "w": 240,
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::channels::stepPlan",
+      "x": 328,
+      "y": 300,
+      "w": 195,
       "h": 46,
       "style": {
-        "fill": "khaki"
+        "fill": "pink"
       }
     },
     {
       "id": "n8",
-      "ref": "FlowActivationCoreSelection::StartEditorFlow::server::stepStartMcp",
-      "x": 636,
-      "y": 136,
-      "w": 211,
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::channels::stepRegister",
+      "x": 306,
+      "y": 416,
+      "w": 240,
       "h": 46,
       "style": {
         "fill": "pink"
@@ -96,13 +107,13 @@
     },
     {
       "id": "n9",
-      "ref": "FlowActivationCoreSelection::StartEditorFlow::server::stepPublishDiscovery",
-      "x": 601,
-      "y": 252,
-      "w": 281,
+      "ref": "FlowActivationCoreSelection::StartEditorFlow::server::stepStartMcp",
+      "x": 636,
+      "y": 20,
+      "w": 211,
       "h": 46,
       "style": {
-        "fill": "pink"
+        "fill": "plum"
       }
     }
   ],
@@ -166,7 +177,7 @@
         "kind": "succession",
         "ends": [
           "transport.stepPublishServer",
-          "channels.stepPlan"
+          "backend.stepWriteRecord"
         ]
       },
       "source": "n5",
@@ -178,8 +189,8 @@
         "owner": "FlowActivationCoreSelection::StartEditorFlow",
         "kind": "succession",
         "ends": [
-          "channels.stepPlan",
-          "channels.stepRegister"
+          "backend.stepWriteRecord",
+          "channels.stepPlan"
         ]
       },
       "source": "n6",
@@ -191,8 +202,8 @@
         "owner": "FlowActivationCoreSelection::StartEditorFlow",
         "kind": "succession",
         "ends": [
-          "channels.stepRegister",
-          "server.stepStartMcp"
+          "channels.stepPlan",
+          "channels.stepRegister"
         ]
       },
       "source": "n7",
@@ -204,19 +215,31 @@
         "owner": "FlowActivationCoreSelection::StartEditorFlow",
         "kind": "succession",
         "ends": [
-          "server.stepStartMcp",
-          "server.stepPublishDiscovery"
+          "channels.stepRegister",
+          "server.stepStartMcp"
         ]
       },
       "source": "n8",
       "target": "n9"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowActivationCoreSelection::StartEditorFlow",
+        "kind": "succession",
+        "ends": [
+          "server.stepStartMcp",
+          "server.stepPublishDiscovery"
+        ]
+      },
+      "source": "n9",
+      "target": "n10"
     }
   ],
   "frame": {
     "kind": "act",
-    "title": "StartEditor activity"
+    "title": "lightblue=host; lightgreen=transport; khaki=backend; pink=channels; plum=server"
   },
-  "banner": "lightblue=host; lightgreen=transport; khaki=channels; pink=server",
   "style": {
     "layoutDirection": "down"
   }

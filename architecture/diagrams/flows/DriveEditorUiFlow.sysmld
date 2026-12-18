@@ -68,51 +68,111 @@
   "edges": [
     {
       "id": "e1",
-      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgToolCall",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgCommandCall",
       "source": "n2",
       "target": "n5"
     },
     {
       "id": "e10",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgScreenshotCall",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e11",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgScreenshotForward",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e12",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgScreenshotTool",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e13",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgExportPng",
+      "source": "n7",
+      "target": "n9"
+    },
+    {
+      "id": "e14",
       "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgPngResult",
       "source": "n9",
       "target": "n7"
     },
     {
-      "id": "e11",
-      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgHighlightTool",
+      "id": "e15",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgHighlightCall",
       "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e16",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgHighlightForward",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e17",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgHighlightTool",
+      "source": "n6",
       "target": "n7"
     },
     {
-      "id": "e12",
+      "id": "e18",
       "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgHighlight",
       "source": "n7",
       "target": "n10"
     },
     {
-      "id": "e13",
-      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgWaitTool",
+      "id": "e19",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgWaitCall",
       "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgCommandForward",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e20",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgWaitForward",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e21",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgWaitTool",
+      "source": "n6",
       "target": "n7"
     },
     {
-      "id": "e14",
+      "id": "e22",
       "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgUserActs",
       "source": "n3",
       "target": "n7"
     },
     {
-      "id": "e15",
+      "id": "e23",
       "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgUserEvent",
       "source": "n7",
-      "target": "n2"
+      "target": "n6"
     },
     {
-      "id": "e2",
-      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgToolForward",
+      "id": "e24",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgUserEventForward",
+      "source": "n6",
+      "target": "n5"
+    },
+    {
+      "id": "e25",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgUserEventReply",
       "source": "n5",
-      "target": "n6"
+      "target": "n2"
     },
     {
       "id": "e3",
@@ -128,33 +188,33 @@
     },
     {
       "id": "e5",
-      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgGestureTool",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgGestureCall",
       "source": "n2",
-      "target": "n7"
+      "target": "n5"
     },
     {
       "id": "e6",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgGestureForward",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgGestureTool",
+      "source": "n6",
+      "target": "n7"
+    },
+    {
+      "id": "e8",
       "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgTestGesture",
       "source": "n7",
       "target": "n8"
     },
     {
-      "id": "e7",
+      "id": "e9",
       "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgGestureResult",
       "source": "n8",
       "target": "n7"
-    },
-    {
-      "id": "e8",
-      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgScreenshotTool",
-      "source": "n2",
-      "target": "n7"
-    },
-    {
-      "id": "e9",
-      "ref": "FlowAgentUiTutor::DriveEditorUiFlow::msgExportPng",
-      "source": "n7",
-      "target": "n9"
     }
   ],
   "style": {

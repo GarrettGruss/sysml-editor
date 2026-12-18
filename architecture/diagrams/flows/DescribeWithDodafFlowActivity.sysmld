@@ -190,9 +190,8 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "DescribeWithDodaf activity"
+    "title": "lightblue=generator; lightgreen=resolver; khaki=serializer"
   },
-  "banner": "lightblue=generator; lightgreen=resolver; khaki=serializer",
   "style": {
     "layoutDirection": "down"
   }

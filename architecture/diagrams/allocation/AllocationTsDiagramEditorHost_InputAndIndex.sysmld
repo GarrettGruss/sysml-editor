@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/extension-host.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::src_diagram_gesture_drop",
+      "x": 417,
+      "y": 577,
+      "w": 175,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::src_diagram_protocol",
+      "x": 632,
+      "y": 577,
+      "w": 147,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::src_diagram_crossing_store",
+      "x": 819,
+      "y": 577,
+      "w": 185,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::src_diagram_intent_check",
+      "x": 1044,
+      "y": 577,
+      "w": 172,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::src_diagram_diagram_index",
+      "x": 20,
+      "y": 401,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "PhysicalModel::src_diagram_shown_in",
+      "x": 243,
+      "y": 401,
+      "w": 154,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "StructureExtensionHost::DiagramCustomEditor",
+      "x": 454,
+      "y": 20,
+      "w": 255,
+      "h": 400
+    },
+    {
+      "id": "n9",
+      "ref": "StructureExtensionHost::DiagramIndex",
+      "x": 26,
+      "y": 20,
+      "w": 257,
+      "h": 224
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

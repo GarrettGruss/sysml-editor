@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/toolchain.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::scripts_dump_rename_edits",
+      "x": 225,
+      "y": 417,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::scripts_dump_element_tree",
+      "x": 643,
+      "y": 417,
+      "w": 180,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::scripts_dump_tool_results",
+      "x": 1093,
+      "y": 417,
+      "w": 174,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::scripts_compare_cores",
+      "x": 448,
+      "y": 417,
+      "w": 155,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::scripts_compare_diagnostics",
+      "x": 863,
+      "y": 417,
+      "w": 190,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "StructureToolchain::CoreComparison",
+      "x": 66,
+      "y": 20,
+      "w": 258,
+      "h": 240
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::scripts_dump_plan_edits",
+      "x": 20,
+      "y": 417,
+      "w": 165,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

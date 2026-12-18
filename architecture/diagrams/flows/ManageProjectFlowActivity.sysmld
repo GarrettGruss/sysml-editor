@@ -358,9 +358,8 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "ManageProject activity"
+    "title": "lightblue=host; lightgreen=frontEnd; khaki=project; pink=manifest; plum=archive; paleturquoise=envelope"
   },
-  "banner": "lightblue=host; lightgreen=frontEnd; khaki=project; pink=manifest; plum=archive; paleturquoise=envelope",
   "style": {
     "layoutDirection": "down"
   }

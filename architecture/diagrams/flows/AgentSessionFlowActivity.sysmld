@@ -598,9 +598,9 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "AgentSession activity: peachpuff=envelope; powderblue=modelHost; palegreen=mcpCommand; lightcyan=discovery; mistyrose=hub; lemonchiffon=reverseHandler"
+    "title": "lightblue=bridge; lightgreen=server; khaki=uiDriver; pink=host; plum=router; paleturquoise=tools; lightsalmon=planner; lightgray=engine; wheat=frontEnd; thistle=inspect; lavender=checker"
   },
-  "banner": "lightblue=bridge; lightgreen=server; khaki=uiDriver; pink=host; plum=router; paleturquoise=tools; lightsalmon=planner; lightgray=engine; wheat=frontEnd; thistle=inspect; lavender=checker",
+  "banner": "peachpuff=envelope; powderblue=modelHost; palegreen=mcpCommand; lightcyan=discovery; mistyrose=hub; lemonchiffon=reverseHandler",
   "style": {
     "layoutDirection": "down"
   }

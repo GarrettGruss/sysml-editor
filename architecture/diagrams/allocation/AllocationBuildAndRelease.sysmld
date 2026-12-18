@@ -13,7 +13,7 @@
       "x": 806,
       "y": 20,
       "w": 256,
-      "h": 208
+      "h": 192
     },
     {
       "id": "n14",
@@ -43,7 +43,7 @@
       "id": "n17",
       "ref": "StructureToolchain::SourceGenerators",
       "x": 80,
-      "y": 451,
+      "y": 435,
       "w": 249,
       "h": 176
     },
@@ -51,7 +51,7 @@
       "id": "n18",
       "ref": "PhysicalModel::scripts_gallery_build",
       "x": 821,
-      "y": 385,
+      "y": 369,
       "w": 141,
       "h": 46
     },
@@ -59,7 +59,7 @@
       "id": "n19",
       "ref": "PhysicalModel::scripts_gallery_lib",
       "x": 1002,
-      "y": 385,
+      "y": 369,
       "w": 126,
       "h": 46
     },
@@ -91,7 +91,7 @@
       "id": "n23",
       "ref": "PhysicalModel::scripts_dfa_training_measure",
       "x": 20,
-      "y": 784,
+      "y": 768,
       "w": 191,
       "h": 46
     },
@@ -99,7 +99,7 @@
       "id": "n24",
       "ref": "PhysicalModel::scripts_dfa_training_snippets",
       "x": 251,
-      "y": 784,
+      "y": 768,
       "w": 191,
       "h": 46
     },
@@ -107,7 +107,7 @@
       "id": "n25",
       "ref": "PhysicalModel::scripts_generate_dfa_snapshot",
       "x": 482,
-      "y": 784,
+      "y": 768,
       "w": 201,
       "h": 46
     },
@@ -115,7 +115,7 @@
       "id": "n26",
       "ref": "PhysicalModel::scripts_generate_manifest",
       "x": 723,
-      "y": 784,
+      "y": 768,
       "w": 173,
       "h": 46
     },
@@ -123,7 +123,7 @@
       "id": "n27",
       "ref": "PhysicalModel::scripts_generate_skills",
       "x": 936,
-      "y": 784,
+      "y": 768,
       "w": 153,
       "h": 46
     },
@@ -131,7 +131,7 @@
       "id": "n28",
       "ref": "PhysicalModel::scripts_dfa_training_build_snippets",
       "x": 1129,
-      "y": 784,
+      "y": 768,
       "w": 227,
       "h": 46
     }

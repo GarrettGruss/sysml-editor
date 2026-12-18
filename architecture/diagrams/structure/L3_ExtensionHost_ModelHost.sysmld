@@ -11,14 +11,14 @@
       "ref": "SysMLEditorComponents::ModelHost",
       "x": 20,
       "y": 20,
-      "w": 1167,
-      "h": 538
+      "w": 900,
+      "h": 1040
     },
     {
       "id": "n3",
       "ref": "SysMLEditorComponents::ModelHost::modelService",
-      "x": 805,
-      "y": 183,
+      "x": 30,
+      "y": 375,
       "w": 332,
       "h": 46,
       "parent": "n1"
@@ -26,8 +26,8 @@
     {
       "id": "n4",
       "ref": "SysMLEditorComponents::ModelHost::editApplier",
-      "x": 482,
-      "y": 384,
+      "x": 45,
+      "y": 578,
       "w": 303,
       "h": 46,
       "parent": "n1"
@@ -35,8 +35,8 @@
     {
       "id": "n5",
       "ref": "SysMLEditorComponents::ModelHost::modelInteraction",
-      "x": 83,
-      "y": 205,
+      "x": 73,
+      "y": 172,
       "w": 369,
       "h": 46,
       "parent": "n1"
@@ -44,8 +44,8 @@
     {
       "id": "n6",
       "ref": "SysMLEditorComponents::ModelHost::workspaceModel",
-      "x": 80,
-      "y": 482,
+      "x": 72,
+      "y": 781,
       "w": 372,
       "h": 46,
       "parent": "n1"
@@ -53,8 +53,8 @@
     {
       "id": "n7",
       "ref": "SysMLEditorComponents::ModelHost::parseWorker",
-      "x": 805,
-      "y": 482,
+      "x": 97,
+      "y": 984,
       "w": 323,
       "h": 46,
       "parent": "n1"
@@ -80,43 +80,103 @@
   ],
   "edges": [
     {
-      "id": "e35",
-      "ref": "SysMLEditorComponents::ModelHost::modelInteractionToEditApplier",
-      "source": "n5",
-      "target": "n4"
-    },
-    {
       "id": "e36",
       "ref": "SysMLEditorComponents::ModelHost::modelServiceToEditApplier",
       "source": "n3",
-      "target": "n4"
+      "target": "n4",
+      "points": [
+        {
+          "x": 216,
+          "y": 441
+        },
+        {
+          "x": 216,
+          "y": 598
+        }
+      ]
     },
     {
       "id": "e37",
       "ref": "SysMLEditorComponents::ModelHost::editApplierToWorkspaceModel",
       "source": "n4",
-      "target": "n6"
+      "target": "n6",
+      "points": [
+        {
+          "x": 216,
+          "y": 644
+        },
+        {
+          "x": 216,
+          "y": 801
+        }
+      ]
     },
     {
       "id": "e38",
       "ref": "SysMLEditorComponents::ModelHost::modelInteractionToModelService",
       "source": "n5",
-      "target": "n3"
+      "target": "n3",
+      "points": [
+        {
+          "x": 216,
+          "y": 238
+        },
+        {
+          "x": 216,
+          "y": 395
+        }
+      ]
     },
     {
       "id": "e39",
       "ref": "SysMLEditorComponents::ModelHost::modelInteractionToWorkspaceModel",
       "source": "n5",
-      "target": "n6"
+      "target": "n6",
+      "points": [
+        {
+          "x": 339,
+          "y": 238
+        },
+        {
+          "x": 339,
+          "y": 248
+        },
+        {
+          "x": 392,
+          "y": 248
+        },
+        {
+          "x": 392,
+          "y": 741
+        },
+        {
+          "x": 340,
+          "y": 741
+        },
+        {
+          "x": 340,
+          "y": 801
+        }
+      ]
     },
     {
       "id": "e40",
       "ref": "SysMLEditorComponents::ModelHost::workspaceModelToParseWorker",
       "source": "n6",
-      "target": "n7"
+      "target": "n7",
+      "points": [
+        {
+          "x": 278,
+          "y": 847
+        },
+        {
+          "x": 278,
+          "y": 1004
+        }
+      ]
     }
   ],
   "style": {
-    "layoutDirection": "right"
+    "layoutDirection": "down"
   }
 }

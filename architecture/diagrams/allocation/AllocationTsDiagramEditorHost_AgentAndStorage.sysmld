@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/extension-host.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "StructureExtensionHost::DiagramFileStore",
+      "x": 649,
+      "y": 20,
+      "w": 253,
+      "h": 352
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::src_diagram_describe",
+      "x": 20,
+      "y": 481,
+      "w": 148,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::src_diagram_agent_guards",
+      "x": 208,
+      "y": 481,
+      "w": 177,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::src_diagram_agent_service",
+      "x": 425,
+      "y": 481,
+      "w": 179,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::src_diagram_write_file",
+      "x": 624,
+      "y": 529,
+      "w": 151,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "PhysicalModel::src_diagram_format",
+      "x": 815,
+      "y": 529,
+      "w": 136,
+      "h": 46
+    },
+    {
+      "id": "n16",
+      "ref": "PhysicalModel::src_diagram_write_uri",
+      "x": 991,
+      "y": 529,
+      "w": 149,
+      "h": 46
+    },
+    {
+      "id": "n17",
+      "ref": "PhysicalModel::src_diagram_read_settled",
+      "x": 1180,
+      "y": 529,
+      "w": 169,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "StructureExtensionHost::DiagramAgentService",
+      "x": 30,
+      "y": 20,
+      "w": 257,
+      "h": 304
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

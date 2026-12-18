@@ -20,8 +20,8 @@
     {
       "id": "n10",
       "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::ids::stepReconcile",
-      "x": 292,
-      "y": 348,
+      "x": 293,
+      "y": 184,
       "w": 187,
       "h": 94,
       "style": {
@@ -31,8 +31,8 @@
     {
       "id": "n11",
       "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::transport::stepPublish",
-      "x": 269,
-      "y": 536,
+      "x": 271,
+      "y": 372,
       "w": 232,
       "h": 46,
       "style": {
@@ -41,10 +41,10 @@
     },
     {
       "id": "n12",
-      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::router::stepRoute",
-      "x": 641,
-      "y": 20,
-      "w": 193,
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::backend::stepWriteRecord",
+      "x": 269,
+      "y": 512,
+      "w": 235,
       "h": 94,
       "style": {
         "fill": "lightgray"
@@ -52,10 +52,10 @@
     },
     {
       "id": "n13",
-      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree::stepBrowse",
-      "x": 649,
-      "y": 348,
-      "w": 177,
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::router::stepRoute",
+      "x": 644,
+      "y": 20,
+      "w": 193,
       "h": 94,
       "style": {
         "fill": "wheat"
@@ -63,32 +63,32 @@
     },
     {
       "id": "n14",
-      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree::stepChangeView",
-      "x": 542,
-      "y": 512,
-      "w": 391,
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree::stepBrowse",
+      "x": 652,
+      "y": 348,
+      "w": 177,
       "h": 94,
       "style": {
-        "fill": "wheat"
+        "fill": "thistle"
       }
     },
     {
       "id": "n15",
-      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree::stepOpenSource",
-      "x": 974,
-      "y": 184,
-      "w": 394,
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree::stepChangeView",
+      "x": 545,
+      "y": 512,
+      "w": 391,
       "h": 94,
       "style": {
-        "fill": "wheat"
+        "fill": "thistle"
       }
     },
     {
       "id": "n16",
-      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::search::stepSearch",
-      "x": 1086,
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree::stepFilter",
+      "x": 1094,
       "y": 20,
-      "w": 171,
+      "w": 160,
       "h": 94,
       "style": {
         "fill": "thistle"
@@ -96,13 +96,35 @@
     },
     {
       "id": "n17",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::tree::stepOpenSource",
+      "x": 977,
+      "y": 184,
+      "w": 394,
+      "h": 94,
+      "style": {
+        "fill": "thistle"
+      }
+    },
+    {
+      "id": "n18",
+      "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::search::stepSearch",
+      "x": 641,
+      "y": 676,
+      "w": 200,
+      "h": 94,
+      "style": {
+        "fill": "lavender"
+      }
+    },
+    {
+      "id": "n19",
       "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::properties::stepShowProperties",
-      "x": 1057,
+      "x": 1060,
       "y": 348,
       "w": 229,
       "h": 94,
       "style": {
-        "fill": "lavender"
+        "fill": "peachpuff"
       }
     },
     {
@@ -130,7 +152,7 @@
     {
       "id": "n4",
       "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::host::stepFetch",
-      "x": 640,
+      "x": 643,
       "y": 184,
       "w": 195,
       "h": 94,
@@ -163,8 +185,8 @@
     {
       "id": "n7",
       "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::syntax::stepParse",
-      "x": 325,
-      "y": 20,
+      "x": 64,
+      "y": 840,
       "w": 121,
       "h": 94,
       "style": {
@@ -174,8 +196,8 @@
     {
       "id": "n8",
       "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::resolver::stepIndex",
-      "x": 309,
-      "y": 184,
+      "x": 310,
+      "y": 20,
       "w": 153,
       "h": 94,
       "style": {
@@ -185,7 +207,7 @@
     {
       "id": "n9",
       "ref": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow::resolver::stepValidate",
-      "x": 295,
+      "x": 296,
       "y": 676,
       "w": 181,
       "h": 94,
@@ -214,15 +236,28 @@
         "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
         "kind": "succession",
         "ends": [
+          "backend.stepWriteRecord",
+          "resolver.stepValidate"
+        ]
+      },
+      "source": "n12",
+      "target": "n9"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
           "resolver.stepValidate",
           "router.stepRoute"
         ]
       },
       "source": "n9",
-      "target": "n12"
+      "target": "n13"
     },
     {
-      "id": "e11",
+      "id": "e12",
       "locator": {
         "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
         "kind": "succession",
@@ -231,11 +266,11 @@
           "host.stepFetch"
         ]
       },
-      "source": "n12",
+      "source": "n13",
       "target": "n4"
     },
     {
-      "id": "e12",
+      "id": "e13",
       "locator": {
         "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
         "kind": "succession",
@@ -245,19 +280,6 @@
         ]
       },
       "source": "n4",
-      "target": "n13"
-    },
-    {
-      "id": "e13",
-      "locator": {
-        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
-        "kind": "succession",
-        "ends": [
-          "tree.stepBrowse",
-          "tree.stepChangeView"
-        ]
-      },
-      "source": "n13",
       "target": "n14"
     },
     {
@@ -266,12 +288,12 @@
         "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
         "kind": "succession",
         "ends": [
-          "tree.stepChangeView",
-          "search.stepSearch"
+          "tree.stepBrowse",
+          "tree.stepChangeView"
         ]
       },
       "source": "n14",
-      "target": "n16"
+      "target": "n15"
     },
     {
       "id": "e15",
@@ -279,15 +301,41 @@
         "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
         "kind": "succession",
         "ends": [
+          "tree.stepChangeView",
+          "search.stepSearch"
+        ]
+      },
+      "source": "n15",
+      "target": "n18"
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
           "search.stepSearch",
+          "tree.stepFilter"
+        ]
+      },
+      "source": "n18",
+      "target": "n16"
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "tree.stepFilter",
           "tree.stepOpenSource"
         ]
       },
       "source": "n16",
-      "target": "n15"
+      "target": "n17"
     },
     {
-      "id": "e16",
+      "id": "e18",
       "locator": {
         "owner": "FlowOpenWorkspaceBrowseTree::BrowseModelTreeFlow",
         "kind": "succession",
@@ -296,8 +344,8 @@
           "properties.stepShowProperties"
         ]
       },
-      "source": "n15",
-      "target": "n17"
+      "source": "n17",
+      "target": "n19"
     },
     {
       "id": "e2",
@@ -397,18 +445,17 @@
         "kind": "succession",
         "ends": [
           "transport.stepPublish",
-          "resolver.stepValidate"
+          "backend.stepWriteRecord"
         ]
       },
       "source": "n11",
-      "target": "n9"
+      "target": "n12"
     }
   ],
   "frame": {
     "kind": "act",
-    "title": "BrowseModelTree activity"
+    "title": "lightblue=host;lightgreen=manifest;khaki=engine;pink=syntax;plum=resolver;paleturquoise=ids;lightsalmon=transport;lightgray=backend;wheat=router;thistle=tree;lavender=search;peachpuff=properties"
   },
-  "banner": "lightblue=host; lightgreen=manifest; khaki=engine; pink=syntax; plum=resolver; paleturquoise=ids; lightsalmon=transport; lightgray=router; wheat=tree; thistle=search; lavender=properties",
   "style": {
     "layoutDirection": "down"
   }

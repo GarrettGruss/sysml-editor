@@ -358,9 +358,8 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "DrawBehavior activity"
+    "title": "lightblue=diagramHost; lightgreen=layout; khaki=renderer; pink=interaction; plum=host; paleturquoise=router; lightsalmon=planService; lightgray=planner; wheat=modelHost"
   },
-  "banner": "lightblue=diagramHost; lightgreen=layout; khaki=renderer; pink=interaction; plum=host; paleturquoise=router; lightsalmon=planService; lightgray=planner; wheat=modelHost",
   "style": {
     "layoutDirection": "down"
   }

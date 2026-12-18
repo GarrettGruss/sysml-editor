@@ -214,9 +214,8 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "EditText activity"
+    "title": "lightblue=router; lightgreen=engine; khaki=syntax; pink=resolver; plum=assist; paleturquoise=navigator"
   },
-  "banner": "lightblue=router; lightgreen=engine; khaki=syntax; pink=resolver; plum=assist; paleturquoise=navigator",
   "style": {
     "layoutDirection": "down"
   }

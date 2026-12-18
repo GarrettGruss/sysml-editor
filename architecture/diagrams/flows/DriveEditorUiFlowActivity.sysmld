@@ -238,9 +238,8 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "DriveEditorUi activity"
+    "title": "lightblue=bridge; lightgreen=server; khaki=uiDriver; pink=interaction; plum=renderer; paleturquoise=highlighter"
   },
-  "banner": "lightblue=bridge; lightgreen=server; khaki=uiDriver; pink=interaction; plum=renderer; paleturquoise=highlighter",
   "style": {
     "layoutDirection": "down"
   }

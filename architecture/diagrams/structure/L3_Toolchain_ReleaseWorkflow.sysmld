@@ -45,7 +45,7 @@
       "id": "n5",
       "ref": "SysMLEditorComponents::ReleaseWorkflow::github",
       "x": -7,
-      "y": 149,
+      "y": 168,
       "w": 14,
       "h": 14,
       "parent": "n1"
@@ -54,16 +54,7 @@
       "id": "n6",
       "ref": "SysMLEditorComponents::ReleaseWorkflow::toBundler",
       "x": -7,
-      "y": 208,
-      "w": 14,
-      "h": 14,
-      "parent": "n1"
-    },
-    {
-      "id": "n7",
-      "ref": "SysMLEditorComponents::ReleaseWorkflow::toGallery",
-      "x": -7,
-      "y": 268,
+      "y": 248,
       "w": 14,
       "h": 14,
       "parent": "n1"
@@ -94,19 +85,6 @@
         ]
       },
       "source": "n6",
-      "target": "n2"
-    },
-    {
-      "id": "e3",
-      "locator": {
-        "owner": "SysMLEditorComponents::ReleaseWorkflow",
-        "kind": "bind",
-        "ends": [
-          "toGallery",
-          "releaseBuild.toGallery"
-        ]
-      },
-      "source": "n7",
       "target": "n2"
     }
   ],

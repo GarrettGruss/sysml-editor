@@ -4,6 +4,7 @@
   "root": "PhysicalModel",
   "sources": [
     "logical/structure/mcp.sysml",
+    "logical/structure/system.sysml",
     "physical/model.sysml"
   ],
   "nodes": [
@@ -133,6 +134,30 @@
       "x": 57,
       "y": 369,
       "w": 175,
+      "h": 46
+    },
+    {
+      "id": "n27",
+      "ref": "SysMLEditorComponents::AgentSkills",
+      "x": 697,
+      "y": 499,
+      "w": 250,
+      "h": 176
+    },
+    {
+      "id": "n28",
+      "ref": "PhysicalModel::src_skills_bundle_generated",
+      "x": 688,
+      "y": 832,
+      "w": 185,
+      "h": 46
+    },
+    {
+      "id": "n29",
+      "ref": "PhysicalModel::src_skills_instructions",
+      "x": 913,
+      "y": 832,
+      "w": 151,
       "h": 46
     }
   ],

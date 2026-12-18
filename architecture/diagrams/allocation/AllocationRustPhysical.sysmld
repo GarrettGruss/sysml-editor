@@ -19,7 +19,7 @@
     {
       "id": "n17",
       "ref": "StructurePhysical::RustExtractor",
-      "x": 245,
+      "x": 25,
       "y": 20,
       "w": 237,
       "h": 176
@@ -35,7 +35,7 @@
     {
       "id": "n19",
       "ref": "StructurePhysical::PhysicalIdAssigner",
-      "x": 1059,
+      "x": 839,
       "y": 20,
       "w": 245,
       "h": 208
@@ -51,7 +51,7 @@
     {
       "id": "n21",
       "ref": "SysMLEditorComponents::DriftChecker",
-      "x": 1590,
+      "x": 1649,
       "y": 20,
       "w": 250,
       "h": 208
@@ -59,7 +59,7 @@
     {
       "id": "n22",
       "ref": "StructurePhysical::AllocationEditor",
-      "x": 1324,
+      "x": 1104,
       "y": 20,
       "w": 246,
       "h": 208
@@ -67,7 +67,7 @@
     {
       "id": "n23",
       "ref": "StructurePhysical::PythonExtractor",
-      "x": 790,
+      "x": 570,
       "y": 20,
       "w": 234,
       "h": 176
@@ -75,15 +75,15 @@
     {
       "id": "n24",
       "ref": "StructurePhysical::PhysicalModelBuilder",
-      "x": 1296,
-      "y": 451,
+      "x": 38,
+      "y": 930,
       "w": 256,
-      "h": 240
+      "h": 224
     },
     {
       "id": "n25",
       "ref": "StructurePhysical::PhysicalVerbRunner",
-      "x": 885,
+      "x": 1248,
       "y": 451,
       "w": 238,
       "h": 256
@@ -91,7 +91,7 @@
     {
       "id": "n26",
       "ref": "StructurePhysical::PhysicalConfigReader",
-      "x": 507,
+      "x": 287,
       "y": 20,
       "w": 248,
       "h": 192
@@ -99,10 +99,10 @@
     {
       "id": "n27",
       "ref": "StructurePhysical::PhysicalToolHandlers",
-      "x": 24,
-      "y": 20,
-      "w": 192,
-      "h": 192
+      "x": 869,
+      "y": 451,
+      "w": 343,
+      "h": 240
     },
     {
       "id": "n28",
@@ -115,7 +115,7 @@
     {
       "id": "n29",
       "ref": "PhysicalModel::crates__sysml_physical__extract__rust",
-      "x": 240,
+      "x": 20,
       "y": 353,
       "w": 247,
       "h": 46
@@ -131,7 +131,7 @@
     {
       "id": "n31",
       "ref": "PhysicalModel::crates__sysml_physical__ids",
-      "x": 1087,
+      "x": 867,
       "y": 385,
       "w": 189,
       "h": 46
@@ -147,7 +147,7 @@
     {
       "id": "n33",
       "ref": "PhysicalModel::crates__sysml_physical__check",
-      "x": 1613,
+      "x": 1672,
       "y": 385,
       "w": 205,
       "h": 46
@@ -155,7 +155,7 @@
     {
       "id": "n34",
       "ref": "PhysicalModel::crates__sysml_physical__allocate",
-      "x": 1339,
+      "x": 1119,
       "y": 385,
       "w": 216,
       "h": 46
@@ -163,7 +163,7 @@
     {
       "id": "n35",
       "ref": "PhysicalModel::crates__sysml_physical__extract__python",
-      "x": 775,
+      "x": 555,
       "y": 353,
       "w": 264,
       "h": 46
@@ -171,23 +171,23 @@
     {
       "id": "n36",
       "ref": "PhysicalModel::crates__sysml_physical__model",
-      "x": 1278,
-      "y": 848,
+      "x": 20,
+      "y": 1311,
       "w": 207,
       "h": 46
     },
     {
       "id": "n37",
       "ref": "PhysicalModel::crates__sysml_physical__library",
-      "x": 1525,
-      "y": 848,
+      "x": 267,
+      "y": 1311,
       "w": 208,
       "h": 46
     },
     {
       "id": "n38",
       "ref": "PhysicalModel::crates__sysml_physical__run",
-      "x": 869,
+      "x": 1232,
       "y": 864,
       "w": 191,
       "h": 46
@@ -195,7 +195,7 @@
     {
       "id": "n39",
       "ref": "PhysicalModel::crates__sysml_physical",
-      "x": 1100,
+      "x": 1463,
       "y": 864,
       "w": 158,
       "h": 46
@@ -203,7 +203,7 @@
     {
       "id": "n40",
       "ref": "PhysicalModel::crates__sysml_physical__config",
-      "x": 528,
+      "x": 308,
       "y": 369,
       "w": 207,
       "h": 46
@@ -211,9 +211,25 @@
     {
       "id": "n41",
       "ref": "PhysicalModel::crates__sysml_physical__tools",
-      "x": 20,
-      "y": 369,
+      "x": 941,
+      "y": 848,
       "w": 200,
+      "h": 46
+    },
+    {
+      "id": "n42",
+      "ref": "StructurePhysical::GlobMatcher",
+      "x": 1370,
+      "y": 20,
+      "w": 259,
+      "h": 192
+    },
+    {
+      "id": "n43",
+      "ref": "PhysicalModel::crates__sysml_core__glob",
+      "x": 1413,
+      "y": 369,
+      "w": 174,
       "h": 46
     }
   ],

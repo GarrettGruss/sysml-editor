@@ -310,9 +310,8 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "CreateAndEditDiagram activity"
+    "title": "lightblue=diagramHost; lightgreen=layout; khaki=renderer; pink=interaction; plum=store"
   },
-  "banner": "lightblue=diagramHost; lightgreen=layout; khaki=renderer; pink=interaction; plum=store",
   "style": {
     "layoutDirection": "down"
   }

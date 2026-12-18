@@ -190,9 +190,8 @@
   ],
   "frame": {
     "kind": "act",
-    "title": "CheckInCi activity"
+    "title": "lightblue=workflow; lightgreen=frontEnd; khaki=backend; pink=inspect; plum=manifest; paleturquoise=checker; lightsalmon=ids; lightgray=envelope"
   },
-  "banner": "lightblue=workflow; lightgreen=frontEnd; khaki=backend; pink=inspect; plum=manifest; paleturquoise=checker; lightsalmon=ids; lightgray=envelope",
   "style": {
     "layoutDirection": "down"
   }
