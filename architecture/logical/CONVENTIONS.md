@@ -272,7 +272,7 @@ These defs are the runtime protocol pairs. Each carries `@Physical::Protocol;` i
 | `WorkspaceModelToParseWorker` | `ModelHost` | `WorkerLink` | the parse worker thread |
 | `PropertiesPanelHostToPropertiesWebview` | `PropertiesView` | `PostMessageLink` | properties view and its webview |
 | `SearchBoxHostToSearchWebview` | `SearchView` | `PostMessageLink` | search box and its webview |
-| `CiToBundler`, `ReleaseToBundler`, `CiToParserGate`, `ReleaseToGallery` | `BuildToolchain` | `CliLink` | workflows run build, gate and gallery scripts |
+| `CiToBundler`, `ReleaseToBundler`, `CiToParserGate` | `BuildToolchain` | `CliLink` | workflows run build and gate scripts |
 | `ModelerToVsCode` | `SysMLEditorContext` | `UiLink` | gestures in VS Code |
 | `SysMLEditorToVsCode` | `SysMLEditorContext` | `VsCodeApiLink` | the VS Code extension API |
 | `AiAgentToSysMLEditor` | `SysMLEditorContext` | `McpLink` | MCP on stdio: bridge process or `sysml mcp` |

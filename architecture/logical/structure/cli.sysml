@@ -78,10 +78,11 @@ package StructureCli {
         port toCore : ModelPort;
     }
     #System part def ServerDiscovery {
-        doc /* Finds live servers through the .sysml/server.json discovery records and selects one by process ID or the dev preference, else falls back to headless.
+        doc /* Writes the .sysml/server.json discovery record of a live language server (write_record, called through the on_listen callback of sysml server), finds live servers through those records and selects one by process ID or the dev preference, else falls back to headless.
             Code: crates/sysml-cli/src/discovery.rs. */
         perform action select : SelectBackend;
         perform action discover : DiscoverServer;
+        perform action writeRecord : WriteServerRecord;
         port fromFrontEnd : ~CallPort;
         port fromServerCommands : ~CallPort;
     }

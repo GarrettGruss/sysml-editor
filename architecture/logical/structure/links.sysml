@@ -606,11 +606,6 @@ package SysMLEditorLinks {
         @Physical::Protocol;
     }
 
-    interface def ReleaseToGallery :> CliLink {
-        doc /* The release workflow builds the gallery site and deploys it to GitHub Pages. */
-        @Physical::Protocol;
-    }
-
     interface def ArgumentParserToCommandDispatcher :> CallLink {
         doc /* argumentParser uses commandDispatcher through in-process calls. Code: 1 import and call edges from argumentParser to commandDispatcher (argumentParser -> commandDispatcher). 1 edges back from commandDispatcher to argumentParser (commandDispatcher -> argumentParser). For example crates/sysml-cli/src/main.rs -> crates/sysml-cli/src/commands.rs. */
     }
@@ -1091,9 +1086,6 @@ package SysMLEditorLinks {
         doc /* serverSupervisor uses serverModelClient through in-process model access. Code: 1 import and call edges from serverSupervisor to serverModelClient (serverSupervisor -> serverModelClient). For example src/client/index.ts -> src/client/model-requests.ts. */
     }
 
-    interface def ModelInteractionToEditApplier :> CallLink {
-        doc /* modelInteraction uses editApplier through in-process calls. Code: 1 import and call edges from modelInteraction to editApplier (modelInteraction -> editApplier). For example src/model-service/interactive.ts -> src/model-service/diagram-changes.ts. */
-    }
 
     interface def ModelServiceToEditApplier :> ModelLink {
         doc /* modelService uses editApplier through in-process model access. Code: 4 import and call edges from modelService to editApplier (modelService -> editApplier). 1 edges back from editApplier to modelService (editApplier -> modelService). For example src/model-service/index.ts -> src/model-service/diagram-changes.ts; src/model-service/index.ts -> src/model-service/undo.ts. */

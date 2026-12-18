@@ -55,36 +55,56 @@ package FlowAgentUiTutor {
         first uiDriver.stepHighlightTool then highlighter.stepHighlight;
         first highlighter.stepHighlight then uiDriver.stepWait;
 
-        /* Wire names: tools/call sysml_ui_command, executeCommand, postMessage testGesture, exportPng and pngResult, postMessage highlight, then the user's click recorded as a user event and returned by sysml_ui_wait_for_user. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
-        message msgToolCall of SysMLEditorMcp::McpToolsCall from agent to bridge.stepBridge;
-        message msgToolForward of SysMLEditorMcp::McpToolsCall from bridge.stepBridge to server.stepServe;
+        /* Wire names: tools/call sysml_ui_command, executeCommand, postMessage testGesture, exportPng and pngResult, postMessage highlight, then the user's click recorded as a user event and returned by sysml_ui_wait_for_user. Every agent tool call goes from the agent through the stdio bridge and the hosted MCP server to the handler in the UI driver, as the code does (bridge-main.ts, server.ts, tool-routing.ts); the replies return the same way. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
+        message msgCommandCall of SysMLEditorMcp::McpToolsCall from agent to bridge.stepBridge;
+        message msgCommandForward of SysMLEditorMcp::McpToolsCall from bridge.stepBridge to server.stepServe;
         message msgCommandTool of ToolCall from server.stepServe to uiDriver.stepCommand;
         message msgRunCommand of VsCodeCommandCall from uiDriver.stepCommand to vscode;
-        message msgGestureTool of SysMLEditorMcp::McpToolsCall from agent to uiDriver.stepGestureTool;
+        message msgGestureCall of SysMLEditorMcp::McpToolsCall from agent to bridge.stepBridge;
+        message msgGestureForward of SysMLEditorMcp::McpToolsCall from bridge.stepBridge to server.stepServe;
+        message msgGestureTool of ToolCall from server.stepServe to uiDriver.stepGestureTool;
         message msgTestGesture of SysMLEditorWebview::DiagramTestGesture from uiDriver.stepGestureTool to interaction.stepGesture;
         message msgGestureResult of SysMLEditorWebview::DiagramGestureResult from interaction.stepGesture to uiDriver.stepGestureTool;
-        message msgScreenshotTool of SysMLEditorMcp::McpToolsCall from agent to uiDriver.stepScreenshot;
+        message msgScreenshotCall of SysMLEditorMcp::McpToolsCall from agent to bridge.stepBridge;
+        message msgScreenshotForward of SysMLEditorMcp::McpToolsCall from bridge.stepBridge to server.stepServe;
+        message msgScreenshotTool of ToolCall from server.stepServe to uiDriver.stepScreenshot;
         message msgExportPng of SysMLEditorWebview::DiagramExportPng from uiDriver.stepScreenshot to renderer.stepExportImage;
         message msgPngResult of SysMLEditorWebview::DiagramPngResult from renderer.stepExportImage to uiDriver.stepScreenshot;
-        message msgHighlightTool of SysMLEditorMcp::McpToolsCall from agent to uiDriver.stepHighlightTool;
+        message msgHighlightCall of SysMLEditorMcp::McpToolsCall from agent to bridge.stepBridge;
+        message msgHighlightForward of SysMLEditorMcp::McpToolsCall from bridge.stepBridge to server.stepServe;
+        message msgHighlightTool of ToolCall from server.stepServe to uiDriver.stepHighlightTool;
         message msgHighlight of SysMLEditorWebview::DiagramHighlight from uiDriver.stepHighlightTool to highlighter.stepHighlight;
-        message msgWaitTool of SysMLEditorMcp::McpToolsCall from agent to uiDriver.stepWait;
+        message msgWaitCall of SysMLEditorMcp::McpToolsCall from agent to bridge.stepBridge;
+        message msgWaitForward of SysMLEditorMcp::McpToolsCall from bridge.stepBridge to server.stepServe;
+        message msgWaitTool of ToolCall from server.stepServe to uiDriver.stepWait;
         message msgUserActs of UserGesture from person to uiDriver.stepWait;
-        message msgUserEvent of ToolResult from uiDriver.stepWait to agent;
+        message msgUserEvent of ToolResult from uiDriver.stepWait to server.stepServe;
+        message msgUserEventForward of ToolResult from server.stepServe to bridge.stepBridge;
+        message msgUserEventReply of ToolResult from bridge.stepBridge to agent;
 
-        first msgToolCall then msgToolForward;
-        first msgToolForward then msgCommandTool;
+        first msgCommandCall then msgCommandForward;
+        first msgCommandForward then msgCommandTool;
         first msgCommandTool then msgRunCommand;
-        first msgRunCommand then msgGestureTool;
+        first msgRunCommand then msgGestureCall;
+        first msgGestureCall then msgGestureForward;
+        first msgGestureForward then msgGestureTool;
         first msgGestureTool then msgTestGesture;
         first msgTestGesture then msgGestureResult;
-        first msgGestureResult then msgScreenshotTool;
+        first msgGestureResult then msgScreenshotCall;
+        first msgScreenshotCall then msgScreenshotForward;
+        first msgScreenshotForward then msgScreenshotTool;
         first msgScreenshotTool then msgExportPng;
         first msgExportPng then msgPngResult;
-        first msgPngResult then msgHighlightTool;
+        first msgPngResult then msgHighlightCall;
+        first msgHighlightCall then msgHighlightForward;
+        first msgHighlightForward then msgHighlightTool;
         first msgHighlightTool then msgHighlight;
-        first msgHighlight then msgWaitTool;
+        first msgHighlight then msgWaitCall;
+        first msgWaitCall then msgWaitForward;
+        first msgWaitForward then msgWaitTool;
         first msgWaitTool then msgUserActs;
         first msgUserActs then msgUserEvent;
+        first msgUserEvent then msgUserEventForward;
+        first msgUserEventForward then msgUserEventReply;
     }
 }

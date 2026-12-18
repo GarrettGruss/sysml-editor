@@ -51,6 +51,8 @@ package SysMLEditorData {
     item def PullRequest { doc /* A GitHub pull request, for example the deploy pull request from deploy/vX.Y.Z into main, its checks and its merge by a human. */ }
     item def GitTag { doc /* An annotated tag vX.Y.Z pushed to GitHub, which starts the release workflow. */ }
     item def ReleaseAsset { doc /* A file of a release: the VSIX packages and the per-platform command line binaries that the release workflow builds and attaches to the GitHub release. */ }
+    item def ServerEndpoint { doc /* The endpoint a language server reports once it listens (the on_listen callback of crates/sysml-ls): its transport and local socket or pipe path, from which the record .sysml/server.json is written. */ }
+    item def BuildScriptRun { doc /* One run of a build script by a workflow: npm run package or scripts/package-targets.ts called by the release job, with its arguments and the binaries it packages. */ }
     item def PagesDeployment { doc /* The gallery site that actions/deploy-pages publishes to GitHub Pages. */ }
 
     /* Items that cross the system boundary to external systems. */

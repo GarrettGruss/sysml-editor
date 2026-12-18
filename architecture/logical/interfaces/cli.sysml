@@ -417,6 +417,7 @@ package SysMLEditorCli {
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: command specific result under the common envelope. */ }
         out exitCode : Integer { doc /* Process exit status. */ }
         action implementedBy : PublishServerEndpoint;
+        action alsoUsesWriteServerRecord : WriteServerRecord;
         action alsoUsesShareWorkspaceModel : ShareWorkspaceModel;
     }
 

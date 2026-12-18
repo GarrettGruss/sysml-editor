@@ -9,7 +9,7 @@ package StructureLanguageServer {
 
     /* ---- ServerTransport ---- */
     #System part def SocketListener {
-        doc /* Listens on a local socket (Unix socket) so socket clients such as sysml mcp share the model, and publishes the discovery record the CLI finds.
+        doc /* Listens on a local socket (Unix socket) so socket clients such as sysml mcp share the model, and reports the endpoint to the on_listen callback, which writes the discovery record (WriteServerRecord, ServerDiscovery).
             Code: crates/sysml-ls/src/socket.rs. */
         perform action publish : PublishServerEndpoint;
         port fromWorkspaceHub : ~CallPort;

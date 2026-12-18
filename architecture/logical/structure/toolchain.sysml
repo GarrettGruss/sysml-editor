@@ -88,11 +88,10 @@ package StructureToolchain {
 
     /* ---- ReleaseWorkflow ---- */
     #System part def ReleaseBuild {
-        doc /* The release workflow on a version tag: builds the platform binaries, then type checks, tests, packages and checks the VSIX and creates the GitHub release.
+        doc /* The release workflow on a version tag: builds the platform binaries, then type checks, tests, calls the bundler, packages and checks the VSIX and creates the GitHub release. The gallery job in the same file is independent of the release job.
             Code: .github/workflows/release.yml. */
         port github : GitHubPort;
         port toBundler : CliPort;
-        port toGallery : CliPort;
     }
     #System part def VsixChecker {
         doc /* Inspects the packaged VSIX: required files present, source and test material absent.
@@ -112,7 +111,6 @@ package StructureToolchain {
         perform action gallery : BuildGallery;
         port github : GitHubPort;
         port fromGalleryAdder : ~CallPort;
-        port fromRelease : ~CliPort;
     }
     #System part def GalleryAdder {
         doc /* Copies a curated acceptance run into the gallery folder and refuses a document without SVG images or with unresolved image links.

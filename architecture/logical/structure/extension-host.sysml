@@ -110,9 +110,10 @@ package StructureExtensionHost {
 
     /* ---- ModelHost ---- */
     #System part def ModelService {
-        doc /* The one set of model-changing operations used by the tree, the diagram editor, the requirements editor and the agent tools: builds intents, asks the planner, applies the plan; plus the add-kinds table, the model browser and delete-file helpers.
-            Code: src/model-service/{service,kinds,index,server-ops,support,browser,delete-file}.ts. */
+        doc /* The one set of model-changing operations used by the tree, the diagram editor, the requirements editor and the agent tools: builds intents, asks the planner, applies the plan, builds the changes the edit forces on diagram documents (diagram-changes.ts); plus the add-kinds table, the model browser and delete-file helpers.
+            Code: src/model-service/{service,kinds,index,server-ops,support,browser,delete-file,diagram-changes}.ts. */
         perform action operate : RunModelOperation;
+        perform action buildDiagramChanges : BuildDiagramChanges;
         port fromHost : ~ModelPort;
         port fromModelInteraction : ~ModelPort;
         port fromRequirementsWebview : ~ModelPort;
@@ -123,12 +124,11 @@ package StructureExtensionHost {
         port toModelTree : ModelPort;
     }
     #System part def EditApplier {
-        doc /* Applies an edit plan as one workspace edit, saves at once, forces the diagram changes (diagram-changes.ts builds the changes a model edit forces on diagram documents and composes them with the edit for one undo) and computes undo and redo as new text edits.
-            Code: src/model-service/{vscode-host,undo,diagram-changes}.ts. */
+        doc /* Applies an edit plan as one workspace edit, saves at once, forces onto the diagram files the changes that ModelService built (forceDiagramChange) and computes undo and redo as new text edits.
+            Code: src/model-service/{vscode-host,undo}.ts. */
         perform action apply : ApplyEdit;
         perform action undo : UndoEdit;
         port fromHost : ~ModelPort;
-        port fromModelInteraction : ~CallPort;
         port fromModelService : ~ModelPort;
         port fromToolchain : ~CallPort;
         port toTypeScriptCore : ModelPort;
@@ -165,7 +165,6 @@ package StructureExtensionHost {
         port fromRequirementsWebview : ~ModelPort;
         port toTypeScriptCore : ModelPort;
         port toDiagramHost : ModelPort;
-        port toEditApplier : CallPort;
         port toModelService : ModelPort;
         port toModelTree : ModelPort;
         port toUiDriver : CallPort;
@@ -424,9 +423,10 @@ package StructureExtensionHost {
 
     /* ---- ModelTree ---- */
     #System part def TreeModel {
-        doc /* Pure mapping from the model to tree nodes: filters, the Libraries category, sort and name options, inheritance and related branches and workspace symbols.
+        doc /* Pure mapping from the model to tree nodes: the search query and the filters that keep the matches, the Libraries category, sort and name options, inheritance and related branches and workspace symbols.
             Code: src/tree/{tree-model,filters,options,related,symbols}.ts. */
         perform action browse : BrowseModel;
+        perform action search : SearchModel;
         port fromDiagramHost : ~ModelPort;
         port fromHost : ~ModelPort;
         port fromModelHost : ~ModelPort;
@@ -495,7 +495,7 @@ package StructureExtensionHost {
 
     /* ---- SearchView ---- */
     #System part def SearchBoxHost {
-        doc /* Host side of the search box above the tree: receives the typed text and filters the tree.
+        doc /* Host side of the search box above the tree: receives the typed text and passes it to the tree provider, which filters the tree with the query of TreeModel.
             Code: src/tree/search-view.ts. */
         perform action host : HostSearchBox;
         port panel : WebviewPort;
@@ -503,9 +503,9 @@ package StructureExtensionHost {
         port vscodeApi : VsCodeApiPort;
     }
     #System part def SearchWebview {
-        doc /* The search webview: one input with a clear button that posts its text.
+        doc /* The search webview: one input with a clear button that posts its text to the host; the search itself runs in TreeModel.
             Code: src/webview/search/**. */
-        perform action search : SearchModel;
+        perform action readQuery : ReadSearchQuery;
         port host : ~WebviewPort;
     }
 

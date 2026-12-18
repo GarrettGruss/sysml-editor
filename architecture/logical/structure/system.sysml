@@ -1025,8 +1025,6 @@ package SysMLEditorComponents {
         bind toUiDriver = modelInteraction.toUiDriver;
         bind vscodeApi = editApplier.vscodeApi;
         bind vscodeApi = problemsPublisher.vscodeApi;
-        interface modelInteractionToEditApplier : ModelInteractionToEditApplier
-            connect modelInteraction.toEditApplier to editApplier.fromModelInteraction;
         interface modelServiceToEditApplier : ModelServiceToEditApplier
             connect modelService.toEditApplier to editApplier.fromModelService;
         interface editApplierToWorkspaceModel : EditApplierToWorkspaceModel
@@ -1741,26 +1739,22 @@ package SysMLEditorComponents {
     #System part def ReleaseWorkflow {
         doc /* On a version tag: builds the platform binaries and the VSIX, checks the package and publishes the GitHub release and the installer.
             Subcomponents (level 3): ReleaseBuild, VsixChecker, Installer. The code is listed in each of them.
-            Performs PublishRelease for the whole workflow: the scripts it runs belong to the leaves of Bundler and GalleryPublisher, so the function is traced to them from here and ReleaseBuild owns only the workflow file. */
+            Performs PublishRelease for the whole workflow: the scripts it runs belong to the leaves of Bundler, so the function is traced to them from here and ReleaseBuild owns only the workflow file. The gallery job in the same file runs on its own (no needs) and belongs to GalleryPublisher, which it does not call. */
         perform action release : PublishRelease;
         part releaseBuild : StructureToolchain::ReleaseBuild;
         part vsixChecker : StructureToolchain::VsixChecker;
         part installer : StructureToolchain::Installer;
         port github : GitHubPort;
         port toBundler : CliPort;
-        port toGallery : CliPort;
         bind github = releaseBuild.github;
         bind toBundler = releaseBuild.toBundler;
-        bind toGallery = releaseBuild.toGallery;
     }
     #System part def GalleryPublisher {
         doc /* Builds the acceptance gallery and deploys it to GitHub Pages.
             Subcomponents (level 3): GalleryBuilder, GalleryAdder. The code is listed in each of them. */
         part galleryBuilder : StructureToolchain::GalleryBuilder;
         part galleryAdder : StructureToolchain::GalleryAdder;
-        port fromRelease : ~CliPort;
         port github : GitHubPort;
-        bind fromRelease = galleryBuilder.fromRelease;
         bind github = galleryBuilder.github;
         interface galleryAdderToGalleryBuilder : GalleryAdderToGalleryBuilder
             connect galleryAdder.toGalleryBuilder to galleryBuilder.fromGalleryAdder;
@@ -1792,8 +1786,6 @@ package SysMLEditorComponents {
             connect release.toBundler to bundler.fromRelease;
         interface ciToParserGate : CiToParserGate
             connect ci.toParserGate to parserGate.fromCi;
-        interface releaseToGallery : ReleaseToGallery
-            connect release.toGallery to gallery.fromRelease;
     }
 
     /* ================= Subsystem 11: TypeScript core (legacy, src/parser, src/model, src/edit, src/agent-tools) ================= */

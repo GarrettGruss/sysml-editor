@@ -41,13 +41,15 @@ package FlowOpenWorkspaceBrowseTree {
         }
         part ids : ElementIds { perform action stepReconcile : ReconcileIds; }
         part transport : ServerTransport { perform action stepPublish : PublishServerEndpoint; }
+        part backend : CliBackend { perform action stepWriteRecord : WriteServerRecord; }
         part router : LspRouter { perform action stepRoute : RouteLspRequest; }
         part tree : ModelTree {
             perform action stepBrowse : BrowseModel;
             perform action stepChangeView : SysMLEditorVsCode::'sysml.tree.changeView';
+            perform action stepFilter : SearchModel;
             perform action stepOpenSource : SysMLEditorVsCode::'sysml.tree.openRelated';
         }
-        part search : SearchView { perform action stepSearch : SearchModel; }
+        part search : SearchView { perform action stepSearch : ReadSearchQuery; }
         part properties : PropertiesView { perform action stepShowProperties : EditProperties; }
 
 
@@ -63,13 +65,15 @@ package FlowOpenWorkspaceBrowseTree {
         first syntax.stepParse then resolver.stepIndex;
         first resolver.stepIndex then ids.stepReconcile;
         first ids.stepReconcile then transport.stepPublish;
-        first transport.stepPublish then resolver.stepValidate;
+        first transport.stepPublish then backend.stepWriteRecord;
+        first backend.stepWriteRecord then resolver.stepValidate;
         first resolver.stepValidate then router.stepRoute;
         first router.stepRoute then host.stepFetch;
         first host.stepFetch then tree.stepBrowse;
         first tree.stepBrowse then tree.stepChangeView;
         first tree.stepChangeView then search.stepSearch;
-        first search.stepSearch then tree.stepOpenSource;
+        first search.stepSearch then tree.stepFilter;
+        first tree.stepFilter then tree.stepOpenSource;
         first tree.stepOpenSource then properties.stepShowProperties;
 
         /* Wire names: activation event, initialize, publishDiagnostics, model/documents, model/changed. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
@@ -86,7 +90,8 @@ package FlowOpenWorkspaceBrowseTree {
         message msgIndexedModel of ModelSnapshot from resolver.stepIndex to ids.stepReconcile;
         message msgIdsFile of SysMLEditorFormats::IdsJsonFile from ids.stepReconcile to files;
         message msgWorkspaceLoaded of ModelSnapshot from ids.stepReconcile to transport.stepPublish;
-        message msgServerRecord of SysMLEditorFormats::ServerDiscoveryRecord from transport.stepPublish to files;
+        message msgListening of ServerEndpoint from transport.stepPublish to backend.stepWriteRecord;
+        message msgServerRecord of SysMLEditorFormats::ServerDiscoveryRecord from backend.stepWriteRecord to files;
         message msgValidateModel of ModelSnapshot from transport.stepPublish to resolver.stepValidate;
         message msgDiagnostics of Diagnostic from resolver.stepValidate to router.stepRoute;
         message msgModelDocuments of SysMLEditorLsp::'model/documents' from host.stepFetch to router.stepRoute;
@@ -95,6 +100,7 @@ package FlowOpenWorkspaceBrowseTree {
         message msgSelectNode of UserGesture from person to tree.stepBrowse;
         message msgChangeView of UserGesture from person to tree.stepChangeView;
         message msgSearchText of UserGesture from person to search.stepSearch;
+        message msgSearchQuery of SysMLEditorWebview::SearchQuery from search.stepSearch to tree.stepFilter;
         message msgOpenSource of UserGesture from person to tree.stepOpenSource;
         message msgShowProperties of SysMLEditorWebview::PropertiesState from tree.stepOpenSource to properties.stepShowProperties;
 
@@ -110,7 +116,8 @@ package FlowOpenWorkspaceBrowseTree {
         first msgSyntaxTree then msgIndexedModel;
         first msgIndexedModel then msgIdsFile;
         first msgIdsFile then msgWorkspaceLoaded;
-        first msgWorkspaceLoaded then msgServerRecord;
+        first msgWorkspaceLoaded then msgListening;
+        first msgListening then msgServerRecord;
         first msgServerRecord then msgValidateModel;
         first msgValidateModel then msgDiagnostics;
         first msgDiagnostics then msgModelDocuments;
@@ -119,7 +126,8 @@ package FlowOpenWorkspaceBrowseTree {
         first msgModelTree then msgSelectNode;
         first msgSelectNode then msgChangeView;
         first msgChangeView then msgSearchText;
-        first msgSearchText then msgOpenSource;
+        first msgSearchText then msgSearchQuery;
+        first msgSearchQuery then msgOpenSource;
         first msgOpenSource then msgShowProperties;
     }
 }

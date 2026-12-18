@@ -39,8 +39,13 @@ package SysMLEditorFunctions {
         action exportPackage : ExportPackage;
         action batch : RunOperationBatch;
     }
+    #SystemFunction action def BuildDiagramChanges {
+        doc /* Build the changes a model edit forces on the diagram documents (a node for a new element, entries removed on delete, retargeted, reconnected, named and nested entries), each with apply and revert, and compose them with the edit so one undo reverses both (placeElementChange, removeEntriesChange, composeChanges and the others in src/model-service/diagram-changes.ts). Performed by ModelService, whose service.ts builds them; EditApplier forces them onto the files. */
+        in plan : EditPlan;
+        out change : DiagramChange;
+    }
     #SystemFunction action def ApplyEdit {
-        doc /* Apply a plan to the documents and save it at once, so text and graphical editors agree. Performed by EditApplier; code: src/model-service/{vscode-host,undo}.ts, and composeChanges of diagram-changes.ts, which joins the diagram document changes the edit forces (a node for a new element, entries removed on delete) with the edit so one undo reverses both. */
+        doc /* Apply a plan to the documents and save it at once, so text and graphical editors agree. Performed by EditApplier; code: src/model-service/{vscode-host,undo}.ts; it forces the diagram changes that BuildDiagramChanges made onto the diagram files (forceDiagramChange of vscode-host.ts). */
         in plan : EditPlan;
         out saved : SysmlText;
     }
@@ -281,7 +286,7 @@ package SysMLEditorFunctions {
         out plan : EditPlan;
     }
     #SystemFunction action def PublishServerEndpoint {
-        doc /* Listen on stdio, a socket or a pipe and publish the live endpoint that the command line discovers. Performed by SocketListener; code: crates/sysml-ls/src/socket.rs. */
+        doc /* Listen on stdio, a socket or a pipe and report the live endpoint to the on_listen callback (socket.rs listen; the callback writes the record that the command line discovers, WriteServerRecord). Performed by SocketListener; code: crates/sysml-ls/src/socket.rs. */
     }
 
     /* ---- Command line ---- */
@@ -295,6 +300,12 @@ package SysMLEditorFunctions {
         in args : ToolCall;
         out backend : ToolCall;
         action discover : DiscoverServer;
+    }
+
+    #SystemFunction action def WriteServerRecord {
+        doc /* Write the discovery record of a live language server into .sysml/server.json of each workspace root once the server listens (pid, extension, server version, start time, transport, socket), add .sysml/.gitignore, and use server.PID.json when another live server owns server.json (write_record in crates/sysml-cli/src/discovery.rs; `sysml server` passes it to the language server as its on_listen callback). Performed by ServerDiscovery. */
+        in endpoint : ServerEndpoint;
+        out record : SysmlText;
     }
 
     /* ---- Physical model ---- */
@@ -354,9 +365,14 @@ package SysMLEditorFunctions {
         out intent : EditIntent;
     }
     #SystemFunction action def SearchModel {
-        doc /* Find elements under a package from the search view and step through the results. Performed by SearchWebview; code: src/webview/search/**. */
-        in model : ModelSnapshot;
-        out intent : EditIntent;
+        doc /* Filter the Model tree by the text of the search box: parse the free text and the kind:, in:, under: and doc: tokens (parseSearchQuery) and keep the matching nodes with the path to them (buildElementFilter, buildDiagramFilter, buildAllFilter in src/tree/tree-model.ts); stepping through the matches is stepMatch of ModelTreeProvider. Performed by TreeModel; code: src/tree/tree-model.ts. */
+        in query : WebviewMessage;
+        out model : ModelSnapshot;
+    }
+    #SystemFunction action def ReadSearchQuery {
+        doc /* Read the text typed in the search box (sent 150 ms after the last key; Escape and the clear button empty it) and post it to the host as a query message, and show the text the host sets. Performed by SearchWebview; code: src/webview/search/main.ts (the message is SearchQuery of SysMLEditorWebview). */
+        in text : UserGesture;
+        out query : WebviewMessage;
     }
     #SystemFunction action def GuideUser {
         doc /* Highlight an element for the tutor and wait until the user acts. Performed by UserActionRecorder; code: src/command-events.ts. */
@@ -450,12 +466,13 @@ package SysMLEditorFunctions {
         action vsix : CheckVsix;
     }
     #SystemFunction action def PublishRelease {
-        doc /* Build the platform binaries and the VSIX on a version tag and publish the GitHub release. Performed by ReleaseWorkflow; code: .github/workflows/release.yml, which runs the scripts it is allocated to. */
+        doc /* Build the platform binaries and the VSIX on a version tag and publish the GitHub release (release.yml, jobs binaries and release; the gallery job is BuildGallery and runs on its own). Performed by ReleaseWorkflow; code: .github/workflows/release.yml, which runs the scripts it is allocated to. */
+        action bundle : BundleExtension;
         action packageTargets : PackageTargets;
         action vsix : CheckVsix;
     }
     #SystemFunction action def BuildGallery {
-        doc /* Build the acceptance gallery and deploy it to GitHub Pages. Performed by GalleryBuilder; code: scripts/{gallery-build,gallery-lib}.ts. */
+        doc /* Build the acceptance gallery and deploy it to GitHub Pages: the gallery job of release.yml, started by the tag and independent of the release job (no needs). Performed by GalleryBuilder; code: scripts/{gallery-build,gallery-lib}.ts. */
     }
 
     /* ---- Core subcomponents ---- */

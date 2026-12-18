@@ -212,7 +212,7 @@ package SysMLEditorFormats {
     /* ---------------- discovery and generated files ---------------- */
 
     item def ServerDiscoveryRecord {
-        doc /* .sysml/server.json: one record per live language server of a workspace, written when the server listens (SocketListener) and read by ServerDiscovery to choose a live server or fall back to headless. */
+        doc /* .sysml/server.json: one record per live language server of a workspace, written by write_record of ServerDiscovery (crates/sysml-cli/src/discovery.rs) when the server listens (SocketListener reports the endpoint) and read by ServerDiscovery to choose a live server or fall back to headless. */
         @FileFormat { extension = ".sysml/server.json"; }
         attribute pid : Integer;
         attribute socket : String [0..1]; /* local socket or pipe path */
