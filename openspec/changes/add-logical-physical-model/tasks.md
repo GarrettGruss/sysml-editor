@@ -22,7 +22,7 @@
 - [x] D.1 `sysml physical extract` and `check` subcommands, agent tool handlers (D179)
 - [x] D.2 CI job: regenerate, fail on diff, run `sysml validate`
 - [x] D.3a Resolve the open questions in design.md (proposed defaults, pending maintainer review)
-- [ ] D.3b Document the feature
+- [x] D.3b Document the feature
 
 ## E. Acceptance (#591). Files: `architecture/`, CI workflow
 

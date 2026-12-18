@@ -15,7 +15,9 @@ library package Physical {
      * hints that name the target in messages when it has been removed. */
     metadata def Allocation {
         attribute source : ScalarValues::String;
-        attribute target : ScalarValues::String;
+        attribute target : ScalarValues::String[0..1];
+        // Instead of target: a glob over @CodeRef paths, for example "src/dodaf/**".
+        attribute targetGlob : ScalarValues::String[0..1];
         attribute targetPath : ScalarValues::String;
         attribute targetSymbol : ScalarValues::String;
     }

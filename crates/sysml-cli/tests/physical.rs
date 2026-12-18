@@ -296,3 +296,68 @@ fn sysml_tool_runs_the_physical_tools() {
     assert_eq!(code, 1, "{v}");
     assert_eq!(v["data"]["summary"]["errors"], 2);
 }
+
+#[test]
+fn allocate_verb_and_tool_write_the_allocation_file() {
+    let t = project("allocate");
+    run(&t.0, &["physical", "extract"]);
+    run(&t.0, &["index"]);
+    let (code, v) = run(
+        &t.0,
+        &[
+            "physical",
+            "allocate",
+            "Logical::engine::compute",
+            "src/lib.rs",
+            "src/util.rs",
+        ],
+    );
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(v["data"]["changed"], true);
+    assert_eq!(v["data"]["added"].as_array().unwrap().len(), 2);
+    let file = fs::read_to_string(t.0.join("allocations.sysml")).unwrap();
+    assert!(file.contains("@Allocation") && file.contains("targetPath = \"src/lib.rs\""));
+    let (code, v) = run(
+        &t.0,
+        &[
+            "physical",
+            "allocate",
+            "Logical::engine::compute",
+            "src/lib.rs",
+        ],
+    );
+    assert_eq!((code, &v["data"]["changed"]), (0, &Value::Bool(false)));
+    // Tool: a glob for the other function, then check.
+    let (code, v) = run(
+        &t.0,
+        &[
+            "tool",
+            "sysml_physical_allocate",
+            "--args",
+            r#"{"logical":"Logical::storage::keep","physical":["src/**"]}"#,
+        ],
+    );
+    assert_eq!(code, 0, "{v}");
+    run(&t.0, &["index"]);
+    let (code, v) = run(&t.0, &["physical", "check"]);
+    assert_eq!(code, 0, "{v}");
+    assert!(codes(&v).is_empty(), "{v}");
+    // Unknown elements are usage errors; --remove works.
+    let (code, _) = run(
+        &t.0,
+        &["physical", "allocate", "Logical::nope", "src/lib.rs"],
+    );
+    assert_eq!(code, 2);
+    let (code, v) = run(
+        &t.0,
+        &[
+            "physical",
+            "allocate",
+            "Logical::storage::keep",
+            "src/**",
+            "--remove",
+        ],
+    );
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(v["data"]["removed"].as_array().unwrap().len(), 1);
+}

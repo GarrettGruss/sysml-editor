@@ -397,6 +397,38 @@ pub fn element_json(h: &Headless, doc: usize, el: usize) -> Option<Value> {
     }))
 }
 
+/// Like [`element_json`], but an unnamed element (a `satisfy`, `perform` or `connect`
+/// statement) is included with a synthetic label `Owner::<Kind@line>` as its qualified name.
+pub fn element_json_any(h: &Headless, doc: usize, el: usize) -> Option<Value> {
+    if let Some(v) = element_json(h, doc, el) {
+        return Some(v);
+    }
+    let d = &h.project.docs[doc];
+    let e = d.tree.elements.get(el)?;
+    let id = d.ids.get(el)?;
+    let mut owner = e.owner;
+    let mut prefix = String::new();
+    while let Some(o) = owner {
+        let oe = d.tree.elements.get(o)?;
+        if let Some(q) = &oe.qualified_name {
+            prefix = format!("{q}::");
+            break;
+        }
+        owner = oe.owner;
+    }
+    let range = range_json(&d.text, e.span.start, e.span.end);
+    let line = range["start"]["line"].as_u64().unwrap_or(0) + 1;
+    Some(json!({
+        "id": id,
+        "kind": kind_name(e),
+        "name": e.name,
+        "qualifiedName": format!("{prefix}<{}@{line}>", kind_name(e)),
+        "unnamed": true,
+        "file": d.file,
+        "range": range,
+    }))
+}
+
 /// Document and element index of the elements with a qualified name.
 pub fn by_qualified_name(h: &Headless, qn: &str) -> Vec<(usize, usize)> {
     let mut out = Vec::new();

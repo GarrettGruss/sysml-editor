@@ -12,8 +12,11 @@ pub const ALLOCATION_MARKER: &str = "@Allocation";
 pub struct Allocation {
     /// `e_` ID of the logical function or component.
     pub source: String,
-    /// `e_` ID of the physical part or action.
+    /// `e_` ID of the physical part or action. Empty when the allocation targets a glob.
     pub target: String,
+    /// Glob over `@CodeRef` paths (for example `src/dodaf/**`) instead of one target: covers every
+    /// module and entry point under it for rule 2 (D176).
+    pub target_glob: Option<String>,
     /// Hints naming the target when it is removed (CodeRef path and symbol at allocation time).
     pub target_path: Option<String>,
     pub target_symbol: Option<String>,
@@ -23,10 +26,26 @@ pub struct Allocation {
 }
 
 impl Allocation {
+    /// An allocation to every physical element whose path matches `glob`.
+    pub fn to_glob(source: &str, glob: &str) -> Allocation {
+        let mut a = Allocation::new(source, "");
+        a.target_glob = Some(glob.to_string());
+        a
+    }
+
+    /// Identity of the allocation: (source, target ID or glob).
+    pub fn key(&self) -> (&str, &str) {
+        (
+            &self.source,
+            self.target_glob.as_deref().unwrap_or(&self.target),
+        )
+    }
+
     pub fn new(source: &str, target: &str) -> Allocation {
         Allocation {
             source: source.to_string(),
             target: target.to_string(),
+            target_glob: None,
             target_path: None,
             target_symbol: None,
             line: 0,
@@ -52,6 +71,13 @@ pub struct AllocationFile {
 
 fn is_id(s: &str) -> bool {
     s.len() > 2 && s.starts_with("e_") && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
+/// Stable 32-bit hash that names a glob allocation.
+fn fnv(s: &str) -> u32 {
+    s.bytes().fold(0x811c_9dc5u32, |h, b| {
+        (h ^ u32::from(b)).wrapping_mul(0x0100_0193)
+    })
 }
 
 fn q(s: &str) -> String {
@@ -159,23 +185,30 @@ pub fn parse_allocations(text: &str) -> AllocationFile {
         }
         from = e;
         let body = &text[o..e];
-        let (Some(source), Some(target)) = (field(body, "source"), field(body, "target")) else {
+        let (source, target, glob) = (
+            field(body, "source"),
+            field(body, "target"),
+            field(body, "targetGlob"),
+        );
+        let (Some(source), true) = (source, target.is_some() != glob.is_some()) else {
             bad(
                 &mut out,
-                "@Allocation needs `source` and `target` strings holding e_ IDs".into(),
+                "@Allocation needs a `source` string holding an e_ ID and either a `target` e_ ID or a `targetGlob`".into(),
             );
             continue;
         };
-        if !is_id(&source) || !is_id(&target) {
+        let target_text = target.clone().unwrap_or_default();
+        if !is_id(&source) || (glob.is_none() && !is_id(&target_text)) {
             bad(
                 &mut out,
-                format!("@Allocation source `{source}` and target `{target}` must be e_ IDs"),
+                format!("@Allocation source `{source}` and target `{target_text}` must be e_ IDs"),
             );
             continue;
         }
         out.allocations.push(Allocation {
             source,
-            target,
+            target: target_text,
+            target_glob: glob,
             target_path: field(body, "targetPath"),
             target_symbol: field(body, "targetSymbol"),
             line,
@@ -189,8 +222,10 @@ pub fn parse_allocations(text: &str) -> AllocationFile {
 /// dropped, so the output is stable.
 pub fn write_allocations(package: &str, allocations: &[Allocation]) -> String {
     let mut all: Vec<&Allocation> = allocations.iter().collect();
-    all.sort_by(|a, b| (&a.source, &a.target).cmp(&(&b.source, &b.target)));
-    all.dedup_by(|a, b| a.source == b.source && a.target == b.target);
+    all.sort_by(|a, b| {
+        (&a.source, &a.target, &a.target_glob).cmp(&(&b.source, &b.target, &b.target_glob))
+    });
+    all.dedup_by(|a, b| a.key() == b.key());
     let mut o = String::new();
     o.push_str("// Allocations of logical elements to physical ones (hand-maintained, D176).\n");
     o.push_str("// source and target are e_ IDs from .sysml/ids.json: a rename or move keeps them valid.\n");
@@ -200,13 +235,40 @@ pub fn write_allocations(package: &str, allocations: &[Allocation]) -> String {
     o.push_str(&format!(
         "package {package} {{\n    private import Physical::*;\n"
     ));
+    let mut used = std::collections::BTreeSet::new();
     for a in all {
-        o.push_str(&format!("    allocation a_{}_{} {{\n", a.source, a.target));
-        o.push_str(&format!(
-            "        @Allocation {{ source = \"{}\"; target = \"{}\";",
-            q(&a.source),
-            q(&a.target)
-        ));
+        // The name comes from the source and the target's path and symbol (or the glob), not from
+        // the target ID, so retargeting one allocation leaves the names, and so the IDs in
+        // `.sysml/ids.json`, of the others alone.
+        let basis = match (&a.target_glob, &a.target_path, &a.target_symbol) {
+            (Some(g), _, _) => format!("g:{g}"),
+            (None, Some(p), s) => format!("t:{p}::{}", s.as_deref().unwrap_or("")),
+            (None, None, _) => format!("i:{}", a.target),
+        };
+        let mut name = format!("a_{}_{:08x}", a.source, fnv(&basis));
+        let mut n = 2;
+        while !used.insert(name.clone()) {
+            name = format!("a_{}_{:08x}_{n}", a.source, fnv(&basis));
+            n += 1;
+        }
+        match &a.target_glob {
+            Some(g) => {
+                o.push_str(&format!("    allocation {name} {{\n"));
+                o.push_str(&format!(
+                    "        @Allocation {{ source = \"{}\"; targetGlob = \"{}\";",
+                    q(&a.source),
+                    q(g)
+                ));
+            }
+            None => {
+                o.push_str(&format!("    allocation {name} {{\n"));
+                o.push_str(&format!(
+                    "        @Allocation {{ source = \"{}\"; target = \"{}\";",
+                    q(&a.source),
+                    q(&a.target)
+                ));
+            }
+        }
         if let Some(p) = &a.target_path {
             o.push_str(&format!(" targetPath = \"{}\";", q(p)));
         }
@@ -240,6 +302,54 @@ mod tests {
         assert!(f.allocations[1].line > 0);
         // Stable: writing the parsed allocations again gives the same text.
         assert_eq!(write_allocations("Allocations", &f.allocations), text);
+    }
+
+    #[test]
+    fn glob_allocations_round_trip() {
+        let t = write_allocations(
+            "A",
+            &[
+                Allocation::to_glob("e_a", "src/dodaf/**"),
+                Allocation::to_glob("e_a", "src/dodaf/**"),
+                Allocation::new("e_a", "e_b"),
+            ],
+        );
+        assert!(parse(&t).is_clean(), "{t}");
+        let f = parse_allocations(&t);
+        assert!(f.problems.is_empty(), "{:?}", f.problems);
+        assert_eq!(f.allocations.len(), 2);
+        let g = f
+            .allocations
+            .iter()
+            .find(|a| a.target_glob.is_some())
+            .unwrap();
+        assert_eq!(g.target_glob.as_deref(), Some("src/dodaf/**"));
+        assert!(g.target.is_empty());
+        assert_eq!(write_allocations("A", &f.allocations), t);
+        // Both a target and a glob is malformed.
+        let bad =
+            "package A { @Allocation { source = \"e_a\"; target = \"e_b\"; targetGlob = \"x\"; } }";
+        assert_eq!(parse_allocations(bad).problems.len(), 1);
+    }
+
+    #[test]
+    fn names_do_not_depend_on_the_target_id() {
+        let mk = |t: &str| {
+            let mut a = Allocation::new("e_a", t);
+            a.target_path = Some("src/x.rs".into());
+            a.target_symbol = Some("x".into());
+            a
+        };
+        let names = |t: &str| -> Vec<String> {
+            let text = write_allocations("A", &[mk(t), Allocation::new("e_a", "e_keep")]);
+            text.lines()
+                .filter_map(|l| l.trim().strip_prefix("allocation "))
+                .map(|l| l.trim_end_matches(" {").to_string())
+                .collect()
+        };
+        let (a, b) = (names("e_one"), names("e_two"));
+        assert_eq!(a, b);
+        assert_eq!(a.len(), 2);
     }
 
     #[test]

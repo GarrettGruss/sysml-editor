@@ -175,6 +175,18 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
     },
     ["out", "elements", "changed", "written", "reused", "removed"],
   ),
+  sysml_physical_allocate: obj(
+    {
+      file: str,
+      changed: bool,
+      added: objs,
+      removed: objs,
+      unchanged: objs,
+      total: int,
+      written: strings,
+    },
+    ["file", "changed", "added", "removed", "unchanged", "total"],
+  ),
   sysml_physical_check: obj(
     { files: int, summary: obj({ errors: int, warnings: int }, ["errors", "warnings"]), diagnostics: objs },
     ["files", "summary", "diagnostics"],
