@@ -2,7 +2,7 @@
   "name": "sysml-editor",
   "displayName": "SysML Editor",
   "description": "Graphical and model-aware editor for SysML v2",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "publisher": "garrettgruss",
   "license": "MIT",
   "repository": {
@@ -75,6 +75,11 @@
       {
         "command": "sysml.newDiagram",
         "title": "New Diagram…",
+        "category": "SysML"
+      },
+      {
+        "command": "sysml.initProject",
+        "title": "Initialise Project…",
         "category": "SysML"
       },
       {
@@ -1104,7 +1109,20 @@
           "default": [
             "**/node_modules/**"
           ],
-          "description": "Glob patterns (relative to the workspace folder) of .sysml files that are not indexed. Hidden folders (any path segment starting with a dot, such as .git or .claude) are always skipped. Applied together with files.exclude and search.exclude."
+          "description": "Glob patterns (relative to the workspace folder) of .sysml files that are not indexed. Hidden folders (any path segment starting with a dot, such as .git or .claude) are always skipped. Applied together with files.exclude and search.exclude, and together with the [scope] of a sysml.toml project manifest (a file must pass both). Changing it restarts the language server."
+        },
+        "sysml.libraryPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Folders that hold SysML library projects (each subfolder with a sysml.toml) that a project can list in [dependencies] by name and version. Relative paths are taken from the first workspace folder. Changing it restarts the language server."
+        },
+        "sysml.project.ignoreManifest": {
+          "type": "boolean",
+          "default": false,
+          "description": "Ignore sysml.toml project manifests: every .sysml file in the workspace folders is indexed, as in a folder without a manifest. Changing it restarts the language server."
         },
         "sysml.diagram.imageTheme": {
           "type": "string",

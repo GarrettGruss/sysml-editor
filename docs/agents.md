@@ -216,7 +216,7 @@ Four guides are kept in `src/skills/` (as Claude skills) and are built into the 
 diagrams), `sysml-dodaf` (tag a model and generate a DoDAF document), `sysml-ui-testing` (drive and test the UI, record acceptance results) and `sysml-tutor` (teach with highlights). The server delivers them three ways: its
 instructions (sent on connect), the `sysml_guide` tool (`topic` is one of the four names; without it the topics are listed) and MCP prompts of the same names.
 
-Optionally, `sysml skills` copies the guides into a Claude skills folder so Claude Code can discover them as skills: `sysml skills` installs them into `~/.claude/skills`, `sysml skills -p` into `./.claude/skills`, `-d DIR` into a folder of your choice, `-f` overwrites changed skills and `-n` previews. See `sysml skills -h` or `man sysml`. In this repository they are linked from `.claude/skills/`.
+Optionally, `sysml skills` copies the guides into a Claude skills folder so Claude Code can discover them as skills: `sysml skills` installs them into `~/.claude/skills`, `sysml skills -p` (`--local`, formerly `--project`) into `./.claude/skills`, `-d DIR` into a folder of your choice, `-f` overwrites changed skills and `-n` previews. See `sysml skills -h` or `man sysml`. In this repository they are linked from `.claude/skills/`.
 
 ## Channels
 
@@ -243,7 +243,7 @@ agent's tool picker (names start with `sysml_`). With `mcp` the server appears i
 
 ## MCP clients outside VS Code (the bridge)
 
-The quickest setup is the CLI: `sysml mcp install` runs `claude mcp add --scope user sysml -- sysml mcp`, so Claude Code in any folder open in VS Code connects, and the entry survives extension upgrades (it does not contain the versioned extension path). Without `claude` on the PATH it prints the `mcpServers` entry for another client. `sysml mcp install --scope project` writes or merges the entry into `./.mcp.json`; the extension never writes that file. `sysml mcp status` lists the running VS Code servers. `sysml mcp [--workspace <dir>]` is the same bridge as below, bundled in the CLI.
+The quickest setup is the CLI: `sysml mcp install` runs `claude mcp add --scope user sysml -- sysml mcp`, so Claude Code in any folder open in VS Code connects, and the entry survives extension upgrades (it does not contain the versioned extension path). Without `claude` on the PATH it prints the `mcpServers` entry for another client. `sysml mcp install --scope project` writes or merges the entry into `./.mcp.json`; the extension never writes that file. `sysml mcp status` lists the running VS Code servers. `sysml mcp [--workspace <dir>]` (`--project <dir>` is the same option; the nearest `sysml.toml` upward from the folder sets the project root) is the same bridge as below, bundled in the CLI.
 
 The manual route:
 

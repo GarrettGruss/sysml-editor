@@ -15,6 +15,9 @@ sysml-core = { path = "../sysml-core" }
 sysml-ls = { path = "../sysml-ls" }
 clap = { version = "4", features = ["derive", "env"] }
 serde_json = "1"
+semver = "1.0.28"
+toml_edit = { version = "0.22", default-features = false, features = ["parse", "display"] }
 
 [dev-dependencies]
 assert_cmd = "2"
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }

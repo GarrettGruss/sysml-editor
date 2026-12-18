@@ -9,9 +9,20 @@ pub struct Cli {
     /// Output format
     #[arg(long, value_enum, default_value = "text", global = true)]
     pub format: Format,
-    /// Workspace folder (default: current directory)
-    #[arg(long, value_name = "DIR", global = true)]
+    /// Project folder; `--workspace` is an alias (default: the nearest folder with a sysml.toml at or above the current directory, else the current directory)
+    #[arg(
+        long = "project",
+        alias = "workspace",
+        value_name = "DIR",
+        global = true
+    )]
     pub workspace: Option<PathBuf>,
+    /// Ignore sysml.toml: use the folder as given, as before manifests existed
+    #[arg(long, global = true)]
+    pub no_project: bool,
+    /// Library folder searched for dependencies by `sysml.toml` (repeatable); each subfolder with a sysml.toml is a library
+    #[arg(long, value_name = "DIR", global = true)]
+    pub library_path: Vec<PathBuf>,
     /// Terse output: print only the qualified name of the element that create, rename, delete, set or relate edited (nothing for other commands)
     #[arg(short, long, global = true)]
     pub quiet: bool,
@@ -254,7 +265,7 @@ pub enum Command {
     /// Install the agent skills bundled in this binary
     Skills {
         /// Install into ./.claude/skills instead of ~/.claude/skills
-        #[arg(short = 'p', long, conflicts_with = "dir")]
+        #[arg(short = 'p', long = "local", conflicts_with = "dir")]
         project: bool,
         /// Install into this folder
         #[arg(short = 'd', long, value_name = "DIR")]
@@ -266,6 +277,90 @@ pub enum Command {
         #[arg(short = 'n', long)]
         dry_run: bool,
     },
+    /// Create a sysml.toml project manifest
+    Init {
+        /// Folder to initialise (default: the project folder or the current directory)
+        dir: Option<PathBuf>,
+        /// Project name (default: the folder name)
+        #[arg(long, value_name = "NAME")]
+        name: Option<String>,
+        /// Mark the project as a library meant to be depended on
+        #[arg(long)]
+        lib: bool,
+        /// Infer [scope].include globs from the existing .sysml and .kerml files
+        #[arg(long)]
+        from_folder: bool,
+    },
+    /// Add a dependency to sysml.toml and update sysml.lock
+    Add {
+        /// Dependency name
+        dep: String,
+        /// Path to a project folder, relative to the current directory
+        #[arg(long, value_name = "DIR")]
+        path: Option<PathBuf>,
+        /// Version range in Cargo syntax, for example `^2.2.0` (default: `^` the version found)
+        #[arg(long = "version", value_name = "RANGE")]
+        version_req: Option<String>,
+    },
+    /// Remove a dependency from sysml.toml and update sysml.lock
+    Remove {
+        /// Dependency name
+        dep: String,
+    },
+    /// Resolve the dependencies and write sysml.lock
+    Lock {
+        /// Fail instead of changing sysml.lock
+        #[arg(long)]
+        locked: bool,
+        /// Like --locked, and resolve nothing that is not in sysml.lock
+        #[arg(long)]
+        frozen: bool,
+    },
+    /// Resolve and verify the dependencies and write sysml.lock (no cache is filled)
+    Sync {
+        /// Fail instead of changing sysml.lock
+        #[arg(long)]
+        locked: bool,
+        /// Like --locked, and resolve nothing that is not in sysml.lock
+        #[arg(long)]
+        frozen: bool,
+    },
+    /// Print the resolved dependency tree
+    Tree,
+    /// Export the project as a KerML project archive (.kpar)
+    Export {
+        /// Write a .kpar archive (.project.json, .meta.json and the model files)
+        #[arg(long)]
+        kpar: bool,
+        /// Archive path (default: NAME-VERSION.kpar in the project folder)
+        #[arg(short, long, value_name = "FILE")]
+        output: Option<PathBuf>,
+        /// Also include .sysmld diagrams and .sysml/ids.json
+        #[arg(long)]
+        with_diagrams: bool,
+        /// Leave the SHA-256 checksums out of .meta.json
+        #[arg(long)]
+        no_checksum: bool,
+    },
+    /// Import a KerML project archive (.kpar) into a new folder
+    Import {
+        /// The .kpar archive
+        file: PathBuf,
+        /// New folder to write (default: ./NAME from the archive's project name; must be empty or missing)
+        #[arg(
+            short = 'd',
+            long = "dir",
+            visible_alias = "output",
+            short_alias = 'o',
+            value_name = "DIR"
+        )]
+        dir: Option<PathBuf>,
+    },
+    /// Work with the project manifest
+    Project {
+        #[command(subcommand)]
+        action: ProjectAction,
+    },
     /// Run the MCP server on stdio for an agent
     Mcp {
         #[command(flatten)]
@@ -273,6 +368,12 @@ pub enum Command {
         #[command(subcommand)]
         sub: Option<McpSub>,
     },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum ProjectAction {
+    /// Validate sysml.toml, the dependencies and sysml.lock
+    Check,
 }
 
 #[derive(Subcommand, Debug)]
@@ -319,6 +420,15 @@ impl Command {
             Command::Server { .. } => "server",
             Command::Mcp { .. } => "mcp",
             Command::Skills { .. } => "skills",
+            Command::Init { .. } => "init",
+            Command::Add { .. } => "add",
+            Command::Remove { .. } => "remove",
+            Command::Lock { .. } => "lock",
+            Command::Sync { .. } => "sync",
+            Command::Tree => "tree",
+            Command::Export { .. } => "export",
+            Command::Import { .. } => "import",
+            Command::Project { .. } => "project",
         }
     }
 }

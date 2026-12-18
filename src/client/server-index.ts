@@ -91,6 +91,12 @@ export interface ServerIndexOptions {
   key(uri: string): string;
   /** Whether a workspace document belongs in the model (`.sysml`, not excluded). Library documents always do. */
   include(key: string): boolean;
+  /**
+   * Whether an included document is a manifest dependency (bundled `sysml-dependency:` text, or a model file outside every
+   * workspace folder). Such documents resolve names but are read-only: `isReadOnly` is true, so they are not listed as
+   * workspace content, and they are never read from disk (`sysml-dependency:` is not a file system scheme).
+   */
+  dependency?(key: string): boolean;
   log?: (m: string) => void;
   /**
    * The text the editors hold for each open document (key to text). `settled()` also waits until the server's model has
@@ -122,6 +128,8 @@ const range = (r: RangeDto): SourceRange => ({ start: { ...r.start }, end: { ...
 
 export class ServerIndex implements ModelReader {
   private readonly docs = new Map<string, Doc>();
+  /** Keys of the manifest dependency documents (read-only, see `ServerIndexOptions.dependency`). */
+  private readonly deps = new Set<string>();
   private readonly excluded = new Map<string, string>();
   private readonly listeners = new Set<(e: ModelChangeEvent) => void>();
   /** Per element: name text to `[key, element index]` as the server resolved it. */
@@ -224,7 +232,7 @@ export class ServerIndex implements ModelReader {
     const disk = new Map<string, string>();
     // A caller that must not plan from old text (the DoDAF plan) asks for every model file to be compared with disk: a file an
     // agent wrote a moment ago may not have reached the watcher yet.
-    if (verifyDisk && this.opts.readDisk) for (const u of this.docs.keys()) if (!isLibraryUri(u)) this.onDisk.add(u);
+    if (verifyDisk && this.opts.readDisk) for (const u of this.docs.keys()) if (!this.isReadOnly(u)) this.onDisk.add(u);
     for (const u of [...this.onDisk]) {
       this.onDisk.delete(u);
       if (this.opts.editorTexts?.().has(u)) continue;
@@ -261,7 +269,8 @@ export class ServerIndex implements ModelReader {
   }
 
   isReadOnly(target: string | Element): boolean {
-    return isLibraryUri(typeof target === "string" ? target : target.uri);
+    const uri = typeof target === "string" ? target : target.uri;
+    return isLibraryUri(uri) || this.deps.has(uri);
   }
 
   findByQualifiedName(qn: string): readonly Element[] {
@@ -365,6 +374,8 @@ export class ServerIndex implements ModelReader {
         continue;
       }
       seen.add(key);
+      if (!d.library && this.opts.dependency?.(key)) this.deps.add(key);
+      else this.deps.delete(key);
       const prev = this.docs.get(key);
       built.push({ key, d, prev, next: this.build(key, d, prev) });
     }

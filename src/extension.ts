@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { registerProjectCommands } from "./client/project-commands.js";
 import { registerDodafCommands } from "./dodaf/commands.js";
 import * as vscode from "vscode";
 import { logEvent, relPath, type Logger, type LogLevel } from "./logger.js";
@@ -39,6 +40,7 @@ import { startCompare, type CompareHandle } from "./client/compare-glue.js";
 import { runUiTool } from "./client/reverse-requests.js";
 import type { ServerToolReply } from "./client/tool-routing.js";
 import { configuredCore, promptReloadOnCoreChange, startRustClient, type RustClient } from "./client/index.js";
+import { isDependencyUri } from "./client/project-options.js";
 import { ServerIndex } from "./client/server-index.js";
 import type { ModelReader } from "./model/index.js";
 
@@ -97,7 +99,8 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const serverIndex = rustClient && core === "rust"
     ? new ServerIndex({ request: (m, p) => rustClient.requests.raw(m, p), onChanged: (l) => rustClient.requests.onChanged(l) }, {
       key: (u) => uriKey(vscode.Uri.parse(u)),
-      include: (k) => model.indexable(vscode.Uri.parse(k)),
+      include: (k) => { const u = vscode.Uri.parse(k); return model.indexable(u) || isDependencyUri(k, !!vscode.workspace.getWorkspaceFolder(u)); },
+      dependency: (k) => isDependencyUri(k, !!vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(k))),
       log: (m) => log.warn(m),
       readDisk: async (k) => { try { return new TextDecoder().decode(await vscode.workspace.fs.readFile(vscode.Uri.parse(k))); } catch { return undefined; } },
       editorTexts: () => new Map(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.uri.scheme === "file" && d.uri.path.toLowerCase().endsWith(".sysml")).map((d) => [uriKey(d.uri), d.getText()] as const)),
@@ -132,6 +135,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   modelHost.service = edit;
   if (rustClient) diagrams.serverDiagramMs = async (uri) => (await rustClient.requests.raw<{ server_ms: number }>("model/diagram", { uri })).server_ms;
   // With sysml.core rust the Rust server plans the model edits (D133); the apply, save and undo path stays this one.
+  if (rustClient) modelHost.dependencyFolders = () => rustClient.dependencyFolders();
   if (rustClient) modelHost.planner = new ServerPlanner((m, p) => rustClient.requests.raw(m, p), () => Object.fromEntries(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.uri.scheme === "file" && /\.(sysml|kerml)$/i.test(d.uri.path)).map((d) => [d.uri.toString(), d.version])));
   // A server plan is checked against the text the server planned from, not against the (lazy) TypeScript index.
   if (serverIndex) modelHost.serverText = (u) => serverIndex.textOf(u);
@@ -354,6 +358,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       supportsMultipleEditorsPerDocument: true,
     }),
     registerDodafCommands(context.extensionUri, agent, () => treeIndex, treeReady),
+    registerProjectCommands(rustClient),
     registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.tree.openRelated command")),
     registerCommand("sysml.goToDefinition", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.goToDefinition command")),
     registerCommand("sysml.tree.changeView", async (arg?: unknown) => {

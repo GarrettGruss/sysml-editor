@@ -30,6 +30,47 @@ sysml mcp status      # running VS Code servers
 sysml -h              # help; also: sysml skills -h, man sysml
 ```
 
+### Projects: `sysml.toml` and `sysml.lock`
+
+A folder with a `sysml.toml` is a project. The editor, language server and CLI find the nearest `sysml.toml` at or above the opened folder (or the CLI's current directory) and load the `.sysml` and `.kerml` files under it, filtered by `[scope]`, plus the files of its dependencies. With no manifest nothing changes. The command **SysML: Initialise Project** (or `sysml init`) creates one.
+
+```toml
+[project]
+name = "vehicle-architecture"      # required: [a-z0-9][a-z0-9._-]*
+version = "0.1.0"                  # required: semver
+description = "..."                # also license, maintainers, website, topics
+
+[scope]
+include = ["**/*.sysml", "**/*.kerml"]   # default; relative to the project root
+exclude = ["**/node_modules/**"]         # merged with the sysml.exclude setting
+
+[dependencies]
+dodaf = "^2.2"                                   # bundled project
+nasa-se = "^1"                                   # bundled project
+vehicle-lib = { path = "../vehicle-lib" }        # path dependency
+```
+
+A dependency is resolved from its `path`, then from library folders (`--library-path DIR` or the `sysml.libraryPaths` setting; each subfolder with a `sysml.toml` is a library), then from the bundled projects `dodaf` and `nasa-se`. The standard library is implicit and never listed. One version per name; dependency elements are read-only. Git, URL and registry sources are not supported; share models with git. `sysml.lock` records the resolved packages with SHA-256 hashes (commit it).
+
+```bash
+sysml init [DIR] [--name N] [--lib] [--from-folder]   # create sysml.toml (and a starter model.sysml)
+sysml add dodaf                                       # add a dependency, update sysml.lock
+sysml add vehicle-lib --path ../vehicle-lib [--version '^1']
+sysml remove dodaf
+sysml lock                       # resolve and write sysml.lock
+sysml sync                       # resolve, verify and write sysml.lock (no cache is filled)
+sysml lock --locked              # CI: fail instead of changing sysml.lock
+sysml lock --frozen              # CI: like --locked, resolve nothing that is not locked
+sysml tree                       # resolved dependency tree
+sysml project check              # validate sysml.toml, dependencies and sysml.lock
+sysml export --kpar [-o FILE] [--with-diagrams] [--no-checksum]   # NAME-VERSION.kpar
+sysml import FILE.kpar [-d DIR]  # into a new, empty folder
+```
+
+Options on every command: `--project DIR` (alias `--workspace`) picks the project folder instead of searching upward, `--no-project` ignores `sysml.toml`, `--library-path DIR` (repeatable) adds a library folder. A `.kpar` is the KerML project archive (ZIP with `.project.json`, `.meta.json` and the model files); import reads `.sysml` and `.kerml` only and reports `.json` and `.xmi` models as unsupported. `sysml skills --project` is now `sysml skills --local` (`-p`), because `--project` now means the project folder.
+
+VS Code settings: `sysml.libraryPaths` (folders searched for library projects) and `sysml.project.ignoreManifest` (ignore `sysml.toml` and open the folder as before).
+
 ## Development
 
 ```bash

@@ -1,0 +1,43 @@
+/** "SysML: Initialise Project": runs `sysml init` of the bundled binary, the same logic as the CLI (D159, D161). */
+import { execFile } from "node:child_process";
+import * as path from "node:path";
+import * as vscode from "vscode";
+import { registerCommand } from "../command-events.js";
+import { showError, showInfo } from "../ui-messages.js";
+import type { RustClient } from "./index.js";
+import { initArgs } from "./project-options.js";
+
+export function registerProjectCommands(rust: RustClient | undefined): vscode.Disposable {
+  return registerCommand("sysml.initProject", async (arg?: unknown) => {
+    if (!rust) {
+      void showError("Initialise SysML Project needs sysml.core set to rust or compare.");
+      return undefined;
+    }
+    const folders = vscode.workspace.workspaceFolders ?? [];
+    let dir = arg instanceof vscode.Uri ? arg.fsPath : undefined;
+    if (!dir) {
+      if (folders.length === 0) {
+        void showError("Open a folder first.");
+        return undefined;
+      }
+      dir = folders.length === 1 ? folders[0]!.uri.fsPath : (await vscode.window.showQuickPick(folders.map((f) => ({ label: f.name, description: f.uri.fsPath })), { title: "Folder to initialise" }))?.description;
+      if (!dir) return undefined;
+    }
+    const name = await vscode.window.showInputBox({ title: "Project name", value: path.basename(dir), prompt: "The [project].name written to sysml.toml" });
+    if (name === undefined) return undefined;
+    const infer = await vscode.window.showQuickPick(["Include every .sysml file", "Infer [scope].include globs from the existing files"], { title: "Scope" });
+    if (infer === undefined) return undefined;
+    const target = dir;
+    const err = await new Promise<string | undefined>((resolve) => {
+      execFile(rust.command, initArgs(target, name.trim(), infer.startsWith("Infer")), (e, _out, stderr) => resolve(e ? String(stderr || e.message).trim() : undefined));
+    });
+    if (err) {
+      void showError(`sysml init failed: ${err}`);
+      return undefined;
+    }
+    const manifest = vscode.Uri.file(path.join(target, "sysml.toml"));
+    await vscode.window.showTextDocument(manifest);
+    void showInfo(`Initialised the SysML project in ${target}.`);
+    return manifest.toString();
+  });
+}

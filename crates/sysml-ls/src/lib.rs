@@ -142,6 +142,34 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
             roots.extend(uri_to_path(r.as_str()));
         }
     }
+    // Initialization options as the client declares them (design D128); `exclude` is the
+    // `sysml.exclude` setting, `libraryPaths` the library folders, `noProject` ignores manifests.
+    let opts = params.initialization_options.clone().unwrap_or(Value::Null);
+    let strings = |k: &str| -> Vec<String> {
+        opts.get(k)
+            .and_then(Value::as_array)
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let no_project = opts
+        .get("noProject")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let extra_exclude = strings("exclude");
+    let library_paths: Vec<PathBuf> = strings("libraryPaths")
+        .into_iter()
+        .map(PathBuf::from)
+        .collect();
+    // Each folder stands for the project that holds it (nearest `sysml.toml` upward, D163).
+    let roots = if no_project {
+        roots
+    } else {
+        project_roots(&roots)
+    };
     let can_watch = params
         .capabilities
         .workspace
@@ -149,9 +177,14 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
         .and_then(|w| w.did_change_watched_files.as_ref())
         .and_then(|d| d.dynamic_registration)
         .unwrap_or(false);
-    let mut server = Server::new(roots.clone());
+    let mut server = Server::new(
+        roots.clone(),
+        extra_exclude,
+        library_paths,
+        no_project,
+        bundled_dirs(&opts),
+    );
     // Reverse requests and workspace trust as the client declares them (design D128).
-    let opts = params.initialization_options.clone().unwrap_or(Value::Null);
     server.reverse = opts
         .get("reverseRequests")
         .and_then(Value::as_bool)
@@ -190,8 +223,12 @@ fn serve_loop(
     can_watch: bool,
 ) -> Result<i32, BoxError> {
     server.publish(conn, &server.all_keys(), None);
+    server.publish_manifests(conn);
     let (watch_tx, watch_rx) = crossbeam_channel::unbounded::<PathBuf>();
-    let _watcher = start_watcher(roots, watch_tx);
+    let mut watch_roots = roots.to_vec();
+    watch_roots.extend(server.dependency_roots(roots));
+    let mut watcher = start_watcher(&watch_roots, watch_tx.clone());
+    let mut watched_roots = watch_roots;
     let mut pending: BTreeSet<PathBuf> = BTreeSet::new();
     let mut deadline: Option<Instant> = None;
     loop {
@@ -260,6 +297,7 @@ fn serve_loop(
                             }
                         }
                         server.notification(conn, n);
+                        sync_watches(server, roots, &mut watcher, &mut watched_roots, &watch_tx);
                     }
                     Message::Response(resp) => hub.response(server, resp),
                 }
@@ -283,9 +321,39 @@ fn serve_loop(
                 deadline = None;
                 let paths = std::mem::take(&mut pending);
                 server.watched(conn, paths);
+                sync_watches(server, roots, &mut watcher, &mut watched_roots, &watch_tx);
             }
         }
     }
+}
+
+/// Watch the dependency folders outside the workspace that a manifest or lock reload newly
+/// resolved (the folder list at startup is not enough, D161).
+fn sync_watches(
+    server: &Server,
+    roots: &[PathBuf],
+    watcher: &mut Option<notify::RecommendedWatcher>,
+    watched: &mut Vec<PathBuf>,
+    tx: &crossbeam_channel::Sender<PathBuf>,
+) {
+    use notify::Watcher;
+    let new: Vec<PathBuf> = server
+        .dependency_roots(roots)
+        .into_iter()
+        .filter(|d| !watched.contains(d))
+        .collect();
+    if new.is_empty() {
+        return;
+    }
+    match watcher {
+        Some(w) => {
+            for d in &new {
+                let _ = w.watch(d, notify::RecursiveMode::Recursive);
+            }
+        }
+        None => *watcher = start_watcher(&new, tx.clone()),
+    }
+    watched.extend(new);
 }
 
 /// Watch the workspace roots recursively; every changed path is sent on `tx`. `None` when the
@@ -328,12 +396,132 @@ fn excluded(p: &Path) -> bool {
     })
 }
 
+/// The folders the extension ships the bundled projects in (`bundledLibraries`: name to folder).
+/// The core has no path to them (D170), so their text is loaded from here.
+fn bundled_dirs(opts: &Value) -> HashMap<String, PathBuf> {
+    opts.get("bundledLibraries")
+        .and_then(Value::as_object)
+        .map(|o| {
+            o.iter()
+                .filter_map(|(k, v)| v.as_str().map(|d| (k.clone(), PathBuf::from(d))))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Map each opened folder to its project root and drop duplicates (D163). A folder with no
+/// manifest at or above it stays as it is.
+fn project_roots(folders: &[PathBuf]) -> Vec<PathBuf> {
+    let mut out: Vec<PathBuf> = Vec::new();
+    for f in folders {
+        let r = sysml_core::project::find_project_root(f).unwrap_or_else(|| f.clone());
+        if !out.contains(&r) {
+            out.push(r);
+        }
+    }
+    out
+}
+
+/// A path spelled for comparison: `/` separators, and lower case on Windows, where paths (and
+/// document keys, see `key_of_uri`) are case-insensitive and the drive letter's case varies
+/// between client URIs and native watcher events.
+fn path_cmp_key(p: &Path) -> String {
+    let s = p.to_string_lossy().replace('\\', "/");
+    let s = s.trim_end_matches('/').to_string();
+    if cfg!(windows) {
+        s.to_lowercase()
+    } else {
+        s
+    }
+}
+
+fn same_path(a: &Path, b: &Path) -> bool {
+    path_cmp_key(a) == path_cmp_key(b)
+}
+
+/// Whether `p` is `root` or lies under it, compared as `path_cmp_key` spells them.
+fn path_under(p: &Path, root: &Path) -> bool {
+    let (p, r) = (path_cmp_key(p), path_cmp_key(root));
+    p == r || p.strip_prefix(&r).is_some_and(|t| t.starts_with('/'))
+}
+
+/// `sysml.toml` or `sysml.lock`: a change reloads the project scope and dependencies (D161).
+fn is_manifest_path(p: &Path) -> bool {
+    p.file_name()
+        .is_some_and(|n| n == sysml_core::manifest::MANIFEST_FILE || n == "sysml.lock")
+}
+
+/// A loaded project: its manifest and what its dependencies resolved to.
+struct ProjectState {
+    root: PathBuf,
+    project: sysml_core::project::Project,
+    resolution: sysml_core::resolver::Resolution,
+    /// `lock-stale` diagnostics: `sysml.lock` against the fresh resolution (D160, D166).
+    lock_diagnostics: Vec<sysml_core::Diagnostic>,
+}
+
+impl ProjectState {
+    fn scope(&self) -> sysml_core::manifest::Scope {
+        self.project
+            .manifest
+            .as_ref()
+            .map(|m| m.scope.clone())
+            .unwrap_or_default()
+    }
+}
+
+/// `lock-stale` diagnostics of a project: `sysml.lock` against the resolution, hashing the
+/// dependency files as they are on disk now.
+fn lock_diagnostics_of(
+    root: &Path,
+    project: &sysml_core::project::Project,
+    resolution: &sysml_core::resolver::Resolution,
+) -> Vec<sysml_core::Diagnostic> {
+    match &project.manifest {
+        Some(m) => sysml_core::lock::check_lock(
+            m,
+            resolution,
+            sysml_core::lock::read_lock(root).as_ref(),
+            sysml_core::Severity::Warning,
+        ),
+        None => Vec::new(),
+    }
+}
+
+/// The projects among `roots` (those with a `sysml.toml`), with their dependencies resolved.
+fn load_projects(roots: &[PathBuf], library_paths: &[PathBuf]) -> Vec<ProjectState> {
+    roots
+        .iter()
+        .filter_map(|r| {
+            let project = sysml_core::project::load_project(r)?;
+            let resolution = project
+                .manifest
+                .as_ref()
+                .map(|m| sysml_core::resolver::resolve_dependencies(r, m, library_paths))
+                .unwrap_or_default();
+            let lock_diagnostics = lock_diagnostics_of(r, &project, &resolution);
+            Some(ProjectState {
+                root: r.clone(),
+                project,
+                resolution,
+                lock_diagnostics,
+            })
+        })
+        .collect()
+}
+
 fn register_watchers(conn: &Connection) -> Result<(), BoxError> {
     let opts = DidChangeWatchedFilesRegistrationOptions {
-        watchers: vec![FileSystemWatcher {
-            glob_pattern: GlobPattern::String("**/*.{sysml,kerml}".to_string()),
-            kind: None,
-        }],
+        watchers: vec![
+            FileSystemWatcher {
+                glob_pattern: GlobPattern::String("**/*.{sysml,kerml}".to_string()),
+                kind: None,
+            },
+            FileSystemWatcher {
+                glob_pattern: GlobPattern::String("**/sysml.{toml,lock}".to_string()),
+                kind: None,
+            },
+        ],
     };
     let params = RegistrationParams {
         registrations: vec![Registration {
@@ -384,13 +572,28 @@ struct Server {
     dirty: HashSet<String>,
     /// Folders to read again at the given time (files written moments after the folder).
     rescans: Vec<(Instant, PathBuf)>,
+    /// Projects (roots with a `sysml.toml`) and the settings that shape their scope.
+    projects: Vec<ProjectState>,
+    extra_exclude: Vec<String>,
+    library_paths: Vec<PathBuf>,
+    no_project: bool,
+    /// Folder of each bundled project the extension ships, by name.
+    bundled: HashMap<String, PathBuf>,
+    /// Last diagnostics sent per `sysml.toml`.
+    manifest_published: HashMap<PathBuf, Vec<Diagnostic>>,
 }
 
 /// Dependents validated per step of the second pass.
 const PENDING_CHUNK: usize = 8;
 
 impl Server {
-    fn new(roots: Vec<PathBuf>) -> Server {
+    fn new(
+        roots: Vec<PathBuf>,
+        extra_exclude: Vec<String>,
+        library_paths: Vec<PathBuf>,
+        no_project: bool,
+        bundled: HashMap<String, PathBuf>,
+    ) -> Server {
         let cache = match std::env::var_os("SYSML_CACHE_DIR") {
             Some(d) if !d.is_empty() => Some(ParseCache::at(d)),
             _ if std::env::var_os("SYSML_NO_CACHE").is_some() => None,
@@ -414,11 +617,18 @@ impl Server {
             versions: HashMap::new(),
             dirty: HashSet::new(),
             rescans: Vec::new(),
+            projects: if no_project {
+                Vec::new()
+            } else {
+                load_projects(&roots, &library_paths)
+            },
+            extra_exclude,
+            library_paths,
+            no_project,
+            bundled,
+            manifest_published: HashMap::new(),
         };
-        let mut found = Vec::new();
-        for r in &roots {
-            collect(r, &mut found);
-        }
+        let found = s.scope_files();
         let mut files = Vec::new();
         for f in found {
             let Ok(url) = url::Url::from_file_path(&f) else {
@@ -467,6 +677,14 @@ impl Server {
         let mut present: Vec<(String, String)> = Vec::new();
         let mut removed: Vec<(String, String)> = Vec::new();
         for k in &keys {
+            // The sidecar covers the project's own files only (D154): dependency and bundled files are skipped.
+            if self
+                .paths
+                .get(k)
+                .is_some_and(|p| !self.roots.iter().any(|r| path_under(p, r)))
+            {
+                continue;
+            }
             let rel = self.rel_of(k);
             if self.engine.ws.slot_of(k).is_some() && self.engine.text(k).is_some() {
                 present.push((k.clone(), rel));
@@ -594,28 +812,316 @@ impl Server {
         }
     }
 
+    /// Every model file in scope: per project root the files `[scope]` selects plus those of the
+    /// dependencies, per other root every model file (as before manifests existed).
+    fn scope_files(&self) -> Vec<PathBuf> {
+        let mut found = Vec::new();
+        for r in &self.roots {
+            match self.projects.iter().find(|p| &p.root == r) {
+                Some(p) => {
+                    let scope = p.scope();
+                    found.extend(sysml_core::project::collect_project_files(
+                        r,
+                        &scope,
+                        &self.extra_exclude,
+                    ));
+                    for pkg in &p.resolution.packages {
+                        if pkg.root.is_none()
+                            && pkg.source == sysml_core::resolver::PackageSource::Bundled
+                        {
+                            if let Some(dir) = self.bundled.get(&pkg.name) {
+                                found.extend(sysml_core::project::collect_project_files(
+                                    dir,
+                                    &Default::default(),
+                                    &[],
+                                ));
+                            }
+                        }
+                        if let Some(dir) = &pkg.root {
+                            let scope = pkg
+                                .manifest
+                                .as_ref()
+                                .map(|m| m.scope.clone())
+                                .unwrap_or_default();
+                            found.extend(sysml_core::project::collect_project_files(
+                                dir,
+                                &scope,
+                                &[],
+                            ));
+                        }
+                    }
+                }
+                None => collect(r, &mut found),
+            }
+        }
+        found.sort();
+        found.dedup();
+        found
+    }
+
+    /// Split model files into the project's own and its dependencies' (files outside every root:
+    /// bundled and outside path or library folders), so tools resolve names in dependencies but
+    /// never edit them or give them IDs. A bundled dependency the client gave no folder for is
+    /// added from the text built into the core, as the headless CLI does.
+    pub(crate) fn split_dependencies(
+        &self,
+        files: Vec<sysml_core::edit::SourceFile>,
+    ) -> (
+        Vec<sysml_core::edit::SourceFile>,
+        Vec<sysml_core::edit::SourceFile>,
+    ) {
+        let (deps, own): (Vec<_>, Vec<_>) = files.into_iter().partition(|f| {
+            !self.roots.is_empty()
+                && url::Url::parse(&f.uri)
+                    .ok()
+                    .and_then(|u| u.to_file_path().ok())
+                    .is_some_and(|p| !self.roots.iter().any(|r| path_under(&p, r)))
+        });
+        let mut deps = deps;
+        let mut seen = HashSet::new();
+        for p in &self.projects {
+            for pkg in &p.resolution.packages {
+                if pkg.root.is_none()
+                    && pkg.source == sysml_core::resolver::PackageSource::Bundled
+                    && !self.bundled.contains_key(&pkg.name)
+                    && seen.insert(pkg.name.clone())
+                {
+                    for (file, text) in sysml_core::dependencies::bundled_files(&pkg.name) {
+                        deps.push(sysml_core::edit::SourceFile {
+                            uri: format!(
+                                "{}{}/{file}",
+                                sysml_core::dependencies::BUNDLED_URI_PREFIX,
+                                pkg.name
+                            ),
+                            file: format!("{}/{file}", pkg.name),
+                            text: text.to_string(),
+                        });
+                    }
+                }
+            }
+        }
+        (own, deps)
+    }
+
+    /// Whether `p` lies in the folder of a path or library dependency of some project.
+    fn in_dependency(&self, p: &Path) -> bool {
+        self.projects.iter().any(|ps| {
+            ps.resolution
+                .packages
+                .iter()
+                .any(|pkg| pkg.root.as_deref().is_some_and(|r| path_under(p, r)))
+        })
+    }
+
+    /// A file inside a dependency changed: its hash may differ from the lock, so the
+    /// `lock-stale` diagnostics are computed again and published when they changed.
+    fn refresh_lock(&mut self, conn: &Connection) {
+        for ps in &mut self.projects {
+            ps.lock_diagnostics = lock_diagnostics_of(&ps.root, &ps.project, &ps.resolution);
+        }
+        self.publish_manifests(conn);
+    }
+
+    /// Roots of the dependencies that lie outside `roots` (watched for changes too).
+    fn dependency_roots(&self, roots: &[PathBuf]) -> Vec<PathBuf> {
+        let mut out: Vec<PathBuf> = Vec::new();
+        for p in &self.projects {
+            for pkg in &p.resolution.packages {
+                if let Some(d) = &pkg.root {
+                    if !roots.iter().any(|r| d.starts_with(r)) && !out.contains(d) {
+                        out.push(d.clone());
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// Whether the model file `p` belongs to the model: a file under a project root or one of its
+    /// dependencies must be in that project's scope (a nested project's file belongs to that
+    /// project only, D152); a file under a root with no manifest always is.
+    fn file_allowed(&self, p: &Path) -> bool {
+        if self.no_project {
+            return true;
+        }
+        let Some(m) = p.parent().and_then(sysml_core::project::find_project_root) else {
+            return true;
+        };
+        let scope_of = |scope: &sysml_core::manifest::Scope, extra: &[String]| {
+            p.strip_prefix(&m).ok().is_some_and(|rel| {
+                sysml_core::project::in_scope(
+                    scope,
+                    extra,
+                    &rel.to_string_lossy().replace('\\', "/"),
+                )
+            })
+        };
+        if let Some(ps) = self.projects.iter().find(|ps| same_path(&ps.root, &m)) {
+            return scope_of(&ps.scope(), &self.extra_exclude);
+        }
+        for ps in &self.projects {
+            for pkg in &ps.resolution.packages {
+                if pkg.root.as_deref().is_some_and(|r| same_path(r, &m)) {
+                    let scope = pkg
+                        .manifest
+                        .as_ref()
+                        .map(|mf| mf.scope.clone())
+                        .unwrap_or_default();
+                    return scope_of(&scope, &[]);
+                }
+            }
+        }
+        // A nested project inside a folder with no manifest: today's behaviour.
+        self.roots
+            .iter()
+            .any(|r| path_under(p, r) && !self.projects.iter().any(|ps| same_path(&ps.root, r)))
+    }
+
+    /// Load one model file from disk into the model.
+    fn add_file(&mut self, f: PathBuf, changed: &mut Vec<String>, affected: &mut Vec<String>) {
+        let Ok(url) = url::Url::from_file_path(&f) else {
+            return;
+        };
+        let Some(key) = key_of_uri(url.as_str()) else {
+            return;
+        };
+        if let Ok(u) = Uri::from_str(url.as_str()) {
+            self.client_uri.entry(key.clone()).or_insert(u);
+        }
+        self.paths.insert(key.clone(), f);
+        let before = self.engine.text(&key).map(str::to_string);
+        let a = self.reload_disk(&key);
+        self.touch.insert(key.clone());
+        // A new file, or new text, changes the model even when nothing refers to it.
+        if !a.is_empty() || before.as_deref() != self.engine.text(&key) {
+            changed.push(key);
+            affected.extend(a);
+        }
+    }
+
     /// Load the model files under a folder from disk.
     fn scan_dir(&mut self, dir: &Path, changed: &mut Vec<String>, affected: &mut Vec<String>) {
         let mut found = Vec::new();
         collect(dir, &mut found);
         for f in found {
-            let Ok(url) = url::Url::from_file_path(&f) else {
-                continue;
-            };
-            let Some(key) = key_of_uri(url.as_str()) else {
-                continue;
-            };
-            if let Ok(u) = Uri::from_str(url.as_str()) {
-                self.client_uri.entry(key.clone()).or_insert(u);
+            if self.file_allowed(&f) {
+                self.add_file(f, changed, affected);
             }
-            self.paths.insert(key.clone(), f);
-            let before = self.engine.text(&key).map(str::to_string);
-            let a = self.reload_disk(&key);
-            self.touch.insert(key.clone());
-            // A new file, or new text, changes the model even when nothing refers to it.
-            if !a.is_empty() || before.as_deref() != self.engine.text(&key) {
-                changed.push(key);
-                affected.extend(a);
+        }
+    }
+
+    /// `sysml.toml` or `sysml.lock` changed: read the projects again, drop the documents that
+    /// left the scope, load those that entered it, and publish the manifest diagnostics (D161).
+    fn reload_projects(
+        &mut self,
+        conn: &Connection,
+        changed: &mut Vec<String>,
+        affected: &mut Vec<String>,
+    ) {
+        if self.no_project {
+            return;
+        }
+        self.projects = load_projects(&self.roots, &self.library_paths);
+        let wanted = self.scope_files();
+        let want: HashSet<String> = wanted.iter().map(|p| path_cmp_key(p)).collect();
+        let gone: Vec<String> = self
+            .paths
+            .iter()
+            .filter(|(k, p)| {
+                !want.contains(&path_cmp_key(p))
+                    && !self.open.contains(*k)
+                    && self.engine.text(k).is_some()
+                    && !self.roots_without_manifest_hold(p)
+            })
+            .map(|(k, _)| k.clone())
+            .collect();
+        for key in gone {
+            affected.extend(self.engine.remove(&key));
+            changed.push(key.clone());
+            self.forget_if_gone(conn, &key);
+        }
+        // Only files that are not loaded yet: those whose scope status did not change keep their model.
+        let loaded: HashSet<String> = self
+            .paths
+            .iter()
+            .filter(|(k, _)| self.engine.text(k).is_some())
+            .map(|(_, p)| path_cmp_key(p))
+            .collect();
+        for f in wanted {
+            if !loaded.contains(&path_cmp_key(&f)) {
+                self.add_file(f, changed, affected);
+            }
+        }
+        self.publish_manifests(conn);
+    }
+
+    /// Whether `p` lies under a root that has no manifest (its files are not scope-filtered).
+    fn roots_without_manifest_hold(&self, p: &Path) -> bool {
+        self.roots
+            .iter()
+            .any(|r| path_under(p, r) && !self.projects.iter().any(|ps| same_path(&ps.root, r)))
+    }
+
+    /// Publish the manifest and dependency diagnostics on each `sysml.toml` (D156).
+    fn publish_manifests(&mut self, conn: &Connection) {
+        let mut now: HashMap<PathBuf, Vec<Diagnostic>> = HashMap::new();
+        for p in &self.projects {
+            let diags = p
+                .project
+                .diagnostics
+                .iter()
+                .chain(&p.resolution.diagnostics)
+                .chain(&p.lock_diagnostics)
+                .map(|d| Diagnostic {
+                    range: Range::new(
+                        Position::new(d.start.line, d.start.character),
+                        Position::new(d.end.line, d.end.character),
+                    ),
+                    severity: Some(match d.severity {
+                        sysml_core::Severity::Error => DiagnosticSeverity::ERROR,
+                        sysml_core::Severity::Warning => DiagnosticSeverity::WARNING,
+                        sysml_core::Severity::Information => DiagnosticSeverity::INFORMATION,
+                        sysml_core::Severity::Hint => DiagnosticSeverity::HINT,
+                    }),
+                    code: Some(NumberOrString::String(d.code.clone())),
+                    source: Some("sysml".to_string()),
+                    message: d.message.clone(),
+                    ..Default::default()
+                })
+                .collect();
+            now.insert(p.root.join(sysml_core::manifest::MANIFEST_FILE), diags);
+        }
+        let mut targets: Vec<PathBuf> = now.keys().cloned().collect();
+        targets.extend(self.manifest_published.keys().cloned());
+        targets.sort();
+        targets.dedup();
+        for path in targets {
+            let diags = now.remove(&path).unwrap_or_default();
+            let unchanged = match self.manifest_published.get(&path) {
+                Some(prev) => *prev == diags,
+                None => diags.is_empty(),
+            };
+            if unchanged {
+                continue;
+            }
+            if let Some(uri) = url::Url::from_file_path(&path)
+                .ok()
+                .and_then(|u| Uri::from_str(u.as_str()).ok())
+            {
+                let params = PublishDiagnosticsParams {
+                    uri,
+                    diagnostics: diags.clone(),
+                    version: None,
+                };
+                let _ = conn.sender.send(Message::Notification(Notification::new(
+                    PublishDiagnostics::METHOD.to_string(),
+                    params,
+                )));
+            }
+            if diags.is_empty() {
+                self.manifest_published.remove(&path);
+            } else {
+                self.manifest_published.insert(path, diags);
             }
         }
     }
@@ -668,9 +1174,19 @@ impl Server {
     fn watched(&mut self, conn: &Connection, paths: BTreeSet<PathBuf>) {
         let mut changed = Vec::new();
         let mut affected = Vec::new();
+        let mut dep_touched = false;
         for p in paths {
+            if is_manifest_path(&p) {
+                self.reload_projects(conn, &mut changed, &mut affected);
+                dep_touched = false;
+                continue;
+            }
+            dep_touched |= self.in_dependency(&p);
             if !watched_file(&p) {
                 self.folder_event(&p, &mut changed, &mut affected);
+                continue;
+            }
+            if !self.file_allowed(&p) {
                 continue;
             }
             let Ok(url) = url::Url::from_file_path(&p) else {
@@ -694,6 +1210,9 @@ impl Server {
             self.forget_if_gone(conn, &key);
         }
         self.finish(conn, changed, affected);
+        if dep_touched {
+            self.refresh_lock(conn);
+        }
     }
 
     /// Publish the diagnostics of the edited documents at once and announce the change; the
@@ -806,8 +1325,10 @@ impl Server {
             .into_iter()
             .map(|(uri, text)| sysml_core::edit::LoadedDiagram::new(uri, text))
             .collect();
-        let project =
-            sysml_core::edit::Project::new(&files, self.ids.sidecar()).with_diagrams(diagrams);
+        let (files, deps) = self.split_dependencies(files);
+        let project = sysml_core::edit::Project::new(&files, self.ids.sidecar())
+            .with_dependencies(deps)
+            .with_diagrams(diagrams);
         let ctx = sysml_core::tools::ToolContext {
             project: &project,
             trusted,
@@ -955,6 +1476,39 @@ impl Server {
             (key, off)
         };
         match method {
+            // The projects and the folders of their dependencies; the extension treats those folders as
+            // read-only library content (D161).
+            "sysml/projects" => {
+                let projects: Vec<Value> = self
+                    .projects
+                    .iter()
+                    .map(|p| {
+                        let deps: Vec<Value> = p
+                            .resolution
+                            .packages
+                            .iter()
+                            .map(|d| {
+                                let folder = d
+                                    .root
+                                    .clone()
+                                    .or_else(|| self.bundled.get(&d.name).cloned());
+                                serde_json::json!({
+                                    "name": d.name,
+                                    "version": d.version,
+                                    "source": format!("{:?}", d.source).to_lowercase(),
+                                    "root": folder.map(|f| f.to_string_lossy().to_string()),
+                                })
+                            })
+                            .collect();
+                        serde_json::json!({
+                            "root": p.root.to_string_lossy(),
+                            "name": p.project.manifest.as_ref().map(|m| m.project.name.clone()),
+                            "dependencies": deps,
+                        })
+                    })
+                    .collect();
+                Ok(serde_json::json!({ "projects": projects }))
+            }
             "model/documents" => {
                 let uri_of = |k: &str| {
                     self.lsp_uri(k)
@@ -1213,6 +1767,7 @@ impl Server {
     fn notification(&mut self, conn: &Connection, n: Notification) {
         let mut changed = Vec::new();
         let mut affected = Vec::new();
+        let mut dep_touched = false;
         match n.method.as_str() {
             "sysml/trust" => {
                 self.client_trust = n.params.get("trusted").and_then(Value::as_bool);
@@ -1291,6 +1846,14 @@ impl Server {
                 {
                     for ev in p.changes {
                         if let Some(path) = uri_to_path(ev.uri.as_str()) {
+                            if is_manifest_path(&path) {
+                                self.reload_projects(conn, &mut changed, &mut affected);
+                                continue;
+                            }
+                            dep_touched |= self.in_dependency(&path);
+                            if watched_file(&path) && !self.file_allowed(&path) {
+                                continue;
+                            }
                             if !watched_file(&path) {
                                 if watched_dir_path(&path) {
                                     self.folder_event(&path, &mut changed, &mut affected);
@@ -1326,6 +1889,9 @@ impl Server {
             _ => return,
         }
         self.finish(conn, changed, affected);
+        if dep_touched {
+            self.refresh_lock(conn);
+        }
     }
 
     /// Validate `keys` and publish those whose diagnostics changed, then announce the change
@@ -1515,6 +2081,26 @@ fn canonical(uri: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn path_comparison() {
+        use std::path::Path;
+        assert!(super::path_under(
+            Path::new("/a/b/c.sysml"),
+            Path::new("/a/b")
+        ));
+        assert!(super::path_under(Path::new("/a/b"), Path::new("/a/b/")));
+        assert!(!super::path_under(
+            Path::new("/a/bc/x.sysml"),
+            Path::new("/a/b")
+        ));
+        assert!(super::same_path(Path::new("/a/b/"), Path::new("/a/b")));
+        assert_eq!(
+            super::path_cmp_key(Path::new("C:\\M\\x.sysml"))
+                == super::path_cmp_key(Path::new("c:/m/x.sysml")),
+            cfg!(windows)
+        );
+    }
+
     #[test]
     fn markdown_escaping() {
         assert!(super::fenced("a ``` b").starts_with("````sysml"));

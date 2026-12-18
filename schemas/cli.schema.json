@@ -68,7 +68,7 @@
       "properties": {
         "schemaVersion": { "$ref": "#/$defs/SchemaVersion" },
         "cliVersion": { "type": "string" },
-        "command": { "enum": ["parse", "validate", "check", "apply", "create", "format", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "server", "mcp", "skills"] },
+        "command": { "enum": ["parse", "validate", "check", "apply", "create", "format", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "server", "mcp", "skills", "init", "add", "remove", "lock", "sync", "tree", "export", "import", "project"] },
         "ok": { "type": "boolean" },
         "exitCode": { "$ref": "#/$defs/ExitCodes" },
         "data": { "type": "object" },
@@ -80,7 +80,7 @@
       ]
     },
     "Commands": {
-      "description": "Arguments and flags. Common flags on every command: --format text|json (default text), --workspace DIR (default cwd), -q/--quiet, -h/--help (ends with two or three described examples, Azure CLI style). Commands that reach a running server (query, create, rename, delete, set, relate, tool, apply, validate, mcp) also accept --pid PID, --prefer-dev and the environment variable SYSML_SERVER_PID (D137); with no server they run headless on disk (D136). -V/--version prints the version.",
+      "description": "Arguments and flags. Common flags on every command: --format text|json (default text), --project DIR (alias --workspace; default: the nearest folder with a sysml.toml at or above the cwd, else the cwd), --no-project, --library-path DIR..., -q/--quiet, -h/--help (ends with two or three described examples, Azure CLI style). Commands that reach a running server (query, create, rename, delete, set, relate, tool, apply, validate, mcp) also accept --pid PID, --prefer-dev and the environment variable SYSML_SERVER_PID (D137); with no server they run headless on disk (D136). -V/--version prints the version.",
       "type": "object",
       "properties": {
         "parse": { "const": "sysml parse [FILE...] [--tree] [--no-libraries]" },
@@ -99,7 +99,16 @@
         "diagram": { "const": "sysml diagram migrate FILE..." },
         "server": { "const": "sysml server [--stdio | --socket PATH | status] [--log-level LEVEL]" },
         "mcp": { "const": "sysml mcp [install | status] [--pid PID | --prefer-dev]" },
-        "skills": { "const": "sysml skills [-p | -d DIR] [-f] [-n]" }
+        "skills": { "const": "sysml skills [-p | -d DIR] [-f] [-n]" },
+        "init": { "const": "sysml init [DIR] [--name NAME] [--lib] [--from-folder]" },
+        "add": { "const": "sysml add DEP [--path DIR] [--version RANGE]" },
+        "remove": { "const": "sysml remove DEP" },
+        "lock": { "const": "sysml lock [--locked] [--frozen]" },
+        "sync": { "const": "sysml sync [--locked] [--frozen]" },
+        "tree": { "const": "sysml tree" },
+        "export": { "const": "sysml export --kpar [-o FILE] [--with-diagrams] [--no-checksum]" },
+        "import": { "const": "sysml import FILE.kpar [-d DIR]" },
+        "project": { "const": "sysml project check" }
       }
     },
     "HelpExample": {
@@ -127,6 +136,16 @@
         "format": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Format every file in place", "command": "sysml format --write"}, {"description": "Check formatting in CI without writing", "command": "sysml format --check --format json"}, {"description": "Format two files", "command": "sysml format model/vehicle.sysml model/engine.sysml --write"}] },
         "index": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Build or refresh the element index and stable IDs", "command": "sysml index"}, {"description": "List ambiguous ID matches as JSON, for CI", "command": "sysml index --check --format json"}, {"description": "Mint all IDs again from the current text", "command": "sysml index --rebuild-ids"}] },
         "query": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Find elements by name pattern", "command": "sysml query --name 'Engine*'"}, {"description": "List the first 10 part usages as JSON", "command": "sysml query --kind PartUsage --limit 10 --format json"}, {"description": "Look up one element by qualified name", "command": "sysml query --qualified-name Vehicle::engine --format json"}] },
+        "init": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Create sysml.toml and a starter model in the current folder", "command": "sysml init"}, {"description": "Create a library project with a chosen name in a new folder", "command": "sysml init libs/vehicle-lib --name vehicle-lib --lib"}, {"description": "Adopt a folder that already holds .sysml files and print the result as JSON", "command": "sysml init --from-folder --format json"}] },
+        "add": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Add a bundled project; the range is written from the version found", "command": "sysml add dodaf"}, {"description": "Add a dependency on a project folder next to this one", "command": "sysml add vehicle-lib --path ../vehicle-lib"}, {"description": "Add with an explicit range and print the result as JSON", "command": "sysml add nasa-se --version '^1.0.0' --format json"}] },
+        "remove": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Remove a dependency and update sysml.lock", "command": "sysml remove dodaf"}, {"description": "Remove it and print the result as JSON", "command": "sysml remove dodaf --format json"}] },
+        "lock": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Resolve the dependencies and write sysml.lock", "command": "sysml lock"}, {"description": "Fail in CI when sysml.lock would change", "command": "sysml lock --locked --format json"}, {"description": "Fail when anything would be resolved that is not in sysml.lock", "command": "sysml lock --frozen"}] },
+        "sync": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Resolve, verify and write sysml.lock (no cache is filled)", "command": "sysml sync"}, {"description": "Fail in CI when sysml.lock is out of date", "command": "sysml sync --locked --format json"}] },
+        "tree": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Print the resolved dependency tree", "command": "sysml tree"}, {"description": "Print it as JSON", "command": "sysml tree --format json"}] },
+        "export": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Write NAME-VERSION.kpar with .project.json, .meta.json and the model files", "command": "sysml export --kpar"}, {"description": "Write to a chosen file and include diagrams and .sysml/ids.json", "command": "sysml export --kpar -o dist/app.kpar --with-diagrams"}, {"description": "Leave the SHA-256 checksums out and print the entries as JSON", "command": "sysml export --kpar --no-checksum --format json"}] },
+        "import": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Create ./NAME from an archive (refuses a folder that is not empty)", "command": "sysml import app-0.1.0.kpar"}, {"description": "Import into a chosen new folder and print the report as JSON", "command": "sysml import app-0.1.0.kpar -d restored --format json"}] },
+        "project": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Validate the manifest, the dependencies and sysml.lock", "command": "sysml project check"}, {"description": "Print the problems as JSON", "command": "sysml project check --format json"}] },
+        "project check": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Validate the manifest, the dependencies and sysml.lock", "command": "sysml project check"}, {"description": "Print the problems as JSON for CI", "command": "sysml project check --format json"}] },
         "diagram migrate": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Migrate one diagram to version 2", "command": "sysml diagram migrate diagrams/vehicle.sysmld"}, {"description": "Migrate several diagrams and report unresolved references as JSON", "command": "sysml diagram migrate diagrams/a.sysmld diagrams/b.sysmld --format json"}, {"description": "Migrate a diagram of another workspace", "command": "sysml diagram migrate diagrams/vehicle.sysmld --workspace ../other-model"}] },
         "server": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Start the language server on stdio, as an editor does", "command": "sysml server --stdio"}, {"description": "Start the server on a local socket with debug logging", "command": "sysml server --socket .sysml/server.sock --log-level debug"}, {"description": "Print the socket and pid of the running server as JSON", "command": "sysml server status --format json"}] },
         "server status": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "List every live server of the workspace", "command": "sysml server status"}, {"description": "List them as JSON, with pid, versions and dev-host flag", "command": "sysml server status --format json"}] },

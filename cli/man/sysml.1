@@ -13,11 +13,20 @@ sysml \- command line tool for the SysML Editor
 .BR \-V " | " \-\-version
 .SH DESCRIPTION
 .B sysml
-installs the Claude agent skills that ship with the SysML Editor VS Code extension.
+installs the Claude agent skills that ship with the SysML Editor VS Code extension, checks and edits models, manages sysml.toml projects and exchanges .kpar archives.
 .SH COMMANDS
 .TP
 .B skills
 Install the skills sysml-modeling, sysml-dodaf, sysml-tutor and sysml-ui-testing.
+.TP
+.B init, add, remove, lock, sync, tree
+Create and maintain the sysml.toml project manifest and sysml.lock.
+.TP
+.B project check
+Validate sysml.toml, the dependencies and sysml.lock.
+.TP
+.B export, import
+Write or read a KerML project archive (.kpar).
 .TP
 .B mcp
 Run the stdio MCP bridge, or register it with Claude Code (mcp install, mcp status).
@@ -36,7 +45,7 @@ Copies the skills into a Claude skills folder. A skill that is already installed
 .B \-f
 is given.
 .TP
-.BR \-p ", " \-\-project
+.BR \-p ", " \-\-local
 Install into ./.claude/skills instead of ~/.claude/skills.
 .TP
 .BR \-d ", " \-\-dir =\fIDIR\fR
@@ -62,9 +71,59 @@ sysml skills                       Install for your user
 sysml skills \-p                    Install into the current project
 sysml skills \-pf                   Project install, overwriting changed skills
 sysml skills \-n \-v                 Show what would happen
+sysml init \-\-name app             Create sysml.toml
+sysml add dodaf                    Add a bundled dependency
+sysml lock \-\-locked               Fail if sysml.lock would change
+sysml export \-\-kpar               Write NAME\-VERSION.kpar
 sysml skills \-d ~/work/skills      Install into a custom folder
 sysml skills \-\-dir=./skills \-v     Same, with the long option
 .fi
+.SS Project options
+These options are accepted by every command.
+.TP
+.BI \-\-project " DIR"
+Project folder (alias
+.BR \-\-workspace ).
+Default: the nearest folder with a sysml.toml at or above the current directory, else the current directory.
+.TP
+.B \-\-no\-project
+Ignore sysml.toml and use the folder as given.
+.TP
+.BI \-\-library\-path " DIR"
+Library folder searched for dependencies (repeatable); each subfolder with a sysml.toml is a library.
+.SS sysml init [DIR] [\-\-name NAME] [\-\-lib] [\-\-from\-folder]
+Create sysml.toml and a starter model.sysml.
+.B \-\-from\-folder
+infers [scope].include from the existing .sysml and .kerml files. Refuses to overwrite.
+.SS sysml add DEP [\-\-path DIR] [\-\-version RANGE]
+.br
+.B sysml remove
+.I DEP
+.PP
+Edit [dependencies] in sysml.toml (comments and formatting are kept) and update sysml.lock. A dependency comes from a path, a library folder or a bundled project (dodaf, nasa-se). The version range uses Cargo syntax; the default is ^ the version found.
+.SS sysml lock [\-\-locked | \-\-frozen]
+.br
+.B sysml sync
+.RB [ \-\-locked | \-\-frozen ]
+.PP
+Resolve the dependencies and write sysml.lock (SHA-256 hash per package). sync also verifies; no cache is filled.
+.B \-\-locked
+fails instead of changing sysml.lock;
+.B \-\-frozen
+is the same and also resolves nothing that is not in sysml.lock.
+.SS sysml tree
+.br
+.B sysml project check
+.PP
+Print the resolved dependency tree; validate the manifest, dependencies and lock.
+.SS sysml export \-\-kpar [\-o FILE] [\-\-with\-diagrams] [\-\-no\-checksum]
+Write a .kpar archive (.project.json, .meta.json and the model files); default NAME\-VERSION.kpar in the project folder.
+.B \-\-with\-diagrams
+adds .sysmld files and .sysml/ids.json;
+.B \-\-no\-checksum
+leaves SHA\-256 checksums out of .meta.json.
+.SS sysml import FILE.kpar [\-d DIR]
+Unpack a .kpar into a new, empty folder and write sysml.toml from .project.json. Only .sysml and .kerml models are read; .json and .xmi are reported unsupported.
 .SS sysml mcp [\-\-workspace dir]
 .br
 .B sysml mcp install

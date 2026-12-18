@@ -31,6 +31,8 @@ export class VsCodeModelHost implements ModelHost {
   service?: ModelService;
   /** With `sysml.core` rust: the server's edit planner (`model/plan`); the plans it returns are applied by `applyAndSave`. */
   planner?: ServerPlanner;
+  /** Folders of the dependencies of the open `sysml.toml` projects: read-only like library folders (D161). */
+  dependencyFolders?: () => string[];
   /** With `sysml.core` rust: the server's text of a document (the client's mirror of its model). */
   serverText?: (uri: string) => string | undefined;
   planText(uri: string): string | undefined {
@@ -161,7 +163,10 @@ export class VsCodeModelHost implements ModelHost {
 
   libraryFolders(): string[] {
     const roots = (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, uri: uriKey(f.uri) }));
-    return libraryFolderUris(vscode.workspace.getConfiguration("sysml").get<string[]>("libraries.folders", []), roots);
+    const configured = libraryFolderUris(vscode.workspace.getConfiguration("sysml").get<string[]>("libraries.folders", []), roots);
+    // Dependencies of `sysml.toml` projects are library content too (D161).
+    const deps = (this.dependencyFolders?.() ?? []).map((p) => uriKey(vscode.Uri.file(p)));
+    return [...configured, ...deps];
   }
 
   /** Only on the write path (it touches the disk): symlinks and `..` resolved, a link inside a folder must not lead out of it. */

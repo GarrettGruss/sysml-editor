@@ -1,0 +1,7 @@
+[project]
+name = "emergency-dispatch"
+version = "0.1.0"
+
+[dependencies]
+dodaf = "^2.2.0"
+# Add dependencies with `sysml add NAME`.
