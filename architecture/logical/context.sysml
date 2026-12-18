@@ -63,7 +63,7 @@ package SysMLEditorSystemContext {
         doc /* The system of interest with its actors and external systems. Context diagram root. */
         part editor : SysMLEditor;
         part modeler : Modeler;
-        part agent : AiAgent;
+        part aiAgent : AiAgent;
         part ci : CiPipeline;
         part maintainer : Maintainer;
         part vscode : VsCode;
@@ -75,9 +75,9 @@ package SysMLEditorSystemContext {
         interface sysMLEditorToVsCode : SysMLEditorToVsCode
             connect editor.vscodeApi to vscode.api;
         interface aiAgentToSysMLEditor : AiAgentToSysMLEditor
-            connect agent.mcp to editor.mcpStdio;
+            connect aiAgent.mcp to editor.mcpStdio;
         interface aiAgentToSysMLEditorCli : AiAgentToSysMLEditorCli
-            connect agent.shell to editor.cliInvocation;
+            connect aiAgent.shell to editor.cliInvocation;
         interface ciPipelineToSysMLEditor : CiPipelineToSysMLEditor
             connect ci.shell to editor.cliInvocation;
         interface sysMLEditorToWorkspaceFiles : SysMLEditorToWorkspaceFiles
