@@ -16,6 +16,17 @@ fn glob(pat: &[char], s: &[char]) -> bool {
     }
 }
 
+/// SysML metamodel names for statements, mapped to the element kinds this tool reports.
+fn alias(k: &str) -> String {
+    match k {
+        "satisfyrequirementusage" => "satisfyusage",
+        "performactionusage" => "performusage",
+        "connectorasusage" | "connectorasusageusage" => "connectusage",
+        other => other,
+    }
+    .to_string()
+}
+
 fn norm(s: &str) -> String {
     s.chars()
         .filter(|c| !c.is_whitespace())
@@ -44,13 +55,21 @@ pub fn run(
         }
     };
     let pat: Option<Vec<char>> = name.map(|n| n.chars().collect());
-    let want_kind = kind.map(norm);
+    let want_kind = kind.map(|k| alias(&norm(k)));
     let mut matches: Vec<Value> = Vec::new();
     let mut total = 0;
     for (di, d) in h.project.docs.iter().enumerate() {
         for (ei, e) in d.tree.elements.iter().enumerate() {
-            let Some(eq) = &e.qualified_name else {
-                continue;
+            // Unnamed statements (`satisfy`, `perform`, `connect`) are found by kind alone.
+            let unnamed_ok = e.qualified_name.is_none()
+                && want_kind.is_some()
+                && id.is_none()
+                && qn.is_none()
+                && pat.is_none();
+            let eq = match &e.qualified_name {
+                Some(q) => q.as_str(),
+                None if unnamed_ok => "",
+                None => continue,
             };
             if let Some(i) = id {
                 if d.ids.get(ei).map(String::as_str) != Some(i) {
@@ -76,7 +95,7 @@ pub fn run(
             }
             total += 1;
             if matches.len() < limit {
-                if let Some(v) = headless::element_json(&h, di, ei) {
+                if let Some(v) = headless::element_json_any(&h, di, ei) {
                     matches.push(v);
                 }
             }

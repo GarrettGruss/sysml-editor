@@ -237,3 +237,85 @@ fn dense_mutual_recursive_imports_resolve_fast() {
     assert_eq!(m.len(), 1, "{m:?}");
     assert!(secs < 1.0, "took {secs:.2} s");
 }
+
+const ENDS_MODEL: &str = "package P {
+  part def Core;
+  requirement def R1;
+  part def Pt { port p; }
+  part sys : Core {
+    part a : Pt;
+    part c : Pt;
+    action act;
+    action act2;
+    CHECK
+  }
+}";
+
+fn unresolved_with(stmt: &str) -> Vec<String> {
+    let src = ENDS_MODEL.replace("CHECK", stmt);
+    diagnostics(&src)
+        .into_iter()
+        .filter(|d| d.code == "unresolved-name")
+        .map(|d| d.message)
+        .collect()
+}
+
+#[test]
+fn relationship_ends_resolve_like_types() {
+    let ok = [
+        "satisfy R1 by sys;",
+        "connect a.p to c.p;",
+        "bind a.p = c.p;",
+        "perform act;",
+        "flow from a.p to c.p;",
+        "succession first act then act2;",
+        "first act then act2;",
+        "connection k connect (e1 ::> a.p, e2 ::> c.p) { flow e1 to e2; }",
+        "connection k connect e1 references a.p to e2 references c.p;",
+        "first start then act;",
+    ];
+    for s in ok {
+        assert_eq!(unresolved_with(s), Vec::<String>::new(), "{s}");
+    }
+}
+
+#[test]
+fn unresolved_relationship_ends_warn_per_kind() {
+    let bad = [
+        ("satisfy Nope::R by sys;", "Nope::R"),
+        ("satisfy R1 by Nope::core::parser;", "Nope::core::parser"),
+        ("connect a.p to c.nope;", "c.nope"),
+        ("connect a.zz to c.p;", "a.zz"),
+        ("connect x.p to c.p;", "x"),
+        ("bind a.p = c.zz;", "c.zz"),
+        ("perform Nope::act;", "Nope::act"),
+        ("flow from a.p to c.bad;", "c.bad"),
+        ("flow of Nope3 from a.p to c.p;", "Nope3"),
+        ("succession first Nope4 then act;", "Nope4"),
+        ("first act then Nope5;", "Nope5"),
+        ("interface i connect a.p to c.nope;", "c.nope"),
+        ("allocate Nope1 to act;", "Nope1"),
+        ("dependency from Nope6 to act;", "Nope6"),
+    ];
+    for (s, name) in bad {
+        let m = unresolved_with(s);
+        assert_eq!(m.len(), 1, "{s}: {m:?}");
+        assert!(m[0].contains(name), "{s}: {m:?}");
+    }
+}
+
+#[test]
+fn names_that_only_look_like_keywords_are_not_flagged() {
+    // A name starting with `references` is a name, not the `references` keyword; a payload
+    // name followed by a trigger (`accept sig after ...`) declares the payload.
+    let src = "package P {
+  package Q { action referencesAfterDelete; action caller; }
+  dependency d from Q::caller to Q::referencesAfterDelete;
+  action a { first start; then accept sig after 10[SI::s]; }
+}";
+    let m: Vec<_> = diagnostics(src)
+        .into_iter()
+        .filter(|d| d.code == "unresolved-name")
+        .collect();
+    assert!(m.is_empty(), "{m:?}");
+}
