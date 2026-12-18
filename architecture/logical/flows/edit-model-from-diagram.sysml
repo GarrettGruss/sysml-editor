@@ -89,7 +89,7 @@ package FlowEditModelFromDiagram {
         first diagramHost.stepRefresh then layout.stepLayout;
         first layout.stepLayout then renderer.stepDraw;
 
-        /* Sequence view. Wire names: postMessage model, request model/plan, WorkspaceEdit (workspace.applyEdit), document.save, textDocument/didChange and didSave, publishDiagnostics, notification model/changed, request model/documents, postMessage render. */
+        /* Sequence view. Wire names: postMessage model, request model/plan, WorkspaceEdit (workspace.applyEdit), document.save, textDocument/didChange and didSave, publishDiagnostics, notification model/changed, request model/documents, postMessage render. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
         message msgGesture of UserGesture from person to interaction.stepGesture;
         message msgModelIntent of SysMLEditorWebview::DiagramModel from interaction.stepGesture to diagramHost.stepIntent;
         message msgIntent of EditIntent from diagramHost.stepIntent to modelService.stepRun;
@@ -98,13 +98,41 @@ package FlowEditModelFromDiagram {
         message msgPlanIntent of EditIntent from router.stepRoutePlan to planService.stepServePlans;
         message msgPlanOps of EditIntent from planService.stepServePlans to planner.stepPlan;
         message msgEditPlan of EditPlan from planner.stepPlan to modelHost.stepApply;
-        message msgApplyEdit of VsCodeApiCall from modelHost.stepApply to vscode;
-        message msgSavedText of SysmlText from modelHost.stepApply to files;
-        message msgDiagramPlacement of EditPlan from modelHost.stepApply to diagramHost.stepPlace;
+        message msgApplyEdit of WorkspaceEditCall from modelHost.stepApply to vscode;
+        message msgSavedText of SysMLEditorFormats::SysmlSourceFile from modelHost.stepApply to files;
+        message msgDiagramPlacement of DiagramChange from modelHost.stepApply to diagramHost.stepPlace;
+        message msgDiagramFileSaved of SysMLEditorFormats::SysmldDiagramFile from diagramHost.stepPlace to files;
         message msgDidChange of SysMLEditorLsp::'textDocument/didChange' from vscode to router.stepSync;
+        message msgReparse of SysMLEditorFormats::SysmlSourceFile from router.stepSync to engine.stepReload;
+        message msgReparsedModel of ModelSnapshot from engine.stepReload to resolver.stepValidate;
+        message msgDiagnostics of Diagnostic from resolver.stepValidate to router.stepPublish;
         message msgPublishDiagnostics of SysMLEditorLsp::'textDocument/publishDiagnostics' from router.stepPublish to vscode;
+        message msgAnnounceChange of SysMLEditorLsp::'model/changed' from router.stepPublish to router.stepAnnounce;
         message msgModelChanged of SysMLEditorLsp::'model/changed' from router.stepAnnounce to mirror.stepMirror;
         message msgRefresh of ModelSnapshot from mirror.stepMirror to diagramHost.stepRefresh;
         message msgRenderAgain of SysMLEditorWebview::DiagramRender from diagramHost.stepRefresh to layout.stepLayout;
+        message msgScene of DiagramScene from layout.stepLayout to renderer.stepDraw;
+
+        first msgGesture then msgModelIntent;
+        first msgModelIntent then msgIntent;
+        first msgIntent then msgRunIntent;
+        first msgRunIntent then msgModelPlanRequest;
+        first msgModelPlanRequest then msgPlanIntent;
+        first msgPlanIntent then msgPlanOps;
+        first msgPlanOps then msgEditPlan;
+        first msgEditPlan then msgApplyEdit;
+        first msgApplyEdit then msgSavedText;
+        first msgSavedText then msgDiagramPlacement;
+        first msgDiagramPlacement then msgDiagramFileSaved;
+        first msgDiagramFileSaved then msgDidChange;
+        first msgDidChange then msgReparse;
+        first msgReparse then msgReparsedModel;
+        first msgReparsedModel then msgDiagnostics;
+        first msgDiagnostics then msgPublishDiagnostics;
+        first msgPublishDiagnostics then msgAnnounceChange;
+        first msgAnnounceChange then msgModelChanged;
+        first msgModelChanged then msgRefresh;
+        first msgRefresh then msgRenderAgain;
+        first msgRenderAgain then msgScene;
     }
 }

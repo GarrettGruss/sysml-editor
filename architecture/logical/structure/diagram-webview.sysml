@@ -35,7 +35,7 @@ package StructureDiagramWebview {
         port toStructureLayout : CallPort;
     }
     #System part def EdgeRouter {
-        doc /* Orthogonal edge routes and label placement, the self-transition loops (one outside each node, nested per side), hand editing of a route by segment and bend drags, and the detector of line crossings.
+        doc /* Orthogonal edge routes and label placement, the self-transition loops (one outside each node, nested per side), hand editing of a route by segment and bend drags, and the detector of line crossings (crossings.ts, also read by the hop drawing of SvgNotation and the crossing lint, because routes decide where lines cross).
             Code: src/webview/diagram/{routing,route-edit,crossings,labels,loops}.ts. */
         perform action route : RouteEdges;
         port fromInteraction : ~CallPort;
@@ -54,7 +54,7 @@ package StructureDiagramWebview {
         port toLayout : CallPort;
     }
     #System part def ImageExporter {
-        doc /* Maps node boxes into the window export so a diagram saves or copies as an SVG or PNG image.
+        doc /* Maps node boxes, the tutor frame and the callout into the window export of a diagram image (exportBox, exportHighlight). The SVG it maps onto is drawn by SvgNotation and the file or clipboard is written by the host.
             Code: src/webview/diagram/export-map.ts. */
         perform action exportImage : ExportDiagramImage;
         port toLayout : CallPort;
@@ -69,7 +69,7 @@ package StructureDiagramWebview {
         port toLayout : CallPort;
     }
     #System part def DiagramShell {
-        doc /* The webview entry point and its controls: the palette and properties panel, the context menu, the one inline input for naming and renaming, find in diagram and the message exchange with the host.
+        doc /* The webview entry point and its controls: the palette and properties panel, the context menu, the one inline input for naming and renaming, find in diagram and the message exchange with the host. Find is the shell's because it is a control the shell opens (Ctrl+F), reads the keys of and shows the status of; find.ts holds only its pure part (matching labels, stepping, centring) and the drawing of the box and the selection is in the renderer.
             Code: src/webview/diagram/{main,tools,menu,inline-input,find}.ts. */
         perform action shell : OperateDiagramControls;
         port host : ~WebviewPort;

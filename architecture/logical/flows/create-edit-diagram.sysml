@@ -69,16 +69,36 @@ package FlowCreateEditDiagram {
         first diagramHost.stepAutoLayoutStored then diagramHost.stepSave;
         first diagramHost.stepSave then store.stepStore;
 
-        /* Wire names: webview ready, render, rendered, layoutChanged, dropElements, edit (kind style, edgeLayout, autoLayout), command. */
+        /* Wire names: webview ready, render, rendered, layoutChanged, dropElements, edit (kind style, edgeLayout, autoLayout), command. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
         message msgNewDiagram of UserGesture from person to diagramHost.stepNew;
+        message msgNewDiagramFile of SysMLEditorFormats::SysmldDiagramFile from diagramHost.stepNew to diagramHost.stepOpen;
         message msgRender of SysMLEditorWebview::DiagramRender from diagramHost.stepOpen to layout.stepLayout;
+        message msgScene of DiagramScene from layout.stepLayout to renderer.stepDraw;
         message msgRendered of SysMLEditorWebview::DiagramRendered from renderer.stepDraw to diagramHost.stepOpen;
+        message msgGesture of UserGesture from person to interaction.stepGesture;
         message msgDrop of SysMLEditorWebview::DiagramDropElements from interaction.stepGesture to diagramHost.stepAdd;
-        message msgEditStyle of SysMLEditorWebview::DiagramEdit from interaction.stepGesture to diagramHost.stepStyle;
-        message msgEditRoute of SysMLEditorWebview::DiagramEdit from interaction.stepGesture to diagramHost.stepRouteEdit;
+        message msgEditStyle of SysMLEditorWebview::DiagramEditStyle from interaction.stepGesture to diagramHost.stepStyle;
+        message msgEditRoute of SysMLEditorWebview::DiagramEditEdgeLayout from interaction.stepGesture to diagramHost.stepRouteEdit;
+        message msgAutoLayoutRequest of UserGesture from person to diagramHost.stepAutoLayoutCommand;
         message msgCommandAutoLayout of SysMLEditorWebview::DiagramCommand from diagramHost.stepAutoLayoutCommand to layout.stepAutoLayout;
-        message msgEditAutoLayout of SysMLEditorWebview::DiagramEdit from layout.stepAutoLayout to diagramHost.stepAutoLayoutStored;
-        message msgSaveRequest of VsCodeApiCall from vscode to diagramHost.stepSave;
-        message msgWriteDiagramFile of DiagramDocument from store.stepStore to files;
+        message msgEditAutoLayout of SysMLEditorWebview::DiagramEditAutoLayout from layout.stepAutoLayout to diagramHost.stepAutoLayoutStored;
+        message msgSaveRequest of DocumentSave from vscode to diagramHost.stepSave;
+        message msgDiagramToStore of SysMLEditorFormats::SysmldDiagramFile from diagramHost.stepSave to store.stepStore;
+        message msgWriteDiagramFile of SysMLEditorFormats::SysmldDiagramFile from store.stepStore to files;
+
+        first msgNewDiagram then msgNewDiagramFile;
+        first msgNewDiagramFile then msgRender;
+        first msgRender then msgScene;
+        first msgScene then msgRendered;
+        first msgRendered then msgGesture;
+        first msgGesture then msgDrop;
+        first msgDrop then msgEditStyle;
+        first msgEditStyle then msgEditRoute;
+        first msgEditRoute then msgAutoLayoutRequest;
+        first msgAutoLayoutRequest then msgCommandAutoLayout;
+        first msgCommandAutoLayout then msgEditAutoLayout;
+        first msgEditAutoLayout then msgSaveRequest;
+        first msgSaveRequest then msgDiagramToStore;
+        first msgDiagramToStore then msgWriteDiagramFile;
     }
 }

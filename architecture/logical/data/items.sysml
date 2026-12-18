@@ -27,6 +27,32 @@ package SysMLEditorData {
     item def SourceFacts { doc /* Modules, exports and call edges extracted from source code of one file by the physical extractor. */ }
     item def TestReport { doc /* The outcome of a test, gate or check run: passed and failed items with messages. */ }
 
+    /* Items that move between components in the user flows (flows/*.sysml). Each specialises what a generic payload would only name. */
+    item def CliInvocation { doc /* One run of the sysml command line: the verb, its arguments and flags, and the global flags (--format, --project). The process spawned by sysml.initProject, a shell command of the modeler, an agent or CI, or the call that the physical verbs pass on. */ }
+    item def CommandOutcome { doc /* The result of one command before it is written: the data of the command, its diagnostics and its exit status. CliEnvelope writes it as text or as the JSON envelope. */ }
+    item def ProjectInitRequest { doc /* The request of sysml init: project name, folder and whether to infer the scope globs from the folder. InitProject turns it into a sysml.toml. */ }
+    item def ProjectScope { doc /* The files of a project: the scope globs of sysml.toml resolved to a list of source files, with the roots of the dependencies from sysml.lock. */ }
+    item def ActivationEvent { doc /* A VS Code activation event of the extension (workspaceContains for a .sysml or .kerml file, onCustomEditor, onWebviewPanel). */ }
+    item def CoreSetting { doc /* The value of the setting sysml.core (rust, typescript or compare) and the server candidates that follow from it (sysml.server.path, the bin/sysml of the extension, a development build). */ }
+    item def ServerBinary { doc /* A language server binary found for the extension: its path and the version it reports, which must match the extension's version. */ }
+    item def ChannelSetting { doc /* The value of sysml.agent.channels (both, tools, mcp or off) that selects which agent channels run. */ }
+    item def ChannelPlan { doc /* The agent channels to start for a channel setting: language model tools, the hosted MCP server, or both, and the folder paths agents see. */ }
+    item def ToolRegistration { doc /* The registration of the agent tools with VS Code: vscode.lm.registerTool for every tool and the MCP server definition provider. */ }
+    item def McpServerStart { doc /* The request to start or stop the hosted MCP server, issued by the controller so that a stop that races a slow start never leaves a server running. */ }
+    item def VsCodeCommandCall { doc /* A call of a VS Code command through the extension API (vscode.commands.executeCommand) with its arguments, for example sysml.diagram.saveImage or markdown.preview.refresh. */ }
+    item def WorkspaceEditCall { doc /* A workspace edit applied through the VS Code API (workspace.applyEdit) followed by the saving of the changed documents. */ }
+    item def DocumentSave { doc /* A save of a text document or of a custom editor document in VS Code (the user, or a save request of the editor). */ }
+    item def DiagramChange { doc /* A change that a model edit forces on diagram documents: a node for a new element, entries removed on delete, a retargeted reference. It carries its own revert so one undo reverses both. */ }
+    item def DiagramViewModel { doc /* The nodes and edges of a diagram resolved against the model (labels, kinds, references), before layout and drawing. */ }
+    item def DiagramLink { doc /* A Markdown link to a .sysmld diagram file, with the optional element to show, found by the preview plugin. */ }
+    item def SourceCodeFile { doc /* A TypeScript or Rust source file that the physical extractor reads to produce modules, entry points and call edges. */ }
+    item def AllocationRequest { doc /* The arguments of sysml physical allocate: the logical element, the physical targets (paths, symbols, element IDs or globs) and whether to remove the allocation. */ }
+    item def WorkflowRun { doc /* A GitHub Actions run of a workflow (ci.yml, deploy-branch-only.yml, release.yml) started by a push, a pull request or a tag. */ }
+    item def PullRequest { doc /* A GitHub pull request, for example the deploy pull request from deploy/vX.Y.Z into main, its checks and its merge by a human. */ }
+    item def GitTag { doc /* An annotated tag vX.Y.Z pushed to GitHub, which starts the release workflow. */ }
+    item def ReleaseAsset { doc /* A file of a release: the VSIX packages and the per-platform command line binaries that the release workflow builds and attaches to the GitHub release. */ }
+    item def PagesDeployment { doc /* The gallery site that actions/deploy-pages publishes to GitHub Pages. */ }
+
     /* Items that cross the system boundary to external systems. */
     item def UserGesture { doc /* A click, key press, drag or text input of a human user in VS Code. */ }
     item def VsCodeApiCall { doc /* A call or event of the VS Code extension API (commands, workspace edits, webviews, diagnostics, file watchers). */ }

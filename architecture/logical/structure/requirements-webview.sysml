@@ -52,6 +52,9 @@ package StructureRequirementsWebview {
             Code: src/requirements/commands.ts; src/requirements/DocumentAnnotations.sysml. */
         perform action commands : RegisterRequirementsCommands;
         perform action copyAnnotations : CopyDocumentAnnotations;
+        perform action openRequirementsEditor : SysMLEditorVsCode::'sysml.openRequirementsEditor';
+        perform action openConfigurationsTable : SysMLEditorVsCode::'sysml.openConfigurationsTable';
+        perform action copyDocumentAnnotations : SysMLEditorVsCode::'sysml.copyDocumentAnnotations';
         port toConfigurationsTable : ModelPort;
         port toTypeScriptCore : ModelPort;
         port toExtensionHost : ModelPort;

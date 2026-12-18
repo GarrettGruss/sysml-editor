@@ -89,21 +89,54 @@ package FlowRequirementsAuthoring {
         first reqHost.stepMatrix then reqView.stepExportClick;
         first reqView.stepExportClick then reqHost.stepExportMatrix;
 
-        /* Wire names: postMessage ready, render, intent (addRequirement, addSatisfy, addVerify, exportMatrix), viewChanged; request model/plan; workspace.applyEdit. */
+        /* Wire names: postMessage ready, render, intent (addRequirement, addSatisfy, addVerify, exportMatrix), viewChanged; request model/plan; workspace.applyEdit. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
         message msgOpenEditor of UserGesture from person to reqHost.stepOpen;
+        message msgBuildDocument of ModelSnapshot from reqHost.stepOpen to reqHost.stepDocument;
         message msgRender of SysMLEditorWebview::RequirementsRender from reqHost.stepDocument to reqView.stepShow;
+        message msgPaletteGesture of UserGesture from person to reqView.stepPalette;
         message msgAddRequirement of SysMLEditorWebview::RequirementsIntentAddRequirement from reqView.stepPalette to reqHost.stepHandle;
         message msgAddRequirementIntent of EditIntent from reqHost.stepHandle to host.stepForward;
         message msgModelPlan of SysMLEditorLsp::'model/plan' from host.stepForward to router.stepRoute;
+        message msgPlanIntent of EditIntent from router.stepRoute to planner.stepPlan;
         message msgEditPlan of EditPlan from planner.stepPlan to modelHost.stepApply;
-        message msgSavedText of SysmlText from modelHost.stepApply to files;
+        message msgSavedText of SysMLEditorFormats::SysmlSourceFile from modelHost.stepApply to files;
+        message msgRebuild of ModelSnapshot from modelHost.stepApply to reqHost.stepRebuild;
         message msgRenderAgain of SysMLEditorWebview::RequirementsRender from reqHost.stepRebuild to reqView.stepTrace;
+        message msgTraceGesture of UserGesture from person to reqView.stepTrace;
         message msgAddSatisfy of SysMLEditorWebview::RequirementsIntentAddSatisfy from reqView.stepTrace to reqHost.stepTraceHandle;
         message msgAddSatisfyIntent of EditIntent from reqHost.stepTraceHandle to host.stepTraceForward;
         message msgModelPlanTrace of SysMLEditorLsp::'model/plan' from host.stepTraceForward to router.stepTraceRoute;
+        message msgPlanTraceIntent of EditIntent from router.stepTraceRoute to planner.stepTracePlan;
         message msgEditPlanTrace of EditPlan from planner.stepTracePlan to modelHost.stepTraceApply;
+        message msgSavedTextTrace of SysMLEditorFormats::SysmlSourceFile from modelHost.stepTraceApply to files;
+        message msgMatrixTabGesture of UserGesture from person to reqView.stepMatrixTab;
         message msgViewChanged of SysMLEditorWebview::RequirementsViewChanged from reqView.stepMatrixTab to reqHost.stepMatrix;
+        message msgRenderMatrix of SysMLEditorWebview::RequirementsRender from reqHost.stepMatrix to reqView.stepExportClick;
         message msgExportMatrix of SysMLEditorWebview::RequirementsIntentExportMatrix from reqView.stepExportClick to reqHost.stepExportMatrix;
         message msgMatrixFile of MarkdownDocument from reqHost.stepExportMatrix to files;
+
+        first msgOpenEditor then msgBuildDocument;
+        first msgBuildDocument then msgRender;
+        first msgRender then msgPaletteGesture;
+        first msgPaletteGesture then msgAddRequirement;
+        first msgAddRequirement then msgAddRequirementIntent;
+        first msgAddRequirementIntent then msgModelPlan;
+        first msgModelPlan then msgPlanIntent;
+        first msgPlanIntent then msgEditPlan;
+        first msgEditPlan then msgSavedText;
+        first msgSavedText then msgRebuild;
+        first msgRebuild then msgRenderAgain;
+        first msgRenderAgain then msgTraceGesture;
+        first msgTraceGesture then msgAddSatisfy;
+        first msgAddSatisfy then msgAddSatisfyIntent;
+        first msgAddSatisfyIntent then msgModelPlanTrace;
+        first msgModelPlanTrace then msgPlanTraceIntent;
+        first msgPlanTraceIntent then msgEditPlanTrace;
+        first msgEditPlanTrace then msgSavedTextTrace;
+        first msgSavedTextTrace then msgMatrixTabGesture;
+        first msgMatrixTabGesture then msgViewChanged;
+        first msgViewChanged then msgRenderMatrix;
+        first msgRenderMatrix then msgExportMatrix;
+        first msgExportMatrix then msgMatrixFile;
     }
 }

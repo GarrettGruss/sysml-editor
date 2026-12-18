@@ -52,16 +52,34 @@ package FlowDodaf {
         first generator.stepGenerateTool then generator.stepGenerate;
         first generator.stepGenerate then serializer.stepWriteDiagrams;
 
-        /* Wire names: command sysml.dodaf.addLibrary, DoDAF.sysml copied to the workspace root, command sysml.dodaf.generate, tool call sysml_dodaf_generate, files under docs/dodaf. */
+        /* Wire names: command sysml.dodaf.addLibrary, DoDAF.sysml copied to the workspace root, command sysml.dodaf.generate, tool call sysml_dodaf_generate, files under docs/dodaf. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
         message msgAddLibrary of UserGesture from person to generator.stepAddLibrary;
-        message msgLibraryFile of SysmlText from generator.stepCopyLibrary to files;
+        message msgBundledLibrary of SysMLEditorFormats::SysmlSourceFile from generator.stepAddLibrary to generator.stepCopyLibrary;
+        message msgLibraryFile of SysMLEditorFormats::SysmlSourceFile from generator.stepCopyLibrary to files;
         message msgTagElements of UserGesture from person to resolver.stepValidateTags;
+        message msgTaggedModel of ModelSnapshot from resolver.stepValidateTags to generator.stepPlan;
         message msgPlanGaps of Diagnostic from generator.stepPlan to person;
         message msgGenerate of UserGesture from person to generator.stepGenerateCommand;
         message msgToolCall of ToolCall from generator.stepGenerateCommand to generator.stepGenerateTool;
+        message msgGenerateRequest of ToolCall from generator.stepGenerateTool to generator.stepGenerate;
         message msgModel of ModelSnapshot from resolver.stepValidateTags to generator.stepGenerate;
         message msgDocument of DoDAFDocument from generator.stepGenerate to files;
-        message msgDiagramFiles of DiagramDocument from serializer.stepWriteDiagrams to files;
+        message msgDiagramModels of DiagramViewModel from generator.stepGenerate to serializer.stepWriteDiagrams;
+        message msgDiagramFiles of SysMLEditorFormats::SysmldDiagramFile from serializer.stepWriteDiagrams to files;
         message msgReport of ToolResult from generator.stepGenerate to person;
+
+        first msgAddLibrary then msgBundledLibrary;
+        first msgBundledLibrary then msgLibraryFile;
+        first msgLibraryFile then msgTagElements;
+        first msgTagElements then msgTaggedModel;
+        first msgTaggedModel then msgPlanGaps;
+        first msgPlanGaps then msgGenerate;
+        first msgGenerate then msgToolCall;
+        first msgToolCall then msgGenerateRequest;
+        first msgGenerateRequest then msgModel;
+        first msgModel then msgDocument;
+        first msgDocument then msgDiagramModels;
+        first msgDiagramModels then msgDiagramFiles;
+        first msgDiagramFiles then msgReport;
     }
 }

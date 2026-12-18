@@ -40,7 +40,7 @@ package SysMLEditorFunctions {
         action batch : RunOperationBatch;
     }
     #SystemFunction action def ApplyEdit {
-        doc /* Apply a plan to the documents and save it at once, so text and graphical editors agree. Performed by EditApplier; code: src/model-service/{vscode-host,undo,diagram-changes}.ts. */
+        doc /* Apply a plan to the documents and save it at once, so text and graphical editors agree. Performed by EditApplier; code: src/model-service/{vscode-host,undo}.ts, and composeChanges of diagram-changes.ts, which joins the diagram document changes the edit forces (a node for a new element, entries removed on delete) with the edit so one undo reverses both. */
         in plan : EditPlan;
         out saved : SysmlText;
     }
@@ -344,7 +344,7 @@ package SysMLEditorFunctions {
         out document : DiagramDocument;
     }
     #SystemFunction action def CreateFromTemplate {
-        doc /* Create a new file, folder or element from a template from the model tree. Performed by NewEntryFlow; code: src/tree/{new-entry,new-entry-flow,templates}.ts. */
+        doc /* Create a new file, folder or element from a template from the model tree. Performed by NewEntryFlow; code: the template text and package naming in src/tree/templates.ts (templateText, packageNameFor, freePackageName) and the target, default name and name check in src/tree/new-entry.ts (newEntryTarget, defaultName, validateName). The prompts that drive it are the class of new-entry-flow.ts, and library-commands.ts adds a library folder, which is not a template. */
         in intent : EditIntent;
         out plan : EditPlan;
     }
@@ -391,7 +391,7 @@ package SysMLEditorFunctions {
         out intent : EditIntent;
     }
     #SystemFunction action def ExportDiagramImage {
-        doc /* Save or copy a diagram as an SVG or PNG image. Performed by ImageExporter; code: src/webview/diagram/export-map.ts. */
+        doc /* Save or copy a diagram as an SVG or PNG image. The SVG text is drawn by RenderDiagram (SvgNotation: buildSvg, wrapStandalone, exportBackground in svg.ts) and the save dialog, the PNG conversion and the clipboard are the host's (DiagramCustomEditor, diagram-editor.ts); this function is the part the image exporter owns, the mapping of node boxes and the tutor frame and callout into the window export (exportBox, exportHighlight in export-map.ts). Performed by ImageExporter. */
         in scene : DiagramScene;
         out image : DiagramScene;
     }
@@ -874,12 +874,12 @@ package SysMLEditorFunctions {
         out scene : DiagramScene;
     }
     #SystemFunction action def RouteEdges {
-        doc /* Route edges orthogonally, place their labels, edit a route by hand and detect crossings (src/webview/diagram/routing.ts, route-edit.ts, crossings.ts). */
+        doc /* Route edges orthogonally, place their labels, edit a route by hand and detect crossings (src/webview/diagram/routing.ts, route-edit.ts; findCrossings of crossings.ts, which also feeds the hop drawing of SvgNotation and the crossing lint through the crossing store). */
         in document : DiagramDocument;
         out scene : DiagramScene;
     }
     #SystemFunction action def OperateDiagramControls {
-        doc /* Run the palette, properties panel, context menu, inline input and find, and exchange messages with the host (src/webview/diagram/main.ts, tools.ts, menu.ts). */
+        doc /* Run the palette, properties panel, context menu, inline input and find, and exchange messages with the host (src/webview/diagram/main.ts, tools.ts, menu.ts; the find box matches labels, steps through the matches and centres the view with findMatches, stepMatch, findKeyAction, centreOn and findStatus of find.ts). */
         in gesture : UserGesture;
         out message : WebviewMessage;
     }

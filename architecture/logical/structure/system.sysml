@@ -11,7 +11,7 @@ package SysMLEditorComponents {
         Level 2: the components of each subsystem, each owning source folders or modules (named in its doc under "Code").
         Level 3 (subcomponents where a component has distinct parts) is in structure/<subsystem>.sysml and nested in the level 2 part defs below.
         Performs: a function (action def of SysMLEditorFunctions) is performed by exactly one level 2 or level 3 component.
-        Command and tool groups: the part defs of interfaces/*.sysml (InspectCommands, McpReadTools, VsCodeTreeCommands and so on) perform the commands and tools of their surface. Under Cli they are level 2 components; elsewhere they are level 3 components nested in the level 2 component that hosts them. */
+        Commands and tools: every CLI command, MCP tool and VS Code command is an action def in interfaces/*.sysml and is performed by the leaf component that owns its handler code (see CONVENTIONS.md, section 4, Command or tool to performer). The interface packages group them by surface but have no part of their own; the only command parts are the five Cli command modules, which own the crates/sysml-cli/src/*_cmd.rs files. */
 
     /* ================= Subsystem 1: Rust core library (crates/sysml-core) ================= */
 
@@ -360,10 +360,6 @@ package SysMLEditorComponents {
     #System part def ToolHandlers {
         doc /* The agent tools: one handler per tool, shared by MCP, the CLI and the editor.
             Subcomponents (level 3): ToolDispatcher, ToolInputValidator, ReadToolHandlers, EditToolHandlers, DiagramToolHandlers, RequirementsToolHandlers, DodafToolHandlers. The code is listed in each of them. */
-        part readTools : SysMLEditorMcp::McpReadTools;
-        part editTools : SysMLEditorMcp::McpEditTools;
-        part diagramTools : SysMLEditorMcp::McpDiagramTools;
-        part requirementsTools : SysMLEditorMcp::McpRequirementsTools;
         part toolDispatcher : StructureCore::ToolDispatcher;
         part toolInputValidator : StructureCore::ToolInputValidator;
         part readToolHandlers : StructureCore::ReadToolHandlers;
@@ -648,7 +644,7 @@ package SysMLEditorComponents {
     /* ================= Subsystem 3: command line (crates/sysml-cli) ================= */
 
     #System part def CliFrontEnd {
-        doc /* Parses the arguments and flags, prints help and sets the exit code; dispatches to a command group.
+        doc /* Parses the arguments and flags, prints help and sets the exit code; dispatches to a command module.
             Subcomponents (level 3): ArgumentParser, HelpRenderer, CommandDispatcher, VerbComposer. The code is listed in each of them. */
         part argumentParser : StructureCli::ArgumentParser;
         part helpRenderer : StructureCli::HelpRenderer;
@@ -721,7 +717,7 @@ package SysMLEditorComponents {
         bind toCore = headlessModel.toCore;
     }
     #System part def Cli {
-        doc /* Subsystem 3, the sysml command line crates/sysml-cli: check, query, edit, project, physical, server and agent verbs, headless or against a live editor. The command groups are the level 2 components InspectCommands to ServerCommands, defined in interfaces/cli.sysml. */
+        doc /* Subsystem 3, the sysml command line crates/sysml-cli: check, query, edit, project, physical, server and agent verbs, headless or against a live editor. The command modules that own a *_cmd.rs file are the level 2 components InspectCommands to ServerCommands, defined in interfaces/cli.sysml; commands whose code is in commands.rs or verbs.rs are performed by CommandDispatcher and VerbComposer in the CliFrontEnd. */
         port invocation : ~CliPort;
         port physical : PhysicalPort;
         port files : FilePort;
@@ -852,7 +848,6 @@ package SysMLEditorComponents {
     #System part def PhysicalRunner {
         doc /* Reads the [physical] table of sysml.toml and runs extract, check and allocate for the CLI and the agent tools.
             Subcomponents (level 3): PhysicalConfigReader, PhysicalVerbRunner, PhysicalToolHandlers. The code is listed in each of them. */
-        part physicalTools : SysMLEditorMcp::McpPhysicalTools;
         part physicalConfigReader : StructurePhysical::PhysicalConfigReader;
         part physicalVerbRunner : StructurePhysical::PhysicalVerbRunner;
         part physicalToolHandlers : StructurePhysical::PhysicalToolHandlers;
@@ -908,7 +903,6 @@ package SysMLEditorComponents {
             Subcomponents (level 3): Activation, CoreSelector, CompareMode, ServerSupervisor, ProjectSupport, ServerModelClient, PlanClient, ToolRouter, ReverseRequestHandler. The code is listed in each of them. */
         port lsp : LspPort;
         port vscodeApi : VsCodeApiPort;
-        part projectCommands : SysMLEditorVsCode::VsCodeProjectCommands;
         part activation : StructureExtensionHost::Activation;
         part coreSelector : StructureExtensionHost::CoreSelector;
         part compareMode : StructureExtensionHost::CompareMode;
@@ -1050,7 +1044,6 @@ package SysMLEditorComponents {
         port diagramView : WebviewPort;
         port vscodeApi : VsCodeApiPort;
         port files : FilePort;
-        part diagramCommands : SysMLEditorVsCode::VsCodeDiagramCommands;
         part diagramFileStore : StructureExtensionHost::DiagramFileStore;
         part diagramIndex : StructureExtensionHost::DiagramIndex;
         part diagramCustomEditor : StructureExtensionHost::DiagramCustomEditor;
@@ -1157,7 +1150,6 @@ package SysMLEditorComponents {
         doc /* The editor-side half of the sysml_ui_* tools: runs allowlisted commands, answers prompts, replays gestures, records what the user did and selected, and guides the user for the tutor.
             Subcomponents (level 3): UiCommandRunner, UserActionRecorder, GestureReplayer. The code is listed in each of them. */
         port vscodeApi : VsCodeApiPort;
-        part uiTools : SysMLEditorMcp::McpUiTools;
         part uiCommandRunner : StructureExtensionHost::UiCommandRunner;
         part userActionRecorder : StructureExtensionHost::UserActionRecorder;
         part gestureReplayer : StructureExtensionHost::GestureReplayer;
@@ -1186,7 +1178,6 @@ package SysMLEditorComponents {
         doc /* The Model view in the sidebar, with file and element actions, filters, templates and library folders.
             Subcomponents (level 3): TreeModel, TreeProvider, NewEntryFlow, RelationshipCreator. The code is listed in each of them. */
         port vscodeApi : VsCodeApiPort;
-        part treeCommands : SysMLEditorVsCode::VsCodeTreeCommands;
         part treeModel : StructureExtensionHost::TreeModel;
         part treeProvider : StructureExtensionHost::TreeProvider;
         part newEntryFlow : StructureExtensionHost::NewEntryFlow;
@@ -1264,8 +1255,6 @@ package SysMLEditorComponents {
             Subcomponents (level 3): DodafPlanner, DodafTableBuilder, DodafDocumentWriter, DodafLibrary, DodafCommandFlow. The code is listed in each of them. */
         port vscodeApi : VsCodeApiPort;
         port files : FilePort;
-        part dodafTools : SysMLEditorMcp::McpDodafTools;
-        part dodafCommands : SysMLEditorVsCode::VsCodeDodafCommands;
         part dodafPlanner : StructureExtensionHost::DodafPlanner;
         part dodafTableBuilder : StructureExtensionHost::DodafTableBuilder;
         part dodafDocumentWriter : StructureExtensionHost::DodafDocumentWriter;
@@ -1481,7 +1470,6 @@ package SysMLEditorComponents {
             Subcomponents (level 3): RequirementsEditorPanel, RequirementsDocumentModel, VerificationMatrixBuilder, ConfigurationsTable, RequirementsCommandSet. The code is listed in each of them. */
         port vscodeApi : VsCodeApiPort;
         port panel : WebviewPort;
-        part requirementsCommands : SysMLEditorVsCode::VsCodeRequirementsCommands;
         part requirementsEditorPanel : StructureRequirementsWebview::RequirementsEditorPanel;
         part requirementsDocumentModel : StructureRequirementsWebview::RequirementsDocumentModel;
         part verificationMatrixBuilder : StructureRequirementsWebview::VerificationMatrixBuilder;
@@ -1846,6 +1834,16 @@ package SysMLEditorComponents {
         doc /* The TypeScript copy of the tool handlers, transport-free, with the schema validator, output schemas, the UI-control tools and the tracker of what the user selected outside the diagram editor. Must stay free of vscode. The sysml_ui_* handlers here are served by UiDriver at run time.
             Code: src/agent-tools/**. */
         perform action serveTs : ServeToolsTypeScript;
+        perform action getEditorContext : SysMLEditorMcp::sysml_get_editor_context;
+        perform action uiCommand : SysMLEditorMcp::sysml_ui_command;
+        perform action uiAnswer : SysMLEditorMcp::sysml_ui_answer;
+        perform action uiState : SysMLEditorMcp::sysml_ui_state;
+        perform action uiDiagram : SysMLEditorMcp::sysml_ui_diagram;
+        perform action uiRequirements : SysMLEditorMcp::sysml_ui_requirements;
+        perform action uiTree : SysMLEditorMcp::sysml_ui_tree;
+        perform action uiScreenshot : SysMLEditorMcp::sysml_ui_screenshot;
+        perform action uiHighlight : SysMLEditorMcp::sysml_ui_highlight;
+        perform action uiWaitForUser : SysMLEditorMcp::sysml_ui_wait_for_user;
         port fromExtensionHost : ~ModelPort;
         port fromMcp : ~ModelPort;
         port fromToolchain : ~ModelPort;

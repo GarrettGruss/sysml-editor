@@ -1,4 +1,4 @@
-/* Interface inventory: the sysml command line. One action def per command and subcommand, the CLI port and interface defs, and the five command groups that perform the commands. */
+/* Interface inventory: the sysml command line. One action def per command and subcommand, the CLI port and interface defs, and the five command modules (InspectCommands, EditCommands, ProjectCommands, PhysicalCommands, ServerCommands), the Cli components that own the *_cmd.rs files. Each command is performed by the leaf that owns its code. */
 package SysMLEditorCli {
     private import ScalarValues::*;
     private import SysMLEditorMetadata::*;
@@ -474,12 +474,8 @@ package SysMLEditorCli {
     }
 
     #System part def InspectCommands {
-        doc /* Commands that read and check: parse, validate, check, format, index, query, and the root command that holds the global flags. Code: crates/sysml-cli/src/check_cmd.rs, index_cmd.rs, query_cmd.rs. Level 2 component of Cli. */
-        perform action root : 'sysml';
-        perform action parse : 'sysml parse';
-        perform action validate : 'sysml validate';
+        doc /* Command module for check, index and query (the problem list, the element index with its IDs, and the element query). The root command, parse, validate and format are performed by CommandDispatcher. Code: crates/sysml-cli/src/check_cmd.rs, index_cmd.rs, query_cmd.rs. Level 2 component of Cli. */
         perform action check : 'sysml check';
-        perform action format : 'sysml format';
         perform action index : 'sysml index';
         perform action query : 'sysml query';
         port fromEditCommands : ~CallPort;
@@ -492,16 +488,8 @@ package SysMLEditorCli {
     }
 
     #System part def EditCommands {
-        doc /* Commands that change the model: apply, create, rename, delete, set, relate, diagram (and migrate), tool. Code: crates/sysml-cli/src/apply_cmd.rs. Level 2 component of Cli. */
+        doc /* Command module for apply (a JSON list of tool operations as one transaction). The create, rename, delete, set, relate and tool verbs are performed by VerbComposer, diagram and diagram migrate by CommandDispatcher. Code: crates/sysml-cli/src/apply_cmd.rs. Level 2 component of Cli. */
         perform action apply : 'sysml apply';
-        perform action create : 'sysml create';
-        perform action rename : 'sysml rename';
-        perform action delete : 'sysml delete';
-        perform action set : 'sysml set';
-        perform action relate : 'sysml relate';
-        perform action diagram : 'sysml diagram';
-        perform action diagramMigrate : 'sysml diagram migrate';
-        perform action tool : 'sysml tool';
         port toBackend : CallPort;
         port toCore : ModelPort;
         port toEnvelope : CallPort;

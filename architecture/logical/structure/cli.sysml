@@ -30,9 +30,15 @@ package StructureCli {
         port toCore : ModelPort;
     }
     #System part def CommandDispatcher {
-        doc /* Runs a parsed command: parse, validate, format and diagram migrate directly, and hands every other verb to its command group; maps the outcome to the exit code.
+        doc /* Runs a parsed command: it performs the root command, parse, validate, format, diagram and diagram migrate itself, and hands every other verb to its command module (create, rename, delete, set, relate and tool to VerbComposer); maps the outcome to the exit code.
             Code: crates/sysml-cli/src/commands.rs. */
         perform action run : RunCommand;
+        perform action root : SysMLEditorCli::'sysml';
+        perform action parse : SysMLEditorCli::'sysml parse';
+        perform action validate : SysMLEditorCli::'sysml validate';
+        perform action format : SysMLEditorCli::'sysml format';
+        perform action diagram : SysMLEditorCli::'sysml diagram';
+        perform action diagramMigrate : SysMLEditorCli::'sysml diagram migrate';
         port fromArgumentParser : ~CallPort;
         port fromEditCommands : ~CallPort;
         port fromPhysicalCommands : ~CallPort;
@@ -41,9 +47,15 @@ package StructureCli {
         port toEnvelope : CallPort;
     }
     #System part def VerbComposer {
-        doc /* Composes create, rename, delete, set, relate and tool from one tool call each, runs them against a live server or headless, and applies the plan.
+        doc /* Performs the commands create, rename, delete, set, relate and tool: composes each from one tool call, runs them against a live server or headless, and applies the plan.
             Code: crates/sysml-cli/src/verbs.rs. */
         perform action compose : ComposeEditVerb;
+        perform action create : SysMLEditorCli::'sysml create';
+        perform action rename : SysMLEditorCli::'sysml rename';
+        perform action delete : SysMLEditorCli::'sysml delete';
+        perform action set : SysMLEditorCli::'sysml set';
+        perform action relate : SysMLEditorCli::'sysml relate';
+        perform action tool : SysMLEditorCli::'sysml tool';
         port fromArgumentParser : ~CallPort;
         port fromEditCommands : ~CallPort;
         port server : LspPort;

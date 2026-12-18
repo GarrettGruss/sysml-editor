@@ -105,6 +105,9 @@ package StructurePhysical {
         doc /* The agent tool handlers sysml_physical_extract, sysml_physical_allocate and sysml_physical_check; they call the same functions as the CLI.
             Code: crates/sysml-physical/src/tools.rs. */
         perform action serve : ServePhysicalTools;
+        perform action physicalExtract : SysMLEditorMcp::sysml_physical_extract;
+        perform action physicalAllocate : SysMLEditorMcp::sysml_physical_allocate;
+        perform action physicalCheck : SysMLEditorMcp::sysml_physical_check;
         port toAllocations : CallPort;
         port toPhysicalVerbRunner : CallPort;
     }

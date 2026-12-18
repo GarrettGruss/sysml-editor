@@ -64,11 +64,30 @@ package FlowActivationCoreSelection {
         first channels.stepRegister then server.stepStartMcp;
         first server.stepStartMcp then server.stepPublishDiscovery;
 
-        /* Wire names: activation event, setting sysml.core, process spawn sysml server --stdio, record .sysml/server.json, vscode.lm.registerTool and registerMcpServerDefinitionProvider, file ~/.sysml-editor/servers/HASH.json. */
-        message msgActivationEvent of VsCodeApiCall from vscode to host.stepActivate;
+        /* Wire names: activation event, setting sysml.core, process spawn sysml server --stdio, record .sysml/server.json, vscode.lm.registerTool and registerMcpServerDefinitionProvider, file ~/.sysml-editor/servers/HASH.json. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
+        message msgActivationEvent of ActivationEvent from vscode to host.stepActivate;
+        message msgCoreSetting of CoreSetting from host.stepActivate to host.stepSelectCore;
+        message msgServerBinary of ServerBinary from host.stepSelectCore to host.stepCheckVersion;
+        message msgVersionChecked of ServerBinary from host.stepCheckVersion to host.stepSupervise;
         message msgSpawnServer of SysMLEditorLsp::'initialize' from host.stepSupervise to transport.stepPublishServer;
-        message msgServerRecord of ProjectManifest from transport.stepPublishServer to files;
-        message msgRegisterTools of VsCodeApiCall from channels.stepRegister to vscode;
-        message msgMcpDiscoveryFile of ProjectManifest from server.stepPublishDiscovery to files;
+        message msgServerRecord of SysMLEditorFormats::ServerDiscoveryRecord from transport.stepPublishServer to files;
+        message msgChannelSetting of ChannelSetting from host.stepSupervise to channels.stepPlan;
+        message msgChannelPlan of ChannelPlan from channels.stepPlan to channels.stepRegister;
+        message msgRegisterTools of ToolRegistration from channels.stepRegister to vscode;
+        message msgStartMcp of McpServerStart from channels.stepRegister to server.stepStartMcp;
+        message msgMcpEndpoint of SysMLEditorFormats::McpDiscoveryRecord from server.stepStartMcp to server.stepPublishDiscovery;
+        message msgMcpDiscoveryFile of SysMLEditorFormats::McpDiscoveryRecord from server.stepPublishDiscovery to files;
+
+        first msgActivationEvent then msgCoreSetting;
+        first msgCoreSetting then msgServerBinary;
+        first msgServerBinary then msgVersionChecked;
+        first msgVersionChecked then msgSpawnServer;
+        first msgSpawnServer then msgServerRecord;
+        first msgServerRecord then msgChannelSetting;
+        first msgChannelSetting then msgChannelPlan;
+        first msgChannelPlan then msgRegisterTools;
+        first msgRegisterTools then msgStartMcp;
+        first msgStartMcp then msgMcpEndpoint;
+        first msgMcpEndpoint then msgMcpDiscoveryFile;
     }
 }

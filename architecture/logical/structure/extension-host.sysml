@@ -12,6 +12,12 @@ package StructureExtensionHost {
         doc /* The extension entry point: wires the model host, tree, diagram and requirements editors, views, commands, diagnostics, the Markdown plugin and the agent integration, and returns the test API.
             Code: src/extension.ts. */
         perform action activate : ActivateExtension;
+        perform action treeChangeView : SysMLEditorVsCode::'sysml.tree.changeView';
+        perform action searchUnder : SysMLEditorVsCode::'sysml.searchUnder';
+        perform action searchNext : SysMLEditorVsCode::'sysml.search.next';
+        perform action searchPrevious : SysMLEditorVsCode::'sysml.search.previous';
+        perform action treeClearSearch : SysMLEditorVsCode::'sysml.tree.clearSearch';
+        perform action treeRefresh : SysMLEditorVsCode::'sysml.tree.refresh';
         port toCompareMode : CallPort;
         port toTypeScriptCore : ModelPort;
         port toDiagramHost : CallPort;
@@ -62,6 +68,7 @@ package StructureExtensionHost {
         doc /* Project support of the extension: the sysml.toml initialization options, dependency folders as read-only library content, and the init and add commands.
             Code: src/client/{project-options,project-commands}.ts. */
         perform action project : SupportProjectManifest;
+        perform action initProject : SysMLEditorVsCode::'sysml.initProject';
         port fromActivation : ~CallPort;
         port toServerSupervisor : CallPort;
         port toUiDriver : CallPort;
@@ -116,7 +123,7 @@ package StructureExtensionHost {
         port toModelTree : ModelPort;
     }
     #System part def EditApplier {
-        doc /* Applies an edit plan as one workspace edit, saves at once, forces the diagram changes and computes undo and redo as new text edits.
+        doc /* Applies an edit plan as one workspace edit, saves at once, forces the diagram changes (diagram-changes.ts builds the changes a model edit forces on diagram documents and composes them with the edit for one undo) and computes undo and redo as new text edits.
             Code: src/model-service/{vscode-host,undo,diagram-changes}.ts. */
         perform action apply : ApplyEdit;
         perform action undo : UndoEdit;
@@ -134,6 +141,25 @@ package StructureExtensionHost {
         doc /* The questions, confirmations and messages around model edits and the tree edit commands, shared by the tree and the diagram editor; the state of the Properties panel.
             Code: src/model-service/{interactive,commands,properties}.ts. */
         perform action ask : RunModelEditCommand;
+        perform action treeAddChild : SysMLEditorVsCode::'sysml.tree.addChild';
+        perform action treeRename : SysMLEditorVsCode::'sysml.tree.rename';
+        perform action treeConvert : SysMLEditorVsCode::'sysml.tree.convert';
+        perform action treeRedefine : SysMLEditorVsCode::'sysml.tree.redefine';
+        perform action treeReplaceReference : SysMLEditorVsCode::'sysml.tree.replaceReference';
+        perform action treeSetType : SysMLEditorVsCode::'sysml.tree.setType';
+        perform action treeReverse : SysMLEditorVsCode::'sysml.tree.reverse';
+        perform action treeCreateRelationship : SysMLEditorVsCode::'sysml.tree.createRelationship';
+        perform action treeEditExpression : SysMLEditorVsCode::'sysml.tree.editExpression';
+        perform action treeDuplicate : SysMLEditorVsCode::'sysml.tree.duplicate';
+        perform action treeExportPackage : SysMLEditorVsCode::'sysml.tree.exportPackage';
+        perform action treeImportPackage : SysMLEditorVsCode::'sysml.tree.importPackage';
+        perform action treeNewFromTemplate : SysMLEditorVsCode::'sysml.tree.newFromTemplate';
+        perform action treeDelete : SysMLEditorVsCode::'sysml.tree.delete';
+        perform action treeDeleteFile : SysMLEditorVsCode::'sysml.tree.deleteFile';
+        perform action findReplace : SysMLEditorVsCode::'sysml.findReplace';
+        perform action diagramDuplicate : SysMLEditorVsCode::'sysml.diagram.duplicate';
+        perform action diagramDeleteImpact : SysMLEditorVsCode::'sysml.diagram.deleteImpact';
+        perform action diagramDeleteFromModel : SysMLEditorVsCode::'sysml.diagram.deleteFromModel';
         port fromHost : ~ModelPort;
         port fromPropertiesView : ~ModelPort;
         port fromRequirementsWebview : ~ModelPort;
@@ -284,6 +310,59 @@ package StructureExtensionHost {
         doc /* Registers the diagram commands: tree actions, New Diagram, pickers and the diagram file watcher.
             Code: src/diagram/commands.ts. */
         perform action register : RegisterDiagramCommands;
+        perform action newDiagram : SysMLEditorVsCode::'sysml.newDiagram';
+        perform action showInDiagram : SysMLEditorVsCode::'sysml.showInDiagram';
+        perform action shownIn : SysMLEditorVsCode::'sysml.shownIn';
+        perform action addToActiveDiagram : SysMLEditorVsCode::'sysml.addToActiveDiagram';
+        perform action diagramAutoLayout : SysMLEditorVsCode::'sysml.diagram.autoLayout';
+        perform action diagramSaveImage : SysMLEditorVsCode::'sysml.diagram.saveImage';
+        perform action diagramCopyImage : SysMLEditorVsCode::'sysml.diagram.copyImage';
+        perform action diagramBack : SysMLEditorVsCode::'sysml.diagram.back';
+        perform action diagramForward : SysMLEditorVsCode::'sysml.diagram.forward';
+        perform action diagramToggleSnap : SysMLEditorVsCode::'sysml.diagram.toggleSnap';
+        perform action diagramToggleHelperLines : SysMLEditorVsCode::'sysml.diagram.toggleHelperLines';
+        perform action diagramToggleLegend : SysMLEditorVsCode::'sysml.diagram.toggleLegend';
+        perform action diagramShowHideParts : SysMLEditorVsCode::'sysml.diagram.showHideParts';
+        perform action diagramDisplayRelated : SysMLEditorVsCode::'sysml.diagram.displayRelated';
+        perform action diagramStyleNodes : SysMLEditorVsCode::'sysml.diagram.styleNodes';
+        perform action diagramSetFrame : SysMLEditorVsCode::'sysml.diagram.setFrame';
+        perform action diagramSetBanner : SysMLEditorVsCode::'sysml.diagram.setBanner';
+        perform action diagramHideNodes : SysMLEditorVsCode::'sysml.diagram.hideNodes';
+        perform action diagramFadeNodes : SysMLEditorVsCode::'sysml.diagram.fadeNodes';
+        perform action diagramUnfadeNodes : SysMLEditorVsCode::'sysml.diagram.unfadeNodes';
+        perform action diagramPinNodes : SysMLEditorVsCode::'sysml.diagram.pinNodes';
+        perform action diagramUnpinNodes : SysMLEditorVsCode::'sysml.diagram.unpinNodes';
+        perform action diagramShowHiddenNodes : SysMLEditorVsCode::'sysml.diagram.showHiddenNodes';
+        perform action diagramHideContent : SysMLEditorVsCode::'sysml.diagram.hideContent';
+        perform action diagramShowValuedContent : SysMLEditorVsCode::'sysml.diagram.showValuedContent';
+        perform action diagramResetContent : SysMLEditorVsCode::'sysml.diagram.resetContent';
+        perform action diagramFilterNodes : SysMLEditorVsCode::'sysml.diagram.filterNodes';
+        perform action diagramExposePackage : SysMLEditorVsCode::'sysml.diagram.exposePackage';
+        perform action diagramDisplayPaths : SysMLEditorVsCode::'sysml.diagram.displayPaths';
+        perform action diagramToggleIcons : SysMLEditorVsCode::'sysml.diagram.toggleIcons';
+        perform action diagramToggleInherited : SysMLEditorVsCode::'sysml.diagram.toggleInherited';
+        perform action diagramSelectSameKind : SysMLEditorVsCode::'sysml.diagram.selectSameKind';
+        perform action diagramSelectSameOwner : SysMLEditorVsCode::'sysml.diagram.selectSameOwner';
+        perform action diagramCopyNodes : SysMLEditorVsCode::'sysml.diagram.copyNodes';
+        perform action diagramPasteNodes : SysMLEditorVsCode::'sysml.diagram.pasteNodes';
+        perform action diagramAlignLeft : SysMLEditorVsCode::'sysml.diagram.alignLeft';
+        perform action diagramAlignRight : SysMLEditorVsCode::'sysml.diagram.alignRight';
+        perform action diagramAlignTop : SysMLEditorVsCode::'sysml.diagram.alignTop';
+        perform action diagramAlignBottom : SysMLEditorVsCode::'sysml.diagram.alignBottom';
+        perform action diagramAlignCenter : SysMLEditorVsCode::'sysml.diagram.alignCenter';
+        perform action diagramAlignMiddle : SysMLEditorVsCode::'sysml.diagram.alignMiddle';
+        perform action diagramDistributeHorizontally : SysMLEditorVsCode::'sysml.diagram.distributeHorizontally';
+        perform action diagramDistributeVertically : SysMLEditorVsCode::'sysml.diagram.distributeVertically';
+        perform action diagramArrangeRow : SysMLEditorVsCode::'sysml.diagram.arrangeRow';
+        perform action diagramArrangeColumn : SysMLEditorVsCode::'sysml.diagram.arrangeColumn';
+        perform action diagramArrangeGrid : SysMLEditorVsCode::'sysml.diagram.arrangeGrid';
+        perform action diagramSameWidth : SysMLEditorVsCode::'sysml.diagram.sameWidth';
+        perform action diagramSameHeight : SysMLEditorVsCode::'sysml.diagram.sameHeight';
+        perform action diagramSameSize : SysMLEditorVsCode::'sysml.diagram.sameSize';
+        perform action diagramSaveAspect : SysMLEditorVsCode::'sysml.diagram.saveAspect';
+        perform action diagramApplyAspect : SysMLEditorVsCode::'sysml.diagram.applyAspect';
+        perform action diagramClearAspect : SysMLEditorVsCode::'sysml.diagram.clearAspect';
+        perform action diagramDeleteAspect : SysMLEditorVsCode::'sysml.diagram.deleteAspect';
         port fromDiagramAgentService : ~CallPort;
         port fromHost : ~CallPort;
         port fromModelHost : ~ModelPort;
@@ -362,6 +441,8 @@ package StructureExtensionHost {
         doc /* The VS Code adapter that renders the tree, handles drag and drop moves and keeps selection across refresh, with the delayed rescan of new folders.
             Code: src/tree/{tree-provider,drop,rescan-scheduler}.ts. */
         perform action renderTree : RenderModelTree;
+        perform action goToDefinition : SysMLEditorVsCode::'sysml.goToDefinition';
+        perform action treeOpenRelated : SysMLEditorVsCode::'sysml.tree.openRelated';
         port fromHost : ~ModelPort;
         port fromNewEntryFlow : ~CallPort;
         port fromUiDriver : ~CallPort;
@@ -374,6 +455,9 @@ package StructureExtensionHost {
             Code: src/tree/{new-entry,new-entry-flow,templates,library-commands}.ts. */
         perform action create : CreateFromTemplate;
         perform action addLibraryFolder : AddLibraryFolder;
+        perform action treeNewFile : SysMLEditorVsCode::'sysml.tree.newFile';
+        perform action treeNewFolder : SysMLEditorVsCode::'sysml.tree.newFolder';
+        perform action librariesAddFolder : SysMLEditorVsCode::'sysml.libraries.addFolder';
         port fromHost : ~ModelPort;
         port fromModelHost : ~ModelPort;
         port fromUiDriver : ~CallPort;
@@ -463,6 +547,8 @@ package StructureExtensionHost {
         doc /* The DoDAF annotation library: selects elements by metadata and copies the bundled library files (DoDAF.sysml, NasaSE.sysml) into the workspace.
             Code: src/dodaf/library.ts. */
         perform action addLibrary : CopyBundledLibrary;
+        perform action dodafAddLibrary : SysMLEditorVsCode::'sysml.dodaf.addLibrary';
+        perform action nasaSeAddLibrary : SysMLEditorVsCode::'sysml.nasaSe.addLibrary';
         port fromDodafCommandFlow : ~CallPort;
         port fromDodafDocumentWriter : ~CallPort;
         port fromDodafPlanner : ~CallPort;
@@ -474,6 +560,7 @@ package StructureExtensionHost {
         doc /* The picker flow and registration of the DoDAF commands.
             Code: src/dodaf/{command-flow,commands}.ts. */
         perform action commands : RunDodafCommand;
+        perform action dodafGenerate : SysMLEditorVsCode::'sysml.dodaf.generate';
         port toTypeScriptCore : ModelPort;
         port toDodafDocumentWriter : CallPort;
         port toDodafLibrary : CallPort;

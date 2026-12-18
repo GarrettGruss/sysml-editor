@@ -68,13 +68,50 @@ package FlowProjectManifest {
         first project.stepImport then archive.stepImportArchive;
         first archive.stepImportArchive then envelope.stepWrite;
 
-        /* Wire names: command sysml.initProject, process spawn of sysml init, files sysml.toml, sysml.lock and NAME-VERSION.kpar, CLI JSON envelope on stdout. */
+        /* Wire names: command sysml.initProject, process spawn of sysml init, files sysml.toml, sysml.lock and NAME-VERSION.kpar, CLI JSON envelope on stdout. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
         message msgInitProject of UserGesture from person to host.stepInitCommand;
-        message msgSpawnInit of ToolCall from host.stepInitCommand to frontEnd.stepRun;
-        message msgManifestFile of ProjectManifest from manifest.stepInitProject to files;
-        message msgLockFile of ProjectManifest from manifest.stepResolveLock to files;
-        message msgArchiveFile of SysmlText from archive.stepExportArchive to files;
-        message msgImportedFiles of SysmlText from archive.stepImportArchive to files;
-        message msgResult of ToolResult from envelope.stepWrite to person;
+        message msgSpawnInit of CliInvocation from host.stepInitCommand to frontEnd.stepRun;
+        message msgInitDispatch of CliInvocation from frontEnd.stepRun to project.stepInit;
+        message msgInitRequest of ProjectInitRequest from project.stepInit to manifest.stepInitProject;
+        message msgManifestFile of SysMLEditorFormats::SysmlTomlFile from manifest.stepInitProject to files;
+        message msgAddCommand of CliInvocation from person to project.stepAdd;
+        message msgAddDependency of SysMLEditorFormats::ManifestDependency from project.stepAdd to manifest.stepResolveAdd;
+        message msgAddedManifest of SysMLEditorFormats::SysmlTomlFile from manifest.stepResolveAdd to files;
+        message msgLockCommand of CliInvocation from person to project.stepLock;
+        message msgLockRequest of SysMLEditorFormats::SysmlTomlFile from project.stepLock to manifest.stepResolveLock;
+        message msgLockFile of SysMLEditorFormats::SysmlLockFile from manifest.stepResolveLock to files;
+        message msgSyncCommand of CliInvocation from person to project.stepSync;
+        message msgSyncRequest of SysMLEditorFormats::SysmlTomlFile from project.stepSync to manifest.stepResolveSync;
+        message msgSyncedLockFile of SysMLEditorFormats::SysmlLockFile from manifest.stepResolveSync to files;
+        message msgExportCommand of CliInvocation from person to project.stepExport;
+        message msgExportRequest of SysMLEditorFormats::SysmlTomlFile from project.stepExport to archive.stepExportArchive;
+        message msgArchiveFile of SysMLEditorFormats::KparArchive from archive.stepExportArchive to files;
+        message msgImportCommand of CliInvocation from person to project.stepImport;
+        message msgImportRequest of SysMLEditorFormats::KparArchive from project.stepImport to archive.stepImportArchive;
+        message msgImportedFiles of SysMLEditorFormats::SysmlSourceFile from archive.stepImportArchive to files;
+        message msgImportOutcome of CommandOutcome from archive.stepImportArchive to envelope.stepWrite;
+        message msgResult of SysMLEditorFormats::CliEnvelope from envelope.stepWrite to person;
+
+        first msgInitProject then msgSpawnInit;
+        first msgSpawnInit then msgInitDispatch;
+        first msgInitDispatch then msgInitRequest;
+        first msgInitRequest then msgManifestFile;
+        first msgManifestFile then msgAddCommand;
+        first msgAddCommand then msgAddDependency;
+        first msgAddDependency then msgAddedManifest;
+        first msgAddedManifest then msgLockCommand;
+        first msgLockCommand then msgLockRequest;
+        first msgLockRequest then msgLockFile;
+        first msgLockFile then msgSyncCommand;
+        first msgSyncCommand then msgSyncRequest;
+        first msgSyncRequest then msgSyncedLockFile;
+        first msgSyncedLockFile then msgExportCommand;
+        first msgExportCommand then msgExportRequest;
+        first msgExportRequest then msgArchiveFile;
+        first msgArchiveFile then msgImportCommand;
+        first msgImportCommand then msgImportRequest;
+        first msgImportRequest then msgImportedFiles;
+        first msgImportedFiles then msgImportOutcome;
+        first msgImportOutcome then msgResult;
     }
 }

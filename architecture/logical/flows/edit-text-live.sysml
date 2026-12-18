@@ -60,14 +60,34 @@ package FlowEditTextLive {
         first router.stepPublish then assist.stepAssist;
         first assist.stepAssist then navigator.stepRename;
 
-        /* Sequence view. Wire names: textDocument/didChange, textDocument/publishDiagnostics, textDocument/hover, textDocument/completion, textDocument/prepareRename, textDocument/rename. */
+        /* Sequence view. Wire names: textDocument/didChange, textDocument/publishDiagnostics, textDocument/hover, textDocument/completion, textDocument/prepareRename, textDocument/rename. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
         message msgTyping of UserGesture from person to host;
         message msgDidChange of SysMLEditorLsp::'textDocument/didChange' from host to router.stepSync;
+        message msgRouteChange of SysMLEditorFormats::SysmlSourceFile from router.stepSync to router.stepRoute;
+        message msgHoldChange of SysMLEditorFormats::SysmlSourceFile from router.stepRoute to engine.stepReparse;
+        message msgParseText of SysMLEditorFormats::SysmlSourceFile from engine.stepReparse to syntax.stepParse;
+        message msgSyntaxTree of SyntaxTree from syntax.stepParse to resolver.stepIndex;
+        message msgIndexedModel of ModelSnapshot from resolver.stepIndex to resolver.stepValidate;
+        message msgDiagnostics of Diagnostic from resolver.stepValidate to router.stepPublish;
         message msgPublishDiagnostics of SysMLEditorLsp::'textDocument/publishDiagnostics' from router.stepPublish to host;
         message msgHover of SysMLEditorLsp::'textDocument/hover' from host to assist.stepAssist;
         message msgCompletion of SysMLEditorLsp::'textDocument/completion' from host to assist.stepAssist;
         message msgHoverResult of SysMLEditorLsp::'textDocument/hover' from assist.stepAssist to host;
         message msgRename of SysMLEditorLsp::'textDocument/rename' from host to navigator.stepRename;
         message msgWorkspaceEdit of SysMLEditorLsp::'textDocument/rename' from navigator.stepRename to host;
+
+        first msgTyping then msgDidChange;
+        first msgDidChange then msgRouteChange;
+        first msgRouteChange then msgHoldChange;
+        first msgHoldChange then msgParseText;
+        first msgParseText then msgSyntaxTree;
+        first msgSyntaxTree then msgIndexedModel;
+        first msgIndexedModel then msgDiagnostics;
+        first msgDiagnostics then msgPublishDiagnostics;
+        first msgPublishDiagnostics then msgHover;
+        first msgHover then msgCompletion;
+        first msgCompletion then msgHoverResult;
+        first msgHoverResult then msgRename;
+        first msgRename then msgWorkspaceEdit;
     }
 }

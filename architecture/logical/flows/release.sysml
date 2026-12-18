@@ -42,13 +42,26 @@ package FlowRelease {
         first bundler.stepBundle then release.stepPublish;
         first release.stepPublish then gallery.stepGallery;
 
-        /* Wire names: deploy pull request from deploy/vX.Y.Z into main, pull request checks, merge by a human, annotated tag vX.Y.Z pushed, release.yml run, gh release create, actions/deploy-pages. */
-        message msgOpenDeployPr of GitHubRequest from person to github;
-        message msgChecksRun of GitHubRequest from github to checks.stepChecks;
-        message msgHumanMerge of GitHubRequest from person to github;
-        message msgPushTag of GitHubRequest from person to github;
-        message msgReleaseRun of GitHubRequest from github to release.stepPublish;
-        message msgCreateRelease of GitHubRequest from release.stepPublish to github.releases;
-        message msgDeployPages of GitHubRequest from gallery.stepGallery to github.pages;
+        /* Wire names: deploy pull request from deploy/vX.Y.Z into main, pull request checks, merge by a human, annotated tag vX.Y.Z pushed, release.yml run, gh release create, actions/deploy-pages. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
+        message msgOpenDeployPr of PullRequest from person to github;
+        message msgChecksRun of WorkflowRun from github to checks.stepChecks;
+        message msgChecksReport of TestReport from checks.stepChecks to bundler.stepBundle;
+        message msgHumanMerge of PullRequest from person to github;
+        message msgPushTag of GitTag from person to github;
+        message msgBuiltAssets of ReleaseAsset from bundler.stepBundle to release.stepPublish;
+        message msgReleaseRun of WorkflowRun from github to release.stepPublish;
+        message msgCreateRelease of ReleaseAsset from release.stepPublish to github.releases;
+        message msgGalleryBuild of ReleaseAsset from release.stepPublish to gallery.stepGallery;
+        message msgDeployPages of PagesDeployment from gallery.stepGallery to github.pages;
+
+        first msgOpenDeployPr then msgChecksRun;
+        first msgChecksRun then msgChecksReport;
+        first msgChecksReport then msgHumanMerge;
+        first msgHumanMerge then msgPushTag;
+        first msgPushTag then msgBuiltAssets;
+        first msgBuiltAssets then msgReleaseRun;
+        first msgReleaseRun then msgCreateRelease;
+        first msgCreateRelease then msgGalleryBuild;
+        first msgGalleryBuild then msgDeployPages;
     }
 }

@@ -24,6 +24,7 @@ package FlowOpenWorkspaceBrowseTree {
 
         part person : Modeler;
         part vscode : VsCode;
+        part files : WorkspaceFiles;
         part host : ExtensionHost {
             doc /* Activation, core selection, supervision and the model requests of src/client. */
             perform action stepActivate : ActivateExtension;
@@ -71,13 +72,54 @@ package FlowOpenWorkspaceBrowseTree {
         first search.stepSearch then tree.stepOpenSource;
         first tree.stepOpenSource then properties.stepShowProperties;
 
-        /* Wire names: activation event, initialize, publishDiagnostics, model/documents, model/changed. */
-        message msgActivationEvent of VsCodeApiCall from vscode to host.stepActivate;
-        message msgInitialize of SysMLEditorLsp::'initialize' from host.stepSupervise to engine.stepHold;
+        /* Wire names: activation event, initialize, publishDiagnostics, model/documents, model/changed. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
+        message msgOpenFolder of UserGesture from person to vscode;
+        message msgActivationEvent of ActivationEvent from vscode to host.stepActivate;
+        message msgCoreSetting of CoreSetting from host.stepActivate to host.stepSelectCore;
+        message msgServerBinary of ServerBinary from host.stepSelectCore to host.stepSupervise;
+        message msgInitialize of SysMLEditorLsp::'initialize' from host.stepSupervise to manifest.stepLoadProject;
+        message msgReadManifest of SysMLEditorFormats::SysmlTomlFile from files to manifest.stepLoadProject;
+        message msgProjectScope of ProjectScope from manifest.stepLoadProject to engine.stepHold;
+        message msgReadSources of SysMLEditorFormats::SysmlSourceFile from files to engine.stepHold;
+        message msgParseText of SysMLEditorFormats::SysmlSourceFile from engine.stepHold to syntax.stepParse;
+        message msgSyntaxTree of SyntaxTree from syntax.stepParse to resolver.stepIndex;
+        message msgIndexedModel of ModelSnapshot from resolver.stepIndex to ids.stepReconcile;
+        message msgIdsFile of SysMLEditorFormats::IdsJsonFile from ids.stepReconcile to files;
+        message msgWorkspaceLoaded of ModelSnapshot from ids.stepReconcile to transport.stepPublish;
+        message msgServerRecord of SysMLEditorFormats::ServerDiscoveryRecord from transport.stepPublish to files;
+        message msgValidateModel of ModelSnapshot from transport.stepPublish to resolver.stepValidate;
+        message msgDiagnostics of Diagnostic from resolver.stepValidate to router.stepRoute;
         message msgModelDocuments of SysMLEditorLsp::'model/documents' from host.stepFetch to router.stepRoute;
         message msgModelDocumentsResult of SysMLEditorLsp::'model/documents' from router.stepRoute to host.stepFetch;
-        message msgOpenFolder of UserGesture from person to vscode;
+        message msgModelTree of SysMLEditorLsp::'model/tree' from host.stepFetch to tree.stepBrowse;
         message msgSelectNode of UserGesture from person to tree.stepBrowse;
+        message msgChangeView of UserGesture from person to tree.stepChangeView;
         message msgSearchText of UserGesture from person to search.stepSearch;
+        message msgOpenSource of UserGesture from person to tree.stepOpenSource;
+        message msgShowProperties of SysMLEditorWebview::PropertiesState from tree.stepOpenSource to properties.stepShowProperties;
+
+        first msgOpenFolder then msgActivationEvent;
+        first msgActivationEvent then msgCoreSetting;
+        first msgCoreSetting then msgServerBinary;
+        first msgServerBinary then msgInitialize;
+        first msgInitialize then msgReadManifest;
+        first msgReadManifest then msgProjectScope;
+        first msgProjectScope then msgReadSources;
+        first msgReadSources then msgParseText;
+        first msgParseText then msgSyntaxTree;
+        first msgSyntaxTree then msgIndexedModel;
+        first msgIndexedModel then msgIdsFile;
+        first msgIdsFile then msgWorkspaceLoaded;
+        first msgWorkspaceLoaded then msgServerRecord;
+        first msgServerRecord then msgValidateModel;
+        first msgValidateModel then msgDiagnostics;
+        first msgDiagnostics then msgModelDocuments;
+        first msgModelDocuments then msgModelDocumentsResult;
+        first msgModelDocumentsResult then msgModelTree;
+        first msgModelTree then msgSelectNode;
+        first msgSelectNode then msgChangeView;
+        first msgChangeView then msgSearchText;
+        first msgSearchText then msgOpenSource;
+        first msgOpenSource then msgShowProperties;
     }
 }

@@ -10,7 +10,7 @@ package FlowLogicalPhysical {
     doc /* Use case and action flow for: keep a physical model of the source code and detect drift from the logical model.
         Traced through crates/sysml-cli/src/physical_cmd.rs, crates/sysml-physical/src/run.rs (extract_to_disk, collect), extract/ (the Rust and TypeScript readers), allocate.rs and alloc.rs, check.rs (check), config.rs (the [physical] table of sysml.toml) and .github/workflows/ci.yml (job "Physical model of architecture/ is current and has no drift").
         extract reads the source tree named by source in the [physical] table (roots, include, exclude, depth) and writes physical/model.sysml, its library file and the element IDs into .sysml/ids.json, reusing an ID when a symbol moved or was renamed. allocate writes a reviewed allocation from a logical element (qualified name or e_ ID) to a physical element, path::symbol or folder glob into allocations.sysml; --remove deletes it. check parses the logical files, the physical files and the allocations and reports a logical function without allocation, code that traces to no logical element (untraced = error when configured) and an allocation to removed code; exit 1 on errors (--strict also on warnings). CI regenerates the physical model and fails when git shows a difference under architecture, then runs check.
-        The agent tools sysml_physical_extract, sysml_physical_allocate and sysml_physical_check run the same functions (PhysicalRunner, tool group McpPhysicalTools); the language server is not involved. */
+        The agent tools sysml_physical_extract, sysml_physical_allocate and sysml_physical_check run the same functions (PhysicalRunner, tools performed by PhysicalToolHandlers); the language server is not involved. */
 
     #Capability use case def TraceCodeToLogicalModel {
         doc /* The modeler extracts the physical model, allocates logical elements to code, and CI detects drift. */
@@ -82,20 +82,60 @@ package FlowLogicalPhysical {
         first ids.stepReconcile then drift.stepCheck;
         first drift.stepCheck then envelope.stepWrite;
 
-        /* Sequence view. Wire names: sysml physical extract, files physical/model.sysml and .sysml/ids.json, sysml physical allocate with files allocations.sysml, ci.yml, git status --porcelain on architecture, sysml physical check, the JSON envelope and its exit code. */
-        message msgExtractCommand of ToolCall from person to frontEnd.stepRun;
-        message msgExtractVerb of ToolCall from physical.stepExportCmd to runner.stepRunExtract;
-        message msgSourceFiles of SysmlText from files to extractor.stepExtract;
-        message msgPhysicalModel of PhysicalModel from extractor.stepExtract to files;
-        message msgAllocateVerb of ToolCall from physical.stepAllocateCmd to runner.stepRunAllocate;
-        message msgAllocationFile of AllocationFile from allocator.stepAllocate to files;
-        message msgCiTrigger of GitHubRequest from pipeline to workflow.stepRunChecks;
-        message msgCiExtract of ToolCall from workflow.stepRunChecks to frontEnd.stepRunCi;
-        message msgRegenerated of PhysicalModel from extractor.stepCiExtract to files;
-        message msgCheckVerb of ToolCall from physical.stepCheckCmd to runner.stepRunCheck;
-        message msgLogicalAndPhysical of SysmlText from files to syntax.stepParse;
-        message msgAllocations of AllocationFile from files to drift.stepCheck;
+        /* Sequence view. Wire names: sysml physical extract, files physical/model.sysml and .sysml/ids.json, sysml physical allocate with files allocations.sysml, ci.yml, git status --porcelain on architecture, sysml physical check, the JSON envelope and its exit code. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
+        message msgExtractCommand of CliInvocation from person to frontEnd.stepRun;
+        message msgExtractDispatch of CliInvocation from frontEnd.stepRun to physical.stepExportCmd;
+        message msgExtractVerb of CliInvocation from physical.stepExportCmd to runner.stepRunExtract;
+        message msgExtractRequest of ToolCall from runner.stepRunExtract to extractor.stepExtract;
+        message msgSourceFiles of SourceCodeFile from files to extractor.stepExtract;
+        message msgPhysicalModel of SysMLEditorFormats::PhysicalModelFile from extractor.stepExtract to files;
+        message msgExtractedIds of SysMLEditorFormats::IdsJsonFile from extractor.stepExtract to files;
+        message msgAllocateCommand of CliInvocation from person to physical.stepAllocateCmd;
+        message msgAllocateVerb of CliInvocation from physical.stepAllocateCmd to runner.stepRunAllocate;
+        message msgAllocateRequest of AllocationRequest from runner.stepRunAllocate to allocator.stepAllocate;
+        message msgAllocationFile of SysMLEditorFormats::AllocationRecord from allocator.stepAllocate to files;
+        message msgCiTrigger of WorkflowRun from pipeline to workflow.stepRunChecks;
+        message msgCiExtract of CliInvocation from workflow.stepRunChecks to frontEnd.stepRunCi;
+        message msgCiExtractDispatch of CliInvocation from frontEnd.stepRunCi to physical.stepCiExtractCmd;
+        message msgCiExtractVerb of CliInvocation from physical.stepCiExtractCmd to runner.stepRunCiExtract;
+        message msgCiExtractRequest of ToolCall from runner.stepRunCiExtract to extractor.stepCiExtract;
+        message msgRegenerated of SysMLEditorFormats::PhysicalModelFile from extractor.stepCiExtract to files;
+        message msgCheckCommand of CliInvocation from workflow.stepRunChecks to physical.stepCheckCmd;
+        message msgCheckVerb of CliInvocation from physical.stepCheckCmd to runner.stepRunCheck;
+        message msgLogicalFiles of SysMLEditorFormats::SysmlSourceFile from files to syntax.stepParse;
+        message msgPhysicalFile of SysMLEditorFormats::PhysicalModelFile from files to syntax.stepParse;
+        message msgReconcileTree of SyntaxTree from syntax.stepParse to ids.stepReconcile;
+        message msgIdsRead of SysMLEditorFormats::IdsJsonFile from files to ids.stepReconcile;
+        message msgModelIds of ModelSnapshot from ids.stepReconcile to drift.stepCheck;
+        message msgAllocations of SysMLEditorFormats::AllocationRecord from files to drift.stepCheck;
         message msgDrift of Diagnostic from drift.stepCheck to envelope.stepWrite;
-        message msgExitCode of ToolResult from envelope.stepWrite to workflow.stepRunChecks;
+        message msgExitCode of SysMLEditorFormats::CliEnvelope from envelope.stepWrite to workflow.stepRunChecks;
+
+        first msgExtractCommand then msgExtractDispatch;
+        first msgExtractDispatch then msgExtractVerb;
+        first msgExtractVerb then msgExtractRequest;
+        first msgExtractRequest then msgSourceFiles;
+        first msgSourceFiles then msgPhysicalModel;
+        first msgPhysicalModel then msgExtractedIds;
+        first msgExtractedIds then msgAllocateCommand;
+        first msgAllocateCommand then msgAllocateVerb;
+        first msgAllocateVerb then msgAllocateRequest;
+        first msgAllocateRequest then msgAllocationFile;
+        first msgAllocationFile then msgCiTrigger;
+        first msgCiTrigger then msgCiExtract;
+        first msgCiExtract then msgCiExtractDispatch;
+        first msgCiExtractDispatch then msgCiExtractVerb;
+        first msgCiExtractVerb then msgCiExtractRequest;
+        first msgCiExtractRequest then msgRegenerated;
+        first msgRegenerated then msgCheckCommand;
+        first msgCheckCommand then msgCheckVerb;
+        first msgCheckVerb then msgLogicalFiles;
+        first msgLogicalFiles then msgPhysicalFile;
+        first msgPhysicalFile then msgReconcileTree;
+        first msgReconcileTree then msgIdsRead;
+        first msgIdsRead then msgModelIds;
+        first msgModelIds then msgAllocations;
+        first msgAllocations then msgDrift;
+        first msgDrift then msgExitCode;
     }
 }

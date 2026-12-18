@@ -399,6 +399,10 @@ package StructureCore {
         doc /* The tool registry: finds the handler of a tool call, runs it on a model service over the workspace, wraps write tools so they return their plan next to the result, and serves the usage guides.
             Code: crates/sysml-core/src/tools/{mod,service,write,guide_tool}.rs. */
         perform action serve : ServeTools;
+        perform action guide : SysMLEditorMcp::sysml_guide;
+        perform action deleteElement : SysMLEditorMcp::sysml_delete_element;
+        perform action renameElement : SysMLEditorMcp::sysml_rename_element;
+        perform action setVisibility : SysMLEditorMcp::sysml_set_visibility;
         port fromCli : ~ModelPort;
         port fromDiagramToolHandlers : ~ModelPort;
         port fromEditToolHandlers : ~ModelPort;
@@ -421,6 +425,13 @@ package StructureCore {
             Code: crates/sysml-core/src/tools/read.rs. */
         perform action serveRead : ServeReadTools;
         perform action listRelationshipKinds : ListRelationshipKinds;
+        perform action listFiles : SysMLEditorMcp::sysml_list_files;
+        perform action getElementTree : SysMLEditorMcp::sysml_get_element_tree;
+        perform action getElement : SysMLEditorMcp::sysml_get_element;
+        perform action validate : SysMLEditorMcp::sysml_validate;
+        perform action deleteImpact : SysMLEditorMcp::sysml_delete_impact;
+        perform action relatedElements : SysMLEditorMcp::sysml_related_elements;
+        perform action relationshipKinds : SysMLEditorMcp::sysml_relationship_kinds;
         port toEditPlanner : ModelPort;
         port toModelIndex : ModelPort;
         port toToolDispatcher : ModelPort;
@@ -430,6 +441,21 @@ package StructureCore {
         doc /* The structural write tools: create, set properties, relationships, transitions, repair, redefine, find and replace, export package, state, variation, expression and use case members.
             Code: crates/sysml-core/src/tools/{edit_tools,package_tools,behavior_tools}.rs. */
         perform action serveEdit : ServeEditTools;
+        perform action createElement : SysMLEditorMcp::sysml_create_element;
+        perform action setElementProperties : SysMLEditorMcp::sysml_set_element_properties;
+        perform action createRelationship : SysMLEditorMcp::sysml_create_relationship;
+        perform action setTransition : SysMLEditorMcp::sysml_set_transition;
+        perform action repairElement : SysMLEditorMcp::sysml_repair_element;
+        perform action redefineFeature : SysMLEditorMcp::sysml_redefine_feature;
+        perform action findReplace : SysMLEditorMcp::sysml_find_replace;
+        perform action duplicateElement : SysMLEditorMcp::sysml_duplicate_element;
+        perform action exportPackage : SysMLEditorMcp::sysml_export_package;
+        perform action stateAction : SysMLEditorMcp::sysml_state_action;
+        perform action addCaseMember : SysMLEditorMcp::sysml_add_case_member;
+        perform action createVariation : SysMLEditorMcp::sysml_create_variation;
+        perform action setVariant : SysMLEditorMcp::sysml_set_variant;
+        perform action setExpression : SysMLEditorMcp::sysml_set_expression;
+        perform action requirementPart : SysMLEditorMcp::sysml_requirement_part;
         port fromRequirementsToolHandlers : ~ModelPort;
         port toEditPlanner : ModelPort;
         port toModelIndex : ModelPort;
@@ -441,6 +467,16 @@ package StructureCore {
             Code: crates/sysml-core/src/tools/{diagram_tools,diagram_model}.rs; crates/sysml-core/src/alloc_record.rs. */
         perform action serveDiagram : ServeDiagramTools;
         perform action findUsages : FindDiagramUsages;
+        perform action shownIn : SysMLEditorMcp::sysml_shown_in;
+        perform action listDiagrams : SysMLEditorMcp::sysml_list_diagrams;
+        perform action readDiagram : SysMLEditorMcp::sysml_read_diagram;
+        perform action createDiagram : SysMLEditorMcp::sysml_create_diagram;
+        perform action addToDiagram : SysMLEditorMcp::sysml_add_to_diagram;
+        perform action removeFromDiagram : SysMLEditorMcp::sysml_remove_from_diagram;
+        perform action layoutDiagram : SysMLEditorMcp::sysml_layout_diagram;
+        perform action applyDiagramAspect : SysMLEditorMcp::sysml_apply_diagram_aspect;
+        perform action showHideDiagramMembers : SysMLEditorMcp::sysml_show_hide_diagram_members;
+        perform action diagramView : SysMLEditorMcp::sysml_diagram_view;
         port fromDodafToolHandlers : ~ModelPort;
         port toEditPlanner : ModelPort;
         port toModelIndex : ModelPort;
@@ -451,6 +487,9 @@ package StructureCore {
         doc /* The requirements tools: read a package as a specification document, create requirements and requirement parts, read the verification matrix, over the requirements model.
             Code: crates/sysml-core/src/tools/{requirements_tools,requirements_model}.rs. */
         perform action serveRequirements : ServeRequirementsTools;
+        perform action readRequirementsDocument : SysMLEditorMcp::sysml_read_requirements_document;
+        perform action createRequirement : SysMLEditorMcp::sysml_create_requirement;
+        perform action readVerificationMatrix : SysMLEditorMcp::sysml_read_verification_matrix;
         port toEditPlanner : ModelPort;
         port toEditToolHandlers : ModelPort;
         port toModelIndex : ModelPort;
@@ -461,6 +500,7 @@ package StructureCore {
         doc /* The Rust side of sysml_dodaf_generate: the library copy, the plan checks, view generation and the DoDAF tables, ported from src/dodaf; the TypeScript side is DodafGenerator in the extension host.
             Code: crates/sysml-core/src/tools/{dodaf,dodaf_checks,dodaf_gen,dodaf_tables}.rs. */
         perform action generateNative : GenerateDoDAFNative;
+        perform action dodafGenerate : SysMLEditorMcp::sysml_dodaf_generate;
         port fromToolDispatcher : ~ModelPort;
         port toDiagramToolHandlers : ModelPort;
         port toEditPlanner : ModelPort;

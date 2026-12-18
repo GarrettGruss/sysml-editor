@@ -54,6 +54,7 @@ package FlowBehaviorDiagrams {
         part modelHost : ModelHost { perform action stepApply : ApplyEdit; }
 
         part vscode : VsCode;
+        part files : WorkspaceFiles;
         part diagramWebview : DiagramEditor { doc /* The diagram webview process; carries the postMessage port. */ }
 
         interface lspLink : LspLink connect host.lsp to router.lsp;
@@ -76,14 +77,38 @@ package FlowBehaviorDiagrams {
         first diagramHost.stepRefresh then layout.stepRelayout;
         first layout.stepRelayout then renderer.stepRedraw;
 
-        /* Wire names: postMessage render, model (intents add, connectNew with relation transition or succession, connectNewLifeline, setTransition, stateAction), request model/plan (ops addTransition, setTransition), WorkspaceEdit. */
+        /* Wire names: postMessage render, model (intents add, connectNew with relation transition or succession, connectNewLifeline, setTransition, stateAction), request model/plan (ops addTransition, setTransition), WorkspaceEdit. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
         message msgNewBehaviorDiagram of UserGesture from person to diagramHost.stepNew;
+        message msgNewDiagramFile of SysMLEditorFormats::SysmldDiagramFile from diagramHost.stepNew to diagramHost.stepOpen;
         message msgRender of SysMLEditorWebview::DiagramRender from diagramHost.stepOpen to layout.stepLayout;
+        message msgScene of DiagramScene from layout.stepLayout to renderer.stepDraw;
+        message msgGesture of UserGesture from person to interaction.stepGesture;
         message msgConnectNew of SysMLEditorWebview::DiagramIntentConnectNew from interaction.stepGesture to diagramHost.stepIntent;
+        message msgIntent of EditIntent from diagramHost.stepIntent to host.stepForward;
         message msgModelPlan of SysMLEditorLsp::'model/plan' from host.stepForward to router.stepRoute;
+        message msgPlanIntent of EditIntent from router.stepRoute to planService.stepServePlans;
         message msgBehaviorOps of EditIntent from planService.stepServePlans to planner.stepPlanBehavior;
         message msgEditPlan of EditPlan from planner.stepPlanBehavior to modelHost.stepApply;
+        message msgSavedText of SysMLEditorFormats::SysmlSourceFile from modelHost.stepApply to files;
         message msgModelChanged of SysMLEditorLsp::'model/changed' from router.stepRoute to host.stepMirror;
+        message msgRefresh of ModelSnapshot from host.stepMirror to diagramHost.stepRefresh;
         message msgRenderAgain of SysMLEditorWebview::DiagramRender from diagramHost.stepRefresh to layout.stepRelayout;
+        message msgSceneAgain of DiagramScene from layout.stepRelayout to renderer.stepRedraw;
+
+        first msgNewBehaviorDiagram then msgNewDiagramFile;
+        first msgNewDiagramFile then msgRender;
+        first msgRender then msgScene;
+        first msgScene then msgGesture;
+        first msgGesture then msgConnectNew;
+        first msgConnectNew then msgIntent;
+        first msgIntent then msgModelPlan;
+        first msgModelPlan then msgPlanIntent;
+        first msgPlanIntent then msgBehaviorOps;
+        first msgBehaviorOps then msgEditPlan;
+        first msgEditPlan then msgSavedText;
+        first msgSavedText then msgModelChanged;
+        first msgModelChanged then msgRefresh;
+        first msgRefresh then msgRenderAgain;
+        first msgRenderAgain then msgSceneAgain;
     }
 }

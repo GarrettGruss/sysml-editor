@@ -28,10 +28,10 @@ Every file holds exactly one top-level package. A package cannot be split over t
 | `structure/links.sysml` | `SysMLEditorLinks` | One interface def per interacting pair of sibling components (also in the context); imports only `SysMLEditorData` |
 | `structure/<subsystem>.sysml` | `StructureCore`, `StructureLanguageServer`, `StructureCli`, `StructurePhysical`, `StructureExtensionHost`, `StructureDiagramWebview`, `StructureRequirementsWebview`, `StructureMarkdownPreview`, `StructureMcp`, `StructureToolchain` | Level 3 subcomponents of that subsystem and their ports |
 | `functions.sysml` | `SysMLEditorFunctions` | Logical functions (top-level `action def`), the two pipelines |
-| `interfaces/cli.sysml` | `SysMLEditorCli` | CLI commands, the CLI port and interface defs, the five command groups |
+| `interfaces/cli.sysml` | `SysMLEditorCli` | CLI commands, the CLI port and interface defs, the five command modules (`InspectCommands`, `EditCommands`, `ProjectCommands`, `PhysicalCommands`, `ServerCommands`) |
 | `requirements.sysml` | `SysMLEditorRequirements` | Architecture constraints of `CLAUDE.md` and one requirement per capability area of `openspec/specs/` |
-| `interfaces/mcp.sysml` | `SysMLEditorMcp` | MCP agent tools, the MCP port and interface defs, the seven tool groups |
-| `interfaces/vscode.sysml` | `SysMLEditorVsCode` | Commands, settings, views, custom editors, menus, keybindings, walkthroughs, language model tools; the five command groups |
+| `interfaces/mcp.sysml` | `SysMLEditorMcp` | MCP agent tools, the MCP port and interface defs, the MCP session messages; no part defs |
+| `interfaces/vscode.sysml` | `SysMLEditorVsCode` | Commands, settings, views, custom editors, menus, keybindings, walkthroughs, language model tools; no part defs |
 | `interfaces/webview.sysml` | `SysMLEditorWebview` | postMessage protocols, one port def and interface def per webview |
 | `interfaces/lsp.sysml` | `SysMLEditorLsp` | Standard LSP methods and `sysml/*` methods |
 | `flows/<flow>.sysml` | `Flow<Name>` | One use case plus action flow per user flow; 15 files (section 6) |
@@ -40,7 +40,7 @@ Every file holds exactly one top-level package. A package cannot be split over t
 
 ### Imports and cycles
 
-- `SysMLEditorComponents` imports the surface packages (`SysMLEditorCli`, `SysMLEditorMcp`, `SysMLEditorVsCode`) to type the command and tool groups. So surface packages (`interfaces/*`, `data/*`, `functions.sysml`) must not import `SysMLEditorComponents` or `SysMLEditorSystemContext`. They import `SysMLEditorMetadata`, `SysMLEditorData`, `SysMLEditorFunctions`, `DoDAF` and `ScalarValues` only.
+- `SysMLEditorComponents` imports the surface packages (`SysMLEditorCli`, `SysMLEditorMcp`, `SysMLEditorVsCode`) to type the five CLI command modules (`SysMLEditorCli::InspectCommands` and so on) and by qualified name where a leaf performs a command or tool (`SysMLEditorMcp::sysml_get_element`). So surface packages (`interfaces/*`, `data/*`, `functions.sysml`) must not import `SysMLEditorComponents` or `SysMLEditorSystemContext`. They import `SysMLEditorMetadata`, `SysMLEditorData`, `SysMLEditorFunctions`, `DoDAF` and `ScalarValues` only.
 - Flows, states, structure files and requirements may import everything. Use `private import Pkg::*;`.
 - Refer to another file's element by qualified name or import. A name that does not resolve is a warning, and `--strict` fails on it.
 
@@ -59,7 +59,7 @@ Level 0 is `SysMLEditorComponents::SysMLEditor`. Its part usages are the eleven 
 |---|---|
 | `core : SysmlCore` (crates/sysml-core) | `Parser`, `ModelIndex`, `ElementIds`, `WorkspaceEngine`, `EditorAssist`, `EditPlanner`, `DiagramSerializer`, `ToolHandlers`, `ManifestLoader`, `ProjectArchive`, `ModelChecker` |
 | `languageServer : LanguageServer` (crates/sysml-ls) | `LspRouter`, `WorkspaceHub`, `PlanService`, `ServerTransport` |
-| `cli : Cli` (crates/sysml-cli) | `CliFrontEnd`, `CliEnvelope`, `CliBackend`, and the command groups `InspectCommands`, `EditCommands`, `ProjectCommands`, `PhysicalCommands`, `ServerCommands` (usages `inspectCommands`, `editCommands`, `projectCommands`, `physicalCommands`, `serverCommands`; part defs in `SysMLEditorCli`) |
+| `cli : Cli` (crates/sysml-cli) | `CliFrontEnd`, `CliEnvelope`, `CliBackend`, and the command modules `InspectCommands`, `EditCommands`, `ProjectCommands`, `PhysicalCommands`, `ServerCommands`, each owning its `*_cmd.rs` files (usages `inspectCommands`, `editCommands`, `projectCommands`, `physicalCommands`, `serverCommands`; part defs in `SysMLEditorCli`) |
 | `physicalModeler : PhysicalModeler` (crates/sysml-physical) | `PhysicalExtractor`, `AllocationManager`, `DriftChecker`, `PhysicalRunner` |
 | `extensionHost : VsCodeExtension` (src/) | `ExtensionHost` (usage `host`), `ModelHost`, `DiagramHost`, `UiDriver`, `ModelTree`, `PropertiesView`, `SearchView`, `WebviewHighlighter`, `DodafGenerator` |
 | `diagramWebview : DiagramEditor` (src/webview/diagram) | `DiagramLayoutEngine` (`layout`), `DiagramRenderer` (`renderer`), `DiagramInteraction` (`interaction`) |
@@ -73,9 +73,7 @@ The doc of each component names its source folders or modules ("Code: ..."). The
 
 Level 3 (subcomponents): define a part def in `structure/<subsystem>.sysml` (package `Structure...`), then add `part x : StructureCore::X;` inside the level 2 part def in `structure/system.sysml`. Do not rename or remove a level 1 or level 2 part def or usage: flows and requirements refer to them by name.
 
-Command and tool groups are level 3 components (level 2 under `Cli`): the part defs in `interfaces/*.sysml` that perform the commands and tools. They are nested in `structure/system.sysml`.
-
-Tool groups and where they sit: `McpReadTools`, `McpEditTools`, `McpDiagramTools`, `McpRequirementsTools` in `ToolHandlers`; `McpDodafTools` in `DodafGenerator`; `McpPhysicalTools` in `PhysicalRunner`; `McpUiTools` in `UiDriver`. Command groups: `VsCodeTreeCommands` in `ModelTree`, `VsCodeDiagramCommands` in `DiagramHost`, `VsCodeRequirementsCommands` in `RequirementsHost`, `VsCodeDodafCommands` in `DodafGenerator`, `VsCodeProjectCommands` in `ExtensionHost`.
+Commands and tools have no components of their own. A CLI command, an MCP tool or a VS Code command is an `action def` in a surface file, and the leaf component that owns its handler code performs it (section 4, Command or tool to performer). The interface packages `SysMLEditorCli`, `SysMLEditorMcp` and `SysMLEditorVsCode` group them by surface; they hold no structural parts, with one exception: the five CLI command modules (`InspectCommands`, `EditCommands`, `ProjectCommands`, `PhysicalCommands`, `ServerCommands`) are real level 2 components of `Cli` because each owns `crates/sysml-cli/src/*_cmd.rs` files; they perform only the commands whose code is in those files. The commands in `commands.rs` (the root command, parse, validate, format, diagram, diagram migrate) are performed by `CommandDispatcher`, those in `verbs.rs` (create, rename, delete, set, relate, tool) by `VerbComposer`. MCP tools are performed by `ReadToolHandlers`, `EditToolHandlers`, `DiagramToolHandlers`, `RequirementsToolHandlers`, `DodafToolHandlers`, `ToolDispatcher` (`write.rs`, `guide_tool.rs`), `PhysicalToolHandlers` and `TsToolHandlers` (the editor tools), according to the Rust or TypeScript file that handles them. VS Code commands are performed by the leaf that owns the file where the command is registered or handled (`DiagramCommandBinding`, `ModelInteraction`, `TreeProvider`, `Activation`, `NewEntryFlow`, `RequirementsCommandSet`, `DodafCommandFlow`, `DodafLibrary`, `ProjectSupport`).
 
 ## 3. Qualified-name patterns
 
@@ -97,7 +95,7 @@ action def 'sysml check' {
 }
 ```
 
-Qualified name: `SysMLEditorCli::'sysml check'`. Subcommands: `'sysml physical extract'`, `'sysml diagram create'`. The group part def performs it: in `InspectCommands`, `perform action check : 'sysml check';`. The global flags (`--format`, `--project`, `--no-project`, `--library-path`, `-q`) are described once, in `doc` of `'sysml'` (the root command action def); do not repeat them on each command.
+Qualified name: `SysMLEditorCli::'sysml check'`. Subcommands: `'sysml physical extract'`, `'sysml diagram create'`. The leaf that owns the handler code performs it: in `InspectCommands`, `perform action check : 'sysml check';`. The global flags (`--format`, `--project`, `--no-project`, `--library-path`, `-q`) are described once, in `doc` of `'sysml'` (the root command action def); do not repeat them on each command.
 
 The port def and interface def of the CLI surface go in the same file: `port def CliSurfacePort { in item args : ToolCall; out item output : ToolResult; }` and `interface def CliSurfaceLink { end caller : CliSurfacePort; end tool : ~CliSurfacePort; }`. Reuse `CliPort` and `CliLink` of `SysMLEditorData` where they fit; add a refined port def only to carry more detail.
 
@@ -115,7 +113,7 @@ action def sysml_get_element {
 }
 ```
 
-Qualified name: `SysMLEditorMcp::sysml_get_element`. Performed by one tool group: in `McpReadTools`, `perform action getElement : sysml_get_element;`. Category enum: `read`, `edit`, `diagram`, `requirements`, `dodaf`, `physical`, `editor` (editor covers `sysml_get_editor_context` and `sysml_ui_*`).
+Qualified name: `SysMLEditorMcp::sysml_get_element`. Performed by the leaf that owns the handler code: in `ReadToolHandlers`, `perform action getElement : SysMLEditorMcp::sysml_get_element;`. Category enum: `read`, `edit`, `diagram`, `requirements`, `dodaf`, `physical`, `editor` (editor covers `sysml_get_editor_context` and `sysml_ui_*`).
 
 ### VS Code command
 
@@ -131,7 +129,7 @@ action def 'sysml.tree.rename' {
 }
 ```
 
-Qualified name: `SysMLEditorVsCode::'sysml.tree.rename'`. Performed by a group: in `VsCodeTreeCommands`, `perform action rename : 'sysml.tree.rename';`.
+Qualified name: `SysMLEditorVsCode::'sysml.tree.rename'`. Performed by the leaf that owns the file that registers or handles it: in `ModelInteraction`, `perform action treeRename : SysMLEditorVsCode::'sysml.tree.rename';`.
 
 ### Setting
 
@@ -302,7 +300,7 @@ In `flows/<flow>.sysml`, package `Flow<Name>`, three elements:
 
 1. `use case def <Name>` with `subject` and `actor`s typed by the context part defs (`Modeler`, `AiAgent`, `CiPipeline`, `Maintainer`) and an `objective`. Tag with `#Capability` when it realises a capability of `capabilities.sysml`.
 2. `part def <Name>Flow` tagged `@UserFlow { title = "..."; }`: the action flow. Each participating component is a part usage typed by a real component part def; each step is a `perform action step... : <Command|Tool|Function>;` inside it; order with `first a.stepX then b.stepY;`.
-3. For key flows, the sequence view in the same part def: `message m1 of ToolCall from host.stepForward to ls.stepRoute;`, and `interface x : LspLink connect ...` for the interface a step crosses.
+3. The sequence view in the same part def, for every flow, and it must not skip steps. Every step of the action flow is the target of at least one `message m of <Item> from a.stepX to b.stepY;`, the messages are listed in step order and chained with `first m1 then m2;` (a step done inside one part is a message from the part's previous step to the step itself, drawn as a self message), and a message to or from an actor or an external part (`person`, `files`, `vscode`, `github`) is added where data crosses the boundary (a file read or written, a reply). The first message of a step may come from an actor or the caller instead of the previous step's part when that is who calls. Every payload is the most specific item def: a file is its format def of `data/formats.sysml` (`SysmlTomlFile`, `SysmlLockFile`, `KparArchive`, `SysmldDiagramFile`, `IdsJsonFile`, `ServerDiscoveryRecord`, `McpDiscoveryRecord`, `PhysicalModelFile`, `AllocationRecord`, `CliEnvelope`, `SysmlSourceFile`), a protocol message is its LSP, webview or MCP item def, and anything else is an item def of `data/items.sysml` (add one rather than use a generic `SysmlText`, `ProjectManifest`, `GitHubRequest` or `VsCodeApiCall`). Use `interface x : LspLink connect ...` for the interface a step crosses.
 
 ```sysml
 use case def EditText {
@@ -316,6 +314,8 @@ part def EditTextFlow {
     part ls : LspRouter { perform action stepRoute : RouteLspRequest; }
     first host.stepForward then ls.stepRoute;
     message ask of ToolCall from host.stepForward to ls.stepRoute;
+    message answer of ToolResult from ls.stepRoute to host.stepForward;
+    first ask then answer;
 }
 ```
 
@@ -343,7 +343,7 @@ Qualified name: `SysMLEditorStates::LanguageServerLifecycle`. Say in `doc` which
 - **Component performs function.** In the component's part def: `perform action plan : PlanEdit;`. Exactly one component performs each function. A `perform action` inside a flow part usage is a step, not the owner.
 - **Command or tool to function.** Each command, tool and VS Code command has exactly one nested `action implementedBy : <Function>;`. If a command needs more than one function, add `action alsoUses<Function> : <Function>;`. If no function fits, add a function with a performer instead of tracing to a coarser one.
 - **Finest function.** `implementedBy` and flow steps name the finest function that fits. A coarse catch-all (`PlanEdit`, `ServeTools`, `RouteIntentToServer`, `AnalyzeImpact`, `CreateFromTemplate`, `RunCommand`) is used only when the command or step really spans its finer functions.
-- **Command or tool to performer.** The group part def (`InspectCommands`, `McpEditTools`, `VsCodeTreeCommands`, ...) holds `perform action <shortName> : <command or tool>;`. Each command is performed by exactly one group. The groups are edited in their own surface file; this is the only place where a performer is written outside `structure/`.
+- **Command or tool to performer.** The leaf component whose code handles the command (the one that owns the module its allocation points to) holds `perform action <shortName> : SysMLEditorMcp::<tool>;` (or `SysMLEditorCli::'sysml ...'`, `SysMLEditorVsCode::'sysml....'`) in its part def, next to its function performs. Each command, tool and VS Code command is performed by exactly one leaf, and that leaf is the only one that owns the module the command is allocated to. There are no command or tool group parts: do not add a part def that only performs commands. When a command moves to another module, move its `perform` with it. The check is `python3 arch-owners.py --traces` (a leaf that owns a module and a different leaf that performs a command allocated to it is reported); it must print nothing.
 - **Requirement to component.** `satisfy <Requirement> by SysMLEditor::<usage path>;` in `requirements.sysml`. Current paths: `SysMLEditor::core`, `SysMLEditor::physicalModeler`, `SysMLEditor::diagramWebview`, `SysMLEditor::extensionHost::host`, `SysMLEditor::core::editPlanner`, `SysMLEditor::core::parser`, `SysMLEditor::cli`, `SysMLEditor::core::modelIndex`.
 
 ### The drift check rule

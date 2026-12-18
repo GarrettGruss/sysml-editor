@@ -50,13 +50,28 @@ package FlowMarkdownPreview {
         first layout.stepLayout then renderer.stepDraw;
         first renderer.stepDraw then plugin.stepRefresh;
 
-        /* Wire names: extendMarkdownIt, read of the .sysmld file, HTML placeholder with data-sysml-vm, markdown.preview.refresh. */
+        /* Wire names: extendMarkdownIt, read of the .sysmld file, HTML placeholder with data-sysml-vm, markdown.preview.refresh. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
         message msgOpenPreview of UserGesture from person to vscode;
         message msgRenderMarkdown of MarkdownDocument from vscode to plugin.stepPreview;
-        message msgReadDiagram of DiagramDocument from files to linkResolver.stepResolve;
-        message msgViewModel of DiagramScene from linkResolver.stepResolve to plugin.stepDecorate;
+        message msgDecorateLinks of MarkdownDocument from plugin.stepPreview to plugin.stepDecorate;
+        message msgResolveLink of DiagramLink from plugin.stepDecorate to linkResolver.stepResolve;
+        message msgReadDiagram of SysMLEditorFormats::SysmldDiagramFile from files to linkResolver.stepResolve;
+        message msgViewModel of DiagramViewModel from linkResolver.stepResolve to plugin.stepDecorate;
         message msgPlaceholder of SysMLEditorWebview::MarkdownDiagramPlaceholder from plugin.stepDecorate to webview.stepDrawPreview;
+        message msgLayoutRequest of DiagramViewModel from webview.stepDrawPreview to layout.stepLayout;
         message msgScene of DiagramScene from layout.stepLayout to renderer.stepDraw;
-        message msgRefreshCommand of VsCodeApiCall from plugin.stepRefresh to vscode;
+        message msgDrawn of SysMLEditorWebview::MarkdownDrawnReport from renderer.stepDraw to plugin.stepRefresh;
+        message msgRefreshCommand of VsCodeCommandCall from plugin.stepRefresh to vscode;
+
+        first msgOpenPreview then msgRenderMarkdown;
+        first msgRenderMarkdown then msgDecorateLinks;
+        first msgDecorateLinks then msgResolveLink;
+        first msgResolveLink then msgReadDiagram;
+        first msgReadDiagram then msgViewModel;
+        first msgViewModel then msgPlaceholder;
+        first msgPlaceholder then msgLayoutRequest;
+        first msgLayoutRequest then msgScene;
+        first msgScene then msgDrawn;
+        first msgDrawn then msgRefreshCommand;
     }
 }

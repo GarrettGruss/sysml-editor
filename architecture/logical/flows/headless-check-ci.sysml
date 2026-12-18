@@ -57,14 +57,30 @@ package FlowHeadlessCheckCi {
         first checker.stepCheckModel then ids.stepReconcile;
         first ids.stepReconcile then envelope.stepWrite;
 
-        /* Sequence view. Wire names: shell command sysml check --strict --format json, project files read from disk, .sysml/ids.json written, JSON envelope on stdout, exit code. */
-        message msgTrigger of GitHubRequest from pipeline to workflow.stepRunChecks;
-        message msgInvoke of ToolCall from workflow.stepRunChecks to frontEnd.stepRun;
-        message msgDispatch of ToolCall from frontEnd.stepRun to inspect.stepCheck;
-        message msgReadFiles of SysmlText from files to manifest.stepLoadProject;
-        message msgProject of ProjectManifest from manifest.stepLoadProject to checker.stepCheckModel;
+        /* Sequence view. Wire names: shell command sysml check --strict --format json, project files read from disk, .sysml/ids.json written, JSON envelope on stdout, exit code. Every step of the action flow is the target of a message; the messages are in step order (first ... then), a step inside one part is a message from the part to itself, and each payload is the item or format def of the data that moves. */
+        message msgTrigger of WorkflowRun from pipeline to workflow.stepRunChecks;
+        message msgInvoke of CliInvocation from workflow.stepRunChecks to frontEnd.stepRun;
+        message msgSelectBackend of CliInvocation from frontEnd.stepRun to backend.stepSelect;
+        message msgDispatch of CliInvocation from backend.stepSelect to inspect.stepCheck;
+        message msgReadManifest of SysMLEditorFormats::SysmlTomlFile from files to manifest.stepLoadProject;
+        message msgReadFiles of SysMLEditorFormats::SysmlSourceFile from files to manifest.stepLoadProject;
+        message msgProject of ModelSnapshot from manifest.stepLoadProject to checker.stepCheckModel;
+        message msgReconcile of ModelSnapshot from checker.stepCheckModel to ids.stepReconcile;
+        message msgIdsFile of SysMLEditorFormats::IdsJsonFile from ids.stepReconcile to files;
         message msgProblems of Diagnostic from checker.stepCheckModel to envelope.stepWrite;
-        message msgIdsFile of ModelSnapshot from ids.stepReconcile to files;
-        message msgEnvelope of ToolResult from envelope.stepWrite to workflow.stepRunChecks;
+        message msgOutcome of CommandOutcome from ids.stepReconcile to envelope.stepWrite;
+        message msgEnvelope of SysMLEditorFormats::CliEnvelope from envelope.stepWrite to workflow.stepRunChecks;
+
+        first msgTrigger then msgInvoke;
+        first msgInvoke then msgSelectBackend;
+        first msgSelectBackend then msgDispatch;
+        first msgDispatch then msgReadManifest;
+        first msgReadManifest then msgReadFiles;
+        first msgReadFiles then msgProject;
+        first msgProject then msgReconcile;
+        first msgReconcile then msgIdsFile;
+        first msgIdsFile then msgProblems;
+        first msgProblems then msgOutcome;
+        first msgOutcome then msgEnvelope;
     }
 }
