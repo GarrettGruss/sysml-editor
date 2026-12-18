@@ -245,11 +245,24 @@ pub fn assign_ids(
         }
     }
     // Package and dependencies: by qualified name; the single old package follows a rename.
+    let mut old_by_q: BTreeMap<(u8, &str), usize> = BTreeMap::new();
+    for &oi in free_old.iter().rev() {
+        let o = &olds[oi];
+        let q = if o.kind == PKind::Package {
+            ""
+        } else {
+            o.qualified.as_str()
+        };
+        old_by_q.insert((o.kind as u8, q), oi);
+    }
     for &ni in &free_new.clone() {
         let kind = model.elements[ni].kind;
-        let hit = free_old.iter().copied().find(|&oi| {
-            olds[oi].kind == kind && (olds[oi].qualified == qn[ni] || (kind == PKind::Package))
-        });
+        let q = if kind == PKind::Package {
+            ""
+        } else {
+            qn[ni].as_str()
+        };
+        let hit = old_by_q.remove(&(kind as u8, q));
         if let Some(oi) = hit {
             free_old.remove(&oi);
             free_new.remove(&ni);
@@ -275,6 +288,15 @@ pub fn assign_ids(
         ids[ni] = Some(olds[oi].id.clone());
     }
     let mut synth = prev.clone();
+    let assigned: BTreeSet<String> = ids.iter().flatten().cloned().collect();
+    let mut kids_of: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for (k, en) in &prev.elements {
+        if let Some(o) = en.owner() {
+            if !assigned.contains(k) {
+                kids_of.entry(o.to_string()).or_default().push(k.clone());
+            }
+        }
+    }
     for i in 0..n {
         let e = &model.elements[i];
         if matches!(e.kind, PKind::Package | PKind::Part) && ids[i].is_none() {
@@ -320,14 +342,7 @@ pub fn assign_ids(
         }
         // Children of a re-homed element (CodeRef metadata) follow it.
         let new_chain = chain[i].clone();
-        let kids: Vec<String> = synth
-            .elements
-            .iter()
-            .filter(|(k, en)| {
-                en.owner() == Some(id.as_str()) && !ids.iter().flatten().any(|x| x == *k)
-            })
-            .map(|(k, _)| k.clone())
-            .collect();
+        let kids = kids_of.get(&id).cloned().unwrap_or_default();
         for k in kids {
             if let Some(en) = synth.elements.get_mut(&k) {
                 let name = en.name().to_string();
@@ -345,11 +360,16 @@ pub fn assign_ids(
     };
     let rec = reconcile(&synth, &[input], now)?;
     let mut final_ids = Vec::with_capacity(n);
+    let mut tree_by_q: BTreeMap<&str, usize> = BTreeMap::new();
+    for (ti, e) in tree.elements.iter().enumerate().rev() {
+        if let Some(q) = e.qualified_name.as_deref() {
+            tree_by_q.insert(q, ti);
+        }
+    }
     for q in &qn {
-        let ti = tree
-            .elements
-            .iter()
-            .position(|e| e.qualified_name.as_deref() == Some(q.as_str()))
+        let ti = tree_by_q
+            .get(q.as_str())
+            .copied()
             .ok_or_else(|| format!("element {q} missing from the generated text"))?;
         final_ids.push(rec.ids[0][ti].clone());
     }

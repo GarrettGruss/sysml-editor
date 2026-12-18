@@ -6,6 +6,7 @@ use crate::extract::{extractor_for, resolve_imports, FileFacts};
 use crate::glob::any_match;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use sysml_core::model::names::quote_name;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PKind {
@@ -50,137 +51,8 @@ pub struct PhysicalModel {
     pub elements: Vec<PElement>,
 }
 
-const KEYWORDS: &[&str] = &[
-    "about",
-    "abstract",
-    "accept",
-    "action",
-    "actor",
-    "after",
-    "alias",
-    "all",
-    "allocate",
-    "allocation",
-    "analysis",
-    "and",
-    "as",
-    "assert",
-    "assign",
-    "assume",
-    "at",
-    "attribute",
-    "bind",
-    "binding",
-    "by",
-    "calc",
-    "case",
-    "comment",
-    "concern",
-    "connect",
-    "connection",
-    "constraint",
-    "decide",
-    "def",
-    "default",
-    "defined",
-    "dependency",
-    "derived",
-    "do",
-    "doc",
-    "else",
-    "end",
-    "entry",
-    "enum",
-    "event",
-    "exhibit",
-    "exit",
-    "expose",
-    "false",
-    "feature",
-    "filter",
-    "first",
-    "flow",
-    "for",
-    "fork",
-    "frame",
-    "from",
-    "hastype",
-    "if",
-    "implies",
-    "import",
-    "in",
-    "include",
-    "individual",
-    "inout",
-    "interface",
-    "istype",
-    "item",
-    "join",
-    "language",
-    "member",
-    "merge",
-    "message",
-    "meta",
-    "metadata",
-    "nonunique",
-    "not",
-    "null",
-    "objective",
-    "occurrence",
-    "of",
-    "or",
-    "ordered",
-    "out",
-    "package",
-    "part",
-    "perform",
-    "port",
-    "private",
-    "protected",
-    "public",
-    "readonly",
-    "redefines",
-    "ref",
-    "references",
-    "render",
-    "rendering",
-    "rep",
-    "require",
-    "requirement",
-    "return",
-    "satisfy",
-    "send",
-    "snapshot",
-    "specializes",
-    "stakeholder",
-    "standard",
-    "state",
-    "subject",
-    "subsets",
-    "succession",
-    "terminate",
-    "then",
-    "timeslice",
-    "to",
-    "transition",
-    "true",
-    "type",
-    "until",
-    "use",
-    "variant",
-    "variation",
-    "verification",
-    "verify",
-    "via",
-    "view",
-    "viewpoint",
-    "when",
-    "while",
-    "xor",
-];
-
-/// A SysML name for `raw`: non-identifier characters become `_`; keywords are quoted.
-pub fn sysml_name(raw: &str) -> String {
+/// Sanitize `raw` to identifier characters (non-identifier characters become `_`).
+fn sanitize(raw: &str) -> String {
     let mut s: String = raw
         .chars()
         .map(|c| {
@@ -194,21 +66,29 @@ pub fn sysml_name(raw: &str) -> String {
     if s.is_empty() || s.starts_with(|c: char| c.is_ascii_digit()) {
         s.insert(0, '_');
     }
-    if KEYWORDS.contains(&s.as_str()) {
-        format!("'{s}'")
-    } else {
-        s
-    }
+    s
 }
 
+/// A SysML name for `raw`: non-identifier characters become `_`; reserved words are quoted.
+pub fn sysml_name(raw: &str) -> String {
+    quote_name(&sanitize(raw))
+}
+
+/// The bare form of a name made by [`sysml_name`] (quotes removed; lossless after sanitizing).
+fn bare(name: &str) -> &str {
+    name.trim_matches('\'')
+}
+
+/// A name unique within `used`, compared and suffixed in bare form, quoted when reserved.
 fn unique(used: &mut BTreeSet<String>, base: String) -> String {
+    let base = bare(&base).to_string();
     let mut n = base.clone();
     let mut i = 2;
     while !used.insert(n.clone()) {
         n = format!("{base}_{i}");
         i += 1;
     }
-    n
+    quote_name(&n)
 }
 
 fn q(s: &str) -> String {
@@ -297,7 +177,8 @@ impl PhysicalModel {
                 deps.push((
                     format!(
                         "import_{}_to_{}",
-                        els[part_of[fi]].name, els[part_of[t]].name
+                        bare(&els[part_of[fi]].name),
+                        bare(&els[part_of[t]].name)
                     ),
                     part_of[fi],
                     part_of[t],
@@ -335,10 +216,10 @@ impl PhysicalModel {
                         deps.push((
                             format!(
                                 "call_{}_{}_to_{}_{}",
-                                els[els[from].owner.unwrap()].name,
-                                els[from].name,
-                                els[els[t].owner.unwrap()].name,
-                                els[t].name
+                                bare(&els[els[from].owner.unwrap()].name),
+                                bare(&els[from].name),
+                                bare(&els[els[t].owner.unwrap()].name),
+                                bare(&els[t].name)
                             ),
                             from,
                             t,

@@ -28,7 +28,8 @@ fn match_segs(p: &[&str], s: &[&str]) -> bool {
 /// True when `path` (workspace-relative, `/` separated) matches `pattern`. A pattern without a
 /// `/` matches at any depth.
 pub fn glob_match(pattern: &str, path: &str) -> bool {
-    let pattern = pattern.strip_prefix("./").unwrap_or(pattern);
+    let pattern = pattern.replace('\\', "/");
+    let pattern = pattern.strip_prefix("./").unwrap_or(&pattern);
     let pat = if pattern.contains('/') {
         pattern.to_string()
     } else {
@@ -56,5 +57,6 @@ mod tests {
         assert!(glob_match("src/**/*.rs", "src/a/b.rs"));
         assert!(!glob_match("src/*.rs", "src/a/b.rs"));
         assert!(glob_match("tests/**", "tests/a.py"));
+        assert!(glob_match("src\\**\\*.rs", "src/a/b.rs"));
     }
 }

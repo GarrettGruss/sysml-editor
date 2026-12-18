@@ -81,25 +81,40 @@ pub(crate) fn text<'a>(n: tree_sitter::Node, src: &'a str) -> &'a str {
     &src[n.byte_range()]
 }
 
-/// Collect the simple names of call targets below `node`.
+/// Collect the simple names of call targets below `node`. Iterative, so deeply nested source
+/// cannot overflow the stack.
 pub(crate) fn collect_calls(
     node: tree_sitter::Node,
     src: &str,
     call_kind: &str,
     out: &mut Vec<String>,
 ) {
-    if node.kind() == call_kind {
-        if let Some(f) = node.child_by_field_name("function") {
-            if let Some(n) = callee_name(f, src) {
-                if !out.contains(&n) {
-                    out.push(n);
+    let mut cur = node.walk();
+    loop {
+        let n = cur.node();
+        if n.kind() == call_kind {
+            if let Some(f) = n.child_by_field_name("function") {
+                if let Some(name) = callee_name(f, src) {
+                    if !out.contains(&name) {
+                        out.push(name);
+                    }
                 }
             }
         }
-    }
-    let mut c = node.walk();
-    for ch in node.children(&mut c) {
-        collect_calls(ch, src, call_kind, out);
+        if cur.goto_first_child() {
+            continue;
+        }
+        loop {
+            if cur.node() == node {
+                return;
+            }
+            if cur.goto_next_sibling() {
+                break;
+            }
+            if !cur.goto_parent() {
+                return;
+            }
+        }
     }
 }
 
