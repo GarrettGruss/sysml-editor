@@ -22,6 +22,10 @@ package SysMLEditorData {
     item def WebviewMessage { doc /* A postMessage payload between the extension host and a webview. */ }
     item def MarkdownDocument { doc /* A Markdown file that links to diagram files. */ }
     item def LspMessage { doc /* A Language Server Protocol or custom sysml/* request, response or notification. */ }
+    item def TokenStream { doc /* The lossless tokens of one source text: every byte belongs to exactly one token. */ }
+    item def IdSidecar { doc /* The contents of .sysml/ids.json: element IDs with file, owner path, kind, ordinal and content hash, plus tombstones. */ }
+    item def SourceFacts { doc /* Modules, exports and call edges extracted from source code of one file by the physical extractor. */ }
+    item def TestReport { doc /* The outcome of a test, gate or check run: passed and failed items with messages. */ }
 
     /* Items that cross the system boundary to external systems. */
     item def UserGesture { doc /* A click, key press, drag or text input of a human user in VS Code. */ }
@@ -58,6 +62,25 @@ package SysMLEditorData {
         doc /* Physical model verbs: extract and check, from the command line or an agent tool. */
         in item request : ToolCall;
         out item report : Diagnostic;
+    }
+    port def CallPort {
+        doc /* In-process call between two components of one process (a function or method call, not a message). */
+        in item request : ToolCall;
+        out item response : ToolResult;
+    }
+    port def WorkerPort {
+        doc /* postMessage channel between the extension host and its parse worker thread (worker_threads). */
+        in item fromHost : WebviewMessage;
+        out item reply : WebviewMessage;
+    }
+    port def McpHttpPort {
+        doc /* Model Context Protocol over Streamable HTTP on the loopback interface, with a bearer token. */
+        in item call : ToolCall;
+        out item result : ToolResult;
+    }
+    port def EmbedPort {
+        doc /* A view model embedded in rendered HTML (the data-sysml-vm attribute of the Markdown preview); one direction, no messages. */
+        out item viewModel : DiagramScene;
     }
     port def ModelPort {
         doc /* In-process access to the model for callers inside one process. */
@@ -101,6 +124,26 @@ package SysMLEditorData {
     interface def FileLink {
         end user : FilePort;
         end store : ~FilePort;
+    }
+    interface def CallLink {
+        doc /* In-process call: the caller invokes the callee. */
+        end caller : CallPort;
+        end callee : ~CallPort;
+    }
+    interface def WorkerLink {
+        doc /* The parse worker channel. */
+        end host : WorkerPort;
+        end worker : ~WorkerPort;
+    }
+    interface def McpHttpLink {
+        doc /* MCP over loopback HTTP between the stdio bridge and the hosted server. */
+        end client : McpHttpPort;
+        end server : ~McpHttpPort;
+    }
+    interface def EmbedLink {
+        doc /* The HTML the Markdown plugin writes and the preview script reads. */
+        end writer : EmbedPort;
+        end reader : ~EmbedPort;
     }
     interface def ModelLink {
         end caller : ModelPort;

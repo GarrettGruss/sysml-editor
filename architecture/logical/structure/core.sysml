@@ -1,9 +1,307 @@
-/* Structure of the Rust core library (SysmlCore): level 3 subcomponents, ports, interface usage and connections. Owner: B4. */
+/* Structure of the SysmlCore: level 3 subcomponents, ports and their code. Owner: B4. */
 package StructureCore {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;
     private import SysMLEditorFunctions::*;
     private import DoDAF::*;
 
-    doc /* Level 3 part defs of the Rust core library (SysmlCore) and their ports. Nest each in its level 2 part def in structure/system.sysml by adding a part usage there. See CONVENTIONS.md, section Component. */
+    doc /* Level 3 part defs of SysmlCore and their ports. Each is nested as a part usage in its level 2 part def in structure/system.sysml. The Code line of each names the source files it covers: every source file is covered by exactly one leaf component. */
+
+    /* ---- Parser ---- */
+    #System part def Lexer {
+        doc /* Lossless hand-written lexer: every byte of the input belongs to exactly one token, and the token kinds are generated from the vendored lexer grammar.
+            Code: crates/sysml-core/src/{lexer,syntax_kind}.rs. */
+        perform action tokenize : TokenizeSource;
+        port api : ~ModelPort;
+    }
+    #System part def SyntaxTreeParser {
+        doc /* Hand-written recursive-descent parser for the full KerML and SysML v2 grammar; builds the lossless concrete syntax tree in an arena. The grammar rules are grouped by area (names, declarations, expressions, members, behavior, requirements).
+            Code: crates/sysml-core/src/{cst}.rs; crates/sysml-core/src/parser/mod.rs; crates/sysml-core/src/parser/grammar/**. */
+        perform action parse : Parse;
+        port model : ModelPort;
+    }
+    #System part def SourceFormatter {
+        doc /* Crate root of sysml-core with the shared Position, Severity and Diagnostic types and the placeholder formatter format_stub, which returns its input unchanged; sysml format calls it.
+            Code: crates/sysml-core/src/lib.rs. */
+        perform action format : FormatSource;
+    }
+    #System part def TsParser {
+        doc /* The TypeScript copy of the parser (ANTLR4 generated parser, DFA snapshot and exact reference), used when sysml.core is typescript or compare. Must stay free of vscode.
+            Code: src/parser/**. */
+        perform action parseTs : ParseWithTypeScriptCore;
+    }
+
+    /* ---- ModelIndex ---- */
+    #System part def ElementGraph {
+        doc /* The element tree derived from the syntax tree: kind, names, qualified names, spans, features and relationships, with name helpers for quoting and unquoting.
+            Code: crates/sysml-core/src/model/mod.rs; crates/sysml-core/src/model/names.rs. */
+        perform action index : IndexModel;
+        port api : ~ModelPort;
+    }
+    #System part def NameResolver {
+        doc /* SysML name lookup: scopes, imports, inheritance, aliases and feature chains, ported from the TypeScript resolver.
+            Code: crates/sysml-core/src/resolve.rs. */
+        perform action resolve : ResolveNames;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def RuleValidator {
+        doc /* Validation: syntax errors, unresolved names and the specification rules, reported as diagnostics with codes.
+            Code: crates/sysml-core/src/validate.rs. */
+        perform action validate : ValidateModel;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def ModelNavigator {
+        doc /* Navigation queries over a workspace: the element and reference at an offset, definition, references, prepare-rename and rename edits, document and workspace symbols.
+            Code: crates/sysml-core/src/nav.rs. */
+        perform action navigate : NavigateModel;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def ModelQueryApi {
+        doc /* The JSON model requests of the server without LSP types: documents, lazy tree by ID, element details and validate results, mapped to client URIs by the caller.
+            Code: crates/sysml-core/src/model_api.rs. */
+        perform action query : QueryModel;
+        port model : ModelPort;
+    }
+    #System part def TsModelIndex {
+        doc /* The TypeScript copy of the model index: element tree, resolver, inherited members, behavior and variability helpers and the library cache. Must stay free of vscode.
+            Code: src/model/**. */
+        perform action indexTs : IndexModelTypeScript;
+    }
+
+    /* ---- ElementIds ---- */
+    #System part def IdSidecarStore {
+        doc /* Reads and writes .sysml/ids.json: ID to file, owner path, kind, ordinal and content hash, keys sorted, one element per line, with tombstones kept for 30 days.
+            Code: crates/sysml-core/src/ids/sidecar.rs. */
+        perform action persist : PersistElementIds;
+        port api : ~ModelPort;
+    }
+    #System part def IdReconciler {
+        doc /* Keeps element IDs stable across re-parses: matches old and new elements by owner path, name, kind and content hash, so rename and move keep the ID.
+            Code: crates/sysml-core/src/ids/reconcile.rs. */
+        perform action reconcile : ReconcileIds;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def LiveIdTable {
+        doc /* The live ID table of a running server: the sidecar state plus the ID of every element, with lookups by ID and by element.
+            Code: crates/sysml-core/src/ids/mod.rs; crates/sysml-core/src/ids/live.rs. */
+        perform action track : TrackLiveIds;
+        port model : ModelPort;
+    }
+
+    /* ---- WorkspaceEngine ---- */
+    #System part def WorkspaceIndex {
+        doc /* The workspace index: the element trees of the open documents plus the standard library, with a revision counter and slots per document.
+            Code: crates/sysml-core/src/workspace.rs. */
+        perform action hold : HoldWorkspace;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def IncrementalEngine {
+        doc /* The incremental pipeline: current text and syntax errors per file, parallel cold load, re-parse of the changed file only and dependents validated at the then-current revision.
+            Code: crates/sysml-core/src/engine.rs; crates/sysml-core/src/pipeline.rs. */
+        perform action reparse : ReparseIncrementally;
+        port model : ModelPort;
+    }
+    #System part def ParseCache {
+        doc /* Per-file parse cache: the element tree and syntax errors of a workspace file, keyed by content, so unchanged files are not parsed again.
+            Code: crates/sysml-core/src/cache.rs. */
+        perform action cacheParsed : CacheParsedFiles;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def LibrarySnapshot {
+        doc /* The embedded standard-library snapshot: the KerML, SysML and domain library trees encoded in binary at build time and decoded at start.
+            Code: crates/sysml-core/src/snapshot.rs; crates/sysml-core/src/snapshot_codec.rs; crates/sysml-core/build.rs. */
+        perform action loadLibrary : LoadStandardLibrary;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+
+    /* ---- EditPlanner ---- */
+    #System part def PlanEngine {
+        doc /* The planner core: ID-addressed operations in, a plan out (text edits, new files, diagram updates, affected IDs), with the byte-offset text helpers all planners share.
+            Code: crates/sysml-core/src/edit/mod.rs; crates/sysml-core/src/edit/text.rs. */
+        perform action plan : PlanEdit;
+        port api : ~ModelPort;
+    }
+    #System part def OperationBatch {
+        doc /* Runs many tool operations as one all-or-nothing transaction over one snapshot, for sysml apply --ops and sysml/applyOps.
+            Code: crates/sysml-core/src/apply.rs. */
+        perform action runBatch : RunOperationBatch;
+        port model : ModelPort;
+    }
+    #System part def MemberEditor {
+        doc /* Plans for members: create an element from parts, add a member with a resolved type and import, insert, move, nest by drop, duplicate and delete with impact.
+            Code: crates/sysml-core/src/edit/{add_element,add_member,insert,move_member,nest,delete,duplicate}.rs. */
+        perform action member : PlanMemberChange;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def RefactorEditor {
+        doc /* Plans for references: rename with every reference, reference scanning and writing with imports, repair of kinds and references, redefinition, specialization and set type.
+            Code: crates/sysml-core/src/edit/{rename,refs,refscan,repair,redefine,specialize,settype}.rs. */
+        perform action rename : PlanRename;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def PropertyEditor {
+        doc /* Plans for the properties of one element: short name, multiplicity, direction, declaration layout, comment and doc bodies, shorthand header forms, expressions and metadata tags.
+            Code: crates/sysml-core/src/edit/{props,decl,comment,direction,shorthand,expression,tagging}.rs. */
+        perform action property : PlanPropertyChange;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def ConnectionEditor {
+        doc /* Plans for connectors and relationship statements (connect, interface, flow, bind) and the one table of valid relationship kinds for a pair of elements.
+            Code: crates/sysml-core/src/edit/{connect,kinds}.rs. */
+        perform action connectionPlan : PlanConnection;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def BehaviorEditor {
+        doc /* Plans for behavior: successions, transitions, states, actions and control nodes, and the use case include members.
+            Code: crates/sysml-core/src/edit/{behavior,behavior_model,use_case}.rs. */
+        perform action behavior : PlanBehaviorEdit;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def RequirementEditor {
+        doc /* Plans of the requirements editor: requirement and section creation, move, numbering gaps, and the parts of a requirement such as require constraint.
+            Code: crates/sysml-core/src/edit/{requirements,requirement_parts}.rs. */
+        perform action requirementPlan : PlanRequirementEdit;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def VariabilityEditor {
+        doc /* Plans for variability: variation points, variants, their visibility and the configurations that choose them.
+            Code: crates/sysml-core/src/edit/variability.rs. */
+        perform action variability : PlanVariabilityEdit;
+        port model : ModelPort;
+    }
+    #System part def DiagramSyncEditor {
+        doc /* Keeps diagram files in step with model edits: rename, move and delete rewrite the diagram references in the same plan.
+            Code: crates/sysml-core/src/edit/diagrams.rs. */
+        perform action syncDiagrams : SyncDiagramsWithEdit;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def DeleteImpactAnalyzer {
+        doc /* Reports what deleting or renaming an element would change, before it is done: references, diagrams and members.
+            Code: crates/sysml-core/src/edit/delete_impact.rs. */
+        perform action impact : AnalyzeImpact;
+        port model : ModelPort;
+    }
+    #System part def FindReplaceEngine {
+        doc /* Find and replace over element names and documentation: a preview of the planned changes and one plan that applies them.
+            Code: crates/sysml-core/src/edit/find_replace.rs. */
+        perform action findReplace : FindReplace;
+        port model : ModelPort;
+    }
+    #System part def PackageExporter {
+        doc /* Moves a package into its own file, rewrites the imports, and supports the import wizard.
+            Code: crates/sysml-core/src/edit/export_package.rs. */
+        perform action exportPackage : ExportPackage;
+        port model : ModelPort;
+    }
+    #System part def TsEditPlanner {
+        doc /* The TypeScript copy of the edit planner (rename, delete, insert, connect, requirements, behavior, find and replace and more). Must stay free of vscode.
+            Code: src/edit/**. */
+        perform action planTs : PlanEditTypeScript;
+    }
+
+    /* ---- DiagramSerializer ---- */
+    #System part def DiagramFileCodec {
+        doc /* Reads and writes .sysmld diagram files, versions 1 (qualified names) and 2 (stable IDs), and refreshes their element references against the ID table.
+            Code: crates/sysml-core/src/diagram/mod.rs. */
+        perform action serialize : SerializeDiagram;
+    }
+    #System part def DiagramMigrator {
+        doc /* Upgrades a version 1 diagram to version 2 and recovers stale references by hint and locator.
+            Code: crates/sysml-core/src/diagram/migrate.rs. */
+        perform action migrate : MigrateDiagram;
+    }
+
+    /* ---- ToolHandlers ---- */
+    #System part def ToolDispatcher {
+        doc /* The tool registry: finds the handler of a tool call, runs it on a model service over the workspace, wraps write tools so they return their plan next to the result, and serves the usage guides.
+            Code: crates/sysml-core/src/tools/{mod,service,write,guide_tool}.rs. */
+        perform action serve : ServeTools;
+        port api : ~ModelPort;
+    }
+    #System part def ToolInputValidator {
+        doc /* Validates tool inputs against the JSON Schema subset of schemas/mcp-tools.schema.json before a handler runs.
+            Code: crates/sysml-core/src/tools/schema.rs. */
+        perform action validateInput : ValidateToolInput;
+    }
+    #System part def ReadToolHandlers {
+        doc /* The read tools: list files, element tree, element details, validate, related elements, where an element is shown, relationship kinds and delete impact.
+            Code: crates/sysml-core/src/tools/read.rs. */
+        perform action serveRead : ServeReadTools;
+    }
+    #System part def EditToolHandlers {
+        doc /* The structural write tools: create, set properties, relationships, transitions, repair, redefine, find and replace, export package, state, variation, expression and use case members.
+            Code: crates/sysml-core/src/tools/{edit_tools,package_tools,behavior_tools}.rs. */
+        perform action serveEdit : ServeEditTools;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def DiagramToolHandlers {
+        doc /* The diagram tools: list, read, create, add, remove, layout, aspect, view and member visibility, with the diagram view model they need.
+            Code: crates/sysml-core/src/tools/{diagram_tools,diagram_model}.rs. */
+        perform action serveDiagram : ServeDiagramTools;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def RequirementsToolHandlers {
+        doc /* The requirements tools: read a package as a specification document, create requirements and requirement parts, read the verification matrix, over the requirements model.
+            Code: crates/sysml-core/src/tools/{requirements_tools,requirements_model}.rs. */
+        perform action serveRequirements : ServeRequirementsTools;
+        port model : ModelPort;
+    }
+    #System part def DodafToolHandlers {
+        doc /* The Rust side of sysml_dodaf_generate: the library copy, the plan checks, view generation and the DoDAF tables, ported from src/dodaf; the TypeScript side is DodafGenerator in the extension host.
+            Code: crates/sysml-core/src/tools/{dodaf,dodaf_checks,dodaf_gen,dodaf_tables}.rs. */
+        perform action generateNative : GenerateDoDAFNative;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def TsToolHandlers {
+        doc /* The TypeScript copy of the tool handlers, transport-free, with the schema validator, output schemas, the UI-control tools and the tracker of what the user selected outside the diagram editor. Must stay free of vscode. The sysml_ui_* handlers here are served by UiDriver at run time.
+            Code: src/agent-tools/**. */
+        perform action serveTs : ServeToolsTypeScript;
+    }
+
+    /* ---- ManifestLoader ---- */
+    #System part def ManifestParser {
+        doc /* Parses and validates sysml.toml: project, scope, dependencies, library and physical tables, unknown keys as warnings, and the table of bundled libraries.
+            Code: crates/sysml-core/src/manifest.rs. */
+        perform action parseManifest : ParseManifest;
+        port api : ~ModelPort;
+    }
+    #System part def LockFileManager {
+        doc /* Writes and reads sysml.lock with SHA-256 package hashes and reports lock-stale when the lock no longer matches.
+            Code: crates/sysml-core/src/lock.rs. */
+        perform action writeLock : WriteLockFile;
+        port model : ModelPort;
+    }
+    #System part def DependencyResolver {
+        doc /* Resolves each dependency from a path, a library folder or a bundled project and collects the dependency files.
+            Code: crates/sysml-core/src/resolver.rs; crates/sysml-core/src/dependencies.rs. */
+        perform action resolve : ResolveDependencies;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+    #System part def ProjectScope {
+        doc /* Project discovery and scope: the nearest sysml.toml upward, the files its include and exclude globs select, and project creation by init.
+            Code: crates/sysml-core/src/project.rs. */
+        perform action load : LoadProject;
+        perform action init : InitProject;
+        port api : ~ModelPort;
+        port model : ModelPort;
+    }
+
 }
