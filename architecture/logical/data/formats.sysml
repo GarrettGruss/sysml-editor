@@ -1,4 +1,4 @@
-/* File formats and the CLI envelope. Owner: B4. */
+/* File formats and the CLI envelope. */
 package SysMLEditorFormats {
     private import ScalarValues::*;
     private import SysMLEditorMetadata::*;

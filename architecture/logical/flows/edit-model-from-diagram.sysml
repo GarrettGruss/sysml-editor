@@ -1,4 +1,4 @@
-/* User flow: edit the model from a diagram, the text saved at once. Owner: B5. */
+/* User flow: edit the model from a diagram, the text saved at once. */
 package FlowEditModelFromDiagram {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;
@@ -8,8 +8,8 @@ package FlowEditModelFromDiagram {
     private import DoDAF::*;
 
     doc /* Use case and action flow for: edit the model from a diagram (add an element, connect two elements, rename, delete) with the SysML text saved at once.
-        Traced through src/webview/diagram (gesture, postMessage "model"), src/diagram/diagram-editor.ts (onMessage case "model", onModelIntent), src/model-service/service.ts (ModelService.run), src/client/plan-requests.ts (ServerPlanner, request model/plan), crates/sysml-ls/src/lib.rs and plan.rs (the server plans), src/model-service/vscode-host.ts (applyAndSave), src/client/server-index.ts (model/changed).
-        The server plans and the client applies: the planner returns the text edits, the extension applies them as one WorkspaceEdit and saves the document at once, then diagram files are updated, so the graphical editor and the text never disagree. A plan made from older text is rejected (stale) and planned again, at most twice. The same path serves the Model view, the Properties view, the requirements editor and the agent write tools. Behaviours the Rust planner does not plan yet fall back to the TypeScript planner in src/edit; the model shows the Rust path. */
+        Traced through src/webview/diagram (gesture, postMessage "model"), src/diagram/diagram-editor.ts (onMessage case "model", onModelIntent), src/model-service/service.ts (ModelService.run), src/client/plan-requests.ts (ServerPlanner, request model/plan), crates/sysml-ls/src/lib.rs and plan.rs (the server plans), src/model-service/vscode-host.ts (applyAndSave), src/client/model-requests.ts and server-index.ts (the model/changed notification and the refetch).
+        The server plans and the client applies: the planner returns the text edits, the extension applies them as one WorkspaceEdit and saves the document at once, then diagram files are updated, so the graphical editor and the text never disagree. The saved text reaches the server as the ordinary textDocument/didChange and didSave of the language client; the server re-reads it, validates it, publishes the diagnostics of the changed documents and then announces model/changed, which the extension's model mirror answers by refetching the changed documents. The diagnostics shown in the Problems view are the server's (PublishServerDiagnostics); the extension's own problems publisher is only for diagram-file lint. A plan made from older text is rejected (stale) and planned again, at most twice. The same path serves the Model view, the Properties view, the requirements editor and the agent write tools. Behaviours the Rust planner does not plan yet fall back to the TypeScript planner in src/edit; the model shows the Rust path. */
 
     #Capability use case def EditModelFromDiagram {
         doc /* The modeler adds, connects, renames or deletes elements on a diagram and the model text changes and is saved at once. */
@@ -34,23 +34,32 @@ package FlowEditModelFromDiagram {
             perform action stepPlace : HostDiagram;
             perform action stepRefresh : HostDiagram;
         }
+        part modelService : StructureExtensionHost::ModelService {
+            doc /* ModelService.run (src/model-service/service.ts): builds the operation from the diagram intent, asks the planner, hands the plan to the applier. */
+            perform action stepRun : RunModelOperation;
+        }
         part host : ExtensionHost {
-            doc /* ServerPlanner sends model/plan; ServerIndex fetches the changed documents after model/changed. */
+            doc /* ServerPlanner sends model/plan (src/client/plan-requests.ts). */
             perform action stepForward : RouteIntentToServer;
-            perform action stepMirror : RouteIntentToServer;
+        }
+        part mirror : StructureExtensionHost::ServerModelClient {
+            doc /* ServerIndex refetches the changed documents after model/changed (src/client/server-index.ts, model-requests.ts). */
+            perform action stepMirror : MirrorServerModel;
         }
         part router : LspRouter {
+            doc /* Server side (crates/sysml-ls/src/lib.rs): model/plan is routed to the plan service; the saved text arrives as didChange and didSave, is validated, published and announced. */
             perform action stepRoutePlan : RouteLspRequest;
-            perform action stepRouteChange : RouteLspRequest;
+            perform action stepSync : SyncDocuments;
+            perform action stepPublish : PublishServerDiagnostics;
+            perform action stepAnnounce : AnnounceModelChange;
         }
         part planService : PlanService { perform action stepServePlans : ServePlans; }
         part planner : EditPlanner { perform action stepPlan : PlanEdit; }
         part modelHost : ModelHost {
             doc /* ModelService and VsCodeModelHost: staleness check, one WorkspaceEdit, save, undo entry. */
             perform action stepApply : ApplyEdit;
-            perform action stepPublish : PublishProblems;
         }
-        part engine : WorkspaceEngine { perform action stepReload : HoldWorkspace; }
+        part engine : StructureCore::IncrementalEngine { perform action stepReload : ReparseIncrementally; }
         part resolver : ModelIndex { perform action stepValidate : ValidateModel; }
         part layout : DiagramLayoutEngine { perform action stepLayout : LayOutDiagram; }
         part renderer : DiagramRenderer { perform action stepDraw : RenderDiagram; }
@@ -63,25 +72,28 @@ package FlowEditModelFromDiagram {
         interface diagramLink : PostMessageLink connect diagramHost.diagramView to diagramWebview.host;
 
         first interaction.stepGesture then diagramHost.stepIntent;
-        first diagramHost.stepIntent then host.stepForward;
+        first diagramHost.stepIntent then modelService.stepRun;
+        first modelService.stepRun then host.stepForward;
         first host.stepForward then router.stepRoutePlan;
         first router.stepRoutePlan then planService.stepServePlans;
         first planService.stepServePlans then planner.stepPlan;
         first planner.stepPlan then modelHost.stepApply;
         first modelHost.stepApply then diagramHost.stepPlace;
-        first diagramHost.stepPlace then router.stepRouteChange;
-        first router.stepRouteChange then engine.stepReload;
+        first diagramHost.stepPlace then router.stepSync;
+        first router.stepSync then engine.stepReload;
         first engine.stepReload then resolver.stepValidate;
-        first resolver.stepValidate then modelHost.stepPublish;
-        first modelHost.stepPublish then host.stepMirror;
-        first host.stepMirror then diagramHost.stepRefresh;
+        first resolver.stepValidate then router.stepPublish;
+        first router.stepPublish then router.stepAnnounce;
+        first router.stepAnnounce then mirror.stepMirror;
+        first mirror.stepMirror then diagramHost.stepRefresh;
         first diagramHost.stepRefresh then layout.stepLayout;
         first layout.stepLayout then renderer.stepDraw;
 
         /* Sequence view. Wire names: postMessage model, request model/plan, WorkspaceEdit (workspace.applyEdit), document.save, textDocument/didChange and didSave, publishDiagnostics, notification model/changed, request model/documents, postMessage render. */
         message msgGesture of UserGesture from person to interaction.stepGesture;
         message msgModelIntent of SysMLEditorWebview::DiagramModel from interaction.stepGesture to diagramHost.stepIntent;
-        message msgIntent of EditIntent from diagramHost.stepIntent to host.stepForward;
+        message msgIntent of EditIntent from diagramHost.stepIntent to modelService.stepRun;
+        message msgRunIntent of EditIntent from modelService.stepRun to host.stepForward;
         message msgModelPlanRequest of SysMLEditorLsp::'model/plan' from host.stepForward to router.stepRoutePlan;
         message msgPlanIntent of EditIntent from router.stepRoutePlan to planService.stepServePlans;
         message msgPlanOps of EditIntent from planService.stepServePlans to planner.stepPlan;
@@ -89,10 +101,10 @@ package FlowEditModelFromDiagram {
         message msgApplyEdit of VsCodeApiCall from modelHost.stepApply to vscode;
         message msgSavedText of SysmlText from modelHost.stepApply to files;
         message msgDiagramPlacement of EditPlan from modelHost.stepApply to diagramHost.stepPlace;
-        message msgDidChange of SysMLEditorLsp::'textDocument/didChange' from vscode to router.stepRouteChange;
-        message msgPublishDiagnostics of SysMLEditorLsp::'textDocument/publishDiagnostics' from resolver.stepValidate to modelHost.stepPublish;
-        message msgModelChanged of SysMLEditorLsp::'model/changed' from router.stepRouteChange to host.stepMirror;
-        message msgRefresh of ModelSnapshot from host.stepMirror to diagramHost.stepRefresh;
+        message msgDidChange of SysMLEditorLsp::'textDocument/didChange' from vscode to router.stepSync;
+        message msgPublishDiagnostics of SysMLEditorLsp::'textDocument/publishDiagnostics' from router.stepPublish to vscode;
+        message msgModelChanged of SysMLEditorLsp::'model/changed' from router.stepAnnounce to mirror.stepMirror;
+        message msgRefresh of ModelSnapshot from mirror.stepMirror to diagramHost.stepRefresh;
         message msgRenderAgain of SysMLEditorWebview::DiagramRender from diagramHost.stepRefresh to layout.stepLayout;
     }
 }

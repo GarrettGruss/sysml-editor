@@ -1,4 +1,4 @@
-/* User flow: open a workspace and browse the Model tree. Owner: B5. */
+/* User flow: open a workspace and browse the Model tree. */
 package FlowOpenWorkspaceBrowseTree {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;
@@ -29,7 +29,7 @@ package FlowOpenWorkspaceBrowseTree {
             perform action stepActivate : ActivateExtension;
             perform action stepSelectCore : SelectCore;
             perform action stepSupervise : SuperviseServer;
-            perform action stepFetch : RouteIntentToServer;
+            perform action stepFetch : MirrorServerModel;
         }
         part manifest : ManifestLoader { perform action stepLoadProject : LoadProject; }
         part engine : WorkspaceEngine { perform action stepHold : HoldWorkspace; }

@@ -1,4 +1,4 @@
-/* Logical functions of the SysML Editor. Each is performed by exactly one component in structure/system.sysml. Owner: B4 (add, refine; never rename or delete an existing function). */
+/* Logical functions of the SysML Editor. Each is performed by exactly one component in structure/system.sysml. */
 package SysMLEditorFunctions {
     private import SysMLEditorData::*;
     private import DoDAF::*;
@@ -6,14 +6,16 @@ package SysMLEditorFunctions {
     doc /* What the system does, independent of which source file does it. */
 
     #SystemFunction action def Parse {
-        doc /* Turn SysML v2 or KerML text into a lossless syntax tree; accepts the full official grammar. Performed by SyntaxTreeParser; code: crates/sysml-core/src/{cst}.rs; crates/sysml-core/src/parser/mod.rs; crates/sysml-core/src/parser/grammar/**. */
+        doc /* Turn SysML v2 or KerML text into a lossless syntax tree; accepts the full official grammar. Performed by SyntaxTreeParser; code: crates/sysml-core/src/cst.rs; crates/sysml-core/src/parser/mod.rs; crates/sysml-core/src/parser/grammar/**. */
         in text : SysmlText;
         out tree : SyntaxTree;
+        action tokenize : TokenizeSource;
     }
     #SystemFunction action def IndexModel {
         doc /* Resolve names and build the element graph with stable element IDs. Performed by ElementGraph; code: crates/sysml-core/src/model/mod.rs; crates/sysml-core/src/model/names.rs. */
         in tree : SyntaxTree;
         out model : ModelSnapshot;
+        action resolveNames : ResolveNames;
     }
     #SystemFunction action def ValidateModel {
         doc /* Report syntax errors, unresolved names and SysML v2 rule violations. Performed by RuleValidator; code: crates/sysml-core/src/validate.rs. */
@@ -21,10 +23,21 @@ package SysMLEditorFunctions {
         out problems : Diagnostic;
     }
     #SystemFunction action def PlanEdit {
-        doc /* Compute the text edits for a model change; the server plans, it does not write files. Performed by PlanEngine; code: crates/sysml-core/src/edit/mod.rs; crates/sysml-core/src/edit/text.rs. */
+        doc /* Compute the text edits for a model change; the server plans, it does not write files. Dispatches an operation to the finer planners and itself plans redefinitions, specializations and subsettings (edit/redefine.rs, specialize.rs, shorthand.rs), which have no finer function. Performed by PlanEngine; code: crates/sysml-core/src/edit/mod.rs; crates/sysml-core/src/edit/text.rs. */
         in intent : EditIntent;
         in model : ModelSnapshot;
         out plan : EditPlan;
+        action member : PlanMemberChange;
+        action rename : PlanRename;
+        action property : PlanPropertyChange;
+        action connectionPlan : PlanConnection;
+        action behavior : PlanBehaviorEdit;
+        action requirementPlan : PlanRequirementEdit;
+        action variability : PlanVariabilityEdit;
+        action syncDiagrams : SyncDiagramsWithEdit;
+        action findReplace : FindReplace;
+        action exportPackage : ExportPackage;
+        action batch : RunOperationBatch;
     }
     #SystemFunction action def ApplyEdit {
         doc /* Apply a plan to the documents and save it at once, so text and graphical editors agree. Performed by EditApplier; code: src/model-service/{vscode-host,undo,diagram-changes}.ts. */
@@ -35,62 +48,104 @@ package SysMLEditorFunctions {
         doc /* Read and write a diagram file, keeping layout and style in memory until the user saves. Performed by DiagramFileCodec; code: crates/sysml-core/src/diagram/mod.rs. */
         in document : DiagramDocument;
         out saved : DiagramDocument;
+        action migrate : MigrateDiagram;
     }
     #SystemFunction action def LayOutDiagram {
         doc /* Compute node positions and edge routes for a diagram in the webview. Performed by StructureLayout; code: src/webview/diagram/{layout,geometry,loops}.ts. */
         in document : DiagramDocument;
         out scene : DiagramScene;
+        action arrange : ArrangeSelection;
+        action sequence : LayOutSequence;
+        action routeEdges : RouteEdges;
     }
     #SystemFunction action def RenderDiagram {
         doc /* Draw a laid-out diagram and turn gestures into edit intents. Performed by SvgNotation; code: src/webview/diagram/{svg,renderer,legend,cull,metrics,arial-measure}.ts; src/webview/diagram/diagram.css. */
         in scene : DiagramScene;
         out intent : EditIntent;
+        action gestures : HandleDiagramGesture;
+        action controls : OperateDiagramControls;
     }
     #SystemFunction action def EditRequirements {
         doc /* Show requirements as a document and table and turn edits into intents. Performed by RequirementsDocumentView; code: src/webview/requirements/{main,doc-menu}.ts; src/webview/requirements/requirements.css. */
         in model : ModelSnapshot;
         out intent : EditIntent;
+        action matrix : ShowVerificationMatrix;
+        action configurations : ShowConfigurationsTable;
     }
     #SystemFunction action def BrowseModel {
         doc /* Show the element tree and turn tree actions into intents. Performed by TreeModel; code: src/tree/{tree-model,filters,options,related,symbols}.ts. */
         in model : ModelSnapshot;
         out intent : EditIntent;
+        action renderTree : RenderModelTree;
+        action relate : CreateRelationshipFromTree;
     }
     #SystemFunction action def ServeTools {
         doc /* Answer agent tool calls over MCP and the command line against the model. Performed by ToolDispatcher; code: crates/sysml-core/src/tools/{mod,service,write,guide_tool}.rs. */
         in call : ToolCall;
         out result : ToolResult;
+        action validateInput : ValidateToolInput;
+        action serveRead : ServeReadTools;
+        action serveEdit : ServeEditTools;
+        action serveDiagram : ServeDiagramTools;
+        action serveRequirements : ServeRequirementsTools;
     }
     #SystemFunction action def GenerateDoDAF {
         doc /* Produce the DoDAF 2.02 views from annotated model elements. Performed by DodafDocumentWriter; code: src/dodaf/{generate,document,workspace-files}.ts. */
         in model : ModelSnapshot;
         out document : DoDAFDocument;
+        action tables : BuildDodafTables;
+        action planCheck : CheckDoDAFPlan;
     }
     #SystemFunction action def LoadProject {
         doc /* Read sysml.toml and sysml.lock, resolve dependencies and select the project files. Performed by ProjectScope; code: crates/sysml-core/src/project.rs. */
         in manifest : ProjectManifest;
         out text : SysmlText;
+        action parseManifest : ParseManifest;
+        action resolve : ResolveDependencies;
     }
     #SystemFunction action def ExtractPhysical {
         doc /* Generate the physical SysML model from source code, reusing element IDs across moves. Performed by ExtractorFramework; code: crates/sysml-physical/src/extract/mod.rs. */
         in code : SysmlText;
         out physical : PhysicalModel;
+        action rustFacts : ExtractRustFacts;
+        action typeScriptFacts : ExtractTypeScriptFacts;
+        action pythonFacts : ExtractPythonFacts;
+        action buildModel : BuildPhysicalModel;
+        action assignIds : AssignPhysicalIds;
     }
     #SystemFunction action def CheckDrift {
         doc /* Report logical functions without allocation, untraced code and allocations to removed code. Performed by DriftChecker; code: crates/sysml-physical/src/check.rs. */
         in physical : PhysicalModel;
         in allocations : AllocationFile;
         out problems : Diagnostic;
+        action allocations : ReadWriteAllocations;
     }
     #SystemFunction action def RouteLspRequest {
         doc /* Hold the model of a workspace and answer editor requests over the language server protocol. Performed by LspRouter; code: crates/sysml-ls/src/lib.rs. */
         in request : LspMessage;
         out response : LspMessage;
+        action syncDocuments : SyncDocuments;
+        action publishDiagnostics : PublishServerDiagnostics;
+        action announceChange : AnnounceModelChange;
+        action watchFiles : WatchWorkspaceFiles;
+        action applyToDisk : ApplyPlanToDisk;
+        action assist : ProvideEditorAssist;
+        action navigate : NavigateModel;
+        action query : QueryModel;
+        action servePlans : ServePlans;
+        action preview : PreviewEdit;
+        action readDiagram : ReadDiagramFile;
     }
     #SystemFunction action def RunCommand {
         doc /* Run one command-line verb, headless or against a running editor. Performed by CommandDispatcher; code: crates/sysml-cli/src/commands.rs. */
         in args : ToolCall;
         out output : ToolResult;
+        action parseArgs : ParseArguments;
+        action help : RenderHelp;
+        action editVerb : ComposeEditVerb;
+        action headless : LoadWorkspaceHeadless;
+        action backend : SelectBackend;
+        action envelope : WriteEnvelope;
     }
     #SystemFunction action def BridgeMcp {
         doc /* Relay MCP stdio traffic of an agent to the model server of the open workspace. Performed by BridgeRelay; code: src/mcp/bridge-core.ts. */
@@ -99,7 +154,7 @@ package SysMLEditorFunctions {
     }
 
     #SystemFunction action def RouteIntentToServer {
-        doc /* Forward an intent from a webview, the tree or an agent tool to the language server and hand back the plan or tool result it answers with. Performed by PlanClient; code: src/client/plan-requests.ts. */
+        doc /* Forward an intent from a webview, the tree, the requirements editor or a diagram to the language server as a model/plan request and hand back the plan it answers with (ServerPlanner). Agent tool calls go through RouteToolCall. Performed by PlanClient; code: src/client/plan-requests.ts. */
         in intent : EditIntent;
         out plan : EditPlan;
     }
@@ -107,12 +162,16 @@ package SysMLEditorFunctions {
         doc /* Show the problems of the model and of diagram files in the editor's Problems view. Performed by ProblemsPublisher; code: src/diagnostics/{publisher,problems,spec-cache,spec-rules}.ts. */
         in problems : Diagnostic;
         out shown : Diagnostic;
+        action diagramLint : PublishDiagramLint;
     }
     #SystemFunction action def HostDiagram {
         doc /* Open a diagram file, exchange messages with its webview, resolve its elements against the model and keep layout and style unsaved until the user saves. Performed by DiagramCustomEditor; code: src/diagram/{diagram-editor,session,open-phases,protocol,intent-check,crossing-store,selection-follow,gesture-drop,nav-history}.ts. */
         in document : DiagramDocument;
         in message : WebviewMessage;
         out intent : EditIntent;
+        action store : StoreDiagramFile;
+        action viewModel : BuildDiagramViewModel;
+        action reconcile : ReconcileDiagram;
     }
     #SystemFunction action def PreviewMarkdownDiagram {
         doc /* Show the diagrams a Markdown file links to inside the Markdown preview, without writing anything. Performed by PreviewHost; code: src/markdown/preview.ts. */
@@ -124,6 +183,9 @@ package SysMLEditorFunctions {
         doc /* Serve the sysml_ui_* tools: run an allowlisted editor command, answer open prompts, replay diagram and requirements gestures, highlight an element and wait for the user to act. Performed by UiCommandRunner; code: src/agent-ui-driver.ts. */
         in call : ToolCall;
         out result : ToolResult;
+        action replay : ReplayUiGesture;
+        action guide : GuideUser;
+        action highlight : HighlightElement;
     }
     #SystemFunction action def ReportEditorContext {
         doc /* Report what the user is looking at: the diagram selection, the tree, requirements and text selections, and which surface was used last. Performed by UiCommandRunner; code: src/agent-ui-driver.ts. */
@@ -151,6 +213,9 @@ package SysMLEditorFunctions {
         doc /* Load the project files, keep the parsed workspace and re-parse incrementally; cache the snapshot. Performed by WorkspaceIndex; code: crates/sysml-core/src/workspace.rs. */
         in manifest : ProjectManifest;
         out model : ModelSnapshot;
+        action reparse : ReparseIncrementally;
+        action cacheParsed : CacheParsedFiles;
+        action loadLibrary : LoadStandardLibrary;
     }
     #SystemFunction action def ProvideEditorAssist {
         doc /* Answer hover and completion queries for the editor (assist.rs); definition, references and symbols are NavigateModel. Performed by EditorAssist; code: crates/sysml-core/src/assist.rs. */
@@ -158,7 +223,7 @@ package SysMLEditorFunctions {
         out response : LspMessage;
     }
     #SystemFunction action def AnalyzeImpact {
-        doc /* List what a delete or rename would affect, and the elements related to one element. Performed by DeleteImpactAnalyzer; code: crates/sysml-core/src/edit/delete_impact.rs. */
+        doc /* List what deleting an element would affect: the references to it and the diagram nodes that show it. Performed by DeleteImpactAnalyzer; code: crates/sysml-core/src/edit/delete_impact.rs. */
         in intent : EditIntent;
         out impact : ToolResult;
     }
@@ -168,7 +233,7 @@ package SysMLEditorFunctions {
         out plan : EditPlan;
     }
     #SystemFunction action def ExportPackage {
-        doc /* Move a package into its own file, rewriting imports. Performed by PackageExporter; code: crates/sysml-core/src/edit/export_package.rs. */
+        doc /* Move a package into its own file, rewriting imports, or add a private import of a package from another file. Performed by PackageExporter; code: crates/sysml-core/src/edit/export_package.rs. */
         in intent : EditIntent;
         out plan : EditPlan;
     }
@@ -186,6 +251,7 @@ package SysMLEditorFunctions {
         doc /* Resolve the dependencies of sysml.toml from paths, library folders and bundled libraries, and write sysml.lock. Performed by DependencyResolver; code: crates/sysml-core/src/resolver.rs; crates/sysml-core/src/dependencies.rs. */
         in manifest : ProjectManifest;
         out lock : ProjectManifest;
+        action writeLock : WriteLockFile;
     }
     #SystemFunction action def InitProject {
         doc /* Create a sysml.toml project manifest, optionally inferring the scope from a folder. Performed by ProjectScope; code: crates/sysml-core/src/project.rs. */
@@ -228,6 +294,7 @@ package SysMLEditorFunctions {
         doc /* Choose a live language server or a headless run on the files on disk. Performed by ServerDiscovery; code: crates/sysml-cli/src/discovery.rs. */
         in args : ToolCall;
         out backend : ToolCall;
+        action discover : DiscoverServer;
     }
 
     /* ---- Physical model ---- */
@@ -235,16 +302,25 @@ package SysMLEditorFunctions {
         doc /* Write or remove an allocation from a logical element to a physical element or folder glob. Performed by AllocationEditor; code: crates/sysml-physical/src/allocate.rs. */
         in request : ToolCall;
         out allocations : AllocationFile;
+        action allocations : ReadWriteAllocations;
     }
     #SystemFunction action def RunPhysicalVerb {
         doc /* Read the [physical] settings and run extract, check or allocate for the command line and the agent tools. Performed by PhysicalVerbRunner; code: crates/sysml-physical/src/{lib,run}.rs. */
         in request : ToolCall;
         out report : ToolResult;
+        action config : ReadPhysicalConfig;
     }
 
     /* ---- Extension host ---- */
     #SystemFunction action def ActivateExtension {
         doc /* Register commands, views, custom editors, the Markdown plugin and the MCP provider when VS Code activates the extension. Performed by Activation; code: src/extension.ts. */
+        action selectCore : SelectCore;
+        action superviseServer : SuperviseServer;
+        action scanWorkspace : ScanWorkspace;
+        action registerChannels : RegisterAgentChannels;
+        action registerDiagram : RegisterDiagramCommands;
+        action registerRequirements : RegisterRequirementsCommands;
+        action supportManifest : SupportProjectManifest;
     }
     #SystemFunction action def SelectCore {
         doc /* Choose the Rust or the TypeScript core by the sysml.core setting and find the server binary. Performed by CoreSelector; code: src/client/core-setting.ts. */
@@ -268,7 +344,7 @@ package SysMLEditorFunctions {
         out document : DiagramDocument;
     }
     #SystemFunction action def CreateFromTemplate {
-        doc /* Create a new file or element from a template, or add a library folder, from the model tree. Performed by NewEntryFlow; code: src/tree/{new-entry,new-entry-flow,templates,library-commands}.ts. */
+        doc /* Create a new file, folder or element from a template from the model tree. Performed by NewEntryFlow; code: src/tree/{new-entry,new-entry-flow,templates}.ts. */
         in intent : EditIntent;
         out plan : EditPlan;
     }
@@ -292,8 +368,15 @@ package SysMLEditorFunctions {
         in call : ToolCall;
         out result : ToolResult;
     }
-    #SystemFunction action def AddDoDAFLibrary {
-        doc /* Add the DoDAF library project to the workspace. Performed by DodafLibrary; code: src/dodaf/library.ts. */
+    #SystemFunction action def CopyBundledLibrary {
+        doc /* Copy a bundled library file (DoDAF.sysml or NasaSE.sysml) from the extension's resources into the workspace root without overwriting an existing file. Performed by DodafLibrary; code: src/dodaf/library.ts (addLibrary), called by src/dodaf/commands.ts. */
+    }
+    #SystemFunction action def CopyDocumentAnnotations {
+        doc /* Copy the bundled DocumentAnnotations.sysml into a workspace folder without overwriting an existing file; the requirements editor's own copy, separate from CopyBundledLibrary. Performed by RequirementsCommandSet; code: src/requirements/commands.ts. */
+    }
+    #SystemFunction action def AddLibraryFolder {
+        doc /* Record a folder inside the workspace as a read-only user library in the sysml.libraries.folders setting, never in the model. Performed by VsCodeProjectCommands; code: src/tree/library-commands.ts. */
+        in folder : UserGesture;
     }
     #SystemFunction action def CheckDoDAFPlan {
         doc /* Report DoDAF plan gaps: missing tags, views and traceability. Performed by DodafPlanner; code: src/dodaf/{plan,mapping,checks,diagram-builds,allocation,structure}.ts. */
@@ -320,7 +403,7 @@ package SysMLEditorFunctions {
         out document : MarkdownDocument;
     }
     #SystemFunction action def BuildVerificationMatrix {
-        doc /* Build the verification matrix and the configurations table from the model. Performed by VerificationMatrixBuilder; code: src/requirements/{matrix,matrix-attributes,matrix-shape}.ts. */
+        doc /* Build the verification matrix from the model and render it as Markdown or CSV for export. Performed by VerificationMatrixBuilder; code: src/requirements/{matrix,matrix-attributes,matrix-shape}.ts. */
         in model : ModelSnapshot;
         out result : ToolResult;
     }
@@ -339,12 +422,14 @@ package SysMLEditorFunctions {
 
     /* ---- MCP ---- */
     #SystemFunction action def ServeMcpSession {
-        doc /* Run the MCP server loop on stdio: list the tools and forward each call to the tool handlers. Performed by McpHttpServer; code: src/mcp/server.ts. */
+        doc /* Serve MCP in the extension host: a node:http server on 127.0.0.1 with a random port that accepts POST at /mcp with a per-session bearer token, lists the tools and forwards each call to the tool handlers. Agents reach it through the stdio bridge (BridgeMcp) or an MCP client of VS Code. Performed by McpHttpServer; code: src/mcp/server.ts. */
         in call : ToolCall;
         out result : ToolResult;
     }
     #SystemFunction action def RegisterAgentChannels {
         doc /* Register the MCP server and the skills with the agent clients named by sysml.agent.channels. Performed by AgentIntegrationAdapter; code: src/agent-integration.ts. */
+        action planChannels : PlanAgentChannels;
+        action controlServer : ControlMcpServer;
     }
     #SystemFunction action def InstallAgentSkills {
         doc /* Copy the bundled skill texts into an agent skills folder. Performed by AgentSkills; code: src/skills/**. */
@@ -353,18 +438,31 @@ package SysMLEditorFunctions {
     /* ---- Build, test and release ---- */
     #SystemFunction action def BundleExtension {
         doc /* Generate the parser, skills and manifest and bundle the extension, webviews, MCP bridge and binaries. Performed by ExtensionBundler; code: esbuild.mjs. */
+        action generate : GenerateSources;
     }
     #SystemFunction action def RunTestSuites {
         doc /* Run the unit, cargo, integration and acceptance tests. Performed by TestSuites; code: the test folder, the .test.ts files and the tests modules of each crate. */
+        action unit : RunUnitTests;
+        action cargo : RunCargoTests;
+        action integration : RunIntegrationTests;
+        action acceptance : GradeAcceptanceCase;
     }
     #SystemFunction action def GateParser {
         doc /* Compare the parser with the vendored grammar and the official example models. Performed by TsParserGate; code: scripts/{parser-gate,check-dfa-snapshot,reference-dump,parser-bench}.ts. */
     }
     #SystemFunction action def RunCiChecks {
         doc /* Run the pull request checks, including the architecture model check and the drift check. Performed by PullRequestChecks; code: .github/workflows/ci.yml. */
+        action unit : RunUnitTests;
+        action cargo : RunCargoTests;
+        action integration : RunIntegrationTests;
+        action parserGate : GateParser;
+        action rustParserGate : GateRustParser;
+        action vsix : CheckVsix;
     }
     #SystemFunction action def PublishRelease {
         doc /* Build the platform binaries and the VSIX on a version tag and publish the GitHub release. Performed by ReleaseBuild; code: .github/workflows/release.yml. */
+        action packageTargets : PackageTargets;
+        action vsix : CheckVsix;
     }
     #SystemFunction action def BuildGallery {
         doc /* Build the acceptance gallery and deploy it to GitHub Pages. Performed by GalleryBuilder; code: scripts/{gallery-build,gallery-lib}.ts. */
@@ -387,7 +485,7 @@ package SysMLEditorFunctions {
         out model : ModelSnapshot;
     }
     #SystemFunction action def NavigateModel {
-        doc /* Answer definition, references, prepare-rename, rename edits and symbol queries at an offset (nav.rs). */
+        doc /* Answer definition, references, prepare-rename, rename edits and symbol queries at an offset (nav.rs), and list what an element references and what references it (tools/read.rs related over edit/refscan.rs). */
         in request : LspMessage;
         out response : LspMessage;
     }
@@ -431,12 +529,12 @@ package SysMLEditorFunctions {
         out plan : EditPlan;
     }
     #SystemFunction action def PlanRename {
-        doc /* Plan a rename with every reference, and repairs of references, kinds, redefinitions and types (edit/rename.rs, refs.rs, refscan.rs, repair.rs). */
+        doc /* Plan a rename with every reference, and the repairs that change a kind keyword, replace a reference or reverse a statement (edit/rename.rs, refs.rs, refscan.rs, repair.rs). */
         in intent : EditIntent;
         out plan : EditPlan;
     }
     #SystemFunction action def PlanPropertyChange {
-        doc /* Plan a change of one element's short name, multiplicity, direction, type, comment, expression or metadata tag (edit/props.rs, comment.rs, expression.rs, tagging.rs). */
+        doc /* Plan a change of one element's short name, multiplicity, direction, visibility, type, comment, expression or metadata tag (edit/props.rs, comment.rs, expression.rs, tagging.rs). */
         in intent : EditIntent;
         out plan : EditPlan;
     }
@@ -446,7 +544,7 @@ package SysMLEditorFunctions {
         out plan : EditPlan;
     }
     #SystemFunction action def PlanRequirementEdit {
-        doc /* Plan the creation, move and numbering of requirements and their parts (edit/requirements.rs, requirement_parts.rs). */
+        doc /* Plan the verify and derivation relationships of requirements, their parts (require and assume constraints, stakeholders, framed concerns) and document sections and paragraphs; creating or moving a requirement is PlanMemberChange (edit/requirements.rs, requirement_parts.rs). */
         in intent : EditIntent;
         out plan : EditPlan;
     }
@@ -471,9 +569,10 @@ package SysMLEditorFunctions {
         out result : ToolResult;
     }
     #SystemFunction action def ServeReadTools {
-        doc /* Answer the read tools: list files, element tree, details, validate, related elements, shown in, relationship kinds (tools/read.rs). */
+        doc /* Answer the read tools: list files, element tree, element details, validate and delete impact (tools/read.rs), and the usage guide tool (tools/guide_tool.rs, code of ToolDispatcher). Related elements are NavigateModel and relationship kinds are ListRelationshipKinds. */
         in call : ToolCall;
         out result : ToolResult;
+        action listRelationshipKinds : ListRelationshipKinds;
     }
     #SystemFunction action def ServeEditTools {
         doc /* Answer the structural write tools by planning with the edit planner (tools/edit_tools.rs, package_tools.rs, behavior_tools.rs). */
@@ -481,12 +580,23 @@ package SysMLEditorFunctions {
         out result : ToolResult;
     }
     #SystemFunction action def ServeDiagramTools {
-        doc /* Answer the diagram tools: list, read, create, add, remove, layout, aspect, view and visibility (tools/diagram_tools.rs, diagram_model.rs). */
+        doc /* Answer the diagram tools: list, read, create, add, remove, layout, aspect, view and visibility (tools/diagram_tools.rs, diagram_model.rs); where an element is shown is FindDiagramUsages. */
         in call : ToolCall;
         out result : ToolResult;
+        action findUsages : FindDiagramUsages;
     }
     #SystemFunction action def ServeRequirementsTools {
         doc /* Answer the requirements tools over the requirements model (tools/requirements_tools.rs, requirements_model.rs). */
+        in call : ToolCall;
+        out result : ToolResult;
+    }
+    #SystemFunction action def ListRelationshipKinds {
+        doc /* Answer sysml_relationship_kinds: for two elements, which relationship kinds are valid and why the others are not, checked against the table of kinds (tools/read.rs kinds over edit/kinds.rs). Performed by ReadToolHandlers. */
+        in call : ToolCall;
+        out result : ToolResult;
+    }
+    #SystemFunction action def FindDiagramUsages {
+        doc /* Answer sysml_shown_in: which diagram files show an element, with the node id in each, and the requirements table scope of a requirement (tools/diagram_tools.rs shown_in). Performed by DiagramToolHandlers. */
         in call : ToolCall;
         out result : ToolResult;
     }
@@ -582,7 +692,7 @@ package SysMLEditorFunctions {
         out backend : ToolCall;
     }
     #SystemFunction action def ServeMcpOverStdio {
-        doc /* Serve the agent tools over MCP on stdio from sysml mcp, through a live server or headless (sysml-cli mcp.rs). */
+        doc /* Serve the agent tools over MCP on stdio from sysml mcp, through a live server or headless; also register sysml mcp in .mcp.json (mcp install) and report the registration and the live servers (mcp status) (sysml-cli mcp.rs). */
         in call : ToolCall;
         out result : ToolResult;
     }
@@ -664,6 +774,8 @@ package SysMLEditorFunctions {
         doc /* Perform one model-changing operation for the tree, diagram, requirements editor or a tool: build the intent, ask the planner, hand the plan to the applier (src/model-service/service.ts). */
         in intent : EditIntent;
         out plan : EditPlan;
+        action askPlanner : RouteIntentToServer;
+        action applyPlan : ApplyEdit;
     }
     #SystemFunction action def UndoEdit {
         doc /* Undo or redo a model edit as new text edits computed from its plan (src/model-service/undo.ts). */
@@ -671,7 +783,7 @@ package SysMLEditorFunctions {
         out saved : SysmlText;
     }
     #SystemFunction action def RunModelEditCommand {
-        doc /* Ask the user the questions of a model edit, confirm destructive ones and run the tree edit commands (src/model-service/interactive.ts, commands.ts). */
+        doc /* Ask the user the questions of a model edit, confirm destructive ones and run the tree edit commands, including Delete File, whose confirmation text comes from delete-file.ts of the model service (src/model-service/interactive.ts, commands.ts). */
         in gesture : UserGesture;
         out intent : EditIntent;
     }
@@ -819,6 +931,7 @@ package SysMLEditorFunctions {
     /* ---- MCP subcomponents ---- */
     #SystemFunction action def ControlMcpServer {
         doc /* Start and stop the hosted MCP server in order so a late dispose leaves none running (src/mcp/server-controller.ts). */
+        action publishDiscovery : PublishMcpDiscovery;
     }
     #SystemFunction action def PublishMcpDiscovery {
         doc /* Write and remove the discovery file that lets the bridge find the server of a workspace (src/mcp/discovery.ts). */

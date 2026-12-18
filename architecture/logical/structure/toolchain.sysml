@@ -1,4 +1,4 @@
-/* Structure of the BuildToolchain: level 3 subcomponents, ports and their code. Owner: B4. */
+/* Structure of the BuildToolchain: level 3 subcomponents, ports and their code. */
 package StructureToolchain {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;
@@ -15,7 +15,7 @@ package StructureToolchain {
     }
     #System part def SourceGenerators {
         doc /* Generates the DFA snapshot of the TypeScript parser, the skills bundle and the package manifest contributions.
-            Code: scripts/{generate-dfa-snapshot,generate-skills,generate-manifest}.ts. */
+            Code: scripts/{generate-dfa-snapshot,generate-skills,generate-manifest}.ts; scripts/dfa-training/{build-snippets,measure,snippets}.ts. */
         perform action generate : GenerateSources;
     }
     #System part def CliPackager {
@@ -65,7 +65,7 @@ package StructureToolchain {
     }
     #System part def CoreComparison {
         doc /* The nightly report of differences between the Rust core and the TypeScript core over the fixture corpus, and the dump scripts that feed it.
-            Code: scripts/{compare-cores,compare-diagnostics,dump-element-tree,dump-plan-edits,dump-rename-edits,dump-tool-results}.ts. */
+            Code: scripts/{compare-cores,compare-diagnostics,dump-element-tree,dump-plan-edits,dump-rename-edits,dump-tool-results}.ts; scripts/plan-corpus/{behavior,ctx,diagrams,packages,requirements,structural}.ts. */
         perform action compare : ReportCoreDifferences;
         port cli : CliPort;
     }

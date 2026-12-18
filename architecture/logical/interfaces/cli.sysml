@@ -1,4 +1,4 @@
-/* Interface inventory: the sysml command line. Owner: B1. One action def per command and subcommand, the CLI port and interface defs, and the five command groups that perform the commands. */
+/* Interface inventory: the sysml command line. One action def per command and subcommand, the CLI port and interface defs, and the five command groups that perform the commands. */
 package SysMLEditorCli {
     private import ScalarValues::*;
     private import SysMLEditorMetadata::*;
@@ -124,7 +124,7 @@ package SysMLEditorCli {
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: files, summary, ids, written, operations[], filesWritten (CheckResult) or failed {index, tool, error}. */ }
         out exitCode : Integer { doc /* Process exit status. */ }
-        action implementedBy : EditModel;
+        action implementedBy : RunOperationBatch;
         action alsoUsesCheckModel : CheckModel;
     }
 
@@ -148,7 +148,8 @@ package SysMLEditorCli {
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: element {id, kind, qualifiedName, file, range}, dryRun, changes[] (CreateResult). With -q the text output is the qualified name only. */ }
         out exitCode : Integer { doc /* Process exit status. */ }
-        action implementedBy : EditModel;
+        action implementedBy : ComposeEditVerb;
+        action alsoUsesEditModel : EditModel;
     }
 
     action def 'sysml rename' {
@@ -163,7 +164,8 @@ package SysMLEditorCli {
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: the output object of the matching MCP tool, unchanged (ToolResult of the schema). */ }
         out exitCode : Integer { doc /* Process exit status. */ }
-        action implementedBy : EditModel;
+        action implementedBy : ComposeEditVerb;
+        action alsoUsesEditModel : EditModel;
     }
 
     action def 'sysml delete' {
@@ -178,7 +180,8 @@ package SysMLEditorCli {
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: the output object of sysml_delete_element, unchanged. */ }
         out exitCode : Integer { doc /* Process exit status. */ }
-        action implementedBy : EditModel;
+        action implementedBy : ComposeEditVerb;
+        action alsoUsesEditModel : EditModel;
         action alsoUsesAnalyzeImpact : AnalyzeImpact;
     }
 
@@ -194,7 +197,8 @@ package SysMLEditorCli {
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: the output object of sysml_set_element_properties, unchanged. */ }
         out exitCode : Integer { doc /* Process exit status. */ }
-        action implementedBy : EditModel;
+        action implementedBy : ComposeEditVerb;
+        action alsoUsesEditModel : EditModel;
     }
 
     action def 'sysml relate' {
@@ -209,7 +213,8 @@ package SysMLEditorCli {
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: the output object of sysml_create_relationship, unchanged. */ }
         out exitCode : Integer { doc /* Process exit status. */ }
-        action implementedBy : EditModel;
+        action implementedBy : ComposeEditVerb;
+        action alsoUsesEditModel : EditModel;
     }
 
     action def 'sysml diagram' {
@@ -242,7 +247,8 @@ package SysMLEditorCli {
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: the output object of the tool, unchanged (ToolResult of the schema). */ }
         out exitCode : Integer { doc /* Process exit status. */ }
-        action implementedBy : ServeTools;
+        action implementedBy : ComposeEditVerb;
+        action alsoUsesServeTools : ServeTools;
     }
 
     action def 'sysml init' {
@@ -288,7 +294,8 @@ package SysMLEditorCli {
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: command specific result under the common envelope. */ }
         out exitCode : Integer { doc /* Process exit status. */ }
-        action implementedBy : ResolveDependencies;
+        action implementedBy : WriteLockFile;
+        action alsoUsesResolveDependencies : ResolveDependencies;
     }
 
     action def 'sysml sync' {
@@ -299,7 +306,8 @@ package SysMLEditorCli {
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: command specific result under the common envelope. */ }
         out exitCode : Integer { doc /* Process exit status. */ }
-        action implementedBy : ResolveDependencies;
+        action implementedBy : WriteLockFile;
+        action alsoUsesResolveDependencies : ResolveDependencies;
     }
 
     action def 'sysml tree' {
@@ -418,7 +426,7 @@ package SysMLEditorCli {
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: servers[] of ServerRecord. */ }
         out exitCode : Integer { doc /* Process exit status. */ }
-        action implementedBy : SelectBackend;
+        action implementedBy : DiscoverServer;
     }
 
     action def 'sysml skills' {
@@ -442,8 +450,8 @@ package SysMLEditorCli {
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: command specific result under the common envelope. */ }
         out exitCode : Integer { doc /* Process exit status. */ }
-        action implementedBy : BridgeMcp;
-        action alsoUsesServeMcpSession : ServeMcpSession;
+        action implementedBy : ServeMcpOverStdio;
+        action alsoUsesDiscoverServer : DiscoverServer;
     }
 
     action def 'sysml mcp install' {
@@ -452,7 +460,7 @@ package SysMLEditorCli {
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: registered, serverRunning, servers[] (McpResult). */ }
         out exitCode : Integer { doc /* Process exit status. */ }
-        action implementedBy : RegisterAgentChannels;
+        action implementedBy : ServeMcpOverStdio;
     }
 
     action def 'sysml mcp status' {
@@ -461,12 +469,12 @@ package SysMLEditorCli {
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: registered, serverRunning, servers[] (McpResult). */ }
         out exitCode : Integer { doc /* Process exit status. */ }
-        action implementedBy : RegisterAgentChannels;
-        action alsoUsesSelectBackend : SelectBackend;
+        action implementedBy : ServeMcpOverStdio;
+        action alsoUsesDiscoverServer : DiscoverServer;
     }
 
     #System part def InspectCommands {
-        doc /* Commands that read and check: parse, validate, check, format, index, query, and the root command that holds the global flags. Code: crates/sysml-cli/src/commands.rs, check_cmd.rs, index_cmd.rs, query_cmd.rs. Level 2 component of Cli. */
+        doc /* Commands that read and check: parse, validate, check, format, index, query, and the root command that holds the global flags. Code: crates/sysml-cli/src/check_cmd.rs, index_cmd.rs, query_cmd.rs. Level 2 component of Cli. */
         perform action root : 'sysml';
         perform action parse : 'sysml parse';
         perform action validate : 'sysml validate';
@@ -477,7 +485,7 @@ package SysMLEditorCli {
     }
 
     #System part def EditCommands {
-        doc /* Commands that change the model: apply, create, rename, delete, set, relate, diagram (and migrate), tool. Code: crates/sysml-cli/src/apply_cmd.rs, verbs.rs, commands.rs. Level 2 component of Cli. */
+        doc /* Commands that change the model: apply, create, rename, delete, set, relate, diagram (and migrate), tool. Code: crates/sysml-cli/src/apply_cmd.rs. Level 2 component of Cli. */
         perform action apply : 'sysml apply';
         perform action create : 'sysml create';
         perform action rename : 'sysml rename';
@@ -512,7 +520,7 @@ package SysMLEditorCli {
     }
 
     #System part def ServerCommands {
-        doc /* server (and status), skills, mcp (and install, status). Code: crates/sysml-cli/src/server_cmd.rs, skills_cmd.rs, mcp.rs, discovery.rs. Level 2 component of Cli. */
+        doc /* server (and status), skills, mcp (and install, status). Code: crates/sysml-cli/src/server_cmd.rs, skills_cmd.rs, mcp.rs. Level 2 component of Cli. */
         perform action server : 'sysml server';
         perform action serverStatus : 'sysml server status';
         perform action skills : 'sysml skills';

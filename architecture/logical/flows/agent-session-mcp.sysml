@@ -1,4 +1,4 @@
-/* User flow: AI agent session over MCP (read context, write SysML text, sysml check, refactor with a tool). Owner: B5. */
+/* User flow: AI agent session over MCP (read context, write SysML text, sysml check, refactor with a tool). */
 package FlowAgentSessionMcp {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;
@@ -10,7 +10,7 @@ package FlowAgentSessionMcp {
     doc /* Use case and action flow for: an AI agent works on a model through MCP and the command line.
         Traced through src/mcp/bridge-main.ts and bridge-core.ts (the stdio bridge the agent starts), discovery.ts (the file ~/.sysml-editor/servers/HASH.json that holds the port and token of the server of a workspace), server.ts (the hosted MCP server: ListTools, CallTool over HTTP on 127.0.0.1 with a bearer token), src/agent-integration.ts, src/client/tool-routing.ts (routeTool), src/client/reverse-requests.ts, crates/sysml-ls/src/lib.rs (request sysml/tool) and crates/sysml-core/src/tools.
         Path of one tool call: the agent sends a JSON-RPC tools/call on the stdio of the bridge; the bridge forwards it over HTTP to the MCP server hosted in the extension host; the host routes it. The tools that need the open editor (sysml_ui_*, sysml_get_editor_context, diagram writes, a read of an open diagram, and model writes while a diagram is open) run in the extension; every other model tool goes to the language server as the request sysml/tool, where the tool handlers answer it. A write tool returns a plan; the extension applies it through the same apply path as every model edit (ModelService.applyExternalPlan: one WorkspaceEdit, saved at once) and then answers the agent.
-        The agent writes new content as SysML text with its own file tools (outside this system) and then checks it with sysml check; the language server's file watcher reloads the changed file, so the editor sees it at once. Refactors (rename, delete, move, redefine) use the tools. With no editor open, sysml mcp (the command line bridge) serves the same tools headless, from the files on disk. */
+        The agent writes new content as SysML text with its own file tools (outside this system) and then checks it with sysml check; the language server's file watcher reloads the changed file, so the editor sees it at once. Refactors (rename, delete, move, redefine) use the tools. A second path serves an agent that starts sysml mcp instead of the bridge (crates/sysml-cli/src/mcp.rs): the command reads the discovery records of the workspace (discovery.rs); with a live server each tool call goes to it over its local socket as sysml/tool, and the server, which cannot write documents the editor owns, sends the write plan to the attached editor as the reverse request sysml/applyPlan (hub.rs); the extension answers it in src/client/reverse-requests.ts and applies the plan through ModelService.applyExternalPlan, the same apply path as before (src/extension.ts, reverse.applyPlan). With no live server, sysml mcp runs the same tools headless from the files on disk and writes the plan itself. */
 
     #Capability use case def AgentSession {
         doc /* An AI agent reads the model context, writes SysML text, checks it and refactors with a tool. */
@@ -42,9 +42,9 @@ package FlowAgentSessionMcp {
             perform action stepContext : SysMLEditorMcp::sysml_get_editor_context;
         }
         part host : ExtensionHost {
-            doc /* routeTool sends the model tools to the server as sysml/tool. */
-            perform action stepForwardTree : RouteIntentToServer;
-            perform action stepForwardRename : RouteIntentToServer;
+            doc /* routeTool (src/client/tool-routing.ts) sends the model tools to the server as sysml/tool and applies the plan that comes back. */
+            perform action stepForwardTree : RouteToolCall;
+            perform action stepForwardRename : RouteToolCall;
         }
         part router : LspRouter {
             perform action stepRouteTree : RouteLspRequest;
@@ -54,7 +54,7 @@ package FlowAgentSessionMcp {
             perform action stepTree : SysMLEditorMcp::sysml_get_element_tree;
             perform action stepRename : SysMLEditorMcp::sysml_rename_element;
         }
-        part planner : EditPlanner { perform action stepPlan : PlanEdit; }
+        part planner : EditPlanner { perform action stepPlan : PlanRename; }
         part engine : WorkspaceEngine {
             doc /* The server watches the workspace files; a file written by the agent is re-read after a short debounce. */
             perform action stepReloadFromDisk : HoldWorkspace;
@@ -63,7 +63,27 @@ package FlowAgentSessionMcp {
         part inspect : SysMLEditorCli::InspectCommands { perform action stepCheck : SysMLEditorCli::'sysml check'; }
         part checker : ModelChecker { perform action stepCheckModel : CheckModel; }
         part envelope : CliEnvelope { perform action stepWrite : WriteEnvelope; }
-        part modelHost : ModelHost { perform action stepApply : ApplyEdit; }
+        part modelHost : ModelHost {
+            doc /* ModelService.applyExternalPlan: one WorkspaceEdit, saved at once. */
+            perform action stepApply : ApplyEdit;
+            perform action stepApplyReverse : ApplyEdit;
+        }
+        part mcpCommand : SysMLEditorCli::ServerCommands {
+            doc /* sysml mcp, the command line MCP server on stdio. */
+            perform action stepServeStdio : ServeMcpOverStdio;
+        }
+        part discovery : StructureCli::ServerDiscovery {
+            doc /* Reads the .sysml/server.json records of the workspace and lists the live servers. */
+            perform action stepDiscover : DiscoverServer;
+        }
+        part hub : WorkspaceHub {
+            doc /* The language server side of the local socket (crates/sysml-ls/src/hub.rs). */
+            perform action stepServeSocket : ServeSocketClients;
+        }
+        part reverseHandler : StructureExtensionHost::ReverseRequestHandler {
+            doc /* Answers sysml/applyPlan in the editor (src/client/reverse-requests.ts). */
+            perform action stepApplyPlanRequest : HandleReverseRequest;
+        }
 
         part cli : Cli { doc /* The sysml command line process; carries the invocation, file and physical ports. */ }
 
@@ -72,6 +92,7 @@ package FlowAgentSessionMcp {
         interface lspLink : LspLink connect host.lsp to router.lsp;
         interface agentCli : CliLink connect agent.shell to cli.invocation;
         interface cliFiles : FileLink connect cli.files to files.store;
+        interface agentMcpCli : McpLink connect agent.mcp to cli.mcpStdio;
 
         first bridge.stepBridgeContext then server.stepServeContext;
         first server.stepServeContext then uiDriver.stepContext;
@@ -92,8 +113,13 @@ package FlowAgentSessionMcp {
         first router.stepRouteRename then tools.stepRename;
         first tools.stepRename then planner.stepPlan;
         first planner.stepPlan then modelHost.stepApply;
+        first modelHost.stepApply then mcpCommand.stepServeStdio;
+        first mcpCommand.stepServeStdio then discovery.stepDiscover;
+        first discovery.stepDiscover then hub.stepServeSocket;
+        first hub.stepServeSocket then reverseHandler.stepApplyPlanRequest;
+        first reverseHandler.stepApplyPlanRequest then modelHost.stepApplyReverse;
 
-        /* Sequence view. Wire names: JSON-RPC tools/call on stdio, HTTP POST /mcp with the bearer token, request sysml/tool, the agent's file write, textDocument or watched-file change, shell command sysml check --format json, WorkspaceEdit and save. */
+        /* Sequence view. Wire names: JSON-RPC tools/call on stdio, HTTP POST /mcp with the bearer token, request sysml/tool, reverse request sysml/applyPlan (second path only), the agent's file write, textDocument or watched-file change, shell command sysml check --format json, WorkspaceEdit and save. */
         message msgContextCall of ToolCall from agent to bridge.stepBridgeContext;
         message msgContextForward of ToolCall from bridge.stepBridgeContext to server.stepServeContext;
         message msgContextAsk of ToolCall from server.stepServeContext to uiDriver.stepContext;
@@ -116,5 +142,11 @@ package FlowAgentSessionMcp {
         message msgRenamePlan of EditPlan from planner.stepPlan to modelHost.stepApply;
         message msgRenameSaved of SysmlText from modelHost.stepApply to files;
         message msgRenameResult of ToolResult from modelHost.stepApply to bridge.stepBridgeRename;
+        message msgMcpStdioCall of ToolCall from agent to mcpCommand.stepServeStdio;
+        message msgReadServerRecord of ProjectManifest from files to discovery.stepDiscover;
+        message msgSocketToolCall of SysMLEditorLsp::'sysml/tool' from mcpCommand.stepServeStdio to hub.stepServeSocket;
+        message msgApplyPlanRequest of SysMLEditorLsp::'sysml/applyPlan' from hub.stepServeSocket to reverseHandler.stepApplyPlanRequest;
+        message msgReversePlan of EditPlan from reverseHandler.stepApplyPlanRequest to modelHost.stepApplyReverse;
+        message msgReverseSaved of SysmlText from modelHost.stepApplyReverse to files;
     }
 }

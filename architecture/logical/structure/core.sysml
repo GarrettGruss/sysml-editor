@@ -1,4 +1,4 @@
-/* Structure of the SysmlCore: level 3 subcomponents, ports and their code. Owner: B4. */
+/* Structure of the SysmlCore: level 3 subcomponents, ports and their code. */
 package StructureCore {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;
@@ -16,7 +16,7 @@ package StructureCore {
     }
     #System part def SyntaxTreeParser {
         doc /* Hand-written recursive-descent parser for the full KerML and SysML v2 grammar; builds the lossless concrete syntax tree in an arena. The grammar rules are grouped by area (names, declarations, expressions, members, behavior, requirements).
-            Code: crates/sysml-core/src/{cst}.rs; crates/sysml-core/src/parser/mod.rs; crates/sysml-core/src/parser/grammar/**. */
+            Code: crates/sysml-core/src/cst.rs; crates/sysml-core/src/parser/mod.rs; crates/sysml-core/src/parser/grammar/**. */
         perform action parse : Parse;
         port model : ModelPort;
     }
@@ -238,9 +238,10 @@ package StructureCore {
         perform action validateInput : ValidateToolInput;
     }
     #System part def ReadToolHandlers {
-        doc /* The read tools: list files, element tree, element details, validate, related elements, where an element is shown, relationship kinds and delete impact.
+        doc /* The read tools: list files, element tree, element details, validate, related elements, relationship kinds and delete impact.
             Code: crates/sysml-core/src/tools/read.rs. */
         perform action serveRead : ServeReadTools;
+        perform action listRelationshipKinds : ListRelationshipKinds;
     }
     #System part def EditToolHandlers {
         doc /* The structural write tools: create, set properties, relationships, transitions, repair, redefine, find and replace, export package, state, variation, expression and use case members.
@@ -250,9 +251,10 @@ package StructureCore {
         port model : ModelPort;
     }
     #System part def DiagramToolHandlers {
-        doc /* The diagram tools: list, read, create, add, remove, layout, aspect, view and member visibility, with the diagram view model they need.
+        doc /* The diagram tools: list, read, create, add, remove, layout, aspect, view, member visibility and where an element is shown, with the diagram view model they need.
             Code: crates/sysml-core/src/tools/{diagram_tools,diagram_model}.rs. */
         perform action serveDiagram : ServeDiagramTools;
+        perform action findUsages : FindDiagramUsages;
         port api : ~ModelPort;
         port model : ModelPort;
     }

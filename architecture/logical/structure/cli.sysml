@@ -1,4 +1,4 @@
-/* Structure of the Cli: level 3 subcomponents, ports and their code. Owner: B4. */
+/* Structure of the Cli: level 3 subcomponents, ports and their code. */
 package StructureCli {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;

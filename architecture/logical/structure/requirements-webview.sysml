@@ -1,4 +1,4 @@
-/* Structure of the RequirementsEditor: level 3 subcomponents, ports and their code. Owner: B4. */
+/* Structure of the RequirementsEditor: level 3 subcomponents, ports and their code. */
 package StructureRequirementsWebview {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;
@@ -38,6 +38,7 @@ package StructureRequirementsWebview {
         doc /* Registers the requirements commands and ships the document annotations library.
             Code: src/requirements/commands.ts; src/requirements/DocumentAnnotations.sysml. */
         perform action commands : RegisterRequirementsCommands;
+        perform action copyAnnotations : CopyDocumentAnnotations;
         port model : ModelPort;
     }
 

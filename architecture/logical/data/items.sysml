@@ -1,4 +1,4 @@
-/* Shared items, ports and interface definitions of the SysML Editor (what flows between components). Owner: B4 (add; do not rename existing elements). */
+/* Shared items, ports and interface definitions of the SysML Editor (what flows between components). */
 package SysMLEditorData {
     private import ScalarValues::*;
 
@@ -44,7 +44,7 @@ package SysMLEditorData {
         out item intent : WebviewMessage;
     }
     port def McpStdioPort {
-        doc /* Model Context Protocol over stdio. */
+        doc /* Model Context Protocol over stdio. Only the leg between an agent and the bridge process (src/mcp/bridge-main.ts) or sysml mcp; the hosted MCP server of the extension host is reached over HTTP (McpHttpPort). */
         in item call : ToolCall;
         out item result : ToolResult;
     }

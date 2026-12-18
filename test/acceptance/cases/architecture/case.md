@@ -4,7 +4,9 @@ Acceptance case for #591. The output is committed in `architecture/` and checked
 
 ## Starting input
 
-This repository at the deploy branch head: `crates/`, `src/`, `package.json`, `schemas/`, `openspec/specs/`, `README.md`, `docs/`, `.github/workflows/`. The model describes the system as it is built, not as specified.
+This repository at the deploy branch head: `crates/`, `src/`, `scripts/`, `package.json`, `schemas/`, `openspec/specs/`, `README.md`, `docs/`, `.github/workflows/`. The model describes the system as it is built, not as specified.
+
+Scope: the shipped system and its build and release tooling. Tests (unit, cargo, integration, acceptance) are out of scope (maintainer decision, 2026-12-18).
 
 ## Standard
 
@@ -18,7 +20,7 @@ Context
 
 Structure (decomposition)
 - at least three levels: system → subsystems → components, and subcomponents where a component has distinct parts
-- subsystems: Rust core library, language server, CLI, sysml-physical, VS Code extension host, diagram webview, requirements webview, Markdown preview, MCP server and bridge, build/test/release tooling
+- subsystems: Rust core library, language server, CLI, sysml-physical, VS Code extension host, diagram webview, requirements webview, Markdown preview, MCP server and bridge, build and release tooling
 - every Rust crate module and every top-level folder under `src/` is covered by exactly one leaf component (checked through allocations)
 - ports on every component that talks to another, typed by the interface definitions below, and a connection for every runtime interaction
 
@@ -39,7 +41,7 @@ Traceability
 - every function is performed by exactly one component; every flow step names a function
 - every CLI command, MCP tool and VS Code command traces to the function that implements it
 - requirements: the architecture constraints of `CLAUDE.md` and one requirement per capability area in `openspec/specs/`, each satisfied by a component
-- `sysml physical check --project architecture`: 0 errors, 0 warnings, `untraced = "error"`
+- `sysml physical check --project architecture`: 0 errors, `untraced = "error"`; the only warnings allowed are the 4 `physical-allocation-glob-empty` ones for build functions whose code is not TypeScript, Rust or Python (`esbuild.mjs`, `cli/build.mjs`, `install.sh`, a workflow step), until #729 lands in v0.13.0
 - `sysml check --strict --project architecture`: 0 errors, 0 warnings
 
 Diagrams (`.sysmld` with SVG in the gallery)

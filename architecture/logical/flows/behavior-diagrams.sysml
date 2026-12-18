@@ -1,4 +1,4 @@
-/* User flow: behaviour diagrams (state machine, action flow, sequence). Owner: B5. */
+/* User flow: behaviour diagrams (state machine, action flow, sequence). */
 package FlowBehaviorDiagrams {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;
@@ -44,7 +44,7 @@ package FlowBehaviorDiagrams {
         }
         part host : ExtensionHost {
             perform action stepForward : RouteIntentToServer;
-            perform action stepMirror : RouteIntentToServer;
+            perform action stepMirror : MirrorServerModel;
         }
         part router : LspRouter { perform action stepRoute : RouteLspRequest; }
         part planService : PlanService { perform action stepServePlans : ServePlans; }

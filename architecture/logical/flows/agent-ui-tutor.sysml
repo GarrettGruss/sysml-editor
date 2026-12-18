@@ -1,4 +1,4 @@
-/* User flow: agent UI control and tutor. Owner: B5. */
+/* User flow: agent UI control and tutor. */
 package FlowAgentUiTutor {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;

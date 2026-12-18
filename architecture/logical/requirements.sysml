@@ -1,4 +1,4 @@
-/* Architecture constraints of CLAUDE.md and one or more requirements per capability area of openspec/specs, with the components that satisfy them. Owner: B1. */
+/* Architecture constraints of CLAUDE.md and one or more requirements per capability area of openspec/specs, with the components that satisfy them. */
 package SysMLEditorRequirements {
     private import SysMLEditorComponents::*;
     private import ScalarValues::*;

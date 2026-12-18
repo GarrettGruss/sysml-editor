@@ -1,4 +1,4 @@
-/* Interface inventory: the language server protocol. Owner: B4. */
+/* Interface inventory: the language server protocol. */
 package SysMLEditorLsp {
     private import ScalarValues::*;
     private import SysMLEditorMetadata::*;

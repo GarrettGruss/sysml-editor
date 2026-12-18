@@ -1,4 +1,4 @@
-/* Structure of the VsCodeExtension: level 3 subcomponents, ports and their code. Owner: B4. */
+/* Structure of the VsCodeExtension: level 3 subcomponents, ports and their code. */
 package StructureExtensionHost {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;
@@ -211,8 +211,8 @@ package StructureExtensionHost {
         port model : ModelPort;
     }
     #System part def NewEntryFlow {
-        doc /* New File, New Folder, New from Template and library folder commands of the tree: where the entry goes and how typed text becomes a name.
-            Code: src/tree/{new-entry,new-entry-flow,templates,library-commands}.ts. */
+        doc /* New File, New Folder and New from Template commands of the tree: where the entry goes and how typed text becomes a name.
+            Code: src/tree/{new-entry,new-entry-flow,templates}.ts. */
         perform action create : CreateFromTemplate;
         port callApi : ~CallPort;
         port model : ModelPort;
@@ -277,9 +277,9 @@ package StructureExtensionHost {
         port model : ModelPort;
     }
     #System part def DodafLibrary {
-        doc /* The DoDAF annotation library: selects elements by metadata and copies the library file into the workspace.
+        doc /* The DoDAF annotation library: selects elements by metadata and copies the bundled library files (DoDAF.sysml, NasaSE.sysml) into the workspace.
             Code: src/dodaf/library.ts. */
-        perform action addLibrary : AddDoDAFLibrary;
+        perform action addLibrary : CopyBundledLibrary;
         port callApi : ~CallPort;
     }
     #System part def DodafCommandFlow {

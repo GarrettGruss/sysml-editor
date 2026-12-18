@@ -1,4 +1,4 @@
-/* User flow: logical to physical (extract, allocate, drift check in CI). Owner: B5. */
+/* User flow: logical to physical (extract, allocate, drift check in CI). */
 package FlowLogicalPhysical {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;

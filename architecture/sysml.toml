@@ -11,8 +11,8 @@ source = ".."
 # `source` is the repository root (relative to this folder); roots, include and @CodeRef paths are
 # relative to it. The sources live outside this project, so the roots cannot name `../crates`.
 languages = ["rust", "typescript"]
-roots = ["crates", "src"]
-include = ["crates/*/src/**", "src/**"]
+roots = ["crates", "src", "scripts"]
+include = ["crates/*/src/**", "src/**", "scripts/**"]
 depth = "public"
 # Test files are excluded by the default `exclude` (tests.rs, tests_*.rs, tests/, *.test.ts, test/).
 # Code that implements no logical function: tests, test helpers, generated or bundled text, and the

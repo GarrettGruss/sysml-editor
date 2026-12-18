@@ -1,4 +1,4 @@
-/* Structure of the McpIntegration: level 3 subcomponents, ports and their code. Owner: B4. */
+/* Structure of the McpIntegration: level 3 subcomponents, ports and their code. */
 package StructureMcp {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;

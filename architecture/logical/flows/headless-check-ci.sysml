@@ -1,4 +1,4 @@
-/* User flow: headless check in CI. Owner: B5. */
+/* User flow: headless check in CI. */
 package FlowHeadlessCheckCi {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;

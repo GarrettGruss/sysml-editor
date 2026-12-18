@@ -1,4 +1,4 @@
-/* Structure of the PhysicalModeler: level 3 subcomponents, ports and their code. Owner: B4. */
+/* Structure of the PhysicalModeler: level 3 subcomponents, ports and their code. */
 package StructurePhysical {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;

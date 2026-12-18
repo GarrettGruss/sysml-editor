@@ -1,4 +1,4 @@
-/* User flow: project manifest (init, add, lock, sync, export kpar, import). Owner: B5. */
+/* User flow: project manifest (init, add, lock, sync, export kpar, import). */
 package FlowProjectManifest {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;

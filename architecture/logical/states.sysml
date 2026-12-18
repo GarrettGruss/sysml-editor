@@ -1,4 +1,4 @@
-/* State machines. Owner: B5. */
+/* State machines. */
 package SysMLEditorStates {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;

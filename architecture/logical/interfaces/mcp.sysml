@@ -1,4 +1,4 @@
-/* Interface inventory: MCP agent tools. Owner: B2. One action def per tool of schemas/mcp-tools.schema.json (53 tools), the port and interface defs of the surface, the MCP session messages and the seven tool groups. */
+/* Interface inventory: MCP agent tools. One action def per tool of schemas/mcp-tools.schema.json (53 tools), the port and interface defs of the surface, the MCP session messages and the seven tool groups. */
 package SysMLEditorMcp {
     private import ScalarValues::*;
     private import SysMLEditorMetadata::*;
@@ -60,34 +60,34 @@ package SysMLEditorMcp {
 
     /* ---- read tools ---- */
     action def sysml_list_files {
-        doc /* List the .sysml files of the workspace with their root packages and whether each has syntax errors. Read only; the usual first call of an agent session. Served by: Rust core (crates/sysml-core/src/tools/read.rs). Implemented by QueryModel. */
+        doc /* List the .sysml files of the workspace with their root packages and whether each has syntax errors. Read only; the usual first call of an agent session. Served by: Rust core (crates/sysml-core/src/tools/read.rs). */
         @AgentTool { toolName = "sysml_list_files"; category = ToolCategory::read; }
         out files : JsonValue [0..*] { doc /* The files, one entry each. */ }
         out note : String { doc /* Advice or a limit that was hit, such as a result cut at a cap. */ }
-        action implementedBy : QueryModel;
+        action implementedBy : ServeReadTools;
     }
 
     action def sysml_get_element_tree {
-        doc /* Browse the ownership tree of the model from the root packages or from one element, to a depth of up to 10 levels and at most 500 nodes. Read only. Served by: Rust core (crates/sysml-core/src/tools/read.rs). Implemented by QueryModel. */
+        doc /* Browse the ownership tree of the model from the root packages or from one element, to a depth of up to 10 levels and at most 500 nodes. Read only. Served by: Rust core (crates/sysml-core/src/tools/read.rs). */
         @AgentTool { toolName = "sysml_get_element_tree"; category = ToolCategory::read; }
         in root : String [0..1] { doc /* Qualified name of the element to start from. Default: all workspace root packages. Optional. */ }
         in depth : Integer [0..1] { doc /* Levels to return, root level = 1. Optional. */ }
         out nodes : JsonValue [0..*] { doc /* The nodes of the result, each with qualifiedName, kind, name and children. */ }
         out note : String { doc /* Advice or a limit that was hit, such as a result cut at a cap. */ }
-        action implementedBy : QueryModel;
+        action implementedBy : ServeReadTools;
     }
 
     action def sysml_get_element {
-        doc /* Read the details of one element by qualified name: kind, types, multiplicity, documentation, owned and inherited members, relationship statements, file and line range. Read only. Served by: Rust core (crates/sysml-core/src/tools/read.rs). Implemented by QueryModel. */
+        doc /* Read the details of one element by qualified name: kind, types, multiplicity, documentation, owned and inherited members, relationship statements, file and line range. Read only. Served by: Rust core (crates/sysml-core/src/tools/read.rs). */
         @AgentTool { toolName = "sysml_get_element"; category = ToolCategory::read; }
         in qualifiedName : String { doc /* Qualified name, segments separated by ::, quotes kept for names like 'My Part'. */ }
         out elements : JsonValue [0..*] { doc /* The matching elements with their details. */ }
         out note : String { doc /* Advice or a limit that was hit, such as a result cut at a cap. */ }
-        action implementedBy : QueryModel;
+        action implementedBy : ServeReadTools;
     }
 
     action def sysml_validate {
-        doc /* Check one file or the whole workspace for syntax errors, unresolved names and core SysML v2 rule violations, including unsaved editor content; without a file it also lints the .sysmld diagrams. Read only. Served by: Rust core (crates/sysml-core/src/tools/read.rs). Implemented by ValidateModel. */
+        doc /* Check one file or the whole workspace for syntax errors, unresolved names and core SysML v2 rule violations, including unsaved editor content; without a file it also lints the .sysmld diagrams. Read only. Served by: Rust core (crates/sysml-core/src/tools/read.rs). */
         @AgentTool { toolName = "sysml_validate"; category = ToolCategory::read; }
         in file : String [0..1] { doc /* Workspace-relative path of one file. Default: whole workspace. Optional. */ }
         out problems : JsonValue [0..*] { doc /* Problems found: file, line, column, severity, message, rule, element. */ }
@@ -96,15 +96,15 @@ package SysMLEditorMcp {
     }
 
     action def sysml_guide {
-        doc /* Return a bundled usage guide (skill) for a kind of SysML Editor work, or list the topics. Read only; no function fits better than ServeTools, which answers every tool call. Served by: Rust core (crates/sysml-core/src/tools/guide_tool.rs). Implemented by ServeTools. */
+        doc /* Return a bundled usage guide (skill) for a kind of SysML Editor work, or list the topics. Read only. Served by: Rust core (crates/sysml-core/src/tools/guide_tool.rs). */
         @AgentTool { toolName = "sysml_guide"; category = ToolCategory::read; }
         in topic : String [0..1] { doc /* The guide to return. Default: list the topics. One of: sysml-dodaf, sysml-dodaf-reference, sysml-modeling, sysml-tutor, sysml-ui-testing. Optional. */ }
         out text : String { doc /* The result as text (Markdown, CSV or guide text). */ }
-        action implementedBy : ServeTools;
+        action implementedBy : ServeReadTools;
     }
 
     action def sysml_delete_impact {
-        doc /* Preview what deleting an element would change (owned elements, dangling references, diagram nodes) without changing anything. Read only. Served by: Rust core (crates/sysml-core/src/tools/read.rs). Implemented by AnalyzeImpact. */
+        doc /* Preview what deleting an element would change (owned elements, dangling references, diagram nodes) without changing anything. Read only. Served by: Rust core (crates/sysml-core/src/tools/read.rs). */
         @AgentTool { toolName = "sysml_delete_impact"; category = ToolCategory::read; }
         in element : String { doc /* Qualified name of the element. */ }
         out target : String { doc /* The target of the analysis. */ }
@@ -115,27 +115,27 @@ package SysMLEditorMcp {
     }
 
     action def sysml_related_elements {
-        doc /* List what an element refers to and what refers to it, the same lists as the tree's Related elements. Read only. Served by: Rust core (crates/sysml-core/src/tools/read.rs). Implemented by AnalyzeImpact. */
+        doc /* List what an element refers to and what refers to it, the same lists as the tree's Related elements. Read only. Served by: Rust core (crates/sysml-core/src/tools/read.rs). */
         @AgentTool { toolName = "sysml_related_elements"; category = ToolCategory::read; }
         in element : String { doc /* Qualified name of the element. */ }
         out elementResult : String { doc /* Qualified name of the element asked about. */ }
         out 'references' : JsonValue [0..*] { doc /* What the declaration refers to. */ }
         out referencedBy : JsonValue [0..*] { doc /* What refers to the element. */ }
-        action implementedBy : AnalyzeImpact;
+        action implementedBy : NavigateModel;
     }
 
     action def sysml_shown_in {
-        doc /* List the diagrams and tables that show an element, the same list as the tree's Shown In. Read only. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). Implemented by AnalyzeImpact. */
+        doc /* List the diagrams and tables that show an element, the same list as the tree's Shown In. Read only. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). */
         @AgentTool { toolName = "sysml_shown_in"; category = ToolCategory::read; }
         in element : String { doc /* Qualified name of the element. */ }
         out elementResult : String { doc /* Qualified name of the element asked about. */ }
         out diagrams : JsonValue [0..*] { doc /* Diagram files with the node ids that show the element. */ }
         out tables : JsonValue [0..*] { doc /* Tables that show the element. */ }
-        action implementedBy : AnalyzeImpact;
+        action implementedBy : FindDiagramUsages;
     }
 
     action def sysml_relationship_kinds {
-        doc /* List which relationship kinds can go from a source element to a target element, each valid or refused with the reason. Read only. Served by: Rust core (crates/sysml-core/src/tools/read.rs). Implemented by QueryModel. */
+        doc /* List which relationship kinds can go from a source element to a target element, each valid or refused with the reason. Read only. Served by: Rust core (crates/sysml-core/src/tools/read.rs). */
         @AgentTool { toolName = "sysml_relationship_kinds"; category = ToolCategory::read; }
         in source : String { doc /* Qualified name of the element the relationship starts at. */ }
         in target : String { doc /* Qualified name of the element it ends at. */ }
@@ -143,12 +143,12 @@ package SysMLEditorMcp {
         out targetResult : String { doc /* The target of the analysis. */ }
         out valid : String [0..*] { doc /* Relationship kinds that can go from source to target. */ }
         out kinds : JsonValue [0..*] { doc /* Every kind with valid or refused and the reason. */ }
-        action implementedBy : QueryModel;
+        action implementedBy : ListRelationshipKinds;
     }
 
     /* ---- edit tools ---- */
     action def sysml_create_element {
-        doc /* Create a new element by inserting its declaration into the owner's source, as the diagram palette and the tree's Add Child do, optionally placing it on a diagram. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/edit_tools.rs). Implemented by PlanEdit. */
+        doc /* Create a new element by inserting its declaration into the owner's source, as the diagram palette and the tree's Add Child do, optionally placing it on a diagram. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/edit_tools.rs). */
         @AgentTool { toolName = "sysml_create_element"; category = ToolCategory::edit; }
         in owner : String { doc /* Qualified name of the element to add to, e.g. VehicleModel::Vehicle. */ }
         in kind : String { doc /* What to create. One of: package, part def, port def, attribute def, item def, action def, state def, requirement def, verification def, use case def, part, port, attribute, item, action, state, requirement, verification, use case, exhibit state, fork, join, decide, merge, start, done, actor, subject, require constraint, assume constraint, frame concern, timeslice, snapshot. */ }
@@ -173,11 +173,11 @@ package SysMLEditorMcp {
         out warning : String { doc /* A warning about the edit. */ }
         out created : JsonValue { doc /* The element or statement that was created (kind, name, qualified name, file, lines). */ }
         out diagramResult : JsonValue { doc /* The diagram after the change: a summary, or the full node and edge list with full true. */ }
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanMemberChange;
     }
 
     action def sysml_delete_element {
-        doc /* Delete an element, or an unnamed relationship statement, from the model and from every diagram that shows it; reports the references that no longer resolve. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/write.rs). Implemented by PlanEdit. */
+        doc /* Delete an element, or an unnamed relationship statement, from the model and from every diagram that shows it; reports the references that no longer resolve. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/write.rs). */
         @AgentTool { toolName = "sysml_delete_element"; category = ToolCategory::edit; }
         in element : String [0..1] { doc /* Qualified name of the element to delete. Optional. */ }
         in statement : JsonValue [0..1] { doc /* An unnamed relationship (succession, transition, message, dependency, satisfy, derivation, connection, allocation): its locator. Optional. */ }
@@ -193,11 +193,11 @@ package SysMLEditorMcp {
         out warning : String { doc /* A warning about the edit. */ }
         out remainingReferences : Integer { doc /* Number of references to the deleted element that no longer resolve. */ }
         out remainingReferenceLocations : String [0..*] { doc /* Where those references are. */ }
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanMemberChange;
     }
 
     action def sysml_rename_element {
-        doc /* Rename an element, every reference to it that resolves in the workspace and every diagram file that refers to it. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/write.rs). Implemented by PlanEdit. */
+        doc /* Rename an element, every reference to it that resolves in the workspace and every diagram file that refers to it. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/write.rs). */
         @AgentTool { toolName = "sysml_rename_element"; category = ToolCategory::edit; }
         in element : String { doc /* Qualified name of the element to rename. */ }
         in newName : String [0..1] { doc /* The new name. Optional. */ }
@@ -214,11 +214,11 @@ package SysMLEditorMcp {
         out qualifiedName : String { doc /* Qualified name of the element after the edit. */ }
         out referencesUpdated : Integer { doc /* Number of references rewritten. */ }
         out couldNotJudge : Integer { doc /* Number of mentions of the old name the tool could not decide about; check them. */ }
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanRename;
     }
 
     action def sysml_set_element_properties {
-        doc /* Change the name, short name, type, multiplicity, direction, documentation, value or metadata of an element in its source. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/edit_tools.rs). Implemented by PlanEdit. */
+        doc /* Change the name, short name, type, multiplicity, direction, documentation, value or metadata of an element in its source. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/edit_tools.rs). */
         @AgentTool { toolName = "sysml_set_element_properties"; category = ToolCategory::edit; }
         in element : String { doc /* Qualified name of the element. */ }
         in name : String [0..1] { doc /* New name (same as sysml_rename_element). Optional. */ }
@@ -238,11 +238,11 @@ package SysMLEditorMcp {
         out diagramFilesNotUpdated : String [0..*] { doc /* Diagram files that refer to the element but were not updated. */ }
         out note : String { doc /* Advice or a limit that was hit, such as a result cut at a cap. */ }
         out qualifiedName : String { doc /* Qualified name of the element after the edit. */ }
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanPropertyChange;
     }
 
     action def sysml_create_relationship {
-        doc /* Create a relationship statement (connection, interface, binding, subsetting, specialization, dependency, satisfy, verify, derivation, succession, transition, message, flow, allocate, include). Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/edit_tools.rs). Implemented by PlanEdit. */
+        doc /* Create a relationship statement (connection, interface, binding, subsetting, specialization, dependency, satisfy, verify, derivation, succession, transition, message, flow, allocate, include). Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/edit_tools.rs). */
         @AgentTool { toolName = "sysml_create_relationship"; category = ToolCategory::edit; }
         in kind : String { doc /* connection (`connect` is accepted as an alias), specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate, flow or include. One of: connection, interface, binding, subsetting, specialization, dependency, satisfy, verify, derivation, succession, transition, message, allocate, flow, include, connect. */ }
         in owner : String [0..1] { doc /* Qualified name of the element that receives the statement. Required for a connection. Optional. */ }
@@ -273,11 +273,11 @@ package SysMLEditorMcp {
         out note : String { doc /* Advice or a limit that was hit, such as a result cut at a cap. */ }
         out created : JsonValue { doc /* The element or statement that was created (kind, name, qualified name, file, lines). */ }
         out diagramResult : JsonValue { doc /* The diagram after the change: a summary, or the full node and edge list with full true. */ }
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanConnection;
     }
 
     action def sysml_set_transition {
-        doc /* Change the trigger, guard and effect of an existing transition by rewriting the statement. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/edit_tools.rs). Implemented by PlanBehaviorEdit. */
+        doc /* Change the trigger, guard and effect of an existing transition by rewriting the statement. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/edit_tools.rs). */
         @AgentTool { toolName = "sysml_set_transition"; category = ToolCategory::edit; }
         in element : String [0..1] { doc /* Qualified name of a named transition. Optional. */ }
         in statement : JsonValue [0..1] { doc /* Locator of an unnamed transition. Optional. */ }
@@ -296,7 +296,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_repair_element {
-        doc /* Repair an element or relationship in place: convert its kind keyword, replace a reference or reverse a relationship. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/edit_tools.rs). Implemented by PlanEdit. */
+        doc /* Repair an element or relationship in place: convert its kind keyword, replace a reference or reverse a relationship. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/edit_tools.rs). */
         @AgentTool { toolName = "sysml_repair_element"; category = ToolCategory::edit; }
         in op : String { doc /* Repair operation: convert, replace or reverse. */ }
         in element : String [0..1] { doc /* Qualified name of the element or relationship. Optional. */ }
@@ -312,11 +312,11 @@ package SysMLEditorMcp {
         out diagramFilesNotUpdated : String [0..*] { doc /* Diagram files that refer to the element but were not updated. */ }
         out note : String { doc /* Advice or a limit that was hit, such as a result cut at a cap. */ }
         out opResult : String { doc /* The repair or state action operation performed. */ }
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanRename;
     }
 
     action def sysml_redefine_feature {
-        doc /* Redefine a feature a usage inherits from its definition by inserting a redefinition in the usage body (an inherited feature is never changed from the usage). Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/edit_tools.rs). Implemented by PlanEdit. */
+        doc /* Redefine a feature a usage inherits from its definition by inserting a redefinition in the usage body (an inherited feature is never changed from the usage). Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/edit_tools.rs). */
         @AgentTool { toolName = "sysml_redefine_feature"; category = ToolCategory::edit; }
         in usage : String { doc /* Qualified name of the usage that inherits the feature. */ }
         in 'feature' : String { doc /* Name or qualified name of the inherited feature. */ }
@@ -335,7 +335,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_find_replace {
-        doc /* Find and replace text in element names (through rename) and documentation; with apply false it only previews. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/package_tools.rs). Implemented by FindReplace. */
+        doc /* Find and replace text in element names (through rename) and documentation; with apply false it only previews. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/package_tools.rs). */
         @AgentTool { toolName = "sysml_find_replace"; category = ToolCategory::edit; }
         in find : String { doc /* Text to find (plain text, not a pattern). */ }
         in replace : String { doc /* Replacement text; may be empty. Names must stay a single line. */ }
@@ -360,7 +360,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_duplicate_element {
-        doc /* Duplicate elements under a unique name into the same or another owner, with or without owned members. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/edit_tools.rs). Implemented by PlanEdit. */
+        doc /* Duplicate elements under a unique name into the same or another owner, with or without owned members. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/edit_tools.rs). */
         @AgentTool { toolName = "sysml_duplicate_element"; category = ToolCategory::edit; }
         in elements : String [0..*] { doc /* Qualified names of the elements to duplicate. Optional. */ }
         in element : String [0..1] { doc /* Qualified name of one element (alias for `elements` with one entry). Optional. */ }
@@ -377,11 +377,11 @@ package SysMLEditorMcp {
         out note : String { doc /* Advice or a limit that was hit, such as a result cut at a cap. */ }
         out duplicated : String [0..*] { doc /* Qualified names of the elements copied. */ }
         out created : String [0..*] { doc /* The element or statement that was created (kind, name, qualified name, file, lines). */ }
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanMemberChange;
     }
 
     action def sysml_export_package {
-        doc /* Move or copy a package into its own new .sysml file and fix the imports. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/package_tools.rs). Implemented by ExportPackage. */
+        doc /* Move or copy a package into its own new .sysml file and fix the imports. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/package_tools.rs). */
         @AgentTool { toolName = "sysml_export_package"; category = ToolCategory::edit; }
         in 'package' : String { doc /* Qualified name of the package to export. */ }
         in file : String { doc /* Path of the new .sysml file, workspace-relative; a bare name is created beside the package's file. */ }
@@ -400,7 +400,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_state_action {
-        doc /* Add, change or remove the entry, do or exit action of a state, as the state node menu does. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/behavior_tools.rs). Implemented by PlanBehaviorEdit. */
+        doc /* Add, change or remove the entry, do or exit action of a state, as the state node menu does. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/behavior_tools.rs). */
         @AgentTool { toolName = "sysml_state_action"; category = ToolCategory::edit; }
         in 'state' : String { doc /* Qualified name of the state. */ }
         in kind : String { doc /* Which action. One of: entry, do, exit. */ }
@@ -421,7 +421,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_add_case_member {
-        doc /* Add an actor or the subject to a use case or use case definition. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/behavior_tools.rs). Implemented by PlanBehaviorEdit. */
+        doc /* Add an actor or the subject to a use case or use case definition. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/behavior_tools.rs). */
         @AgentTool { toolName = "sysml_add_case_member"; category = ToolCategory::edit; }
         in owner : String { doc /* Qualified name of the use case or use case definition. */ }
         in kind : String { doc /* What to add. One of: actor, subject. */ }
@@ -439,7 +439,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_create_variation {
-        doc /* Create a variation with variants, add variants to one, or turn an element into a variation or variant. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/behavior_tools.rs). Implemented by PlanEdit. */
+        doc /* Create a variation with variants, add variants to one, or turn an element into a variation or variant. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/behavior_tools.rs). */
         @AgentTool { toolName = "sysml_create_variation"; category = ToolCategory::edit; }
         in owner : String [0..1] { doc /* Create: qualified name of the package, definition or usage that gets the variation. Optional. */ }
         in name : String [0..1] { doc /* Create: name of the variation. Optional. */ }
@@ -463,11 +463,11 @@ package SysMLEditorMcp {
         out added : String [0..*] { doc /* What was added to the diagram or the owner. */ }
         out variationResult : Boolean { doc /* Qualified name of the variation. */ }
         out 'variant' : Boolean { doc /* The variant chosen or created. */ }
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanVariabilityEdit;
     }
 
     action def sysml_set_variant {
-        doc /* Choose, or clear, the variant of a variation point in a usage (a configuration). Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/behavior_tools.rs). Implemented by PlanEdit. */
+        doc /* Choose, or clear, the variant of a variation point in a usage (a configuration). Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/behavior_tools.rs). */
         @AgentTool { toolName = "sysml_set_variant"; category = ToolCategory::edit; }
         in usage : String { doc /* Qualified name of the usage that makes the choice. */ }
         in point : String { doc /* Name of the variation point (a feature the usage inherits). */ }
@@ -483,11 +483,11 @@ package SysMLEditorMcp {
         out pointResult : String { doc /* The variation point. */ }
         out variantResult : String { doc /* The variant chosen or created. */ }
         out cleared : Boolean { doc /* True when the choice was cleared. */ }
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanVariabilityEdit;
     }
 
     action def sysml_set_visibility {
-        doc /* Set the visibility keyword (public, private, protected, or none to remove it) of a member. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/write.rs). Implemented by PlanEdit. */
+        doc /* Set the visibility keyword (public, private, protected, or none to remove it) of a member. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/write.rs). */
         @AgentTool { toolName = "sysml_set_visibility"; category = ToolCategory::edit; }
         in element : String { doc /* Qualified name of the member. */ }
         in visibility : String { doc /* The visibility keyword; `none` removes it. One of: public, private, protected, none. */ }
@@ -499,11 +499,11 @@ package SysMLEditorMcp {
         out diagramFilesNotUpdated : String [0..*] { doc /* Diagram files that refer to the element but were not updated. */ }
         out note : String { doc /* Advice or a limit that was hit, such as a result cut at a cap. */ }
         out qualifiedName : String { doc /* Qualified name of the element after the edit. */ }
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanPropertyChange;
     }
 
     action def sysml_set_expression {
-        doc /* Set or create the expression text of an attribute value, constraint body, succession guard or transition guard. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/behavior_tools.rs). Implemented by PlanBehaviorEdit. */
+        doc /* Set or create the expression text of an attribute value, constraint body, succession guard or transition guard. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/behavior_tools.rs). */
         @AgentTool { toolName = "sysml_set_expression"; category = ToolCategory::edit; }
         in element : String [0..1] { doc /* Qualified name of the element. Optional. */ }
         in statement : JsonValue [0..1] { doc /* Locator of an unnamed succession, transition or constraint. Optional. */ }
@@ -516,12 +516,12 @@ package SysMLEditorMcp {
         out diagramFilesNotUpdated : String [0..*] { doc /* Diagram files that refer to the element but were not updated. */ }
         out note : String { doc /* Advice or a limit that was hit, such as a result cut at a cap. */ }
         out expression : String { doc /* The expression text now in the source. */ }
-        action implementedBy : PlanBehaviorEdit;
+        action implementedBy : PlanPropertyChange;
     }
 
     /* ---- diagram tools ---- */
     action def sysml_list_diagrams {
-        doc /* List the .sysmld diagram files of the workspace with kind, root element, node count and whether each parses or is open. Read only. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). Implemented by SerializeDiagram. */
+        doc /* List the .sysmld diagram files of the workspace with kind, root element, node count and whether each parses or is open. Read only. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). */
         @AgentTool { toolName = "sysml_list_diagrams"; category = ToolCategory::diagram; }
         out diagrams : JsonValue [0..*] { doc /* Diagram files with the node ids that show the element. */ }
         out note : String { doc /* Advice or a limit that was hit, such as a result cut at a cap. */ }
@@ -529,7 +529,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_read_diagram {
-        doc /* Read one diagram: kind, root, every node and edge with the element it shows, positions, routes and unresolved references, optionally with an image. Read only; the image (includeImage) needs the editor, so the extension host renders it. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). Implemented by SerializeDiagram. */
+        doc /* Read one diagram: kind, root, every node and edge with the element it shows, positions, routes and unresolved references, optionally with an image. Read only; the image (includeImage) needs the editor, so the extension host renders it. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). */
         @AgentTool { toolName = "sysml_read_diagram"; category = ToolCategory::diagram; }
         in path : String { doc /* Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams. */ }
         in includeImage : Boolean [0..1] { doc /* Also return an image of the diagram. Default false. Optional. */ }
@@ -549,7 +549,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_create_diagram {
-        doc /* Create a new .sysmld diagram of a given kind for a root element, pre-populated with the root and its direct members. Writes the new diagram file; the model is not changed. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). Implemented by AuthorDiagram. */
+        doc /* Create a new .sysmld diagram of a given kind for a root element, pre-populated with the root and its direct members. Writes the new diagram file; the model is not changed. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). */
         @AgentTool { toolName = "sysml_create_diagram"; category = ToolCategory::diagram; }
         in full : Boolean [0..1] { doc /* Return the full node and edge list in `diagram` instead of the default summary (counts). Optional. */ }
         in root : String { doc /* Qualified name of the root element, e.g. Vehicle::Car. */ }
@@ -566,7 +566,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_add_to_diagram {
-        doc /* Add model elements to an existing diagram as nodes; relationship statements become edges when both ends are drawn. Changes the diagram only, never the model: applied as an undoable unsaved edit when the diagram is open in the editor (it stays in memory until the user saves it), otherwise written to the .sysmld file; refused in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). Implemented by AuthorDiagram. */
+        doc /* Add model elements to an existing diagram as nodes; relationship statements become edges when both ends are drawn. Changes the diagram only, never the model: applied as an undoable unsaved edit when the diagram is open in the editor (it stays in memory until the user saves it), otherwise written to the .sysmld file; refused in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). */
         @AgentTool { toolName = "sysml_add_to_diagram"; category = ToolCategory::diagram; }
         in full : Boolean [0..1] { doc /* Return the full node and edge list in `diagram` instead of the default summary (counts). Optional. */ }
         in path : String { doc /* Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams. */ }
@@ -582,7 +582,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_remove_from_diagram {
-        doc /* Remove nodes or edges from a diagram by id or by the qualified name of the element they show, with their children and attached edges. Changes the diagram only, never the model: applied as an undoable unsaved edit when the diagram is open in the editor (it stays in memory until the user saves it), otherwise written to the .sysmld file; refused in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). Implemented by AuthorDiagram. */
+        doc /* Remove nodes or edges from a diagram by id or by the qualified name of the element they show, with their children and attached edges. Changes the diagram only, never the model: applied as an undoable unsaved edit when the diagram is open in the editor (it stays in memory until the user saves it), otherwise written to the .sysmld file; refused in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). */
         @AgentTool { toolName = "sysml_remove_from_diagram"; category = ToolCategory::diagram; }
         in full : Boolean [0..1] { doc /* Return the full node and edge list in `diagram` instead of the default summary (counts). Optional. */ }
         in path : String { doc /* Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams. */ }
@@ -597,7 +597,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_layout_diagram {
-        doc /* Arrange all nodes and edges of a diagram again (automatic layout), discarding manual positions; layout runs in the webview, so on a closed diagram the stored positions are only cleared. Changes the diagram only, never the model: applied as an undoable unsaved edit when the diagram is open in the editor (it stays in memory until the user saves it), otherwise written to the .sysmld file; refused in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). Implemented by LayOutDiagram. */
+        doc /* Arrange all nodes and edges of a diagram again (automatic layout), discarding manual positions; layout runs in the webview, so on a closed diagram the stored positions are only cleared. Changes the diagram only, never the model: applied as an undoable unsaved edit when the diagram is open in the editor (it stays in memory until the user saves it), otherwise written to the .sysmld file; refused in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). */
         @AgentTool { toolName = "sysml_layout_diagram"; category = ToolCategory::diagram; }
         in full : Boolean [0..1] { doc /* Return the full node and edge list in `diagram` instead of the default summary (counts). Optional. */ }
         in path : String { doc /* Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams. */ }
@@ -610,7 +610,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_apply_diagram_aspect {
-        doc /* Apply a saved aspect of a diagram (a named subset of its nodes) or clear the applied one. Changes the diagram only, never the model: applied as an undoable unsaved edit when the diagram is open in the editor (it stays in memory until the user saves it), otherwise written to the .sysmld file; refused in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). Implemented by AuthorDiagram. */
+        doc /* Apply a saved aspect of a diagram (a named subset of its nodes) or clear the applied one. Changes the diagram only, never the model: applied as an undoable unsaved edit when the diagram is open in the editor (it stays in memory until the user saves it), otherwise written to the .sysmld file; refused in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). */
         @AgentTool { toolName = "sysml_apply_diagram_aspect"; category = ToolCategory::diagram; }
         in full : Boolean [0..1] { doc /* Return the full node and edge list in `diagram` instead of the default summary (counts). Optional. */ }
         in path : String { doc /* Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams. */ }
@@ -628,7 +628,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_show_hide_diagram_members {
-        doc /* Show or hide the direct parts and ports of one node of a general, interconnection or requirements diagram. Changes the diagram only, never the model: applied as an undoable unsaved edit when the diagram is open in the editor (it stays in memory until the user saves it), otherwise written to the .sysmld file; refused in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). Implemented by AuthorDiagram. */
+        doc /* Show or hide the direct parts and ports of one node of a general, interconnection or requirements diagram. Changes the diagram only, never the model: applied as an undoable unsaved edit when the diagram is open in the editor (it stays in memory until the user saves it), otherwise written to the .sysmld file; refused in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). */
         @AgentTool { toolName = "sysml_show_hide_diagram_members"; category = ToolCategory::diagram; }
         in full : Boolean [0..1] { doc /* Return the full node and edge list in `diagram` instead of the default summary (counts). Optional. */ }
         in path : String { doc /* Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams. */ }
@@ -648,7 +648,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_diagram_view {
-        doc /* Change what a diagram shows and how prominently: hide, fade, pin, icons, inherited members, expose a package, frame, banner and node style. View state only. Changes the diagram only, never the model: applied as an undoable unsaved edit when the diagram is open in the editor (it stays in memory until the user saves it), otherwise written to the .sysmld file; refused in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). Implemented by StyleDiagram. */
+        doc /* Change what a diagram shows and how prominently: hide, fade, pin, icons, inherited members, expose a package, frame, banner and node style. View state only. Changes the diagram only, never the model: applied as an undoable unsaved edit when the diagram is open in the editor (it stays in memory until the user saves it), otherwise written to the .sysmld file; refused in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/diagram_tools.rs). */
         @AgentTool { toolName = "sysml_diagram_view"; category = ToolCategory::diagram; }
         in full : Boolean [0..1] { doc /* Return the full node and edge list in `diagram` instead of the default summary (counts). Optional. */ }
         in path : String { doc /* Workspace-relative path of the .sysmld file, as listed by sysml_list_diagrams. */ }
@@ -679,7 +679,7 @@ package SysMLEditorMcp {
 
     /* ---- requirements tools ---- */
     action def sysml_requirement_part {
-        doc /* Add or remove a part of a requirement: a require or assume constraint, a stakeholder or a framed concern. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/behavior_tools.rs). Implemented by PlanEdit. */
+        doc /* Add or remove a part of a requirement: a require or assume constraint, a stakeholder or a framed concern. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/behavior_tools.rs). */
         @AgentTool { toolName = "sysml_requirement_part"; category = ToolCategory::requirements; }
         in op : String { doc /* add or remove. */ }
         in requirement : String [0..1] { doc /* add: qualified name of the requirement (or concern, for a stakeholder). Optional. */ }
@@ -698,19 +698,19 @@ package SysMLEditorMcp {
         out note : String { doc /* Advice or a limit that was hit, such as a result cut at a cap. */ }
         out created : JsonValue { doc /* The element or statement that was created (kind, name, qualified name, file, lines). */ }
         out removed : String { doc /* What was removed. */ }
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanRequirementEdit;
     }
 
     action def sysml_read_requirements_document {
-        doc /* Read a package as a specification document in Markdown, the same projection as the requirements editor's Document view (numbered sections, requirement text, trace). Read only. Served by: Rust core (crates/sysml-core/src/tools/requirements_tools.rs). Implemented by BuildRequirementsDocument. */
+        doc /* Read a package as a specification document in Markdown, the same projection as the requirements editor's Document view (numbered sections, requirement text, trace). Read only. Served by: Rust core (crates/sysml-core/src/tools/requirements_tools.rs). */
         @AgentTool { toolName = "sysml_read_requirements_document"; category = ToolCategory::requirements; }
         in 'package' : String { doc /* Qualified name of the package, e.g. VehicleSpec. */ }
         out text : String { doc /* The result as text (Markdown, CSV or guide text). */ }
-        action implementedBy : BuildRequirementsDocument;
+        action implementedBy : ServeRequirementsTools;
     }
 
     action def sysml_create_requirement {
-        doc /* Create a requirement or requirement definition in a package, with an id and documentation, as the requirements editor's Add Requirement does. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/requirements_tools.rs). Implemented by EditRequirements. */
+        doc /* Create a requirement or requirement definition in a package, with an id and documentation, as the requirements editor's Add Requirement does. Changes the model: the server plans the text edit and it is saved at once (one undo step); refused for files with syntax errors and in an untrusted workspace. Served by: Rust core (crates/sysml-core/src/tools/requirements_tools.rs). */
         @AgentTool { toolName = "sysml_create_requirement"; category = ToolCategory::requirements; }
         in owner : String { doc /* Qualified name of the package to add the requirement to. */ }
         in name : String { doc /* Name of the requirement. */ }
@@ -725,11 +725,11 @@ package SysMLEditorMcp {
         out diagramFilesNotUpdated : String [0..*] { doc /* Diagram files that refer to the element but were not updated. */ }
         out note : String { doc /* Advice or a limit that was hit, such as a result cut at a cap. */ }
         out created : JsonValue { doc /* The element or statement that was created (kind, name, qualified name, file, lines). */ }
-        action implementedBy : EditRequirements;
+        action implementedBy : PlanMemberChange;
     }
 
     action def sysml_read_verification_matrix {
-        doc /* Read the verification matrix of a package (one row per requirement with satisfied by, verified by and status) as JSON, Markdown or CSV, the same as the editor's Matrix view. Read only. Served by: Rust core (crates/sysml-core/src/tools/requirements_tools.rs). Implemented by BuildVerificationMatrix. */
+        doc /* Read the verification matrix of a package (one row per requirement with satisfied by, verified by and status) as JSON, Markdown or CSV, the same as the editor's Matrix view. Read only. Served by: Rust core (crates/sysml-core/src/tools/requirements_tools.rs). */
         @AgentTool { toolName = "sysml_read_verification_matrix"; category = ToolCategory::requirements; }
         in 'package' : String { doc /* Qualified name of the package, e.g. VehicleSpec. */ }
         in format : String [0..1] { doc /* Result format; default json. One of: json, markdown, csv. Optional. */ }
@@ -741,12 +741,12 @@ package SysMLEditorMcp {
         out truncated : Boolean { doc /* True when the result was cut at its cap. */ }
         out summary : JsonValue { doc /* Counts and status summary. */ }
         out rows : JsonValue [0..*] { doc /* The rows of the matrix. */ }
-        action implementedBy : BuildVerificationMatrix;
+        action implementedBy : ServeRequirementsTools;
     }
 
     /* ---- dodaf tools ---- */
     action def sysml_dodaf_generate {
-        doc /* Generate the DoDAF 2.02 architecture description (up to 17 views) from the model under a root into a Markdown document with images and .sysmld diagrams, or only plan it, or add the DoDAF library to the workspace. Writes files under the output folder; the model is not changed. Served by: Rust core (crates/sysml-core/src/tools/dodaf.rs), with dodaf_gen.rs, dodaf_checks.rs and dodaf_tables.rs. Implemented by GenerateDoDAF. */
+        doc /* Generate the DoDAF 2.02 architecture description (up to 17 views) from the model under a root into a Markdown document with images and .sysmld diagrams, or only plan it, or add the DoDAF library to the workspace. Writes files under the output folder; the model is not changed. Served by: Rust core (crates/sysml-core/src/tools/dodaf.rs), with dodaf_gen.rs, dodaf_checks.rs and dodaf_tables.rs. */
         @AgentTool { toolName = "sysml_dodaf_generate"; category = ToolCategory::dodaf; }
         in root : String [0..1] { doc /* Qualified name of the architecture root, e.g. Mission. Optional. */ }
         in folder : String [0..1] { doc /* Workspace-relative output folder. Default docs/dodaf. Optional. */ }
@@ -771,7 +771,7 @@ package SysMLEditorMcp {
 
     /* ---- physical tools ---- */
     action def sysml_physical_extract {
-        doc /* Generate the physical SysML model from source code (Python, TypeScript, Rust): a part per module and an action per public entry point with a CodeRef, reusing element IDs across moves; with check true it writes nothing. Writes the generated physical model files; not available in an untrusted workspace unless check is true. Served by: Rust crate sysml-physical (crates/sysml-physical/src/tools.rs), routed by the language server hub and by sysml mcp; the TypeScript tool is a stub that refuses. Implemented by ExtractPhysical. */
+        doc /* Generate the physical SysML model from source code (Python, TypeScript, Rust): a part per module and an action per public entry point with a CodeRef, reusing element IDs across moves; with check true it writes nothing. Writes the generated physical model files; not available in an untrusted workspace unless check is true. Served by: Rust crate sysml-physical (crates/sysml-physical/src/tools.rs), routed by the language server hub and by sysml mcp; the TypeScript tool is a stub that refuses. */
         @AgentTool { toolName = "sysml_physical_extract"; category = ToolCategory::physical; }
         in project : String [0..1] { doc /* Workspace-relative folder that holds sysml.toml (for example architecture). Default: the workspace folder. Optional. */ }
         in source : String [0..1] { doc /* Workspace-relative source folder; @CodeRef paths are relative to it. Default: the project folder, using `roots` of [physical]. Optional. */ }
@@ -791,7 +791,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_physical_allocate {
-        doc /* Allocate a logical function or component to physical elements, or remove the allocation, in the project's allocation file (sorted and idempotent). Writes the allocation file; not available in an untrusted workspace. Served by: Rust crate sysml-physical (crates/sysml-physical/src/tools.rs), routed by the language server hub and by sysml mcp; the TypeScript tool is a stub that refuses. Implemented by AllocateLogical. */
+        doc /* Allocate a logical function or component to physical elements, or remove the allocation, in the project's allocation file (sorted and idempotent). Writes the allocation file; not available in an untrusted workspace. Served by: Rust crate sysml-physical (crates/sysml-physical/src/tools.rs), routed by the language server hub and by sysml mcp; the TypeScript tool is a stub that refuses. */
         @AgentTool { toolName = "sysml_physical_allocate"; category = ToolCategory::physical; }
         in project : String [0..1] { doc /* Workspace-relative folder that holds sysml.toml (for example architecture). Default: the workspace folder. Optional. */ }
         in logical : String { doc /* Logical element: qualified name or e_ ID. */ }
@@ -809,7 +809,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_physical_check {
-        doc /* Report drift between the hand-written logical model, the allocation file and the generated physical model (unallocated functions, untraced code, removed targets). Read only; same findings as sysml physical check. Served by: Rust crate sysml-physical (crates/sysml-physical/src/tools.rs), routed by the language server hub and by sysml mcp; the TypeScript tool is a stub that refuses. Implemented by CheckDrift. */
+        doc /* Report drift between the hand-written logical model, the allocation file and the generated physical model (unallocated functions, untraced code, removed targets). Read only; same findings as sysml physical check. Served by: Rust crate sysml-physical (crates/sysml-physical/src/tools.rs), routed by the language server hub and by sysml mcp; the TypeScript tool is a stub that refuses. */
         @AgentTool { toolName = "sysml_physical_check"; category = ToolCategory::physical; }
         in project : String [0..1] { doc /* Workspace-relative folder that holds sysml.toml (for example architecture). Default: the workspace folder. Optional. */ }
         out files : Integer { doc /* Number of files checked. */ }
@@ -820,7 +820,7 @@ package SysMLEditorMcp {
 
     /* ---- editor tools ---- */
     action def sysml_get_editor_context {
-        doc /* Report what the user is looking at: the active diagram, the node or line under the pointer, the selected elements, the other open diagrams, the tree and requirements selections, the text selection and the surface used last. Read only; the answer is empty when no editor is open. Served by: Extension host (src/agent-tools/diagram-tools.ts, editor-surfaces.ts). Implemented by ReportEditorContext. */
+        doc /* Report what the user is looking at: the active diagram, the node or line under the pointer, the selected elements, the other open diagrams, the tree and requirements selections, the text selection and the surface used last. Read only; the answer is empty when no editor is open. Served by: Extension host (src/agent-tools/diagram-tools.ts, editor-surfaces.ts). */
         @AgentTool { toolName = "sysml_get_editor_context"; category = ToolCategory::editor; }
         out activeDiagram : JsonValue { doc /* The visible diagram: path, kind, root, focused; null when none. */ }
         out hovered : JsonValue { doc /* The node or line under the pointer, or null. */ }
@@ -834,7 +834,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_ui_command {
-        doc /* Run an editor command as the user would from the palette or a menu: any sysml.* command or core undo, redo, save, save all, back and forward; lists the prompts it opens. Changes whatever the command changes (model edits are saved at once). Needs the setting sysml.agent.uiControl on in a trusted workspace; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. Implemented by DriveEditorUi. */
+        doc /* Run an editor command as the user would from the palette or a menu: any sysml.* command or core undo, redo, save, save all, back and forward; lists the prompts it opens. Changes whatever the command changes (model edits are saved at once). Needs the setting sysml.agent.uiControl on in a trusted workspace; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. */
         @AgentTool { toolName = "sysml_ui_command"; category = ToolCategory::editor; }
         in command : String { doc /* The command id, e.g. sysml.createDiagram or undo. */ }
         in args : JsonValue [0..*] { doc /* Arguments passed to the command, at most 8. Optional. */ }
@@ -846,7 +846,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_ui_answer {
-        doc /* Answer an open prompt (quick pick, multi-pick, input box, confirmation, choice or save dialog) raised by a command. Needs the setting sysml.agent.uiControl on in a trusted workspace; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. Implemented by DriveEditorUi. */
+        doc /* Answer an open prompt (quick pick, multi-pick, input box, confirmation, choice or save dialog) raised by a command. Needs the setting sysml.agent.uiControl on in a trusted workspace; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. */
         @AgentTool { toolName = "sysml_ui_answer"; category = ToolCategory::editor; }
         in prompt : Integer [0..1] { doc /* Id of the prompt; default the oldest open one. Optional. */ }
         in pick : String [0..1] { doc /* The label of the item to choose. Optional. */ }
@@ -861,7 +861,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_ui_state {
-        doc /* Observe the editor window: whether UI control is on, the active editor, selections, open menus and prompts, undo and redo labels, user messages, navigation history and the clipboard kind. Read only; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. Implemented by DriveEditorUi. */
+        doc /* Observe the editor window: whether UI control is on, the active editor, selections, open menus and prompts, undo and redo labels, user messages, navigation history and the clipboard kind. Read only; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. */
         @AgentTool { toolName = "sysml_ui_state"; category = ToolCategory::editor; }
         out enabled : Boolean { doc /* Whether UI control is on. */ }
         out reason : String { doc /* Why UI control is off. */ }
@@ -876,7 +876,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_ui_diagram {
-        doc /* Perform a gesture in an open diagram as a user would (select, drag, connect, palette, context menu, inline edit, keyboard) and observe the result once it settles. Edits made by gestures go through the same intents as mouse use. Needs the setting sysml.agent.uiControl on in a trusted workspace; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. Implemented by DriveEditorUi. */
+        doc /* Perform a gesture in an open diagram as a user would (select, drag, connect, palette, context menu, inline edit, keyboard) and observe the result once it settles. Edits made by gestures go through the same intents as mouse use. Needs the setting sysml.agent.uiControl on in a trusted workspace; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. */
         @AgentTool { toolName = "sysml_ui_diagram"; category = ToolCategory::editor; }
         in path : String { doc /* The .sysmld diagram file, inside the workspace. */ }
         in gesture : JsonValue { doc /* The gesture: `kind` and its fields. */ }
@@ -895,7 +895,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_ui_requirements {
-        doc /* Act in the requirements editor of a package or file (open, switch view, click, input, key, drag in the table of contents, mouse, export the matrix) and observe it. Needs the setting sysml.agent.uiControl on in a trusted workspace; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. Implemented by DriveEditorUi. */
+        doc /* Act in the requirements editor of a package or file (open, switch view, click, input, key, drag in the table of contents, mouse, export the matrix) and observe it. Needs the setting sysml.agent.uiControl on in a trusted workspace; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. */
         @AgentTool { toolName = "sysml_ui_requirements"; category = ToolCategory::editor; }
         in 'package' : String [0..1] { doc /* Qualified name of the package scope. Optional. */ }
         in file : String [0..1] { doc /* Path of a .sysml file scope, inside the workspace. Optional. */ }
@@ -925,7 +925,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_ui_tree {
-        doc /* Use the SysML Model tree: list nodes, select one, run a view or node command, or collapse all. Needs the setting sysml.agent.uiControl on in a trusted workspace; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. Implemented by DriveEditorUi. */
+        doc /* Use the SysML Model tree: list nodes, select one, run a view or node command, or collapse all. Needs the setting sysml.agent.uiControl on in a trusted workspace; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. */
         @AgentTool { toolName = "sysml_ui_tree"; category = ToolCategory::editor; }
         in op : String { doc /* Tree operation: list, select, command or collapseAll. */ }
         in parent : String [0..1] { doc /* Node id to list below; default the roots. Optional. */ }
@@ -945,7 +945,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_ui_screenshot {
-        doc /* Return a PNG of what a webview shows right now: a diagram or the requirements editor, in the active theme. Read only. Needs the setting sysml.agent.uiControl on in a trusted workspace; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. Implemented by DriveEditorUi. */
+        doc /* Return a PNG of what a webview shows right now: a diagram or the requirements editor, in the active theme. Read only. Needs the setting sysml.agent.uiControl on in a trusted workspace; every call is logged. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. */
         @AgentTool { toolName = "sysml_ui_screenshot"; category = ToolCategory::editor; }
         in path : String [0..1] { doc /* A .sysmld diagram file, inside the workspace. Optional. */ }
         in 'package' : String [0..1] { doc /* Qualified name of a requirements editor package scope. Optional. */ }
@@ -956,7 +956,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_ui_highlight {
-        doc /* Point at something in the UI to teach the user: a spotlight and a callout on a diagram node, a requirements editor element, a selector, or part of the VS Code chrome. Draws only; the model is not changed. Works with sysml.agent.tutor or sysml.agent.uiControl on. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. Implemented by GuideUser. */
+        doc /* Point at something in the UI to teach the user: a spotlight and a callout on a diagram node, a requirements editor element, a selector, or part of the VS Code chrome. Draws only; the model is not changed. Works with sysml.agent.tutor or sysml.agent.uiControl on. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. */
         @AgentTool { toolName = "sysml_ui_highlight"; category = ToolCategory::editor; }
         in text : String { doc /* The callout, plain text; cut to 280 characters. */ }
         in path : String [0..1] { doc /* The .sysmld diagram file. Optional. */ }
@@ -972,7 +972,7 @@ package SysMLEditorMcp {
     }
 
     action def sysml_ui_wait_for_user {
-        doc /* Wait until the user does something in the editor (a gesture, a sysml.* command, a selection or editor change) and report its kind and id only. Read only; works with sysml.agent.tutor or sysml.agent.uiControl on. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. Implemented by GuideUser. */
+        doc /* Wait until the user does something in the editor (a gesture, a sysml.* command, a selection or editor change) and report its kind and id only. Read only; works with sysml.agent.tutor or sysml.agent.uiControl on. Served by: Extension host (src/agent-tools/ui-tools.ts, ui-driver.ts, ui-support.ts); the Rust core refuses it, so VS Code must be open on the workspace. */
         @AgentTool { toolName = "sysml_ui_wait_for_user"; category = ToolCategory::editor; }
         in timeoutSeconds : Real [0..1] { doc /* How long to wait; default 60. Optional. */ }
         out 'event' : JsonValue { doc /* What the user did: kind and id, or null. */ }

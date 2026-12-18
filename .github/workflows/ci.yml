@@ -33,8 +33,11 @@ jobs:
           # Regenerate from the repository sources (`source = ".."` in architecture/sysml.toml is the
           # repository root); the committed files must not change.
           target/debug/sysml physical extract --project architecture
+          # The logical model itself: 0 errors, 0 warnings. `check` also assigns IDs to new
+          # elements, so an element added without running it shows up in the diff below.
+          target/debug/sysml check --strict --project architecture
           if [ -n "$(git status --porcelain -- architecture)" ]; then
-            echo "architecture/ differs after regeneration: run 'sysml physical extract --project architecture' and commit"
+            echo "architecture/ differs after regeneration: run 'sysml physical extract --project architecture' and 'sysml check --project architecture', then commit"
             git status --short -- architecture
             git diff -- architecture | head -200
             exit 1

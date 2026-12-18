@@ -1,4 +1,4 @@
-/* User flow: release (deploy PR, tag, release workflow, gallery). Owner: B5. */
+/* User flow: release (deploy PR, tag, release workflow, gallery). */
 package FlowRelease {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;

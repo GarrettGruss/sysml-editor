@@ -28,9 +28,9 @@ Besides `logical/` (hand-written), the folder holds:
 
 ## `[physical]` configuration
 
-The sources are in `crates/` and `src/` at the repository root, outside this project folder (`architecture/`). A `root` in `[physical]` must stay inside the source folder (no absolute path, no `..`), so `source = ".."` names the repository root (relative to this folder) and the roots are `crates` and `src`. `@CodeRef` paths are relative to `source`. `--project architecture` is then enough; no `SRC` argument is needed.
+The sources are in `crates/`, `src/` and `scripts/` at the repository root, outside this project folder (`architecture/`). A `root` in `[physical]` must stay inside the source folder (no absolute path, no `..`), so `source = ".."` names the repository root (relative to this folder) and the roots are `crates`, `src` and `scripts`. `@CodeRef` paths are relative to `source`. `--project architecture` is then enough; no `SRC` argument is needed.
 
-`include` keeps `crates/*/src/**` and `src/**`. The default `exclude` drops tests (`tests.rs`, `tests_*.rs`, `tests/`, `*.test.ts`, `*.spec.ts`, `test/`), `node_modules`, `target`, `.git` and `dist`. `depth = "public"` gives modules plus public entry points. Languages are `rust` and `typescript`.
+`include` keeps `crates/*/src/**`, `src/**` and `scripts/**`. The default `exclude` drops tests (`tests.rs`, `tests_*.rs`, `tests/`, `*.test.ts`, `*.spec.ts`, `test/`), `node_modules`, `target`, `.git` and `dist`. `depth = "public"` gives modules plus public entry points. Languages are `rust` and `typescript`.
 
 ## Regenerate and check
 
@@ -47,16 +47,19 @@ CI (`.github/workflows/ci.yml`) runs the first command, fails if `git status` sh
 
 ## What is allocated
 
-- Every logical function (`action def` in `logical/functions.sysml`) is allocated to the module or public entry point that implements it, in Rust and in the TypeScript copy that still exists: for example `Parse` to `parser::parse` and `src/parser/parse#parse`, `PlanEdit` to the core `edit` modules and the language server's `plan`, `ApplyEdit` to the model host and undo, `LayOutDiagram` to the webview layout functions, `CheckDrift` to `check::check`, `PreviewMarkdownDiagram` to `src/markdown`, `DriveEditorUi` to the `sysml_ui_*` handlers (`ui-tools`, `ui-support`, the VS Code side `agent-ui-driver`, `command-events`, `ui-gestures`) and `ReportEditorContext` to `editor-surfaces`.
-- Each component that performs functions is allocated to the modules of its source folders:
-  - Core subcomponents: `crates/sysml-core/src` modules and the TypeScript copies (`src/parser`, `src/model`, `src/edit`, `src/agent-tools`). `src/edit/related` is a model query, so it is also allocated to `ModelIndex`. The `sysml_ui_*` handlers and `editor-surfaces` are also allocated to `UiDriver`; `dodaf*.rs` tools belong to `DodafGenerator` only.
-  - `PhysicalModeler` is `crates/sysml-physical`: its own crate and component, outside `SysmlCore`, a client of the core's `ModelPort` and reached through `PhysicalPort` from the CLI (D179).
-  - Processes: `LanguageServer` is `crates/sysml-ls`, `Cli` is `crates/sysml-cli`, `McpServer` and `McpBridge` are `src/mcp` and the agent channel modules.
-  - The extension is split by what the code does. `ExtensionHost` is the entry and `src/client` (server supervision, plan requests, tool routing). `ModelHost` is `src/model-service`, `src/workspace` and `src/diagnostics` (documents, applying plans, problems). `DiagramHost` is the host side of `src/diagram`. `MarkdownPreview` is `src/markdown`. `UiDriver` is described above.
-  - Webviews and views: `DiagramEditor` is `src/webview/diagram`, `RequirementsEditor` is `src/requirements` and `src/webview/requirements`, `ModelTree` is `src/tree` and the properties and search webviews, `DodafGenerator` is `src/dodaf` and the core `dodaf*.rs`.
-  - The DoDAF, parser, model and edit code exists twice (Rust and TypeScript) until the TypeScript core is removed (v0.13); both copies are allocated.
-- Allocating a module traces its entry points, so a component allocation by glob is enough. Components own whole folders with one `targetGlob` each, so `allocations.sysml` stays reviewable (about 135 entries).
-- A glob cannot exclude, so a few files sit in two components on purpose: `src/edit/related.ts` (`EditPlanner` folder, `ModelIndex` query), `src/model/antlr-*.ts` and `keywords.ts` (`ModelIndex` folder, `Parser`), the diagram file format and writers (`DiagramHost` folder, `DiagramSerializer`), `src/diagram/gesture-drop.ts` (`DiagramHost` folder, `UiDriver`) and `src/agent-tools/ui-*.ts`, `editor-surfaces.ts` (`ToolHandlers` folder, `UiDriver`).
+`allocations.sysml` holds 811 allocations over three kinds of logical element (each leaf component, function, CLI command, agent tool and VS Code command appears once as a source; `allocate` writes one entry per target).
+
+| Logical element | Count | Allocated to |
+|---|---|---|
+| Leaf components (`part def` without part usages: the level 3 subcomponents and the level 2 components that have no children) | 155 | The modules of the files named in the `Code:` line of their doc, one module target per file; a folder the leaf owns whole is one `targetGlob` (11 globs, for example `src/webview/properties/**`, `src/dodaf/tables/**`, `crates/sysml-core/src/parser/**`). 321 module targets and 11 globs. |
+| Functions (`action def` in `functions.sysml`) | 171 of 180 | The module or public entry point that implements them, in Rust and in the TypeScript copy that still exists (101 with one target, 70 with several, for example `Parse` to `parser::parse` and `src/parser/parse#parse`, `CheckDrift` to `check::check`). Toolchain functions go to the `scripts/` file that implements them, or that a workflow runs (`RunCiChecks` to `check-vsix`, `parser-gate`, `parser-gate-rust`, `check-dfa-snapshot`, `package-targets`). |
+| CLI commands (`interfaces/cli.sysml`) | 36 of 36 | The `*_cmd.rs` entry (`check_cmd::run`, `project_cmd::init`, `mcp::serve`), `verbs::run` for create, rename, delete, set, relate and tool, `commands::run` for the root, parse, validate, format and diagram commands. |
+| MCP tools (`interfaces/mcp.sysml`) | 53 of 53 | The Rust `call` of the handler module that serves them (`tools::read`, `edit_tools`, `write`, `package_tools`, `behavior_tools`, `diagram_tools`, `requirements_tools`, `guide_tool`), `dodaf_gen::generate`, `sysml-physical::tools::call`; `sysml_get_editor_context` and the nine `sysml_ui_*` tools are served only by the editor: `src/agent-tools/diagram-tools` and `ui-tools`. |
+| VS Code commands (`interfaces/vscode.sysml`) | 90 of 90 | The function that registers or runs the handler: `registerModelCommands`, `registerDiagramCommands`, `newDiagram`, `registerRequirementsCommands`, `registerDodafCommands`, `registerProjectCommands`, `registerLibraryCommands`, `goToDefinition` and `activate`. |
+
+Leaf components cover every extracted source file exactly once: no file is matched by the targets of two leaves (the three `Code:` lines that named a shared file were corrected in `logical/`). The non-leaf components (subsystems and level 2 components with children) carry no allocation of their own; they are covered through their leaves. The three roots are `crates` (Rust), `src` and `scripts` (TypeScript). Allocating a module traces its entry points, so a leaf allocation by module or glob is enough.
+
+Not allocated: nine functions whose implementation is not in an extracted file, so `sysml physical check` reports them as `physical-unallocated-function` until the extraction covers them: `BundleExtension` (`esbuild.mjs`), `BuildCliPackage` (`cli/build.mjs`), `GuardDeployBranch` (inline in `deploy-branch-only.yml`), `InstallBinary` (`install.sh`, a shell script), and the test functions `RunTestSuites`, `RunUnitTests`, `RunCargoTests`, `RunIntegrationTests`, `GradeAcceptanceCase` (tests are excluded from the physical model). The leaves with no extracted code (`ExtensionBundler`, `CliPackager`, `UnitTests`, `CargoTests`, `IntegrationTests`, `AcceptanceHarness`, the workflow leaves and `Installer`) are likewise not allocated.
 
 ## Infrastructure (not allocated)
 
@@ -64,6 +67,6 @@ CI (`.github/workflows/ci.yml`) runs the first command, fails if `git status` sh
 
 ## Untraced code fails CI
 
-`untraced = "error"` in `[physical]` turns rule 2 (an untraced physical element) into an error. A new module or public entry point that is neither allocated nor covered by an `infrastructure` glob makes `sysml physical check` exit 1, so CI fails until the author allocates it (`sysml physical allocate`) or marks it infrastructure. With the current allocations the check reports 0 errors and 0 warnings. Granularity is coarse on purpose: a new file in a folder that a component owns by `targetGlob` is traced at once; a new folder must be allocated explicitly.
+`untraced = "error"` in `[physical]` turns rule 2 (an untraced physical element) into an error. A new module or public entry point that is neither allocated nor covered by an `infrastructure` glob makes `sysml physical check` exit 1, so CI fails until the author allocates it (`sysml physical allocate`) or marks it infrastructure. With the current allocations no physical element is untraced; the nine functions listed above are the only findings. Granularity is coarse on purpose: a new file in a folder that a component owns by `targetGlob` is traced at once; a new folder must be allocated explicitly.
 
 The files under `logical/` are laid out and named by the contract in `logical/CONVENTIONS.md` (package names, owners, qualified-name patterns for commands, tools, messages, formats, flows and state machines).

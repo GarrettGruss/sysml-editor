@@ -1,4 +1,4 @@
-/* Tags the builders put on elements. Owner: architect (read only for builders). */
+/* Tags that mark commands, tools, settings, contributions, protocol methods, messages, formats and user flows. */
 package SysMLEditorMetadata {
     private import ScalarValues::*;
 

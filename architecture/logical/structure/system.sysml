@@ -1,4 +1,4 @@
-/* Levels 0 to 2 of the SysML Editor: the system, its subsystems and their components. Owner: architect created it; B4 owns it from here (ports, connections, subcomponents, performs). */
+/* Levels 0 to 2 of the SysML Editor: the system, its subsystems and their components. */
 package SysMLEditorComponents {
     private import SysMLEditorData::*;
     private import SysMLEditorFunctions::*;

@@ -1,4 +1,4 @@
-/* User flow: DoDAF (add library, tag, plan, generate). Owner: B5. */
+/* User flow: DoDAF (add library, tag, plan, generate). */
 package FlowDodaf {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;
@@ -28,7 +28,7 @@ package FlowDodaf {
         part generator : DodafGenerator {
             doc /* src/dodaf: the commands, the plan and the generator. */
             perform action stepAddLibrary : SysMLEditorVsCode::'sysml.dodaf.addLibrary';
-            perform action stepCopyLibrary : AddDoDAFLibrary;
+            perform action stepCopyLibrary : CopyBundledLibrary;
             perform action stepPlan : CheckDoDAFPlan;
             perform action stepGenerateCommand : SysMLEditorVsCode::'sysml.dodaf.generate';
             perform action stepGenerateTool : SysMLEditorMcp::sysml_dodaf_generate;

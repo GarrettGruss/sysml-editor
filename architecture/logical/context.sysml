@@ -1,4 +1,4 @@
-/* Context of the SysML Editor: actors, external systems and the external interfaces. Owner: architect (B4 may add connections). */
+/* Context of the SysML Editor: actors, external systems and the external interfaces. */
 package SysMLEditorSystemContext {
     private import SysMLEditorData::*;
     private import SysMLEditorComponents::*;

@@ -1,4 +1,4 @@
-/* Interface inventory: VS Code contributions. Owner: B3. Every command of package.json by its id, every setting, view, custom editor, menu group, keybinding, walkthrough, language model tool and the MCP provider. */
+/* Interface inventory: VS Code contributions. Every command of package.json by its id, every setting, view, custom editor, menu group, keybinding, walkthrough, language model tool and the MCP provider. */
 package SysMLEditorVsCode {
     private import ScalarValues::*;
     private import SysMLEditorMetadata::*;
@@ -116,6 +116,7 @@ package SysMLEditorVsCode {
         doc /* Commands sysml.initProject and sysml.libraries.addFolder, the project commands no other group owns. Level 3 component of ExtensionHost; code in src/client/project-commands.ts and src/tree/library-commands.ts. */
         perform action initProject : 'sysml.initProject';
         perform action librariesAddFolder : 'sysml.libraries.addFolder';
+        perform action addLibraryFolder : AddLibraryFolder;
     }
 
     /* ---- Commands (package.json contributes.commands) ---- */
@@ -203,7 +204,7 @@ package SysMLEditorVsCode {
         in kind : String;
         in name : String;
         out change : EditPlan;
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanMemberChange;
         action alsoUsesApplyEdit : ApplyEdit;
     }
 
@@ -213,7 +214,7 @@ package SysMLEditorVsCode {
         in element : String;
         in newName : String;
         out change : EditPlan;
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanRename;
         action alsoUsesApplyEdit : ApplyEdit;
     }
 
@@ -223,7 +224,7 @@ package SysMLEditorVsCode {
         in element : String;
         in newKind : String;
         out change : EditPlan;
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanRename;
         action alsoUsesApplyEdit : ApplyEdit;
     }
 
@@ -243,7 +244,7 @@ package SysMLEditorVsCode {
         in element : String;
         in replacement : String;
         out change : EditPlan;
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanRename;
         action alsoUsesApplyEdit : ApplyEdit;
     }
 
@@ -253,7 +254,7 @@ package SysMLEditorVsCode {
         in element : String;
         in typeName : String;
         out change : EditPlan;
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanPropertyChange;
         action alsoUsesApplyEdit : ApplyEdit;
     }
 
@@ -262,7 +263,7 @@ package SysMLEditorVsCode {
         @VsCodeCommand { commandId = "sysml.tree.reverse"; title = "Reverse Relationship"; }
         in element : String;
         out change : EditPlan;
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanRename;
         action alsoUsesApplyEdit : ApplyEdit;
     }
 
@@ -273,7 +274,7 @@ package SysMLEditorVsCode {
         in target : String;
         in relation : String;
         out change : EditPlan;
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanConnection;
         action alsoUsesApplyEdit : ApplyEdit;
     }
 
@@ -283,7 +284,7 @@ package SysMLEditorVsCode {
         in element : String;
         in text : String;
         out change : EditPlan;
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanPropertyChange;
         action alsoUsesApplyEdit : ApplyEdit;
     }
 
@@ -292,7 +293,7 @@ package SysMLEditorVsCode {
         @VsCodeCommand { commandId = "sysml.tree.duplicate"; title = "Duplicate…"; }
         in elements : String [0..*];
         out change : EditPlan;
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanMemberChange;
         action alsoUsesApplyEdit : ApplyEdit;
     }
 
@@ -312,7 +313,7 @@ package SysMLEditorVsCode {
         in element : String;
         in packageName : String;
         out change : EditPlan;
-        action implementedBy : PlanEdit;
+        action implementedBy : ExportPackage;
         action alsoUsesApplyEdit : ApplyEdit;
     }
 
@@ -330,7 +331,7 @@ package SysMLEditorVsCode {
         @VsCodeCommand { commandId = "sysml.tree.delete"; title = "Delete…"; }
         in element : String;
         out change : EditPlan;
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanMemberChange;
         action alsoUsesAnalyzeImpact : AnalyzeImpact;
         action alsoUsesApplyEdit : ApplyEdit;
     }
@@ -339,8 +340,8 @@ package SysMLEditorVsCode {
         doc /* Delete File: after confirming, close the file's editors, discard unsaved changes and delete the file (to the trash when possible). The confirmation lists the elements that other files reference. Hidden from the command palette. Menus: view/item/context group edit@1; hidden from the command palette. */
         @VsCodeCommand { commandId = "sysml.tree.deleteFile"; title = "Delete File"; }
         in file : String;
-        out file : SysmlText;
-        action implementedBy : AnalyzeImpact;
+        out deleted : SysmlText;
+        action implementedBy : RunModelEditCommand;
     }
 
     action def 'sysml.findReplace' {
@@ -376,7 +377,7 @@ package SysMLEditorVsCode {
         @VsCodeCommand { commandId = "sysml.shownIn"; title = "Shown In..."; }
         in element : String;
         out document : DiagramDocument;
-        action implementedBy : HostDiagram;
+        action implementedBy : IndexDiagrams;
     }
 
     action def 'sysml.addToActiveDiagram' {
@@ -399,7 +400,7 @@ package SysMLEditorVsCode {
         @VsCodeCommand { commandId = "sysml.diagram.duplicate"; title = "Duplicate"; }
         in nodes : String [0..*];
         out change : EditPlan;
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanMemberChange;
         action alsoUsesApplyEdit : ApplyEdit;
     }
 
@@ -408,8 +409,8 @@ package SysMLEditorVsCode {
         @VsCodeCommand { commandId = "sysml.diagram.deleteImpact"; title = "Show Deletion Impact and Delete…"; }
         in nodes : String [0..*];
         out change : EditPlan;
-        action implementedBy : PlanEdit;
-        action alsoUsesAnalyzeImpact : AnalyzeImpact;
+        action implementedBy : AnalyzeImpact;
+        action alsoUsesPlanMemberChange : PlanMemberChange;
         action alsoUsesApplyEdit : ApplyEdit;
     }
 
@@ -418,7 +419,7 @@ package SysMLEditorVsCode {
         @VsCodeCommand { commandId = "sysml.diagram.deleteFromModel"; title = "Delete from Model…"; }
         in nodes : String [0..*];
         out change : EditPlan;
-        action implementedBy : PlanEdit;
+        action implementedBy : PlanMemberChange;
         action alsoUsesAnalyzeImpact : AnalyzeImpact;
         action alsoUsesApplyEdit : ApplyEdit;
     }
@@ -813,7 +814,7 @@ package SysMLEditorVsCode {
         @VsCodeCommand { commandId = "sysml.copyDocumentAnnotations"; title = "Copy Document Annotations Library to Workspace"; }
         in folder : String;
         out file : SysmlText;
-        action implementedBy : CreateFromTemplate;
+        action implementedBy : CopyDocumentAnnotations;
     }
 
     action def 'sysml.dodaf.generate' {
@@ -829,14 +830,14 @@ package SysMLEditorVsCode {
         doc /* Add DoDAF Library: copy the bundled DoDAF library file into the workspace root; keeps an existing file. */
         @VsCodeCommand { commandId = "sysml.dodaf.addLibrary"; title = "Add DoDAF Library"; }
         out file : SysmlText;
-        action implementedBy : AddDoDAFLibrary;
+        action implementedBy : CopyBundledLibrary;
     }
 
     action def 'sysml.nasaSe.addLibrary' {
         doc /* Add NASA SE Library: copy the bundled NASA systems engineering library (NasaRequirement, for the Table D-1 columns of the verification matrix) into the workspace root; keeps an existing file. */
         @VsCodeCommand { commandId = "sysml.nasaSe.addLibrary"; title = "Add NASA SE Library"; }
         out file : SysmlText;
-        action implementedBy : AddDoDAFLibrary;
+        action implementedBy : CopyBundledLibrary;
     }
 
     action def 'sysml.initProject' {
@@ -854,7 +855,7 @@ package SysMLEditorVsCode {
         @VsCodeCommand { commandId = "sysml.libraries.addFolder"; title = "Add Library Folder…"; }
         in folder : String;
         out setting : String;
-        action implementedBy : CreateFromTemplate;
+        action implementedBy : AddLibraryFolder;
     }
 
     /* ---- Settings (package.json contributes.configuration) ---- */
@@ -1104,424 +1105,477 @@ package SysMLEditorVsCode {
         attribute step_save : String = "Save the diagram (completes on onCommand:workbench.action.files.save; media media/walkthroughs/save-diagram.md)";
     }
     item def LmToolListFiles {
-        doc /* Language model tool for Copilot and other chat agents: List the SysML v2 (.sysml) files of the workspace with their root package names and whether each has syntax errors. Same operation as the MCP tool sysml_list_files; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_list_files; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_list_files"; }
+        dependency from LmToolListFiles to SysMLEditorMcp::sysml_list_files;
         attribute displayName : String = "SysML: List Files";
         attribute toolReferenceName : String = "sysmlListFiles";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolGetElementTree {
-        doc /* Language model tool for Copilot and other chat agents: Browse the ownership hierarchy of the SysML v2 model. Same operation as the MCP tool sysml_get_element_tree; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_get_element_tree; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_get_element_tree"; }
+        dependency from LmToolGetElementTree to SysMLEditorMcp::sysml_get_element_tree;
         attribute displayName : String = "SysML: Get Element Tree";
         attribute toolReferenceName : String = "sysmlGetElementTree";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolGetElement {
-        doc /* Language model tool for Copilot and other chat agents: Get the details of one SysML v2 element by qualified name (for example VehicleModel::Vehicle): kind, name, short name, types, specializes/subsets/redefines, multiplicity, direction (in, out, inout), `. Same operation as the MCP tool sysml_get_element; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_get_element; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_get_element"; }
+        dependency from LmToolGetElement to SysMLEditorMcp::sysml_get_element;
         attribute displayName : String = "SysML: Get Element";
         attribute toolReferenceName : String = "sysmlGetElement";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolValidate {
-        doc /* Language model tool for Copilot and other chat agents: Check SysML v2 files for problems and return them as a list; an empty list means clean. Same operation as the MCP tool sysml_validate; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_validate; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_validate"; }
+        dependency from LmToolValidate to SysMLEditorMcp::sysml_validate;
         attribute displayName : String = "SysML: Validate";
         attribute toolReferenceName : String = "sysmlValidate";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolGuide {
-        doc /* Language model tool for Copilot and other chat agents: Return the usage guide (a skill) for a kind of SysML Editor work. Same operation as the MCP tool sysml_guide; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_guide; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_guide"; }
+        dependency from LmToolGuide to SysMLEditorMcp::sysml_guide;
         attribute displayName : String = "SysML: Guide";
         attribute toolReferenceName : String = "sysmlGuide";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolListDiagrams {
-        doc /* Language model tool for Copilot and other chat agents: List the diagram files (.sysmld) of the workspace. Same operation as the MCP tool sysml_list_diagrams; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_list_diagrams; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_list_diagrams"; }
+        dependency from LmToolListDiagrams to SysMLEditorMcp::sysml_list_diagrams;
         attribute displayName : String = "SysML: List Diagrams";
         attribute toolReferenceName : String = "sysmlListDiagrams";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolReadDiagram {
-        doc /* Language model tool for Copilot and other chat agents: Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), containment (`parent`), stored positions (x, y, w, h. Same operation as the MCP tool sysml_read_diagram; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_read_diagram; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_read_diagram"; }
+        dependency from LmToolReadDiagram to SysMLEditorMcp::sysml_read_diagram;
         attribute displayName : String = "SysML: Read Diagram";
         attribute toolReferenceName : String = "sysmlReadDiagram";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolCreateDiagram {
-        doc /* Language model tool for Copilot and other chat agents: Create a new diagram file for a model element and return its path and description. Same operation as the MCP tool sysml_create_diagram; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_create_diagram; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_create_diagram"; }
+        dependency from LmToolCreateDiagram to SysMLEditorMcp::sysml_create_diagram;
         attribute displayName : String = "SysML: Create Diagram";
         attribute toolReferenceName : String = "sysmlCreateDiagram";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolAddToDiagram {
-        doc /* Language model tool for Copilot and other chat agents: Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). Same operation as the MCP tool sysml_add_to_diagram; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_add_to_diagram; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_add_to_diagram"; }
+        dependency from LmToolAddToDiagram to SysMLEditorMcp::sysml_add_to_diagram;
         attribute displayName : String = "SysML: Add To Diagram";
         attribute toolReferenceName : String = "sysmlAddToDiagram";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolRemoveFromDiagram {
-        doc /* Language model tool for Copilot and other chat agents: Remove nodes or edges from a diagram by their ids (from sysml_read_diagram) or by the qualified names of the elements they show (like sysml_add_to_diagram). Same operation as the MCP tool sysml_remove_from_diagram; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_remove_from_diagram; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_remove_from_diagram"; }
+        dependency from LmToolRemoveFromDiagram to SysMLEditorMcp::sysml_remove_from_diagram;
         attribute displayName : String = "SysML: Remove From Diagram";
         attribute toolReferenceName : String = "sysmlRemoveFromDiagram";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolLayoutDiagram {
-        doc /* Language model tool for Copilot and other chat agents: Arrange all nodes and edges of a diagram again (automatic layout), discarding manual positions. Same operation as the MCP tool sysml_layout_diagram; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_layout_diagram; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_layout_diagram"; }
+        dependency from LmToolLayoutDiagram to SysMLEditorMcp::sysml_layout_diagram;
         attribute displayName : String = "SysML: Layout Diagram";
         attribute toolReferenceName : String = "sysmlLayoutDiagram";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolApplyDiagramAspect {
-        doc /* Language model tool for Copilot and other chat agents: Apply a saved aspect of a diagram (a named subset of its nodes: only those nodes and the lines among them are drawn), or clear the applied aspect so every node is drawn again. Same operation as the MCP tool sysml_apply_diagram_aspect; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_apply_diagram_aspect; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_apply_diagram_aspect"; }
+        dependency from LmToolApplyDiagramAspect to SysMLEditorMcp::sysml_apply_diagram_aspect;
         attribute displayName : String = "SysML: Apply Diagram Aspect";
         attribute toolReferenceName : String = "sysmlApplyDiagramAspect";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolShowHideDiagramMembers {
-        doc /* Language model tool for Copilot and other chat agents: Show or hide the direct parts and ports of one node of a general, interconnection or requirements diagram. Same operation as the MCP tool sysml_show_hide_diagram_members; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_show_hide_diagram_members; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_show_hide_diagram_members"; }
+        dependency from LmToolShowHideDiagramMembers to SysMLEditorMcp::sysml_show_hide_diagram_members;
         attribute displayName : String = "SysML: Show Hide Diagram Members";
         attribute toolReferenceName : String = "sysmlShowHideDiagramMembers";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolDiagramView {
-        doc /* Language model tool for Copilot and other chat agents: Change what a diagram shows and how prominently, without touching the model: hide or show nodes, fade or unfade them, pin or unpin them (a pinned node keeps its place on auto layout), turn the node ic. Same operation as the MCP tool sysml_diagram_view; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_diagram_view; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_diagram_view"; }
+        dependency from LmToolDiagramView to SysMLEditorMcp::sysml_diagram_view;
         attribute displayName : String = "SysML: Diagram View";
         attribute toolReferenceName : String = "sysmlDiagramView";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolGetEditorContext {
-        doc /* Language model tool for Copilot and other chat agents: Read what the user is looking at in the diagram editor right now: the active diagram, the node or line under the pointer, the selected elements and the other open diagrams. Same operation as the MCP tool sysml_get_editor_context; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_get_editor_context; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_get_editor_context"; }
+        dependency from LmToolGetEditorContext to SysMLEditorMcp::sysml_get_editor_context;
         attribute displayName : String = "SysML: Get Editor Context";
         attribute toolReferenceName : String = "sysmlGetEditorContext";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolCreateElement {
-        doc /* Language model tool for Copilot and other chat agents: Create a new element in the model by inserting its declaration into the owner's .sysml source, exactly as the diagram palette and the tree's Add Child do (minimal text edit, indentation copied, a body. Same operation as the MCP tool sysml_create_element; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_create_element; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_create_element"; }
+        dependency from LmToolCreateElement to SysMLEditorMcp::sysml_create_element;
         attribute displayName : String = "SysML: Create Element";
         attribute toolReferenceName : String = "sysmlCreateElement";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-model";
     }
     item def LmToolDeleteElement {
-        doc /* Language model tool for Copilot and other chat agents: Delete an element from the MODEL: its whole declaration (and the imports that point at it; with its body, owned members and attached documentation) is removed from the .sysml source and saved, and nod. Same operation as the MCP tool sysml_delete_element; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_delete_element; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_delete_element"; }
+        dependency from LmToolDeleteElement to SysMLEditorMcp::sysml_delete_element;
         attribute displayName : String = "SysML: Delete Element";
         attribute toolReferenceName : String = "sysmlDeleteElement";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-model";
     }
     item def LmToolRenameElement {
-        doc /* Language model tool for Copilot and other chat agents: Rename an element: its declaration and every reference to it that resolves in the workspace (qualified references change only the matching segment; names are quoted when needed), and every diagram fil. Same operation as the MCP tool sysml_rename_element; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_rename_element; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_rename_element"; }
+        dependency from LmToolRenameElement to SysMLEditorMcp::sysml_rename_element;
         attribute displayName : String = "SysML: Rename Element";
         attribute toolReferenceName : String = "sysmlRenameElement";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-model";
     }
     item def LmToolSetElementProperties {
-        doc /* Language model tool for Copilot and other chat agents: Change properties of an element in its .sysml source: `name`, `shortName`, `type` (of a usage: qualified name or name of a definition or a usage; an import is added when needed), `multiplicity`, `docu. Same operation as the MCP tool sysml_set_element_properties; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_set_element_properties; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_set_element_properties"; }
+        dependency from LmToolSetElementProperties to SysMLEditorMcp::sysml_set_element_properties;
         attribute displayName : String = "SysML: Set Element Properties";
         attribute toolReferenceName : String = "sysmlSetElementProperties";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-model";
     }
     item def LmToolCreateRelationship {
-        doc /* Language model tool for Copilot and other chat agents: Create a relationship statement in the model. Same operation as the MCP tool sysml_create_relationship; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_create_relationship; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_create_relationship"; }
+        dependency from LmToolCreateRelationship to SysMLEditorMcp::sysml_create_relationship;
         attribute displayName : String = "SysML: Create Relationship";
         attribute toolReferenceName : String = "sysmlCreateRelationship";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-model";
     }
     item def LmToolSetTransition {
-        doc /* Language model tool for Copilot and other chat agents: Change the trigger, guard and effect of an existing transition. Same operation as the MCP tool sysml_set_transition; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_set_transition; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_set_transition"; }
+        dependency from LmToolSetTransition to SysMLEditorMcp::sysml_set_transition;
         attribute displayName : String = "SysML: Set Transition";
         attribute toolReferenceName : String = "sysmlSetTransition";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolRepairElement {
-        doc /* Language model tool for Copilot and other chat agents: Repair an element or relationship in place, as one text edit. Same operation as the MCP tool sysml_repair_element; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_repair_element; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_repair_element"; }
+        dependency from LmToolRepairElement to SysMLEditorMcp::sysml_repair_element;
         attribute displayName : String = "SysML: Repair Element";
         attribute toolReferenceName : String = "sysmlRepairElement";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolRedefineFeature {
-        doc /* Language model tool for Copilot and other chat agents: Redefine a feature a usage inherits from its definition: inserts `attribute :>> mass;` (the kind keyword and direction are copied from the inherited feature) into the usage's body, creating the body w. Same operation as the MCP tool sysml_redefine_feature; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_redefine_feature; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_redefine_feature"; }
+        dependency from LmToolRedefineFeature to SysMLEditorMcp::sysml_redefine_feature;
         attribute displayName : String = "SysML: Redefine Feature";
         attribute toolReferenceName : String = "sysmlRedefineFeature";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolFindReplace {
-        doc /* Language model tool for Copilot and other chat agents: Find and replace text in the model. Same operation as the MCP tool sysml_find_replace; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_find_replace; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_find_replace"; }
+        dependency from LmToolFindReplace to SysMLEditorMcp::sysml_find_replace;
         attribute displayName : String = "SysML: Find Replace";
         attribute toolReferenceName : String = "sysmlFindReplace";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolDuplicateElement {
-        doc /* Language model tool for Copilot and other chat agents: Duplicate one or more model elements: the declaration text is copied under a unique name (`<name>_copy`, `<name>_copy2`, ...) into the same owner, or into `owner`. Same operation as the MCP tool sysml_duplicate_element; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_duplicate_element; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_duplicate_element"; }
+        dependency from LmToolDuplicateElement to SysMLEditorMcp::sysml_duplicate_element;
         attribute displayName : String = "SysML: Duplicate Element";
         attribute toolReferenceName : String = "sysmlDuplicateElement";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolExportPackage {
-        doc /* Language model tool for Copilot and other chat agents: Export a package to its own new .sysml file. Same operation as the MCP tool sysml_export_package; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_export_package; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_export_package"; }
+        dependency from LmToolExportPackage to SysMLEditorMcp::sysml_export_package;
         attribute displayName : String = "SysML: Export Package";
         attribute toolReferenceName : String = "sysmlExportPackage";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolStateAction {
-        doc /* Language model tool for Copilot and other chat agents: Add, change or remove the entry, do or exit action of a state, state definition or `exhibit state`, as the state node's menu in a State Transition View does. Same operation as the MCP tool sysml_state_action; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_state_action; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_state_action"; }
+        dependency from LmToolStateAction to SysMLEditorMcp::sysml_state_action;
         attribute displayName : String = "SysML: State Action";
         attribute toolReferenceName : String = "sysmlStateAction";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolAddCaseMember {
-        doc /* Language model tool for Copilot and other chat agents: Add an actor or the subject to a use case: `use case def U { subject s : S; actor a : A; }`. Same operation as the MCP tool sysml_add_case_member; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_add_case_member; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_add_case_member"; }
+        dependency from LmToolAddCaseMember to SysMLEditorMcp::sysml_add_case_member;
         attribute displayName : String = "SysML: Add Case Member";
         attribute toolReferenceName : String = "sysmlAddCaseMember";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolCreateVariation {
-        doc /* Language model tool for Copilot and other chat agents: Variability: create a variation, add variants to one, or change what is a variation. Same operation as the MCP tool sysml_create_variation; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_create_variation; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_create_variation"; }
+        dependency from LmToolCreateVariation to SysMLEditorMcp::sysml_create_variation;
         attribute displayName : String = "SysML: Create Variation";
         attribute toolReferenceName : String = "sysmlCreateVariation";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolSetVariant {
-        doc /* Language model tool for Copilot and other chat agents: Choose the variant of a variation point in a usage (a configuration): `part :>> engine = engine::four;` is written in `usage`, or the value of the redefinition already there is replaced. Same operation as the MCP tool sysml_set_variant; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_set_variant; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_set_variant"; }
+        dependency from LmToolSetVariant to SysMLEditorMcp::sysml_set_variant;
         attribute displayName : String = "SysML: Set Variant";
         attribute toolReferenceName : String = "sysmlSetVariant";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolRequirementPart {
-        doc /* Language model tool for Copilot and other chat agents: Add or remove a part of a requirement: a `require constraint` or `assume constraint` (`require constraint required { x > 1 }`), a `stakeholder` that refers to an existing part usage (`stakeholder owne. Same operation as the MCP tool sysml_requirement_part; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_requirement_part; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_requirement_part"; }
+        dependency from LmToolRequirementPart to SysMLEditorMcp::sysml_requirement_part;
         attribute displayName : String = "SysML: Requirement Part";
         attribute toolReferenceName : String = "sysmlRequirementPart";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolDeleteImpact {
-        doc /* Language model tool for Copilot and other chat agents: Preview what deleting an element would change, without changing anything: the direct effects (the elements it owns that go with it, the references elsewhere that would no longer resolve) and the indir. Same operation as the MCP tool sysml_delete_impact; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_delete_impact; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_delete_impact"; }
+        dependency from LmToolDeleteImpact to SysMLEditorMcp::sysml_delete_impact;
         attribute displayName : String = "SysML: Delete Impact";
         attribute toolReferenceName : String = "sysmlDeleteImpact";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolSetVisibility {
-        doc /* Language model tool for Copilot and other chat agents: Set the visibility of a member: `public`, `private` or `protected` is written in front of its declaration (`private part engine : Engine;`); `none` removes the keyword. Same operation as the MCP tool sysml_set_visibility; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_set_visibility; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_set_visibility"; }
+        dependency from LmToolSetVisibility to SysMLEditorMcp::sysml_set_visibility;
         attribute displayName : String = "SysML: Set Visibility";
         attribute toolReferenceName : String = "sysmlSetVisibility";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolRelatedElements {
-        doc /* Language model tool for Copilot and other chat agents: List the elements related to an element, the same lists as the tree's Related elements: `references` (what its declaration refers to: type, supertypes, subsetted, redefined and referenced features, co. Same operation as the MCP tool sysml_related_elements; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_related_elements; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_related_elements"; }
+        dependency from LmToolRelatedElements to SysMLEditorMcp::sysml_related_elements;
         attribute displayName : String = "SysML: Related Elements";
         attribute toolReferenceName : String = "sysmlRelatedElements";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolShownIn {
-        doc /* Language model tool for Copilot and other chat agents: List the diagrams and tables that show an element, the same list as the tree's Shown In...: `diagrams` (workspace-relative .sysmld path and the node id that shows it; the content of a diagram open in. Same operation as the MCP tool sysml_shown_in; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_shown_in; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_shown_in"; }
+        dependency from LmToolShownIn to SysMLEditorMcp::sysml_shown_in;
         attribute displayName : String = "SysML: Shown In";
         attribute toolReferenceName : String = "sysmlShownIn";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolSetExpression {
-        doc /* Language model tool for Copilot and other chat agents: Set (or create) the expression text of an element: the value of an attribute (`attribute mass = 1000;`), the body of a constraint (`constraint c { speed < 100 }`), the guard of a succession (`first a. Same operation as the MCP tool sysml_set_expression; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_set_expression; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_set_expression"; }
+        dependency from LmToolSetExpression to SysMLEditorMcp::sysml_set_expression;
         attribute displayName : String = "SysML: Set Expression";
         attribute toolReferenceName : String = "sysmlSetExpression";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolReadRequirementsDocument {
-        doc /* Language model tool for Copilot and other chat agents: Read a package as a specification document, the same projection the requirements editor's Document view shows, as Markdown: the title (from a @DocumentRoot annotation, else the package name), a table. Same operation as the MCP tool sysml_read_requirements_document; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_read_requirements_document; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_read_requirements_document"; }
+        dependency from LmToolReadRequirementsDocument to SysMLEditorMcp::sysml_read_requirements_document;
         attribute displayName : String = "SysML: Read Requirements Document";
         attribute toolReferenceName : String = "sysmlReadRequirementsDocument";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolCreateRequirement {
-        doc /* Language model tool for Copilot and other chat agents: Create a requirement in a package: `requirement <'ID'> name;` (or `requirement def` with `definition: true`), with optional documentation as a doc comment, exactly as the requirements editor's Add Req. Same operation as the MCP tool sysml_create_requirement; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_create_requirement; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_create_requirement"; }
+        dependency from LmToolCreateRequirement to SysMLEditorMcp::sysml_create_requirement;
         attribute displayName : String = "SysML: Create Requirement";
         attribute toolReferenceName : String = "sysmlCreateRequirement";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-model";
     }
     item def LmToolReadVerificationMatrix {
-        doc /* Language model tool for Copilot and other chat agents: Read the requirements verification matrix of a package, the same rows, columns and status as the requirements editor's Matrix view: one row per requirement, nested and numbered by ownership (1, 1.1, .. Same operation as the MCP tool sysml_read_verification_matrix; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_read_verification_matrix; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_read_verification_matrix"; }
+        dependency from LmToolReadVerificationMatrix to SysMLEditorMcp::sysml_read_verification_matrix;
         attribute displayName : String = "SysML: Read Verification Matrix";
         attribute toolReferenceName : String = "sysmlReadVerificationMatrix";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolDodafGenerate {
-        doc /* Language model tool for Copilot and other chat agents: Generate a DoDAF 2.02 architecture description document from the model under `root` (a package or element, by qualified name). Same operation as the MCP tool sysml_dodaf_generate; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_dodaf_generate; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_dodaf_generate"; }
+        dependency from LmToolDodafGenerate to SysMLEditorMcp::sysml_dodaf_generate;
         attribute displayName : String = "SysML: Dodaf Generate";
         attribute toolReferenceName : String = "sysmlDodafGenerate";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolPhysicalExtract {
-        doc /* Language model tool for Copilot and other chat agents: Generate the physical SysML model from source code (Python, TypeScript, Rust): a `part` per module and an `action` per public entry point, each with @CodeRef { path; symbol; language; }, plus import a. Same operation as the MCP tool sysml_physical_extract; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_physical_extract; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_physical_extract"; }
+        dependency from LmToolPhysicalExtract to SysMLEditorMcp::sysml_physical_extract;
         attribute displayName : String = "SysML: Physical Extract";
         attribute toolReferenceName : String = "sysmlPhysicalExtract";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-model";
     }
     item def LmToolPhysicalAllocate {
-        doc /* Language model tool for Copilot and other chat agents: Allocate a logical function or component to physical elements, or remove the allocation (same as `sysml physical allocate`). Same operation as the MCP tool sysml_physical_allocate; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_physical_allocate; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_physical_allocate"; }
+        dependency from LmToolPhysicalAllocate to SysMLEditorMcp::sysml_physical_allocate;
         attribute displayName : String = "SysML: Physical Allocate";
         attribute toolReferenceName : String = "sysmlPhysicalAllocate";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, edits-diagram";
     }
     item def LmToolPhysicalCheck {
-        doc /* Language model tool for Copilot and other chat agents: Report drift between the hand-written logical model, the allocation file and the generated physical model (same findings as `sysml physical check` and `sysml validate`). Same operation as the MCP tool sysml_physical_check; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_physical_check; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_physical_check"; }
+        dependency from LmToolPhysicalCheck to SysMLEditorMcp::sysml_physical_check;
         attribute displayName : String = "SysML: Physical Check";
         attribute toolReferenceName : String = "sysmlPhysicalCheck";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolRelationshipKinds {
-        doc /* Language model tool for Copilot and other chat agents: List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connection, flow, succession, transition, include. Same operation as the MCP tool sysml_relationship_kinds; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_relationship_kinds; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_relationship_kinds"; }
+        dependency from LmToolRelationshipKinds to SysMLEditorMcp::sysml_relationship_kinds;
         attribute displayName : String = "SysML: Relationship Kinds";
         attribute toolReferenceName : String = "sysmlRelationshipKinds";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, read-only";
     }
     item def LmToolUiCommand {
-        doc /* Language model tool for Copilot and other chat agents: Run an editor command as the user would from the command palette or a menu: any `sysml.*` command, or core undo, redo, save, save all, back and forward (ids: undo, redo, workbench.action.files.save, w. Same operation as the MCP tool sysml_ui_command; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_ui_command; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_ui_command"; }
+        dependency from LmToolUiCommand to SysMLEditorMcp::sysml_ui_command;
         attribute displayName : String = "SysML: Ui Command";
         attribute toolReferenceName : String = "sysmlUiCommand";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, ui-control, controls-ui";
     }
     item def LmToolUiAnswer {
-        doc /* Language model tool for Copilot and other chat agents: Answer an open prompt (a quick pick, multi-pick, input box, confirmation, choice dialog or save dialog), as listed by sysml_ui_command or sysml_ui_state. Same operation as the MCP tool sysml_ui_answer; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_ui_answer; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_ui_answer"; }
+        dependency from LmToolUiAnswer to SysMLEditorMcp::sysml_ui_answer;
         attribute displayName : String = "SysML: Ui Answer";
         attribute toolReferenceName : String = "sysmlUiAnswer";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, ui-control, controls-ui";
     }
     item def LmToolUiState {
-        doc /* Language model tool for Copilot and other chat agents: Observe the editor window: whether UI control is enabled, the active editor and its dirty flag, the selection in open diagrams, open context menus and their items, the undo and redo labels of each dia. Same operation as the MCP tool sysml_ui_state; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_ui_state; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_ui_state"; }
+        dependency from LmToolUiState to SysMLEditorMcp::sysml_ui_state;
         attribute displayName : String = "SysML: Ui State";
         attribute toolReferenceName : String = "sysmlUiState";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, ui-control, read-only";
     }
     item def LmToolUiDiagram {
-        doc /* Language model tool for Copilot and other chat agents: Act in an open diagram as a user does, and observe what it shows once the gesture has settled (the diagram is opened when it is not open). Same operation as the MCP tool sysml_ui_diagram; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_ui_diagram; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_ui_diagram"; }
+        dependency from LmToolUiDiagram to SysMLEditorMcp::sysml_ui_diagram;
         attribute displayName : String = "SysML: Ui Diagram";
         attribute toolReferenceName : String = "sysmlUiDiagram";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, ui-control, controls-ui";
     }
     item def LmToolUiRequirements {
-        doc /* Language model tool for Copilot and other chat agents: Act in the requirements editor of a package (`package`: qualified name) or a .sysml file (`file`), opening it when needed, and observe it. Same operation as the MCP tool sysml_ui_requirements; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_ui_requirements; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_ui_requirements"; }
+        dependency from LmToolUiRequirements to SysMLEditorMcp::sysml_ui_requirements;
         attribute displayName : String = "SysML: Ui Requirements";
         attribute toolReferenceName : String = "sysmlUiRequirements";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, ui-control, controls-ui";
     }
     item def LmToolUiTree {
-        doc /* Language model tool for Copilot and other chat agents: Use the SysML Model tree. Same operation as the MCP tool sysml_ui_tree; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_ui_tree; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_ui_tree"; }
+        dependency from LmToolUiTree to SysMLEditorMcp::sysml_ui_tree;
         attribute displayName : String = "SysML: Ui Tree";
         attribute toolReferenceName : String = "sysmlUiTree";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, ui-control, controls-ui";
     }
     item def LmToolUiScreenshot {
-        doc /* Language model tool for Copilot and other chat agents: A PNG of what a webview shows right now, as the user sees it, in the active theme: the selection, open context menu, legend, compartments, palette and properties panel of a diagram (`path`), or the re. Same operation as the MCP tool sysml_ui_screenshot; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_ui_screenshot; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_ui_screenshot"; }
+        dependency from LmToolUiScreenshot to SysMLEditorMcp::sysml_ui_screenshot;
         attribute displayName : String = "SysML: Ui Screenshot";
         attribute toolReferenceName : String = "sysmlUiScreenshot";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, ui-control, read-only";
     }
     item def LmToolUiHighlight {
-        doc /* Language model tool for Copilot and other chat agents: Point at something in the UI to teach the user: a spotlight and a callout (plain text, at most 280 characters) in a diagram (`path`, with `node` = a node id, or `selector` = a data-testid/data-qn CSS. Same operation as the MCP tool sysml_ui_highlight; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_ui_highlight; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_ui_highlight"; }
+        dependency from LmToolUiHighlight to SysMLEditorMcp::sysml_ui_highlight;
         attribute displayName : String = "SysML: Ui Highlight";
         attribute toolReferenceName : String = "sysmlUiHighlight";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";
         attribute tags : String = "sysml, ui-control, read-only";
     }
     item def LmToolUiWaitForUser {
-        doc /* Language model tool for Copilot and other chat agents: Wait until the user does something in the editor (a gesture in a diagram or requirements editor, a sysml.* command, a selection or editor change), then report what it was as {event: {kind, id?}} (kind. Same operation as the MCP tool sysml_ui_wait_for_user; offered when sysml.agent.channels is both or lmTools. */
+        doc /* Language model tool contribution for the MCP tool sysml_ui_wait_for_user; offered when sysml.agent.channels is both or lmTools. */
         @Contribution { kind = ContributionKind::languageModelTool; id = "sysml_ui_wait_for_user"; }
+        dependency from LmToolUiWaitForUser to SysMLEditorMcp::sysml_ui_wait_for_user;
         attribute displayName : String = "SysML: Ui Wait For User";
         attribute toolReferenceName : String = "sysmlUiWaitForUser";
         attribute whenClause : String = "config.sysml.agent.channels != 'mcp'";

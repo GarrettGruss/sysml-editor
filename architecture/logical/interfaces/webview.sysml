@@ -1,4 +1,4 @@
-/* Interface inventory: the postMessage protocols. Owner: B3. One item def per message type of each webview, tagged WebviewMessageType, the payload items, and one port def and interface def per webview. The sources are src/diagram/protocol.ts, src/requirements/protocol.ts, src/model-service/properties.ts, src/tree/search-view.ts and src/markdown. */
+/* Interface inventory: the postMessage protocols. One item def per message type of each webview, tagged WebviewMessageType, the payload items, and one port def and interface def per webview. The sources are src/diagram/protocol.ts, src/requirements/protocol.ts, src/model-service/properties.ts, src/tree/search-view.ts and src/markdown. */
 package SysMLEditorWebview {
     private import ScalarValues::*;
     private import SysMLEditorMetadata::*;

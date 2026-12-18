@@ -1,4 +1,4 @@
-/* User flow: create and edit a diagram (add, route, auto layout, style, save). Owner: B5. */
+/* User flow: create and edit a diagram (add, route, auto layout, style, save). */
 package FlowCreateEditDiagram {
     private import SysMLEditorMetadata::*;
     private import SysMLEditorData::*;
@@ -44,7 +44,10 @@ package FlowCreateEditDiagram {
             doc /* Drop, drag, resize, route and keyboard gestures (src/webview/diagram). */
             perform action stepGesture : HandleDiagramGesture;
         }
-        part serializer : DiagramSerializer { perform action stepSerialize : SerializeDiagram; }
+        part store : StructureExtensionHost::DiagramFileStore {
+            doc /* Writes the .sysmld text atomically on save (src/diagram/write-uri.ts, write-file.ts). */
+            perform action stepStore : StoreDiagramFile;
+        }
         part files : WorkspaceFiles;
 
         part diagramWebview : DiagramEditor { doc /* The diagram webview process; carries the postMessage port. */ }
@@ -64,7 +67,7 @@ package FlowCreateEditDiagram {
         first diagramHost.stepAutoLayoutCommand then layout.stepAutoLayout;
         first layout.stepAutoLayout then diagramHost.stepAutoLayoutStored;
         first diagramHost.stepAutoLayoutStored then diagramHost.stepSave;
-        first diagramHost.stepSave then serializer.stepSerialize;
+        first diagramHost.stepSave then store.stepStore;
 
         /* Wire names: webview ready, render, rendered, layoutChanged, dropElements, edit (kind style, edgeLayout, autoLayout), command. */
         message msgNewDiagram of UserGesture from person to diagramHost.stepNew;
@@ -76,6 +79,6 @@ package FlowCreateEditDiagram {
         message msgCommandAutoLayout of SysMLEditorWebview::DiagramCommand from diagramHost.stepAutoLayoutCommand to layout.stepAutoLayout;
         message msgEditAutoLayout of SysMLEditorWebview::DiagramEdit from layout.stepAutoLayout to diagramHost.stepAutoLayoutStored;
         message msgSaveRequest of VsCodeApiCall from vscode to diagramHost.stepSave;
-        message msgWriteDiagramFile of DiagramDocument from serializer.stepSerialize to files;
+        message msgWriteDiagramFile of DiagramDocument from store.stepStore to files;
     }
 }
