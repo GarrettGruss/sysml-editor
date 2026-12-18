@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::BuildToolchain",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::BuildToolchain",
+      "x": 20,
+      "y": 20,
+      "w": 885,
+      "h": 332
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorComponents::BuildToolchain::toExtensionHost",
+      "x": 878,
+      "y": 123,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorComponents::BuildToolchain::toRequirementsWebview",
+      "x": 878,
+      "y": 174,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::BuildToolchain::bundler",
+      "x": 521,
+      "y": 176,
+      "w": 120,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::BuildToolchain::parserGate",
+      "x": 521,
+      "y": 262,
+      "w": 159,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::BuildToolchain::ci",
+      "x": 264,
+      "y": 276,
+      "w": 107,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::BuildToolchain::release",
+      "x": 199,
+      "y": 168,
+      "w": 172,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::BuildToolchain::gallery",
+      "x": 521,
+      "y": 90,
+      "w": 165,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::BuildToolchain::cli",
+      "x": 878,
+      "y": 224,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::BuildToolchain::github",
+      "x": -7,
+      "y": 199,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::BuildToolchain::toCore",
+      "x": 878,
+      "y": 275,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorComponents::BuildToolchain",
+        "kind": "bind",
+        "ends": [
+          "cli",
+          "ci.cli"
+        ]
+      },
+      "source": "n7",
+      "target": "n4"
+    },
+    {
+      "id": "e10",
+      "ref": "SysMLEditorComponents::BuildToolchain::ciToBundler",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 391,
+          "y": 319
+        },
+        {
+          "x": 521,
+          "y": 319
+        },
+        {
+          "x": 521,
+          "y": 227
+        },
+        {
+          "x": 541,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "SysMLEditorComponents::BuildToolchain::releaseToBundler",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 391,
+          "y": 211
+        },
+        {
+          "x": 541,
+          "y": 211
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "SysMLEditorComponents::BuildToolchain::ciToParserGate",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 391,
+          "y": 331
+        },
+        {
+          "x": 401,
+          "y": 331
+        },
+        {
+          "x": 401,
+          "y": 350
+        },
+        {
+          "x": 531,
+          "y": 350
+        },
+        {
+          "x": 531,
+          "y": 313
+        },
+        {
+          "x": 541,
+          "y": 313
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "SysMLEditorComponents::BuildToolchain::releaseToGallery",
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 391,
+          "y": 200
+        },
+        {
+          "x": 401,
+          "y": 200
+        },
+        {
+          "x": 401,
+          "y": 125
+        },
+        {
+          "x": 541,
+          "y": 125
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorComponents::BuildToolchain",
+        "kind": "bind",
+        "ends": [
+          "cli",
+          "parserGate.cli"
+        ]
+      },
+      "source": "n7",
+      "target": "n3"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorComponents::BuildToolchain",
+        "kind": "bind",
+        "ends": [
+          "github",
+          "ci.github"
+        ]
+      },
+      "source": "n8",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorComponents::BuildToolchain",
+        "kind": "bind",
+        "ends": [
+          "github",
+          "gallery.github"
+        ]
+      },
+      "source": "n8",
+      "target": "n6"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorComponents::BuildToolchain",
+        "kind": "bind",
+        "ends": [
+          "github",
+          "release.github"
+        ]
+      },
+      "source": "n8",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorComponents::BuildToolchain",
+        "kind": "bind",
+        "ends": [
+          "toCore",
+          "bundler.toCore"
+        ]
+      },
+      "source": "n9",
+      "target": "n2"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorComponents::BuildToolchain",
+        "kind": "bind",
+        "ends": [
+          "toCore",
+          "parserGate.toCore"
+        ]
+      },
+      "source": "n9",
+      "target": "n3"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorComponents::BuildToolchain",
+        "kind": "bind",
+        "ends": [
+          "toExtensionHost",
+          "parserGate.toExtensionHost"
+        ]
+      },
+      "source": "n10",
+      "target": "n3"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorComponents::BuildToolchain",
+        "kind": "bind",
+        "ends": [
+          "toRequirementsWebview",
+          "parserGate.toRequirementsWebview"
+        ]
+      },
+      "source": "n11",
+      "target": "n3"
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

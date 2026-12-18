@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::PhysicalRunner",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::PhysicalRunner",
+      "x": 20,
+      "y": 20,
+      "w": 848,
+      "h": 634
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorComponents::PhysicalRunner::toDriftChecker",
+      "x": -7,
+      "y": 197,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorComponents::PhysicalRunner::toExtractor",
+      "x": -7,
+      "y": 304,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::PhysicalRunner::physicalTools",
+      "x": 208,
+      "y": 106,
+      "w": 319,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::PhysicalRunner::physicalConfigReader",
+      "x": 223,
+      "y": 578,
+      "w": 395,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::PhysicalRunner::physicalVerbRunner",
+      "x": 234,
+      "y": 375,
+      "w": 374,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::PhysicalRunner::physicalToolHandlers",
+      "x": 226,
+      "y": 172,
+      "w": 389,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::PhysicalRunner::fromLanguageServer",
+      "x": 841,
+      "y": 268,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::PhysicalRunner::invocation",
+      "x": 841,
+      "y": 448,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::PhysicalRunner::toAllocations",
+      "x": -7,
+      "y": 412,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::PhysicalRunner::toCore",
+      "x": -7,
+      "y": 519,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalRunner",
+        "kind": "bind",
+        "ends": [
+          "toAllocations",
+          "physicalToolHandlers.toAllocations"
+        ]
+      },
+      "source": "n8",
+      "target": "n5"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalRunner",
+        "kind": "bind",
+        "ends": [
+          "toAllocations",
+          "physicalVerbRunner.toAllocations"
+        ]
+      },
+      "source": "n8",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalRunner",
+        "kind": "bind",
+        "ends": [
+          "toCore",
+          "physicalConfigReader.toCore"
+        ]
+      },
+      "source": "n9",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalRunner",
+        "kind": "bind",
+        "ends": [
+          "toCore",
+          "physicalVerbRunner.toCore"
+        ]
+      },
+      "source": "n9",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalRunner",
+        "kind": "bind",
+        "ends": [
+          "toDriftChecker",
+          "physicalVerbRunner.toDriftChecker"
+        ]
+      },
+      "source": "n10",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorComponents::PhysicalRunner",
+        "kind": "bind",
+        "ends": [
+          "toExtractor",
+          "physicalVerbRunner.toExtractor"
+        ]
+      },
+      "source": "n11",
+      "target": "n4"
+    },
+    {
+      "id": "e7",
+      "ref": "SysMLEditorComponents::PhysicalRunner::physicalVerbRunnerToPhysicalConfigReader",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 441,
+          "y": 441
+        },
+        {
+          "x": 441,
+          "y": 598
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "SysMLEditorComponents::PhysicalRunner::physicalToolHandlersToPhysicalVerbRunner",
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 441,
+          "y": 238
+        },
+        {
+          "x": 441,
+          "y": 395
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

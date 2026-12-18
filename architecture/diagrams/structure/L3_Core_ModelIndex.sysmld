@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::ModelIndex",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::ModelIndex",
+      "x": 20,
+      "y": 20,
+      "w": 882,
+      "h": 374
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::ModelIndex::elementGraph",
+      "x": 550,
+      "y": 318,
+      "w": 283,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::ModelIndex::nameResolver",
+      "x": 549,
+      "y": 212,
+      "w": 285,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::ModelIndex::ruleValidator",
+      "x": 557,
+      "y": 106,
+      "w": 269,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::ModelIndex::modelNavigator",
+      "x": 30,
+      "y": 318,
+      "w": 301,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::ModelIndex::modelQueryApi",
+      "x": 31,
+      "y": 212,
+      "w": 298,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::ModelIndex::tsModelIndex",
+      "x": 42,
+      "y": 106,
+      "w": 276,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e33",
+      "ref": "SysMLEditorComponents::ModelIndex::modelNavigatorToElementGraph",
+      "source": "n5",
+      "target": "n2"
+    },
+    {
+      "id": "e34",
+      "ref": "SysMLEditorComponents::ModelIndex::modelQueryApiToElementGraph",
+      "source": "n6",
+      "target": "n2"
+    },
+    {
+      "id": "e35",
+      "ref": "SysMLEditorComponents::ModelIndex::nameResolverToElementGraph",
+      "source": "n3",
+      "target": "n2"
+    },
+    {
+      "id": "e36",
+      "ref": "SysMLEditorComponents::ModelIndex::ruleValidatorToElementGraph",
+      "source": "n4",
+      "target": "n2"
+    },
+    {
+      "id": "e37",
+      "ref": "SysMLEditorComponents::ModelIndex::modelNavigatorToNameResolver",
+      "source": "n5",
+      "target": "n3"
+    },
+    {
+      "id": "e38",
+      "ref": "SysMLEditorComponents::ModelIndex::modelQueryApiToRuleValidator",
+      "source": "n6",
+      "target": "n4"
+    },
+    {
+      "id": "e39",
+      "ref": "SysMLEditorComponents::ModelIndex::ruleValidatorToNameResolver",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

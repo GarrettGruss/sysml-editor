@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::Bundler",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::Bundler",
+      "x": 20,
+      "y": 20,
+      "w": 646,
+      "h": 420
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::Bundler::extensionBundler",
+      "x": 145,
+      "y": 106,
+      "w": 352,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::Bundler::sourceGenerators",
+      "x": 145,
+      "y": 192,
+      "w": 356,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::Bundler::cliPackager",
+      "x": 145,
+      "y": 278,
+      "w": 284,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::Bundler::targetPackager",
+      "x": 145,
+      "y": 364,
+      "w": 324,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::Bundler::fromCi",
+      "x": -7,
+      "y": 197,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::Bundler::fromRelease",
+      "x": -7,
+      "y": 305,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::Bundler::toCore",
+      "x": 639,
+      "y": 251,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorComponents::Bundler",
+        "kind": "bind",
+        "ends": [
+          "fromCi",
+          "extensionBundler.fromCi"
+        ]
+      },
+      "source": "n6",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorComponents::Bundler",
+        "kind": "bind",
+        "ends": [
+          "fromCi",
+          "targetPackager.fromCi"
+        ]
+      },
+      "source": "n6",
+      "target": "n5"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorComponents::Bundler",
+        "kind": "bind",
+        "ends": [
+          "fromRelease",
+          "extensionBundler.fromRelease"
+        ]
+      },
+      "source": "n7",
+      "target": "n2"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorComponents::Bundler",
+        "kind": "bind",
+        "ends": [
+          "fromRelease",
+          "targetPackager.fromRelease"
+        ]
+      },
+      "source": "n7",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorComponents::Bundler",
+        "kind": "bind",
+        "ends": [
+          "toCore",
+          "sourceGenerators.toCore"
+        ]
+      },
+      "source": "n8",
+      "target": "n3"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

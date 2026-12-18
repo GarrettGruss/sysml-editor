@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/core.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n16",
+      "ref": "StructureCore::SyntaxTreeParser",
+      "x": 1089,
+      "y": 20,
+      "w": 254,
+      "h": 256
+    },
+    {
+      "id": "n17",
+      "ref": "StructureCore::Lexer",
+      "x": 319,
+      "y": 531,
+      "w": 249,
+      "h": 224
+    },
+    {
+      "id": "n18",
+      "ref": "StructureCore::SourceFormatter",
+      "x": 1363,
+      "y": 20,
+      "w": 257,
+      "h": 256
+    },
+    {
+      "id": "n19",
+      "ref": "StructureCore::ModelNavigator",
+      "x": 809,
+      "y": 20,
+      "w": 260,
+      "h": 240
+    },
+    {
+      "id": "n20",
+      "ref": "StructureCore::RuleValidator",
+      "x": 20,
+      "y": 531,
+      "w": 253,
+      "h": 288
+    },
+    {
+      "id": "n21",
+      "ref": "StructureCore::ElementGraph",
+      "x": 1183,
+      "y": 531,
+      "w": 245,
+      "h": 368
+    },
+    {
+      "id": "n22",
+      "ref": "StructureCore::ModelQueryApi",
+      "x": 290,
+      "y": 20,
+      "w": 250,
+      "h": 224
+    },
+    {
+      "id": "n23",
+      "ref": "StructureCore::NameResolver",
+      "x": 560,
+      "y": 20,
+      "w": 229,
+      "h": 288
+    },
+    {
+      "id": "n24",
+      "ref": "StructureCore::IdSidecarStore",
+      "x": 20,
+      "y": 20,
+      "w": 250,
+      "h": 192
+    },
+    {
+      "id": "n25",
+      "ref": "StructureCore::LiveIdTable",
+      "x": 749,
+      "y": 531,
+      "w": 245,
+      "h": 304
+    },
+    {
+      "id": "n26",
+      "ref": "StructureCore::IdReconciler",
+      "x": 1640,
+      "y": 20,
+      "w": 253,
+      "h": 272
+    },
+    {
+      "id": "n27",
+      "ref": "PhysicalModel::crates__sysml_core__cst",
+      "x": 1133,
+      "y": 433,
+      "w": 166,
+      "h": 46
+    },
+    {
+      "id": "n28",
+      "ref": "PhysicalModel::crates__sysml_core__syntax_kind",
+      "x": 293,
+      "y": 912,
+      "w": 218,
+      "h": 46
+    },
+    {
+      "id": "n29",
+      "ref": "PhysicalModel::crates__sysml_core__lexer",
+      "x": 551,
+      "y": 912,
+      "w": 177,
+      "h": 46
+    },
+    {
+      "id": "n30",
+      "ref": "PhysicalModel::crates__sysml_core",
+      "x": 1424,
+      "y": 433,
+      "w": 135,
+      "h": 46
+    },
+    {
+      "id": "n31",
+      "ref": "PhysicalModel::crates__sysml_core__nav",
+      "x": 855,
+      "y": 417,
+      "w": 169,
+      "h": 46
+    },
+    {
+      "id": "n32",
+      "ref": "PhysicalModel::crates__sysml_core__validate",
+      "x": 50,
+      "y": 976,
+      "w": 193,
+      "h": 46
+    },
+    {
+      "id": "n33",
+      "ref": "PhysicalModel::crates__sysml_core__model",
+      "x": 1173,
+      "y": 1056,
+      "w": 184,
+      "h": 46
+    },
+    {
+      "id": "n34",
+      "ref": "PhysicalModel::crates__sysml_core__model__names",
+      "x": 1397,
+      "y": 1056,
+      "w": 235,
+      "h": 46
+    },
+    {
+      "id": "n35",
+      "ref": "PhysicalModel::crates__sysml_core__model_api",
+      "x": 311,
+      "y": 401,
+      "w": 208,
+      "h": 46
+    },
+    {
+      "id": "n36",
+      "ref": "PhysicalModel::crates__sysml_core__resolve",
+      "x": 579,
+      "y": 465,
+      "w": 191,
+      "h": 46
+    },
+    {
+      "id": "n37",
+      "ref": "PhysicalModel::crates__sysml_core__ids__sidecar",
+      "x": 35,
+      "y": 369,
+      "w": 221,
+      "h": 46
+    },
+    {
+      "id": "n38",
+      "ref": "PhysicalModel::crates__sysml_core__ids",
+      "x": 748,
+      "y": 992,
+      "w": 166,
+      "h": 46
+    },
+    {
+      "id": "n39",
+      "ref": "PhysicalModel::crates__sysml_core__ids__live",
+      "x": 954,
+      "y": 992,
+      "w": 199,
+      "h": 46
+    },
+    {
+      "id": "n40",
+      "ref": "PhysicalModel::crates__sysml_core__ids__reconcile",
+      "x": 1651,
+      "y": 449,
+      "w": 232,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

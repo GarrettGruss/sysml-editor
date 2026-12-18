@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::ModelHost",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::ModelHost",
+      "x": 20,
+      "y": 20,
+      "w": 1167,
+      "h": 538
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::ModelHost::modelService",
+      "x": 805,
+      "y": 183,
+      "w": 332,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::ModelHost::editApplier",
+      "x": 482,
+      "y": 384,
+      "w": 303,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::ModelHost::modelInteraction",
+      "x": 83,
+      "y": 205,
+      "w": 369,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::ModelHost::workspaceModel",
+      "x": 80,
+      "y": 482,
+      "w": 372,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::ModelHost::parseWorker",
+      "x": 805,
+      "y": 482,
+      "w": 323,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::ModelHost::problemsPublisher",
+      "x": 30,
+      "y": 106,
+      "w": 395,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::ModelHost::diagramLintPublisher",
+      "x": 445,
+      "y": 106,
+      "w": 425,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e35",
+      "ref": "SysMLEditorComponents::ModelHost::modelInteractionToEditApplier",
+      "source": "n5",
+      "target": "n4"
+    },
+    {
+      "id": "e36",
+      "ref": "SysMLEditorComponents::ModelHost::modelServiceToEditApplier",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e37",
+      "ref": "SysMLEditorComponents::ModelHost::editApplierToWorkspaceModel",
+      "source": "n4",
+      "target": "n6"
+    },
+    {
+      "id": "e38",
+      "ref": "SysMLEditorComponents::ModelHost::modelInteractionToModelService",
+      "source": "n5",
+      "target": "n3"
+    },
+    {
+      "id": "e39",
+      "ref": "SysMLEditorComponents::ModelHost::modelInteractionToWorkspaceModel",
+      "source": "n5",
+      "target": "n6"
+    },
+    {
+      "id": "e40",
+      "ref": "SysMLEditorComponents::ModelHost::workspaceModelToParseWorker",
+      "source": "n6",
+      "target": "n7"
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

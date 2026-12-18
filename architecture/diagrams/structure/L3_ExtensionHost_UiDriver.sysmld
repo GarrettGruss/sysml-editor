@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::UiDriver",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::UiDriver",
+      "x": 20,
+      "y": 20,
+      "w": 865,
+      "h": 497
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorComponents::UiDriver::fromModelHost",
+      "x": -7,
+      "y": 134,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorComponents::UiDriver::fromRequirementsWebview",
+      "x": -7,
+      "y": 178,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorComponents::UiDriver::toCore",
+      "x": -7,
+      "y": 223,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorComponents::UiDriver::toModelTree",
+      "x": -7,
+      "y": 267,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::UiDriver::vscodeApi",
+      "x": -7,
+      "y": 312,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::UiDriver::uiTools",
+      "x": 226,
+      "y": 106,
+      "w": 245,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::UiDriver::uiCommandRunner",
+      "x": 230,
+      "y": 238,
+      "w": 401,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::UiDriver::userActionRecorder",
+      "x": 226,
+      "y": 441,
+      "w": 409,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::UiDriver::gestureReplayer",
+      "x": 226,
+      "y": 172,
+      "w": 367,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::UiDriver::fromDiagramHost",
+      "x": -7,
+      "y": 356,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::UiDriver::fromDodafGenerator",
+      "x": -7,
+      "y": 401,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::UiDriver::fromHost",
+      "x": -7,
+      "y": 445,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorComponents::UiDriver",
+        "kind": "bind",
+        "ends": [
+          "fromDiagramHost",
+          "gestureReplayer.fromDiagramHost"
+        ]
+      },
+      "source": "n7",
+      "target": "n6"
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorComponents::UiDriver",
+        "kind": "bind",
+        "ends": [
+          "toModelTree",
+          "uiCommandRunner.toModelTree"
+        ]
+      },
+      "source": "n13",
+      "target": "n4"
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "SysMLEditorComponents::UiDriver",
+        "kind": "bind",
+        "ends": [
+          "vscodeApi",
+          "uiCommandRunner.vscodeApi"
+        ]
+      },
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e12",
+      "ref": "SysMLEditorComponents::UiDriver::uiCommandRunnerToUserActionRecorder",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 451,
+          "y": 304
+        },
+        {
+          "x": 451,
+          "y": 461
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorComponents::UiDriver",
+        "kind": "bind",
+        "ends": [
+          "fromDiagramHost",
+          "userActionRecorder.fromDiagramHost"
+        ]
+      },
+      "source": "n7",
+      "target": "n5"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorComponents::UiDriver",
+        "kind": "bind",
+        "ends": [
+          "fromDodafGenerator",
+          "userActionRecorder.fromDodafGenerator"
+        ]
+      },
+      "source": "n8",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorComponents::UiDriver",
+        "kind": "bind",
+        "ends": [
+          "fromHost",
+          "uiCommandRunner.fromHost"
+        ]
+      },
+      "source": "n9",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorComponents::UiDriver",
+        "kind": "bind",
+        "ends": [
+          "fromHost",
+          "userActionRecorder.fromHost"
+        ]
+      },
+      "source": "n9",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorComponents::UiDriver",
+        "kind": "bind",
+        "ends": [
+          "fromModelHost",
+          "userActionRecorder.fromModelHost"
+        ]
+      },
+      "source": "n10",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorComponents::UiDriver",
+        "kind": "bind",
+        "ends": [
+          "fromRequirementsWebview",
+          "gestureReplayer.fromRequirementsWebview"
+        ]
+      },
+      "source": "n11",
+      "target": "n6"
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorComponents::UiDriver",
+        "kind": "bind",
+        "ends": [
+          "fromRequirementsWebview",
+          "userActionRecorder.fromRequirementsWebview"
+        ]
+      },
+      "source": "n11",
+      "target": "n5"
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorComponents::UiDriver",
+        "kind": "bind",
+        "ends": [
+          "toCore",
+          "uiCommandRunner.toCore"
+        ]
+      },
+      "source": "n12",
+      "target": "n4"
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

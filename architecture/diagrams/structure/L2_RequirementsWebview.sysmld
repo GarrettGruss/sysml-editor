@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::RequirementsEditor",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::RequirementsEditor",
+      "x": 20,
+      "y": 20,
+      "w": 1050,
+      "h": 192
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::RequirementsEditor::requirementsHost",
+      "x": 171,
+      "y": 106,
+      "w": 241,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::RequirementsEditor::requirementsView",
+      "x": 638,
+      "y": 106,
+      "w": 241,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::RequirementsEditor::fromToolchain",
+      "x": -7,
+      "y": 113,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::RequirementsEditor::toCore",
+      "x": -7,
+      "y": 137,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::RequirementsEditor::toExtensionHost",
+      "x": 1043,
+      "y": 137,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::RequirementsEditor::vscodeApi",
+      "x": -7,
+      "y": 161,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorComponents::RequirementsEditor",
+        "kind": "bind",
+        "ends": [
+          "fromToolchain",
+          "requirementsHost.fromToolchain"
+        ]
+      },
+      "source": "n4",
+      "target": "n2"
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorComponents::RequirementsEditor",
+        "kind": "bind",
+        "ends": [
+          "toCore",
+          "requirementsHost.toCore"
+        ]
+      },
+      "source": "n5",
+      "target": "n2"
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorComponents::RequirementsEditor",
+        "kind": "bind",
+        "ends": [
+          "toExtensionHost",
+          "requirementsHost.toExtensionHost"
+        ]
+      },
+      "source": "n6",
+      "target": "n2"
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorComponents::RequirementsEditor",
+        "kind": "bind",
+        "ends": [
+          "toExtensionHost",
+          "requirementsView.toExtensionHost"
+        ]
+      },
+      "source": "n6",
+      "target": "n3"
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorComponents::RequirementsEditor",
+        "kind": "bind",
+        "ends": [
+          "vscodeApi",
+          "requirementsHost.vscodeApi"
+        ]
+      },
+      "source": "n7",
+      "target": "n2"
+    },
+    {
+      "id": "e6",
+      "ref": "SysMLEditorComponents::RequirementsEditor::requirementsHostToRequirementsView",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 432,
+          "y": 149
+        },
+        {
+          "x": 658,
+          "y": 149
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

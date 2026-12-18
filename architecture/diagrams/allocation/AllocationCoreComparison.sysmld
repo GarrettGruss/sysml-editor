@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/toolchain.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n14",
+      "ref": "StructureToolchain::CoreComparison",
+      "x": 83,
+      "y": 20,
+      "w": 258,
+      "h": 240
+    },
+    {
+      "id": "n15",
+      "ref": "PhysicalModel::scripts_dump_plan_edits",
+      "x": 20,
+      "y": 467,
+      "w": 165,
+      "h": 46
+    },
+    {
+      "id": "n16",
+      "ref": "PhysicalModel::scripts_dump_rename_edits",
+      "x": 225,
+      "y": 467,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n17",
+      "ref": "PhysicalModel::scripts_plan_corpus_ctx",
+      "x": 448,
+      "y": 467,
+      "w": 162,
+      "h": 46
+    },
+    {
+      "id": "n18",
+      "ref": "PhysicalModel::scripts_plan_corpus_requirements",
+      "x": 650,
+      "y": 467,
+      "w": 221,
+      "h": 46
+    },
+    {
+      "id": "n19",
+      "ref": "PhysicalModel::scripts_compare_cores",
+      "x": 911,
+      "y": 467,
+      "w": 155,
+      "h": 46
+    },
+    {
+      "id": "n20",
+      "ref": "PhysicalModel::scripts_plan_corpus_structural",
+      "x": 1106,
+      "y": 467,
+      "w": 200,
+      "h": 46
+    },
+    {
+      "id": "n21",
+      "ref": "PhysicalModel::scripts_plan_corpus_packages",
+      "x": 1346,
+      "y": 467,
+      "w": 199,
+      "h": 46
+    },
+    {
+      "id": "n22",
+      "ref": "PhysicalModel::scripts_dump_element_tree",
+      "x": 1585,
+      "y": 467,
+      "w": 180,
+      "h": 46
+    },
+    {
+      "id": "n23",
+      "ref": "PhysicalModel::scripts_compare_diagnostics",
+      "x": 1805,
+      "y": 467,
+      "w": 190,
+      "h": 46
+    },
+    {
+      "id": "n24",
+      "ref": "PhysicalModel::scripts_plan_corpus_behavior",
+      "x": 2035,
+      "y": 467,
+      "w": 195,
+      "h": 46
+    },
+    {
+      "id": "n25",
+      "ref": "PhysicalModel::scripts_plan_corpus_diagrams",
+      "x": 2270,
+      "y": 467,
+      "w": 198,
+      "h": 46
+    },
+    {
+      "id": "n26",
+      "ref": "PhysicalModel::scripts_dump_tool_results",
+      "x": 2508,
+      "y": 467,
+      "w": 174,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::ParserGate",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::ParserGate",
+      "x": 20,
+      "y": 20,
+      "w": 401,
+      "h": 431
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorComponents::ParserGate::tsParserGate",
+      "x": 43,
+      "y": 375,
+      "w": 300,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorComponents::ParserGate::rustParserGate",
+      "x": 30,
+      "y": 172,
+      "w": 326,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::ParserGate::coreComparison",
+      "x": 30,
+      "y": 106,
+      "w": 341,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e12",
+      "ref": "SysMLEditorComponents::ParserGate::rustParserGateToTsParserGate",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 213,
+          "y": 238
+        },
+        {
+          "x": 213,
+          "y": 395
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

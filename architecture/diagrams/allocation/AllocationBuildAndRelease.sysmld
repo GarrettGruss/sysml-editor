@@ -1,288 +1,142 @@
 {
   "version": 1,
   "kind": "general",
-  "root": "SysMLEditorComponents::BuildToolchain",
+  "root": "PhysicalModel",
   "sources": [
-    "logical/structure/system.sysml",
     "logical/structure/toolchain.sysml",
     "physical/model.sysml"
   ],
   "nodes": [
     {
-      "id": "n1",
-      "ref": "SysMLEditorComponents::BuildToolchain",
-      "x": 193,
-      "y": 226,
-      "w": 221,
-      "h": 186
-    },
-    {
-      "id": "n10",
-      "ref": "StructureToolchain::RustParserGate",
-      "x": 1455,
-      "y": 950,
-      "w": 239,
-      "h": 176
-    },
-    {
-      "id": "n11",
-      "ref": "StructureToolchain::CoreComparison",
-      "x": 1734,
-      "y": 950,
-      "w": 258,
-      "h": 176
-    },
-    {
-      "id": "n12",
-      "ref": "StructureToolchain::GalleryBuilder",
-      "x": 2032,
-      "y": 950,
-      "w": 256,
-      "h": 176
-    },
-    {
       "id": "n13",
-      "ref": "StructureToolchain::GalleryAdder",
-      "x": 2328,
-      "y": 950,
-      "w": 242,
-      "h": 138
+      "ref": "StructureToolchain::GalleryBuilder",
+      "x": 806,
+      "y": 20,
+      "w": 256,
+      "h": 208
     },
     {
       "id": "n14",
-      "ref": "PhysicalModel::scripts_package_targets",
-      "x": 674,
+      "ref": "StructureToolchain::GalleryAdder",
+      "x": 287,
       "y": 20,
-      "w": 161,
-      "h": 46
+      "w": 242,
+      "h": 176
     },
     {
       "id": "n15",
-      "ref": "PhysicalModel::scripts_check_vsix",
+      "ref": "StructureToolchain::VsixChecker",
       "x": 20,
       "y": 20,
-      "w": 131,
-      "h": 46
+      "w": 247,
+      "h": 138
     },
     {
       "id": "n16",
-      "ref": "PhysicalModel::scripts_generate_manifest",
-      "x": 1039,
+      "ref": "StructureToolchain::TargetPackager",
+      "x": 549,
       "y": 20,
-      "w": 173,
-      "h": 46
+      "w": 237,
+      "h": 192
     },
     {
       "id": "n17",
-      "ref": "PhysicalModel::scripts_generate_skills",
-      "x": 326,
-      "y": 20,
-      "w": 153,
-      "h": 46
+      "ref": "StructureToolchain::SourceGenerators",
+      "x": 80,
+      "y": 451,
+      "w": 249,
+      "h": 176
     },
     {
       "id": "n18",
-      "ref": "PhysicalModel::scripts_parser_gate",
-      "x": 171,
-      "y": 20,
-      "w": 135,
-      "h": 46
-    },
-    {
-      "id": "n19",
-      "ref": "PhysicalModel::scripts_parser_gate_rust",
-      "x": 855,
-      "y": 20,
-      "w": 164,
-      "h": 46
-    },
-    {
-      "id": "n2",
-      "ref": "SysMLEditorComponents::Bundler",
-      "x": 82,
-      "y": 569,
-      "w": 331,
-      "h": 224
-    },
-    {
-      "id": "n20",
-      "ref": "PhysicalModel::scripts_compare_cores",
-      "x": 499,
-      "y": 20,
-      "w": 155,
-      "h": 46
-    },
-    {
-      "id": "n21",
       "ref": "PhysicalModel::scripts_gallery_build",
-      "x": 1232,
-      "y": 20,
+      "x": 821,
+      "y": 385,
       "w": 141,
       "h": 46
     },
     {
-      "id": "n22",
+      "id": "n19",
       "ref": "PhysicalModel::scripts_gallery_lib",
-      "x": 1269,
-      "y": 136,
+      "x": 1002,
+      "y": 385,
       "w": 126,
       "h": 46
     },
     {
-      "id": "n23",
+      "id": "n20",
       "ref": "PhysicalModel::scripts_gallery_add",
-      "x": 1413,
-      "y": 20,
+      "x": 342,
+      "y": 353,
       "w": 133,
       "h": 46
     },
     {
-      "id": "n3",
-      "ref": "SysMLEditorComponents::ParserGate",
-      "x": 1213,
-      "y": 581,
-      "w": 315,
-      "h": 208
+      "id": "n21",
+      "ref": "PhysicalModel::scripts_check_vsix",
+      "x": 78,
+      "y": 315,
+      "w": 131,
+      "h": 46
     },
     {
-      "id": "n4",
-      "ref": "SysMLEditorComponents::GalleryPublisher",
-      "x": 2065,
-      "y": 590,
-      "w": 285,
-      "h": 192
+      "id": "n22",
+      "ref": "PhysicalModel::scripts_package_targets",
+      "x": 587,
+      "y": 369,
+      "w": 161,
+      "h": 46
     },
     {
-      "id": "n5",
-      "ref": "StructureToolchain::ExtensionBundler",
+      "id": "n23",
+      "ref": "PhysicalModel::scripts_dfa_training_measure",
       "x": 20,
-      "y": 950,
-      "w": 257,
-      "h": 138
+      "y": 784,
+      "w": 191,
+      "h": 46
     },
     {
-      "id": "n6",
-      "ref": "StructureToolchain::SourceGenerators",
-      "x": 317,
-      "y": 950,
-      "w": 249,
-      "h": 138
+      "id": "n24",
+      "ref": "PhysicalModel::scripts_dfa_training_snippets",
+      "x": 251,
+      "y": 784,
+      "w": 191,
+      "h": 46
     },
     {
-      "id": "n7",
-      "ref": "StructureToolchain::CliPackager",
-      "x": 606,
-      "y": 950,
-      "w": 245,
-      "h": 138
+      "id": "n25",
+      "ref": "PhysicalModel::scripts_generate_dfa_snapshot",
+      "x": 482,
+      "y": 784,
+      "w": 201,
+      "h": 46
     },
     {
-      "id": "n8",
-      "ref": "StructureToolchain::TargetPackager",
-      "x": 891,
-      "y": 950,
-      "w": 237,
-      "h": 138
+      "id": "n26",
+      "ref": "PhysicalModel::scripts_generate_manifest",
+      "x": 723,
+      "y": 784,
+      "w": 173,
+      "h": 46
     },
     {
-      "id": "n9",
-      "ref": "StructureToolchain::TsParserGate",
-      "x": 1168,
-      "y": 950,
-      "w": 247,
-      "h": 138
+      "id": "n27",
+      "ref": "PhysicalModel::scripts_generate_skills",
+      "x": 936,
+      "y": 784,
+      "w": 153,
+      "h": 46
+    },
+    {
+      "id": "n28",
+      "ref": "PhysicalModel::scripts_dfa_training_build_snippets",
+      "x": 1129,
+      "y": 784,
+      "w": 227,
+      "h": 46
     }
   ],
-  "edges": [
-    {
-      "id": "e1",
-      "ref": "PhysicalModel::import_scripts_gallery_build_to_scripts_gallery_lib",
-      "source": "n21",
-      "target": "n22",
-      "points": [
-        {
-          "x": 1303,
-          "y": 66
-        },
-        {
-          "x": 1303,
-          "y": 136
-        }
-      ]
-    },
-    {
-      "id": "e10",
-      "ref": "PhysicalModel::import_scripts_gallery_add_to_scripts_gallery_lib",
-      "source": "n23",
-      "target": "n22",
-      "points": [
-        {
-          "x": 1480,
-          "y": 66
-        },
-        {
-          "x": 1480,
-          "y": 76
-        },
-        {
-          "x": 1361,
-          "y": 76
-        },
-        {
-          "x": 1361,
-          "y": 136
-        }
-      ]
-    },
-    {
-      "id": "e2",
-      "ref": "PhysicalModel::call_scripts_gallery_build_galleryBuild_to_scripts_gallery_lib_esc",
-      "source": "n21",
-      "target": "n22"
-    },
-    {
-      "id": "e3",
-      "ref": "PhysicalModel::call_scripts_gallery_build_galleryBuild_to_scripts_gallery_lib_parseScores",
-      "source": "n21",
-      "target": "n22"
-    },
-    {
-      "id": "e4",
-      "ref": "PhysicalModel::call_scripts_gallery_build_galleryBuild_to_scripts_gallery_lib_renderMarkdown",
-      "source": "n21",
-      "target": "n22"
-    },
-    {
-      "id": "e5",
-      "ref": "PhysicalModel::call_scripts_gallery_build_galleryBuild_to_scripts_gallery_lib_walk",
-      "source": "n21",
-      "target": "n22"
-    },
-    {
-      "id": "e6",
-      "ref": "PhysicalModel::call_scripts_gallery_build_galleryBuild_to_scripts_gallery_lib_writeText",
-      "source": "n21",
-      "target": "n22"
-    },
-    {
-      "id": "e7",
-      "ref": "PhysicalModel::call_scripts_gallery_lib_galleryAdd_to_scripts_gallery_lib_imageLinks",
-      "source": "n22",
-      "target": "n22"
-    },
-    {
-      "id": "e8",
-      "ref": "PhysicalModel::call_scripts_gallery_lib_galleryAdd_to_scripts_gallery_lib_walk",
-      "source": "n22",
-      "target": "n22"
-    },
-    {
-      "id": "e9",
-      "ref": "PhysicalModel::call_scripts_gallery_lib_renderMarkdown_to_scripts_gallery_lib_esc",
-      "source": "n22",
-      "target": "n22"
-    }
-  ],
+  "edges": [],
   "style": {
     "layoutDirection": "down"
   }

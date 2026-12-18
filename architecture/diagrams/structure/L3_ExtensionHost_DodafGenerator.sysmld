@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorComponents::DodafGenerator",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorComponents::DodafGenerator",
+      "x": 20,
+      "y": 20,
+      "w": 1725,
+      "h": 562
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafCommandFlow",
+      "x": 84,
+      "y": 172,
+      "w": 415,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafTools",
+      "x": 30,
+      "y": 106,
+      "w": 289,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafCommands",
+      "x": 339,
+      "y": 106,
+      "w": 399,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafPlanner",
+      "x": 135,
+      "y": 506,
+      "w": 331,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafTableBuilder",
+      "x": 753,
+      "y": 475,
+      "w": 387,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafDocumentWriter",
+      "x": 70,
+      "y": 337,
+      "w": 429,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafLibrary",
+      "x": 1370,
+      "y": 479,
+      "w": 325,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e15",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafCommandFlowToDodafDocumentWriter",
+      "source": "n10",
+      "target": "n8"
+    },
+    {
+      "id": "e16",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafCommandFlowToDodafLibrary",
+      "source": "n10",
+      "target": "n9"
+    },
+    {
+      "id": "e17",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafDocumentWriterToDodafLibrary",
+      "source": "n8",
+      "target": "n9"
+    },
+    {
+      "id": "e18",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafDocumentWriterToDodafPlanner",
+      "source": "n8",
+      "target": "n6"
+    },
+    {
+      "id": "e19",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafDocumentWriterToDodafTableBuilder",
+      "source": "n8",
+      "target": "n7"
+    },
+    {
+      "id": "e20",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafPlannerToDodafLibrary",
+      "source": "n6",
+      "target": "n9"
+    },
+    {
+      "id": "e21",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafTableBuilderToDodafLibrary",
+      "source": "n7",
+      "target": "n9"
+    },
+    {
+      "id": "e22",
+      "ref": "SysMLEditorComponents::DodafGenerator::dodafPlannerToDodafTableBuilder",
+      "source": "n6",
+      "target": "n7"
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

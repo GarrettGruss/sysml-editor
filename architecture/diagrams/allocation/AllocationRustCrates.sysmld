@@ -1,97 +1,216 @@
 {
   "version": 1,
   "kind": "general",
-  "root": "SysMLEditorComponents::SysmlCore",
+  "root": "PhysicalModel",
   "sources": [
+    "logical/structure/cli.sysml",
+    "logical/structure/language-server.sysml",
     "logical/structure/system.sysml",
     "physical/model.sysml"
   ],
   "nodes": [
     {
-      "id": "n1",
-      "ref": "SysMLEditorComponents::SysmlCore",
-      "x": 20,
+      "id": "n15",
+      "ref": "SysMLEditorComponents::WorkspaceHub",
+      "x": 1094,
       "y": 20,
-      "w": 247,
-      "h": 336
-    },
-    {
-      "id": "n2",
-      "ref": "SysMLEditorComponents::LanguageServer",
-      "x": 307,
-      "y": 20,
-      "w": 255,
-      "h": 272
-    },
-    {
-      "id": "n3",
-      "ref": "SysMLEditorComponents::Cli",
-      "x": 602,
-      "y": 20,
-      "w": 330,
-      "h": 368
-    },
-    {
-      "id": "n4",
-      "ref": "SysMLEditorComponents::PhysicalModeler",
-      "x": 20,
-      "y": 428,
-      "w": 254,
+      "w": 231,
       "h": 256
     },
     {
-      "id": "n5",
-      "ref": "PhysicalModel::crates__sysml_core",
-      "x": 314,
-      "y": 428,
-      "w": 135,
+      "id": "n16",
+      "ref": "StructureCli::CommandDispatcher",
+      "x": 20,
+      "y": 499,
+      "w": 243,
+      "h": 256
+    },
+    {
+      "id": "n17",
+      "ref": "StructureCli::ArgumentParser",
+      "x": 1120,
+      "y": 499,
+      "w": 255,
+      "h": 320
+    },
+    {
+      "id": "n18",
+      "ref": "StructureCli::ServerDiscovery",
+      "x": 837,
+      "y": 20,
+      "w": 237,
+      "h": 208
+    },
+    {
+      "id": "n19",
+      "ref": "StructureCli::HelpRenderer",
+      "x": 297,
+      "y": 20,
+      "w": 243,
+      "h": 176
+    },
+    {
+      "id": "n20",
+      "ref": "StructureCli::VerbComposer",
+      "x": 558,
+      "y": 499,
+      "w": 255,
+      "h": 288
+    },
+    {
+      "id": "n21",
+      "ref": "SysMLEditorComponents::CliEnvelope",
+      "x": 283,
+      "y": 499,
+      "w": 255,
+      "h": 256
+    },
+    {
+      "id": "n22",
+      "ref": "SysMLEditorComponents::PlanService",
+      "x": 1609,
+      "y": 20,
+      "w": 257,
+      "h": 224
+    },
+    {
+      "id": "n23",
+      "ref": "StructureLanguageServer::SocketListener",
+      "x": 560,
+      "y": 20,
+      "w": 257,
+      "h": 176
+    },
+    {
+      "id": "n24",
+      "ref": "StructureCli::HeadlessModel",
+      "x": 1345,
+      "y": 20,
+      "w": 244,
+      "h": 240
+    },
+    {
+      "id": "n25",
+      "ref": "SysMLEditorComponents::LspRouter",
+      "x": 833,
+      "y": 499,
+      "w": 267,
+      "h": 320
+    },
+    {
+      "id": "n26",
+      "ref": "StructureLanguageServer::WindowsPipeTransport",
+      "x": 20,
+      "y": 20,
+      "w": 257,
+      "h": 138
+    },
+    {
+      "id": "n27",
+      "ref": "PhysicalModel::crates__sysml_ls__hub",
+      "x": 1132,
+      "y": 433,
+      "w": 155,
       "h": 46
     },
     {
-      "id": "n6",
-      "ref": "PhysicalModel::crates__sysml_ls",
-      "x": 338,
-      "y": 514,
-      "w": 120,
+      "id": "n28",
+      "ref": "PhysicalModel::crates__sysml_cli__commands",
+      "x": 42,
+      "y": 912,
+      "w": 200,
       "h": 46
     },
     {
-      "id": "n7",
+      "id": "n29",
+      "ref": "PhysicalModel::crates__sysml_cli__args",
+      "x": 1124,
+      "y": 976,
+      "w": 162,
+      "h": 46
+    },
+    {
+      "id": "n30",
       "ref": "PhysicalModel::crates__sysml_cli",
-      "x": 314,
-      "y": 624,
+      "x": 1326,
+      "y": 976,
       "w": 123,
       "h": 46
     },
     {
-      "id": "n8",
-      "ref": "PhysicalModel::crates__sysml_physical",
-      "x": 477,
-      "y": 624,
+      "id": "n31",
+      "ref": "PhysicalModel::crates__sysml_cli__discovery",
+      "x": 859,
+      "y": 385,
+      "w": 193,
+      "h": 46
+    },
+    {
+      "id": "n32",
+      "ref": "PhysicalModel::crates__sysml_cli__help",
+      "x": 338,
+      "y": 353,
+      "w": 161,
+      "h": 46
+    },
+    {
+      "id": "n33",
+      "ref": "PhysicalModel::crates__sysml_cli__verbs",
+      "x": 601,
+      "y": 944,
+      "w": 169,
+      "h": 46
+    },
+    {
+      "id": "n34",
+      "ref": "PhysicalModel::crates__sysml_cli__envelope",
+      "x": 316,
+      "y": 912,
+      "w": 189,
+      "h": 46
+    },
+    {
+      "id": "n35",
+      "ref": "PhysicalModel::crates__sysml_ls__plan",
+      "x": 1659,
+      "y": 401,
       "w": 158,
+      "h": 46
+    },
+    {
+      "id": "n36",
+      "ref": "PhysicalModel::crates__sysml_ls__socket",
+      "x": 603,
+      "y": 353,
+      "w": 171,
+      "h": 46
+    },
+    {
+      "id": "n37",
+      "ref": "PhysicalModel::crates__sysml_cli__headless",
+      "x": 1373,
+      "y": 417,
+      "w": 188,
+      "h": 46
+    },
+    {
+      "id": "n38",
+      "ref": "PhysicalModel::crates__sysml_ls",
+      "x": 907,
+      "y": 976,
+      "w": 120,
+      "h": 46
+    },
+    {
+      "id": "n39",
+      "ref": "PhysicalModel::crates__sysml_ls__winpipe",
+      "x": 60,
+      "y": 315,
+      "w": 178,
       "h": 46
     }
   ],
-  "edges": [
-    {
-      "id": "e1",
-      "ref": "PhysicalModel::call_crates__sysml_ls_run_stdio_to_crates__sysml_ls_run_stdio_with",
-      "source": "n6",
-      "target": "n6"
-    },
-    {
-      "id": "e2",
-      "ref": "PhysicalModel::call_crates__sysml_ls_run_stdio_with_to_crates__sysml_ls_run_with",
-      "source": "n6",
-      "target": "n6"
-    },
-    {
-      "id": "e3",
-      "ref": "PhysicalModel::call_crates__sysml_ls_run_to_crates__sysml_ls_run_with",
-      "source": "n6",
-      "target": "n6"
-    }
-  ],
+  "edges": [],
   "style": {
     "layoutDirection": "down"
   }

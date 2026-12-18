@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysMLEditorSystemContext::SysMLEditorContext",
+  "sources": [
+    "logical/context.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext",
+      "x": 20,
+      "y": 20,
+      "w": 857,
+      "h": 404
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::editor",
+      "x": 303,
+      "y": 242,
+      "w": 138,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::modeler",
+      "x": 320,
+      "y": 156,
+      "w": 124,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::aiAgent",
+      "x": 30,
+      "y": 90,
+      "w": 109,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::ci",
+      "x": 30,
+      "y": 250,
+      "w": 99,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::maintainer",
+      "x": 292,
+      "y": 348,
+      "w": 152,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::vscode",
+      "x": 643,
+      "y": 164,
+      "w": 117,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::workspace",
+      "x": 643,
+      "y": 262,
+      "w": 184,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::github",
+      "x": 643,
+      "y": 348,
+      "w": 108,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::modelerToVsCode",
+      "source": "n3",
+      "target": "n7",
+      "points": [
+        {
+          "x": 464,
+          "y": 199
+        },
+        {
+          "x": 663,
+          "y": 199
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::sysMLEditorToVsCode",
+      "source": "n2",
+      "target": "n7",
+      "points": [
+        {
+          "x": 461,
+          "y": 274
+        },
+        {
+          "x": 653,
+          "y": 274
+        },
+        {
+          "x": 653,
+          "y": 214
+        },
+        {
+          "x": 663,
+          "y": 214
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::ciPipelineToSysMLEditor",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 149,
+          "y": 285
+        },
+        {
+          "x": 323,
+          "y": 285
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::sysMLEditorToWorkspaceFiles",
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 461,
+          "y": 285
+        },
+        {
+          "x": 484,
+          "y": 285
+        },
+        {
+          "x": 484,
+          "y": 305
+        },
+        {
+          "x": 663,
+          "y": 305
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::sysMLEditorToGitHub",
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 461,
+          "y": 297
+        },
+        {
+          "x": 474,
+          "y": 297
+        },
+        {
+          "x": 474,
+          "y": 336
+        },
+        {
+          "x": 653,
+          "y": 336
+        },
+        {
+          "x": 653,
+          "y": 379
+        },
+        {
+          "x": 663,
+          "y": 379
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::ciPipelineToGitHub",
+      "source": "n5",
+      "target": "n9",
+      "points": [
+        {
+          "x": 149,
+          "y": 300
+        },
+        {
+          "x": 159,
+          "y": 300
+        },
+        {
+          "x": 159,
+          "y": 454
+        },
+        {
+          "x": 653,
+          "y": 454
+        },
+        {
+          "x": 653,
+          "y": 402
+        },
+        {
+          "x": 663,
+          "y": 402
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "SysMLEditorSystemContext::SysMLEditorContext::maintainerToGitHub",
+      "source": "n6",
+      "target": "n9",
+      "points": [
+        {
+          "x": 464,
+          "y": 391
+        },
+        {
+          "x": 663,
+          "y": 391
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

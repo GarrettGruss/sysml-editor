@@ -1,566 +1,142 @@
 {
   "version": 1,
   "kind": "general",
-  "root": "SysMLEditorComponents::McpIntegration",
+  "root": "PhysicalModel",
   "sources": [
     "logical/structure/mcp.sysml",
-    "logical/structure/system.sysml",
     "physical/model.sysml"
   ],
   "nodes": [
     {
-      "id": "n1",
-      "ref": "SysMLEditorComponents::McpIntegration",
-      "x": 183,
-      "y": 524,
-      "w": 243,
-      "h": 186
-    },
-    {
-      "id": "n10",
-      "ref": "StructureMcp::BridgeProcess",
-      "x": 1204,
-      "y": 1296,
-      "w": 255,
-      "h": 176
-    },
-    {
       "id": "n11",
       "ref": "StructureMcp::ChannelPlanner",
-      "x": 1499,
-      "y": 1296,
+      "x": 413,
+      "y": 499,
       "w": 255,
-      "h": 176
+      "h": 208
     },
     {
       "id": "n12",
-      "ref": "StructureMcp::AgentIntegrationAdapter",
-      "x": 1794,
-      "y": 1296,
-      "w": 252,
-      "h": 176
+      "ref": "StructureMcp::BridgeProcess",
+      "x": 20,
+      "y": 499,
+      "w": 255,
+      "h": 192
     },
     {
       "id": "n13",
-      "ref": "PhysicalModel::src_mcp_server",
-      "x": 510,
-      "y": 252,
-      "w": 113,
-      "h": 46
+      "ref": "StructureMcp::McpHttpServer",
+      "x": 1118,
+      "y": 20,
+      "w": 258,
+      "h": 256
     },
     {
       "id": "n14",
-      "ref": "PhysicalModel::src_mcp_server_controller",
-      "x": 567,
-      "y": 136,
-      "w": 175,
-      "h": 46
+      "ref": "StructureMcp::McpDiscoveryFile",
+      "x": 289,
+      "y": 20,
+      "w": 260,
+      "h": 192
     },
     {
       "id": "n15",
-      "ref": "PhysicalModel::src_mcp_discovery",
-      "x": 264,
-      "y": 406,
-      "w": 133,
-      "h": 46
+      "ref": "StructureMcp::AgentIntegrationAdapter",
+      "x": 846,
+      "y": 20,
+      "w": 252,
+      "h": 240
     },
     {
       "id": "n16",
-      "ref": "PhysicalModel::src_mcp_bridge",
-      "x": 216,
+      "ref": "StructureMcp::BridgeRelay",
+      "x": 569,
       "y": 20,
-      "w": 113,
-      "h": 46
+      "w": 257,
+      "h": 208
     },
     {
       "id": "n17",
-      "ref": "PhysicalModel::src_mcp_bridge_core",
-      "x": 175,
-      "y": 252,
-      "w": 145,
-      "h": 46
+      "ref": "StructureMcp::McpServerController",
+      "x": 20,
+      "y": 20,
+      "w": 249,
+      "h": 192
     },
     {
       "id": "n18",
-      "ref": "PhysicalModel::src_mcp_bridge_main",
-      "x": 198,
-      "y": 136,
-      "w": 148,
+      "ref": "PhysicalModel::src_agent_paths",
+      "x": 359,
+      "y": 864,
+      "w": 116,
       "h": 46
     },
     {
       "id": "n19",
       "ref": "PhysicalModel::src_agent_channels",
-      "x": 386,
-      "y": 136,
+      "x": 515,
+      "y": 864,
       "w": 136,
       "h": 46
     },
     {
-      "id": "n2",
-      "ref": "SysMLEditorComponents::McpServer",
-      "x": 67,
-      "y": 867,
-      "w": 329,
-      "h": 272
-    },
-    {
       "id": "n20",
-      "ref": "PhysicalModel::src_agent_integration",
-      "x": 437,
-      "y": 20,
-      "w": 146,
+      "ref": "PhysicalModel::src_mcp_bridge_main",
+      "x": 31,
+      "y": 848,
+      "w": 148,
       "h": 46
     },
     {
       "id": "n21",
-      "ref": "PhysicalModel::src_agent_paths",
-      "x": 782,
-      "y": 136,
-      "w": 116,
+      "ref": "PhysicalModel::src_mcp_bridge",
+      "x": 219,
+      "y": 848,
+      "w": 113,
       "h": 46
     },
     {
       "id": "n22",
-      "ref": "PhysicalModel::src_agent_ui_driver",
-      "x": 20,
-      "y": 20,
-      "w": 135,
+      "ref": "PhysicalModel::src_mcp_server",
+      "x": 1191,
+      "y": 433,
+      "w": 113,
       "h": 46
     },
     {
       "id": "n23",
-      "ref": "PhysicalModel::src_skills_instructions",
-      "x": 503,
-      "y": 368,
-      "w": 151,
+      "ref": "PhysicalModel::src_mcp_discovery",
+      "x": 353,
+      "y": 369,
+      "w": 133,
       "h": 46
     },
     {
       "id": "n24",
-      "ref": "PhysicalModel::src_skills_bundle_generated",
-      "x": 695,
-      "y": 368,
-      "w": 185,
+      "ref": "PhysicalModel::src_agent_integration",
+      "x": 899,
+      "y": 417,
+      "w": 146,
       "h": 46
     },
     {
-      "id": "n3",
-      "ref": "SysMLEditorComponents::McpBridge",
-      "x": 948,
-      "y": 899,
-      "w": 263,
-      "h": 224
+      "id": "n25",
+      "ref": "PhysicalModel::src_mcp_bridge_core",
+      "x": 625,
+      "y": 385,
+      "w": 145,
+      "h": 46
     },
     {
-      "id": "n4",
-      "ref": "SysMLEditorComponents::AgentChannels",
-      "x": 1504,
-      "y": 888,
-      "w": 367,
-      "h": 240
-    },
-    {
-      "id": "n5",
-      "ref": "SysMLEditorComponents::AgentSkills",
-      "x": 1911,
-      "y": 867,
-      "w": 250,
-      "h": 138
-    },
-    {
-      "id": "n6",
-      "ref": "StructureMcp::McpHttpServer",
-      "x": 20,
-      "y": 1296,
-      "w": 258,
-      "h": 176
-    },
-    {
-      "id": "n7",
-      "ref": "StructureMcp::McpServerController",
-      "x": 318,
-      "y": 1296,
-      "w": 249,
-      "h": 138
-    },
-    {
-      "id": "n8",
-      "ref": "StructureMcp::McpDiscoveryFile",
-      "x": 607,
-      "y": 1296,
-      "w": 260,
-      "h": 176
-    },
-    {
-      "id": "n9",
-      "ref": "StructureMcp::BridgeRelay",
-      "x": 907,
-      "y": 1296,
-      "w": 257,
-      "h": 176
+      "id": "n26",
+      "ref": "PhysicalModel::src_mcp_server_controller",
+      "x": 57,
+      "y": 369,
+      "w": 175,
+      "h": 46
     }
   ],
-  "edges": [
-    {
-      "id": "e1",
-      "ref": "PhysicalModel::call_src_mcp_server_startMcpServer_to_src_mcp_server_tokenMatches",
-      "source": "n13",
-      "target": "n13"
-    },
-    {
-      "id": "e10",
-      "ref": "PhysicalModel::call_src_mcp_discovery_resolveServer_to_src_mcp_discovery_normaliseWorkspacePath",
-      "source": "n15",
-      "target": "n15"
-    },
-    {
-      "id": "e11",
-      "ref": "PhysicalModel::call_src_mcp_discovery_resolveServer_to_src_mcp_discovery_readLiveServer",
-      "source": "n15",
-      "target": "n15"
-    },
-    {
-      "id": "e12",
-      "ref": "PhysicalModel::call_src_mcp_discovery_writeAcceptanceTarget_to_src_mcp_discovery_acceptanceTargetPath",
-      "source": "n15",
-      "target": "n15"
-    },
-    {
-      "id": "e13",
-      "ref": "PhysicalModel::call_src_mcp_discovery_writeDiscoveryFile_to_src_mcp_discovery_discoveryFilePath",
-      "source": "n15",
-      "target": "n15"
-    },
-    {
-      "id": "e14",
-      "ref": "PhysicalModel::call_src_mcp_discovery_writeDiscoveryFile_to_src_mcp_discovery_isPidAlive",
-      "source": "n15",
-      "target": "n15"
-    },
-    {
-      "id": "e15",
-      "ref": "PhysicalModel::call_src_mcp_server_startMcpServer_to_src_mcp_discovery_removeDiscoveryFile",
-      "source": "n13",
-      "target": "n15",
-      "points": [
-        {
-          "x": 545,
-          "y": 298
-        },
-        {
-          "x": 545,
-          "y": 308
-        },
-        {
-          "x": 389,
-          "y": 308
-        },
-        {
-          "x": 389,
-          "y": 406
-        }
-      ]
-    },
-    {
-      "id": "e16",
-      "ref": "PhysicalModel::call_src_mcp_server_startMcpServer_to_src_mcp_discovery_writeDiscoveryFile",
-      "source": "n13",
-      "target": "n15"
-    },
-    {
-      "id": "e17",
-      "ref": "PhysicalModel::import_src_mcp_bridge_core_to_src_mcp_discovery",
-      "source": "n17",
-      "target": "n15",
-      "points": [
-        {
-          "x": 248,
-          "y": 298
-        },
-        {
-          "x": 248,
-          "y": 308
-        },
-        {
-          "x": 271,
-          "y": 308
-        },
-        {
-          "x": 271,
-          "y": 406
-        }
-      ]
-    },
-    {
-      "id": "e18",
-      "ref": "PhysicalModel::import_src_mcp_bridge_main_to_src_mcp_bridge_core",
-      "source": "n18",
-      "target": "n17",
-      "points": [
-        {
-          "x": 248,
-          "y": 182
-        },
-        {
-          "x": 248,
-          "y": 252
-        }
-      ]
-    },
-    {
-      "id": "e19",
-      "ref": "PhysicalModel::import_src_mcp_bridge_main_to_src_mcp_discovery",
-      "source": "n18",
-      "target": "n15",
-      "points": [
-        {
-          "x": 297,
-          "y": 182
-        },
-        {
-          "x": 297,
-          "y": 192
-        },
-        {
-          "x": 330,
-          "y": 192
-        },
-        {
-          "x": 330,
-          "y": 406
-        }
-      ]
-    },
-    {
-      "id": "e2",
-      "ref": "PhysicalModel::import_src_mcp_server_controller_to_src_mcp_server",
-      "source": "n14",
-      "target": "n13",
-      "points": [
-        {
-          "x": 655,
-          "y": 182
-        },
-        {
-          "x": 655,
-          "y": 192
-        },
-        {
-          "x": 602,
-          "y": 192
-        },
-        {
-          "x": 602,
-          "y": 252
-        }
-      ]
-    },
-    {
-      "id": "e20",
-      "ref": "PhysicalModel::import_src_mcp_bridge_to_src_mcp_bridge_main",
-      "source": "n16",
-      "target": "n18",
-      "points": [
-        {
-          "x": 272,
-          "y": 66
-        },
-        {
-          "x": 272,
-          "y": 136
-        }
-      ]
-    },
-    {
-      "id": "e21",
-      "ref": "PhysicalModel::call_src_mcp_bridge_main_runBridge_to_src_mcp_discovery_resolveServer",
-      "source": "n18",
-      "target": "n15"
-    },
-    {
-      "id": "e22",
-      "ref": "PhysicalModel::call_src_agent_channels_planChannels_to_src_agent_channels_parseChannels",
-      "source": "n19",
-      "target": "n19"
-    },
-    {
-      "id": "e23",
-      "ref": "PhysicalModel::import_src_agent_integration_to_src_agent_channels",
-      "source": "n20",
-      "target": "n19",
-      "points": [
-        {
-          "x": 466,
-          "y": 66
-        },
-        {
-          "x": 466,
-          "y": 136
-        }
-      ]
-    },
-    {
-      "id": "e24",
-      "ref": "PhysicalModel::import_src_agent_integration_to_src_mcp_server",
-      "source": "n20",
-      "target": "n13",
-      "points": [
-        {
-          "x": 495,
-          "y": 66
-        },
-        {
-          "x": 495,
-          "y": 96
-        },
-        {
-          "x": 556,
-          "y": 96
-        },
-        {
-          "x": 556,
-          "y": 252
-        }
-      ]
-    },
-    {
-      "id": "e25",
-      "ref": "PhysicalModel::import_src_agent_integration_to_src_mcp_server_controller",
-      "source": "n20",
-      "target": "n14",
-      "points": [
-        {
-          "x": 525,
-          "y": 66
-        },
-        {
-          "x": 525,
-          "y": 86
-        },
-        {
-          "x": 655,
-          "y": 86
-        },
-        {
-          "x": 655,
-          "y": 136
-        }
-      ]
-    },
-    {
-      "id": "e26",
-      "ref": "PhysicalModel::import_src_agent_integration_to_src_agent_paths",
-      "source": "n20",
-      "target": "n21",
-      "points": [
-        {
-          "x": 554,
-          "y": 66
-        },
-        {
-          "x": 554,
-          "y": 76
-        },
-        {
-          "x": 852,
-          "y": 76
-        },
-        {
-          "x": 852,
-          "y": 136
-        }
-      ]
-    },
-    {
-      "id": "e27",
-      "ref": "PhysicalModel::call_src_agent_paths_resolveToolPath_to_src_agent_paths_toolPathToFsPath",
-      "source": "n21",
-      "target": "n21"
-    },
-    {
-      "id": "e28",
-      "ref": "PhysicalModel::import_src_mcp_server_to_src_skills_instructions",
-      "source": "n13",
-      "target": "n23",
-      "points": [
-        {
-          "x": 579,
-          "y": 298
-        },
-        {
-          "x": 579,
-          "y": 368
-        }
-      ]
-    },
-    {
-      "id": "e29",
-      "ref": "PhysicalModel::import_src_mcp_server_to_src_skills_bundle_generated",
-      "source": "n13",
-      "target": "n24",
-      "points": [
-        {
-          "x": 613,
-          "y": 298
-        },
-        {
-          "x": 613,
-          "y": 308
-        },
-        {
-          "x": 787,
-          "y": 308
-        },
-        {
-          "x": 787,
-          "y": 368
-        }
-      ]
-    },
-    {
-      "id": "e3",
-      "ref": "PhysicalModel::import_src_mcp_server_to_src_mcp_discovery",
-      "source": "n13",
-      "target": "n15"
-    },
-    {
-      "id": "e4",
-      "ref": "PhysicalModel::call_src_mcp_discovery_clearAcceptanceTarget_to_src_mcp_discovery_acceptanceTargetPath",
-      "source": "n15",
-      "target": "n15"
-    },
-    {
-      "id": "e5",
-      "ref": "PhysicalModel::call_src_mcp_discovery_discoveryFilePath_to_src_mcp_discovery_serversDir",
-      "source": "n15",
-      "target": "n15"
-    },
-    {
-      "id": "e6",
-      "ref": "PhysicalModel::call_src_mcp_discovery_listLiveServers_to_src_mcp_discovery_isPidAlive",
-      "source": "n15",
-      "target": "n15"
-    },
-    {
-      "id": "e7",
-      "ref": "PhysicalModel::call_src_mcp_discovery_listLiveServers_to_src_mcp_discovery_serversDir",
-      "source": "n15",
-      "target": "n15"
-    },
-    {
-      "id": "e8",
-      "ref": "PhysicalModel::call_src_mcp_discovery_readLiveServer_to_src_mcp_discovery_isPidAlive",
-      "source": "n15",
-      "target": "n15"
-    },
-    {
-      "id": "e9",
-      "ref": "PhysicalModel::call_src_mcp_discovery_resolveServer_to_src_mcp_discovery_listLiveServers",
-      "source": "n15",
-      "target": "n15"
-    }
-  ],
+  "edges": [],
   "style": {
     "layoutDirection": "down"
   }
