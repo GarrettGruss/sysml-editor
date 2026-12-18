@@ -1,0 +1,50 @@
+# Design
+
+## Context
+
+v0.9.0 moves the core into Rust with a `sysml` CLI, stable `e_` element IDs and a committed `.sysml/ids.json` reconciler. This change builds on those. v0.11.0 added the project manifest `sysml.toml` (`add-project-manifest`, D150 to D173), so this change's decisions are D174 to D181.
+
+## Decisions
+
+### D174: Logical is hand-written and coarse, physical is generated
+The logical model stays at capability and component level and is written by people. The physical model is machine output only. If the physical model is wrong, the extractor is fixed; the generated file is never edited by hand and is regenerated in CI (a diff after regeneration fails the build).
+
+### D175: Code anchor metadata
+Every generated `part` and `action` carries `@CodeRef { path; symbol; language; }` from a small metadata library shipped with the tool. `path` is workspace-relative, `symbol` is the language-qualified name (for a module, the module path).
+
+### D176: Allocation lives in a separate reviewed file
+`allocate` relationships from logical functions and components to physical parts and actions are kept in their own `.sysml` file, the only hand-maintained part of the physical side. Targets are referenced by `e_` ID (through `ids.json`), not by name, so a rename does not break them.
+
+### D177: ID reuse across moves and renames
+On regeneration the extractor matches old to new elements by `@CodeRef` first, then by a content hash of the symbol and its owner. A symbol that only moved or was renamed keeps its `e_` ID and its allocations; an unmatched old symbol is reported as removed, an unmatched new symbol gets a new ID through the v0.9.0 reconciler.
+
+### D178: Drift checks are validation rules
+Run by `sysml validate` (headless, so CI can use it) and by `sysml physical check`:
+1. Every logical function is allocated (error).
+2. Every significant physical element traces to a logical element or is marked infrastructure (warning, configurable to error).
+3. An allocation to a removed symbol is an error that names the symbol and path.
+4. Optional: each logical interface has a matching physical dependency edge, and a physical edge between components with no logical interface is reported (architecture-violation check).
+
+### D179: Rust crate, CLI and agent tools only
+New crate `sysml-physical` depends on `sysml-core`; it does not change core. The CLI gains `sysml physical extract <src> --lang <lang>` and `sysml physical check`. Agent tools call the same functions. There is no TypeScript implementation and no standalone mode beyond the CLI that v0.9.0 already provides.
+
+### D180: Granularity is module level plus public entry points by default
+Configured in a `[physical]` table of the project's `sysml.toml` (manifest format and discovery: add-project-manifest D151, D152), not a standalone file: `languages`, `roots` (source roots), `include` and `exclude` globs, `infrastructure` globs, `depth` (module, public symbol, all) and the call-edge limit. Defaults keep the output reviewable. The table is optional; without it `sysml physical` needs `--lang` and a source path.
+
+### D181: Language support through tree-sitter
+Supported languages: Python, TypeScript and Rust (maintainer decision, 2026-12-10), using tree-sitter grammars behind one extractor trait, so later languages add a module only. `--lang` accepts `python`, `typescript` and `rust`.
+
+## Risks / Trade-offs
+
+- Granularity: too fine and the model is noise, too coarse and drift is missed. Mitigated by D180.
+- Call graphs from syntax alone miss dynamic dispatch; edges are best effort and labelled as such.
+- ID matching can mis-pair after large refactors; unmatched cases are reported, never guessed silently.
+
+## Resolved Questions
+
+Proposed defaults by the lead, pending maintainer review. The maintainer has not decided these.
+
+1. Parsing: tree-sitter only, no language server. Call edges are best effort and labelled as such in the output.
+2. Config: the `[physical]` table in `sysml.toml` (see D180).
+3. Generated file: `architecture/physical/` is committed; CI regenerates it and fails on a diff.
+4. Infrastructure: marked by `infrastructure` globs in `[physical]` plus an `@Infrastructure` metadata tag on the element; either marks it.
