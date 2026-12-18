@@ -29,28 +29,6 @@ package StructureToolchain {
         perform action packageTargets : PackageTargets;
     }
 
-    /* ---- TestSuites ---- */
-    #System part def UnitTests {
-        doc /* Vitest unit tests of the TypeScript modules, run on Node 22.
-            Code: the .test.ts files beside the TypeScript sources. */
-        perform action unit : RunUnitTests;
-    }
-    #System part def CargoTests {
-        doc /* Cargo tests of the four crates: unit tests in each module and the tests folders.
-            Code: the tests folder of each crate and the tests modules in the crate sources. */
-        perform action cargo : RunCargoTests;
-    }
-    #System part def IntegrationTests {
-        doc /* VS Code integration tests with test-electron against the built extension.
-            Code: test/integration/**. */
-        perform action integration : RunIntegrationTests;
-    }
-    #System part def AcceptanceHarness {
-        doc /* The acceptance harness: launches the editor host, runs a case with builder agents and grades the result into the gallery scores.
-            Code: test/acceptance/**. */
-        perform action acceptance : GradeAcceptanceCase;
-    }
-
     /* ---- ParserGate ---- */
     #System part def TsParserGate {
         doc /* Compares the TypeScript parser with the vendored ANTLR grammar and the official example models, with the DFA snapshot check.

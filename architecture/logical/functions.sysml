@@ -437,24 +437,14 @@ package SysMLEditorFunctions {
 
     /* ---- Build, test and release ---- */
     #SystemFunction action def BundleExtension {
-        doc /* Generate the parser, skills and manifest and bundle the extension, webviews, MCP bridge and binaries. Performed by ExtensionBundler; code: esbuild.mjs. */
+        doc /* Generate the parser, skills and manifest and bundle the extension, webviews, MCP bridge and binaries. Performed by ExtensionBundler; code: esbuild.mjs. Allocated by a glob to a file the physical extraction does not read yet (not TypeScript or Rust); tracked in #729, planned for v0.13.0. */
         action generate : GenerateSources;
-    }
-    #SystemFunction action def RunTestSuites {
-        doc /* Run the unit, cargo, integration and acceptance tests. Performed by TestSuites; code: the test folder, the .test.ts files and the tests modules of each crate. */
-        action unit : RunUnitTests;
-        action cargo : RunCargoTests;
-        action integration : RunIntegrationTests;
-        action acceptance : GradeAcceptanceCase;
     }
     #SystemFunction action def GateParser {
         doc /* Compare the parser with the vendored grammar and the official example models. Performed by TsParserGate; code: scripts/{parser-gate,check-dfa-snapshot,reference-dump,parser-bench}.ts. */
     }
     #SystemFunction action def RunCiChecks {
         doc /* Run the pull request checks, including the architecture model check and the drift check. Performed by PullRequestChecks; code: .github/workflows/ci.yml. */
-        action unit : RunUnitTests;
-        action cargo : RunCargoTests;
-        action integration : RunIntegrationTests;
         action parserGate : GateParser;
         action rustParserGate : GateRustParser;
         action vsix : CheckVsix;
@@ -950,26 +940,10 @@ package SysMLEditorFunctions {
         doc /* Generate the DFA snapshot, the skills bundle and the manifest contributions that the build needs (scripts/generate-dfa-snapshot.ts, generate-skills.ts, generate-manifest.ts). */
     }
     #SystemFunction action def BuildCliPackage {
-        doc /* Bundle the Node installer package of the command line (cli/build.mjs). */
+        doc /* Bundle the Node installer package of the command line (cli/build.mjs). Allocated by a glob to a file the physical extraction does not read yet (not TypeScript or Rust); tracked in #729, planned for v0.13.0. */
     }
     #SystemFunction action def PackageTargets {
         doc /* Package one VSIX per VS Code target holding one sysml binary (scripts/package-targets.ts). */
-    }
-    #SystemFunction action def RunUnitTests {
-        doc /* Run the Vitest unit tests of the TypeScript modules. */
-        out report : TestReport;
-    }
-    #SystemFunction action def RunCargoTests {
-        doc /* Run the cargo tests of the four crates, one test binary at a time. */
-        out report : TestReport;
-    }
-    #SystemFunction action def RunIntegrationTests {
-        doc /* Run the VS Code integration tests with test-electron (test/integration). */
-        out report : TestReport;
-    }
-    #SystemFunction action def GradeAcceptanceCase {
-        doc /* Launch the editor host for an acceptance case and grade its output (test/acceptance). */
-        out report : TestReport;
     }
     #SystemFunction action def GateRustParser {
         doc /* Compare the Rust parser with the TypeScript parser over the example models, with recorded gaps (scripts/parser-gate-rust.ts). */
@@ -980,7 +954,7 @@ package SysMLEditorFunctions {
         out report : TestReport;
     }
     #SystemFunction action def GuardDeployBranch {
-        doc /* Fail a pull request that targets main from a branch that is not a deploy branch (.github/workflows/deploy-branch-only.yml). */
+        doc /* Fail a pull request that targets main from a branch that is not a deploy branch (.github/workflows/deploy-branch-only.yml). Allocated by a glob to a file the physical extraction does not read yet (not TypeScript or Rust); tracked in #729, planned for v0.13.0. */
         in request : GitHubRequest;
         out response : GitHubRequest;
     }
@@ -994,7 +968,7 @@ package SysMLEditorFunctions {
         out report : TestReport;
     }
     #SystemFunction action def InstallBinary {
-        doc /* Download the release binary of the platform and verify its checksum (scripts/install.sh). */
+        doc /* Download the release binary of the platform and verify its checksum (scripts/install.sh). Allocated by a glob to a file the physical extraction does not read yet (not TypeScript or Rust); tracked in #729, planned for v0.13.0. */
         in request : GitHubRequest;
     }
     #SystemFunction action def AddGalleryRun {

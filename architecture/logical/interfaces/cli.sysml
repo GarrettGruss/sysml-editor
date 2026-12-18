@@ -521,6 +521,7 @@ package SysMLEditorCli {
 
     #System part def ServerCommands {
         doc /* server (and status), skills, mcp (and install, status). Code: crates/sysml-cli/src/server_cmd.rs, skills_cmd.rs, mcp.rs. Level 2 component of Cli. */
+        perform action mcpStdio : ServeMcpOverStdio;
         perform action server : 'sysml server';
         perform action serverStatus : 'sysml server status';
         perform action skills : 'sysml skills';

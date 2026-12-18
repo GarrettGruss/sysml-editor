@@ -65,7 +65,7 @@ Level 0 is `SysMLEditorComponents::SysMLEditor`. Its part usages are the ten sub
 | `requirementsWebview : RequirementsEditor` | `RequirementsHost` (src/requirements), `RequirementsView` (src/webview/requirements) |
 | `markdownPreview : MarkdownPreview` | `MarkdownPlugin` (src/markdown), `MarkdownWebview` (src/webview/markdown) |
 | `mcp : McpIntegration` | `McpServer` (`server`), `McpBridge` (`bridge`), `AgentChannels` (`channels`), `AgentSkills` (`skills`) |
-| `toolchain : BuildToolchain` | `Bundler`, `TestSuites`, `ParserGate`, `CiWorkflow`, `ReleaseWorkflow`, `GalleryPublisher` |
+| `toolchain : BuildToolchain` | `Bundler`, `ParserGate`, `CiWorkflow`, `ReleaseWorkflow`, `GalleryPublisher` |
 
 The doc of each component names its source folders or modules ("Code: ..."). These lists decide the allocation to code: every Rust module and every top-level folder of `src/` is covered by exactly one leaf component.
 

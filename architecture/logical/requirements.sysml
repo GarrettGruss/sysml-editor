@@ -65,7 +65,7 @@ package SysMLEditorRequirements {
         :>> rationale = "Text is the cheapest and most exact way for an agent to write a model; the check reports what is wrong.";
     }
     requirement <'ARCH-13'> fixturesReadOnly : ArchitectureRequirement {
-        doc /* The test suites shall treat the folder fixtures, which holds the official SysML v2 release and example models, as read-only test data. */
+        doc /* The parser gate shall treat the folder fixtures, which holds the official SysML v2 release and example models, as read-only test data. */
         :>> rationale = "The fixtures are the reference for the parser gate and must not drift.";
     }
     requirement <'ARCH-14'> parserGateParity : ArchitectureRequirement {
@@ -399,7 +399,7 @@ package SysMLEditorRequirements {
     satisfy physicalTraceability by SysMLEditor::physicalModeler;
     satisfy inheritedFeaturesReadOnly by SysMLEditor::core::editPlanner;
     satisfy agentsWriteTextThenCheck by SysMLEditor::core::modelChecker;
-    satisfy fixturesReadOnly by SysMLEditor::toolchain::tests;
+    satisfy fixturesReadOnly by SysMLEditor::toolchain::parserGate;
     satisfy parserGateParity by SysMLEditor::toolchain::parserGate;
     satisfy nodeAndRustToolchain by SysMLEditor::toolchain::bundler;
     satisfy deployBranchOnly by SysMLEditor::toolchain::ci;

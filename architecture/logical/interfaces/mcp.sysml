@@ -525,7 +525,7 @@ package SysMLEditorMcp {
         @AgentTool { toolName = "sysml_list_diagrams"; category = ToolCategory::diagram; }
         out diagrams : JsonValue [0..*] { doc /* Diagram files with the node ids that show the element. */ }
         out note : String { doc /* Advice or a limit that was hit, such as a result cut at a cap. */ }
-        action implementedBy : SerializeDiagram;
+        action implementedBy : ServeDiagramTools;
     }
 
     action def sysml_read_diagram {
@@ -545,7 +545,7 @@ package SysMLEditorMcp {
         out unresolved : JsonValue [0..*] { doc /* Nodes whose element no longer resolves. */ }
         out crossings : JsonValue { doc /* Line crossing count of the layout. */ }
         out image : JsonValue { doc /* The rendered image when requested. */ }
-        action implementedBy : SerializeDiagram;
+        action implementedBy : ServeDiagramTools;
     }
 
     action def sysml_create_diagram {
@@ -606,7 +606,7 @@ package SysMLEditorMcp {
         out applied : String { doc /* Whether the replace was applied (true) or only previewed. */ }
         out note : String { doc /* Advice or a limit that was hit, such as a result cut at a cap. */ }
         out diagram : JsonValue { doc /* The diagram after the change: a summary, or the full node and edge list with full true. */ }
-        action implementedBy : LayOutDiagram;
+        action implementedBy : ServeDiagramTools;
     }
 
     action def sysml_apply_diagram_aspect {

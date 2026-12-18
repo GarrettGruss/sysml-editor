@@ -28,7 +28,6 @@ package FlowRelease {
             doc /* deploy-branch-only.yml and ci.yml on the deploy pull request. */
             perform action stepChecks : RunCiChecks;
         }
-        part tests : TestSuites { perform action stepTest : RunTestSuites; }
         part bundler : Bundler { perform action stepBundle : BundleExtension; }
         part release : ReleaseWorkflow {
             doc /* release.yml: builds the binaries and the VSIX files and creates the release. */
@@ -39,8 +38,7 @@ package FlowRelease {
 
         interface maintainerGitHub : GitHubLink connect person.github to github.api;
 
-        first checks.stepChecks then tests.stepTest;
-        first tests.stepTest then bundler.stepBundle;
+        first checks.stepChecks then bundler.stepBundle;
         first bundler.stepBundle then release.stepPublish;
         first release.stepPublish then gallery.stepGallery;
 

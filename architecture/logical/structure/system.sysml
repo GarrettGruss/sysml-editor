@@ -488,9 +488,7 @@ package SysMLEditorComponents {
         part editCommands : SysMLEditorCli::EditCommands;
         part projectCommands : SysMLEditorCli::ProjectCommands;
         part physicalCommands : SysMLEditorCli::PhysicalCommands;
-        part serverCommands : SysMLEditorCli::ServerCommands {
-            perform action mcpStdio : ServeMcpOverStdio;
-        }
+        part serverCommands : SysMLEditorCli::ServerCommands;
         interface frontEndUsesCliBackend : CallLink
             connect frontEnd.call to backend.callApi;
         interface frontEndUsesCliEnvelope : CallLink
@@ -1066,16 +1064,6 @@ package SysMLEditorComponents {
         part cliPackager : StructureToolchain::CliPackager;
         part targetPackager : StructureToolchain::TargetPackager;
     }
-    #System part def TestSuites {
-        doc /* Vitest unit tests, cargo tests, VS Code integration tests (test-electron) and the acceptance cases under test/.
-            Subcomponents (level 3): UnitTests, CargoTests, IntegrationTests, AcceptanceHarness. The code is listed in each of them. */
-        perform action runTests : RunTestSuites;
-        port callApi : ~CallPort;
-        part unitTests : StructureToolchain::UnitTests;
-        part cargoTests : StructureToolchain::CargoTests;
-        part integrationTests : StructureToolchain::IntegrationTests;
-        part acceptanceHarness : StructureToolchain::AcceptanceHarness;
-    }
     #System part def ParserGate {
         doc /* Checks the parser against the vendored ANTLR grammar and the official example models, for the TypeScript and the Rust parser.
             Subcomponents (level 3): TsParserGate, RustParserGate, CoreComparison. The code is listed in each of them. */
@@ -1110,7 +1098,6 @@ package SysMLEditorComponents {
     part def BuildToolchain {
         doc /* Subsystem 10, build, test and release tooling: not shipped to users. */
         part bundler : Bundler;
-        part tests : TestSuites;
         part parserGate : ParserGate;
         part ci : CiWorkflow;
         part release : ReleaseWorkflow;
@@ -1119,14 +1106,10 @@ package SysMLEditorComponents {
             connect ci.call to bundler.callApi;
         interface ciUsesParserGate : CallLink
             connect ci.call to parserGate.callApi;
-        interface ciUsesTestSuites : CallLink
-            connect ci.call to tests.callApi;
         interface releaseUsesBundler : CallLink
             connect release.call to bundler.callApi;
         interface releaseUsesGalleryPublisher : CallLink
             connect release.call to gallery.callApi;
-        interface releaseUsesTestSuites : CallLink
-            connect release.call to tests.callApi;
     }
 
     /* ================= Level 0: the system ================= */
