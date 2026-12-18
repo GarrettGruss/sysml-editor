@@ -2,8 +2,8 @@
 
 ## A. Crate and metadata. Files: new crate `sysml-physical`, metadata library
 
-- [ ] A.1 Create crate `sysml-physical` depending on `sysml-core`; add the `CodeRef` metadata definition (D175, D179)
-- [ ] A.2 Load and validate the `[physical]` table of `sysml.toml` through the manifest loader; defaults (D180)
+- [x] A.1 Create crate `sysml-physical` depending on `sysml-core`; add the `CodeRef` metadata definition (D175, D179)
+- [x] A.2 Load and validate the `[physical]` table of `sysml.toml` through the manifest loader; defaults (D180)
 
 ## B. Extractor
 

@@ -193,7 +193,7 @@ pub fn is_valid_project_name(name: &str) -> bool {
         && cs.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '.' | '_' | '-'))
 }
 
-const TOP_KEYS: &[&str] = &["project", "scope", "dependencies", "library"];
+const TOP_KEYS: &[&str] = &["project", "scope", "dependencies", "library", "physical"];
 const PROJECT_KEYS: &[&str] = &[
     "name",
     "version",

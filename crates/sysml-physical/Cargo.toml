@@ -1,0 +1,11 @@
+[package]
+name = "sysml-physical"
+description = "Generated physical model from source code: CodeRef metadata, [physical] config (add-logical-physical-model)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sysml-core = { path = "../sysml-core" }
+toml_edit = { version = "0.22", default-features = false, features = ["parse"] }
