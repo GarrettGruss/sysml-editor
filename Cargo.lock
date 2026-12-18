@@ -1434,6 +1434,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "sysml-physical"
+version = "0.11.0"
+dependencies = [
+ "sysml-core",
+ "toml_edit",
+]
+
+[[package]]
 name = "termtree"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

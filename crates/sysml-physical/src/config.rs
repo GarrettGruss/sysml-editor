@@ -1,0 +1,340 @@
+//! The `[physical]` table of `sysml.toml` (D180). Unknown keys warn with the manifest's
+//! `manifest-unknown-key` code; bad values are `physical-value` errors.
+
+use sysml_core::manifest::{parse_manifest, CODE_UNKNOWN_KEY};
+use sysml_core::{Diagnostic, Position, Severity};
+use toml_edit::{ImDocument, Item};
+
+pub const CODE_PHYSICAL_VALUE: &str = "physical-value";
+
+const KEYS: &[&str] = &[
+    "languages",
+    "roots",
+    "include",
+    "exclude",
+    "infrastructure",
+    "depth",
+    "call-edge-limit",
+];
+const LANGUAGES: &[&str] = &["python", "typescript", "rust"];
+
+/// Granularity of the extracted model (D180).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Depth {
+    Module,
+    /// Modules plus public entry points (default).
+    Public,
+    All,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PhysicalConfig {
+    /// Empty means: use `--lang`.
+    pub languages: Vec<String>,
+    pub roots: Vec<String>,
+    pub include: Vec<String>,
+    pub exclude: Vec<String>,
+    pub infrastructure: Vec<String>,
+    pub depth: Depth,
+    /// Maximum call edges emitted per element (TBR).
+    pub call_edge_limit: u32,
+}
+
+impl Default for PhysicalConfig {
+    fn default() -> Self {
+        PhysicalConfig {
+            languages: Vec::new(),
+            roots: vec![".".to_string()],
+            include: vec!["**/*".to_string()],
+            exclude: [
+                "**/node_modules/**",
+                "**/target/**",
+                "**/.git/**",
+                "**/dist/**",
+            ]
+            .map(String::from)
+            .to_vec(),
+            infrastructure: Vec::new(),
+            depth: Depth::Public,
+            call_edge_limit: 20,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PhysicalParse {
+    /// `None` when the manifest has no `[physical]` table (the table is optional) or a value is
+    /// invalid.
+    pub config: Option<PhysicalConfig>,
+    /// Manifest diagnostics plus the `[physical]` ones.
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+fn pos(text: &str, off: usize) -> Position {
+    let off = off.min(text.len());
+    let before = &text[..off];
+    let line = before.matches('\n').count();
+    let start = before.rfind('\n').map_or(0, |i| i + 1);
+    let character = text[start..off].chars().map(|c| c.len_utf16() as u32).sum();
+    Position {
+        line: line as u32,
+        character,
+    }
+}
+
+fn diag(
+    text: &str,
+    span: Option<std::ops::Range<usize>>,
+    sev: Severity,
+    code: &str,
+    msg: String,
+) -> Diagnostic {
+    let s = span.unwrap_or(0..0);
+    Diagnostic {
+        start: pos(text, s.start),
+        end: pos(text, s.end),
+        severity: sev,
+        code: code.to_string(),
+        message: msg,
+    }
+}
+
+/// Parse the manifest text and its `[physical]` table.
+pub fn parse_physical(text: &str) -> PhysicalParse {
+    let mut diagnostics = parse_manifest(text).diagnostics;
+    let Ok(doc) = ImDocument::parse(text) else {
+        return PhysicalParse {
+            config: None,
+            diagnostics,
+        };
+    };
+    let Some(item) = doc.as_table().get("physical") else {
+        return PhysicalParse {
+            config: None,
+            diagnostics,
+        };
+    };
+    let Some(t) = item.as_table_like() else {
+        diagnostics.push(diag(
+            text,
+            item.span(),
+            Severity::Error,
+            CODE_PHYSICAL_VALUE,
+            "[physical] must be a table".into(),
+        ));
+        return PhysicalParse {
+            config: None,
+            diagnostics,
+        };
+    };
+    let mut errs = Vec::new();
+    let mut cfg = PhysicalConfig::default();
+    for (k, _) in t.iter() {
+        if !KEYS.contains(&k) {
+            let span = t.key(k).and_then(|key| key.span());
+            diagnostics.push(diag(
+                text,
+                span,
+                Severity::Warning,
+                CODE_UNKNOWN_KEY,
+                format!("unknown key `{k}` in [physical]"),
+            ));
+        }
+    }
+    let list = |key: &str, errs: &mut Vec<Diagnostic>| -> Option<Vec<String>> {
+        let item = t.get(key)?;
+        let bad = |errs: &mut Vec<Diagnostic>, span| {
+            errs.push(diag(
+                text,
+                span,
+                Severity::Error,
+                CODE_PHYSICAL_VALUE,
+                format!("`{key}` in [physical] must be an array of strings"),
+            ));
+        };
+        let Some(arr) = item.as_array() else {
+            bad(errs, item.span());
+            return None;
+        };
+        let mut out = Vec::new();
+        for v in arr.iter() {
+            match v.as_str() {
+                Some(s) => out.push(s.to_string()),
+                None => {
+                    bad(errs, v.span());
+                    return None;
+                }
+            }
+        }
+        Some(out)
+    };
+    if let Some(v) = list("languages", &mut errs) {
+        let span = t.get("languages").and_then(Item::span);
+        for l in &v {
+            if !LANGUAGES.contains(&l.as_str()) {
+                errs.push(diag(
+                    text,
+                    span.clone(),
+                    Severity::Error,
+                    CODE_PHYSICAL_VALUE,
+                    format!("unsupported language `{l}`: use python, typescript or rust"),
+                ));
+            }
+        }
+        cfg.languages = v;
+    }
+    if let Some(v) = list("roots", &mut errs) {
+        if v.is_empty() {
+            errs.push(diag(
+                text,
+                t.get("roots").and_then(Item::span),
+                Severity::Error,
+                CODE_PHYSICAL_VALUE,
+                "`roots` in [physical] must not be empty".into(),
+            ));
+        } else {
+            cfg.roots = v;
+        }
+    }
+    if let Some(v) = list("include", &mut errs) {
+        cfg.include = v;
+    }
+    if let Some(v) = list("exclude", &mut errs) {
+        cfg.exclude = v;
+    }
+    if let Some(v) = list("infrastructure", &mut errs) {
+        cfg.infrastructure = v;
+    }
+    if let Some(item) = t.get("depth") {
+        match item.as_str() {
+            Some("module") => cfg.depth = Depth::Module,
+            Some("public") => cfg.depth = Depth::Public,
+            Some("all") => cfg.depth = Depth::All,
+            _ => errs.push(diag(
+                text,
+                item.span(),
+                Severity::Error,
+                CODE_PHYSICAL_VALUE,
+                "`depth` in [physical] must be \"module\", \"public\" or \"all\"".into(),
+            )),
+        }
+    }
+    if let Some(item) = t.get("call-edge-limit") {
+        match item.as_integer().and_then(|n| u32::try_from(n).ok()) {
+            Some(n) => cfg.call_edge_limit = n,
+            None => errs.push(diag(
+                text,
+                item.span(),
+                Severity::Error,
+                CODE_PHYSICAL_VALUE,
+                "`call-edge-limit` in [physical] must be a non-negative integer".into(),
+            )),
+        }
+    }
+    let ok = errs.is_empty();
+    diagnostics.extend(errs);
+    PhysicalParse {
+        config: ok.then_some(cfg),
+        diagnostics,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const BASE: &str = "[project]\nname = \"p\"\nversion = \"1.0.0\"\n";
+
+    fn parse(extra: &str) -> PhysicalParse {
+        parse_physical(&format!("{BASE}{extra}"))
+    }
+    fn count(p: &PhysicalParse, sev: Severity) -> usize {
+        p.diagnostics.iter().filter(|d| d.severity == sev).count()
+    }
+
+    #[test]
+    fn absent_table_gives_no_config_and_no_diagnostics() {
+        let p = parse("");
+        assert!(p.config.is_none());
+        assert!(p.diagnostics.is_empty());
+    }
+
+    #[test]
+    fn empty_table_gives_defaults() {
+        let p = parse("[physical]\n");
+        assert_eq!(p.config, Some(PhysicalConfig::default()));
+        assert!(p.diagnostics.is_empty());
+        let c = p.config.unwrap();
+        assert_eq!(c.depth, Depth::Public);
+        assert_eq!(c.roots, vec!["."]);
+    }
+
+    #[test]
+    fn parses_all_keys() {
+        let p = parse(
+            "[physical]\nlanguages = [\"python\", \"rust\"]\nroots = [\"src\"]\ninclude = [\"src/**\"]\nexclude = [\"**/test/**\"]\ninfrastructure = [\"**/util/**\"]\ndepth = \"all\"\ncall-edge-limit = 5\n",
+        );
+        assert!(p.diagnostics.is_empty(), "{:?}", p.diagnostics);
+        let c = p.config.unwrap();
+        assert_eq!(c.languages, vec!["python", "rust"]);
+        assert_eq!(c.roots, vec!["src"]);
+        assert_eq!(c.include, vec!["src/**"]);
+        assert_eq!(c.exclude, vec!["**/test/**"]);
+        assert_eq!(c.infrastructure, vec!["**/util/**"]);
+        assert_eq!(c.depth, Depth::All);
+        assert_eq!(c.call_edge_limit, 5);
+    }
+
+    #[test]
+    fn unknown_key_warns_with_manifest_code() {
+        let p = parse("[physical]\nbogus = 1\n");
+        assert!(p.config.is_some());
+        assert_eq!(count(&p, Severity::Warning), 1);
+        let d = &p.diagnostics[0];
+        assert_eq!(d.code, CODE_UNKNOWN_KEY);
+        assert_eq!(d.start.line, 4);
+    }
+
+    #[test]
+    fn physical_is_not_an_unknown_top_level_key() {
+        let p = parse("[physical]\ndepth = \"module\"\n");
+        assert!(p.diagnostics.is_empty());
+    }
+
+    #[test]
+    fn bad_values_are_errors() {
+        for extra in [
+            "[physical]\ndepth = \"deep\"\n",
+            "[physical]\ndepth = 3\n",
+            "[physical]\nlanguages = [\"cobol\"]\n",
+            "[physical]\nlanguages = \"python\"\n",
+            "[physical]\nroots = []\n",
+            "[physical]\ninclude = [1]\n",
+            "[physical]\ncall-edge-limit = -1\n",
+            "[physical]\ncall-edge-limit = \"x\"\n",
+        ] {
+            let p = parse(extra);
+            assert!(p.config.is_none(), "{extra}");
+            assert!(
+                p.diagnostics
+                    .iter()
+                    .any(|d| d.severity == Severity::Error && d.code == CODE_PHYSICAL_VALUE),
+                "{extra}"
+            );
+        }
+    }
+
+    #[test]
+    fn non_table_physical_is_an_error() {
+        let p = parse_physical(&format!("physical = 1\n{BASE}"));
+        assert!(p.config.is_none());
+        assert_eq!(count(&p, Severity::Error), 1);
+    }
+
+    #[test]
+    fn invalid_toml_gives_manifest_error_only() {
+        let p = parse_physical("[physical\n");
+        assert!(p.config.is_none());
+        assert_eq!(p.diagnostics[0].code, "manifest-parse");
+    }
+}
