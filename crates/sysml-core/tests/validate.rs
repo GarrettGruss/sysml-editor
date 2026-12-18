@@ -303,3 +303,19 @@ fn unresolved_relationship_ends_warn_per_kind() {
         assert!(m[0].contains(name), "{s}: {m:?}");
     }
 }
+
+#[test]
+fn names_that_only_look_like_keywords_are_not_flagged() {
+    // A name starting with `references` is a name, not the `references` keyword; a payload
+    // name followed by a trigger (`accept sig after ...`) declares the payload.
+    let src = "package P {
+  package Q { action referencesAfterDelete; action caller; }
+  dependency d from Q::caller to Q::referencesAfterDelete;
+  action a { first start; then accept sig after 10[SI::s]; }
+}";
+    let m: Vec<_> = diagnostics(src)
+        .into_iter()
+        .filter(|d| d.code == "unresolved-name")
+        .collect();
+    assert!(m.is_empty(), "{m:?}");
+}

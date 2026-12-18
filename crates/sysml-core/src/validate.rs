@@ -261,7 +261,19 @@ impl Validator<'_> {
                 }
             }
             for t in &e.payload_types {
-                self.check(id, t, "payload type", scope, start, end, out);
+                // `accept sig after 10[s];` declares a payload named `sig` (a name followed
+                // by a trigger), it does not type the payload by `sig`.
+                let src = &self.text[e.span.start..e.span.end];
+                let named_trigger = find_token(src, t, 0, src.len()).is_some_and(|i| {
+                    let rest = src[i + t.len()..].trim_start();
+                    ["after", "at", "when"].iter().any(|k| {
+                        rest.strip_prefix(k)
+                            .is_some_and(|r| !is_word(r.as_bytes().first()))
+                    })
+                });
+                if !named_trigger {
+                    self.check(id, t, "payload type", scope, start, end, out);
+                }
             }
             for r in &e.references {
                 self.check_chain(id, r, "reference", scope, out);
@@ -292,11 +304,16 @@ impl Validator<'_> {
             t = t[i + 3..].trim();
         }
         // `bead references t.bead` (the CST text has no spaces): the reference is the right side.
-        if let Some(i) = t.find("references") {
-            t = &t[i + "references".len()..];
+        // Only when the source has `references` as a keyword: a name such as
+        // `referencesAfterDelete` must stay whole.
+        let e = self.el(id);
+        let src = &self.text[e.span.start..e.span.end];
+        if find_token(src, "references", 0, src.len()).is_some() {
+            if let Some(i) = t.find("references") {
+                t = &t[i + "references".len()..];
+            }
         }
         let Some(segs) = split_chain(t) else { return };
-        let e = self.el(id);
         let base = self.text[e.span.start..e.span.end]
             .find(text.trim())
             .map_or(e.span.start, |i| e.span.start + i);

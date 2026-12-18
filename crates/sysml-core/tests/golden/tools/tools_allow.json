@@ -308,15 +308,5 @@
   "case": "test/fixtures/structure-basic sysml_set_element_properties {\"element\":\"Ports::Drivetrain::motor\",\"multiplicity\":\"3\",\"type\":\"Mobility::Vehicle\"}",
   "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
   "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml sysml_validate {\"file\":\"fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml\"}",
-  "reason": "Rust checks relationship ends and payload types for unresolved names (`accept sig` names nothing); the TypeScript validator only checks typings",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml sysml_validate {}",
-  "reason": "Rust checks relationship ends and payload types for unresolved names (`accept sig` names nothing); the TypeScript validator only checks typings",
-  "side": "rust"
  }
 ]
