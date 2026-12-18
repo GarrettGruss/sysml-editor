@@ -99,6 +99,29 @@ fn diag(
     }
 }
 
+/// True when a configured root is absolute or climbs out of the project directory with `..`
+/// (checked lexically; symlinks are not followed).
+pub fn root_escapes(root: &str) -> bool {
+    let p = std::path::Path::new(root);
+    if p.is_absolute() || root.starts_with('/') || root.starts_with('\\') {
+        return true;
+    }
+    let mut depth = 0i32;
+    for c in root.split(['/', '\\']) {
+        match c {
+            "" | "." => {}
+            ".." => {
+                depth -= 1;
+                if depth < 0 {
+                    return true;
+                }
+            }
+            _ => depth += 1,
+        }
+    }
+    false
+}
+
 /// Parse the manifest text and its `[physical]` table.
 pub fn parse_physical(text: &str) -> PhysicalParse {
     let mut diagnostics = parse_manifest(text).diagnostics;
@@ -193,6 +216,16 @@ pub fn parse_physical(text: &str) -> PhysicalParse {
                 "`roots` in [physical] must not be empty".into(),
             ));
         } else {
+            let span = t.get("roots").and_then(Item::span);
+            for r in v.iter().filter(|r| root_escapes(r)) {
+                errs.push(diag(
+                    text,
+                    span.clone(),
+                    Severity::Error,
+                    CODE_PHYSICAL_VALUE,
+                    format!("root `{r}` in [physical] resolves outside the project directory"),
+                ));
+            }
             cfg.roots = v;
         }
     }
@@ -309,6 +342,9 @@ mod tests {
             "[physical]\nlanguages = [\"cobol\"]\n",
             "[physical]\nlanguages = \"python\"\n",
             "[physical]\nroots = []\n",
+            "[physical]\nroots = [\"../x\"]\n",
+            "[physical]\nroots = [\"src\", \"/etc\"]\n",
+            "[physical]\nroots = [\"a/../../b\"]\n",
             "[physical]\ninclude = [1]\n",
             "[physical]\ncall-edge-limit = -1\n",
             "[physical]\ncall-edge-limit = \"x\"\n",

@@ -343,8 +343,21 @@ pub fn extract_files(
     };
     let mut seen = BTreeSet::new();
     let mut out = Vec::new();
+    let canon_root = root
+        .canonicalize()
+        .map_err(|e| format!("{}: {e}", root.display()))?;
     for r in &cfg.roots {
         let base = root.join(r);
+        let outside = crate::config::root_escapes(r)
+            || base
+                .canonicalize()
+                .is_ok_and(|c| !c.starts_with(&canon_root));
+        if outside {
+            return Err(format!(
+                "{}: root `{r}` resolves outside the project directory",
+                crate::config::CODE_PHYSICAL_VALUE
+            ));
+        }
         let walker = walkdir::WalkDir::new(&base)
             .sort_by_file_name()
             .into_iter()

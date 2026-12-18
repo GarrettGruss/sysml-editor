@@ -75,27 +75,60 @@ fn kind_of(k: &str) -> Option<PKind> {
     }
 }
 
-fn read_old(file: &str, text: &str, prev: &Sidecar, now: u64) -> Result<Vec<Old>, String> {
+/// Old elements of the previous rendering, with their IDs read straight from the sidecar:
+/// an element is looked up by (owner ID, kind, name, ordinal), as the reconciler recorded it.
+fn read_old(file: &str, text: &str, prev: &Sidecar) -> Result<Vec<Old>, String> {
     let p = parse(text);
     let tree = ElementTree::build(&p.cst);
-    let r = reconcile(
-        prev,
-        &[FileInput {
-            file,
-            tree: &tree,
-            source: text,
-        }],
-        now,
-    )?;
+    let mut by_key: BTreeMap<(Option<&str>, &str, &str, u32), &str> = BTreeMap::new();
+    for (id, en) in prev.elements.iter().filter(|(_, en)| en.file == file) {
+        by_key.insert((en.owner(), en.kind.as_str(), en.name(), en.ordinal), id);
+    }
+    let mut counts: BTreeMap<(Option<usize>, &str, &str), u32> = BTreeMap::new();
+    let mut ord = Vec::with_capacity(tree.elements.len());
+    for e in &tree.elements {
+        let c = counts
+            .entry((e.owner, e.kind.as_str(), e.name.as_deref().unwrap_or("")))
+            .or_insert(0);
+        ord.push(*c);
+        *c += 1;
+    }
+    let mut ids: Vec<Option<&str>> = vec![None; tree.elements.len()];
+    let mut order: Vec<usize> = (0..tree.elements.len()).collect();
+    let depth = |mut i: usize| {
+        let mut d = 0;
+        while let Some(o) = tree.elements[i].owner {
+            d += 1;
+            i = o;
+        }
+        d
+    };
+    order.sort_by_key(|&i| depth(i));
+    for i in order {
+        let e = &tree.elements[i];
+        let owner = match e.owner {
+            Some(o) => match ids[o] {
+                Some(id) => Some(id),
+                None => continue,
+            },
+            None => None,
+        };
+        let key = (
+            owner,
+            e.kind.as_str(),
+            e.name.as_deref().unwrap_or(""),
+            ord[i],
+        );
+        ids[i] = by_key.get(&key).copied();
+    }
     let mut out = Vec::new();
     for (i, e) in tree.elements.iter().enumerate() {
         let Some(kind) = kind_of(&e.kind) else {
             continue;
         };
-        let id = r.ids[0][i].clone();
-        if !prev.elements.contains_key(&id) {
+        let Some(id) = ids[i].map(String::from) else {
             continue;
-        }
+        };
         let body = text.get(e.span.start..e.span.end).unwrap_or("");
         let hash = body
             .find("// hash: ")
@@ -163,7 +196,7 @@ pub fn assign_ids(
     now: u64,
 ) -> Result<IdAssignment, String> {
     let olds = match old_text {
-        Some(t) => read_old(file, t, prev, now)?,
+        Some(t) => read_old(file, t, prev)?,
         None => Vec::new(),
     };
     let n = model.elements.len();
@@ -220,7 +253,7 @@ pub fn assign_ids(
                 ),
             };
             for (oi, ni) in pairs {
-                if olds[oi].hash.is_empty() && pass > 1 {
+                if pass > 1 && (olds[oi].hash.is_empty() || model.elements[ni].hash.is_empty()) {
                     continue;
                 }
                 free_old.remove(&oi);

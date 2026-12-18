@@ -73,8 +73,55 @@ pub(crate) fn norm_ws(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// Source shorter than this (ignoring whitespace and comments) is too trivial for hash-based
+/// move and rename matching (D177): an empty `__init__.py` must not inherit another's ID.
+const MIN_HASH_CHARS: usize = 12;
+
+/// Count of non-whitespace characters outside comments. `hash_comment` selects `#` comments,
+/// otherwise `//` and `/* */`.
+fn meaningful_chars(src: &str, hash_comment: bool) -> usize {
+    let b = src.as_bytes();
+    let (mut i, mut n) = (0, 0);
+    while i < b.len() {
+        let line_comment = if hash_comment {
+            b[i] == b'#'
+        } else {
+            b[i] == b'/' && b.get(i + 1) == Some(&b'/')
+        };
+        if line_comment {
+            while i < b.len() && b[i] != b'\n' {
+                i += 1;
+            }
+        } else if !hash_comment && b[i] == b'/' && b.get(i + 1) == Some(&b'*') {
+            i += 2;
+            while i < b.len() && !(b[i] == b'*' && b.get(i + 1) == Some(&b'/')) {
+                i += 1;
+            }
+            i += 2;
+        } else {
+            if !b[i].is_ascii_whitespace() {
+                n += 1;
+            }
+            i += 1;
+        }
+    }
+    n
+}
+
+/// Hash of a whole file; empty (never matched by hash) when the file is trivial.
+pub(crate) fn file_hash(source: &str, hash_comment: bool) -> String {
+    if meaningful_chars(source, hash_comment) < MIN_HASH_CHARS {
+        return String::new();
+    }
+    fnv_hex(&norm_ws(source))
+}
+
 pub(crate) fn symbol_hash(text: &str, name: &str) -> String {
-    fnv_hex(&norm_ws(&text.replacen(name, "", 1)))
+    let body = text.replacen(name, "", 1);
+    if body.chars().filter(|c| !c.is_whitespace()).count() < MIN_HASH_CHARS {
+        return String::new();
+    }
+    fnv_hex(&norm_ws(&body))
 }
 
 pub(crate) fn text<'a>(n: tree_sitter::Node, src: &'a str) -> &'a str {
