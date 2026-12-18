@@ -71,6 +71,66 @@ Options on every command: `--project DIR` (alias `--workspace`) picks the projec
 
 VS Code settings: `sysml.libraryPaths` (folders searched for library projects) and `sysml.project.ignoreManifest` (ignore `sysml.toml` and open the folder as before).
 
+### Logical–physical mapping
+
+The logical model (capabilities, functions, components) is written by people. The physical model (modules and public entry points of the code, with their dependencies) is generated from source and never edited by hand. A separate allocation file links the two, and `sysml physical check` reports drift between them.
+
+```bash
+sysml physical extract [SRC] [--lang python|typescript|rust]... [--out FILE] [--package NAME] [--check]
+sysml physical check [--strict]
+```
+
+`extract` reads the source folder with tree-sitter and writes `physical/model.sysml` (package `PhysicalModel`; change with `--out` and `--package`, `--out` is relative to the project folder). `SRC` is resolved against the project folder when `--project` is given, otherwise against the current directory; `@CodeRef` paths and the `roots` of `[physical]` are relative to it. For a project in `architecture/` over the code in the parent folder: `sysml physical extract .. --project architecture`. Every generated `part` and `action` carries `@CodeRef { path; symbol; language; }` (metadata from the bundled `Physical` library). With `--check` nothing is written and the exit code is 1 when the files would change. Regeneration keeps the `e_` ID of a symbol that only moved or was renamed (matched by `@CodeRef`, then by a content hash), and lists symbols that disappeared as removed.
+
+Optional `[physical]` table in `sysml.toml` (defaults shown):
+
+```toml
+[physical]
+languages = []                       # python, typescript, rust; empty: use --lang
+roots = ["."]                        # source roots, relative to SRC; may not leave the project
+include = ["**/*"]
+exclude = ["**/node_modules/**", "**/target/**", "**/.git/**", "**/dist/**"]
+infrastructure = []                  # globs of code that needs no logical allocation
+depth = "public"                     # "module", "public" (modules and public entry points) or "all"
+call-edge-limit = 20                 # maximum call edges emitted per element
+untraced = "warning"                 # "error" makes physical-untraced-element an error
+architecture-check = false           # true enables the two architecture rules below
+```
+
+Allocations are the only hand-maintained part of the physical side, kept in their own `.sysml` file. Each one is an `allocation` element carrying `@Allocation` (from `library package Physical`). `source` is the `e_` ID of the logical function or component, `target` the `e_` ID of the physical part or action, both from `.sysml/ids.json` (run `sysml index` once so hand-written elements have IDs). `targetPath` and `targetSymbol` are optional hints that name the target in messages if it is removed. Because IDs are used, a rename or move does not break an allocation.
+
+```sysml
+package Allocations {
+    private import Physical::*;
+    allocation a_e_3f2a_e_91bc {
+        @Allocation { source = "e_3f2a"; target = "e_91bc"; targetPath = "src/brake.py"; targetSymbol = "brake"; }
+    }
+}
+```
+
+`sysml physical check` (also part of `sysml validate` once the workspace holds a generated physical model or allocations) reports:
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `physical-unallocated-function` | error | a logical function has no allocation |
+| `physical-untraced-element` | warning (error with `untraced = "error"`) | a physical part or action is allocated to by nothing and is not infrastructure; a module counts as traced when it or one of its entry points is allocated |
+| `physical-allocation-removed` | error | an allocation targets a symbol that no longer exists (names the symbol and path) |
+| `physical-allocation-source-missing` | error | an allocation's source element no longer exists |
+| `physical-allocation-format` | error | an allocation is malformed (never guessed) |
+| `physical-interface-unrealized` | warning | architecture check: a logical interface has no matching physical dependency |
+| `physical-architecture-violation` | warning | architecture check: a physical dependency between components has no logical interface |
+
+Mark code as infrastructure with the `infrastructure` globs or an `@Infrastructure` tag on the element. Exit code 1 means errors (or, with `--strict`, any finding). The same operations are the agent tools `sysml_physical_extract` and `sysml_physical_check`.
+
+CI pattern: regenerate, fail on a diff, then check.
+
+```bash
+sysml physical extract .. --project architecture --check   # exit 1 if physical/model.sysml is stale
+sysml physical check --project architecture --strict
+```
+
+Limits: call edges come from syntax alone and are best effort (dynamic dispatch is missed; capped by `call-edge-limit`); TypeScript imports are followed only when relative; symlinks are not followed; trivial files (empty, only whitespace or comments, or under 12 non-blank characters) are not matched by hash, so they get a new ID instead of inheriting one.
+
 ## Development
 
 ```bash
