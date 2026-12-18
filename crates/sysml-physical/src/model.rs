@@ -330,7 +330,13 @@ pub fn extract_files(
     }
     let mut exts = Vec::new();
     for l in &langs {
-        let e = extractor_for(l).ok_or_else(|| format!("unsupported language `{l}`"))?;
+        let e = if l == "rust" {
+            let crates =
+                crate::extract::discover_crates(root, &cfg.roots, &|p| any_match(&cfg.exclude, p));
+            Box::new(crate::extract::RustExtractor { crates }) as Box<dyn crate::extract::Extractor>
+        } else {
+            extractor_for(l).ok_or_else(|| format!("unsupported language `{l}`"))?
+        };
         exts.push(e);
     }
     let rel = |p: &Path| -> String {
