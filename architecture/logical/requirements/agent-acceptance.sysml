@@ -13,7 +13,6 @@ package SysMLEditorRequirements {
                 doc /* The repository SHALL provide an issue template labelled `acceptance` capturing the starting input, the must-contain list, N, builder model and effort, and grader model. */
                 :>> status = SpecStatus::outOfScope;
                 @OpenSpecSource { spec = "openspec/changes/add-agent-acceptance/specs/agent-acceptance/spec.md"; title = "Acceptance case issue"; change = "add-agent-acceptance"; delta = "ADDED"; }
-                /* Status implemented (add-agent-acceptance: tasks A to C and D.2 done; only the dry run D.1 (a process step) is open); code: .github/ISSUE_TEMPLATE/acceptance.yml */
                 requirement <'ACC-01.1'> malformedCase : AcceptanceCriterion {
                     doc /* WHEN the lead reads an issue with no must-contain list THEN it comments the missing field and starts no run */
                     :>> status = SpecStatus::outOfScope;
@@ -24,7 +23,6 @@ package SysMLEditorRequirements {
                 doc /* The `sysml-acceptance` skill SHALL run N builder subagents one at a time, each in its own workspace folder with its own VS Code window, and SHALL withhold the must-contain list from builders. */
                 :>> status = SpecStatus::outOfScope;
                 @OpenSpecSource { spec = "openspec/changes/add-agent-acceptance/specs/agent-acceptance/spec.md"; title = "Isolated serialised runs"; change = "add-agent-acceptance"; delta = "ADDED"; }
-                /* Status implemented (add-agent-acceptance: tasks A to C and D.2 done; only the dry run D.1 (a process step) is open); code: .claude/skills/sysml-acceptance/SKILL.md */
                 requirement <'ACC-02.1'> twoRuns : AcceptanceCriterion {
                     doc /* WHEN N is 2 THEN the second run starts only after the first VS Code window is closed, in a different folder */
                     :>> status = SpecStatus::outOfScope;
@@ -35,7 +33,6 @@ package SysMLEditorRequirements {
                 doc /* A grader agent distinct from the builder SHALL score each run by deterministic checks, must-contain coverage queried through MCP tools, and a rubric judge. Scores SHALL be reported as information only; no automatic threshold, weight or tiebreak SHALL decide the result. */
                 :>> status = SpecStatus::outOfScope;
                 @OpenSpecSource { spec = "openspec/changes/add-agent-acceptance/specs/agent-acceptance/spec.md"; title = "Three-layer scoring"; change = "add-agent-acceptance"; delta = "ADDED"; }
-                /* Status implemented (add-agent-acceptance: tasks A to C and D.2 done; only the dry run D.1 (a process step) is open); code: test/acceptance/grade.ts, .claude/skills/sysml-acceptance/SKILL.md */
                 requirement <'ACC-03.1'> unresolvedReference : AcceptanceCriterion {
                     doc /* WHEN a run's model has an unresolved reference THEN the report shows the failed check and the run is still presented for human review */
                     :>> status = SpecStatus::outOfScope;
@@ -46,7 +43,6 @@ package SysMLEditorRequirements {
                 doc /* The system SHALL compute per-run summaries and the median, minimum and maximum across runs as a pure function. */
                 :>> status = SpecStatus::outOfScope;
                 @OpenSpecSource { spec = "openspec/changes/add-agent-acceptance/specs/agent-acceptance/spec.md"; title = "Summary statistics"; change = "add-agent-acceptance"; delta = "ADDED"; }
-                /* Status implemented (add-agent-acceptance: tasks A to C and D.2 done; only the dry run D.1 (a process step) is open); code: summarize in test/acceptance/grade.ts (median, min, max) */
                 requirement <'ACC-04.1'> threeRuns : AcceptanceCriterion {
                     doc /* WHEN three run scores are given THEN the median, minimum and maximum are returned */
                     :>> status = SpecStatus::outOfScope;
@@ -57,25 +53,22 @@ package SysMLEditorRequirements {
                 doc /* The lead SHALL post a score-table comment, commit artifacts to `acceptance/<issue>-<date>`, record the extension commit and skill versions, and ask the maintainer to review the models. Only after the maintainer records a verdict SHALL the issue be closed or bug issues filed. */
                 :>> status = SpecStatus::outOfScope;
                 @OpenSpecSource { spec = "openspec/changes/add-agent-acceptance/specs/agent-acceptance/spec.md"; title = "Publication and human review"; change = "add-agent-acceptance"; delta = "ADDED"; }
-                /* Status implemented (add-agent-acceptance: tasks A to C and D.2 done; only the dry run D.1 (a process step) is open); code: .claude/skills/sysml-acceptance/SKILL.md */
                 requirement <'ACC-05.1'> awaitingReview : AcceptanceCriterion {
                     doc /* WHEN the comment is posted THEN the issue stays open until the maintainer records a verdict */
                     :>> status = SpecStatus::outOfScope;
                 }
             }
             requirement <'ACC-06'> runsRequireVSCode : SpecRequirement {
+                /* outOfScope: a rule of the acceptance-run process (runs need VS Code); the acceptance host and launcher are test tooling, out of scope of this model */
                 doc /* Acceptance runs SHALL require VS Code with the extension; there is no standalone mode and no automated CI trigger. */
-                :>> status = SpecStatus::implemented;
+                :>> status = SpecStatus::outOfScope;
                 @OpenSpecSource { spec = "openspec/changes/add-agent-acceptance/specs/agent-acceptance/spec.md"; title = "Runs require VS Code"; change = "add-agent-acceptance"; delta = "ADDED"; }
-                /* Status implemented (add-agent-acceptance: tasks A to C and D.2 done; only the dry run D.1 (a process step) is open); code: test/acceptance/launch-host.ts, .claude/skills/sysml-acceptance/SKILL.md */
                 requirement <'ACC-06.1'> noEditor : AcceptanceCriterion {
                     doc /* WHEN no VS Code window is available for the workspace THEN the lead stops and tells the user */
-                    :>> status = SpecStatus::implemented;
+                    :>> status = SpecStatus::outOfScope;
                 }
             }
         }
         /* Satisfaction: the components whose code implements each implemented requirement. Acceptance criteria are covered through their parent requirement. */
-        /* ACC-06: only the product side of an acceptance run is in the model: src/mcp/discovery.ts (writeAcceptanceTarget, acceptanceTargetPath, clearAcceptanceTarget) points the stdio bridge at the VS Code window's MCP server, so a run needs the extension host; there is no standalone mode. The issue template, the skill, the grader and the statistics (test/acceptance, .github/ISSUE_TEMPLATE, .claude/skills) are maintainer tooling outside the model, so ACC-01 to ACC-05 have no satisfying component */
-        satisfy agentAcceptanceCapability::runsRequireVSCode by SysMLEditor::mcp::server::mcpDiscoveryFile;
     }
 }
