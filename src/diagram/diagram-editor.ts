@@ -7,6 +7,8 @@ import { badConnectIntent } from "./intent-check.js";
 import { looksLikeShorthand, relationshipKinds, stateActionOf } from "../edit/index.js";
 import { chooseKind } from "../tree/create-relationship.js";
 import { randomBytes } from "node:crypto";
+import { readFileSync, statSync } from "node:fs";
+import { sidecarResolverCache } from "./allocation-lines.js";
 import { describeWebviewMessage, logEvent, newId, noopLogger, relPath, startTimer, type Logger } from "../logger.js";
 import * as vscode from "vscode";
 import { interactionOf, isInheritedIn, isLibraryUri, type ModelReader, isStateKind, isStateNode, isSynthetic, participantName, virtualNode, type Element } from "../model/index.js";
@@ -1639,6 +1641,27 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     this.timer = setTimeout(() => { for (const d of this.docs.values()) this.rerender(d); }, REFRESH_DEBOUNCE_MS);
   }
 
+  /** `.sysml/ids.json` resolver for `@Allocation` record lines (#731), re-read when the file's mtime changes. */
+  private readonly sidecarTexts = new Map<string, { stamp: number; text: string }>();
+  private readonly sidecarFor = sidecarResolverCache((path) => {
+    try {
+      const stamp = statSync(path).mtimeMs;
+      const hit = this.sidecarTexts.get(path);
+      if (hit && hit.stamp === stamp) return hit;
+      const got = { stamp, text: readFileSync(path, "utf8") };
+      this.sidecarTexts.set(path, got);
+      return got;
+    } catch {
+      return undefined;
+    }
+  });
+
+  private idResolver(doc: SysmlDiagramDocument) {
+    if (doc.uri.scheme !== "file") return undefined;
+    const folder = vscode.workspace.getWorkspaceFolder(doc.uri);
+    return this.sidecarFor(doc.uri.fsPath, folder?.uri.fsPath, this.readIndex);
+  }
+
   private opts(doc: SysmlDiagramDocument) {
     const folder = vscode.workspace.getWorkspaceFolder(doc.uri);
     return { sourceOf: makeSourceMapper(folder?.uri.toString()), diagramUri: doc.uri.toString() };
@@ -1647,7 +1670,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** Re-resolve, write detected renames to the file, and send the view model to every ready panel. */
   private rerender(doc: SysmlDiagramDocument): void {
     for (const p of this.panels.get(doc.key) ?? []) this.syncPage(doc, p);
-    const r = refresh(doc.state, this.readIndex, this.opts(doc), this.editBlocker);
+    const r = refresh(doc.state, this.readIndex, this.opts(doc), this.editBlocker, this.idResolver(doc));
     if (!r) return;
     for (const p of this.panels.get(doc.key) ?? []) {
       if (p.modelReady) p.phases?.mark("resolved");

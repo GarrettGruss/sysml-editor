@@ -53,7 +53,7 @@ export function globMatch(pattern: string, path: string): boolean {
 /** Resolves an `e_` ID to its element. */
 export type IdResolver = (id: string) => Element | undefined;
 
-/** An ID resolver from the text of `.sysml/ids.json`: the qualified name is the names along each entry's `path`. */
+/** An ID resolver from the text of `.sysml/ids.json`: an entry's `path` is its owner's ID (if any) then its name, so the qualified name follows the owner chain. */
 export function idResolverFromSidecar(sidecarText: string, index: ModelReader): IdResolver {
   let entries: Record<string, { path: string[] }> = {};
   try {
@@ -61,14 +61,41 @@ export function idResolverFromSidecar(sidecarText: string, index: ModelReader): 
   } catch {
     return () => undefined;
   }
-  const nameOf = (id: string): string | undefined => entries[id]?.path.at(-1);
+  const qnOf = (id: string, depth = 0): string | undefined => {
+    const path = entries[id]?.path;
+    const name = path?.at(-1);
+    if (!path || !name || depth > 100) return undefined;
+    if (path.length < 2) return name;
+    const owner = qnOf(path[0]!, depth + 1);
+    return owner === undefined ? undefined : `${owner}::${name}`;
+  };
   return (id) => {
-    const e = entries[id];
-    if (!e) return undefined;
-    const names = e.path.slice(0, -1).map(nameOf);
-    const qn = [...names, e.path.at(-1)];
-    if (qn.some((n) => !n)) return undefined;
-    return index.findByQualifiedName(qn.join("::"))[0];
+    const qn = qnOf(id);
+    return qn === undefined ? undefined : index.findByQualifiedName(qn)[0];
+  };
+}
+
+/** Finds `.sysml/ids.json` in the diagram's folder or the nearest ancestor up to `stop`, and builds a resolver; re-read only when the file changes. */
+export function sidecarResolverCache(readText: (path: string) => { text: string; stamp: number } | undefined): (diagramPath: string, stop: string | undefined, index: ModelReader) => IdResolver | undefined {
+  const cache = new Map<string, { stamp: number; index: ModelReader; resolver: IdResolver }>();
+  return (diagramPath, stop, index) => {
+    let dir = diagramPath.replace(/[\\/][^\\/]*$/, "");
+    for (let i = 0; i < 50 && dir; i++) {
+      const file = `${dir}/.sysml/ids.json`;
+      const got = readText(file);
+      if (got) {
+        const hit = cache.get(file);
+        if (hit && hit.stamp === got.stamp && hit.index === index) return hit.resolver;
+        const resolver = idResolverFromSidecar(got.text, index);
+        cache.set(file, { stamp: got.stamp, index, resolver });
+        return resolver;
+      }
+      if (stop !== undefined && dir === stop) break;
+      const up = dir.replace(/[\\/][^\\/]*$/, "");
+      if (up === dir) break;
+      dir = up;
+    }
+    return undefined;
   };
 }
 

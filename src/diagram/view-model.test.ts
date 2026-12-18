@@ -483,3 +483,13 @@ package A { ${alloc} }`);
     expect(lines(rec('targetGlob = "src/**";'), ["L::Fn", "Ph::m3"])).toEqual([]);
   });
 });
+
+describe("idResolverFromSidecar (#731)", () => {
+  it("follows the whole owner chain", () => {
+    const ix = new ModelIndex();
+    ix.setDocument("file:///n.sysml", "package A { package B { part def C; } }");
+    const sc = JSON.stringify({ elements: { e_a: { path: ["A"] }, e_b: { path: ["e_a", "B"] }, e_c: { path: ["e_b", "C"] } } });
+    expect(idResolverFromSidecar(sc, ix)("e_c")?.name).toBe("C");
+    expect(idResolverFromSidecar(sc, ix)("e_x")).toBeUndefined();
+  });
+});
