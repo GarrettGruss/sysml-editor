@@ -3087,16 +3087,13 @@ package PhysicalModel {
     part src_command_events {
         // hash: dbf312f6c680d35e
         @CodeRef { path = "src/command-events.ts"; symbol = "src/command-events"; 'language' = "typescript"; }
-        @Infrastructure;
         action registerCommand {
             // hash: b25bf12361701f7f
             @CodeRef { path = "src/command-events.ts"; symbol = "src/command-events#registerCommand"; 'language' = "typescript"; }
-            @Infrastructure;
         }
         action setCommandSink {
             // hash: 32370302d1be2726
             @CodeRef { path = "src/command-events.ts"; symbol = "src/command-events#setCommandSink"; 'language' = "typescript"; }
-            @Infrastructure;
         }
     }
     part src_diagnostics_diagram_publisher {
@@ -3322,9 +3319,11 @@ package PhysicalModel {
     part src_diagram_file_gone {
         // hash: b7f2cccc76456cb3
         @CodeRef { path = "src/diagram/file-gone.ts"; symbol = "src/diagram/file-gone"; 'language' = "typescript"; }
+        @Infrastructure;
         action isFileGone {
             // hash: 83a1ca8cbc6429a1
             @CodeRef { path = "src/diagram/file-gone.ts"; symbol = "src/diagram/file-gone#isFileGone"; 'language' = "typescript"; }
+            @Infrastructure;
         }
     }
     part src_diagram_format {
@@ -6616,25 +6615,31 @@ package PhysicalModel {
     part src_ui_messages {
         // hash: be01a4db0da81cb3
         @CodeRef { path = "src/ui-messages.ts"; symbol = "src/ui-messages"; 'language' = "typescript"; }
+        @Infrastructure;
         action reportMessage {
             // hash: 1ad8c87189db992f
             @CodeRef { path = "src/ui-messages.ts"; symbol = "src/ui-messages#reportMessage"; 'language' = "typescript"; }
+            @Infrastructure;
         }
         action setMessageSink {
             // hash: bc7eaf19ba309dfa
             @CodeRef { path = "src/ui-messages.ts"; symbol = "src/ui-messages#setMessageSink"; 'language' = "typescript"; }
+            @Infrastructure;
         }
         action showError {
             // hash: ddb8541c169f6d2b
             @CodeRef { path = "src/ui-messages.ts"; symbol = "src/ui-messages#showError"; 'language' = "typescript"; }
+            @Infrastructure;
         }
         action showInfo {
             // hash: afe7feed4990c507
             @CodeRef { path = "src/ui-messages.ts"; symbol = "src/ui-messages#showInfo"; 'language' = "typescript"; }
+            @Infrastructure;
         }
         action showWarning {
             // hash: 3e9bffb281f68aaf
             @CodeRef { path = "src/ui-messages.ts"; symbol = "src/ui-messages#showWarning"; 'language' = "typescript"; }
+            @Infrastructure;
         }
     }
     part src_util {
@@ -7554,33 +7559,41 @@ package PhysicalModel {
     part src_workspace_chunked {
         // hash: 7a59c776ecd6d635
         @CodeRef { path = "src/workspace/chunked.ts"; symbol = "src/workspace/chunked"; 'language' = "typescript"; }
+        @Infrastructure;
         action inBatches {
             // hash: 26259105c9109630
             @CodeRef { path = "src/workspace/chunked.ts"; symbol = "src/workspace/chunked#inBatches"; 'language' = "typescript"; }
+            @Infrastructure;
         }
         action yieldToEventLoop {
             // hash: d3a8ebbae0d68663
             @CodeRef { path = "src/workspace/chunked.ts"; symbol = "src/workspace/chunked#yieldToEventLoop"; 'language' = "typescript"; }
+            @Infrastructure;
         }
     }
     part src_workspace_exclude {
         // hash: 1505132ceea3576f
         @CodeRef { path = "src/workspace/exclude.ts"; symbol = "src/workspace/exclude"; 'language' = "typescript"; }
+        @Infrastructure;
         action makeExcludeFilter {
             // hash: 716900af0febecc5
             @CodeRef { path = "src/workspace/exclude.ts"; symbol = "src/workspace/exclude#makeExcludeFilter"; 'language' = "typescript"; }
+            @Infrastructure;
         }
         action makeIndexFilter {
             // hash: bac00bc2c779bdac
             @CodeRef { path = "src/workspace/exclude.ts"; symbol = "src/workspace/exclude#makeIndexFilter"; 'language' = "typescript"; }
+            @Infrastructure;
         }
         action normalizeRelPath {
             // hash: c7513a26d76cfb59
             @CodeRef { path = "src/workspace/exclude.ts"; symbol = "src/workspace/exclude#normalizeRelPath"; 'language' = "typescript"; }
+            @Infrastructure;
         }
         action patternsFromObject {
             // hash: 9be28d9a3aa57369
             @CodeRef { path = "src/workspace/exclude.ts"; symbol = "src/workspace/exclude#patternsFromObject"; 'language' = "typescript"; }
+            @Infrastructure;
         }
     }
     part src_workspace_gone_file {
@@ -7610,9 +7623,11 @@ package PhysicalModel {
     part src_workspace_uri_key {
         // hash: 770e9430e0f9b559
         @CodeRef { path = "src/workspace/uri-key.ts"; symbol = "src/workspace/uri-key"; 'language' = "typescript"; }
+        @Infrastructure;
         action uriKey {
             // hash: a373733a91744ccc
             @CodeRef { path = "src/workspace/uri-key.ts"; symbol = "src/workspace/uri-key#uriKey"; 'language' = "typescript"; }
+            @Infrastructure;
         }
     }
     part src_workspace_workspace_model {

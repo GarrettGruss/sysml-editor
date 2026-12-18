@@ -14,6 +14,10 @@ package SysMLEditorRequirements {
         doc /* The core, which holds the parser, model index, edit planner, diagram serialization and tool handlers, shall not depend on VS Code or language server types, so it can be tested without them. */
         :>> rationale = "Unit tests and the CLI run without VS Code.";
     }
+    requirement physicalOutsideCore : ArchitectureRequirement {
+        doc /* The physical modeler shall be a separate crate that depends on the core, and the core shall not depend on it. */
+        :>> rationale = "Source analysis stays optional and cannot change the core (D179).";
+    }
     requirement singleRenderer : ArchitectureRequirement {
         doc /* Diagrams shall be laid out and drawn only in the webview; the extension host shall not contain a second renderer. */
         :>> rationale = "One renderer keeps the picture and the exports identical.";
@@ -49,6 +53,7 @@ package SysMLEditorRequirements {
 
     /* Which component satisfies which requirement. */
     satisfy coreIndependence by SysMLEditor::core;
+    satisfy physicalOutsideCore by SysMLEditor::physicalModeler;
     satisfy singleRenderer by SysMLEditor::extension::diagramEditor;
     satisfy webviewMessagesOnly by SysMLEditor::extension::host;
     satisfy saveEveryEdit by SysMLEditor::core::editPlanner;
@@ -56,5 +61,5 @@ package SysMLEditorRequirements {
     satisfy fullGrammar by SysMLEditor::core::parser;
     satisfy headlessTools by SysMLEditor::cli;
     satisfy checkLatency by SysMLEditor::core::modelIndex;
-    satisfy physicalTraceability by SysMLEditor::core::physicalModeler;
+    satisfy physicalTraceability by SysMLEditor::physicalModeler;
 }

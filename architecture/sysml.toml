@@ -19,11 +19,17 @@ exclude = [
   "**/*.test.ts", "**/test/**", "**/tests/**", "**/*.generated.ts",
 ]
 depth = "public"
-# Code that implements no logical function: tests, test helpers, generated or bundled text and the
-# logging and utility modules every component uses (D178 rule 2). Everything else is allocated.
+# Code that implements no logical function: tests, test helpers, generated or bundled text, and the
+# small shared helpers every component uses (logging, user messages, URI keys, glob matching, event-loop
+# slicing, file-gone check). Everything else is allocated (D178 rule 2).
 infrastructure = [
   "**/tests.rs", "**/tests_*.rs", "crates/sysml-cli/src/skills_test.rs",
   "**/test-support.ts", "**/*.setup.ts", "src/model-service/fake-host.ts",
-  "src/logger.ts", "src/util.ts", "src/command-events.ts",
+  "src/logger.ts", "src/util.ts", "src/ui-messages.ts",
+  "src/workspace/chunked.ts", "src/workspace/exclude.ts", "src/workspace/uri-key.ts",
+  "src/diagram/file-gone.ts",
   "src/skills/**",
 ]
+# A physical module or entry point that traces to no logical element fails CI instead of warning:
+# new code must be allocated or marked infrastructure.
+untraced = "error"

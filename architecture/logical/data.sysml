@@ -20,6 +20,7 @@ package SysMLEditorData {
     item def PhysicalModel { doc /* SysML text generated from source code, anchored by CodeRef metadata. */ }
     item def AllocationFile { doc /* Reviewed allocations from logical elements to physical elements, keyed by element ID. */ }
     item def WebviewMessage { doc /* A postMessage payload between the extension host and a webview. */ }
+    item def MarkdownDocument { doc /* A Markdown file that links to diagram files. */ }
     item def LspMessage { doc /* A Language Server Protocol or custom sysml/* request, response or notification. */ }
 
     /* Ports at the component boundaries. */
@@ -47,6 +48,11 @@ package SysMLEditorData {
         doc /* Reading and writing project files on disk. */
         in item content : SysmlText;
         out item edit : SysmlText;
+    }
+    port def PhysicalPort {
+        doc /* Physical model verbs: extract and check, from the command line or an agent tool. */
+        in item request : ToolCall;
+        out item report : Diagnostic;
     }
     port def ModelPort {
         doc /* In-process access to the model for callers inside one process. */
@@ -78,5 +84,9 @@ package SysMLEditorData {
     interface def ModelLink {
         end caller : ModelPort;
         end model : ~ModelPort;
+    }
+    interface def PhysicalLink {
+        end caller : PhysicalPort;
+        end modeler : ~PhysicalPort;
     }
 }

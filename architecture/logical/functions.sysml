@@ -98,6 +98,39 @@ package SysMLEditorFunctions {
         out result : ToolResult;
     }
 
+    #SystemFunction action def RouteIntentToServer {
+        doc /* Forward an intent from a webview, the tree or an agent tool to the language server and hand back the plan or tool result it answers with. */
+        in intent : EditIntent;
+        out plan : EditPlan;
+    }
+    #SystemFunction action def PublishProblems {
+        doc /* Show the problems of the model and of diagram files in the editor's Problems view. */
+        in problems : Diagnostic;
+        out shown : Diagnostic;
+    }
+    #SystemFunction action def HostDiagram {
+        doc /* Open a diagram file, exchange messages with its webview, resolve its elements against the model and keep layout and style unsaved until the user saves. */
+        in document : DiagramDocument;
+        in message : WebviewMessage;
+        out intent : EditIntent;
+    }
+    #SystemFunction action def PreviewMarkdownDiagram {
+        doc /* Show the diagrams a Markdown file links to inside the Markdown preview, without writing anything. */
+        in markdown : MarkdownDocument;
+        in model : ModelSnapshot;
+        out scene : DiagramScene;
+    }
+    #SystemFunction action def DriveEditorUi {
+        doc /* Serve the sysml_ui_* tools: run an allowlisted editor command, answer open prompts, replay diagram and requirements gestures, highlight an element and wait for the user to act. */
+        in call : ToolCall;
+        out result : ToolResult;
+    }
+    #SystemFunction action def ReportEditorContext {
+        doc /* Report what the user is looking at: the diagram selection, the tree, requirements and text selections, and which surface was used last. */
+        in call : ToolCall;
+        out result : ToolResult;
+    }
+
     /* The edit pipeline as one behaviour: every model edit is planned, applied and saved at once. */
     action def EditModel {
         in intent : EditIntent;

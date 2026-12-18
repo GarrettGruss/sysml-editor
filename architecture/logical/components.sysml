@@ -35,11 +35,6 @@ package SysMLEditorComponents {
         doc /* Project manifest, lock file, dependency resolution and project scope. */
         perform action load : LoadProject;
     }
-    #System part def PhysicalModeler {
-        doc /* Extracts the physical model from source code and checks drift against the logical model. */
-        perform action extract : ExtractPhysical;
-        perform action check : CheckDrift;
-    }
     part def SysmlCore {
         doc /* The editor-independent core library. */
         part parser : Parser;
@@ -48,8 +43,17 @@ package SysMLEditorComponents {
         part diagramSerializer : DiagramSerializer;
         part toolHandlers : ToolHandlers;
         part manifestLoader : ManifestLoader;
-        part physicalModeler : PhysicalModeler;
         port api : ModelPort;
+    }
+
+    /* ---- The physical modeler: its own crate (sysml-physical), a client of the core (D179) ---- */
+
+    #System part def PhysicalModeler {
+        doc /* Extracts the physical model from source code and checks drift against the logical model. A separate crate that depends on the core and is reached from the command line and the agent tools; the core does not depend on it. */
+        perform action extract : ExtractPhysical;
+        perform action check : CheckDrift;
+        port core : ~ModelPort;
+        port invocation : ~PhysicalPort;
     }
 
     /* ---- Processes that expose the core ---- */
@@ -65,6 +69,7 @@ package SysMLEditorComponents {
         doc /* The sysml command line: check, query, edit, project and physical verbs, headless or live. */
         perform action run : RunCommand;
         port invocation : ~CliPort;
+        port physical : PhysicalPort;
         port files : FilePort;
         port core : ~ModelPort;
     }
@@ -84,11 +89,29 @@ package SysMLEditorComponents {
     /* ---- VS Code extension: the only user interface ---- */
 
     #System part def ExtensionHost {
-        doc /* Activates the extension, owns documents, applies edit plans and forwards intents to the language server. */
-        perform action apply : ApplyEdit;
+        doc /* Activates the extension, supervises the language server connection and forwards intents of the webviews, the tree and the agent tools to it. */
+        perform action forward : RouteIntentToServer;
         port lsp : LspPort;
-        port diagramView : WebviewPort;
         port requirementsView : WebviewPort;
+    }
+    #System part def ModelHost {
+        doc /* Keeps the workspace documents in step with disk and editors, applies edit plans as one workspace edit with undo, and publishes problems. */
+        perform action apply : ApplyEdit;
+        perform action publish : PublishProblems;
+    }
+    #System part def DiagramHost {
+        doc /* Host side of the diagram editor: opens diagram files, talks to the webview and holds layout and style in memory until the user saves. */
+        perform action host : HostDiagram;
+        port diagramView : WebviewPort;
+    }
+    #System part def MarkdownPreview {
+        doc /* Shows diagrams linked from Markdown files inside the Markdown preview. Read-only. */
+        perform action preview : PreviewMarkdownDiagram;
+    }
+    #System part def UiDriver {
+        doc /* The editor-side half of the sysml_ui_* tools: runs allowlisted commands, answers prompts, records what the user did and selected, and highlights elements for the tutor. */
+        perform action drive : DriveEditorUi;
+        perform action context : ReportEditorContext;
     }
     #System part def DiagramEditor {
         doc /* Webview that lays out and draws diagrams and sends gestures to the host. Runs in a browser sandbox. */
@@ -110,8 +133,12 @@ package SysMLEditorComponents {
         perform action generate : GenerateDoDAF;
     }
     part def VsCodeExtension {
-        doc /* The extension as shipped: host, webviews, tree and generators. */
+        doc /* The extension as shipped: host, document and diagram hosts, webviews, tree, preview, UI driver and generators. */
         part host : ExtensionHost;
+        part modelHost : ModelHost;
+        part diagramHost : DiagramHost;
+        part markdownPreview : MarkdownPreview;
+        part uiDriver : UiDriver;
         part diagramEditor : DiagramEditor;
         part requirementsEditor : RequirementsEditor;
         part modelTree : ModelTree;
@@ -134,6 +161,7 @@ package SysMLEditorComponents {
     part def SysMLEditor {
         doc /* The whole product and its connections between processes. */
         part core : SysmlCore;
+        part physicalModeler : PhysicalModeler;
         part languageServer : LanguageServer;
         part cli : Cli;
         part mcpServer : McpServer;
@@ -143,11 +171,15 @@ package SysMLEditorComponents {
         interface lspLink : LspLink
             connect extension.host.lsp to languageServer.lsp;
         interface diagramLink : PostMessageLink
-            connect extension.host.diagramView to extension.diagramEditor.host;
+            connect extension.diagramHost.diagramView to extension.diagramEditor.host;
         interface requirementsLink : PostMessageLink
             connect extension.host.requirementsView to extension.requirementsEditor.host;
         interface bridgeLink : McpLink
             connect mcpBridge.server to mcpServer.mcp;
+        interface physicalCore : ModelLink
+            connect physicalModeler.core to core.api;
+        interface cliPhysical : PhysicalLink
+            connect cli.physical to physicalModeler.invocation;
         interface lsCore : ModelLink
             connect languageServer.core to core.api;
         interface cliCore : ModelLink
