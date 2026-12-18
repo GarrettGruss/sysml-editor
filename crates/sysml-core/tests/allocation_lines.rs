@@ -19,8 +19,11 @@ fn id(p: &Project, qn: &str) -> String {
     p.id_of(e).unwrap().to_string()
 }
 
+/// Builds the allocation text, given a function from element name to its `e_` ID.
+type Allocs = dyn Fn(&dyn Fn(&str) -> String) -> String;
+
 /// Edges listed by `sysml_read_diagram` for `nodes` (qualified names) with `allocs` appended to the model.
-fn derived(allocs: &dyn Fn(&dyn Fn(&str) -> String) -> String, nodes: &[&str]) -> Vec<Value> {
+fn derived(allocs: &Allocs, nodes: &[&str]) -> Vec<Value> {
     let p1 = Project::new(&files(BASE), &Default::default());
     let text = format!("{BASE}package A {{\n{}\n}}\n", allocs(&|qn| id(&p1, qn)));
     let nodes_json: Vec<Value> = nodes
