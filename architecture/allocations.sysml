@@ -30,11 +30,11 @@ package Allocations {
     allocation a_e_4m5v1rkdq8fg_bb3e1293 {
         @Allocation { source = "e_4m5v1rkdq8fg"; targetGlob = "crates/sysml-physical/src/**"; }
     }
+    allocation a_e_4m5v1rkdq8fg_c1dcaef9 {
+        @Allocation { source = "e_4m5v1rkdq8fg"; target = "e_h687yydxpsmn"; targetPath = "crates/sysml-core/src/alloc_record.rs"; targetSymbol = "crates::sysml-core::alloc_record"; }
+    }
     allocation a_e_4m5v1rkdq8fg_d189cd9f {
         @Allocation { source = "e_4m5v1rkdq8fg"; target = "e_kvgw3w4c8y35"; targetPath = "crates/sysml-core/src/glob.rs"; targetSymbol = "crates::sysml-core::glob"; }
-    }
-    allocation a_e_4m5v1rkdq8fg_c1dcaef9 {
-        @Allocation { source = "e_4m5v1rkdq8fg"; target = "e_w5xqcjwsa1t7"; targetPath = "crates/sysml-core/src/alloc_record.rs"; targetSymbol = "crates::sysml-core::alloc_record"; }
     }
     allocation a_e_52raawkftvgf_63966217 {
         @Allocation { source = "e_52raawkftvgf"; targetGlob = "crates/sysml-ls/src/**"; }
