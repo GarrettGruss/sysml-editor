@@ -7,7 +7,7 @@ mod typescript;
 use std::collections::BTreeMap;
 
 pub use python::PythonExtractor;
-pub use rust::RustExtractor;
+pub use rust::{discover_crates, RustExtractor};
 pub use typescript::TypeScriptExtractor;
 
 /// A named code symbol found in a file.
@@ -54,7 +54,7 @@ pub fn extractor_for(language: &str) -> Option<Box<dyn Extractor>> {
     match language {
         "python" => Some(Box::new(PythonExtractor)),
         "typescript" => Some(Box::new(TypeScriptExtractor)),
-        "rust" => Some(Box::new(RustExtractor)),
+        "rust" => Some(Box::new(RustExtractor::default())),
         _ => None,
     }
 }

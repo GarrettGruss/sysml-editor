@@ -13,6 +13,7 @@ import type { DiagramChange } from "../model-service/diagram-changes.js";
 import { applyUpdates, reconcile, type ReferenceUpdate, type Snapshot } from "./reconcile.js";
 import type { ResolveOptions } from "./resolve.js";
 import { buildViewModel, type ViewModel } from "./view-model.js";
+import type { IdResolver } from "./allocation-lines.js";
 
 export interface Edit {
   /** Both return false (and do nothing) when the edit belongs to an earlier load of the document. */
@@ -338,7 +339,7 @@ export interface Refreshed {
 }
 
 /** Re-resolve against the model, keep the snapshot, and report renames as a proposed new document. */
-export function refresh(state: DiagramState, index: ModelReader, opts: ResolveOptions = {}, readOnly?: (uri: string) => string | undefined): Refreshed | undefined {
+export function refresh(state: DiagramState, index: ModelReader, opts: ResolveOptions = {}, readOnly?: (uri: string) => string | undefined, elementOfId?: IdResolver): Refreshed | undefined {
   const doc = state.doc;
   if (!doc) return undefined;
   const t0 = performance.now();
@@ -354,9 +355,9 @@ export function refresh(state: DiagramState, index: ModelReader, opts: ResolveOp
   const timing = (): { resolveMs: number; buildMs: number } => ({ resolveMs: Math.round(t1 - t0), buildMs: Math.round(performance.now() - t2) });
   if (r.updates.length) {
     const renamed = applyUpdates(doc, r.updates);
-    return { viewModel: (state.viewModel = buildViewModel(renamed, r.resolution, index, readOnly)), renamed, updates: [...r.updates], ...extra, timing: timing() };
+    return { viewModel: (state.viewModel = buildViewModel(renamed, r.resolution, index, readOnly, elementOfId)), renamed, updates: [...r.updates], ...extra, timing: timing() };
   }
-  return { viewModel: (state.viewModel = buildViewModel(doc, r.resolution, index, readOnly)), ...extra, timing: timing() };
+  return { viewModel: (state.viewModel = buildViewModel(doc, r.resolution, index, readOnly, elementOfId)), ...extra, timing: timing() };
 }
 
 export const MAX_COORD = 1_000_000;

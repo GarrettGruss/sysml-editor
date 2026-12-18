@@ -138,8 +138,8 @@ package Allocations {
 | `physical-allocation-source-missing` | error | an allocation's source element no longer exists |
 | `physical-allocation-glob-empty` | warning | a `targetGlob` allocation matches no module or entry point |
 | `physical-allocation-format` | error | an allocation is malformed (never guessed) |
-| `physical-interface-unrealized` | warning | architecture check: a logical interface has no matching physical dependency |
-| `physical-architecture-violation` | warning | architecture check: a physical dependency between components has no logical interface |
+| `physical-interface-unrealized` | warning | architecture check: no physical dependency runs between the code of an interface's two components (a component's code includes its sub-components'); interfaces whose definition carries `@Protocol` are exempt |
+| `physical-architecture-violation` | warning | architecture check: a physical dependency between modules is covered by no logical interface between an ancestor-or-self of each module's component |
 
 Mark code as infrastructure with the `infrastructure` globs or an `@Infrastructure` tag on the element. Exit code 1 means errors (or, with `--strict`, any finding). The same operations are the agent tools `sysml_physical_extract`, `sysml_physical_check` and `sysml_physical_allocate`.
 
