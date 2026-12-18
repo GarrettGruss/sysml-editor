@@ -15,7 +15,7 @@ package StructureMcp {
         port fromChannels : ~CallPort;
         port fromMcpServerController : ~CallPort;
         port mcp : ~McpHttpPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toMcpDiscoveryFile : CallPort;
         port toSkills : CallPort;
     }
@@ -58,7 +58,7 @@ package StructureMcp {
         perform action plan : PlanAgentChannels;
         port fromAgentIntegrationAdapter : ~CallPort;
         port fromExtensionHost : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
     }
     #System part def AgentIntegrationAdapter {
         doc /* Registers the tools with VS Code language model tools, hosts the MCP server and registers it with VS Code's MCP provider, switched by sysml.agent.channels.
@@ -66,7 +66,7 @@ package StructureMcp {
         perform action register : RegisterAgentChannels;
         port fromExtensionHost : ~CallPort;
         port toChannelPlanner : CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toServer : CallPort;
         port vscodeApi : VsCodeApiPort;
     }

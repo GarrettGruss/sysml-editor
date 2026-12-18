@@ -372,7 +372,7 @@ package SysMLEditorWebview {
     item def RequirementsIntent {
         doc /* An edit or navigation requested by the user: set a cell, add, move or delete a requirement or section, add or remove a satisfy, verify or derivation relation, add a requirement part or member, choose a variant, navigate, export the matrix. The host plans it with the server, applies and saves it, then renders again. Direction: webview to host. */
         @WebviewMessageType { messageType = "intent"; webview = "requirements"; direction = WebviewDirection::viewToHost; }
-        attribute intent : RequirementsIntent;
+        attribute intent : RequirementsIntentPayload;
     }
 
     item def RequirementsViewChanged {
@@ -755,18 +755,18 @@ package SysMLEditorWebview {
         attribute configurations : String [0..1];
         attribute problem : String [0..1];
     }
-    item def RequirementsIntent {
-        doc /* What the requirements webview asks the host to do. The variants are the RequirementsIntent items. */
+    item def RequirementsIntentPayload {
+        doc /* What the requirements webview asks the host to do. The variants are the RequirementsIntent... items, each a specialisation of this payload; the message that carries one is RequirementsIntent. */
         attribute kind : String;
     }
-    item def RequirementsIntentSetCell :> RequirementsIntent {
+    item def RequirementsIntentSetCell :> RequirementsIntentPayload {
         doc /* Edit a cell (id, name or text) of a requirement; applied only when the element still has the text the field was opened with. */
         attribute qn : String;
         attribute field : String;
         attribute value : String;
         attribute expected : String;
     }
-    item def RequirementsIntentAddRequirement :> RequirementsIntent {
+    item def RequirementsIntentAddRequirement :> RequirementsIntentPayload {
         doc /* Add a requirement or requirement def to an owner (a package or a requirement), above beforeQn or at the end. */
         attribute requirementKind : String;
         attribute id : String;
@@ -775,62 +775,62 @@ package SysMLEditorWebview {
         attribute afterQn : String [0..1];
         attribute beforeQn : String [0..1];
     }
-    item def RequirementsIntentMoveRequirement :> RequirementsIntent {
+    item def RequirementsIntentMoveRequirement :> RequirementsIntentPayload {
         doc /* Move a requirement up or down among its siblings, or to a gap. */
         attribute qn : String;
         attribute how : String;
     }
-    item def RequirementsIntentDeleteRequirement :> RequirementsIntent {
+    item def RequirementsIntentDeleteRequirement :> RequirementsIntentPayload {
         doc /* Delete a requirement. */
         attribute qn : String;
     }
-    item def RequirementsIntentAddSatisfy :> RequirementsIntent {
+    item def RequirementsIntentAddSatisfy :> RequirementsIntentPayload {
         doc /* Add a satisfy relation to the requirement; the host asks for the satisfying element. */
         attribute qn : String;
     }
-    item def RequirementsIntentAddVerify :> RequirementsIntent {
+    item def RequirementsIntentAddVerify :> RequirementsIntentPayload {
         doc /* Add a verify relation to the requirement; the host asks for the verifying element. */
         attribute qn : String;
     }
-    item def RequirementsIntentAddDerivedFrom :> RequirementsIntent {
+    item def RequirementsIntentAddDerivedFrom :> RequirementsIntentPayload {
         doc /* Derive the requirement from another; the host asks which. */
         attribute qn : String;
     }
-    item def RequirementsIntentAddDerives :> RequirementsIntent {
+    item def RequirementsIntentAddDerives :> RequirementsIntentPayload {
         doc /* Derive another requirement from this one; the host asks which. */
         attribute qn : String;
     }
-    item def RequirementsIntentRemoveSatisfy :> RequirementsIntent {
+    item def RequirementsIntentRemoveSatisfy :> RequirementsIntentPayload {
         doc /* Remove a satisfy statement by its key. */
         attribute key : String;
     }
-    item def RequirementsIntentRemoveVerify :> RequirementsIntent {
+    item def RequirementsIntentRemoveVerify :> RequirementsIntentPayload {
         doc /* Remove a verify statement by its key. */
         attribute key : String;
     }
-    item def RequirementsIntentRemoveDerivation :> RequirementsIntent {
+    item def RequirementsIntentRemoveDerivation :> RequirementsIntentPayload {
         doc /* Remove a derivation connection by its key. */
         attribute connectionKey : String;
         attribute derivedQn : String [0..1];
     }
-    item def RequirementsIntentNavigate :> RequirementsIntent {
+    item def RequirementsIntentNavigate :> RequirementsIntentPayload {
         doc /* Go to the requirement in the tree, the text or a diagram. */
         attribute qn : String;
         attribute destination : String;
     }
-    item def RequirementsIntentSetHeading :> RequirementsIntent {
+    item def RequirementsIntentSetHeading :> RequirementsIntentPayload {
         doc /* Change the heading of a section; applied only when the heading still has the expected text. */
         attribute qn : String;
         attribute value : String;
         attribute expected : String;
     }
-    item def RequirementsIntentSetParagraph :> RequirementsIntent {
+    item def RequirementsIntentSetParagraph :> RequirementsIntentPayload {
         doc /* Change a paragraph (doc or comment) by its key; applied only when it still has the expected text. */
         attribute key : String;
         attribute value : String;
         attribute expected : String;
     }
-    item def RequirementsIntentAddSection :> RequirementsIntent {
+    item def RequirementsIntentAddSection :> RequirementsIntentPayload {
         doc /* Add a section (or appendix) to a parent, above beforeQn or at the end. */
         attribute parentQn : String;
         attribute name : String;
@@ -838,44 +838,44 @@ package SysMLEditorWebview {
         attribute afterQn : String [0..1];
         attribute beforeQn : String [0..1];
     }
-    item def RequirementsIntentAddParagraph :> RequirementsIntent {
+    item def RequirementsIntentAddParagraph :> RequirementsIntentPayload {
         doc /* Add a paragraph to a package. */
         attribute pkgQn : String;
         attribute text : String;
     }
-    item def RequirementsIntentMoveSection :> RequirementsIntent {
+    item def RequirementsIntentMoveSection :> RequirementsIntentPayload {
         doc /* Move a section up, down, before or after another. */
         attribute qn : String;
         attribute how : String;
     }
-    item def RequirementsIntentDeleteSection :> RequirementsIntent {
+    item def RequirementsIntentDeleteSection :> RequirementsIntentPayload {
         doc /* Delete a section with what it contains, after confirmation. */
         attribute qn : String;
     }
-    item def RequirementsIntentAddRequirementPart :> RequirementsIntent {
+    item def RequirementsIntentAddRequirementPart :> RequirementsIntentPayload {
         doc /* Add a require or assume constraint, a stakeholder or a framed concern to a requirement. */
         attribute qn : String;
         attribute partName : String;
         attribute expression : String [0..1];
         attribute partUsage : String [0..1];
     }
-    item def RequirementsIntentAddRequirementMember :> RequirementsIntent {
+    item def RequirementsIntentAddRequirementMember :> RequirementsIntentPayload {
         doc /* Add a subject or an attribute to a requirement; the name is asked when absent. */
         attribute qn : String;
         attribute member : String;
         attribute name : String [0..1];
     }
-    item def RequirementsIntentRemoveRequirementPart :> RequirementsIntent {
+    item def RequirementsIntentRemoveRequirementPart :> RequirementsIntentPayload {
         doc /* Remove a part of a requirement (the member itself is deleted). */
         attribute qn : String;
     }
-    item def RequirementsIntentSetVariant :> RequirementsIntent {
+    item def RequirementsIntentSetVariant :> RequirementsIntentPayload {
         doc /* Choose the variant of a variation point of the configurations table root; without variantName the choice is cleared. */
         attribute rootQn : String;
         attribute point : String;
         attribute variantName : String [0..1];
     }
-    item def RequirementsIntentExportMatrix :> RequirementsIntent {
+    item def RequirementsIntentExportMatrix :> RequirementsIntentPayload {
         doc /* Write the verification matrix as CSV or Markdown to a file the user chooses. */
         attribute format : String;
         attribute attributes : String [0..*];

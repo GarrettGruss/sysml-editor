@@ -460,7 +460,7 @@ package SysMLEditorCli {
         out report : String { doc /* Text report on stdout (--format text). */ }
         out envelope : ToolResult { doc /* JSON envelope on stdout (--format json). data: registered, serverRunning, servers[] (McpResult). */ }
         out exitCode : Integer { doc /* Process exit status. */ }
-        action implementedBy : ServeMcpOverStdio;
+        action implementedBy : InstallAgentMcpConfig;
     }
 
     action def 'sysml mcp status' {
@@ -544,6 +544,7 @@ package SysMLEditorCli {
     #System part def ServerCommands {
         doc /* server (and status), skills, mcp (and install, status). Code: crates/sysml-cli/src/server_cmd.rs, skills_cmd.rs, mcp.rs. Level 2 component of Cli. */
         perform action mcpStdio : ServeMcpOverStdio;
+        perform action installMcpConfig : InstallAgentMcpConfig;
         perform action server : 'sysml server';
         perform action serverStatus : 'sysml server status';
         perform action skills : 'sysml skills';

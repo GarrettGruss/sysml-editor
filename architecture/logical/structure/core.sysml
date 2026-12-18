@@ -39,15 +39,6 @@ package StructureCore {
         port toProjectArchive : ModelPort;
         port toWorkspaceEngine : ModelPort;
     }
-    #System part def TsParser {
-        doc /* The TypeScript copy of the parser (ANTLR4 generated parser, DFA snapshot and exact reference), used when sysml.core is typescript or compare. Must stay free of vscode.
-            Code: src/parser/**. */
-        perform action parseTs : ParseWithTypeScriptCore;
-        port fromEditPlanner : ~ModelPort;
-        port fromExtensionHost : ~ModelPort;
-        port fromModelIndex : ~ModelPort;
-        port fromToolchain : ~ModelPort;
-    }
 
     /* ---- ModelIndex ---- */
     #System part def ElementGraph {
@@ -112,19 +103,6 @@ package StructureCore {
         port fromToolHandlers : ~ModelPort;
         port toElementGraph : ModelPort;
         port toRuleValidator : ModelPort;
-    }
-    #System part def TsModelIndex {
-        doc /* The TypeScript copy of the model index: element tree, resolver, inherited members, behavior and variability helpers and the library cache. Must stay free of vscode.
-            Code: src/model/**. */
-        perform action indexTs : IndexModelTypeScript;
-        port fromEditPlanner : ~ModelPort;
-        port fromExtensionHost : ~ModelPort;
-        port fromMarkdownPreview : ~ModelPort;
-        port fromMcp : ~ModelPort;
-        port fromRequirementsWebview : ~ModelPort;
-        port fromToolHandlers : ~ModelPort;
-        port fromToolchain : ~ModelPort;
-        port toParser : ModelPort;
     }
 
     /* ---- ElementIds ---- */
@@ -394,18 +372,6 @@ package StructureCore {
         port toRefactorEditor : ModelPort;
         port toWorkspaceEngine : ModelPort;
     }
-    #System part def TsEditPlanner {
-        doc /* The TypeScript copy of the edit planner (rename, delete, insert, connect, requirements, behavior, find and replace and more). Must stay free of vscode.
-            Code: src/edit/**. */
-        perform action planTs : PlanEditTypeScript;
-        port fromDiagramWebview : ~ModelPort;
-        port fromExtensionHost : ~ModelPort;
-        port fromRequirementsWebview : ~ModelPort;
-        port fromToolHandlers : ~ModelPort;
-        port fromToolchain : ~ModelPort;
-        port toModelIndex : ModelPort;
-        port toParser : ModelPort;
-    }
 
     /* ---- DiagramSerializer ---- */
     #System part def DiagramFileCodec {
@@ -472,7 +438,7 @@ package StructureCore {
     }
     #System part def DiagramToolHandlers {
         doc /* The diagram tools: list, read, create, add, remove, layout, aspect, view, member visibility and where an element is shown, with the diagram view model they need, including the derived allocate lines for allocation records (the record parser and the glob matcher it shares with sysml-physical).
-            Code: crates/sysml-core/src/tools/{diagram_tools,diagram_model}.rs; crates/sysml-core/src/{alloc_record,glob}.rs. */
+            Code: crates/sysml-core/src/tools/{diagram_tools,diagram_model}.rs; crates/sysml-core/src/alloc_record.rs. */
         perform action serveDiagram : ServeDiagramTools;
         perform action findUsages : FindDiagramUsages;
         port fromDodafToolHandlers : ~ModelPort;
@@ -500,16 +466,6 @@ package StructureCore {
         port toEditPlanner : ModelPort;
         port toModelIndex : ModelPort;
         port toWorkspaceEngine : ModelPort;
-    }
-    #System part def TsToolHandlers {
-        doc /* The TypeScript copy of the tool handlers, transport-free, with the schema validator, output schemas, the UI-control tools and the tracker of what the user selected outside the diagram editor. Must stay free of vscode. The sysml_ui_* handlers here are served by UiDriver at run time.
-            Code: src/agent-tools/**. */
-        perform action serveTs : ServeToolsTypeScript;
-        port fromExtensionHost : ~ModelPort;
-        port fromMcp : ~ModelPort;
-        port fromToolchain : ~ModelPort;
-        port toEditPlanner : ModelPort;
-        port toModelIndex : ModelPort;
     }
 
     /* ---- ManifestLoader ---- */

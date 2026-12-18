@@ -13,7 +13,7 @@ package StructureExtensionHost {
             Code: src/extension.ts. */
         perform action activate : ActivateExtension;
         port toCompareMode : CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDiagramHost : CallPort;
         port toMcp : CallPort;
         port toModelHost : ModelPort;
@@ -41,7 +41,7 @@ package StructureExtensionHost {
         perform action compare : CompareCores;
         port fromActivation : ~CallPort;
         port fromToolchain : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toModelHost : ModelPort;
         port toServerModelClient : CallPort;
         port toServerSupervisor : CallPort;
@@ -74,21 +74,21 @@ package StructureExtensionHost {
         port fromCompareMode : ~CallPort;
         port fromDodafGenerator : ~CallPort;
         port fromServerSupervisor : ~ModelPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
     }
     #System part def PlanClient {
         doc /* Sends edit intents to the server as model/plan, model/preview and model/diagram requests and hands back the plan with the document versions it was planned against.
             Code: src/client/plan-requests.ts. */
         perform action forward : RouteIntentToServer;
         port fromActivation : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
     }
     #System part def ToolRouter {
         doc /* Routes every agent tool call to the server's sysml/tool request, serves the editor-only tools locally and applies the returned plan.
             Code: src/client/tool-routing.ts. */
         perform action route : RouteToolCall;
         port fromActivation : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toReverseRequestHandler : CallPort;
     }
     #System part def ReverseRequestHandler {
@@ -98,7 +98,7 @@ package StructureExtensionHost {
         port fromActivation : ~CallPort;
         port fromServerSupervisor : ~CallPort;
         port fromToolRouter : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
     }
 
     /* ---- ModelHost ---- */
@@ -110,7 +110,7 @@ package StructureExtensionHost {
         port fromModelInteraction : ~ModelPort;
         port fromRequirementsWebview : ~ModelPort;
         port fromToolchain : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDiagramHost : ModelPort;
         port toEditApplier : ModelPort;
         port toModelTree : ModelPort;
@@ -124,7 +124,7 @@ package StructureExtensionHost {
         port fromModelInteraction : ~CallPort;
         port fromModelService : ~ModelPort;
         port fromToolchain : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDiagramHost : ModelPort;
         port toModelTree : ModelPort;
         port toWorkspaceModel : CallPort;
@@ -137,7 +137,7 @@ package StructureExtensionHost {
         port fromHost : ~ModelPort;
         port fromPropertiesView : ~ModelPort;
         port fromRequirementsWebview : ~ModelPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDiagramHost : ModelPort;
         port toEditApplier : CallPort;
         port toModelService : ModelPort;
@@ -156,7 +156,7 @@ package StructureExtensionHost {
         port fromModelInteraction : ~CallPort;
         port fromRequirementsWebview : ~ModelPort;
         port fromToolchain : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toModelTree : ModelPort;
     }
     #System part def ParseWorker {
@@ -164,7 +164,7 @@ package StructureExtensionHost {
             Code: src/parse-worker.ts. */
         perform action parseInWorker : ParseInWorker;
         port host : ~WorkerPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
     }
     #System part def ProblemsPublisher {
         doc /* Publishes each file's problems, syntax errors and specification-rule results, to the Problems panel and keeps them current, with a cache per text and index revision.
@@ -172,7 +172,7 @@ package StructureExtensionHost {
         perform action publish : PublishProblems;
         port fromHost : ~ModelPort;
         port fromToolchain : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port vscodeApi : VsCodeApiPort;
     }
     #System part def DiagramLintPublisher {
@@ -181,7 +181,7 @@ package StructureExtensionHost {
         perform action lint : PublishDiagramLint;
         port fromDodafGenerator : ~ModelPort;
         port fromHost : ~ModelPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDiagramHost : ModelPort;
     }
 
@@ -208,7 +208,7 @@ package StructureExtensionHost {
             Code: src/diagram/{diagram-index,shown-in}.ts. */
         perform action index : IndexDiagrams;
         port fromDiagramCommandBinding : ~ModelPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDiagramFileStore : CallPort;
         port toDiagramViewModelBuilder : ModelPort;
     }
@@ -223,7 +223,7 @@ package StructureExtensionHost {
         port fromMarkdownPreview : ~CallPort;
         port fromModelHost : ~ModelPort;
         port fromRequirementsWebview : ~ModelPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDiagramAuthoring : CallPort;
         port toDiagramFileStore : CallPort;
         port toDiagramStyleEditor : CallPort;
@@ -248,7 +248,7 @@ package StructureExtensionHost {
         port fromMarkdownPreview : ~CallPort;
         port fromModelHost : ~ModelPort;
         port fromToolchain : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDiagramFileStore : CallPort;
     }
     #System part def DiagramAuthoring {
@@ -262,7 +262,7 @@ package StructureExtensionHost {
         port fromDodafGenerator : ~CallPort;
         port fromModelHost : ~ModelPort;
         port fromToolchain : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDiagramFileStore : CallPort;
         port toDiagramViewModelBuilder : ModelPort;
         port toModelTree : ModelPort;
@@ -274,7 +274,7 @@ package StructureExtensionHost {
         port fromDiagramAgentService : ~CallPort;
         port fromDiagramCustomEditor : ~CallPort;
         port fromToolchain : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDiagramAuthoring : CallPort;
         port toDiagramFileStore : CallPort;
         port toDiagramViewModelBuilder : ModelPort;
@@ -287,7 +287,7 @@ package StructureExtensionHost {
         port fromDiagramAgentService : ~CallPort;
         port fromHost : ~CallPort;
         port fromModelHost : ~ModelPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDiagramAuthoring : CallPort;
         port toDiagramCustomEditor : CallPort;
         port toDiagramFileStore : CallPort;
@@ -301,7 +301,7 @@ package StructureExtensionHost {
             Code: src/diagram/{agent-service,agent-guards,describe}.ts. */
         perform action serveAgent : ServeDiagramToolsInEditor;
         port fromHost : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDiagramAuthoring : CallPort;
         port toDiagramCommandBinding : CallPort;
         port toDiagramCustomEditor : CallPort;
@@ -318,7 +318,7 @@ package StructureExtensionHost {
         perform action drive : DriveEditorUi;
         perform action context : ReportEditorContext;
         port fromHost : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toModelTree : CallPort;
         port toUserActionRecorder : CallPort;
         port vscodeApi : VsCodeApiPort;
@@ -356,7 +356,7 @@ package StructureExtensionHost {
         port fromRequirementsWebview : ~ModelPort;
         port fromTreeProvider : ~ModelPort;
         port fromUiDriver : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
     }
     #System part def TreeProvider {
         doc /* The VS Code adapter that renders the tree, handles drag and drop moves and keeps selection across refresh, with the delayed rescan of new folders.
@@ -365,14 +365,15 @@ package StructureExtensionHost {
         port fromHost : ~ModelPort;
         port fromNewEntryFlow : ~CallPort;
         port fromUiDriver : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toTreeModel : ModelPort;
         port vscodeApi : VsCodeApiPort;
     }
     #System part def NewEntryFlow {
-        doc /* New File, New Folder and New from Template commands of the tree: where the entry goes and how typed text becomes a name.
-            Code: src/tree/{new-entry,new-entry-flow,templates}.ts. */
+        doc /* New File, New Folder and New from Template commands of the tree: where the entry goes and how typed text becomes a name; and the Add Library Folder command.
+            Code: src/tree/{new-entry,new-entry-flow,templates,library-commands}.ts. */
         perform action create : CreateFromTemplate;
+        perform action addLibraryFolder : AddLibraryFolder;
         port fromHost : ~ModelPort;
         port fromModelHost : ~ModelPort;
         port fromUiDriver : ~CallPort;
@@ -385,7 +386,7 @@ package StructureExtensionHost {
         perform action relate : CreateRelationshipFromTree;
         port fromDiagramHost : ~ModelPort;
         port fromModelHost : ~ModelPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
     }
 
     /* ---- PropertiesView ---- */
@@ -395,7 +396,7 @@ package StructureExtensionHost {
         perform action host : HostPropertiesPanel;
         port panel : WebviewPort;
         port fromHost : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toModelHost : ModelPort;
         port toModelTree : ModelPort;
         port vscodeApi : VsCodeApiPort;
@@ -430,7 +431,7 @@ package StructureExtensionHost {
             Code: src/dodaf/{plan,mapping,checks,diagram-builds,allocation,structure}.ts. */
         perform action plan : CheckDoDAFPlan;
         port fromDodafDocumentWriter : ~ModelPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDiagramHost : CallPort;
         port toDodafLibrary : CallPort;
         port toDodafTableBuilder : ModelPort;
@@ -442,7 +443,7 @@ package StructureExtensionHost {
         perform action tables : BuildDodafTables;
         port fromDodafDocumentWriter : ~ModelPort;
         port fromDodafPlanner : ~ModelPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDodafLibrary : CallPort;
     }
     #System part def DodafDocumentWriter {
@@ -451,7 +452,7 @@ package StructureExtensionHost {
         perform action generate : GenerateDoDAF;
         port files : FilePort;
         port fromDodafCommandFlow : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDiagramHost : CallPort;
         port toDodafLibrary : CallPort;
         port toDodafPlanner : ModelPort;
@@ -466,14 +467,14 @@ package StructureExtensionHost {
         port fromDodafDocumentWriter : ~CallPort;
         port fromDodafPlanner : ~CallPort;
         port fromDodafTableBuilder : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toHost : CallPort;
     }
     #System part def DodafCommandFlow {
         doc /* The picker flow and registration of the DoDAF commands.
             Code: src/dodaf/{command-flow,commands}.ts. */
         perform action commands : RunDodafCommand;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toDodafDocumentWriter : CallPort;
         port toDodafLibrary : CallPort;
         port toMcp : CallPort;

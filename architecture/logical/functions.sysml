@@ -51,7 +51,7 @@ package SysMLEditorFunctions {
         action migrate : MigrateDiagram;
     }
     #SystemFunction action def LayOutDiagram {
-        doc /* Compute node positions and edge routes for a diagram in the webview. Performed by StructureLayout; code: src/webview/diagram/{layout,geometry,loops}.ts. */
+        doc /* Compute node positions and edge routes for a diagram in the webview. Performed by StructureLayout; code: src/webview/diagram/{layout,geometry}.ts. */
         in document : DiagramDocument;
         out scene : DiagramScene;
         action arrange : ArrangeSelection;
@@ -375,7 +375,7 @@ package SysMLEditorFunctions {
         doc /* Copy the bundled DocumentAnnotations.sysml into a workspace folder without overwriting an existing file; the requirements editor's own copy, separate from CopyBundledLibrary. Performed by RequirementsCommandSet; code: src/requirements/commands.ts. */
     }
     #SystemFunction action def AddLibraryFolder {
-        doc /* Record a folder inside the workspace as a read-only user library in the sysml.libraries.folders setting, never in the model. Performed by VsCodeProjectCommands; code: src/tree/library-commands.ts. */
+        doc /* Record a folder inside the workspace as a read-only user library in the sysml.libraries.folders setting, never in the model. Performed by NewEntryFlow; code: src/tree/library-commands.ts. */
         in folder : UserGesture;
     }
     #SystemFunction action def CheckDoDAFPlan {
@@ -444,13 +444,13 @@ package SysMLEditorFunctions {
         doc /* Compare the parser with the vendored grammar and the official example models. Performed by TsParserGate; code: scripts/{parser-gate,check-dfa-snapshot,reference-dump,parser-bench}.ts. */
     }
     #SystemFunction action def RunCiChecks {
-        doc /* Run the pull request checks, including the architecture model check and the drift check. Performed by PullRequestChecks; code: .github/workflows/ci.yml. */
+        doc /* Run the pull request checks, including the architecture model check and the drift check. Performed by CiWorkflow; code: .github/workflows/ci.yml, which runs the scripts it is allocated to. */
         action parserGate : GateParser;
         action rustParserGate : GateRustParser;
         action vsix : CheckVsix;
     }
     #SystemFunction action def PublishRelease {
-        doc /* Build the platform binaries and the VSIX on a version tag and publish the GitHub release. Performed by ReleaseBuild; code: .github/workflows/release.yml. */
+        doc /* Build the platform binaries and the VSIX on a version tag and publish the GitHub release. Performed by ReleaseWorkflow; code: .github/workflows/release.yml, which runs the scripts it is allocated to. */
         action packageTargets : PackageTargets;
         action vsix : CheckVsix;
     }
@@ -682,8 +682,12 @@ package SysMLEditorFunctions {
         out backend : ToolCall;
     }
     #SystemFunction action def ServeMcpOverStdio {
-        doc /* Serve the agent tools over MCP on stdio from sysml mcp, through a live server or headless; also register sysml mcp in .mcp.json (mcp install) and report the registration and the live servers (mcp status) (sysml-cli mcp.rs). */
+        doc /* Serve the agent tools over MCP on stdio from sysml mcp, through a live server or headless; also report the registration and the live servers (mcp status) (sysml-cli mcp.rs). Performed by ServerCommands. */
         in call : ToolCall;
+        out result : ToolResult;
+    }
+    #SystemFunction action def InstallAgentMcpConfig {
+        doc /* Write the sysml entry of the agent's MCP configuration (.mcp.json at the workspace root), keeping other entries and writing nothing when it is already there (sysml-cli mcp.rs sub_command, install). Performed by ServerCommands. */
         out result : ToolResult;
     }
 
@@ -719,7 +723,7 @@ package SysMLEditorFunctions {
         out saved : AllocationFile;
     }
     #SystemFunction action def MatchGlobs {
-        doc /* Decide whether a path matches the include, exclude, infrastructure or target glob (sysml-physical glob.rs). */
+        doc /* Decide whether a path matches the include, exclude, infrastructure or target glob (crates/sysml-core/src/glob.rs, re-exported by sysml-physical). Performed by GlobMatcher. */
         in text : SysmlText;
         out result : ToolResult;
     }
@@ -959,7 +963,7 @@ package SysMLEditorFunctions {
         out response : GitHubRequest;
     }
     #SystemFunction action def RunNightlyCompare {
-        doc /* Run the scheduled core comparison and publish its report in the job summary (.github/workflows/nightly-compare.yml). */
+        doc /* Run the scheduled core comparison and publish its report in the job summary (.github/workflows/nightly-compare.yml). Performed by CiWorkflow. */
         in request : GitHubRequest;
         out response : GitHubRequest;
     }
@@ -977,6 +981,7 @@ package SysMLEditorFunctions {
 
     /* The edit pipeline as one behaviour: every model edit is planned, applied and saved at once. */
     action def EditModel {
+        doc /* Plan an intent, apply the plan and save it at once. Performed by EditPlanner, which owns the planning half (crates/sysml-core/src/edit/mod.rs plan_json); the apply half is ApplyEdit in the editor and the headless model of the CLI. */
         in intent : EditIntent;
         in model : ModelSnapshot;
         out saved : SysmlText;

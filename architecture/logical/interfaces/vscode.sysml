@@ -113,10 +113,9 @@ package SysMLEditorVsCode {
     }
 
     #System part def VsCodeProjectCommands {
-        doc /* Commands sysml.initProject and sysml.libraries.addFolder, the project commands no other group owns. Level 3 component of ExtensionHost; code in src/client/project-commands.ts and src/tree/library-commands.ts. */
+        doc /* Commands sysml.initProject and sysml.libraries.addFolder, the project commands no other group owns. Level 3 component of ExtensionHost; handlers in src/client/project-commands.ts (owned by ProjectSupport) and src/tree/library-commands.ts (owned by NewEntryFlow). */
         perform action initProject : 'sysml.initProject';
         perform action librariesAddFolder : 'sysml.libraries.addFolder';
-        perform action addLibraryFolder : AddLibraryFolder;
     }
 
     /* ---- Commands (package.json contributes.commands) ---- */
@@ -138,7 +137,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.changeView' {
-        doc /* Choose what the Model view lists: elements, diagrams or all. The argument is elements, diagrams or all; with none a quick pick offers the three and marks the current one. The tree refreshes and the choice sets the context key sysml.treeFilter. Menus: view/title group navigation@101. */
+        doc /* Choose what the Model view lists: elements, diagrams or all. The argument is elements, diagrams or all; with none a quick pick offers the three and marks the current one. The tree refreshes and the choice sets the context key sysml.treeFilter. Menus: view/title group navigation@101. The handler is a closure in `activate` (src/extension.ts); it picks a filter and calls `setFilter` of ModelTreeProvider (src/tree/tree-provider.ts). */
         @VsCodeCommand { commandId = "sysml.tree.changeView"; title = "Change View"; }
         in treeFilter : String;
         out tree : ModelSnapshot;
@@ -146,7 +145,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.searchUnder' {
-        doc /* Search Within: put the filter text under:QUALIFIED_NAME into the search box and the tree, so only matches under the selected element show. Refuses a name with a double quote. Menus: view/item/context group search@1; hidden from the command palette. */
+        doc /* Search Within: put the filter text under:QUALIFIED_NAME into the search box and the tree, so only matches under the selected element show. Refuses a name with a double quote. Menus: view/item/context group search@1; hidden from the command palette. The handler is a closure in `activate` (src/extension.ts); it builds an under: query and calls `setQuery` of ModelTreeProvider (src/tree/tree-provider.ts). */
         @VsCodeCommand { commandId = "sysml.searchUnder"; title = "Search Within"; }
         in element : String;
         out query : String;
@@ -154,28 +153,28 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.search.next' {
-        doc /* Select the next match of the search filter in the Model view (and wrap). Shown in the view title while a search is active. Menus: view/title group navigation@104. */
+        doc /* Select the next match of the search filter in the Model view (and wrap). Shown in the view title while a search is active. Menus: view/title group navigation@104. The handler is a closure in `activate` (src/extension.ts); it calls `stepMatch` of ModelTreeProvider (src/tree/tree-provider.ts). */
         @VsCodeCommand { commandId = "sysml.search.next"; title = "Next Search Result"; }
         out match : ModelSnapshot;
         action implementedBy : SearchModel;
     }
 
     action def 'sysml.search.previous' {
-        doc /* Select the previous match of the search filter in the Model view. Shown in the view title while a search is active. Menus: view/title group navigation@103. */
+        doc /* Select the previous match of the search filter in the Model view. Shown in the view title while a search is active. Menus: view/title group navigation@103. The handler is a closure in `activate` (src/extension.ts); it calls `stepMatch` of ModelTreeProvider (src/tree/tree-provider.ts). */
         @VsCodeCommand { commandId = "sysml.search.previous"; title = "Previous Search Result"; }
         out match : ModelSnapshot;
         action implementedBy : SearchModel;
     }
 
     action def 'sysml.tree.clearSearch' {
-        doc /* Clear the search filter in the Model view and empty the search box. Menus: view/title group navigation@102. */
+        doc /* Clear the search filter in the Model view and empty the search box. Menus: view/title group navigation@102. The handler is a closure in `activate` (src/extension.ts); it clears the query of ModelTreeProvider (src/tree/tree-provider.ts) and of the search box. */
         @VsCodeCommand { commandId = "sysml.tree.clearSearch"; title = "Clear Search"; }
         out query : String;
         action implementedBy : SearchModel;
     }
 
     action def 'sysml.tree.newFile' {
-        doc /* Create a new file inline in the selected folder (or the first workspace folder): the tree shows an input for the name, the file is created empty and opened. Not shown while the tree lists only diagrams. Menus: view/item/context group edit@1; command palette only when sysml.treeFilter != diagrams; view/title group navigation@1. */
+        doc /* Create a new file inline in the selected folder (or the first workspace folder): the tree shows an input for the name, the file is created empty and opened. Not shown while the tree lists only diagrams. Menus: view/item/context group edit@1; command palette only when sysml.treeFilter != diagrams; view/title group navigation@1. The handler is a closure in `activate` (src/extension.ts) that calls `start` of NewEntryFlow (src/tree/new-entry-flow.ts), where the command is traced. */
         @VsCodeCommand { commandId = "sysml.tree.newFile"; title = "New File"; }
         in folder : String;
         out file : SysmlText;
@@ -183,7 +182,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.newFolder' {
-        doc /* Create a new folder inline in the selected folder (or the first workspace folder). Not shown while the tree lists only diagrams. Menus: view/item/context group edit@2; command palette only when sysml.treeFilter != diagrams; view/title group navigation@2. */
+        doc /* Create a new folder inline in the selected folder (or the first workspace folder). Not shown while the tree lists only diagrams. Menus: view/item/context group edit@2; command palette only when sysml.treeFilter != diagrams; view/title group navigation@2. The handler is a closure in `activate` (src/extension.ts) that calls `start` of NewEntryFlow (src/tree/new-entry-flow.ts), where the command is traced. */
         @VsCodeCommand { commandId = "sysml.tree.newFolder"; title = "New Folder"; }
         in folder : String;
         out folder : String;
@@ -191,14 +190,14 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.refresh' {
-        doc /* Rescan the workspace files, reload the server model and rebuild the tree. Menus: view/title group navigation@3. */
+        doc /* Rescan the workspace files, reload the server model and rebuild the tree. Menus: view/title group navigation@3. The handler is a closure in `activate` (src/extension.ts); it rescans the model, reloads the server index and calls `refreshAll` of ModelTreeProvider (src/tree/tree-provider.ts). */
         @VsCodeCommand { commandId = "sysml.tree.refresh"; title = "Refresh"; }
         out tree : ModelSnapshot;
         action implementedBy : ScanWorkspace;
     }
 
     action def 'sysml.tree.addChild' {
-        doc /* Add Child: ask for the kind and name of a new member and insert it into the selected element as text. The server plans the edit, the client applies and saves it. Menus: view/item/context group edit@1; hidden from the command palette. */
+        doc /* Add Child: ask for the kind and name of a new member and insert it into the selected element as text. The server plans the edit, the client applies and saves it. Menus: view/item/context group edit@1; hidden from the command palette. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `addChild` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.tree.addChild"; title = "Add Child…"; }
         in element : String;
         in kind : String;
@@ -209,7 +208,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.rename' {
-        doc /* Rename the selected element and every reference to it in all files (one edit, saved at once). An input box asks for the new name. Menus: view/item/context group edit@2; hidden from the command palette. Keybinding f2 when focusedView == sysmlModel. */
+        doc /* Rename the selected element and every reference to it in all files (one edit, saved at once). An input box asks for the new name. Menus: view/item/context group edit@2; hidden from the command palette. Keybinding f2 when focusedView == sysmlModel. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `rename` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.tree.rename"; title = "Rename…"; }
         in element : String;
         in newName : String;
@@ -219,7 +218,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.convert' {
-        doc /* Convert Kind: pick another kind the selected element can become (a definition stays a definition) and rewrite the declaration keyword. Menus: view/item/context group edit@2.1; hidden from the command palette. */
+        doc /* Convert Kind: pick another kind the selected element can become (a definition stays a definition) and rewrite the declaration keyword. Menus: view/item/context group edit@2.1; hidden from the command palette. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `convert` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.tree.convert"; title = "Convert Kind…"; }
         in element : String;
         in newKind : String;
@@ -229,7 +228,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.redefine' {
-        doc /* Redefine Inherited Feature: add a redefinition of a feature the selected usage inherits from its definition. Offered only on a usage that has inherited features. Menus: view/item/context group edit@2.15; hidden from the command palette. */
+        doc /* Redefine Inherited Feature: add a redefinition of a feature the selected usage inherits from its definition. Offered only on a usage that has inherited features. Menus: view/item/context group edit@2.15; hidden from the command palette. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `redefine` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.tree.redefine"; title = "Redefine Inherited Feature…"; }
         in element : String;
         in featureName : String;
@@ -239,7 +238,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.replaceReference' {
-        doc /* Replace Reference: pick which referenced element (a type, specialization, subsetting, redefinition, reference or connection end) to swap, then browse the model for a replacement of the same kind and rewrite the references. Menus: view/item/context group edit@2.2; hidden from the command palette. */
+        doc /* Replace Reference: pick which referenced element (a type, specialization, subsetting, redefinition, reference or connection end) to swap, then browse the model for a replacement of the same kind and rewrite the references. Menus: view/item/context group edit@2.2; hidden from the command palette. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `replaceReference` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.tree.replaceReference"; title = "Replace Reference…"; }
         in element : String;
         in replacement : String;
@@ -249,7 +248,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.setType' {
-        doc /* Set Type: browse the model for a definition of the right kind (libraries included) and set it as the type of the selected usage. Only a usage has a type. Menus: view/item/context group edit@2.3; hidden from the command palette. */
+        doc /* Set Type: browse the model for a definition of the right kind (libraries included) and set it as the type of the selected usage. Only a usage has a type. Menus: view/item/context group edit@2.3; hidden from the command palette. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `setType` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.tree.setType"; title = "Set Type…"; }
         in element : String;
         in typeName : String;
@@ -259,7 +258,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.reverse' {
-        doc /* Reverse Relationship: swap the two ends of the selected relationship (such as a connection or a binding) in the text. Menus: view/item/context group edit@2.3; hidden from the command palette. */
+        doc /* Reverse Relationship: swap the two ends of the selected relationship (such as a connection or a binding) in the text. Menus: view/item/context group edit@2.3; hidden from the command palette. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `reverse` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.tree.reverse"; title = "Reverse Relationship"; }
         in element : String;
         out change : EditPlan;
@@ -268,7 +267,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.createRelationship' {
-        doc /* Create Relationship: pick a target element and a valid relationship kind for the pair and write it as text next to the selected element. Menus: view/item/context group edit@2.4; hidden from the command palette. */
+        doc /* Create Relationship: pick a target element and a valid relationship kind for the pair and write it as text next to the selected element. Menus: view/item/context group edit@2.4; hidden from the command palette. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `createRelationship` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.tree.createRelationship"; title = "Create Relationship…"; }
         in element : String;
         in target : String;
@@ -279,7 +278,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.editExpression' {
-        doc /* Edit Expression: change the expression of an attribute value, constraint, guard or similar element. Takes the new expression text as an optional second argument; otherwise asks for it. Hidden from the command palette. Menus: view/item/context group edit@2.8; hidden from the command palette. */
+        doc /* Edit Expression: change the expression of an attribute value, constraint, guard or similar element. Takes the new expression text as an optional second argument; otherwise asks for it. Hidden from the command palette. Menus: view/item/context group edit@2.8; hidden from the command palette. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `editExpression` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.tree.editExpression"; title = "Edit Expression…"; }
         in element : String;
         in text : String;
@@ -289,7 +288,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.duplicate' {
-        doc /* Duplicate the selected tree elements next to the originals, each under a free name that the user can change. Menus: view/item/context group edit@2.9; hidden from the command palette. Keybinding ctrl+d (mac cmd+d) when focusedView == sysmlModel. */
+        doc /* Duplicate the selected tree elements next to the originals, each under a free name that the user can change. Menus: view/item/context group edit@2.9; hidden from the command palette. Keybinding ctrl+d (mac cmd+d) when focusedView == sysmlModel. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `duplicate` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.tree.duplicate"; title = "Duplicate…"; }
         in elements : String [0..*];
         out change : EditPlan;
@@ -298,7 +297,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.exportPackage' {
-        doc /* Export Package to File: ask for a .sysml file name and Move or Copy, then write the selected package into the new file next to its file and rewrite imports. Menus: view/item/context group edit@2.95. */
+        doc /* Export Package to File: ask for a .sysml file name and Move or Copy, then write the selected package into the new file next to its file and rewrite imports. Menus: view/item/context group edit@2.95. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `exportPackage` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.tree.exportPackage"; title = "Export Package to File…"; }
         in element : String;
         in file : String;
@@ -308,7 +307,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.importPackage' {
-        doc /* Import Package: pick a package from another file and add a private import of it to the selected element. Menus: view/item/context group edit@2.96. */
+        doc /* Import Package: pick a package from another file and add a private import of it to the selected element. Menus: view/item/context group edit@2.96. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `importPackage` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.tree.importPackage"; title = "Import Package…"; }
         in element : String;
         in packageName : String;
@@ -318,7 +317,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.newFromTemplate' {
-        doc /* New File from Template: pick a template, create the file in the selected folder (it fails when the name exists) and open it. Not shown while the tree lists only diagrams. Menus: view/item/context group edit@1.5. */
+        doc /* New File from Template: pick a template, create the file in the selected folder (it fails when the name exists) and open it. Not shown while the tree lists only diagrams. Menus: view/item/context group edit@1.5. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `chooseTemplate` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.tree.newFromTemplate"; title = "New File from Template…"; }
         in folder : String;
         in template : String;
@@ -327,7 +326,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.delete' {
-        doc /* Delete the selected element after showing what depends on it. Always asks for confirmation; refuses in an untrusted workspace or a read-only file. Menus: view/item/context group edit@3; hidden from the command palette. */
+        doc /* Delete the selected element after showing what depends on it. Always asks for confirmation; refuses in an untrusted workspace or a read-only file. Menus: view/item/context group edit@3; hidden from the command palette. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `delete` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.tree.delete"; title = "Delete…"; }
         in element : String;
         out change : EditPlan;
@@ -337,7 +336,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.tree.deleteFile' {
-        doc /* Delete File: after confirming, close the file's editors, discard unsaved changes and delete the file (to the trash when possible). The confirmation lists the elements that other files reference. Hidden from the command palette. Menus: view/item/context group edit@1; hidden from the command palette. */
+        doc /* Delete File: after confirming, close the file's editors, discard unsaved changes and delete the file (to the trash when possible). The confirmation lists the elements that other files reference. Hidden from the command palette. Menus: view/item/context group edit@1; hidden from the command palette. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); it confirms and runs the file deletion inline (delete-file.ts holds the confirmation text). */
         @VsCodeCommand { commandId = "sysml.tree.deleteFile"; title = "Delete File"; }
         in file : String;
         out deleted : SysmlText;
@@ -345,7 +344,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.findReplace' {
-        doc /* Find and Replace in Model: preview matches in element names and documentation and apply the replacement to all of them as one edit. Not available in an untrusted workspace. Menus: view/title group 1_edit@1. */
+        doc /* Find and Replace in Model: preview matches in element names and documentation and apply the replacement to all of them as one edit. Not available in an untrusted workspace. Menus: view/title group 1_edit@1. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `findReplace` of ModelActions (src/model-service/interactive.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.findReplace"; title = "Find and Replace in Model…"; }
         in find : String;
         in replace : String;
@@ -389,14 +388,14 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.autoLayout' {
-        doc /* Auto-layout Diagram: lay out the selected nodes, or the whole diagram when none is selected, in the webview and keep the result as an unsaved layout edit. Menus: command palette only when sysml.diagramActive. */
+        doc /* Auto-layout Diagram: lay out the selected nodes, or the whole diagram when none is selected, in the webview and keep the result as an unsaved layout edit. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.autoLayout"; title = "Auto-layout Diagram"; }
         out document : DiagramDocument;
         action implementedBy : LayOutDiagram;
     }
 
     action def 'sysml.diagram.duplicate' {
-        doc /* Duplicate the elements of the selected diagram nodes in the model, with a node near each original (D108). The text is saved at once. Menus: command palette only when sysml.diagramActive. */
+        doc /* Duplicate the elements of the selected diagram nodes in the model, with a node near each original (D108). The text is saved at once. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `duplicateSelection` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.duplicate"; title = "Duplicate"; }
         in nodes : String [0..*];
         out change : EditPlan;
@@ -405,7 +404,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.deleteImpact' {
-        doc /* Show Deletion Impact and Delete: show the report of what depends on the selected nodes' elements and delete them from the model after confirmation. Keybinding alt+delete in a diagram editor. Menus: command palette only when sysml.diagramActive. Keybinding alt+delete when sysml.diagramActive && activeCustomEditorId == sysml.diagram. */
+        doc /* Show Deletion Impact and Delete: show the report of what depends on the selected nodes' elements and delete them from the model after confirmation. Keybinding alt+delete in a diagram editor. Menus: command palette only when sysml.diagramActive. Keybinding alt+delete when sysml.diagramActive && activeCustomEditorId == sysml.diagram. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `deleteSelectionFromModel` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.deleteImpact"; title = "Show Deletion Impact and Delete…"; }
         in nodes : String [0..*];
         out change : EditPlan;
@@ -415,7 +414,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.deleteFromModel' {
-        doc /* Delete from Model: delete the elements of the selected diagram nodes from the model (the diagram is also changed), confirming when other elements depend on them. Menus: command palette only when sysml.diagramActive. */
+        doc /* Delete from Model: delete the elements of the selected diagram nodes from the model (the diagram is also changed), confirming when other elements depend on them. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerModelCommands` (src/model-service/commands.ts); the work is the method `deleteSelectionFromModel` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.deleteFromModel"; title = "Delete from Model…"; }
         in nodes : String [0..*];
         out change : EditPlan;
@@ -425,54 +424,54 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.saveImage' {
-        doc /* Save Diagram as Image: ask the webview for a PNG or SVG of the whole diagram and save it to a file the user picks (theme from sysml.diagram.imageTheme). Menus: command palette only when sysml.diagramActive. */
+        doc /* Save Diagram as Image: ask the webview for a PNG or SVG of the whole diagram and save it to a file the user picks (theme from sysml.diagram.imageTheme). Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `saveImage` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.saveImage"; title = "Save Diagram as Image…"; }
         out image : String;
         action implementedBy : ExportDiagramImage;
     }
 
     action def 'sysml.diagram.copyImage' {
-        doc /* Copy Diagram as Image: ask the webview for a PNG and put it on the clipboard; offers to save it when the clipboard refuses. Menus: command palette only when sysml.diagramActive. */
+        doc /* Copy Diagram as Image: ask the webview for a PNG and put it on the clipboard; offers to save it when the clipboard refuses. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `copyImage` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.copyImage"; title = "Copy Diagram as Image"; }
         out image : String;
         action implementedBy : ExportDiagramImage;
     }
 
     action def 'sysml.diagram.back' {
-        doc /* Diagram: Go Back: step to the previous diagram or selection in the navigation history of the diagram editors. Editor title button. Menus: editor/title group navigation@1; command palette only when sysml.diagramActive. */
+        doc /* Diagram: Go Back: step to the previous diagram or selection in the navigation history of the diagram editors. Editor title button. Menus: editor/title group navigation@1; command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `navigate` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.back"; title = "Diagram: Go Back"; }
         out document : DiagramDocument;
         action implementedBy : HostDiagram;
     }
 
     action def 'sysml.diagram.forward' {
-        doc /* Diagram: Go Forward: step forward in the navigation history of the diagram editors. Editor title button. Menus: editor/title group navigation@2; command palette only when sysml.diagramActive. */
+        doc /* Diagram: Go Forward: step forward in the navigation history of the diagram editors. Editor title button. Menus: editor/title group navigation@2; command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `navigate` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.forward"; title = "Diagram: Go Forward"; }
         out document : DiagramDocument;
         action implementedBy : HostDiagram;
     }
 
     action def 'sysml.diagram.toggleSnap' {
-        doc /* Toggle Snap to Grid in the active diagram (kept with the open view, not saved in the file). Menus: command palette only when sysml.diagramActive. */
+        doc /* Toggle Snap to Grid in the active diagram (kept with the open view, not saved in the file). Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.toggleSnap"; title = "Toggle Snap to Grid"; }
         action implementedBy : HandleDiagramGesture;
     }
 
     action def 'sysml.diagram.toggleHelperLines' {
-        doc /* Toggle the alignment helper lines in the active diagram (kept with the open view, not saved in the file). Menus: command palette only when sysml.diagramActive. */
+        doc /* Toggle the alignment helper lines in the active diagram (kept with the open view, not saved in the file). Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.toggleHelperLines"; title = "Toggle Helper Lines"; }
         action implementedBy : HandleDiagramGesture;
     }
 
     action def 'sysml.diagram.toggleLegend' {
-        doc /* Toggle Legend: show or hide the legend of the node and line kinds drawn. A diagram style edit, kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Toggle Legend: show or hide the legend of the node and line kinds drawn. A diagram style edit, kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `toggleLegend` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.toggleLegend"; title = "Toggle Legend"; }
         out document : DiagramDocument;
         action implementedBy : StyleDiagram;
     }
 
     action def 'sysml.diagram.showHideParts' {
-        doc /* Show/Hide Parts and Ports: choose which members, parts and ports of the selected node are drawn. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Show/Hide Parts and Ports: choose which members, parts and ports of the selected node are drawn. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.showHideParts"; title = "Show/Hide Parts and Ports…"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -480,7 +479,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.displayRelated' {
-        doc /* Display Related Elements: add the elements related to the selected nodes (by relationship kind chosen in a picker) as nodes with their lines. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Display Related Elements: add the elements related to the selected nodes (by relationship kind chosen in a picker) as nodes with their lines. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.displayRelated"; title = "Display Related Elements…"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -488,7 +487,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.styleNodes' {
-        doc /* Style Selected Nodes: set fill, line colour, font colour or bold, or reset the style, of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Style Selected Nodes: set fill, line colour, font colour or bold, or reset the style, of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.styleNodes"; title = "Style Selected Nodes…"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -496,7 +495,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.setFrame' {
-        doc /* Set Diagram Frame: set the title and kind (bdd, ibd, act, stm) of the frame drawn around the diagram; an empty title removes it. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Set Diagram Frame: set the title and kind (bdd, ibd, act, stm) of the frame drawn around the diagram; an empty title removes it. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.setFrame"; title = "Set Diagram Frame…"; }
         in title : String;
         in kind : String;
@@ -505,7 +504,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.setBanner' {
-        doc /* Set Diagram Banner: set the text drawn above and below the diagram, such as a classification marking; empty removes it. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Set Diagram Banner: set the text drawn above and below the diagram, such as a classification marking; empty removes it. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.setBanner"; title = "Set Diagram Banner…"; }
         in text : String;
         out document : DiagramDocument;
@@ -513,7 +512,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.hideNodes' {
-        doc /* Hide Nodes: hide the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Hide Nodes: hide the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.hideNodes"; title = "Hide Nodes"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -521,7 +520,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.fadeNodes' {
-        doc /* Fade Nodes: draw the selected nodes faded. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Fade Nodes: draw the selected nodes faded. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.fadeNodes"; title = "Fade Nodes"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -529,7 +528,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.unfadeNodes' {
-        doc /* Unfade Nodes: draw the selected faded nodes normally. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Unfade Nodes: draw the selected faded nodes normally. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.unfadeNodes"; title = "Unfade Nodes"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -537,7 +536,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.pinNodes' {
-        doc /* Pin Nodes: pin the selected nodes so auto-layout keeps their position. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Pin Nodes: pin the selected nodes so auto-layout keeps their position. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.pinNodes"; title = "Pin Nodes"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -545,7 +544,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.unpinNodes' {
-        doc /* Unpin Nodes: let auto-layout move the selected pinned nodes again. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Unpin Nodes: let auto-layout move the selected pinned nodes again. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.unpinNodes"; title = "Unpin Nodes"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -553,14 +552,14 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.showHiddenNodes' {
-        doc /* Show Hidden Nodes: show every hidden node again. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Show Hidden Nodes: show every hidden node again. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.showHiddenNodes"; title = "Show Hidden Nodes"; }
         out document : DiagramDocument;
         action implementedBy : StyleDiagram;
     }
 
     action def 'sysml.diagram.hideContent' {
-        doc /* Hide All Content: hide all compartments of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Hide All Content: hide all compartments of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.hideContent"; title = "Hide All Content"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -568,7 +567,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.showValuedContent' {
-        doc /* Show Valued Content: show only the members that have a value in the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Show Valued Content: show only the members that have a value in the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.showValuedContent"; title = "Show Valued Content"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -576,7 +575,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.resetContent' {
-        doc /* Reset Content: restore the default compartments of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Reset Content: restore the default compartments of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.resetContent"; title = "Reset Content"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -584,7 +583,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.filterNodes' {
-        doc /* Filter Nodes: pick a node kind or state, then select, hide, fade or pin all matching nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Filter Nodes: pick a node kind or state, then select, hide, fade or pin all matching nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.filterNodes"; title = "Filter Nodes…"; }
         in kind : String;
         out document : DiagramDocument;
@@ -592,7 +591,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.exposePackage' {
-        doc /* Expose Package: show the members of a chosen package (directly or recursively) in the diagram, or stop exposing. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Expose Package: show the members of a chosen package (directly or recursively) in the diagram, or stop exposing. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.exposePackage"; title = "Expose Package…"; }
         in packageName : String;
         in recursive : Boolean;
@@ -601,7 +600,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.displayPaths' {
-        doc /* Display Paths Between Selected Nodes: draw the relationships that connect two or more selected nodes and are not yet drawn. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Display Paths Between Selected Nodes: draw the relationships that connect two or more selected nodes and are not yet drawn. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.displayPaths"; title = "Display Paths Between Selected Nodes"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -609,49 +608,49 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.toggleIcons' {
-        doc /* Toggle Node Icons: show or hide the SysML icons on the nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Toggle Node Icons: show or hide the SysML icons on the nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.toggleIcons"; title = "Toggle Node Icons"; }
         out document : DiagramDocument;
         action implementedBy : StyleDiagram;
     }
 
     action def 'sysml.diagram.toggleInherited' {
-        doc /* Toggle Inherited Members: show or hide the members that nodes inherit. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Toggle Inherited Members: show or hide the members that nodes inherit. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.toggleInherited"; title = "Toggle Inherited Members"; }
         out document : DiagramDocument;
         action implementedBy : StyleDiagram;
     }
 
     action def 'sysml.diagram.selectSameKind' {
-        doc /* Select Nodes of the Same Kind: select every node of the same kind as the selected ones. Selection only. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Select Nodes of the Same Kind: select every node of the same kind as the selected ones. Selection only. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.selectSameKind"; title = "Select Nodes of the Same Kind"; }
         in nodes : String [0..*];
         action implementedBy : HandleDiagramGesture;
     }
 
     action def 'sysml.diagram.selectSameOwner' {
-        doc /* Select Nodes of the Same Owner: select every node whose element has the same model owner as the selected ones. Selection only. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Select Nodes of the Same Owner: select every node whose element has the same model owner as the selected ones. Selection only. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.selectSameOwner"; title = "Select Nodes of the Same Owner"; }
         in nodes : String [0..*];
         action implementedBy : HandleDiagramGesture;
     }
 
     action def 'sysml.diagram.copyNodes' {
-        doc /* Copy Nodes: copy the selected nodes and the lines between them to the diagram clipboard. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Copy Nodes: copy the selected nodes and the lines between them to the diagram clipboard. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.copyNodes"; title = "Copy Nodes"; }
         in nodes : String [0..*];
         action implementedBy : AuthorDiagram;
     }
 
     action def 'sysml.diagram.pasteNodes' {
-        doc /* Paste Nodes: paste the copied nodes into the active diagram as references to the same elements. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Paste Nodes: paste the copied nodes into the active diagram as references to the same elements. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `nodeCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.pasteNodes"; title = "Paste Nodes"; }
         out document : DiagramDocument;
         action implementedBy : AuthorDiagram;
     }
 
     action def 'sysml.diagram.alignLeft' {
-        doc /* Align Left: align the left edges of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Align Left: align the left edges of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.alignLeft"; title = "Align Left"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -659,7 +658,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.alignRight' {
-        doc /* Align Right: align the right edges of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Align Right: align the right edges of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.alignRight"; title = "Align Right"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -667,7 +666,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.alignTop' {
-        doc /* Align Top: align the top edges of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Align Top: align the top edges of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.alignTop"; title = "Align Top"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -675,7 +674,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.alignBottom' {
-        doc /* Align Bottom: align the bottom edges of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Align Bottom: align the bottom edges of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.alignBottom"; title = "Align Bottom"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -683,7 +682,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.alignCenter' {
-        doc /* Align Center: align the horizontal centres of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Align Center: align the horizontal centres of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.alignCenter"; title = "Align Center"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -691,7 +690,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.alignMiddle' {
-        doc /* Align Middle: align the vertical centres of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Align Middle: align the vertical centres of the selected nodes. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.alignMiddle"; title = "Align Middle"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -699,7 +698,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.distributeHorizontally' {
-        doc /* Distribute Horizontally: space the selected nodes evenly from left to right. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Distribute Horizontally: space the selected nodes evenly from left to right. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.distributeHorizontally"; title = "Distribute Horizontally"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -707,7 +706,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.distributeVertically' {
-        doc /* Distribute Vertically: space the selected nodes evenly from top to bottom. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Distribute Vertically: space the selected nodes evenly from top to bottom. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.distributeVertically"; title = "Distribute Vertically"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -715,7 +714,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.arrangeRow' {
-        doc /* Arrange in Row: line the selected nodes up in one row. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Arrange in Row: line the selected nodes up in one row. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.arrangeRow"; title = "Arrange in Row"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -723,7 +722,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.arrangeColumn' {
-        doc /* Arrange in Column: stack the selected nodes in one column. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Arrange in Column: stack the selected nodes in one column. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.arrangeColumn"; title = "Arrange in Column"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -731,7 +730,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.arrangeGrid' {
-        doc /* Arrange in Grid: arrange the selected nodes in a grid. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Arrange in Grid: arrange the selected nodes in a grid. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.arrangeGrid"; title = "Arrange in Grid"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -739,7 +738,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.sameWidth' {
-        doc /* Same Width: give the selected nodes the width of the first one. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Same Width: give the selected nodes the width of the first one. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.sameWidth"; title = "Same Width"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -747,7 +746,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.sameHeight' {
-        doc /* Same Height: give the selected nodes the height of the first one. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Same Height: give the selected nodes the height of the first one. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.sameHeight"; title = "Same Height"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -755,7 +754,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.sameSize' {
-        doc /* Same Size: give the selected nodes the size of the first one. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. */
+        doc /* Same Size: give the selected nodes the size of the first one. Layout edit of the diagram only; kept unsaved until the diagram is saved. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `runCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.sameSize"; title = "Same Size"; }
         in nodes : String [0..*];
         out document : DiagramDocument;
@@ -763,7 +762,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.saveAspect' {
-        doc /* Save Aspect: ask for a name and store the nodes drawn now as a named aspect of the diagram (a name that exists is replaced). Menus: command palette only when sysml.diagramActive. */
+        doc /* Save Aspect: ask for a name and store the nodes drawn now as a named aspect of the diagram (a name that exists is replaced). Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `aspectCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.saveAspect"; title = "Save Aspect…"; }
         in name : String;
         out document : DiagramDocument;
@@ -771,7 +770,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.applyAspect' {
-        doc /* Apply Aspect: pick a saved aspect and show only its nodes. Menus: command palette only when sysml.diagramActive. */
+        doc /* Apply Aspect: pick a saved aspect and show only its nodes. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `aspectCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.applyAspect"; title = "Apply Aspect…"; }
         in name : String;
         out document : DiagramDocument;
@@ -779,14 +778,14 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.diagram.clearAspect' {
-        doc /* Clear Aspect: remove the applied aspect and show all nodes again. Menus: command palette only when sysml.diagramActive. */
+        doc /* Clear Aspect: remove the applied aspect and show all nodes again. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `aspectCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.clearAspect"; title = "Clear Aspect"; }
         out document : DiagramDocument;
         action implementedBy : AuthorDiagram;
     }
 
     action def 'sysml.diagram.deleteAspect' {
-        doc /* Delete Aspect: pick a saved aspect and delete it from the diagram. Menus: command palette only when sysml.diagramActive. */
+        doc /* Delete Aspect: pick a saved aspect and delete it from the diagram. Menus: command palette only when sysml.diagramActive. The handler is a closure in `registerDiagramCommands` (src/diagram/commands.ts); it calls `aspectCommand` of DiagramEditorProvider (src/diagram/diagram-editor.ts), which the physical model does not list as an entry point. */
         @VsCodeCommand { commandId = "sysml.diagram.deleteAspect"; title = "Delete Aspect…"; }
         in name : String;
         out document : DiagramDocument;
@@ -794,7 +793,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.openRequirementsEditor' {
-        doc /* Open the requirements editor on a package or a .sysml file: a tree element, an Explorer file or a picked package. Opens the Document view, the verification matrix and the table in one webview panel (view type sysml.requirements). Menus: view/item/context group requirements@1; explorer/context group navigation@9. */
+        doc /* Open the requirements editor on a package or a .sysml file: a tree element, an Explorer file or a picked package. Opens the Document view, the verification matrix and the table in one webview panel (view type sysml.requirements). Menus: view/item/context group requirements@1; explorer/context group navigation@9. The handler is a closure in `registerRequirementsCommands` (src/requirements/commands.ts); it picks the scope and calls `open` of RequirementsEditor (src/requirements/editor.ts). */
         @VsCodeCommand { commandId = "sysml.openRequirementsEditor"; title = "Open Requirements Editor"; }
         in scope : String;
         out panelState : ModelSnapshot;
@@ -802,7 +801,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.openConfigurationsTable' {
-        doc /* Open Configurations Table: open the requirements panel on the table of feature paths and variants of the selected part, item or other usage or definition. Variants are chosen in the table. Menus: view/item/context group requirements@2. */
+        doc /* Open Configurations Table: open the requirements panel on the table of feature paths and variants of the selected part, item or other usage or definition. Variants are chosen in the table. Menus: view/item/context group requirements@2. The handler is a closure in `registerRequirementsCommands` (src/requirements/commands.ts); it resolves the selected element and calls `open` of RequirementsEditor (src/requirements/editor.ts) with the configurations view. */
         @VsCodeCommand { commandId = "sysml.openConfigurationsTable"; title = "Open Configurations Table"; }
         in element : String;
         out panelState : ModelSnapshot;
@@ -810,7 +809,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.copyDocumentAnnotations' {
-        doc /* Copy Document Annotations Library to Workspace: copy the bundled DocumentAnnotations.sysml (the @DocumentRoot and @Appendix metadata) into a workspace folder; never overwrites an existing file. */
+        doc /* Copy Document Annotations Library to Workspace: copy the bundled DocumentAnnotations.sysml (the @DocumentRoot and @Appendix metadata) into a workspace folder; never overwrites an existing file. The handler is a closure in `registerRequirementsCommands` (src/requirements/commands.ts); it asks for a folder and copies the DocumentAnnotations library into it inline. */
         @VsCodeCommand { commandId = "sysml.copyDocumentAnnotations"; title = "Copy Document Annotations Library to Workspace"; }
         in folder : String;
         out file : SysmlText;
@@ -818,7 +817,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.dodaf.generate' {
-        doc /* Generate DoDAF Document: pick the architecture root package and an output folder, then run the DoDAF generator, which writes the 17 core views of DoDAF 2.02. Offers to add the DoDAF library when it is missing. */
+        doc /* Generate DoDAF Document: pick the architecture root package and an output folder, then run the DoDAF generator, which writes the 17 core views of DoDAF 2.02. Offers to add the DoDAF library when it is missing. The handler is a closure in `registerDodafCommands` (src/dodaf/commands.ts) that calls `runGenerateCommand` (src/dodaf/command-flow.ts), where the command is traced. */
         @VsCodeCommand { commandId = "sysml.dodaf.generate"; title = "Generate DoDAF Document"; }
         in root : String;
         in folder : String;
@@ -827,21 +826,21 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.dodaf.addLibrary' {
-        doc /* Add DoDAF Library: copy the bundled DoDAF library file into the workspace root; keeps an existing file. */
+        doc /* Add DoDAF Library: copy the bundled DoDAF library file into the workspace root; keeps an existing file. The handler is a closure in `registerDodafCommands` (src/dodaf/commands.ts) that picks the folder and calls `addLibrary` (src/dodaf/library.ts), where the command is traced. */
         @VsCodeCommand { commandId = "sysml.dodaf.addLibrary"; title = "Add DoDAF Library"; }
         out file : SysmlText;
         action implementedBy : CopyBundledLibrary;
     }
 
     action def 'sysml.nasaSe.addLibrary' {
-        doc /* Add NASA SE Library: copy the bundled NASA systems engineering library (NasaRequirement, for the Table D-1 columns of the verification matrix) into the workspace root; keeps an existing file. */
+        doc /* Add NASA SE Library: copy the bundled NASA systems engineering library (NasaRequirement, for the Table D-1 columns of the verification matrix) into the workspace root; keeps an existing file. The handler is a closure in `registerDodafCommands` (src/dodaf/commands.ts) that picks the folder and calls `addLibrary` (src/dodaf/library.ts), where the command is traced. */
         @VsCodeCommand { commandId = "sysml.nasaSe.addLibrary"; title = "Add NASA SE Library"; }
         out file : SysmlText;
         action implementedBy : CopyBundledLibrary;
     }
 
     action def 'sysml.initProject' {
-        doc /* Initialise Project: ask for a folder, project name and scope (every file, or inferred globs), run the bundled sysml init and open the new sysml.toml. Needs sysml.core set to rust or compare. */
+        doc /* Initialise Project: ask for a folder, project name and scope (every file, or inferred globs), run the bundled sysml init and open the new sysml.toml. Needs sysml.core set to rust or compare. The handler is a closure in `registerProjectCommands` (src/client/project-commands.ts); it asks for the folder, name and scope and runs `sysml init` through the language server client. */
         @VsCodeCommand { commandId = "sysml.initProject"; title = "Initialise Project…"; }
         in folder : String;
         in name : String;
@@ -851,7 +850,7 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.libraries.addFolder' {
-        doc /* Add Library Folder: record a folder inside the workspace as a read-only user library in the setting sysml.libraries.folders (workspace scope). Menus: view/item/context group library@1; command palette only when workspaceFolderCount > 0. */
+        doc /* Add Library Folder: record a folder inside the workspace as a read-only user library in the setting sysml.libraries.folders (workspace scope). Menus: view/item/context group library@1; command palette only when workspaceFolderCount > 0. The handler is a closure in `registerLibraryCommands` (src/tree/library-commands.ts); it records the folder in the sysml.libraries.folders setting inline. */
         @VsCodeCommand { commandId = "sysml.libraries.addFolder"; title = "Add Library Folder…"; }
         in folder : String;
         out setting : String;

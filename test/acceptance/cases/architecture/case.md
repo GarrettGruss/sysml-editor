@@ -20,7 +20,7 @@ Context
 
 Structure (decomposition)
 - at least three levels: system → subsystems → components, and subcomponents where a component has distinct parts
-- subsystems: Rust core library, language server, CLI, sysml-physical, VS Code extension host, diagram webview, requirements webview, Markdown preview, MCP server and bridge, build and release tooling
+- subsystems: Rust core library, language server, CLI, sysml-physical, VS Code extension host, diagram webview, requirements webview, Markdown preview, MCP server and bridge, build and release tooling; the legacy opt-in TypeScript core (removed in v0.13.0, #514) may be its own subsystem
 - every Rust crate module and every top-level folder under `src/` is covered by exactly one leaf component (checked through allocations)
 - ports on every component that talks to another, typed by the interface definitions below, and a connection for every runtime interaction
 

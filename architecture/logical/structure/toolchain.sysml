@@ -19,7 +19,7 @@ package StructureToolchain {
         doc /* Generates the DFA snapshot of the TypeScript parser, the skills bundle and the package manifest contributions.
             Code: scripts/{generate-dfa-snapshot,generate-skills,generate-manifest}.ts; scripts/dfa-training/{build-snippets,measure,snippets}.ts. */
         perform action generate : GenerateSources;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
     }
     #System part def CliPackager {
         doc /* Builds the Node installer package of the command line that installs the agent skills.
@@ -41,7 +41,7 @@ package StructureToolchain {
         perform action gate : GateParser;
         port fromCi : ~CliPort;
         port fromRustParserGate : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toExtensionHost : CallPort;
     }
     #System part def RustParserGate {
@@ -50,7 +50,7 @@ package StructureToolchain {
         perform action gateRust : GateRustParser;
         port cli : CliPort;
         port fromCi : ~CliPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toTsParserGate : CallPort;
     }
     #System part def CoreComparison {
@@ -59,7 +59,7 @@ package StructureToolchain {
         perform action compare : ReportCoreDifferences;
         port cli : CliPort;
         port fromCi : ~CliPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toExtensionHost : CallPort;
         port toRequirementsWebview : CallPort;
     }
@@ -68,7 +68,6 @@ package StructureToolchain {
     #System part def PullRequestChecks {
         doc /* The CI workflow on pull requests and pushes: format, clippy, cargo tests, Windows tests, parser parity, installer test, type check, build, package and VSIX check.
             Code: .github/workflows/ci.yml. */
-        perform action checks : RunCiChecks;
         port github : GitHubPort;
         port cli : CliPort;
         port toBundler : CliPort;
@@ -83,7 +82,6 @@ package StructureToolchain {
     #System part def NightlyCompare {
         doc /* The scheduled workflow that runs the core comparison and publishes its report as the job summary.
             Code: .github/workflows/nightly-compare.yml. */
-        perform action nightly : RunNightlyCompare;
         port github : GitHubPort;
         port toParserGate : CliPort;
     }
@@ -92,7 +90,6 @@ package StructureToolchain {
     #System part def ReleaseBuild {
         doc /* The release workflow on a version tag: builds the platform binaries, then type checks, tests, packages and checks the VSIX and creates the GitHub release.
             Code: .github/workflows/release.yml. */
-        perform action release : PublishRelease;
         port github : GitHubPort;
         port toBundler : CliPort;
         port toGallery : CliPort;

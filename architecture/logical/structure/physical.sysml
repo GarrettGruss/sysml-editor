@@ -43,7 +43,6 @@ package StructurePhysical {
         perform action build : BuildPhysicalModel;
         port fromPhysicalIdAssigner : ~CallPort;
         port fromRunner : ~CallPort;
-        port toAllocations : CallPort;
         port toCore : ModelPort;
         port toExtractorFramework : CallPort;
     }
@@ -76,11 +75,10 @@ package StructurePhysical {
         port toCore : ModelPort;
     }
     #System part def GlobMatcher {
-        doc /* Glob matching for the include, exclude and infrastructure patterns of [physical] and for target globs. The code moved to sysml-core (it also draws allocation lines in the diagram view model) and sysml-physical re-exports it as sysml_physical::glob; this leaf has no module of its own, and the module is owned by DiagramToolHandlers in the core.
-            Code: none in sysml-physical; the function is allocated to crates/sysml-core/src/glob.rs. */
+        doc /* Glob matching for the include, exclude and infrastructure patterns of [physical] and for target globs. The code moved to sysml-core (the diagram tool handlers also use it to draw allocation lines in the diagram view model) and sysml-physical re-exports it as sysml_physical::glob; the module is owned by this leaf alone.
+            Code: crates/sysml-core/src/glob.rs. */
         perform action matchGlob : MatchGlobs;
         port fromDriftChecker : ~CallPort;
-        port fromExtractor : ~CallPort;
         port fromRunner : ~CallPort;
     }
 

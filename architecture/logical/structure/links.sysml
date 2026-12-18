@@ -33,36 +33,52 @@ package SysMLEditorLinks {
         item 'sysml parse' : ToolCall;
     }
 
-    interface def DiagramWebviewToCore :> ModelLink {
-        doc /* diagramWebview uses core through in-process model access. Code: 1 import and call edges from diagramWebview to core (renderer -> editPlanner). For example src/webview/diagram/renderer.ts -> src/edit/shorthand-parse.ts. This is a layering smell kept on purpose: the webview imports the TypeScript edit planner (issue #745), although diagrams are drawn only in the webview and model edits are planned by the server; the interface matches the code until the import is removed. */
+    interface def DiagramWebviewToTypeScriptCore :> ModelLink {
+        doc /* diagramWebview uses typeScriptCore through in-process model access. Code: 1 import and call edges from diagramWebview to typeScriptCore (renderer -> tsEditPlanner). For example src/webview/diagram/renderer.ts -> src/edit/shorthand-parse.ts. This is a layering smell kept on purpose: the webview imports the TypeScript edit planner (issue #745), although diagrams are drawn only in the webview and model edits are planned by the server; the interface matches the code until the import is removed. */
     }
 
-    interface def ExtensionHostToCore :> ModelLink {
-        doc /* extensionHost uses core through in-process model access. Code: 112 import and call edges from extensionHost to core (diagramHost -> modelIndex, toolHandlers, editPlanner; dodafGenerator -> modelIndex, toolHandlers; host -> modelIndex, toolHandlers, editPlanner; modelHost -> modelIndex, editPlanner, parser, toolHandlers; modelTree -> editPlanner, modelIndex; propertiesView -> modelIndex; uiDriver -> toolHandlers). 32 edges back from core to extensionHost (editPlanner -> diagramHost; toolHandlers -> diagramHost, dodafGenerator, modelHost, modelTree, uiDriver). For example src/agent-ui-driver.ts -> src/agent-tools/ui-driver.ts; src/agent-ui-driver.ts -> src/agent-tools/ui-support.ts. */
+    interface def ExtensionHostToTypeScriptCore :> ModelLink {
+        doc /* extensionHost uses typeScriptCore through in-process model access. Code: 128 import and call edges from extensionHost to typeScriptCore (diagramHost -> tsEditPlanner, tsModelIndex, tsToolHandlers; dodafGenerator -> tsModelIndex, tsToolHandlers; host -> tsEditPlanner, tsModelIndex, tsToolHandlers; modelHost -> tsEditPlanner, tsModelIndex, tsParser, tsToolHandlers; modelTree -> tsEditPlanner, tsModelIndex; propertiesView -> tsModelIndex; uiDriver -> tsToolHandlers). 36 edges back from typeScriptCore to extensionHost (tsEditPlanner -> diagramHost; tsToolHandlers -> diagramHost, dodafGenerator, modelHost, modelTree, uiDriver). For example src/agent-ui-driver.ts -> src/agent-tools/ui-driver.ts; src/agent-ui-driver.ts -> src/agent-tools/ui-support.ts. */
     }
 
     interface def LanguageServerToCore :> ModelLink {
         doc /* languageServer uses core through in-process model access. Code: 26 import and call edges from languageServer to core (lspRouter -> editPlanner, editorAssist, elementIds, manifestLoader, modelIndex, parser, toolHandlers, workspaceEngine; planService -> diagramSerializer, editPlanner, elementIds, workspaceEngine; workspaceHub -> editPlanner, elementIds, toolHandlers). For example crates/sysml-ls/src/lib.rs -> crates/sysml-core/src/lib.rs; crates/sysml-ls/src/lib.rs -> crates/sysml-core/src/apply.rs. */
     }
 
-    interface def MarkdownPreviewToCore :> ModelLink {
-        doc /* markdownPreview uses core through in-process model access. Code: 2 import and call edges from markdownPreview to core (plugin -> modelIndex). For example src/markdown/preview.ts -> src/model/index.ts; src/markdown/resolve.ts -> src/model/index.ts. */
+    interface def MarkdownPreviewToTypeScriptCore :> ModelLink {
+        doc /* markdownPreview uses typeScriptCore through in-process model access. Code: 2 import and call edges from markdownPreview to typeScriptCore (plugin -> tsModelIndex). For example src/markdown/preview.ts -> src/model/index.ts; src/markdown/resolve.ts -> src/model/index.ts. */
     }
 
-    interface def McpToCore :> ModelLink {
-        doc /* mcp uses core through in-process model access. Code: 4 import and call edges from mcp to core (channels -> modelIndex, toolHandlers; server -> toolHandlers). 1 edges back from core to mcp (toolHandlers -> skills). For example src/agent-integration.ts -> src/agent-tools/index.ts; src/agent-integration.ts -> src/model/index.ts. */
+    interface def McpToTypeScriptCore :> ModelLink {
+        doc /* mcp uses typeScriptCore through in-process model access. Code: 4 import and call edges from mcp to typeScriptCore (channels -> tsModelIndex, tsToolHandlers; server -> tsToolHandlers). 1 edges back from typeScriptCore to mcp (tsToolHandlers -> skills). For example src/agent-integration.ts -> src/agent-tools/index.ts; src/agent-integration.ts -> src/model/index.ts. */
     }
 
     interface def PhysicalModelerToCore :> ModelLink {
         doc /* physicalModeler uses core through in-process model access. Code: 24 import and call edges from physicalModeler to core (allocations -> elementIds, modelIndex, parser; driftChecker -> elementIds, modelIndex, parser; extractor -> elementIds, modelIndex, parser; runner -> manifestLoader, parser, elementIds). For example crates/sysml-physical/src/alloc.rs -> crates/sysml-core/src/lib.rs; crates/sysml-physical/src/alloc.rs -> crates/sysml-core/src/parser/mod.rs. */
     }
 
-    interface def RequirementsWebviewToCore :> ModelLink {
-        doc /* requirementsWebview uses core through in-process model access. Code: 16 import and call edges from requirementsWebview to core (requirementsHost -> editPlanner, modelIndex). 5 edges back from core to requirementsWebview (editPlanner -> requirementsHost; toolHandlers -> requirementsHost). For example src/requirements/commands.ts -> src/model/index.ts; src/requirements/configurations.ts -> src/edit/variability.ts. */
+    interface def RequirementsWebviewToTypeScriptCore :> ModelLink {
+        doc /* requirementsWebview uses typeScriptCore through in-process model access. Code: 22 import and call edges from requirementsWebview to typeScriptCore (requirementsHost -> tsEditPlanner, tsModelIndex). 15 edges back from typeScriptCore to requirementsWebview (tsEditPlanner -> requirementsHost; tsToolHandlers -> requirementsHost). For example src/requirements/commands.ts -> src/model/index.ts; src/requirements/configurations.ts -> src/edit/variability.ts. */
     }
 
-    interface def ToolchainToCore :> ModelLink {
-        doc /* toolchain uses core through in-process model access. Code: 40 import and call edges from toolchain to core (bundler -> parser, toolHandlers; parserGate -> editPlanner, modelIndex, toolHandlers, parser). For example scripts/compare-cores.ts -> src/model/index.ts; scripts/compare-diagnostics.ts -> src/model/index.ts. */
+    interface def ToolchainToTypeScriptCore :> ModelLink {
+        doc /* toolchain uses typeScriptCore through in-process model access. Code: 41 import and call edges from toolchain to typeScriptCore (bundler -> tsParser, tsToolHandlers; ci -> tsModelIndex, tsParser; parserGate -> tsEditPlanner, tsModelIndex, tsParser, tsToolHandlers). For example scripts/compare-cores.ts -> src/model/index.ts; scripts/compare-diagnostics.ts -> src/model/index.ts. */
+    }
+
+    interface def TsEditPlannerToTsModelIndex :> ModelLink {
+        doc /* tsEditPlanner uses tsModelIndex through in-process model access. Code: 37 import and call edges from tsEditPlanner to tsModelIndex (tsEditPlanner -> tsModelIndex). 1 edges back from tsModelIndex to tsEditPlanner (tsModelIndex -> tsEditPlanner). For example src/edit/behavior.ts -> src/model/index.ts; src/edit/body.ts -> src/model/index.ts. */
+    }
+
+    interface def TsModelIndexToTsParser :> ModelLink {
+        doc /* tsModelIndex uses tsParser through in-process model access. Code: 4 import and call edges from tsModelIndex to tsParser (tsModelIndex -> tsParser). For example src/model/antlr-builder.ts -> src/parser/parse-core.ts; src/model/antlr-parser.ts -> src/parser/parse.ts. */
+    }
+
+    interface def TsToolHandlersToTsEditPlanner :> ModelLink {
+        doc /* tsToolHandlers uses tsEditPlanner through in-process model access. Code: 9 import and call edges from tsToolHandlers to tsEditPlanner (tsToolHandlers -> tsEditPlanner). For example src/agent-tools/edit-tools.ts -> src/edit/index.ts; src/agent-tools/edit-tools.ts -> src/edit/text.ts. */
+    }
+
+    interface def TsToolHandlersToTsModelIndex :> ModelLink {
+        doc /* tsToolHandlers uses tsModelIndex through in-process model access. Code: 10 import and call edges from tsToolHandlers to tsModelIndex (tsToolHandlers -> tsModelIndex). For example src/agent-tools/diagram-tools.ts -> src/model/index.ts; src/agent-tools/dodaf-tools.ts -> src/model/index.ts. */
     }
 
     interface def ExtensionHostToDiagramWebview :> PostMessageLink {
@@ -282,15 +298,15 @@ package SysMLEditorLinks {
     }
 
     interface def EditPlannerToModelIndex :> ModelLink {
-        doc /* editPlanner uses modelIndex through in-process model access. Code: 78 import and call edges from editPlanner to modelIndex (behaviorEditor -> elementGraph, nameResolver; connectionEditor -> elementGraph, nameResolver; deleteImpactAnalyzer -> elementGraph, nameResolver; diagramSyncEditor -> elementGraph; findReplaceEngine -> elementGraph; memberEditor -> elementGraph, nameResolver; packageExporter -> elementGraph; planEngine -> elementGraph; propertyEditor -> elementGraph, nameResolver; refactorEditor -> elementGraph, nameResolver; requirementEditor -> elementGraph, nameResolver; tsEditPlanner -> tsModelIndex; variabilityEditor -> elementGraph, nameResolver). 1 edges back from modelIndex to editPlanner (tsModelIndex -> tsEditPlanner). For example crates/sysml-core/src/edit/mod.rs -> crates/sysml-core/src/model/mod.rs; crates/sysml-core/src/edit/behavior.rs -> crates/sysml-core/src/model/names.rs. */
+        doc /* editPlanner uses modelIndex through in-process model access. Code: 75 import and call edges from editPlanner to modelIndex (behaviorEditor -> elementGraph, nameResolver; connectionEditor -> elementGraph, nameResolver; deleteImpactAnalyzer -> elementGraph, nameResolver; diagramSyncEditor -> elementGraph; editPlanner -> elementGraph; findReplaceEngine -> elementGraph; memberEditor -> elementGraph, nameResolver; packageExporter -> elementGraph; planEngine -> elementGraph; propertyEditor -> elementGraph, nameResolver; refactorEditor -> elementGraph, nameResolver; requirementEditor -> elementGraph, nameResolver; variabilityEditor -> elementGraph, nameResolver). For example crates/sysml-core/src/edit/behavior.rs -> crates/sysml-core/src/model/names.rs; crates/sysml-core/src/edit/behavior.rs -> crates/sysml-core/src/resolve.rs. */
     }
 
     interface def EditPlannerToParser :> ModelLink {
-        doc /* editPlanner uses parser through in-process model access. Code: 14 import and call edges from editPlanner to parser (behaviorEditor -> lexer; memberEditor -> lexer; planEngine -> lexer, syntaxTreeParser; propertyEditor -> lexer; refactorEditor -> lexer; tsEditPlanner -> tsParser). 2 edges back from parser to editPlanner (sourceFormatter -> operationBatch, planEngine). For example crates/sysml-core/src/edit/mod.rs -> crates/sysml-core/src/lexer.rs; crates/sysml-core/src/edit/mod.rs -> crates/sysml-core/src/parser/mod.rs. */
+        doc /* editPlanner uses parser through in-process model access. Code: 15 import and call edges from editPlanner to parser (behaviorEditor -> lexer; editPlanner -> lexer, syntaxTreeParser; memberEditor -> lexer; planEngine -> lexer, syntaxTreeParser; propertyEditor -> lexer; refactorEditor -> lexer). For example crates/sysml-core/src/edit/behavior.rs -> crates/sysml-core/src/lexer.rs; crates/sysml-core/src/edit/behavior_model.rs -> crates/sysml-core/src/lexer.rs. */
     }
 
     interface def ToolHandlersToEditPlanner :> ModelLink {
-        doc /* toolHandlers uses editPlanner through in-process model access. Code: 26 import and call edges from toolHandlers to editPlanner (diagramToolHandlers -> behaviorEditor, planEngine; dodafToolHandlers -> behaviorEditor, planEngine; editToolHandlers -> planEngine; readToolHandlers -> planEngine, refactorEditor; requirementsToolHandlers -> planEngine; toolDispatcher -> planEngine; tsToolHandlers -> tsEditPlanner). 1 edges back from editPlanner to toolHandlers (operationBatch -> toolDispatcher). For example crates/sysml-core/src/tools/mod.rs -> crates/sysml-core/src/edit/mod.rs; crates/sysml-core/src/tools/behavior_tools.rs -> crates/sysml-core/src/edit/mod.rs. */
+        doc /* toolHandlers uses editPlanner through in-process model access. Code: 48 import and call edges from toolHandlers to editPlanner (diagramToolHandlers -> behaviorEditor, editPlanner, planEngine; dodafToolHandlers -> behaviorEditor, editPlanner, planEngine; editToolHandlers -> editPlanner, planEngine; readToolHandlers -> editPlanner, planEngine, refactorEditor; requirementsToolHandlers -> editPlanner, planEngine; toolDispatcher -> editPlanner, planEngine). 2 edges back from editPlanner to toolHandlers (operationBatch -> toolDispatcher). For example crates/sysml-core/src/tools/behavior_tools.rs -> crates/sysml-core/src/edit/mod.rs; crates/sysml-core/src/tools/diagram_model.rs -> crates/sysml-core/src/edit/behavior_model.rs. */
     }
 
     interface def EditPlannerToWorkspaceEngine :> ModelLink {
@@ -337,11 +353,11 @@ package SysMLEditorLinks {
     }
 
     interface def ModelIndexToParser :> ModelLink {
-        doc /* modelIndex uses parser through in-process model access. Code: 8 import and call edges from modelIndex to parser (elementGraph -> lexer, syntaxTreeParser; modelNavigator -> syntaxTreeParser; ruleValidator -> syntaxTreeParser; tsModelIndex -> tsParser). 5 edges back from parser to modelIndex (sourceFormatter -> elementGraph, modelNavigator, modelQueryApi, nameResolver, ruleValidator). For example crates/sysml-core/src/model/mod.rs -> crates/sysml-core/src/cst.rs; crates/sysml-core/src/model/mod.rs -> crates/sysml-core/src/syntax_kind.rs. */
+        doc /* modelIndex uses parser through in-process model access. Code: 5 import and call edges from modelIndex to parser (elementGraph -> lexer, syntaxTreeParser; modelNavigator -> syntaxTreeParser; ruleValidator -> syntaxTreeParser). For example crates/sysml-core/src/model/mod.rs -> crates/sysml-core/src/cst.rs; crates/sysml-core/src/model/mod.rs -> crates/sysml-core/src/syntax_kind.rs. */
     }
 
     interface def ToolHandlersToModelIndex :> ModelLink {
-        doc /* toolHandlers uses modelIndex through in-process model access. Code: 27 import and call edges from toolHandlers to modelIndex (diagramToolHandlers -> nameResolver; dodafToolHandlers -> elementGraph, nameResolver; editToolHandlers -> elementGraph, nameResolver; readToolHandlers -> elementGraph, modelQueryApi, nameResolver; requirementsToolHandlers -> elementGraph, modelQueryApi, nameResolver; toolDispatcher -> elementGraph, nameResolver; tsToolHandlers -> tsModelIndex). For example crates/sysml-core/src/tools/behavior_tools.rs -> crates/sysml-core/src/model/names.rs; crates/sysml-core/src/tools/behavior_tools.rs -> crates/sysml-core/src/resolve.rs. */
+        doc /* toolHandlers uses modelIndex through in-process model access. Code: 21 import and call edges from toolHandlers to modelIndex (diagramToolHandlers -> nameResolver; dodafToolHandlers -> elementGraph, nameResolver; editToolHandlers -> elementGraph, nameResolver; readToolHandlers -> elementGraph, modelQueryApi, nameResolver; requirementsToolHandlers -> elementGraph, modelQueryApi, nameResolver; toolDispatcher -> elementGraph, nameResolver). For example crates/sysml-core/src/tools/behavior_tools.rs -> crates/sysml-core/src/model/names.rs; crates/sysml-core/src/tools/behavior_tools.rs -> crates/sysml-core/src/resolve.rs. */
     }
 
     interface def WorkspaceEngineToModelIndex :> ModelLink {
@@ -538,10 +554,6 @@ package SysMLEditorLinks {
 
     interface def DriftCheckerToAllocations :> CallLink {
         doc /* driftChecker uses allocations through in-process calls. Code: 2 import and call edges from driftChecker to allocations (driftChecker -> allocationFileCodec, globMatcher). 1 edges back from allocations to driftChecker (allocationEditor -> driftChecker). For example crates/sysml-physical/src/check.rs -> crates/sysml-physical/src/alloc.rs; crates/sysml-physical/src/check.rs -> crates/sysml-physical/src/glob.rs. */
-    }
-
-    interface def ExtractorToAllocations :> CallLink {
-        doc /* extractor uses allocations through in-process calls. Code: 1 import and call edges from extractor to allocations (physicalModelBuilder -> globMatcher). For example crates/sysml-physical/src/model.rs -> crates/sysml-physical/src/glob.rs. */
     }
 
     interface def RunnerToAllocations :> CallLink {

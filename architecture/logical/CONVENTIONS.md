@@ -5,7 +5,7 @@ The logical model is the SysML v2 description of the SysML Editor itself: who us
 ## How to read this model
 
 1. Start at `context.sysml`: the actors (`Modeler`, `AiAgent`, `CiPipeline`, `Maintainer`) and the external systems (`VsCode`, `WorkspaceFiles`, `GitHub`) the editor talks to.
-2. Read `structure/system.sysml` for levels 0 to 2: `SysMLEditor`, its ten subsystems (level 1) and their components (level 2), with ports, pair interfaces and delegation (section 3a). The table in section 2 lists them.
+2. Read `structure/system.sysml` for levels 0 to 2: `SysMLEditor`, its eleven subsystems (level 1) and their components (level 2), with ports, pair interfaces and delegation (section 3a). The table in section 2 lists them.
 3. Read the subsystem files `structure/<subsystem>.sysml` for level 3: the small parts that own source files. The `doc` of each part ends with a `Code:` line naming its source files; every source file belongs to exactly one leaf part.
 4. Read `functions.sysml` for what the system does. It has two layers. The coarse functions at the top (`PlanEdit`, `ServeTools`, `RouteLspRequest`, ...) say what a whole component does. The finer functions from the section "Core subcomponents" on say what one level 3 part does. A coarse function is a decomposition: its nested action usages are typed by the finer functions it is made of. Every top-level function is performed by exactly one component (`perform action` in its part def).
 5. Read the interface files for the surfaces: `interfaces/cli.sysml` (commands), `interfaces/mcp.sysml` (agent tools), `interfaces/vscode.sysml` (commands, settings, views, language model tool contributions), `interfaces/webview.sysml` (postMessage protocols), `interfaces/lsp.sysml` (language server methods). Each command or tool is an `action def` with a nested `action implementedBy : <Function>;`.
@@ -53,7 +53,7 @@ Every file holds exactly one top-level package. A package cannot be split over t
 
 ## 2. The decomposition (levels 0 to 2)
 
-Level 0 is `SysMLEditorComponents::SysMLEditor`. Its part usages are the ten subsystems (level 1). Their parts are the level 2 components. Reference a component by its part def, for example `SysMLEditorComponents::ModelHost`, or by its usage path, for example `SysMLEditor::extensionHost::modelHost`.
+Level 0 is `SysMLEditorComponents::SysMLEditor`. Its part usages are the eleven subsystems (level 1). Their parts are the level 2 components. Reference a component by its part def, for example `SysMLEditorComponents::ModelHost`, or by its usage path, for example `SysMLEditor::extensionHost::modelHost`.
 
 | Level 1 usage : part def | Level 2 components (part def : usage) |
 |---|---|
@@ -67,6 +67,7 @@ Level 0 is `SysMLEditorComponents::SysMLEditor`. Its part usages are the ten sub
 | `markdownPreview : MarkdownPreview` | `MarkdownPlugin` (src/markdown), `MarkdownWebview` (src/webview/markdown) |
 | `mcp : McpIntegration` | `McpServer` (`server`), `McpBridge` (`bridge`), `AgentChannels` (`channels`), `AgentSkills` (`skills`) |
 | `toolchain : BuildToolchain` | `Bundler`, `ParserGate`, `CiWorkflow`, `ReleaseWorkflow`, `GalleryPublisher` |
+| `typeScriptCore : TypeScriptCore` (src/parser, src/model, src/edit, src/agent-tools) | `TsParser`, `TsModelIndex`, `TsEditPlanner`, `TsToolHandlers` (level 2 leaves). The legacy opt-in core (`sysml.core` set to typescript, removed in v0.13.0 by #514); no Rust component uses it, and the extension host, webviews, MCP server and build scripts reach it through the six `...ToTypeScriptCore` interfaces (port `toTypeScriptCore` on the client side) |
 
 The doc of each component names its source folders or modules ("Code: ..."). These lists decide the allocation to code: every Rust module and every top-level folder of `src/` is covered by exactly one leaf component.
 

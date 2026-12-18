@@ -9,8 +9,8 @@ package StructureDiagramWebview {
 
     /* ---- DiagramLayoutEngine ---- */
     #System part def StructureLayout {
-        doc /* Bottom-up layout of the structure views through ELK, one level at a time: nodes with stored positions stay put; plain geometry and text fitting; self-transition loops.
-            Code: src/webview/diagram/{layout,geometry,loops}.ts. */
+        doc /* Bottom-up layout of the structure views through ELK, one level at a time: nodes with stored positions stay put; plain geometry and text fitting. It asks the EdgeRouter how much room the self-transition loops need.
+            Code: src/webview/diagram/{layout,geometry}.ts. */
         perform action layOut : LayOutDiagram;
         port fromEdgeRouter : ~CallPort;
         port fromInteraction : ~CallPort;
@@ -35,8 +35,8 @@ package StructureDiagramWebview {
         port toStructureLayout : CallPort;
     }
     #System part def EdgeRouter {
-        doc /* Orthogonal edge routes and label placement, hand editing of a route by segment and bend drags, and the detector of line crossings.
-            Code: src/webview/diagram/{routing,route-edit,crossings,labels}.ts. */
+        doc /* Orthogonal edge routes and label placement, the self-transition loops (one outside each node, nested per side), hand editing of a route by segment and bend drags, and the detector of line crossings.
+            Code: src/webview/diagram/{routing,route-edit,crossings,labels,loops}.ts. */
         perform action route : RouteEdges;
         port fromInteraction : ~CallPort;
         port fromRenderer : ~CallPort;
@@ -49,7 +49,7 @@ package StructureDiagramWebview {
             Code: src/webview/diagram/{svg,renderer,legend,cull,metrics,arial-measure}.ts; src/webview/diagram/diagram.css. */
         perform action draw : RenderDiagram;
         port fromMarkdownPreview : ~CallPort;
-        port toCore : ModelPort;
+        port toTypeScriptCore : ModelPort;
         port toInteraction : CallPort;
         port toLayout : CallPort;
     }
