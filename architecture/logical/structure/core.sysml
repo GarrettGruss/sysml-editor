@@ -15,7 +15,6 @@ package StructureCore {
         port fromCli : ~ModelPort;
         port fromEditPlanner : ~ModelPort;
         port fromModelIndex : ~ModelPort;
-        port fromSourceFormatter : ~ModelPort;
         port fromSyntaxTreeParser : ~ModelPort;
     }
     #System part def SyntaxTreeParser {
@@ -27,7 +26,6 @@ package StructureCore {
         port fromEditPlanner : ~ModelPort;
         port fromModelIndex : ~ModelPort;
         port fromPhysicalModeler : ~ModelPort;
-        port fromSourceFormatter : ~ModelPort;
         port toLexer : ModelPort;
     }
     #System part def SourceFormatter {
@@ -37,14 +35,8 @@ package StructureCore {
         port fromCli : ~ModelPort;
         port fromLanguageServer : ~ModelPort;
         port fromPhysicalModeler : ~ModelPort;
-        port toEditorAssist : ModelPort;
-        port toElementIds : ModelPort;
-        port toLexer : ModelPort;
         port toManifestLoader : ModelPort;
-        port toModelChecker : ModelPort;
         port toProjectArchive : ModelPort;
-        port toSyntaxTreeParser : ModelPort;
-        port toToolHandlers : ModelPort;
         port toWorkspaceEngine : ModelPort;
     }
     #System part def TsParser {
@@ -164,7 +156,6 @@ package StructureCore {
         port fromEditPlanner : ~ModelPort;
         port fromLanguageServer : ~ModelPort;
         port fromModelChecker : ~ModelPort;
-        port fromParser : ~ModelPort;
         port fromPhysicalModeler : ~ModelPort;
         port toIdReconciler : ModelPort;
         port toIdSidecarStore : ModelPort;
@@ -447,20 +438,17 @@ package StructureCore {
         port fromEditToolHandlers : ~ModelPort;
         port fromLanguageServer : ~ModelPort;
         port fromModelChecker : ~ModelPort;
-        port fromParser : ~ModelPort;
         port fromReadToolHandlers : ~ModelPort;
         port fromRequirementsToolHandlers : ~ModelPort;
         port toDodafToolHandlers : ModelPort;
         port toEditPlanner : ModelPort;
         port toModelIndex : ModelPort;
-        port toToolInputValidator : ModelPort;
         port toWorkspaceEngine : ModelPort;
     }
     #System part def ToolInputValidator {
         doc /* Validates tool inputs against the JSON Schema subset of schemas/mcp-tools.schema.json before a handler runs.
             Code: crates/sysml-core/src/tools/schema.rs. */
         perform action validateInput : ValidateToolInput;
-        port fromToolDispatcher : ~ModelPort;
     }
     #System part def ReadToolHandlers {
         doc /* The read tools: list files, element tree, element details, validate, related elements, relationship kinds and delete impact.
@@ -483,8 +471,8 @@ package StructureCore {
         port toWorkspaceEngine : ModelPort;
     }
     #System part def DiagramToolHandlers {
-        doc /* The diagram tools: list, read, create, add, remove, layout, aspect, view, member visibility and where an element is shown, with the diagram view model they need.
-            Code: crates/sysml-core/src/tools/{diagram_tools,diagram_model}.rs. */
+        doc /* The diagram tools: list, read, create, add, remove, layout, aspect, view, member visibility and where an element is shown, with the diagram view model they need, including the derived allocate lines for allocation records (the record parser and the glob matcher it shares with sysml-physical).
+            Code: crates/sysml-core/src/tools/{diagram_tools,diagram_model}.rs; crates/sysml-core/src/{alloc_record,glob}.rs. */
         perform action serveDiagram : ServeDiagramTools;
         perform action findUsages : FindDiagramUsages;
         port fromDodafToolHandlers : ~ModelPort;

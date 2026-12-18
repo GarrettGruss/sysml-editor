@@ -175,7 +175,7 @@ package SysMLEditorFormats {
     /* ---------------- allocation records ---------------- */
 
     item def AllocationRecord {
-        doc /* One allocation in allocations.sysml: an allocation element named a_<source>_<hash> that carries @Allocation, linking a logical function or component to a physical element by element ID, or to every physical element under a folder glob. The only hand-maintained part of the physical side; read and written by AllocationFileCodec, edited by AllocationEditor (sysml physical allocate, sysml_physical_allocate) and read by DriftChecker. */
+        doc /* One allocation in allocations.sysml: an allocation element named a_<source>_<hash> that carries the Allocation metadata (Physical::Allocation), linking a logical function or component to a physical element by element ID, or to every physical element under a folder glob. The only hand-maintained part of the physical side; read and written by AllocationFileCodec, edited by AllocationEditor (sysml physical allocate, sysml_physical_allocate) and read by DriftChecker. */
         @FileFormat { extension = "allocations.sysml"; }
         attribute source : String; /* e_ ID of the logical element */
         attribute target : String [0..1]; /* e_ ID of the physical element; empty when a glob is used */

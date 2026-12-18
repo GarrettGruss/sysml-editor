@@ -30,12 +30,8 @@ package SysMLEditorComponents {
         port fromModelIndex : ~ModelPort;
         port fromPhysicalModeler : ~ModelPort;
         port fromToolchain : ~ModelPort;
-        port toEditorAssist : ModelPort;
-        port toElementIds : ModelPort;
         port toManifestLoader : ModelPort;
-        port toModelChecker : ModelPort;
         port toProjectArchive : ModelPort;
-        port toToolHandlers : ModelPort;
         port toWorkspaceEngine : ModelPort;
         bind fromCli = lexer.fromCli;
         bind fromCli = sourceFormatter.fromCli;
@@ -52,19 +48,11 @@ package SysMLEditorComponents {
         bind fromPhysicalModeler = sourceFormatter.fromPhysicalModeler;
         bind fromPhysicalModeler = syntaxTreeParser.fromPhysicalModeler;
         bind fromToolchain = tsParser.fromToolchain;
-        bind toEditorAssist = sourceFormatter.toEditorAssist;
-        bind toElementIds = sourceFormatter.toElementIds;
         bind toManifestLoader = sourceFormatter.toManifestLoader;
-        bind toModelChecker = sourceFormatter.toModelChecker;
         bind toProjectArchive = sourceFormatter.toProjectArchive;
-        bind toToolHandlers = sourceFormatter.toToolHandlers;
         bind toWorkspaceEngine = sourceFormatter.toWorkspaceEngine;
-        interface sourceFormatterToLexer : SourceFormatterToLexer
-            connect sourceFormatter.toLexer to lexer.fromSourceFormatter;
         interface syntaxTreeParserToLexer : SyntaxTreeParserToLexer
             connect syntaxTreeParser.toLexer to lexer.fromSyntaxTreeParser;
-        interface sourceFormatterToSyntaxTreeParser : SourceFormatterToSyntaxTreeParser
-            connect sourceFormatter.toSyntaxTreeParser to syntaxTreeParser.fromSourceFormatter;
     }
     #System part def ModelIndex {
         doc /* Name resolution, the element graph, queries, validation rules and navigation helpers.
@@ -149,7 +137,6 @@ package SysMLEditorComponents {
         port fromEditPlanner : ~ModelPort;
         port fromLanguageServer : ~ModelPort;
         port fromModelChecker : ~ModelPort;
-        port fromParser : ~ModelPort;
         port fromPhysicalModeler : ~ModelPort;
         port toModelIndex : ModelPort;
         bind fromCli = idReconciler.fromCli;
@@ -160,7 +147,6 @@ package SysMLEditorComponents {
         bind fromEditPlanner = liveIdTable.fromEditPlanner;
         bind fromLanguageServer = liveIdTable.fromLanguageServer;
         bind fromModelChecker = liveIdTable.fromModelChecker;
-        bind fromParser = liveIdTable.fromParser;
         bind fromPhysicalModeler = idReconciler.fromPhysicalModeler;
         bind fromPhysicalModeler = liveIdTable.fromPhysicalModeler;
         bind toModelIndex = idReconciler.toModelIndex;
@@ -221,7 +207,6 @@ package SysMLEditorComponents {
             Code: crates/sysml-core/src/assist.rs. */
         perform action assist : ProvideEditorAssist;
         port fromLanguageServer : ~ModelPort;
-        port fromParser : ~ModelPort;
         port toModelIndex : ModelPort;
         port toWorkspaceEngine : ModelPort;
     }
@@ -424,7 +409,6 @@ package SysMLEditorComponents {
         port fromLanguageServer : ~ModelPort;
         port fromMcp : ~ModelPort;
         port fromModelChecker : ~ModelPort;
-        port fromParser : ~ModelPort;
         port fromToolchain : ~ModelPort;
         port toEditPlanner : ModelPort;
         port toModelIndex : ModelPort;
@@ -434,7 +418,6 @@ package SysMLEditorComponents {
         bind fromLanguageServer = toolDispatcher.fromLanguageServer;
         bind fromMcp = tsToolHandlers.fromMcp;
         bind fromModelChecker = toolDispatcher.fromModelChecker;
-        bind fromParser = toolDispatcher.fromParser;
         bind fromToolchain = tsToolHandlers.fromToolchain;
         bind toEditPlanner = diagramToolHandlers.toEditPlanner;
         bind toEditPlanner = dodafToolHandlers.toEditPlanner;
@@ -470,8 +453,6 @@ package SysMLEditorComponents {
             connect readToolHandlers.toToolDispatcher to toolDispatcher.fromReadToolHandlers;
         interface requirementsToolHandlersToToolDispatcher : RequirementsToolHandlersToToolDispatcher
             connect requirementsToolHandlers.toToolDispatcher to toolDispatcher.fromRequirementsToolHandlers;
-        interface toolDispatcherToToolInputValidator : ToolDispatcherToToolInputValidator
-            connect toolDispatcher.toToolInputValidator to toolInputValidator.fromToolDispatcher;
     }
     #System part def ManifestLoader {
         doc /* Project manifest (sysml.toml), lock file (sysml.lock), dependency resolution and project scope.
@@ -531,7 +512,6 @@ package SysMLEditorComponents {
             Code: crates/sysml-core/src/check.rs. */
         perform action check : CheckModel;
         port fromCli : ~ModelPort;
-        port fromParser : ~ModelPort;
         port toEditPlanner : ModelPort;
         port toElementIds : ModelPort;
         port toModelIndex : ModelPort;
@@ -623,24 +603,18 @@ package SysMLEditorComponents {
             connect editPlanner.toWorkspaceEngine to workspaceEngine.fromEditPlanner;
         interface editorAssistToModelIndex : EditorAssistToModelIndex
             connect editorAssist.toModelIndex to modelIndex.fromEditorAssist;
-        interface parserToEditorAssist : ParserToEditorAssist
-            connect parser.toEditorAssist to editorAssist.fromParser;
         interface editorAssistToWorkspaceEngine : EditorAssistToWorkspaceEngine
             connect editorAssist.toWorkspaceEngine to workspaceEngine.fromEditorAssist;
         interface modelCheckerToElementIds : ModelCheckerToElementIds
             connect modelChecker.toElementIds to elementIds.fromModelChecker;
         interface elementIdsToModelIndex : ElementIdsToModelIndex
             connect elementIds.toModelIndex to modelIndex.fromElementIds;
-        interface parserToElementIds : ParserToElementIds
-            connect parser.toElementIds to elementIds.fromParser;
         interface parserToManifestLoader : ParserToManifestLoader
             connect parser.toManifestLoader to manifestLoader.fromParser;
         interface projectArchiveToManifestLoader : ProjectArchiveToManifestLoader
             connect projectArchive.toManifestLoader to manifestLoader.fromProjectArchive;
         interface modelCheckerToModelIndex : ModelCheckerToModelIndex
             connect modelChecker.toModelIndex to modelIndex.fromModelChecker;
-        interface parserToModelChecker : ParserToModelChecker
-            connect parser.toModelChecker to modelChecker.fromParser;
         interface modelCheckerToToolHandlers : ModelCheckerToToolHandlers
             connect modelChecker.toToolHandlers to toolHandlers.fromModelChecker;
         interface modelCheckerToWorkspaceEngine : ModelCheckerToWorkspaceEngine
@@ -653,8 +627,6 @@ package SysMLEditorComponents {
             connect workspaceEngine.toModelIndex to modelIndex.fromWorkspaceEngine;
         interface parserToProjectArchive : ParserToProjectArchive
             connect parser.toProjectArchive to projectArchive.fromParser;
-        interface parserToToolHandlers : ParserToToolHandlers
-            connect parser.toToolHandlers to toolHandlers.fromParser;
         interface parserToWorkspaceEngine : ParserToWorkspaceEngine
             connect parser.toWorkspaceEngine to workspaceEngine.fromParser;
         interface projectArchiveToWorkspaceEngine : ProjectArchiveToWorkspaceEngine
@@ -678,7 +650,6 @@ package SysMLEditorComponents {
         port files : FilePort;
         port toCore : ModelPort;
         port toPlanService : CallPort;
-        port toServerTransport : CallPort;
         port toWorkspaceHub : CallPort;
     }
     #System part def WorkspaceHub {
@@ -706,10 +677,7 @@ package SysMLEditorComponents {
             Subcomponents (level 3): SocketListener, WindowsPipeTransport. The code is listed in each of them. */
         part socketListener : StructureLanguageServer::SocketListener;
         part windowsPipeTransport : StructureLanguageServer::WindowsPipeTransport;
-        port fromLspRouter : ~CallPort;
         port fromWorkspaceHub : ~CallPort;
-        bind fromLspRouter = socketListener.fromLspRouter;
-        bind fromLspRouter = windowsPipeTransport.fromLspRouter;
         bind fromWorkspaceHub = socketListener.fromWorkspaceHub;
     }
     #System part def LanguageServer {
@@ -732,8 +700,6 @@ package SysMLEditorComponents {
         bind toCore = workspaceHub.toCore;
         interface lspRouterToPlanService : LspRouterToPlanService
             connect lspRouter.toPlanService to planService.fromLspRouter;
-        interface lspRouterToServerTransport : LspRouterToServerTransport
-            connect lspRouter.toServerTransport to serverTransport.fromLspRouter;
         interface lspRouterToWorkspaceHub : LspRouterToWorkspaceHub
             connect lspRouter.toWorkspaceHub to workspaceHub.fromLspRouter;
         interface workspaceHubToServerTransport : WorkspaceHubToServerTransport
@@ -780,8 +746,6 @@ package SysMLEditorComponents {
         bind toServerCommands = verbComposer.toServerCommands;
         interface argumentParserToCommandDispatcher : ArgumentParserToCommandDispatcher
             connect argumentParser.toCommandDispatcher to commandDispatcher.fromArgumentParser;
-        interface argumentParserToHelpRenderer : ArgumentParserToHelpRenderer
-            connect argumentParser.toHelpRenderer to helpRenderer.fromArgumentParser;
         interface argumentParserToVerbComposer : ArgumentParserToVerbComposer
             connect argumentParser.toVerbComposer to verbComposer.fromArgumentParser;
         interface verbComposerToCommandDispatcher : VerbComposerToCommandDispatcher

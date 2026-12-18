@@ -18,7 +18,6 @@ package StructureCli {
         port toBackend : CallPort;
         port toCommandDispatcher : CallPort;
         port toEnvelope : CallPort;
-        port toHelpRenderer : CallPort;
         port toInspectCommands : CallPort;
         port toProjectCommands : CallPort;
         port toServerCommands : CallPort;
@@ -28,7 +27,6 @@ package StructureCli {
         doc /* Renders help: clap's help followed by an Examples section from the HelpExamples table.
             Code: crates/sysml-cli/src/help.rs. */
         perform action renderHelp : RenderHelp;
-        port fromArgumentParser : ~CallPort;
         port toCore : ModelPort;
     }
     #System part def CommandDispatcher {

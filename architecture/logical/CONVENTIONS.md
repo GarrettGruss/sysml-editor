@@ -249,7 +249,7 @@ bind toCore = backend.toCore;
 
 Rules:
 
-1. **Derive pairs from the code.** A pair of siblings gets an interface when the physical model has at least one `dependency` (import or call edge) between a module of one subtree and a module of the other, after each module is rolled up to its leaf (`allocations.sysml`) and the leaves to their ancestors. The client side is the side with more edges. Edges the other way are listed in the def's `doc`. The cross-crate Rust edges (`cli` to `core`, `languageServer` to `core`, `physicalModeler` to `core`, and so on) are not in `physical/model.sysml` (the extractor does not follow `use sysml_core::...`); they were taken from the `use` statements of the crates.
+1. **Derive pairs from the code.** A pair of siblings gets an interface when the physical model has at least one `dependency` (import or call edge) between a module of one subtree and a module of the other, after each module is rolled up to its leaf (`allocations.sysml`) and the leaves to their ancestors. The client side is the side with more edges. Edges the other way are listed in the def's `doc`. The cross-crate Rust edges (`cli` to `core`, `languageServer` to `core`, `physicalModeler` to `core`, and so on) are in `physical/model.sysml` since v0.12.0 (the extractor follows `use sysml_core::...`); a call by path without a `use` is not seen. A `mod x;` line or a crate-root re-export makes no edge.
 2. **Protocol pairs need no code edge** (nothing imports across a process boundary). They are the list below. Every other interface needs at least one code edge.
 3. **A pair has one interface.** The only exception is `AiAgentToSysMLEditor` (MCP on stdio) and `AiAgentToSysMLEditorCli` (shell), two protocols between the same two parts.
 4. **No leaf-to-leaf connection across levels.** To add an interaction between two leaves of different components, add the interface at the level of their closest common owner and bind the ports down to the two leaves.
@@ -257,7 +257,7 @@ Rules:
 
 #### Protocol interface defs
 
-These defs are the runtime protocol pairs (they will carry `@Protocol`, then the drift checker needs no code edge behind them):
+These defs are the runtime protocol pairs. Each carries `@Physical::Protocol;` in its body (metadata def `Protocol` in `architecture/physical/Physical.sysml`), so the architecture check (`architecture-check = true` in `sysml.toml`, D178 rule 4) needs no code edge behind them; `LspLink` carries it too, for the interface usages in the flows. Two pairs are not protocols although they use the `PhysicalLink` transport: `CliToPhysicalModeler` and `LanguageServerToPhysicalModeler` are in-process library calls and need a code edge. Tag a new protocol pair def the same way; never tag an in-process (`ModelLink`, `CallLink`) pair:
 
 | Interface def | Owner | Link def | What |
 |---|---|---|---|
@@ -281,6 +281,15 @@ These defs are the runtime protocol pairs (they will carry `@Protocol`, then the
 | `CiPipelineToSysMLEditor` | `SysMLEditorContext` | `CliLink` | CI runs the CLI |
 | `SysMLEditorToWorkspaceFiles` | `SysMLEditorContext` | `FileLink` | project files on disk |
 | `SysMLEditorToGitHub`, `CiPipelineToGitHub`, `MaintainerToGitHub` | `SysMLEditorContext` | `GitHubLink` | Actions, Releases, Pages, pull requests |
+
+#### The architecture check
+
+`sysml physical check` (with `architecture-check = true`) reports two warnings, and the model must keep both at zero:
+
+- `physical-architecture-violation`: a code edge (import or call) between modules of two components that no interface covers. An interface covers an edge when it joins an ancestor-or-self of an owner of the first module with one of the second; a subsystem-pair interface covers all edges between the leaves beneath it, and an edge between a component and its own descendant is internal. Fix: add the pair interface at the level of the closest common owner (rule 4), or fix the code if the edge is a layering smell (keep the interface that matches the code and say so in its `doc`).
+- `physical-interface-unrealized`: an interface with no code edge between the code of its two components, in either direction, and no `@Physical::Protocol`. Fix: remove the interface usage, its def in `links.sysml`, and the boundary ports and `bind` lines that delegated it, or tag it as a protocol if it is one.
+
+Do not write the literal text of the allocation metadata (an at sign followed by `Allocation`) in a `doc` under `logical/`: a file that contains it is read as an allocation file and left out of the logical model, so the check no longer sees its components.
 
 ### Port def and interface def per surface
 

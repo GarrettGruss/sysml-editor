@@ -233,8 +233,8 @@ package StructureExtensionHost {
         port vscodeApi : VsCodeApiPort;
     }
     #System part def DiagramViewModelBuilder {
-        doc /* Computes the plain-JSON view model the webview draws from a diagram and the model, resolves diagram references to elements and back, and reconciles a diagram with the model after edits.
-            Code: src/diagram/{view-model,relations,resolve,reconcile,route-fit,related}.ts. */
+        doc /* Computes the plain-JSON view model the webview draws from a diagram and the model, resolves diagram references to elements and back, and reconciles a diagram with the model after edits; it also derives the allocate lines of the allocation records (allocation-lines.ts).
+            Code: src/diagram/{view-model,relations,resolve,reconcile,route-fit,related,allocation-lines}.ts. */
         perform action viewModel : BuildDiagramViewModel;
         perform action reconcile : ReconcileDiagram;
         port fromDiagramAgentService : ~ModelPort;

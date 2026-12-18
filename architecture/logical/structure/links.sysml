@@ -10,6 +10,7 @@ package SysMLEditorLinks {
 
     interface def CliToLanguageServer :> LspLink {
         doc /* The CLI is a socket client of a live server (sysml/tool and sysml/applyOps), found through the discovery records. Code: 4 import and call edges from cli to languageServer (backend -> serverTransport; serverCommands -> lspRouter, serverTransport). For example crates/sysml-cli/src/discovery.rs -> crates/sysml-ls/src/winpipe.rs; crates/sysml-cli/src/mcp.rs -> crates/sysml-ls/src/lib.rs. */
+        @Physical::Protocol;
         item initialize : SysMLEditorLsp::initialize;
         item initialized : SysMLEditorLsp::initialized;
         item 'sysml/tool' : SysMLEditorLsp::'sysml/tool';
@@ -25,6 +26,7 @@ package SysMLEditorLinks {
 
     interface def ToolchainToCli :> CliLink {
         doc /* CI and the parser gates spawn the sysml binary. */
+        @Physical::Protocol;
         item 'sysml check' : ToolCall;
         item 'sysml physical extract' : ToolCall;
         item 'sysml physical check' : ToolCall;
@@ -32,7 +34,7 @@ package SysMLEditorLinks {
     }
 
     interface def DiagramWebviewToCore :> ModelLink {
-        doc /* diagramWebview uses core through in-process model access. Code: 1 import and call edges from diagramWebview to core (renderer -> editPlanner). For example src/webview/diagram/renderer.ts -> src/edit/shorthand-parse.ts. */
+        doc /* diagramWebview uses core through in-process model access. Code: 1 import and call edges from diagramWebview to core (renderer -> editPlanner). For example src/webview/diagram/renderer.ts -> src/edit/shorthand-parse.ts. This is a layering smell kept on purpose: the webview imports the TypeScript edit planner (issue #745), although diagrams are drawn only in the webview and model edits are planned by the server; the interface matches the code until the import is removed. */
     }
 
     interface def ExtensionHostToCore :> ModelLink {
@@ -65,6 +67,7 @@ package SysMLEditorLinks {
 
     interface def ExtensionHostToDiagramWebview :> PostMessageLink {
         doc /* The diagram custom editor of the host posts view models and style to the webview and receives gestures and model intents. Code: 2 import and call edges from extensionHost to diagramWebview (diagramHost -> layout). 30 edges back from diagramWebview to extensionHost (interaction -> diagramHost, uiDriver, webviewHighlighter; layout -> diagramHost; renderer -> webviewHighlighter, diagramHost, uiDriver). For example src/diagram/edits.ts -> src/webview/diagram/geometry.ts; src/diagram/edits.ts -> src/webview/diagram/route-edit.ts. */
+        @Physical::Protocol;
         item diagramRender : SysMLEditorWebview::DiagramRender;
         item diagramCopyImage : SysMLEditorWebview::DiagramCopyImage;
         item diagramExportPng : SysMLEditorWebview::DiagramExportPng;
@@ -107,6 +110,7 @@ package SysMLEditorLinks {
 
     interface def ExtensionHostToLanguageServer :> LspLink {
         doc /* The extension host starts the Rust server over stdio (initialize, document sync, requests, reverse requests). */
+        @Physical::Protocol;
         item 'initialize' : SysMLEditorLsp::'initialize';
         item 'initialized' : SysMLEditorLsp::'initialized';
         item 'shutdown' : SysMLEditorLsp::'shutdown';
@@ -159,7 +163,7 @@ package SysMLEditorLinks {
     }
 
     interface def LanguageServerToPhysicalModeler :> PhysicalLink {
-        doc /* The workspace hub serves the physical agent tools of sysml/tool by calling the physical runner. Code: 1 import and call edges from languageServer to physicalModeler (workspaceHub -> runner). For example crates/sysml-ls/src/hub.rs -> crates/sysml-physical/src/tools.rs. */
+        doc /* The workspace hub serves the physical agent tools of sysml/tool by calling the physical runner. Code: crates/sysml-ls/src/hub.rs calls sysml_physical::tools::is_physical_tool and sysml_physical::tools::call (workspaceHub -> runner) by path, without a `use`, so the extractor records no import edge and the architecture check reports this interface as unrealised (a code gap, not a model gap: a `use sysml_physical::tools;` in hub.rs would make the edge visible). */
         item sysml_physical_extract : ToolCall;
         item sysml_physical_allocate : ToolCall;
         item sysml_physical_check : ToolCall;
@@ -297,9 +301,6 @@ package SysMLEditorLinks {
         doc /* editorAssist uses modelIndex through in-process model access. Code: 2 import and call edges from editorAssist to modelIndex (editorAssist -> modelNavigator, nameResolver). For example crates/sysml-core/src/assist.rs -> crates/sysml-core/src/nav.rs; crates/sysml-core/src/assist.rs -> crates/sysml-core/src/resolve.rs. */
     }
 
-    interface def ParserToEditorAssist :> ModelLink {
-        doc /* parser uses editorAssist through in-process model access. Code: 1 import and call edges from parser to editorAssist (sourceFormatter -> editorAssist). For example crates/sysml-core/src/lib.rs -> crates/sysml-core/src/assist.rs. */
-    }
 
     interface def EditorAssistToWorkspaceEngine :> ModelLink {
         doc /* editorAssist uses workspaceEngine through in-process model access. Code: 1 import and call edges from editorAssist to workspaceEngine (editorAssist -> workspaceIndex). 1 edges back from workspaceEngine to editorAssist (incrementalEngine -> editorAssist). For example crates/sysml-core/src/assist.rs -> crates/sysml-core/src/workspace.rs. */
@@ -313,9 +314,6 @@ package SysMLEditorLinks {
         doc /* elementIds uses modelIndex through in-process model access. Code: 2 import and call edges from elementIds to modelIndex (idReconciler -> elementGraph; liveIdTable -> elementGraph). 1 edges back from modelIndex to elementIds (modelQueryApi -> liveIdTable). For example crates/sysml-core/src/ids/live.rs -> crates/sysml-core/src/model/mod.rs; crates/sysml-core/src/ids/reconcile.rs -> crates/sysml-core/src/model/mod.rs. */
     }
 
-    interface def ParserToElementIds :> ModelLink {
-        doc /* parser uses elementIds through in-process model access. Code: 1 import and call edges from parser to elementIds (sourceFormatter -> liveIdTable). For example crates/sysml-core/src/lib.rs -> crates/sysml-core/src/ids/mod.rs. */
-    }
 
     interface def ParserToManifestLoader :> ModelLink {
         doc /* parser uses manifestLoader through in-process model access. Code: 5 import and call edges from parser to manifestLoader (sourceFormatter -> dependencyResolver, lockFileManager, manifestParser, projectScope). 4 edges back from manifestLoader to parser (dependencyResolver -> sourceFormatter; lockFileManager -> sourceFormatter; manifestParser -> sourceFormatter; projectScope -> sourceFormatter). For example crates/sysml-core/src/lib.rs -> crates/sysml-core/src/dependencies.rs; crates/sysml-core/src/lib.rs -> crates/sysml-core/src/lock.rs. */
@@ -329,9 +327,6 @@ package SysMLEditorLinks {
         doc /* modelChecker uses modelIndex through in-process model access. Code: 3 import and call edges from modelChecker to modelIndex (modelChecker -> elementGraph, nameResolver, ruleValidator). For example crates/sysml-core/src/check.rs -> crates/sysml-core/src/model/mod.rs; crates/sysml-core/src/check.rs -> crates/sysml-core/src/resolve.rs. */
     }
 
-    interface def ParserToModelChecker :> ModelLink {
-        doc /* parser uses modelChecker through in-process model access. Code: 1 import and call edges from parser to modelChecker (sourceFormatter -> modelChecker). For example crates/sysml-core/src/lib.rs -> crates/sysml-core/src/check.rs. */
-    }
 
     interface def ModelCheckerToToolHandlers :> ModelLink {
         doc /* modelChecker uses toolHandlers through in-process model access. Code: 1 import and call edges from modelChecker to toolHandlers (modelChecker -> toolDispatcher). For example crates/sysml-core/src/check.rs -> crates/sysml-core/src/tools/mod.rs. */
@@ -357,9 +352,6 @@ package SysMLEditorLinks {
         doc /* parser uses projectArchive through in-process model access. Code: 1 import and call edges from parser to projectArchive (sourceFormatter -> projectArchive). 1 edges back from projectArchive to parser (projectArchive -> sourceFormatter). For example crates/sysml-core/src/lib.rs -> crates/sysml-core/src/kpar.rs. */
     }
 
-    interface def ParserToToolHandlers :> ModelLink {
-        doc /* parser uses toolHandlers through in-process model access. Code: 1 import and call edges from parser to toolHandlers (sourceFormatter -> toolDispatcher). For example crates/sysml-core/src/lib.rs -> crates/sysml-core/src/tools/mod.rs. */
-    }
 
     interface def ParserToWorkspaceEngine :> ModelLink {
         doc /* parser uses workspaceEngine through in-process model access. Code: 6 import and call edges from parser to workspaceEngine (sourceFormatter -> incrementalEngine, librarySnapshot, parseCache, workspaceIndex). 3 edges back from workspaceEngine to parser (incrementalEngine -> syntaxTreeParser; parseCache -> syntaxTreeParser). For example crates/sysml-core/src/lib.rs -> crates/sysml-core/src/cache.rs; crates/sysml-core/src/lib.rs -> crates/sysml-core/src/engine.rs. */
@@ -461,9 +453,6 @@ package SysMLEditorLinks {
         doc /* lspRouter uses planService through in-process calls. Code: 1 import and call edges from lspRouter to planService (lspRouter -> planService). 1 edges back from planService to lspRouter (planService -> lspRouter). For example crates/sysml-ls/src/lib.rs -> crates/sysml-ls/src/plan.rs. */
     }
 
-    interface def LspRouterToServerTransport :> CallLink {
-        doc /* lspRouter uses serverTransport through in-process calls. Code: 2 import and call edges from lspRouter to serverTransport (lspRouter -> socketListener, windowsPipeTransport). For example crates/sysml-ls/src/lib.rs -> crates/sysml-ls/src/socket.rs; crates/sysml-ls/src/lib.rs -> crates/sysml-ls/src/winpipe.rs. */
-    }
 
     interface def LspRouterToWorkspaceHub :> CallLink {
         doc /* lspRouter uses workspaceHub through in-process calls. Code: 1 import and call edges from lspRouter to workspaceHub (lspRouter -> workspaceHub). 1 edges back from workspaceHub to lspRouter (workspaceHub -> lspRouter). For example crates/sysml-ls/src/lib.rs -> crates/sysml-ls/src/hub.rs. */
@@ -475,6 +464,7 @@ package SysMLEditorLinks {
 
     interface def PluginToWebview :> EmbedLink {
         doc /* The plugin writes the view model into the rendered HTML; the preview script reads it. */
+        @Physical::Protocol;
         item viewModel : DiagramScene;
         item markdownDiagramPlaceholder : SysMLEditorWebview::MarkdownDiagramPlaceholder;
         item markdownDrawnReport : SysMLEditorWebview::MarkdownDrawnReport;
@@ -482,6 +472,7 @@ package SysMLEditorLinks {
 
     interface def BridgeToServer :> McpHttpLink {
         doc /* The stdio bridge relays every tool call over loopback HTTP with a bearer token to the server hosted in the extension host. Code: 2 import and call edges from bridge to server (bridgeProcess -> mcpDiscoveryFile; bridgeRelay -> mcpDiscoveryFile). For example src/mcp/bridge-core.ts -> src/mcp/discovery.ts; src/mcp/bridge-main.ts -> src/mcp/discovery.ts. */
+        @Physical::Protocol;
         item sysml_list_files : ToolCall;
         item sysml_get_element_tree : ToolCall;
         item sysml_get_element : ToolCall;
@@ -567,6 +558,7 @@ package SysMLEditorLinks {
 
     interface def RequirementsHostToRequirementsView :> PostMessageLink {
         doc /* The requirements panel in the host posts the document and receives edits; the webview is the three views. 9 edges back from requirementsView to requirementsHost (configurationsView -> configurationsTable, requirementsEditorPanel; matrixView -> requirementsEditorPanel, verificationMatrixBuilder; requirementsDocumentView -> requirementsDocumentModel, requirementsEditorPanel, verificationMatrixBuilder). For example src/webview/requirements/configurations-view.ts -> src/requirements/configurations-shape.ts; src/webview/requirements/configurations-view.ts -> src/requirements/protocol.ts. */
+        @Physical::Protocol;
         item requirementsRender : SysMLEditorWebview::RequirementsRender;
         item requirementsNotice : SysMLEditorWebview::RequirementsNotice;
         item requirementsGetMetrics : SysMLEditorWebview::RequirementsGetMetrics;
@@ -589,27 +581,28 @@ package SysMLEditorLinks {
 
     interface def CiToBundler :> CliLink {
         doc /* The CI workflow runs the bundle and package scripts (npm run build and package). */
+        @Physical::Protocol;
     }
 
     interface def ReleaseToBundler :> CliLink {
         doc /* The release workflow bundles and packages one VSIX per target. */
+        @Physical::Protocol;
     }
 
     interface def CiToParserGate :> CliLink {
         doc /* The pull request workflow runs the parser gates and the nightly workflow runs the core comparison (npm run gate:parser, gate:parser:rust, compare-cores). */
+        @Physical::Protocol;
     }
 
     interface def ReleaseToGallery :> CliLink {
         doc /* The release workflow builds the gallery site and deploys it to GitHub Pages. */
+        @Physical::Protocol;
     }
 
     interface def ArgumentParserToCommandDispatcher :> CallLink {
         doc /* argumentParser uses commandDispatcher through in-process calls. Code: 1 import and call edges from argumentParser to commandDispatcher (argumentParser -> commandDispatcher). 1 edges back from commandDispatcher to argumentParser (commandDispatcher -> argumentParser). For example crates/sysml-cli/src/main.rs -> crates/sysml-cli/src/commands.rs. */
     }
 
-    interface def ArgumentParserToHelpRenderer :> CallLink {
-        doc /* argumentParser uses helpRenderer through in-process calls. Code: 1 import and call edges from argumentParser to helpRenderer (argumentParser -> helpRenderer). For example crates/sysml-cli/src/main.rs -> crates/sysml-cli/src/help.rs. */
-    }
 
     interface def ArgumentParserToVerbComposer :> CallLink {
         doc /* argumentParser uses verbComposer through in-process calls. Code: 1 import and call edges from argumentParser to verbComposer (argumentParser -> verbComposer). 1 edges back from verbComposer to argumentParser (verbComposer -> argumentParser). For example crates/sysml-cli/src/main.rs -> crates/sysml-cli/src/verbs.rs. */
@@ -843,17 +836,11 @@ package SysMLEditorLinks {
         doc /* ruleValidator uses nameResolver through in-process model access. Code: 1 import and call edges from ruleValidator to nameResolver (ruleValidator -> nameResolver). For example crates/sysml-core/src/validate.rs -> crates/sysml-core/src/resolve.rs. */
     }
 
-    interface def SourceFormatterToLexer :> ModelLink {
-        doc /* sourceFormatter uses lexer through in-process model access. Code: 2 import and call edges from sourceFormatter to lexer (sourceFormatter -> lexer). For example crates/sysml-core/src/lib.rs -> crates/sysml-core/src/lexer.rs; crates/sysml-core/src/lib.rs -> crates/sysml-core/src/syntax_kind.rs. */
-    }
 
     interface def SyntaxTreeParserToLexer :> ModelLink {
         doc /* syntaxTreeParser uses lexer through in-process model access. Code: 11 import and call edges from syntaxTreeParser to lexer (syntaxTreeParser -> lexer). For example crates/sysml-core/src/cst.rs -> crates/sysml-core/src/lexer.rs; crates/sysml-core/src/cst.rs -> crates/sysml-core/src/syntax_kind.rs. */
     }
 
-    interface def SourceFormatterToSyntaxTreeParser :> ModelLink {
-        doc /* sourceFormatter uses syntaxTreeParser through in-process model access. Code: 2 import and call edges from sourceFormatter to syntaxTreeParser (sourceFormatter -> syntaxTreeParser). For example crates/sysml-core/src/lib.rs -> crates/sysml-core/src/cst.rs; crates/sysml-core/src/lib.rs -> crates/sysml-core/src/parser/mod.rs. */
-    }
 
     interface def DodafToolHandlersToDiagramToolHandlers :> ModelLink {
         doc /* dodafToolHandlers uses diagramToolHandlers through in-process model access. Code: 3 import and call edges from dodafToolHandlers to diagramToolHandlers (dodafToolHandlers -> diagramToolHandlers). For example crates/sysml-core/src/tools/dodaf_gen.rs -> crates/sysml-core/src/tools/diagram_model.rs; crates/sysml-core/src/tools/dodaf_gen.rs -> crates/sysml-core/src/tools/diagram_tools.rs. */
@@ -883,9 +870,6 @@ package SysMLEditorLinks {
         doc /* requirementsToolHandlers uses toolDispatcher through in-process model access. Code: 2 import and call edges from requirementsToolHandlers to toolDispatcher (requirementsToolHandlers -> toolDispatcher). 2 edges back from toolDispatcher to requirementsToolHandlers (toolDispatcher -> requirementsToolHandlers). For example crates/sysml-core/src/tools/requirements_tools.rs -> crates/sysml-core/src/tools/mod.rs; crates/sysml-core/src/tools/requirements_tools.rs -> crates/sysml-core/src/tools/service.rs. */
     }
 
-    interface def ToolDispatcherToToolInputValidator :> ModelLink {
-        doc /* toolDispatcher uses toolInputValidator through in-process model access. Code: 1 import and call edges from toolDispatcher to toolInputValidator (toolDispatcher -> toolInputValidator). For example crates/sysml-core/src/tools/mod.rs -> crates/sysml-core/src/tools/schema.rs. */
-    }
 
     interface def IncrementalEngineToParseCache :> ModelLink {
         doc /* incrementalEngine uses parseCache through in-process model access. Code: 2 import and call edges from incrementalEngine to parseCache (incrementalEngine -> parseCache). For example crates/sysml-core/src/engine.rs -> crates/sysml-core/src/cache.rs; crates/sysml-core/src/pipeline.rs -> crates/sysml-core/src/cache.rs. */
@@ -1117,6 +1101,7 @@ package SysMLEditorLinks {
 
     interface def WorkspaceModelToParseWorker :> WorkerLink {
         doc /* postMessage between the extension host and its parse worker thread (worker_threads). 1 edges back from parseWorker to workspaceModel (parseWorker -> workspaceModel). For example src/parse-worker.ts -> src/workspace/parse-worker-protocol.ts. */
+        @Physical::Protocol;
     }
 
     interface def NewEntryFlowToTreeModel :> ModelLink {
@@ -1133,6 +1118,7 @@ package SysMLEditorLinks {
 
     interface def PropertiesPanelHostToPropertiesWebview :> PostMessageLink {
         doc /* The properties view host and its webview. */
+        @Physical::Protocol;
         item propertiesState : SysMLEditorWebview::PropertiesState;
         item propertiesReady : SysMLEditorWebview::PropertiesReady;
         item propertiesSetProperties : SysMLEditorWebview::PropertiesSetProperties;
@@ -1142,6 +1128,7 @@ package SysMLEditorLinks {
 
     interface def SearchBoxHostToSearchWebview :> PostMessageLink {
         doc /* The search view host and its webview. */
+        @Physical::Protocol;
         item searchSet : SysMLEditorWebview::SearchSet;
         item searchReady : SysMLEditorWebview::SearchReady;
         item searchQuery : SysMLEditorWebview::SearchQuery;
@@ -1255,16 +1242,19 @@ package SysMLEditorLinks {
 
     interface def ModelerToVsCode :> UiLink {
         doc /* The modeler works in VS Code: clicks, keys, drags and text input in the editors and views. */
+        @Physical::Protocol;
         item gesture : UserGesture;
     }
 
     interface def SysMLEditorToVsCode :> VsCodeApiLink {
         doc /* The extension host process and the components that use the VS Code extension API (commands, workspace edits, webviews, diagnostics, file watchers, MCP provider). */
+        @Physical::Protocol;
         item apiCall : VsCodeApiCall;
     }
 
     interface def AiAgentToSysMLEditor :> McpLink {
         doc /* An agent reaches the model over MCP on stdio: the bridge process of the extension (src/mcp/bridge-main.ts) or sysml mcp of the CLI. */
+        @Physical::Protocol;
         item sysml_list_files : ToolCall;
         item sysml_get_element_tree : ToolCall;
         item sysml_get_element : ToolCall;
@@ -1322,6 +1312,7 @@ package SysMLEditorLinks {
 
     interface def AiAgentToSysMLEditorCli :> CliLink {
         doc /* The same agent can run the sysml command line from a shell. This is a second protocol between the same two parts as AiAgentToSysMLEditor. */
+        @Physical::Protocol;
         item 'sysml parse' : ToolCall;
         item 'sysml validate' : ToolCall;
         item 'sysml check' : ToolCall;
@@ -1361,6 +1352,7 @@ package SysMLEditorLinks {
 
     interface def CiPipelineToSysMLEditor :> CliLink {
         doc /* A CI job runs the sysml command line (check --strict, physical extract, physical check). */
+        @Physical::Protocol;
         item 'sysml check' : ToolCall;
         item 'sysml physical extract' : ToolCall;
         item 'sysml physical check' : ToolCall;
@@ -1369,6 +1361,7 @@ package SysMLEditorLinks {
 
     interface def SysMLEditorToWorkspaceFiles :> FileLink {
         doc /* Every part that reads or writes project files on disk; git is the only collaboration mechanism. */
+        @Physical::Protocol;
         item sysmlSourceFile : SysMLEditorFormats::SysmlSourceFile;
         item sysmldDiagramFile : SysMLEditorFormats::SysmldDiagramFile;
         item sysmlTomlFile : SysMLEditorFormats::SysmlTomlFile;
@@ -1380,16 +1373,19 @@ package SysMLEditorLinks {
 
     interface def SysMLEditorToGitHub :> GitHubLink {
         doc /* The workflows of the toolchain run on GitHub Actions, publish releases and deploy the gallery to Pages. */
+        @Physical::Protocol;
         item request : GitHubRequest;
     }
 
     interface def CiPipelineToGitHub :> GitHubLink {
         doc /* The CI job runs as a GitHub Actions workflow. */
+        @Physical::Protocol;
         item request : GitHubRequest;
     }
 
     interface def MaintainerToGitHub :> GitHubLink {
         doc /* The maintainer merges deploy pull requests and tags releases. */
+        @Physical::Protocol;
         item request : GitHubRequest;
     }
 }

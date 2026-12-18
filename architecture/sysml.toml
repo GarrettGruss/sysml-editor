@@ -37,3 +37,5 @@ infrastructure = [
 # A physical module or entry point that traces to no logical element fails CI instead of warning:
 # new code must be allocated or marked infrastructure.
 untraced = "error"
+# Rule 4 (D178): every code edge between components needs an interface, and every interface a code edge or @Protocol.
+architecture-check = true

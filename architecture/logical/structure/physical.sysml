@@ -58,7 +58,7 @@ package StructurePhysical {
 
     /* ---- AllocationManager ---- */
     #System part def AllocationFileCodec {
-        doc /* Parses and writes allocations.sysml: allocation elements carrying @Allocation with source and target IDs or a target glob, sorted and deterministic.
+        doc /* Parses and writes allocations.sysml: allocation elements carrying the Allocation metadata with source and target IDs or a target glob, sorted and deterministic.
             Code: crates/sysml-physical/src/alloc.rs. */
         perform action codec : ReadWriteAllocations;
         port files : FilePort;
@@ -76,8 +76,8 @@ package StructurePhysical {
         port toCore : ModelPort;
     }
     #System part def GlobMatcher {
-        doc /* Minimal glob matching for the include, exclude and infrastructure patterns of [physical] and for target globs.
-            Code: crates/sysml-physical/src/glob.rs. */
+        doc /* Glob matching for the include, exclude and infrastructure patterns of [physical] and for target globs. The code moved to sysml-core (it also draws allocation lines in the diagram view model) and sysml-physical re-exports it as sysml_physical::glob; this leaf has no module of its own, and the module is owned by DiagramToolHandlers in the core.
+            Code: none in sysml-physical; the function is allocated to crates/sysml-core/src/glob.rs. */
         perform action matchGlob : MatchGlobs;
         port fromDriftChecker : ~CallPort;
         port fromExtractor : ~CallPort;

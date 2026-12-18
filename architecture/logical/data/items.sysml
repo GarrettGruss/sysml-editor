@@ -106,6 +106,8 @@ package SysMLEditorData {
 
     /* Interfaces. The first end is the client side, the second the provider side. */
     interface def LspLink {
+        doc /* Language Server Protocol between a client and a server process: a run-time protocol, so every interface typed by it (or by a pair def that specialises it) is realised without a code edge. */
+        @Physical::Protocol;
         end client : LspPort;
         end server : ~LspPort;
     }
