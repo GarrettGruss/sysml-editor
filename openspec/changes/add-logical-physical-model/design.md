@@ -25,7 +25,13 @@ Run by `sysml validate` (headless, so CI can use it) and by `sysml physical chec
 1. Every logical function is allocated (error).
 2. Every significant physical element traces to a logical element or is marked infrastructure (warning, configurable to error).
 3. An allocation to a removed symbol is an error that names the symbol and path.
-4. Optional: each logical interface has a matching physical dependency edge, and a physical edge between components with no logical interface is reported (architecture-violation check).
+4. Optional (`architecture-check = true`), hierarchical:
+   - Ends of an `interface`, `connection`, `connect` or `bind` are resolved along their full dotted path from the owning definition through part usages to the deepest part usage (a trailing port is not a part), then to its definition.
+   - The component tree: a part definition's children are the definitions of the part usages it owns, recursively. A definition used in several places has several parents. A component's code is the modules allocated to it or to any descendant; a function counts for the component that performs it (`perform action`).
+   - 4a (`physical-interface-unrealized`): an interface joining components c and d is unrealised when no physical dependency edge runs between code(c) and code(d). An interface whose definition, or a definition it specialises, carries `@Protocol` (library `Physical`) is realised at run time by a protocol (LSP, postMessage, HTTP, a spawned process, files) and is never reported; it still counts for 4b.
+   - 4b (`physical-architecture-violation`): a physical dependency edge between modules m1 and m2 is covered when an interface joins an ancestor-or-self c of an owner of m1 with an ancestor-or-self d of an owner of m2, with c and d distinct and neither an ancestor of the other. A subsystem-pair interface covers all edges between the leaves beneath it; an edge between two leaves inside one subsystem needs an interface below their common ancestor. Edges between modules owned by the same component, or by a component and one of its descendants (for example code of a function performed by a non-leaf component), are internal and not checked. An interface end whose dotted path does not resolve in full is ignored rather than attributed to an ancestor.
+   - A binding or connection between a component and one of its own descendants (delegation) is neither an interface between components nor unrealised.
+   - Messages name the components (qualified names) and, for 4b, the two modules.
 
 ### D179: Rust crate, CLI and agent tools only
 New crate `sysml-physical` depends on `sysml-core`; it does not change core. The CLI gains `sysml physical extract <src> --lang <lang>` and `sysml physical check`. Agent tools call the same functions. There is no TypeScript implementation and no standalone mode beyond the CLI that v0.9.0 already provides.

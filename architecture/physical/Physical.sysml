@@ -10,6 +10,12 @@ library package Physical {
 
     metadata def Infrastructure;
 
+    /* Marks an interface definition whose connections are realised at run time by a protocol (LSP,
+     * postMessage, HTTP, a spawned process, files), not by a code dependency. The architecture
+     * check (D178 rule 4) never reports such an interface as unrealised; it still covers the code
+     * dependencies between its components. */
+    metadata def Protocol;
+
     /* One allocation of a logical element to a physical one (D176), keyed by e_ IDs from
      * .sysml/ids.json so a rename or move does not break it. targetPath and targetSymbol are
      * hints that name the target in messages when it has been removed. */
