@@ -160,7 +160,11 @@ fn read_old(file: &str, text: &str, prev: &Sidecar) -> Result<Vec<Old>, String> 
     Ok(out)
 }
 
+/// Pair old and new elements with equal keys. With `zip`, groups of several (duplicate keys,
+/// such as `#[cfg]` variants of one function) pair in rendering order; otherwise only keys that
+/// are unique on both sides pair.
 fn pair_unique<K: Ord + Clone>(
+    zip: bool,
     olds: &[usize],
     news: &[usize],
     ok: impl Fn(usize) -> K,
@@ -177,7 +181,9 @@ fn pair_unique<K: Ord + Clone>(
     let mut out = Vec::new();
     for (k, ns) in ng {
         if let Some(os) = og.get(&k) {
-            if ns.len() == 1 && os.len() == 1 {
+            if zip {
+                out.extend(os.iter().copied().zip(ns.iter().copied()));
+            } else if ns.len() == 1 && os.len() == 1 {
                 out.push((os[0], ns[0]));
             }
         }
@@ -217,8 +223,9 @@ pub fn assign_ids(
     };
 
     for kind in [PKind::Part, PKind::Action] {
-        // 1: same CodeRef; 2: same path and hash (rename); 3: same hash anywhere (move).
-        for pass in 1..=3u8 {
+        // 0: same CodeRef and hash; 1: same CodeRef (duplicates pair in order); 2: same path
+        // and hash (rename); 3: same hash anywhere (move).
+        for pass in 0..=3u8 {
             let o: Vec<usize> = free_old
                 .iter()
                 .copied()
@@ -230,7 +237,21 @@ pub fn assign_ids(
                 .filter(|&i| model.elements[i].kind == kind)
                 .collect();
             let pairs = match pass {
+                0 => pair_unique(
+                    false,
+                    &o,
+                    &nw,
+                    |i| {
+                        let o = &olds[i];
+                        (o.path.clone(), o.symbol.clone(), o.hash.clone())
+                    },
+                    |i| {
+                        let c = cr(i);
+                        (c.path, c.symbol, model.elements[i].hash.clone())
+                    },
+                ),
                 1 => pair_unique(
+                    true,
                     &o,
                     &nw,
                     |i| (olds[i].path.clone(), olds[i].symbol.clone()),
@@ -240,12 +261,14 @@ pub fn assign_ids(
                     },
                 ),
                 2 => pair_unique(
+                    false,
                     &o,
                     &nw,
                     |i| (olds[i].path.clone(), olds[i].hash.clone()),
                     |i| (cr(i).path, model.elements[i].hash.clone()),
                 ),
                 _ => pair_unique(
+                    false,
                     &o,
                     &nw,
                     |i| (String::new(), olds[i].hash.clone()),
