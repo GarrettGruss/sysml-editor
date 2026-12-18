@@ -26,8 +26,8 @@
 
 ## E. Acceptance (#591). Files: `architecture/`, CI workflow
 
-- [ ] E.1 Write the logical model of this repository by hand in `architecture/logical/` (capabilities and components, reusing the DoDAF library)
-- [ ] E.2 Generate `architecture/physical/` with `sysml physical extract` and commit it
-- [ ] E.3 Write and review `architecture/allocations.sysml` (keyed by `e_` ID)
-- [ ] E.4 Add `architecture/sysml.toml` (dependencies `dodaf`, `nasa-se`; `[physical]` table) and `architecture/README.md`
-- [ ] E.5 CI runs `sysml physical check` on `architecture/` and fails on drift or on a diff after regeneration
+- [x] E.1 Write the logical model of this repository by hand in `architecture/logical/` (capabilities and components, reusing the DoDAF library)
+- [x] E.2 Generate `architecture/physical/` with `sysml physical extract` and commit it
+- [x] E.3 Write and review `architecture/allocations.sysml` (keyed by `e_` ID)
+- [x] E.4 Add `architecture/sysml.toml` (dependency `dodaf`; `nasa-se` left out because the model uses no NASA requirement attributes; `[physical]` table) and `architecture/README.md`
+- [x] E.5 CI runs `sysml physical check` on `architecture/` and fails on drift or on a diff after regeneration
