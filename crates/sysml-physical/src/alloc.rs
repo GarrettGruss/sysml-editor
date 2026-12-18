@@ -94,7 +94,7 @@ fn line_col(text: &str, off: usize) -> (u32, u32) {
 }
 
 /// Blank out comments (line, block, `doc /* */`) and string literals, keeping offsets and newlines.
-/// `'...'` quoted names are left alone. Allocation `source`/`target` strings sit inside `{ }` bodies
+/// `'...'` quoted names are kept but skipped, so a `"` inside one (`'5"'`) does not open a string. Allocation `source`/`target` strings sit inside `{ }` bodies
 /// that are read from the original text, so only the `@Allocation` search uses the stripped copy.
 fn strip_non_code(text: &str) -> String {
     let b = text.as_bytes();
@@ -116,13 +116,16 @@ fn strip_non_code(text: &str) -> String {
             let e = text[i + 2..].find("*/").map_or(b.len(), |n| i + 2 + n + 2);
             blank(&mut out, i, e);
             i = e;
-        } else if b[i] == b'"' {
+        } else if b[i] == b'"' || b[i] == b'\'' {
+            let q = b[i];
             let mut j = i + 1;
-            while j < b.len() && b[j] != b'"' {
+            while j < b.len() && b[j] != q {
                 j += if b[j] == b'\\' { 2 } else { 1 };
             }
             let e = (j + 1).min(b.len());
-            blank(&mut out, i, e);
+            if q == b'"' {
+                blank(&mut out, i, e);
+            }
             i = e;
         } else {
             i += 1;
@@ -276,6 +279,14 @@ mod tests {
         let real = write_allocations("Allocations", &[Allocation::new("e_a1", "e_p2")]);
         assert!(has_allocations(&real));
         assert_eq!(parse_allocations(&real).allocations.len(), 1);
+    }
+
+    #[test]
+    fn double_quote_inside_quoted_name_does_not_hide_a_record() {
+        let real = write_allocations("Allocations", &[Allocation::new("e_a1", "e_p2")]);
+        let text = format!("part def '5\"' {{ }}\r\n{}", real.replace('\n', "\r\n"));
+        assert!(has_allocations(&text));
+        assert_eq!(parse_allocations(&text).allocations.len(), 1);
     }
 
     #[test]
