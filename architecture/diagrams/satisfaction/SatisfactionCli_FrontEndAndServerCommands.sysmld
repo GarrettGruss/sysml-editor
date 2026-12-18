@@ -1,0 +1,938 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/requirements/cli.sysml",
+    "logical/requirements/project-manifest.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::extensionHostedMCPServer",
+      "x": 559,
+      "y": 2380,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::cliOutputEqualsMCPOutput",
+      "x": 559,
+      "y": 1400,
+      "w": 235,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::explicitServerSelection",
+      "x": 1285,
+      "y": 1140,
+      "w": 235,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::serverStatusListing",
+      "x": 559,
+      "y": 1820,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::helpWithExamples",
+      "x": 476,
+      "y": 20,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectInitialisation",
+      "x": 1285,
+      "y": 20,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::editingDependenciesFromTheCLI",
+      "x": 1285,
+      "y": 160,
+      "w": 279,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::lockFileAndSync",
+      "x": 1285,
+      "y": 300,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencyTreeAndProjectCheck",
+      "x": 1285,
+      "y": 440,
+      "w": 283,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectSelectionInTheCLI",
+      "x": 1285,
+      "y": 860,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::kerMLProjectInterchangeExport",
+      "x": 1285,
+      "y": 580,
+      "w": 270,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::publishedToolContract",
+      "x": 559,
+      "y": 2240,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n20",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::kerMLProjectInterchangeImport",
+      "x": 1285,
+      "y": 720,
+      "w": 269,
+      "h": 100
+    },
+    {
+      "id": "n21",
+      "ref": "SysMLEditorComponents::CliFrontEnd::commandDispatcher",
+      "x": 20,
+      "y": 1455,
+      "w": 347,
+      "h": 46
+    },
+    {
+      "id": "n22",
+      "ref": "SysMLEditorComponents::CliFrontEnd::verbComposer",
+      "x": 89,
+      "y": 1299,
+      "w": 278,
+      "h": 46
+    },
+    {
+      "id": "n23",
+      "ref": "SysMLEditorComponents::CliFrontEnd::argumentParser",
+      "x": 799,
+      "y": 915,
+      "w": 294,
+      "h": 46
+    },
+    {
+      "id": "n24",
+      "ref": "SysMLEditorComponents::CliFrontEnd::helpRenderer",
+      "x": 20,
+      "y": 47,
+      "w": 264,
+      "h": 46
+    },
+    {
+      "id": "n25",
+      "ref": "SysMLEditorComponents::Cli::serverCommands",
+      "x": 35,
+      "y": 1755,
+      "w": 332,
+      "h": 46
+    },
+    {
+      "id": "n26",
+      "ref": "SysMLEditorComponents::Cli::projectCommands",
+      "x": 754,
+      "y": 64,
+      "w": 339,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::cliFirstForModelWork",
+      "x": 559,
+      "y": 2100,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::discoveryNeverGuesses",
+      "x": 559,
+      "y": 1960,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::cliCommands",
+      "x": 559,
+      "y": 1680,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::diagnosticObject",
+      "x": 559,
+      "y": 1540,
+      "w": 244,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::exitCodes",
+      "x": 1285,
+      "y": 1000,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::existingCommandsKept",
+      "x": 559,
+      "y": 2520,
+      "w": 251,
+      "h": 84
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::cliAsTheAgentInterfaceForModelWork",
+      "x": 559,
+      "y": 1260,
+      "w": 292,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::Cli",
+        "kind": "satisfy",
+        "ends": [
+          "cliCapability::cliCommands",
+          "SysMLEditor::cli::frontEnd::commandDispatcher"
+        ]
+      },
+      "source": "n21",
+      "target": "n5",
+      "points": [
+        {
+          "x": 367,
+          "y": 1490
+        },
+        {
+          "x": 377,
+          "y": 1490
+        },
+        {
+          "x": 377,
+          "y": 1730
+        },
+        {
+          "x": 559,
+          "y": 1730
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorRequirements::Cli",
+        "kind": "satisfy",
+        "ends": [
+          "cliCapability::helpWithExamples",
+          "SysMLEditor::cli::frontEnd::helpRenderer"
+        ]
+      },
+      "source": "n24",
+      "target": "n13",
+      "points": [
+        {
+          "x": 284,
+          "y": 70
+        },
+        {
+          "x": 476,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::extensionHostedMCPServer",
+          "SysMLEditor::cli::serverCommands"
+        ]
+      },
+      "source": "n25",
+      "target": "n1",
+      "points": [
+        {
+          "x": 367,
+          "y": 1790
+        },
+        {
+          "x": 387,
+          "y": 1790
+        },
+        {
+          "x": 387,
+          "y": 2430
+        },
+        {
+          "x": 559,
+          "y": 2430
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::publishedToolContract",
+          "SysMLEditor::cli::serverCommands"
+        ]
+      },
+      "source": "n25",
+      "target": "n2",
+      "points": [
+        {
+          "x": 367,
+          "y": 1784
+        },
+        {
+          "x": 397,
+          "y": 1784
+        },
+        {
+          "x": 397,
+          "y": 2290
+        },
+        {
+          "x": 559,
+          "y": 2290
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::cliFirstForModelWork",
+          "SysMLEditor::cli::serverCommands"
+        ]
+      },
+      "source": "n25",
+      "target": "n3",
+      "points": [
+        {
+          "x": 367,
+          "y": 1778
+        },
+        {
+          "x": 407,
+          "y": 1778
+        },
+        {
+          "x": 407,
+          "y": 2150
+        },
+        {
+          "x": 559,
+          "y": 2150
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::discoveryNeverGuesses",
+          "SysMLEditor::cli::serverCommands"
+        ]
+      },
+      "source": "n25",
+      "target": "n4",
+      "points": [
+        {
+          "x": 367,
+          "y": 1773
+        },
+        {
+          "x": 417,
+          "y": 1773
+        },
+        {
+          "x": 417,
+          "y": 2010
+        },
+        {
+          "x": 559,
+          "y": 2010
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "SysMLEditorRequirements::Cli",
+        "kind": "satisfy",
+        "ends": [
+          "cliCapability::cliCommands",
+          "SysMLEditor::cli::serverCommands"
+        ]
+      },
+      "source": "n25",
+      "target": "n5",
+      "points": [
+        {
+          "x": 367,
+          "y": 1761
+        },
+        {
+          "x": 499,
+          "y": 1761
+        },
+        {
+          "x": 499,
+          "y": 1755
+        },
+        {
+          "x": 559,
+          "y": 1755
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "SysMLEditorRequirements::Cli",
+        "kind": "satisfy",
+        "ends": [
+          "cliCapability::existingCommandsKept",
+          "SysMLEditor::cli::serverCommands"
+        ]
+      },
+      "source": "n25",
+      "target": "n8",
+      "points": [
+        {
+          "x": 367,
+          "y": 1796
+        },
+        {
+          "x": 377,
+          "y": 1796
+        },
+        {
+          "x": 377,
+          "y": 2562
+        },
+        {
+          "x": 559,
+          "y": 2562
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "SysMLEditorRequirements::Cli",
+        "kind": "satisfy",
+        "ends": [
+          "cliCapability::serverStatusListing",
+          "SysMLEditor::cli::serverCommands"
+        ]
+      },
+      "source": "n25",
+      "target": "n12",
+      "points": [
+        {
+          "x": 367,
+          "y": 1767
+        },
+        {
+          "x": 427,
+          "y": 1767
+        },
+        {
+          "x": 427,
+          "y": 1870
+        },
+        {
+          "x": 559,
+          "y": 1870
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::projectInitialisation",
+          "SysMLEditor::cli::projectCommands"
+        ]
+      },
+      "source": "n26",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1093,
+          "y": 70
+        },
+        {
+          "x": 1285,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::editingDependenciesFromTheCLI",
+          "SysMLEditor::cli::projectCommands"
+        ]
+      },
+      "source": "n26",
+      "target": "n15",
+      "points": [
+        {
+          "x": 1093,
+          "y": 76
+        },
+        {
+          "x": 1153,
+          "y": 76
+        },
+        {
+          "x": 1153,
+          "y": 210
+        },
+        {
+          "x": 1285,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::Cli",
+        "kind": "satisfy",
+        "ends": [
+          "cliCapability::diagnosticObject",
+          "SysMLEditor::cli::frontEnd::commandDispatcher"
+        ]
+      },
+      "source": "n21",
+      "target": "n6",
+      "points": [
+        {
+          "x": 367,
+          "y": 1478
+        },
+        {
+          "x": 397,
+          "y": 1478
+        },
+        {
+          "x": 397,
+          "y": 1590
+        },
+        {
+          "x": 559,
+          "y": 1590
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::lockFileAndSync",
+          "SysMLEditor::cli::projectCommands"
+        ]
+      },
+      "source": "n26",
+      "target": "n16",
+      "points": [
+        {
+          "x": 1093,
+          "y": 82
+        },
+        {
+          "x": 1143,
+          "y": 82
+        },
+        {
+          "x": 1143,
+          "y": 350
+        },
+        {
+          "x": 1285,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::dependencyTreeAndProjectCheck",
+          "SysMLEditor::cli::projectCommands"
+        ]
+      },
+      "source": "n26",
+      "target": "n17",
+      "points": [
+        {
+          "x": 1093,
+          "y": 87
+        },
+        {
+          "x": 1133,
+          "y": 87
+        },
+        {
+          "x": 1133,
+          "y": 490
+        },
+        {
+          "x": 1285,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::projectSelectionInTheCLI",
+          "SysMLEditor::cli::projectCommands"
+        ]
+      },
+      "source": "n26",
+      "target": "n18",
+      "points": [
+        {
+          "x": 1093,
+          "y": 105
+        },
+        {
+          "x": 1103,
+          "y": 105
+        },
+        {
+          "x": 1103,
+          "y": 893
+        },
+        {
+          "x": 1285,
+          "y": 893
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::kerMLProjectInterchangeExport",
+          "SysMLEditor::cli::projectCommands"
+        ]
+      },
+      "source": "n26",
+      "target": "n19",
+      "points": [
+        {
+          "x": 1093,
+          "y": 93
+        },
+        {
+          "x": 1123,
+          "y": 93
+        },
+        {
+          "x": 1123,
+          "y": 630
+        },
+        {
+          "x": 1285,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::kerMLProjectInterchangeImport",
+          "SysMLEditor::cli::projectCommands"
+        ]
+      },
+      "source": "n26",
+      "target": "n20",
+      "points": [
+        {
+          "x": 1093,
+          "y": 99
+        },
+        {
+          "x": 1113,
+          "y": 99
+        },
+        {
+          "x": 1113,
+          "y": 770
+        },
+        {
+          "x": 1285,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::Cli",
+        "kind": "satisfy",
+        "ends": [
+          "cliCapability::cliOutputEqualsMCPOutput",
+          "SysMLEditor::cli::frontEnd::commandDispatcher"
+        ]
+      },
+      "source": "n21",
+      "target": "n10",
+      "points": [
+        {
+          "x": 367,
+          "y": 1467
+        },
+        {
+          "x": 559,
+          "y": 1467
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::Cli",
+        "kind": "satisfy",
+        "ends": [
+          "cliCapability::cliCommands",
+          "SysMLEditor::cli::frontEnd::verbComposer"
+        ]
+      },
+      "source": "n22",
+      "target": "n5",
+      "points": [
+        {
+          "x": 367,
+          "y": 1333
+        },
+        {
+          "x": 387,
+          "y": 1333
+        },
+        {
+          "x": 387,
+          "y": 1621
+        },
+        {
+          "x": 499,
+          "y": 1621
+        },
+        {
+          "x": 499,
+          "y": 1705
+        },
+        {
+          "x": 559,
+          "y": 1705
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::Cli",
+        "kind": "satisfy",
+        "ends": [
+          "cliCapability::cliAsTheAgentInterfaceForModelWork",
+          "SysMLEditor::cli::frontEnd::verbComposer"
+        ]
+      },
+      "source": "n22",
+      "target": "n9",
+      "points": [
+        {
+          "x": 367,
+          "y": 1310
+        },
+        {
+          "x": 559,
+          "y": 1310
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorRequirements::Cli",
+        "kind": "satisfy",
+        "ends": [
+          "cliCapability::cliOutputEqualsMCPOutput",
+          "SysMLEditor::cli::frontEnd::verbComposer"
+        ]
+      },
+      "source": "n22",
+      "target": "n10",
+      "points": [
+        {
+          "x": 367,
+          "y": 1322
+        },
+        {
+          "x": 397,
+          "y": 1322
+        },
+        {
+          "x": 397,
+          "y": 1433
+        },
+        {
+          "x": 559,
+          "y": 1433
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorRequirements::Cli",
+        "kind": "satisfy",
+        "ends": [
+          "cliCapability::exitCodes",
+          "SysMLEditor::cli::frontEnd::argumentParser"
+        ]
+      },
+      "source": "n23",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1093,
+          "y": 938
+        },
+        {
+          "x": 1113,
+          "y": 938
+        },
+        {
+          "x": 1113,
+          "y": 1050
+        },
+        {
+          "x": 1285,
+          "y": 1050
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorRequirements::Cli",
+        "kind": "satisfy",
+        "ends": [
+          "cliCapability::explicitServerSelection",
+          "SysMLEditor::cli::frontEnd::argumentParser"
+        ]
+      },
+      "source": "n23",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1093,
+          "y": 950
+        },
+        {
+          "x": 1103,
+          "y": 950
+        },
+        {
+          "x": 1103,
+          "y": 1190
+        },
+        {
+          "x": 1285,
+          "y": 1190
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::projectSelectionInTheCLI",
+          "SysMLEditor::cli::frontEnd::argumentParser"
+        ]
+      },
+      "source": "n23",
+      "target": "n18",
+      "points": [
+        {
+          "x": 1093,
+          "y": 927
+        },
+        {
+          "x": 1285,
+          "y": 927
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

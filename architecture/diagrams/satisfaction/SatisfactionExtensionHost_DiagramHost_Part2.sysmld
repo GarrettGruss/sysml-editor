@@ -1,0 +1,798 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/requirements/diagram-editor.sysml",
+    "logical/requirements/diagram-files.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::listDiagrams",
+      "x": 657,
+      "y": 984,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::legend",
+      "x": 1672,
+      "y": 160,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::aspects",
+      "x": 1672,
+      "y": 300,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::layoutDirection",
+      "x": 1672,
+      "y": 440,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::requirementContainmentEdges",
+      "x": 1672,
+      "y": 580,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::visibilityControls",
+      "x": 1672,
+      "y": 720,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::displayPathsAndSelectionModes",
+      "x": 1672,
+      "y": 860,
+      "w": 270,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::frameBannerAndStyle",
+      "x": 1672,
+      "y": 1000,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::ctrlDragPinsANode",
+      "x": 1672,
+      "y": 1140,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::agentDiagramsAreWrittenAtOnce",
+      "x": 657,
+      "y": 440,
+      "w": 271,
+      "h": 84
+    },
+    {
+      "id": "n19",
+      "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::styleDataForLegendCompartmentsAndAspects",
+      "x": 1672,
+      "y": 1280,
+      "w": 351,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::readDiagramAsStructureAndImage",
+      "x": 657,
+      "y": 1124,
+      "w": 280,
+      "h": 100
+    },
+    {
+      "id": "n20",
+      "ref": "SysMLEditorRequirements::DiagramFiles::diagramFilesCapability::storedViewState",
+      "x": 1672,
+      "y": 1420,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n21",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramStyleEditor",
+      "x": 1042,
+      "y": 66,
+      "w": 398,
+      "h": 46
+    },
+    {
+      "id": "n22",
+      "ref": "SysMLEditorComponents::DiagramHost::diagramAgentService",
+      "x": 20,
+      "y": 65,
+      "w": 425,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::generateDiagrams",
+      "x": 657,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::editDiagramContents",
+      "x": 657,
+      "y": 300,
+      "w": 230,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentDiagramEditsApplyDirectlyAndAreUndoable",
+      "x": 657,
+      "y": 704,
+      "w": 365,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::agentToolsCoverBehaviourDiagrams",
+      "x": 657,
+      "y": 844,
+      "w": 290,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::imageFormatAndAspectTools",
+      "x": 657,
+      "y": 564,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::crossingsInValidation",
+      "x": 657,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::compartmentVisibility",
+      "x": 1672,
+      "y": 20,
+      "w": 253,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::compartmentVisibility",
+          "SysMLEditor::extensionHost::diagramHost::diagramStyleEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1440,
+          "y": 70
+        },
+        {
+          "x": 1672,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "diagramFilesCapability::styleDataForLegendCompartmentsAndAspects",
+          "SysMLEditor::extensionHost::diagramHost::diagramStyleEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n19",
+      "points": [
+        {
+          "x": 1440,
+          "y": 105
+        },
+        {
+          "x": 1460,
+          "y": 105
+        },
+        {
+          "x": 1460,
+          "y": 1330
+        },
+        {
+          "x": 1672,
+          "y": 1330
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "diagramFilesCapability::storedViewState",
+          "SysMLEditor::extensionHost::diagramHost::diagramStyleEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n20",
+      "points": [
+        {
+          "x": 1440,
+          "y": 108
+        },
+        {
+          "x": 1450,
+          "y": 108
+        },
+        {
+          "x": 1450,
+          "y": 1470
+        },
+        {
+          "x": 1672,
+          "y": 1470
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::listDiagrams",
+          "SysMLEditor::extensionHost::diagramHost::diagramAgentService"
+        ]
+      },
+      "source": "n22",
+      "target": "n1",
+      "points": [
+        {
+          "x": 445,
+          "y": 102
+        },
+        {
+          "x": 465,
+          "y": 102
+        },
+        {
+          "x": 465,
+          "y": 1034
+        },
+        {
+          "x": 657,
+          "y": 1034
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::readDiagramAsStructureAndImage",
+          "SysMLEditor::extensionHost::diagramHost::diagramAgentService"
+        ]
+      },
+      "source": "n22",
+      "target": "n2",
+      "points": [
+        {
+          "x": 445,
+          "y": 107
+        },
+        {
+          "x": 455,
+          "y": 107
+        },
+        {
+          "x": 455,
+          "y": 1174
+        },
+        {
+          "x": 657,
+          "y": 1174
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::generateDiagrams",
+          "SysMLEditor::extensionHost::diagramHost::diagramAgentService"
+        ]
+      },
+      "source": "n22",
+      "target": "n3",
+      "points": [
+        {
+          "x": 445,
+          "y": 70
+        },
+        {
+          "x": 657,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::editDiagramContents",
+          "SysMLEditor::extensionHost::diagramHost::diagramAgentService"
+        ]
+      },
+      "source": "n22",
+      "target": "n4",
+      "points": [
+        {
+          "x": 445,
+          "y": 79
+        },
+        {
+          "x": 515,
+          "y": 79
+        },
+        {
+          "x": 515,
+          "y": 350
+        },
+        {
+          "x": 657,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::agentDiagramEditsApplyDirectlyAndAreUndoable",
+          "SysMLEditor::extensionHost::diagramHost::diagramAgentService"
+        ]
+      },
+      "source": "n22",
+      "target": "n5",
+      "points": [
+        {
+          "x": 445,
+          "y": 93
+        },
+        {
+          "x": 485,
+          "y": 93
+        },
+        {
+          "x": 485,
+          "y": 754
+        },
+        {
+          "x": 657,
+          "y": 754
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::agentToolsCoverBehaviourDiagrams",
+          "SysMLEditor::extensionHost::diagramHost::diagramAgentService"
+        ]
+      },
+      "source": "n22",
+      "target": "n6",
+      "points": [
+        {
+          "x": 445,
+          "y": 98
+        },
+        {
+          "x": 475,
+          "y": 98
+        },
+        {
+          "x": 475,
+          "y": 894
+        },
+        {
+          "x": 657,
+          "y": 894
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::imageFormatAndAspectTools",
+          "SysMLEditor::extensionHost::diagramHost::diagramAgentService"
+        ]
+      },
+      "source": "n22",
+      "target": "n7",
+      "points": [
+        {
+          "x": 445,
+          "y": 88
+        },
+        {
+          "x": 495,
+          "y": 88
+        },
+        {
+          "x": 495,
+          "y": 614
+        },
+        {
+          "x": 657,
+          "y": 614
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::crossingsInValidation",
+          "SysMLEditor::extensionHost::diagramHost::diagramAgentService"
+        ]
+      },
+      "source": "n22",
+      "target": "n8",
+      "points": [
+        {
+          "x": 445,
+          "y": 75
+        },
+        {
+          "x": 525,
+          "y": 75
+        },
+        {
+          "x": 525,
+          "y": 210
+        },
+        {
+          "x": 657,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::legend",
+          "SysMLEditor::extensionHost::diagramHost::diagramStyleEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1440,
+          "y": 74
+        },
+        {
+          "x": 1540,
+          "y": 74
+        },
+        {
+          "x": 1540,
+          "y": 210
+        },
+        {
+          "x": 1672,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "diagramFilesCapability::agentDiagramsAreWrittenAtOnce",
+          "SysMLEditor::extensionHost::diagramHost::diagramAgentService"
+        ]
+      },
+      "source": "n22",
+      "target": "n18",
+      "points": [
+        {
+          "x": 445,
+          "y": 84
+        },
+        {
+          "x": 505,
+          "y": 84
+        },
+        {
+          "x": 505,
+          "y": 482
+        },
+        {
+          "x": 657,
+          "y": 482
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::aspects",
+          "SysMLEditor::extensionHost::diagramHost::diagramStyleEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1440,
+          "y": 78
+        },
+        {
+          "x": 1530,
+          "y": 78
+        },
+        {
+          "x": 1530,
+          "y": 350
+        },
+        {
+          "x": 1672,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::layoutDirection",
+          "SysMLEditor::extensionHost::diagramHost::diagramStyleEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1440,
+          "y": 82
+        },
+        {
+          "x": 1520,
+          "y": 82
+        },
+        {
+          "x": 1520,
+          "y": 490
+        },
+        {
+          "x": 1672,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::requirementContainmentEdges",
+          "SysMLEditor::extensionHost::diagramHost::diagramStyleEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1440,
+          "y": 85
+        },
+        {
+          "x": 1510,
+          "y": 85
+        },
+        {
+          "x": 1510,
+          "y": 630
+        },
+        {
+          "x": 1672,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::visibilityControls",
+          "SysMLEditor::extensionHost::diagramHost::diagramStyleEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1440,
+          "y": 89
+        },
+        {
+          "x": 1500,
+          "y": 89
+        },
+        {
+          "x": 1500,
+          "y": 770
+        },
+        {
+          "x": 1672,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::displayPathsAndSelectionModes",
+          "SysMLEditor::extensionHost::diagramHost::diagramStyleEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n15",
+      "points": [
+        {
+          "x": 1440,
+          "y": 93
+        },
+        {
+          "x": 1490,
+          "y": 93
+        },
+        {
+          "x": 1490,
+          "y": 910
+        },
+        {
+          "x": 1672,
+          "y": 910
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::frameBannerAndStyle",
+          "SysMLEditor::extensionHost::diagramHost::diagramStyleEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n16",
+      "points": [
+        {
+          "x": 1440,
+          "y": 97
+        },
+        {
+          "x": 1480,
+          "y": 97
+        },
+        {
+          "x": 1480,
+          "y": 1050
+        },
+        {
+          "x": 1672,
+          "y": 1050
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::ctrlDragPinsANode",
+          "SysMLEditor::extensionHost::diagramHost::diagramStyleEditor"
+        ]
+      },
+      "source": "n21",
+      "target": "n17",
+      "points": [
+        {
+          "x": 1440,
+          "y": 101
+        },
+        {
+          "x": 1470,
+          "y": 101
+        },
+        {
+          "x": 1470,
+          "y": 1190
+        },
+        {
+          "x": 1672,
+          "y": 1190
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

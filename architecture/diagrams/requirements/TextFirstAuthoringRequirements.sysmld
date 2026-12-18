@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability",
+  "sources": [
+    "logical/requirements/text-first-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability",
+      "x": 20,
+      "y": 20,
+      "w": 618,
+      "h": 356
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::textFirstForNewContent",
+      "x": 30,
+      "y": 106,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::transactionalApply",
+      "x": 329,
+      "y": 106,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::renameInText",
+      "x": 30,
+      "y": 246,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::reloadOnDiskChange",
+      "x": 329,
+      "y": 246,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

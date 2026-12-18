@@ -1,0 +1,822 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/cli.sysml",
+    "logical/requirements/language-server.sysml",
+    "logical/requirements/project-manifest.sysml",
+    "logical/requirements/text-first-authoring.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::diagnosticObject",
+      "x": 408,
+      "y": 160,
+      "w": 244,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencyTreeAndProjectCheck",
+      "x": 1242,
+      "y": 720,
+      "w": 283,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectSelectionInTheCLI",
+      "x": 1242,
+      "y": 1000,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::stableIdsAndDiagramsInAProject",
+      "x": 1242,
+      "y": 1140,
+      "w": 277,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorRequirements::TextFirstAuthoring::textFirstAuthoringCapability::renameInText",
+      "x": 408,
+      "y": 20,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorComponents::ManifestLoader::manifestParser",
+      "x": 757,
+      "y": 450,
+      "w": 293,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorComponents::ManifestLoader::projectScope",
+      "x": 777,
+      "y": 1022,
+      "w": 273,
+      "h": 46
+    },
+    {
+      "id": "n16",
+      "ref": "SysMLEditorComponents::ManifestLoader::dependencyResolver",
+      "x": 687,
+      "y": 596,
+      "w": 363,
+      "h": 46
+    },
+    {
+      "id": "n17",
+      "ref": "SysMLEditorComponents::ManifestLoader::lockFileManager",
+      "x": 738,
+      "y": 187,
+      "w": 312,
+      "h": 46
+    },
+    {
+      "id": "n18",
+      "ref": "SysMLEditorComponents::SysmlCore::modelChecker",
+      "x": 20,
+      "y": 59,
+      "w": 196,
+      "h": 46
+    },
+    {
+      "id": "n19",
+      "ref": "SysMLEditorComponents::ElementIds::idSidecarStore",
+      "x": 761,
+      "y": 1207,
+      "w": 289,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::Cli::cliCapability::checkCommand",
+      "x": 408,
+      "y": 300,
+      "w": 241,
+      "h": 100
+    },
+    {
+      "id": "n20",
+      "ref": "SysMLEditorComponents::ElementIds::idReconciler",
+      "x": 786,
+      "y": 1293,
+      "w": 264,
+      "h": 46
+    },
+    {
+      "id": "n21",
+      "ref": "SysMLEditorComponents::ElementIds::liveIdTable",
+      "x": 804,
+      "y": 1379,
+      "w": 246,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::stableElementIDs",
+      "x": 1242,
+      "y": 1327,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectManifestAndDiscovery",
+      "x": 1242,
+      "y": 580,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::scopeSettings",
+      "x": 1242,
+      "y": 860,
+      "w": 249,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencies",
+      "x": 1242,
+      "y": 440,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencyDiagnostics",
+      "x": 1242,
+      "y": 300,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::editingDependenciesFromTheCLI",
+      "x": 1242,
+      "y": 20,
+      "w": 279,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::lockFileAndSync",
+      "x": 1242,
+      "y": 160,
+      "w": 245,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::projectManifestAndDiscovery",
+          "SysMLEditor::core::manifestLoader::manifestParser"
+        ]
+      },
+      "source": "n14",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1050,
+          "y": 485
+        },
+        {
+          "x": 1090,
+          "y": 485
+        },
+        {
+          "x": 1090,
+          "y": 593
+        },
+        {
+          "x": 1182,
+          "y": 593
+        },
+        {
+          "x": 1182,
+          "y": 605
+        },
+        {
+          "x": 1242,
+          "y": 605
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::dependencyDiagnostics",
+          "SysMLEditor::core::manifestLoader::dependencyResolver"
+        ]
+      },
+      "source": "n16",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1050,
+          "y": 606
+        },
+        {
+          "x": 1070,
+          "y": 606
+        },
+        {
+          "x": 1070,
+          "y": 375
+        },
+        {
+          "x": 1242,
+          "y": 375
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::dependencyTreeAndProjectCheck",
+          "SysMLEditor::core::manifestLoader::dependencyResolver"
+        ]
+      },
+      "source": "n16",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1050,
+          "y": 633
+        },
+        {
+          "x": 1070,
+          "y": 633
+        },
+        {
+          "x": 1070,
+          "y": 770
+        },
+        {
+          "x": 1242,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::dependencyDiagnostics",
+          "SysMLEditor::core::manifestLoader::lockFileManager"
+        ]
+      },
+      "source": "n17",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1050,
+          "y": 222
+        },
+        {
+          "x": 1060,
+          "y": 222
+        },
+        {
+          "x": 1060,
+          "y": 313
+        },
+        {
+          "x": 1182,
+          "y": 313
+        },
+        {
+          "x": 1182,
+          "y": 325
+        },
+        {
+          "x": 1242,
+          "y": 325
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::editingDependenciesFromTheCLI",
+          "SysMLEditor::core::manifestLoader::lockFileManager"
+        ]
+      },
+      "source": "n17",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1050,
+          "y": 199
+        },
+        {
+          "x": 1060,
+          "y": 199
+        },
+        {
+          "x": 1060,
+          "y": 70
+        },
+        {
+          "x": 1242,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::lockFileAndSync",
+          "SysMLEditor::core::manifestLoader::lockFileManager"
+        ]
+      },
+      "source": "n17",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1050,
+          "y": 210
+        },
+        {
+          "x": 1242,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "SysMLEditorRequirements::Cli",
+        "kind": "satisfy",
+        "ends": [
+          "cliCapability::diagnosticObject",
+          "SysMLEditor::core::modelChecker"
+        ]
+      },
+      "source": "n18",
+      "target": "n1",
+      "points": [
+        {
+          "x": 216,
+          "y": 82
+        },
+        {
+          "x": 236,
+          "y": 82
+        },
+        {
+          "x": 236,
+          "y": 210
+        },
+        {
+          "x": 408,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "SysMLEditorRequirements::Cli",
+        "kind": "satisfy",
+        "ends": [
+          "cliCapability::checkCommand",
+          "SysMLEditor::core::modelChecker"
+        ]
+      },
+      "source": "n18",
+      "target": "n2",
+      "points": [
+        {
+          "x": 216,
+          "y": 93
+        },
+        {
+          "x": 226,
+          "y": 93
+        },
+        {
+          "x": 226,
+          "y": 350
+        },
+        {
+          "x": 408,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "SysMLEditorRequirements::TextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "textFirstAuthoringCapability::renameInText",
+          "SysMLEditor::core::modelChecker"
+        ]
+      },
+      "source": "n18",
+      "target": "n13",
+      "points": [
+        {
+          "x": 216,
+          "y": 70
+        },
+        {
+          "x": 408,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "SysMLEditorRequirements::LanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "languageServerCapability::stableElementIDs",
+          "SysMLEditor::core::elementIds::idSidecarStore"
+        ]
+      },
+      "source": "n19",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1050,
+          "y": 1238
+        },
+        {
+          "x": 1192,
+          "y": 1238
+        },
+        {
+          "x": 1192,
+          "y": 1352
+        },
+        {
+          "x": 1242,
+          "y": 1352
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::stableIdsAndDiagramsInAProject",
+          "SysMLEditor::core::elementIds::idSidecarStore"
+        ]
+      },
+      "source": "n19",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1050,
+          "y": 1222
+        },
+        {
+          "x": 1060,
+          "y": 1222
+        },
+        {
+          "x": 1060,
+          "y": 1207
+        },
+        {
+          "x": 1242,
+          "y": 1207
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::dependencies",
+          "SysMLEditor::core::manifestLoader::manifestParser"
+        ]
+      },
+      "source": "n14",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1050,
+          "y": 473
+        },
+        {
+          "x": 1242,
+          "y": 473
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "SysMLEditorRequirements::LanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "languageServerCapability::stableElementIDs",
+          "SysMLEditor::core::elementIds::idReconciler"
+        ]
+      },
+      "source": "n20",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1050,
+          "y": 1316
+        },
+        {
+          "x": 1182,
+          "y": 1316
+        },
+        {
+          "x": 1182,
+          "y": 1377
+        },
+        {
+          "x": 1242,
+          "y": 1377
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "SysMLEditorRequirements::LanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "languageServerCapability::stableElementIDs",
+          "SysMLEditor::core::elementIds::liveIdTable"
+        ]
+      },
+      "source": "n21",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1050,
+          "y": 1402
+        },
+        {
+          "x": 1242,
+          "y": 1402
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::dependencyDiagnostics",
+          "SysMLEditor::core::manifestLoader::manifestParser"
+        ]
+      },
+      "source": "n14",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1050,
+          "y": 462
+        },
+        {
+          "x": 1060,
+          "y": 462
+        },
+        {
+          "x": 1060,
+          "y": 344
+        },
+        {
+          "x": 1182,
+          "y": 344
+        },
+        {
+          "x": 1182,
+          "y": 350
+        },
+        {
+          "x": 1242,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::projectManifestAndDiscovery",
+          "SysMLEditor::core::manifestLoader::projectScope"
+        ]
+      },
+      "source": "n15",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1050,
+          "y": 1032
+        },
+        {
+          "x": 1060,
+          "y": 1032
+        },
+        {
+          "x": 1060,
+          "y": 655
+        },
+        {
+          "x": 1242,
+          "y": 655
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::scopeSettings",
+          "SysMLEditor::core::manifestLoader::projectScope"
+        ]
+      },
+      "source": "n15",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1050,
+          "y": 1041
+        },
+        {
+          "x": 1070,
+          "y": 1041
+        },
+        {
+          "x": 1070,
+          "y": 910
+        },
+        {
+          "x": 1242,
+          "y": 910
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::projectSelectionInTheCLI",
+          "SysMLEditor::core::manifestLoader::projectScope"
+        ]
+      },
+      "source": "n15",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1050,
+          "y": 1050
+        },
+        {
+          "x": 1242,
+          "y": 1050
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::stableIdsAndDiagramsInAProject",
+          "SysMLEditor::core::manifestLoader::projectScope"
+        ]
+      },
+      "source": "n15",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1050,
+          "y": 1059
+        },
+        {
+          "x": 1060,
+          "y": 1059
+        },
+        {
+          "x": 1060,
+          "y": 1173
+        },
+        {
+          "x": 1242,
+          "y": 1173
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::projectManifestAndDiscovery",
+          "SysMLEditor::core::manifestLoader::dependencyResolver"
+        ]
+      },
+      "source": "n16",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1050,
+          "y": 624
+        },
+        {
+          "x": 1182,
+          "y": 624
+        },
+        {
+          "x": 1182,
+          "y": 630
+        },
+        {
+          "x": 1242,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::dependencies",
+          "SysMLEditor::core::manifestLoader::dependencyResolver"
+        ]
+      },
+      "source": "n16",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1050,
+          "y": 615
+        },
+        {
+          "x": 1080,
+          "y": 615
+        },
+        {
+          "x": 1080,
+          "y": 507
+        },
+        {
+          "x": 1242,
+          "y": 507
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "right"
+  }
+}

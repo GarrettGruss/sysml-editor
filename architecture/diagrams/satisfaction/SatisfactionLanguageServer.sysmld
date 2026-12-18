@@ -1,0 +1,675 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysMLEditorRequirements",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/requirements/diagram-editor.sysml",
+    "logical/requirements/language-server.sysml",
+    "logical/requirements/model-synchronization.sysml",
+    "logical/requirements/project-manifest.sysml",
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::extensionHostedMCPServer",
+      "x": 20,
+      "y": 606,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::projectManifestAndDiscovery",
+      "x": 1793,
+      "y": 606,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::dependencyDiagnostics",
+      "x": 1212,
+      "y": 606,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "SysMLEditorRequirements::ProjectManifest::projectManifestCapability::editorProjectSupport",
+      "x": 2375,
+      "y": 606,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::textEditsPropagateToViews",
+      "x": 2090,
+      "y": 606,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editorsAndTextStayInSync",
+      "x": 3535,
+      "y": 606,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "SysMLEditorRequirements::ModelSynchronization::modelSynchronizationCapability::editsFlowThroughTheServer",
+      "x": 3242,
+      "y": 606,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "SysMLEditorComponents::LanguageServer::lspRouter",
+      "x": 477,
+      "y": 343,
+      "w": 147,
+      "h": 46
+    },
+    {
+      "id": "n17",
+      "ref": "SysMLEditorComponents::LanguageServer::planService",
+      "x": 2775,
+      "y": 343,
+      "w": 167,
+      "h": 46
+    },
+    {
+      "id": "n18",
+      "ref": "SysMLEditorComponents::LanguageServer::workspaceHub",
+      "x": 82,
+      "y": 343,
+      "w": 204,
+      "h": 46
+    },
+    {
+      "id": "n19",
+      "ref": "SysMLEditorComponents::ServerTransport::socketListener",
+      "x": 20,
+      "y": 20,
+      "w": 357,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "SysMLEditorRequirements::AgentIntegration::agentIntegrationCapability::validateModel",
+      "x": 320,
+      "y": 606,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "SysMLEditorRequirements::DiagramEditor::diagramEditorCapability::openBudgetThroughTheServer",
+      "x": 3830,
+      "y": 606,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::languageServerProcess",
+      "x": 617,
+      "y": 606,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::languageFeaturesOverLSP",
+      "x": 1505,
+      "y": 606,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::customModelRequests",
+      "x": 2971,
+      "y": 606,
+      "w": 231,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::editPlannerReturnsTextEdits",
+      "x": 2674,
+      "y": 606,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::performanceBudget",
+      "x": 916,
+      "y": 606,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "SysMLEditorRequirements::LanguageServer::languageServerCapability::discoveryRecord",
+      "x": 71,
+      "y": 223,
+      "w": 256,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::validateModel",
+          "SysMLEditor::languageServer::lspRouter"
+        ]
+      },
+      "source": "n16",
+      "target": "n2",
+      "points": [
+        {
+          "x": 491,
+          "y": 389
+        },
+        {
+          "x": 491,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "SysMLEditorRequirements::DiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "diagramEditorCapability::openBudgetThroughTheServer",
+          "SysMLEditor::languageServer::planService"
+        ]
+      },
+      "source": "n17",
+      "target": "n3",
+      "points": [
+        {
+          "x": 2914,
+          "y": 389
+        },
+        {
+          "x": 2914,
+          "y": 399
+        },
+        {
+          "x": 3960,
+          "y": 399
+        },
+        {
+          "x": 3960,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "SysMLEditorRequirements::LanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "languageServerCapability::customModelRequests",
+          "SysMLEditor::languageServer::planService"
+        ]
+      },
+      "source": "n17",
+      "target": "n6",
+      "points": [
+        {
+          "x": 2830,
+          "y": 389
+        },
+        {
+          "x": 2830,
+          "y": 429
+        },
+        {
+          "x": 3113,
+          "y": 429
+        },
+        {
+          "x": 3113,
+          "y": 546
+        },
+        {
+          "x": 3125,
+          "y": 546
+        },
+        {
+          "x": 3125,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "SysMLEditorRequirements::LanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "languageServerCapability::editPlannerReturnsTextEdits",
+          "SysMLEditor::languageServer::planService"
+        ]
+      },
+      "source": "n17",
+      "target": "n7",
+      "points": [
+        {
+          "x": 2803,
+          "y": 389
+        },
+        {
+          "x": 2803,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "modelSynchronizationCapability::editorsAndTextStayInSync",
+          "SysMLEditor::languageServer::planService"
+        ]
+      },
+      "source": "n17",
+      "target": "n14",
+      "points": [
+        {
+          "x": 2886,
+          "y": 389
+        },
+        {
+          "x": 2886,
+          "y": 409
+        },
+        {
+          "x": 3663,
+          "y": 409
+        },
+        {
+          "x": 3663,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "modelSynchronizationCapability::editsFlowThroughTheServer",
+          "SysMLEditor::languageServer::planService"
+        ]
+      },
+      "source": "n17",
+      "target": "n15",
+      "points": [
+        {
+          "x": 2858,
+          "y": 389
+        },
+        {
+          "x": 2858,
+          "y": 419
+        },
+        {
+          "x": 3369,
+          "y": 419
+        },
+        {
+          "x": 3369,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::extensionHostedMCPServer",
+          "SysMLEditor::languageServer::workspaceHub"
+        ]
+      },
+      "source": "n18",
+      "target": "n1",
+      "points": [
+        {
+          "x": 150,
+          "y": 389
+        },
+        {
+          "x": 150,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "SysMLEditorRequirements::AgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "agentIntegrationCapability::validateModel",
+          "SysMLEditor::languageServer::workspaceHub"
+        ]
+      },
+      "source": "n18",
+      "target": "n2",
+      "points": [
+        {
+          "x": 218,
+          "y": 389
+        },
+        {
+          "x": 218,
+          "y": 399
+        },
+        {
+          "x": 406,
+          "y": 399
+        },
+        {
+          "x": 406,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "SysMLEditorRequirements::LanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "languageServerCapability::discoveryRecord",
+          "SysMLEditor::languageServer::serverTransport::socketListener"
+        ]
+      },
+      "source": "n19",
+      "target": "n9",
+      "points": [
+        {
+          "x": 199,
+          "y": 66
+        },
+        {
+          "x": 199,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SysMLEditorRequirements::LanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "languageServerCapability::languageServerProcess",
+          "SysMLEditor::languageServer::lspRouter"
+        ]
+      },
+      "source": "n16",
+      "target": "n4",
+      "points": [
+        {
+          "x": 506,
+          "y": 389
+        },
+        {
+          "x": 506,
+          "y": 509
+        },
+        {
+          "x": 747,
+          "y": 509
+        },
+        {
+          "x": 747,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SysMLEditorRequirements::LanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "languageServerCapability::languageFeaturesOverLSP",
+          "SysMLEditor::languageServer::lspRouter"
+        ]
+      },
+      "source": "n16",
+      "target": "n5",
+      "points": [
+        {
+          "x": 550,
+          "y": 389
+        },
+        {
+          "x": 550,
+          "y": 479
+        },
+        {
+          "x": 1629,
+          "y": 479
+        },
+        {
+          "x": 1629,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SysMLEditorRequirements::LanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "languageServerCapability::customModelRequests",
+          "SysMLEditor::languageServer::lspRouter"
+        ]
+      },
+      "source": "n16",
+      "target": "n6",
+      "points": [
+        {
+          "x": 609,
+          "y": 389
+        },
+        {
+          "x": 609,
+          "y": 439
+        },
+        {
+          "x": 3048,
+          "y": 439
+        },
+        {
+          "x": 3048,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SysMLEditorRequirements::LanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "languageServerCapability::performanceBudget",
+          "SysMLEditor::languageServer::lspRouter"
+        ]
+      },
+      "source": "n16",
+      "target": "n8",
+      "points": [
+        {
+          "x": 521,
+          "y": 389
+        },
+        {
+          "x": 521,
+          "y": 499
+        },
+        {
+          "x": 1044,
+          "y": 499
+        },
+        {
+          "x": 1044,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "modelSynchronizationCapability::textEditsPropagateToViews",
+          "SysMLEditor::languageServer::lspRouter"
+        ]
+      },
+      "source": "n16",
+      "target": "n13",
+      "points": [
+        {
+          "x": 580,
+          "y": 389
+        },
+        {
+          "x": 580,
+          "y": 459
+        },
+        {
+          "x": 2213,
+          "y": 459
+        },
+        {
+          "x": 2213,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::projectManifestAndDiscovery",
+          "SysMLEditor::languageServer::lspRouter"
+        ]
+      },
+      "source": "n16",
+      "target": "n10",
+      "points": [
+        {
+          "x": 565,
+          "y": 389
+        },
+        {
+          "x": 565,
+          "y": 469
+        },
+        {
+          "x": 1922,
+          "y": 469
+        },
+        {
+          "x": 1922,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::dependencyDiagnostics",
+          "SysMLEditor::languageServer::lspRouter"
+        ]
+      },
+      "source": "n16",
+      "target": "n11",
+      "points": [
+        {
+          "x": 535,
+          "y": 389
+        },
+        {
+          "x": 535,
+          "y": 489
+        },
+        {
+          "x": 1339,
+          "y": 489
+        },
+        {
+          "x": 1339,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "SysMLEditorRequirements::ProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "projectManifestCapability::editorProjectSupport",
+          "SysMLEditor::languageServer::lspRouter"
+        ]
+      },
+      "source": "n16",
+      "target": "n12",
+      "points": [
+        {
+          "x": 594,
+          "y": 389
+        },
+        {
+          "x": 594,
+          "y": 449
+        },
+        {
+          "x": 2505,
+          "y": 449
+        },
+        {
+          "x": 2505,
+          "y": 606
+        }
+      ]
+    }
+  ],
+  "style": {
+    "layoutDirection": "down"
+  }
+}
