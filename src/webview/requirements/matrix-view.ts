@@ -65,7 +65,10 @@ export function matrixView(m: MatrixVM, c: MatrixContext): HTMLElement {
   if (!m.rows.length) wrap.append(h("p", { class: "empty" }, "No requirements in this scope yet."));
   else if (!rows.length) wrap.append(h("p", { class: "empty", "data-testid": "matrix-none" }, "No requirement matches this filter."));
   const table = h("table", { class: c.attributes.length ? "matrix with-attrs" : "matrix", "data-testid": "matrix" });
-  table.append(h("thead", {}, h("tr", {}, ...["Requirement", "Satisfied by", "Verification method", "Verified by", "Status"].map((t) => h("th", { scope: "col" }, t)), ...c.attributes.map((a) => h("th", { scope: "col", "data-attr": a, "data-testid": "mx-attr-head" }, a)))));
+  const fixed = ["Requirement", "Satisfied by", "Verification method", "Verified by", "Status"];
+  // An attribute named like a fixed column (`status`) is headed "status (attribute)", as in the tool's export.
+  const attrHead = (a: string) => (fixed.some((f) => f.toLowerCase() === a.toLowerCase()) ? `${a} (attribute)` : a);
+  table.append(h("thead", {}, h("tr", {}, ...fixed.map((t) => h("th", { scope: "col" }, t)), ...c.attributes.map((a) => h("th", { scope: "col", "data-attr": a, "data-testid": "mx-attr-head" }, attrHead(a))))));
   const body = h("tbody");
   for (const r of rows) body.append(r.kind === "section" ? sectionRow(r, c) : requirementRow(r, c));
   table.append(body);
@@ -134,7 +137,7 @@ function requirementRow(r: MatrixRow, c: MatrixContext): HTMLElement {
       h("ul", { class: "mx-list", "data-testid": testid }, ...links.map((l) => link(l, c, l.statementKey && r.editable ? () => c.intent(remove(l)) : undefined)), note ? h("li", { class: "usages", "data-testid": "mx-usages" }, note) : undefined),
       c.button("+", testid + "-add", () => c.intent(add), { title: addLabel, disabled: !r.editable, className: "icon" })));
   tr.append(
-    list(r.satisfiedBy, "mx-satisfy", (l) => ({ type: "removeSatisfy", key: l.statementKey! }), { type: "addSatisfy", qn: r.qn }, `Add an element that satisfies ${r.name}`, r.usages ? usagesText(r.usages) : undefined),
+    list(r.satisfiedBy, "mx-satisfy", (l) => ({ type: "removeSatisfy", key: l.statementKey! }), { type: "addSatisfy", qn: r.qn }, `Add an element that satisfies ${r.name}`, r.usages ? usagesText(r.usages, r.satisfiedBy) : undefined),
     h("td", { "data-cell": "mx-method" }, r.methods.join(", ")),
     list(r.verifiedBy, "mx-verify", (l) => ({ type: "removeVerify", key: l.statementKey! }), { type: "addVerify", qn: r.qn }, `Add a verification case for ${r.name}`),
     h("td", { "data-cell": "mx-status" }, h("span", { class: "status status-" + (r.status ?? "").replace(/ /g, "-") }, r.status ?? "")),

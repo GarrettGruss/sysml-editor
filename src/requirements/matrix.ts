@@ -241,7 +241,7 @@ export const attributeHeader = (a: string): string => (MATRIX_COLUMNS.some((c) =
 export const MATRIX_COLUMNS = ["Number", "Id", "Name", "Satisfied by", "Verification method", "Verified by", "Status"] as const;
 
 const names = (l: readonly MatrixLink[]) => l.map((x) => (x.via ? `${x.label} (via ${x.via})` : x.label)).join("; ");
-const satisfiers = (r: MatrixRow): string => [names(r.satisfiedBy), r.usages ? `[${usagesText(r.usages)}]` : ""].filter(Boolean).join(" ");
+const satisfiers = (r: MatrixRow): string => [names(r.satisfiedBy), r.usages ? `[${usagesText(r.usages, r.satisfiedBy)}]` : ""].filter(Boolean).join(" ");
 
 /** The cells of a row, as exported. Section rows have a number and a name only. */
 export function rowCells(r: MatrixRow, attributes: readonly string[] = []): string[] {
@@ -270,7 +270,7 @@ export function matrixToMarkdown(rows: readonly MatrixRow[], attributes: readonl
 export function traceLine(r: MatrixRow): string {
   const partly = r.usages && r.usages.satisfied < r.usages.total && r.satisfiedBy.length > 0;
   const list = (l: readonly MatrixLink[]) => names(l).replace(/; /g, ", ");
-  const sat = !r.satisfiedBy.length ? "Not satisfied yet" : partly ? `Partly satisfied (${usagesText(r.usages!)}) by ${list(r.satisfiedBy)}` : `Satisfied by: ${list(r.satisfiedBy)}`;
+  const sat = !r.satisfiedBy.length ? "Not satisfied yet" : partly ? `Partly satisfied (${usagesText(r.usages!, r.satisfiedBy)}) by ${list(r.satisfiedBy)}` : `Satisfied by: ${list(r.satisfiedBy)}`;
   const ver = r.verifiedBy.length ? `Verified by: ${list(r.verifiedBy)}` : "Not verified yet";
   return `${sat} · ${ver}`;
 }

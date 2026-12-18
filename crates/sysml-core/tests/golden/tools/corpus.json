@@ -202577,7 +202577,8 @@
      "performingOrganization",
      "margin",
      "turns",
-     "tag"
+     "tag",
+     "status (attribute)"
     ],
     "attributeColumns": [
      "successCriteria",
@@ -202588,14 +202589,15 @@
      "performingOrganization",
      "margin",
      "turns",
-     "tag"
+     "tag",
+     "status"
     ],
     "summary": {
-     "total": 4,
+     "total": 11,
      "covered": 0,
-     "noVerification": 0,
-     "notSatisfied": 4,
-     "partlySatisfied": 0,
+     "noVerification": 4,
+     "notSatisfied": 5,
+     "partlySatisfied": 2,
      "percentCovered": 0
     },
     "rows": [
@@ -202672,6 +202674,159 @@
       "verifiedBy": [],
       "status": "not satisfied",
       "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "5",
+      "depth": 0,
+      "qn": "Spec::Sp",
+      "id": "",
+      "name": "Sp",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       },
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6",
+      "depth": 0,
+      "qn": "Spec::cap",
+      "id": "C",
+      "name": "cap",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1",
+      "depth": 1,
+      "qn": "Spec::cap::one",
+      "id": "C1",
+      "name": "one",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1438"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true,
+      "attributes": {
+       "status": "done"
+      }
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1.1",
+      "depth": 2,
+      "qn": "Spec::cap::one::crit",
+      "id": "C1.1",
+      "name": "crit",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true,
+      "attributes": {
+       "status": "todo"
+      }
+     },
+     {
+      "kind": "requirement",
+      "number": "6.2",
+      "depth": 1,
+      "qn": "Spec::cap::two",
+      "id": "C2",
+      "name": "two",
+      "satisfiedBy": [],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "not satisfied",
+      "editable": true,
+      "attributes": {
+       "status": "open"
+      }
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3",
+      "depth": 1,
+      "qn": "Spec::cap::three",
+      "id": "C3",
+      "name": "three",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 1,
+       "total": 1
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3.1",
+      "depth": 2,
+      "qn": "Spec::cap::three::deep",
+      "id": "C3.1",
+      "name": "deep",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1466"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
      }
     ]
    }
@@ -202685,7 +202840,7 @@
    },
    "ok": true,
    "result": {
-    "text": "| Number | Id | Name | Satisfied by | Verification method | Verified by | Status | successCriteria | facility | phase | acceptanceRequirement | preflightAcceptance | performingOrganization | margin | turns | tag |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 |  | FlightRequirement | [0 of 1 usage] |  |  | not satisfied |  | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |\n| 2 | R1 | dispatchTime |  |  |  | not satisfied | 95% in \"60\" s, \\| piped |  | NasaSE::VerificationPhase::qualification | true |  |  |  |  |  |\n| 3 | R2 | boot |  |  |  | not satisfied | boots | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |\n| 4 | R3 | plain |  |  |  | not satisfied |  |  |  |  |  |  |  |  |  |\n"
+    "text": "| Number | Id | Name | Satisfied by | Verification method | Verified by | Status | successCriteria | facility | phase | acceptanceRequirement | preflightAcceptance | performingOrganization | margin | turns | tag | status (attribute) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 |  | FlightRequirement | [0 of 1 usage] |  |  | not satisfied |  | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |  |\n| 2 | R1 | dispatchTime |  |  |  | not satisfied | 95% in \"60\" s, \\| piped |  | NasaSE::VerificationPhase::qualification | true |  |  |  |  |  |  |\n| 3 | R2 | boot |  |  |  | not satisfied | boots | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |  |\n| 4 | R3 | plain |  |  |  | not satisfied |  |  |  |  |  |  |  |  |  |  |\n| 5 |  | Sp | impl (via C1 one); impl (via C1 one) [2 of 3 usages] |  |  | partly satisfied |  |  |  |  |  |  |  |  |  |  |\n| 6 | C | cap | impl (via children) [2 of 3 child requirements] |  |  | partly satisfied |  |  |  |  |  |  |  |  |  |  |\n| 6.1 | C1 | one | impl |  |  | no verification |  |  |  |  |  |  |  |  |  | done |\n| 6.1.1 | C1.1 | crit | impl (via C1 one) |  |  | no verification |  |  |  |  |  |  |  |  |  | todo |\n| 6.2 | C2 | two |  |  |  | not satisfied |  |  |  |  |  |  |  |  |  | open |\n| 6.3 | C3 | three | impl (via children) [1 of 1 child requirement] |  |  | no verification |  |  |  |  |  |  |  |  |  |  |\n| 6.3.1 | C3.1 | deep | impl |  |  | no verification |  |  |  |  |  |  |  |  |  |  |\n"
    }
   },
   {
@@ -202697,7 +202852,7 @@
    },
    "ok": true,
    "result": {
-    "text": "Number,Id,Name,Satisfied by,Verification method,Verified by,Status,successCriteria,facility,phase,acceptanceRequirement,preflightAcceptance,performingOrganization,margin,turns,tag\r\n1,,FlightRequirement,[0 of 1 usage],,,not satisfied,,Pad 39,,,,,1.5 [1],3,t\r\n2,R1,dispatchTime,,,,not satisfied,\"95% in \"\"60\"\" s, | piped\",,NasaSE::VerificationPhase::qualification,true,,,,,\r\n3,R2,boot,,,,not satisfied,boots,Pad 39,,,,,1.5 [1],3,t\r\n4,R3,plain,,,,not satisfied,,,,,,,,,\r\n"
+    "text": "Number,Id,Name,Satisfied by,Verification method,Verified by,Status,successCriteria,facility,phase,acceptanceRequirement,preflightAcceptance,performingOrganization,margin,turns,tag,status (attribute)\r\n1,,FlightRequirement,[0 of 1 usage],,,not satisfied,,Pad 39,,,,,1.5 [1],3,t,\r\n2,R1,dispatchTime,,,,not satisfied,\"95% in \"\"60\"\" s, | piped\",,NasaSE::VerificationPhase::qualification,true,,,,,,\r\n3,R2,boot,,,,not satisfied,boots,Pad 39,,,,,1.5 [1],3,t,\r\n4,R3,plain,,,,not satisfied,,,,,,,,,,\r\n5,,Sp,impl (via C1 one); impl (via C1 one) [2 of 3 usages],,,partly satisfied,,,,,,,,,,\r\n6,C,cap,impl (via children) [2 of 3 child requirements],,,partly satisfied,,,,,,,,,,\r\n6.1,C1,one,impl,,,no verification,,,,,,,,,,done\r\n6.1.1,C1.1,crit,impl (via C1 one),,,no verification,,,,,,,,,,todo\r\n6.2,C2,two,,,,not satisfied,,,,,,,,,,open\r\n6.3,C3,three,impl (via children) [1 of 1 child requirement],,,no verification,,,,,,,,,,\r\n6.3.1,C3.1,deep,impl,,,no verification,,,,,,,,,,\r\n"
    }
   },
   {
@@ -202810,7 +202965,8 @@
      "performingOrganization",
      "margin",
      "turns",
-     "tag"
+     "tag",
+     "status (attribute)"
     ],
     "attributeColumns": [
      "successCriteria",
@@ -202821,14 +202977,15 @@
      "performingOrganization",
      "margin",
      "turns",
-     "tag"
+     "tag",
+     "status"
     ],
     "summary": {
-     "total": 4,
+     "total": 11,
      "covered": 0,
-     "noVerification": 0,
-     "notSatisfied": 4,
-     "partlySatisfied": 0,
+     "noVerification": 4,
+     "notSatisfied": 5,
+     "partlySatisfied": 2,
      "percentCovered": 0
     },
     "rows": [
@@ -202905,6 +203062,159 @@
       "verifiedBy": [],
       "status": "not satisfied",
       "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "5",
+      "depth": 0,
+      "qn": "Spec::Sp",
+      "id": "",
+      "name": "Sp",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       },
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6",
+      "depth": 0,
+      "qn": "Spec::cap",
+      "id": "C",
+      "name": "cap",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1",
+      "depth": 1,
+      "qn": "Spec::cap::one",
+      "id": "C1",
+      "name": "one",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1438"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true,
+      "attributes": {
+       "status": "done"
+      }
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1.1",
+      "depth": 2,
+      "qn": "Spec::cap::one::crit",
+      "id": "C1.1",
+      "name": "crit",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true,
+      "attributes": {
+       "status": "todo"
+      }
+     },
+     {
+      "kind": "requirement",
+      "number": "6.2",
+      "depth": 1,
+      "qn": "Spec::cap::two",
+      "id": "C2",
+      "name": "two",
+      "satisfiedBy": [],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "not satisfied",
+      "editable": true,
+      "attributes": {
+       "status": "open"
+      }
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3",
+      "depth": 1,
+      "qn": "Spec::cap::three",
+      "id": "C3",
+      "name": "three",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 1,
+       "total": 1
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3.1",
+      "depth": 2,
+      "qn": "Spec::cap::three::deep",
+      "id": "C3.1",
+      "name": "deep",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1466"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
      }
     ]
    }
@@ -202942,14 +203252,15 @@
      "performingOrganization",
      "margin",
      "turns",
-     "tag"
+     "tag",
+     "status"
     ],
     "summary": {
-     "total": 4,
+     "total": 11,
      "covered": 0,
-     "noVerification": 0,
-     "notSatisfied": 4,
-     "partlySatisfied": 0,
+     "noVerification": 4,
+     "notSatisfied": 5,
+     "partlySatisfied": 2,
      "percentCovered": 0
     },
     "rows": [
@@ -203018,6 +203329,150 @@
       "verifiedBy": [],
       "status": "not satisfied",
       "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "5",
+      "depth": 0,
+      "qn": "Spec::Sp",
+      "id": "",
+      "name": "Sp",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       },
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6",
+      "depth": 0,
+      "qn": "Spec::cap",
+      "id": "C",
+      "name": "cap",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1",
+      "depth": 1,
+      "qn": "Spec::cap::one",
+      "id": "C1",
+      "name": "one",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1438"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1.1",
+      "depth": 2,
+      "qn": "Spec::cap::one::crit",
+      "id": "C1.1",
+      "name": "crit",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.2",
+      "depth": 1,
+      "qn": "Spec::cap::two",
+      "id": "C2",
+      "name": "two",
+      "satisfiedBy": [],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "not satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3",
+      "depth": 1,
+      "qn": "Spec::cap::three",
+      "id": "C3",
+      "name": "three",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 1,
+       "total": 1
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3.1",
+      "depth": 2,
+      "qn": "Spec::cap::three::deep",
+      "id": "C3.1",
+      "name": "deep",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1466"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
      }
     ]
    }
@@ -203050,14 +203505,15 @@
      "performingOrganization",
      "margin",
      "turns",
-     "tag"
+     "tag",
+     "status"
     ],
     "summary": {
-     "total": 4,
+     "total": 11,
      "covered": 0,
-     "noVerification": 0,
-     "notSatisfied": 4,
-     "partlySatisfied": 0,
+     "noVerification": 4,
+     "notSatisfied": 5,
+     "partlySatisfied": 2,
      "percentCovered": 0
     },
     "rows": [
@@ -203116,6 +203572,150 @@
       "verifiedBy": [],
       "status": "not satisfied",
       "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "5",
+      "depth": 0,
+      "qn": "Spec::Sp",
+      "id": "",
+      "name": "Sp",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       },
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6",
+      "depth": 0,
+      "qn": "Spec::cap",
+      "id": "C",
+      "name": "cap",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 2,
+       "total": 3
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "partly satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1",
+      "depth": 1,
+      "qn": "Spec::cap::one",
+      "id": "C1",
+      "name": "one",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1438"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.1.1",
+      "depth": 2,
+      "qn": "Spec::cap::one::crit",
+      "id": "C1.1",
+      "name": "crit",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "C1 one"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.2",
+      "depth": 1,
+      "qn": "Spec::cap::two",
+      "id": "C2",
+      "name": "two",
+      "satisfiedBy": [],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "not satisfied",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3",
+      "depth": 1,
+      "qn": "Spec::cap::three",
+      "id": "C3",
+      "name": "three",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "via": "children"
+       }
+      ],
+      "usages": {
+       "satisfied": 1,
+       "total": 1
+      },
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
+     },
+     {
+      "kind": "requirement",
+      "number": "6.3.1",
+      "depth": 2,
+      "qn": "Spec::cap::three::deep",
+      "id": "C3.1",
+      "name": "deep",
+      "satisfiedBy": [
+       {
+        "label": "impl",
+        "qn": "Spec::impl",
+        "statementKey": "file:///ws/crates/sysml-core/tests/golden/tools/attr-matrix/spec.sysml#1466"
+       }
+      ],
+      "methods": [],
+      "verifiedBy": [],
+      "status": "no verification",
+      "editable": true
      }
     ]
    }
@@ -203130,7 +203730,7 @@
     ]
    },
    "ok": false,
-   "error": "Unknown attribute column: nope. Available: successCriteria, facility, phase, acceptanceRequirement, preflightAcceptance, performingOrganization, margin, turns, tag."
+   "error": "Unknown attribute column: nope. Available: successCriteria, facility, phase, acceptanceRequirement, preflightAcceptance, performingOrganization, margin, turns, tag, status."
   },
   {
    "workspace": "crates/sysml-core/tests/golden/tools/attr-matrix",
@@ -203145,7 +203745,7 @@
    },
    "ok": true,
    "result": {
-    "text": "Number,Id,Name,Satisfied by,Verification method,Verified by,Status,phase,margin\r\n1,,FlightRequirement,[0 of 1 usage],,,not satisfied,,1.5 [1]\r\n2,R1,dispatchTime,,,,not satisfied,NasaSE::VerificationPhase::qualification,\r\n3,R2,boot,,,,not satisfied,,1.5 [1]\r\n4,R3,plain,,,,not satisfied,,\r\n"
+    "text": "Number,Id,Name,Satisfied by,Verification method,Verified by,Status,phase,margin\r\n1,,FlightRequirement,[0 of 1 usage],,,not satisfied,,1.5 [1]\r\n2,R1,dispatchTime,,,,not satisfied,NasaSE::VerificationPhase::qualification,\r\n3,R2,boot,,,,not satisfied,,1.5 [1]\r\n4,R3,plain,,,,not satisfied,,\r\n5,,Sp,impl (via C1 one); impl (via C1 one) [2 of 3 usages],,,partly satisfied,,\r\n6,C,cap,impl (via children) [2 of 3 child requirements],,,partly satisfied,,\r\n6.1,C1,one,impl,,,no verification,,\r\n6.1.1,C1.1,crit,impl (via C1 one),,,no verification,,\r\n6.2,C2,two,,,,not satisfied,,\r\n6.3,C3,three,impl (via children) [1 of 1 child requirement],,,no verification,,\r\n6.3.1,C3.1,deep,impl,,,no verification,,\r\n"
    }
   },
   {
@@ -203157,7 +203757,7 @@
    },
    "ok": true,
    "result": {
-    "text": "| Number | Id | Name | Satisfied by | Verification method | Verified by | Status | successCriteria | facility | phase | acceptanceRequirement | preflightAcceptance | performingOrganization | margin | turns | tag |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 |  | FlightRequirement | [0 of 1 usage] |  |  | not satisfied |  | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |\n| 2 | R1 | dispatchTime |  |  |  | not satisfied | 95% in \"60\" s, \\| piped |  | NasaSE::VerificationPhase::qualification | true |  |  |  |  |  |\n| 3 | R2 | boot |  |  |  | not satisfied | boots | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |\n| 4 | R3 | plain |  |  |  | not satisfied |  |  |  |  |  |  |  |  |  |\n"
+    "text": "| Number | Id | Name | Satisfied by | Verification method | Verified by | Status | successCriteria | facility | phase | acceptanceRequirement | preflightAcceptance | performingOrganization | margin | turns | tag | status (attribute) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 |  | FlightRequirement | [0 of 1 usage] |  |  | not satisfied |  | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |  |\n| 2 | R1 | dispatchTime |  |  |  | not satisfied | 95% in \"60\" s, \\| piped |  | NasaSE::VerificationPhase::qualification | true |  |  |  |  |  |  |\n| 3 | R2 | boot |  |  |  | not satisfied | boots | Pad 39 |  |  |  |  | 1.5 [1] | 3 | t |  |\n| 4 | R3 | plain |  |  |  | not satisfied |  |  |  |  |  |  |  |  |  |  |\n| 5 |  | Sp | impl (via C1 one); impl (via C1 one) [2 of 3 usages] |  |  | partly satisfied |  |  |  |  |  |  |  |  |  |  |\n| 6 | C | cap | impl (via children) [2 of 3 child requirements] |  |  | partly satisfied |  |  |  |  |  |  |  |  |  |  |\n| 6.1 | C1 | one | impl |  |  | no verification |  |  |  |  |  |  |  |  |  | done |\n| 6.1.1 | C1.1 | crit | impl (via C1 one) |  |  | no verification |  |  |  |  |  |  |  |  |  | todo |\n| 6.2 | C2 | two |  |  |  | not satisfied |  |  |  |  |  |  |  |  |  | open |\n| 6.3 | C3 | three | impl (via children) [1 of 1 child requirement] |  |  | no verification |  |  |  |  |  |  |  |  |  |  |\n| 6.3.1 | C3.1 | deep | impl |  |  | no verification |  |  |  |  |  |  |  |  |  |  |\n"
    }
   },
   {

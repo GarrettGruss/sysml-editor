@@ -1998,8 +1998,15 @@ const COLUMNS: [&str; 7] = [
     "Status",
 ];
 
-fn usages_text(s: usize, t: usize) -> String {
-    format!("{s} of {t} usage{}", if t == 1 { "" } else { "s" })
+/// "1 of 2 usages"; "1 of 2 child requirements" when rolled up from the children (every link
+/// via "children").
+fn usages_text(s: usize, t: usize, links: &[Link]) -> String {
+    let noun = if !links.is_empty() && links.iter().all(|l| l.via.as_deref() == Some("children")) {
+        "child requirement"
+    } else {
+        "usage"
+    };
+    format!("{s} of {t} {noun}{}", if t == 1 { "" } else { "s" })
 }
 
 fn names(l: &[Link]) -> String {
@@ -2016,7 +2023,7 @@ fn row_cells(r: &Row, attributes: &[String]) -> Vec<String> {
     let sat = [
         names(&r.satisfied_by),
         r.usages
-            .map(|(s, t)| format!("[{}]", usages_text(s, t)))
+            .map(|(s, t)| format!("[{}]", usages_text(s, t, &r.satisfied_by)))
             .unwrap_or_default(),
     ]
     .into_iter()
