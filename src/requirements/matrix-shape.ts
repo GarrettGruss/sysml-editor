@@ -60,8 +60,9 @@ export function filterRows(rows: readonly MatrixRow[], filter: MatrixFilter): Ma
 }
 
 
-/** "1 of 2 usages": how many usages of a requirement definition are satisfied. */
-export const usagesText = (u: { satisfied: number; total: number }): string => `${u.satisfied} of ${u.total} usage${u.total === 1 ? "" : "s"}`;
+/** "1 of 2 usages": how many usages of a requirement definition are satisfied; "1 of 2 child requirements" when the satisfaction is rolled up from the children (every link via "children"). */
+export const usagesText = (u: { satisfied: number; total: number }, links: readonly { via?: string }[] = []): string =>
+  `${u.satisfied} of ${u.total} ${links.length > 0 && links.every((l) => l.via === "children") ? "child requirement" : "usage"}${u.total === 1 ? "" : "s"}`;
 
 /** Table-only state of the matrix: which rows are removed from the table and whether rows nest by ownership. Never written to the model. */
 export interface TableState {
