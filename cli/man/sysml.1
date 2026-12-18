@@ -25,8 +25,8 @@ Create and maintain the sysml.toml project manifest and sysml.lock.
 .B project check
 Validate sysml.toml, the dependencies and sysml.lock.
 .TP
-.B physical extract, physical check
-Generate the physical SysML model from source code, and report drift between the logical model, the allocations and the physical model.
+.B physical extract, physical check, physical allocate
+Generate the physical SysML model from source code, report drift between the logical model, the allocations and the physical model, and add or remove allocations.
 .TP
 .B export, import
 Write or read a KerML project archive (.kpar).
@@ -120,9 +120,11 @@ is the same and also resolves nothing that is not in sysml.lock.
 .PP
 Print the resolved dependency tree; validate the manifest, dependencies and lock.
 .SS sysml physical extract [SRC] [\-\-lang LANG] [\-\-out FILE] [\-\-package NAME] [\-\-check]
-Read python, typescript and rust source with tree\-sitter and write the physical model (default physical/model.sysml, package PhysicalModel) with @CodeRef on every part and action. SRC (default the project folder; relative to \-\-project when given) is the folder that @CodeRef paths and the roots of the [physical] table in sysml.toml are relative to. \-\-lang is repeatable and defaults to languages of [physical]. \-\-check writes nothing and exits 1 when the files would change. Symbols that only moved or were renamed keep their IDs.
+Read python, typescript and rust source with tree\-sitter and write the physical model (default physical/model.sysml, package PhysicalModel) with @CodeRef on every part and action. SRC (default the \fBsource\fR key of [physical], else the project folder; relative to \-\-project when given; an explicit SRC overrides the key) is the folder that @CodeRef paths and the roots of the [physical] table in sysml.toml are relative to. \-\-lang is repeatable and defaults to languages of [physical]. \-\-check writes nothing and exits 1 when the files would change. Symbols that only moved or were renamed keep their IDs.
 .SS sysml physical check [\-\-strict]
-Report physical\-unallocated\-function, physical\-allocation\-removed and physical\-allocation\-source\-missing (errors), physical\-untraced\-element (warning, error with untraced = "error"), and with architecture\-check = true physical\-interface\-unrealized and physical\-architecture\-violation (warnings). \-\-strict also exits 1 on warnings.
+Report physical\-unallocated\-function, physical\-allocation\-removed and physical\-allocation\-source\-missing (errors), physical\-allocation\-glob\-empty (warning, a targetGlob that matches nothing), physical\-untraced\-element (warning, error with untraced = "error"), and with architecture\-check = true physical\-interface\-unrealized and physical\-architecture\-violation (warnings). \-\-strict also exits 1 on warnings.
+.SS sysml physical allocate LOGICAL PHYSICAL... [\-\-remove] [\-\-file FILE]
+Add (or with \-\-remove delete) allocations from the logical element LOGICAL (qualified name or e_ ID) to each PHYSICAL target: path (module), path::symbol (the @CodeRef path and symbol), qualified name, e_ ID, or a glob such as src/dodaf/** (stored as targetGlob and tracing every matching module and entry point). \-\-file names the allocation file relative to the project folder (default allocations.sysml). Idempotent; the file is kept sorted. Agent tool: sysml_physical_allocate.
 .SS sysml export \-\-kpar [\-o FILE] [\-\-with\-diagrams] [\-\-no\-checksum]
 Write a .kpar archive (.project.json, .meta.json and the model files); default NAME\-VERSION.kpar in the project folder.
 .B \-\-with\-diagrams

@@ -78,18 +78,22 @@ The logical model (capabilities, functions, components) is written by people. Th
 ```bash
 sysml physical extract [SRC] [--lang python|typescript|rust]... [--out FILE] [--package NAME] [--check]
 sysml physical check [--strict]
+sysml physical allocate <logical> <physical>... [--remove] [--file FILE]
 ```
 
-`extract` reads the source folder with tree-sitter and writes `physical/model.sysml` (package `PhysicalModel`; change with `--out` and `--package`, `--out` is relative to the project folder). `SRC` is resolved against the project folder when `--project` is given, otherwise against the current directory; `@CodeRef` paths and the `roots` of `[physical]` are relative to it. For a project in `architecture/` over the code in the parent folder: `sysml physical extract .. --project architecture`. Every generated `part` and `action` carries `@CodeRef { path; symbol; language; }` (metadata from the bundled `Physical` library). With `--check` nothing is written and the exit code is 1 when the files would change. Regeneration keeps the `e_` ID of a symbol that only moved or was renamed (matched by `@CodeRef`, then by a content hash), and lists symbols that disappeared as removed.
+`extract` reads the source folder with tree-sitter and writes `physical/model.sysml` (package `PhysicalModel`; change with `--out` and `--package`, `--out` is relative to the project folder). `SRC` is resolved against the project folder when `--project` is given, otherwise against the current directory; `@CodeRef` paths and the `roots` of `[physical]` are relative to it. For a project in `architecture/` over the code in the parent folder, set `source = ".."` in `[physical]` (below) and run `sysml physical extract --project architecture`; an explicit `SRC` overrides `source`. Every generated `part` and `action` carries `@CodeRef { path; symbol; language; }` (metadata from the bundled `Physical` library). With `--check` nothing is written and the exit code is 1 when the files would change. Regeneration keeps the `e_` ID of a symbol that only moved or was renamed (matched by `@CodeRef`, then by a content hash), and lists symbols that disappeared as removed.
 
 Optional `[physical]` table in `sysml.toml` (defaults shown):
 
 ```toml
 [physical]
+source = "."                         # folder SRC defaults to, relative to the project folder (e.g. ".." for a project in a subfolder)
 languages = []                       # python, typescript, rust; empty: use --lang
-roots = ["."]                        # source roots, relative to SRC; may not leave the project
+roots = ["."]                        # source roots, relative to the source folder; may not leave the project
 include = ["**/*"]
-exclude = ["**/node_modules/**", "**/target/**", "**/.git/**", "**/dist/**"]
+exclude = ["**/node_modules/**", "**/target/**", "**/.git/**", "**/dist/**",
+           "**/tests.rs", "**/tests_*.rs", "**/tests/**",            # Rust tests
+           "**/*.test.ts", "**/*.spec.ts", "**/test/**"]            # TypeScript tests
 infrastructure = []                  # globs of code that needs no logical allocation
 depth = "public"                     # "module", "public" (modules and public entry points) or "all"
 call-edge-limit = 20                 # maximum call edges emitted per element
@@ -98,6 +102,22 @@ architecture-check = false           # true enables the two architecture rules b
 ```
 
 Allocations are the only hand-maintained part of the physical side, kept in their own `.sysml` file. Each one is an `allocation` element carrying `@Allocation` (from `library package Physical`). `source` is the `e_` ID of the logical function or component, `target` the `e_` ID of the physical part or action, both from `.sysml/ids.json` (run `sysml index` once so hand-written elements have IDs). `targetPath` and `targetSymbol` are optional hints that name the target in messages if it is removed. Because IDs are used, a rename or move does not break an allocation.
+
+Rather than writing allocations by hand, use `sysml physical allocate`. It resolves a qualified name, an `e_` ID, `path` (the module) or `path::symbol` (the `path` and `symbol` of the element's `@CodeRef` in `physical/model.sysml`, so a Rust function in `src/engine.rs` is `src/engine.rs::src/engine.rs::run`) or a glob, adds or (with `--remove`) removes the allocation in `allocations.sysml` (change with `--file`, relative to the project folder), keeps the file sorted and is idempotent:
+
+```bash
+sysml physical allocate Logical::engine::compute src/engine.rs src/engine.rs::src/engine.rs::run --project architecture
+sysml physical allocate Logical::engine 'src/engine/**' --project architecture
+sysml physical allocate Logical::engine::compute src/engine.rs --remove
+```
+
+A glob is stored as `targetGlob` instead of `target` and traces every module and entry point whose path matches, including ones added later, so a component can be allocated to a whole folder with one entry:
+
+```sysml
+allocation a_e_3f2a_glob {
+    @Allocation { source = "e_3f2a"; targetGlob = "src/engine/**"; }
+}
+```
 
 ```sysml
 package Allocations {
@@ -116,16 +136,17 @@ package Allocations {
 | `physical-untraced-element` | warning (error with `untraced = "error"`) | a physical part or action is allocated to by nothing and is not infrastructure; a module counts as traced when it or one of its entry points is allocated |
 | `physical-allocation-removed` | error | an allocation targets a symbol that no longer exists (names the symbol and path) |
 | `physical-allocation-source-missing` | error | an allocation's source element no longer exists |
+| `physical-allocation-glob-empty` | warning | a `targetGlob` allocation matches no module or entry point |
 | `physical-allocation-format` | error | an allocation is malformed (never guessed) |
 | `physical-interface-unrealized` | warning | architecture check: a logical interface has no matching physical dependency |
 | `physical-architecture-violation` | warning | architecture check: a physical dependency between components has no logical interface |
 
-Mark code as infrastructure with the `infrastructure` globs or an `@Infrastructure` tag on the element. Exit code 1 means errors (or, with `--strict`, any finding). The same operations are the agent tools `sysml_physical_extract` and `sysml_physical_check`.
+Mark code as infrastructure with the `infrastructure` globs or an `@Infrastructure` tag on the element. Exit code 1 means errors (or, with `--strict`, any finding). The same operations are the agent tools `sysml_physical_extract`, `sysml_physical_check` and `sysml_physical_allocate`.
 
 CI pattern: regenerate, fail on a diff, then check.
 
 ```bash
-sysml physical extract .. --project architecture --check   # exit 1 if physical/model.sysml is stale
+sysml physical extract --project architecture --check   # with source = ".." in sysml.toml; exit 1 if physical/model.sysml is stale
 sysml physical check --project architecture --strict
 ```
 
