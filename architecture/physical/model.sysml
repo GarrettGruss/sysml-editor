@@ -50,14 +50,14 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__discovery {
-        // hash: f3b6d19d07f0c78d
+        // hash: 23bef5c460f51286
         @CodeRef { path = "crates/sysml-cli/src/discovery.rs"; symbol = "crates::sysml-cli::discovery"; 'language' = "rust"; }
         action describe {
             // hash: 76c4ec1fbd1df895
             @CodeRef { path = "crates/sysml-cli/src/discovery.rs"; symbol = "crates::sysml-cli::discovery::describe"; 'language' = "rust"; }
         }
         action live_records {
-            // hash: 432df80cae9ee0b0
+            // hash: 2efa548af9bd1601
             @CodeRef { path = "crates/sysml-cli/src/discovery.rs"; symbol = "crates::sysml-cli::discovery::live_records"; 'language' = "rust"; }
         }
         action rfc3339 {
