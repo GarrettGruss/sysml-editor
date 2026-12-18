@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/extension-host.sysml",
+    "logical/structure/markdown-preview.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n13",
+      "ref": "StructureExtensionHost::PropertiesPanelHost",
+      "x": 20,
+      "y": 483,
+      "w": 255,
+      "h": 256
+    },
+    {
+      "id": "n14",
+      "ref": "StructureExtensionHost::SearchBoxHost",
+      "x": 569,
+      "y": 20,
+      "w": 249,
+      "h": 208
+    },
+    {
+      "id": "n15",
+      "ref": "StructureExtensionHost::PropertiesWebview",
+      "x": 867,
+      "y": 483,
+      "w": 251,
+      "h": 192
+    },
+    {
+      "id": "n16",
+      "ref": "StructureExtensionHost::SearchWebview",
+      "x": 20,
+      "y": 20,
+      "w": 250,
+      "h": 176
+    },
+    {
+      "id": "n17",
+      "ref": "StructureExtensionHost::UiCommandRunner",
+      "x": 295,
+      "y": 483,
+      "w": 258,
+      "h": 256
+    },
+    {
+      "id": "n18",
+      "ref": "StructureExtensionHost::GestureReplayer",
+      "x": 290,
+      "y": 20,
+      "w": 259,
+      "h": 192
+    },
+    {
+      "id": "n19",
+      "ref": "StructureExtensionHost::UserActionRecorder",
+      "x": 573,
+      "y": 483,
+      "w": 260,
+      "h": 272
+    },
+    {
+      "id": "n20",
+      "ref": "StructureMarkdownPreview::LinkDecorator",
+      "x": 1117,
+      "y": 20,
+      "w": 260,
+      "h": 224
+    },
+    {
+      "id": "n21",
+      "ref": "StructureMarkdownPreview::PreviewHost",
+      "x": 1397,
+      "y": 20,
+      "w": 259,
+      "h": 240
+    },
+    {
+      "id": "n22",
+      "ref": "StructureMarkdownPreview::DiagramLinkResolver",
+      "x": 838,
+      "y": 20,
+      "w": 259,
+      "h": 224
+    },
+    {
+      "id": "n23",
+      "ref": "PhysicalModel::src_tree_properties_view",
+      "x": 65,
+      "y": 896,
+      "w": 165,
+      "h": 46
+    },
+    {
+      "id": "n24",
+      "ref": "PhysicalModel::src_tree_search_view",
+      "x": 621,
+      "y": 385,
+      "w": 145,
+      "h": 46
+    },
+    {
+      "id": "n25",
+      "ref": "PhysicalModel::src_webview_properties_main",
+      "x": 853,
+      "y": 832,
+      "w": 195,
+      "h": 46
+    },
+    {
+      "id": "n26",
+      "ref": "PhysicalModel::src_webview_properties_render",
+      "x": 1088,
+      "y": 832,
+      "w": 204,
+      "h": 46
+    },
+    {
+      "id": "n27",
+      "ref": "PhysicalModel::src_webview_search_main",
+      "x": 58,
+      "y": 353,
+      "w": 175,
+      "h": 46
+    },
+    {
+      "id": "n28",
+      "ref": "PhysicalModel::src_agent_ui_driver",
+      "x": 357,
+      "y": 896,
+      "w": 135,
+      "h": 46
+    },
+    {
+      "id": "n29",
+      "ref": "PhysicalModel::src_ui_gestures",
+      "x": 363,
+      "y": 369,
+      "w": 113,
+      "h": 46
+    },
+    {
+      "id": "n30",
+      "ref": "PhysicalModel::src_command_events",
+      "x": 630,
+      "y": 912,
+      "w": 147,
+      "h": 46
+    },
+    {
+      "id": "n31",
+      "ref": "PhysicalModel::src_markdown_plugin",
+      "x": 1173,
+      "y": 401,
+      "w": 148,
+      "h": 46
+    },
+    {
+      "id": "n32",
+      "ref": "PhysicalModel::src_markdown_preview",
+      "x": 1448,
+      "y": 417,
+      "w": 157,
+      "h": 46
+    },
+    {
+      "id": "n33",
+      "ref": "PhysicalModel::src_markdown_resolve",
+      "x": 891,
+      "y": 401,
+      "w": 154,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

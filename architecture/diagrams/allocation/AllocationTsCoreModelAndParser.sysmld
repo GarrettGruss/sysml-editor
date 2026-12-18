@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/core.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n21",
+      "ref": "StructureCore::TsModelIndex",
+      "x": 85,
+      "y": 467,
+      "w": 245,
+      "h": 288
+    },
+    {
+      "id": "n22",
+      "ref": "StructureCore::TsParser",
+      "x": 53,
+      "y": 20,
+      "w": 254,
+      "h": 224
+    },
+    {
+      "id": "n23",
+      "ref": "PhysicalModel::src_model_antlr_builder",
+      "x": 20,
+      "y": 992,
+      "w": 160,
+      "h": 46
+    },
+    {
+      "id": "n24",
+      "ref": "PhysicalModel::src_model_antlr_parser",
+      "x": 220,
+      "y": 992,
+      "w": 157,
+      "h": 46
+    },
+    {
+      "id": "n25",
+      "ref": "PhysicalModel::src_model_behavior",
+      "x": 417,
+      "y": 992,
+      "w": 137,
+      "h": 46
+    },
+    {
+      "id": "n26",
+      "ref": "PhysicalModel::src_model",
+      "x": 594,
+      "y": 992,
+      "w": 90,
+      "h": 46
+    },
+    {
+      "id": "n27",
+      "ref": "PhysicalModel::src_model_inherited",
+      "x": 724,
+      "y": 992,
+      "w": 138,
+      "h": 46
+    },
+    {
+      "id": "n28",
+      "ref": "PhysicalModel::src_model_kerml_outline",
+      "x": 902,
+      "y": 992,
+      "w": 165,
+      "h": 46
+    },
+    {
+      "id": "n29",
+      "ref": "PhysicalModel::src_model_keywords",
+      "x": 1107,
+      "y": 992,
+      "w": 143,
+      "h": 46
+    },
+    {
+      "id": "n30",
+      "ref": "PhysicalModel::src_model_library_cache",
+      "x": 1290,
+      "y": 992,
+      "w": 165,
+      "h": 46
+    },
+    {
+      "id": "n31",
+      "ref": "PhysicalModel::src_model_library_uri",
+      "x": 1495,
+      "y": 992,
+      "w": 146,
+      "h": 46
+    },
+    {
+      "id": "n32",
+      "ref": "PhysicalModel::src_model_library",
+      "x": 1681,
+      "y": 992,
+      "w": 124,
+      "h": 46
+    },
+    {
+      "id": "n33",
+      "ref": "PhysicalModel::src_model_names",
+      "x": 1845,
+      "y": 992,
+      "w": 125,
+      "h": 46
+    },
+    {
+      "id": "n34",
+      "ref": "PhysicalModel::src_model_resolve",
+      "x": 2010,
+      "y": 992,
+      "w": 129,
+      "h": 46
+    },
+    {
+      "id": "n35",
+      "ref": "PhysicalModel::src_model_serialize",
+      "x": 2179,
+      "y": 992,
+      "w": 135,
+      "h": 46
+    },
+    {
+      "id": "n36",
+      "ref": "PhysicalModel::src_model_types",
+      "x": 2354,
+      "y": 992,
+      "w": 119,
+      "h": 46
+    },
+    {
+      "id": "n37",
+      "ref": "PhysicalModel::src_model_variability",
+      "x": 2513,
+      "y": 992,
+      "w": 143,
+      "h": 46
+    },
+    {
+      "id": "n38",
+      "ref": "PhysicalModel::src_parser_dfa_snapshot",
+      "x": 20,
+      "y": 401,
+      "w": 167,
+      "h": 46
+    },
+    {
+      "id": "n39",
+      "ref": "PhysicalModel::src_parser_exact_reference",
+      "x": 227,
+      "y": 401,
+      "w": 180,
+      "h": 46
+    },
+    {
+      "id": "n40",
+      "ref": "PhysicalModel::src_parser_parse_core",
+      "x": 447,
+      "y": 401,
+      "w": 153,
+      "h": 46
+    },
+    {
+      "id": "n41",
+      "ref": "PhysicalModel::src_parser_parse",
+      "x": 640,
+      "y": 401,
+      "w": 121,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

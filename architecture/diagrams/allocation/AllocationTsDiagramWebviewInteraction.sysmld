@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/diagram-webview.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n17",
+      "ref": "StructureDiagramWebview::SelectionLayout",
+      "x": 47,
+      "y": 20,
+      "w": 260,
+      "h": 208
+    },
+    {
+      "id": "n18",
+      "ref": "StructureDiagramWebview::DiagramShell",
+      "x": 800,
+      "y": 20,
+      "w": 257,
+      "h": 208
+    },
+    {
+      "id": "n19",
+      "ref": "StructureDiagramWebview::GestureEngine",
+      "x": 85,
+      "y": 451,
+      "w": 253,
+      "h": 192
+    },
+    {
+      "id": "n20",
+      "ref": "PhysicalModel::src_webview_diagram_align",
+      "x": 20,
+      "y": 385,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n21",
+      "ref": "PhysicalModel::src_webview_diagram_arrange",
+      "x": 243,
+      "y": 385,
+      "w": 199,
+      "h": 46
+    },
+    {
+      "id": "n22",
+      "ref": "PhysicalModel::src_webview_diagram_selection_layout",
+      "x": 482,
+      "y": 385,
+      "w": 249,
+      "h": 46
+    },
+    {
+      "id": "n23",
+      "ref": "PhysicalModel::src_webview_diagram_tools",
+      "x": 751,
+      "y": 385,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n24",
+      "ref": "PhysicalModel::src_webview_diagram_main",
+      "x": 974,
+      "y": 385,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n25",
+      "ref": "PhysicalModel::src_webview_diagram_menu",
+      "x": 1197,
+      "y": 385,
+      "w": 187,
+      "h": 46
+    },
+    {
+      "id": "n26",
+      "ref": "PhysicalModel::src_webview_diagram_inline_input",
+      "x": 1424,
+      "y": 385,
+      "w": 222,
+      "h": 46
+    },
+    {
+      "id": "n27",
+      "ref": "PhysicalModel::src_webview_diagram_find",
+      "x": 1686,
+      "y": 385,
+      "w": 177,
+      "h": 46
+    },
+    {
+      "id": "n28",
+      "ref": "PhysicalModel::src_webview_diagram_guides",
+      "x": 20,
+      "y": 800,
+      "w": 193,
+      "h": 46
+    },
+    {
+      "id": "n29",
+      "ref": "PhysicalModel::src_webview_diagram_connect",
+      "x": 253,
+      "y": 800,
+      "w": 201,
+      "h": 46
+    },
+    {
+      "id": "n30",
+      "ref": "PhysicalModel::src_webview_diagram_snap",
+      "x": 494,
+      "y": 800,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n31",
+      "ref": "PhysicalModel::src_webview_diagram_scene",
+      "x": 717,
+      "y": 800,
+      "w": 189,
+      "h": 46
+    },
+    {
+      "id": "n32",
+      "ref": "PhysicalModel::src_webview_diagram_lasso",
+      "x": 946,
+      "y": 800,
+      "w": 185,
+      "h": 46
+    },
+    {
+      "id": "n33",
+      "ref": "PhysicalModel::src_webview_diagram_view_input",
+      "x": 1171,
+      "y": 800,
+      "w": 217,
+      "h": 46
+    },
+    {
+      "id": "n34",
+      "ref": "PhysicalModel::src_webview_diagram_interaction",
+      "x": 1428,
+      "y": 800,
+      "w": 216,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}

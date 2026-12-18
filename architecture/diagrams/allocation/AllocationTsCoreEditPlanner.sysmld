@@ -1,0 +1,311 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "PhysicalModel",
+  "sources": [
+    "logical/structure/core.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n38",
+      "ref": "StructureCore::TsEditPlanner",
+      "x": 75,
+      "y": 20,
+      "w": 257,
+      "h": 272
+    },
+    {
+      "id": "n39",
+      "ref": "PhysicalModel::src_edit_behavior",
+      "x": 20,
+      "y": 739,
+      "w": 123,
+      "h": 46
+    },
+    {
+      "id": "n40",
+      "ref": "PhysicalModel::src_edit_body",
+      "x": 183,
+      "y": 739,
+      "w": 102,
+      "h": 46
+    },
+    {
+      "id": "n41",
+      "ref": "PhysicalModel::src_edit_comment",
+      "x": 325,
+      "y": 739,
+      "w": 127,
+      "h": 46
+    },
+    {
+      "id": "n42",
+      "ref": "PhysicalModel::src_edit_connect",
+      "x": 492,
+      "y": 739,
+      "w": 119,
+      "h": 46
+    },
+    {
+      "id": "n43",
+      "ref": "PhysicalModel::src_edit_decl",
+      "x": 651,
+      "y": 739,
+      "w": 97,
+      "h": 46
+    },
+    {
+      "id": "n44",
+      "ref": "PhysicalModel::src_edit_delete_impact",
+      "x": 788,
+      "y": 739,
+      "w": 153,
+      "h": 46
+    },
+    {
+      "id": "n45",
+      "ref": "PhysicalModel::src_edit_delete",
+      "x": 981,
+      "y": 739,
+      "w": 108,
+      "h": 46
+    },
+    {
+      "id": "n46",
+      "ref": "PhysicalModel::src_edit_direction",
+      "x": 1129,
+      "y": 739,
+      "w": 124,
+      "h": 46
+    },
+    {
+      "id": "n47",
+      "ref": "PhysicalModel::src_edit_duplicate",
+      "x": 1293,
+      "y": 739,
+      "w": 126,
+      "h": 46
+    },
+    {
+      "id": "n48",
+      "ref": "PhysicalModel::src_edit_export_package",
+      "x": 1459,
+      "y": 739,
+      "w": 165,
+      "h": 46
+    },
+    {
+      "id": "n49",
+      "ref": "PhysicalModel::src_edit_expression",
+      "x": 1664,
+      "y": 739,
+      "w": 137,
+      "h": 46
+    },
+    {
+      "id": "n50",
+      "ref": "PhysicalModel::src_edit_find_replace",
+      "x": 1841,
+      "y": 739,
+      "w": 144,
+      "h": 46
+    },
+    {
+      "id": "n51",
+      "ref": "PhysicalModel::src_edit_guard",
+      "x": 2025,
+      "y": 739,
+      "w": 107,
+      "h": 46
+    },
+    {
+      "id": "n52",
+      "ref": "PhysicalModel::src_edit_hash",
+      "x": 2172,
+      "y": 739,
+      "w": 101,
+      "h": 46
+    },
+    {
+      "id": "n53",
+      "ref": "PhysicalModel::src_edit",
+      "x": 2313,
+      "y": 739,
+      "w": 90,
+      "h": 46
+    },
+    {
+      "id": "n54",
+      "ref": "PhysicalModel::src_edit_insert",
+      "x": 2443,
+      "y": 739,
+      "w": 106,
+      "h": 46
+    },
+    {
+      "id": "n55",
+      "ref": "PhysicalModel::src_edit_nest",
+      "x": 2589,
+      "y": 739,
+      "w": 98,
+      "h": 46
+    },
+    {
+      "id": "n56",
+      "ref": "PhysicalModel::src_edit_props",
+      "x": 2727,
+      "y": 739,
+      "w": 107,
+      "h": 46
+    },
+    {
+      "id": "n57",
+      "ref": "PhysicalModel::src_edit_redefine",
+      "x": 2874,
+      "y": 739,
+      "w": 120,
+      "h": 46
+    },
+    {
+      "id": "n58",
+      "ref": "PhysicalModel::src_edit_refs",
+      "x": 3034,
+      "y": 739,
+      "w": 95,
+      "h": 46
+    },
+    {
+      "id": "n59",
+      "ref": "PhysicalModel::src_edit_refscan",
+      "x": 3169,
+      "y": 739,
+      "w": 116,
+      "h": 46
+    },
+    {
+      "id": "n60",
+      "ref": "PhysicalModel::src_edit_related",
+      "x": 3325,
+      "y": 739,
+      "w": 113,
+      "h": 46
+    },
+    {
+      "id": "n61",
+      "ref": "PhysicalModel::src_edit_relationship_kinds",
+      "x": 3478,
+      "y": 739,
+      "w": 179,
+      "h": 46
+    },
+    {
+      "id": "n62",
+      "ref": "PhysicalModel::src_edit_rename",
+      "x": 3697,
+      "y": 739,
+      "w": 116,
+      "h": 46
+    },
+    {
+      "id": "n63",
+      "ref": "PhysicalModel::src_edit_repair",
+      "x": 3853,
+      "y": 739,
+      "w": 107,
+      "h": 46
+    },
+    {
+      "id": "n64",
+      "ref": "PhysicalModel::src_edit_requirement_parts",
+      "x": 4000,
+      "y": 739,
+      "w": 179,
+      "h": 46
+    },
+    {
+      "id": "n65",
+      "ref": "PhysicalModel::src_edit_requirements",
+      "x": 4219,
+      "y": 739,
+      "w": 149,
+      "h": 46
+    },
+    {
+      "id": "n66",
+      "ref": "PhysicalModel::src_edit_shorthand_parse",
+      "x": 4408,
+      "y": 739,
+      "w": 171,
+      "h": 46
+    },
+    {
+      "id": "n67",
+      "ref": "PhysicalModel::src_edit_shorthand",
+      "x": 4619,
+      "y": 739,
+      "w": 132,
+      "h": 46
+    },
+    {
+      "id": "n68",
+      "ref": "PhysicalModel::src_edit_specialize",
+      "x": 4791,
+      "y": 739,
+      "w": 130,
+      "h": 46
+    },
+    {
+      "id": "n69",
+      "ref": "PhysicalModel::src_edit_tagging",
+      "x": 4961,
+      "y": 739,
+      "w": 117,
+      "h": 46
+    },
+    {
+      "id": "n70",
+      "ref": "PhysicalModel::src_edit_text",
+      "x": 5118,
+      "y": 739,
+      "w": 95,
+      "h": 46
+    },
+    {
+      "id": "n71",
+      "ref": "PhysicalModel::src_edit_types",
+      "x": 5253,
+      "y": 739,
+      "w": 105,
+      "h": 46
+    },
+    {
+      "id": "n72",
+      "ref": "PhysicalModel::src_edit_use_case",
+      "x": 5398,
+      "y": 739,
+      "w": 127,
+      "h": 46
+    },
+    {
+      "id": "n73",
+      "ref": "PhysicalModel::src_edit_validate",
+      "x": 5565,
+      "y": 739,
+      "w": 118,
+      "h": 46
+    },
+    {
+      "id": "n74",
+      "ref": "PhysicalModel::src_edit_variability",
+      "x": 5723,
+      "y": 739,
+      "w": 129,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "style": {
+    "layoutDirection": "down"
+  }
+}
