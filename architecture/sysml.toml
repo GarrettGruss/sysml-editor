@@ -19,3 +19,11 @@ exclude = [
   "**/*.test.ts", "**/test/**", "**/tests/**", "**/*.generated.ts",
 ]
 depth = "public"
+# Code that implements no logical function: tests, test helpers, generated or bundled text and the
+# logging and utility modules every component uses (D178 rule 2). Everything else is allocated.
+infrastructure = [
+  "**/tests.rs", "**/tests_*.rs", "crates/sysml-cli/src/skills_test.rs",
+  "**/test-support.ts", "**/*.setup.ts", "src/model-service/fake-host.ts",
+  "src/logger.ts", "src/util.ts", "src/command-events.ts",
+  "src/skills/**",
+]
