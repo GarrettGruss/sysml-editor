@@ -2363,7 +2363,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_physical__check {
-        // hash: 81d8d9f5e7e6f751
+        // hash: 81c466f1fb3e1f57
         @CodeRef { path = "crates/sysml-physical/src/check.rs"; symbol = "crates::sysml-physical::check"; 'language' = "rust"; }
         action applies {
             // hash: 3cca284dcc672680
@@ -8763,6 +8763,8 @@ package PhysicalModel {
     dependency import_crates__sysml_physical__allocate_to_crates__sysml_physical__check from crates__sysml_physical__allocate to crates__sysml_physical__check;
     /* import edge */
     dependency import_crates__sysml_physical__allocate_to_crates__sysml_physical__run from crates__sysml_physical__allocate to crates__sysml_physical__run;
+    /* import edge */
+    dependency import_crates__sysml_physical__check_to_crates__sysml_physical from crates__sysml_physical__check to crates__sysml_physical;
     /* import edge */
     dependency import_crates__sysml_physical__check_to_crates__sysml_physical__alloc from crates__sysml_physical__check to crates__sysml_physical__alloc;
     /* import edge */
