@@ -917,11 +917,7 @@ mod arch_tests {
             .collect();
         let rec = reconcile(&Sidecar::default(), &inputs, 1).unwrap();
         let id_of = |fi: usize, pred: &dyn Fn(&sysml_core::model::Element) -> bool| {
-            let ei = trees[fi]
-                .elements
-                .iter()
-                .position(|e| pred(e))
-                .expect("element");
+            let ei = trees[fi].elements.iter().position(pred).expect("element");
             rec.ids[fi][ei].clone()
         };
         let list: Vec<Allocation> = allocs
