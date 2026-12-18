@@ -240,6 +240,28 @@ const NASA: &str = r#"package Spec {
 "#;
 
 #[test]
+fn document_renders_nested_requirements_numbered_under_their_parent() {
+    let p = project(
+        "package P { requirement top { requirement a { requirement a1; } requirement b; } }",
+    );
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let out = call(
+        &ctx,
+        "sysml_read_requirements_document",
+        &json!({"package": "P"}),
+    );
+    assert!(!out.result.is_error, "{}", out.result.text);
+    let t = out.result.text;
+    let at = |s: &str| t.find(s).unwrap_or_else(|| panic!("missing {s} in {t}"));
+    assert!(at("1.1 **a**") > at("1 **top**"));
+    assert!(at("1.1.1 **a1**") > at("1.1 **a**"));
+    assert!(at("1.2 **b**") > at("1.1.1 **a1**"));
+}
+
+#[test]
 fn matrix_has_one_column_per_declared_attribute() {
     let p = project(NASA);
     let ctx = ToolContext {

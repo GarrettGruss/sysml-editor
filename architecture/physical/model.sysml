@@ -2175,14 +2175,14 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__requirements_model {
-        // hash: a620c7cf86cc0fab
+        // hash: 04070fc4cb759e65
         @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model"; 'language' = "rust"; }
         action build_relations {
             // hash: eb16c7ebb67a2c0e
             @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model::build_relations"; 'language' = "rust"; }
         }
         action document_markdown {
-            // hash: eb5ae825cc32290d
+            // hash: 1d30a66601755933
             @CodeRef { path = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "crates::sysml-core::tools::requirements_model::document_markdown"; 'language' = "rust"; }
         }
         action matrix_text {
@@ -2903,7 +2903,7 @@ package PhysicalModel {
         @CodeRef { path = "src/agent-tools/requirement-part-tool.ts"; symbol = "src/agent-tools/requirement-part-tool"; 'language' = "typescript"; }
     }
     part src_agent_tools_requirements_tools {
-        // hash: f73d54df8d5d4b52
+        // hash: c6bb76124faa7948
         @CodeRef { path = "src/agent-tools/requirements-tools.ts"; symbol = "src/agent-tools/requirements-tools"; 'language' = "typescript"; }
     }
     part src_agent_tools_schema {
@@ -6026,7 +6026,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_document_markdown {
-        // hash: 0b06c5f7216edd19
+        // hash: 3b9829cf1f0e966f
         @CodeRef { path = "src/requirements/document-markdown.ts"; symbol = "src/requirements/document-markdown"; 'language' = "typescript"; }
         action documentToMarkdown {
             // hash: 3f2e5feeec10cd7e

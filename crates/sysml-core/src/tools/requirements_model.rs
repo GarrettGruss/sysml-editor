@@ -671,6 +671,8 @@ fn numbered(cx: &Cx, members: &[Eid], prefix: &str, root: bool) -> HashMap<Eid, 
 
 struct Item {
     info: RequirementInfo,
+    number: String,
+    children: Vec<Item>,
     satisfied_by: Vec<String>,
     verified_by: Vec<String>,
     derived_from: Vec<String>,
@@ -714,14 +716,18 @@ fn label(cx: &Cx, e: Option<Eid>, fallback: &str) -> String {
     }
 }
 
-fn items_of(cx: &Cx, owner: Eid, rel: &Relations) -> Vec<Item> {
+fn items_of(cx: &Cx, owner: Eid, rel: &Relations, nums: &HashMap<Eid, String>) -> Vec<Item> {
     let mut out = Vec::new();
     for m in cx.members(owner) {
         if !cx.is_req(m) {
             continue;
         }
         let info = describe_requirement(cx, m, rel);
+        let number = nums.get(&m).cloned().unwrap_or_default();
+        let sub = numbered(cx, &cx.members(m), &number, false);
         out.push(Item {
+            children: items_of(cx, m, rel, &sub),
+            number,
             satisfied_by: info
                 .satisfied_by
                 .iter()
@@ -753,7 +759,7 @@ const EXCLUDED_FROM_LISTING: [&str; 7] = [
     "import", "expose", "metadata", "comment", "doc", "satisfy", "verify",
 ];
 
-fn blocks_of(cx: &Cx, pkg: Eid, rel: &Relations) -> Vec<Block> {
+fn blocks_of(cx: &Cx, pkg: Eid, rel: &Relations, nums: &HashMap<Eid, String>) -> Vec<Block> {
     let mut blocks = Vec::new();
     let mut listing: Vec<(String, String)> = Vec::new();
     let mut queue: Option<std::collections::VecDeque<Item>> = None;
@@ -764,7 +770,7 @@ fn blocks_of(cx: &Cx, pkg: Eid, rel: &Relations) -> Vec<Block> {
                 &cx.documentation(m).unwrap_or_default(),
             )));
         } else if cx.is_req(m) {
-            let q = queue.get_or_insert_with(|| items_of(cx, pkg, rel).into());
+            let q = queue.get_or_insert_with(|| items_of(cx, pkg, rel, nums).into());
             if let Some(item) = q.pop_front() {
                 blocks.push(Block::Item(Box::new(item)));
             }
@@ -814,7 +820,7 @@ fn section_of(
         level,
         number: number.to_string(),
         appendix,
-        blocks: blocks_of(cx, pkg, rel),
+        blocks: blocks_of(cx, pkg, rel, &nums),
         children: members
             .iter()
             .filter(|&&m| cx.is_pkg(m))
@@ -862,7 +868,14 @@ fn block_lines(b: &Block, out: &mut Vec<String>) {
             ));
             out.push(String::new());
         }
-        Block::Item(it) => {
+        Block::Item(it) => item_lines(it, out),
+    }
+}
+
+/// A requirement, then the requirements it owns, depth first; the number carries the nesting.
+fn item_lines(it: &Item, out: &mut Vec<String>) {
+    {
+        {
             let i = &it.info;
             let head_name = [i.short_name.as_deref(), i.name.as_deref()]
                 .iter()
@@ -876,7 +889,12 @@ fn block_lines(b: &Block, out: &mut Vec<String>) {
                 head_name
             };
             out.push(format!(
-                "**{}** ({}) {}",
+                "{}**{}** ({}) {}",
+                if it.number.is_empty() {
+                    String::new()
+                } else {
+                    format!("{} ", it.number)
+                },
                 one_line(&head_name),
                 i.kind,
                 marker(&i.qualified_name)
@@ -906,6 +924,9 @@ fn block_lines(b: &Block, out: &mut Vec<String>) {
             }
             if rel.iter().any(|(_, n)| !n.is_empty()) {
                 out.push(String::new());
+            }
+            for c in &it.children {
+                item_lines(c, out);
             }
         }
     }
@@ -970,7 +991,7 @@ pub(super) fn document_markdown(cx: &Cx, root: Eid) -> String {
         .filter(|&&p| is_appendix(cx, p))
         .map(|&p| section_of(cx, p, 1, &root_nums[&p], true, &rel))
         .collect();
-    let root_blocks = blocks_of(cx, root, &rel);
+    let root_blocks = blocks_of(cx, root, &rel, &root_nums);
     let qn = el
         .qualified_name
         .clone()

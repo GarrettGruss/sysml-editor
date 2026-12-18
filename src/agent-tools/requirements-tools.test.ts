@@ -54,7 +54,7 @@ describe("sysml_read_requirements_document", () => {
     expect(t).toContain("- 1 Performance Requirements\n- Appendix A Glossary");
     expect(t).toContain("## 1 Performance Requirements <!-- qn: VehicleSpec::'Performance Requirements' -->");
     expect(t).toContain("Scope of performance.");
-    expect(t).toContain("**R3 massLimit** (requirement) <!-- qn: VehicleSpec::'Performance Requirements'::massLimit -->");
+    expect(t).toContain("1.1 **R3 massLimit** (requirement) <!-- qn: VehicleSpec::'Performance Requirements'::massLimit -->");
     expect(t).toContain("- Verified by: weigh");
     expect(t).toContain("Model elements: part def TestRig, verification def weigh");
     expect(t).toContain("## Appendix A Glossary <!-- qn: VehicleSpec::Glossary -->");
@@ -62,6 +62,17 @@ describe("sysml_read_requirements_document", () => {
     expect(t).toContain("Mass --&gt; shall be low.");
     expect(t).not.toContain("Mass --> shall");
     expect(t.indexOf("## Appendix A Glossary")).toBeGreaterThan(t.indexOf("## 1 Performance Requirements"));
+  });
+  it("renders nested requirements under their parent, numbered like the matrix", async () => {
+    const host = new FakeHost();
+    host.addDocument(URI, `package P { requirement top { requirement a { requirement a1; } requirement b; } }`);
+    const ctx: ToolContext = { index: host.index, uriToPath: () => undefined, pathToUri: () => undefined };
+    const t = (await call(ctx, "sysml_read_requirements_document", { package: "P" })).text;
+    const at = (s: string) => t.indexOf(s);
+    expect(at("1 **top**")).toBeGreaterThan(-1);
+    expect(at("1.1 **a**")).toBeGreaterThan(at("1 **top**"));
+    expect(at("1.1.1 **a1**")).toBeGreaterThan(at("1.1 **a**"));
+    expect(at("1.2 **b**")).toBeGreaterThan(at("1.1.1 **a1**"));
   });
   it("works in an untrusted workspace and refuses unknown packages", async () => {
     const { ctx } = setup(false);
