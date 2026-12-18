@@ -1,0 +1,355 @@
+use std::path::{Path, PathBuf};
+use sysml_core::ids::{reconcile, FileInput, Sidecar};
+use sysml_core::model::ElementTree;
+use sysml_core::parser::parse;
+use sysml_core::Severity;
+use sysml_physical::alloc::{write_allocations, Allocation};
+use sysml_physical::check::{
+    CODE_INTERFACE, CODE_REMOVED, CODE_SOURCE_MISSING, CODE_UNALLOCATED, CODE_UNTRACED,
+    CODE_VIOLATION,
+};
+use sysml_physical::run::{check_dir, extract_to_disk, CheckReport, ExtractOptions};
+
+const LOGICAL: &str = "package Logical {\n    part engine { action compute; }\n    part storage { action keep; }\n    interface link connect engine to storage;\n}\n";
+
+fn manifest(extra: &str) -> String {
+    format!("[project]\nname = \"p\"\nversion = \"1.0.0\"\n[physical]\nlanguages = [\"rust\"]\nroots = [\"src\"]\n{extra}")
+}
+
+fn copy_src(root: &Path) {
+    let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/rust/src");
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    for f in ["lib.rs", "util.rs"] {
+        std::fs::copy(from.join(f), root.join("src").join(f)).unwrap();
+    }
+}
+
+fn sysml_files(root: &Path) -> Vec<(String, String)> {
+    let mut v = Vec::new();
+    let mut stack: Vec<PathBuf> = vec![root.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        for e in std::fs::read_dir(&d).unwrap() {
+            let p = e.unwrap().path();
+            if p.is_dir() {
+                if !p.file_name().unwrap().to_string_lossy().starts_with('.') {
+                    stack.push(p);
+                }
+            } else if p.extension().is_some_and(|x| x == "sysml") {
+                let rel = p
+                    .strip_prefix(root)
+                    .unwrap()
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                v.push((rel, std::fs::read_to_string(&p).unwrap()));
+            }
+        }
+    }
+    v.sort();
+    v
+}
+
+/// What `sysml index` does: reconcile every file and save `.sysml/ids.json`.
+fn index(root: &Path) {
+    let files = sysml_files(root);
+    let trees: Vec<ElementTree> = files
+        .iter()
+        .map(|(_, t)| ElementTree::build(&parse(t).cst))
+        .collect();
+    let inputs: Vec<FileInput> = files
+        .iter()
+        .zip(&trees)
+        .map(|((f, t), tree)| FileInput {
+            file: f,
+            tree,
+            source: t,
+        })
+        .collect();
+    let sc_path = Sidecar::path_for(root);
+    let (prev, _) = Sidecar::load(&sc_path, root).unwrap();
+    let r = reconcile(&prev, &inputs, 1).unwrap();
+    r.sidecar.save(&sc_path).unwrap();
+}
+
+struct Project {
+    dir: tempfile::TempDir,
+}
+
+impl Project {
+    fn new(extra_cfg: &str, logical: &str) -> Project {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        std::fs::write(root.join("sysml.toml"), manifest(extra_cfg)).unwrap();
+        copy_src(root);
+        std::fs::write(root.join("logical.sysml"), logical).unwrap();
+        extract_to_disk(root, &ExtractOptions::default()).unwrap();
+        index(root);
+        Project { dir }
+    }
+    fn root(&self) -> &Path {
+        self.dir.path()
+    }
+    fn sidecar(&self) -> Sidecar {
+        Sidecar::load(&Sidecar::path_for(self.root()), self.root())
+            .unwrap()
+            .0
+    }
+    /// `e_` ID of the element `name` of `kind` in `file`.
+    fn id(&self, file: &str, kind: &str, name: &str) -> String {
+        self.sidecar()
+            .elements
+            .iter()
+            .find(|(_, e)| e.file == file && e.kind == kind && e.name().trim_matches('\'') == name)
+            .unwrap_or_else(|| panic!("no {kind} {name} in {file}"))
+            .0
+            .clone()
+    }
+    fn allocate(&self, pairs: &[(&str, &str)]) {
+        let a: Vec<Allocation> = pairs.iter().map(|(s, t)| Allocation::new(s, t)).collect();
+        std::fs::write(
+            self.root().join("allocations.sysml"),
+            write_allocations("Allocations", &a),
+        )
+        .unwrap();
+        index(self.root());
+    }
+    fn check(&self) -> CheckReport {
+        check_dir(self.root()).unwrap()
+    }
+}
+
+fn codes(r: &CheckReport) -> Vec<&str> {
+    r.findings.iter().map(|f| f.code.as_str()).collect()
+}
+
+fn full(p: &Project) {
+    let lib = p.id("physical/model.sysml", "action", "run");
+    let helper = p.id("physical/model.sysml", "action", "helper");
+    p.allocate(&[
+        (&p.id("logical.sysml", "action", "compute"), &lib),
+        (&p.id("logical.sysml", "action", "keep"), &helper),
+    ]);
+}
+
+#[test]
+fn rule1_and_rule2_without_allocations() {
+    let p = Project::new("", LOGICAL);
+    let r = p.check();
+    let c = codes(&r);
+    assert_eq!(
+        c.iter().filter(|c| **c == CODE_UNALLOCATED).count(),
+        2,
+        "{:?}",
+        r.findings
+    );
+    assert!(
+        c.iter().filter(|c| **c == CODE_UNTRACED).count() >= 4,
+        "{:#?}",
+        r.findings
+    );
+    let f = r
+        .findings
+        .iter()
+        .find(|f| f.code == CODE_UNALLOCATED)
+        .unwrap();
+    assert_eq!(f.severity, Severity::Error);
+    assert_eq!(f.file, "logical.sysml");
+    assert_eq!(f.line, 1);
+    assert!(
+        f.message.contains("Logical::engine::compute"),
+        "{}",
+        f.message
+    );
+    let u = r.findings.iter().find(|f| f.code == CODE_UNTRACED).unwrap();
+    assert_eq!(u.severity, Severity::Warning);
+    assert_eq!(u.file, "physical/model.sysml");
+    assert_eq!(r.errors(), 2);
+}
+
+#[test]
+fn allocated_model_is_clean() {
+    let p = Project::new("architecture-check = true\n", LOGICAL);
+    full(&p);
+    let r = p.check();
+    assert!(r.findings.is_empty(), "{:?}", r.findings);
+}
+
+#[test]
+fn untraced_can_be_an_error() {
+    let p = Project::new("untraced = \"error\"\n", LOGICAL);
+    let r = p.check();
+    assert!(r
+        .findings
+        .iter()
+        .filter(|f| f.code == CODE_UNTRACED)
+        .all(|f| f.severity == Severity::Error));
+}
+
+#[test]
+fn infrastructure_globs_exempt_elements() {
+    let p = Project::new("infrastructure = [\"**/util.rs\"]\n", LOGICAL);
+    let r = p.check();
+    assert!(
+        !r.findings
+            .iter()
+            .any(|f| f.code == CODE_UNTRACED && f.message.contains("util")),
+        "{:?}",
+        r.findings
+    );
+    assert!(r.findings.iter().any(|f| f.code == CODE_UNTRACED));
+}
+
+#[test]
+fn removed_symbol_is_an_error_naming_symbol_and_path() {
+    let p = Project::new("", LOGICAL);
+    full(&p);
+    // Remove util.rs and regenerate: helper disappears.
+    std::fs::remove_file(p.root().join("src/util.rs")).unwrap();
+    std::fs::write(
+        p.root().join("src/lib.rs"),
+        "pub fn run(n: i32) -> i32 { n }\n",
+    )
+    .unwrap();
+    let rep = extract_to_disk(p.root(), &ExtractOptions::default()).unwrap();
+    assert!(!rep.removed.is_empty());
+    index(p.root());
+    let r = p.check();
+    let f = r
+        .findings
+        .iter()
+        .find(|f| f.code == CODE_REMOVED)
+        .unwrap_or_else(|| panic!("{:?}", r.findings));
+    assert_eq!(f.severity, Severity::Error);
+    assert_eq!(f.file, "allocations.sysml");
+    assert!(f.message.contains("helper"), "{}", f.message);
+    assert!(f.line > 0);
+}
+
+#[test]
+fn hints_name_a_removed_target() {
+    let p = Project::new("", LOGICAL);
+    let mut a = Allocation::new(&p.id("logical.sysml", "action", "compute"), "e_gone");
+    a.target_path = Some("src/old.rs".into());
+    a.target_symbol = Some("old::thing".into());
+    std::fs::write(
+        p.root().join("allocations.sysml"),
+        write_allocations("A", &[a]),
+    )
+    .unwrap();
+    let r = p.check();
+    let f = r.findings.iter().find(|f| f.code == CODE_REMOVED).unwrap();
+    assert!(
+        f.message.contains("old::thing") && f.message.contains("src/old.rs"),
+        "{}",
+        f.message
+    );
+}
+
+#[test]
+fn missing_source_is_an_error() {
+    let p = Project::new("", LOGICAL);
+    let t = p.id("physical/model.sysml", "action", "run");
+    std::fs::write(
+        p.root().join("allocations.sysml"),
+        write_allocations("A", &[Allocation::new("e_nope", &t)]),
+    )
+    .unwrap();
+    assert!(codes(&p.check()).contains(&CODE_SOURCE_MISSING));
+}
+
+#[test]
+fn allocation_survives_a_move() {
+    let p = Project::new("", LOGICAL);
+    full(&p);
+    // Move util.rs to a new name: helper keeps its ID, so its allocation still resolves.
+    std::fs::rename(p.root().join("src/util.rs"), p.root().join("src/tools.rs")).unwrap();
+    std::fs::write(
+        p.root().join("src/lib.rs"),
+        "mod tools;\nuse crate::tools::helper;\npub fn run(n: i32) -> i32 { helper(n) * 2 }\n",
+    )
+    .unwrap();
+    extract_to_disk(p.root(), &ExtractOptions::default()).unwrap();
+    index(p.root());
+    let r = p.check();
+    assert!(!codes(&r).contains(&CODE_REMOVED), "{:?}", r.findings);
+    assert_eq!(r.errors(), 0, "{:?}", r.findings);
+}
+
+#[test]
+fn architecture_rule_is_off_by_default() {
+    let logical = "package Logical {\n    part engine { action compute; }\n    part storage { action keep; }\n}\n";
+    let p = Project::new("", logical);
+    full(&p);
+    assert!(p.check().findings.is_empty());
+}
+
+#[test]
+fn architecture_violation_and_unrealized_interface() {
+    let logical = "package Logical {\n    part engine { action compute; }\n    part storage { action keep; }\n}\n";
+    let p = Project::new("architecture-check = true\n", logical);
+    full(&p);
+    let r = p.check();
+    let f = r
+        .findings
+        .iter()
+        .find(|f| f.code == CODE_VIOLATION)
+        .unwrap_or_else(|| panic!("{:?}", r.findings));
+    assert_eq!(f.severity, Severity::Warning);
+    assert_eq!(f.file, "physical/model.sysml");
+    assert!(f.line > 0);
+
+    // A logical interface with no physical edge: allocate `keep` to an unconnected module.
+    let p2 = Project::new("architecture-check = true\n", LOGICAL);
+    std::fs::write(p2.root().join("src/lone.rs"), "pub fn alone() {}\n").unwrap();
+    extract_to_disk(p2.root(), &ExtractOptions::default()).unwrap();
+    index(p2.root());
+    p2.allocate(&[
+        (
+            &p2.id("logical.sysml", "action", "compute"),
+            &p2.id("physical/model.sysml", "action", "run"),
+        ),
+        (
+            &p2.id("logical.sysml", "action", "keep"),
+            &p2.id("physical/model.sysml", "action", "alone"),
+        ),
+    ]);
+    let r2 = p2.check();
+    assert!(codes(&r2).contains(&CODE_INTERFACE), "{:?}", r2.findings);
+    assert_eq!(r2.errors(), 0);
+}
+
+#[test]
+fn extract_is_stable_and_check_mode_writes_nothing() {
+    let p = Project::new("", LOGICAL);
+    let again = extract_to_disk(p.root(), &ExtractOptions::default()).unwrap();
+    assert!(!again.changed, "{:?}", again.written);
+    std::fs::write(p.root().join("src/extra.rs"), "pub fn more() {}\n").unwrap();
+    let before = std::fs::read_to_string(p.root().join("physical/model.sysml")).unwrap();
+    let dry = extract_to_disk(
+        p.root(),
+        &ExtractOptions {
+            check: true,
+            ..ExtractOptions::default()
+        },
+    )
+    .unwrap();
+    assert!(dry.changed);
+    assert_eq!(
+        before,
+        std::fs::read_to_string(p.root().join("physical/model.sysml")).unwrap()
+    );
+}
+
+#[test]
+fn bad_physical_table_is_a_finding() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("sysml.toml"),
+        "[project]\nname = \"p\"\nversion = \"1.0.0\"\n[physical]\ndepth = \"deep\"\n",
+    )
+    .unwrap();
+    let r = check_dir(dir.path()).unwrap();
+    assert!(r
+        .findings
+        .iter()
+        .any(|f| f.code == "physical-value" && f.file == "sysml.toml"));
+}

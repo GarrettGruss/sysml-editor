@@ -68,7 +68,7 @@
       "properties": {
         "schemaVersion": { "$ref": "#/$defs/SchemaVersion" },
         "cliVersion": { "type": "string" },
-        "command": { "enum": ["parse", "validate", "check", "apply", "create", "format", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "server", "mcp", "skills", "init", "add", "remove", "lock", "sync", "tree", "export", "import", "project"] },
+        "command": { "enum": ["parse", "validate", "check", "apply", "create", "format", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "server", "mcp", "skills", "init", "add", "remove", "lock", "sync", "tree", "export", "import", "project", "physical"] },
         "ok": { "type": "boolean" },
         "exitCode": { "$ref": "#/$defs/ExitCodes" },
         "data": { "type": "object" },
@@ -108,7 +108,8 @@
         "tree": { "const": "sysml tree" },
         "export": { "const": "sysml export --kpar [-o FILE] [--with-diagrams] [--no-checksum]" },
         "import": { "const": "sysml import FILE.kpar [-d DIR]" },
-        "project": { "const": "sysml project check" }
+        "project": { "const": "sysml project check" },
+        "physical": { "const": "sysml physical (extract [SRC] [--lang LANG]... [--out FILE] [--package NAME] [--check] | check [--strict])" }
       }
     },
     "HelpExample": {
@@ -146,6 +147,9 @@
         "import": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Create ./NAME from an archive (refuses a folder that is not empty)", "command": "sysml import app-0.1.0.kpar"}, {"description": "Import into a chosen new folder and print the report as JSON", "command": "sysml import app-0.1.0.kpar -d restored --format json"}] },
         "project": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Validate the manifest, the dependencies and sysml.lock", "command": "sysml project check"}, {"description": "Print the problems as JSON", "command": "sysml project check --format json"}] },
         "project check": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Validate the manifest, the dependencies and sysml.lock", "command": "sysml project check"}, {"description": "Print the problems as JSON for CI", "command": "sysml project check --format json"}] },
+        "physical": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Generate the physical model from the source folders of [physical] in sysml.toml", "command": "sysml physical extract"}, {"description": "Check for drift between the logical model, allocations and physical model, as JSON", "command": "sysml physical check --format json"}] },
+        "physical extract": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Generate physical/model.sysml from the Rust sources in src", "command": "sysml physical extract src --lang rust"}, {"description": "Fail in CI when regeneration would change the files, without writing", "command": "sysml physical extract --check --format json"}] },
+        "physical check": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Report unallocated functions, untraced elements and allocations to removed symbols", "command": "sysml physical check"}, {"description": "Fail on warnings too and print JSON, for CI", "command": "sysml physical check --strict --format json"}] },
         "diagram migrate": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Migrate one diagram to version 2", "command": "sysml diagram migrate diagrams/vehicle.sysmld"}, {"description": "Migrate several diagrams and report unresolved references as JSON", "command": "sysml diagram migrate diagrams/a.sysmld diagrams/b.sysmld --format json"}, {"description": "Migrate a diagram of another workspace", "command": "sysml diagram migrate diagrams/vehicle.sysmld --workspace ../other-model"}] },
         "server": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Start the language server on stdio, as an editor does", "command": "sysml server --stdio"}, {"description": "Start the server on a local socket with debug logging", "command": "sysml server --socket .sysml/server.sock --log-level debug"}, {"description": "Print the socket and pid of the running server as JSON", "command": "sysml server status --format json"}] },
         "server status": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "List every live server of the workspace", "command": "sysml server status"}, {"description": "List them as JSON, with pid, versions and dev-host flag", "command": "sysml server status --format json"}] },

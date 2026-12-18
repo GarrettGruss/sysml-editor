@@ -9,4 +9,14 @@ library package Physical {
     }
 
     metadata def Infrastructure;
+
+    /* One allocation of a logical element to a physical one (D176), keyed by e_ IDs from
+     * .sysml/ids.json so a rename or move does not break it. targetPath and targetSymbol are
+     * hints that name the target in messages when it has been removed. */
+    metadata def Allocation {
+        attribute source : ScalarValues::String;
+        attribute target : ScalarValues::String;
+        attribute targetPath : ScalarValues::String;
+        attribute targetSymbol : ScalarValues::String;
+    }
 }

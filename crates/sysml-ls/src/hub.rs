@@ -137,6 +137,20 @@ impl Hub {
         };
         let args = params.get("arguments").cloned().unwrap_or(json!({}));
         let apply = params.get("apply").and_then(Value::as_bool).unwrap_or(true);
+        // The physical-model tools run on the files of the workspace (D179); they plan nothing.
+        if sysml_physical::tools::is_physical_tool(name) {
+            let Some(root) = server.root.clone() else {
+                return Some(tool_error("No workspace folder is open.".to_string()));
+            };
+            return Some(
+                match sysml_physical::tools::call(&root, name, &args, Self::trusted(server)) {
+                    Ok(r) => {
+                        json!({ "text": r.text, "isError": false, "structured": r.structured })
+                    }
+                    Err(e) => tool_error(e),
+                },
+            );
+        }
         // DoDAF generation (not a plan, not the library copy) draws its images in the editor's diagram view, so with an
         // editor attached it runs there, as it does over MCP; with none it runs here and links no images.
         let draws_images = server.reverse

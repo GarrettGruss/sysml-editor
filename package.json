@@ -3384,6 +3384,88 @@
         }
       },
       {
+        "name": "sysml_physical_extract",
+        "displayName": "SysML: Physical Extract",
+        "modelDescription": "Generate the physical SysML model from source code (Python, TypeScript, Rust): a `part` per module and an `action` per public entry point, each with @CodeRef { path; symbol; language; }, plus import and best-effort call dependencies. Same as `sysml physical extract`. Settings come from the [physical] table of the project's sysml.toml. The output (default physical/model.sysml, with the Physical.sysml metadata library beside it) is generated: never edit it, regenerate. Elements keep their e_ IDs (and so their allocations) when a symbol only moved or was renamed; symbols that disappeared are reported in `removed`. `check: true` writes nothing and reports whether the files would change. Returns JSON: out, library, elements, changed, written, reused (moved or renamed symbols that kept their ID), removed, diagnostics. Not available in an untrusted workspace unless `check` is true.",
+        "toolReferenceName": "sysmlPhysicalExtract",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "edits-model"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "project": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Workspace-relative folder that holds sysml.toml (for example architecture). Default: the workspace folder."
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Workspace-relative source folder; @CodeRef paths are relative to it. Default: the project folder, using `roots` of [physical]."
+            },
+            "languages": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "python",
+                  "typescript",
+                  "rust"
+                ]
+              },
+              "description": "Languages to read. Default: `languages` of [physical]."
+            },
+            "out": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Output file relative to the project folder. Default physical/model.sysml."
+            },
+            "package": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Name of the generated package. Default PhysicalModel."
+            },
+            "check": {
+              "type": "boolean",
+              "description": "Write nothing; report whether the generated files would change."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "sysml_physical_check",
+        "displayName": "SysML: Physical Check",
+        "modelDescription": "Report drift between the hand-written logical model, the allocation file and the generated physical model (same findings as `sysml physical check` and `sysml validate`). Codes: physical-unallocated-function (error: a logical action has no allocation), physical-untraced-element (warning, error with `untraced = \"error\"`: a physical part or action traces to no logical element and is not infrastructure), physical-allocation-removed (error: an allocation targets a symbol that is gone; names the symbol and path), physical-allocation-source-missing, physical-allocation-format, and with `architecture-check = true` in [physical] physical-interface-unrealized and physical-architecture-violation (warnings). Allocations are `@Allocation { source = \"e_..\"; target = \"e_..\"; }` elements in a .sysml file, keyed by the e_ IDs of .sysml/ids.json (run `sysml index` first so hand-written elements have IDs). Returns JSON: files, summary { errors, warnings } and diagnostics [{ file, range, severity, code, message }]. Read-only.",
+        "toolReferenceName": "sysmlPhysicalCheck",
+        "canBeReferencedInPrompt": true,
+        "when": "config.sysml.agent.channels != 'mcp'",
+        "tags": [
+          "sysml",
+          "read-only"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "project": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "Workspace-relative folder that holds sysml.toml (for example architecture). Default: the workspace folder."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
         "name": "sysml_relationship_kinds",
         "displayName": "SysML: Relationship Kinds",
         "modelDescription": "List which relationship kinds can go from `source` to `target` (qualified names): specialization, satisfy, verify, derivation, allocate, dependency, connection, flow, succession, transition, include. Each kind is reported valid or refused, with the reason for a refused one (\"A satisfy cannot go from A to B: ...\"). Read-only; it is the same table the diagram's and the tree's Create Relationship use. Create the relationship with sysml_create_relationship. Returns JSON: { source, target, valid: [kind], kinds: [{ kind, valid, reason? }] }.",

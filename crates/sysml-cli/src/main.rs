@@ -10,6 +10,7 @@ mod headless;
 mod help;
 mod index_cmd;
 mod mcp;
+mod physical_cmd;
 mod project_cmd;
 mod query_cmd;
 mod server_cmd;

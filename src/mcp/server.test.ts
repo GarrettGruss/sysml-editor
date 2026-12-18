@@ -101,6 +101,8 @@ const INPUTS: Record<string, unknown> = {
   sysml_read_verification_matrix: { package: "P" },
   sysml_set_transition: { element: "P::S::t1", trigger: "Go", guard: "ready" },
   sysml_dodaf_generate: { root: "P", plan: true },
+  sysml_physical_extract: { check: true },
+  sysml_physical_check: {},
   sysml_create_requirement: { owner: "P", name: "massLimit", id: "R1", documentation: "The mass shall be low." },
   sysml_ui_command: { command: "undo" },
   sysml_ui_answer: { cancel: true },
@@ -122,6 +124,9 @@ const MORE: [string, unknown][] = [
   ["sysml_create_relationship", { kind: "transition", owner: "P::S", source: "on", target: "off", trigger: "Stop", effect: "action log" }],
   ["sysml_create_relationship", { kind: "message", owner: "P::Pt", from: "x", to: "y", name: "hello" }],
 ];
+
+/** Tools with no TypeScript implementation: the Rust server answers them. */
+const SERVER_ONLY = new Set(["sysml_physical_extract", "sysml_physical_check"]);
 
 let home: string;
 let workspace: string;
@@ -209,6 +214,7 @@ describe("MCP server over HTTP", () => {
   it("calls each tool and returns the handler text", async () => {
     const client = await connect(server.token);
     for (const [name, input] of Object.entries(INPUTS)) {
+      if (SERVER_ONLY.has(name)) continue; // implemented in Rust only (D179)
       const reset = () => {
         host.buffers.set(ROOT + "m.sysml", M_TEXT);
         host.disk.set(ROOT + "m.sysml", M_TEXT);
