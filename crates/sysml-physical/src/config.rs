@@ -15,6 +15,8 @@ const KEYS: &[&str] = &[
     "infrastructure",
     "depth",
     "call-edge-limit",
+    "untraced",
+    "architecture-check",
 ];
 const LANGUAGES: &[&str] = &["python", "typescript", "rust"];
 
@@ -38,6 +40,10 @@ pub struct PhysicalConfig {
     pub depth: Depth,
     /// Maximum call edges emitted per element (TBR).
     pub call_edge_limit: u32,
+    /// Report untraced physical elements as errors instead of warnings (D178 rule 2).
+    pub untraced_error: bool,
+    /// Run the optional architecture-violation rule (D178 rule 4). Off by default.
+    pub architecture_check: bool,
 }
 
 impl Default for PhysicalConfig {
@@ -57,6 +63,8 @@ impl Default for PhysicalConfig {
             infrastructure: Vec::new(),
             depth: Depth::Public,
             call_edge_limit: 20,
+            untraced_error: false,
+            architecture_check: false,
         }
     }
 }
@@ -231,6 +239,31 @@ pub fn parse_physical(text: &str) -> PhysicalParse {
             )),
         }
     }
+    if let Some(item) = t.get("untraced") {
+        match item.as_str() {
+            Some("warning") => cfg.untraced_error = false,
+            Some("error") => cfg.untraced_error = true,
+            _ => errs.push(diag(
+                text,
+                item.span(),
+                Severity::Error,
+                CODE_PHYSICAL_VALUE,
+                "`untraced` in [physical] must be \"warning\" or \"error\"".into(),
+            )),
+        }
+    }
+    if let Some(item) = t.get("architecture-check") {
+        match item.as_bool() {
+            Some(b) => cfg.architecture_check = b,
+            None => errs.push(diag(
+                text,
+                item.span(),
+                Severity::Error,
+                CODE_PHYSICAL_VALUE,
+                "`architecture-check` in [physical] must be true or false".into(),
+            )),
+        }
+    }
     let ok = errs.is_empty();
     diagnostics.extend(errs);
     PhysicalParse {
@@ -272,7 +305,7 @@ mod tests {
     #[test]
     fn parses_all_keys() {
         let p = parse(
-            "[physical]\nlanguages = [\"python\", \"rust\"]\nroots = [\"src\"]\ninclude = [\"src/**\"]\nexclude = [\"**/test/**\"]\ninfrastructure = [\"**/util/**\"]\ndepth = \"all\"\ncall-edge-limit = 5\n",
+            "[physical]\nlanguages = [\"python\", \"rust\"]\nroots = [\"src\"]\ninclude = [\"src/**\"]\nexclude = [\"**/test/**\"]\ninfrastructure = [\"**/util/**\"]\ndepth = \"all\"\ncall-edge-limit = 5\nuntraced = \"error\"\narchitecture-check = true\n",
         );
         assert!(p.diagnostics.is_empty(), "{:?}", p.diagnostics);
         let c = p.config.unwrap();
@@ -283,6 +316,8 @@ mod tests {
         assert_eq!(c.infrastructure, vec!["**/util/**"]);
         assert_eq!(c.depth, Depth::All);
         assert_eq!(c.call_edge_limit, 5);
+        assert!(c.untraced_error);
+        assert!(c.architecture_check);
     }
 
     #[test]
@@ -312,6 +347,8 @@ mod tests {
             "[physical]\ninclude = [1]\n",
             "[physical]\ncall-edge-limit = -1\n",
             "[physical]\ncall-edge-limit = \"x\"\n",
+            "[physical]\nuntraced = \"fatal\"\n",
+            "[physical]\narchitecture-check = \"yes\"\n",
         ] {
             let p = parse(extra);
             assert!(p.config.is_none(), "{extra}");

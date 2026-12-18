@@ -361,6 +361,11 @@ pub enum Command {
         #[command(subcommand)]
         action: ProjectAction,
     },
+    /// Extract and check the physical model generated from source code
+    Physical {
+        #[command(subcommand)]
+        action: PhysicalAction,
+    },
     /// Run the MCP server on stdio for an agent
     Mcp {
         #[command(flatten)]
@@ -374,6 +379,33 @@ pub enum Command {
 pub enum ProjectAction {
     /// Validate sysml.toml, the dependencies and sysml.lock
     Check,
+}
+
+#[derive(Subcommand, Debug)]
+pub enum PhysicalAction {
+    /// Generate the physical SysML model from source code (python, typescript, rust)
+    Extract {
+        /// Source folder that @CodeRef paths and the `roots` of [physical] are relative to (default: the project folder)
+        src: Option<PathBuf>,
+        /// Language to read (repeatable); default: `languages` of [physical]
+        #[arg(long = "lang", value_name = "LANG")]
+        lang: Vec<String>,
+        /// Output file, relative to the project folder
+        #[arg(long, value_name = "FILE", default_value = "physical/model.sysml")]
+        out: String,
+        /// Name of the generated package
+        #[arg(long, value_name = "NAME", default_value = "PhysicalModel")]
+        package: String,
+        /// Write nothing; exit 1 when the files would change
+        #[arg(long)]
+        check: bool,
+    },
+    /// Report drift between the logical model, the allocations and the physical model
+    Check {
+        /// Also exit 1 when there are warnings (default: only errors fail), for CI
+        #[arg(long)]
+        strict: bool,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -429,6 +461,7 @@ impl Command {
             Command::Export { .. } => "export",
             Command::Import { .. } => "import",
             Command::Project { .. } => "project",
+            Command::Physical { .. } => "physical",
         }
     }
 }

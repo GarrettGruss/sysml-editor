@@ -135,6 +135,7 @@ pub fn run(cli: &Cli) -> i32 {
         Command::Project {
             action: crate::args::ProjectAction::Check,
         } => crate::project_cmd::check(&ws, &cli.library_path),
+        Command::Physical { action } => crate::physical_cmd::run(&ws, &base, action),
         Command::Index { check, rebuild_ids } => crate::index_cmd::run(&ws, *check, *rebuild_ids),
         Command::Query {
             name,
@@ -560,6 +561,45 @@ fn validate(
                 Sev::Warning => warnings += 1,
             }
             all.push((uri.clone(), d));
+        }
+    }
+    // Physical drift rules (D178) apply when the workspace holds a generated physical model or
+    // an allocation file.
+    let texts: Vec<(String, String)> = docs
+        .iter()
+        .map(|(u, t, _)| (u.clone(), t.clone()))
+        .collect();
+    if sysml_physical::applies(&texts) {
+        let sidecar = sysml_core::ids::Sidecar::load(&sysml_core::ids::Sidecar::path_for(ws), ws)
+            .map(|(s, _)| s)
+            .unwrap_or_default();
+        let (cfg, _) = sysml_physical::run::load_config(ws);
+        for f in sysml_physical::check(&texts, &sidecar, &cfg) {
+            if !rules.is_empty() && !rules.contains(&f.code) {
+                continue;
+            }
+            let sev = if f.severity == Severity::Error {
+                errors += 1;
+                Sev::Error
+            } else {
+                warnings += 1;
+                Sev::Warning
+            };
+            let pos = sysml_core::model::Position {
+                line: f.line,
+                column: f.column,
+            };
+            all.push((
+                f.file,
+                sysml_core::validate::Diagnostic {
+                    code: f.code,
+                    severity: sev,
+                    message: f.message,
+                    start: pos,
+                    end: pos,
+                    element: None,
+                },
+            ));
         }
     }
     let truncated = max.is_some_and(|m| all.len() > m);

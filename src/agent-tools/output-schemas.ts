@@ -162,6 +162,24 @@ export const OUTPUT_SCHEMAS: Record<string, Obj> = {
     description: "Library-only mode: library and path. Otherwise the generation report.",
   },
 
+  sysml_physical_extract: obj(
+    {
+      out: str,
+      library: str,
+      elements: int,
+      changed: bool,
+      written: strings,
+      reused: d("Symbols that moved or were renamed and kept their ID.", objs),
+      removed: d("Symbols that disappeared: { id, path, symbol }.", objs),
+      diagnostics: objs,
+    },
+    ["out", "elements", "changed", "written", "reused", "removed"],
+  ),
+  sysml_physical_check: obj(
+    { files: int, summary: obj({ errors: int, warnings: int }, ["errors", "warnings"]), diagnostics: objs },
+    ["files", "summary", "diagnostics"],
+  ),
+
   sysml_ui_command: obj({ command: str, completed: bool, result: {}, prompts: uiPrompts }, ["command", "completed", "prompts"]),
   sysml_ui_answer: obj({ answered: bool, prompts: arr(anyObj) }, ["answered", "prompts"]),
   sysml_ui_state: obj(

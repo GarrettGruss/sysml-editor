@@ -501,3 +501,44 @@ fn a_record_whose_socket_does_not_accept_is_removed_with_its_directory() {
     assert!(!dir.join("server.json").exists());
     assert!(!sockdir.exists());
 }
+
+#[test]
+fn headless_physical_tools_extract_and_check() {
+    let ws = Ws::new("physical");
+    let root = std::path::Path::new(ws.path());
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(
+        root.join("sysml.toml"),
+        "[project]\nname = \"p\"\nversion = \"1.0.0\"\n[physical]\nlanguages = [\"rust\"]\nroots = [\"src\"]\n",
+    )
+    .unwrap();
+    std::fs::write(root.join("src/lib.rs"), "pub fn run() {}\n").unwrap();
+    let mut c = spawn(&ws, &[]);
+    c.init();
+    let list = c.request("tools/list", json!({}));
+    let names: Vec<&str> = list["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|t| t["name"].as_str())
+        .collect();
+    assert!(names.contains(&"sysml_physical_extract") && names.contains(&"sysml_physical_check"));
+    let r = c.tool("sysml_physical_extract", json!({ "check": true }));
+    assert_ne!(r["isError"], true, "{r}");
+    assert_eq!(r["structuredContent"]["changed"], true);
+    assert!(!root.join("physical").exists(), "check writes nothing");
+    let r = c.tool("sysml_physical_extract", json!({}));
+    assert_eq!(r["structuredContent"]["changed"], true, "{r}");
+    assert!(root.join("physical/model.sysml").exists());
+    let r = c.tool("sysml_physical_check", json!({}));
+    assert_ne!(r["isError"], true, "{r}");
+    assert_eq!(r["structuredContent"]["summary"]["errors"], 0);
+    assert!(
+        r["structuredContent"]["summary"]["warnings"]
+            .as_i64()
+            .unwrap()
+            > 0
+    );
+    let r = c.tool("sysml_physical_check", json!({ "project": "../x" }));
+    assert_eq!(r["isError"], true);
+}

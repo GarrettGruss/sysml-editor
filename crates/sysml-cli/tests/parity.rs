@@ -17,6 +17,11 @@ fn editor_only(name: &str) -> bool {
     name.starts_with("sysml_ui_") || name == "sysml_get_editor_context"
 }
 
+/// Tools served by `sysml-physical` (not the core): `sysml physical` and `sysml tool NAME`.
+fn physical(name: &str) -> bool {
+    name.starts_with("sysml_physical_")
+}
+
 fn ws(tag: &str) -> PathBuf {
     let p = std::env::temp_dir().join(format!("sysml-parity-{}-{tag}", std::process::id()));
     let _ = std::fs::remove_dir_all(&p);
@@ -287,7 +292,7 @@ fn tool_sets_match_across_surfaces() {
     let mut expected: Vec<&str> = contract
         .iter()
         .map(String::as_str)
-        .filter(|n| !editor_only(n))
+        .filter(|n| !editor_only(n) && !physical(n))
         .collect();
     let mut core: Vec<&str> = CORE_TOOLS.to_vec();
     expected.sort_unstable();

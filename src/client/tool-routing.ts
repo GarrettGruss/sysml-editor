@@ -55,7 +55,7 @@ export function isLocalTool(name: string, input: object): boolean {
  * node, dropping a deleted element's nodes), run here. Model edits made here are still planned by the server (`model/plan`).
  */
 export function needsOpenEditor(name: string, input: object, open: readonly string[]): boolean {
-  if (open.length === 0) return false;
+  if (open.length === 0 || name.startsWith("sysml_physical_")) return false;
   if (name === "sysml_read_diagram") return open.includes(String((input as { path?: unknown }).path ?? ""));
   return tools[name]?.readOnly === false;
 }

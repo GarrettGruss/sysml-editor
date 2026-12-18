@@ -13,14 +13,14 @@
 
 ## C. Allocation and checks
 
-- [ ] C.1 Allocation file format keyed by `e_` ID (D176)
-- [ ] C.2 Drift rules 1 to 3 in `sysml validate` and `sysml physical check` (D178)
-- [ ] C.3 Optional architecture-violation rule (D178)
+- [x] C.1 Allocation file format keyed by `e_` ID (D176)
+- [x] C.2 Drift rules 1 to 3 in `sysml validate` and `sysml physical check` (D178)
+- [x] C.3 Optional architecture-violation rule (D178)
 
 ## D. CLI, tools, CI
 
-- [ ] D.1 `sysml physical extract` and `check` subcommands, agent tool handlers (D179)
-- [ ] D.2 CI job: regenerate, fail on diff, run `sysml validate`
+- [x] D.1 `sysml physical extract` and `check` subcommands, agent tool handlers (D179)
+- [x] D.2 CI job: regenerate, fail on diff, run `sysml validate`
 - [x] D.3a Resolve the open questions in design.md (proposed defaults, pending maintainer review)
 - [ ] D.3b Document the feature
 
