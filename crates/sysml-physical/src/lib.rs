@@ -2,6 +2,7 @@
 //! extraction (tree-sitter), SysML rendering and stable IDs. No LSP or VS Code types.
 
 pub mod alloc;
+pub mod allocate;
 pub mod check;
 pub mod config;
 pub mod extract;

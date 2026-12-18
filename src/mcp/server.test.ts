@@ -102,6 +102,7 @@ const INPUTS: Record<string, unknown> = {
   sysml_set_transition: { element: "P::S::t1", trigger: "Go", guard: "ready" },
   sysml_dodaf_generate: { root: "P", plan: true },
   sysml_physical_extract: { check: true },
+  sysml_physical_allocate: { logical: "P::Car", physical: ["src/x.rs"] },
   sysml_physical_check: {},
   sysml_create_requirement: { owner: "P", name: "massLimit", id: "R1", documentation: "The mass shall be low." },
   sysml_ui_command: { command: "undo" },
@@ -126,7 +127,7 @@ const MORE: [string, unknown][] = [
 ];
 
 /** Tools with no TypeScript implementation: the Rust server answers them. */
-const SERVER_ONLY = new Set(["sysml_physical_extract", "sysml_physical_check"]);
+const SERVER_ONLY = new Set(["sysml_physical_extract", "sysml_physical_allocate", "sysml_physical_check"]);
 
 let home: string;
 let workspace: string;

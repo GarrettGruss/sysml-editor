@@ -3,10 +3,11 @@ use sysml_core::ids::{reconcile, FileInput, Sidecar};
 use sysml_core::model::ElementTree;
 use sysml_core::parser::parse;
 use sysml_core::Severity;
-use sysml_physical::alloc::{write_allocations, Allocation};
+use sysml_physical::alloc::{parse_allocations, write_allocations, Allocation};
+use sysml_physical::allocate::{allocate, AllocateError, AllocateOptions};
 use sysml_physical::check::{
-    CODE_INTERFACE, CODE_REMOVED, CODE_SOURCE_MISSING, CODE_UNALLOCATED, CODE_UNTRACED,
-    CODE_VIOLATION,
+    CODE_GLOB_EMPTY, CODE_INTERFACE, CODE_REMOVED, CODE_SOURCE_MISSING, CODE_UNALLOCATED,
+    CODE_UNTRACED, CODE_VIOLATION,
 };
 use sysml_physical::run::{check_dir, extract_to_disk, CheckReport, ExtractOptions};
 
@@ -352,4 +353,249 @@ fn bad_physical_table_is_a_finding() {
         .findings
         .iter()
         .any(|f| f.code == "physical-value" && f.file == "sysml.toml"));
+}
+
+fn alloc_opts(logical: &str, physical: &[&str], remove: bool) -> AllocateOptions {
+    AllocateOptions {
+        logical: logical.to_string(),
+        physical: physical.iter().map(|s| s.to_string()).collect(),
+        remove,
+        file: None,
+    }
+}
+
+fn alloc_file(p: &Project) -> Vec<Allocation> {
+    parse_allocations(&std::fs::read_to_string(p.root().join("allocations.sysml")).unwrap())
+        .allocations
+}
+
+#[test]
+fn glob_allocation_traces_modules_and_entry_points() {
+    let p = Project::new("", LOGICAL);
+    let compute = p.id("logical.sysml", "action", "compute");
+    let keep = p.id("logical.sysml", "action", "keep");
+    let mut a = vec![
+        Allocation::to_glob(&compute, "src/**"),
+        Allocation::to_glob(&keep, "src/**"),
+    ];
+    std::fs::write(
+        p.root().join("allocations.sysml"),
+        write_allocations("Allocations", &a),
+    )
+    .unwrap();
+    index(p.root());
+    let r = p.check();
+    // Rule 1 satisfied, rule 2 satisfied (every module and entry point is under src/**), no rule 3.
+    assert!(r.findings.is_empty(), "{:?}", r.findings);
+    // A glob that matches nothing is a warning, not an error.
+    a.push(Allocation::to_glob(&compute, "nothing/**"));
+    std::fs::write(
+        p.root().join("allocations.sysml"),
+        write_allocations("Allocations", &a),
+    )
+    .unwrap();
+    index(p.root());
+    let r = p.check();
+    let f = r
+        .findings
+        .iter()
+        .find(|f| f.code == CODE_GLOB_EMPTY)
+        .unwrap();
+    assert_eq!(f.severity, Severity::Warning);
+    assert_eq!(r.errors(), 0);
+    assert_eq!(r.findings.len(), 1);
+    // A narrower glob leaves the other module untraced.
+    std::fs::write(
+        p.root().join("allocations.sysml"),
+        write_allocations(
+            "Allocations",
+            &[
+                Allocation::to_glob(&compute, "src/lib.rs"),
+                Allocation::to_glob(&keep, "src/lib.rs"),
+            ],
+        ),
+    )
+    .unwrap();
+    index(p.root());
+    let r = p.check();
+    assert!(
+        r.findings
+            .iter()
+            .all(|f| f.code == CODE_UNTRACED && f.message.contains("util.rs")),
+        "{:?}",
+        r.findings
+    );
+    assert!(!r.findings.is_empty());
+}
+
+#[test]
+fn allocate_resolves_names_paths_and_ids_and_is_idempotent() {
+    let p = Project::new("", LOGICAL);
+    let compute = p.id("logical.sysml", "action", "compute");
+    let keep = p.id("logical.sysml", "action", "keep");
+    let run_id = p.id("physical/model.sysml", "action", "run");
+    // Find the symbol of the `run` entry point in the generated model.
+    let model = std::fs::read_to_string(p.root().join("physical/model.sysml")).unwrap();
+    let symbol = model
+        .lines()
+        .find(|l| {
+            l.contains("@CodeRef") && l.contains("path = \"src/lib.rs\"") && l.contains("::run")
+        })
+        .map(|l| {
+            let i = l.find("symbol = \"").unwrap() + 10;
+            l[i..].split('"').next().unwrap().to_string()
+        });
+    let sym = symbol.expect("run entry point in model");
+    let spec = format!("src/lib.rs::{sym}");
+    let r = allocate(
+        p.root(),
+        &alloc_opts("Logical::engine::compute", &["src/lib.rs", &spec], false),
+    )
+    .unwrap();
+    assert!(r.changed);
+    assert_eq!(r.added.len(), 2);
+    let a = alloc_file(&p);
+    assert_eq!(a.len(), 2);
+    assert!(a.iter().all(|x| x.source == compute));
+    assert!(a
+        .iter()
+        .any(|x| x.target == run_id && x.target_symbol.as_deref() == Some(sym.as_str())));
+    assert!(a
+        .iter()
+        .all(|x| x.target_path.as_deref() == Some("src/lib.rs")));
+    // Idempotent: the same call changes nothing, even by ID.
+    let before = std::fs::read_to_string(p.root().join("allocations.sysml")).unwrap();
+    let r = allocate(
+        p.root(),
+        &alloc_opts(&compute, &["src/lib.rs", &run_id], false),
+    )
+    .unwrap();
+    assert!(!r.changed && r.added.is_empty() && r.unchanged.len() == 2);
+    assert_eq!(
+        std::fs::read_to_string(p.root().join("allocations.sysml")).unwrap(),
+        before
+    );
+    // A glob target and the second logical function; the file stays sorted.
+    allocate(p.root(), &alloc_opts(&keep, &["src/**"], false)).unwrap();
+    index(p.root());
+    let a = alloc_file(&p);
+    assert_eq!(a.len(), 3);
+    let mut sorted = a.clone();
+    sorted.sort_by(|x, y| (&x.source, &x.target).cmp(&(&y.source, &y.target)));
+    assert_eq!(
+        a.iter().map(|x| x.key()).collect::<Vec<_>>(),
+        sorted.iter().map(|x| x.key()).collect::<Vec<_>>()
+    );
+    assert!(a.iter().any(|x| x.target_glob.as_deref() == Some("src/**")));
+    assert!(p.check().findings.is_empty());
+    // Remove one; removing again is a no-op.
+    let r = allocate(p.root(), &alloc_opts(&keep, &["src/**"], true)).unwrap();
+    assert_eq!(r.removed.len(), 1);
+    let r = allocate(p.root(), &alloc_opts(&keep, &["src/**"], true)).unwrap();
+    assert!(!r.changed && r.removed.is_empty());
+    assert_eq!(alloc_file(&p).len(), 2);
+}
+
+#[test]
+fn allocate_normalises_the_file_and_never_overwrites_model_content() {
+    let p = Project::new("", LOGICAL);
+    let keep = p.id("logical.sysml", "action", "keep");
+    allocate(p.root(), &alloc_opts(&keep, &["src/lib.rs"], false)).unwrap();
+    // `./allocations.sysml` is the same file: the existing allocation is kept.
+    let mut o = alloc_opts(&keep, &["src/**"], false);
+    o.file = Some("./allocations.sysml".into());
+    allocate(p.root(), &o).unwrap();
+    assert_eq!(alloc_file(&p).len(), 2);
+    // A file with model content is refused, not overwritten.
+    let before = std::fs::read_to_string(p.root().join("logical.sysml")).unwrap();
+    o.file = Some("logical.sysml".into());
+    assert!(allocate(p.root(), &o).is_err());
+    assert_eq!(
+        std::fs::read_to_string(p.root().join("logical.sysml")).unwrap(),
+        before
+    );
+    o.file = Some(".".into());
+    assert!(allocate(p.root(), &o).is_err());
+}
+
+#[test]
+fn allocate_reports_unresolved_and_ambiguous_specs() {
+    let p = Project::new("", LOGICAL);
+    for (logical, phys) in [
+        ("Logical::nope", "src/lib.rs"),
+        ("Logical::engine::compute", "src/missing.rs"),
+        ("Logical::engine::compute", "e_notthere"),
+    ] {
+        let e = allocate(p.root(), &alloc_opts(logical, &[phys], false)).unwrap_err();
+        assert!(matches!(e, AllocateError::Usage(_)), "{e:?}");
+    }
+    assert!(!p.root().join("allocations.sysml").exists());
+    // A custom file inside the project; a path outside it is refused.
+    let mut o = alloc_opts("Logical::engine::compute", &["src/lib.rs"], false);
+    o.file = Some("../x.sysml".into());
+    assert!(allocate(p.root(), &o).is_err());
+    o.file = Some("arch/alloc.sysml".into());
+    assert!(allocate(p.root(), &o).unwrap().changed);
+    assert!(p.root().join("arch/alloc.sysml").exists());
+}
+
+#[test]
+fn source_key_is_the_default_source_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("arch");
+    std::fs::create_dir_all(&root).unwrap();
+    copy_src(dir.path());
+    std::fs::write(
+        root.join("sysml.toml"),
+        "[project]\nname = \"p\"\nversion = \"1.0.0\"\n[physical]\nsource = \"..\"\nlanguages = [\"rust\"]\nroots = [\"src\"]\n"
+            ,
+    )
+    .unwrap();
+    let r = extract_to_disk(&root, &ExtractOptions::default()).unwrap();
+    assert!(r.elements > 1);
+    let model = std::fs::read_to_string(root.join("physical/model.sysml")).unwrap();
+    assert!(model.contains("path = \"src/lib.rs\""), "{model}");
+    // An explicit SRC overrides it: no src folder inside arch/.
+    let r = extract_to_disk(
+        &root,
+        &ExtractOptions {
+            source: Some(root.clone()),
+            ..Default::default()
+        },
+    );
+    assert!(r.is_err() || r.unwrap().elements <= 1);
+}
+
+#[test]
+fn retargeting_one_allocation_keeps_the_names_and_ids_of_the_others() {
+    let p = Project::new("", LOGICAL);
+    let keep = p.id("logical.sysml", "action", "keep");
+    let compute = p.id("logical.sysml", "action", "compute");
+    allocate(p.root(), &alloc_opts(&compute, &["src/lib.rs"], false)).unwrap();
+    allocate(p.root(), &alloc_opts(&keep, &["src/util.rs"], false)).unwrap();
+    index(p.root());
+    let ids = |p: &Project| -> std::collections::BTreeMap<String, String> {
+        p.sidecar()
+            .elements
+            .iter()
+            .filter(|(_, e)| e.file == "allocations.sysml" && e.kind == "allocation")
+            .map(|(id, e)| (e.name().to_string(), id.clone()))
+            .collect()
+    };
+    let before = ids(&p);
+    assert_eq!(before.len(), 2);
+    // Retarget `keep` from util.rs to lib.rs.
+    allocate(p.root(), &alloc_opts(&keep, &["src/util.rs"], true)).unwrap();
+    allocate(p.root(), &alloc_opts(&keep, &["src/lib.rs"], false)).unwrap();
+    index(p.root());
+    let after = ids(&p);
+    let compute_name = before.keys().find(|k| k.contains(&compute)).unwrap();
+    assert_eq!(after.get(compute_name), before.get(compute_name));
+    // Writing the unchanged set again gives identical text.
+    let text = std::fs::read_to_string(p.root().join("allocations.sysml")).unwrap();
+    allocate(p.root(), &alloc_opts(&keep, &["src/lib.rs"], false)).unwrap();
+    assert_eq!(
+        std::fs::read_to_string(p.root().join("allocations.sysml")).unwrap(),
+        text
+    );
 }
