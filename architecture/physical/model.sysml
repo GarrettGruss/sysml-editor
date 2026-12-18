@@ -2371,7 +2371,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_physical__alloc {
-        // hash: 922372057b342fd5
+        // hash: ee70e6411e4d9b04
         @CodeRef { path = "crates/sysml-physical/src/alloc.rs"; symbol = "crates::sysml-physical::alloc"; 'language' = "rust"; }
         action has_allocations {
             // hash: 3868701360472477
