@@ -8,6 +8,7 @@ use toml_edit::{ImDocument, Item};
 pub const CODE_PHYSICAL_VALUE: &str = "physical-value";
 
 const KEYS: &[&str] = &[
+    "source",
     "languages",
     "roots",
     "include",
@@ -33,6 +34,9 @@ pub enum Depth {
 pub struct PhysicalConfig {
     /// Empty means: use `--lang`.
     pub languages: Vec<String>,
+    /// Folder that SRC defaults to, relative to the project folder (for example `..`). `roots`
+    /// are relative to it. `None`: the project folder.
+    pub source: Option<String>,
     pub roots: Vec<String>,
     pub include: Vec<String>,
     pub exclude: Vec<String>,
@@ -50,6 +54,7 @@ impl Default for PhysicalConfig {
     fn default() -> Self {
         PhysicalConfig {
             languages: Vec::new(),
+            source: None,
             roots: vec![".".to_string()],
             include: vec!["**/*".to_string()],
             exclude: [
@@ -57,6 +62,14 @@ impl Default for PhysicalConfig {
                 "**/target/**",
                 "**/.git/**",
                 "**/dist/**",
+                // Rust tests.
+                "**/tests.rs",
+                "**/tests_*.rs",
+                "**/tests/**",
+                // TypeScript tests.
+                "**/*.test.ts",
+                "**/*.spec.ts",
+                "**/test/**",
             ]
             .map(String::from)
             .to_vec(),
@@ -214,6 +227,18 @@ pub fn parse_physical(text: &str) -> PhysicalParse {
         }
         cfg.languages = v;
     }
+    if let Some(item) = t.get("source") {
+        match item.as_str() {
+            Some(s) if !s.is_empty() => cfg.source = Some(s.to_string()),
+            _ => errs.push(diag(
+                text,
+                item.span(),
+                Severity::Error,
+                CODE_PHYSICAL_VALUE,
+                "`source` in [physical] must be a non-empty folder path".into(),
+            )),
+        }
+    }
     if let Some(v) = list("roots", &mut errs) {
         if v.is_empty() {
             errs.push(diag(
@@ -351,6 +376,45 @@ mod tests {
         assert_eq!(c.call_edge_limit, 5);
         assert!(c.untraced_error);
         assert!(c.architecture_check);
+    }
+
+    #[test]
+    fn default_exclude_covers_rust_and_typescript_tests() {
+        use crate::glob::any_match;
+        let ex = PhysicalConfig::default().exclude;
+        for p in [
+            "src/tests.rs",
+            "src/a/tests_extra.rs",
+            "crates/x/tests/it.rs",
+            "src/a.test.ts",
+            "web/b.spec.ts",
+            "test/c.ts",
+            "node_modules/x/y.ts",
+        ] {
+            assert!(any_match(&ex, p), "{p}");
+        }
+        for p in ["src/lib.rs", "src/testing.rs", "src/a.ts", "src/contest.rs"] {
+            assert!(!any_match(&ex, p), "{p}");
+        }
+    }
+
+    #[test]
+    fn source_key_is_parsed_and_validated() {
+        let c = parse("[physical]\nsource = \"..\"\nroots = [\"src\"]\n")
+            .config
+            .unwrap();
+        assert_eq!(c.source.as_deref(), Some(".."));
+        assert_eq!(parse("[physical]\n").config.unwrap().source, None);
+        for bad in ["source = 3", "source = \"\""] {
+            assert!(
+                parse(&format!("[physical]\n{bad}\n")).config.is_none(),
+                "{bad}"
+            );
+        }
+        // roots stay inside the source folder: `..` as a root is still refused.
+        assert!(parse("[physical]\nsource = \"..\"\nroots = [\"../x\"]\n")
+            .config
+            .is_none());
     }
 
     #[test]

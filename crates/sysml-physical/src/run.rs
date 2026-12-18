@@ -100,7 +100,12 @@ pub fn extract_to_disk(root: &Path, o: &ExtractOptions) -> Result<ExtractReport,
         ));
     }
     // `extract <src>`: @CodeRef paths and the `roots` of [physical] are relative to that folder.
-    let base = o.source.clone().unwrap_or_else(|| root.to_path_buf());
+    // Explicit SRC wins over `source` of [physical], which is relative to the project folder.
+    let base = match (&o.source, &cfg.source) {
+        (Some(s), _) => s.clone(),
+        (None, Some(s)) => root.join(s),
+        (None, None) => root.to_path_buf(),
+    };
     if !base.is_dir() {
         return Err(format!("{} is not a folder", base.display()));
     }
@@ -184,7 +189,11 @@ pub fn extract_to_disk(root: &Path, o: &ExtractOptions) -> Result<ExtractReport,
     })
 }
 
-fn collect(dir: &Path, root: &Path, out: &mut Vec<(String, String)>) -> Result<(), String> {
+pub(crate) fn collect(
+    dir: &Path,
+    root: &Path,
+    out: &mut Vec<(String, String)>,
+) -> Result<(), String> {
     let mut entries: Vec<_> = std::fs::read_dir(dir)
         .map_err(|e| format!("{}: {e}", dir.display()))?
         .collect::<Result<_, _>>()

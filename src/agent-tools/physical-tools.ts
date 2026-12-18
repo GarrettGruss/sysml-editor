@@ -51,4 +51,26 @@ const checkTool: ToolDefinition = {
   handler: rustOnly("sysml_physical_check"),
 };
 
-export const physicalToolDefinitions: readonly ToolDefinition[] = [extractTool, checkTool];
+const allocateTool: ToolDefinition = {
+  name: "sysml_physical_allocate",
+  description:
+    "Allocate a logical function or component to physical elements, or remove the allocation (same as `sysml physical allocate`). Writes the D176 format into the project's allocation file (default allocations.sysml), sorted and idempotent: an allocation that already exists is reported in `unchanged`. " +
+    "`logical` is a qualified name or e_ ID. Each `physical` entry is `path[::symbol]` (a module, or an entry point of it, as in @CodeRef), a qualified name of the generated model, an e_ ID, or a glob over paths such as `src/dodaf/**` that allocates to every module and entry point under it (one entry instead of one per module; a glob that matches nothing is a physical-allocation-glob-empty warning in check). " +
+    "Run `sysml index` and `sysml physical extract` first so the elements have IDs in .sysml/ids.json. Returns JSON: file, changed, added, removed, unchanged, total, written. Not available in an untrusted workspace.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      project,
+      logical: { type: "string", minLength: 1, maxLength: 1000, description: "Logical element: qualified name or e_ ID." },
+      physical: { type: "array", minItems: 1, items: { type: "string", minLength: 1, maxLength: 1000 }, description: "Physical elements: path[::symbol], qualified name, e_ ID or a glob such as src/dodaf/**." },
+      remove: { type: "boolean", description: "Remove the allocations instead of adding them." },
+      file: { type: "string", minLength: 1, maxLength: 1000, description: "Allocation file relative to the project folder. Default allocations.sysml." },
+    },
+    required: ["logical", "physical"],
+    additionalProperties: false,
+  },
+  readOnly: false,
+  handler: rustOnly("sysml_physical_allocate"),
+};
+
+export const physicalToolDefinitions: readonly ToolDefinition[] = [extractTool, allocateTool, checkTool];

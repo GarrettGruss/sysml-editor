@@ -1,15 +1,17 @@
 //! Agent tool handlers for the physical model (D179). They call the same functions as the
 //! `sysml physical` subcommands and return the same data.
 
+use crate::allocate::{allocate, AllocateOptions};
 use crate::run::{check_dir, extract_to_disk, finding_json, ExtractOptions};
 use serde_json::{json, Value};
 use std::path::Path;
 
 pub const TOOL_EXTRACT: &str = "sysml_physical_extract";
 pub const TOOL_CHECK: &str = "sysml_physical_check";
+pub const TOOL_ALLOCATE: &str = "sysml_physical_allocate";
 
 pub fn is_physical_tool(name: &str) -> bool {
-    name == TOOL_EXTRACT || name == TOOL_CHECK
+    name == TOOL_EXTRACT || name == TOOL_CHECK || name == TOOL_ALLOCATE
 }
 
 /// Result of a tool call: the JSON text and the structured value, or an error message.
@@ -81,6 +83,25 @@ pub fn call(
             let mut v = r.to_json();
             v["diagnostics"] = json!(r.findings.iter().map(finding_json).collect::<Vec<_>>());
             Ok(reply(v))
+        }
+        TOOL_ALLOCATE => {
+            if !trusted {
+                return Err("This workspace is not trusted, so sysml_physical_allocate cannot write files. Ask the user to trust the workspace.".into());
+            }
+            let logical = args["logical"]
+                .as_str()
+                .ok_or("`logical` is required: a qualified name or e_ ID.")?;
+            let r = allocate(
+                root,
+                &AllocateOptions {
+                    logical: logical.to_string(),
+                    physical: strings(&args["physical"]),
+                    remove: args["remove"].as_bool().unwrap_or(false),
+                    file: args["file"].as_str().map(String::from),
+                },
+            )
+            .map_err(|e| e.message().to_string())?;
+            Ok(reply(r.to_json()))
         }
         _ => Err(format!("{name} is not a physical tool")),
     }

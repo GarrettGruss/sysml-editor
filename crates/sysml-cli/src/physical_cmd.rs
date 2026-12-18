@@ -8,6 +8,7 @@ use crate::envelope::{EXIT_FINDINGS, EXIT_OK};
 use serde_json::{json, Value};
 use std::path::Path;
 use sysml_core::Severity;
+use sysml_physical::allocate::{AllocateError, AllocateOptions};
 use sysml_physical::run::{
     check_dir, extract_to_disk, finding_json, CheckReport, ExtractOptions, ExtractReport,
 };
@@ -35,6 +36,20 @@ pub fn run(ws: &Path, base: &Path, action: &PhysicalAction) -> Outcome {
                 out: Some(out.clone()),
                 package: Some(package.clone()),
                 check: *check,
+            },
+        ),
+        PhysicalAction::Allocate {
+            logical,
+            physical,
+            remove,
+            file,
+        } => allocate(
+            ws,
+            AllocateOptions {
+                logical: logical.clone(),
+                physical: physical.clone(),
+                remove: *remove,
+                file: Some(file.clone()),
             },
         ),
         PhysicalAction::Check { strict } => check(ws, *strict),
@@ -97,6 +112,58 @@ fn extract(ws: &Path, opts: ExtractOptions) -> Outcome {
         },
         data: r.to_json(),
         diagnostics: r.findings.iter().map(finding_json).collect(),
+        error: None,
+        text: text.join("\n"),
+    }
+}
+
+fn allocate(ws: &Path, opts: AllocateOptions) -> Outcome {
+    let remove = opts.remove;
+    let r = match sysml_physical::allocate::allocate(ws, &opts) {
+        Ok(r) => r,
+        Err(AllocateError::Usage(e)) => return usage(e),
+        Err(AllocateError::Io(e)) => return io_error(e),
+    };
+    let name = |v: &Value| {
+        v["targetGlob"]
+            .as_str()
+            .or_else(|| v["target"].as_str())
+            .unwrap_or("")
+            .to_string()
+    };
+    let mut text: Vec<String> = Vec::new();
+    for v in &r.added {
+        text.push(format!(
+            "allocated {} -> {}",
+            v["source"].as_str().unwrap_or(""),
+            name(v)
+        ));
+    }
+    for v in &r.removed {
+        text.push(format!(
+            "removed {} -> {}",
+            v["source"].as_str().unwrap_or(""),
+            name(v)
+        ));
+    }
+    for v in &r.unchanged {
+        text.push(format!(
+            "already {}: {} -> {}",
+            if remove { "absent" } else { "allocated" },
+            v["source"].as_str().unwrap_or(""),
+            name(v)
+        ));
+    }
+    text.push(format!(
+        "{}: {} ({} allocations)",
+        r.file,
+        if r.changed { "wrote" } else { "unchanged" },
+        r.total
+    ));
+    Outcome {
+        exit: EXIT_OK,
+        data: r.to_json(),
+        diagnostics: vec![],
         error: None,
         text: text.join("\n"),
     }
