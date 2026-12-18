@@ -236,10 +236,9 @@ package SysMLEditorRequirements {
         /* crates/sysml-core/src/model/names.rs quote_name quotes reserved words and names with spaces; edit/refs.rs uses it */
         satisfy modelSynchronizationCapability::namesAreQuotedWhenNeeded by SysMLEditor::core::modelIndex::elementGraph;
         satisfy modelSynchronizationCapability::namesAreQuotedWhenNeeded by SysMLEditor::core::editPlanner::refactorEditor;
-        /* crates/sysml-core/benches/pipeline.rs and tests/incremental.rs check the 150,000-element budget (engine.rs, workspace.rs); src/diagram/open-budget.test.ts and src/diagram/diagram-index.ts cover the 1,000-element diagram and 2,000 diagrams. Main implementers only */
+        /* crates/sysml-core/benches/pipeline.rs and tests/incremental.rs check the 150,000-element budget (engine.rs, workspace.rs); src/diagram/open-budget.test.ts and src/diagram/diagram-index.ts cover the 1,000-element diagram and 2,000 diagrams. Main implementers only; diagramCustomEditor not linked: its code holds no scale budget, diagram-index.ts is the implementer */
         satisfy modelSynchronizationCapability::scaleBudgets by SysMLEditor::core::workspaceEngine::incrementalEngine;
         satisfy modelSynchronizationCapability::scaleBudgets by SysMLEditor::core::workspaceEngine::workspaceIndex;
-        satisfy modelSynchronizationCapability::scaleBudgets by SysMLEditor::extensionHost::diagramHost::diagramCustomEditor;
         satisfy modelSynchronizationCapability::scaleBudgets by SysMLEditor::extensionHost::diagramHost::diagramIndex;
         /* src/client/core-setting.ts parseCore and serverCandidates; src/client/compare.ts and compare-runner.ts log the differences; .github/workflows/nightly-compare.yml runs the comparison nightly (all removed by #514 in v0.13.0) */
         satisfy modelSynchronizationCapability::coreSelectionAndParity by SysMLEditor::extensionHost::host::coreSelector;

@@ -1098,22 +1098,19 @@ package SysMLEditorRequirements {
         satisfy diagramEditorCapability::addExistingElements by SysMLEditor::diagramWebview::renderer::svgNotation;
         satisfy diagramEditorCapability::addExistingElements by SysMLEditor::extensionHost::diagramHost::diagramAuthoring;
         satisfy diagramEditorCapability::addExistingElements by SysMLEditor::extensionHost::diagramHost::diagramCommandBinding;
-        /* DGE-05: src/diagram/edits.ts removeItems, Delete key handling in src/webview/diagram/renderer.ts */
+        /* DGE-05: src/diagram/edits.ts removeItems, Delete key handling in src/webview/diagram/renderer.ts; svgNotation not linked: renderer.ts only forwards the Delete key, edits.ts removeItems does the removal */
         satisfy diagramEditorCapability::removeFromDiagram by SysMLEditor::extensionHost::diagramHost::diagramAuthoring;
-        satisfy diagramEditorCapability::removeFromDiagram by SysMLEditor::diagramWebview::renderer::svgNotation;
         /* DGE-06: src/webview/diagram/svg.ts (LIGHT_PALETTE, DARK_PALETTE) and diagram.css use theme colours, interaction.ts tabOrder gives keyboard selection */
         satisfy diagramEditorCapability::themeAndAccessibility by SysMLEditor::diagramWebview::renderer::svgNotation;
         satisfy diagramEditorCapability::themeAndAccessibility by SysMLEditor::diagramWebview::interaction::gestureEngine;
         /* DGE-07: src/webview/diagram/selection-layout.ts layoutSelection, src/diagram/edits.ts applyAutoLayout */
         satisfy diagramEditorCapability::autoLayoutOfTheSelection by SysMLEditor::diagramWebview::layout::selectionLayout;
         satisfy diagramEditorCapability::autoLayoutOfTheSelection by SysMLEditor::extensionHost::diagramHost::diagramAuthoring;
-        /* DGE-08: src/webview/diagram/route-edit.ts (dragSegment, dragBend, adjustRoute), renderer.ts line gestures (beginLineGesture), src/diagram/edits.ts applyEdgeLayout */
+        /* DGE-08: src/webview/diagram/route-edit.ts (dragSegment, dragBend, adjustRoute), renderer.ts line gestures (beginLineGesture), src/diagram/edits.ts applyEdgeLayout; svgNotation not linked: route-edit.ts and routing.ts do the route work, renderer.ts only wires the pointer events */
         satisfy diagramEditorCapability::draggingLines by SysMLEditor::diagramWebview::layout::edgeRouter;
-        satisfy diagramEditorCapability::draggingLines by SysMLEditor::diagramWebview::renderer::svgNotation;
         satisfy diagramEditorCapability::draggingLines by SysMLEditor::extensionHost::diagramHost::diagramAuthoring;
-        /* DGE-09: src/webview/diagram/labels.ts (moveBox, resizeBox, toggleWrap), renderer.ts openLabelMenu (Reset Position and Size, Wrap Text) */
+        /* DGE-09: src/webview/diagram/labels.ts (moveBox, resizeBox, toggleWrap), renderer.ts openLabelMenu (Reset Position and Size, Wrap Text); svgNotation not linked: labels.ts does the label geometry, renderer.ts only opens the menu */
         satisfy diagramEditorCapability::adjustableLabels by SysMLEditor::diagramWebview::layout::edgeRouter;
-        satisfy diagramEditorCapability::adjustableLabels by SysMLEditor::diagramWebview::renderer::svgNotation;
         /* DGE-10: palette in src/webview/diagram/tools.ts, src/diagram/palette.ts paletteFor, onModelIntent in diagram-editor.ts, crates/sysml-core/src/edit/add_element.rs */
         satisfy diagramEditorCapability::addElementsFromPalette by SysMLEditor::diagramWebview::interaction::diagramShell;
         satisfy diagramEditorCapability::addElementsFromPalette by SysMLEditor::extensionHost::diagramHost::diagramAuthoring;
@@ -1129,9 +1126,12 @@ package SysMLEditorRequirements {
         satisfy diagramEditorCapability::inlineAndPropertyEditing by SysMLEditor::extensionHost::modelHost::modelInteraction;
         satisfy diagramEditorCapability::inlineAndPropertyEditing by SysMLEditor::core::editPlanner::propertyEditor;
         satisfy diagramEditorCapability::inlineAndPropertyEditing by SysMLEditor::core::editPlanner::refactorEditor;
-        /* DGE-13: src/model-service/service.ts refuseIfInherited, crates/sysml-core/src/tools/edit_tools.rs refuses inherited features for agents, src/webview/diagram/svg.ts draws them as inherited */
+        /* DGE-13: src/model-service/service.ts refuseIfInherited, crates/sysml-core/src/tools/service.rs inherited_refusal (toolDispatcher) is the refusal that edit_tools.rs, behavior_tools.rs and package_tools.rs (editToolHandlers) call for agents, crates/sysml-core/src/edit/insert.rs refuses a new member whose name the usage inherits (memberEditor), edit/redefine.rs plans the only allowed change of an inherited feature, a redefinition (refactorEditor), src/webview/diagram/svg.ts draws them as inherited */
         satisfy diagramEditorCapability::inheritedFeaturesAreReadOnly by SysMLEditor::extensionHost::modelHost::modelService;
         satisfy diagramEditorCapability::inheritedFeaturesAreReadOnly by SysMLEditor::core::toolHandlers::editToolHandlers;
+        satisfy diagramEditorCapability::inheritedFeaturesAreReadOnly by SysMLEditor::core::toolHandlers::toolDispatcher;
+        satisfy diagramEditorCapability::inheritedFeaturesAreReadOnly by SysMLEditor::core::editPlanner::memberEditor;
+        satisfy diagramEditorCapability::inheritedFeaturesAreReadOnly by SysMLEditor::core::editPlanner::refactorEditor;
         satisfy diagramEditorCapability::inheritedFeaturesAreReadOnly by SysMLEditor::diagramWebview::renderer::svgNotation;
         /* DGE-14: src/diagram/diagram-editor.ts drawRequirementRelation, crates/sysml-core/src/edit/requirements.rs and requirement_parts.rs write the same text as the requirements editor, src/diagram/palette.ts offers the kinds */
         satisfy diagramEditorCapability::requirementRelationshipsOnDiagrams by SysMLEditor::extensionHost::diagramHost::diagramCustomEditor;
@@ -1240,16 +1240,14 @@ package SysMLEditorRequirements {
         satisfy diagramEditorCapability::parameterPins by SysMLEditor::diagramWebview::renderer::svgNotation;
         satisfy diagramEditorCapability::parameterPins by SysMLEditor::extensionHost::diagramHost::diagramViewModelBuilder;
         satisfy diagramEditorCapability::parameterPins by SysMLEditor::extensionHost::diagramHost::diagramAuthoring;
-        /* DGE-46: command sysml.diagram.showHideParts in src/diagram/commands.ts, src/diagram/related.ts (memberChoices, setMembers), renderer.ts menu */
+        /* DGE-46: command sysml.diagram.showHideParts in src/diagram/commands.ts, src/diagram/related.ts (memberChoices, setMembers), renderer.ts menu; svgNotation not linked: renderer.ts only offers the menu item, related.ts and commands.ts do the work */
         satisfy diagramEditorCapability::showAndHidePartsAndPorts by SysMLEditor::extensionHost::diagramHost::diagramCommandBinding;
         satisfy diagramEditorCapability::showAndHidePartsAndPorts by SysMLEditor::extensionHost::diagramHost::diagramViewModelBuilder;
-        satisfy diagramEditorCapability::showAndHidePartsAndPorts by SysMLEditor::diagramWebview::renderer::svgNotation;
         /* DGE-47: command sysml.diagram.displayRelated in src/diagram/commands.ts, src/diagram/related.ts (relatedElements, displayRelated) */
         satisfy diagramEditorCapability::displayRelatedElements by SysMLEditor::extensionHost::diagramHost::diagramCommandBinding;
         satisfy diagramEditorCapability::displayRelatedElements by SysMLEditor::extensionHost::diagramHost::diagramViewModelBuilder;
-        /* DGE-48: src/diagram/clipboard.ts (copyNodes, pasteNodes), key handling in renderer.ts */
+        /* DGE-48: src/diagram/clipboard.ts (copyNodes, pasteNodes), key handling in renderer.ts; svgNotation not linked: clipboard.ts does the copy and paste, renderer.ts only forwards the keys */
         satisfy diagramEditorCapability::copyAndPasteNodes by SysMLEditor::extensionHost::diagramHost::diagramAuthoring;
-        satisfy diagramEditorCapability::copyAndPasteNodes by SysMLEditor::diagramWebview::renderer::svgNotation;
         /* DGE-49: src/webview/diagram/align.ts (planAlign, planDistribute), commands sysml.diagram.alignLeft and the others in src/diagram/commands.ts */
         satisfy diagramEditorCapability::alignAndDistribute by SysMLEditor::diagramWebview::layout::selectionLayout;
         satisfy diagramEditorCapability::alignAndDistribute by SysMLEditor::extensionHost::diagramHost::diagramCommandBinding;
@@ -1296,8 +1294,7 @@ package SysMLEditorRequirements {
         satisfy diagramEditorCapability::alternativesInTheSequenceView by SysMLEditor::diagramWebview::layout::sequenceLayout;
         satisfy diagramEditorCapability::alternativesInTheSequenceView by SysMLEditor::extensionHost::diagramHost::diagramViewModelBuilder;
         satisfy diagramEditorCapability::alternativesInTheSequenceView by SysMLEditor::diagramWebview::renderer::svgNotation;
-        /* DGE-63: src/webview/diagram/menu.ts relatePair and renderer.ts menu, diagram-editor.ts intent, src/tree/create-relationship.ts, crates/sysml-core/src/edit/connect.rs */
-        satisfy diagramEditorCapability::createRelationshipFromASelection by SysMLEditor::diagramWebview::renderer::svgNotation;
+        /* DGE-63: src/webview/diagram/menu.ts relatePair and renderer.ts menu, diagram-editor.ts intent, src/tree/create-relationship.ts, crates/sysml-core/src/edit/connect.rs; svgNotation not linked: menu.ts and the host write the relationship, renderer.ts only opens the menu */
         satisfy diagramEditorCapability::createRelationshipFromASelection by SysMLEditor::extensionHost::diagramHost::diagramCustomEditor;
         satisfy diagramEditorCapability::createRelationshipFromASelection by SysMLEditor::extensionHost::modelTree::relationshipCreator;
         satisfy diagramEditorCapability::createRelationshipFromASelection by SysMLEditor::core::editPlanner::connectionEditor;
@@ -1314,19 +1311,17 @@ package SysMLEditorRequirements {
         /* DGE-66: src/diagram/visibility.ts (setNodeFlag, applyViewOptions, exposePackage), visibility-commands.ts and the matching sysml.diagram commands */
         satisfy diagramEditorCapability::visibilityControls by SysMLEditor::extensionHost::diagramHost::diagramStyleEditor;
         satisfy diagramEditorCapability::visibilityControls by SysMLEditor::extensionHost::diagramHost::diagramCommandBinding;
-        /* DGE-67: src/webview/diagram/find.ts (findMatches, stepMatch, centreOn) and renderer.ts openFind */
+        /* DGE-67: src/webview/diagram/find.ts (findMatches, stepMatch, centreOn) and renderer.ts openFind; svgNotation not linked: find.ts does the matching and stepping */
         satisfy diagramEditorCapability::findInDiagram by SysMLEditor::diagramWebview::interaction::diagramShell;
-        satisfy diagramEditorCapability::findInDiagram by SysMLEditor::diagramWebview::renderer::svgNotation;
         /* DGE-68: src/diagram/visibility.ts (displayPaths, matchNodes), commands sysml.diagram.displayPaths, selectSameKind and selectSameOwner */
         satisfy diagramEditorCapability::displayPathsAndSelectionModes by SysMLEditor::extensionHost::diagramHost::diagramStyleEditor;
         satisfy diagramEditorCapability::displayPathsAndSelectionModes by SysMLEditor::extensionHost::diagramHost::diagramCommandBinding;
         /* DGE-69: src/diagram/style.ts (applyFrame, applyBanner, applyNodeStyle), src/webview/diagram/svg.ts draws them */
         satisfy diagramEditorCapability::frameBannerAndStyle by SysMLEditor::extensionHost::diagramHost::diagramStyleEditor;
         satisfy diagramEditorCapability::frameBannerAndStyle by SysMLEditor::diagramWebview::renderer::svgNotation;
-        /* DGE-70: command sysml.diagram.duplicate in src/model-service/commands.ts, crates/sysml-core/src/edit/duplicate.rs, Ctrl+D in renderer.ts */
+        /* DGE-70: command sysml.diagram.duplicate in src/model-service/commands.ts, crates/sysml-core/src/edit/duplicate.rs, Ctrl+D in renderer.ts; svgNotation not linked: duplicate.rs plans it, renderer.ts only forwards Ctrl+D */
         satisfy diagramEditorCapability::duplicateNodes by SysMLEditor::extensionHost::modelHost::modelInteraction;
         satisfy diagramEditorCapability::duplicateNodes by SysMLEditor::core::editPlanner::memberEditor;
-        satisfy diagramEditorCapability::duplicateNodes by SysMLEditor::diagramWebview::renderer::svgNotation;
         /* DGE-71: src/diagram/diagram-editor.ts onModelIntent (start and done), crates/sysml-core/src/edit/behavior.rs, src/diagram/palette.ts items compartment */
         satisfy diagramEditorCapability::actionFlowStartAndDoneNodes by SysMLEditor::extensionHost::diagramHost::diagramCustomEditor;
         satisfy diagramEditorCapability::actionFlowStartAndDoneNodes by SysMLEditor::core::editPlanner::behaviorEditor;
@@ -1347,17 +1342,15 @@ package SysMLEditorRequirements {
         satisfy diagramEditorCapability::useCasePaletteItems by SysMLEditor::extensionHost::diagramHost::diagramAuthoring;
         satisfy diagramEditorCapability::useCasePaletteItems by SysMLEditor::core::editPlanner::behaviorEditor;
         satisfy diagramEditorCapability::useCasePaletteItems by SysMLEditor::extensionHost::diagramHost::diagramCustomEditor;
-        /* DGE-76: src/webview/diagram/lasso.ts lassoSelect, renderer.ts beginLasso and endLasso */
+        /* DGE-76: src/webview/diagram/lasso.ts lassoSelect, renderer.ts beginLasso and endLasso; svgNotation not linked: lasso.ts selects, renderer.ts only wires the pointer events */
         satisfy diagramEditorCapability::lassoSelect by SysMLEditor::diagramWebview::interaction::gestureEngine;
-        satisfy diagramEditorCapability::lassoSelect by SysMLEditor::diagramWebview::renderer::svgNotation;
         /* DGE-77: src/webview/diagram/renderer.ts (trackDoubleClick, modifierPress) does not use the DOM dblclick event, src/ui-gestures.ts replays real pointer input */
         satisfy diagramEditorCapability::realPointerGestures by SysMLEditor::diagramWebview::renderer::svgNotation;
         satisfy diagramEditorCapability::realPointerGestures by SysMLEditor::extensionHost::uiDriver::gestureReplayer;
         /* DGE-78: src/webview/diagram/renderer.ts modifierPress and applyMixed */
         satisfy diagramEditorCapability::multiSelectWithModifiers by SysMLEditor::diagramWebview::renderer::svgNotation;
-        /* DGE-79: src/webview/diagram/connect.ts inHandleZone, renderer.ts hoverHandles and beginHandle */
+        /* DGE-79: src/webview/diagram/connect.ts inHandleZone, renderer.ts hoverHandles and beginHandle; svgNotation not linked: connect.ts inHandleZone decides it */
         satisfy diagramEditorCapability::quickConnectHandlesStayReachable by SysMLEditor::diagramWebview::interaction::gestureEngine;
-        satisfy diagramEditorCapability::quickConnectHandlesStayReachable by SysMLEditor::diagramWebview::renderer::svgNotation;
         /* DGE-80: src/webview/diagram/renderer.ts (endLineGesture, pointer up handling) confirms the route on a click on empty canvas */
         satisfy diagramEditorCapability::outsideClickConfirmsARoute by SysMLEditor::diagramWebview::renderer::svgNotation;
         /* DGE-81: src/webview/diagram/menu.ts placeMenu and showMenu */
@@ -1369,12 +1362,10 @@ package SysMLEditorRequirements {
         /* DGE-83: src/webview/diagram/snap.ts (snapPointsOf, snapShapeOf, endOnSnap), route-edit.ts snapRouteEnds */
         satisfy diagramEditorCapability::connectionSnapPoints by SysMLEditor::diagramWebview::interaction::gestureEngine;
         satisfy diagramEditorCapability::connectionSnapPoints by SysMLEditor::diagramWebview::layout::edgeRouter;
-        /* DGE-84: src/webview/diagram/routing.ts (pickEdge, spreadEnds), snap.ts (nearestSnap, planSnapSides), renderer.ts moveEndSnap */
+        /* DGE-84: src/webview/diagram/routing.ts (pickEdge, spreadEnds), snap.ts (nearestSnap, planSnapSides), renderer.ts moveEndSnap; svgNotation not linked: routing.ts and snap.ts choose the points */
         satisfy diagramEditorCapability::snapPointChoiceAndDragging by SysMLEditor::diagramWebview::layout::edgeRouter;
         satisfy diagramEditorCapability::snapPointChoiceAndDragging by SysMLEditor::diagramWebview::interaction::gestureEngine;
-        satisfy diagramEditorCapability::snapPointChoiceAndDragging by SysMLEditor::diagramWebview::renderer::svgNotation;
-        /* DGE-85: src/webview/diagram/renderer.ts openEdgeMenu (Reset Position), src/diagram/edits.ts applyEdgeLayout drops stored route, label and snap */
-        satisfy diagramEditorCapability::resetPositionOfATransition by SysMLEditor::diagramWebview::renderer::svgNotation;
+        /* DGE-85: src/webview/diagram/renderer.ts openEdgeMenu (Reset Position), src/diagram/edits.ts applyEdgeLayout drops stored route, label and snap; svgNotation not linked: renderer.ts only lists the menu item, edits.ts drops the stored route */
         satisfy diagramEditorCapability::resetPositionOfATransition by SysMLEditor::extensionHost::diagramHost::diagramAuthoring;
         /* DGE-86: src/webview/diagram/crossings.ts (findCrossings, hoppedPath, HOP_RADIUS), svg.ts draws the hops, shown in exports */
         satisfy diagramEditorCapability::lineHops by SysMLEditor::diagramWebview::layout::edgeRouter;
@@ -1389,10 +1380,9 @@ package SysMLEditorRequirements {
         /* DGE-89: src/diagram/open-phases.ts OpenPhases logs each phase, src/diagram/view-model.ts buildViewModel */
         satisfy diagramEditorCapability::diagramOpenTime by SysMLEditor::extensionHost::diagramHost::diagramCustomEditor;
         satisfy diagramEditorCapability::diagramOpenTime by SysMLEditor::extensionHost::diagramHost::diagramViewModelBuilder;
-        /* DGE-90: src/webview/diagram/connect.ts (handleKeyActs, pickerKey, successorPlacement), src/diagram/palette.ts handlePickerItems, renderer.ts createFromHandle */
+        /* DGE-90: src/webview/diagram/connect.ts (handleKeyActs, pickerKey, successorPlacement), src/diagram/palette.ts handlePickerItems, renderer.ts createFromHandle; svgNotation not linked: connect.ts and palette.ts implement the click and keys */
         satisfy diagramEditorCapability::quickHandleClickAndKeyboard by SysMLEditor::diagramWebview::interaction::gestureEngine;
         satisfy diagramEditorCapability::quickHandleClickAndKeyboard by SysMLEditor::extensionHost::diagramHost::diagramAuthoring;
-        satisfy diagramEditorCapability::quickHandleClickAndKeyboard by SysMLEditor::diagramWebview::renderer::svgNotation;
         /* DGE-91: src/webview/diagram/connect.ts nearestLifeline, renderer.ts createFromHandle, diagram-editor.ts and crates/sysml-core/src/edit/behavior_model.rs write the message */
         satisfy diagramEditorCapability::sequenceViewQuickHandles by SysMLEditor::diagramWebview::interaction::gestureEngine;
         satisfy diagramEditorCapability::sequenceViewQuickHandles by SysMLEditor::extensionHost::diagramHost::diagramCustomEditor;

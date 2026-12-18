@@ -674,10 +674,9 @@ package SysMLEditorRequirements {
         satisfy agentIntegrationCapability::editDiagramContents by SysMLEditor::core::toolHandlers::diagramToolHandlers;
         satisfy agentIntegrationCapability::editDiagramContents by SysMLEditor::typeScriptCore::tsToolHandlers;
         satisfy agentIntegrationCapability::editDiagramContents by SysMLEditor::extensionHost::diagramHost::diagramAgentService;
-        /* AGT-10: src/diagram/agent-service.ts (edit) applies at once: an open diagram through DiagramEditorProvider.edit as one undoable, unsaved edit (src/diagram/diagram-editor.ts), a closed one by writing the file */
+        /* AGT-10: src/diagram/agent-service.ts (edit) applies at once: an open diagram through DiagramEditorProvider.edit as one undoable, unsaved edit (src/diagram/diagram-editor.ts), a closed one by writing the file; tsToolHandlers not linked: the edit and undo step are in agent-service.ts and diagram-editor.ts */
         satisfy agentIntegrationCapability::agentDiagramEditsApplyDirectlyAndAreUndoable by SysMLEditor::extensionHost::diagramHost::diagramAgentService;
         satisfy agentIntegrationCapability::agentDiagramEditsApplyDirectlyAndAreUndoable by SysMLEditor::extensionHost::diagramHost::diagramCustomEditor;
-        satisfy agentIntegrationCapability::agentDiagramEditsApplyDirectlyAndAreUndoable by SysMLEditor::typeScriptCore::tsToolHandlers;
         /* AGT-11: src/client/server-index.ts refreshes the mirror on model/changed, src/tree/tree-provider.ts rescans the tree, src/requirements/editor.ts re-renders on read.onDidChange, src/diagram/diagram-editor.ts follows model edits */
         satisfy agentIntegrationCapability::liveViewsReflectAgentEdits by SysMLEditor::extensionHost::host::serverModelClient;
         satisfy agentIntegrationCapability::liveViewsReflectAgentEdits by SysMLEditor::extensionHost::modelTree::treeProvider;
@@ -720,10 +719,9 @@ package SysMLEditorRequirements {
         /* AGT-23: src/agent-tools/ui-tools.ts (isAllowedCommand allowlist, sysml_ui_command) and src/agent-ui-driver.ts (runCommand, path resolution, prompts answered with sysml_ui_answer) */
         satisfy agentIntegrationCapability::allowlistedEditorCommands by SysMLEditor::typeScriptCore::tsToolHandlers;
         satisfy agentIntegrationCapability::allowlistedEditorCommands by SysMLEditor::extensionHost::uiDriver::uiCommandRunner;
-        /* AGT-24: src/agent-tools/ui-tools.ts (sysml_ui_diagram) sends the gestures through src/ui-gestures.ts to the diagram webview, whose renderer.ts handles them and returns the observed state */
+        /* AGT-24: src/agent-tools/ui-tools.ts (sysml_ui_diagram) sends the gestures through src/ui-gestures.ts to the diagram webview, whose renderer.ts handles them and returns the observed state; svgNotation not linked: gesture replay is the driver (ui-gestures.ts, gestureReplayer), not the notation */
         satisfy agentIntegrationCapability::diagramWebviewActions by SysMLEditor::typeScriptCore::tsToolHandlers;
         satisfy agentIntegrationCapability::diagramWebviewActions by SysMLEditor::extensionHost::uiDriver::gestureReplayer;
-        satisfy agentIntegrationCapability::diagramWebviewActions by SysMLEditor::diagramWebview::renderer::svgNotation;
         /* AGT-25: src/agent-tools/ui-tools.ts (sysml_ui_requirements) and src/ui-gestures.ts drive the requirements webview; src/requirements/editor.ts (RequirementsTestApi) and src/webview/requirements/main.ts (gesture, metrics) return the outline, items, matrix rows and pending edits */
         satisfy agentIntegrationCapability::requirementsEditorActions by SysMLEditor::typeScriptCore::tsToolHandlers;
         satisfy agentIntegrationCapability::requirementsEditorActions by SysMLEditor::extensionHost::uiDriver::gestureReplayer;
@@ -788,9 +786,8 @@ package SysMLEditorRequirements {
         satisfy agentIntegrationCapability::crossingsInValidation by SysMLEditor::extensionHost::diagramHost::diagramCustomEditor;
         satisfy agentIntegrationCapability::crossingsInValidation by SysMLEditor::diagramWebview::layout::edgeRouter;
         satisfy agentIntegrationCapability::crossingsInValidation by SysMLEditor::extensionHost::diagramHost::diagramAgentService;
-        /* AGT-45: src/ui-gestures.ts (dblclick gesture) and src/webview/diagram/renderer.ts (case dblclick) send the pointer and click sequence twice */
+        /* AGT-45: src/ui-gestures.ts (dblclick gesture) and src/webview/diagram/renderer.ts (case dblclick) send the pointer and click sequence twice; svgNotation not linked: ui-gestures.ts sends the sequence */
         satisfy agentIntegrationCapability::driverGesturesSendTheRealSequence by SysMLEditor::extensionHost::uiDriver::gestureReplayer;
-        satisfy agentIntegrationCapability::driverGesturesSendTheRealSequence by SysMLEditor::diagramWebview::renderer::svgNotation;
         /* AGT-46: the skill texts in src/skills (sysml-modeling) and the sysml_guide tool (crates/sysml-core/src/tools/guide_tool.rs) teach CLI first; crates/sysml-cli/src/mcp.rs keeps serving the full contract */
         satisfy agentIntegrationCapability::cliFirstForModelWork by SysMLEditor::mcp::skills;
         satisfy agentIntegrationCapability::cliFirstForModelWork by SysMLEditor::core::toolHandlers::toolDispatcher;
